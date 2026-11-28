@@ -8,7 +8,7 @@ import { livePaceSec } from '../rules/live';
 const DAY = '2026-11-20';
 const DAY_START = Date.parse(`${DAY}T00:00:00Z`) / 1000;
 const ON = 'hamilton'; // on the cloud recorder
-const OFF = 'halifax'; // v1 only
+const OFF = 'stm'; // v1 only
 
 const v2 = (slug: string, at: number, ids: string[]): LiveSnapshotV2 => ({
   schemaVersion: LIVE_SNAPSHOT_V2_SCHEMA_VERSION, agency: slug, capturedAt: at, sourceTimestamp: at, tripsTimestamp: null,

@@ -436,6 +436,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-28 — Live records Edmonton, Halifax and Muni, as Live-only focus cities (CIV-3173; supersedes CIV-1866's Live part)
+Ryan, 2026-11-28, on why Burlington, Edmonton, Halifax, Muni and YRT have no weekly figures (Edmonton, Halifax and Muni were not recorded at all): he picked 1, "start recording Edmonton, Halifax and Muni now". That is newer than CIV-1866's focus list (Live only in focus areas), so his pick sets the rule.
+- The rule: Live may record the focus areas plus the Live-only cities Edmonton (ETS), Halifax (Halifax Transit) and San Francisco (Muni, positions only at 90 s, inside 511's hourly limit). They are not focus areas for Studio, the vehicles-needed figures or the pilot. shared/rules/focus.ts holds them (LIVE_ONLY_FOCUS_AREAS); the focus guard still keeps every other product inside the focus areas.
+- Superseded: CIV-1866's "an agency joins Live only if it is in a focus area", for these three cities (STRATEGY.md Rules, marked superseded by 2026-11-28 / CIV-3173).
+
 ### 2026-11-28 — Studio Live's late key moves to a "Late" row in Measurements; no bottom pill (CIV-3171)
 Ryan, 2026-11-28. First, on Studio's Measurements panel: "Just to be clear I meant put the 5+ minutes here in a Bunching thing". On the review page _review/civ-3171 ("Where should Studio Live explain 'Late · 5+ min'?"; 1 a Late row in Measurements and no bottom pill (Recommended), 2 the row and keep the pill, 3 keep today's pill only) he picked "1", adding "Just "Late" no Late 5+ mins I think".
 - The rule: Studio Live has no late key pill. Measurements (which Learn more opens) has a row labelled "Late", the same row as Bunching; it shows the key the pill opened (the limit and the colour steps) at the agency's own limit where it publishes one.

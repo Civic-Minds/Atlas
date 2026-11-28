@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LIVE_ARCHIVE_SHARDS } from '../../liveArchiveFeeds';
-import { FOCUS_AGENCY_SLUGS, FOCUS_AREAS, PRODUCT_FOCUS, STUDIO_DEFAULT_AGENCY, isFocusAgency } from '../focus';
+import { FOCUS_AGENCY_SLUGS, FOCUS_AREAS, LIVE_ONLY_FOCUS_AREAS, PRODUCT_FOCUS, STUDIO_DEFAULT_AGENCY, isFocusAgency, isLiveFocusAgency } from '../focus';
 
 describe('the focus list (CIV-1866)', () => {
   it('names real agencies once each', () => {
@@ -21,8 +21,14 @@ describe('the focus list (CIV-1866)', () => {
   });
 
   it('holds every product list inside the focus areas', () => {
+    // CIV-3173: Live may also hold the Live-only cities; every other product stays inside the focus areas.
     for (const [product, slugs] of Object.entries(PRODUCT_FOCUS)) {
-      for (const slug of slugs) expect(isFocusAgency(slug), `${product}: ${slug}`).toBe(true);
+      for (const slug of slugs) expect(product === 'live' ? isLiveFocusAgency(slug) : isFocusAgency(slug), `${product}: ${slug}`).toBe(true);
+    }
+    for (const a of LIVE_ONLY_FOCUS_AREAS) for (const slug of a.agencies) {
+      expect(existsSync(`config/agencies/${slug}.json`), slug).toBe(true);
+      expect(isFocusAgency(slug), slug).toBe(false);
+      expect([...PRODUCT_FOCUS.studio, ...PRODUCT_FOCUS.vehiclesNeeded], slug).not.toContain(slug);
     }
   });
 
@@ -34,7 +40,7 @@ describe('the focus list (CIV-1866)', () => {
 
   it('matches the strategy page, which names every focus area', () => {
     const strategy = readFileSync('docs/product/STRATEGY.md', 'utf8');
-    for (const area of FOCUS_AREAS) expect(strategy, area.name).toContain(area.name.replace(/ \(.*\)$/, ''));
+    for (const area of [...FOCUS_AREAS, ...LIVE_ONLY_FOCUS_AREAS]) expect(strategy, area.name).toContain(area.name.replace(/ \(.*\)$/, ''));
     expect(strategy).toContain('shared/rules/focus.ts');
   });
 });

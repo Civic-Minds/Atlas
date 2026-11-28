@@ -77,8 +77,9 @@ export const LIVE_ARCHIVE_SHARDS = [
     // Recording since 2026-11-23 (Ryan: "Yes" to the Hamilton canary): atlas-live-recorder, wrangler.recorder.toml.
     // Step B (Ryan approved 2026-11-24): TTC with its trip updates, Kingston, MBTA, YRT's Viva, DRT's 9XX and Brampton's 5XX join
     // (Montréal dropped 2026-11-24). Their v1 shards stopped once the readers of positions/ read v2 first (CIV-2217). CIV-2897 (Ryan, 2026-11-24, "1"): Burlington joins (routes 1
-    // and 10 on Live); its v1 shard and Halifax stay paused.
-    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington'], recording: true,
+    // and 10 on Live); its v1 shard and Halifax's stay paused. CIV-3173 (Ryan, 2026-11-28, "1"): Edmonton, Halifax and Muni join, so every
+    // agency on Live's map has recordings (and in time weekly figures); Muni positions only at 90 s, inside 511's hourly limit.
+    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta'], recording: true,
   },
 ] as const;
 
