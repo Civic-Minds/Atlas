@@ -185,7 +185,7 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
       {(open || leaving) && (
         <div className={open ? '' : `opacity-0 transition-opacity ${MODE_EASE} pointer-events-none`}>
           {v.noData && (
-            <StudioNoData pageName={v.page ? STUDIO_PAGE_NAMES[v.page] : STUDIO_PAGE_NAMES.live} agencyName={v.fullAgency} rows={v.noDataRows} frameTo={v.noDataFrame} onPick={s => go({ agency: s, route: null })} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
+            <StudioNoData pageName={v.page ? STUDIO_PAGE_NAMES[v.page] : STUDIO_PAGE_NAMES.live} agencyName={v.fullAgency} rows={v.noDataRows} frameTo={v.noDataFrame} liveCities={v.page === 'live' || !v.page ? agencyCatalog : undefined} onPick={s => go({ agency: s, route: null })} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
           )}
           {!v.noData && v.page === 'fleet' && v.slug && (
             <Fleet key={v.slug} slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />

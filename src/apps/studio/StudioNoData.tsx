@@ -8,14 +8,18 @@ import { AgencyList, AgencyListRow } from '../../components/ui/AgencyList';
 import { PANEL_SECTION_HEAD } from '../../styles';
 import { studioNoPageDataText, studioPageHasText } from '../../../shared/studioWording';
 import StudioChips, { type StudioMenu } from './StudioChips';
+import LiveCityList from '../../components/Live/LiveCityList';
+import type { Agency } from '../../App';
 
 /**
  * CIV-1883: the page has no data for the agency Studio is on. The agency stays chosen (Ryan: "The city should be
  * persistent"); the panel says so plainly and lists the agencies this page does have, each one a way to switch.
  * CIV-2054 (Ryan: "This design is not used anywhere else in the app"): the list is the app's agency list rows, under
  * "Live has:", with each agency's full name and place from the shared name source.
+ * CIV-3188 (Ryan: "Why does it say 'Live has' if the other screens dont have text like that"): on Live, the list is the
+ * map's own Live city list (LiveCityList), imported, with no heading, so it reads exactly as the map's does.
  */
-export default function StudioNoData({ pageName, agencyName, rows, onPick, agencyMenu, headerPortal, frameStyle, frameTo }: {
+export default function StudioNoData({ pageName, agencyName, rows, onPick, agencyMenu, headerPortal, frameStyle, frameTo, liveCities }: {
   pageName: string;
   /** The chosen agency's full name. */
   agencyName: string;
@@ -26,6 +30,8 @@ export default function StudioNoData({ pageName, agencyName, rows, onPick, agenc
   frameStyle: CSSProperties;
   /** CIV-2054: the city's corners (longitude, latitude), so the map moves to it though the note draws nothing. */
   frameTo?: readonly [number, number][] | null;
+  /** On Live: the catalog, so the note lists the map's Live cities through LiveCityList instead of `rows`. */
+  liveCities?: Agency[];
 }) {
   const line = studioNoPageDataText(pageName, agencyName);
   // The map goes to the city as on every other page, through the page overlay's own framing (frameKey per agency).
@@ -42,7 +48,7 @@ export default function StudioNoData({ pageName, agencyName, rows, onPick, agenc
       <StudioPanel style={frameStyle} aria-label={line}>
         <PanelBody>
           <PanelEmpty>{line}</PanelEmpty>
-          {rows.length > 0 && (
+          {liveCities ? <LiveCityList agencies={liveCities} onPick={onPick} /> : rows.length > 0 && (
             <>
               <div className={PANEL_SECTION_HEAD}>{studioPageHasText(pageName)}</div>
               <AgencyList>
