@@ -28,6 +28,7 @@
     "check:vercel": "bash scripts/check-vercel.sh",
     "typecheck:workers": "tsc --noEmit -p tsconfig.workers.json && tsc --noEmit -p workers/atlas-live-read/tsconfig.json",
     "typecheck:mcp-worker": "tsc --noEmit -p workers/atlas-mcp/tsconfig.json",
+    "mcp:versions": "npx tsx scripts/mcp/version-check.ts",
     "check:mcp-figures": "node scripts/mcp/figureCheck.mjs",
     "check:duplicates": "node scripts/check-duplicates.mjs",
     "check:unused": "ATLAS_SKIP_ENV_CHECK=1 npx -y knip@6.44.1 --no-progress --include files,exports,types",
