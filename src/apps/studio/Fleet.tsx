@@ -131,12 +131,13 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
  * the change's dot by the newer one), so each named time of day keeps its before and after.
  */
 function impactRow(file: StudioBeforeAfterFile, { change, periods }: ImpactRoute) {
+  const dates = ['', dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)];
   const value = (
-    <span className="flex flex-col gap-1">
+    <span className="flex flex-col items-end gap-1">
       {periods.map(p => {
         const [before, after] = (['before', 'after'] as const).map(side => periodCell(change[side], p));
         const dot = rowChange(file, change, { key: p });
-        return <RouteListColumns key={p} cells={[{ main: PERIOD_LABELS[p] }, before, { ...after, dot: dot ? CHANGE_COLOR[dot] : undefined }]} />;
+        return <RouteListColumns key={p} notesBelow={dates} cells={[{ main: PERIOD_LABELS[p] }, before, { ...after, dot: dot ? CHANGE_COLOR[dot] : undefined }]} />;
       })}
     </span>
   );
