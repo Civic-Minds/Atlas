@@ -96,16 +96,19 @@ export const STUDIO_REDESIGN_TEXT = {
 const periodInText = (label: string) => (/^\p{Lu}\p{Ll}/u.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
 /**
- * CIV-3175 mock-up, PENDING RYAN'S OK (Ryan, 2026-11-28: "Then should we add a function where we can show when periods of
- * service were added?", TTC 985: "It used to be rush hour, now it runs all day"): Schedules' kind for routes that start or
- * stop running at the time of day. Three candidate wordings, switched in development with ?mockServiceKind=1|2|3.
+ * CIV-3175 mock-up, PENDING RYAN'S OK (Ryan, 2026-11-28: "I think we hsould group the routes into improved reduced etc then
+ * for each rotue in the actual route details say the period that hanged"): Schedules' groups at the time of day, improved
+ * (more often, or service added then) and reduced (less often, or service removed then), and each route's change named on
+ * its row. Three candidate wordings for the rows, switched in development with ?mockRegroup=1|2|3.
  */
-export const SERVICE_KIND_MOCK_TEXT = {
-  1: { started: (n: number, p: string) => `${n} ${periodInText(p)} service added`, stopped: (n: number, p: string) => `${n} ${periodInText(p)} service removed` },
-  2: { started: (n: number, p: string) => `${n} now ${plural(n, 'runs', 'run')} at ${periodInText(p)}`, stopped: (n: number, p: string) => `${n} no longer ${plural(n, 'runs', 'run')} at ${periodInText(p)}` },
-  3: { started: (n: number, p: string) => `${n} started at ${periodInText(p)}`, stopped: (n: number, p: string) => `${n} stopped at ${periodInText(p)}` },
-} as const;
-export type ServiceKindMock = keyof typeof SERVICE_KIND_MOCK_TEXT;
+export type RegroupChange = 'more' | 'less' | 'started' | 'stopped';
+export const REGROUP_GROUP_TEXT = { improved: (n: number) => `${n} improved`, reduced: (n: number) => `${n} reduced` } as const;
+export const REGROUP_ROW_MOCK_TEXT: Record<1 | 2 | 3, (change: RegroupChange, period: string) => string> = {
+  1: (c, p) => ({ more: `More often at ${periodInText(p)}`, less: `Less often at ${periodInText(p)}`, started: `${p} service added`, stopped: `${p} service removed` })[c],
+  2: (c, p) => `${p}: ${({ more: 'more often', less: 'less often', started: 'service added', stopped: 'service removed' })[c]}`,
+  3: (c, p) => ({ more: `More often at ${periodInText(p)}`, less: `Less often at ${periodInText(p)}`, started: `Added at ${periodInText(p)}`, stopped: `Removed at ${periodInText(p)}` })[c],
+};
+export type RegroupMock = keyof typeof REGROUP_ROW_MOCK_TEXT;
 
 /** "Trains Needed", "Buses Needed" (the page's name), "Vehicles Needed" when modes mix (CIV-2002: Ryan, "This is a train line so why does it say buses"). */
 export function vehiclesNeededTitle(modes: readonly number[] | undefined): string {

@@ -24,7 +24,7 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, periodChange, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripValueText, vehiclesNeededTitle, vehiclesTitleText, SERVICE_KIND_MOCK_TEXT, type ServiceKindMock } from '../../../shared/studioWording';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripValueText, vehiclesNeededTitle, vehiclesTitleText, REGROUP_GROUP_TEXT, REGROUP_ROW_MOCK_TEXT, type RegroupChange, type RegroupMock } from '../../../shared/studioWording';
 import { DEV_URL, readUrlParam } from '../../utils/urlSchema';
 import Widget from '../../components/Live/tool/Widget';
 import { PanelSection, PanelSectionsProvider } from '../../components/Live/panelSections';
@@ -123,40 +123,51 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
   );
 }
 
-/** The kinds of change Schedules counts, at the top bar's time of day. CIV-3175 mock-up: `started` and `stopped`. */
-type SummaryKey = 'more' | 'less' | 'started' | 'stopped' | 'added' | 'removed';
+/** The kinds of change Schedules counts, at the top bar's time of day. CIV-3175 mock-up: `improved` and `reduced`. */
+type SummaryKey = 'more' | 'less' | 'improved' | 'reduced' | 'added' | 'removed';
 
-/** CIV-3175: which candidate wording the "service started or stopped" kind shows; ?mockServiceKind=1|2|3, development only. */
-function serviceKindMock(): ServiceKindMock | null {
+/** CIV-3175: the improved / reduced grouping and its candidate row wording; ?mockRegroup=1|2|3, development only. */
+function regroupMock(): RegroupMock | null {
   if (!import.meta.env.DEV || typeof window === 'undefined') return null;
-  const v = readUrlParam(window.location.search, DEV_URL.mockServiceKind);
-  return v ? (Number(v) as ServiceKindMock) : null;
+  const v = readUrlParam(window.location.search, DEV_URL.mockRegroup);
+  return v ? (Number(v) as RegroupMock) : null;
+}
+
+/** A route's change at the time of day: more or less often, or service starting or stopping then (no figure on one side). */
+function regroupChange(c: StudioRouteChange, period: PeriodKey): RegroupChange | null {
+  if (!c.before || !c.after) return null;
+  const k = periodChange(c.before, c.after, period);
+  if (k === 'more') return c.before.headway[period] == null ? 'started' : 'more';
+  if (k === 'less') return c.after.headway[period] == null ? 'stopped' : 'less';
+  return null;
 }
 
 /**
  * Each changed route under its kind at the time of day: added, removed, or running more or less often then. CIV-3175 mock-up:
- * a route with no figure at the time of day on one side (TTC 985 at midday on Oct 21) goes under started or stopped.
+ * improved (more often, or service added then) and reduced (less often, or service removed then).
  */
-function summaryGroups(file: StudioBeforeAfterFile, period: PeriodKey, splitService: boolean): Record<SummaryKey, StudioRouteChange[]> {
-  const out: Record<SummaryKey, StudioRouteChange[]> = { more: [], less: [], started: [], stopped: [], added: [], removed: [] };
+function summaryGroups(file: StudioBeforeAfterFile, period: PeriodKey, regroup: boolean): Record<SummaryKey, StudioRouteChange[]> {
+  const out: Record<SummaryKey, StudioRouteChange[]> = { more: [], less: [], improved: [], reduced: [], added: [], removed: [] };
   for (const c of file.changes) {
     if (!c.before) out.added.push(c);
     else if (!c.after) out.removed.push(c);
     else {
-      const k = periodChange(c.before, c.after, period);
-      if (splitService && k === 'more' && c.before.headway[period] == null) out.started.push(c);
-      else if (splitService && k === 'less' && c.after.headway[period] == null) out.stopped.push(c);
-      else if (k === 'more' || k === 'less') out[k].push(c);
+      const k = regroupChange(c, period);
+      if (!k) continue;
+      if (regroup) out[k === 'more' || k === 'started' ? 'improved' : 'reduced'].push(c);
+      else out[k === 'more' || k === 'started' ? 'more' : 'less'].push(c);
     }
   }
   return out;
 }
 
 /** One list row: both dates' figures at the time of day, the change's dot by the newer one (as the grouped list's rows). */
-function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: PeriodKey) {
+function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: PeriodKey, regroup: RegroupMock | null = null) {
   const [before, after] = (['before', 'after'] as const).map(side => periodCell(c[side], period));
   const change = rowChange(file, c, { key: period });
-  return { key: c.route, route: routeTitle(c), value: <RouteListColumns cells={[before, { ...after, dot: change ? CHANGE_COLOR[change] : undefined }]} /> };
+  // CIV-3175 mock-up: the row names its change at the time of day ("Midday service added").
+  const k = regroup ? regroupChange(c, period) : null;
+  return { key: c.route, route: routeTitle(c), subLabel: k ? REGROUP_ROW_MOCK_TEXT[regroup!](k, PERIOD_LABELS[period]) : undefined, value: <RouteListColumns cells={[before, { ...after, dot: change ? CHANGE_COLOR[change] : undefined }]} /> };
 }
 
 /**
@@ -166,23 +177,22 @@ function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: Pe
  */
 function SummaryChanges({ file, period, onPick }: { file: StudioBeforeAfterFile; period: PeriodKey; onPick: (r: string) => void }) {
   const [open, setOpen] = useState<SummaryKey | null>(null);
-  const mock = serviceKindMock();
+  const mock = regroupMock();
   const groups = useMemo(() => summaryGroups(file, period, mock != null), [file, period, mock]);
   const R = STUDIO_REDESIGN_TEXT;
-  const S = SERVICE_KIND_MOCK_TEXT[mock ?? 1];
-  const name = (k: SummaryKey, n: number) => (k === 'started' || k === 'stopped' ? S[k](n, PERIOD_LABELS[period]) : R.summary[k](n));
-  // The started and stopped parts: the more and less often colours, paler, so they read as their own kind.
-  const colour: Record<SummaryKey, string> = { more: CHANGE_COLOR.more, less: CHANGE_COLOR.less, started: `color-mix(in srgb, ${CHANGE_COLOR.more} 45%, transparent)`, stopped: `color-mix(in srgb, ${CHANGE_COLOR.less} 45%, transparent)`, added: 'var(--accent)', removed: CHANGE_COLOR.none };
+  const name = (k: SummaryKey, n: number) => (k === 'improved' || k === 'reduced' ? REGROUP_GROUP_TEXT[k](n) : R.summary[k](n));
+  // Improved and reduced take the more and less often colours.
+  const colour: Record<SummaryKey, string> = { more: CHANGE_COLOR.more, less: CHANGE_COLOR.less, improved: CHANGE_COLOR.more, reduced: CHANGE_COLOR.less, added: 'var(--accent)', removed: CHANGE_COLOR.none };
   if (open) {
     return (
       <section aria-label={name(open, groups[open].length)} className="flex min-h-0 flex-1 flex-col">
         <div className="px-4 pt-1"><SidebarCardHeader back={{ to: R.allChanges, onClick: () => setOpen(null) }} title={name(open, groups[open].length)} /></div>
         <RouteListHeader label={PERIOD_LABELS[period]} columns={[dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)]} />
-        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(c => periodRow(file, c, period))} /></PanelBody>
+        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(c => periodRow(file, c, period, mock))} /></PanelBody>
       </section>
     );
   }
-  const keys = (['more', 'less', 'started', 'stopped', 'added', 'removed'] as const).filter(k => groups[k].length > 0);
+  const keys = (['more', 'less', 'improved', 'reduced', 'added', 'removed'] as const).filter(k => groups[k].length > 0);
   return (
     <div className="px-4 pb-3">
       <SplitBar label={R.summaryLabel} onPick={k => setOpen(k as SummaryKey)} segments={keys.map(k => ({
