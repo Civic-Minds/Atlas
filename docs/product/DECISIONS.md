@@ -293,6 +293,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How Live reads
 
+- **When the recorder misses a minute, Live keeps the last positions as "Delayed" for up to 2 minutes**
+  - What: an agency's positions read "Live" while they are within 2 of its paces (CIV-2084), "Delayed" (the last positions stay on the map) until they are 4 of its paces old (2 minutes at the TTC's 30 s), then "Unavailable". Per agency, each at its own pace. The limits are LIVE_STALE_PACES (2) and LIVE_UNAVAILABLE_PACES (4) in shared/rules/live.ts; before this, "Unavailable" came after 2 paces.
+  - Why: Ryan: "1" to keeping the last positions as "Delayed" for up to 2 minutes; in the test it showed "Unavailable" 8% of the time instead of 28%. "The issue is one agency could be delayed and another one not right" (so per agency).
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3223, #1959)
 - **A Live destination row reads vehicles, then live, then schedule**
   - What: each destination row with live vehicles is three lines: the destination with "3 vehicles" right-aligned (no dot); "live 10–13 min" in bold with the coloured dot; "schedule 10 min" in normal weight. Both figures carry their unit ("live 40 sec" under a minute). It replaces "every 10 min · gaps 10–13 min", on the map's Live card and in Studio alike. The dot takes the frequency-tier colour of the typical (median) live gap, in the map's colours.
   - Why: Ryan: "Why does it say both of these"; then "1 because sometimes it might not be in minutes right but maybe like 2 where they're on separate lines?"; then "1" to bolding the live line with the dot on it; on the dot's colour, option 3 (the median live gap): "Feel like using a colour for a single gap isn't ideal".
@@ -435,6 +439,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-28 — Live keeps an agency's last positions as "Delayed" for up to 2 minutes before "Unavailable" (CIV-3223, #1959)
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3223: when Live's recorder misses a minute, should the Live map keep showing the last bus positions, marked 'Delayed'?" He asked "Like do you mean the data is delayed or the bus is delayed?" (the data: the status pill's Live / Delayed / Unavailable), "Should we try something like colouring the text orange and having a thing when you hover over it?", "TO be clear are we talking on a route card or on a pill on the bottom of the screen?" (the map's status pill), and "The issue is one agency could be delayed and another one not right" (the rule is per agency). Final options: 1 keep showing the last positions as "Delayed" for up to 2 minutes, then "Unavailable", and file the orange text and hover wording separately (Recommended); 2 the same without the separate item; 3 keep today's rule, "Unavailable" after 1 minute. He picked "1".
+- The rule: "Live" within 2 paces (unchanged, CIV-2084), "Delayed" to 4 paces, "Unavailable" after; per agency at its own pace. Before, the reader gave no answer past 2 paces, so the pill went straight from "Live" to "Unavailable" when the recorder missed a minute.
+- Counts: two watches, 13 minutes on 2026-11-28 (TTC): "Unavailable" about 220 s of 780 s (28%) under the old rule, about 60 s (8%) under this one. The recorder fix (part 1, deployed the same day) makes either rare.
+- Separate item: orange "Delayed" text and the hover wording.
 
 ### 2026-11-28 — Studio Live's late key moves to a "Late" row in Measurements; no bottom pill (CIV-3171)
 Ryan, 2026-11-28. First, on Studio's Measurements panel: "Just to be clear I meant put the 5+ minutes here in a Bunching thing". On the review page _review/civ-3171 ("Where should Studio Live explain 'Late · 5+ min'?"; 1 a Late row in Measurements and no bottom pill (Recommended), 2 the row and keep the pill, 3 keep today's pill only) he picked "1", adding "Just "Late" no Late 5+ mins I think".

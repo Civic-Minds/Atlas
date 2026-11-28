@@ -10,7 +10,7 @@ import { delayMinFromDelaySec } from '../shared/liveVehicleDelay.js';
 import { joinLiveFeed, type LiveRecord, type LiveStopTime } from '../shared/liveJoin.js';
 import { delayStatus } from '../shared/liveDelayStatus.js';
 import { MovementSpeeds } from './movementSpeed.js';
-import { LIVE_POLL_SEC, LIVE_POSITIONS_ONLY_SLUGS, LIVE_STALE_PACES, livePaceSec } from '../shared/rules/live.js';
+import { LIVE_POLL_SEC, LIVE_POSITIONS_ONLY_SLUGS, LIVE_UNAVAILABLE_PACES, livePaceSec } from '../shared/rules/live.js';
 import { RECORDER_SLUGS } from '../shared/liveArchiveFeeds.js';
 import { latestSnapshot } from '../shared/liveSource.js';
 import { nowSource } from '../scripts/mcp/liveNowData.js';
@@ -271,14 +271,18 @@ export function vehiclesFromRecords(
   return vehicles;
 }
 
-/** Live's answer from the recorder's newest snapshot (CIV-2073), or null when there is none within twice the pace. */
+/**
+ * Live's answer from the recorder's newest snapshot (CIV-2073), or null when there is none within LIVE_UNAVAILABLE_PACES
+ * of the agency's pace. CIV-3223 (Ryan, 2026-11-28): an older snapshot is still served, so the map keeps the last
+ * positions and its pill reads "Delayed" (their age past LIVE_STALE_PACES, shared/liveStatus.ts) until then.
+ */
 export async function fromRecorder(agency: string): Promise<Response | null> {
   const store = nowSource()?.store;
   if (!store) return null;
   const now = Date.now() / 1000;
   const pace = livePaceSec(agency);
   const snap = await latestSnapshot(store, agency, now, pace);
-  if (!snap || now - snap.capturedAt > LIVE_STALE_PACES * pace) return null;
+  if (!snap || now - snap.capturedAt > LIVE_UNAVAILABLE_PACES * pace) return null;
   const archive = LIVE_POLLING_ROUTES.some(r => r.slug === agency) ? null : liveMapArchiveFeed(agency);
   // The agency's route file: the archive's route names, and the ids each Live route has now (#1696).
   const [places, archiveRoutes, schedule] = await Promise.all([stopPlaces(agency), routeNames(agency), scheduleTrips(agency)]);

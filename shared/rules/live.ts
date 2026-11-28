@@ -210,6 +210,12 @@ export const GARAGE_RADIUS_M = 100;
 export const GARAGE_STANDING_SPEED_MS = 1;
 /** Positions older than this many paces read as late (CIV-2084, Ryan: "within 2× the agency's pace"). */
 export const LIVE_STALE_PACES = 2;
+/**
+ * CIV-3223 (Ryan, 2026-11-28, "1"): when the recorder misses a minute, Live keeps showing an agency's last positions,
+ * marked "Delayed", until they are this many of its paces old (2 minutes at the TTC's 30 s), then "Unavailable". Per
+ * agency: each agency's own pace. Never more than the reader looks back (LATEST_STEPS_BACK, shared/liveSource.ts).
+ */
+export const LIVE_UNAVAILABLE_PACES = 4;
 
 // ---- Archive ----
 
