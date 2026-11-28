@@ -17,7 +17,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { IMMUTABLE_CACHE_CONTROL, r2Get, r2PutFile } from '../../pipeline/r2';
+import { IMMUTABLE_CACHE_CONTROL, getR2Client, privateLiveBucketName, r2Get, r2PutFile } from '../../pipeline/r2';
+import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { STUDIO_FILES_PREFIX, isStudioFileName } from '../../shared/studioFiles';
 import { runWithConcurrency } from '../../pipeline/utils';
 import { splitPaths } from '../../shared/mcpSplitStore';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
@@ -41,6 +43,27 @@ const catalog = (JSON.parse(readFileSync(resolve('public/data/catalog-public.jso
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(routes, { recursive: true });
+
+// 0. CIV-3236 (#1964): Studio's buses-needed and schedule-change files, from where Studio reads them (the private bucket's
+// studio/files/), for each one this run didn't build. The daily refresh builds none, so its releases had no comparison
+// or buses-needed file while Studio showed them. A file this run built (tmp/studio) wins: it is uploaded there too.
+if (process.env.MCP_LIVE_BUCKET) {
+  const bucket = privateLiveBucketName(), s3 = getR2Client(), dir = resolve('tmp/studio');
+  mkdirSync(dir, { recursive: true });
+  let fetched = 0, token: string | undefined;
+  do {
+    const page = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: STUDIO_FILES_PREFIX, ContinuationToken: token }));
+    for (const o of page.Contents ?? []) {
+      const name = o.Key!.slice(STUDIO_FILES_PREFIX.length);
+      if (!isStudioFileName(name) || existsSync(join(dir, name))) continue;
+      const body = await (await s3.send(new GetObjectCommand({ Bucket: bucket, Key: o.Key! }))).Body!.transformToString();
+      JSON.parse(body); // never pass on a broken file
+      writeFileSync(join(dir, name), body); fetched++;
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  console.log(`Studio files: ${fetched} from the private bucket.`);
+} else console.log('Studio files: MCP_LIVE_BUCKET not set, so only those this run built (tmp/studio).');
 
 // 1. Route files, one flat folder of <slug>.json (the layout the disk store reads with ATLAS_MCP_DATA_DIR).
 const missing: string[] = [];
