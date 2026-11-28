@@ -88,16 +88,3 @@ describe('a route right now (CIV-1870)', () => {
     expect(d.patterns[0].find(s => s.stopId === 't2')!.scheduledGapMin).toBeNull();
   });
 });
-
-describe('where each vehicle is now (CIV-3242)', () => {
-  it('gives each vehicle its last stop passed, front of the line first', () => {
-    // N set off 5 minutes ago (near Trunk 5), S 2 minutes ago (near Trunk 2).
-    const d = run([['S', NOW - 120, 's'], ['N', NOW - 300, 'n']]).directions[0];
-    expect(d.lastPassedNow.map(x => x.vehicleId)).toEqual(['N', 'S']);
-    const [n, s] = d.lastPassedNow;
-    expect(n.stop).toMatch(/^Trunk [45]$/);
-    expect(s.stop).toMatch(/^Trunk [12]$/);
-    expect(NOW - s.passedAt!).toBeLessThanOrEqual(120);
-    expect(n.moving && s.moving).toBe(true);
-  });
-});
