@@ -1,0 +1,19 @@
+{
+  "slug": "ozark",
+  "officialName": "Ozark Regional Transit",
+  "websiteUrl": "https://www.ozark.org/",
+  "dataLicense": {
+    "url": "https://www.ozark.org/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "Arkansas",
+  "center": [
+    36.2286,
+    -94.1702
+  ],
+  "feedUrl": "https://passio3.com/ozark/passioTransit/gtfs/google_transit.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4470/latest.zip",
+  "timezone": "America/Chicago"
+}
