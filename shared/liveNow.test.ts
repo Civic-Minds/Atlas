@@ -101,3 +101,13 @@ describe('where each vehicle is now (CIV-3242)', () => {
     expect(n.moving && s.moving).toBe(true);
   });
 });
+
+describe('each stretch lists its own stops (#1970, CIV-3263)', () => {
+  it('names every stop in a stretch in order, including a branch the longest pattern lacks', () => {
+    const d = run([['A', NOW - 1760, 'n']]).directions[0];
+    expect(d.gappedNow[0].stopNames).toEqual(['Trunk 1', 'Trunk 2', 'Trunk 3', 'Trunk 4', 'Trunk 5', 'North 1', 'North 2', 'North 3']);
+    expect(d.gappedNow[0].stops).toBe(d.gappedNow[0].stopNames.length);
+    // The south branch isn't on the first (north) pattern, which route_now's stopsInOrder lists.
+    expect(d.noneSeen[0].stopNames).toEqual(['South 1', 'South 2', 'South 3']);
+  });
+});

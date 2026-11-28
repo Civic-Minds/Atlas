@@ -42,6 +42,8 @@ export interface NowStretch {
   fromStop: string;
   toStop: string;
   stops: number;
+  /** #1970 (CIV-3263): every stop in the stretch, in order, as named along the pattern it came from (a branch or short turn can differ from the longest pattern). */
+  stopNames: string[];
   /** Bunched: the shortest gap between the last two vehicles. Gapped: the longest wait so far. Minutes. */
   minutes: number;
   /** Bunched: how long ago the later vehicle passed. */
@@ -73,7 +75,7 @@ export interface NowDirectionFigures {
    * ran there, or vehicles ran elsewhere (a diversion the stop list doesn't show). Not called gapped, since Atlas can't
    * tell which.
    */
-  noneSeen: Array<{ fromStop: string; toStop: string; stops: number; scheduledGapMin: number | null }>;
+  noneSeen: Array<{ fromStop: string; toStop: string; stops: number; stopNames: string[]; scheduledGapMin: number | null }>;
   /** The stop where riders have waited longest since the last vehicle seen there, against its scheduled gap. */
   longestWait: { stop: string; minutes: number; scheduledGapMin: number | null } | null;
   /** Every gap at every stop in the half hour, against each stop's scheduled gap. */
@@ -243,7 +245,7 @@ export function routeNow(input: {
       }
       return out;
     };
-    const ends = (run: NowStop[]) => ({ fromStop: run[0].name, toStop: run[run.length - 1].name, stops: run.length });
+    const ends = (run: NowStop[]) => ({ fromStop: run[0].name, toStop: run[run.length - 1].name, stops: run.length, stopNames: run.map(s => s.name) });
     const bunchedNow = stretches(x => x.bunchedMin != null, (run, xs) => {
       const k = xs.reduce((m, x) => (x.bunchedMin! < m.bunchedMin! ? x : m));
       return { ...ends(run), minutes: k.bunchedMin!, minAgo: Math.min(...xs.map(x => x.minAgo!)), scheduledGapMin: k.scheduledGapMin };
@@ -253,7 +255,7 @@ export function routeNow(input: {
       return { ...ends(run), minutes: k.waitMin, scheduledGapMin: k.scheduledGapMin };
     });
     const noneSeen = stretches(x => x.atLeast, (run, xs) => ({ ...ends(run), minutes: NOW_WINDOW_MIN, scheduledGapMin: xs[0].scheduledGapMin }))
-      .map(({ fromStop, toStop, stops, scheduledGapMin }) => ({ fromStop, toStop, stops, scheduledGapMin }));
+      .map(({ fromStop, toStop, stops, stopNames, scheduledGapMin }) => ({ fromStop, toStop, stops, stopNames, scheduledGapMin }));
     const longest = [...now].filter(e => !e[1].atLeast).reduce<[string, StopNow] | null>((m, e) => (!m || e[1].waitMin > m[1].waitMin ? e : m), null);
     const cnt = counts.get(dir.directionId)!;
     return {
