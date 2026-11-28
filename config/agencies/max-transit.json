@@ -16,9 +16,9 @@
   "feedUrl": "https://maxtransit.org/wp-content/uploads/2026/11/Nov-2026.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2263/latest.zip",
   "region": "Alabama",
-  "lastFeedExpiry": "20250531",
-  "lastFeedVersion": "20240531",
-  "lastRefreshedAt": "2026-11-02",
+  "lastFeedExpiry": "20270729",
+  "lastFeedVersion": "20261106",
+  "lastRefreshedAt": "2026-11-28",
   "cities": [
     "Birmingham, Alabama",
     "Hoover, Alabama"
@@ -30,34 +30,35 @@
   "timezone": "America/Chicago",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://maxtransit.org/wp-content/uploads/2026/11/Nov-2026.zip",
-  "lastPeekedExpiry": "20350201",
+  "lastPeekedExpiry": "20270729",
   "feedQuality": {
-    "status": "degraded",
-    "score": 65,
-    "reasons": [
-      "The schedule dates in this feed have passed."
-    ],
+    "status": "healthy",
+    "score": 100,
+    "reasons": [],
     "metrics": {
       "validationErrors": 0,
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 113,
-      "feedExpiry": "20250531",
-      "routeCount": 18,
+      "featureCount": 62,
+      "feedExpiry": "20270729",
+      "routeCount": 14,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-02",
-    "scoredAt": "2026-11-28"
+    "checkedAt": "2026-11-28"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "e82d846cfea2d2eb",
-  "feedObtainedAt": "20240531",
-  "refusedFeedSha256": "c14be109d9258c1cfdc072ef5215a5e8ac01485f2a54caaf59bdb33a88a34896"
+  "lastServiceWeek": "fe1908d9d7ad473c",
+  "feedObtainedAt": "20261128",
+  "lastRawArchiveKey": "20270729-6ad804bf28ace760",
+  "lastFeedContentKey": "bdcdf81f9dd372d5",
+  "lastFeedStart": "20261109",
+  "lastTimetableKey": "d6ddcc42b2865f07",
+  "timetableChangedAt": "20261128"
 }
