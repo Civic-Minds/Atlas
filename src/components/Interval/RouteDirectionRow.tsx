@@ -51,6 +51,8 @@ interface Props {
   subLabelTrailing?: string;
   /** The sub-label's weight: bold by default; 'medium' (the summary weight) for a stop name and distance (CIV-923). */
   subLabelWeight?: 'bold' | 'medium';
+  /** The sub-label straight under the route name, not under the whole row, so a value on two lines never pushes it down (CIV-3175 mock). */
+  subLabelUnderName?: boolean;
   live?: boolean;
   // Limited service
   limited?: boolean;
@@ -96,7 +98,7 @@ export function keyboardFocusHover(onHoverStart?: () => void, onHoverEnd?: () =>
 /** Longer than this, a value counts as long: a plain value or range ("every 60–120 min", 16) stays beside the name. */
 export const LONG_VALUE_CHARS = 16;
 
-export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, wrapLongValue = false, headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
+export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, wrapLongValue = false, headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', subLabelUnderName = false, labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
   const interactive = !!(onHoverStart && onHoverEnd);
   const clickable = !!onClick;
   const faded = dimmed || branchDimmed;
@@ -157,6 +159,7 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
           {...{ [FLAG_LABEL_PART]: '' }}
         >
           {routeName ? <><RouteRowName shortName={routeName.shortName} name={routeName.name} />{routeNameNote && <span className={`${LIST_ROW_DIM} ml-1.5`}>{routeNameNote}</span>}</> : singleLine ? label : keepLastWord(label)}
+          {subLabel && subLabelUnderName && <span className={`${subLabelWeight === 'medium' ? 'font-medium' : 'font-bold'} text-[var(--text-dim)] block mt-0.5`}>{subLabel}</span>}
         </span>
         {labelEnd && <span className="ml-auto shrink-0 whitespace-nowrap font-black text-[var(--text-primary)]">{labelEnd}</span>}
         {/* A row whose value sits on lines of its own keeps its chevron on the first line, after the vehicles ("3 vehicles ›"),
@@ -178,7 +181,7 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
         {valueNote && <span className={`${CARD_NOTICE} leading-snug ${hasValueCell || valueBelow ? 'basis-full text-right' : 'ml-auto whitespace-nowrap'}`} data-testid="row-value-note">{valueNote}</span>}
         {chevron && !valueBelow && <ChevronRight aria-hidden="true" data-testid="row-chevron" className="w-3 h-3 text-[var(--text-dim)] shrink-0" />}
       </div>
-      {subLabel && (subLabelTrailing ? (
+      {subLabel && !subLabelUnderName && (subLabelTrailing ? (
         <span className={`text-xs ${subLabelWeight === 'medium' ? 'font-medium' : 'font-bold'} text-[var(--text-dim)] flex min-w-0 mt-0.5`}>
           <span className="truncate min-w-0">{subLabel}</span>
           <span className="shrink-0 whitespace-pre">{subLabelTrailing}</span>

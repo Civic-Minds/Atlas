@@ -67,7 +67,7 @@ export type LiveSort = typeof LIVE_SORT_IDS[number];
 /** Development-only switches for review mock-ups; never written into a link. */
 export const DEV_URL = {
   /** CIV-3175: Schedules grouped improved / reduced, each row naming its change; which candidate row wording, until Ryan picks. */
-  mockRegroup: oneOf('mockRegroup', ['1', '2', '3'] as const, null),
+  mockRegroup: oneOf('mockRegroup', ['1', '2'] as const, null),
 };
 
 /** The map (Frequency and Frequent Service; it stays mounted under every other view). */

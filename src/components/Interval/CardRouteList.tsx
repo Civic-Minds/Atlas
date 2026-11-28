@@ -16,6 +16,8 @@ export interface CardRouteListRow {
   limited?: boolean;
   limitedLabel?: string;
   subLabel?: string;
+  /** The sub-label under the route name rather than under the row (RouteDirectionRow). */
+  subLabelUnderName?: boolean;
   live?: boolean;
   /** A short note after the frequency (History: the change from the previous snapshot, "+10"), with its colour. */
   headwaySuffix?: string;
@@ -53,6 +55,7 @@ export default function CardRouteList({ rows, onSelect, dimmed = false }: {
             limited={row.limited}
             limitedLabel={row.limitedLabel}
             subLabel={row.subLabel}
+            subLabelUnderName={row.subLabelUnderName}
             live={row.live}
             headwaySuffix={row.headwaySuffix}
             headwaySuffixTone={row.headwaySuffixTone}

@@ -130,7 +130,7 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
 /** The kinds of change Schedules counts, at the top bar's time of day. CIV-3175 mock-up: `improved` and `reduced`. */
 type SummaryKey = 'more' | 'less' | 'improved' | 'reduced' | 'added' | 'removed';
 
-/** CIV-3175: the improved / reduced grouping and its candidate row wording; ?mockRegroup=1|2|3, development only. */
+/** CIV-3175: the improved / reduced grouping and its candidate row wording; ?mockRegroup=1|2, development only. */
 function regroupMock(): RegroupMock | null {
   if (!import.meta.env.DEV || typeof window === 'undefined') return null;
   const v = readUrlParam(window.location.search, DEV_URL.mockRegroup);
@@ -171,7 +171,7 @@ function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: Pe
   const change = rowChange(file, c, { key: period });
   // CIV-3175 mock-up: the row names its change at the time of day ("Midday service added").
   const k = regroup ? regroupChange(c, period) : null;
-  return { key: c.route, route: routeTitle(c), subLabel: k ? REGROUP_ROW_MOCK_TEXT[regroup!](k, PERIOD_LABELS[period]) : undefined, value: <RouteListColumns cells={[before, { ...after, dot: change ? CHANGE_COLOR[change] : undefined }]} /> };
+  return { key: c.route, route: routeTitle(c), subLabel: k ? REGROUP_ROW_MOCK_TEXT[regroup!](k, PERIOD_LABELS[period]) : undefined, subLabelUnderName: true, value: <RouteListColumns cells={[before, { ...after, dot: change ? CHANGE_COLOR[change] : undefined }]} /> };
 }
 
 /**
