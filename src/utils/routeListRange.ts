@@ -5,6 +5,7 @@ import { headwayRangeShown } from './headwayText';
 import { periodShapeGap } from '../../shared/headwayText';
 import { routeCardDirectionOrder } from './routeCardRoute';
 import { rowOwnTripsEven } from './rowTrips';
+import { tierOfHeadway } from './colors';
 
 /** The lowest and highest numbers the route card shows for a period. */
 export interface RouteCardRange {
@@ -17,6 +18,8 @@ export interface RouteCardRange {
    * with one 32 min gap"; "every 9 min from 7:12 AM"). Undefined when the row reads its plain number.
    */
   words?: string;
+  /** #1946: the direction of the high number's words reads it plainly too, so the list reads the number alone, never edge words (the card's or the filter's). */
+  plain?: true;
   /** Whether the list reads low–high as a range (headwayRangeShown, or wider where the slow line has its own number: CIV-2909). */
   range: boolean;
   /** CIV-2909: the range is wider than RANGE_MAX_RATIO, shown because its slow line passes rule D; renderers show it as is. */
@@ -71,13 +74,20 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
     const shown: number[] = [];
     let color = 0;
     // `full`: the row's own number for the period (its colour), where `h` can be the spacing its words name (#1825).
-    const worded: Array<{ h: number; full: number; words: string; gap?: number }> = [];
+    const worded: Array<{ g: number; h: number; full: number; words: string; gap?: number }> = [];
     // CIV-2909: each row number with whether its row's own trips pass rule D (3 or more, evenly spaced).
     const ownNumbers: Array<{ h: number; own: boolean }> = [];
-    for (const group of model.groups) {
+    // #1946: per direction (card group), the best number its Shared stretch or a row reads plainly ("every 10 min", no words).
+    const plainBest: Array<number | null> = [];
+    for (const [gi, group] of model.groups.entries()) {
+      let best: number | null = null;
+      const plainSeen = (h: number) => { best = best == null ? h : Math.min(best, h); };
       // #1825: a Shared stretch line that stops or starts partway reads its in-service spacing, as the card words it (VIA 24 Saturday
       // evening: "every 18 min until 9:45 PM", not its full-window 75).
-      if (typeof group.shared?.headway === 'number') shown.push(group.shared.edgeEvery ?? group.shared.headway);
+      if (typeof group.shared?.headway === 'number') {
+        shown.push(group.shared.edgeEvery ?? group.shared.headway);
+        if (group.shared.edgeEvery == null) plainSeen(group.shared.headway);
+      }
       for (const row of group.rows) {
         const shownRow = row.display(null);
         const v = shownRow.value;
@@ -86,18 +96,23 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
         // #1684: a row whose words name a time reads their number ("every 16 min from 6:39 AM" is 16), not the period's
         // typical gap under them (MBTA 65 weekday AM peak: the list read "every 8–14" beside that row). #1771: where the
         // list can't show the words and they name a change partway ("every 4 min until 9:17 AM, then every 6 min"), the
-        // number alone is the slower of the two, as a list row is the route's slowest showing, not the first part's (STM 1
-        // weekday midday read "every 4" for a period that runs every 6 from 9:17 AM).
-        const h = v.edgeText != null && v.shownHeadway != null ? (bare && v.shownThen != null ? Math.max(v.shownHeadway, v.shownThen) : v.shownHeadway) : v.headway;
+        // number alone is the slower part's only where that part lasts long enough to change the map's grade, that is where
+        // the row's map colour (its filter value, read with the map's tier tolerance) falls in another tier than the
+        // first part's; otherwise the faster number (#1945, CIV-3194, Ryan 2026-11-28, "1"; supersedes #1771's "always the
+        // slower"). TTC 504 weekday evening: "every 8 min until 10:11 PM, then every 12 min" is coloured 10, so it reads 8.
+        const slowSetsGrade = v.shownThen != null && v.shownHeadway != null && tierOfHeadway(v.colorHeadway ?? v.headway) !== tierOfHeadway(v.shownHeadway);
+        const h = v.edgeText != null && v.shownHeadway != null ? (bare && slowSetsGrade ? Math.max(v.shownHeadway, v.shownThen!) : v.shownHeadway) : v.headway;
         shown.push(h);
         ownNumbers.push({ h, own: shownRow.pieceNumber === true || rowOwnTripsEven(row.feature, period) });
         color = Math.max(color, h, v.colorHeadway ?? 0);
         const range = v.trunkHeadway != null && headwayRangeShown(v.trunkHeadway, h);
         if (range) shown.push(v.trunkHeadway!);
-        else if (v.headwayLabel) worded.push({ h, full: v.headway, words: v.headwayLabel, ...(periodShapeGap(v.headwayLabel) != null ? { gap: periodShapeGap(v.headwayLabel)! } : {}) });
+        else if (!v.headwayLabel) plainSeen(h);
+        else worded.push({ g: gi, h, full: v.headway, words: v.headwayLabel, ...(periodShapeGap(v.headwayLabel) != null ? { gap: periodShapeGap(v.headwayLabel)! } : {}) });
       }
+      plainBest[gi] = best;
     }
-    return { shown, color, worded, ownNumbers };
+    return { shown, color, worded, ownNumbers, plainBest };
   };
   const worded = read(false);
   if (!worded.shown.length) return undefined;
@@ -110,7 +125,15 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
   // #1825: a list that shows a range drops the words (routeListDisplay), so it reads the bare numbers (#1771), never the first part of
   // a row that changes partway. CTA 53 Saturday late read "every 7–18" beside "every 7 min until 11:33 PM, then every 31 min".
   const rangeShown = listRangeShown(worded);
-  const words = said.size === 1 && !rangeShown.range ? [...said][0] : undefined;
+  // #1946 (TTC 927 weekday midday): words naming a time ("every 10 min from 2:29 PM", a branch that starts that afternoon)
+  // say when service runs at the number. Where the same direction's Shared stretch or another of its rows already reads
+  // that number or better plainly, the direction runs at it all period and the list reads the number. A direction whose
+  // only reading names the time keeps it (Halifax 1 late: one direction ends at 12:42 AM). Words naming a later change
+  // ("…, then every 30 min") and gap words (#1856) stay.
+  const timed = (w: string) => /\b(from|until)\b/.test(w) && !/\bthen\b/.test(w);
+  const covered = atHigh.length > 0 && atHigh.every(w => timed(w.words) && worded.plainBest[w.g] != null && worded.plainBest[w.g]! <= w.h);
+  const plainOverWords = said.size === 1 && !rangeShown.range && covered;
+  const words = said.size === 1 && !rangeShown.range && !plainOverWords ? [...said][0] : undefined;
   const bare = words ? worded : read(true);
   const { shown, color } = bare;
   const high = Math.max(...shown);
@@ -118,7 +141,7 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
   // A row "every 26 min, with one 45 min gap" is the range's slow end by its own number (45), though the list reads its 26.
   const gaps = shownRange.range ? bare.worded.filter(w => w.full === high && w.gap != null).map(w => w.gap!) : [];
   return {
-    low: Math.min(...shown), high, color: Math.max(color, high), ...(words ? { words } : {}), range: shownRange.range,
+    low: Math.min(...shown), high, color: Math.max(color, high), ...(words ? { words } : {}), ...(plainOverWords ? { plain: true as const } : {}), range: shownRange.range,
     ...(shownRange.wide ? { wide: true as const } : {}), ...(gaps.length ? { gap: Math.max(...gaps) } : {}),
   };
 }

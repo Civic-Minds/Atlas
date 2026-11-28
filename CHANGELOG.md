@@ -14,6 +14,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio lists each direction's stops in order when it says where a route is bunched or has a long gap right now**: an assistant can tell whether your stop is inside the stretch, instead of guessing
 - **Atlas Studio answers what changed in a schedule wherever Studio's Schedules page has the comparison**: it said the TTC had none, because the daily data update built Atlas Studio's answers without Studio's files
 - **Live's stop card shows a range when arrivals are bunched, "Coming every 11–20 min right now"**: it averaged arrivals at 2, 3 and 23 min into "every 11 min", hiding the 20 min wait
+- **A route list reads the faster number when a route slows only briefly late in a period**: TTC 504 weekday evening read "every 12 min" though the map colours it 10; the slower number now shows only where the slow part lasts long enough to change the map's colour
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day
 - **Atlas Studio can say how many of an agency's vehicles are out right now**: the same "In service now" and "Not on a trip" counts Studio Fleet shows, where it could only answer one route at a time
@@ -31,6 +32,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's nearby routes say how far each route's closest stop is**: a station's stops spread a few hundred metres, so "within 300 m" of Waterfront reached Granville Station, and assistants called it next door
 - **Atlas Studio's route history no longer explains away a figure that disagrees with today's**: it said a long late-night figure came from Atlas's edge rule, which was wrong for the TTC 504; it now gives both figures and says they disagree
 - **Atlas Studio flags routes it lists as every N min or better whose own route list says otherwise**: the TTC 87 on Sunday evenings counted as every 10 while its list said Irregular, with nothing to say the two disagree
+- **A route list reads "every 10 min" where the route runs every 10 all period**: TTC 927 midday read "every 10 min from 2:29 PM" from a branch that starts that afternoon, and the MCP's assistant then said the route wasn't frequent for most of midday
 - **Studio Live explains its late colours in Measurements, under a "Late" row beside Bunching**: the bottom "Late · 5+ min" pill is gone, and the row says the agency's own limit where it has one
 - **Atlas Studio's agency rankings no longer call the TTC or TransLink "buses only"**: agencies that also run some rail say "buses and some rail", and the bus, rail and ferry choices are described the way they actually sort agencies
 - **Studio Fleet's vehicles with no trip read "294 not on a trip", with "230 at garages" on the line below**: the count wrapped out of line beside its label

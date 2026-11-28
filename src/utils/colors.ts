@@ -48,6 +48,13 @@ export function headwayToTierColor(h: number | null | undefined, mode: ColorVisi
   return getTierColor('infrequent', mode);
 }
 
+/** The tier a headway falls in (the palette's ceilings: 10, 15, 20, 30, 60, then infrequent). */
+export function tierOfHeadway(h: number | null | undefined): string | null {
+  if (h == null) return null;
+  for (const { max } of getHeadwayTiers()) if (h <= max) return Number.isFinite(max) ? String(max) : 'infrequent';
+  return 'infrequent';
+}
+
 /** The map's vehicle status: Live's one late/early rule (shared/liveDelayStatus.ts), or no data. */
 export function getVehicleStatus(delayMin: number | null): 'no_data' | 'early' | 'late' | 'on_time' {
   if (delayMin === null) return 'no_data';

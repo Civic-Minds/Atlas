@@ -597,7 +597,7 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
       display.edge = filter.edge;
       display.edgeText = filter.edgeText;
     }
-  } else if (!card.words && filter.edge && display.sharedHeadway == null && (card.high === filter.headway || card.high === filter.edge.every)) {
+  } else if (!card.words && !card.plain && filter.edge && display.sharedHeadway == null && (card.high === filter.headway || card.high === filter.edge.every)) {
     // A card built without the edge's stretch fields still reads the filter's edge words (#1292).
     display.edge = filter.edge;
     display.edgeText = filter.edgeText;
