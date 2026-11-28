@@ -1001,7 +1001,11 @@ const STOP_CHOICES_SHOWN = 8;
  * the same rows, the same numbers, so the MCP and the map never disagree). A place that matches several stop names gives
  * the names to pick from instead of figures. Both directions' stops of one name are read together, as one stop card.
  */
-export async function stopFrequency(agency: CatalogAgency, place: string, day: DayType, routeName?: string | null) {
+/**
+ * The stops a rider means by a place (every stop of one name: each side of the street, each platform), as stop_frequency
+ * and stop_now find them; or the names to choose from when the place matches several.
+ */
+export async function matchStopPlace(agency: CatalogAgency, place: string): Promise<{ matched: string; at: McpStop[] } | { matched: null; choices: string[]; more?: number }> {
   const stops = await stopsOf(agency);
   const parts = placeParts(place);
   let seeds = stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
@@ -1011,7 +1015,13 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const exact = names.filter(n => stopMatchText(n) === stopMatchText(place));
   if (names.length > 1 && exact.length !== 1) return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
   const name = names.length === 1 ? names[0] : exact[0];
-  const at = seeds.filter(s => s.name === name);
+  return { matched: name, at: seeds.filter(s => s.name === name) };
+}
+
+export async function stopFrequency(agency: CatalogAgency, place: string, day: DayType, routeName?: string | null) {
+  const m = await matchStopPlace(agency, place);
+  if (m.matched === null) return m;
+  const { matched: name, at } = m;
   const routeNames = await routeIdNames(agency);
   const wanted = routeName ? findRoute([...new Map([...routeNames.values()].map(v => [v.name, { shortName: v.name, name: v.name, longName: v.longName, mode: v.mode }])).values()], routeName)?.name ?? null : null;
   const routeIds = new Set(at.flatMap(s => s.routeIds).filter(id => !wanted || routeNames.get(id)?.name === wanted));
@@ -1051,7 +1061,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
 }
 
 /** Each route id's names and mode (the last day a route appears wins, as the map's days run Weekday, Saturday, Sunday): from the store's ready-made list, else from the rows. */
-async function routeIdNames(agency: CatalogAgency): Promise<Map<string, { name: string; longName: string | null; mode: string }>> {
+export async function routeIdNames(agency: CatalogAgency): Promise<Map<string, { name: string; longName: string | null; mode: string }>> {
   const out = new Map<string, { name: string; longName: string | null; mode: string }>();
   if (store.routeNames) {
     const list = await store.routeNames(agency.slug);
