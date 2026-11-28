@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GtfsData } from '../../types/gtfs';
 import { buildTimetable } from '../timetable';
 import { stopToStopRuns } from '../stopToStop';
-import { departuresFrom, splitTimetable, tripsBetween, shardOf, type Timetable } from '../../shared/timetable';
+import { departuresFrom, mergeTimetables, splitTimetable, tripsBetween, shardOf, type Timetable } from '../../shared/timetable';
 
 // CIV-3205: the hosted MCP's timetable gives the trips stopToStop reads from the schedule itself.
 const all = { monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '1', sunday: '1' };
@@ -69,6 +69,14 @@ describe('timetable (CIV-3205)', () => {
     expect(withWeek.referenceDate).toBe('20240214');
     expect(withWeek.trips.length).toBe(t.trips.length);
     expect(withWeek.days.Saturday).toBe('Saturday');
+  });
+
+  it('keeps which feed each route came from when a supplemental feed is merged in', () => {
+    const extra: Timetable = { ...t, routes: [['rail', 'Red'], ['r', '9']], routeFeeds: undefined };
+    const merged = mergeTimetables(t, extra);
+    expect(merged.routes.map(r => r[0])).toEqual(['r', 'f', 'rail']);
+    expect(merged.routeFeeds).toEqual([0, 0, 1]);
+    expect(splitTimetable(merged).index.routeFeeds).toEqual([0, 0, 1]);
   });
 
   it('splits into shards that hold every visit once', () => {

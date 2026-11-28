@@ -47,6 +47,15 @@ const placeOf = (s: McpStop) => s.parent ?? s.id;
 const named = (stops: McpStop[], query: string) => { const q = stopMatchText(query); return stops.filter(s => stopMatchText(s.name).includes(q)); };
 const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
 
+/** An agency's stops grouped by the feed their routes came from (one group when it has one feed). */
+function byFeed(stops: McpStop[], index: TimetableIndex): McpStop[][] {
+  if (!index.routeFeeds) return [stops];
+  const feedOf = new Map(index.routes.map(([id], i) => [id, index.routeFeeds![i]]));
+  const groups = new Map<number, McpStop[]>();
+  for (const s of stops) { const k = feedOf.get(s.routeIds.find(r => feedOf.has(r)) ?? '') ?? 0; (groups.get(k) ?? groups.set(k, []).get(k)!).push(s); }
+  return [...groups.values()];
+}
+
 export interface TripAgency { slug: string; name: string; label: string; scheduleEnds: string | null }
 
 /**
@@ -68,9 +77,15 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
   let readOn: string | null = null, reads = 0;
   for (const { a, stops, index } of loaded) {
     if (!index) { noTimetable.push(a.label); continue; }
-    let f = named(stops, fromQuery), t = named(stops, toQuery);
-    if (!f.length) f = near(stops, fromPts);
-    if (!t.length) t = near(stops, toPts);
+    // Feed by feed, as the local tool read each schedule file: a feed whose stop names don't match (LA Metro's bus feed
+    // against "7th Street / Metro Center", named only in its rail feed) uses its stops a short walk from the matched ones.
+    const f: McpStop[] = [], t: McpStop[] = [];
+    for (const g of byFeed(stops, index)) {
+      let gf = named(g, fromQuery), gt = named(g, toQuery);
+      if (!gf.length) gf = near(g, fromPts);
+      if (!gt.length) gt = near(g, toPts);
+      if (gf.length && gt.length) { f.push(...gf); t.push(...gt); }
+    }
     if (!f.length || !t.length) continue;
     const fromPlaces = new Set(f.map(placeOf)), toPlaces = new Set(t.map(placeOf));
     const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardOf(p, index.shards)))];

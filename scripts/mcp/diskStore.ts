@@ -169,6 +169,6 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
     async timetableShard(slug, n) { return timetableOf(slug)?.shards[n]?.places ?? null; },
     async newestFeedName(slug) { const f = feedFile(slug); return f ? basename(f) : null; },
     allHistory,
-    evict(slug) { features.delete(slug); },
+    evict(slug) { features.delete(slug); timetables.delete(slug); },
   };
 }

@@ -73,3 +73,28 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
     expect(res.answer).toBeUndefined();
   });
 });
+
+describe('a place named only in one of the agency\'s feeds (CIV-3205)', () => {
+  it('reads the other feed from its stops a short walk away, as the local tool read each schedule file', async () => {
+    // Rail (feed 1) names the stations; the bus feed (0) names its stops by street, a few metres off.
+    const two: Timetable = {
+      v: 1, referenceDate: '20261202', days, places: ['RA', 'RC', 'bA', 'bC'],
+      routes: [['bus', '20'], ['rail', 'Red']], routeFeeds: [0, 1], headsigns: [],
+      trips: [[1, -1, 1, [0, 600, 600, 1, 610, 610]], [0, -1, 1, [2, 600, 600, 3, 625, 625]]],
+    };
+    const split = splitTimetable(two);
+    const twoStops = [
+      { id: 'RA', name: 'Alpha Station', lat: 43.65, lon: -79.38, routeIds: ['rail'] },
+      { id: 'RC', name: 'Charlie Station', lat: 43.66, lon: -79.38, routeIds: ['rail'] },
+      { id: 'bA', name: 'Main / 1st', lat: 43.6501, lon: -79.3801, routeIds: ['bus'] },
+      { id: 'bC', name: 'Main / 9th', lat: 43.6601, lon: -79.3801, routeIds: ['bus'] },
+    ];
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    data.useStore({ ...base, stops: async () => twoStops, timetableIndex: async () => split.index, timetableShard: async (_s, n) => split.shards[n].places });
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha Station', to_stop: 'Charlie Station', day: 'Weekday' }) as { routes: Array<{ route: string; typicalMinutes: number }> };
+    expect(res.routes.map(r => [r.route, r.typicalMinutes])).toEqual([['Red', 10], ['20', 25]]);
+  });
+});

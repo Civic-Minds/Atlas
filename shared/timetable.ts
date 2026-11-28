@@ -23,6 +23,8 @@ export interface Timetable {
   days: Record<DayType, string | null>;
   places: string[];
   routes: Array<[routeId: string, name: string]>;
+  /** Which feed each route came from (0 the main feed, 1… its supplemental feeds), when the agency has more than one. */
+  routeFeeds?: number[];
   headsigns: string[];
   trips: Array<[route: number, headsign: number, dayMask: number, visits: number[]]>;
 }
@@ -37,6 +39,7 @@ export interface TimetableIndex {
   days: Record<DayType, string | null>;
   shards: number;
   routes: Array<[routeId: string, name: string]>;
+  routeFeeds?: number[];
   headsigns: string[];
   /** Per trip: [routeIdx, headsignIdx, dayMask, visit count]. */
   trips: Array<[number, number, number, number]>;
@@ -66,7 +69,7 @@ export function splitTimetable(t: Timetable): { index: TimetableIndex; shards: T
     }
   });
   return {
-    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, routes: t.routes, headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
+    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
     shards: out,
   };
 }
@@ -124,12 +127,15 @@ export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) 
  * places, routes and headsigns renumbered, each trip's day mask kept. The day names are the main feed's.
  */
 export function mergeTimetables(main: Timetable, extra: Timetable): Timetable {
-  const out: Timetable = { ...main, places: [...main.places], routes: [...main.routes], headsigns: [...main.headsigns], trips: [...main.trips] };
+  // Each route keeps the feed it came from, so a place is matched feed by feed as the local tool matched it (tripData.ts).
+  const routeFeeds = main.routeFeeds ? [...main.routeFeeds] : main.routes.map(() => 0);
+  const feed = Math.max(0, ...routeFeeds) + 1;
+  const out: Timetable = { ...main, places: [...main.places], routes: [...main.routes], routeFeeds, headsigns: [...main.headsigns], trips: [...main.trips] };
   const index = <T>(list: T[], key: (x: T) => string) => new Map(list.map((x, i) => [key(x), i]));
   const places = index(out.places, x => x), routes = index(out.routes, x => x[0]), headsigns = index(out.headsigns, x => x);
   const add = <T>(list: T[], map: Map<string, number>, k: string, v: T) => { let i = map.get(k); if (i == null) { i = list.length; list.push(v); map.set(k, i); } return i; };
   const p = extra.places.map(x => add(out.places, places, x, x));
-  const r = extra.routes.map(x => add(out.routes, routes, x[0], x));
+  const r = extra.routes.map(x => { const n = out.routes.length; const i = add(out.routes, routes, x[0], x); if (i === n) routeFeeds.push(feed); return i; });
   const h = extra.headsigns.map(x => add(out.headsigns, headsigns, x, x));
   for (const [route, head, mask, v] of extra.trips) {
     const visits = v.slice();
