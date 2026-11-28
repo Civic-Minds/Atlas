@@ -403,18 +403,20 @@
       "check": "day-lost",
       "firstHeld": "2026-11-28",
       "lastHeld": "2026-11-28",
-      "runs": 1,
+      "runs": 2,
       "message": "no route lines on Sunday now (Sunday 37 -> 0)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-28"
     },
     {
       "slug": "max-transit",
       "check": "drop",
       "firstHeld": "2026-11-28",
       "lastHeld": "2026-11-28",
-      "runs": 1,
+      "runs": 2,
       "message": "output would drop sharply against live data (stops 1220 -> 947, stopPoints 1224 -> 951, routes 18 -> 14) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-28"
     }
   ]
 }
