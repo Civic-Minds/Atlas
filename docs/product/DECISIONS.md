@@ -444,6 +444,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-28 — Live records Edmonton, Halifax and Muni, as Live-only focus cities (CIV-3173; supersedes CIV-1866's Live part)
+Ryan, 2026-11-28, on why Burlington, Edmonton, Halifax, Muni and YRT have no weekly figures (Edmonton, Halifax and Muni were not recorded at all): he picked 1, "start recording Edmonton, Halifax and Muni now". That is newer than CIV-1866's focus list (Live only in focus areas), so his pick sets the rule.
+- The rule: Live may record the focus areas plus the Live-only cities Edmonton (ETS), Halifax (Halifax Transit) and San Francisco (Muni, positions only at 90 s, inside 511's hourly limit). They are not focus areas for Studio, the vehicles-needed figures or the pilot. shared/rules/focus.ts holds them (LIVE_ONLY_FOCUS_AREAS); the focus guard still keeps every other product inside the focus areas.
+- Superseded: CIV-1866's "an agency joins Live only if it is in a focus area", for these three cities (STRATEGY.md Rules, marked superseded by 2026-11-28 / CIV-3173).
+
 ### 2026-11-28 — The MCP can say where vehicles are, as the Live map shows them (CIV-3229 Q1 redo; supersedes the same day's Q1 "no")
 Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3229 Q1 (redo): earlier I said the app doesn't show where each vehicle is, but the Live map already draws every one. Given that, what should the MCP do?" Options: 1 The MCP can say what the Live map already shows, like "the next car north passed Queens Quay 4 min ago", matching the app (Recommended, per your rule that the MCP never differs from the website); 2 Keep the MCP to arrivals and gaps only, and leave the Live map as it is; 3 Remove vehicle markers from the Live map too. He picked "1".
 - The MCP's instruction "Atlas doesn't look up where a single vehicle is" (scripts/mcp/toolDefs.ts, shared/mcpDocsCopy.ts) no longer matches this pick.

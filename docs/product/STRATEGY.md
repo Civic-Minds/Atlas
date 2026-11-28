@@ -67,6 +67,14 @@ The main map covers every agency it can. The deeper products (Live, History, Stu
 | A small Ontario city | Guelph Transit | Shows the vehicles-needed figures on a small agency (CIV-1806). Picked on 2026-11-18 (Barrie is the fallback): every Guelph trip has a vehicle assignment in its feed, and its figures match the schedule, with scheduled and needed vehicles agreeing on every route at midday. |
 | Boston | MBTA | Live and History work on a US city (CIV-1930). |
 
+Live only (Ryan, 2026-11-28, CIV-3173 pick 1: start recording Edmonton, Halifax and Muni now): these cities are recorded for Live so every agency on Live's map has recordings and, in time, weekly figures. They are not focus areas for Studio, the vehicles-needed figures or the pilot.
+
+| Area | Agencies | Why |
+|------|----------|-----|
+| Edmonton (Live only) | ETS | On Live's map; recorded since CIV-3173. |
+| Halifax (Live only) | Halifax Transit | On Live's map; recorded since CIV-3173. |
+| San Francisco (Live only) | Muni (SFMTA) | On Live's map; recorded since CIV-3173, positions only at 90 s inside 511's hourly limit. |
+
 ### Per product
 
 | Product | In it today (source) | Focus |
@@ -80,6 +88,6 @@ The main map covers every agency it can. The deeper products (Live, History, Stu
 
 ### Rules
 
-- **An agency joins Live, Studio or the vehicles-needed figures only if it is in a focus area, or an agency or consultant asks for it.** The main map and History have no such limit; History only puts focus agencies first.
+- **An agency joins Live, Studio or the vehicles-needed figures only if it is in a focus area, or an agency or consultant asks for it.** The main map and History have no such limit; History only puts focus agencies first. Live may also hold the Live-only cities above (Ryan, 2026-11-28, CIV-3173 pick 1); the earlier rule that Live holds only focus areas is superseded by 2026-11-28 / CIV-3173.
 - **Intercity coach is out of the vehicles-needed figures (Bustang, CIV-1806).** The figures assume buses cycle back and forth on one route all day. Checked on Bustang's feed on 2026-11-18, the figures break: the feed has no vehicle assignments and no layover on most routes, most periods hold only part of a round trip, and the AM peak shows 0 vehicles needed on North and South against 4 scheduled (the PM peak, 0 against 12 on West). Bustang stays on the main map. Every other route counts (Ryan, 2026-11-21, CIV-2053): buses and streetcars as vehicles, subway and light rail in trains.
 - **Code reads the list, it doesn't copy it.** The list is `shared/rules/focus.ts` (CIV-1866): the focus areas, each product's focus agencies and Studio's demo agency. Studio's default agency and the vehicles-needed script read it, and a test keeps every product list inside the focus areas. Change the list there and here together.

@@ -22,11 +22,25 @@ export const FOCUS_AREAS: readonly FocusArea[] = [
   { slug: 'boston', name: 'Boston', agencies: ['mbta'] },
 ];
 
+/**
+ * Live only (CIV-3173, Ryan 2026-11-28, pick 1: "start recording Edmonton, Halifax and Muni now"): cities Live records so
+ * every agency on its map has recordings and, in time, weekly figures. They are not focus areas for Studio, the
+ * vehicles-needed figures or the pilot; only Live may hold them (this part of CIV-1866's rule is superseded).
+ */
+export const LIVE_ONLY_FOCUS_AREAS: readonly FocusArea[] = [
+  { slug: 'edmonton', name: 'Edmonton (Live only)', agencies: ['edmonton'] },
+  { slug: 'halifax', name: 'Halifax (Live only)', agencies: ['halifax'] },
+  { slug: 'san-francisco', name: 'San Francisco (Live only)', agencies: ['sfmta'] },
+];
+
 /** Every focus agency, in the areas' order. */
 export const FOCUS_AGENCY_SLUGS: readonly string[] = FOCUS_AREAS.flatMap(a => a.agencies);
 
 const FOCUS_SET: ReadonlySet<string> = new Set(FOCUS_AGENCY_SLUGS);
 export const isFocusAgency = (slug: string): boolean => FOCUS_SET.has(slug);
+const LIVE_ONLY_SET: ReadonlySet<string> = new Set(LIVE_ONLY_FOCUS_AREAS.flatMap(a => a.agencies));
+/** Live may hold a focus agency or a Live-only one (CIV-3173). */
+export const isLiveFocusAgency = (slug: string): boolean => FOCUS_SET.has(slug) || LIVE_ONLY_SET.has(slug);
 
 /** The agency Studio opens on when the address names none: the demo agency. */
 export const STUDIO_DEFAULT_AGENCY = 'kingston';

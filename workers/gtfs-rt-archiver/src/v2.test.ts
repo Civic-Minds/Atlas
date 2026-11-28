@@ -66,7 +66,8 @@ describe('cloud recorder step B (CIV-2073)', () => {
     const { LIVE_TTC_ANALYSED_ROUTES } = await import('../../../shared/rules/live');
     const v2 = LIVE_ARCHIVE_SHARDS.find(s => s.id === 'live-v2')!;
     // CIV-2897 (Ryan, 2026-11-24): Burlington joins, with its trip updates.
-    expect('v2Slugs' in v2 && [...v2.v2Slugs]).toEqual(['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington']);
+    // CIV-3173 (Ryan, 2026-11-28, "1"): Edmonton, Halifax and Muni join.
+    expect('v2Slugs' in v2 && [...v2.v2Slugs]).toEqual(['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta']);
     expect(liveRecorderFeed('burlington')!.tripsUrl).not.toBeNull();
     const ttc = liveRecorderFeed('ttc')!;
     expect(ttc.tripsUrl).not.toBeNull();
@@ -168,5 +169,28 @@ describe('hourly packs (#1815)', () => {
     const [r] = await packRun(feeds, { BUCKET: b.BUCKET }, (hourStart + PACK_FIRST_MINUTE * 60) * 1000);
     expect(r.status).toBe('rejected');
     expect(b.puts).toEqual([]);
+  });
+});
+
+describe('every agency on the Live map is recorded (CIV-3173)', () => {
+  it('records each agency Live polls, with its own feed and pace', async () => {
+    const { LIVE_POLLING_ROUTES } = await import('../../../shared/livePollingConfig');
+    const { RECORDER_SLUGS } = await import('../../../shared/liveArchiveFeeds');
+    for (const slug of ['burlington', 'edmonton', 'halifax', 'sfmta', 'yrt']) {
+      expect(LIVE_POLLING_ROUTES.some(r => r.slug === slug)).toBe(true);
+      expect(RECORDER_SLUGS).toContain(slug);
+      const f = liveRecorderFeed(slug)!;
+      expect(f.positionsUrl).toMatch(/^https:\/\//);
+    }
+    expect(liveRecorderFeed('edmonton')!.tripsUrl).not.toBeNull();
+    expect(liveRecorderFeed('halifax')!.tripsUrl).not.toBeNull();
+  });
+
+  it('keeps Muni inside 511\'s limit of about 60 requests an hour per key', () => {
+    const sf = liveRecorderFeed('sfmta')!;
+    expect(sf.tripsUrl).toBeNull();
+    expect(sf.apiKey?.env).toBe('MUNI_511_API_KEY');
+    const readsPerHour = (3600 / sf.paceSec) * (sf.tripsUrl ? 2 : 1);
+    expect(readsPerHour).toBeLessThanOrEqual(60);
   });
 });
