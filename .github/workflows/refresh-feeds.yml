@@ -232,6 +232,8 @@ jobs:
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          # CIV-3236: Studio's files from where Studio reads them (releaseMcpFiles step 0).
+          MCP_LIVE_BUCKET: atlas-mcp-live
 
       # Only make the new PMTiles release public after every derived data
       # artifact, including History, has rebuilt successfully.

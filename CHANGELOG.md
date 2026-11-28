@@ -10,6 +10,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Live keeps an agency's last bus positions, marked "Delayed", for up to 2 minutes when its data is late**: it went straight to "Unavailable" after 1 minute and emptied the map
 - **Atlas Studio can say when the next vehicles will actually reach your stop, and whether they're bunched or far apart**: it said Atlas didn't do arrival times, though Live's stop card shows them
 - **Atlas Studio lists each direction's stops in order when it says where a route is bunched or has a long gap right now**: an assistant can tell whether your stop is inside the stretch, instead of guessing
+- **Atlas Studio answers what changed in a schedule wherever Studio's Schedules page has the comparison**: it said the TTC had none, because the daily data update built Atlas Studio's answers without Studio's files
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day
 - **Atlas Studio can say how many of an agency's vehicles are out right now**: the same "In service now" and "Not on a trip" counts Studio Fleet shows, where it could only answer one route at a time
