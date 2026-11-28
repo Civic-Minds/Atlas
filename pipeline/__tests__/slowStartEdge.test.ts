@@ -29,12 +29,12 @@ describe('slow start: "every N from <time>" (CIV-1411)', () => {
   it('reads the whole-minute stop times the pipeline keeps (Line 5: 7:19 to 7:27 is 8, a slow gap against 4)', () => {
     const minutes = [366, 386, 406, 413, 422, 430, 439, 447, 452, 456, ...every(3.6, 459.9, 539).map(Math.floor)];
     // The longest wait from 7:27 is 7:27 to 7:32: every 5, not the typical 4.
-    expect(slowStartEdge(minutes, AM.start, AM.end, 20)).toEqual({ from: 447, every: 5 });
+    expect(slowStartEdge(minutes, AM.start, AM.end, 20)).toEqual({ from: 447, every: 5, before: 20 });
   });
 
   it('names the longest wait from that time on, not the typical gap (Halifax 1: every 10-15 from 6:30)', () => {
     const halifax1 = [360, 390, ...every(15, 390 + 15, 435), ...every(10, 443, 539)];
-    expect(slowStartEdge(halifax1, AM.start, AM.end, 30)).toEqual({ from: 390, every: 15 });
+    expect(slowStartEdge(halifax1, AM.start, AM.end, 30)).toEqual({ from: 390, every: 15, before: 30 });
   });
 
   it('is on unless switched off, and periodEdge reads it', () => {
@@ -67,5 +67,19 @@ describe('slow start: "every N from <time>" (CIV-1411)', () => {
 
   it('a late start keeps the existing #934 reading', () => {
     expect(periodEdge(every(9, 437, 539), AM.start, AM.end, 77)).toEqual({ from: 437, every: 9 });
+  });
+});
+
+// CIV-3135 (Ryan, 2026-11-28, "1"): a slow start carries the wait before it, so the card reads "every 32 min, then every 17 from 4:37 PM".
+describe('slow start keeps the wait before it (CIV-3135)', () => {
+  const PM = { start: 15 * 60, end: 19 * 60 };
+  const at437 = 16 * 60 + 37;
+  it('the pipeline marks a slow start with the wait before it, and a late start with none', () => {
+    // Every 35 or so from 3:00, then every 17 from 4:37 to the end of the peak.
+    const times = [900, 935, 970, at437, ...Array.from({ length: 8 }, (_, i) => at437 + 17 * (i + 1))].filter(t => t < PM.end);
+    const value = Math.ceil(Math.max(...times.slice(1, 4).map((t, i) => t - times[i])));
+    expect(slowStartEdge(times, PM.start, PM.end, value)).toMatchObject({ from: at437, before: value });
+    const late = Array.from({ length: 8 }, (_, i) => at437 + 17 * i);
+    expect(periodEdge(late, PM.start, PM.end, at437 - PM.start)).not.toHaveProperty('before');
   });
 });

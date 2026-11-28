@@ -700,7 +700,7 @@ const PERIOD_WINDOWS = PERIOD_KEYS.map(key => ({ key, ...PERIOD_MINUTES[key] }))
 /**
  * CIV-2013: the weekday windows the frequent-service chart may judge on, read exactly as a period is (the same value,
  * D1, CIV-238 edges): rule 9's Frequent Service window (07:00-19:00) and the weekday grading window (07:00-22:00).
- * Additive: nothing on screen reads them; the coverage study's window rules do (docs/research/canada-transit-coverage-2026-09).
+ * Additive: nothing on screen reads them; the coverage study's window rules do (Atlas-Editorial research/canada-transit-coverage-2026-09).
  */
 export const CHART_WINDOWS = [
   { key: 'frequentServiceWindow', start: FREQUENT_SERVICE_WINDOW_START_MIN, end: FREQUENT_SERVICE_WINDOW_END_MIN },
@@ -1430,6 +1430,11 @@ export interface StretchPeriodEdge {
   then?: number;
   /** #1724: the one long wait after `until` that `then` leaves out ("then every 25 min, with one 37 min gap"). */
   thenGap?: number;
+  /**
+   * CIV-3135 (Ryan, 2026-11-28, "1"): a slow start's longest wait before `from` (the period's value), so the card reads
+   * "every 32 min, then every 17 from 4:37 PM" and a plain "from" only ever means the first bus.
+   */
+  before?: number;
   /** #1276: the stretch the edge is read on: 'main', or a tail's index (a row's stretchIndex when its stretchRole is 'tail'). */
   stretch?: 'main' | number;
 }
@@ -1523,7 +1528,7 @@ export function slowStartEdge(t: readonly number[], start: number, end: number, 
     if (sorted[Math.floor(sorted.length / 2)] <= SLOW_START_STEADY_RATIO * every) return null;
     // Ryan (2026-11-13): the card names the longest wait from T on, rounded up like the period's own
     // value, not the typical gap, so it never reads better than the service runs.
-    return Math.ceil(Math.max(...before)) === value ? { from: t[k], every: Math.ceil(longest) } : null;
+    return Math.ceil(Math.max(...before)) === value ? { from: t[k], every: Math.ceil(longest), before: value } : null;
   }
   return null;
 }
