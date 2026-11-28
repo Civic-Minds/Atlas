@@ -28,15 +28,16 @@ describe('a list range reads the number of a row whose words name a time (#1684)
   });
 });
 
-// CIV-2228 (#1771, Ryan "1", option B): when a period's service changes partway ("every 4 min until 9:17 AM, then every
-// 6 min"), the list's number alone is the slower one. Published release release-mwurc2jb, per-stop fields left out.
+// CIV-3194 (#1945, Ryan 2026-11-28 "1"; supersedes CIV-2228 / #1771's "always the slower"): when a period's service changes
+// partway ("every 4 min until 9:17 AM, then every 6 min"), the list's number alone is the slower one only where the slow part
+// changes the map's colour. Published release release-mwurc2jb, per-stop fields left out.
 import stm1json from './fixtures/stm-1-weekday.json';
 import cta53json from './fixtures/cta-53-saturday.json';
 const rowsOf = (fc: unknown) => (fc as GeoJSON.FeatureCollection).features.map(f => f.properties as unknown as ShapeProperties);
 
-describe('a change partway through a period reads the slower number (#1771)', () => {
-  it('STM 1 weekday midday reads "every 6 min" (was "every 4"; every 4 only until 9:17 AM)', () => {
-    expect(routeListCellText(routeListDisplay(rowsOf(stm1json), 'midday'))).toBe('every 6 min');
+describe('a change partway through a period reads the slower number only where it changes the map colour (CIV-3194)', () => {
+  it('STM 1 weekday midday reads "every 4 min": its later every 6 keeps the map at 10', () => {
+    expect(routeListCellText(routeListDisplay(rowsOf(stm1json), 'midday'))).toBe('every 4 min');
   });
   // #1825: with the branch readings always on, Ford City's row reads its own "every 18 min until 12:13 AM", so its number is 18, not 20.
   it('CTA 53 Saturday late reads "every 18–31 min" (was "every 7–20"; every 7 only until 11:33 PM, then every 31)', () => {

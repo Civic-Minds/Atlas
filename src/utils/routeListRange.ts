@@ -5,6 +5,7 @@ import { headwayRangeShown } from './headwayText';
 import { periodShapeGap } from '../../shared/headwayText';
 import { routeCardDirectionOrder } from './routeCardRoute';
 import { rowOwnTripsEven } from './rowTrips';
+import { tierOfHeadway } from './colors';
 
 /** The lowest and highest numbers the route card shows for a period. */
 export interface RouteCardRange {
@@ -86,9 +87,12 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
         // #1684: a row whose words name a time reads their number ("every 16 min from 6:39 AM" is 16), not the period's
         // typical gap under them (MBTA 65 weekday AM peak: the list read "every 8–14" beside that row). #1771: where the
         // list can't show the words and they name a change partway ("every 4 min until 9:17 AM, then every 6 min"), the
-        // number alone is the slower of the two, as a list row is the route's slowest showing, not the first part's (STM 1
-        // weekday midday read "every 4" for a period that runs every 6 from 9:17 AM).
-        const h = v.edgeText != null && v.shownHeadway != null ? (bare && v.shownThen != null ? Math.max(v.shownHeadway, v.shownThen) : v.shownHeadway) : v.headway;
+        // number alone is the slower part's only where that part lasts long enough to change the map's grade, that is where
+        // the row's map colour (its filter value, read with the map's tier tolerance) falls in another tier than the
+        // first part's; otherwise the faster number (#1945, CIV-3194, Ryan 2026-11-28, "1"; supersedes #1771's "always the
+        // slower"). TTC 504 weekday evening: "every 8 min until 10:11 PM, then every 12 min" is coloured 10, so it reads 8.
+        const slowSetsGrade = v.shownThen != null && v.shownHeadway != null && tierOfHeadway(v.colorHeadway ?? v.headway) !== tierOfHeadway(v.shownHeadway);
+        const h = v.edgeText != null && v.shownHeadway != null ? (bare && slowSetsGrade ? Math.max(v.shownHeadway, v.shownThen!) : v.shownHeadway) : v.headway;
         shown.push(h);
         ownNumbers.push({ h, own: shownRow.pieceNumber === true || rowOwnTripsEven(row.feature, period) });
         color = Math.max(color, h, v.colorHeadway ?? 0);
