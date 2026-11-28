@@ -1,6 +1,11 @@
+import { hourRange } from './timeText';
+import { STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from './rules/periods';
+
 /** The Night Service grades (CIV-1329): every 30, 60 or 90 minutes or better, 2 to 5 AM. 90 is offered on the Night Service page only. */
 export const NIGHT_GRADES = [30, 60, 90] as const;
 export type NightServiceFrequency = (typeof NIGHT_GRADES)[number];
+/** The night hours the grades read, "2–5 AM" (docs/style/TEXT.md's time format), from the pipeline's own window. */
+export const NIGHT_HOURS_LABEL = hourRange(STRETCH_NIGHT_START_MIN / 60 - 24, STRETCH_NIGHT_END_MIN / 60 - 24);
 
 /** CIV-1329: the loosest grade the Overnight mode counts; 90 is the Night Service page's alone. */
 export const OVERNIGHT_NIGHT_GRADE: NightServiceFrequency = 60;

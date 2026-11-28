@@ -5,6 +5,7 @@ import { joinList } from '../../shared/overflowText';
 import { headwayOrBetter } from '../../shared/headwayText';
 import { OVERNIGHT_STORY } from '../../shared/researchStories';
 import { PERIOD_LABELS } from '../../shared/rules/periods';
+import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
 
 /** The rule shown in each research mode's info panel, always using the numbers currently selected. */
 
@@ -22,7 +23,7 @@ export function nightReportTitle(frequency: NightServiceFrequency): string {
 }
 
 export function nightRuleText(frequency: NightServiceFrequency): string {
-  return `Routes with a departure ${headwayOrBetter(frequency)} from 2–5 AM.`;
+  return `Routes with a departure ${headwayOrBetter(frequency)} from ${NIGHT_HOURS_LABEL}.`;
 }
 
 export const FREQUENT_INFO_HEADING = 'Which routes are frequent?';

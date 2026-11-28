@@ -7,7 +7,7 @@ import { getNightServiceTierColor } from '../utils/colors';
 import { R2_PUBLIC_URL } from '../../shared/config';
 import { countOf } from '../../shared/overflowText';
 import type { NightServiceFrequency } from '../../shared/nightService';
-import { routeNightGrade, rowPassesNightGrade } from '../../shared/nightService';
+import { routeNightGrade, rowPassesNightGrade, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import Panel, { PanelBody, PanelTitleBar } from '../components/ui/Panel';
 import CardRouteList from '../components/Interval/CardRouteList';
 import { CardReportButton, REPORT_REASON } from '../components/Interval/cardUi';
@@ -54,7 +54,7 @@ function nightReportDetails(
   bounds: { n: number; s: number; e: number; w: number } | null | undefined,
 ): string {
   return reportDetails([
-    ['Mode', `routes ${headwayOrBetter(frequency)} from 2–5 AM`],
+    ['Mode', `routes ${headwayOrBetter(frequency)} from ${NIGHT_HOURS_LABEL}`],
     ['Map bounds', bounds ? `${bounds.s.toFixed(4)},${bounds.w.toFixed(4)} to ${bounds.n.toFixed(4)},${bounds.e.toFixed(4)}` : 'unknown'],
     '**Listed:**',
     ...(agencies.length > 0 ? agencies.flatMap(agency => [`- ${agency.name}`, ...agency.routes.map(route => `  - ${route}`)]) : ['- Nothing listed']),

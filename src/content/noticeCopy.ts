@@ -27,6 +27,7 @@ import { DAY_TYPES, dayInSentence, dayPlural, isDayType, type DayType } from '..
 import { LIVE_PATH } from '../../shared/pagePaths';
 import { OVERNIGHT_STORY } from '../../shared/researchStories';
 import { listingEndedNotice } from '../../shared/agencyPages';
+import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
 
 // N2 timetable-ended, N3 manual-timetable-ended
 /** Shared user-facing copy for every expired-feed notice. */
@@ -626,7 +627,7 @@ export const STOP_NOT_FOUND = "This stop couldn’t be found. It may have been m
 // N51 night-failed (Ryan)
 export const NIGHT_LOAD_FAILED = loadErrorText('overnight service');
 /** N52 night-empty (Ryan): the Night mode's own rule, fixed at 2-5 AM (FREQUENCY_RULES rule 10), at its 30 or 60. A real search with no match keeps N52's old text. */
-export const nightNoRoutesNotice = (frequency: number) => `No routes here run ${headwayOrBetter(frequency)} from 2–5 AM.`;
+export const nightNoRoutesNotice = (frequency: number) => `No routes here run ${headwayOrBetter(frequency)} from ${NIGHT_HOURS_LABEL}.`;
 /** N129 frequent-empty (CIV-959 gap 11): the Frequent Service view's own rule, as N52 for Night ("…from 7 AM–7 PM on weekdays."). */
 export const frequentNoRoutesNotice = (frequency: number, windowLabel: string, days: readonly DayType[]) =>
   `No routes here run ${headwayOrBetter(frequency)} from ${windowLabel}${days.length ? ` on ${joinList(days.map(dayPlural))}` : ''}.`;
