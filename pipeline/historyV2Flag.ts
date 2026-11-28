@@ -47,3 +47,12 @@ export function v1OverV2Refusal(v2: boolean, liveBody: string | null): string | 
   if (n === 0) return null;
   return `Refusing to publish: the live history-config.json has ${n} History v2 snapshots and this build has no ATLAS_HISTORY_V2=1, so it would replace them with the v1 output (#1703). Run with ATLAS_HISTORY_V2=1, or use npm run history:restore to put an earlier file back.`;
 }
+
+/**
+ * CIV-3209: a period read again whose figures differ from its sidecar gets a superseding sidecar beside it (History's
+ * newest reading of that period). Its own switch, ATLAS_HISTORY_SUPERSEDE=1, on top of ATLAS_HISTORY_V2=1: unset, the
+ * weekly refresh writes nothing new and reports what it would supersede. Turning it on is a History write (Ryan's go).
+ */
+export function historySupersedeEnabled(envValue: string | undefined = process.env.ATLAS_HISTORY_SUPERSEDE): boolean {
+  return envValue === '1';
+}

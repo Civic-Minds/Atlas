@@ -21,7 +21,7 @@ import { config } from 'dotenv';
 import { r2ListArchive, r2GetArchive, r2Get, r2Put } from './r2.js';
 import { runWithConcurrency } from './utils.js';
 import { resolveCurrentHistoryRoute, mergeAliasedRoutes, aliasedLineKey, foldDirectionTripDurations, currentRouteShortNamesFor, aliasesFor, aliasesFromDirectionSplits, weekendOnlyKeysFor, withGeneratedAliases, projectArchiveByDay, projectSidecarByDay, worseArchiveChange, worseSidecarEntry, type HistoryRouteAliases } from './historyIdentity.js';
-import { representativeRep, historyListLowEnd, historyListLowEndByPeriod } from './historyV2.js';
+import { representativeRep, historyListLowEnd, historyListLowEndByPeriod, latestSupersedingKeys, SUPERSEDING_PREFIX } from './historyV2.js';
 import { buildRouteSnapshots, filterSnapshotsForPublish, isFlatRouteToSkip, joinCandidates, newBuildReport, visibilityCheck, type Candidate } from './historyV2Build.js';
 import type { HistoryV2Sidecar } from '../shared/historyV2.js';
 import { historyRouteKey } from './historyRouteKey.js';
@@ -445,6 +445,23 @@ async function main() {
     } catch (err) {
       console.error(`Failed to parse sidecar: ${key}`, err);
       return { key, failed: true };
+    }
+  }), concurrency);
+  // CIV-3209: a period read again with different figures has superseding sidecars beside its first one; the latest
+  // stands in for it (the first file is never changed). Flag-gated like the sidecars.
+  const supersedingByPeriod = !v2 ? new Map<string, string>() : latestSupersedingKeys(await listV2Archive(SUPERSEDING_PREFIX));
+  if (v2) console.log(`Found ${supersedingByPeriod.size} superseded v2 periods in atlas-archive/${SUPERSEDING_PREFIX}`);
+  await runWithConcurrency(sidecarReads.map(read => async () => {
+    if (!read.sc) return;
+    const latest = supersedingByPeriod.get(`${read.key.split('/')[1]}/${read.key.split('/')[2].replace('.json', '')}`);
+    if (!latest) return;
+    try {
+      const raw = await getV2Archive(latest);
+      const sc = raw ? JSON.parse(raw) as HistoryV2Sidecar : null;
+      if (sc?.version === 2 && sc.routes) read.sc = sc; else recordFailure(latest);
+    } catch (err) {
+      console.error(`Failed to parse superseding sidecar: ${latest}`, err);
+      recordFailure(latest);
     }
   }), concurrency);
   for (const { key, sc, failed } of sidecarReads) {

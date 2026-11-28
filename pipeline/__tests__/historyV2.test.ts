@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { periodWinner } from '../historyV2.js';
+import { latestSupersedingKeys, periodFiguresChangedRoutes, periodFiguresOf, periodWinner, supersedingKey } from '../historyV2.js';
 import { computeFeedEvidence, positivelyNoService, weekendDay } from '../historyWeekend.js';
 import {
   baselineFingerprint, buildSidecar, buildV2Routes, fingerprintChanged, fingerprintOf, localDirSink,
@@ -516,5 +516,34 @@ describe('a sidecar beats an old change file in the same year (CIV-1962)', () =>
     expect(v2only.map(s => s.weekdayHeadwayMin)).toEqual([21]);
     const apart = buildRouteSnapshots('s', 'A', joinCandidates([{ periodKey: '20251214', headway: 9 }], [{ periodKey: '20240901', v2: sc('20240911', 14) }]), 2026, newBuildReport());
     expect(apart.map(s => [s.year, s.weekdayHeadwayMin])).toEqual([[2024, 14], [2025, 9]]);
+  });
+});
+
+describe('superseding sidecars (CIV-3209)', () => {
+  it('a change in any time of day counts, not just the all-day figure (TTC 504: Late 61 -> 10, all-day 10)', () => {
+    const kept = { '504': { rep: { h: 10, p: { late: 61, midday: 10 } } }, '505': { rep: { h: 12 } } };
+    const next = { '504': { rep: { h: 10, p: { late: 10, midday: 10 } } }, '505': { rep: { h: 12 } } };
+    expect(fingerprintChanged(fingerprintOf(kept['504']), fingerprintOf(next['504']))).toBe(false);
+    expect(periodFiguresChangedRoutes(kept, next)).toEqual(['504']);
+  });
+
+  it('weekend figures, a route added and a route gone also count; identical figures do not', () => {
+    const a = { x: { rep: { h: 10 }, sat: { h: 20, p: { midday: 20 } } }, gone: { rep: { lim: true as const } } };
+    const b = { x: { rep: { h: 10 }, sat: { h: 20, p: { midday: 30 } } }, added: { rep: { h: 15 } } };
+    expect(periodFiguresChangedRoutes(a, b)).toEqual(['added', 'gone', 'x']);
+    expect(periodFiguresChangedRoutes(a, structuredClone(a))).toEqual([]);
+    expect(periodFiguresOf({ rep: { h: 10, p: { late: null } } })).toBe(periodFiguresOf({ rep: { h: 10, p: {} } }));
+  });
+
+  it('keys sit beside the first sidecar, one per read date; the latest read stands for the period', () => {
+    expect(supersedingKey('ttc', '20261231', '20261202')).toBe('history-v2-superseding/ttc/20261231/20261202.json');
+    const latest = latestSupersedingKeys([
+      supersedingKey('ttc', '20261231', '20261118'), supersedingKey('ttc', '20261231', '20261202'),
+      supersedingKey('mbta', '20261212', '20261125'), 'history-v2/ttc/20261231.json', 'history-v2-superseding/ttc/bad.json',
+    ]);
+    expect([...latest.entries()]).toEqual([
+      ['ttc/20261231', 'history-v2-superseding/ttc/20261231/20261202.json'],
+      ['mbta/20261212', 'history-v2-superseding/mbta/20261212/20261125.json'],
+    ]);
   });
 });
