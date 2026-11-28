@@ -99,6 +99,37 @@ describe('cloud recorder step B (CIV-2073)', () => {
   });
 });
 
+describe('a run logs as it goes (#1959)', () => {
+  it('says when it starts, and logs each slot the moment it lands, even while another slot never finishes', async () => {
+    const lines: string[] = [], errors: string[] = [];
+    const out = { log: (l: string) => lines.push(l), error: (l: string) => errors.push(l) };
+    // Hamilton's feed answers; Burlington's never does (a run that dies partway leaves that slot unfinished).
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (u: unknown) => {
+      if (String(u).startsWith('https://stuck/')) return new Promise<Response>(() => {});
+      return new Response(new Uint8Array(String(u).endsWith('/vp') ? fixturePositions() : fixtureTrips()).buffer, { status: 200 });
+    });
+    const stuck: LiveRecorderFeed = { ...feed, slug: 'burlington', positionsUrl: 'https://stuck/vp', tripsUrl: null };
+    const b = bucket();
+    const run = recordRun([feed, stuck], { BUCKET: b.BUCKET }, FIXTURE_NOW * 1000 - 60_000, () => FIXTURE_NOW * 1000, out);
+    expect(lines[0]).toBe(`run ${FIXTURE_NOW - 60}: 2 slots (hamilton, burlington)`);
+    await vi.waitFor(() => expect(lines).toHaveLength(2));
+    expect(lines[1]).toMatch(/^live\/hamilton\/.+: 4 vehicles/);
+    expect(errors).toEqual([]);
+    void run;
+  });
+
+  it('logs a failed slot with its agency straight away, and the run still settles', async () => {
+    const lines: string[] = [], errors: string[] = [];
+    serve();
+    const stm = { ...liveRecorderFeed('stm')!, paceSec: 60 };
+    const results = await recordRun([stm, feed], { BUCKET: bucket().BUCKET }, FIXTURE_NOW * 1000 - 60_000, () => FIXTURE_NOW * 1000, { log: l => lines.push(l), error: l => errors.push(l) });
+    expect(results.map(r => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/^Error: stm \d+: Error: stm: STM_API_KEY is not set$/);
+    expect(lines.filter(l => l.startsWith('live/hamilton/'))).toHaveLength(1);
+  });
+});
+
 describe('whole-network vehicle counts (CIV-2939)', () => {
   it('puts the whole feed\'s counts in the snapshot, before the route filter, with no other write', async () => {
     serve();

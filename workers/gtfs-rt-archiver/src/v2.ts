@@ -80,19 +80,34 @@ export async function writeSnapshot(env: V2Env, snap: LiveSnapshotV2): Promise<s
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, Math.max(0, ms)));
 
+/** Where a run's lines go (the Worker's console; tests pass their own). */
+export interface RecorderLog { log: (line: string) => void; error: (line: string) => void }
+
 /**
  * One cron run: for each feed, every slot boundary in [runStart, runStart + 60 s), waiting until it arrives. One write
  * per slot and no state between runs; a failed feed fails alone.
+ *
+ * #1959 (CIV-3223): runs that died partway left no log at all (the lines were written only once every slot had
+ * settled), so a lost minute showed only as `outcome: "exception"`. The run now says when it starts, and each slot logs
+ * its own line the moment it is written or fails; any failure in a slot, the wait included, stays in that slot.
  */
-export async function recordRun(feeds: readonly LiveRecorderFeed[], env: V2Env, runStartMs: number, now: () => number = Date.now): Promise<PromiseSettledResult<string>[]> {
+export async function recordRun(feeds: readonly LiveRecorderFeed[], env: V2Env, runStartMs: number, now: () => number = Date.now, out: RecorderLog = console): Promise<PromiseSettledResult<string>[]> {
   const runStartSec = Math.floor(runStartMs / 1000);
-  const jobs = feeds.flatMap(feed => slotsInRun(runStartSec, feed.paceSec).map(slot => async () => {
-    await wait(slot * 1000 - now());
-    // #1799: a failure names its agency in the log.
-    try { return await writeSnapshot(env, await snapshotFor(feed, env, slot)); }
-    catch (e) { throw new Error(`${feed.slug} ${slot}: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`); }
+  const slots = feeds.flatMap(feed => slotsInRun(runStartSec, feed.paceSec).map(slot => ({ feed, slot })));
+  out.log(`run ${runStartSec}: ${slots.length} slots (${feeds.map(f => f.slug).join(', ')})`);
+  return Promise.allSettled(slots.map(async ({ feed, slot }) => {
+    try {
+      await wait(slot * 1000 - now());
+      const line = await writeSnapshot(env, await snapshotFor(feed, env, slot));
+      out.log(line);
+      return line;
+    } catch (e) {
+      // #1799: a failure names its agency in the log.
+      const err = new Error(`${feed.slug} ${slot}: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`);
+      out.error(String(err));
+      throw err;
+    }
   }));
-  return Promise.allSettled(jobs.map(job => job()));
 }
 
 /** #1815: the minute past each UTC hour the first agency's pack of the hour before is written; the next agency's a minute later. */
