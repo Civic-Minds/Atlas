@@ -7,7 +7,7 @@ import { CardBackLink } from '../components/CardBack';
 import { Info, Moon, Sun, ChevronRight } from 'lucide-react';
 import { useLiveFeedsDown, useLiveVehiclesMapOverlay } from '../context/LiveVehiclesMapOverlay';
 import type { LiveVehicle } from '../context/LiveVehiclesMapOverlay';
-import { LIVE_AGENCY_SLUGS, LIVE_POLLING_ROUTES, LIVE_AGENCY_BBOXES, LIVE_AGENCY_PLACES, liveFollowsRoute } from '../../shared/livePollingConfig';
+import { LIVE_AGENCY_SLUGS, LIVE_POLLING_ROUTES, LIVE_AGENCY_BBOXES, liveFollowsRoute } from '../../shared/livePollingConfig';
 import { useViewport } from '../context/ViewportContext';
 import type { OpenInfoFn } from '../components/InfoPanel';
 import type { Agency } from '../App';
@@ -19,15 +19,14 @@ import Tag from '../components/ui/Tag';
 import { useRouteAnalysis } from '../hooks/useRouteAnalysisPatterns';
 import { useLiveTripDirections } from '../hooks/useLiveTripDirections';
 import { streetJoin } from '../utils/stopLabel';
-import ArrowLink from '../components/ui/ArrowLink';
-import { AgencyList, AgencyListRow } from '../components/ui/AgencyList';
+import LiveCityList, { BrowseLiveAgenciesLink } from '../components/Live/LiveCityList';
 import RouteListRow from '../components/RouteListRow';
 import RouteCardTitle from '../components/RouteCardTitle';
 import { getVehicleColors, vehicleStatus } from '../utils/colors';
 import { useColorVision } from '../context/ColorVisionContext';
 import { effectiveMode, knownModeLabel, type EffectiveModeInput } from '../../shared/modes';
 import { cleanRouteShortName, cleanRouteDisplayName, routeListCompanionName, vehicleModeWord, vehicleModeCount, nameCase, routeShortLabel, GENERIC_VEHICLE, formatBranchLabel } from '../utils/format';
-import { agencyNames, agencyShortNameBySlug } from '../utils/agencyName';
+import { agencyShortNameBySlug } from '../utils/agencyName';
 import { liveCardModelNow, liveCardRowKeys, liveScheduledHeadway, liveScheduledRowsNow } from '../utils/liveScheduledHeadway';
 import { routeDirectionOverrides } from '../utils/routeCardDirectionGroups';
 import { periodKeyForHour } from '../../shared/config';
@@ -57,7 +56,7 @@ import { useLiveRouteRequest, useLiveViewUrl } from '../hooks/useLiveView';
 import PanelEmpty from '../components/ui/PanelEmpty';
 import AgencyName from '../components/ui/AgencyName';
 import AgencyGroupHeader from '../components/ui/AgencyGroupHeader';
-import { loadingText, liveReportFlagTitle, LIVE_COVERED_ROUTES_HEADING, LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, liveRouteEmptyNotice, ABOUT_ATLAS, TOGGLE_DARK_MODE_LABEL, BROWSE_LIVE_AGENCIES_LINK, LIVE_TAB_LABEL, liveListTitle } from '../content/noticeCopy';
+import { loadingText, liveReportFlagTitle, LIVE_COVERED_ROUTES_HEADING, LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, liveRouteEmptyNotice, ABOUT_ATLAS, TOGGLE_DARK_MODE_LABEL, LIVE_TAB_LABEL, liveListTitle } from '../content/noticeCopy';
 import { speedText } from '../../shared/unitText';
 import { directionBranchFallback } from '../../shared/headsignDisplay';
 
@@ -95,15 +94,6 @@ export function directionSummary(vehicles: LiveVehicle[], modeWord: string): str
   const count = vehicleModeCount(vehicles.length, modeWord);
   const late = vehicles.filter(v => vehicleStatus(v) === 'late').length;
   return late > 0 ? `${count} · ${late} late` : count;
-}
-
-function BrowseLiveAgenciesLink({ onInfoOpen }: { onInfoOpen?: OpenInfoFn }) {
-  if (!onInfoOpen) return null;
-  return (
-    <ArrowLink as="button" tone="inline" size="xs" onClick={() => onInfoOpen('agencies', { featureFilter: 'live' })} className="mx-4 mb-2">
-      {BROWSE_LIVE_AGENCIES_LINK}
-    </ArrowLink>
-  );
 }
 
 /** The phone sheet renders at the page root, so it sits above the map's controls as the map's own route sheet does. */
@@ -339,17 +329,6 @@ export default function LiveVehicles({ agencies, lightMode, setLightMode, active
         agencyName: agencyShortNameBySlug(agencies, r.slug),
       }));
   }, [visibleSlugs, agencies]);
-
-  // Live-enabled places, for the coverage list shown when nothing is trackable here
-  const livePlaces = useMemo(() => {
-    return Object.keys(LIVE_AGENCY_BBOXES)
-      .filter(slug => ELIGIBLE_SLUGS.has(slug))
-      .map(slug => {
-        const agency = agencies.find(a => a.slug === slug);
-        return { slug, ...agencyNames({ name: agency?.name ?? LIVE_AGENCY_PLACES[slug] ?? slug, cities: agency?.cities, displayArea: agency?.displayArea }).card };
-      })
-      .sort((a, b) => a.primary.localeCompare(b.primary));
-  }, [agencies]);
 
   const handlePlaceClick = useCallback((slug: string) => {
     const bounds = LIVE_AGENCY_BBOXES[slug];
@@ -1080,14 +1059,8 @@ export default function LiveVehicles({ agencies, lightMode, setLightMode, active
                 );
               })
             ) : !isZoomedIn || (visibleSlugs.length === 0 && !isLoading) ? (
-              <>
-                <AgencyList>
-                  {livePlaces.map(p => (
-                    <AgencyListRow key={p.slug} primary={p.primary} secondary={p.secondary} onClick={() => handlePlaceClick(p.slug)} />
-                  ))}
-                </AgencyList>
-                <BrowseLiveAgenciesLink onInfoOpen={onInfoOpen} />
-              </>
+              // The Live city list, shown when nothing is trackable here (shared with Studio, CIV-3188).
+              <LiveCityList agencies={agencies} onPick={handlePlaceClick} onInfoOpen={onInfoOpen} />
             ) : isLoading && totalVehicles === 0 ? (
               <PanelEmpty kind="loading">{loadingText('live vehicles')}</PanelEmpty>
             ) : hasAnyError ? (
