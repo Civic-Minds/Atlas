@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Studio Schedules groups routes by how they changed across the whole day**: improved, reduced, added and removed, each route listing the times of day it changed, where the groups only counted the time of day picked in the top bar
+- **Live keeps an agency's last bus positions, marked "Delayed", for up to 2 minutes when its data is late**: it went straight to "Unavailable" after 1 minute and emptied the map
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day
 - **Atlas Studio can say how many of an agency's vehicles are out right now**: the same "In service now" and "Not on a trip" counts Studio Fleet shows, where it could only answer one route at a time
