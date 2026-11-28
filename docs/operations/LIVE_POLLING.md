@@ -31,6 +31,8 @@ product.
 
 ### Configured feeds
 
+When a new realtime feed is added, run `npx tsx scripts/rt-direction-check.ts --slug <slug>` once (read-only): it reports per route any trips whose realtime direction_id differs from the static feed's (CIV-3224; Burlington 371, 374, 3710 and 3712 say 0 on every trip).
+
 | Agency | Slug | Routes | API Key | Feed |
 |--------|------|--------|---------|------|
 | Burlington Transit | `burlington` | 1, 10 | none | opendata.burlington.ca |
