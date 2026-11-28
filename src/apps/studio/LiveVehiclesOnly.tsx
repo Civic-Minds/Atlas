@@ -1,0 +1,91 @@
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { RouteTitleName } from '../../components/RouteRowName';
+import { PanelBody } from '../../components/ui/Panel';
+import StudioPanel from '../../components/ui/WidePanel';
+import Widget from '../../components/Live/tool/Widget';
+import { PanelSectionsProvider } from '../../components/Live/panelSections';
+import { SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardShell } from '../../components/Interval/cardUi';
+import { usePageMapOverlay } from '../../context/PageMapOverlay';
+import { useStudioMapFrame } from '../../context/StudioMapFrame';
+import { useAgencyGeo } from '../../hooks/useAgencyGeo';
+import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
+import type { ShapeProperties } from '../../hooks/useIntervalStats';
+import { routeLabels } from '../../utils/format';
+import { fleetNetworkTitle } from '../../../shared/studioWording';
+import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
+import StudioChips, { type StudioMenu } from './StudioChips';
+import RouteRightNow from './RouteRightNow';
+import { FleetNowTable } from './Fleet';
+import { useNetworkInService } from './useNetworkInService';
+
+/**
+ * CIV-3188 (b), CIV-3173 (Ryan picked 1: "Until each has a week of data, Studio lists all 5 with live buses only"): Studio
+ * Live for a city the Live map shows vehicles for that has no weekly figures yet. Only Studio's existing live parts: the
+ * agency panel's "In service now" table (Fleet's), the top bar's route search, and a route's own Right now rows
+ * (RouteRightNow, the map card's). No week figures, so no Time chip, no Views and no segments on the map.
+ */
+export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, headerPortal, frameStyle, frameTo }: {
+  slug: string;
+  route: string | null;
+  setRoute: (r: string | null) => void;
+  agencyMenu: StudioMenu | null;
+  headerPortal: Element | null;
+  frameStyle: CSSProperties;
+  /** The city's corners (longitude, latitude), so the map moves to it as the no-data note does (no lines drawn). */
+  frameTo?: readonly [number, number][] | null;
+}) {
+  const agencyName = useLiveAgencyName(slug);
+  const geo = useAgencyGeo(slug);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const runningNow = useNetworkInService(slug, !route);
+  const routes = useMemo(() => {
+    const seen = new Map<string, { route: string; longName: string | null; routeType: number | null }>();
+    for (const f of geo?.features ?? []) {
+      const p = f.properties as ShapeProperties | null;
+      if (p?.routeShortName && !seen.has(p.routeShortName)) seen.set(p.routeShortName, { route: p.routeShortName, longName: p.routeLongName ?? null, routeType: p.routeType ?? null });
+    }
+    return [...seen.values()];
+  }, [geo]);
+  const routeRow = route ? routes.find(r => r.route === route) ?? null : null;
+  const label = route ? routeLabels({ shortName: route, longName: routeRow?.longName ?? null, mode: routeRow?.routeType ?? 3, agencyName }) : null;
+
+  const { setOverlay } = usePageMapOverlay();
+  const { frameKey, framedMemory } = useStudioMapFrame();
+  useEffect(() => {
+    setOverlay({ layer: { kind: 'lines', lines: [], frameTo: frameTo ?? undefined }, selected: null, onPick: () => {}, frameKey, framedMemory, frameCard: cardRef });
+  }, [setOverlay, frameTo, frameKey, framedMemory]);
+  useEffect(() => () => setOverlay(null), [setOverlay]);
+
+  const searchOpen = useStudioSearchOpen();
+  return (
+    <>
+      <StudioChips container={headerPortal} menus={[agencyMenu]} />
+      {searchOpen ? (
+        <StudioRouteSearch agencySlug={slug} agencyName={agencyName} routes={routes} onPick={setRoute} frameStyle={frameStyle} />
+      ) : route && label ? (
+        <StudioPanel ref={cardRef} style={frameStyle} aria-label={label.text}>
+          <PanelBody className="px-4 pt-4 pb-2">
+            <SidebarCardShell>
+              <SidebarCardHeaderBlock>
+                <SidebarCardHeader back={{ to: agencyName, onClick: () => setRoute(null) }} title={<RouteTitleName label={label} />} />
+              </SidebarCardHeaderBlock>
+              <PanelSectionsProvider>
+                <RouteRightNow slug={slug} routeShortName={route} />
+              </PanelSectionsProvider>
+            </SidebarCardShell>
+          </PanelBody>
+        </StudioPanel>
+      ) : (
+        <StudioPanel ref={cardRef} style={frameStyle} aria-label={agencyName}>
+          <PanelBody className="px-4 pt-3 pb-3">
+            <PanelSectionsProvider>
+              <Widget title={fleetNetworkTitle(undefined)}>
+                <FleetNowTable modes={undefined} runningNow={runningNow} scheduledNow={null} />
+              </Widget>
+            </PanelSectionsProvider>
+          </PanelBody>
+        </StudioPanel>
+      )}
+    </>
+  );
+}

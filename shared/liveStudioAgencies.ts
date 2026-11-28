@@ -35,8 +35,26 @@ export function parseSegmentsFileName(name: string): { slug: string; route: stri
   return m ? { slug: m[1], route: m[2] } : null;
 }
 
+const menuOrder = (a: string, b: string) => (a === FIRST ? -1 : b === FIRST ? 1 : a.localeCompare(b));
+
 /** The agencies with at least one route that is not held and covers `minDays` days or more: TTC first, then by slug. */
 export function liveStudioAgencies(files: readonly LiveRouteFile[], minDays: number): string[] {
   const slugs = new Set(files.filter(f => !f.held && f.days >= minDays).map(f => f.slug));
-  return [...slugs].sort((a, b) => (a === FIRST ? -1 : b === FIRST ? 1 : a.localeCompare(b)));
+  return [...slugs].sort(menuOrder);
+}
+
+/** Each agency's Live coverage as LIVE_STUDIO_AGENCIES_URL's `coverage` gives it (shared/liveCore.ts liveAgencyCoverage). */
+export type LiveStudioCoverage = Readonly<Record<string, { hasVehicles: boolean }>>;
+
+/**
+ * CIV-3188 (b), CIV-3173 (Ryan picked 1: "Until each has a week of data, Studio lists all 5 with live buses only"): the
+ * agencies Studio's Live menu offers: those with weekly figures, and those the Live map shows vehicles for that have none yet.
+ */
+export function liveStudioMenu(weekly: readonly string[], coverage: LiveStudioCoverage | undefined): string[] {
+  return [...new Set([...weekly, ...liveStudioVehiclesOnly(weekly, coverage)])].sort(menuOrder);
+}
+
+/** The agencies Studio's Live page opens with live vehicles only: vehicles on the Live map, no weekly figures yet. */
+export function liveStudioVehiclesOnly(weekly: readonly string[], coverage: LiveStudioCoverage | undefined): string[] {
+  return Object.entries(coverage ?? {}).filter(([s, c]) => c.hasVehicles && !weekly.includes(s)).map(([s]) => s).sort(menuOrder);
 }

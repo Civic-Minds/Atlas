@@ -26,6 +26,7 @@ import { DIRECTION_LABEL } from '../../../shared/liveWording';
 import { GAP_MEASURES } from '../../../shared/liveDashboard';
 import LiveGlance from './LiveGlance';
 import RouteRightNow from './RouteRightNow';
+import LiveVehiclesOnly from './LiveVehiclesOnly';
 import { PanelSectionsProvider } from '../../components/Live/panelSections';
 import type { PanelWidget } from '../../components/Live/tool/WidgetPanel';
 import StudioChips, { type StudioMenu } from './StudioChips';
@@ -52,9 +53,18 @@ export interface LiveProps {
   headerPortal: Element | null;
   /** The sidebar card's place, from the Studio frame (useSidebarFrame), as History's panels. */
   frameStyle: CSSProperties;
+  /** CIV-3188 (b): vehicles on the Live map, no weekly figures yet: the page shows live vehicles only (LiveVehiclesOnly). */
+  vehiclesOnly?: boolean;
+  /** The city's corners, where a vehicles-only page moves the map. */
+  frameTo?: readonly [number, number][] | null;
 }
 
-export default function Live({ slug, route, setRoute, state, agencyMenu, headerPortal, frameStyle }: LiveProps) {
+export default function Live({ vehiclesOnly, frameTo, ...props }: LiveProps) {
+  if (vehiclesOnly) return <LiveVehiclesOnly {...props} frameTo={frameTo} />;
+  return <LiveWithFigures {...props} />;
+}
+
+function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'vehiclesOnly' | 'frameTo'>) {
   const agencyName = useLiveAgencyName(slug);
   const { agencies } = useAgencies();
   const [band, setBand] = useState<DashboardBand>(() => liveBandNow(agencies.find(a => a.slug === slug)?.timezone));
@@ -71,7 +81,7 @@ export default function Live({ slug, route, setRoute, state, agencyMenu, headerP
   return <Ready slug={slug} agencyName={agencyName} s={state.data.summary} route={route} setRoute={setRoute} band={band} setBand={setBand} agencyMenu={agencyMenu} headerPortal={headerPortal} frameStyle={frameStyle} />;
 }
 
-function Ready({ slug, agencyName, s, route, setRoute, band, setBand, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'route' | 'state'> & {
+function Ready({ slug, agencyName, s, route, setRoute, band, setBand, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'route' | 'state' | 'vehiclesOnly' | 'frameTo'> & {
   agencyName: string; s: Parameters<typeof useLiveBody>[0]['s']; route: string | null; band: DashboardBand; setBand: (b: DashboardBand) => void;
 }) {
   const [measure, setMeasure] = useState<MapMeasure | null>(null);

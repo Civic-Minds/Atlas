@@ -15,7 +15,7 @@ import { useSidebarFrame } from '../../context/SidebarFrame';
 import { PAGE_NAMES, tabTitle } from '../../../shared/pageNames';
 import { STUDIO_LEGACY_PARAMS, STUDIO_MANIFEST_DEV_URL, STUDIO_PAGES, parseStudioPath, studioAgencyFrom, studioAgencyListFrom, studioLegacyLocation, studioPageFor, studioPath, type StudioLocation, type StudioPageKey } from '../../../shared/studioAgencies';
 import { LIVE_AGENCY_BBOXES, LIVE_AGENCY_COUNT, LIVE_AGENCY_SLUGS } from '../../../shared/livePollingConfig';
-import { LIVE_STUDIO_AGENCIES_URL } from '../../../shared/liveStudioAgencies';
+import { LIVE_STUDIO_AGENCIES_URL, liveStudioMenu, liveStudioVehiclesOnly, type LiveStudioCoverage } from '../../../shared/liveStudioAgencies';
 import { STUDIO_PAGE_NAMES } from '../../../shared/studioWording';
 import Fleet from './Fleet';
 import Live from './Live';
@@ -81,10 +81,14 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // own list; a city without recordings opens with the no-data note (CIV-1883).
   const fleetList = useDevFile<{ agencies: string[] }>(STUDIO_MANIFEST_DEV_URL);
   // The Live cities that have recorded figures (the recordings' own list), for the no-data note's "Live has:" rows (CIV-2054).
-  const liveData = useDevFile<{ agencies: string[] }>(LIVE_STUDIO_AGENCIES_URL);
+  const liveData = useDevFile<{ agencies: string[]; coverage?: LiveStudioCoverage }>(LIVE_STUDIO_AGENCIES_URL);
   // #1922: Live's menu and default offer only those cities once their list is in (9 were offered, 4 with figures); the
   // recorded agencies stand in only where that list can't be read.
-  const liveList = useMemo(() => ({ agencies: liveData && liveData !== 'missing' && liveData.agencies.length ? liveData.agencies : [...LIVE_AGENCY_SLUGS] }), [liveData]);
+  // CIV-3188 (b) (CIV-3173, Ryan picked 1: "Studio lists all 5 with live buses only"): the menu adds the cities the Live map
+  // shows vehicles for that have no weekly figures yet; their page shows live vehicles only.
+  const liveRead = liveData && liveData !== 'missing' && liveData.agencies.length ? liveData : null;
+  const vehiclesOnly = useMemo(() => (liveRead ? liveStudioVehiclesOnly(liveRead.agencies, liveRead.coverage) : []), [liveRead]);
+  const liveList = useMemo(() => ({ agencies: liveRead ? liveStudioMenu(liveRead.agencies, liveRead.coverage) : [...LIVE_AGENCY_SLUGS] }), [liveRead]);
   // One reading and one default for both pages (CIV-1898): the same list rule, the same default agency.
   const listOf = studioAgencyListFrom;
   // The address's page, or the first page that has the address's agency (studioPageFor); null until the lists load.
@@ -100,7 +104,7 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // CIV-2054: on Live, a listed city with no recorded figures yet (the MBTA) gets the same note.
   const liveWithData = listOf(liveData);
   const lacksLiveData = page === 'live' && !!loc.page && !!wantedAgency && !!liveWithData && liveWithData.length > 0
-    && !liveWithData.includes(wantedAgency) && !!pageAgencies?.includes(wantedAgency);
+    && !liveWithData.includes(wantedAgency) && !vehiclesOnly.includes(wantedAgency) && !!pageAgencies?.includes(wantedAgency);
   const noData = !!(page && wantedAgency && pageAgencies && pageAgencies.length > 0 && !pageAgencies.includes(wantedAgency) && loc.page) || lacksLiveData;
   // The cities the note offers: the page's own, and on Live only those with figures.
   const withData = page === 'live' ? liveWithData : pageAgencies;
@@ -194,7 +198,7 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
             <Fleet key={v.slug} view="schedules" slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
           )}
           {!v.noData && v.page === 'live' && v.slug && (
-            <Live key={v.slug} slug={v.slug} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
+            <Live key={v.slug} slug={v.slug} vehiclesOnly={vehiclesOnly.includes(v.slug)} frameTo={v.noDataFrame} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
           )}
         </div>
       )}
