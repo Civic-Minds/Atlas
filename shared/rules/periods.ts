@@ -108,7 +108,7 @@ export const FREQUENT_SERVICE_WINDOW_START_MIN = 7 * 60;
 export const FREQUENT_SERVICE_WINDOW_END_MIN = 19 * 60;
 export const RESEARCH_FREQUENT_SERVICE_START_MIN = 7 * 60;
 export const RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN = 19 * 60;
-export const RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN = 24 * 60;
+export const RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN = MINUTES_PER_DAY;
 
 /** A Live agency's service day ends at this local hour unless its config says otherwise. */
 export const DEFAULT_SERVICE_DAY_END_HOUR = 4;

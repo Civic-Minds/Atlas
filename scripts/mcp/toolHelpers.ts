@@ -16,6 +16,7 @@ import { isoDate } from '../../shared/dateText';
 import { noEndDateValidThrough } from '../../shared/agencyPages';
 import { FEED_EXPIRING_DAYS } from '../../shared/rules/limits';
 import { PERIODS } from './toolDefs';
+import { MINUTES_PER_DAY } from '../../shared/rules/periods';
 
 export type Args = Record<string, unknown>;
 
@@ -139,7 +140,7 @@ export function window(args: Args): { start: number; end: number; label: string;
   if (args.from_time == null && args.to_time == null) return null;
   const start = data.parseClock(args.from_time ?? '0:00'), clockEnd = data.parseClock(args.to_time ?? '24:00');
   // A window that ends earlier on the clock runs past midnight (10 PM to 4 AM), read as the schedule writes it (to 28:00).
-  const end = clockEnd != null && start != null && clockEnd <= start && clockEnd + 1440 - start <= 1440 ? clockEnd + 1440 : clockEnd;
+  const end = clockEnd != null && start != null && clockEnd <= start && clockEnd + MINUTES_PER_DAY - start <= MINUTES_PER_DAY ? clockEnd + MINUTES_PER_DAY : clockEnd;
   if (start == null || end == null || end <= start) throw new Error('Give the window as from_time and to_time, such as "10:00" and "18:00", or "22:00" and "04:00" past midnight.');
   return { start, end, label: `${clockTime(start)}–${clockTime(end)}`, periods: data.periodsIn(start, end) };
 }

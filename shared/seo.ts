@@ -15,7 +15,7 @@ import { ABOUT_PATH, CHANGELOG_PATH, COMPARE_PATH, DOCS_PATH, FREQUENCY_PATH, HI
 import { FALLOFF_STORY, FREE_CHILD_FARES_STORY, FREQUENT_SERVICE_STORY, OVERNIGHT_STORY } from './researchStories';
 
 // The site's origins are in shared/rules/paths.ts (rules audit, move 6).
-import { BETA_SITE_URL, PREVIEW_SITE_URL, SITE_URL } from './rules/paths';
+import { BETA_SITE_URL, PREVIEW_SITE_URL, SITE_URL, AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, REGION_PATH_PREFIX } from './rules/paths';
 export { BETA_SITE_URL, PREVIEW_SITE_URL, SITE_URL };
 export { SITE_NAME } from './pageNames';
 /** The home page's tab: the only one that leads with the brand (shared/pageNames.ts tabTitle). */
@@ -391,11 +391,11 @@ export function buildSitemapXml(extraUrls: readonly (string | SitemapEntry)[] = 
 
 /** Every path the router can answer, with and without a trailing slash, for vercel.json. */
 /** Agency pages are prerendered per slug; vercel.json serves each from its own file (404 if absent). */
-export const AGENCY_ROUTE_SOURCES: readonly string[] = ['/agency/:slug', '/agency/:slug/'];
+export const AGENCY_ROUTE_SOURCES: readonly string[] = [`${AGENCY_PATH_PREFIX}:slug`, `${AGENCY_PATH_PREFIX}:slug/`];
 /** Same for metro area pages (/area/<slug>). */
-export const AREA_ROUTE_SOURCES: readonly string[] = ['/area/:slug', '/area/:slug/'];
+export const AREA_ROUTE_SOURCES: readonly string[] = [`${AREA_PATH_PREFIX}:slug`, `${AREA_PATH_PREFIX}:slug/`];
 /** Same for state and province pages (/region/<slug>, CIV-976). */
-export const REGION_ROUTE_SOURCES: readonly string[] = ['/region/:slug', '/region/:slug/'];
+export const REGION_ROUTE_SOURCES: readonly string[] = [`${REGION_PATH_PREFIX}:slug`, `${REGION_PATH_PREFIX}:slug/`];
 
 export function knownRouteSources(): string[] {
   const paths = [...SEO_ROUTES.map(r => r.path), ...UNREACHABLE_APP_PATHS].filter(p => p !== '/');

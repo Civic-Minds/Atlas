@@ -10,6 +10,7 @@ import { useColorVision } from '../context/ColorVisionContext';
 import { AIRPORT_STORY_DRAFT } from '../../shared/researchStories';
 import { STORY_HEADING, STORY_PARAGRAPH } from '../pages/pageStyles';
 import { DevPlaceholder, devPlaceholder } from '../content/devPlaceholder';
+import { MINUTES_PER_DAY } from '../../shared/rules/periods';
 
 /**
  * CIV-1550: the airport story, local dev only (main.tsx registers it under import.meta.env.DEV, so it is in no built
@@ -46,7 +47,7 @@ const STEPS: { hour: number; slot: number; text: ReactNode }[] = [
   { hour: 6, slot: slotOf(6), text: <>It’s {hourTime(6)}. At {downtownAt(6)} of {TOTAL} airports, a bus or train leaves for downtown within the hour.</> },
   { hour: 11, slot: slotOf(11), text: <><DevPlaceholder what="Memphis midday gap" /> At Memphis, no bus leaves the airport in the {MEMPHIS_GAP.map(h => hourTime(h)).join(' and ')} hours. The last bus downtown leaves at {clockTime(16 * 60 + 34)}.</> },
   { hour: 19, slot: slotOf(19), text: <>{downtownAt(19)} airports still have a ride downtown within the hour. One by one, the last buses leave. <DevPlaceholder what="7 PM, count drops or another airport" /></> },
-  { hour: 23, slot: slotOf(23), text: <>At {hourTime(23)}, {downtownAt(23)} airports have a ride downtown within the hour. At Pearson, the UP Express to Union Station runs until {clockTime(24 * 60 + 54)}.</> },
+  { hour: 23, slot: slotOf(23), text: <>At {hourTime(23)}, {downtownAt(23)} airports have a ride downtown within the hour. At Pearson, the UP Express to Union Station runs until {clockTime(MINUTES_PER_DAY + 54)}.</> },
   // The 747 meets 1:57 AM only on Saturday and Sunday; on the weekday it leaves at 1:41 and 2:33 AM (route 356 at 1:57 AM).
   { hour: 3, slot: slotOf(3), text: <>At {hourTime(3)}, only {landableCount(AIRPORTS, 'wk', 3, 'any')} airports have any transit within the hour, and {downtownAt(3)} go straight downtown. <DevPlaceholder what={`Montréal pair. On weekdays the 747 leaves at ${clockTime(25 * 60 + 41)} and ${clockTime(26 * 60 + 33)}; it leaves at ${clockTime(25 * 60 + 57)} only on Saturday and Sunday. Route 356 leaves for downtown at ${clockTime(25 * 60 + 57)} on weekdays.`} /></> },
   { hour: 6, slot: slotOf(6, true), text: <><DevPlaceholder what="first buses back" /> At {hourTime(5)}, {downtownAt(5)} of {TOTAL} airports have a ride downtown within the hour. At {hourTime(6)}, {downtownAt(6)} do.</> },

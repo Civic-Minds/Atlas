@@ -438,7 +438,7 @@ export function waitBelowShown(shown: string | null, waitMinutes: number | null)
 
 /** The first and last departures of the day, and any break inside it, as clock times. */
 /** A clock time in the service day, said as a rider hears it: a trip at 28:23 leaves at 4:23 AM after midnight (CIV-1840: the 329's last trip read as before its first). */
-const serviceClock = (minutes: number) => `${clockTime(minutes)}${minutes >= 1440 ? ' (after midnight)' : ''}`;
+const serviceClock = (minutes: number) => `${clockTime(minutes)}${minutes >= MINUTES_PER_DAY ? ' (after midnight)' : ''}`;
 
 const duringHour = (h: number) => `during the ${clockTime(h * 60)} hour${h >= 24 ? ' after midnight' : ''}`;
 

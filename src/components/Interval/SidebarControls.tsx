@@ -47,6 +47,7 @@ import { useFadePresence } from '../../hooks/useFadePresence';
 import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../ui/BottomSheet';
 import { chooserRouteRow } from '../../utils/chooserRoutes';
 import { countOf } from '../../../shared/overflowText';
+import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
 
 interface SidebarControlsProps {
   query: string;
@@ -305,7 +306,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
           })
           .map(candidate => candidate.properties as ShapeProperties);
         const display = routeReading(routeFeatures, period).list;
-        const headway = display.headway ?? 999;
+        const headway = display.headway ?? HEADWAY_NO_SERVICE_FROM;
         const limited = display.limited;
         const noRegular = display.noRegular === true;
         const sharedHeadway = display.sharedHeadway;
@@ -327,8 +328,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
             existing.edgeText = edgeText;
             existing.colorHeadway = colorHeadway;
           }
-          existing.limited = existing.headway >= 999 && (existing.limited || limited);
-          existing.noRegular = existing.headway >= 999 && (existing.noRegular === true || noRegular);
+          existing.limited = existing.headway >= HEADWAY_NO_SERVICE_FROM && (existing.limited || limited);
+          existing.noRegular = existing.headway >= HEADWAY_NO_SERVICE_FROM && (existing.noRegular === true || noRegular);
         }
       }
     }

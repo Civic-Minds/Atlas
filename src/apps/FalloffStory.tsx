@@ -103,7 +103,7 @@ export default function FalloffStory() {
             </div>
             <div className="mt-8">
               {key}
-              <div className="mt-6">{dots(`Share of route-kilometres ${headwayOrBetter(FALLOFF_MINUTES)}, all agencies`, ids.lede, [allPair('All agencies')])}</div>
+              <div className="mt-6">{dots(`Share of route-kilometres ${headwayOrBetter(FALLOFF_MINUTES)}, all agencies`, ids.lede, [allPair(FALLOFF_TABLE_COLUMNS.all)])}</div>
               <ChartTableDetails id={ids.lede} caption="How much is frequent at four times of the week" columns={TIME_COLUMNS} rows={FALLOFF_TIMES} rowKey={t => t.key} />
             </div>
           </section>
@@ -140,7 +140,7 @@ export default function FalloffStory() {
             <div className="mt-8">
               {key}
               <div className="mt-6">{dots('How much is frequent, by country', ids.countries, [
-                allPair('All agencies'),
+                allPair(FALLOFF_TABLE_COLUMNS.all),
                 ...falloffStudy.countries.map(c => pair(c.country, c.country, c.weekdayMorning, c.sundayEvening)),
               ])}</div>
               <ChartTableDetails id={ids.countries} caption="Canada keeps more on Sunday." columns={TIME_COLUMNS} rows={FALLOFF_TIMES} rowKey={t => t.key} />

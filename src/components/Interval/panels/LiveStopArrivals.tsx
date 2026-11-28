@@ -6,6 +6,7 @@ import { SidebarCardSection } from '../cardUi';
 import { cleanRouteShortName } from '../../../utils/format';
 import { delayAmount, headwayAbout, headwayEveryRange, headwayRangeShown } from '../../../utils/headwayText';
 import { LIVE_AT_STOP_LABEL, LIVE_STOP_ARRIVALS_UNAVAILABLE, RECENTLY_SEEN_HERE } from '../../../content/noticeCopy';
+import { LIVE_STOP_CARD_ARRIVALS } from '../../../../shared/rules/live';
 import PanelEmpty from '../../ui/PanelEmpty';
 
 const POLL_MS = 20_000;
@@ -66,13 +67,13 @@ export default function LiveStopArrivals({ slug, stopId, lat, lon }: { slug: str
   if (!eligible || !data || (!hasPredicted && !hasMeasured)) return null;
 
   const nowSec = data.now;
-  const next = data.arrivals.slice(0, 3).map(a => {
+  const next = data.arrivals.slice(0, LIVE_STOP_CARD_ARRIVALS).map(a => {
     const min = Math.max(0, Math.round((a.epoch - nowSec) / 60));
     return { route: cleanRouteShortName(a.route), min };
   });
   // "Just now" reads oddly for something 4 minutes ago — round to the nearest
   // minute and only claim "just now" inside the first 60 seconds.
-  const recentlySeen = (data.measuredArrivals ?? []).slice(0, 3).map(a => {
+  const recentlySeen = (data.measuredArrivals ?? []).slice(0, LIVE_STOP_CARD_ARRIVALS).map(a => {
     const minAgo = Math.max(0, Math.round((nowSec - a.epoch) / 60));
     return { route: cleanRouteShortName(a.route), minAgo };
   });

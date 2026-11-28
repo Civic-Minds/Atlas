@@ -4,7 +4,8 @@
  * once when both times share it. Every time and time range the UI shows comes from here.
  */
 
-const MINUTES_PER_DAY = 1440;
+import { MINUTES_PER_DAY } from './rules/periods';
+
 const HALF_DAY = 720;
 
 /** Whole minutes (frequencies.txt spacing can leave fractional times, 7:45.5). */

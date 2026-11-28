@@ -1,4 +1,5 @@
 import React from 'react';
+import { DIAGNOSTICS_PERFORMANCE_PATH, DIAGNOSTICS_UNEVEN_PATH } from '../shared/internalPages';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router';
 import App from './App';
@@ -113,8 +114,8 @@ ReactDOM.createRoot(rootElement).render(
           {/* Maintainer-only research page; it is never included in built bundles. */}
           {import.meta.env.DEV && (
             <>
-              <Route path="/dev/diagnostics/uneven-headway" element={<DiagnosticsUnevenPage />} />
-              <Route path="/dev/diagnostics/performance" element={<DiagnosticsPerformancePage />} />
+              <Route path={DIAGNOSTICS_UNEVEN_PATH} element={<DiagnosticsUnevenPage />} />
+              <Route path={DIAGNOSTICS_PERFORMANCE_PATH} element={<DiagnosticsPerformancePage />} />
               {/* CIV-1550: research stories still being built, for Ryan's review; the list is empty outside the dev server. */}
               {RESEARCH_DRAFTS.map(({ href, Component }) => <Route key={href} path={href} element={<Component />} />)}
             </>
