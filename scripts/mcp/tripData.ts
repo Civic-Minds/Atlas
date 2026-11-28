@@ -8,7 +8,10 @@ import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery } from '../../shared/headwayText';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, shardFor, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, shardFor, type TimetableIndex } from '../../shared/timetable';
+import { formatPeriodRange } from '../../shared/config';
+import { TIME_PERIODS } from '../../shared/rules/periods';
+import { feedPlaceName } from '../../src/utils/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES } from '../../pipeline/headway-utils';
@@ -46,6 +49,50 @@ export function withAgency(label: string, route: string): string {
 const placeOf = (s: McpStop) => s.parent ?? s.id;
 const named = (stops: McpStop[], query: string) => { const q = stopMatchText(query); return stops.filter(s => stopMatchText(s.name).includes(q)); };
 const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
+
+/** One side of the street or platform at a stop: its most common destinations and every departure from it, in minutes. */
+export interface StopDepartures { towards: string[]; starts: number[] }
+
+/** The most common of the names (a stop side's destinations), most common first, at most `n`. */
+export function mostCommon(names: Iterable<string>, n = 4): string[] {
+  const count = new Map<string, number>();
+  for (const name of names) if (name) count.set(name, (count.get(name) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, n);
+}
+
+/**
+ * CIV-3264 (#1971): every departure from the stops with this exact name, one entry per place (a side of the street, or a
+ * station), from the published timetable, so both servers give stop_frequency's every-route reading. Null when the agency
+ * has no timetable yet or no departures there.
+ */
+export async function departuresAtStop(slug: string, stopName: string, day: DayType): Promise<StopDepartures[] | null> {
+  const store = currentStore();
+  const index = (await store.timetableIndex?.(slug)) ?? null;
+  if (!index || !store.timetableShard) return null;
+  const want = stopMatchText(stopName);
+  const places = [...new Set(((await store.stops(slug)) ?? []).filter(s => stopMatchText(s.name) === want).map(placeOf))];
+  const shards = [...new Set(places.map(p => shardFor(index, p)))];
+  if (!places.length || shards.length > MAX_SHARD_READS) return null;
+  const loaded = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(slug, n)) ?? {}] as const)));
+  const visitsAt = (p: string) => loaded.get(shardFor(index, p))?.[p];
+  const out = places.map(p => {
+    const deps = departuresFrom(index, visitsAt, [p], day);
+    return { towards: mostCommon(deps.map(d => d.headsign ?? '')), starts: deps.map(d => d.start) };
+  }).filter(e => e.starts.length);
+  return out.length ? out : null;
+}
+
+/** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
+export function allRoutesReading(stops: readonly StopDepartures[]) {
+  return {
+    stops: stops.map(s => ({
+      // CIV-2915: destinations in normal case, as everywhere else.
+      towards: s.towards.map(feedPlaceName),
+      periods: Object.fromEntries(TIME_PERIODS.map(p => [`${p.label} (${formatPeriodRange(p.key)})`, combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
+    })),
+    rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
+  };
+}
 
 /** An agency's stops grouped by the feed their routes came from (one group when it has one feed). */
 function byFeed(stops: McpStop[], index: TimetableIndex): McpStop[][] {
