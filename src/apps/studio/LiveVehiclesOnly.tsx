@@ -13,13 +13,12 @@ import { useStudioMapFrame } from '../../context/StudioMapFrame';
 import { useAgencyGeo } from '../../hooks/useAgencyGeo';
 import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { routeLabels } from '../../utils/format';
+import { buildRouteFacts, type RouteLabel } from '../../utils/routeFacts';
 import { fleetNetworkTitle } from '../../../shared/studioWording';
 import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import RouteRightNow from './RouteRightNow';
 import { FleetNowTable } from './Fleet';
-import { useNetworkInService } from './useNetworkInService';
 
 /**
  * CIV-3188 (b), CIV-3173 (Ryan picked 1: "Until each has a week of data, Studio lists all 5 with live buses only"): Studio
@@ -42,18 +41,18 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
   const agencyName = useLiveAgencyName(slug);
   const geo = useAgencyGeo(slug);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const runningNow = useNetworkInService(slug, !route);
   // Only the routes Live follows here (YRT: Viva Blue), so the search never opens a route Live has no vehicles for.
   const routes = useMemo(() => {
-    const seen = new Map<string, { route: string; longName: string | null; routeType: number | null }>();
+    const seen = new Map<string, { route: string; longName: string | null; routeType: number | null; label: RouteLabel }>();
     for (const f of geo?.features ?? []) {
       const p = f.properties as ShapeProperties | null;
-      if (p?.routeShortName && !seen.has(p.routeShortName) && liveFollowsRoute(slug, p.routeShortName)) seen.set(p.routeShortName, { route: p.routeShortName, longName: p.routeLongName ?? null, routeType: p.routeType ?? null });
+      if (p?.routeShortName && !seen.has(p.routeShortName) && liveFollowsRoute(slug, p.routeShortName)) seen.set(p.routeShortName, { route: p.routeShortName, longName: p.routeLongName ?? null, routeType: p.routeType ?? null, label: buildRouteFacts(p, slug).label });
     }
     return [...seen.values()];
   }, [geo, slug]);
   const routeRow = route ? routes.find(r => r.route === route) ?? null : null;
-  const label = route ? routeLabels({ shortName: route, longName: routeRow?.longName ?? null, mode: routeRow?.routeType ?? 3, agencyName }) : null;
+  // The route's one label, from route facts (CIV-984), as every route list and card shows it.
+  const label = routeRow?.label ?? null;
 
   const { setOverlay } = usePageMapOverlay();
   const { frameKey, framedMemory } = useStudioMapFrame();
@@ -65,6 +64,8 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
   // full strength and the others fade, as on the Live map.
   const { vehiclesBySlug } = useLiveFeeds(true, [slug], slug);
   const vehicles = vehiclesBySlug[slug] ?? NO_VEHICLES;
+  // "In service now" counts the vehicles the map draws (the same live answer), so the panel and the map agree.
+  const runningNow = useMemo(() => (vehiclesBySlug[slug] ? { onTrip: vehicles.length, noTrip: null } : null), [vehiclesBySlug, slug, vehicles.length]);
   const { setOverlay: setVehicleOverlay } = useLiveVehiclesMapOverlay();
   useEffect(() => {
     setVehicleOverlay({ vehicles, focus: route ? { agencySlug: slug, routeShortName: route } : null });
