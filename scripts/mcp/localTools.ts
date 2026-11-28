@@ -1,7 +1,7 @@
 /**
  * The MCP tools that read files on this Mac (CIV-1840, moved here from atlas-mcp.ts in CIV-1864 so they can be tested):
- * trip_time and combined_frequency (the agency's own schedule file). The local server serves them; the hosted Worker
- * doesn't have them. buses_needed moved to the shared tools in CIV-1977: it reads Studio's file through the store.
+ * trip_time and combined_frequency (the agency's own schedule file). Both servers now answer these from the published
+ * timetable (tripTools.ts, CIV-3205); these zip readers take over only when ATLAS_MCP_FEEDS_DIR is set. buses_needed moved to the shared tools in CIV-1977: it reads Studio's file through the store.
  */
 import { PERIOD_KEYS, PERIOD_MINUTES, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { hourRange } from '../../shared/timeText';

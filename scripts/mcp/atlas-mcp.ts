@@ -47,8 +47,8 @@ else await useCurrentData().catch(e => console.error(`Atlas Studio MCP: ${(e as 
     }));
   }
 }
-// trip_time, combined_frequency and stop_frequency's every-route reading need schedule zips, which the hosted server
-// doesn't have: only with the opt-in test folder ATLAS_MCP_FEEDS_DIR (CIV-2914).
+// trip_time and combined_frequency come from the published timetable on both servers (CIV-3205); with the opt-in test
+// folder ATLAS_MCP_FEEDS_DIR (CIV-2914) the schedule-zip readers take over, and add stop_frequency's every-route reading.
 const localHandlers = process.env.ATLAS_MCP_FEEDS_DIR ? (await import('./localTools')).localHandlers : {};
 // route_now (CIV-1870) reads the Live recorder's snapshots (the hosted server adds it too).
 const { liveNowHandlers } = await import('./liveNowTools');
