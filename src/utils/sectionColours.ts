@@ -2,7 +2,7 @@ import type { ShapeProperties } from '../hooks/useIntervalStats';
 import type { AgencyLayers } from '../hooks/useAgencyData';
 import { pairOppositeStop } from '../../shared/sharedStops';
 import { clipLinestring } from './lineClip';
-import { getHeadwayTiers, getTierColor, headwayToTierColor, type ColorVisionMode } from './colors';
+import { getTierColor, headwayToTierColor, tierOfHeadway, type ColorVisionMode } from './colors';
 import { decodeStopRuns } from '../../shared/stopRuns';
 import type { PeriodKey } from '../../shared/config';
 import { routeCardDisplayHeadway } from './effectiveHeadway';
@@ -37,12 +37,7 @@ export function fullLineProps<P extends ShapeProperties>(p: P): P | null {
   return { ...p, stopOrder: order, stopPositions: positions };
 }
 
-/** The tier a headway falls in (the palette's ceilings: 10, 15, 20, 30, 60, then infrequent). */
-export function tierOfHeadway(h: number | null | undefined): string | null {
-  if (h == null) return null;
-  for (const { max } of getHeadwayTiers()) if (h <= max) return Number.isFinite(max) ? String(max) : 'infrequent';
-  return 'infrequent';
-}
+export { tierOfHeadway };
 
 /**
  * CIV-321 S3: a line's properties as the section colours read them in one period: each stop's grade
