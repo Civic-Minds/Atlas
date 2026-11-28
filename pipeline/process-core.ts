@@ -2527,7 +2527,7 @@ export async function processGtfsBuffer(
     };
     if (next == null) add(day, t => (t < MINUTES_PER_DAY ? t + MINUTES_PER_DAY : null));
     else {
-      add(day, t => (t >= 24 * 60 ? t : null));
+      add(day, t => (t >= MINUTES_PER_DAY ? t : null));
       add(next, t => (t < MINUTES_PER_DAY ? t + MINUTES_PER_DAY : null));
     }
     handoverTimesByDay.set(cacheKey, byStop);

@@ -14,6 +14,7 @@ import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import { CardDivider, HeadwayBadge, LimitedBadge } from './cardUi';
 import { LIMITED_SERVICE_LABEL, NO_ROUTE_SUGGESTIONS, CLEAR_LABEL } from '../../content/noticeCopy';
+import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
 
 // Reusable/helper interfaces for route snippets
 export interface RecentRoute {
@@ -87,7 +88,7 @@ export function routeRowRight(agencyName: string, headway?: number | null, stack
   // Compare (CIV-844): both maps' readings, "A every 3 · B every 4", each with its own tier dot.
   if (compare) {
     const sides = (['A', 'B'] as const)
-      .map(side => ({ side, text: compareSideListText(side, compare[side]), headway: compare[side].headway != null && compare[side].headway! < 999 ? compare[side].headway : null }))
+      .map(side => ({ side, text: compareSideListText(side, compare[side]), headway: compare[side].headway != null && compare[side].headway! < HEADWAY_NO_SERVICE_FROM ? compare[side].headway : null }))
       .filter((s): s is { side: 'A' | 'B'; text: string; headway: number | null } => s.text != null);
     if (sides.length > 0) {
       return (
@@ -103,7 +104,7 @@ export function routeRowRight(agencyName: string, headway?: number | null, stack
       );
     }
   }
-  if (headway != null && headway < 999) {
+  if (headway != null && headway < HEADWAY_NO_SERVICE_FROM) {
     return (
       <span className={`${LIST_ROW_DIM} ${layout}`}>
         {agency}

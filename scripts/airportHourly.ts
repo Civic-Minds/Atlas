@@ -6,6 +6,8 @@
 // Sunday. Departures after midnight (GTFS times of 24:00 or later) count on the next day, and
 // Sunday night wraps into Monday morning.
 
+import { MINUTES_PER_DAY } from '../shared/rules/periods';
+
 export type DayKey = 'wk' | 'sat' | 'sun';
 export const DAY_KEYS: readonly DayKey[] = ['wk', 'sat', 'sun'];
 
@@ -20,7 +22,7 @@ export interface AirportDeparture {
 
 export type DeparturesByDay = Record<DayKey, AirportDeparture[]>;
 
-const WEEK_MINUTES = 7 * 1440;
+const WEEK_MINUTES = 7 * MINUTES_PER_DAY;
 const WEEK_HOURS = 168;
 
 /** Day key used for each day of the week, Monday first. */
@@ -34,7 +36,7 @@ export function weekMinutes(deps: DeparturesByDay, keep: (d: AirportDeparture) =
     const out = new Set<number>();
     for (let day = 0; day < 7; day++) {
         for (const d of deps[dayKeyForWeekday(day)]) {
-            if (keep(d)) out.add((day * 1440 + d.minute) % WEEK_MINUTES);
+            if (keep(d)) out.add((day * MINUTES_PER_DAY + d.minute) % WEEK_MINUTES);
         }
     }
     return [...out].sort((a, b) => a - b);

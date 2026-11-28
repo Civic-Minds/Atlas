@@ -25,6 +25,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { MINUTES_PER_DAY } from '../shared/rules/periods';
 import { HEADWAY_TIERS, PERIOD_KEYS } from '../shared/config.js';
 import type { PeriodEdge } from '../shared/periodEdge.js';
 import { pipelineRunDateYmd } from '../pipeline/pipelineTimeZone.js';
@@ -72,7 +73,7 @@ export function summarizeFeatures(features: ReadonlyArray<{ properties?: Record<
 type Edge = PeriodEdge & { stretch?: 'main' | number };
 type EdgeMap = Partial<Record<string, Edge>>;
 type StretchMeta = { main?: { edge?: EdgeMap } | null; tails?: Array<{ edge?: EdgeMap }> };
-const clock = (m: number) => { const t = Math.round(m) % 1440; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const clock = (m: number) => { const t = Math.round(m) % MINUTES_PER_DAY; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 /** The card's period edge as words ("every 4 from 7:28"), so a change in its time or spacing is one line. */
 export const edgeText = (e: Edge) => `every ${e.every} ${e.from != null ? `from ${clock(e.from)}` : `until ${clock(e.until ?? 0)}`}${e.then != null ? `, then every ${e.then}` : ''}${e.thenGap != null ? `, with one ${e.thenGap} gap` : ''}${e.stretch != null ? ` (${e.stretch === 'main' ? 'main' : `branch ${e.stretch}`})` : ''}`;
 function edgeTexts(edges: EdgeMap | undefined): Texts {

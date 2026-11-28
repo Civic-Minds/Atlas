@@ -1327,7 +1327,7 @@ export function directionNightValue(d: DirectionStretches, wholeDirection = fals
  */
 export function stopNightWait(d: DirectionStretches): number | null | undefined {
   if (![d.main, ...d.tails.filter(t => !t.byTrips)].some(st => st != null && stretchRunsAtNight(st))) return undefined;
-  const day = 24 * 60;
+  const day = MINUTES_PER_DAY;
   const passes = (gap: number) => directionNightVerdict(d, gap) === 'pass';
   if (!passes(day)) return null;
   // Easier as the gap grows, as in directionNightValue: the edge limit is the gap itself past the hour.

@@ -1,4 +1,5 @@
 import { MISSING_VALUE } from '../../shared/missingValue';
+import { AGENCY_COLUMN } from '../content/noticeCopy';
 import { countText } from '../../shared/numberText';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAgencies } from '../hooks/useAgencies';
@@ -155,7 +156,7 @@ export default function DiagnosticsUnevenPage() {
   }
 
   const tableColumns: DataTableColumn<(typeof sorted)[number]>[] = [
-    { key: 'agency', header: 'Agency', sortable: true, rowHeader: true, width: 16, className: 'font-normal', cell: row => agencyNames(row.agencyName).name },
+    { key: 'agency', header: AGENCY_COLUMN, sortable: true, rowHeader: true, width: 16, className: 'font-normal', cell: row => agencyNames(row.agencyName).name },
     { key: 'route', header: 'Route', sortable: true, align: 'left', cell: row => row.route },
     { key: 'period', header: 'Period', sortable: true, align: 'left', className: 'whitespace-nowrap', cell: row => PERIOD_LABELS[row.period as PeriodKey] ?? row.period },
     { key: 'headsign', header: 'Headsign', align: 'left', grow: true, cell: row => row.headsign },

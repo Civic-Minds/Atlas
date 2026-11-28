@@ -405,7 +405,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                   ? PART_TIME_ROUTES_TITLE
                 : view === 'degraded-feeds'
                   ? DATA_QUALITY_AGENCIES_TITLE
-                  : isFilters ? FILTERS_LABEL : 'Settings'}
+                  : isFilters ? FILTERS_LABEL : BACK_PLACES.settings}
               onBack={view !== 'settings' ? () => { setView('settings'); setHiddenRoutesQuery(''); setHiddenRegionFilter(new Set()); } : undefined}
               backLabel={backLinkLabel(BACK_PLACES.settings)}
               onClose={close}

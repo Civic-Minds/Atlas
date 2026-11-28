@@ -31,7 +31,7 @@ export const INTERNAL_GROUPS: readonly InternalGroup[] = [
   {
     heading: 'Tools',
     pages: [
-      { title: 'Studio', description: 'Schedules and buses needed, for one agency at a time.', path: STUDIO_PATH },
+      { title: PAGE_NAMES.studio, description: 'Schedules and buses needed, for one agency at a time.', path: STUDIO_PATH },
       { title: PAGE_NAMES.studioCoverage, description: 'What each agency has: map, History, Live, Studio and the MCP’s figures.', path: STUDIO_COVERAGE_PATH },
       { title: MCP_DOCS.title, description: MCP_DOCS.card, path: MCP_DOCS_PATH },
       { title: ANALYTICS_COPY.title, description: ANALYTICS_COPY.card, path: ANALYTICS_PATH },
@@ -48,7 +48,7 @@ export const INTERNAL_GROUPS: readonly InternalGroup[] = [
 
 /** The header's internal links (dev only): the main internal products, then More, which opens the home page. */
 export const INTERNAL_HEADER_LINKS: readonly { label: string; path: string; /** Drawn with the arrow "Go to Atlas" has (Ryan: "more should have an arrow beside it"). */ arrow?: true }[] = [
-  { label: 'Studio', path: STUDIO_PATH },
+  { label: PAGE_NAMES.studio, path: STUDIO_PATH },
   { label: 'Live', path: LIVE_PATH },
   { label: MCP_DOCS.title, path: MCP_DOCS_PATH },
   { label: PAGE_NAMES.studioCoverage, path: STUDIO_COVERAGE_PATH },
