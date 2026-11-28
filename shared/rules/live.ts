@@ -183,11 +183,18 @@ export const LIVE_RECENT_REFRESH_SEC = 2 * LIVE_POLL_SEC;
 /**
  * Each Live feed's pace in seconds (CIV-2073, measured 2026-11-21 over 4 min at 5 s polling; docs/operations/LIVE_POLLING.md):
  * the slower of the feed's own refresh and its vehicles' GPS reports, by median; SF 90 s, positions only, inside 511's limit (Ryan, CIV-2074 to revisit). The recorder polls at it, and Live's status
- * pill calls positions late past twice it (CIV-2084). An agency not measured uses LIVE_POLL_SEC.
+ * pill calls positions late past twice it (CIV-2084). An agency not measured uses LIVE_RECORDER_DEFAULT_PACE_SEC.
+ * CIV-306 (Ryan, 2026-11-28, "1"; measured that afternoon for all 9 cities): Kingston and MBTA get their own 30 s, like
+ * most cities, though their vehicles report every 6–9 s.
  */
 export const LIVE_FEED_PACE_SEC: Readonly<Record<string, number>> = {
-  ttc: 30, yrt: 30, burlington: 30, halifax: 30, edmonton: 30, hamilton: 60, sfmta: 90,
+  ttc: 30, yrt: 30, burlington: 30, halifax: 30, edmonton: 30, kingston: 30, mbta: 30, hamilton: 60, sfmta: 90,
 };
+/**
+ * CIV-306 (Ryan, 2026-11-28, "1"): the recorder's pace for a city not yet measured. Split from LIVE_POLL_SEC, so the Live
+ * map keeps asking every 15 s while the recorder reads an unmeasured city every 30 s.
+ */
+export const LIVE_RECORDER_DEFAULT_PACE_SEC = 30;
 /**
  * Agencies the recorder reads vehicle positions only for, no trip updates (CIV-2073, Ryan said "1" twice, knowing their
  * cards then show no delay, destination or next stop): SF, to stay inside 511's ~60 requests an hour at 90 s. Revisit
@@ -209,7 +216,7 @@ export const LIVE_RECORDER_ROUTE_IDS: Readonly<Record<string, readonly string[]>
  * they analyse (LIVE_TTC_ANALYSED_ROUTES), so nothing anyone sees changes.
  */
 export const LIVE_RECORDER_ALL_ROUTES: readonly string[] = ['ttc'];
-export const livePaceSec = (slug: string): number => LIVE_FEED_PACE_SEC[slug] ?? LIVE_POLL_SEC;
+export const livePaceSec = (slug: string): number => LIVE_FEED_PACE_SEC[slug] ?? LIVE_RECORDER_DEFAULT_PACE_SEC;
 /**
  * CIV-2990 (#1832; Ryan, 2026-11-26, picked "Not on a trip: 622, of which 521 at garages"): a vehicle with no trip is
  * "at a garage" when it stands still (speed under GARAGE_STANDING_SPEED_MS, or no speed reported) with at least
