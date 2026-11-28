@@ -8,6 +8,7 @@ import { storyMapFailedText, storyMapLoadingText } from '../content/noticeCopy';
 import { fetchAgencyGeo } from '../lib/agencyGeo';
 import type { Agency } from '../App';
 import { headwayOrBetter } from '../utils/headwayText';
+import { countOf } from '../../shared/overflowText';
 import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
 import { isLimitedService, type IrregularRouteProperties } from '../../shared/irregularRoutes';
 import { STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
@@ -273,7 +274,7 @@ export default function FrequentServiceStoryMap({ agencies, stage, frequencyMinu
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{researchRecord.agencyName}{ready && <BasemapCredit />}</span>
         <span className="flex flex-col items-start gap-y-1 sm:items-end sm:text-right">
           <span>{stage === 0 ? 'All weekday routes' : stage === 1 ? 'Part-time routes removed' : stage === 2 ? 'Routes with consistent daytime service' : `Weekday daytime · ${headwayOrBetter(frequencyMinutes)}`}</span>
-          {ready && <span>{routeCount} routes</span>}
+          {ready && <span>{countOf(routeCount, 'route')}</span>}
         </span>
       </figcaption>
     </figure>

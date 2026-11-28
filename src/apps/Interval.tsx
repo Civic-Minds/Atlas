@@ -90,7 +90,7 @@ export interface ConnectionsBarState {
   setSide: (side: 'after' | 'before') => void;
 }
 import type { StopCardExtraInput } from '../components/Interval/SidebarControls';
-import { percentText } from '../../shared/numberText';
+import { countText, percentText } from '../../shared/numberText';
 import { DEFAULT_MAX_HEADWAY } from '../../shared/rules/limits';
 
 // The saved frequency filter. Every value was saved, so returning viewers held the old every-60 default; a new key
@@ -1590,11 +1590,11 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
           {researchCounts && (
             <div className="hidden sm:flex gap-2">
               <div className={`${MAP_BADGE} h-8 max-sm:h-[32px]`}>
-                <span className={MAP_BADGE_COUNT}>{researchCounts.routes}</span>
+                <span className={MAP_BADGE_COUNT}>{countText(researchCounts.routes)}</span>
                 <span className={MAP_BADGE_LABEL}>{plural(researchCounts.routes, 'route')}</span>
               </div>
               <div className={`${MAP_BADGE} h-8 max-sm:h-[32px]`}>
-                <span className={MAP_BADGE_COUNT}>{researchCounts.agencies}</span>
+                <span className={MAP_BADGE_COUNT}>{countText(researchCounts.agencies)}</span>
                 <span className={MAP_BADGE_LABEL}>{plural(researchCounts.agencies, 'agency', 'agencies')}</span>
               </div>
             </div>
@@ -1624,12 +1624,12 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
                       title={ROUTES_IN_VIEW_LABEL}
                       className="flex items-center gap-1.5 cursor-pointer hover:text-[var(--accent)] transition-colors"
                     >
-                      <span className={MAP_BADGE_COUNT}>{mapContextRouteCount ?? 0}</span>
+                      <span className={MAP_BADGE_COUNT}>{countText(mapContextRouteCount ?? 0)}</span>
                       <span className={MAP_BADGE_LABEL}>{plural(mapContextRouteCount ?? 0, 'route')}</span>
                     </button>
                   ) : (
                     <>
-                      <span className={MAP_BADGE_COUNT}>{stats.matching}</span>
+                      <span className={MAP_BADGE_COUNT}>{countText(stats.matching)}</span>
                       <span className={MAP_BADGE_LABEL}>{plural(stats.matching, 'route')}</span>
                     </>
                   )}
@@ -1643,7 +1643,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
                     title={AGENCIES_IN_VIEW_LABEL}
                     className={`${MAP_BADGE} h-8 max-sm:h-[32px] cursor-pointer hover:text-[var(--accent)] transition-colors`}
                   >
-                    <span className={MAP_BADGE_COUNT}>{mapContextAgencyCount ?? 0}</span>
+                    <span className={MAP_BADGE_COUNT}>{countText(mapContextAgencyCount ?? 0)}</span>
                     <span className={MAP_BADGE_LABEL}>{plural(mapContextAgencyCount ?? 0, 'agency', 'agencies')}</span>
                   </button>
                 )}

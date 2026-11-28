@@ -11,7 +11,7 @@ import type { RouteListDisplay } from '../../utils/effectiveHeadway';
 import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import type { AreaSearchResult } from '../../../shared/areaSearch';
-import { plural } from '../../../shared/overflowText';
+import { countOf } from '../../../shared/overflowText';
 import { NO_SEARCH_MATCHES_NEAR_MAP, SHOW_MORE_RESULTS_LABEL } from '../../content/noticeCopy';
 
 interface SearchSplitListProps<T> {
@@ -106,7 +106,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
 }) => {
   const areaBlock = areaResults.length > 0 && onSelectArea ? (
     <SearchSplitList
-      headLabel={`Areas · ${areaResults.length} ${plural(areaResults.length, 'match', 'matches')}`}
+      headLabel={`Areas · ${countOf(areaResults.length, 'match', 'matches')}`}
       inView={areaResults}
       elsewhere={[]}
       itemKey={(a: AreaSearchResult) => a.slug}
@@ -122,7 +122,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
           }}
           right={(
             <span className={`${LIST_ROW_DIM} shrink-0 ml-2 text-right`}>
-              {a.agencyCount} {plural(a.agencyCount, 'agency', 'agencies')}
+              {countOf(a.agencyCount, 'agency', 'agencies')}
             </span>
           )}
         />
