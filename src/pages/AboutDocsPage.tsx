@@ -5,8 +5,7 @@ import { headwayAmount, headwayEvery, headwayEveryRange } from '../../shared/hea
 import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, nearMissGrace, TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../../shared/rules/frequency';
 import { countText, percentText } from '../../shared/numberText';
 import { MIN_HISTORY_DISTINCT_YEARS } from '../../shared/historyEligibility';
-import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE } from '../../shared/nightService';
-import { STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../../shared/rules/periods';
+import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import { metresText } from '../../shared/unitText';
 import { hourRange } from '../../shared/timeText';
 import { joinList, plural } from '../../shared/overflowText';
@@ -49,7 +48,7 @@ const TIER_LIST = `${joinList(PUBLIC_TIER_MAXES.map(max => `≤${max}`))} min`;
 /** The agency table's period columns, in AgencyPage.tsx's order. */
 const AGENCY_TABLE_PERIODS = joinList([PERIOD_LABELS.amPeak, PERIOD_LABELS.midday, PERIOD_LABELS.pmPeak, PERIOD_LABELS.evening, PERIOD_LABELS.overnight]);
 /** The night hours the Night Service page grades (2–5 AM), from the pipeline's own window. */
-const NIGHT_HOURS = hourRange(STRETCH_NIGHT_START_MIN / 60 - 24, STRETCH_NIGHT_END_MIN / 60 - 24);
+const NIGHT_HOURS = NIGHT_HOURS_LABEL;
 /** The research pages, counted and named from RESEARCH so the page can't drift from the /research index (CIV-1610, CIV-1440). */
 const RESEARCH_VIEWS = `${countText(RESEARCH.length)} focused ${plural(RESEARCH.length, 'view')}, ${joinList(RESEARCH.map(entry => entry.title.toLowerCase()))}`;
 /** How a route is rated (FREQUENCY_RULES rules 2-4, D1): the Frequency section and the glossary's "Route rating" both read this (CIV-1440). */

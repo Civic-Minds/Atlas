@@ -4,7 +4,7 @@
  * (shared/nightService.ts: a departure every 30, 60 or 90 min or better from 2 to 5 AM), with each route's Late and
  * Overnight figures as route_frequency gives them.
  */
-import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency } from '../../shared/nightService';
+import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { nightRuleText } from '../../src/content/researchRules';
@@ -27,14 +27,14 @@ export const nightHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const routes = list.filter(r => r.night != null && r.night <= every)
       .sort((x, y) => x.night! - y.night! || compareRouteNumber(x.name, y.name, x.longName, y.longName))
       .map(r => ({
-        route: r.name, name: r.longName, night: `${headwayOrBetter(r.night!)} from 2–5 AM`,
+        route: r.name, name: r.longName, night: `${headwayOrBetter(r.night!)} from ${NIGHT_HOURS_LABEL}`,
         ...Object.fromEntries(LATE_PERIODS.map(k => [k, { hours: r.figures[k].hours, shown: r.figures[k].shown, waitMinutes: r.figures[k].waitMinutes }])),
       }));
     return {
       agency: a.name, day, rule: nightRuleText(every),
       periods: Object.fromEntries(LATE_PERIODS.map(k => [k, `${PERIOD_LABELS[k]} (${formatPeriodRange(k)})`])),
       routesRunningThroughNight: routes.length, routesOnDay: list.length, routes,
-      ...(routes.length ? {} : { note: `No ${a.name} route runs ${headwayOrBetter(every)} from 2–5 AM on a ${day.toLowerCase()}.` }),
+      ...(routes.length ? {} : { note: `No ${a.name} route runs ${headwayOrBetter(every)} from ${NIGHT_HOURS_LABEL} on a ${day.toLowerCase()}.` }),
       scheduleValidThrough: validThrough(a), source: SOURCE,
     };
   },

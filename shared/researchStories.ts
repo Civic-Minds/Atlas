@@ -15,6 +15,7 @@ import { titleCase } from './titleCase';
 import { countText, decimalText } from './numberText';
 import { headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
+import { NIGHT_HOURS_LABEL } from './nightService';
 
 export interface ResearchStoryText {
   /** The page's address. */
@@ -51,11 +52,11 @@ export const OVERNIGHT_STORY: ResearchStoryText = {
   path: FEATURE_ROUTES.nightService,
   cardTitle: OVERNIGHT_TITLE,
   // A word joiner after the dash keeps "2–5 AM" on one line.
-  cardBody: 'See which routes keep running from 2–⁠5 AM, and how often they come.',
+  cardBody: `See which routes keep running from ${NIGHT_HOURS_LABEL.replace('–', '–\u2060')}, and how often they come.`,
   cardLink: 'Find routes running all night',
   heading: 'Which routes run overnight?',
   tabTitle: tabTitle(titleCase(OVERNIGHT_TITLE)),
-  description: 'Find routes with consistent scheduled service from 2–5 AM.',
+  description: `Find routes with consistent scheduled service from ${NIGHT_HOURS_LABEL}.`,
   shareImageAlt: OVERNIGHT_TITLE,
 };
 
