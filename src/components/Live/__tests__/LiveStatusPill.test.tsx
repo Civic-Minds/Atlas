@@ -27,4 +27,18 @@ describe('LiveStatusPill (CIV-2084)', () => {
     rerender(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: sec - 5, failed: false }]} />);
     expect(screen.getByRole('status')).toHaveTextContent(LIVE_FEED_STATE_LABEL.live);
   });
+
+  it('colours the word "Delayed" as its dot, and leaves Live and Unavailable in the pill\'s text colour (CIV-3237)', () => {
+    const sec = now / 1000;
+    const word = () => screen.getByText(/^(Live|Delayed|Unavailable)$/);
+    const dot = () => screen.getByRole('status').querySelector('[aria-hidden="true"]') as HTMLElement;
+    const { rerender } = render(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: sec - 3600, failed: false }]} />);
+    expect(word().textContent).toBe(LIVE_FEED_STATE_LABEL.delayed);
+    expect(word().style.color).toBe('var(--status-caution)');
+    expect(dot().style.backgroundColor).toBe('var(--status-caution)');
+    rerender(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: sec - 5, failed: false }]} />);
+    expect(word().style.color).toBe('');
+    rerender(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: null, failed: true }]} />);
+    expect(word().style.color).toBe('');
+  });
 });

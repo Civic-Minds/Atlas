@@ -4,16 +4,18 @@ import { LIVE_FEED_STATE_LABEL, liveRetryCountdown, livePositionsLastText } from
 import { liveAgencyStatus, worstLiveStatus, type LiveAgencyFeed, type LiveStatus } from '../../../shared/liveStatus';
 import { clockTime } from '../../../shared/timeText';
 
-/** The dot's colour by state: the same status colours as the Live panel's own dot. */
-const DOT: Record<LiveStatus, string> = {
-  live: 'bg-[var(--status-positive)]',
-  delayed: 'bg-[var(--status-caution)]',
-  unavailable: 'bg-[var(--status-negative)]',
+/** The colour by state, the status tokens: the dot's, and the pill's word where it is coloured too. */
+const STATUS_COLOR: Record<LiveStatus, string> = {
+  live: 'var(--status-positive)',
+  delayed: 'var(--status-caution)',
+  unavailable: 'var(--status-negative)',
 };
+/** CIV-3237 (Ryan: colour the pill's "Delayed" text orange, as its dot): the states whose word takes the dot's colour. */
+const COLORED_WORD: ReadonlySet<LiveStatus> = new Set(['delayed']);
 
 /** CIV-2902 (#1797): one agency's status dot, by the shared Live / Delayed / Unavailable rule, for the Live panel. */
 export function LiveStatusDot({ status }: { status: LiveStatus }) {
-  return <span className={`relative inline-flex rounded-full h-2 w-2 shrink-0 ${DOT[status]}`} aria-hidden="true" />;
+  return <span className="relative inline-flex rounded-full h-2 w-2 shrink-0" style={{ backgroundColor: STATUS_COLOR[status] }} aria-hidden="true" />;
 }
 
 /** How often the pill re-reads its clock, so positions turn Delayed while no new poll arrives. */
@@ -40,8 +42,8 @@ export function LiveStatusPill({ feeds, retrySeconds = null }: { feeds: readonly
   ].join('\n');
   return (
     <div className={`${MAP_BADGE} h-8 max-sm:h-[32px]`} role="status" title={title}>
-      <span className={`inline-flex h-2 w-2 shrink-0 rounded-full ${DOT[status]}`} aria-hidden="true" />
-      <span className={MAP_BADGE_LABEL}>{LIVE_FEED_STATE_LABEL[status]}</span>
+      <span className="inline-flex h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLOR[status] }} aria-hidden="true" />
+      <span className={MAP_BADGE_LABEL} style={COLORED_WORD.has(status) ? { color: STATUS_COLOR[status] } : undefined}>{LIVE_FEED_STATE_LABEL[status]}</span>
     </div>
   );
 }
