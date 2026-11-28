@@ -129,6 +129,15 @@ export const GRADUAL_CLIMB = 0.05;
 
 /** Positions older than this aren't used for "Right now". */
 export const LIVE_STALE_SEC = 180;
+// ---- A stop right now (CIV-3233, the MCP's stop_now) ----
+
+/** stop_now's arrivals per route when none are asked for (the rider's "next 5")... */
+export const STOP_NOW_DEFAULT_ARRIVALS = 5;
+/** ...and the most it gives. */
+export const STOP_NOW_MAX_ARRIVALS = 10;
+/** The most stops of one name stop_now reads (each side of the street, each platform). */
+export const STOP_NOW_MAX_SIDES = 6;
+
 // ---- A route right now (CIV-3173, the Live core: shared/liveCore.ts and shared/liveNow.ts read these) ----
 
 /** How far back a "right now" reading looks: the map's polled positions, the recorder's snapshots. */

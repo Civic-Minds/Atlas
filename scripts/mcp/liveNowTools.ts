@@ -15,7 +15,7 @@ import { bunchedText, cutoffsFrom, gappedText } from '../../shared/liveCutoffs';
 import { NOW_RECENT_MIN, NOW_WINDOW_MIN, gapKind, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
 import { isLiveEligibleSlug } from '../../shared/livePollingConfig';
 import { readLiveStop } from './liveStopData';
-import { LIVE_STALE_SEC } from '../../shared/rules/live';
+import { LIVE_STALE_SEC, STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS, STOP_NOW_MAX_SIDES } from '../../shared/rules/live';
 import { liveAgencyCoverage, recentFromSnapshots, routeDirectionsNow, type DirectionNow } from '../../shared/liveCore';
 import { inferLiveDirection } from '../../shared/liveDirection';
 import type { SegmentDelayData } from '../../shared/liveSegmentData';
@@ -69,9 +69,6 @@ function pairedCore(core: readonly DirectionNow[], ids: readonly string[]): Dire
   return best;
 }
 
-/** stop_now's limits: arrivals per route (the rider's "next 5"), and stops of one name read (each side, each platform). */
-const STOP_NOW_DEFAULT = 5, STOP_NOW_MAX = 10, STOP_NOW_SIDES = 6;
-
 export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   // CIV-3233: the next live arrivals at a stop, from the Live stop card's own reader (shared/computeLiveStop.ts through
   // atlas-live-read /live/stop), with each gap between them judged by route_now's bunched and gapped rule at that stop.
@@ -84,13 +81,13 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     if (m.matched === null) return m.choices.length
       ? { agency: a.name, stop, matched: null, choices: m.choices, ...(m.more ? { more: m.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
       : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.' };
-    const n = Math.max(1, Math.min(STOP_NOW_MAX, count != null ? Math.round(Number(count)) || STOP_NOW_DEFAULT : STOP_NOW_DEFAULT));
+    const n = Math.max(1, Math.min(STOP_NOW_MAX_ARRIVALS, count != null ? Math.round(Number(count)) || STOP_NOW_DEFAULT_ARRIVALS : STOP_NOW_DEFAULT_ARRIVALS));
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug] ?? (await data.timeZoneOf(a.slug)) ?? 'UTC';
     const now = nowSec();
     const clock = localClock(now, timeZone);
     const { day } = serviceDayOf(clock.dow, clock.hour);
     const period = periodKeyForHour(clock.hour);
-    const sides = m.at.slice(0, STOP_NOW_SIDES);
+    const sides = m.at.slice(0, STOP_NOW_MAX_SIDES);
     const names = await data.routeIdNames(a);
     const list = await data.routeList(a, day);
     const wanted = route != null ? data.findRoute(list, String(route)) : null;
