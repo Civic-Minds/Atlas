@@ -17,9 +17,10 @@ export const MCP_DOCS = {
       'How a route’s frequency has changed over the years, from History.',
       'Buses needed for a route, and what changed between two schedules, from Studio’s files.',
       'Where a route’s vehicles are bunched and where riders have waited longest right now, from the last half hour of Live’s recordings.',
+      'Where each of a route’s vehicles is right now: the last stop it passed and its next stop, as the Live map shows them.',
       'How a route ran against its schedule and how evenly its vehicles were spaced over past weeks, from Live’s recordings.',
     ],
-    outside: 'It has no ridership, crowding or reasons for a change, and it doesn’t say where a single vehicle is. When a tool has no figure, the answer says so.',
+    outside: 'It has no ridership, crowding or reasons for a change. When a tool has no figure, the answer says so.',
   },
   tools: {
     heading: 'Tools',

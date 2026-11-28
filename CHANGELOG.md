@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio can say where a route's vehicles are right now, "the next car north passed Queens Quay 4 min ago"**: it said Atlas didn't look up vehicles, though the Live map shows every one
 - **The Live city list no longer repeats a city in an agency's name, "Halifax Transit · Halifax"**: it now reads "Halifax Transit", on the Live map and in Studio
 - **Studio Live's "no data" note lists the Live cities exactly as the Live map does**: it had its own "Live has:" list in a different style
 - **Route lists read the map's number where the map colours a route more frequent than the list said**: MBTA 23 midday read "every 11 min" and TTC 87 Sunday evening "Irregular" while the map and filter counted both as every 10

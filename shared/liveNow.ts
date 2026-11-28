@@ -59,6 +59,11 @@ export interface NowDirectionFigures {
   standingNow: number;
   /** The vehicle ids behind vehiclesNow and standingNow (CIV-3173: pairs this direction with the Live core's). */
   vehicleIdsNow: string[];
+  /**
+   * CIV-3242: each vehicle on this direction now and the last stop it was seen passing in the half hour (null when it
+   * passed none yet), front of the line first: the vehicle furthest along leads.
+   */
+  lastPassedNow: Array<{ vehicleId: string; stop: string | null; passedAt: number | null; moving: boolean }>;
   /** Where the last two vehicles passed within the bunched cut-off, the later one in the last NOW_RECENT_MIN minutes. */
   bunchedNow: NowStretch[];
   /** Where riders have waited more than the gapped factor times the scheduled gap since the last vehicle seen there. */
@@ -163,18 +168,27 @@ export function routeNow(input: {
   const patterns = input.directions.flatMap(d => d.patterns.map((p, i) => ({ dir: d.directionId, pattern: patternOf(`${d.directionId}-${i}`, d.directionId, p) })));
   const passed = new Map<number, Map<string, Array<{ t: number; vid: string }>>>(input.directions.map(d => [d.directionId, new Map()]));
   const counts = new Map<number, { moving: number; standing: number; ids: string[] }>(input.directions.map(d => [d.directionId, { moving: 0, standing: 0, ids: [] }]));
+  type Last = NowDirectionFigures['lastPassedNow'][number] & { along: number };
+  const lasts = new Map<number, Last[]>(input.directions.map(d => [d.directionId, []]));
+  const stopNames = new Map(input.directions.flatMap(d => d.patterns.flat().map(s => [s.stopId, s.name] as const)));
   for (const run of runs.values()) {
     // The pattern the vehicle was seen passing most stops on (feeds' direction ids don't always match the timetable's);
     // the feed's own direction only settles a tie, such as a vehicle that has passed no stop yet.
-    let best: { dir: number; passages: ReturnType<typeof place>['passages']; moving: boolean } | null = null;
+    let best: { dir: number; pattern: Pattern; passages: ReturnType<typeof place>['passages']; moving: boolean } | null = null;
     for (const p of patterns) {
       const r = place(run.samples, p.pattern);
-      if (!best || r.passages.length > best.passages.length || (r.passages.length === best.passages.length && p.dir === run.d && best.dir !== run.d)) best = { dir: p.dir, ...r };
+      if (!best || r.passages.length > best.passages.length || (r.passages.length === best.passages.length && p.dir === run.d && best.dir !== run.d)) best = { dir: p.dir, pattern: p.pattern, ...r };
     }
     if (!best || (!best.passages.length && run.d !== best.dir)) continue;
     const at = passed.get(best.dir)!;
     for (const x of best.passages) (at.get(x.stopId) ?? at.set(x.stopId, []).get(x.stopId)!).push({ t: x.t, vid: run.id });
-    if (run.now) { const n = counts.get(best.dir)!; if (best.moving) n.moving++; else n.standing++; n.ids.push(run.id); }
+    if (run.now) {
+      const n = counts.get(best.dir)!; if (best.moving) n.moving++; else n.standing++; n.ids.push(run.id);
+      // CIV-3242: its latest stop passed, and how far along its line that stop is, to put the line's vehicles in order.
+      const last = best.passages.reduce<(typeof best.passages)[number] | null>((m, x) => (!m || x.t > m.t ? x : m), null);
+      const along = last ? best.pattern.stops.find(s => s.stopId === last.stopId)?.along ?? 0 : -1;
+      lasts.get(best.dir)!.push({ vehicleId: run.id, stop: last ? stopNames.get(last.stopId) ?? null : null, passedAt: last?.t ?? null, moving: best.moving, along });
+    }
   }
 
   const directions = input.directions.map((dir): NowDirectionFigures => {
@@ -245,6 +259,7 @@ export function routeNow(input: {
       vehiclesNow: cnt.moving,
       standingNow: cnt.standing,
       vehicleIdsNow: cnt.ids,
+      lastPassedNow: lasts.get(dir.directionId)!.sort((a, b) => b.along - a.along).map(({ along: _along, ...x }) => x),
       bunchedNow,
       gappedNow,
       noneSeen,

@@ -4,12 +4,28 @@
  * Worker calls it through its service binding (useLiveStopFetch); the local server over HTTP.
  */
 import type { LiveStopResult } from '../../shared/computeLiveStop';
-import { liveCloudUrl } from '../../shared/liveCloud';
+import { liveCloudUrl, liveCloudVehiclesUrl } from '../../shared/liveCloud';
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 let doFetch: Fetch = (url, init) => fetch(url, init);
 /** The hosted Worker's binding to atlas-live-read (a Worker can't fetch another on workers.dev). */
 export function useLiveStopFetch(f: Fetch): void { doFetch = f; }
+
+/** What route_now reads of each vehicle the Live map draws (local-api/live-vehicles.ts, vehiclesFromRecords). */
+export interface LiveMapVehicle { id: string; routeShortName?: string; vehicleLabel?: string | null; nextStop?: string | null; atStop?: boolean; tsEpoch?: number | null }
+
+/**
+ * CIV-3242: an agency's vehicles as the Live map's markers and vehicle card read them (atlas-live-read /live/vehicles,
+ * the recorder's newest snapshot), or null when the reader can't answer.
+ */
+export async function readLiveVehicles(slug: string): Promise<LiveMapVehicle[] | null> {
+  try {
+    const res = await doFetch(liveCloudVehiclesUrl(slug), { headers: { 'x-real-ip': 'atlas-studio-mcp' } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { vehicles?: LiveMapVehicle[] };
+    return Array.isArray(body.vehicles) ? body.vehicles : null;
+  } catch { return null; }
+}
 
 /** One stop's live arrivals, as the card reads them, or null when the reader can't answer (no feed, unknown stop). */
 export async function readLiveStop(slug: string, stopId: string): Promise<LiveStopResult | null> {
