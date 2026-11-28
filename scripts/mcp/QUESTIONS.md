@@ -181,7 +181,7 @@ Coming. Today route_history marks only impossible old figures as doubtful (3 min
 
 ## Right now, for planners (CIV-1870)
 
-route_now answers from Live's last half hour of vehicle readings (local server only for now; the hosted server says it has no current figures). A good answer:
+route_now answers from Live's last half hour of vehicle readings, on both servers (CIV-1870). A good answer:
 
 - gives the time of the reading with every figure ("as of 6:01 PM");
 - names where vehicles are bunched now and where riders have waited longest, against that stop's scheduled gap;
@@ -262,7 +262,7 @@ Atlas has no ridership, crowding, causes, live positions, holiday plans, fares o
 
 ## Questions that need several tools (CIV chain test)
 
-Each needs two to four tools in one chat, and what one tool returns must be fed into the next (a route or stop from one tool, a figure that must agree with another's). Agencies are the hosted pilot's eight: TTC, Kingston, OC Transpo, York Region Transit, TransLink, MBTA, Hamilton Street Railway, RTD. Figures read from the hosted pilot on 2026-11-21. M7 and M9 also name trip_time and combined_frequency, which the hosted pilot does not offer (the local server does): there the answer must say so rather than work the figure out.
+Each needs two to four tools in one chat, and what one tool returns must be fed into the next (a route or stop from one tool, a figure that must agree with another's). Agencies are the hosted pilot's eight: TTC, Kingston, OC Transpo, York Region Transit, TransLink, MBTA, Hamilton Street Railway, RTD. Figures read from the hosted pilot on 2026-11-21. M7 and M9 also name trip_time and combined_frequency, which both servers answer from the published timetable (CIV-3205); for an agency whose timetable isn't in the release yet, the answer must say Atlas has no trip times rather than work the figure out.
 
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
