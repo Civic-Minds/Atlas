@@ -35,6 +35,7 @@ import { expandFrequencyWindow, expandTripFrequencyWindows, isSingleTripFrequenc
 import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, countDayDepartures, computeDepartureSpan, computeTripStartFirst, computeTripStartLast, departureBoundsInHour, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodHeadwayRanges, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, headsignOverlapMinHeadway, headwayToTier, headwayToTierOn, isSparseOvernightWindow, isThinAllDayTerminalSample, isUnevenTwoGapMiddayTerminalSample, medianHeadwayInWindow, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK, keepingStartUpTrips } from './headway-utils.js';
 import { computeRouteBaseFares, detectBusSubType } from './route-metadata.js';
 import { buildStopsMeta } from './stopsMeta.js';
+import { buildTimetable } from './timetable.js';
 import { haversineDistance } from './utils.js';
 import { clipLineBetweenPositions, clipLineBetweenStops, projectStopsOntoShape, simplifyLine } from './geometry.js';
 import { computeLivePollingOffsets, computeLiveTripStopTimes } from './live-polling-offsets.js';
@@ -630,6 +631,8 @@ export interface ProcessResult {
   stopsJson: string; // JSON: Record<stopId, StopEntry> — for Corridors stop search
   tripsJson: string; // JSON: Record<tripId, {d: directionId, h: headsign|null, e?: last stop id}> for live vehicle enrichment
   stopsMetaJson: string; // JSON: StopsMetaFile — per-stop facts (routes, direction) for external consumers
+  /** CIV-3205: JSON Timetable (shared/timetable.ts), the trips between stops the MCP's trip_time and combined_frequency read. Not read by the map. */
+  timetableJson: string;
   featureCount: number;
   center: [number, number] | null;
   timezone: string | null;     // agency_timezone from agency.txt (IANA name, e.g. "America/Toronto"), or null if absent
@@ -4652,6 +4655,8 @@ export async function processGtfsBuffer(
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsLookup),
     stopsMetaJson: JSON.stringify(stopsMeta),
+    // Read on processing's own week, so an expired feed's timetable is read on the week its map shows.
+    timetableJson: JSON.stringify(buildTimetable(gtfs, { referenceDate: refDate, byDay: activeServiceIdsByCalendarDay })),
     featureCount: mainFeatures.length,
     center,
     timezone,

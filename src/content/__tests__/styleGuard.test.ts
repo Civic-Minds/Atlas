@@ -46,7 +46,10 @@ type Rule = {
 const RULES: Rule[] = [
   // Words
   // A whole word only, so code names such as noTimetableTrip don't count.
-  { name: '"timetable" (say "schedule")', doc: 'TEXT.md', pattern: /\b[Tt]imetabled?\b/, slip: '<Fact label="Gaps off the timetable" />' },
+  // CIV-3205's MCP timetable store: type and function names (Timetable, splitTimetable) and the R2 paths the rebuild writes
+  // (agencies/<slug>/timetable/...), not text anyone reads.
+  { name: '"timetable" (say "schedule")', doc: 'TEXT.md', pattern: /\b[Tt]imetabled?\b/, slip: '<Fact label="Gaps off the timetable" />',
+    allowed: ['shared/timetable.ts', 'shared/mcpSplitStore.ts', 'shared/mcpStore.ts'] },
   { name: '"steady" (say "consistent")', doc: 'TEXT.md', pattern: /\b[Ss]teady\b/, slip: "const t = 'Steady service';",
     allowed: ['shared/worstDirection.ts'] }, // the all-day pool's `steady` field
   // CIV-211, #933. The data value 'time-limited' is a code name.

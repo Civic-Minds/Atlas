@@ -5,7 +5,6 @@
  */
 import { agencyNames } from '../../src/utils/agencyName';
 import { stopMatchText } from '../../shared/stopNameText';
-import { headwayAmount, headwayEvery } from '../../shared/headwayText';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PERIOD_KEYS } from '../../shared/config';
@@ -17,8 +16,9 @@ import type { GtfsData } from '../../types/gtfs';
 import { parseGtfsZip } from '../../pipeline/parseGtfs';
 import { placeOf, stopToStopRuns } from '../../pipeline/stopToStop';
 import { runningTimeSummary } from '../../pipeline/runningTime';
-import { pooledReadingInWindow } from '../../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES } from '../../pipeline/headway-utils';
+// CIV-3205: one copy of the combining rules and place distance, shared with the hosted trip tools.
+import { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, withAgency } from './tripData';
+export { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, withAgency };
 import { ATLAS_ROOT, feedFile, writeIndexFile } from './diskStore';
 export { feedFile };
 import { RAIL_MODE_LABELS, availableAgencies, currentStore, forget, periodFigure, routesOn } from './atlasData';
@@ -90,12 +90,6 @@ export function agencyLabel(slug: string, name: string): string {
   return agencyNames(name).short;
 }
 
-/** A route named with its agency, without repeating a word ("LA Metro" and "Metro E Line": "LA Metro E Line"). */
-export function withAgency(label: string, route: string): string {
-  const last = label.split(' ').pop()!;
-  return route.toLowerCase().startsWith(`${last.toLowerCase()} `) ? `${label} ${route.slice(last.length + 1)}` : `${label} ${route}`;
-}
-
 /** Stops of a schedule within `metres` of any of the points, as places. */
 function placesNear(gtfs: GtfsData, points: ReadonlyArray<{ lat: number; lon: number }>, metres: number) {
   const place = placeOf(gtfs);
@@ -106,11 +100,6 @@ const pointsOf = (gtfs: GtfsData, query: string) => {
   const q = norm(query);
   return (gtfs.stops ?? []).filter(s => norm(s.stop_name ?? '').includes(q) && s.stop_lat != null && s.stop_lon != null).map(s => ({ lat: Number(s.stop_lat), lon: Number(s.stop_lon) }));
 };
-/**
- * How near a stop on another schedule must be to the matched stops to count as the same place: a short walk. Big Blue
- * Bus's Rapid 10 ends at 6th and Santa Monica, about 450 m from Downtown Santa Monica Station.
- */
-export const SAME_PLACE_METRES = 500;
 
 /**
  * Trips from one place to another on one or more agencies, each read from every schedule file it has. A place is
@@ -148,13 +137,6 @@ export async function tripTimes(agencies: ReadonlyArray<{ slug: string; label: s
   if (!toPts.length) throw new Error(`No stop matching "${toQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
   return { from: [...new Set(from)].slice(0, 8), to: [...new Set(to)].slice(0, 8), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size };
 }
-/** How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one). */
-export function combinedReading(starts: number[], start: number, end: number) {
-  const r = pooledReadingInWindow(starts, start, end);
-  const n = new Set(starts.filter(s => s >= start && s < end)).size;
-  return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : r.worstWait != null ? `uneven: waits up to ${headwayAmount(r.worstWait)}` : n ? 'too few trips for a regular frequency' : 'no trips' };
-}
-
 export async function combinedDepartures(agencies: ReadonlyArray<{ slug: string; label: string }>, fromQuery: string, toQuery: string, day: DayType) {
   const t = await tripTimes(agencies, fromQuery, toQuery, day, []);
   return { ...t, reading: combinedReading };
@@ -213,12 +195,4 @@ export async function buildIndex(onProgress?: (done: number, total: number) => v
   }
   writeIndexFile(out);
   return out;
-}
-
-
-export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
-/** How many departures in a window leave within the bunched minutes of the one before (another route's), and so count as one. */
-export function bunchedCount(starts: readonly number[], start: number, end: number): number {
-  const times = [...new Set(starts.filter(t => t >= start && t < end))].sort((a, b) => a - b);
-  return times.filter((t, i) => i > 0 && t - times[i - 1] <= BUNCHED_DEPARTURE_MINUTES).length;
 }

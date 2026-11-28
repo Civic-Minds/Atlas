@@ -6,6 +6,12 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio Schedules groups routes by how they changed across the whole day**: improved, reduced, added and removed, each route listing the times of day it changed, where the groups only counted the time of day picked in the top bar
+- **Live keeps an agency's last bus positions, marked "Delayed", for up to 2 minutes when its data is late**: it went straight to "Unavailable" after 1 minute and emptied the map
+- **Atlas Studio can say when the next vehicles will actually reach your stop, and whether they're bunched or far apart**: it said Atlas didn't do arrival times, though Live's stop card shows them
+- **Atlas Studio lists each direction's stops in order when it says where a route is bunched or has a long gap right now**: an assistant can tell whether your stop is inside the stretch, instead of guessing
+- **Atlas Studio answers what changed in a schedule wherever Studio's Schedules page has the comparison**: it said the TTC had none, because the daily data update built Atlas Studio's answers without Studio's files
+- **Live's stop card shows a range when arrivals are bunched, "Coming every 11–20 min right now"**: it averaged arrivals at 2, 3 and 23 min into "every 11 min", hiding the 20 min wait
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day
 - **Atlas Studio can say how many of an agency's vehicles are out right now**: the same "In service now" and "Not on a trip" counts Studio Fleet shows, where it could only answer one route at a time
@@ -27,7 +33,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's agency rankings no longer call the TTC or TransLink "buses only"**: agencies that also run some rail say "buses and some rail", and the bus, rail and ferry choices are described the way they actually sort agencies
 - **Studio Fleet's vehicles with no trip read "294 not on a trip", with "230 at garages" on the line below**: the count wrapped out of line beside its label
 - **Studio's Live, Fleet and Schedules tabs fold to their icons once you open one, as the map's tabs do**: the top bar has more room and reads the same across Atlas
-- **The hosted Atlas Studio MCP no longer points to a tool it doesn't have**: its answer for a route with a same-name night or express version told the assistant to use combined_frequency, which only the local server offers
+- **The hosted Atlas Studio MCP answers how long a trip takes between two stops, and how often any route goes from one to the other**: those answers worked only on the local server, and they are what riders and journalists ask most
 - **Atlas Studio answers no longer guess why two of a route's frequency figures disagree**: they said the faster figure might come from a stretch shared with other routes and to trust the slower one, which was wrong for the TTC 504 in the evening
 - **Atlas Studio can explain how Atlas works out its figures, in the Docs page's own words**: asked why the map and a route list differ or what a term means, an assistant now quotes Atlas instead of guessing a cause
 - **Studio's route card shows both schedules in full**: the newer schedule's column was cut off at the card's edge

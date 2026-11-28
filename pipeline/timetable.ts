@@ -1,0 +1,72 @@
+/**
+ * CIV-3205: builds an agency's timetable (shared/timetable.ts) from its schedule, read the way stopToStop.ts reads it:
+ * the read week, each calendar day's active services, near-duplicate trips dropped, frequency windows expanded with the
+ * shared rules, and Weekday on the representative weekday. Stops are kept as places (parent station or the stop).
+ * It only adds a file: nothing the map reads comes from here.
+ */
+import type { DayName, GtfsData } from '../types/gtfs.js';
+import { WEEKDAYS, type DayType } from '../shared/rules/days.js';
+import { DAY_BIT, TIMETABLE_VERSION, type Timetable } from '../shared/timetable.js';
+import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
+import { pickRepresentativeWeekday } from './representativeWeekday.js';
+import { placeOf, serviceDays } from './stopToStop.js';
+import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
+
+/**
+ * `week` is the read week processing used (its reference date and each calendar day's active services), so an agency's
+ * timetable is read on the same days as its map, an expired feed's own week included. Without it, stopToStop's own read.
+ */
+export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; byDay: ReadonlyMap<DayName, ReadonlySet<string>> } = serviceDays(gtfs)): Timetable {
+  const { referenceDate, byDay } = week;
+  const place = placeOf(gtfs);
+  const duplicates = nearDuplicateTripIds(gtfs, byDay);
+  const anyDay = new Set<string>();
+  for (const ids of byDay.values()) for (const id of ids) anyDay.add(id);
+  const trips = (gtfs.trips ?? []).filter(t => anyDay.has(t.service_id) && !duplicates.has(t.trip_id));
+  const byTrip = new Map(trips.map(t => [t.trip_id, [] as Array<{ seq: number; place: string; dep: number | null; arr: number | null }>]));
+  for (const st of gtfs.stopTimes ?? []) {
+    const list = byTrip.get(st.trip_id);
+    const seq = parseInt(st.stop_sequence);
+    if (!list || Number.isNaN(seq)) continue;
+    list.push({ seq, place: place(st.stop_id), dep: t2m(st.departure_time) ?? t2m(st.arrival_time), arr: t2m(st.arrival_time) ?? t2m(st.departure_time) });
+  }
+  const windows = new Map<string, FrequencyWindow[]>();
+  for (const f of gtfs.frequencies ?? []) {
+    const w = parseFrequencyWindow(f);
+    if (w && byTrip.has(f.trip_id)) (windows.get(f.trip_id) ?? windows.set(f.trip_id, []).get(f.trip_id)!).push(w);
+  }
+
+  // Weekday is read on the representative weekday, picked from the whole schedule's trip counts.
+  const countOn = (d: DayName) => trips.reduce((n, t) => n + (byDay.get(d)?.has(t.service_id) ? Math.max(1, windows.has(t.trip_id) ? expandTripFrequencyWindows(windows.get(t.trip_id)!).length : 1) : 0), 0);
+  const counts = WEEKDAYS.map(countOn);
+  const wi = pickRepresentativeWeekday(counts, counts.filter(c => c > 0).length >= 3);
+  const days: Record<DayType, DayName | null> = { Weekday: wi == null ? null : WEEKDAYS[wi], Saturday: 'Saturday', Sunday: 'Sunday' };
+  for (const k of ['Saturday', 'Sunday'] as const) if (!trips.some(t => byDay.get(k)?.has(t.service_id))) days[k] = null;
+
+  const places: string[] = [], placeIdx = new Map<string, number>();
+  const routes: Array<[string, string]> = [], routeIdx = new Map<string, number>();
+  const headsigns: string[] = [], headsignIdx = new Map<string, number>();
+  const idx = <K>(map: Map<K, number>, key: K, add: () => void) => { let i = map.get(key); if (i == null) { i = map.size; map.set(key, i); add(); } return i; };
+  const routeName = new Map((gtfs.routes ?? []).map(r => [r.route_id, (r.route_short_name || r.route_long_name || r.route_id).trim()]));
+  const out: Timetable['trips'] = [];
+  for (const t of trips) {
+    let mask = 0;
+    for (const k of ['Weekday', 'Saturday', 'Sunday'] as const) if (days[k] && byDay.get(days[k]!)?.has(t.service_id)) mask |= DAY_BIT[k];
+    const visits = byTrip.get(t.trip_id)!.filter(v => v.dep != null && v.arr != null).sort((a, b) => a.seq - b.seq);
+    if (!mask || visits.length < 2) continue;
+    const r = idx(routeIdx, t.route_id, () => routes.push([t.route_id, routeName.get(t.route_id) ?? t.route_id]));
+    const hs = t.trip_headsign?.trim();
+    const h = hs ? idx(headsignIdx, hs, () => headsigns.push(hs)) : -1;
+    const first = visits[0].dep!;
+    const w = windows.get(t.trip_id);
+    // A frequency-based trip: one entry per expanded start, its stop times shifted from the template's first departure.
+    const starts = w ? expandTripFrequencyWindows(w, visits[visits.length - 1].arr! - first).map(s => Math.round(s)) : [first];
+    for (const s of starts) {
+      const shift = s - first;
+      const flat: number[] = [];
+      for (const v of visits) flat.push(idx(placeIdx, v.place, () => places.push(v.place)), v.dep! + shift, v.arr! + shift);
+      out.push([r, h, mask, flat]);
+    }
+  }
+  return { v: TIMETABLE_VERSION, referenceDate, days, places, routes, headsigns, trips: out };
+}

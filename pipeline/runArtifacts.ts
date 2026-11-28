@@ -10,7 +10,17 @@
  */
 
 /** The files each agency publishes, as `${slug}${suffix}.json`. */
-export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections'] as const;
+// CIV-3205: '-timetable' is read only by the MCP release build, never by the map.
+export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections', '-timetable'] as const;
+
+/**
+ * CIV-3205: the timetable files (about 0.9 GB for every agency) go up to R2 only when ATLAS_TIMETABLE_UPLOAD=1, so
+ * refreshes and processing write none until Ryan's go for the rebuild that adds them (CIV-3213, the rebuild's
+ * `timetables` input). Local files are still written.
+ */
+export const timetableUploadOn = (env: Record<string, string | undefined> = process.env): boolean => env.ATLAS_TIMETABLE_UPLOAD === '1';
+/** The suffixes a run uploads: every one, the timetable's only when its upload is on. */
+export const uploadedArtifactSuffixes = (env: Record<string, string | undefined> = process.env) => AGENCY_ARTIFACT_SUFFIXES.filter(s => s !== '-timetable' || timetableUploadOn(env));
 
 export const RUN_ARTIFACT_ROOT = 'atlas/runs';
 

@@ -1,0 +1,66 @@
+/**
+ * CIV-3205: trip_time and combined_frequency on both servers, from the agency's published timetable (tripData.ts).
+ * The local server's zip readers (localTools.ts) still take over when ATLAS_MCP_FEEDS_DIR is set, for tests.
+ */
+import { PERIOD_KEYS, PERIOD_MINUTES, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { hourRange } from '../../shared/timeText';
+import * as data from './atlasData';
+import * as trips from './tripData';
+import { needAgency, window, withAlso, windowOrNow, nowBlock, windowNote, windowHas, startsInWindow, validThrough, SOURCE, type Args } from './toolHelpers';
+
+const NO_DIRECT = 'No scheduled trip goes from the first stop to the second without a transfer on these agencies. Atlas Studio counts direct trips only.';
+const agenciesOf = async (args: Args) => (await withAlso(await needAgency(args.agency), args)).map(x => ({ slug: x.slug, name: x.name, label: trips.agencyLabel(x.name), scheduleEnds: validThrough(x) }));
+const noTimetable = (list: string[]) => (list.length ? { noTimetable: `Atlas has no trip times yet for ${list.join(', ')}; say so rather than estimating.` } : {});
+
+export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
+  trip_time: async (args) => {
+    const dayType = data.parseDay(args.day);
+    const w = window(args);
+    const ags = await agenciesOf(args);
+    const t = await trips.tripTimes(ags, String(args.from_stop ?? ''), String(args.to_stop ?? ''), dayType, Array.isArray(args.routes) ? args.routes.map(String) : []);
+    const routes = [...t.byRoute.entries()].map(([route, runs]) => {
+      const inWindow = w ? runs.filter(x => windowHas(x.start, w)) : runs;
+      const s = trips.runningTimeSummary(inWindow);
+      const mins = inWindow.map(x => x.minutes).sort((x, y) => x - y);
+      return {
+        route, trips: inWindow.length,
+        typicalMinutes: mins.length ? mins[Math.floor(mins.length / 2)] : null,
+        shortest: mins[0] ?? null, longest: mins[mins.length - 1] ?? null,
+        byHour: s ? Object.entries(s.byHour).map(([h, m]) => ({ leaving: hourRange(+h, +h + 1), minutes: m })) : [],
+      };
+    }).sort((x, y) => (x.typicalMinutes ?? 1e9) - (y.typicalMinutes ?? 1e9));
+    return {
+      agency: ags.map(x => x.label).join(', '), from: t.from, to: t.to, day: dayType, scheduleRead: t.readOn, scheduleValidThrough: t.scheduleEnds ?? ags.map(x => x.scheduleEnds).find(Boolean) ?? null,
+      ...(w ? { window: w.label, windowNote: windowNote(w) } : {}), ...noTimetable(t.noTimetable),
+      ...(t.noDirectTrip && !t.noTimetable.length ? { answer: NO_DIRECT } : {}),
+      routes, note: 'Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips.', source: SOURCE,
+    };
+  },
+  combined_frequency: async (args) => {
+    const a = await needAgency(args.agency);
+    // from_time "now" (#1627): the hour from the agency's current time, on today's day type.
+    const { w, now } = await windowOrNow(a, args);
+    const dayType = now && args.day == null ? now.day : data.parseDay(args.day);
+    const ags = await agenciesOf(args);
+    const c = await trips.tripTimes(ags, String(args.from_stop ?? ''), String(args.to_stop ?? ''), dayType, []);
+    const windows = w ? [{ name: w.label, start: w.start, end: w.end }] : PERIOD_KEYS.map(k => ({ name: `${PERIOD_LABELS[k]} (${formatPeriodRange(k)})`, start: PERIOD_MINUTES[k].start, end: PERIOD_MINUTES[k].end }));
+    const all = [...c.byRoute.values()].flat().map(x => x.start);
+    // A window that starts after midnight (12 AM–3 AM) is also read as the late night of the service day (24:00–27:00).
+    const inWin = (starts: number[], win: { start: number; end: number }) => (w ? startsInWindow(starts, win) : starts);
+    return {
+      ...(now ? nowBlock(now, !inWin(all, w!).length) : {}),
+      agency: ags.map(x => x.label).join(', '), from: c.from, to: c.to, day: dayType, scheduleRead: c.readOn, scheduleValidThrough: c.scheduleEnds ?? ags.map(x => x.scheduleEnds).find(Boolean) ?? null,
+      ...noTimetable(c.noTimetable), ...(c.noDirectTrip && !c.noTimetable.length ? { answer: NO_DIRECT } : {}),
+      routes: [...c.byRoute.keys()],
+      byWindow: windows.map(win => ({
+        window: win.name,
+        combined: trips.combinedReading(inWin(all, win), win.start, win.end),
+        eachRoute: Object.fromEntries([...c.byRoute.entries()].map(([route, runs]) => [route, trips.combinedReading(inWin(runs.map(x => x.start), win), win.start, win.end)])),
+      })).filter(x => x.combined.departures > 0),
+      ...(w ? { windowNote: windowNote(w) } : {}),
+      leaveTogether: windows.map(win => ({ window: win.name, departuresCountedAsOne: trips.bunchedCount(inWin(all, win), win.start, win.end) })).filter(x => x.departuresCountedAsOne > 0),
+      leaveTogetherNote: `Where two routes leave within ${trips.BUNCHED_MINUTES} minute of each other, Atlas counts them as one departure, so the combined wait can read longer than the trips listed.`,
+      note: 'Departures from the first stop on trips that go on to the second.', source: SOURCE,
+    };
+  },
+};

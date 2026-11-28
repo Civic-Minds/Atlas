@@ -9,6 +9,7 @@ import { parentAgency } from '../../shared/parentAgencyList';
 import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
 import { studioVehiclesFileName, type StudioVehiclesFile } from '../../shared/studioVehicles';
 import { buildHistoryNetwork } from './historyNetwork';
+import { placeCoords, splitTimetable, type Timetable, type TimetableIndex, type TimetableShard } from '../../shared/timetable';
 import type { AtlasStore, IndexedAgency, McpAgency, McpAgencyMeta, McpFeature, McpHistoryAgency, McpStop } from '../../shared/mcpStore';
 
 /** The Atlas checkout the server reads (this file's repo by default). */
@@ -93,6 +94,15 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
   let meta: Map<string, McpAgencyMeta> | null = null;
   let index: IndexedAgency[] | null = null;
   let history: McpHistoryAgency[] | null = null;
+  // CIV-3205: an agency's timetable, next to its route file (<slug>-timetable.json), split as the release splits it.
+  const timetables = new Map<string, { index: TimetableIndex; shards: TimetableShard[] } | null>();
+  const timetableOf = async (slug: string) => {
+    if (!timetables.has(slug)) {
+      const file = routeFiles({ releaseCache }).get(slug)?.replace(/\.json$/, '-timetable.json');
+      timetables.set(slug, file && existsSync(file) ? splitTimetable(JSON.parse(readFileSync(file, 'utf8')) as Timetable, placeCoords(await store.stops(slug))) : null);
+    }
+    return timetables.get(slug)!;
+  };
   const allHistory = async (): Promise<McpHistoryAgency[] | null> => {
     if (history) return history;
     const file = process.env.ATLAS_MCP_HISTORY_FILE ?? join(ATLAS_ROOT, 'tmp/history-cache/history-config.json');
@@ -111,7 +121,7 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
     }
     return features.get(slug)!;
   };
-  return {
+  const store: AtlasStore & { allHistory(): Promise<McpHistoryAgency[] | null> } = {
     async catalog() {
       catalog ??= (JSON.parse(readFileSync(join(ATLAS_ROOT, 'public/data/catalog-public.json'), 'utf8')) as { agencies: McpAgency[] }).agencies.filter(a => !a.betaOnly);
       return catalog;
@@ -156,10 +166,13 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
       const file = studioFile(studioVehiclesFileName(slug));
       return file ? JSON.parse(readFileSync(file, 'utf8')) as StudioVehiclesFile : null;
     },
+    async timetableIndex(slug) { return (await timetableOf(slug))?.index ?? null; },
+    async timetableShard(slug, n) { return (await timetableOf(slug))?.shards[n]?.places ?? null; },
     async newestFeedName(slug) { const f = feedFile(slug); return f ? basename(f) : null; },
     allHistory,
     // CIV-3206: built from the History file this checkout reads, as the release build builds it.
     async historyNetwork(slug) { const ag = (await allHistory())?.find(x => x.slug === slug); return ag ? buildHistoryNetwork(ag) : null; },
-    evict(slug) { features.delete(slug); },
+    evict(slug) { features.delete(slug); timetables.delete(slug); },
   };
+  return store;
 }

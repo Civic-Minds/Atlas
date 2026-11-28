@@ -12,6 +12,8 @@ export interface LiveStopResult {
   now: number;
   arrivals: LiveStopArrival[];
   observedGapMin: number | null;
+  /** CIV-3235 (#1962): the longest gap between the upcoming arrivals, so the card can show the typical-to-longest range. */
+  longestGapMin?: number | null;
   measuredArrivals?: LiveStopArrival[];
 }
 
@@ -59,10 +61,12 @@ export function computeLiveStop(
   arrivals.sort((a, b) => a.epoch - b.epoch);
 
   let observedGapMin: number | null = null;
+  let longestGapMin: number | null = null;
   if (arrivals.length >= 2) {
     const spanMin = (arrivals[arrivals.length - 1].epoch - arrivals[0].epoch) / 60;
     observedGapMin = Math.round((spanMin / (arrivals.length - 1)) * 10) / 10;
+    longestGapMin = Math.round(Math.max(...arrivals.slice(1).map((a, i) => (a.epoch - arrivals[i].epoch) / 60)) * 10) / 10;
   }
 
-  return { now, arrivals, observedGapMin };
+  return { now, arrivals, observedGapMin, longestGapMin };
 }

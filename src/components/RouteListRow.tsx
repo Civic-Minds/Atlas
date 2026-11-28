@@ -96,9 +96,11 @@ export interface RouteListCell {
 /**
  * Figures in fixed columns at a route row's right end, as `right` (CIV-2003: Studio's Schedules, one column per compared
  * date). RouteListHeader names the columns with the same widths, so each figure sits under its heading.
+ * `notesBelow`: each cell's note runs on a line of its own under the columns, led by that column's name ("Oct 21 until
+ * 12:59 AM, then every 26 min"), across the free width instead of wrapping inside its narrow column (CIV-3175).
  */
-export function RouteListColumns({ cells }: { cells: readonly RouteListCell[] }) {
-  return (
+export function RouteListColumns({ cells, notesBelow }: { cells: readonly RouteListCell[]; notesBelow?: readonly React.ReactNode[] }) {
+  const grid = (
     <span className="grid shrink-0 gap-x-2 text-right text-xs" style={{ gridTemplateColumns: `repeat(${cells.length}, 5.25rem)` }}>
       {cells.map((c, i) => (
         <span key={i}>
@@ -107,9 +109,16 @@ export function RouteListColumns({ cells }: { cells: readonly RouteListCell[] })
             {c.main}
           </span>
           {/* #1746: a long note ("until 8:07 PM, then every 9 min") wraps inside its column instead of running into the next or being cut off. */}
-          {c.note && <span className={`block text-balance ${LIST_ROW_DIM}`}>{c.note}</span>}
+          {c.note && !notesBelow && <span className={`block text-balance ${LIST_ROW_DIM}`}>{c.note}</span>}
         </span>
       ))}
+    </span>
+  );
+  if (!notesBelow || !cells.some(c => c.note)) return grid;
+  return (
+    <span className="flex flex-col items-end">
+      {grid}
+      {cells.map((c, i) => c.note && <span key={i} className={`block text-right ${LIST_ROW_DIM}`}>{notesBelow[i]} {c.note}</span>)}
     </span>
   );
 }

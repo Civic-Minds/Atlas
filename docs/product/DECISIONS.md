@@ -103,6 +103,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### What the map shows and never shows
 
+- **The MCP can say where vehicles are, as the Live map shows them**
+  - What: the MCP may describe what the Live map already shows about vehicle locations ("the next car north passed Queens Quay 4 min ago"), matching the app. The Live map keeps drawing every vehicle.
+  - Why: the MCP never differs from the website (2026-11-27, CIV-3111), and the Live map already draws each vehicle.
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3229 Q1 redo)
 - **Intercity service is in scope, like Bustang**
   - What: intercity bus and rail agencies (Ontario Northland, Brightline) are added like any other agency, hidden in production until checked, then shown on Ryan's go. Their routes are graded on the same scale as everything else (most read "infrequent"), and a route's mode is the feed's own (Ontario Northland's Northlander stays as its feed publishes it).
   - Why: Atlas already shows Bustang, an intercity coach service.
@@ -293,6 +297,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How Live reads
 
+- **When the recorder misses a minute, Live keeps the last positions as "Delayed" for up to 2 minutes**
+  - What: an agency's positions read "Live" while they are within 2 of its paces (CIV-2084), "Delayed" (the last positions stay on the map) until they are 4 of its paces old (2 minutes at the TTC's 30 s), then "Unavailable". Per agency, each at its own pace. The limits are LIVE_STALE_PACES (2) and LIVE_UNAVAILABLE_PACES (4) in shared/rules/live.ts; before this, "Unavailable" came after 2 paces.
+  - Why: Ryan: "1" to keeping the last positions as "Delayed" for up to 2 minutes; in the test it showed "Unavailable" 8% of the time instead of 28%. "The issue is one agency could be delayed and another one not right" (so per agency).
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3223, #1959)
 - **A Live destination row reads vehicles, then live, then schedule**
   - What: each destination row with live vehicles is three lines: the destination with "3 vehicles" right-aligned (no dot); "live 10–13 min" in bold with the coloured dot; "schedule 10 min" in normal weight. Both figures carry their unit ("live 40 sec" under a minute). It replaces "every 10 min · gaps 10–13 min", on the map's Live card and in Studio alike. The dot takes the frequency-tier colour of the typical (median) live gap, in the map's colours.
   - Why: Ryan: "Why does it say both of these"; then "1 because sometimes it might not be in minutes right but maybe like 2 where they're on separate lines?"; then "1" to bolding the live line with the dot on it; on the dot's colour, option 3 (the median live gap): "Feel like using a colour for a single gap isn't ideal".
@@ -440,6 +448,21 @@ Dated, newest first. The rules above are the short form; this is the reasoning.
 Ryan, 2026-11-28, on why Burlington, Edmonton, Halifax, Muni and YRT have no weekly figures (Edmonton, Halifax and Muni were not recorded at all): he picked 1, "start recording Edmonton, Halifax and Muni now". That is newer than CIV-1866's focus list (Live only in focus areas), so his pick sets the rule.
 - The rule: Live may record the focus areas plus the Live-only cities Edmonton (ETS), Halifax (Halifax Transit) and San Francisco (Muni, positions only at 90 s, inside 511's hourly limit). They are not focus areas for Studio, the vehicles-needed figures or the pilot. shared/rules/focus.ts holds them (LIVE_ONLY_FOCUS_AREAS); the focus guard still keeps every other product inside the focus areas.
 - Superseded: CIV-1866's "an agency joins Live only if it is in a focus area", for these three cities (STRATEGY.md Rules, marked superseded by 2026-11-28 / CIV-3173).
+
+### 2026-11-28 — The MCP can say where vehicles are, as the Live map shows them (CIV-3229 Q1 redo; supersedes the same day's Q1 "no")
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3229 Q1 (redo): earlier I said the app doesn't show where each vehicle is, but the Live map already draws every one. Given that, what should the MCP do?" Options: 1 The MCP can say what the Live map already shows, like "the next car north passed Queens Quay 4 min ago", matching the app (Recommended, per your rule that the MCP never differs from the website); 2 Keep the MCP to arrivals and gaps only, and leave the Live map as it is; 3 Remove vehicle markers from the Live map too. He picked "1".
+- The MCP's instruction "Atlas doesn't look up where a single vehicle is" (scripts/mcp/toolDefs.ts, shared/mcpDocsCopy.ts) no longer matches this pick.
+
+### 2026-11-28 — ~~Atlas does not say where an individual vehicle is, in the app or the MCP~~ (CIV-3229 Q1) — superseded by 2026-11-28 redo (asked on a wrong premise)
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3229 (Q1): should Atlas say where each vehicle is, like 'the next streetcar north passed Queens Quay 4 minutes ago'?" Strategy recommended no: a per-vehicle tracker is the Google Maps-style use Ryan ruled out ("this isnt for ppl using it like google maps"). Options: 1 No, keep it out (Recommended); 2 Yes, in both the app and the MCP (changed from "MCP only" per his rule that the MCP never differs from the website, 2026-11-27, CIV-3111). He picked "1".
+- The question assumed the app doesn't show individual vehicles; the Live map already draws each one.
+- Q2 (scheduled departure times at a stop) is not settled here: Ryan sent it back to Strategy the same day.
+
+### 2026-11-28 — Live keeps an agency's last positions as "Delayed" for up to 2 minutes before "Unavailable" (CIV-3223, #1959)
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3223: when Live's recorder misses a minute, should the Live map keep showing the last bus positions, marked 'Delayed'?" He asked "Like do you mean the data is delayed or the bus is delayed?" (the data: the status pill's Live / Delayed / Unavailable), "Should we try something like colouring the text orange and having a thing when you hover over it?", "TO be clear are we talking on a route card or on a pill on the bottom of the screen?" (the map's status pill), and "The issue is one agency could be delayed and another one not right" (the rule is per agency). Final options: 1 keep showing the last positions as "Delayed" for up to 2 minutes, then "Unavailable", and file the orange text and hover wording separately (Recommended); 2 the same without the separate item; 3 keep today's rule, "Unavailable" after 1 minute. He picked "1".
+- The rule: "Live" within 2 paces (unchanged, CIV-2084), "Delayed" to 4 paces, "Unavailable" after; per agency at its own pace. Before, the reader gave no answer past 2 paces, so the pill went straight from "Live" to "Unavailable" when the recorder missed a minute.
+- Counts: two watches, 13 minutes on 2026-11-28 (TTC): "Unavailable" about 220 s of 780 s (28%) under the old rule, about 60 s (8%) under this one. The recorder fix (part 1, deployed the same day) makes either rare.
+- Separate item: orange "Delayed" text and the hover wording.
 
 ### 2026-11-28 — Studio Live's late key moves to a "Late" row in Measurements; no bottom pill (CIV-3171)
 Ryan, 2026-11-28. First, on Studio's Measurements panel: "Just to be clear I meant put the 5+ minutes here in a Bunching thing". On the review page _review/civ-3171 ("Where should Studio Live explain 'Late · 5+ min'?"; 1 a Late row in Measurements and no bottom pill (Recommended), 2 the row and keep the pill, 3 keep today's pill only) he picked "1", adding "Just "Late" no Late 5+ mins I think".

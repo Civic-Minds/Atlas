@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { splitTimetable, type Timetable } from '../../shared/timetable';
+import type { AtlasStore } from '../../shared/mcpStore';
+
+// CIV-3205: trip_time and combined_frequency answer from the published timetable through the store, as the hosted server reads it.
+const days = { Weekday: '20261202', Saturday: '20261205', Sunday: null };
+const timetable: Timetable = {
+  v: 1, referenceDate: '20261202', days,
+  places: ['A', 'B', 'C'],
+  routes: [['r9', '9'], ['r10', '10']],
+  headsigns: ['To C'],
+  // [route, headsign, dayMask, [place, dep, arr]...]; Weekday = 1, Saturday = 2.
+  trips: [
+    [0, 0, 1, [0, 600, 600, 1, 620, 620, 2, 640, 640]],
+    [0, 0, 1, [0, 610, 610, 2, 655, 655]],
+    [1, 0, 3, [0, 610, 610, 2, 630, 630]],
+    [1, 0, 1, [2, 700, 700, 0, 720, 720]], // C to A: not a trip from A to C
+  ],
+};
+const { index, shards } = splitTimetable(timetable);
+const stops = [
+  { id: 'A', name: 'Alpha Station', lat: 43.65, lon: -79.38, routeIds: ['r9', 'r10'] },
+  { id: 'C', name: 'Charlie Ave', lat: 43.66, lon: -79.38, routeIds: ['r9', 'r10'] },
+  { id: 'B', name: 'Bravo St', lat: 43.655, lon: -79.38, routeIds: ['r9'] },
+];
+
+async function withStore(timetableToo: boolean) {
+  const data = await import('../mcp/atlasData');
+  const { memoryStore } = await import('../../shared/mcpMemoryStore');
+  const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+  const store: AtlasStore = timetableToo
+    ? { ...base, stops: async () => stops, timetableIndex: async slug => (slug === 'fx' ? index : null), timetableShard: async (slug, n) => (slug === 'fx' ? shards[n].places : null) }
+    : { ...base, stops: async () => stops };
+  data.useStore(store);
+  return (await import('../mcp/tools')).handlers;
+}
+
+describe('trip_time and combined_frequency from the timetable (CIV-3205)', () => {
+  it('trip_time gives each route between the stops, fastest first, and only trips that go from the first to the second', async () => {
+    const h = await withStore(true);
+    const res = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday' }) as { routes: Array<{ route: string; trips: number; typicalMinutes: number; shortest: number; longest: number }>; scheduleRead: string; answer?: string };
+    expect(res.answer).toBeUndefined();
+    expect(res.scheduleRead).toBe('20261202');
+    expect(res.routes).toEqual([
+      expect.objectContaining({ route: '10', trips: 1, typicalMinutes: 20 }),
+      expect.objectContaining({ route: '9', trips: 2, shortest: 40, longest: 45 }),
+    ]);
+  });
+  it('trip_time keeps to the routes named and to the day type', async () => {
+    const h = await withStore(true);
+    const only9 = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', routes: ['9'] }) as { routes: Array<{ route: string }> };
+    expect(only9.routes.map(r => r.route)).toEqual(['9']);
+    const sat = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Saturday' }) as { routes: Array<{ route: string }> };
+    expect(sat.routes.map(r => r.route)).toEqual(['10']);
+  });
+  it('says there is no direct trip the other way round', async () => {
+    const h = await withStore(true);
+    const res = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Bravo', to_stop: 'Alpha', day: 'Weekday' }) as { answer?: string; routes: unknown[] };
+    expect(res.routes).toEqual([]);
+    expect(res.answer).toMatch(/No scheduled trip/);
+  });
+  it('combined_frequency counts the routes together, with two departures a minute or less apart as one', async () => {
+    const h = await withStore(true);
+    const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { departures: number } }>; leaveTogether: Array<{ departuresCountedAsOne: number }> };
+    expect(res.routes.sort()).toEqual(['10', '9']);
+    expect(res.byWindow[0].combined.departures).toBe(2); // 10:00, and 10:10 on both routes
+    expect(res.leaveTogether).toEqual([]);
+  });
+  it('says Atlas has no trip times for an agency with no timetable, rather than no trip', async () => {
+    const h = await withStore(false);
+    const res = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday' }) as { answer?: string; noTimetable?: string };
+    expect(res.noTimetable).toMatch(/no trip times yet for/);
+    expect(res.answer).toBeUndefined();
+  });
+});
+
+describe('a place named only in one of the agency\'s feeds (CIV-3205)', () => {
+  it('reads the other feed from its stops a short walk away, as the local tool read each schedule file', async () => {
+    // Rail (feed 1) names the stations; the bus feed (0) names its stops by street, a few metres off.
+    const two: Timetable = {
+      v: 1, referenceDate: '20261202', days, places: ['RA', 'RC', 'bA', 'bC'],
+      routes: [['bus', '20'], ['rail', 'Red']], routeFeeds: [0, 1], headsigns: [],
+      trips: [[1, -1, 1, [0, 600, 600, 1, 610, 610]], [0, -1, 1, [2, 600, 600, 3, 625, 625]]],
+    };
+    const split = splitTimetable(two);
+    const twoStops = [
+      { id: 'RA', name: 'Alpha Station', lat: 43.65, lon: -79.38, routeIds: ['rail'] },
+      { id: 'RC', name: 'Charlie Station', lat: 43.66, lon: -79.38, routeIds: ['rail'] },
+      { id: 'bA', name: 'Main / 1st', lat: 43.6501, lon: -79.3801, routeIds: ['bus'] },
+      { id: 'bC', name: 'Main / 9th', lat: 43.6601, lon: -79.3801, routeIds: ['bus'] },
+    ];
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    data.useStore({ ...base, stops: async () => twoStops, timetableIndex: async () => split.index, timetableShard: async (_s, n) => split.shards[n].places });
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha Station', to_stop: 'Charlie Station', day: 'Weekday' }) as { routes: Array<{ route: string; typicalMinutes: number }> };
+    expect(res.routes.map(r => [r.route, r.typicalMinutes])).toEqual([['Red', 10], ['20', 25]]);
+  });
+});

@@ -79,8 +79,11 @@ export const notOnTripLines = (noTrip: number, atGarage?: number): string[] =>
 export const fleetPeriodCountText = (periodLabel: string, count: number, word: string) => `${periodLabel}: ${countText(count)} ${word}`;
 
 export const STUDIO_REDESIGN_TEXT = {
-  /** Schedules "summary" design: one count per kind of change at the time of day, each opening its routes. */
-  summary: { more: (n: number) => `${n} more often`, less: (n: number) => `${n} less often`, added: (n: number) => `${n} added`, removed: (n: number) => `${n} removed` },
+  /**
+   * Schedules "summary" design: one count per kind of impact across the whole day, each opening its routes. CIV-3175 (Ryan,
+   * 2026-11-28: "group them into how they were impacted - improved, reduced, etc"; the names are his pick A1).
+   */
+  summary: { improved: (n: number) => `${n} improved`, reduced: (n: number) => `${n} reduced`, added: (n: number) => `${n} added`, removed: (n: number) => `${n} removed` },
   /** The bar's accessible name. */
   summaryLabel: 'Routes by change',
   /** Fleet "now" design (Ryan: "how many vehcles operating right now how many needed for scheduled service at now or x hour"). */

@@ -55,7 +55,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'src/components/Interval/map/useContextLayer.ts': { 'colour': 1 },
   'src/components/ModeTransition.tsx': { 'colour': 1 },
   'src/components/PageContents.tsx': { 'colour': 1 },
-  'src/data/freeChildFares.ts': { 'scale-array': 2 },
+  'shared/freeChildFares.ts': { 'scale-array': 2 },
   'src/utils/contextLayer.ts': { 'colour': 3 },
   'src/utils/mapExport.ts': { 'colour': 2 },
   'src/utils/mapExportDetails.ts': { 'colour': 1 },

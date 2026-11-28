@@ -1,7 +1,7 @@
 /**
  * The MCP tools that read files on this Mac (CIV-1840, moved here from atlas-mcp.ts in CIV-1864 so they can be tested):
- * trip_time and combined_frequency (the agency's own schedule file). The local server serves them; the hosted Worker
- * doesn't have them. buses_needed moved to the shared tools in CIV-1977: it reads Studio's file through the store.
+ * trip_time and combined_frequency (the agency's own schedule file). Both servers now answer these from the published
+ * timetable (tripTools.ts, CIV-3205); these zip readers take over only when ATLAS_MCP_FEEDS_DIR is set. buses_needed moved to the shared tools in CIV-1977: it reads Studio's file through the store.
  */
 import { PERIOD_KEYS, PERIOD_MINUTES, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { hourRange } from '../../shared/timeText';
@@ -30,11 +30,6 @@ export const localHandlers: Record<string, (args: Args) => unknown | Promise<unk
       periods: Object.fromEntries(TIME_PERIODS.map(p => [`${p.label} (${formatPeriodRange(p.key)})`, local.combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     }));
     return { ...res, allRoutes: { stops: byStop, rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${local.BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.` } };
-  },
-  // #1948: only this server has combined_frequency, so only its route_frequency answer points to it.
-  route_frequency: async (args) => {
-    const res = await sharedHandlers.route_frequency(args) as { sameNameNote?: string } & Record<string, unknown>;
-    return res.sameNameNote ? { ...res, sameNameNote: `${res.sameNameNote} combined_frequency between two stops counts them together.` } : res;
   },
   trip_time: async (args) => {
     const a = await needAgency(args.agency);

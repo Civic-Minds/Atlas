@@ -17,17 +17,22 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { IMMUTABLE_CACHE_CONTROL, r2Get, r2PutFile } from '../../pipeline/r2';
+import { IMMUTABLE_CACHE_CONTROL, getR2Client, privateLiveBucketName, r2Get, r2PutFile } from '../../pipeline/r2';
+import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { STUDIO_FILES_PREFIX, isStudioFileName } from '../../shared/studioFiles';
 import { runWithConcurrency } from '../../pipeline/utils';
 import { splitPaths } from '../../shared/mcpSplitStore';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
 
-assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
+assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value', '--timetable-prefix': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const dataDir = opt('--data-dir');
 const only = opt('--only')?.split(',').filter(Boolean);
+const timetablePrefix = opt('--timetable-prefix');
+if (timetablePrefix && !/^atlas\/runs\/[A-Za-z0-9_-]+$/.test(timetablePrefix)) throw new Error(`--timetable-prefix must be atlas/runs/<run id>, got ${timetablePrefix}.`);
+let timetables = 0;
 const work = resolve('tmp/mcp-release');
 const routes = join(work, 'routes');
 const out = join(work, 'out');
@@ -42,21 +47,47 @@ const catalog = (JSON.parse(readFileSync(resolve('public/data/catalog-public.jso
 rmSync(work, { recursive: true, force: true });
 mkdirSync(routes, { recursive: true });
 
+// 0. CIV-3236 (#1964): Studio's buses-needed and schedule-change files, from where Studio reads them (the private bucket's
+// studio/files/), for each one this run didn't build. The daily refresh builds none, so its releases had no comparison
+// or buses-needed file while Studio showed them. A file this run built (tmp/studio) wins: it is uploaded there too.
+if (process.env.MCP_LIVE_BUCKET) {
+  const bucket = privateLiveBucketName(), s3 = getR2Client(), dir = resolve('tmp/studio');
+  mkdirSync(dir, { recursive: true });
+  let fetched = 0, token: string | undefined;
+  do {
+    const page = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: STUDIO_FILES_PREFIX, ContinuationToken: token }));
+    for (const o of page.Contents ?? []) {
+      const name = o.Key!.slice(STUDIO_FILES_PREFIX.length);
+      if (!isStudioFileName(name) || existsSync(join(dir, name))) continue;
+      const body = await (await s3.send(new GetObjectCommand({ Bucket: bucket, Key: o.Key! }))).Body!.transformToString();
+      JSON.parse(body); // never pass on a broken file
+      writeFileSync(join(dir, name), body); fetched++;
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  console.log(`Studio files: ${fetched} from the private bucket.`);
+} else console.log('Studio files: MCP_LIVE_BUCKET not set, so only those this run built (tmp/studio).');
+
 // 1. Route files, one flat folder of <slug>.json (the layout the disk store reads with ATLAS_MCP_DATA_DIR).
 const missing: string[] = [];
 if (dataDir) {
   for (const slug of catalog) {
     const file = [join(dataDir, slug, `${slug}.json`), join(dataDir, `${slug}.json`)].find(f => existsSync(f));
     if (file) symlinkSync(resolve(file), join(routes, `${slug}.json`)); else missing.push(slug);
+    const tt = file?.replace(/\.json$/, '-timetable.json');
+    if (tt && existsSync(tt)) symlinkSync(resolve(tt), join(routes, `${slug}-timetable.json`));
   }
 } else {
   await runWithConcurrency(catalog.map(slug => async () => {
     const body = await r2Get(`${release!.agencyPrefix}/${slug}.json`);
     if (body == null) { missing.push(slug); return; }
     writeFileSync(join(routes, `${slug}.json`), body);
+    // CIV-3205: the timetable this run staged (--timetable-prefix, the run prefix), else the published one; none is fine.
+    const tt = (timetablePrefix ? await r2Get(`${timetablePrefix}/${slug}-timetable.json`) : null) ?? await r2Get(`atlas/${slug}-timetable.json`);
+    if (tt != null) { writeFileSync(join(routes, `${slug}-timetable.json`), tt); timetables++; }
   }), 6);
 }
-console.log(`Route files: ${catalog.length - missing.length} of ${catalog.length} public agencies${missing.length ? ` (none for ${missing.sort().join(', ')})` : ''}.`);
+console.log(`Route files: ${catalog.length - missing.length} of ${catalog.length} public agencies${missing.length ? ` (none for ${missing.sort().join(', ')})` : ''}.${dataDir ? '' : ` Timetables: ${timetables}.`}`);
 
 // 2. History: the file this run built, else the public one.
 let historyFile = opt('--history-file');

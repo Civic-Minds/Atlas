@@ -4,6 +4,9 @@ import handler, { fromRecorder } from '../live-vehicles.js';
 import { snapshotFor } from '../../workers/gtfs-rt-archiver/src/v2.js';
 import { liveRecorderFeed } from '../../shared/liveRecorderFeeds.js';
 import { liveSlotKey, slotOf } from '../../shared/liveSlots.js';
+import { LIVE_STALE_PACES, LIVE_UNAVAILABLE_PACES, livePaceSec } from '../../shared/rules/live.js';
+import { LATEST_STEPS_BACK } from '../../shared/liveSource.js';
+import { liveAgencyStatus } from '../../shared/liveStatus.js';
 
 /** The pace slot the recorder took Hamilton's snapshot for, just before "now" (60 s pace). */
 const SLOT = slotOf(FIXTURE_NOW, 60);
@@ -46,12 +49,28 @@ describe('Live from the cloud recorder (CIV-2073): no visible change', () => {
     expect(recorded).toEqual(direct);
   });
 
-  it('gives no answer from a snapshot older than twice the pace, so Live polls directly', async () => {
+  it('CIV-3223: keeps answering from a snapshot up to LIVE_UNAVAILABLE_PACES old (the pill reads Delayed), then none', async () => {
     serve();
     const snap = await snapshotFor(liveRecorderFeed('hamilton')!, { BUCKET: {} as R2Bucket }, SLOT);
     const stored = new Map([[liveSlotKey('hamilton', SLOT), new Uint8Array(gzipSync(JSON.stringify(snap)))]]);
     useNowSource({ snapshots: async () => [], store: async key => stored.get(key) ?? null });
-    vi.spyOn(Date, 'now').mockReturnValue((SLOT + 2 * 60 + 1) * 1000);
+    const pace = livePaceSec('hamilton');
+    // Past the 2-pace "live" limit but inside 4: still served, and its positions read as delayed.
+    vi.spyOn(Date, 'now').mockReturnValue((SLOT + (LIVE_UNAVAILABLE_PACES - 1) * pace) * 1000);
+    const late = await fromRecorder('hamilton');
+    expect(late).not.toBeNull();
+    const body = await late!.json();
+    expect(body.vehicles.length).toBeGreaterThan(0);
+    const nowSec = SLOT + (LIVE_UNAVAILABLE_PACES - 1) * pace;
+    expect(liveAgencyStatus({ slug: 'hamilton', newestSec: SLOT, failed: false }, nowSec)).toBe('delayed');
+    // Past 4 paces: no answer, so the pill reads Unavailable.
+    vi.mocked(Date.now).mockReturnValue((SLOT + LIVE_UNAVAILABLE_PACES * pace + 1) * 1000);
     expect(await fromRecorder('hamilton')).toBeNull();
+  });
+
+  it('CIV-3223: the reader never needs to look back further than it does', () => {
+    expect(LIVE_UNAVAILABLE_PACES).toBe(4);
+    expect(LIVE_UNAVAILABLE_PACES).toBeLessThanOrEqual(LATEST_STEPS_BACK);
+    expect(LIVE_UNAVAILABLE_PACES).toBeGreaterThan(LIVE_STALE_PACES);
   });
 });

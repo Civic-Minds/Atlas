@@ -69,7 +69,7 @@ describe('Atlas Studio MCP stores (CIV-1840)', () => {
     expect(fromDisk.near.routes.length).toBeGreaterThan(0);
     // CIV-2060: a place matching two stop names asks which; one name gives the stop card's routes.
     expect(fromDisk.stopChoices.matched).toBeNull();
-    expect(fromDisk.stopChoices.choices).toEqual(expect.arrayContaining(['Dufferin Station', 'Dufferin St at Bloor St']));
+    expect('choices' in fromDisk.stopChoices && fromDisk.stopChoices.choices).toEqual(expect.arrayContaining(['Dufferin Station', 'Dufferin St at Bloor St']));
     expect(fromDisk.stop.matched).toBe('Dufferin Station');
 
   });

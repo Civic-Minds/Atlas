@@ -12,7 +12,9 @@ import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
 import { RECORDING_SLUGS } from '../../shared/liveArchiveFeeds';
 import { LIVE_ARCHIVE_SLUGS, routeIsRecorded } from '../../shared/liveCoverage';
 import { bunchedText, cutoffsFrom, gappedText } from '../../shared/liveCutoffs';
-import { NOW_RECENT_MIN, NOW_WINDOW_MIN, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
+import { NOW_RECENT_MIN, NOW_WINDOW_MIN, gapKind, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
+import { isLiveEligibleSlug } from '../../shared/livePollingConfig';
+import { readLiveStop } from './liveStopData';
 import { LIVE_STALE_SEC } from '../../shared/rules/live';
 import { liveAgencyCoverage, recentFromSnapshots, routeDirectionsNow, type DirectionNow } from '../../shared/liveCore';
 import { inferLiveDirection } from '../../shared/liveDirection';
@@ -38,6 +40,7 @@ const NOW_MEANING = {
   gappedNow: 'Stretches of stops where riders have waited longer than the gapped cut-off since the last vehicle seen there; minutes is the longest wait so far.',
   noneSeen: `Stops where the route is scheduled now but no vehicle was seen passing in the whole ${NOW_WINDOW_MIN} minutes: either none ran there, or vehicles ran another way (a diversion). Say both are possible; don't call it a gap.`,
   longestWait: 'The stop where riders have waited longest since the last vehicle seen there.',
+  stopsInOrder: "Each direction's stops in order along its longest pattern, first to last: use it to say whether a stop is inside, before or after a bunched or gapped stretch. otherPatterns counts its branches and short turns, which share most of these stops.",
   vehicles: `vehiclesNow counts the vehicles on this direction now, as the Live map's route card counts them; standingNow, of the vehicles seen on it, those that haven't moved in ${NOW_RECENT_MIN} minutes (at a terminal, held, out of service).`,
   gapsNow: "The gaps between this direction's vehicles now, in the Live map's route card's own words (\"live 3–5 min\"): how long ago the vehicle ahead passed the spot where the one behind is. Missing when too few were measured.",
   lastHalfHour: `Every gap at every stop in the last ${NOW_WINDOW_MIN} minutes, and the shares bunched and gapped.`,
@@ -66,7 +69,87 @@ function pairedCore(core: readonly DirectionNow[], ids: readonly string[]): Dire
   return best;
 }
 
+/** stop_now's limits: arrivals per route (the rider's "next 5"), and stops of one name read (each side, each platform). */
+const STOP_NOW_DEFAULT = 5, STOP_NOW_MAX = 10, STOP_NOW_SIDES = 6;
+
 export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
+  // CIV-3233: the next live arrivals at a stop, from the Live stop card's own reader (shared/computeLiveStop.ts through
+  // atlas-live-read /live/stop), with each gap between them judged by route_now's bunched and gapped rule at that stop.
+  stop_now: async ({ agency: q, stop, route, count, bunched_within_min, gapped_factor }) => {
+    const { cutoffs, custom } = cutoffsFrom({ bunched_within_min, gapped_factor });
+    const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
+    if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
+    if (!isLiveEligibleSlug(a.slug)) return { agency: a.name, live: null, note: `Atlas Live doesn't cover ${a.name}, so it has no live arrivals there. It has the published schedule (stop_frequency).` };
+    const m = await data.matchStopPlace(a, String(stop ?? ''));
+    if (m.matched === null) return m.choices.length
+      ? { agency: a.name, stop, matched: null, choices: m.choices, ...(m.more ? { more: m.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
+      : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.' };
+    const n = Math.max(1, Math.min(STOP_NOW_MAX, count != null ? Math.round(Number(count)) || STOP_NOW_DEFAULT : STOP_NOW_DEFAULT));
+    const timeZone = LIVE_AGENCY_TIMEZONES[a.slug] ?? (await data.timeZoneOf(a.slug)) ?? 'UTC';
+    const now = nowSec();
+    const clock = localClock(now, timeZone);
+    const { day } = serviceDayOf(clock.dow, clock.hour);
+    const period = periodKeyForHour(clock.hour);
+    const sides = m.at.slice(0, STOP_NOW_SIDES);
+    const names = await data.routeIdNames(a);
+    const list = await data.routeList(a, day);
+    const wanted = route != null ? data.findRoute(list, String(route)) : null;
+    if (route != null && !wanted) throw new Error(`No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
+    // Each route's direction at each side of the street, and the scheduled gap there now, from the route's own rows.
+    const routeNamesHere = [...new Set(sides.flatMap(s => s.routeIds).map(id => names.get(id)?.name).filter((x): x is string => !!x))].filter(x => !wanted || x === wanted.name);
+    const stopsById = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
+    const at = new Map<string, { towards: string; scheduledGapMin: number | null }>();
+    for (const name of routeNamesHere) {
+      const s = data.findRoute(list, name);
+      if (!s) continue;
+      const rows = (await data.routeWithRows(a, day, s)).rows as unknown as NowRouteRow[];
+      // Every stop on the rows is placed, even one the stop list lacks, so each direction keeps its whole pattern and its name.
+      const placed = new Map(rows.flatMap(r => r.stopOrder ?? []).map(id => [id, stopsById.get(id) ?? { name: id, lat: 0, lon: 0 }]));
+      for (const d of nowDirections(rows, placed, period)) {
+        for (const p of d.patterns) for (const st of p) if (!at.has(`${name}|${st.stopId}`)) at.set(`${name}|${st.stopId}`, { towards: d.label, scheduledGapMin: st.scheduledGapMin });
+      }
+    }
+    const read = await Promise.all(sides.map(async s => ({ s, live: await readLiveStop(a.slug, s.id) })));
+    if (read.every(r => !r.live)) return { agency: a.name, stop: m.matched, live: null, note: `Atlas couldn't read ${a.name}'s live arrivals just now, so it has no figure for right now. Offer the published schedule (stop_frequency).` };
+    const clockAt = (sec: number) => clockTime(localClock(sec, timeZone).minutes);
+    const sidesOut = read.flatMap(({ s, live }) => {
+      if (!live) return [];
+      const byRoute = new Map<string, number[]>();
+      // The card names a route by Live's own short name, else by the feed's route id: give the map's name either way.
+      for (const x of live.arrivals) { const r = names.get(x.route)?.name ?? x.route; if (wanted && r !== wanted.name) continue; (byRoute.get(r) ?? byRoute.set(r, []).get(r)!).push(x.epoch); }
+      if (!byRoute.size) return [];
+      return [{
+        stop: s.name,
+        routes: [...byRoute.entries()].map(([r, times]) => {
+          const info = at.get(`${r}|${s.id}`);
+          const next = times.slice(0, n);
+          return {
+            route: r, ...(info ? { towards: info.towards } : {}),
+            arrivals: next.map(t => ({ inMin: Math.max(0, Math.round((t - now) / 60)), at: clockAt(t) })),
+            // One decimal, so two cars a few seconds apart don't read as 0 minutes.
+            gapsMin: next.slice(1).map((t, i) => ({ minutes: Math.round((t - next[i]) / 6) / 10, kind: gapKind(t - next[i], info?.scheduledGapMin ?? null, cutoffs) })),
+            ...(info?.scheduledGapMin != null ? { scheduledGapMin: info.scheduledGapMin } : {}),
+          };
+        }),
+      }];
+    });
+    if (!sidesOut.length) return { agency: a.name, stop: m.matched, asOf: clockAt(now), live: null, note: `The agency's live predictions show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.` };
+    return {
+      agency: a.name, stop: m.matched, asOf: `${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(now * 1000))}, ${clockAt(now)}`, timeZone,
+      scheduleUsed: period ? `${day}, ${PERIOD_LABELS[period]} (${formatPeriodRange(period)})` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
+      sides: sidesOut,
+      definitions: {
+        arrivals: "The agency's own live predictions for when each vehicle reaches this stop in the next hour, as Atlas Live's stop card shows them (inMin from now, at the agency's local time). Predictions, not guarantees.",
+        gapsMin: 'The minutes between one predicted arrival and the next on the same route at this stop. kind: bunched under the bunched cut-off, gapped over the gapped cut-off times the scheduled gap at this stop, else even.',
+        bunched: bunchedText(cutoffs.bunchedWithinMin),
+        gapped: gappedText(cutoffs.gappedFactor),
+        sides: 'One entry per stop of this name (each side of the street or platform); towards says which way each route goes from it.',
+        ...(custom.length ? { cutoffs: 'Bunched and gapped here use the cut-offs asked for; say so beside each figure.' } : {}),
+      },
+      note: 'Give the time of the reading with the figures. For bunching and gaps along the whole route now, use route_now.',
+      source: "The agency's live trip predictions, read by Atlas Live.",
+    };
+  },
   // CIV-3207: the agency's vehicles out right now across its whole network, Studio Fleet's "In service now" and "Not on a
   // trip" (CIV-2939), from the same recorder count Fleet reads (shared/liveNetworkCount.ts), by the same freshness rule.
   network_now: async ({ agency: q }) => {
@@ -154,7 +237,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       ...base,
       asOf, dataAgeMin: Math.round((r.ageSec ?? 0) / 6) / 10, timeZone,
       scheduleUsed: period ? `${day}, ${PERIOD_LABELS[period]} (${formatPeriodRange(period)})` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
-      directions: r.directions.map(d => { const c = pairedCore(core, d.vehicleIdsNow); return { direction: d.direction, scheduled: scheduledFor(d.directionId, d.direction), vehiclesNow: c && !c.incomplete ? c.vehicles : d.vehiclesNow, standingNow: d.standingNow, ...(c?.gaps ? { gapsNow: liveLineText({ from: c.gaps.rangeFrom, longest: c.gaps.longest.min } as Pick<LiveRowGap, 'from' | 'longest'> as LiveRowGap) } : {}), bunchedNow: d.bunchedNow, gappedNow: d.gappedNow, noneSeen: d.noneSeen, longestWait: d.longestWait, lastHalfHour: d.lastHalfHour }; }),
+      directions: r.directions.map(d => { const c = pairedCore(core, d.vehicleIdsNow); const own = directions.find(x => x.directionId === d.directionId); return { direction: d.direction, ...(own ? { stopsInOrder: own.patterns[0].map(s => s.name), ...(own.patterns.length > 1 ? { otherPatterns: own.patterns.length - 1 } : {}) } : {}), scheduled: scheduledFor(d.directionId, d.direction), vehiclesNow: c && !c.incomplete ? c.vehicles : d.vehiclesNow, standingNow: d.standingNow, ...(c?.gaps ? { gapsNow: liveLineText({ from: c.gaps.rangeFrom, longest: c.gaps.longest.min } as Pick<LiveRowGap, 'from' | 'longest'> as LiveRowGap) } : {}), bunchedNow: d.bunchedNow, gappedNow: d.gappedNow, noneSeen: d.noneSeen, longestWait: d.longestWait, lastHalfHour: d.lastHalfHour }; }),
       definitions: {
         bunched: bunchedText(cutoffs.bunchedWithinMin),
         gapped: `${gappedText(cutoffs.gappedFactor)} Each stop's scheduled gap is Atlas's own for this period (branches that share a stop count together).`,

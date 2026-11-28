@@ -14,7 +14,7 @@ import { SITE_NAME, tabTitle } from './pageNames';
 import { titleCase } from './titleCase';
 import { countText, decimalText } from './numberText';
 import { headwayOrBetter } from './headwayText';
-import { freeChildFareStats } from '../src/data/freeChildFares';
+import { freeChildFareStats } from './freeChildFares';
 
 export interface ResearchStoryText {
   /** The page's address. */
