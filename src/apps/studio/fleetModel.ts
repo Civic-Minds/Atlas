@@ -24,6 +24,36 @@ export const CHANGE_COLOR: Record<StudioPeriodChange, string> = {
   none: 'var(--dim-route)',
 };
 
+/** How a route was impacted, across the whole day (CIV-3175). */
+export type ImpactKey = 'improved' | 'reduced' | 'added' | 'removed';
+export const IMPACT_KEYS: readonly ImpactKey[] = ['improved', 'reduced', 'added', 'removed'];
+/** A route in one impact group, with every time of day that impact applies to, in the day's order. */
+export interface ImpactRoute { change: StudioRouteChange; periods: PeriodKey[] }
+
+/**
+ * CIV-3175 (Ryan, 2026-11-28: "group them into how they were impacted - improved, reduced, etc - then in the actual route
+ * row, say what periods are impacted"): Schedules' groups over the whole day, never one list per time of day. An added
+ * route lists the times of day it now runs, a removed one those it ran; a kept route goes under improved for each time of
+ * day running more often (or newly running), and under reduced for each running less often (or no longer running). A route
+ * improved at one time of day and reduced at another is in both groups, each naming its own times of day.
+ */
+export function impactGroups(file: StudioBeforeAfterFile): Record<ImpactKey, ImpactRoute[]> {
+  const out: Record<ImpactKey, ImpactRoute[]> = { improved: [], reduced: [], added: [], removed: [] };
+  for (const c of file.changes) {
+    if (!c.before || !c.after) {
+      const side = c.after ?? c.before!;
+      // Every time of day it runs in (removed: ran in, from its old schedule), part-period service included (TTC 508).
+      out[c.before ? 'removed' : 'added'].push({ change: c, periods: PERIOD_KEYS.filter(p => side.headway[p] != null || side.edge?.[p] != null) });
+      continue;
+    }
+    const more = PERIOD_KEYS.filter(p => periodChange(c.before, c.after, p) === 'more');
+    const less = PERIOD_KEYS.filter(p => periodChange(c.before, c.after, p) === 'less');
+    if (more.length) out.improved.push({ change: c, periods: more });
+    if (less.length) out.reduced.push({ change: c, periods: less });
+  }
+  return out;
+}
+
 export interface ChangeGroup { key: string; title: string; routes: StudioRouteChange[] }
 
 /** The sidebar's groups, in the order the page had them: frequency or trips, first or last trip, added, removed, small. */
