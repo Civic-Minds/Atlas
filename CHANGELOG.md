@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Live city list no longer repeats a city in an agency's name, "Halifax Transit · Halifax"**: it now reads "Halifax Transit", on the Live map and in Studio
 - **Studio Live's "no data" note lists the Live cities exactly as the Live map does**: it had its own "Live has:" list in a different style
 - **Route and agency counts have their thousands comma on the map, agency card, compare and search**: these printed "1234 routes" while the rest of Atlas reads "1,234"
 - **Figures read number first: "2 min lost", "1,790 buses at midday", "See all 12 hidden routes"**: Atlas put some labels before their numbers and others after, so the same kind of figure read two ways

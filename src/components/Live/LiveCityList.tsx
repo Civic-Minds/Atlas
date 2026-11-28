@@ -6,6 +6,7 @@ import type { OpenInfoFn } from '../InfoPanel';
 import ArrowLink from '../ui/ArrowLink';
 import { AgencyList, AgencyListRow } from '../ui/AgencyList';
 import { BROWSE_LIVE_AGENCIES_LINK } from '../../content/noticeCopy';
+import { trimRedundantCity } from '../../../shared/agencyPages';
 
 /**
  * The Live city list (CIV-3188): every place Live covers, by its card name, plus the link to the agencies list filtered to
@@ -24,7 +25,11 @@ export function liveCityPlaces(agencies: Agency[]): LiveCityPlace[] {
     .filter(slug => ELIGIBLE_SLUGS.has(slug))
     .map(slug => {
       const agency = agencies.find(a => a.slug === slug);
-      return { slug, ...agencyNames({ name: agency?.name ?? LIVE_AGENCY_PLACES[slug] ?? slug, cities: agency?.cities, displayArea: agency?.displayArea }).card };
+      const card = agencyNames({ name: agency?.name ?? LIVE_AGENCY_PLACES[slug] ?? slug, cities: agency?.cities, displayArea: agency?.displayArea }).card;
+      // CIV-3240 (#1965): "Halifax Transit · Halifax" repeats the city; the shared rule (trimRedundantCity) drops a place the
+      // name already says. "Muni · San Francisco" and "York Region Transit · Vaughan" keep theirs.
+      const repeats = card.secondary != null && trimRedundantCity(`${card.primary} (${card.secondary})`) === card.primary;
+      return { slug, primary: card.primary, ...(card.secondary != null && !repeats ? { secondary: card.secondary } : {}) };
     })
     .sort((a, b) => a.primary.localeCompare(b.primary));
 }
