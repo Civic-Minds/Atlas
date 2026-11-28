@@ -4,7 +4,10 @@ import { PanelBody } from '../../components/ui/Panel';
 import StudioPanel from '../../components/ui/WidePanel';
 import Widget from '../../components/Live/tool/Widget';
 import { PanelSectionsProvider } from '../../components/Live/panelSections';
-import { SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardShell } from '../../components/Interval/cardUi';
+import { CardHelpNotice, SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardShell } from '../../components/Interval/cardUi';
+import PanelEmpty from '../../components/ui/PanelEmpty';
+import ViewLoadingPanel from '../../components/ViewLoadingPanel';
+import { LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT } from '../../content/noticeCopy';
 import { usePageMapOverlay } from '../../context/PageMapOverlay';
 import { useLiveVehiclesMapOverlay, type LiveVehicle } from '../../context/LiveVehiclesMapOverlay';
 import { useLiveFeeds } from '../../hooks/useLiveFeeds';
@@ -62,7 +65,8 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
   useEffect(() => () => setOverlay(null), [setOverlay]);
   // The live vehicles on the map, drawn by the map's own Live vehicle layer (the Live map's dots); an open route stays at
   // full strength and the others fade, as on the Live map.
-  const { vehiclesBySlug } = useLiveFeeds(true, [slug], slug);
+  const { vehiclesBySlug, errorBySlug } = useLiveFeeds(true, [slug], slug);
+  const feedError = errorBySlug[slug] ?? null;
   const vehicles = vehiclesBySlug[slug] ?? NO_VEHICLES;
   // "In service now" counts the vehicles the map draws (the same live answer), so the panel and the map agree.
   const runningNow = useMemo(() => (vehiclesBySlug[slug] ? { onTrip: vehicles.length, noTrip: null } : null), [vehiclesBySlug, slug, vehicles.length]);
@@ -90,6 +94,13 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
               </PanelSectionsProvider>
             </SidebarCardShell>
           </PanelBody>
+        </StudioPanel>
+      ) : !vehiclesBySlug[slug] && !feedError ? (
+        <ViewLoadingPanel what={agencyName} />
+      ) : !vehicles.length ? (
+        // A feed that isn't answering, or no vehicle running: the Live map's own lines (LiveVehicles), never an empty panel.
+        <StudioPanel ref={cardRef} style={frameStyle} aria-label={agencyName}>
+          <PanelEmpty kind={feedError ? 'error' : 'empty'} detail={feedError ? undefined : <CardHelpNotice message={LIVE_NOTHING_ACTIVE_HINT} />}>{feedError ?? LIVE_NOTHING_ACTIVE}</PanelEmpty>
         </StudioPanel>
       ) : (
         <StudioPanel ref={cardRef} style={frameStyle} aria-label={agencyName}>
