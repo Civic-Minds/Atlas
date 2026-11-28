@@ -32,6 +32,36 @@ if [ -n "$ref" ]; then
   fi
 fi
 
+# CIV-3248 (Ryan, 2026-11-28: one production deploy a day, plus a manual "deploy now"). The atlas project (production
+# URL transitatlas.fyi) builds main only for the daily deploy: .github/workflows/vercel-daily-deploy.yml calls the
+# project's Deploy Hook each morning and on demand. A Deploy Hook build runs this same step and can't be told apart from
+# a push, so main builds here only when one of these holds, else it is skipped:
+#   - the daily window, DAILY_WINDOW_START_UTC for DAILY_WINDOW_HOURS (the workflow's cron sits inside it);
+#   - that workflow has a run in progress (a manual "deploy now"; it stays running while Vercel starts the build);
+#   - the commit message contains [deploy] (an urgent fix pushed by hand).
+# Other projects (atlas-beta) keep building as before. A build that passes still needs a site file to have changed.
+DAILY_WINDOW_START_UTC=10
+DAILY_WINDOW_HOURS=2
+DEPLOY_WORKFLOW_RUNS_URL="https://api.github.com/repos/Civic-Minds/Atlas/actions/workflows/vercel-daily-deploy.yml/runs?status=in_progress&per_page=1"
+case "${VERCEL_PROJECT_PRODUCTION_URL:-}" in
+  transitatlas.fyi|www.transitatlas.fyi) daily_project=1 ;;
+  *) daily_project=0 ;;
+esac
+if [ -n "$ref" ] && [ "$daily_project" -eq 1 ]; then
+  hour=$((10#${ATLAS_IGNORE_HOUR_UTC:-$(date -u +%H)}))
+  since=$(( (hour - DAILY_WINDOW_START_UTC + 24) % 24 ))
+  if [ "$since" -lt "$DAILY_WINDOW_HOURS" ]; then
+    echo "vercel-ignore-build: daily deploy window (${hour}:00 UTC), checking paths"
+  elif printf '%s' "${VERCEL_GIT_COMMIT_MESSAGE:-}" | grep -qF '[deploy]'; then
+    echo "vercel-ignore-build: commit asks for a deploy ([deploy]), checking paths"
+  elif [ "${ATLAS_DEPLOY_RUN_ACTIVE:-$(curl -fsS --max-time 10 "$DEPLOY_WORKFLOW_RUNS_URL" 2>/dev/null | grep -Eq '"total_count": *[1-9]' && echo 1 || echo 0)}" = 1 ]; then
+    echo "vercel-ignore-build: a deploy-now run is in progress, checking paths"
+  else
+    echo "vercel-ignore-build: ${VERCEL_PROJECT_PRODUCTION_URL} deploys once a day (${DAILY_WINDOW_START_UTC}:00 UTC) or on deploy-now, skipping"
+    exit 0
+  fi
+fi
+
 prev="${1:-${VERCEL_GIT_PREVIOUS_SHA:-}}"
 curr="${2:-${VERCEL_GIT_COMMIT_SHA:-HEAD}}"
 
