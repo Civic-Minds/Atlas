@@ -12,7 +12,7 @@ let doFetch: Fetch = (url, init) => fetch(url, init);
 export function useLiveStopFetch(f: Fetch): void { doFetch = f; }
 
 /** What route_now reads of each vehicle the Live map draws (local-api/live-vehicles.ts, vehiclesFromRecords). */
-export interface LiveMapVehicle { id: string; routeShortName?: string; vehicleLabel?: string | null; nextStop?: string | null; atStop?: boolean; tsEpoch?: number | null }
+export interface LiveMapVehicle { id: string; routeShortName?: string; vehicleLabel?: string | null; nextStop?: string | null; atStop?: boolean; tsEpoch?: number | null; directionId?: number | null }
 
 /**
  * CIV-3242: an agency's vehicles as the Live map's markers and vehicle card read them (atlas-live-read /live/vehicles,

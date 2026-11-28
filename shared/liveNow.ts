@@ -184,9 +184,12 @@ export function routeNow(input: {
     for (const x of best.passages) (at.get(x.stopId) ?? at.set(x.stopId, []).get(x.stopId)!).push({ t: x.t, vid: run.id });
     if (run.now) {
       const n = counts.get(best.dir)!; if (best.moving) n.moving++; else n.standing++; n.ids.push(run.id);
-      // CIV-3242: its latest stop passed, and how far along its line that stop is, to put the line's vehicles in order.
+      // CIV-3242: its latest stop passed, and how far that stop is from its line's end, to put the line's vehicles in
+      // order. Measured back from the end, so branches and short turns that start in different places but end at the same
+      // terminal line up (504 trips to Dundas West from Broadview and from Distillery).
       const last = best.passages.reduce<(typeof best.passages)[number] | null>((m, x) => (!m || x.t > m.t ? x : m), null);
-      const along = last ? best.pattern.stops.find(s => s.stopId === last.stopId)?.along ?? 0 : -1;
+      const end = best.pattern.stops.at(-1)?.along ?? 0;
+      const along = last ? (best.pattern.stops.find(s => s.stopId === last.stopId)?.along ?? 0) - end : -Infinity;
       lasts.get(best.dir)!.push({ vehicleId: run.id, stop: last ? stopNames.get(last.stopId) ?? null : null, passedAt: last?.t ?? null, moving: best.moving, along });
     }
   }
