@@ -43,6 +43,8 @@ export interface TimetableIndex {
   headsigns: string[];
   /** Per trip: [routeIdx, headsignIdx, dayMask, visit count]. */
   trips: Array<[number, number, number, number]>;
+  /** Each place's shard, where places were grouped by where they are (shardFor); a place not listed is found by shardOf. */
+  placeShards?: Record<string, number>;
 }
 
 /** Which shard holds a place: a stable hash, so the Worker finds it without a lookup file. */
@@ -52,24 +54,64 @@ export function shardOf(placeId: string, shards: number): number {
   return (h >>> 0) % shards;
 }
 
+/** A place's shard in this index: its listed shard, else by hash. */
+export function shardFor(index: Pick<TimetableIndex, 'shards' | 'placeShards'>, placeId: string): number {
+  return index.placeShards?.[placeId] ?? shardOf(placeId, index.shards);
+}
+
+/** A point's place on a Z-order curve over cells about 1 km across, so places near each other sort near each other. */
+function zOrder(lat: number, lon: number): number {
+  const x = Math.max(0, Math.min(65535, Math.floor((lon + 180) / 0.01)));
+  const y = Math.max(0, Math.min(65535, Math.floor((lat + 90) / 0.01)));
+  let z = 0;
+  for (let b = 15; b >= 0; b--) z = z * 4 + ((y >> b) & 1) * 2 + ((x >> b) & 1);
+  return z;
+}
+
+/** Each place's position from an agency's stops (a station: its first stop), for splitTimetable. */
+export function placeCoords(stops: ReadonlyArray<{ id: string; parent?: string; lat: number; lon: number }> | null): (place: string) => { lat: number; lon: number } | undefined {
+  const at = new Map<string, { lat: number; lon: number }>();
+  for (const s of stops ?? []) { if (!at.has(s.id)) at.set(s.id, s); if (s.parent && !at.has(s.parent)) at.set(s.parent, s); }
+  return p => at.get(p);
+}
+
 /** Visits per shard aimed at, so a shard stays a few hundred KB even for the largest agencies. */
 const VISITS_PER_SHARD = 40_000;
 const MAX_SHARDS = 256;
 
-/** The release's index and shards for one timetable. */
-export function splitTimetable(t: Timetable): { index: TimetableIndex; shards: TimetableShard[] } {
+/**
+ * The release's index and shards for one timetable. With `coordOf` (a place's position), places are grouped by where
+ * they are, so a station and the stops a short walk away share a shard or two and one answer reads few files; each
+ * place's shard is then listed in the index. Without it, by hash.
+ */
+export function splitTimetable(t: Timetable, coordOf?: (place: string) => { lat: number; lon: number } | undefined, perShard = VISITS_PER_SHARD): { index: TimetableIndex; shards: TimetableShard[] } {
   const visits = t.trips.reduce((n, trip) => n + trip[3].length / 3, 0);
-  const shards = Math.max(1, Math.min(MAX_SHARDS, Math.ceil(visits / VISITS_PER_SHARD)));
+  let shards = Math.max(1, Math.min(MAX_SHARDS, Math.ceil(visits / perShard)));
+  let placeShards: Record<string, number> | undefined;
+  if (coordOf && shards > 1) {
+    const perPlace = new Array<number>(t.places.length).fill(0);
+    for (const [, , , v] of t.trips) for (let k = 0; k < v.length; k += 3) perPlace[v[k]]++;
+    const located = t.places.map((p, i) => ({ p, i, c: coordOf(p) })).filter(x => x.c).map(x => ({ ...x, z: zOrder(x.c!.lat, x.c!.lon) }));
+    located.sort((a, b) => a.z - b.z || (a.p < b.p ? -1 : 1));
+    placeShards = {};
+    let shard = 0, inShard = 0;
+    for (const x of located) {
+      if (inShard > 0 && inShard + perPlace[x.i] > perShard && shard < MAX_SHARDS - 1) { shard++; inShard = 0; }
+      placeShards[x.p] = shard; inShard += perPlace[x.i];
+    }
+    shards = shard + 1;
+  }
   const out: TimetableShard[] = Array.from({ length: shards }, () => ({ places: {} }));
+  const where = { shards, placeShards };
   t.trips.forEach(([, , , v], trip) => {
     for (let k = 0; k < v.length; k += 3) {
       const place = t.places[v[k]];
-      const list = (out[shardOf(place, shards)].places[place] ??= []);
+      const list = (out[shardFor(where, place)].places[place] ??= []);
       list.push(trip, k / 3, v[k + 1], v[k + 2]);
     }
   });
   return {
-    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
+    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
     shards: out,
   };
 }

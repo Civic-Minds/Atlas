@@ -8,7 +8,7 @@ import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery } from '../../shared/headwayText';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, shardOf, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, shardFor, type TimetableIndex } from '../../shared/timetable';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES } from '../../pipeline/headway-utils';
@@ -88,11 +88,11 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
     }
     if (!f.length || !t.length) continue;
     const fromPlaces = new Set(f.map(placeOf)), toPlaces = new Set(t.map(placeOf));
-    const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardOf(p, index.shards)))];
+    const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardFor(index, p)))];
     reads += shards.length;
     if (reads > MAX_SHARD_READS) throw new Error(`"${fromQuery}" or "${toQuery}" matches too many stops in ${a.label}. Name a station or a stop as the agency writes it.`);
     const loadedShards = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(a.slug, n)) ?? {}] as const)));
-    const visitsAt = (p: string) => loadedShards.get(shardOf(p, index.shards))?.[p];
+    const visitsAt = (p: string) => loadedShards.get(shardFor(index, p))?.[p];
     const routeIds = want.size ? new Set(index.routes.filter(([, n]) => want.has(n.toLowerCase())).map(([id]) => id)) : undefined;
     if (routeIds && !routeIds.size) continue;
     const runs = tripsBetween(index as TimetableIndex, visitsAt, fromPlaces, toPlaces, day, routeIds);

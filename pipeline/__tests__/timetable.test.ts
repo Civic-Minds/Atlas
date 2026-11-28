@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GtfsData } from '../../types/gtfs';
 import { buildTimetable } from '../timetable';
 import { stopToStopRuns } from '../stopToStop';
-import { departuresFrom, mergeTimetables, splitTimetable, tripsBetween, shardOf, type Timetable } from '../../shared/timetable';
+import { departuresFrom, mergeTimetables, splitTimetable, tripsBetween, shardFor, type Timetable } from '../../shared/timetable';
 
 // CIV-3205: the hosted MCP's timetable gives the trips stopToStop reads from the schedule itself.
 const all = { monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '1', sunday: '1' };
@@ -32,7 +32,7 @@ const gtfs = {
 
 const read = (t: Timetable) => {
   const { index, shards } = splitTimetable(t);
-  return { index, at: (p: string) => shards[shardOf(p, index.shards)].places[p] };
+  return { index, at: (p: string) => shards[shardFor(index, p)].places[p] };
 };
 
 describe('timetable (CIV-3205)', () => {
@@ -77,6 +77,17 @@ describe('timetable (CIV-3205)', () => {
     expect(merged.routes.map(r => r[0])).toEqual(['r', 'f', 'rail']);
     expect(merged.routeFeeds).toEqual([0, 0, 1]);
     expect(splitTimetable(merged).index.routeFeeds).toEqual([0, 0, 1]);
+  });
+
+  it('puts places near each other in the same shard when it knows where they are, and lists each place\'s shard', () => {
+    // A and B a block apart downtown, C 20 km away: with ten visits a shard, A (7) and B (3) share one, C has its own.
+    const at: Record<string, { lat: number; lon: number }> = { A: { lat: 43.6500, lon: -79.3800 }, B: { lat: 43.6505, lon: -79.3805 }, C: { lat: 43.8300, lon: -79.2000 } };
+    const { index, shards } = splitTimetable(t, p => at[p], 10);
+    expect(index.placeShards!.A).toBe(index.placeShards!.B);
+    expect(index.placeShards!.C).not.toBe(index.placeShards!.A);
+    for (const p of ['A', 'B', 'C']) expect(shards[shardFor(index, p)].places[p]?.length).toBeGreaterThan(0);
+    const visits = shards.reduce((n, s) => n + Object.values(s.places).reduce((m, l) => m + l.length / 4, 0), 0);
+    expect(visits).toBe(t.trips.reduce((n, x) => n + x[3].length / 3, 0));
   });
 
   it('splits into shards that hold every visit once', () => {
