@@ -11,7 +11,6 @@ import PanelEmpty from '../../components/ui/PanelEmpty';
 import ViewLoadingPanel, { CardLoadingLine } from '../../components/ViewLoadingPanel';
 import { MapLegendCard } from '../../components/ui/MapLegendCard';
 import { CardBodyText, CardSectionLabel, SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardSection, SidebarCardShell } from '../../components/Interval/cardUi';
-import { RouteListColumns, RouteListHeader } from '../../components/RouteListRow';
 import CardRouteList from '../../components/Interval/CardRouteList';
 import { usePageMapOverlay, type MapPick } from '../../context/PageMapOverlay';
 import { useStudioMapFrame } from '../../context/StudioMapFrame';
@@ -22,7 +21,7 @@ import { capitalizeFirst } from '../../../shared/headwayText';
 import { dateRange, shortDate } from '../../../shared/dateText';
 import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
-import { pairedStudioFile, periodChange, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
+import { pairedStudioFile, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
 import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripLines, vehiclesNeededTitle, vehiclesTitleText } from '../../../shared/studioWording';
 import Widget from '../../components/Live/tool/Widget';
@@ -39,9 +38,9 @@ import { HOUR_TO_PERIOD, periodValuesByHour } from '../../utils/sparklinePeriods
 import { hourChartMaxFreq } from '../../utils/hourChartModel';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import type { HeadwayByHour } from '../../../shared/routeProperties';
-import { StudioRouteTable, periodCell, routeTitle } from './StudioRouteTable';
+import { StudioRouteTable, routeTitle } from './StudioRouteTable';
 import { StudioGroupFigures } from './StudioGroupFigures';
-import { CHANGE_COLOR, DEFAULT_PERIOD, agencyFleet, agencyRouteCount, modesFor, groupFor, rowChange, studioMapLines } from './fleetModel';
+import { CHANGE_COLOR, DEFAULT_PERIOD, IMPACT_KEYS, agencyFleet, agencyRouteCount, modesFor, groupFor, impactGroups, studioMapLines, type ImpactKey, type ImpactRoute } from './fleetModel';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import { useDevFile } from './useDevFile';
 import { agencyNow } from '../../../scripts/mcp/nowClock';
@@ -126,50 +125,33 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
   );
 }
 
-/** The kinds of change Schedules counts, at the top bar's time of day. */
-type SummaryKey = 'more' | 'less' | 'added' | 'removed';
-
-/** Each changed route under its kind at the time of day: added, removed, or running more or less often then. */
-function summaryGroups(file: StudioBeforeAfterFile, period: PeriodKey): Record<SummaryKey, StudioRouteChange[]> {
-  const out: Record<SummaryKey, StudioRouteChange[]> = { more: [], less: [], added: [], removed: [] };
-  for (const c of file.changes) {
-    if (!c.before) out.added.push(c);
-    else if (!c.after) out.removed.push(c);
-    else { const k = periodChange(c.before, c.after, period); if (k === 'more' || k === 'less') out[k].push(c); }
-  }
-  return out;
-}
-
-/** One list row: both dates' figures at the time of day, the change's dot by the newer one (as the grouped list's rows). */
-function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: PeriodKey) {
-  const [before, after] = (['before', 'after'] as const).map(side => periodCell(c[side], period));
-  const change = rowChange(file, c, { key: period });
-  return { key: c.route, route: routeTitle(c), value: <RouteListColumns cells={[before, { ...after, dot: change ? CHANGE_COLOR[change] : undefined }]} /> };
+/** One list row: the route, and under it every time of day its impact applies to, "Midday, PM peak" (CIV-3175). */
+function impactRow({ change, periods }: ImpactRoute) {
+  return { key: change.route, route: routeTitle(change), subLabel: periods.length ? STUDIO_REDESIGN_TEXT.impactedPeriods(periods.map(p => PERIOD_LABELS[p])) : undefined };
 }
 
 /**
  * CIV-2182 (Ryan, 2026-11-23: "Yes i think but need to see a mokc up"; picked 1, summary first, 2026-11-27): Schedules opens on
- * one bar counting each kind of change at the time of day; a part of the bar (or its legend) opens that kind's routes, a
- * route opens its card.
+ * one bar counting each kind of change; a part of the bar (or its legend) opens that kind's routes, a route opens its card.
+ * CIV-3175: the groups cover the whole day (impactGroups), one list per impact, each row naming its times of day.
  */
-function SummaryChanges({ file, period, onPick }: { file: StudioBeforeAfterFile; period: PeriodKey; onPick: (r: string) => void }) {
-  const [open, setOpen] = useState<SummaryKey | null>(null);
-  const groups = useMemo(() => summaryGroups(file, period), [file, period]);
+function SummaryChanges({ file, onPick }: { file: StudioBeforeAfterFile; onPick: (r: string) => void }) {
+  const [open, setOpen] = useState<ImpactKey | null>(null);
+  const groups = useMemo(() => impactGroups(file), [file]);
   const R = STUDIO_REDESIGN_TEXT;
-  const colour: Record<SummaryKey, string> = { more: CHANGE_COLOR.more, less: CHANGE_COLOR.less, added: 'var(--accent)', removed: CHANGE_COLOR.none };
+  const colour: Record<ImpactKey, string> = { improved: CHANGE_COLOR.more, reduced: CHANGE_COLOR.less, added: 'var(--accent)', removed: CHANGE_COLOR.none };
   if (open) {
     return (
       <section aria-label={R.summary[open](groups[open].length)} className="flex min-h-0 flex-1 flex-col">
         <div className="px-4 pt-1"><SidebarCardHeader back={{ to: R.allChanges, onClick: () => setOpen(null) }} title={R.summary[open](groups[open].length)} /></div>
-        <RouteListHeader label={PERIOD_LABELS[period]} columns={[dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)]} />
-        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(c => periodRow(file, c, period))} /></PanelBody>
+        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(impactRow)} /></PanelBody>
       </section>
     );
   }
-  const keys = (['more', 'less', 'added', 'removed'] as const).filter(k => groups[k].length > 0);
+  const keys = IMPACT_KEYS.filter(k => groups[k].length > 0);
   return (
     <div className="px-4 pb-3">
-      <SplitBar label={R.summaryLabel} onPick={k => setOpen(k as SummaryKey)} segments={keys.map(k => ({
+      <SplitBar label={R.summaryLabel} onPick={k => setOpen(k as ImpactKey)} segments={keys.map(k => ({
         key: k, value: groups[k].length, fill: colour[k], sentence: R.summary[k](groups[k].length), legend: R.summary[k](groups[k].length),
       }))} />
       {file.unchanged.length > 0 && <CardBodyText>{C.unchangedCount(file.unchanged.length)}</CardBodyText>}
@@ -367,7 +349,7 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
               {leftOut.map(n => <CardBodyText key={n}>{n}</CardBodyText>)}
             </div>
             <div className="mt-4 flex flex-col">
-              <SummaryChanges file={file} period={period} onPick={setRoute} />
+              <SummaryChanges file={file} onPick={setRoute} />
             </div>
           </div>
         </section>
