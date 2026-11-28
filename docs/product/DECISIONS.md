@@ -103,6 +103,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### What the map shows and never shows
 
+- **The MCP can say where vehicles are, as the Live map shows them**
+  - What: the MCP may describe what the Live map already shows about vehicle locations ("the next car north passed Queens Quay 4 min ago"), matching the app. The Live map keeps drawing every vehicle.
+  - Why: the MCP never differs from the website (2026-11-27, CIV-3111), and the Live map already draws each vehicle.
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3229 Q1 redo)
 - **Intercity service is in scope, like Bustang**
   - What: intercity bus and rail agencies (Ontario Northland, Brightline) are added like any other agency, hidden in production until checked, then shown on Ryan's go. Their routes are graded on the same scale as everything else (most read "infrequent"), and a route's mode is the feed's own (Ontario Northland's Northlander stays as its feed publishes it).
   - Why: Atlas already shows Bustang, an intercity coach service.
@@ -439,6 +443,15 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-28 — The MCP can say where vehicles are, as the Live map shows them (CIV-3229 Q1 redo; supersedes the same day's Q1 "no")
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3229 Q1 (redo): earlier I said the app doesn't show where each vehicle is, but the Live map already draws every one. Given that, what should the MCP do?" Options: 1 The MCP can say what the Live map already shows, like "the next car north passed Queens Quay 4 min ago", matching the app (Recommended, per your rule that the MCP never differs from the website); 2 Keep the MCP to arrivals and gaps only, and leave the Live map as it is; 3 Remove vehicle markers from the Live map too. He picked "1".
+- The MCP's instruction "Atlas doesn't look up where a single vehicle is" (scripts/mcp/toolDefs.ts, shared/mcpDocsCopy.ts) no longer matches this pick.
+
+### 2026-11-28 — ~~Atlas does not say where an individual vehicle is, in the app or the MCP~~ (CIV-3229 Q1) — superseded by 2026-11-28 redo (asked on a wrong premise)
+Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3229 (Q1): should Atlas say where each vehicle is, like 'the next streetcar north passed Queens Quay 4 minutes ago'?" Strategy recommended no: a per-vehicle tracker is the Google Maps-style use Ryan ruled out ("this isnt for ppl using it like google maps"). Options: 1 No, keep it out (Recommended); 2 Yes, in both the app and the MCP (changed from "MCP only" per his rule that the MCP never differs from the website, 2026-11-27, CIV-3111). He picked "1".
+- The question assumed the app doesn't show individual vehicles; the Live map already draws each one.
+- Q2 (scheduled departure times at a stop) is not settled here: Ryan sent it back to Strategy the same day.
 
 ### 2026-11-28 — Live keeps an agency's last positions as "Delayed" for up to 2 minutes before "Unavailable" (CIV-3223, #1959)
 Ryan, 2026-11-28 (Questions chat). Question as shown: "CIV-3223: when Live's recorder misses a minute, should the Live map keep showing the last bus positions, marked 'Delayed'?" He asked "Like do you mean the data is delayed or the bus is delayed?" (the data: the status pill's Live / Delayed / Unavailable), "Should we try something like colouring the text orange and having a thing when you hover over it?", "TO be clear are we talking on a route card or on a pill on the bottom of the screen?" (the map's status pill), and "The issue is one agency could be delayed and another one not right" (the rule is per agency). Final options: 1 keep showing the last positions as "Delayed" for up to 2 minutes, then "Unavailable", and file the orange text and hover wording separately (Recommended); 2 the same without the separate item; 3 keep today's rule, "Unavailable" after 1 minute. He picked "1".
