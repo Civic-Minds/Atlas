@@ -12,8 +12,12 @@ import { pickRepresentativeWeekday } from './representativeWeekday.js';
 import { placeOf, serviceDays } from './stopToStop.js';
 import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
 
-export function buildTimetable(gtfs: GtfsData): Timetable {
-  const { referenceDate, byDay } = serviceDays(gtfs);
+/**
+ * `week` is the read week processing used (its reference date and each calendar day's active services), so an agency's
+ * timetable is read on the same days as its map, an expired feed's own week included. Without it, stopToStop's own read.
+ */
+export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; byDay: ReadonlyMap<DayName, ReadonlySet<string>> } = serviceDays(gtfs)): Timetable {
+  const { referenceDate, byDay } = week;
   const place = placeOf(gtfs);
   const duplicates = nearDuplicateTripIds(gtfs, byDay);
   const anyDay = new Set<string>();

@@ -61,6 +61,16 @@ describe('timetable (CIV-3205)', () => {
     expect(departuresFrom(index, at, ['A'], 'Saturday').map(d => d.start)).toEqual([480, 500, 520, 600, 620]);
   });
 
+  it("reads the week processing read when given it, so an expired feed's timetable isn't empty (CIV-3205)", () => {
+    const old = { ...gtfs, calendar: [{ service_id: 's', ...all, start_date: '20240101', end_date: '20240301' }, { service_id: 'w', ...weekdays, start_date: '20240101', end_date: '20240301' }] } as unknown as GtfsData;
+    const ids = (d: string) => new Set(d === 'Saturday' || d === 'Sunday' ? ['s'] : ['s', 'w']);
+    const byDay = new Map((['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const).map(d => [d, ids(d)]));
+    const withWeek = buildTimetable(old, { referenceDate: '20240214', byDay });
+    expect(withWeek.referenceDate).toBe('20240214');
+    expect(withWeek.trips.length).toBe(t.trips.length);
+    expect(withWeek.days.Saturday).toBe('Saturday');
+  });
+
   it('splits into shards that hold every visit once', () => {
     const { shards } = splitTimetable(t);
     const visits = shards.reduce((n, s) => n + Object.values(s.places).reduce((m, l) => m + l.length / 4, 0), 0);

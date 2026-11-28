@@ -4655,7 +4655,8 @@ export async function processGtfsBuffer(
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsLookup),
     stopsMetaJson: JSON.stringify(stopsMeta),
-    timetableJson: JSON.stringify(buildTimetable(gtfs)),
+    // Read on processing's own week, so an expired feed's timetable is read on the week its map shows.
+    timetableJson: JSON.stringify(buildTimetable(gtfs, { referenceDate: refDate, byDay: activeServiceIdsByCalendarDay })),
     featureCount: mainFeatures.length,
     center,
     timezone,
