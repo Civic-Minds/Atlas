@@ -188,10 +188,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - What: the MCP may hold and give more detail than the map, cards and lists show end users, but it must never contradict them: the same question gets the same answer, and a different answer is a bug.
   - Why: Ryan asked "can the MCP use info if we don't show it to end users", and picked 1 over keeping the MCP to what end users see.
   - Source: [decision log](#decision-log) (2026-11-26)
-- **The hosted MCP deploys with every push to main**
-  - What: when CI passes on main, a workflow (`.github/workflows/mcp-deploy.yml`) deploys that commit's hosted MCP Worker, so the site and the MCP run the same code, then checks the live MCP answers with that commit and at least 500 agencies. A failed deploy or check fails the run.
-  - Why: pushes deployed the site but not the MCP, so MCP fixes sat undeployed (CIV-3100, CIV-3102, CIV-3103 after fd05fd6).
-  - Source: [decision log](#decision-log) (2026-11-27), CIV-3111
+- **The hosted MCP deploys with the site, at the same commit**
+  - What: the site's daily deploy run (`.github/workflows/vercel-daily-deploy.yml`, 10:05 UTC) and its deploy-now also deploy the hosted MCP Worker, at main's commit read right after the atlas Deploy Hook call (the commit Vercel builds), then check the live MCP answers with that commit and at least 500 agencies, and warn if the MCP's commit and the site's differ. A failed atlas hook deploys neither. No per-push MCP deploy.
+  - Why: Ryan: "My biggest concern is the different versions of MCP becoming out of date". Once the site moved to one deploy a day (CIV-3248), deploying the MCP on every push put it ahead of the site, and automation merges skipped it (#1967).
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3258; supersedes 2026-11-27, CIV-3111)
 - **Modes come from GTFS route_type**
   - What: a route's mode is the feed's route_type; known mistakes are listed per-route overrides in the agency config, never guessed from names.
   - Why: one shared definition keeps the map menu, pages and counters agreeing.
@@ -448,6 +448,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-28 — The hosted MCP deploys with the site's daily deploy, at the same commit (CIV-3258, #1967; supersedes 2026-11-27 CIV-3111's "when CI passes on main")
+Ryan, 2026-11-28 (on CIV-3259, from Strategy's CIV-3257 review): "My biggest concern is the different versions of MCP becoming out of date - we had that yesterday where they became out of sync between the cloud version and the desktop version". The manager applied it to the deploy (CIV-3111: "ideally the MCP never gives information that differs from the website"): since CIV-3248 the site deploys once a day plus deploy-now, so a per-push MCP deploy ran ahead of the site, and automation merges (pushed with GITHUB_TOKEN, which starts no CI) never deployed it at all (#1967: the MCP stayed on e41a7fb while main reached 2495d6a).
+- The rule: the daily deploy run and deploy-now deploy the MCP at main's commit read right after the atlas Deploy Hook call, the commit Vercel builds; a last step warns if the MCP's commit and the site's differ. `mcp-deploy.yml` is removed.
+- Limit: the site's own commit can't be read from GitHub Actions (its /api/version is behind Vercel's bot checkpoint), so the commit read right after the hook stands in for it.
+
 ### 2026-11-28 — The recorder reads Kingston, MBTA and any unmeasured city every 30 s; the Live map still polls every 15 s (CIV-306)
 Ryan, 2026-11-28 (Questions chat), after the daytime measurement of all 9 Live cities (posted on CIV-306; vehicles report every 30 s in most cities, 60 s in Hamilton and Muni, 6–9 s in Kingston and Boston). He said "Feel like 15s might be too frequent", "For the recorder but I have no clue", and "Honestly I still don't understand how we decided the numbers for any of these cities" (shown: read about as often as each bus sends a new position). Final options: 1 set Kingston and MBTA to 30 s, matching most cities, and any city added later starts at 30 s (Recommended); 2 follow the rule strictly and set Kingston and MBTA to 15 s; 3 keep everything as it is. He picked "1".
 - The rule: Kingston and MBTA read every 30 s (LIVE_FEED_PACE_SEC); a city not yet measured reads every 30 s (LIVE_RECORDER_DEFAULT_PACE_SEC, recorder only). The Live map keeps polling every 15 s (LIVE_POLL_SEC, unchanged). Other cities unchanged: TTC, Burlington, Edmonton, Halifax and YRT 30 s; Hamilton 60 s; Muni 90 s.
@@ -563,7 +568,7 @@ Ryan, 2026-11-27, answering the Questions chat after Strategy's critique, picked
 - Supersedes nothing: it extends the 2026-11-24 entry from RTD to every agency. The data change goes out with the next rebuild batch.
 - Separate: #1902 (the card's fast end doesn't match the route list: TTC 102 midday card 5, MCP "busiest part" 10). It is true before and after this fix and doesn't block it.
 
-### 2026-11-27 — The hosted MCP deploys automatically with every main push (CIV-3111)
+### 2026-11-27 — ~~The hosted MCP deploys automatically with every main push~~ (CIV-3111) — superseded by 2026-11-28 CIV-3258
 Ryan, 2026-11-27, picked "1": "Add a GitHub Actions step that deploys the MCP automatically whenever main is pushed and CI passes, so the site and the MCP always run the same code." And: "ideally the MCP never gives information that differs from the website". Before this, pushes deployed the site (Vercel) but not the hosted MCP Worker, so CIV-3100, CIV-3102 and CIV-3103 sat undeployed after fd05fd6. The workflow deploys the Worker's code (it reads the release itself) and then checks the live MCP reports that commit and at least 500 agencies.
 
 ### 2026-11-27 — Published studies name agencies with restrictive terms; no exclusion, no anonymising (CIV-3110 C)
