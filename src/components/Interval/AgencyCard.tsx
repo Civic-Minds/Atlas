@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect, forwardRef } from 'react';
 import { BETA_SITE_URL } from '../../../shared/seo';
 import { liveEligibleRoutes } from '../../../shared/livePollingConfig';
 import { ATLAS_MODE, FEATURES } from '../../../shared/config';
-import { plural } from '../../../shared/overflowText';
+import { countOf } from '../../../shared/overflowText';
 import { agencyPagePath } from '../../../shared/agencyPages';
 import { AREA_LINK_MAX_CHARS, agencyRegionTitle, areaLinkFor, areaLinkName } from '../../../shared/agencyArea';
 import { ON_DEMAND_PILL_LABEL, onDemandPillSelected } from '../../utils/onDemandPill';
@@ -313,7 +313,7 @@ export function OnDemandHoursRows({
 
 /** "15 routes". No count of routes that match the filters (CIV-1785): the "N routes outside your filters" note says it. */
 export function buildHeaderSummary(routes: RouteRow[]): string {
-  return `${routes.length} ${plural(routes.length, 'route')}`;
+  return countOf(routes.length, 'route');
 }
 
 

@@ -10,6 +10,7 @@ import { EXPLAINERS, NO_BUSTANG_TRIPS, noLocalRouteWithinText, notWithinLead } f
 import { headwayAmount } from '../../../shared/headwayText';
 import { compareRouteNumber } from '../../utils/sortCompare';
 import { metresText } from '../../../shared/unitText';
+import { countText } from '../../../shared/numberText';
 import {
   scheduleEnded, tripDirections, tripsForRoute, waitWithin,
   type BustangAgency, type BustangData, type BustangStop, type TripRouteWaits,
@@ -165,9 +166,9 @@ function StopSide({ data, routes, trips, side, nameAgency }: { data: BustangData
                       <span className="min-w-0 flex items-baseline">
                         <LocalRoute data={data} agencySlug={route.agencySlug} routeName={route.routeName} nameAgency={nameAgency} />
                         <span className="ml-1.5 min-w-0 truncate text-[var(--text-muted)]">{route.stopName}</span>
-                        <span className="shrink-0 whitespace-nowrap text-[var(--text-muted)]">, {route.distanceM}&nbsp;m</span>
+                        <span className="shrink-0 whitespace-nowrap text-[var(--text-muted)]">, {metresText(route.distanceM).replace(' ', '\u00a0')}</span>
                       </span>
-                      <span className="shrink-0 whitespace-nowrap">{best!.count} of {best!.of}</span>
+                      <span className="shrink-0 whitespace-nowrap">{countText(best!.count)} of {countText(best!.of)}</span>
                     </li>
                   ))}
                 </ul>

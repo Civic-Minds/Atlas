@@ -7,7 +7,7 @@ import { FilterChips } from './FilterChips';
 import { SideBadge } from '../ui/SideBadge';
 import { DayPicker, FrequencyPicker, PeriodPicker, PickerSection } from './pickers';
 import { compareSideHeading, type CompareSide } from '../../utils/compareSides';
-import { plural } from '../../../shared/overflowText';
+import { countOf } from '../../../shared/overflowText';
 import { DAY_LABEL, FREQUENCY_LABEL, TIME_LABEL, COMPARE_ARIA_LABEL, COMPARE_LABEL } from '../../content/noticeCopy';
 
 export { SideBadge } from '../ui/SideBadge';
@@ -121,7 +121,7 @@ export function CompareSideBar({ side, settings, labelSettings = settings, onCha
           <span className={`${MAP_BADGE_COUNT} whitespace-nowrap shrink-0`} data-testid={`compare-heading-${side}`}>{compareSideHeading(labelSettings)}</span>
           {counts && (
             <span className={`${MAP_BADGE_LABEL} whitespace-nowrap min-w-0 truncate`} data-testid={`compare-counts-${side}`}>
-              <span className="hidden sm:inline">· </span>{counts.total} {plural(counts.total, 'route')}
+              <span className="hidden sm:inline">· </span>{countOf(counts.total, 'route')}
             </span>
           )}
         </div>
