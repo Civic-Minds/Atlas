@@ -623,7 +623,7 @@ async function refreshAgency(
   }
   if (primary.supplementalFeatureCounts.length) writeLog('\n    ');
 
-  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, sectionsJson, featureCount } = primary;
+  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, timetableJson, sectionsJson, featureCount } = primary;
   const { feedExpiry, feedVersion, timezone } = primary;
   agency.feedQuality = primary.feedQuality;
   agency.timezone = resolveAgencyTimezone(timezone, agency);
@@ -695,6 +695,7 @@ async function refreshAgency(
     r2Put(`atlas/${agency.slug}-trips.json`, tripsJson),
     r2Put(`atlas/${agency.slug}-stops-meta.json`, stopsMetaJson),
     r2Put(`atlas/${agency.slug}-sections.json`, sectionsJson),
+    r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson),
   ];
   if (primary.livePollingSidecar) {
     uploads.push(r2Put(`atlas/live-polling/${agency.slug}.json`, JSON.stringify(primary.livePollingSidecar, null, 2)));

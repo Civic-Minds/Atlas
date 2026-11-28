@@ -797,7 +797,8 @@ jobs:
       - name: Build and upload the Atlas Studio MCP files
         if: inputs.start_at != 'promote'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
+        # CIV-3205: --timetable-prefix reads the timetables this run staged, not yet promoted to top-level.
+        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts --timetable-prefix "$RUN_PREFIX" || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

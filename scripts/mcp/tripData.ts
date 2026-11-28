@@ -1,0 +1,90 @@
+/**
+ * CIV-3205: trips between two stops, read from the agency's published timetable (shared/timetable.ts) through the
+ * store, so the hosted server answers trip_time and combined_frequency as the local server did from the schedule zip.
+ * A place is matched as localData matched it: stops whose name holds the words (a stop's station counts as one place),
+ * else, on another agency, stops within SAME_PLACE_METRES of the stops matched elsewhere.
+ */
+import type { DayType } from '../../shared/rules/days';
+import { stopMatchText } from '../../shared/stopNameText';
+import { headwayAmount, headwayEvery } from '../../shared/headwayText';
+import { metresBetween } from '../../shared/geoDistance';
+import { tripsBetween, shardOf, type TimetableIndex } from '../../shared/timetable';
+import type { McpStop } from '../../shared/mcpStore';
+import { pooledReadingInWindow } from '../../pipeline/stopPools';
+import { BUNCHED_DEPARTURE_MINUTES } from '../../pipeline/headway-utils';
+import { runningTimeSummary } from '../../pipeline/runningTime';
+import { agencyNames } from '../../src/utils/agencyName';
+import { currentStore } from './atlasData';
+
+export { runningTimeSummary };
+export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
+/** How near a stop on another agency must be to the matched stops to count as the same place: a short walk. */
+export const SAME_PLACE_METRES = 500;
+/** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. */
+const MAX_SHARD_READS = 30;
+
+/** How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one). */
+export function combinedReading(starts: number[], start: number, end: number) {
+  const r = pooledReadingInWindow(starts, start, end);
+  const n = new Set(starts.filter(s => s >= start && s < end)).size;
+  return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : r.worstWait != null ? `uneven: waits up to ${headwayAmount(r.worstWait)}` : n ? 'too few trips for a regular frequency' : 'no trips' };
+}
+/** How many departures in a window leave within the bunched minutes of the one before (another route's), and so count as one. */
+export function bunchedCount(starts: readonly number[], start: number, end: number): number {
+  const times = [...new Set(starts.filter(t => t >= start && t < end))].sort((a, b) => a - b);
+  return times.filter((t, i) => i > 0 && t - times[i - 1] <= BUNCHED_DEPARTURE_MINUTES).length;
+}
+
+/** A short label for an agency in a list of several. */
+export const agencyLabel = (name: string) => agencyNames(name).short;
+/** A route named with its agency, without repeating a word ("LA Metro" and "Metro E Line": "LA Metro E Line"). */
+export function withAgency(label: string, route: string): string {
+  const last = label.split(' ').pop()!;
+  return route.toLowerCase().startsWith(`${last.toLowerCase()} `) ? `${label} ${route.slice(last.length + 1)}` : `${label} ${route}`;
+}
+
+const placeOf = (s: McpStop) => s.parent ?? s.id;
+const named = (stops: McpStop[], query: string) => { const q = stopMatchText(query); return stops.filter(s => stopMatchText(s.name).includes(q)); };
+const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
+
+export interface TripAgency { slug: string; name: string; label: string; scheduleEnds: string | null }
+
+/**
+ * Trips from one place to another on one or more agencies. With more than one agency, routes are named with their agency.
+ * `routes` limits the answer to those route names. Agencies with no timetable are listed in `noTimetable`.
+ */
+export async function tripTimes(agencies: readonly TripAgency[], fromQuery: string, toQuery: string, day: DayType, routes: readonly string[]) {
+  const store = currentStore();
+  const loaded = await Promise.all(agencies.map(async a => ({ a, stops: (await store.stops(a.slug)) ?? [], index: (await store.timetableIndex?.(a.slug)) ?? null })));
+  const fromPts = loaded.flatMap(l => named(l.stops, fromQuery));
+  const toPts = loaded.flatMap(l => named(l.stops, toQuery));
+  const names = agencies.map(a => a.label).join(', ');
+  if (!fromPts.length) throw new Error(`No stop matching "${fromQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
+  if (!toPts.length) throw new Error(`No stop matching "${toQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
+  const many = agencies.length > 1;
+  const want = new Set(routes.map(r => r.trim().toLowerCase()));
+  const byRoute = new Map<string, Array<{ start: number; minutes: number }>>();
+  const from: string[] = [], to: string[] = [], ends: string[] = [], noTimetable: string[] = [];
+  let readOn: string | null = null, reads = 0;
+  for (const { a, stops, index } of loaded) {
+    if (!index) { noTimetable.push(a.label); continue; }
+    let f = named(stops, fromQuery), t = named(stops, toQuery);
+    if (!f.length) f = near(stops, fromPts);
+    if (!t.length) t = near(stops, toPts);
+    if (!f.length || !t.length) continue;
+    const fromPlaces = new Set(f.map(placeOf)), toPlaces = new Set(t.map(placeOf));
+    const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardOf(p, index.shards)))];
+    reads += shards.length;
+    if (reads > MAX_SHARD_READS) throw new Error(`"${fromQuery}" or "${toQuery}" matches too many stops in ${a.label}. Name a station or a stop as the agency writes it.`);
+    const loadedShards = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(a.slug, n)) ?? {}] as const)));
+    const visitsAt = (p: string) => loadedShards.get(shardOf(p, index.shards))?.[p];
+    const routeIds = want.size ? new Set(index.routes.filter(([, n]) => want.has(n.toLowerCase())).map(([id]) => id)) : undefined;
+    if (routeIds && !routeIds.size) continue;
+    const runs = tripsBetween(index as TimetableIndex, visitsAt, fromPlaces, toPlaces, day, routeIds);
+    if (!runs.length) continue;
+    from.push(...f.map(s => s.name)); to.push(...t.map(s => s.name)); readOn ??= index.days[day];
+    if (a.scheduleEnds) ends.push(a.scheduleEnds);
+    for (const r of runs) { const n = many ? withAgency(a.label, r.route) : r.route; (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes }); }
+  }
+  return { from: [...new Set(from)].slice(0, 8), to: [...new Set(to)].slice(0, 8), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
+}

@@ -193,7 +193,7 @@ async function main() {
   // Supplemental feeds (e.g. a separate rail zip) always come from the agency's
   // configured URLs; any failure aborts rather than publishing a main-only artifact.
   const supplementalFeeds = await loadSupplementalFeeds(agencyConfig, downloadToBuffer);
-  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, sectionsJson, featureCount, center: computedCenter, timezone, livePollingSidecar, feedExpiry: feedInfoExpiry, calendarExpiry, calendarOnlyEnd, listingEnd, feedVersion, shapeAnomalies, feedQuality, supplementalFeatureCounts } = await processAgencyFeeds(buf, supplementalFeeds, agencyConfig, { manualBaseFare, force, fileDate: pipelineRunDateYmd() }, msg => {
+  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, timetableJson, sectionsJson, featureCount, center: computedCenter, timezone, livePollingSidecar, feedExpiry: feedInfoExpiry, calendarExpiry, calendarOnlyEnd, listingEnd, feedVersion, shapeAnomalies, feedQuality, supplementalFeatureCounts } = await processAgencyFeeds(buf, supplementalFeeds, agencyConfig, { manualBaseFare, force, fileDate: pipelineRunDateYmd() }, msg => {
     process.stdout.write(`  ${msg.padEnd(60, ' ')}\r`);
   });
   for (const supp of supplementalFeatureCounts) {
@@ -231,6 +231,7 @@ async function main() {
       [`${slug}-trips.json`]: tripsJson,
       [`${slug}-stops-meta.json`]: stopsMetaJson,
       [`${slug}-sections.json`]: sectionsJson,
+      [`${slug}-timetable.json`]: timetableJson,
     };
     if (livePollingSidecar) {
       files[`live-polling-${slug}.json`] = JSON.stringify(livePollingSidecar, null, 2);
@@ -260,6 +261,7 @@ async function main() {
     r2Put(`atlas/${slug}-trips.json`, tripsJson),
     r2Put(`atlas/${slug}-stops-meta.json`, stopsMetaJson),
     r2Put(`atlas/${slug}-sections.json`, sectionsJson),
+    r2Put(`atlas/${slug}-timetable.json`, timetableJson),
   ];
   if (livePollingSidecar) {
     uploads.push(r2Put(`atlas/live-polling/${slug}.json`, JSON.stringify(livePollingSidecar, null, 2)));

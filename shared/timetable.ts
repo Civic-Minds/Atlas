@@ -118,3 +118,24 @@ export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) 
   }
   return [...first.entries()].map(([trip, v]) => { const h = index.trips[trip][1]; return { start: v.dep, headsign: h >= 0 ? index.headsigns[h] : null }; }).sort((a, b) => a.start - b.start);
 }
+
+/**
+ * One agency's timetable from its main feed and its supplemental feeds (agencyFeeds.ts), as their trips are merged:
+ * places, routes and headsigns renumbered, each trip's day mask kept. The day names are the main feed's.
+ */
+export function mergeTimetables(main: Timetable, extra: Timetable): Timetable {
+  const out: Timetable = { ...main, places: [...main.places], routes: [...main.routes], headsigns: [...main.headsigns], trips: [...main.trips] };
+  const index = <T>(list: T[], key: (x: T) => string) => new Map(list.map((x, i) => [key(x), i]));
+  const places = index(out.places, x => x), routes = index(out.routes, x => x[0]), headsigns = index(out.headsigns, x => x);
+  const add = <T>(list: T[], map: Map<string, number>, k: string, v: T) => { let i = map.get(k); if (i == null) { i = list.length; list.push(v); map.set(k, i); } return i; };
+  const p = extra.places.map(x => add(out.places, places, x, x));
+  const r = extra.routes.map(x => add(out.routes, routes, x[0], x));
+  const h = extra.headsigns.map(x => add(out.headsigns, headsigns, x, x));
+  for (const [route, head, mask, v] of extra.trips) {
+    const visits = v.slice();
+    for (let k = 0; k < visits.length; k += 3) visits[k] = p[visits[k]];
+    out.trips.push([r[route], head >= 0 ? h[head] : -1, mask, visits]);
+  }
+  for (const d of Object.keys(out.days) as DayType[]) out.days[d] ??= extra.days[d];
+  return out;
+}

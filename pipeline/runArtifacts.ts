@@ -10,7 +10,8 @@
  */
 
 /** The files each agency publishes, as `${slug}${suffix}.json`. */
-export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections'] as const;
+// CIV-3205: '-timetable' is read only by the MCP release build, never by the map.
+export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections', '-timetable'] as const;
 
 export const RUN_ARTIFACT_ROOT = 'atlas/runs';
 

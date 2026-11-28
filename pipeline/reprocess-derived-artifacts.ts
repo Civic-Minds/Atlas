@@ -339,6 +339,7 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     writeFileSync(resolve(agencyDir, `${agency.slug}-trips.json`), result.tripsJson);
     writeFileSync(resolve(agencyDir, `${agency.slug}-stops-meta.json`), result.stopsMetaJson);
     writeFileSync(resolve(agencyDir, `${agency.slug}-sections.json`), result.sectionsJson);
+    writeFileSync(resolve(agencyDir, `${agency.slug}-timetable.json`), result.timetableJson);
 
     return {
       ...row,

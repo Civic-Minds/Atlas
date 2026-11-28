@@ -22,12 +22,15 @@ import { runWithConcurrency } from '../../pipeline/utils';
 import { splitPaths } from '../../shared/mcpSplitStore';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
 
-assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
+assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value', '--timetable-prefix': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const dataDir = opt('--data-dir');
 const only = opt('--only')?.split(',').filter(Boolean);
+const timetablePrefix = opt('--timetable-prefix');
+if (timetablePrefix && !/^atlas\/runs\/[A-Za-z0-9_-]+$/.test(timetablePrefix)) throw new Error(`--timetable-prefix must be atlas/runs/<run id>, got ${timetablePrefix}.`);
+let timetables = 0;
 const work = resolve('tmp/mcp-release');
 const routes = join(work, 'routes');
 const out = join(work, 'out');
@@ -48,15 +51,20 @@ if (dataDir) {
   for (const slug of catalog) {
     const file = [join(dataDir, slug, `${slug}.json`), join(dataDir, `${slug}.json`)].find(f => existsSync(f));
     if (file) symlinkSync(resolve(file), join(routes, `${slug}.json`)); else missing.push(slug);
+    const tt = file?.replace(/\.json$/, '-timetable.json');
+    if (tt && existsSync(tt)) symlinkSync(resolve(tt), join(routes, `${slug}-timetable.json`));
   }
 } else {
   await runWithConcurrency(catalog.map(slug => async () => {
     const body = await r2Get(`${release!.agencyPrefix}/${slug}.json`);
     if (body == null) { missing.push(slug); return; }
     writeFileSync(join(routes, `${slug}.json`), body);
+    // CIV-3205: the timetable this run staged (--timetable-prefix, the run prefix), else the published one; none is fine.
+    const tt = (timetablePrefix ? await r2Get(`${timetablePrefix}/${slug}-timetable.json`) : null) ?? await r2Get(`atlas/${slug}-timetable.json`);
+    if (tt != null) { writeFileSync(join(routes, `${slug}-timetable.json`), tt); timetables++; }
   }), 6);
 }
-console.log(`Route files: ${catalog.length - missing.length} of ${catalog.length} public agencies${missing.length ? ` (none for ${missing.sort().join(', ')})` : ''}.`);
+console.log(`Route files: ${catalog.length - missing.length} of ${catalog.length} public agencies${missing.length ? ` (none for ${missing.sort().join(', ')})` : ''}.${dataDir ? '' : ` Timetables: ${timetables}.`}`);
 
 // 2. History: the file this run built, else the public one.
 let historyFile = opt('--history-file');
