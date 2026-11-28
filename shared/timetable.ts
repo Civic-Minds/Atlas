@@ -1,0 +1,120 @@
+/**
+ * CIV-3205: an agency's timetable for trip times and combined trips between two stops, so the hosted MCP can answer
+ * them without the schedule zip. The pipeline writes one file per agency (`atlas/<slug>-timetable.json`, built by
+ * pipeline/timetable.ts from the trips stopToStop reads); the MCP release splits it by place into small shards so one
+ * call reads only the places asked about. Both servers answer through tripsBetween/departuresFrom below.
+ */
+import type { DayType } from './rules/days.js';
+
+export const TIMETABLE_VERSION = 1;
+
+/** Day type to its bit in a trip's day mask. Weekday is the representative weekday processing reads. */
+export const DAY_BIT: Record<DayType, number> = { Weekday: 1, Saturday: 2, Sunday: 4 };
+
+/**
+ * One agency's timetable. `trips[i]` is [routeIdx, headsignIdx (-1 none), dayMask, visits]; a frequency-based trip is
+ * one entry per expanded start. Each visit is [placeIdx, departure, arrival] in minutes after midnight of the service
+ * day, in stop order. A place is a stop's parent station, or the stop itself.
+ */
+export interface Timetable {
+  v: number;
+  referenceDate: string;
+  /** The calendar day each day type was read on (Weekday: the representative weekday), or null when it has no service. */
+  days: Record<DayType, string | null>;
+  places: string[];
+  routes: Array<[routeId: string, name: string]>;
+  headsigns: string[];
+  trips: Array<[route: number, headsign: number, dayMask: number, visits: number[]]>;
+}
+
+/** One place's visits in a shard: [trip, position in the trip, departure, arrival] repeated. */
+export interface TimetableShard { places: Record<string, number[]> }
+
+/** The shard index the release writes beside the shards: what every query needs besides the places. */
+export interface TimetableIndex {
+  v: number;
+  referenceDate: string;
+  days: Record<DayType, string | null>;
+  shards: number;
+  routes: Array<[routeId: string, name: string]>;
+  headsigns: string[];
+  /** Per trip: [routeIdx, headsignIdx, dayMask, visit count]. */
+  trips: Array<[number, number, number, number]>;
+}
+
+/** Which shard holds a place: a stable hash, so the Worker finds it without a lookup file. */
+export function shardOf(placeId: string, shards: number): number {
+  let h = 2166136261;
+  for (let i = 0; i < placeId.length; i++) { h ^= placeId.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % shards;
+}
+
+/** Visits per shard aimed at, so a shard stays a few hundred KB even for the largest agencies. */
+const VISITS_PER_SHARD = 40_000;
+const MAX_SHARDS = 256;
+
+/** The release's index and shards for one timetable. */
+export function splitTimetable(t: Timetable): { index: TimetableIndex; shards: TimetableShard[] } {
+  const visits = t.trips.reduce((n, trip) => n + trip[3].length / 3, 0);
+  const shards = Math.max(1, Math.min(MAX_SHARDS, Math.ceil(visits / VISITS_PER_SHARD)));
+  const out: TimetableShard[] = Array.from({ length: shards }, () => ({ places: {} }));
+  t.trips.forEach(([, , , v], trip) => {
+    for (let k = 0; k < v.length; k += 3) {
+      const place = t.places[v[k]];
+      const list = (out[shardOf(place, shards)].places[place] ??= []);
+      list.push(trip, k / 3, v[k + 1], v[k + 2]);
+    }
+  });
+  return {
+    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, routes: t.routes, headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
+    shards: out,
+  };
+}
+
+/** One trip from a `from` place to a later `to` place: its route, headsign, departure and minutes. */
+export interface TimetableRun { route: string; routeId: string; headsign: string | null; start: number; minutes: number }
+
+type Visit = { trip: number; pos: number; dep: number; arr: number };
+const visitsOf = (list: readonly number[] | undefined): Visit[] => {
+  const out: Visit[] = [];
+  for (let i = 0; list && i < list.length; i += 4) out.push({ trip: list[i], pos: list[i + 1], dep: list[i + 2], arr: list[i + 3] });
+  return out;
+};
+
+/**
+ * Every trip on the day type that stops at a `from` place and later at a `to` place: its first visit to a `from` place,
+ * then its first later visit to a `to` place with a later arrival, as stopToStop reads a schedule (CIV-1650).
+ */
+export function tripsBetween(index: TimetableIndex, visitsAt: (place: string) => readonly number[] | undefined, from: Iterable<string>, to: Iterable<string>, day: DayType, routeIds?: ReadonlySet<string>): TimetableRun[] {
+  const bit = DAY_BIT[day];
+  const keep = (trip: number) => { const t = index.trips[trip]; return !!t && (t[2] & bit) !== 0 && (!routeIds || routeIds.has(index.routes[t[0]][0])); };
+  const firstFrom = new Map<number, Visit>();
+  for (const p of from) for (const v of visitsOf(visitsAt(p))) if (keep(v.trip) && (!firstFrom.has(v.trip) || v.pos < firstFrom.get(v.trip)!.pos)) firstFrom.set(v.trip, v);
+  const firstTo = new Map<number, Visit>();
+  for (const p of to) for (const v of visitsOf(visitsAt(p))) {
+    const a = firstFrom.get(v.trip);
+    if (!a || v.pos <= a.pos) continue;
+    const seen = firstTo.get(v.trip);
+    if (!seen || v.pos < seen.pos) firstTo.set(v.trip, v);
+  }
+  const runs: TimetableRun[] = [];
+  for (const [trip, b] of firstTo) {
+    const a = firstFrom.get(trip)!;
+    if (!(b.arr > a.dep)) continue;
+    const [r, h] = index.trips[trip];
+    runs.push({ route: index.routes[r][1], routeId: index.routes[r][0], headsign: h >= 0 ? index.headsigns[h] : null, start: a.dep, minutes: b.arr - a.dep });
+  }
+  return runs.sort((x, y) => x.start - y.start);
+}
+
+/** Every departure from the places on the day type: each trip's first visit there that has a later stop to go to. */
+export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) => readonly number[] | undefined, places: Iterable<string>, day: DayType): Array<{ start: number; headsign: string | null }> {
+  const bit = DAY_BIT[day];
+  const first = new Map<number, Visit>();
+  for (const p of places) for (const v of visitsOf(visitsAt(p))) {
+    const t = index.trips[v.trip];
+    if (!t || (t[2] & bit) === 0 || v.pos >= t[3] - 1) continue;
+    if (!first.has(v.trip) || v.pos < first.get(v.trip)!.pos) first.set(v.trip, v);
+  }
+  return [...first.entries()].map(([trip, v]) => { const h = index.trips[trip][1]; return { start: v.dep, headsign: h >= 0 ? index.headsigns[h] : null }; }).sort((a, b) => a.start - b.start);
+}
