@@ -29,7 +29,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's agency rankings no longer call the TTC or TransLink "buses only"**: agencies that also run some rail say "buses and some rail", and the bus, rail and ferry choices are described the way they actually sort agencies
 - **Studio Fleet's vehicles with no trip read "294 not on a trip", with "230 at garages" on the line below**: the count wrapped out of line beside its label
 - **Studio's Live, Fleet and Schedules tabs fold to their icons once you open one, as the map's tabs do**: the top bar has more room and reads the same across Atlas
-- **The hosted Atlas Studio MCP no longer points to a tool it doesn't have**: its answer for a route with a same-name night or express version told the assistant to use combined_frequency, which only the local server offers
+- **The hosted Atlas Studio MCP answers how long a trip takes between two stops, and how often any route goes from one to the other**: those answers worked only on the local server, and they are what riders and journalists ask most
 - **Atlas Studio answers no longer guess why two of a route's frequency figures disagree**: they said the faster figure might come from a stretch shared with other routes and to trust the slower one, which was wrong for the TTC 504 in the evening
 - **Atlas Studio can explain how Atlas works out its figures, in the Docs page's own words**: asked why the map and a route list differ or what a term means, an assistant now quotes Atlas instead of guessing a cause
 - **Studio's route card shows both schedules in full**: the newer schedule's column was cut off at the card's edge

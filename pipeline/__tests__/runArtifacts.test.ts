@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AGENCY_ARTIFACT_SUFFIXES, parseRunPrefixArg, promoteRunArtifacts, promotedKey, runArtifactPrefix, stagedAgencySlugs } from '../runArtifacts';
+import { AGENCY_ARTIFACT_SUFFIXES, uploadedArtifactSuffixes, parseRunPrefixArg, promoteRunArtifacts, promotedKey, runArtifactPrefix, stagedAgencySlugs } from '../runArtifacts';
 
 // CIV-522: a rebuild stages its agency files under atlas/runs/<run id>/ and copies them to top-level
 // only after the release is public.
@@ -83,7 +83,7 @@ describe('the rebuild writes stay off top-level until the release is public', ()
   it('reprocess stages every agency file under the run prefix when one is given', () => {
     const src = read('pipeline/reprocess-derived-artifacts.ts');
     expect(src).toContain("r2Put(`${runPrefix ?? 'atlas'}/${name}`");
-    expect(AGENCY_ARTIFACT_SUFFIXES).toEqual(['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections']);
+    expect(AGENCY_ARTIFACT_SUFFIXES).toEqual(['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections', '-timetable']);
   });
 
   it('the publish job stages, builds from the stage, and promotes only after publishing', () => {
@@ -98,5 +98,13 @@ describe('the rebuild writes stay off top-level until the release is public', ()
     expect(promote).toBeGreaterThan(publish);
     // No other top-level agency write in the publish job.
     expect(yml).not.toMatch(/reprocess-sharded\.sh --write (?!--run-prefix)/);
+  });
+});
+
+describe('timetable uploads (CIV-3205)', () => {
+  it('leaves the timetable file out of uploads until ATLAS_TIMETABLE_UPLOAD=1 (the CIV-3213 rebuild)', () => {
+    expect(uploadedArtifactSuffixes({})).not.toContain('-timetable');
+    expect(uploadedArtifactSuffixes({ ATLAS_TIMETABLE_UPLOAD: '' })).not.toContain('-timetable');
+    expect(uploadedArtifactSuffixes({ ATLAS_TIMETABLE_UPLOAD: '1' })).toEqual([...AGENCY_ARTIFACT_SUFFIXES]);
   });
 });

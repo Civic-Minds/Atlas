@@ -32,6 +32,12 @@ export async function agencyFiles(a: McpAgency): Promise<Files> {
   if (cmp) files.push([splitPaths.comparison(a.slug), cmp]);
   const veh = await store.vehicles(a.slug);
   if (veh) files.push([splitPaths.vehicles(a.slug), veh]);
+  // CIV-3205: the timetable's index and its shards by place, for trip_time and combined_frequency.
+  const tt = await store.timetableIndex?.(a.slug);
+  if (tt) {
+    files.push([splitPaths.timetableIndex(a.slug), tt]);
+    for (let n = 0; n < tt.shards; n++) files.push([splitPaths.timetableShard(a.slug, n), { places: (await store.timetableShard!(a.slug, n)) ?? {} }]);
+  }
   return files;
 }
 

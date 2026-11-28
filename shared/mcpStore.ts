@@ -12,6 +12,7 @@ import type { PeriodKey } from './config';
 import type { StudioBeforeAfterFile } from './studioBeforeAfter';
 import type { StudioVehiclesFile } from './studioVehicles';
 import type { HistoryNetwork } from './historyNetwork';
+import type { TimetableIndex } from './timetable';
 
 /** One public agency as the catalog lists it. */
 export interface McpAgency { slug: string; name: string; /** Its parent agency's slug (config/parent-agencies.json), when it is one feed of a larger agency. */ parentAgency?: string; region?: string; cities?: string[]; lastFeedExpiry?: string | null; /** CIV-3115: the feed gives no real end date (lastFeedExpiry is only the placeholder cap). */ noFeedEnd?: boolean; /** CIV-3115: when its timetable last changed (YYYYMMDD). */ timetableChangedAt?: string | null; lastRefreshedAt?: string | null; betaOnly?: boolean; center?: [number, number]; /** #1694: a credit the feed's publisher requires (shared/feedCredits.ts). */ feedCredit?: FeedCreditKey; /** CIV-3102: the agency's data licence (config dataLicense), for the credit it requires. */ dataLicense?: AgencyDataLicense }
@@ -90,6 +91,10 @@ export interface AtlasStore {
    */
   /** CIV-3206: an agency's whole network in each History year (shared/historyNetwork.ts), or null when none was built. */
   historyNetwork?(slug: string): Promise<HistoryNetwork | null>;
+  /** CIV-3205: an agency's timetable index (shared/timetable.ts), or null when none was built. */
+  timetableIndex?(slug: string): Promise<TimetableIndex | null>;
+  /** One shard of that timetable: each place's visits, by place id. */
+  timetableShard?(slug: string, shard: number): Promise<Record<string, number[]> | null>;
   /** An agency's route summaries on one day. */
   summaries?(slug: string, day: DayType): Promise<RouteSummary[] | null>;
   /** One route's rows on a day, already normalised as the map normalises them. */

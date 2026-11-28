@@ -13,6 +13,7 @@ import type { BranchReadCorrection } from './branchReadCorrections.js';
  * Callers own downloading, skip/stale decisions, and where the output goes.
  */
 import { addIds, gtfsIdSets, idCollisions } from './supplementalIds.js';
+import { mergeTimetables, type Timetable } from '../shared/timetable.js';
 import type { RouteSplit } from './preprocess/split-routes.js';
 import type { SameNameRoute } from './preprocess/same-name-routes.js';
 import type { StopRename } from './transforms/stop-renames.js';
@@ -248,6 +249,7 @@ export async function processAgencyFeeds(
   const stopsIndex = JSON.parse(primary.stopsJson) as Record<string, unknown>;
   const tripsIndex = JSON.parse(primary.tripsJson) as Record<string, unknown>;
   const stopsMeta = JSON.parse(primary.stopsMetaJson) as StopsMeta;
+  let timetable = JSON.parse(primary.timetableJson) as Timetable;
   const shapeAnomalies = [...(primary.shapeAnomalies ?? [])];
   const supplementalFeatureCounts: AgencyFeedResult['supplementalFeatureCounts'] = [];
   let featureCount = primary.featureCount;
@@ -280,6 +282,7 @@ export async function processAgencyFeeds(
     Object.assign(stopsIndex, JSON.parse(supp.stopsJson));
     Object.assign(tripsIndex, JSON.parse(supp.tripsJson));
     stopsMeta.stops.push(...(JSON.parse(supp.stopsMetaJson) as StopsMeta).stops);
+    timetable = mergeTimetables(timetable, JSON.parse(supp.timetableJson) as Timetable);
     shapeAnomalies.push(...(supp.shapeAnomalies ?? []));
     featureCount += supp.featureCount;
     supplementalFeatureCounts.push({ url, featureCount: supp.featureCount, referenceDate: supp.referenceDate, serviceWeekStart: supp.serviceWeekStart });
@@ -302,6 +305,7 @@ export async function processAgencyFeeds(
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsIndex),
     stopsMetaJson: JSON.stringify(stopsMeta),
+    timetableJson: JSON.stringify(timetable),
     featureCount,
     shapeAnomalies,
     supplementalFeatureCounts,

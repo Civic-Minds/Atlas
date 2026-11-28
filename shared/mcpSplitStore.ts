@@ -12,6 +12,7 @@ import type { DayType } from './rules/days';
 import type { StudioBeforeAfterFile } from './studioBeforeAfter';
 import type { StudioVehiclesFile } from './studioVehicles';
 import type { HistoryNetwork } from './historyNetwork';
+import type { TimetableIndex, TimetableShard } from './timetable';
 import type { AtlasStore, McpAgency, McpAgencyMeta, McpHistoryRoute, McpStop, RankAgency, RankWait, RouteLabel, RouteSummary } from './mcpStore';
 
 export type SplitRead = (path: string) => Promise<unknown | null>;
@@ -41,6 +42,8 @@ export const splitPaths = {
   rows: (slug: string, day: DayType, key: string) => `agencies/${slug}/rows/${day}/${encodeURIComponent(key)}.json`,
   comparison: (slug: string) => `agencies/${slug}/comparison.json`,
   vehicles: (slug: string) => `agencies/${slug}/vehicles.json`,
+  timetableIndex: (slug: string) => `agencies/${slug}/timetable/index.json`,
+  timetableShard: (slug: string, n: number) => `agencies/${slug}/timetable/${n}.json`,
 };
 
 /**
@@ -102,6 +105,8 @@ export function splitStore(read: SplitRead): AtlasStore {
     async historyNetwork(slug) { return get<HistoryNetwork>(splitPaths.historyNetwork(slug)); },
     async comparison(slug) { return get<StudioBeforeAfterFile>(splitPaths.comparison(slug)); },
     async vehicles(slug) { return get<StudioVehiclesFile>(splitPaths.vehicles(slug)); },
+    async timetableIndex(slug) { return get<TimetableIndex>(splitPaths.timetableIndex(slug)); },
+    async timetableShard(slug, n) { return (await get<TimetableShard>(splitPaths.timetableShard(slug, n)))?.places ?? null; },
     async summaries(slug, day) { return get<RouteSummary[]>(splitPaths.summary(slug, day)); },
     async routeRows(slug, day, key) { return (await get<SplitRows>(splitPaths.rows(slug, day, key)))?.rows ?? null; },
     async stopNames(slug, day, key) { return (await get<SplitRows>(splitPaths.rows(slug, day, key)))?.names ?? null; },
