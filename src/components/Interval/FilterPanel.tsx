@@ -618,13 +618,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                         {id === 'span' && (
                           <>
                             <ArrowLink as="button" tone="inline" size="xs" onClick={() => setView('hidden-routes')} className="mt-1">
-                              See all hidden routes{hiddenRoutesLoaded ? ` (${countText(hiddenRoutes.length)})` : ' (…)'}
+                              {/* Number first (CIV-3185, Ryan's pick A1): "See all 12 hidden routes". */}
+                              {hiddenRoutesLoaded ? `See all ${countText(hiddenRoutes.length)} hidden ${plural(hiddenRoutes.length, 'route')}` : 'See all hidden routes (…)'}
                             </ArrowLink>
                           </>
                         )}
                         {id === 'limited' && limitedServiceRouteCount != null && (
                           <ArrowLink as="button" tone="inline" size="xs" onClick={() => setView('limited-routes')} className="mt-1">
-                            See all part-time {plural(limitedServiceRouteCount, 'route')} ({countText(limitedServiceRouteCount)})
+                            See all {countText(limitedServiceRouteCount)} part-time {plural(limitedServiceRouteCount, 'route')}
                           </ArrowLink>
                         )}
                         {id === 'quality' && (

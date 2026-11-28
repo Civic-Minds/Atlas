@@ -8,7 +8,7 @@ describe('sparkline wording lives in the shared wording files, unchanged (CIV-29
   it('reads exactly as before', () => {
     expect(SCHEDULE_OVERVIEW_TITLE).toBe('Schedule overview');
     expect(ALL_PERIODS_SHOWN_NOTE).toBe('All time periods are shown together.');
-    expect(fleetPeriodCountText('Midday', 1790, 'buses')).toBe('Midday: 1,790 buses');
+    expect(fleetPeriodCountText('midday', 1790, 'buses')).toBe('1,790 buses at midday');
   });
 
   it('is never typed again in the chart files', () => {

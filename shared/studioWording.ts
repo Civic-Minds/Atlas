@@ -6,6 +6,8 @@
 import { noDataText } from './noDataText';
 import { joinList, plural } from './overflowText';
 import { countText } from './numberText';
+import { PERIOD_IN_SENTENCE } from './periodWords';
+import type { PeriodKey } from './rules/periods';
 import { devPlaceholder } from './devPlaceholder';
 import { PAGE_NAMES } from './pageNames';
 import { vehiclesWord } from './modeVehicles';
@@ -75,8 +77,8 @@ export const STUDIO_CHANGES_TEXT = {
 export const notOnTripLines = (noTrip: number, atGarage?: number): string[] =>
   [`${countText(noTrip)} not on a trip`, ...(atGarage ? [`${countText(atGarage)} at garages`] : [])];
 
-/** Fleet's chart line for a time of day, "Midday: 1,790 buses" (CIV-2182; CIV-2973 moved it here, unchanged). */
-export const fleetPeriodCountText = (periodLabel: string, count: number, word: string) => `${periodLabel}: ${countText(count)} ${word}`;
+/** Fleet's chart line for a time of day, number first: "1,790 buses at midday" (CIV-2182; CIV-3185, Ryan's pick A1, his example). */
+export const fleetPeriodCountText = (period: PeriodKey, count: number, word: string) => `${countText(count)} ${word} ${PERIOD_IN_SENTENCE[period]}`;
 
 export const STUDIO_REDESIGN_TEXT = {
   /**
@@ -122,8 +124,8 @@ export const noServiceText = (modes: readonly number[] | undefined) => `No ${veh
 export const STUDIO_VEHICLES_TEXT = {
   routes: ROUTES,
   needed: 'Needed',
-  running: 'Running time, all directions and branches',
-  layover: 'Layover',
+  running: 'running time, all directions and branches',
+  layover: 'layover',
 } as const;
 
 /** A route's two end stops, "Downtown – Cambrai" (the Route row of the open route's table). Ryan's OK as is (CIV-1834, 2026-11-21: "1"). */

@@ -2,6 +2,7 @@ import type { DashboardBand, LiveV3 } from '../../../../shared/liveDashboard';
 import { minutesText } from '../../../../shared/liveFormat';
 import { PERIOD_LABELS } from '../../../../shared/config';
 import { DAYTIME_PERIOD_KEYS } from '../../../../shared/rules/periods';
+import { PERIOD_IN_SENTENCE } from '../../../../shared/periodWords';
 
 /** A minutes value ("3.2 min", "−0.4 min"), also used as the axis value: the shared minutes format. */
 export const mins = minutesText;
@@ -13,7 +14,7 @@ export const dirsOf = (v3: LiveV3, dir: number | null) => Object.keys(v3.directi
 export const PERIOD_BANDS_ONLY: [Exclude<DashboardBand, 'all'>, string][] = DAYTIME_PERIOD_KEYS.map(k => [k, PERIOD_LABELS[k]]);
 
 /** A time of day in a sentence ("across the day", "in the AM peak"). */
-export const BAND_WORDS: Record<DashboardBand, string> = { all: 'across the day', amPeak: 'in the AM peak', midday: 'at midday', pmPeak: 'in the PM peak', evening: 'in the evening' };
+export const BAND_WORDS: Record<DashboardBand, string> = PERIOD_IN_SENTENCE;
 
 /** The kinds of day, "All days" first. */
 export const DAYS: ['all' | 'weekday' | 'weekend', string][] = [['all', 'All days'], ['weekday', 'Weekdays'], ['weekend', 'Weekends']];

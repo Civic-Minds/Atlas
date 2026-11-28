@@ -18,8 +18,9 @@ export const STOP_CARD_WORDS = {
   // The late limit from its one source, the map key's words: the agency's own where it publishes one ("5+ min", TTC).
   lateShare: (pct: string, window?: OnTimeWords | null) => `${pct} are ${lateKeyLimit(window)} late`,
   // The measures keep the names the switcher and the table use, with the key's approved definitions.
-  extraWait: (min: string) => `${EXTRA_WAIT_LABEL}: ${min} min beyond the scheduled gap`,
-  noExtraWait: 'Extra wait: none beyond the scheduled gap',
+  // Number first (CIV-3185, Ryan's pick A1): "1.2 min extra wait", not "Extra wait: 1.2 min".
+  extraWait: (min: string) => `${min} min ${EXTRA_WAIT_LABEL.toLowerCase()} beyond the scheduled gap`,
+  noExtraWait: `No ${EXTRA_WAIT_LABEL.toLowerCase()} beyond the scheduled gap`,
   gaps: (close: string, far: string) => `Bunching: ${close} too close · ${far} too far apart`,
   gapsTotal: (total: string) => `Bunching: ${total} too close or too far apart`,
   notMeasured: DELAY_NOT_MEASURED,

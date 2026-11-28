@@ -113,7 +113,7 @@ export function coverageLimits(c: LiveCoverage, routesWithFigures: number, today
   out.push(c.routes === 'every route' ? `Live records ${c.feeds.join(' and ')} for every route.` : `Live records only ${plural(c.routes.length, 'route')} ${c.routes.join(', ')}.`);
   if (c.daysRecorded == null) out.push('How many days are recorded could not be checked.');
   else if (c.daysRecorded === 0) out.push('No recordings are kept now.');
-  else out.push(`Recordings kept: ${countOf(c.daysRecorded, 'service day')}, ${c.firstDay} to ${c.lastDay}${c.recordingNow === false ? ' (not recording now)' : ''}.`);
+  else out.push(`${countOf(c.daysRecorded, 'service day')} of recordings kept, ${c.firstDay} to ${c.lastDay}${c.recordingNow === false ? ' (not recording now)' : ''}.`);
   if (routesWithFigures === 0) {
     out.push(`No figures yet: a route needs at least ${LIVE_MIN_DAYS_TO_SHOW} good days in the latest week (${GOOD_DAY_DEFINITION}).`);
     const from = earliestFiguresDay(c, today);

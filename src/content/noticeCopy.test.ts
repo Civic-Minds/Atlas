@@ -155,7 +155,7 @@ describe('CIV-1795 plain words', () => {
     expect(liveReportFlagTitle(null, true, '504')).toBe('This agency couldn’t be found.');
   });
   it('writes the time-lost figure', () => {
-    expect(timeLostLine(2)).toBe('Time lost: 2 min');
+    expect(timeLostLine(2)).toBe('2 min lost');
   });
 });
 

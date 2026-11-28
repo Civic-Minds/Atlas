@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Route and agency counts have their thousands comma on the map, agency card, compare and search**: these printed "1234 routes" while the rest of Atlas reads "1,234"
+- **Figures read number first: "2 min lost", "1,790 buses at midday", "See all 12 hidden routes"**: Atlas put some labels before their numbers and others after, so the same kind of figure read two ways
 - **Studio Schedules groups routes by how they changed across the whole day**: improved, reduced, added and removed, each route listing the times of day it changed, where the groups only counted the time of day picked in the top bar
 - **Live keeps an agency's last bus positions, marked "Delayed", for up to 2 minutes when its data is late**: it went straight to "Unavailable" after 1 minute and emptied the map
 - **Atlas Studio can say when the next vehicles will actually reach your stop, and whether they're bunched or far apart**: it said Atlas didn't do arrival times, though Live's stop card shows them
