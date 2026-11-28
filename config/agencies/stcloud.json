@@ -1,0 +1,19 @@
+{
+  "slug": "stcloud",
+  "officialName": "St. Cloud Metropolitan Transit Commission",
+  "commonName": "Metro Bus",
+  "websiteUrl": "https://ridemetrobus.com/",
+  "dataLicense": {
+    "url": "https://ridemetrobus.com/terms-of-use-privacy-policy/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "Minnesota",
+  "center": [
+    45.5663,
+    -94.1823
+  ],
+  "feedUrl": "https://files.mobilitydatabase.org/ntd-50028/latest.zip",
+  "timezone": "America/Chicago"
+}

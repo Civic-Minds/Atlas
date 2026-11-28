@@ -1,0 +1,19 @@
+{
+  "slug": "tahoe-transportation",
+  "officialName": "Tahoe Transportation District",
+  "websiteUrl": "https://www.tahoetransportation.org/",
+  "dataLicense": {
+    "url": "https://www.tahoetransportation.org/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "Nevada",
+  "center": [
+    38.9852,
+    -119.8953
+  ],
+  "feedUrl": "http://data.trilliumtransit.com/gtfs/tahoe-ca-us/tahoe-ca-us.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-897/latest.zip",
+  "timezone": "America/Los_Angeles"
+}

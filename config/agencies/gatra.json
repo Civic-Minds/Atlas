@@ -1,0 +1,19 @@
+{
+  "slug": "gatra",
+  "officialName": "Greater Attleboro Taunton Regional Transit Authority",
+  "websiteUrl": "https://www.gatra.org/",
+  "dataLicense": {
+    "url": "https://www.gatra.org/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "Massachusetts",
+  "center": [
+    41.9007,
+    -70.8645
+  ],
+  "feedUrl": "http://data.trilliumtransit.com/gtfs/gatra-ma-us/gatra-ma-us.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-418/latest.zip",
+  "timezone": "America/New_York"
+}

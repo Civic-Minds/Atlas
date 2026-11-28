@@ -181,7 +181,7 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ### How Atlas is built
 
 - **The MCP leaves out agencies whose terms bar an API**
-  - What: an agency on the exclusion list (`shared/rules/redistribution.ts`: WMATA; DART, NYC Ferry and Bee-Line, whose terms bar sharing; and 15 agencies that need written permission first) is answered for by no Atlas Studio MCP tool, local or hosted, and any data download Atlas adds reads the same list. It stays on the map and in History. Asked about it, the MCP says Atlas can't serve that agency here; the Status page's MCP cell shows "Removed", with the reason on hover.
+  - What: an agency on the exclusion list (`shared/rules/redistribution.ts`: WMATA; DART, NYC Ferry and Bee-Line, whose terms bar sharing; and 16 agencies that need written permission first) is answered for by no Atlas Studio MCP tool, local or hosted, and any data download Atlas adds reads the same list. It stays on the map and in History. Asked about it, the MCP says Atlas can't serve that agency here; the Status page's MCP cell shows "Removed", with the reason on hover.
   - Why: WMATA's Transit Data Terms of Use bar "creating an application programming interface that enables access to Transit Data". Ryan: "Then remove it from MCP and note this somewhere internally".
   - Source: [decision log](#decision-log) (2026-11-22, twice; C-TRAN removed from the list 2026-11-26), [#1693](https://github.com/Civic-Minds/Atlas/issues/1693), CIV-2124, CIV-2125, CIV-3051, CIV-3100
 - **The MCP may say more than the map, never something different**
