@@ -27,6 +27,7 @@ import { MCP_POINTER_RECHECK_MS } from '../../../shared/rules/limits';
 import { initializeResult, runTool, toolCallResult } from '../../../scripts/mcp/rpc';
 import { splitLiveReader, useLiveReader } from '../../../scripts/mcp/liveData';
 import { bucketNowSource, useNowSource } from '../../../scripts/mcp/liveNowData';
+import { useLiveStopFetch } from '../../../scripts/mcp/liveStopData';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_LOGGED_RESULT = 1_500_000; // D1 rows top out at 2 MB
@@ -50,7 +51,7 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
 let activeRelease: { id: string; checkedAt: number } | null = null;
 
 /** Test deployments only (wrangler.pilot-test.jsonc): the split files ship inside the Worker as static assets, for a first test with nothing uploaded to R2. */
-type TestEnv = Env & { TESTER_DAILY_CAPS?: Record<string, number> | string; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket };
+type TestEnv = Env & { TESTER_DAILY_CAPS?: Record<string, number> | string; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
 
 /**
  * The Live tools read the private bucket (CIV-1860; scripts/mcp/releaseLivePrivate.ts writes it daily), with a short
@@ -61,8 +62,10 @@ const LIVE_TTL_MS = 5 * 60_000;
 let liveBucket: R2Bucket | undefined;
 const liveCache = new Map<string, { at: number; value: unknown }>();
 let archiveBucket: R2Bucket | undefined;
+let liveRead: Fetcher | undefined;
 function useLiveBucket(env: TestEnv): void {
   // route_now (CIV-1870): the recorder's last half hour, from the Live archive bucket, read only.
+  if (env.LIVE_READ && env.LIVE_READ !== liveRead) { liveRead = env.LIVE_READ; const f = liveRead; useLiveStopFetch((url, init) => f.fetch(url, init)); }
   if (env.MCP_LIVE_ARCHIVE && env.MCP_LIVE_ARCHIVE !== archiveBucket) { archiveBucket = env.MCP_LIVE_ARCHIVE; useNowSource(bucketNowSource(archiveBucket)); }
   if (!env.MCP_LIVE || env.MCP_LIVE === liveBucket) return;
   liveBucket = env.MCP_LIVE;

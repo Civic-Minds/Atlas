@@ -34,6 +34,8 @@
     // CIV-3165: the published release (the bucket behind DATA_ORIGIN), read only through the binding.
     { "binding": "ATLAS_DATA", "bucket_name": "atlas" }
   ],
+  // CIV-3233: stop_now reads the Live stop card's reader (atlas-live-read /live/stop) through this binding.
+  "services": [{ "binding": "LIVE_READ", "service": "atlas-live-read" }],
   "ratelimits": [
     // 30 calls a minute per tester, per Cloudflare location (approximate). The namespace id is a placeholder.
     { "name": "TESTER_LIMIT", "namespace_id": "184001", "simple": { "limit": 30, "period": 60 } }

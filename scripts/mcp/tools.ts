@@ -357,7 +357,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const a = await needAgency(q);
     const dayType = data.parseDay(d);
     const res = await data.stopFrequency(a, String(stop ?? ''), dayType, route != null ? String(route) : null);
-    if (!res.matched) return res.choices?.length
+    if (res.matched === null) return res.choices?.length
       ? { agency: a.name, stop, matched: null, choices: res.choices, ...(res.more ? { more: res.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
       : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.', scheduleValidThrough: validThrough(a) };
     // CIV-2089: how often any route leaves the stop needs departure times, which only the local server reads.
