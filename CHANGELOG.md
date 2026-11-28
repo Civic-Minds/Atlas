@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live's stop card shows a range when arrivals are bunched, "Coming every 11–20 min right now"**: it averaged arrivals at 2, 3 and 23 min into "every 11 min", hiding the 20 min wait
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day
 - **Atlas Studio can say how many of an agency's vehicles are out right now**: the same "In service now" and "Not on a trip" counts Studio Fleet shows, where it could only answer one route at a time

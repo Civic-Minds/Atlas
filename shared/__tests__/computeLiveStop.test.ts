@@ -53,7 +53,7 @@ describe('computeLiveStop', () => {
 
   it('returns null gap with fewer than two arrivals, and handles empty feeds', () => {
     expect(computeLiveStop({ entity: [tu('a', '504', [['1', NOW + 60]])] }, '1', NOW).observedGapMin).toBeNull();
-    expect(computeLiveStop(null, '1', NOW)).toEqual({ now: NOW, arrivals: [], observedGapMin: null });
+    expect(computeLiveStop(null, '1', NOW)).toEqual({ now: NOW, arrivals: [], observedGapMin: null, longestGapMin: null });
   });
 
   it('skips SKIPPED stop updates and duplicate trip/time pairs', () => {
