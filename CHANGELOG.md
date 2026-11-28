@@ -6,6 +6,20 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says when an agency's schedule has already ended**: Moose Jaw's ended in March 2024, and its answers read as current service with no warning
+- **Atlas Studio's route history answers for the route asked**: asking for Halifax route 1 returned route 21's history, because any route whose name contained "1" could match
+- **The panel footer fits on one line: "Docs · Terms · Privacy · © 2026 Civic Minds"**: it took two lines on every screen, now only on a phone
+- **The Docs glossary is one A–Z list, Live's terms included**: its terms were in no order, with Live's added at the end
+- **Atlas Studio's nearby routes say how far each route's closest stop is**: a station's stops spread a few hundred metres, so "within 300 m" of Waterfront reached Granville Station, and assistants called it next door
+- **Atlas Studio's route history no longer explains away a figure that disagrees with today's**: it said a long late-night figure came from Atlas's edge rule, which was wrong for the TTC 504; it now gives both figures and says they disagree
+- **Atlas Studio flags routes it lists as every N min or better whose own route list says otherwise**: the TTC 87 on Sunday evenings counted as every 10 while its list said Irregular, with nothing to say the two disagree
+- **Studio Live explains its late colours in Measurements, under a "Late" row beside Bunching**: the bottom "Late · 5+ min" pill is gone, and the row says the agency's own limit where it has one
+- **Atlas Studio's agency rankings no longer call the TTC or TransLink "buses only"**: agencies that also run some rail say "buses and some rail", and the bus, rail and ferry choices are described the way they actually sort agencies
+- **Studio Fleet's vehicles with no trip read "294 not on a trip", with "230 at garages" on the line below**: the count wrapped out of line beside its label
+- **Studio's Live, Fleet and Schedules tabs fold to their icons once you open one, as the map's tabs do**: the top bar has more room and reads the same across Atlas
+- **The hosted Atlas Studio MCP no longer points to a tool it doesn't have**: its answer for a route with a same-name night or express version told the assistant to use combined_frequency, which only the local server offers
+- **Atlas Studio answers no longer guess why two of a route's frequency figures disagree**: they said the faster figure might come from a stretch shared with other routes and to trust the slower one, which was wrong for the TTC 504 in the evening
+- **Atlas Studio can explain how Atlas works out its figures, in the Docs page's own words**: asked why the map and a route list differ or what a term means, an assistant now quotes Atlas instead of guessing a cause
 - **Studio's route card shows both schedules in full**: the newer schedule's column was cut off at the card's edge
 - **The MCP's route_now counts each direction's vehicles and the gaps between them the way the Live map's route card does**: it used its own count, so at the same minute it could say 9 vehicles where the map said 8
 - **Studio Live shows Kingston**: it offered Kingston, then said "Live doesn’t cover any Kingston Transit routes", because only some of its reads looked in Studio's private files

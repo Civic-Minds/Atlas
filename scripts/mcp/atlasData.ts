@@ -380,7 +380,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
     // #1711: a range in shown drops the card's edge words (TTC 501 Sunday Late "every 5–10 min" beside a 47 min wait), so
     // the edge the filter read is named here in the card's own words ("every 5 min until 1:13 AM").
     ...(edge ? { meaning: `Atlas grades this part of the day as every ${waitMinutes} min, not by the trips that run: service starts or stops partway through it${!edgeWait(shown, waitMinutes) && filter.edgeText ? ` (${filter.edgeText})` : ''}, and Atlas counts the wait to the edge of the period (${formatPeriodRange(period)}). This is Atlas's rule, not a data error.` } : {}),
-    ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (every ${waitMinutes} min) is more frequent than anything this route's list shows (${shown}). Atlas may have read it from a stretch this route shares with other routes, so it can overstate this route's own service. Go by "shown" for this route, and say the two disagree.` } : {}),
+    ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (every ${waitMinutes} min) is more frequent than anything this route's list shows (${shown}). Give both figures and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.` } : {}),
     filter: reading.filter,
   };
 }
@@ -973,11 +973,22 @@ export async function routesNear(agency: CatalogAgency, place: string, metres = 
   const weekday = new Map((await routeList(agency, 'Weekday')).map(r => [r.name, r]));
   const { stops, seeds, corner } = await placeStops(agency, place);
   const near = stops.filter(s => seeds.some(t => withinMetres({ lat: s.lat, lon: s.lon }, { lat: t.lat, lon: t.lon }, metres)));
+  // #1950: a station's stops can spread a few hundred metres, and the radius counts from each of them, so each route says
+  // how far its closest stop is from the nearest matched stop, and lists its stops closest first.
+  const away = (s: { lat: number; lon: number }) => Math.round(Math.min(...seeds.map(t => metresBetween({ lat: s.lat, lon: s.lon }, { lat: t.lat, lon: t.lon }))));
   const routeNames = await routeIdNames(agency);
-  const byRoute = new Map<string, Set<string>>();
-  for (const s of near) for (const id of s.routeIds) { const n = routeNames.get(id); if (n) (byRoute.get(n.name) ?? byRoute.set(n.name, new Set()).get(n.name)!).add(s.name); }
+  const byRoute = new Map<string, Map<string, number>>();
+  for (const s of near) {
+    const m = away(s);
+    for (const id of s.routeIds) {
+      const n = routeNames.get(id);
+      if (!n) continue;
+      const at = byRoute.get(n.name) ?? byRoute.set(n.name, new Map()).get(n.name)!;
+      at.set(s.name, Math.min(at.get(s.name) ?? Infinity, m));
+    }
+  }
   const info = new Map([...routeNames.values()].map(v => [v.name, v]));
-  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, routes: [...byRoute.entries()].map(([name, at]) => { const w = weekday.get(name); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, stops: [...at].slice(0, 4), weekdayService: w ? w.span : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
+  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: [...byRoute.entries()].map(([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? w.span : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
 }
 
 /** How many different stop names a place may match before stopFrequency asks which one is meant. */
@@ -1105,15 +1116,26 @@ export function historyNow(todayWait: Partial<Record<PeriodKey, number>> | null,
 /** Doubtful: every 3 minutes or less in an old schedule, on a route that now runs every 30 minutes or more (GitHub #1580). */
 export const isDoubtfulHistoryFigure = (old: number | null, now: number | null) => old != null && old <= 3 && now != null && now >= 30;
 
+/**
+ * #1956: which History route a question names, by the rule route_frequency uses (findRoute), so the two tools pick the
+ * same route. A route number never lands on another number that only contains it (Halifax "1" read as 21); -1 for none.
+ */
+export function historyRouteIndex(names: Array<[string, string | null]>, query: string): number {
+  const rows = names.map(([short, name], i) => ({ shortName: short, name: short, longName: name, mode: '', i }));
+  const hit = findRoute(rows, query);
+  if (!hit) return -1;
+  const q = query.trim();
+  const lead = (x: string) => (x.match(/^0*(\d+)/)?.[1] ?? null);
+  if (/^\d+$/.test(q) && lead(hit.shortName) !== lead(q)) return -1;
+  return hit.i;
+}
+
 /** A route's History: each schedule Atlas has kept, oldest first, with its value in each period, read as History reads it. */
 export async function routeHistory(agency: CatalogAgency, routeQuery: string, day: DayType) {
   const slug = agency.slug;
   const names = await store.historyIndex(slug);
   if (!names) return null;
-  const q = routeQuery.trim().toLowerCase();
-  let at = names.findIndex(([short]) => short.toLowerCase() === q);
-  if (at < 0) at = names.findIndex(([, name]) => (name ?? '').toLowerCase() === q);
-  if (at < 0) at = names.findIndex(([short, name]) => `${short} ${name ?? ''}`.toLowerCase().includes(q));
+  const at = historyRouteIndex(names, routeQuery);
   const route = at >= 0 ? await store.historyRoute(slug, at) : null;
   if (!route) return { route: null, routes: names.length };
   const snaps = [...snapshotsNewestFirst(usableSnapshots(route.snapshots))].reverse();
@@ -1162,8 +1184,8 @@ export type BusesNeeded =
   | { cached: false }
   | { cached: true; feed: string; olderSchedule: boolean; referenceDate: string; groups: StudioVehicleGroup[] };
 
-/** A route number to compare, without leading zeros: Studio's file names Hamilton's routes "01", "02" (#1617). */
-const routeKey = (r: string) => r.trim().toLowerCase().replace(/^0+(?=\d)/, '');
+/** A route number without leading zeros: Studio's file names Hamilton's routes "01", "02" (#1617). */
+const noLeadingZeros = (r: string) => r.trim().replace(/^0+(?=\d)/, '');
 
 /**
  * Buses needed to run a route in a period, from Studio's own buses-needed file (the same figures Studio's page shows).
@@ -1174,7 +1196,9 @@ export async function busesNeeded(slug: string, route: string, period: PeriodKey
   const v = await store.vehicles(slug);
   if (!v) return { cached: false };
   const newest = store.newestFeedName ? await store.newestFeedName(slug) : null;
-  const want = routeKey(route);
-  const groups = (v.periods[period] ?? []).filter(g => g.routes.some(r => routeKey(r) === want));
+  // CIV-3172: the route is found with the same matcher every other tool uses (findRoute), over the file's route names.
+  const names = [...new Set(Object.values(v.periods).flatMap(gs => (gs ?? []).flatMap(g => g.routes)))];
+  const picked = findRoute(names.map(n => ({ shortName: noLeadingZeros(n), name: n, longName: null, mode: '' })), noLeadingZeros(route));
+  const groups = picked ? (v.periods[period] ?? []).filter(g => g.routes.includes(picked.name)) : [];
   return { cached: true, feed: v.feed, olderSchedule: !!newest && newest !== v.feed, referenceDate: v.referenceDate, groups };
 }
