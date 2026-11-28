@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liveStudioAgencies, liveStudioMinDays, parseSegmentsFileName } from '../liveStudioAgencies';
+import { liveStudioAgencies, liveStudioMenu, liveStudioMinDays, liveStudioVehiclesOnly, parseSegmentsFileName } from '../liveStudioAgencies';
 
 describe("Studio's Live agencies (CIV-1828)", () => {
   it('reads an agency and route from an analysis file name, nothing else', () => {
@@ -21,6 +21,13 @@ describe("Studio's Live agencies (CIV-1828)", () => {
     expect(liveStudioAgencies(files, 3)).toEqual(['ttc', 'barrie']);
     expect(liveStudioAgencies(files, 2)).toEqual(['ttc', 'barrie', 'kingston']);
     expect(liveStudioAgencies(files, 7)).toEqual(['ttc']);
+  });
+
+  it('offers agencies with live vehicles and no weekly figures yet, live vehicles only (CIV-3188)', () => {
+    const coverage = { ttc: { hasVehicles: true }, halifax: { hasVehicles: true }, kingston: { hasVehicles: false }, yrt: { hasVehicles: true } };
+    expect(liveStudioVehiclesOnly(['ttc', 'kingston'], coverage)).toEqual(['halifax', 'yrt']);
+    expect(liveStudioMenu(['ttc', 'kingston'], coverage)).toEqual(['ttc', 'halifax', 'kingston', 'yrt']);
+    expect(liveStudioMenu(['kingston'], undefined)).toEqual(['kingston']);
   });
 
   it('uses 7 days for Studio and the shortest section minimum on the dev server', () => {

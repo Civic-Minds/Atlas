@@ -5,7 +5,8 @@ import Studio from '../apps/studio/Studio';
 import { MODE_EASE_MS } from '../components/ModeTransition';
 
 import { PageMapOverlayProvider } from '../context/PageMapOverlay';
-vi.mock('../apps/studio/useDevFile', () => ({ useDevFile: (url: string) => ({ agencies: url.includes('live') ? ['ttc', 'kingston'] : ['kingston', 'hamilton'] }) }));
+// CIV-3188 (b): YRT has vehicles on the Live map and no weekly figures yet; the MBTA has neither here.
+vi.mock('../apps/studio/useDevFile', () => ({ useDevFile: (url: string) => (url.includes('live') ? { agencies: ['ttc', 'kingston'], coverage: { ttc: { hasVehicles: true }, kingston: { hasVehicles: false }, yrt: { hasVehicles: true }, mbta: { hasVehicles: false } } } : { agencies: ['kingston', 'hamilton'] }) }));
 // Each page shows the frame key Studio hands it and the key the map last framed (CIV-1925).
 vi.mock('../apps/studio/Live', async () => {
   const { useStudioMapFrame } = await import('../context/StudioMapFrame');
@@ -104,13 +105,19 @@ describe('A page with no data for the agency keeps it (CIV-1883)', () => {
     expect(screen.getByTestId('where').textContent).toBe('/studio/fleet/ttc');
   });
 
-  it('gives a Live city with no recorded figures the same note, offering only cities with figures (CIV-2054)', () => {
+  it('gives a Live city with no recorded figures the same note, over the map\'s Live city list with no heading (CIV-2054, CIV-3188)', () => {
     localStorage.clear();
     setup('/studio/live/mbta');
     expect(screen.getByText('No Live data for mbta yet.')).toBeTruthy();
-    expect(screen.getByText('Live has:')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /kingston/i })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^hamilton$/i })).toBeNull();
+    expect(screen.queryByText('Live has:')).toBeNull();
+    expect(screen.queryByText('live panel')).toBeNull();
+  });
+
+  it('opens a Live city with vehicles and no weekly figures yet on its Live page, not the note (CIV-3188 b)', () => {
+    localStorage.clear();
+    setup('/studio/live/yrt');
+    expect(screen.getByText('live panel')).toBeTruthy();
+    expect(screen.queryByText('No Live data for yrt yet.')).toBeNull();
   });
 });
 
