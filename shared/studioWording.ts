@@ -92,6 +92,21 @@ export const STUDIO_REDESIGN_TEXT = {
   allChanges: 'All changes',
 } as const;
 
+/** "Midday" → "midday" in a sentence; "AM peak" keeps its capitals. */
+const periodInText = (label: string) => (/^\p{Lu}\p{Ll}/u.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
+
+/**
+ * CIV-3175 mock-up, PENDING RYAN'S OK (Ryan, 2026-11-28: "Then should we add a function where we can show when periods of
+ * service were added?", TTC 985: "It used to be rush hour, now it runs all day"): Schedules' kind for routes that start or
+ * stop running at the time of day. Three candidate wordings, switched in development with ?mockServiceKind=1|2|3.
+ */
+export const SERVICE_KIND_MOCK_TEXT = {
+  1: { started: (n: number, p: string) => `${n} ${periodInText(p)} service added`, stopped: (n: number, p: string) => `${n} ${periodInText(p)} service removed` },
+  2: { started: (n: number, p: string) => `${n} now ${plural(n, 'runs', 'run')} at ${periodInText(p)}`, stopped: (n: number, p: string) => `${n} no longer ${plural(n, 'runs', 'run')} at ${periodInText(p)}` },
+  3: { started: (n: number, p: string) => `${n} started at ${periodInText(p)}`, stopped: (n: number, p: string) => `${n} stopped at ${periodInText(p)}` },
+} as const;
+export type ServiceKindMock = keyof typeof SERVICE_KIND_MOCK_TEXT;
+
 /** "Trains Needed", "Buses Needed" (the page's name), "Vehicles Needed" when modes mix (CIV-2002: Ryan, "This is a train line so why does it say buses"). */
 export function vehiclesNeededTitle(modes: readonly number[] | undefined): string {
   const word = vehiclesWord(modes);

@@ -64,6 +64,12 @@ export const LIVE_MEASURE_IDS: readonly MapMeasure[] = ['late', 'runTime', 'extr
 export const LIVE_SORT_IDS = ['late', 'runTime', 'bunching', 'delivered'] as const;
 export type LiveSort = typeof LIVE_SORT_IDS[number];
 
+/** Development-only switches for review mock-ups; never written into a link. */
+export const DEV_URL = {
+  /** CIV-3175: which candidate wording Schedules' "service started or stopped at a time of day" kind uses, until Ryan picks. */
+  mockServiceKind: oneOf('mockServiceKind', ['1', '2', '3'] as const, null),
+};
+
 /** The map (Frequency and Frequent Service; it stays mounted under every other view). */
 export const MAP_URL = {
   /**
@@ -258,6 +264,8 @@ export const URL_PARAM_ORDER: readonly string[] = [
   MAP_URL.headway.key, COMPARE_HEADWAY_PARAM, MAP_URL.hideSpan.key, MAP_URL.hideLimited.key, MODES_PARAM, APP_URL.hideLowQuality.key,
   FREQUENT_URL.frequency.key, NIGHT_URL.frequency.key, BUSTANG_WITHIN_PARAM, LIVE_TOOL_URL.measure.key, LIVE_AGENCY_URL.sort.key,
   APP_URL.forceSlowConnection.key,
+  // CIV-3175 review only: Schedules' candidate wording for service starting or stopping at a time of day.
+  DEV_URL.mockServiceKind.key,
 ];
 
 const PARAM_RANK = new Map(URL_PARAM_ORDER.map((key, i) => [key, i]));

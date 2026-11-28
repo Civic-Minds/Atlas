@@ -24,7 +24,8 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, periodChange, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripValueText, vehiclesNeededTitle, vehiclesTitleText } from '../../../shared/studioWording';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripValueText, vehiclesNeededTitle, vehiclesTitleText, SERVICE_KIND_MOCK_TEXT, type ServiceKindMock } from '../../../shared/studioWording';
+import { DEV_URL, readUrlParam } from '../../utils/urlSchema';
 import Widget from '../../components/Live/tool/Widget';
 import { PanelSection, PanelSectionsProvider } from '../../components/Live/panelSections';
 import { CARD_NOTE, MAP_APP_PAGE, MAP_APP_PAGE_COLUMN } from '../../styles';
@@ -122,16 +123,31 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
   );
 }
 
-/** The kinds of change Schedules counts, at the top bar's time of day. */
-type SummaryKey = 'more' | 'less' | 'added' | 'removed';
+/** The kinds of change Schedules counts, at the top bar's time of day. CIV-3175 mock-up: `started` and `stopped`. */
+type SummaryKey = 'more' | 'less' | 'started' | 'stopped' | 'added' | 'removed';
 
-/** Each changed route under its kind at the time of day: added, removed, or running more or less often then. */
-function summaryGroups(file: StudioBeforeAfterFile, period: PeriodKey): Record<SummaryKey, StudioRouteChange[]> {
-  const out: Record<SummaryKey, StudioRouteChange[]> = { more: [], less: [], added: [], removed: [] };
+/** CIV-3175: which candidate wording the "service started or stopped" kind shows; ?mockServiceKind=1|2|3, development only. */
+function serviceKindMock(): ServiceKindMock | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+  const v = readUrlParam(window.location.search, DEV_URL.mockServiceKind);
+  return v ? (Number(v) as ServiceKindMock) : null;
+}
+
+/**
+ * Each changed route under its kind at the time of day: added, removed, or running more or less often then. CIV-3175 mock-up:
+ * a route with no figure at the time of day on one side (TTC 985 at midday on Oct 21) goes under started or stopped.
+ */
+function summaryGroups(file: StudioBeforeAfterFile, period: PeriodKey, splitService: boolean): Record<SummaryKey, StudioRouteChange[]> {
+  const out: Record<SummaryKey, StudioRouteChange[]> = { more: [], less: [], started: [], stopped: [], added: [], removed: [] };
   for (const c of file.changes) {
     if (!c.before) out.added.push(c);
     else if (!c.after) out.removed.push(c);
-    else { const k = periodChange(c.before, c.after, period); if (k === 'more' || k === 'less') out[k].push(c); }
+    else {
+      const k = periodChange(c.before, c.after, period);
+      if (splitService && k === 'more' && c.before.headway[period] == null) out.started.push(c);
+      else if (splitService && k === 'less' && c.after.headway[period] == null) out.stopped.push(c);
+      else if (k === 'more' || k === 'less') out[k].push(c);
+    }
   }
   return out;
 }
@@ -150,23 +166,27 @@ function periodRow(file: StudioBeforeAfterFile, c: StudioRouteChange, period: Pe
  */
 function SummaryChanges({ file, period, onPick }: { file: StudioBeforeAfterFile; period: PeriodKey; onPick: (r: string) => void }) {
   const [open, setOpen] = useState<SummaryKey | null>(null);
-  const groups = useMemo(() => summaryGroups(file, period), [file, period]);
+  const mock = serviceKindMock();
+  const groups = useMemo(() => summaryGroups(file, period, mock != null), [file, period, mock]);
   const R = STUDIO_REDESIGN_TEXT;
-  const colour: Record<SummaryKey, string> = { more: CHANGE_COLOR.more, less: CHANGE_COLOR.less, added: 'var(--accent)', removed: CHANGE_COLOR.none };
+  const S = SERVICE_KIND_MOCK_TEXT[mock ?? 1];
+  const name = (k: SummaryKey, n: number) => (k === 'started' || k === 'stopped' ? S[k](n, PERIOD_LABELS[period]) : R.summary[k](n));
+  // The started and stopped parts: the more and less often colours, paler, so they read as their own kind.
+  const colour: Record<SummaryKey, string> = { more: CHANGE_COLOR.more, less: CHANGE_COLOR.less, started: `color-mix(in srgb, ${CHANGE_COLOR.more} 45%, transparent)`, stopped: `color-mix(in srgb, ${CHANGE_COLOR.less} 45%, transparent)`, added: 'var(--accent)', removed: CHANGE_COLOR.none };
   if (open) {
     return (
-      <section aria-label={R.summary[open](groups[open].length)} className="flex min-h-0 flex-1 flex-col">
-        <div className="px-4 pt-1"><SidebarCardHeader back={{ to: R.allChanges, onClick: () => setOpen(null) }} title={R.summary[open](groups[open].length)} /></div>
+      <section aria-label={name(open, groups[open].length)} className="flex min-h-0 flex-1 flex-col">
+        <div className="px-4 pt-1"><SidebarCardHeader back={{ to: R.allChanges, onClick: () => setOpen(null) }} title={name(open, groups[open].length)} /></div>
         <RouteListHeader label={PERIOD_LABELS[period]} columns={[dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)]} />
         <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(c => periodRow(file, c, period))} /></PanelBody>
       </section>
     );
   }
-  const keys = (['more', 'less', 'added', 'removed'] as const).filter(k => groups[k].length > 0);
+  const keys = (['more', 'less', 'started', 'stopped', 'added', 'removed'] as const).filter(k => groups[k].length > 0);
   return (
     <div className="px-4 pb-3">
       <SplitBar label={R.summaryLabel} onPick={k => setOpen(k as SummaryKey)} segments={keys.map(k => ({
-        key: k, value: groups[k].length, fill: colour[k], sentence: R.summary[k](groups[k].length), legend: R.summary[k](groups[k].length),
+        key: k, value: groups[k].length, fill: colour[k], sentence: name(k, groups[k].length), legend: name(k, groups[k].length),
       }))} />
       {file.unchanged.length > 0 && <CardBodyText>{C.unchangedCount(file.unchanged.length)}</CardBodyText>}
     </div>
