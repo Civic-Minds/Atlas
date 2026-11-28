@@ -1,0 +1,35 @@
+# CIV-3248 (Ryan, 2026-11-28: "In Vercel we need to use less Build CPU Minutes"; picked one production deploy a day plus
+# a manual deploy-now). The atlas Vercel project skips builds of main pushes (scripts/vercel-ignore-build.sh) except in
+# the daily window or while this workflow is running, so this workflow is how the site updates:
+# - every morning at 10:05 UTC, after the 09:17 and 09:47 Live refreshes and before the working day in North America;
+# - "Run workflow" (workflow_dispatch) for an urgent fix: it stays running for 10 minutes so the ignored build step sees
+#   it in progress and lets the build through.
+# It calls the atlas project's Deploy Hook for main (secret VERCEL_DEPLOY_HOOK_URL). atlas-beta is not touched.
+name: Vercel daily deploy
+
+on:
+  schedule:
+    - cron: '5 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-daily-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Call the atlas Deploy Hook (production, main)
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          [ -n "$HOOK" ] || { echo "VERCEL_DEPLOY_HOOK_URL is not set: create the Deploy Hook (atlas project, branch main) and add it as a repository secret."; exit 1; }
+          curl -fsS -X POST "$HOOK" | head -c 500; echo
+      - name: Stay running while Vercel starts the build (the ignored build step checks for this run)
+        run: sleep 600

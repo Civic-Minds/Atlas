@@ -1,5 +1,6 @@
 {
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
+  "buildCommand": "npm run build:vercel",
   "headers": [
     {
       "source": "/assets/:file([^/]+-[A-Za-z0-9_-]{8}\\.[A-Za-z0-9]+)",
