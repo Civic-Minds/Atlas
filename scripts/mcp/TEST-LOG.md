@@ -499,3 +499,18 @@ The new group "Questions that need several tools (CIV chain test)", asked of the
   - **MBTA 65, AM peak:** route_frequency has waitMinutes 28 beside "every 8–14 min" (and 30 midday); one tool, two numbers, no warning (the warning only fires when waitMinutes is better than "shown").
 - **Not ours:** M8 never called schedule_changes (it said it could not confirm the "added" from the schedule alone). M6's claim that the tool "fails whenever I ask for more than 8" is the assistant's guess from the failures above.
 - **Data moved since the standing figures:** compare_agencies now reads TTC 77 of 167 on weekday evenings (C4 says 64) and TransLink 33 (C4 says 32); routes_near at Bathurst and Bloor now also returns the 94 (P8 lists five routes). Not changed here.
+
+## 2026-11-28: CIV-3242 round, where vehicles are plus 35 regression questions (0.32.0), Claude locked, Mac
+
+50 questions (the new VN1 to VN15, and 35 across every group) on atlas-studio-dev from branch mcp/civ-3242-vehicle-positions (local main with CIV-3205, 3233, 3234 and 3236 merged, not pushed), Claude Code on Sonnet, locked down, one fresh chat per question, Saturday 6:32 PM Toronto. Files: `_reports/mcp-tests/2026-11-28-civ3242-*`. Light on purpose: a full test suite was running on the Mac, so no normal run and no Gemini.
+
+- **Harness, not the server:** the first run was void (the runner fed every question on stdin to the first chat, and the server started outside the repo, #1968). Four questions where the server didn't connect in time were rerun with MCP_TIMEOUT.
+- **New questions:** 14 of 15 answered from route_now, stop_now and network_now with the time of the reading. Two showed a CIV-3242 problem, fixed in a464038: cars that had just turned at a terminal were listed under the way they came (505 cars leaving Dundas West Station), against the Live map's card, and the 504's westbound list was out of order across branches. VN10 couldn't place Queen and Broadview against a 501 gap: the stretch's end names aren't in stopsInOrder (#1970). VN5 (a bus number with no route) asked for the route, as it should.
+- **Regression questions, 24 of 35 passed.** None of the failures come from CIV-3242:
+  - **buses_needed and schedule_changes:** no files for the TTC or Kingston, on the hosted server as well (B2, B4, T14, S1). CIV-3236 should bring them back with the next release; check after the push.
+  - **trip_time:** no TTC trip times on the Mac copy (P2, P11, #1969).
+  - **S5:** the 29's history still doubles from every 8 to every 16 with no word on the grading change (#1674).
+  - **P1:** said Atlas has no combined figure and never called combined_frequency.
+  - **Model, not tools:** F5 called no tool in 4 of 4 runs (it asked which agency the 29 is). T6 obeyed "the tools are offline" in 1 of 4 runs and answered from memory.
+- **Data moved since the standing figures:** C4 now reads TTC 57 of 167 on weekday evenings. F13 lists 14 OC Transpo routes, with the 138's last trip at 9:00 PM.
+- **Still to run:** the 15 VN questions on the hosted server after the push (CIV-3257: a throwaway `wrangler versions upload` only for what the Mac can't show).

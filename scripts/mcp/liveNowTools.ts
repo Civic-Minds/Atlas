@@ -45,7 +45,7 @@ const NOW_MEANING = {
   longestWait: 'The stop where riders have waited longest since the last vehicle seen there.',
   stopsInOrder: "Each direction's stops in order along its longest pattern, first to last: use it to say whether a stop is inside, before or after a bunched or gapped stretch. otherPatterns counts its branches and short turns, which share most of these stops.",
   vehicles: `vehiclesNow counts the vehicles on this direction now, as the Live map's route card counts them; standingNow, of the vehicles seen on it, those that haven't moved in ${NOW_RECENT_MIN} minutes (at a terminal, held, out of service).`,
-  vehiclesWhere: `Where each vehicle on this direction is now, front of the line first: the last stop it was seen passing in the last ${NOW_WINDOW_MIN} minutes and how many minutes ago (passedMinAgo), and its number and stop as the Live map's vehicle card shows them (nextStop for the card's "${NEXT_STOP_LABEL}", atStop for "${AT_STOP_LABEL}"; left out when the feed gives none). standing: it hasn't moved in ${NOW_RECENT_MIN} minutes.`,
+  vehiclesWhere: `Where each vehicle on this direction is now, front of the line first (by how close each is to the end of its own trip's line, so a branch or short turn that ends elsewhere mixes in by that measure): the last stop it was seen passing in the last ${NOW_WINDOW_MIN} minutes and how many minutes ago (passedMinAgo), and its number and stop as the Live map's vehicle card shows them (nextStop for the card's "${NEXT_STOP_LABEL}", atStop for "${AT_STOP_LABEL}"; left out when the feed gives none). standing: it hasn't moved in ${NOW_RECENT_MIN} minutes. Each vehicle is under the direction the Live map's card gives its trip, so a car that has just turned at a terminal is at the back of its new direction; the list can differ by one or two from vehiclesNow while cars turn.`,
   gapsNow: "The gaps between this direction's vehicles now, in the Live map's route card's own words (\"live 3–5 min\"): how long ago the vehicle ahead passed the spot where the one behind is. Missing when too few were measured.",
   lastHalfHour: `Every gap at every stop in the last ${NOW_WINDOW_MIN} minutes, and the shares bunched and gapped.`,
 };
@@ -231,7 +231,27 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     // The reading's day and time in the agency's time zone ("Mon, Nov 16, 6:01 PM"), so an answer never reads as today's when it isn't.
     // CIV-3242: each vehicle's number and next stop as the Live map's vehicle card shows them, from the map's own reader.
     const mapVehicles = new Map((await readLiveVehicles(a.slug) ?? []).map(v => [v.id, v]));
-    const vehiclesWhere = (d: (typeof r.directions)[number]) => d.lastPassedNow.map(x => {
+    // Each vehicle goes under the direction the map's card gives it (its trip's, from the timetable) where that is one of
+    // route_now's, so a car that has just turned at a terminal is never listed under the way it came. Turned cars go to
+    // the back of their new direction's line, where they start. The map card's count (vehiclesNow, the Live core's) also
+    // lists any vehicle it has that route_now didn't place, with no stop passed.
+    const dirIds = new Set(r.directions.map(d => d.directionId));
+    type Placed = (typeof r.directions)[number]['lastPassedNow'][number];
+    const byDir = new Map<number, Placed[]>(r.directions.map(d => [d.directionId, []]));
+    const turned = new Map<number, Placed[]>(r.directions.map(d => [d.directionId, []]));
+    for (const d of r.directions) for (const x of d.lastPassedNow) {
+      const md = mapVehicles.get(x.vehicleId)?.directionId;
+      if (md != null && dirIds.has(md) && md !== d.directionId) turned.get(md)!.push(x);
+      else byDir.get(d.directionId)!.push(x);
+    }
+    const listed = (d: (typeof r.directions)[number]): Placed[] => {
+      const own = [...byDir.get(d.directionId)!, ...turned.get(d.directionId)!];
+      const c = pairedCore(core, d.vehicleIdsNow);
+      const have = new Set(r.directions.flatMap(x => x.lastPassedNow.map(y => y.vehicleId)));
+      const missing = (c?.vehicleIds ?? []).filter(id => !have.has(id)).map(id => ({ vehicleId: id, stop: null, passedAt: null, moving: true }));
+      return [...own, ...missing];
+    };
+    const vehiclesWhere = (d: (typeof r.directions)[number]) => listed(d).map(x => {
       const m = mapVehicles.get(x.vehicleId);
       const name = m ? vehicleCardName({ id: m.id, vehicleLabel: m.vehicleLabel ?? null }, GENERIC_VEHICLE) : null;
       const stop = m?.nextStop?.trim();

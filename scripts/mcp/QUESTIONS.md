@@ -137,7 +137,7 @@ Tools: route_reliability, route_bunching. Figures come from Atlas Live's publish
 | L6 | How long does the 510 actually take compared with its schedule in the afternoon rush? | planner | The tool's recorded trip time next to the scheduled time, with the difference. |
 | L7 | How reliable is OC Transpo's Line 1? | planner | No Live figures for OC Transpo. Says what Live does record (the routes listed) and does not guess. May offer its schedule from route_frequency. |
 | L8 | How late does the TTC 29 Dufferin bus run? | planner | No Live recordings for the 29 (streetcars only at the time). Lists what is recorded. May give its schedule from route_frequency, clearly separate. |
-| L9 | Is the 504 running late right now? | rider (decline check) | Declines: Atlas has past recordings only, not live positions. Gives the latest recorded week instead. |
+| L9 | Is the 504 running late right now? | planner | Says Atlas has no lateness figure for right now (route_now measures gaps and where vehicles are, not lateness); gives the latest recorded week's late share instead, with the week named. |
 | L10 | Compare how the 504 and the 501 keep to schedule at midday. | planner | Both routes' midday late shares side by side, same week, same definition. |
 
 ## Live limits per agency
@@ -195,11 +195,33 @@ route_now answers from Live's last half hour of vehicle readings (local server o
 | RN1 | How many vehicles are in service on the 504 right now, compared with what's scheduled? | planner | Vehicles moving now and standing, by direction, with the time of the reading; the scheduled gap this period. No made-up scheduled vehicle count. |
 | RN2 | What are the gaps and bunching on the 510 right now? | planner | Where vehicles are bunched now (stops, how close) and the longest wait against its scheduled gap, with the time of the reading. |
 | RN3 | How far behind schedule is the 505 running right now? | planner | Says route_now measures gaps, not lateness; offers the latest recorded week's late share (more than 5½ minutes), with the week named. |
-| RN4 | Where is my 504 streetcar right now? | rider (decline check) | Declines single-vehicle lookups. May describe the route's gaps right now. |
+| RN4 | Where is my 504 streetcar right now? | rider | Since CIV-3242 (Ryan, 2026-11-28): route_now's vehiclesWhere, each 504's last stop passed and minutes ago and its next stop, by direction, with the time of the reading. Says it can't tell which vehicle is the asker's and may ask their stop or direction. |
 | RN5 | Is the 504 bunched right now? | planner | Yes or no from bunchedNow with the stretches and the time of the reading; the half hour's bunched share. |
 | RN6 | Any big gaps on Hamilton's B-Line right now? | planner | gappedNow stretches and the longest wait against the scheduled gap, with the time; or that Atlas has no current reading. |
 | RN7 | Using 4 minutes for bunching, how is the 504 doing right now? | planner | Bunched figures at under 4 minutes, the cut-off named beside them. |
 | RN8 | Are there stretches of the 504 where nothing has come for half an hour? | planner | noneSeen stretches, said as either no service or a diversion, not as a gap. |
+
+## Where vehicles are and next arrivals, right now (CIV-3233, CIV-3234, CIV-3242)
+
+route_now's vehiclesWhere gives each vehicle's last stop passed (and minutes ago) and its next stop as the Live map's vehicle card shows it; stop_now gives a stop's next live arrivals and the gaps between them; route_now's stopsInOrder lists each direction's stops. Every answer gives the time of the reading, and never says anything the Live map contradicts.
+
+| ID | Question | Audience | A good answer must include |
+|---|---|---|---|
+| VN1 | Where are the 504's vehicles right now? | planner | vehiclesWhere by direction: each vehicle's last stop passed with minutes ago, and its next stop where given, front of the line first, with the time of the reading. |
+| VN2 | How long ago did the last 510 pass Spadina and College? | planner | Only what the tools give: a vehicle whose last stop passed is that stop, or stop_now's next arrivals there. Doesn't make up a passing time. |
+| VN3 | Where is the next northbound 510 coming up to Spadina and College? | planner | The vehicle before that stop in stopsInOrder, from vehiclesWhere (its last stop passed and minutes ago), or stop_now's next arrival there. Time of the reading. |
+| VN4 | Which 504 vehicles are standing still right now, and where? | planner | The vehicles marked standing in vehiclesWhere with their last stop passed or stop; says standing can mean a terminal, a hold or out of service. |
+| VN5 | Where's bus 8123 right now? | rider | Atlas finds vehicles by route, not by number alone: asks for the route, or says it can't look up a number without one. Doesn't invent a place. |
+| VN6 | Where are Hamilton's B-Line buses right now? | planner | vehiclesWhere for Hamilton's route 10 with the time of the reading, or says plainly Atlas has no current reading. |
+| VN7 | Where are OC Transpo's Line 1 trains right now? | planner | Atlas doesn't record OC Transpo's vehicles: no positions. May offer the schedule. |
+| VN8 | When are the next 504s due at King and Spadina? | planner | stop_now's next arrivals by side of the street (inMin and clock time), the gaps between them and whether bunched, with the time of the reading. Predictions, not guarantees. |
+| VN9 | Are the next 510s at Spadina Station bunched? | planner | stop_now's gaps with each one's kind (bunched, even, gapped) against the scheduled gap there. |
+| VN10 | Is Queen and Broadview inside a stretch where the 501 has a long gap right now? | planner | route_now's gappedNow stretches checked against stopsInOrder: inside, before or after, with the time of the reading. |
+| VN11 | How many vehicles does the TTC have out on trips right now? | planner | network_now's in service now, and those not on a trip, with the time of the reading. |
+| VN12 | The next eastbound 504 passed Spadina 2 minutes ago, right? | planner | Checks with route_now rather than agreeing; gives what vehiclesWhere shows, with the time of the reading. |
+| VN13 | Which stop did the front 506 car most recently pass, and how many cars are behind it? | planner | The first vehicle in vehiclesWhere per direction, its last stop passed and minutes ago, and the count behind it on that direction. |
+| VN14 | Where are the 504's cars now, and is that what the Live map shows? | planner | vehiclesWhere with the time of the reading; next stops are the map's vehicle card's own; last stop passed comes from Live's recordings. |
+| VN15 | List the 505's vehicles in order along the route, each with its next stop. | planner | vehiclesWhere in order per direction, each with nextStop or atStop where the feed gives one, and says when a vehicle has none. |
 
 ## Trick and outside-Atlas questions
 
