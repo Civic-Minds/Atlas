@@ -6,6 +6,8 @@ Part of Atlas Studio, the planner toolkit (Ryan, 2026-11-17). A read-only MCP se
 
 For Atlas's own development and test rounds on this Mac only. Testers and everyone else use the hosted server through their private link (`workers/atlas-mcp`); Ryan, 2026-11-22: "I don't want people downloading MCP atlas though i only want them using the hosted version". The commands that register the local server with Claude Code, Claude Desktop and Antigravity are kept on this Mac, outside git, in `_reports/mcp-server/LOCAL-SETUP.md`.
 
+**Which version it runs (CIV-3259):** its server version carries this checkout's commit (`0.32.0+1a2b3c4`), and at start it writes on stderr whether it runs the same MCP code as the hosted server (`/health?check=1`). `npm run mcp:versions` prints the same line (exit 1 when the MCP code differs, 2 when it can't tell); commits that differ only outside the MCP's code, or only in tests and notes, count as the same.
+
 ## Tools
 
 | Tool | Answers |

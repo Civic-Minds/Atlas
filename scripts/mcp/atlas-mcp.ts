@@ -64,6 +64,13 @@ const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = wit
 // The tools this server answers, as the hosted server lists them.
 const TOOLS = tools.TOOLS.filter(t => t.name in handlers);
 
+// CIV-3259: the server version carries this checkout's commit ("0.32.0+1a2b3c4"), and at start the Mac MCP says on stderr
+// whether it runs the same MCP code as the hosted one. Never blocks start-up.
+const { localBuild, hostedBuild, compareBuilds, versionLine } = await import('./versionCheck');
+const macBuild = localBuild();
+const macVersion = macBuild ? `${tools.SERVER_VERSION}+${macBuild.slice(0, 7)}` : tools.SERVER_VERSION;
+void hostedBuild().then(h => console.error(`Atlas Studio MCP (Mac): ${versionLine(compareBuilds(macBuild, h))}`)).catch(() => {});
+
 function reply(id: unknown, result: unknown) { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n'); }
 function fail(id: unknown, code: number, message: string) { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, error: { code, message } }) + '\n'); }
 
@@ -74,7 +81,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const { id, method, params } = msg;
   if (id === undefined) continue; // notifications (initialized, cancelled) need no answer
   // CIV-3192: the assistant that connected, for the map links' utm_medium.
-  if (method === 'initialize') { client = mcpClientFrom(params?.clientInfo?.name); reply(id, initializeResult(params?.protocolVersion, tools.SERVER_VERSION, INSTRUCTIONS)); }
+  if (method === 'initialize') { client = mcpClientFrom(params?.clientInfo?.name); reply(id, initializeResult(params?.protocolVersion, macVersion, INSTRUCTIONS)); }
   else if (method === 'ping') reply(id, {});
   else if (method === 'tools/list') reply(id, { tools: TOOLS });
   else if (method === 'tools/call') {
