@@ -18,7 +18,7 @@ import { timeLostLine } from '../shared/liveWording';
 const BAND_NAMES: Record<SegmentBand, string> = { all: 'All day', amPeak: 'AM Peak', midday: 'Midday', pmPeak: 'PM Peak', evening: 'Evening' };
 
 const sample = (r: TimeLossRow) => `${r.passes} trips, ${r.days} days`;
-/** Card wording: "Time lost: {X}" (timeLostLine, the Delays start cards' own). */
+/** Card wording: "{X} lost" (timeLostLine, the Delays start cards' own). */
 const slowerText = (r: TimeLossRow) => timeLostLine(r.typicalMin);
 /** Card wording: "The schedule allows {X} more than vehicles need". */
 const looserText = (r: TimeLossRow) => `The schedule allows ${minutesText(-r.typicalMin)} more than vehicles need`;

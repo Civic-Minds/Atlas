@@ -56,6 +56,9 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
   - Prose such as "about 1 km" stays as written.
 - Minutes come from `shared/headwayText.ts` and `shared/liveFormat.ts`, not from here.
 - Coordinates in links and report details are machine values and keep their own decimals.
+- A number and its label read number first in the wording: "2 vehicles", "2 min lost", "1,790 buses at midday", "See all 12 hidden routes", not "Time lost: 2 min" or "Midday: 1,790 buses". Ryan, 2026-11-28, CIV-3185 (picked A1). (checked: `numberFirstGuard.test.ts`)
+  - Layout is not wording: a row or table keeps the name on the left and the number on the right ("to Broadview … every 10 min", "This week vs. last"), and a tile keeps its label above its figure (picked B1).
+  - A clock time is not a label: "2 PM: 8 of 167 trips left the end of the line late" stays.
 
 ## Words
 

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Figures read number first: "2 min lost", "1,790 buses at midday", "See all 12 hidden routes"**: Atlas put some labels before their numbers and others after, so the same kind of figure read two ways
 - **Studio Schedules groups routes by how they changed across the whole day**: improved, reduced, added and removed, each route listing the times of day it changed, where the groups only counted the time of day picked in the top bar
 - **Live no longer flashes "Unavailable" for a minute or two at a time**: the cloud recorder sometimes skipped whole minutes, because overlapping runs waited on each other's connections, so Live had no recent positions to show
 - **Atlas Studio compares a network's weekday and Sunday service in one answer**: how many routes run every N minutes or better on each day, and the change, where it took one question per day

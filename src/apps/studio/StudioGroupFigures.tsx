@@ -69,8 +69,9 @@ export function StudioGroupFigures({ group, showRunning = true, network = false,
       />
     </ScrollX>
     {showRunning && <p className="m-0 mt-2 text-sm">
-      <span className="text-[var(--text-muted)]">{T.running}</span> {runTimeAmount(group.runningMin)}
-      {' · '}<span className="text-[var(--text-muted)]">{T.layover}</span> {runTimeAmount(group.layoverMin)}
+      {/* Number first (CIV-3185, Ryan's pick A1): "43 min running time · 12 min layover". */}
+      {runTimeAmount(group.runningMin)} <span className="text-[var(--text-muted)]">{T.running}</span>
+      {' · '}{runTimeAmount(group.layoverMin)} <span className="text-[var(--text-muted)]">{T.layover}</span>
     </p>}
     </>
   );

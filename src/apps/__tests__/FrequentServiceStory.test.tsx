@@ -168,8 +168,8 @@ describe('FrequentServiceStory', () => {
   it('CIV-1603: shows each city’s weekday and Sunday routes at 15 min, and at 30 min when picked', () => {
     render(<FrequentServiceStory agencies={agencies} onExploreMap={() => {}} />);
     const toronto = frequentWeekendCities.find(city => city.city === 'Toronto')!;
-    expect(screen.getByRole('button', { name: `Toronto, Sunday: ${toronto.sunday15} routes` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Toronto, ${toronto.sunday15} routes on Sundays` })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '≤30 min' }));
-    expect(screen.getByRole('button', { name: `Toronto, Sunday: ${toronto.sunday30} routes` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Toronto, ${toronto.sunday30} routes on Sundays` })).toBeInTheDocument();
   });
 });

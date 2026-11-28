@@ -173,7 +173,9 @@ export const DELAY_STARTS_TITLE = LATENESS_LABEL;
 export const TYPICAL_ADDED = 'Usually adds';
 /** Delays start: the minutes added on the way into a stop that aren't made back over the next 3 stops, on the Live map's stop and stretch cards (Ryan, CIV-1795 question 9: "Time lost: 2 min"). */
 export const TIME_LOST_LABEL = 'Time lost';
-export const timeLostLine = (min: number): string => `${TIME_LOST_LABEL}: ${minutesText(min)}`;
+/** Number first (CIV-3185, Ryan's pick A1, his example "2 min lost"); TIME_LOST_LABEL stays the measure's name elsewhere. */
+export const TIME_LOST_WORD = 'lost';
+export const timeLostLine = (min: number): string => `${minutesText(min)} ${TIME_LOST_WORD}`;
 /** The name of the stretch where delay begins: the route strip's marked stretch and the Live map's measure button (CIV-2924: "Lateness"; was "Schedule adherence", before that CIV-1602's "Delays start"). */
 export const DELAY_STARTS_LABEL = LATENESS_LABEL;
 /** The Live map's name: its page title and the title on a saved image of it (Ryan, CIV-1602; "Live", not "Live vehicles", 2026-11-17). */

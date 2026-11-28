@@ -364,8 +364,8 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
                     <RankedBars
                       label={`${city.city}, ${headwayFilterLabel(weekendMinutes)}`}
                       bars={[
-                        { key: 'weekday', label: 'Weekday', value: counts.weekday, fill: 'var(--text-muted)', sentence: `${city.city}, Weekday: ${countOf(counts.weekday, 'route')}` },
-                        { key: 'sunday', label: 'Sunday', value: counts.sunday, fill: 'var(--text-muted)', sentence: `${city.city}, Sunday: ${countOf(counts.sunday, 'route')}` },
+                        { key: 'weekday', label: 'Weekday', value: counts.weekday, fill: 'var(--text-muted)', sentence: `${city.city}, ${countOf(counts.weekday, 'route')} on weekdays` },
+                        { key: 'sunday', label: 'Sunday', value: counts.sunday, fill: 'var(--text-muted)', sentence: `${city.city}, ${countOf(counts.sunday, 'route')} on Sundays` },
                       ]}
                       max={Math.max(counts.weekday, counts.sunday, 1)}
                       details={weekendTableId}

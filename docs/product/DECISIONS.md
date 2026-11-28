@@ -373,6 +373,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - What: no new wording, note or label, including an existing note shown in a new situation, without his yes on that exact text.
   - Why: a proposal in Linear or an issue is not approval; "you decide" on data does not cover what users see.
   - Source: [TEXT.md](../style/TEXT.md) (New wording needs a yes)
+- **Numbers come first in the wording; rows and tables keep their layout**
+  - What: a number and its label read number first ("2 min lost", "1,790 buses at midday", "See all 12 hidden routes"). Rows and tables keep the name left and the number right, and tiles keep the label above the figure. The rule is in TEXT.md (Numbers), checked by numberFirstGuard.test.ts.
+  - Why: Ryan: "2 vehicles; 2 mins - to Broadview - every 10 minutes"; wording and layout are "two different things".
+  - Source: [decision log](#decision-log) (2026-11-28, CIV-3185)
 - **Removing something Ryan approved needs his OK**
   - What: taking out an approved element or wording is a UI change like any other.
   - Why: he approved it on purpose.
@@ -435,6 +439,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-28 — Number first in the wording; rows and tables keep the name left and the number right (CIV-3185)
+Ryan, 2026-11-28, via the Questions chat, on the audit's four options (number first with route rows and tables left alone, about 67 places; also moving route rows, about 84; also the 5 two-column tables, about 89; every table, about 125): "Well I think those are two different things right". Re-shown split: A. wording, 1 number first ("2 min lost", "1,790 buses at midday") (Recommended), 2 leave it; B. layout, 1 leave rows and tables as they are (Recommended), 2 move the number left on rows, 3 rows and tables. Ryan: "2 vehicles; 2 mins - to Broadview - every 10 minutes". Asked "That reads to me as A1 and B1. Is that right?": "Yes I think so".
+- The rule: wording reads number first; the layout of rows, tables and tiles stays. Audit count: about 44 places with label-first wording, about 40 label-left rows and about 43 tables with headings (rows and tables unchanged).
+- Supersedes for its wording only: CIV-1795's "Time lost: 2 min" (now "2 min lost") and CIV-2182's "Midday: 1,790 buses" (now "1,790 buses at midday").
 
 ### 2026-11-28 — Studio Live's late key moves to a "Late" row in Measurements; no bottom pill (CIV-3171)
 Ryan, 2026-11-28. First, on Studio's Measurements panel: "Just to be clear I meant put the 5+ minutes here in a Bunching thing". On the review page _review/civ-3171 ("Where should Studio Live explain 'Late · 5+ min'?"; 1 a Late row in Measurements and no bottom pill (Recommended), 2 the row and keep the pill, 3 keep today's pill only) he picked "1", adding "Just "Late" no Late 5+ mins I think".

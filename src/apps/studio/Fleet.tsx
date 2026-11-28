@@ -114,7 +114,7 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
   // The vehicles the schedule runs (as the MCP's scheduledNow), not those its own frequencies would need (implied).
   const counts = Object.fromEntries(PERIOD_KEYS.map(p => [p, agencyFleet(vehicles, p)?.scheduled ?? null])) as Record<PeriodKey, number | null>;
   const [hoverHour, setHoverHour] = useState<number | null>(null);
-  const periodLine = (p: PeriodKey) => (counts[p] == null ? undefined : fleetPeriodCountText(PERIOD_LABELS[p], counts[p]!, word));
+  const periodLine = (p: PeriodKey) => (counts[p] == null ? undefined : fleetPeriodCountText(p, counts[p]!, word));
   const hourTitle = (h: number) => periodLine(HOUR_TO_PERIOD[h] as PeriodKey);
   return (
     <PanelSection label={STUDIO_REDESIGN_TEXT.scheduledByPeriod}>

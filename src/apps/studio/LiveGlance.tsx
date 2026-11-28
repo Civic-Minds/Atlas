@@ -26,11 +26,11 @@ export default function LiveGlance({ s, band }: { s: AgencySummary; band: Dashbo
   // The two parts add up to 100: on time is what is left of the rounded late share.
   const onTimeText = lateShare != null ? percentText(1 - Math.round(lateShare * 100) / 100) : null;
   const bar = lateShare != null ? [
-    { key: 'onTime', value: 1 - lateShare, fill: 'var(--strip-delay-0)', sentence: `${G.onTime} ${onTimeText}`, legend: <span><span className="font-black">{onTimeText}</span> {G.onTime}</span> },
-    { key: 'late', value: lateShare, fill: 'var(--strip-delay-1)', sentence: `${lateLabel} ${lateText}`, legend: <span><span className="font-black">{lateText}</span> {lateLabel}</span> },
+    { key: 'onTime', value: 1 - lateShare, fill: 'var(--strip-delay-0)', sentence: `${onTimeText} ${G.onTime}`, legend: <span><span className="font-black">{onTimeText}</span> {G.onTime}</span> },
+    { key: 'late', value: lateShare, fill: 'var(--strip-delay-1)', sentence: `${lateText} ${lateLabel}`, legend: <span><span className="font-black">{lateText}</span> {lateLabel}</span> },
   ] : null;
   if (!bar) return null;
-  const splitBar = <SplitBar segments={bar} label={`${title}: ${G.onTime} ${onTimeText}, ${lateLabel} ${lateText}`} />;
+  const splitBar = <SplitBar segments={bar} label={`${title}: ${onTimeText} ${G.onTime}, ${lateText} ${lateLabel}`} />;
   // CIV-3098: inside Studio's panel, a section of the panel under the shared section heading, with no box.
   if (sections) return <PanelSection label={title}><p className={`m-0 ${FIGURE_SCOPE_HEAD}`}>{title}</p>{splitBar}</PanelSection>;
   return (
