@@ -42,7 +42,8 @@ export function impactGroups(file: StudioBeforeAfterFile): Record<ImpactKey, Imp
   for (const c of file.changes) {
     if (!c.before || !c.after) {
       const side = c.after ?? c.before!;
-      out[c.before ? 'removed' : 'added'].push({ change: c, periods: PERIOD_KEYS.filter(p => side.headway[p] != null) });
+      // Every time of day it runs in (removed: ran in, from its old schedule), part-period service included (TTC 508).
+      out[c.before ? 'removed' : 'added'].push({ change: c, periods: PERIOD_KEYS.filter(p => side.headway[p] != null || side.edge?.[p] != null) });
       continue;
     }
     const more = PERIOD_KEYS.filter(p => periodChange(c.before, c.after, p) === 'more');

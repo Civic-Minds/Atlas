@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PERIOD_LABELS } from '../../../../shared/config';
 import type { StudioBeforeAfterFile, StudioRouteChange } from '../../../../shared/studioBeforeAfter';
 import { STUDIO_REDESIGN_TEXT } from '../../../../shared/studioWording';
 import { impactGroups } from '../fleetModel';
@@ -34,9 +33,12 @@ describe('impactGroups: grouped by impact across the day (CIV-3175)', () => {
     expect(g.removed.map(r => [r.change.route, r.periods])).toEqual([['gone', ['amPeak']]]);
   });
 
-  it('the row line names the periods from the shared labels, "Midday, PM peak"', () => {
-    expect(STUDIO_REDESIGN_TEXT.impactedPeriods(['midday', 'pmPeak'].map(p => PERIOD_LABELS[p as keyof typeof PERIOD_LABELS]))).toBe('Midday, PM peak');
+  it('a removed route that ran only part of its periods still names them, from its old schedule (TTC 508)', () => {
+    const part = { headway: {}, edge: { amPeak: { from: 471, every: 10 }, pmPeak: { until: 1027, every: 10 } } } as unknown as NonNullable<StudioRouteChange['before']>;
+    const r = impactGroups(file([{ route: '508', name: null, before: part, after: null } as unknown as StudioRouteChange]));
+    expect(r.removed.map(x => x.periods)).toEqual([['amPeak', 'pmPeak']]);
   });
+
 
   it('the group names are Ryan\'s A1 pick', () => {
     const S = STUDIO_REDESIGN_TEXT.summary;
@@ -51,7 +53,7 @@ describe('no per-period lists on Schedules (guard, CIV-3175)', () => {
   it('the summary groups with impactGroups and takes no time of day', () => {
     expect(summary).toMatch(/impactGroups\(file\)/);
     expect(summary).not.toMatch(/\bperiod\b/);
-    expect(summary).not.toMatch(/periodChange|RouteListHeader|PERIOD_LABELS\[period\]/);
+    expect(summary).not.toMatch(/periodChange|PERIOD_LABELS\[period\]/);
   });
 
   it('the old per-period grouping is gone', () => {

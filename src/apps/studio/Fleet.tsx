@@ -1,3 +1,4 @@
+import { RouteListColumns, RouteListHeader } from '../../components/RouteListRow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAP_COLOURS_LABEL, TIME_LABEL } from '../../content/noticeCopy';
 import { vehiclesWord } from '../../../shared/modeVehicles';
@@ -38,9 +39,9 @@ import { HOUR_TO_PERIOD, periodValuesByHour } from '../../utils/sparklinePeriods
 import { hourChartMaxFreq } from '../../utils/hourChartModel';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import type { HeadwayByHour } from '../../../shared/routeProperties';
-import { StudioRouteTable, routeTitle } from './StudioRouteTable';
+import { StudioRouteTable, periodCell, routeTitle } from './StudioRouteTable';
 import { StudioGroupFigures } from './StudioGroupFigures';
-import { CHANGE_COLOR, DEFAULT_PERIOD, IMPACT_KEYS, agencyFleet, agencyRouteCount, modesFor, groupFor, impactGroups, studioMapLines, type ImpactKey, type ImpactRoute } from './fleetModel';
+import { CHANGE_COLOR, DEFAULT_PERIOD, IMPACT_KEYS, agencyFleet, agencyRouteCount, modesFor, groupFor, impactGroups, rowChange, studioMapLines, type ImpactKey, type ImpactRoute } from './fleetModel';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import { useDevFile } from './useDevFile';
 import { agencyNow } from '../../../scripts/mcp/nowClock';
@@ -125,9 +126,21 @@ function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles
   );
 }
 
-/** One list row: the route, and under it every time of day its impact applies to, "Midday, PM peak" (CIV-3175). */
-function impactRow({ change, periods }: ImpactRoute) {
-  return { key: change.route, route: routeTitle(change), subLabel: periods.length ? STUDIO_REDESIGN_TEXT.impactedPeriods(periods.map(p => PERIOD_LABELS[p])) : undefined };
+/**
+ * One list row (CIV-3175): the route, then one line per impacted time of day with both dates' figures (the shared columns,
+ * the change's dot by the newer one), so each named time of day keeps its before and after.
+ */
+function impactRow(file: StudioBeforeAfterFile, { change, periods }: ImpactRoute) {
+  const value = (
+    <span className="flex flex-col gap-1">
+      {periods.map(p => {
+        const [before, after] = (['before', 'after'] as const).map(side => periodCell(change[side], p));
+        const dot = rowChange(file, change, { key: p });
+        return <RouteListColumns key={p} cells={[{ main: PERIOD_LABELS[p] }, before, { ...after, dot: dot ? CHANGE_COLOR[dot] : undefined }]} />;
+      })}
+    </span>
+  );
+  return { key: change.route, route: routeTitle(change), value };
 }
 
 /**
@@ -144,7 +157,8 @@ function SummaryChanges({ file, onPick }: { file: StudioBeforeAfterFile; onPick:
     return (
       <section aria-label={R.summary[open](groups[open].length)} className="flex min-h-0 flex-1 flex-col">
         <div className="px-4 pt-1"><SidebarCardHeader back={{ to: R.allChanges, onClick: () => setOpen(null) }} title={R.summary[open](groups[open].length)} /></div>
-        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(impactRow)} /></PanelBody>
+        <RouteListHeader label="" columns={['', dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)]} />
+        <PanelBody className="pb-2"><CardRouteList onSelect={onPick} rows={groups[open].map(r => impactRow(file, r))} /></PanelBody>
       </section>
     );
   }
