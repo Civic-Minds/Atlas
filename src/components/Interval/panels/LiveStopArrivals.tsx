@@ -4,7 +4,7 @@ import { isLiveEligibleSlug } from '../../../../shared/livePollingConfig';
 import { FEATURES } from '../../../../shared/config';
 import { SidebarCardSection } from '../cardUi';
 import { cleanRouteShortName } from '../../../utils/format';
-import { delayAmount, headwayAbout } from '../../../utils/headwayText';
+import { delayAmount, headwayAbout, headwayEveryRange, headwayRangeShown } from '../../../utils/headwayText';
 import { LIVE_AT_STOP_LABEL, LIVE_STOP_ARRIVALS_UNAVAILABLE, RECENTLY_SEEN_HERE } from '../../../content/noticeCopy';
 import PanelEmpty from '../../ui/PanelEmpty';
 
@@ -14,7 +14,19 @@ interface LiveStopData {
   now: number;
   arrivals: { route: string; epoch: number }[];
   observedGapMin: number | null;
+  longestGapMin?: number | null;
   measuredArrivals?: { route: string; epoch: number }[];
+}
+
+/**
+ * CIV-3235 (#1962): the spacing the stop card states. Arrivals at 2, 3 and 23 min averaged "every 10 min", hiding a 20 min
+ * gap. Where the gaps are uneven, the card gives the typical wait to the longest gap in the route cards' range words
+ * (DECISIONS 2026-11-21, CIV-53: an uneven stop shows a range), under the one range rule (headwayRangeShown).
+ */
+export function liveStopSpacing(observedGapMin: number, longestGapMin: number | null | undefined): string {
+  const typical = Math.round(observedGapMin);
+  const longest = longestGapMin == null ? null : Math.round(longestGapMin);
+  return headwayRangeShown(typical, longest) ? headwayEveryRange(typical, longest) : headwayAbout(typical);
 }
 
 /** Live next-arrivals section for the stop card ("504 in 3 min · every ~7 min right now"). */
@@ -82,7 +94,7 @@ export default function LiveStopArrivals({ slug, stopId, lat, lon }: { slug: str
         )}
         {data.observedGapMin != null && (
           <p className="text-xs text-[var(--text-dim)] mt-2">
-            Coming {headwayAbout(Math.round(data.observedGapMin))} right now
+            Coming {liveStopSpacing(data.observedGapMin, data.longestGapMin)} right now
           </p>
         )}
         {hasMeasured && (
