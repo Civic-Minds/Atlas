@@ -9,10 +9,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'dotenv';
 import { PRODUCT_FOCUS } from '../shared/rules/focus.js';
 import { MCP_COVERAGE_PREFIX } from '../shared/coverageRows.js';
 import type { LiveCoverage } from '../shared/liveCoverage.js';
+
+/** This file's folder, inside the checkout whatever the process's working folder. */
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -23,16 +27,18 @@ function json(body: unknown, status = 200): Response {
 // archive buckets, so it is refused there); the reader prefers it and falls back to R2_RO_* while it is unset.
 export const MCP_COVERAGE_ENV_KEYS = ['R2_ACCOUNT_ID', 'R2_LIVE_READ_ACCESS_KEY_ID', 'R2_LIVE_READ_SECRET_ACCESS_KEY', 'R2_RO_ACCESS_KEY_ID', 'R2_RO_SECRET_ACCESS_KEY', 'MCP_LIVE_BUCKET'] as const;
 
-/** The main checkout's folder (a worktree has no tmp/ data of its own), or null outside git. */
+/**
+ * The main checkout's folder (a worktree has no tmp/ data of its own), or null outside git. #1968 (CIV-3261): git runs in
+ * this file's own folder, not the process's working folder, so a server started elsewhere (a headless chat from
+ * ~/Desktop) still finds the checkout and its read-only keys, instead of answering as if Atlas had no Live or Studio files.
+ */
 export function mainCheckoutRoot(): string | null {
-  try { return dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim()); } catch { return null; }
+  try { return dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', cwd: HERE, stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { return null; }
 }
 
 export function mainCheckoutEnv(): Partial<Record<(typeof MCP_COVERAGE_ENV_KEYS)[number], string>> {
-  let root: string;
-  try {
-    root = dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim());
-  } catch { return {}; }
+  const root = mainCheckoutRoot();
+  if (!root) return {};
   const file = resolve(root, '.env.local');
   if (!existsSync(file)) return {};
   const all = parse(readFileSync(file, 'utf8'));
