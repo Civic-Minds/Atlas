@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **The Live city list no longer repeats a city in an agency's name, "Halifax Transit · Halifax"**: it now reads "Halifax Transit", on the Live map and in Studio
 - **Studio Live's "no data" note lists the Live cities exactly as the Live map does**: it had its own "Live has:" list in a different style
+- **Route lists read the map's number where the map colours a route more frequent than the list said**: MBTA 23 midday read "every 11 min" and TTC 87 Sunday evening "Irregular" while the map and filter counted both as every 10
 - **Route and agency counts have their thousands comma on the map, agency card, compare and search**: these printed "1234 routes" while the rest of Atlas reads "1,234"
 - **Figures read number first: "2 min lost", "1,790 buses at midday", "See all 12 hidden routes"**: Atlas put some labels before their numbers and others after, so the same kind of figure read two ways
 - **Studio Schedules groups routes by how they changed across the whole day**: improved, reduced, added and removed, each route listing the times of day it changed, where the groups only counted the time of day picked in the top bar
