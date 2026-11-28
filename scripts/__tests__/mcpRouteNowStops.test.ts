@@ -1,0 +1,30 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// CIV-3234: route_now lists each direction's stops in order, so an assistant can place a stop against a stretch.
+const NOW = 1_796_230_800; // Wed Dec 2 2026, 12:00 PM in Toronto
+const fx = JSON.parse(readFileSync(join(import.meta.dirname, '../../src/utils/__tests__/fixtures/ttc-29-weekday.json'), 'utf8')) as { features: Array<{ properties: Record<string, unknown> }> };
+// The TTC 29's rows under route 511, a route the TTC's recorder keeps (routeIsRecorded).
+const lines = fx.features.map(f => ({ ...f, properties: { ...f.properties, routeId: '511', routeShortName: '511' }, geometry: { type: 'LineString', coordinates: [[0, 0], [0, 1]] } }));
+const longest = (d: number) => fx.features.filter(f => f.properties.directionId === d).map(f => f.properties.stopOrder as string[]).sort((a, b) => b.length - a.length)[0];
+const ids = [...new Set(fx.features.flatMap(f => f.properties.stopOrder as string[]))];
+const points = ids.map((id, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [-79.43, 43.64 + i * 0.001] }, properties: { stopId: id, stopName: `Stop ${id}`, routeIds: ['511'] } }));
+
+afterEach(() => { delete process.env.ATLAS_MCP_NOW_AT; });
+
+describe('route_now stops in order (CIV-3234)', () => {
+  it("gives each direction's longest pattern, first stop to last", async () => {
+    process.env.ATLAS_MCP_NOW_AT = String(NOW);
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    data.useStore(memoryStore({ catalog: [{ slug: 'ttc', name: 'Toronto Transit Commission', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { ttc: { shortName: 'TTC', parentAgency: null, timezone: 'America/Toronto' } }, files: { ttc: [...lines, ...points] as never } }));
+    const live = await import('../mcp/liveNowData');
+    live.useNowSource({ snapshots: async () => [{ capturedAt: NOW - 30, vehicles: [{ id: 'v1', r: '511', tripId: 't1', d: 0, lat: 43.64, lon: -79.43, t: NOW - 30 }] }] });
+    const { liveNowHandlers } = await import('../mcp/liveNowTools');
+    const res = await liveNowHandlers.route_now({ agency: 'TTC', route: '511' }) as { live?: null; note?: string; directions?: Array<{ stopsInOrder?: string[]; otherPatterns?: number }> };
+    expect(res.live, res.note).not.toBeNull();
+    expect(res.directions![0].stopsInOrder).toEqual(longest(0).map(id => `Stop ${id}`));
+    expect(res.directions![0].otherPatterns).toBe(1);
+  });
+});
