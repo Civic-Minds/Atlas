@@ -15,5 +15,5 @@
   ],
   "feedUrl": "http://www.fonddulac.ridesystems.net/Secure/Admin/Reports/GTFSDownload.aspx",
   "timezone": "America/Chicago",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

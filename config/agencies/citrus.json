@@ -16,7 +16,7 @@
   ],
   "feedUrl": "https://www.ccbusinfo.com/InfoPoint/gtfs-zip.ashx",
   "timezone": "America/New_York",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.ccbusinfo.com/InfoPoint/gtfs-zip.ashx",
   "lastFeedCheckAt": "20261127",

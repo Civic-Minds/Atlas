@@ -15,5 +15,5 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-7037/latest.zip",
   "timezone": "America/Denver",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

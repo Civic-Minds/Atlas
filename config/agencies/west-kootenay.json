@@ -23,7 +23,7 @@
     -116.8955
   ],
   "timezone": "America/Vancouver",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=20",
   "lastFeedCheckAt": "20261127",

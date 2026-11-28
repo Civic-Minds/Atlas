@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/11982/google_transit.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "excludeRouteShortNames": [
     "DR 1 SAT",
     "DR 2 SAT",

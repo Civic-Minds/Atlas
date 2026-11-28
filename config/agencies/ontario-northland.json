@@ -22,5 +22,5 @@
   "feedUrl": "https://ontarionorthland.tmix.se/gtfs/gtfs.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4817/latest.zip",
   "timezone": "America/Toronto",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

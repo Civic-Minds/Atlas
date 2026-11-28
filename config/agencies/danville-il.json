@@ -21,7 +21,7 @@
   ],
   "feedUrl": "https://danvillemasstransit.tripshot.com/v1/gtfs.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://danvillemasstransit.tripshot.com/v1/gtfs.zip",
   "lastFeedCheckAt": "20261127",

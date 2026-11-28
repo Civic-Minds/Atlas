@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2298/latest.zip",
   "timezone": "America/Los_Angeles",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "routeRenames": [
     {
       "routeId": "32518",

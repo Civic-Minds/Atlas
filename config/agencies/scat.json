@@ -14,7 +14,7 @@
     -82.1
   ],
   "feedUrl": "https://breezerider.tripsparkhost.com/gtfs/Static/google_transit.zip",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "region": "Florida",
   "lastFeedExpiry": null,
   "lastFeedVersion": null,
