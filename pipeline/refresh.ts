@@ -64,6 +64,7 @@ import { historyNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods
 import { historyRouteKey } from './historyRouteKey.js';
 import { baselineFingerprint, buildV2Routes, fingerprintChanged, fingerprintOf, historyV2Enabled, r2ArchiveSink, historyListLowEnd, historyListLowEndByPeriod, type LatestRouteEntry } from './historyV2.js';
 import { historyV2InputFor, writeRefreshSidecar, type HistoryV2Input } from './historyRefreshSidecar.js';
+import { historySupersedeEnabled } from './historyV2Flag.js';
 import { historyGeometryForRoute } from './historyGeometry.js';
 import { agencyTodayYmd, type SupplementalFeedMeta } from '../shared/feedAvailability.js';
 import { recordFeedCheck, type FeedCheckFields } from './feedCheckTracking.js';
@@ -213,7 +214,7 @@ async function writeHistorySnapshot(slug: string, geojson: string, feedExpiry: s
   let collisionNote = '';
   if (v2Input) {
     const r2 = await import('./r2.js');
-    const written = await writeRefreshSidecar(slug, periodKey, fc.features, v2Input, { sink: await r2ArchiveSink(), peek: key => r2.r2GetArchive(key) });
+    const written = await writeRefreshSidecar(slug, periodKey, fc.features, v2Input, { sink: await r2ArchiveSink(), peek: key => r2.r2GetArchive(key), list: prefix => r2.r2ListArchive(prefix), supersede: historySupersedeEnabled() });
     v2Routes = written.routes;
     collisionNote = written.note;
   }

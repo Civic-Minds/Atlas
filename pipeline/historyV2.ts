@@ -4,7 +4,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { HeadwayByPeriod, PeriodKey } from '../shared/config.js';
+import { PERIOD_KEYS, type HeadwayByPeriod, type PeriodKey } from '../shared/config.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
 import {
   historyFlagFor,
@@ -348,6 +348,51 @@ export function baselineFingerprint(entry: LatestRouteEntry | undefined): Histor
   if (!entry) return undefined;
   if (entry.v !== 2) return {}; // old baseline (a pattern minimum): all unknown, never a change
   return { wk: entry.wk, sat: entry.sat, sun: entry.sun };
+}
+
+// ---- superseding sidecars (CIV-3209) --------------------------------------
+
+/**
+ * CIV-3209 (Ryan, 2026-11-28, "1": History adds a new entry when any part of the day changes, not just the overall
+ * number): every figure History shows for a route, weekday/Saturday/Sunday headline and each time of day, as one
+ * comparable string. A day without per-period values compares its headline only.
+ */
+export function periodFiguresOf(rec: HistoryV2SidecarRoute | undefined): string {
+  if (!rec) return '';
+  const day = (v: HistoryRep | HistoryDayValue | undefined) => {
+    if (!v) return null;
+    const p = 'p' in v ? v.p : undefined;
+    return { h: headlineOf(v as { h?: number; lim?: true; none?: true }), p: p ? PERIOD_KEYS.map(k => p[k] ?? null) : null };
+  };
+  return JSON.stringify([day(rec.rep), day(rec.sat), day(rec.sun)]);
+}
+
+/** Route keys whose figures differ between a period's kept sidecar and a new read of it (a route added or gone counts). */
+export function periodFiguresChangedRoutes(kept: Record<string, HistoryV2SidecarRoute>, next: Record<string, HistoryV2SidecarRoute>): string[] {
+  const keys = new Set([...Object.keys(kept), ...Object.keys(next)]);
+  return [...keys].filter(k => periodFiguresOf(kept[k]) !== periodFiguresOf(next[k])).sort();
+}
+
+/**
+ * Where a superseding sidecar lives: beside, never over, the period's first sidecar (history-v2/{slug}/{periodKey}.json
+ * stays immutable). One file per re-read date; the latest refDate is the period's current reading.
+ */
+export const SUPERSEDING_PREFIX = 'history-v2-superseding/';
+export function supersedingKey(slug: string, periodKey: string, refDate: string): string {
+  return `${SUPERSEDING_PREFIX}${slug}/${periodKey}/${refDate}.json`;
+}
+
+/** The latest superseding key per `slug/periodKey`, from a listing of SUPERSEDING_PREFIX (other keys are ignored). */
+export function latestSupersedingKeys(keys: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const key of keys) {
+    const m = key.startsWith(SUPERSEDING_PREFIX) ? /^([^/]+)\/([^/]+)\/(\d{8})\.json$/.exec(key.slice(SUPERSEDING_PREFIX.length)) : null;
+    if (!m) continue;
+    const id = `${m[1]}/${m[2]}`;
+    const cur = out.get(id);
+    if (!cur || cur < key) out.set(id, key);
+  }
+  return out;
 }
 
 // ---- sinks (local first; R2 is an explicit opt-in never used by default) -----

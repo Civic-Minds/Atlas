@@ -9,7 +9,7 @@
  * the same zip the same date); otherwise this run's routes feed the change check and the conflict
  * is logged.
  */
-import { buildSidecar, buildV2RoutesMerged, sidecarKey, splitFeaturesBySource, writeSidecar, type HistoryV2Sink, type V2FeedPart } from './historyV2.js';
+import { buildSidecar, buildV2RoutesMerged, latestSupersedingKeys, periodFiguresChangedRoutes, sidecarKey, splitFeaturesBySource, SUPERSEDING_PREFIX, supersedingKey, writeSidecar, type HistoryV2Sink, type V2FeedPart } from './historyV2.js';
 import { readFeedEvidence } from './historyWeekend.js';
 import { readPickedWeekQuality } from './historyRefQuality.js';
 import { feedSetSha256 } from './feedPeek.js';
@@ -85,7 +85,14 @@ export async function writeRefreshSidecar(
   periodKey: string,
   features: Array<{ properties: Record<string, unknown> }>,
   v2Input: HistoryV2Input,
-  store: { sink: HistoryV2Sink; peek: (key: string) => Promise<string | null> },
+  store: {
+    sink: HistoryV2Sink;
+    peek: (key: string) => Promise<string | null>;
+    /** CIV-3209: lists keys under a prefix, to find the period's superseding sidecars. Absent = none are looked for. */
+    list?: (prefix: string) => Promise<string[]>;
+    /** CIV-3209: write a superseding sidecar when the period's figures changed (ATLAS_HISTORY_SUPERSEDE=1). */
+    supersede?: boolean;
+  },
 ): Promise<RefreshSidecarResult> {
   const { evidence, built } = await buildMergedV2Routes(slug, features, v2Input);
   let note = built.collisions.length > 0
@@ -98,12 +105,28 @@ export async function writeRefreshSidecar(
   let routes = built.routes;
   if (await writeSidecar(store.sink, sidecar) === 'conflict') {
     const raw = await store.peek(sidecarKey(slug, periodKey));
-    const kept = raw ? JSON.parse(raw) as HistoryV2Sidecar : null;
-    if (kept?.routes && kept.feedSha256 === sidecar.feedSha256) {
+    const first = raw ? JSON.parse(raw) as HistoryV2Sidecar : null;
+    // CIV-3209: the period's current reading is its latest superseding sidecar, else its first one.
+    const latestKey = store.list ? latestSupersedingKeys(await store.list(`${SUPERSEDING_PREFIX}${slug}/${periodKey}/`)).get(`${slug}/${periodKey}`) : undefined;
+    const latestRaw = latestKey ? await store.peek(latestKey) : null;
+    const kept = latestRaw ? JSON.parse(latestRaw) as HistoryV2Sidecar : first;
+    const changed = kept?.routes ? periodFiguresChangedRoutes(kept.routes, built.routes) : [];
+    const changedList = `${changed.length} route(s) (${changed.slice(0, 4).join(', ')}${changed.length > 4 ? '…' : ''})`;
+    const wouldSupersede = changed.length > 0 ? `; would supersede ${changedList}` : '';
+    if (kept?.routes && changed.length > 0 && store.supersede) {
+      const key = supersedingKey(slug, periodKey, sidecar.refDate);
+      const put = await store.sink.put(key, JSON.stringify(sidecar));
+      if (put === 'conflict') {
+        routes = kept.routes;
+        note += `; CONFLICT: superseding sidecar ${key} already written with other figures; the period's current reading kept`;
+      } else {
+        note += `; period ${periodKey} re-read with ${changedList} changed, superseding sidecar ${put} (kept read ${kept.refDate}; this run read ${sidecar.refDate})`;
+      }
+    } else if (kept?.routes && kept.feedSha256 === sidecar.feedSha256) {
       routes = kept.routes;
-      note += `; unchanged feed, sidecar kept (period ${periodKey} read ${kept.refDate}; this run read ${sidecar.refDate})`;
+      note += `; unchanged feed, sidecar kept (period ${periodKey} read ${kept.refDate}; this run read ${sidecar.refDate})${wouldSupersede}`;
     } else {
-      note += `; CONFLICT: History sidecar ${periodKey} already written from ${kept?.feedSha256 ? 'a different feed' : 'a feed with no recorded hash'} (read ${kept?.refDate ?? '?'}; this run read ${sidecar.refDate}); sidecar kept, changes judged on this run's routes`;
+      note += `; CONFLICT: History sidecar ${periodKey} already written from ${kept?.feedSha256 ? 'a different feed' : 'a feed with no recorded hash'} (read ${kept?.refDate ?? '?'}; this run read ${sidecar.refDate}); sidecar kept, changes judged on this run's routes${wouldSupersede}`;
     }
   }
   return { sidecar, routes, note };

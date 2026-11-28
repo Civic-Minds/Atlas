@@ -28,7 +28,8 @@ function memoryStore() {
       return 'written';
     },
   };
-  return { objects, store: { sink, peek: async (key: string) => objects.get(key) ?? null } };
+  const list = async (prefix: string) => [...objects.keys()].filter(k => k.startsWith(prefix));
+  return { objects, store: { sink, peek: async (key: string) => objects.get(key) ?? null, list } };
 }
 
 let bus: Buffer;
@@ -87,10 +88,44 @@ describe('refresh History sidecar (writeRefreshSidecar)', () => {
     const altered = fc.map((f: any) => (f.properties.routeShortName === '69' && f.properties.day === 'Weekday' ? { ...f, properties: { ...f.properties, routeAllDayHeadway: 5, headway: 5 } } : f));
     const out = await writeRefreshSidecar('mta-maryland', '20260613', altered, historyV2InputFor(first, other, [{ url: SUBWAY_URL, buf: subway }]), store);
     expect(objects.get('history-v2/mta-maryland/20260613.json')).toBe(before);
-    expect(out.note).toBe('; CONFLICT: History sidecar 20260613 already written from a different feed (read 20260304; this run read 20260304); sidecar kept, changes judged on this run\'s routes');
+    // CIV-3209: with superseding off, the note also says which routes a superseding sidecar would carry.
+    expect(out.note).toBe('; CONFLICT: History sidecar 20260613 already written from a different feed (read 20260304; this run read 20260304); sidecar kept, changes judged on this run\'s routes; would supersede 1 route(s) (69)');
+    expect([...objects.keys()].some(k => k.startsWith('history-v2-superseding/'))).toBe(false);
     expect(out.routes).not.toEqual(JSON.parse(before).routes);
     expect(out.routes).toEqual(out.sidecar.routes);
   }, 240_000);
+});
+
+describe('superseding sidecars (CIV-3209: a period read again with different figures)', () => {
+  const alter = (fc: any[]) => fc.map((f: any) => (f.properties.routeShortName === '69' && f.properties.day === 'Weekday' ? { ...f, properties: { ...f.properties, routeAllDayHeadway: 5, headway: 5 } } : f));
+
+  it('writes a superseding sidecar beside the first one, which never changes, and judges changes on this run', async () => {
+    const { objects, store } = memoryStore();
+    const first = await runAt('20260302');
+    await writeRefreshSidecar('mta-maryland', '20260613', features(first), historyV2InputFor(first, bus, [{ url: SUBWAY_URL, buf: subway }]), store);
+    const before = objects.get('history-v2/mta-maryland/20260613.json')!;
+    const later = await runAt('20260309');
+    const out = await writeRefreshSidecar('mta-maryland', '20260613', alter(features(later)), historyV2InputFor(later, bus, [{ url: SUBWAY_URL, buf: subway }]), { ...store, supersede: true });
+    expect(objects.get('history-v2/mta-maryland/20260613.json')).toBe(before);
+    const superseding = objects.get('history-v2-superseding/mta-maryland/20260613/20260311.json');
+    expect(superseding).toBe(JSON.stringify(out.sidecar));
+    expect(out.routes).toEqual(out.sidecar.routes);
+    expect(out.note).toBe('; period 20260613 re-read with 1 route(s) (69) changed, superseding sidecar written (kept read 20260304; this run read 20260311)');
+  }, 240_000);
+
+  it('compares a later read with the latest superseding sidecar: the same figures write nothing more', async () => {
+    const { objects, store } = memoryStore();
+    const first = await runAt('20260302');
+    const input = historyV2InputFor(first, bus, [{ url: SUBWAY_URL, buf: subway }]);
+    await writeRefreshSidecar('mta-maryland', '20260613', features(first), input, store);
+    const later = await runAt('20260309');
+    const laterInput = historyV2InputFor(later, bus, [{ url: SUBWAY_URL, buf: subway }]);
+    await writeRefreshSidecar('mta-maryland', '20260613', alter(features(later)), laterInput, { ...store, supersede: true });
+    const keys = [...objects.keys()].sort();
+    const again = await writeRefreshSidecar('mta-maryland', '20260613', alter(features(later)), laterInput, { ...store, supersede: true });
+    expect([...objects.keys()].sort()).toEqual(keys);
+    expect(again.note).toBe('; unchanged feed, sidecar kept (period 20260613 read 20260311; this run read 20260311)');
+  }, 360_000);
 });
 
 describe('buildMergedV2Routes (CIV-1484: shared by refresh and the two-feed backfill)', () => {
