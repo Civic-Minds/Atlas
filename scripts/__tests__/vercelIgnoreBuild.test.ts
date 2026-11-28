@@ -81,9 +81,9 @@ describe('vercel-ignore-build.sh', { timeout: 30_000 }, () => {
     expect(run('', curr, 'feat/x')).toBe(0);
   });
 
-  // CIV-3248: the atlas project (transitatlas.fyi) builds main once a day (the deploy hook's window), on a deploy-now run,
-  // or for a [deploy] commit; atlas-beta and other projects keep building on every site change.
-  it('the atlas project builds main only in the daily window, on deploy-now or for a [deploy] commit', () => {
+  // CIV-3248: atlas (transitatlas.fyi) and atlas-beta (beta/preview.transitatlas.fyi) build main once a day (the deploy
+  // hooks' window), on a deploy-now run, or for a [deploy] commit; an unknown project keeps building on every site change.
+  it('atlas and atlas-beta build main only in the daily window, on deploy-now or for a [deploy] commit', () => {
     const prev = git('rev-parse', 'HEAD');
     const curr = commit({ 'src/a.ts': 'e' });
     const atlas = (extra: Record<string, string>) => run(prev, curr, 'main', { VERCEL_PROJECT_PRODUCTION_URL: 'transitatlas.fyi', ATLAS_DEPLOY_RUN_ACTIVE: '0', ...extra });
@@ -97,8 +97,16 @@ describe('vercel-ignore-build.sh', { timeout: 30_000 }, () => {
     expect(run(prev, curr, 'main', { VERCEL_PROJECT_PRODUCTION_URL: 'www.transitatlas.fyi', ATLAS_DEPLOY_RUN_ACTIVE: '0', ATLAS_IGNORE_HOUR_UTC: '15' })).toBe(0);
     // In the window, a docs-only change is still skipped.
     expect(run(curr, commit({ 'README.md': 'e' }), 'main', { VERCEL_PROJECT_PRODUCTION_URL: 'transitatlas.fyi', ATLAS_IGNORE_HOUR_UTC: '10' })).toBe(0);
-    // atlas-beta, and a run with no project URL, build as before.
-    expect(run(prev, curr, 'main', { VERCEL_PROJECT_PRODUCTION_URL: 'beta.transitatlas.fyi', ATLAS_IGNORE_HOUR_UTC: '15' })).toBe(1);
+    // atlas-beta follows the same daily rule, under either of its addresses.
+    for (const url of ['beta.transitatlas.fyi', 'preview.transitatlas.fyi']) {
+      const beta = (extra: Record<string, string>) => run(prev, curr, 'main', { VERCEL_PROJECT_PRODUCTION_URL: url, ATLAS_DEPLOY_RUN_ACTIVE: '0', ...extra });
+      expect(beta({ ATLAS_IGNORE_HOUR_UTC: '15' })).toBe(0);
+      expect(beta({ ATLAS_IGNORE_HOUR_UTC: '10' })).toBe(1);
+      expect(beta({ ATLAS_IGNORE_HOUR_UTC: '15', ATLAS_DEPLOY_RUN_ACTIVE: '1' })).toBe(1);
+      expect(beta({ ATLAS_IGNORE_HOUR_UTC: '15', VERCEL_GIT_COMMIT_MESSAGE: 'Fix [deploy]' })).toBe(1);
+    }
+    // An unknown project, and a run with no project URL, build as before.
+    expect(run(prev, curr, 'main', { VERCEL_PROJECT_PRODUCTION_URL: 'other.example', ATLAS_IGNORE_HOUR_UTC: '15' })).toBe(1);
     expect(run(prev, curr, 'main', { ATLAS_IGNORE_HOUR_UTC: '15' })).toBe(1);
     // Bot and helper branches never build, in any project.
     expect(run(prev, curr, 'automation/agency-pages', { VERCEL_PROJECT_PRODUCTION_URL: 'transitatlas.fyi', ATLAS_IGNORE_HOUR_UTC: '10' })).toBe(0);
