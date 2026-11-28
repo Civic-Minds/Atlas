@@ -1,0 +1,145 @@
+name: History superseding sidecars
+
+# CIV-3209: for each listed agency, rebuild the History period it shows now (its latest published sidecar) with today's
+# code, pinned to that period's reference date, and add a superseding sidecar where any figure differs (any headline
+# or time of day). The first sidecar is never touched. Manual only.
+#
+#   gh workflow run history-supersede.yml -f slugs="ttc cta"                                   (dry run, the default)
+#   gh workflow run history-supersede.yml -f slugs="ttc cta" -f mode=write -f ticket=CIV-3209
+#
+# dry-run: read-only R2 keys; prints and uploads each agency's plan (the routes and their before/after figures).
+# write:   the same from the tip of main only, then writes each planned superseding sidecar and reads it back; any
+#          failure stops the run. Needs Ryan's go-ahead, like any R2 write. History shows the new figures after the
+#          next build-history (every data release runs it).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or SHA to build from. Write mode only accepts the current tip of main.'
+        required: false
+        default: main
+        type: string
+      slugs:
+        description: 'Space-separated agency slugs.'
+        required: true
+        type: string
+      mode:
+        description: 'dry-run writes nothing (read-only keys). write adds the superseding sidecars.'
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+          - write
+      ticket:
+        description: 'Write mode: the approval ticket (CIV-3209).'
+        required: false
+        default: ''
+        type: string
+
+env:
+  TZ: America/Toronto
+  OUT: tmp/history-supersede
+  ATLAS_HISTORY_V2: '1'
+  # Weekend per-period values stay off (only MBTA's sidecars carry them), so a rebuild adds no field the period lacked.
+  ATLAS_HISTORY_WEEKEND_PERIODS: ''
+  NODE_OPTIONS: --max-old-space-size=6144
+
+permissions:
+  contents: read
+
+jobs:
+  supersede:
+    runs-on: ubuntu-latest
+    # Never beside a data release, which runs build-history over these sidecars.
+    concurrency:
+      group: ${{ inputs.mode == 'write' && 'atlas-data-release' || 'history-supersede-dry-run' }}
+      cancel-in-progress: false
+    timeout-minutes: 240
+    env:
+      SLUGS: ${{ inputs.slugs }}
+      MODE: ${{ inputs.mode }}
+      TICKET: ${{ inputs.ticket }}
+      REF_INPUT: ${{ inputs.ref }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      # A dry run runs the code of any ref, so it only ever sees the read-only keys.
+      R2_ACCESS_KEY_ID: ${{ inputs.mode == 'write' && secrets.R2_ACCESS_KEY_ID || secrets.R2_RO_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ inputs.mode == 'write' && secrets.R2_SECRET_ACCESS_KEY || secrets.R2_RO_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Check the inputs
+        run: |
+          for s in $SLUGS; do [[ "$s" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "bad slug: $s"; exit 1; }; done
+          if [ "$MODE" = write ]; then [[ "$TICKET" =~ ^CIV-[0-9]+$ ]] || { echo "write mode needs a ticket, got: '$TICKET'"; exit 1; }; fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+
+      - name: Build main only (write)
+        if: inputs.mode == 'write'
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
+            echo "Refusing to write: ref '$REF_INPUT' is $(git rev-parse --short HEAD), main is $(git rev-parse --short FETCH_HEAD)."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the timezone
+        run: |
+          zone="$(node -p "Intl.DateTimeFormat().resolvedOptions().timeZone")"
+          [ "$zone" = "America/Toronto" ] || { echo "Expected America/Toronto, got $zone"; exit 1; }
+
+      # A dry run goes through every agency and reports each failure; a write stops at the first one.
+      - name: Rebuild each agency's latest period and plan (or write) its superseding sidecar
+        run: |
+          set -o pipefail
+          failed=()
+          for s in $SLUGS; do
+            dir="$OUT/$s"; mkdir -p "$dir"
+            echo "::group::$s"
+            ok=true
+            npx tsx pipeline/history-v2-fetch-pinned.ts --slug "$s" --out "$dir" --latest-only 2>&1 | tee "$dir/fetch.log" || ok=false
+            $ok && { npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$dir/zips" --out-dir "$dir/rebuilt" --pin-from "$dir/published" > "$dir/backfill.log" 2>&1 || { tail -30 "$dir/backfill.log"; ok=false; }; }
+            args=(--slug "$s" --published "$dir/published" --rebuilt "$dir/rebuilt/full-rebuild" --out "$dir/plan.json")
+            [ "$MODE" = write ] && args+=(--write --ticket "$TICKET")
+            $ok && { npx tsx pipeline/history-v2-supersede.ts "${args[@]}" 2>&1 | tee "$dir/supersede.log" || ok=false; }
+            echo "::endgroup::"
+            if ! $ok; then
+              failed+=("$s")
+              [ "$MODE" = write ] && { echo "::error::$s failed; stopping before the next agency."; exit 1; }
+            fi
+          done
+          node -e '
+            const fs = require("fs"); const out = process.env.OUT; let n = 0; const rows = [];
+            for (const s of process.env.SLUGS.split(/\s+/).filter(Boolean)) {
+              const f = `${out}/${s}/plan.json`;
+              if (!fs.existsSync(f)) { rows.push(`| ${s} | - | no plan |`); continue; }
+              const p = JSON.parse(fs.readFileSync(f, "utf8")); n += p.changed.length;
+              rows.push(`| ${s} | ${p.periodKey ?? "-"} | ${p.changed.length ? p.changed.map(c => c.route).join(", ") : p.note} |`);
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Superseding sidecars (${process.env.MODE}): ${n} route(s)\n\n| Agency | Period | Routes |\n|---|---|---|\n${rows.join("\n")}\n`);'
+          [ ${#failed[@]} -eq 0 ] || { echo "::warning::failed: ${failed[*]}"; exit 1; }
+
+      - name: Upload the plans
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-supersede-${{ inputs.mode }}-${{ github.run_id }}
+          path: |
+            ${{ env.OUT }}/*/plan.json
+            ${{ env.OUT }}/*/sources.json
+            ${{ env.OUT }}/*/*.log
+            ${{ env.OUT }}/*/rebuilt/full-rebuild/
+          retention-days: 90
+          if-no-files-found: warn

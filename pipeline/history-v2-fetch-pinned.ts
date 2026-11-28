@@ -2,7 +2,7 @@
 /**
  * CIV-1430: download, READ-ONLY, what a pinned History v2 rebuild needs for one agency:
  *
- *   npx tsx pipeline/history-v2-fetch-pinned.ts --slug mbta --out <dir>
+ *   npx tsx pipeline/history-v2-fetch-pinned.ts --slug mbta --out <dir> [--latest-only]
  *
  *   <dir>/published/history-v2/{slug}/{periodKey}.json   every published sidecar (private archive bucket)
  *   <dir>/zips/{periodKey}.zip                           the feed each was built from
@@ -129,7 +129,7 @@ async function fetchMdbDatasets(feedId: string, refreshToken: string): Promise<M
 
 async function main(): Promise<void> {
   await import('./loadEnv.js');
-  const { values } = parseFlags(process.argv.slice(2), ['--slug', '--out'], []);
+  const { values, bools } = parseFlags(process.argv.slice(2), ['--slug', '--out'], ['--latest-only']);
   const slug = values['--slug'];
   const out = values['--out'];
   if (!slug || !out || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error('Usage: history-v2-fetch-pinned.ts --slug <slug> --out <dir>');
@@ -139,7 +139,14 @@ async function main(): Promise<void> {
   mkdirSync(pubDir, { recursive: true });
   mkdirSync(zipDir, { recursive: true });
 
-  const sidecarKeys = (await r2.r2ListArchive(`history-v2/${slug}/`)).filter(k => k.endsWith('.json')).sort();
+  let sidecarKeys = (await r2.r2ListArchive(`history-v2/${slug}/`)).filter(k => k.endsWith('.json')).sort();
+  // CIV-3209: --latest-only keeps just the period History shows (the latest refDate), for a superseding rebuild.
+  if (bools.has('--latest-only') && sidecarKeys.length > 1) {
+    const reads = await Promise.all(sidecarKeys.map(async key => ({ key, refDate: (JSON.parse((await r2.r2GetArchive(key)) ?? '{}') as { refDate?: string }).refDate ?? '' })));
+    const latest = reads.sort((a, b) => a.refDate.localeCompare(b.refDate) || a.key.localeCompare(b.key)).at(-1)!;
+    console.log(`${slug}: --latest-only keeps ${latest.key} (read ${latest.refDate})`);
+    sidecarKeys = [latest.key];
+  }
   const archiveKeys = await r2.r2ListArchive(`gtfs/archive/${slug}/`);
   console.log(`${slug}: ${sidecarKeys.length} published sidecar(s), ${archiveKeys.length} archived object(s)`);
   let index: ArchiveFeed[] | null = null;
