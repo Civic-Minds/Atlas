@@ -1,0 +1,18 @@
+{
+  "slug": "appalcart",
+  "officialName": "AppalCART",
+  "websiteUrl": "https://www.appalcart.com/",
+  "dataLicense": {
+    "url": "https://www.appalcart.com/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "North Carolina",
+  "center": [
+    36.2127,
+    -81.6773
+  ],
+  "feedUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
+  "timezone": "America/New_York"
+}

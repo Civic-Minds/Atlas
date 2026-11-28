@@ -1,0 +1,19 @@
+{
+  "slug": "lowell",
+  "officialName": "Lowell Regional Transit Authority",
+  "websiteUrl": "https://lrta.com/",
+  "dataLicense": {
+    "url": "https://lrta.com/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-11-28"
+  },
+  "region": "Massachusetts",
+  "center": [
+    42.6129,
+    -71.3054
+  ],
+  "feedUrl": "http://data.trilliumtransit.com/gtfs/lowell-ma-us/lowell-ma-us.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-444/latest.zip",
+  "timezone": "America/New_York"
+}
