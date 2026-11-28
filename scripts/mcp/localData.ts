@@ -17,7 +17,7 @@ import { parseGtfsZip } from '../../pipeline/parseGtfs';
 import { placeOf, stopToStopRuns } from '../../pipeline/stopToStop';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 // CIV-3205: one copy of the combining rules and place distance, shared with the hosted trip tools.
-import { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, withAgency } from './tripData';
+import { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, mostCommon, withAgency, type StopDepartures } from './tripData';
 export { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, withAgency };
 import { ATLAS_ROOT, feedFile, writeIndexFile } from './diskStore';
 export { feedFile };
@@ -147,10 +147,10 @@ export async function combinedDepartures(agencies: ReadonlyArray<{ slug: string;
  * files: each trip's first visit there with a later stop to go to (a trip ending there doesn't leave). Null when no
  * schedule file names the stop.
  */
-export async function departuresAtStop(slug: string, stopName: string, day: DayType): Promise<Array<{ towards: string[]; starts: number[] }> | null> {
+export async function departuresAtStop(slug: string, stopName: string, day: DayType): Promise<StopDepartures[] | null> {
   const want = norm(stopName);
   // One entry per physical stop (or station): a name often covers both sides of a street, and a rider waits at one.
-  const out = new Map<string, { towards: Map<string, number>; starts: number[] }>();
+  const out = new Map<string, { towards: string[]; starts: number[] }>();
   for (const gtfs of await schedules(slug)) {
     const place = placeOf(gtfs);
     const places = new Set((gtfs.stops ?? []).filter(s => norm(s.stop_name ?? '') === want).map(s => place(s.stop_id)));
@@ -158,16 +158,15 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
     const anywhere = new Set((gtfs.stops ?? []).map(s => place(s.stop_id)));
     const headsign = new Map((gtfs.trips ?? []).map(t => [t.trip_id, t.trip_headsign ?? '']));
     for (const p of places) {
-      const e = out.get(p) ?? out.set(p, { towards: new Map(), starts: [] }).get(p)!;
+      const e = out.get(p) ?? out.set(p, { towards: [], starts: [] }).get(p)!;
       for (const r of stopToStopRuns(gtfs, new Set([p]), anywhere, day).runs) {
         e.starts.push(r.start);
-        const h = headsign.get(r.tripId);
-        if (h) e.towards.set(h, (e.towards.get(h) ?? 0) + 1);
+        e.towards.push(headsign.get(r.tripId) ?? '');
       }
     }
   }
   if (!out.size) return null;
-  return [...out.values()].filter(e => e.starts.length).map(e => ({ towards: [...e.towards.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h).slice(0, 4), starts: e.starts }));
+  return [...out.values()].filter(e => e.starts.length).map(e => ({ towards: mostCommon(e.towards), starts: e.starts }));
 }
 
 export { runningTimeSummary };

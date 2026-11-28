@@ -74,6 +74,31 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
   });
 });
 
+describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1971)', () => {
+  it('gives every departure from the stop with a later stop to go to, on the day type, with its destinations', async () => {
+    await withStore(true);
+    const trips = await import('../mcp/tripData');
+    const res = await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday');
+    // From A: 9 at 10:00 and 10:10, 10 at 10:10; the 10 that ends at A (C to A) doesn't leave from it.
+    expect(res).toEqual([{ towards: ['To C'], starts: [600, 610, 610] }]);
+    const sat = await trips.departuresAtStop('fx', 'Alpha Station', 'Saturday');
+    expect(sat?.[0].starts).toEqual([610]);
+  });
+  it('reads them together by the combined_frequency rule, per part of the day', async () => {
+    await withStore(true);
+    const trips = await import('../mcp/tripData');
+    const all = trips.allRoutesReading((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday'))!);
+    const [midday] = Object.entries(all.stops[0].periods);
+    expect(midday[0]).toMatch(/^Midday/);
+    expect((midday[1] as { departures: number }).departures).toBe(2); // 10:10 on both routes counts once
+  });
+  it('is null where the agency has no timetable yet, so the answer says Atlas has no departure times', async () => {
+    await withStore(false);
+    const trips = await import('../mcp/tripData');
+    expect(await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday')).toBeNull();
+  });
+});
+
 describe('a place named only in one of the agency\'s feeds (CIV-3205)', () => {
   it('reads the other feed from its stops a short walk away, as the local tool read each schedule file', async () => {
     // Rail (feed 1) names the stations; the bus feed (0) names its stops by street, a few metres off.
