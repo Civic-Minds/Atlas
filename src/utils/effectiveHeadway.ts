@@ -13,6 +13,7 @@ import { clockTime } from '../../shared/timeText';
 import { LIMITED_SERVICE_LABEL, IRREGULAR_PERIOD_SHORT_LABEL, ON_PART_OF_ROUTE } from '../content/noticeCopy';
 import { routeCardLowestHeadway, routeCardRange } from './routeListRange';
 import { withOneGap } from '../../shared/headwayText';
+import { tierOfHeadway } from './colors';
 import { copyPeriodEdge, type PeriodEdge as SharedPeriodEdge } from '../../shared/periodEdge';
 
 export { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
@@ -573,10 +574,17 @@ export function routeListFilterDisplay(features: readonly ShapeProperties[], per
 export function routeListDisplay(features: readonly ShapeProperties[], period: TimePeriod): RouteListDisplay {
   const filter = routeListFilterDisplay(features, period);
   const card = filter.headway != null ? routeCardRange(features, period) : undefined;
-  // CIV-1300 (#1311): the card shows no number in this period, so the list reads Irregular too, never the filter's worst wait
-  // as "every N" (Centro 64). The map's colour and filter keep the filter's number.
+  // CIV-3210 (#1954, Ryan 2026-11-28, "1"): the list follows the map's tier tolerance, as CIV-3194 does for a row that slows
+  // partway. Where the map grades the route (the filter's number, read with the tolerance) in a faster tier than the list's
+  // own reading, or the card shows no number (CIV-1300 read Irregular) while the map colours the route in a tier, the list
+  // reads the filter's number and words. A map grade past the last tier keeps CIV-1300's Irregular, never a worst wait as
+  // "every N" (Centro 64). A range to a slower branch (rule 3, #1775) is not a disagreement: the filter and colour keep the
+  // main number by design.
+  const followsMap = period !== 'all' && filter.headway != null && !filter.noRegular;
+  if (!card && followsMap && tierOfHeadway(filter.headway) !== 'infrequent') return filter;
   if (!card && filter.headway != null && period !== 'all') return { headway: null, limited: false, noRegular: true };
   if (!card) return filter;
+  if (followsMap && !(card.low < card.high && card.range) && card.high > filter.headway! && tierOfHeadway(card.high) !== tierOfHeadway(filter.headway)) return filter;
   const display: RouteListDisplay = { headway: card.high, limited: filter.limited };
   if (filter.noRegular) display.noRegular = true;
   if (card.low < card.high && card.range) {
