@@ -10,7 +10,7 @@
  * R2 lifecycle rules enforce the 60-day retention window (CIV-1906).
  */
 
-import { fetchFeed } from './fetchFeed';
+import { createFetchLimiter, fetchFeed, type FetchLimiter } from './fetchFeed';
 import { LIVE_SNAPSHOT_SCHEMA_VERSION } from '../../../shared/liveContract';
 import { SITE_URL } from '../../../shared/rules/paths';
 import {
@@ -25,6 +25,8 @@ interface Env {
   BUCKET: R2Bucket;
   ARCHIVE_SHARD: string;
   STM_API_KEY?: string;
+  /** #1959: this run's own fetch limiter, set in scheduled (never shared between runs). */
+  fetchLimit?: FetchLimiter;
 }
 
 interface FeedConfig {
@@ -404,7 +406,7 @@ async function archivePositions(
   date: string,
   ts: number,
 ): Promise<string> {
-  const res = await fetchFeed(feed.url, { headers: headersFor(feed.apiKeyHeader, env) });
+  const res = await fetchFeed(feed.url, { headers: headersFor(feed.apiKeyHeader, env), limit: env.fetchLimit });
   if (!res.ok) throw new Error(`positions/${feed.slug}: HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
 
@@ -436,7 +438,7 @@ async function archiveTrips(
   date: string,
   ts: number,
 ): Promise<string> {
-  const res = await fetchFeed(feed.url, { headers: headersFor(feed.apiKeyHeader, env) });
+  const res = await fetchFeed(feed.url, { headers: headersFor(feed.apiKeyHeader, env), limit: env.fetchLimit });
   if (!res.ok) throw new Error(`${feed.slug}: HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
 
@@ -478,8 +480,9 @@ async function runShard(shard: Shard, env: Env, scheduledTime: number): Promise<
     const feeds = shard.v2Slugs.map(liveRecorderFeed).filter((f): f is LiveRecorderFeed => f != null);
     const v2Env = env as unknown as Parameters<typeof recordRun>[1];
     // #1815: and the hour before's pack for one agency, in the first minutes of each hour.
-    const [recorded, packed] = await Promise.all([recordRun(feeds, v2Env, scheduledTime), packRun(feeds, v2Env, scheduledTime)]);
-    return [...recorded, ...packed];
+    // #1959: recordRun logs each slot as it lands, so only the pack's results are left for the end-of-run log.
+    const [, packed] = await Promise.all([recordRun(feeds, v2Env, scheduledTime), packRun(feeds, v2Env, scheduledTime)]);
+    return packed;
   }
 
   const now = new Date(scheduledTime);
@@ -520,7 +523,9 @@ export default {
       console.error(`unknown archive shard: ${env.ARCHIVE_SHARD}`);
       return;
     }
-    const results = (await Promise.all(shards.map(shard => runShard(shard, env, event.scheduledTime)))).flat();
+    // #1959: one fetch limiter for this run alone; a run never waits on a connection another run holds.
+    const runEnv: Env = { ...env, fetchLimit: createFetchLimiter() };
+    const results = (await Promise.all(shards.map(shard => runShard(shard, runEnv, event.scheduledTime)))).flat();
     for (const result of results) {
       if (result.status === 'fulfilled') console.log(result.value);
       else console.error(result.reason);

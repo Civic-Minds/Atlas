@@ -18,20 +18,36 @@ export const FEED_RETRIES = 1;
  * its slots). Fetches beyond this wait here, before their timeout starts.
  */
 export const MAX_OPEN_FETCHES = 6;
-let open = 0;
-const waiting: Array<() => void> = [];
-async function slot<T>(work: () => Promise<T>): Promise<T> {
-  if (open >= MAX_OPEN_FETCHES) await new Promise<void>(resolve => waiting.push(resolve));
-  open++;
-  try { return await work(); } finally { open--; waiting.shift()?.(); }
+
+/** Runs work with at most `max` at once; the rest wait their turn, before their timeout starts. */
+export type FetchLimiter = <T>(work: () => Promise<T>) => Promise<T>;
+
+/**
+ * #1959 (CIV-3223): one limiter per cron run, never one per isolate. The count used to live at module level, so two runs
+ * in the same isolate shared it (a run can last a full minute while the next one starts at :12): a run whose fetches
+ * waited on a slot only the other run could free never started any (2 ms CPU), and the platform ended it about 47 s in
+ * with nothing written, so the reader had no snapshot and Live showed "Unavailable". Make a limiter at the start of
+ * each run (scheduled) and pass it down.
+ */
+export function createFetchLimiter(max = MAX_OPEN_FETCHES): FetchLimiter {
+  let open = 0;
+  const waiting: Array<() => void> = [];
+  return async <T>(work: () => Promise<T>): Promise<T> => {
+    if (open >= max) await new Promise<void>(resolve => waiting.push(resolve));
+    open++;
+    try { return await work(); } finally { open--; waiting.shift()?.(); }
+  };
 }
 
 export interface FetchFeedOptions {
   headers?: Record<string, string>;
   /** Test hook: replaces the wait before a retry. */
   sleep?: (ms: number) => Promise<void>;
+  /** The run's own limiter (createFetchLimiter). Without one, this fetch is not held back. */
+  limit?: FetchLimiter;
 }
 
+const unlimited: FetchLimiter = work => work();
 const defaultSleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 /** Fetches a feed, retrying a 5xx answer up to FEED_RETRIES times. Returns the last response; the caller checks `ok`. */
@@ -39,7 +55,7 @@ export async function fetchFeed(url: string, options: FetchFeedOptions = {}): Pr
   const sleep = options.sleep ?? defaultSleep;
   for (let attempt = 0; ; attempt++) {
     // The body is read inside the slot too, so the connection stays counted until the feed is in.
-    const res = await slot(async () => {
+    const res = await (options.limit ?? unlimited)(async () => {
       const r = await fetch(url, { headers: options.headers, signal: AbortSignal.timeout(FEED_TIMEOUT_MS) });
       return r.status >= 500 ? r : new Response(await r.arrayBuffer(), { status: r.status, statusText: r.statusText, headers: r.headers });
     });
