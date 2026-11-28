@@ -12,12 +12,14 @@ import { liveSlotKey, slotsInRun } from '../../../shared/liveSlots';
 import { LIVE_SNAPSHOT_V2_SCHEMA_VERSION, type LiveSnapshotV2 } from '../../../shared/liveContract';
 import { liveRouteIdNames } from '../../../shared/livePollingConfig';
 import type { LiveRecorderFeed } from '../../../shared/liveRecorderFeeds';
-import { fetchFeed as fetchWithRetry } from './fetchFeed';
+import { fetchFeed as fetchWithRetry, type FetchLimiter } from './fetchFeed';
 import { buildHourPack, HOUR_SEC, livePackKey } from '../../../shared/liveArchivePack';
 import { networkVehicleCounts } from '../../../shared/liveNetworkCount';
 
 export interface V2Env {
   BUCKET: R2Bucket;
+  /** #1959: the run's own fetch limiter (index.ts scheduled). */
+  fetchLimit?: FetchLimiter;
   [secret: string]: unknown;
 }
 
@@ -33,7 +35,7 @@ async function fetchFeed(url: string, feed: LiveRecorderFeed, env: V2Env): Promi
   if (feed.apiKey?.header) headers.apikey = key!;
   else if (feed.apiKey?.param) finalUrl += `${finalUrl.includes('?') ? '&' : '?'}${feed.apiKey.param}=${encodeURIComponent(key!)}`;
   // #1741: a 5xx (Hamilton's HTTP 530) is retried once a few seconds later, as every v1 shard does.
-  const res = await fetchWithRetry(finalUrl, { headers });
+  const res = await fetchWithRetry(finalUrl, { headers, limit: env.fetchLimit });
   if (!res.ok) throw new Error(`${feed.slug}: HTTP ${res.status}`);
   const { FeedMessage } = GtfsRealtimeBindings.transit_realtime;
   // The same decoding Live's own polling does (local-api/live-vehicles.ts), so the join reads the same objects.
