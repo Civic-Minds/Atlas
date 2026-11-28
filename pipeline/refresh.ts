@@ -98,6 +98,7 @@ import {
 } from './releaseDiff.js';
 import { coversDate, sameDateLastYear, sameSeasonCandidates } from './sameSeasonFeed.js';
 import { assertKnownFlags } from './cliFlags.js';
+import { timetableUploadOn } from './runArtifacts.js';
 
 console.log(`  env: ${LOADED_ENV_FILE} (bucket=${process.env.R2_BUCKET_NAME ?? '?'}${isProductionPublicR2Bucket() ? ' [PRODUCTION]' : ' [non-prod]'})`);
 
@@ -695,8 +696,9 @@ async function refreshAgency(
     r2Put(`atlas/${agency.slug}-trips.json`, tripsJson),
     r2Put(`atlas/${agency.slug}-stops-meta.json`, stopsMetaJson),
     r2Put(`atlas/${agency.slug}-sections.json`, sectionsJson),
-    r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson),
   ];
+  // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
+  if (timetableUploadOn()) uploads.push(r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson));
   if (primary.livePollingSidecar) {
     uploads.push(r2Put(`atlas/live-polling/${agency.slug}.json`, JSON.stringify(primary.livePollingSidecar, null, 2)));
   }

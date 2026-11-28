@@ -34,6 +34,7 @@ import { bumpPublicDataVersion } from './dataVersion.js';
 import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { configFromIndexEntry } from '../shared/agencyRegistryName.js';
 import { assertKnownFlags } from './cliFlags.js';
+import { timetableUploadOn } from './runArtifacts.js';
 
 interface Agency extends FeedAvailabilityEntry {
   slug: string;
@@ -155,7 +156,8 @@ async function restoreAgency(agency: Agency, candidate: Candidate): Promise<{ ag
     r2Put(`atlas/${agency.slug}-trips.json`, result.tripsJson),
     r2Put(`atlas/${agency.slug}-stops-meta.json`, result.stopsMetaJson),
     r2Put(`atlas/${agency.slug}-sections.json`, result.sectionsJson),
-    r2Put(`atlas/${agency.slug}-timetable.json`, result.timetableJson),
+    // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
+    ...(timetableUploadOn() ? [r2Put(`atlas/${agency.slug}-timetable.json`, result.timetableJson)] : []),
   ]);
 
   // Same rule as refresh: the later of feed_info's end and the capped calendar end (#687).

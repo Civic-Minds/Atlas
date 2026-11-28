@@ -66,7 +66,7 @@ import { feedPeriodStart, recordedFeedExpiry, stampReprocessedFeedExpiry } from 
 import { timetableContentKey } from './feedPeek.js';
 import { bumpPublicDataVersion } from './dataVersion.js';
 import { runWithConcurrency } from './utils.js';
-import { AGENCY_ARTIFACT_SUFFIXES, parseRunPrefixArg } from './runArtifacts.js';
+import { uploadedArtifactSuffixes, parseRunPrefixArg } from './runArtifacts.js';
 import { parseMergeShardsArg, parseShardArg, readShardResults, shardResultPath, shardTargets, type ShardResult } from './reprocessShards.js';
 import {
   feedDateRefusal,
@@ -394,7 +394,7 @@ async function publishRow(row: ReportRow, agency: Agency, registry: Agency[]): P
     action: 'reprocess-derived-artifacts --write',
   });
   const agencyDir = resolve(outputDir, row.slug);
-  await Promise.all(AGENCY_ARTIFACT_SUFFIXES.map(suffix => {
+  await Promise.all(uploadedArtifactSuffixes().map(suffix => {
     const name = `${row.slug}${suffix}.json`;
     return r2Put(`${runPrefix ?? 'atlas'}/${name}`, readFileSync(resolve(agencyDir, name), 'utf8'));
   }));

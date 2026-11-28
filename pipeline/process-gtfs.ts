@@ -52,6 +52,7 @@ import { buildHiddenRoutesForAgency, mergeHiddenRoutes, type HiddenRoutesFile } 
 import { clearDataRefreshHandoff, writeDataRefreshMarker } from './dataRefreshMarker.js';
 import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { assertKnownFlags } from './cliFlags.js';
+import { timetableUploadOn } from './runArtifacts.js';
 
 console.log(LOADED_ENV_FILE === DRY_RUN_ENV_LABEL
   ? `  env: ${DRY_RUN_ENV_LABEL}`
@@ -261,8 +262,9 @@ async function main() {
     r2Put(`atlas/${slug}-trips.json`, tripsJson),
     r2Put(`atlas/${slug}-stops-meta.json`, stopsMetaJson),
     r2Put(`atlas/${slug}-sections.json`, sectionsJson),
-    r2Put(`atlas/${slug}-timetable.json`, timetableJson),
   ];
+  // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
+  if (timetableUploadOn()) uploads.push(r2Put(`atlas/${slug}-timetable.json`, timetableJson));
   if (livePollingSidecar) {
     uploads.push(r2Put(`atlas/live-polling/${slug}.json`, JSON.stringify(livePollingSidecar, null, 2)));
   }
