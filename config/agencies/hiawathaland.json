@@ -23,7 +23,7 @@
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2859/latest.zip",
   "timezone": "America/Chicago",
   "timezoneOverride": "America/Chicago",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://data.trilliumtransit.com/gtfs/threerivers-mn-us/threerivers-mn-us--flex-v2.zip",
   "lastFeedCheckAt": "20261127",

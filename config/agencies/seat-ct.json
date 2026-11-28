@@ -16,7 +16,7 @@
   ],
   "feedUrl": "https://gtfs.remix.com/seat_preston_ct_us.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.remix.com/seat_preston_ct_us.zip",
   "lastFeedCheckAt": "20261127",

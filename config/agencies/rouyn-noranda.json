@@ -15,5 +15,5 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2603/latest.zip",
   "timezone": "America/Montreal",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

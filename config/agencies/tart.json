@@ -16,5 +16,5 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-94/latest.zip",
   "timezone": "America/Los_Angeles",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

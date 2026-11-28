@@ -17,5 +17,5 @@
   "feedUrl": "http://data.trilliumtransit.com/gtfs/srta-ma-us/srta-ma-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-421/latest.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

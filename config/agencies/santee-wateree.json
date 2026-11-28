@@ -22,5 +22,5 @@
   ],
   "feedUrl": "https://santeebus.com/gtfs",
   "timezone": "America/New_York",
-  "hiddenInProduction": true
+  "hiddenInProduction": false
 }

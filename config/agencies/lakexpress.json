@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://www.ridelakexpress.com/gtfs/gtfs.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "routeRenames": [
     {
       "routeId": "4",

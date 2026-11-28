@@ -17,7 +17,7 @@
   "feedUrl": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=29",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2529/latest.zip",
   "timezone": "America/Vancouver",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=29",
   "lastFeedCheckAt": "20261127",
