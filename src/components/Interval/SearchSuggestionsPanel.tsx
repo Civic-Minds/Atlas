@@ -69,12 +69,6 @@ function recentRouteLabel(r: RecentRoute & { labelShortName?: string }): RouteLa
   return r.label ?? routeLabels({ shortName: r.labelShortName ?? r.shortName, longName: r.longName, routeType: r.routeType, agencySlug: splitRouteKey(r.key).agencySlug, agencyName: r.agencyName });
 }
 
-/** A route's bold and lighter parts for a list row. Same cleaned names as the card title (see shared/routeDisplay.ts). */
-export function routeRowLabels(route: Parameters<typeof routeLabels>[0]) {
-  const { primary, secondary } = routeLabels(route);
-  return { shortName: primary, name: secondary };
-}
-
 /** The dot between an agency and its frequency in a suggestion's second line. */
 const SEP = <span className="text-[var(--text-dim)] font-normal"> · </span>;
 
