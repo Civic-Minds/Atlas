@@ -416,7 +416,7 @@ export function validateGtfs(gtfs: GtfsData, feedName: string = 'Uploaded Feed')
     // changes what blocks a release.
     if (gtfs.trips?.length && gtfs.stopTimes?.length) {
         const byRule = new Map<TripFlagRule, string[]>();
-        for (const f of flagSuspiciousTrips({ trips: gtfs.trips, stopTimes: gtfs.stopTimes, stops: gtfs.stops ?? [], routes: gtfs.routes })) {
+        for (const f of flagSuspiciousTrips({ trips: gtfs.trips, stopTimes: gtfs.stopTimes, stops: gtfs.stops ?? [], routes: gtfs.routes, frequencies: gtfs.frequencies })) {
             let list = byRule.get(f.rule);
             if (!list) byRule.set(f.rule, (list = []));
             list.push(f.evidence);

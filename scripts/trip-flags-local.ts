@@ -13,7 +13,7 @@ import { basename, join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import Papa from 'papaparse';
 import { flagSuspiciousTrips, TRIP_FLAG_CODES, type TripFlag } from '../pipeline/tripFlags';
-import type { GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../types/gtfs';
+import type { GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../types/gtfs';
 
 /** Every .zip under a folder, in name order. */
 export function zipsIn(dir: string): string[] {
@@ -40,10 +40,11 @@ export async function flagsForZip(path: string): Promise<FeedFlags> {
   const feed = `${basename(resolve(path, '..'))}/${basename(path)}`;
   try {
     const zip = await JSZip.loadAsync(readFileSync(path));
-    const [trips, stopTimes, stops, routes] = await Promise.all([
+    const [trips, stopTimes, stops, routes, frequencies] = await Promise.all([
       table<GtfsTrip>(zip, 'trips.txt'), table<GtfsStopTime>(zip, 'stop_times.txt'), table<GtfsStop>(zip, 'stops.txt'), table<GtfsRoute>(zip, 'routes.txt'),
+      table<GtfsFrequency>(zip, 'frequencies.txt'),
     ]);
-    const flags = flagSuspiciousTrips({ trips, stopTimes, stops, routes });
+    const flags = flagSuspiciousTrips({ trips, stopTimes, stops, routes, frequencies });
     const counts: Record<string, number> = {};
     for (const f of flags) { const key = `${TRIP_FLAG_CODES[f.rule]} ${f.rule}`; counts[key] = (counts[key] ?? 0) + 1; }
     return { feed, trips: trips.length, counts, flags };
