@@ -182,6 +182,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # The study reads Atlas's rule files through tsx (coverage.mjs), so every job that runs it installs packages
+      # (run 46295374738's summarize failed without: "Cannot find package 'tsx'").
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
           pattern: grid-*
