@@ -89,7 +89,10 @@ function useLiveBucket(env: TestEnv): void {
  */
 export function bucketGet(bucket: R2Bucket): typeof fetch {
   return (async (input: RequestInfo | URL) => {
-    const key = new URL(typeof input === 'string' || input instanceof URL ? input : input.url).pathname.replace(/^\/+/, '');
+    // CIV-3310 (#1999): splitUrl encodes each part of the path once more for servers that decode it (a route key's file is
+    // rows/Weekday/id%3ATL-3.json); the bucket doesn't, so the key is the path decoded once. Undecoded, every route keyed
+    // by id (TransLink's Expo Line, all of Clemson's) read nothing and route_frequency said "No route data".
+    const key = new URL(typeof input === 'string' || input instanceof URL ? input : input.url).pathname.replace(/^\/+/, '').split('/').map(decodeURIComponent).join('/');
     const obj = await bucket.get(key);
     return obj ? new Response(obj.body, { headers: { 'content-type': 'application/json' } }) : new Response(null, { status: 404 });
   }) as typeof fetch;
