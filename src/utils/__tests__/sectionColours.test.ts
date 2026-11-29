@@ -293,6 +293,25 @@ describe('period section colours (CIV-321 S3)', () => {
     expect(periodSectionProps(noFigure, 'midday')!.stopTiers).toEqual({ k: '30', g: '30', b: '15', u: '15' });
   });
 
+  // CIV-3255 (#1847, Ryan, 2026-11-28, "1"): a trunk and branches colour each part as one, from its own figure. Spokane 20 weekday midday
+  // toward SFCC: Government Way read 15 and 16 stop by stop, the trunk reads 16, so it is one colour (the every-20 band).
+  it('colours each part of a direction with branches as one: trunk stops as the trunk, own-branch stops as the branch', () => {
+    const trunk = (v: number | 'limited') => ({ kind: 'trunk', index: 0, stopCount: 2, refStop: 'k', periods: { midday: v === 'limited' ? { t: 'limited' } : { t: 'reading', v } } });
+    const branch = (v: number | 'limited', stops?: string[]) => ({ kind: 'branch', index: 0, stopCount: 2, refStop: 'b', ...(stops ? { stops } : {}), periods: { midday: v === 'limited' ? { t: 'limited' } : { t: 'reading', v } } });
+    const row = (extra: Record<string, unknown>) => line({ stretchStopPeriodValues: { midday: '15,16,15,30' }, trunkStopMask: '1*2,*2', ...extra }).features[0].properties as unknown as ShapeProperties;
+    expect(periodSectionProps(row({ pieceReadings: { pieces: [trunk(16), branch(20, ['b', 'u'])] } }), 'midday')!.stopTiers).toEqual({ k: '20', g: '20', b: '20', u: '20' });
+    expect(periodSectionProps(row({ pieceReadings: { pieces: [trunk(16), branch(20, ['b', 'u'])] } }), 'midday')!.stopHeadways).toEqual({ k: 16, g: 16, b: 20, u: 20 });
+    // A part with no reading in the period keeps each of its stops' own values; so does a branch whose stops another row carries.
+    expect(periodSectionProps(row({ pieceReadings: { pieces: [trunk(16), branch('limited', ['b', 'u'])] } }), 'midday')!.stopHeadways).toEqual({ k: 16, g: 16, b: 15, u: 30 });
+    expect(periodSectionProps(row({ pieceReadings: { pieces: [trunk('limited'), branch(20)] } }), 'midday')!.stopHeadways).toEqual({ k: 15, g: 16, b: 15, u: 30 });
+    // A row drawn along its full line: its stops are the full line's, the mask follows its own, so trunk stops match by id.
+    const full = { ...row({ pieceReadings: { pieces: [trunk(16), branch(20, ['b', 'u'])] } }), stopOrder: ['x', 'k', 'g', 'b', 'u'], stretchStopPeriodValues: { midday: '12,15,16,15,30' } } as ShapeProperties;
+    expect(periodSectionProps(full, 'midday', ['k', 'g', 'b', 'u'])!.stopHeadways).toEqual({ x: 12, k: 16, g: 16, b: 20, u: 20 });
+    // A branch before the trunk (an origin leg) and no mask at all.
+    expect(periodSectionProps(row({ trunkStopMask: ',,1*2', pieceReadings: { pieces: [trunk(16), branch(20, ['k', 'g'])] } }), 'midday')!.stopHeadways).toEqual({ k: 20, g: 20, b: 16, u: 16 });
+    expect(periodSectionProps(row({ trunkStopMask: undefined, pieceReadings: { pieces: [trunk(16), branch(20, ['b', 'u'])] } }), 'midday')!.stopHeadways).toEqual({ k: 15, g: 16, b: 20, u: 20 });
+  });
+
   it('reads the same run-length values the pipeline writes', () => {
     const p = periodSectionProps(line().features[0].properties as unknown as ShapeProperties, 'midday')!;
     expect(p.stopTiers).toEqual({ k: '60', g: '60', b: '30', u: '30' });

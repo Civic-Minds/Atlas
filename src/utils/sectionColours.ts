@@ -51,7 +51,7 @@ export { tierOfHeadway };
  * though the same buses serve them (CapMetro 801 weekday evening: the last 8 northbound stops read 15 against the route's 20;
  * METRO 26's first stops read two tiers slower). Map colours only: the stop card and published values keep their own.
  */
-export function periodSectionProps<P extends ShapeProperties>(p: P, period: PeriodKey): P | null {
+export function periodSectionProps<P extends ShapeProperties>(p: P, period: PeriodKey, ownStopOrder: readonly string[] | undefined = p.stopOrder): P | null {
   const stops = p.stopOrder ?? [];
   // (A row with a full line has had stopOrder replaced by fullStopOrder already: fullLineProps.)
   const values = decodeStopRuns(p.stretchStopPeriodValues?.[period]);
@@ -81,13 +81,30 @@ export function periodSectionProps<P extends ShapeProperties>(p: P, period: Peri
   // (routeCardDisplayHeadway, the number the route card shows); with none, each stop keeps its own value. BC Transit Nanaimo 40
   // toward Downtown, weekday PM peak: the card says every 15, and the first 17 stops no longer read 30 over a one-minute gap.
   const pieceValue = !piece ? null : piece.t !== 'limited' ? piece.v : routeCardDisplayHeadway(p, period);
+  // CIV-3255 (#1847, Ryan, 2026-11-28, "1": "Yes, each part is one colour, from its own figure"): a direction with more than one piece
+  // running in the period (a trunk and branches) colours each part as one: a trunk stop (trunkStopMask) as the trunk's reading, a stop
+  // of the row's own branch (the piece whose stops this row carries) as that branch's. A part with no reading in the period, or a stop
+  // in neither, keeps its own value. Spokane 20 weekday midday toward SFCC: Government Way read 15 and 16 stop by stop; it reads the
+  // trunk's 16. The mask follows the row's own stops (`ownStopOrder`), so a row drawn along its full line (fullLineProps) matches
+  // trunk stops by id, not by place in the line.
+  const multi = active.length > 1;
+  const trunkMask = multi ? decodeStopRuns(p.trunkStopMask) : [];
+  const trunkStops = new Set(multi ? (ownStopOrder ?? []).filter((_, i) => trunkMask[i] === 1) : []);
+  const trunk = multi ? active.find(pc => pc.kind === 'trunk') : undefined;
+  const ownBranch = multi ? active.find(pc => pc.kind === 'branch' && pc.stops?.length) : undefined;
+  const partValue = (stopId: string): number | null => {
+    if (!multi) return null;
+    const part = trunkStops.has(stopId) ? trunk : ownBranch?.stops?.includes(stopId) ? ownBranch : undefined;
+    const reading = part?.periods?.[period];
+    return reading && reading.t !== 'limited' ? reading.v : null;
+  };
   stops.forEach((stopId, i) => {
     const v = values[i];
     if (v == null) {
       if (period === 'overnight' && i > first && i < last && !dropOffOnly.has(stopId)) stopTiers[stopId] = 'infrequent';
       return;
     }
-    const shown = pieceValue ?? v;
+    const shown = pieceValue ?? partValue(stopId) ?? v;
     stopHeadways[stopId] = shown;
     stopTiers[stopId] = tierOfHeadway(shown)!;
   });
@@ -258,7 +275,7 @@ export function buildSectionColourFeatures(
       const isLine = feature.geometry.type === 'LineString' && raw.stopId == null;
       const full = isLine ? fullLineProps(raw) : null;
       const base = full ?? raw;
-      const p = period && isLine ? periodSectionProps(base, period) : base;
+      const p = period && isLine ? periodSectionProps(base, period, raw.stopOrder) : base;
       if (!p) continue;
       if (feature.geometry.type === 'Point' && p.stopId != null) {
         const [lon, lat] = feature.geometry.coordinates;

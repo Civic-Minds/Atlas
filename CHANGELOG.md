@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Live's status pill shows "Delayed" in orange, matching its dot**: the word alone was grey, so a late feed was easy to miss
 - **Atlas Studio says how often any route leaves a stop on the hosted version too**: it gave each route's own figure but said the combined one was only on the Mac
+- **On a route with branches, the shared stretch and each branch are one colour each on the map**: Spokane 20's shared stretch flipped between two colours stop by stop for the same buses
 - **Atlas Studio can say where a route's vehicles are right now, "the next car north passed Queens Quay 4 min ago"**: it said Atlas didn't look up vehicles, though the Live map shows every one
 - **The Live city list no longer repeats a city in an agency's name, "Halifax Transit · Halifax"**: it now reads "Halifax Transit", on the Live map and in Studio
 - **Studio Live's "no data" note lists the Live cities exactly as the Live map does**: it had its own "Live has:" list in a different style
