@@ -84,6 +84,21 @@ export async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | 
   }
 }
 
+/** agency_name values in a feed's agency.txt (only the configured agency_id's, when set), for the gate's name check (CIV-3282). */
+export async function peekAgencyNames(buf: Buffer, agencyId?: string | null): Promise<string[]> {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const entry = zip.file('agency.txt') ?? zip.file(
+      Object.keys(zip.files).find(f => f.endsWith('/agency.txt') && !zip.files[f].dir) ?? '',
+    );
+    if (!entry) return [];
+    const rows = parseCsv<Record<string, string>>(await entry.async('text'));
+    return [...new Set(rows.filter(row => !agencyId || row.agency_id === agencyId).map(row => row.agency_name?.trim()).filter((name): name is string => !!name))];
+  } catch {
+    return [];
+  }
+}
+
 // CIV-2976 D4: refresh's download is the one copy (downloadFeed.ts), with its larger limits (180 s / 128 MB, was 120 s / 64 MB).
 export { downloadFeedBuffer as downloadFeed } from './downloadFeed.js';
 
