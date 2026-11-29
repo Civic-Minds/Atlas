@@ -1,0 +1,47 @@
+name: Weekly watch for reported feed problems
+
+# CIV-3267: checks each agency feed problem Atlas has reported (shared/data/reported-problems.json) and comments on the
+# tracking issue (synced to Linear) the first week one reads fixed, and once if it breaks again. Read-only: it downloads
+# public feeds and posts only to that issue. No R2 keys, no data writes, no emails.
+
+on:
+  schedule:
+    # Mondays 16:00 UTC, after the 06:00 weekly refresh.
+    - cron: '0 16 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the checks and the comment; post nothing.'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: feed-problem-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run every check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then npx tsx scripts/feed-problem-watch.ts --dry-run; else npx tsx scripts/feed-problem-watch.ts; fi

@@ -86,7 +86,7 @@ export async function staticTripsFromZip(buf: Buffer): Promise<Map<string, Stati
   return out;
 }
 
-async function rtTrips(url: string, kind: 'positions' | 'trips'): Promise<RtTrip[]> {
+export async function rtTrips(url: string, kind: 'positions' | 'trips'): Promise<RtTrip[]> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const feed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(Buffer.from(await res.arrayBuffer()));
