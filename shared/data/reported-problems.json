@@ -14,6 +14,7 @@
     { "id": "leetran-expired", "title": "LeeTran feed expired", "linear": ["CIV-2115"], "check": { "type": "feed-end-date", "slug": "leetran" } },
     { "id": "rockford-expired", "title": "Rockford MTD feed expired (fall schedule)", "linear": ["CIV-1644"], "check": { "type": "feed-end-date", "slug": "rockford" } },
     { "id": "evansville-blocked", "title": "Evansville's feed URL refuses automated downloads (403)", "linear": ["CIV-2151"], "check": { "type": "url-zip", "slug": "evansville" } },
+    { "id": "siskiyou-route5-am-trip", "title": "Siskiyou Route 5's 2:42 PM trip is coded at 2:42 AM (#1986)", "linear": ["CIV-3279"], "check": { "type": "early-trips", "slug": "siskiyou", "route": "5", "before": "05:00:00" } },
     { "id": "lawa-flyaway-gone", "title": "LAWA FlyAway feed URL returns 404", "linear": ["CIV-1844"], "check": { "type": "url-zip", "url": "https://www.flylax.com/google_transit.ashx" } }
   ]
 }
