@@ -84,7 +84,7 @@ export const CREDIT_NOTE = 'Give this credit word for word at the end of the ans
  * where the credit says it, becomes the link; otherwise the whole line is the link. Never a bare address.
  */
 export function creditMarkdown(c: { label: string; href: string; linkText?: string | null }): string {
-  const esc = (s: string) => s.replace(/([[\]])/g, '\\$1');
+  const esc = (s: string) => s.replace(/([\\[\]])/g, '\\$1');
   if (c.linkText && c.label.includes(c.linkText)) {
     const i = c.label.indexOf(c.linkText);
     return `${esc(c.label.slice(0, i))}[${esc(c.linkText)}](${c.href})${esc(c.label.slice(i + c.linkText.length))}`;
