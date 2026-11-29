@@ -197,6 +197,9 @@ export function withoutRepeatedShortName(primary: string, secondary: string | un
   // "Route 01" on route 1 says nothing more than the number ("Line 2" on route 2 stays the name, as before).
   if (/^\d+$/.test(primary.trim()) && new RegExp(`^${DESIGNATOR_WORD}0+${escapeRe(primary.trim().replace(/^0+(?=\d)/, ''))}$`, 'i').test(secondary.trim())) return { primary };
   if (new RegExp(`${DESIGNATOR_WORD}${short}$`, 'i').test(secondary.trim())) return { primary: secondary.trim() };
+  // A name that ends with a word short name already holds it: "Viva Blue" on route "blue" (YRT, #1990) reads once. A number
+  // short name keeps the rules above.
+  if (!/^\d+$/.test(primary.trim()) && /\p{L}/u.test(primary) && new RegExp(`\\s${short}$`, 'iu').test(secondary.trim())) return { primary: secondary.trim() };
   // A one-letter code followed straight by a hyphen is part of the name ("G-Line"), not a separator.
   const sep = /^[A-Za-z]$/.test(primary.trim()) ? '(?:\\s+[-–—:./]?\\s*|[:./]\\s*)' : '\\s*[-–—:./]?\\s*';
   const prefix = secondary.trim().match(new RegExp(`^(?:${DESIGNATOR_WORD})?${short}(?![\\p{L}\\p{N}])${sep}(.*)$`, 'iu'));
