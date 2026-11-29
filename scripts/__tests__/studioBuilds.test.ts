@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { mdbUrl } from '../studio-builds';
+import { mdbUrl, passVehiclesFile } from '../studio-builds';
 
 const config = JSON.parse(readFileSync('config/studio-builds.json', 'utf8')) as { agencies: Record<string, Record<string, { feed: Record<string, string>; date?: string; anchor?: string }>> };
 
@@ -19,5 +21,23 @@ describe('Studio builds config (CIV-1974)', () => {
 
   it("reads a MobilityDatabase dataset from its public file", () => {
     expect(mdbUrl('mdb-2618-202606160002')).toBe('https://files.mobilitydatabase.org/mdb-2618/mdb-2618-202606160002/mdb-2618-202606160002.zip');
+  });
+});
+
+describe("Buses needed from the reprocess's own pass (CIV-3176)", () => {
+  const feed = { archive: '20270102-e0355092013a310b' };
+  const dir = mkdtempSync(join(tmpdir(), 'studio-pass-'));
+  writeFileSync(join(dir, 'guelph-vehicles.json'), '{}');
+
+  it("uses the pass's file when the run built one", () => {
+    expect(passVehiclesFile('guelph', { vehicles: { feed, anchor: '20261121' } }, dir)).toBe(join(dir, 'guelph-vehicles.json'));
+  });
+
+  it('falls back to the archived feed when the pass built none (refused, a Studio error, a resumed run)', () => {
+    expect(passVehiclesFile('kingston', { vehicles: { feed, anchor: '20261121' } }, dir)).toBeNull();
+  });
+
+  it('keeps a pinned build on its pinned feed', () => {
+    expect(passVehiclesFile('guelph', { vehicles: { feed, anchor: '20261121', pinned: true } }, dir)).toBeNull();
   });
 });

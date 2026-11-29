@@ -97,6 +97,11 @@ export interface AgencyProcessOverrides {
   force?: boolean;
   /** Read the feed at this reference date (YYYYMMDD) instead of picking one (tests, one-off tools). */
   referenceDate?: string;
+  /**
+   * CIV-3176: the main feed's service days as the map read them (processGtfsBuffer's onServiceDays), for Studio's
+   * buses-needed file built in the same pass. The main feed only: supplemental feeds never call it.
+   */
+  onServiceDays?: ProcessOptions['onServiceDays'];
   /** Keep the old reference-date picker (the new one, stage 4, reads the week from the anchor). */
   legacyReferenceDate?: boolean;
   /** The new picker's anchor (YYYYMMDD); serviceAnchor() of the run date when unset. History backfills pass the archived zip's own (CIV-1101 Part B). */
@@ -235,7 +240,7 @@ export async function processAgencyFeeds(
       ...(agency.nextServiceDatesSkipWeekendEvents ? { nextServiceDatesSkipWeekendEvents: true } : {}),
     } : options;
   // The main feed opts in by its configured URL, whichever source the zip came from (archive, mirror).
-  const primary = await processGtfsBuffer(primaryBuf, onProgress, withNextServiceDates(agency.feedUrl));
+  const primary = await processGtfsBuffer(primaryBuf, onProgress, { ...withNextServiceDates(agency.feedUrl), ...(overrides.onServiceDays ? { onServiceDays: overrides.onServiceDays } : {}) });
   const primaryCollection = JSON.parse(primary.geojson) as FeatureCollection;
   const features = primaryCollection.features;
   const featureSources: AgencyFeedResult['featureSources'] = [{ url: null, count: features.length }];

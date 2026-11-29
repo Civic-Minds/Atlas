@@ -14,9 +14,10 @@
  * run one at a time. Writes only to --out; nothing goes to R2. Exits 1 when any agency failed (the others are still written).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { studioVehiclesFileName } from '../shared/studioVehicles';
+import { STUDIO_VEHICLES_PASS_DIR } from '../pipeline/studioVehiclesFile';
 
 type FeedSource = { archive: string } | { mdb: string };
 type Side = { feed: FeedSource; date: string };
@@ -43,6 +44,16 @@ const out = resolve(opt('--out') ?? 'tmp/studio');
 const feedsDir = resolve(opt('--feeds') ?? join(process.env.RUNNER_TEMP ?? 'tmp', 'studio-feeds'));
 const only = opt('--only')?.split(',').filter(Boolean);
 const dryRun = args.includes('--dry-run');
+
+/**
+ * CIV-3176: the buses-needed file the reprocess built in the same pass as the map's files (same feed, same week), when
+ * this run has one and the build isn't pinned. Null otherwise (a resumed run, a refused agency, a Studio error in the
+ * pass), and the file is built from the archived feed as before.
+ */
+export function passVehiclesFile(slug: string, b: Pick<AgencyBuild, 'vehicles'>, passDir = resolve(STUDIO_VEHICLES_PASS_DIR)): string | null {
+  const file = join(passDir, studioVehiclesFileName(slug));
+  return !b.vehicles.pinned && existsSync(file) ? file : null;
+}
 
 const config = JSON.parse(readFileSync('config/studio-builds.json', 'utf8')) as { agencies: Record<string, AgencyBuild> };
 
@@ -79,11 +90,17 @@ async function main(): Promise<void> {
     if (slug.startsWith('_') || (only && !only.includes(slug))) continue;
     if (b.dryRunOnly && !dryRun) { console.log(`studio-builds: ${slug} skipped (dry run only)`); continue; }
     try {
-      const source = vehiclesSource(slug, b, agencyConfigOf(slug));
-      const vehicles = await fetchFeed(slug, source.feed);
-      // Without --anchor, vehicles-needed reads today's rider week, the one the current feed covers.
-      run('scripts/vehicles-needed.ts', [vehicles, '--slug', slug, ...(source.anchor ? ['--anchor', source.anchor] : []), '--json', join(out, studioVehiclesFileName(slug))]);
-      console.log(`studio-builds: ${slug} buses needed from ${feedName(source.feed)}${source.current ? ' (the map\'s current feed)' : ' (pinned)'}`);
+      const fromPass = passVehiclesFile(slug, b);
+      if (fromPass) {
+        copyFileSync(fromPass, join(out, studioVehiclesFileName(slug)));
+        console.log(`studio-builds: ${slug} buses needed from the reprocess's own pass (the map's feed and week)`);
+      } else {
+        const source = vehiclesSource(slug, b, agencyConfigOf(slug));
+        const vehicles = await fetchFeed(slug, source.feed);
+        // Without --anchor, vehicles-needed reads today's rider week, the one the current feed covers.
+        run('scripts/vehicles-needed.ts', [vehicles, '--slug', slug, ...(source.anchor ? ['--anchor', source.anchor] : []), '--json', join(out, studioVehiclesFileName(slug))]);
+        console.log(`studio-builds: ${slug} buses needed from ${feedName(source.feed)}${source.current ? ' (the map\'s current feed)' : ' (pinned)'}`);
+      }
       const before = await fetchFeed(slug, b.before.feed);
       const after = await fetchFeed(slug, b.after.feed);
       run('scripts/compare-feed-dates.ts', ['--slug', slug, '--before', `${before}@${b.before.date}`, '--after', `${after}@${b.after.date}`, '--json', join(out, `${slug}-before-after.json`)]);
