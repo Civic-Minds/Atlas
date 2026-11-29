@@ -12,6 +12,12 @@ describe('coverage grid workflow (CIV-3293)', () => {
     expect(uploads.length).toBeGreaterThan(0);
     for (const u of uploads) expect(u.match(/retention-days:\s*(\d+)/)?.[1]).toBe('1');
   });
+  it('installs packages in every job that runs the study (it loads rule files through tsx)', () => {
+    const jobs = code.split(/\n  (?=[a-z-]+:\n)/).slice(1);
+    const running = jobs.filter(j => /node \$STUDY|cd \$STUDY/.test(j));
+    expect(running.length).toBeGreaterThanOrEqual(3);
+    for (const j of running) expect([j.split(':')[0], /npm ci/.test(j)]).toEqual([j.split(':')[0], true]);
+  });
   it('writes no figures to the public run page and never commits', () => {
     expect(code).not.toMatch(/GITHUB_STEP_SUMMARY/);
     expect(code).not.toMatch(/git (commit|push)|contents: write/);
