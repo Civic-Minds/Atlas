@@ -15,8 +15,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-4548/latest.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-4548/latest.zip",
   "lastFeedCheckAt": "20261129",

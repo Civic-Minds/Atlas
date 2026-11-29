@@ -15,7 +15,6 @@
   ],
   "feedUrl": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/11982/google_transit.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": true,
   "excludeRouteShortNames": [
     "DR 1 SAT",
     "DR 2 SAT",
@@ -489,7 +488,6 @@
       }
     }
   ],
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/11982/google_transit.zip",
   "lastFeedCheckAt": "20261129",
