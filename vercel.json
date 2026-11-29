@@ -106,16 +106,6 @@
       "permanent": true
     },
     {
-      "source": "/area/hartford",
-      "destination": "/agency/cttransit",
-      "permanent": true
-    },
-    {
-      "source": "/area/hartford/",
-      "destination": "/agency/cttransit",
-      "permanent": true
-    },
-    {
       "source": "/area/indianapolis",
       "destination": "/agency/indygo",
       "permanent": true
@@ -123,16 +113,6 @@
     {
       "source": "/area/indianapolis/",
       "destination": "/agency/indygo",
-      "permanent": true
-    },
-    {
-      "source": "/area/kansas-city",
-      "destination": "/agency/kcata",
-      "permanent": true
-    },
-    {
-      "source": "/area/kansas-city/",
-      "destination": "/agency/kcata",
       "permanent": true
     },
     {
@@ -186,16 +166,6 @@
       "permanent": true
     },
     {
-      "source": "/area/oklahoma-city",
-      "destination": "/agency/embark",
-      "permanent": true
-    },
-    {
-      "source": "/area/oklahoma-city/",
-      "destination": "/agency/embark",
-      "permanent": true
-    },
-    {
       "source": "/area/phoenix",
       "destination": "/agency/valleymetro",
       "permanent": true
@@ -203,16 +173,6 @@
     {
       "source": "/area/phoenix/",
       "destination": "/agency/valleymetro",
-      "permanent": true
-    },
-    {
-      "source": "/area/richmond",
-      "destination": "/agency/grtc",
-      "permanent": true
-    },
-    {
-      "source": "/area/richmond/",
-      "destination": "/agency/grtc",
       "permanent": true
     },
     {
