@@ -13,7 +13,7 @@
     38.9852,
     -119.8953
   ],
-  "feedUrl": "http://data.trilliumtransit.com/gtfs/tahoe-ca-us/tahoe-ca-us.zip",
+  "feedUrl": "https://tahoe.syncromatics.com/gtfs",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-897/latest.zip",
   "timezone": "America/Los_Angeles",
   "hiddenInProduction": true,
