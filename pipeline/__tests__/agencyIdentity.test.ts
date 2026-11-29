@@ -173,3 +173,23 @@ describe('feedNameMismatch: run-together and camel-case names (CIV-3282 audit)',
     expect(feedNameMismatch(configNames(config), [feedName])).toBeNull();
   });
 });
+
+describe('wrong-place reads route line ends too (CIV-3282 follow-up)', () => {
+  it('passes a network whose stops index covers one corridor but whose lines reach the center (Ontario Northland)', () => {
+    // Stops index: Toronto to North Bay only. Lines: also North Bay to Timmins and Cochrane to Moosonee.
+    const stops: LatLon[] = [[43.645, -79.38], [46.31, -79.46]];
+    const line = (from: LatLon, to: LatLon, id: string) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[from[1], from[0]], [to[1], to[0]]] }, properties: { routeId: id, day: 'Weekday' } });
+    const geojson = JSON.stringify({ atlasSchemaVersion: 2, features: [
+      line([43.645, -79.38], [46.31, -79.46], '101'),
+      line([46.31, -79.46], [48.47, -81.33], '301'),
+      line([49.06, -81.02], [51.27, -80.64], '95'),
+    ] });
+    const stopsJson = JSON.stringify(Object.fromEntries(stops.map(([lat, lon], i) => [`s${i}`, { name: `Stop ${i}`, lat, lon }])));
+    const next = summarizeArtifact(geojson, stopsJson, 'ontario-northland');
+    const center: LatLon = [47.326, -81.0102];
+    expect(wrongPlace(center, homeCheck(center, stops))).not.toBeNull();
+    expect(wrongPlace(center, homeCheck(center, next.placePoints ?? []))).toBeNull();
+    const flags = evaluateAgency({ slug: 'ontario-northland', live: null, next, allowMissingLive: true, home: { center } }, [], TODAY);
+    expect(names(flags).filter(n => n.includes('wrong-place'))).toEqual([]);
+  });
+});
