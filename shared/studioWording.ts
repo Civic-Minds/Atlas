@@ -1,14 +1,13 @@
 /**
  * Atlas Studio's words, in one place (CIV-1801), as Live's are in liveWording.ts: the map page (STUDIO_MAP_TEXT), the
- * schedule changes (STUDIO_CHANGES_TEXT) and the buses needed (STUDIO_VEHICLES_TEXT). Every string is Ryan's
+ * schedule changes (STUDIO_CHANGES_TEXT) and Fleet's network view. Every string is Ryan's
  * word-for-word OK or waiting on it; the CIV-1774 style guard keeps labels out of the components.
  */
 import { noDataText } from './noDataText';
-import { joinList, plural } from './overflowText';
+import { plural } from './overflowText';
 import { countText } from './numberText';
 import { PERIOD_IN_SENTENCE } from './periodWords';
 import type { PeriodKey } from './rules/periods';
-import { devPlaceholder } from './devPlaceholder';
 import { PAGE_NAMES } from './pageNames';
 import { vehiclesWord } from './modeVehicles';
 import { agencyInSentence } from './agencyArticle';
@@ -98,13 +97,7 @@ export const STUDIO_REDESIGN_TEXT = {
   allChanges: 'All changes',
 } as const;
 
-/** "Trains Needed", "Buses Needed" (the page's name), "Vehicles Needed" when modes mix (CIV-2002: Ryan, "This is a train line so why does it say buses"). */
-export function vehiclesNeededTitle(modes: readonly number[] | undefined): string {
-  const word = vehiclesWord(modes);
-  return word === 'buses' ? PAGE_NAMES.studioVehicles : `${word.replace(/\b\p{Ll}/gu, c => c.toUpperCase())} Needed`;
-}
-
-/** Fleet's network view heading in sentence case: "Vehicles needed" (CIV-3056: Ryan, 2026-11-26, picked 1 on #1745). The route view keeps `vehiclesNeededTitle`. */
+/** Fleet's network view heading in sentence case: "Vehicles needed" (CIV-3056: Ryan, 2026-11-26, picked 1 on #1745). */
 export const fleetNetworkTitle = (modes: readonly number[] | undefined) => `${vehiclesWord(modes).replace(/^\p{Ll}/u, c => c.toUpperCase())} needed`;
 
 /**
@@ -118,19 +111,5 @@ export const fleetNetworkText = (modes: readonly number[] | undefined) => {
   return { asScheduled: 'As scheduled', inServiceNow: 'In service now', notOnTrip: 'Not on a trip', count: word.charAt(0).toUpperCase() + word.slice(1) };
 };
 
-/** A time of day with no service: "No trains at this time of day." (CIV-2002: by mode, as the rest of Fleet). */
-export const noServiceText = (modes: readonly number[] | undefined) => `No ${vehiclesWord(modes)} at this time of day.`;
-
-export const STUDIO_VEHICLES_TEXT = {
-  routes: ROUTES,
-  needed: 'Needed',
-  running: 'running time, all directions and branches',
-  layover: 'layover',
-} as const;
-
 /** A route's two end stops, "Downtown – Cambrai" (the Route row of the open route's table). Ryan's OK as is (CIV-1834, 2026-11-21: "1"). */
 export const routeEndsText = (ends: readonly [string, string]) => `${ends[0]} – ${ends[1]}`;
-/** Why the figures cover more than the open route: "12, 31, 601 and 602 share buses. These numbers cover all 4." Ryan's pick (CIV-1834, 2026-11-21: "1"), exact. */
-export const groupSharesText = (routes: readonly string[], modes?: readonly number[]) => `${joinList([...routes])} share ${vehiclesWord(modes)}. These numbers cover all ${routes.length}.`;
-/** The buses section's title with the newer schedule's date: "Buses Needed · Sep 17" ("Trains Needed" on a train line, CIV-2002). */
-export const vehiclesTitleText = (date: string, modes?: readonly number[]) => devPlaceholder(`${vehiclesNeededTitle(modes)} · ${date}`);
