@@ -20,7 +20,7 @@
   "lastFeedExpiry": "20281230",
   "lastFeedVersion": "1",
   "lastRefreshedAt": "2026-11-02",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261129",
   "pmtilesPending": true,
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
@@ -46,7 +46,7 @@
       "resumesOn": null
     },
     "checkedAt": "2026-11-02",
-    "scoredAt": "2026-11-23"
+    "scoredAt": "2026-11-29"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -54,5 +54,7 @@
   "feedRefreshRetryCount": 0,
   "lastPeekedExpiry": "20281230",
   "lastServiceWeek": "f3360d5a653237b7",
-  "feedObtainedAt": "20231016"
+  "feedObtainedAt": "20231016",
+  "lastTimetableKey": "6ec45678425d2b0c",
+  "timetableChangedAt": "20231016"
 }

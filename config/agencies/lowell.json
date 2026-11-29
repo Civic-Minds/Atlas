@@ -17,5 +17,15 @@
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-444/latest.zip",
   "timezone": "America/New_York",
   "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
+  "lastFeedSourceKind": "configured",
+  "lastFeedSourceUrl": "http://data.trilliumtransit.com/gtfs/lowell-ma-us/lowell-ma-us.zip",
+  "lastFeedCheckAt": "20261129",
+  "expiredFeedCheckCount": 1,
+  "expiredFeedCheckSince": "20260622",
+  "expiredFeedCheckExpiry": "20261114",
+  "feedRefreshStatus": "stale",
+  "feedRefreshError": "all available feeds expired (latest 20261114)",
+  "feedRefreshErrorAt": "20261129",
+  "feedRefreshRetryCount": 1
 }
