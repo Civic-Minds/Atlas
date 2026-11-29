@@ -20,11 +20,44 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
   "lastFeedCheckAt": "20261129",
-  "expiredFeedCheckCount": 1,
+  "expiredFeedCheckCount": 2,
   "expiredFeedCheckSince": "20260622",
   "expiredFeedCheckExpiry": "20220821",
-  "feedRefreshStatus": "stale",
-  "feedRefreshError": "all available feeds expired (latest 20220821)",
-  "feedRefreshErrorAt": "20261129",
-  "feedRefreshRetryCount": 1
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "feedQuality": {
+    "status": "degraded",
+    "score": 55,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed.",
+      "The schedule dates in this feed have passed."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 7,
+      "feedExpiry": "20220821",
+      "routeCount": 7,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20220821-610eee790e21609e",
+  "lastFeedContentKey": "a78d56cd6f16f39d",
+  "lastFeedExpiry": "20220821",
+  "lastPeekedExpiry": "20220821",
+  "lastFeedStart": "20210712",
+  "lastFeedVersion": null,
+  "lastRefreshedAt": "2026-11-29",
+  "lastServiceWeek": "b7ddabb348e59b42",
+  "feedObtainedAt": "20261128",
+  "lastTimetableKey": "25a36ace8ebcd9c9",
+  "timetableChangedAt": "20261128"
 }

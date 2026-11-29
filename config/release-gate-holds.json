@@ -417,6 +417,36 @@
       "message": "output would drop sharply against live data (stops 1220 -> 947, stopPoints 1224 -> 951, routes 18 -> 14) (pass --allow-drop after review)",
       "outcome": "let-through",
       "outcomeOn": "2026-11-28"
+    },
+    {
+      "slug": "appalcart",
+      "check": "expired",
+      "firstHeld": "2026-11-29",
+      "lastHeld": "2026-11-29",
+      "runs": 1,
+      "message": "service ended 20220821, before today (20261128)",
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-29"
+    },
+    {
+      "slug": "gatra",
+      "check": "expired",
+      "firstHeld": "2026-11-29",
+      "lastHeld": "2026-11-29",
+      "runs": 1,
+      "message": "service ended 20250420, before today (20261128)",
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-29"
+    },
+    {
+      "slug": "lowell",
+      "check": "expired",
+      "firstHeld": "2026-11-29",
+      "lastHeld": "2026-11-29",
+      "runs": 1,
+      "message": "service ended 20261114, before today (20261128)",
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-29"
     }
   ]
 }

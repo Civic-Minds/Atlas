@@ -21,11 +21,43 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://data.trilliumtransit.com/gtfs/gatra-ma-us/gatra-ma-us.zip",
   "lastFeedCheckAt": "20261129",
-  "expiredFeedCheckCount": 1,
+  "expiredFeedCheckCount": 2,
   "expiredFeedCheckSince": "20260622",
   "expiredFeedCheckExpiry": "20250420",
-  "feedRefreshStatus": "stale",
-  "feedRefreshError": "all available feeds expired (latest 20250420)",
-  "feedRefreshErrorAt": "20261129",
-  "feedRefreshRetryCount": 1
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "feedQuality": {
+    "status": "degraded",
+    "score": 65,
+    "reasons": [
+      "The schedule dates in this feed have passed."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 0,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 89,
+      "feedExpiry": "20250420",
+      "routeCount": 25,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20250420-53d771f85fe54316",
+  "lastFeedContentKey": "1b152273ebb92058",
+  "lastFeedExpiry": "20250420",
+  "lastPeekedExpiry": "20250420",
+  "lastFeedStart": "20250321",
+  "lastFeedVersion": null,
+  "lastRefreshedAt": "2026-11-29",
+  "lastServiceWeek": "47b1e8946544f605",
+  "feedObtainedAt": "20261128",
+  "lastTimetableKey": "41d2c24aa4b4938c",
+  "timetableChangedAt": "20261128"
 }
