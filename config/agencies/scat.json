@@ -16,9 +16,9 @@
   "feedUrl": "https://breezerider.tripsparkhost.com/gtfs/Static/google_transit.zip",
   "hiddenInProduction": false,
   "region": "Florida",
-  "lastFeedExpiry": null,
-  "lastFeedVersion": null,
-  "lastRefreshedAt": "2026-08-10",
+  "lastFeedExpiry": "20261204",
+  "lastFeedVersion": "2026 Spring V1 and 77 78 R04",
+  "lastRefreshedAt": "2026-11-29",
   "cities": [
     "Sarasota, Florida",
     "North Port, Florida",
@@ -31,5 +31,37 @@
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://breezerider.tripsparkhost.com/gtfs/Static/google_transit.zip",
-  "refusedFeedSha256": "b1b2198949af81b890955875f1580007d9f4bb67d1dd81bf69d9ddf76c12f3e2"
+  "feedQuality": {
+    "status": "review",
+    "score": 90,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 78,
+      "feedExpiry": "20261204",
+      "routeCount": 15,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20261204-c041f7055b887900",
+  "lastFeedContentKey": "cc10f6a969b7f9d0",
+  "lastPeekedExpiry": "20261204",
+  "lastFeedStart": "20261019",
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "lastServiceWeek": "61ed7e47dedfca90",
+  "feedObtainedAt": "20261129",
+  "lastTimetableKey": "5d455b5473eef467",
+  "timetableChangedAt": "20261129"
 }
