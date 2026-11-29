@@ -47,8 +47,6 @@ export const PAGE_NAMES = {
   studioSchedules: 'Schedules',
   /** CIV-1871: the local agency status table (StudioCoveragePage). Renamed from Coverage to Status on Strategy's naming call (2026-11-21; Agencies is the public footer page). */
   studioCoverage: 'Status',
-  /** CIV-3254: the AI assistant feature page, Strategy's name ("Atlas Studio for AI assistants", the roadmap's), in title case. Proposed, waiting on Ryan's OK. */
-  aiAssistant: 'Atlas Studio for AI Assistants',
 } as const;
 
 /** The footer's link-column headings (CIV-1699, Ryan: For Planners gets its own "Product" column, Studio joins it later). */

@@ -17,10 +17,9 @@ import { DATA_SOURCE_TITLE, MAP_LINK, READ_HOW_ATLAS_WORKS, dataSourceText } fro
  * the map beside them (CIV-1206 D). `picture` is the path without its ending (ThemedPicture). `boldIntro` sets the line
  * in the bold lead style instead of grey (For Researchers, Ryan's CIV-1793 Q10 pick).
  */
-/** `picture` left out: the hero is the text alone, across the page (CIV-3254: no placeholder picture). */
-export function PageHero({ title, intro, picture, actions, boldIntro = false }: { title: ReactNode; intro: ReactNode; picture?: string; actions?: ReactNode; boldIntro?: boolean }) {
+export function PageHero({ title, intro, picture, actions, boldIntro = false }: { title: ReactNode; intro: ReactNode; picture: string; actions?: ReactNode; boldIntro?: boolean }) {
   return (
-    <section className={`grid gap-12 border-b border-[var(--border-primary)] pb-20 pt-16 sm:pt-24 ${picture ? 'lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14' : ''}`}>
+    <section className="grid gap-12 border-b border-[var(--border-primary)] pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14">
       <div>
         <PageTitle level="hero">{title}</PageTitle>
         <p className={`mt-8 max-w-2xl text-lg leading-8 ${boldIntro ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{intro}</p>
@@ -29,7 +28,7 @@ export function PageHero({ title, intro, picture, actions, boldIntro = false }: 
           {actions}
         </div>
       </div>
-      {picture && <ThemedPicture base={picture} ext="webp" className="block aspect-[10/9] w-full rounded-2xl border sm:aspect-[16/9] lg:aspect-[10/9] border-[var(--border-primary)] object-cover" />}
+      <ThemedPicture base={picture} ext="webp" className="block aspect-[10/9] w-full rounded-2xl border sm:aspect-[16/9] lg:aspect-[10/9] border-[var(--border-primary)] object-cover" />
     </section>
   );
 }
