@@ -443,9 +443,10 @@
       "check": "drop",
       "firstHeld": "2026-11-29",
       "lastHeld": "2026-11-29",
-      "runs": 1,
+      "runs": 2,
       "message": "output would drop sharply against live data (routes 72 -> 44) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-11-29"
     },
     {
       "slug": "lowell",
