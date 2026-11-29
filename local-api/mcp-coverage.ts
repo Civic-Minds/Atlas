@@ -15,8 +15,12 @@ import { PRODUCT_FOCUS } from '../shared/rules/focus.js';
 import { MCP_COVERAGE_PREFIX } from '../shared/coverageRows.js';
 import type { LiveCoverage } from '../shared/liveCoverage.js';
 
-/** This file's folder, inside the checkout whatever the process's working folder. */
-const HERE = dirname(fileURLToPath(import.meta.url));
+/**
+ * This file's folder, inside the checkout whatever the process's working folder. Read when git runs, not when the module
+ * loads: the atlas-live-read Worker bundles this file (liveFiles -> privateBucket) and has no file URL, so a module-scope
+ * fileURLToPath(import.meta.url) failed its deploy (wrangler 10021).
+ */
+const here = (): string => dirname(fileURLToPath(import.meta.url));
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -33,7 +37,7 @@ export const MCP_COVERAGE_ENV_KEYS = ['R2_ACCOUNT_ID', 'R2_LIVE_READ_ACCESS_KEY_
  * ~/Desktop) still finds the checkout and its read-only keys, instead of answering as if Atlas had no Live or Studio files.
  */
 export function mainCheckoutRoot(): string | null {
-  try { return dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', cwd: HERE, stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { return null; }
+  try { return dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', cwd: here(), stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { return null; }
 }
 
 export function mainCheckoutEnv(): Partial<Record<(typeof MCP_COVERAGE_ENV_KEYS)[number], string>> {
