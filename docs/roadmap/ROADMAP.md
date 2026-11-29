@@ -24,7 +24,7 @@ The planner toolkit, local only for now (DECISIONS.md, 2026-11-15).
 
 Both depend on a licence decision for Atlas's data (Ryan, 2026-11-17).
 - **Open data**: publish route, stop, map and freshness data that other transit tools can build on, with a licence to match.
-- **Atlas Studio for AI assistants, public**: lets any AI assistant query Atlas frequency data. A private version already runs on Ryan's Mac as part of Atlas Studio (CIV-1650).
+- **Atlas Studio for AI assistants, public**: lets any AI assistant query Atlas frequency data. A private version is already hosted as part of Atlas Studio (since 2026-11-25, #1804; first built on Ryan's Mac, CIV-1650).
 
 ---
 
