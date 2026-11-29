@@ -32,8 +32,8 @@
  *                        likely a placeholder; the recorded expiry is capped
  *   yellow added         no live artifact to compare with (new to the release),
  *                        or the live one predates route schema v2; no diff is taken
- *   red    wrong-place   the agency's configured center is outside the area the new stops cover and more than
- *                        HOME_MAX_KM from every stop: another agency's feed under this slug (#1982, CIV-3282)
+ *   red    wrong-place   the agency's configured center is outside the area the new stops and route line ends
+ *                        cover and more than HOME_MAX_KM from every one: another agency's feed under this slug (#1982, CIV-3282)
  *   yellow wrong-place   the same, but the live data already sits there (a wrong center, or a mix-up already
  *                        live, listed by audit-agency-identity), so this run changes nothing
  *   yellow name-mismatch the feed's agency_name shares no word with any of the config's names (refresh only)
@@ -169,8 +169,12 @@ export interface ArtifactSummary {
   dayFeatures?: Record<string, number>;
   /** Mean of the route line endpoints, [lon, lat], or null with no lines. */
   centroid: [number, number] | null;
-  /** Stop points [lat, lon] from the stops index, for the wrong-place check (CIV-3282). Optional: older summaries skip it. */
-  stopPoints?: LatLon[];
+  /**
+   * Where the agency runs, [lat, lon], for the wrong-place check (CIV-3282): the stops index plus every route line's two
+   * ends. The stops index holds only stops some line lists in stopOrder, so on its own it can cover one corridor of a
+   * network (Ontario Northland: 8 of 220 stops). Optional: older summaries skip the check.
+   */
+  placePoints?: LatLon[];
 }
 
 export interface ServiceWindow {
@@ -242,6 +246,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   let lonSum = 0;
   let latSum = 0;
   let points = 0;
+  const placePoints: LatLon[] = stopsJsonPoints(stopsJson);
   for (const feature of features) {
     const p = feature.properties ?? {};
     if (p.routeId == null) continue;
@@ -251,7 +256,10 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     const ends = lineEndpoints(feature.geometry);
     if (ends) {
       signatures.add(`${routeId}|${roundCoord(ends[0])}|${roundCoord(ends[1])}`);
-      for (const pt of ends) { lonSum += Number(pt[0]); latSum += Number(pt[1]); points++; }
+      for (const pt of ends) {
+        lonSum += Number(pt[0]); latSum += Number(pt[1]); points++;
+        placePoints.push([Number(pt[1]), Number(pt[0])]);
+      }
     }
     const headway = Number(p.headway);
     const hasHeadway = p.headway != null && Number.isFinite(headway) && headway > 0;
@@ -288,7 +296,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     filterHeadways,
     dayFeatures,
     centroid: points ? [lonSum / points, latSum / points] : null,
-    stopPoints: stopsJsonPoints(stopsJson),
+    placePoints,
   };
 }
 
@@ -662,10 +670,10 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
   // CIV-3282: another agency's routes under this slug. Red only when this run moves it there; live data already
   // in the same place is a config problem the audit lists, and holding it would stop every release.
   const center = configCenter(input.home?.center);
-  if (center && next.counts.routes > 0 && next.stopPoints?.length) {
-    const message = wrongPlace(center, homeCheck(center, next.stopPoints));
+  if (center && next.counts.routes > 0 && next.placePoints?.length) {
+    const message = wrongPlace(center, homeCheck(center, next.placePoints));
     if (message) {
-      const liveToo = !!input.live?.stopPoints?.length && !!wrongPlace(center, homeCheck(center, input.live.stopPoints));
+      const liveToo = !!input.live?.placePoints?.length && !!wrongPlace(center, homeCheck(center, input.live.placePoints));
       flags.push(liveToo
         ? flag(slug, 'wrong-place', 'yellow', `${message}; the live data is the same, so this does not block`)
         : flag(slug, 'wrong-place', 'red', message));

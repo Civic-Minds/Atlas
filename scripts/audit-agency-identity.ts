@@ -1,7 +1,9 @@
 #!/usr/bin/env npx tsx
 /**
  * CIV-3282 / #1983: read-only check that every agency config points at that agency's feed. Lists:
- *   - wrong place: the config's center is more than HOME_MAX_KM from every stop in the live release's stops file
+ *   - wrong place: the config's center is outside, and more than HOME_MAX_KM from, the live stops and route line ends.
+ *     The small stops file is read first; only agencies it flags have their route file read, since the stops file can
+ *     cover one corridor of a network (Ontario Northland: 8 of 220 stops).
  *   - shared feeds: configs that read one feed URL and take the same thing out of it
  *   - name mismatches (--names): the feed's agency.txt agency_name shares no word with the config's names. Reads only
  *     agency.txt from each feed URL with HTTP range requests; a server without range support is listed as unchecked.
@@ -14,7 +16,7 @@ import { dirname, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { R2_PUBLIC_URL } from '../shared/config.js';
 import { parseCsv } from '../pipeline/parseGtfs.js';
-import { liveBaselinePrefixes, publicBucketGetter } from '../pipeline/releaseDiff.js';
+import { liveBaselinePrefixes, publicBucketGetter, summarizeArtifact } from '../pipeline/releaseDiff.js';
 import {
   configCenter,
   configNames,
@@ -133,11 +135,18 @@ const rows = await mapWithConcurrency(configs, 8, async (config): Promise<Row> =
   const hidden = !!config.hiddenInProduction || !!config.staged;
   const center = configCenter(config.center);
   let stopsJson: string | null = null;
+  let prefixUsed: string | null = null;
   for (const prefix of prefixes) {
     stopsJson = await get(`${prefix}/${config.slug}-stops.json`).catch(() => null);
-    if (stopsJson) break;
+    if (stopsJson) { prefixUsed = prefix; break; }
   }
-  const home = center ? homeCheck(center, stopsJsonPoints(stopsJson)) : null;
+  let home = center ? homeCheck(center, stopsJsonPoints(stopsJson)) : null;
+  if (center && prefixUsed && wrongPlace(center, home)) {
+    // Same points as the release gate: stops plus every route line's ends.
+    const geojson = await get(`${prefixUsed}/${config.slug}.json`).catch(() => null);
+    const placePoints = geojson ? summarizeArtifact(geojson, stopsJson, config.slug).placePoints : null;
+    if (placePoints?.length) home = homeCheck(center, placePoints);
+  }
   const row: Row = { slug: config.slug, hidden, nearestKm: home?.nearestKm ?? null, insideExtent: home?.insideExtent ?? false, wrongPlace: wrongPlace(center, home) };
   if (checkNames) {
     if (typeof config.feedUrl !== 'string' || config.feedApiKeyEnvVar || /\{[A-Z_]+\}/.test(config.feedUrl)) {
@@ -168,10 +177,10 @@ const near = rows.filter(row => row.nearestKm != null && !row.wrongPlace && row.
 
 const tag = (row: Row) => (row.hidden ? ' (hidden)' : '');
 console.log(`Agency identity audit: ${rows.length} configs, live data from ${prefixes.join(' then ')}`);
-console.log(`\nWrong place (center outside the stops' extent and more than ${HOME_MAX_KM} km from every stop): ${misplaced.length}`);
+console.log(`\nWrong place (center outside, and more than ${HOME_MAX_KM} km from, the stops and route line ends): ${misplaced.length}`);
 for (const row of misplaced) console.log(`  ${row.slug}${tag(row)}: ${Math.round(row.nearestKm!)} km`);
 console.log(`\nPassing, but more than ${HOME_MAX_KM / 2} km from the nearest stop: ${near.length}`);
-for (const row of near) console.log(`  ${row.slug}${tag(row)}: ${row.nearestKm!.toFixed(1)} km${row.insideExtent ? ', inside the stops\' extent' : ''}`);
+for (const row of near) console.log(`  ${row.slug}${tag(row)}: ${row.nearestKm!.toFixed(1)} km${row.insideExtent ? ', inside the stops\' and lines\' extent' : ''}`);
 console.log(`\nShared feeds (one URL, same pick, 2+ slugs): ${shared.length}`);
 for (const group of shared) console.log(`  ${group.slugs.join(', ')}: ${group.feedUrl}`);
 if (checkNames) {
