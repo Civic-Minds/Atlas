@@ -174,10 +174,6 @@ export function modesFor(vehicles: StudioVehiclesFile, route: string | null): nu
   return [...new Set(groups.flatMap(g => g.modes ?? []))].sort((x, y) => x - y);
 }
 
-/** The group of routes that share buses with this route, at the time of day. */
-export function groupFor(vehicles: StudioVehiclesFile, route: string, period: PeriodKey): StudioVehicleGroup | null {
-  return vehicles.periods[period]?.find(g => g.routes.includes(route)) ?? null;
-}
 
 /**
  * The whole agency's buses at the time of day (CIV-1922): the groups' own figures added up (groups share no routes, so

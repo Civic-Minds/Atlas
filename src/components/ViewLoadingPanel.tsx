@@ -25,11 +25,6 @@ export default function ViewLoadingPanel({ what }: { what: string }) {
   );
 }
 
-/** The same loading line inside an open card, where only one section is still loading (CIV-2003: Fleet's vehicles). */
-export function CardLoadingLine({ what }: { what: string }) {
-  return <PanelEmpty kind="loading" inline>{loadingText(what)}</PanelEmpty>;
-}
-
 /**
  * A map page's loading fallback (CIV-3216, Ryan: "we have the loading pill design from the main app don't we? So why
  * wouldn't we use that"): no card; the map shows the words in its own loading pill until the page arrives.

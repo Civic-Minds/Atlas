@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio Fleet shows only the whole network; clicking a route no longer opens a one-route view**: that view's dated heading and unexplained "As scheduled" row weren't useful
 - **The map's stop card shows the schedule only; live buses at a stop are in the Live app**: its "Live at this stop" box went in unannounced and is gone
 - **Studio's Fleet "not on a trip" and "at garages" counts sit right-aligned in the number column beside "In service now"**: the numbers stood first in the label column, off the column the other figures use
 - **Atlas Studio answers how often a route runs for routes the feed names without a number (TransLink's Expo Line, all of Clemson's)**: the hosted version said it had "no route data" for them, though it answered trip times on the same routes

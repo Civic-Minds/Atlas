@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STUDIO_DEFAULT_AGENCY, parseStudioPath, studioAgenciesFromFiles, studioAgencyFrom, studioLegacyLocation, studioPageFor, studioPageFrom, studioPath } from '../../shared/studioAgencies';
 import { INTERNAL_NAV_LABEL, SITE_NAV_LABEL } from '../content/noticeCopy';
-import type { StudioVehicleGroup } from '../../shared/studioVehicles';
 
 const flags = vi.hoisted(() => ({ studio: true }));
 vi.mock('../../shared/config', async (importOriginal) => {
@@ -14,9 +13,6 @@ vi.mock('../../shared/config', async (importOriginal) => {
 });
 
 const { default: SiteHeader } = await import('../components/SiteHeader');
-const { StudioGroupFigures } = await import('../apps/studio/StudioGroupFigures');
-const { vehiclesNeededTitle } = await import('../../shared/studioWording');
-const { groupFor } = await import('../apps/studio/fleetModel');
 
 describe('Studio link in the header (CIV-1694)', () => {
   it('shows with the flag on and opens /studio', () => {
@@ -40,81 +36,6 @@ describe('Studio link in the header (CIV-1694)', () => {
     render(<SiteHeader />);
     expect(screen.queryByRole('link', { name: 'Studio' })).toBeNull();
     flags.studio = true;
-  });
-});
-
-const GROUPS: StudioVehicleGroup[] = [
-  { routes: ['701', '702', '801', '802'], scheduled: 7, implied: 8, runningMin: 112, layoverMin: 29, atTarget: { 10: 15, 15: 10, 20: 8, 30: 5 } },
-  { routes: ['11', '13'], scheduled: 2, implied: 2, runningMin: 113, layoverMin: null, atTarget: { 10: 12, 15: 8, 20: 6, 30: 4 } },
-];
-
-const cells = (label: string) => [...screen.getByRole('rowheader', { name: label }).closest('tr')!.querySelectorAll('th, td')].map(c => c.textContent);
-
-describe('Studio buses-needed panel (CIV-1693, a sidebar panel since CIV-1731)', () => {
-  it('gives the picked route\'s group: its routes, buses needed at each frequency with now marked, then running time and layover (CIV-1827)', () => {
-    render(<StudioGroupFigures group={GROUPS[0]} />);
-    expect(screen.getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Frequency', 'Needed']);
-    // CIV-2002: one number for the schedule, the 8 its own frequency needs (not the 7 on the road), placed by it.
-    expect(screen.getAllByRole('rowheader').map(c => c.textContent)).toEqual(['every 10 min', 'every 15 min', 'every 20 min', 'As scheduled', 'every 30 min', 'every 60 min']);
-    const now = screen.getByRole('rowheader', { name: 'As scheduled' }).closest('tr')!;
-    expect(now.getAttribute('aria-current')).toBe('true');
-    expect(now.querySelector('td')!.textContent).toBe('8');
-    expect(cells('every 15 min')).toEqual(['every 15 min', '10']);
-    expect(cells('every 60 min')).toEqual(['every 60 min', '—']);
-    expect(screen.getByText(/running time/).closest('p')!.textContent).toBe('112 min running time, all directions and branches · 29 min layover');
-    expect(screen.queryByText('Midday')).toBeNull();
-  });
-
-  it('marks the schedule row with one number, never a second line (CIV-2002)', () => {
-    render(<StudioGroupFigures group={GROUPS[1]} />);
-    expect(screen.getByRole('rowheader', { name: 'As scheduled' }).closest('tr')!.getAttribute('aria-current')).toBe('true');
-    expect(screen.queryByText(/Needed \d/)).toBeNull();
-    expect(screen.getByText(/running time/).closest('p')!.textContent).toBe('113 min running time, all directions and branches · — layover');
-  });
-
-  it('never shows rail’s internal 5 or 8, even from an older file that has them', () => {
-    const old = { ...GROUPS[1], targets: [5, 8, 10, 15, 30, 60], atTarget: { 5: 20, 8: 13, 10: 12 } } as StudioVehicleGroup;
-    render(<StudioGroupFigures group={old} />);
-    expect(screen.queryByRole('rowheader', { name: 'every 5 min' })).toBeNull();
-    expect(screen.queryByRole('rowheader', { name: 'every 8 min' })).toBeNull();
-    expect(cells('every 10 min')).toEqual(['every 10 min', '12']);
-    expect(cells('every 20 min')).toEqual(['every 20 min', '—']);
-  });
-
-  it('says why other routes count where they share the open route’s buses, and offers no split choice (CIV-1827)', () => {
-    render(<StudioGroupFigures group={{ ...GROUPS[0], modes: [3], atTargetEven: { 10: 17 } }} />);
-    expect(screen.getByText('701, 702, 801 and 802 share buses. These numbers cover all 4.')).toBeTruthy();
-    expect(screen.queryByRole('group')).toBeNull();
-    expect(cells('every 10 min')).toEqual(['every 10 min', '15']);
-  });
-
-  it('names the vehicles by mode: trains on a train line, vehicles when modes mix or a file has none (CIV-2002)', () => {
-    expect([[1], [3], [0], [100], [0, 3], undefined].map(m => vehiclesNeededTitle(m))).toEqual(['Trains Needed', 'Buses Needed', 'Streetcars Needed', 'Trains Needed', 'Vehicles Needed', 'Vehicles Needed']);
-    render(<StudioGroupFigures group={{ ...GROUPS[0], modes: [1] }} />);
-    expect(screen.getByText(/share trains/)).toBeTruthy();
-  });
-
-  it('shows the network table with only the schedule and Live, never "If every route ran" (CIV-2002, CIV-2198)', () => {
-    render(<StudioGroupFigures group={{ ...GROUPS[0], routes: [], modes: [0, 3] }} showRunning={false} network inService={7} />);
-    expect(screen.getAllByRole('columnheader').map(h => h.textContent)).toEqual(['', 'Vehicles']);
-    expect(screen.getAllByRole('rowheader').map(h => h.textContent)).toEqual(['As scheduled', 'In service now']);
-    expect(screen.queryByText(/every route ran|every \d+ min/)).toBeNull();
-    expect(cells('As scheduled')).toEqual(['As scheduled', String(GROUPS[0].implied)]);
-    expect(screen.queryByText(/Needed \d/)).toBeNull();
-  });
-
-  it('says so when a time of day has no service, in the mode\'s word (CIV-2002)', () => {
-    const { unmount } = render(<StudioGroupFigures group={null} modes={[1]} />);
-    expect(screen.getByText('No trains at this time of day.')).toBeTruthy();
-    unmount();
-    render(<StudioGroupFigures group={null} modes={[3]} />);
-    expect(screen.getByText('No buses at this time of day.')).toBeTruthy();
-  });
-
-  it('finds the group a route shares buses in', () => {
-    const file = { slug: 'kingston', feed: 'f.zip', referenceDate: '20260917', periods: { midday: GROUPS } };
-    expect(groupFor(file, '801', 'midday')!.routes).toEqual(['701', '702', '801', '802']);
-    expect(groupFor(file, '801', 'evening')).toBeNull();
   });
 });
 
