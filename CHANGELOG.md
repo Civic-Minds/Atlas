@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio Live shows each running route's destinations and live gaps for cities with live buses only (YRT, Halifax, Edmonton, Muni, Burlington)**: the city's panel showed only a count of buses in service
 - **Live's cloud reader can be updated again**: a change for the Mac's Studio assistant stopped it from starting in the cloud, so its last update stayed live
 - **TTC Live figures count a streetcar more than 30 seconds early as early**: the TTC has counted any early departure as early since 2025, and Atlas still allowed a minute, so its on-time share read higher than the TTC's own
 - **Live's status pill shows "Delayed" in orange, matching its dot**: the word alone was grey, so a late feed was easy to miss
