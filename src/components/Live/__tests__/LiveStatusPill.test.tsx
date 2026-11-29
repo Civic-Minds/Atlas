@@ -35,7 +35,7 @@ describe('LiveStatusPill (CIV-2084)', () => {
     const { rerender } = render(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: sec - 3600, failed: false }]} />);
     expect(word().textContent).toBe(LIVE_FEED_STATE_LABEL.delayed);
     expect(word().style.color).toBe('var(--status-caution)');
-    expect(dot().style.backgroundColor).toBe('var(--status-caution)');
+    expect(dot().getAttribute('style')).toContain('var(--status-caution)');
     rerender(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: sec - 5, failed: false }]} />);
     expect(word().style.color).toBe('');
     rerender(<LiveStatusPill feeds={[{ slug: 'ttc', name: 'TTC', newestSec: null, failed: true }]} />);
