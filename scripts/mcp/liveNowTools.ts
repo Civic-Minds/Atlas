@@ -15,7 +15,7 @@ import { bunchedText, cutoffsFrom, gappedText } from '../../shared/liveCutoffs';
 import { NOW_RECENT_MIN, NOW_WINDOW_MIN, gapKind, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
 import { isLiveEligibleSlug } from '../../shared/livePollingConfig';
 import { readLiveStop, readLiveVehicles } from './liveStopData';
-import { vehicleCardName } from '../../src/components/Live/vehicleCardModel';
+import { vehicleCardName } from '../../src/apps/live/components/vehicleCardModel';
 import { GENERIC_VEHICLE } from '../../src/utils/format';
 import { AT_STOP_LABEL, NEXT_STOP_LABEL } from '../../shared/liveWording';
 import { LIVE_STALE_SEC, STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS, STOP_NOW_MAX_SIDES } from '../../shared/rules/live';

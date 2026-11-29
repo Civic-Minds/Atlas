@@ -5,7 +5,7 @@ import { DAY_TYPES } from '../../shared/dayTypes';
 import type { DashboardBand } from '../../shared/liveDashboard';
 import type { NightServiceFrequency } from '../../shared/nightService';
 import { parseFrequentServiceDays, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import type { MapMeasure } from '../components/Live/routeMapModel';
+import type { MapMeasure } from '../apps/live/components/routeMapModel';
 import { currentAgencyKey } from './formerSlugs';
 import { AREA_PARAM } from '../../shared/areaIndex';
 import { AGENCY_CARD_PARAM } from '../../shared/rules/paths';

@@ -1,12 +1,12 @@
 import Card from '../../components/ui/Card';
 import SplitBar from '../../components/charts/SplitBar';
-import { PanelSection, usePanelSections } from '../../components/Live/panelSections';
+import { PanelSection, usePanelSections } from '../live/components/panelSections';
 import { STUDIO_GLANCE as G, onTimeWindowWords } from '../../../shared/liveWording';
 import { percentText } from '../../../shared/numberText';
 import type { AgencySummary } from '../../../shared/liveAgency';
 import { weekForBand, type DashboardBand } from '../../../shared/liveDashboard';
 import { agencyWeekScope } from '../../utils/liveAgencyKpi';
-import { FIGURE_SCOPE_HEAD } from '../../components/Live/FiguresCard';
+import { FIGURE_SCOPE_HEAD } from '../live/components/FiguresCard';
 
 /**
  * CIV-1878: Studio Live's opening lines, from the Live data (Ryan's pick, the mockup's words): this week's departures split

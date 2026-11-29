@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useLiveAgency, type LiveAgencyState } from '../../../LiveAgencyPage';
+import { useLiveAgency, type LiveAgencyState } from '../../live/LiveAgencyPage';
 import { LIVE_AGENCY_COUNT, LIVE_AGENCY_SLUGS } from '../../../../shared/livePollingConfig';
 
 /** The agency's recorded routes, as its answer gives them (none until it arrives). */

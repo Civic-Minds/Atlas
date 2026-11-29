@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import PeriodBand, { bandLabelFits } from '../components/charts/PeriodBand';
 import HourSpark from '../components/charts/HourSpark';
-import { LATE_SHARE_LIMITS, lateShareColor } from '../components/Live/lateShare';
+import { LATE_SHARE_LIMITS, lateShareColor } from '../apps/live/components/lateShare';
 import { liveChartHours, periodBandsFor } from '../utils/sparklinePeriods';
 
 describe('lateShareColor', () => {

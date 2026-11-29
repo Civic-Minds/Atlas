@@ -1,11 +1,11 @@
 import { FALLBACK_GREY, MAP_HALO } from '../../../../shared/rules/colours';
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { FloatingMapCard, type MapCardAt } from '../../Live/MapCard';
+import { FloatingMapCard, type MapCardAt } from '../../../apps/live/components/MapCard';
 import { pageMapHitPriority, topMapHit } from './mapHitTargets';
 import { stopDotPaint } from './stopStyle';
 import { SELECTED_ROUTE_GLOW_WIDTH_PX, SELECTED_ROUTE_HALO_WIDTH_PX, SELECTED_ROUTE_WIDTH_PX, focusedRouteLineWidth } from './routeStyle';
-import { MAP_STEP_LIMITS, mapStep, type MapMeasure, type RouteMapModel } from '../../Live/routeMapModel';
+import { MAP_STEP_LIMITS, mapStep, type MapMeasure, type RouteMapModel } from '../../../apps/live/components/routeMapModel';
 import { frameRoute, routeFramePadding } from './routeFraming';
 import { FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { usePageMapOverlay, type PageMapOverlay } from '../../../context/PageMapOverlay';

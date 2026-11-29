@@ -14,8 +14,8 @@ import { mergeUrlSearchParams } from '../syncUrlParams';
 import { parseHistoryView, encodeHistoryView } from '../historyViewUrl';
 import { DAY_TYPES } from '../../../shared/dayTypes';
 import { PERIOD_KEYS } from '../../../shared/config';
-import { PERIOD_BANDS_ONLY } from '../../components/Live/sections/figures';
-import { MEASURES } from '../../components/Live/routeMapModel';
+import { PERIOD_BANDS_ONLY } from '../../apps/live/components/sections/figures';
+import { MEASURES } from '../../apps/live/components/routeMapModel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Table = Record<string, UrlParam<any>>;

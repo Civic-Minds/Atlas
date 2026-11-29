@@ -33,9 +33,9 @@ import { stripUtmAfterLoad } from './utils/stripUtm';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, CHANGELOG_PATH, DOCS_PATH, LIVE_PATH, PLANNERS_PATH, PRIVACY_PATH, REGION_PATH_PREFIX, RESEARCHERS_PATH, TERMS_PATH } from '../shared/pagePaths';
 
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
-const LiveRoutePage = React.lazy(() => import('./LiveRoutePage'));
-const LiveAgencyPage = React.lazy(() => import('./LiveAgencyPage'));
-const LiveToolPage = React.lazy(() => import('./LiveToolPage'));
+const LiveRoutePage = React.lazy(() => import('./apps/live/LiveRoutePage'));
+const LiveAgencyPage = React.lazy(() => import('./apps/live/LiveAgencyPage'));
+const LiveToolPage = React.lazy(() => import('./apps/live/LiveToolPage'));
 const ResearchPage = React.lazy(() => import('./apps/ResearchPage'));
 const FreeChildFaresPage = React.lazy(() => import('./apps/FreeChildFaresPage'));
 const FrequentServiceStoryPage = React.lazy(() => import('./apps/FrequentServiceStoryPage'));

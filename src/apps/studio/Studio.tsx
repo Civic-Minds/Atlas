@@ -4,7 +4,7 @@ import StudioChips from './StudioChips';
 import { StudioSettingsProvider, type StudioGeneralSettings } from './StudioSettings';
 import { useLocation, useNavigate } from 'react-router';
 import { Bus, GitCompare } from 'lucide-react';
-import { LiveIcon } from '../../components/Live/LiveIcon';
+import { LiveIcon } from '../live/components/LiveIcon';
 import type { Agency } from '../../App';
 import ModeTab from '../../components/ModeTab';
 import { ModeTabsProvider } from '../../components/ModeTabLabel';
@@ -19,7 +19,7 @@ import { LIVE_STUDIO_AGENCIES_URL, liveStudioMenu, liveStudioVehiclesOnly, type 
 import { STUDIO_PAGE_NAMES } from '../../../shared/studioWording';
 import Fleet from './Fleet';
 import Live from './Live';
-import { useLiveAgency } from '../../LiveAgencyPage';
+import { useLiveAgency } from '../live/LiveAgencyPage';
 import StudioNoData from './StudioNoData';
 import { type StudioMenu } from './StudioChips';
 import { STUDIO_NO_SEARCH, StudioSearchProvider, type StudioSearchState } from './StudioSearch';

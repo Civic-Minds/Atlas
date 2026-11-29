@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { stopCardGroups } from '../components/Live/stopCardModel';
+import { stopCardGroups } from '../apps/live/components/stopCardModel';
 import { lateKeyLimit } from '../../shared/liveWording';
-import type { RouteStripStop } from '../components/Live/routeStripModel';
+import type { RouteStripStop } from '../apps/live/components/routeStripModel';
 
 // CIV-3220: the late limit's words come from one place (shared/liveWording.ts: LATE_LIMIT_TEXT, lateLimitText,
 // lateKeyLimit), so an agency that publishes its own limit (the TTC, more than 5 min) shows it everywhere. The stop

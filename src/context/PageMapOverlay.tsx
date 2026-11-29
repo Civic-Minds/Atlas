@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { MapMeasure, RouteMapModel } from '../components/Live/routeMapModel';
-import type { HeatPoint } from '../components/Live/delayHeatModel';
+import type { MapMeasure, RouteMapModel } from '../apps/live/components/routeMapModel';
+import type { HeatPoint } from '../apps/live/components/delayHeatModel';
 
 /**
  * A page drawn on the shared map (CIV-1828), as History draws through HistoryMapOverlay: Studio's pages hand the map

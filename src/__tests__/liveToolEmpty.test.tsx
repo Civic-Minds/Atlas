@@ -10,7 +10,7 @@ vi.mock('../../shared/config', async importOriginal => {
 // The map needs a browser with WebGL; this test is about the page around it.
 vi.mock('../components/MapApp/MapAppMap', () => ({ default: () => null }));
 
-import LiveToolPage from '../LiveToolPage';
+import LiveToolPage from '../apps/live/LiveToolPage';
 
 describe('Live map without figures (CIV-1413 C)', () => {
   beforeEach(() => {

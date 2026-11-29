@@ -6,7 +6,7 @@ vi.mock('../../../context/PageMapOverlay', () => ({ usePageMapOverlay: () => ({ 
 vi.mock('../../../context/StudioMapFrame', () => ({ useStudioMapFrame: () => ({ frameKey: 'k', framedMemory: { current: null } }) }));
 
 const { default: StudioNoData } = await import('../StudioNoData');
-const { liveCityPlaces } = await import('../../../components/Live/LiveCityList');
+const { liveCityPlaces } = await import('../../live/components/LiveCityList');
 const { studioPageHasText } = await import('../../../../shared/studioWording');
 
 // CIV-3188 (Ryan: "Why does it say 'Live has' if the other screens dont have text like that"): Studio Live's no-data note
@@ -20,7 +20,7 @@ describe('Studio Live no-data note (CIV-3188)', () => {
 
   it('imports the shared list rather than copying it, and Studio passes it on Live', () => {
     const note = readFileSync('src/apps/studio/StudioNoData.tsx', 'utf8');
-    expect(note).toContain("from '../../components/Live/LiveCityList'");
+    expect(note).toContain("from '../live/components/LiveCityList'");
     expect(readFileSync('src/apps/studio/Studio.tsx', 'utf8')).toMatch(/liveCities=\{v\.page === 'live'/);
   });
 });

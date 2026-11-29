@@ -10,10 +10,10 @@ import { countOf } from '../../../shared/overflowText';
 import { ON_DEMAND_PILL_LABEL } from '../../utils/onDemandPill';
 import { TRIP_TIME_LABEL as MAP_TRIP_TIME_LABEL } from '../../components/Interval/TripTimeStrip';
 import { NETWORK_RUN_TIME_LABEL } from '../../utils/liveAgencyKpi';
-import { MEASURES } from '../../components/Live/routeMapModel';
-import { delayText } from '../../components/Live/routeStripModel';
-import { patternLabel } from '../../components/Live/sections/runTimeRows';
-import { schedText } from '../../components/Live/LiveRoutePerformance';
+import { MEASURES } from '../../apps/live/components/routeMapModel';
+import { delayText } from '../../apps/live/components/routeStripModel';
+import { patternLabel } from '../../apps/live/components/sections/runTimeRows';
+import { schedText } from '../../apps/live/components/LiveRoutePerformance';
 
 const plain = (s: string) => s.replace(/[  ⁠]/g, ' ').replace(/⁠/g, '');
 

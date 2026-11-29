@@ -183,7 +183,7 @@ const RULES: Rule[] = [
   // CIV-1596, CIV-1601: Live's measure and section names, and its words used in more than one place, are written once, in shared/liveWording.ts.
   { name: 'a Live measure or section name typed by hand (use its constant in shared/liveWording.ts)', doc: 'TEXT.md',
     pattern: /(["'`])(Late|Extra wait|Bunching|Delivered|Service delivered|Trip time|Typical delay|Typical deviation|Lateness|Usually adds|Time lost|Stops most often late|This week vs\. last|Where bunching forms|Along the route|Trips where it grows|Stretch that adds the most|By time of day|Late departures by hour|Where delays start|Bunching forms|How this is measured|On time|Not measured|not measured|Delay not measured|Fewer location reports|Open Live|View on Live map|Both directions|Direction|Time of day|Also measured in this stretch|High|Low|Short turn|Too close together|Too far apart|Too close or too far apart|Close to the cutoff|Agency figures)\1/,
-    slip: '<Section title="Stops most often late">', only: /(^|\/)[Ll]ive[^/]*$|\/Live\//, allowed: ['shared/liveWording.ts'] },
+    slip: '<Section title="Stops most often late">', only: /(^|\/)[Ll]ive[^/]*$|\/apps\/live\//, allowed: ['shared/liveWording.ts'] },
   // CIV-2924 (Ryan, 2026-11-27, "Lateness"; supersedes his 2026-11-25 "Schedule adherence" and CIV-1602's "Delays start"): the
   // timetable measure is "Lateness", so the old "Delays start" / "Delay starts" and "Schedule adherence" never come back; and the
   // Live map's name "Live" (never "Live vehicles" or "Live transit", Ryan 2026-11-17). Both written once in shared/liveWording.ts.
@@ -209,7 +209,7 @@ const RULES: Rule[] = [
     pattern: /text-3xl sm:text-4xl font-black tracking-tight|mt-5 text-base leading-8 text-\[var\(--text-muted\)\]|rounded-\[2rem\] border border-\[var\(--border-primary\)\] bg-\[var\(--bg-panel\)\]/,
     slip: '<section className="rounded-[2rem] border border-[var(--border-primary)] bg-[var(--bg-panel)] p-6 sm:p-10">', allowed: ['src/pages/pageStyles.ts'] },
   // Commit 697af467: Live pages offer no CSV downloads.
-  { name: 'a CSV download in Live code', doc: 'VISUAL.md', pattern: /\bCSV\b|\.csv\b|text\/csv/i, slip: "'Download CSV'", only: /(^|\/)[Ll]ive[^/]*$|\/Live\// },
+  { name: 'a CSV download in Live code', doc: 'VISUAL.md', pattern: /\bCSV\b|\.csv\b|text\/csv/i, slip: "'Download CSV'", only: /(^|\/)[Ll]ive[^/]*$|\/apps\/live\// },
 ];
 
 // Files with a known slip not fixed yet, by rule: new wording waiting on Ryan's word-for-word OK, or old code waiting
@@ -247,7 +247,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/components/FrequentServiceStoryMap.tsx': ['count on all day', 'every 10 or 15 minutes'],
   'src/data/frequentServiceStory.ts': ['10-minute peak, 12-minute off-peak', 'Every 15 minutes or better during weekday daytime hours'],
   // A round figure reads better as "about 1 km"; TriMet's own rule for its Sandy zone.
-  'src/components/Live/sections/MethodSection.tsx': ['(about 1 km)'],
+  'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
   'shared/onDemand/onDemandServiceAreas.ts': ['within 3 miles of Sandy'],
   // Live's notices, word for word (CIV-1045; item 40, Ryan 2026-11-17: "Live doesn’t cover TTC 512.").
   'src/content/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.'],
@@ -308,7 +308,7 @@ describe('UI code follows the style guide (docs/style/TEXT.md, docs/style/VISUAL
     const card = RULES.find(r => r.name.startsWith('a card built by hand'))!;
     expect(breaks(card, "export const TILE = `min-w-0 rounded-2xl p-4 ${SURFACE}`;")).toBe(true);
     const csv = RULES.find(r => r.name === 'a CSV download in Live code')!.only!;
-    expect(['src/components/Live/RouteStrip.tsx', 'src/LiveToolPage.tsx', 'src/apps/Interval.tsx'].map(f => csv.test(f))).toEqual([true, true, false]);
+    expect(['src/apps/live/components/RouteStrip.tsx', 'src/apps/live/LiveToolPage.tsx', 'src/apps/Interval.tsx'].map(f => csv.test(f))).toEqual([true, true, false]);
   });
 });
 

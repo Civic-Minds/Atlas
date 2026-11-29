@@ -88,20 +88,20 @@ const ALLOWED: Record<string, string[]> = {
   // MapPillGroup copies PillGroup (2026-11-17); Studio's frame rebuild replaces it with PillGroup. Remove this line then.
   'components/MapApp/PillMenu.tsx': ['hand-rolled pill group'],
   // Live copies listed in CIV-1117, waiting for Ryan's call on the visible change each move makes.
-  'components/Live/LiveRoutePerformance.tsx': ['hand-rolled grey note'],
+  'apps/live/components/LiveRoutePerformance.tsx': ['hand-rolled grey note'],
   // Live sidebars never scroll, so LiveVehicles keeps its own height (CIV-1117 LV2, dropped).
-  'apps/LiveVehicles.tsx': ['route label written by hand', 'hand-rolled grey note', 'hand-rolled sidebar card top or height'],
+  'apps/live/LiveVehicles.tsx': ['route label written by hand', 'hand-rolled grey note', 'hand-rolled sidebar card top or height'],
   // Live's own "← TTC" (CIV-1446: Ryan kept the Live map's look), one component for the Live map and the route pages.
-  'components/Live/LiveBackLink.tsx': ['hand-written back arrow'],
+  'apps/live/components/LiveBackLink.tsx': ['hand-written back arrow'],
   'components/Interval/panels/LiveStopArrivals.tsx': ['hand-rolled grey note', 'hand-rolled chip'],
   // SectionTitle always renders an h2; these item headings wait for its level prop (CIV-1117 LV10).
   'AboutPage.tsx': ['hand-rolled item heading'],
-  'LiveDashboardView.tsx': ['hand-rolled item heading'],
-  'components/Live/sections/BuildupSection.tsx': ['hand-rolled item heading'],
-  'components/Live/sections/BunchingSection.tsx': ['hand-rolled item heading'],
-  'components/Live/sections/ExtraWaitSection.tsx': ['hand-rolled item heading'],
-  'components/Live/sections/LateByHourSection.tsx': ['hand-rolled item heading'],
-  'components/Live/sections/RunTimeSection.tsx': ['hand-rolled item heading'],
+  'apps/live/LiveDashboardView.tsx': ['hand-rolled item heading'],
+  'apps/live/components/sections/BuildupSection.tsx': ['hand-rolled item heading'],
+  'apps/live/components/sections/BunchingSection.tsx': ['hand-rolled item heading'],
+  'apps/live/components/sections/ExtraWaitSection.tsx': ['hand-rolled item heading'],
+  'apps/live/components/sections/LateByHourSection.tsx': ['hand-rolled item heading'],
+  'apps/live/components/sections/RunTimeSection.tsx': ['hand-rolled item heading'],
 };
 
 describe('shared UI components', () => {

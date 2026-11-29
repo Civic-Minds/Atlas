@@ -169,7 +169,7 @@ describe('livePerformance', () => {
 
   it('the Live card runs each branch row with rowSubset, so the fix stays wired in (#1895, CIV-3174)', async () => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync(new URL('../../components/Live/LiveRoutePerformance.tsx', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../../apps/live/components/LiveRoutePerformance.tsx', import.meta.url), 'utf8');
     expect(src).toMatch(/liveGaps\([^;]*rowSubset: true[^;]*\)/);
   });
 

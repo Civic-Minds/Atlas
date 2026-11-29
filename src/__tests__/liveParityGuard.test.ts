@@ -27,8 +27,8 @@ const RIGHT_NOW_FILES = [
   'shared/liveNow.ts',
   'scripts/mcp/liveNowTools.ts',
   'local-api/live-recent.ts',
-  'src/components/Live/LiveRoutePerformance.tsx',
-  'src/apps/LiveVehicles.tsx',
+  'src/apps/live/components/LiveRoutePerformance.tsx',
+  'src/apps/live/LiveVehicles.tsx',
   'src/apps/studio/RouteRightNow.tsx',
 ] as const;
 
@@ -44,7 +44,7 @@ const KNOWN: Record<string, string[]> = {
   'shared/liveNow.ts': ['SAME_VEHICLE_SEC'],
   // The gap strip's rows (a layout count) and how far apart two reports may be to place a passing between them.
   'shared/liveCore.ts': ['STRIP_ROWS', 'MAX_BRACKET_SEC'],
-  'src/apps/LiveVehicles.tsx': ['MIN_LIVE_ZOOM'],
+  'src/apps/live/LiveVehicles.tsx': ['MIN_LIVE_ZOOM'],
   // How long the local server reuses a route's recorded half hour (a cache, not a figure).
   'local-api/live-recent.ts': ['CACHE_MS'],
 };
@@ -56,7 +56,7 @@ function handTyped(text: string): string[] {
 describe('Live right now: one way of reading a route (CIV-3177)', () => {
   it('Studio reads a route right now through the map card\'s own pieces, not a copy', () => {
     const studio = read('src/apps/studio/RouteRightNow.tsx');
-    const map = read('src/apps/LiveVehicles.tsx');
+    const map = read('src/apps/live/LiveVehicles.tsx');
     for (const piece of ['LiveRoutePerformance', 'resolveLiveVehicles', 'useLiveFeeds', 'useLiveTripDirections', 'mergeIntoCardRows', 'groupVehiclesByDirection', 'directionSummary']) {
       expect(studio, `Studio's route panel should use ${piece}`).toContain(piece);
       expect(map, `main Live should use ${piece}`).toContain(piece);
@@ -68,7 +68,7 @@ describe('Live right now: one way of reading a route (CIV-3177)', () => {
     expect(read('src/utils/livePerformance.ts')).toMatch(/^export \* from '\.\.\/\.\.\/shared\/liveCore';$/m);
     expect(read('src/utils/livePerformance.ts')).not.toMatch(/function /);
     const callers = RIGHT_NOW_FILES.filter(f => f !== 'shared/liveCore.ts' && /\bliveGaps\(/.test(read(f)));
-    expect(callers).toEqual(['src/components/Live/LiveRoutePerformance.tsx']);
+    expect(callers).toEqual(['src/apps/live/components/LiveRoutePerformance.tsx']);
   });
 
   it("route_now reads each direction's vehicles and gaps from the core, from the same recordings as the card", () => {
@@ -129,8 +129,8 @@ describe('Live rows: gaps over the vehicles each row counts (#1958)', () => {
   it('the map and Studio hand the card their rows\' vehicles, and the card measures each row over them', () => {
     // TTC 504's analysis has one pattern per direction, so the pattern grouping put no vehicle on any row and rows with
     // 8 vehicles showed only the schedule. A row's gaps must come from the same vehicles as its count.
-    for (const f of ['src/apps/LiveVehicles.tsx', 'src/apps/studio/RouteRightNow.tsx']) expect(read(f), f).toMatch(/rowVehicles=\{/);
-    const card = read('src/components/Live/LiveRoutePerformance.tsx');
+    for (const f of ['src/apps/live/LiveVehicles.tsx', 'src/apps/studio/RouteRightNow.tsx']) expect(read(f), f).toMatch(/rowVehicles=\{/);
+    const card = read('src/apps/live/components/LiveRoutePerformance.tsx');
     expect(card).toMatch(/rowVehicles!?\.get\(/);
     expect(card).toContain('rowVehicles={rowVehicles}');
     // Each destination row is measured along its own shape (the card's rows carry it), not only the direction's line.
@@ -143,13 +143,13 @@ describe('Live map and Studio: one model (CIV-3173 part 2)', () => {
   it('reports row gaps under the route card\'s own direction, which the shared stretch is looked up by', () => {
     // TTC 504's analysis numbers westbound 0 and the card numbers eastbound 0, so each direction's shared-stretch figure
     // sat on the other direction's row, on the map and in Studio.
-    const card = read('src/components/Live/LiveRoutePerformance.tsx');
+    const card = read('src/apps/live/components/LiveRoutePerformance.tsx');
     expect(card).toContain('onDestinationGaps(cardDirId ?? directionId, gaps)');
     expect(read('src/utils/liveScheduledHeadway.ts')).toMatch(/cardDirId: group\.dirId/g);
   });
   it('the map pairs trip directions from vehicles placed by shape alone, as Studio does', () => {
     // Fed its own resolved vehicles, a wrong pairing held itself in place on the map only.
-    expect(read('src/apps/LiveVehicles.tsx')).toMatch(/useLiveTripDirections\(pairingSlug, selectedGroup\?\.routeShortName \?\? null, guessedSelected\)/);
+    expect(read('src/apps/live/LiveVehicles.tsx')).toMatch(/useLiveTripDirections\(pairingSlug, selectedGroup\?\.routeShortName \?\? null, guessedSelected\)/);
     expect(read('src/apps/studio/RouteRightNow.tsx')).toMatch(/useLiveTripDirections\(slug, routeShortName, guessed, true\)/);
   });
 });

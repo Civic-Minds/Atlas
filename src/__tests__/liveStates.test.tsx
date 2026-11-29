@@ -5,7 +5,7 @@ import { BrowserRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../apps/Interval', () => ({ default: () => <div data-testid="map" /> }));
-vi.mock('../apps/LiveVehicles', () => ({ default: () => null }));
+vi.mock('../apps/live/LiveVehicles', () => ({ default: () => null }));
 vi.mock('../apps/History', () => ({ default: () => null }));
 vi.mock('../apps/NightService', () => ({ default: () => null }));
 vi.mock('../components/InfoPanel', () => ({ default: () => null }));
@@ -38,7 +38,7 @@ describe('Live states have words, not silence', () => {
   });
 
   it('no Live screen says "isn\'t available" or "not available" without a reason', () => {
-    const roots = ['src/apps/LiveVehicles.tsx', 'src/components/Live'];
+    const roots = ['src/apps/live/LiveVehicles.tsx', 'src/apps/live/components'];
     const files: string[] = [];
     for (const r of roots) {
       if (r.endsWith('.tsx')) files.push(r);

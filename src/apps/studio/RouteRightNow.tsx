@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import LiveRoutePerformance from '../../components/Live/LiveRoutePerformance';
+import LiveRoutePerformance from '../live/components/LiveRoutePerformance';
 import { RouteCardRows } from '../../components/Interval/panels/RouteCardHeadway';
 import { CardDirectionRow, CardHelpNotice, SidebarCardList, type CardReportButtonHandle } from '../../components/Interval/cardUi';
 import { useAgencies } from '../../hooks/useAgencies';
@@ -14,7 +14,7 @@ import { groupVehiclesByDirection, rowlessGroupShown, mergeIntoCardRows, routeDi
 import { streetJoin } from '../../utils/stopLabel';
 import { formatBranchLabel, vehicleModeWord } from '../../utils/format';
 import { effectiveMode, type EffectiveModeInput } from '../../../shared/modes';
-import { directionSummary } from '../LiveVehicles';
+import { directionSummary } from '../live/LiveVehicles';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import type { LiveVehicle } from '../../context/LiveVehiclesMapOverlay';
 
