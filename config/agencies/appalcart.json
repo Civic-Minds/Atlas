@@ -16,5 +16,15 @@
   "feedUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
   "timezone": "America/New_York",
   "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
+  "lastFeedSourceKind": "configured",
+  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
+  "lastFeedCheckAt": "20261129",
+  "expiredFeedCheckCount": 1,
+  "expiredFeedCheckSince": "20260622",
+  "expiredFeedCheckExpiry": "20220821",
+  "feedRefreshStatus": "stale",
+  "feedRefreshError": "all available feeds expired (latest 20220821)",
+  "feedRefreshErrorAt": "20261129",
+  "feedRefreshRetryCount": 1
 }

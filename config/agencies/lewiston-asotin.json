@@ -106,5 +106,47 @@
       }
     }
   ],
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
+  "lastFeedSourceKind": "configured",
+  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-2298/latest.zip",
+  "lastFeedCheckAt": "20261129",
+  "expiredFeedCheckCount": 0,
+  "expiredFeedCheckSince": null,
+  "expiredFeedCheckExpiry": "20270501",
+  "feedQuality": {
+    "status": "review",
+    "score": 90,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 19,
+      "feedExpiry": "20270501",
+      "routeCount": 8,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20270501-32718f0db864c64b",
+  "lastFeedContentKey": "e595c1b3bbe67ffa",
+  "lastFeedExpiry": "20270501",
+  "lastPeekedExpiry": "20270501",
+  "lastFeedStart": "20261008",
+  "lastFeedVersion": "UTC: 08-Oct-2026 17:12",
+  "lastRefreshedAt": "2026-11-29",
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "lastServiceWeek": "3bd43495da447a8e",
+  "feedObtainedAt": "20261128",
+  "lastTimetableKey": "695881756f55d71c",
+  "timetableChangedAt": "20261128"
 }
