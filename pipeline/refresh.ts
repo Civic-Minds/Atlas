@@ -37,7 +37,7 @@ import { extractNightServiceRoutes, mergeNightServiceIndex, type NightServiceInd
 import type { HeadwayByPeriod } from '../shared/config.js';
 import { loadFareOverrides, manualBaseFareFor } from './fareOverrides.js';
 import { configFromIndexEntry } from '../shared/agencyRegistryName.js';
-import { downloadFeed, feedSetSha256, peekFeedInfo, pickFeedSource, timetableContentKey, zipContentKey } from './feedPeek.js';
+import { downloadFeed, feedSetSha256, peekAgencyNames, peekFeedInfo, pickFeedSource, timetableContentKey, zipContentKey } from './feedPeek.js';
 import { runWithConcurrency, todayUtcYmd } from './utils.js';
 import {
   clearOverrideUserFacingOnFeedChange,
@@ -48,6 +48,7 @@ import {
   upstreamFeedChanged,
 } from './overrideAudit.js';
 import { logGateRun } from './gateHoldLog.js';
+import { configNames } from './agencyIdentity.js';
 import { readFeedReviewHistory, reviewStatusForNewFeed } from './feedReview.js';
 import { compareStopSnapshots, formatStopAuditLog, type AuditedStop } from './stopAudit.js';
 import { feedContentsChanged, feedFileDate, feedPeriodStart, isNewFeedFile, lowerStoredFeedExpiry, candidateIsOlderThanActive, shouldClearStaged, decideRefreshSkipUnchanged, rawArchiveKeyDigest, isFeedExpired, markFeedStale, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, refreshedFeedExpiry, routeLineCount, stampSupplementalFeedMeta, isPlaceholderFeedEnd, stampNoFeedEnd, stampTimetableChange } from './refreshMeta.js';
@@ -652,7 +653,13 @@ async function refreshAgency(
   // The end this refresh records (#1304): an expired feed is refused here and keeps its live file.
   const serviceEnd = refreshedFeedExpiry({ feedExpiry, peekedExpiry, todayYmd: todayUtcYmd(), calendarExpiry: keptCalendarExpiry, calendarOnlyEnd });
   let agencyFlags = await evaluateRun({
-    candidates: [{ slug: agency.slug, next, service: { start: feedStart, end: serviceEnd, calendarEnd: keptCalendarExpiry, liveFeedExpiry: agencyBeforeRebuild.lastFeedExpiry } }],
+    candidates: [{
+      slug: agency.slug,
+      next,
+      service: { start: feedStart, end: serviceEnd, calendarEnd: keptCalendarExpiry, liveFeedExpiry: agencyBeforeRebuild.lastFeedExpiry },
+      // CIV-3282: the feed must be this agency's (its stops around the configured center, its agency_name one of ours).
+      home: { center: agency.center, names: configNames(agency as unknown as Record<string, unknown>), feedAgencyNames: await peekAgencyNames(buf, agency.agencyId) },
+    }],
     getLive: readRefreshLive,
     registry: gateRegistry,
     todayYmd: expiryToday,

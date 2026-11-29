@@ -125,10 +125,23 @@ These commands write public R2 data. Get explicit approval immediately before ru
 | `future-start` | yellow | Service does not start until a future date (refresh and reprocess, which read the zip). |
 | `placeholder-expiry` | yellow | The calendar runs more than 2 years past today, likely a placeholder end date; the recorded expiry is capped so the agency can still show as outdated. |
 | `added` | yellow | The agency has no live artifact to compare with (for example, new to the release), or its live artifact predates route schema v2. No before/after diff is taken. The duplicate and date checks still run. Reprocess still refuses an agency whose live artifact cannot be read at all. |
+| `wrong-place` | red | The agency's configured center is outside the area its new stops cover and more than 25 km from every stop: another agency's feed under this slug, such as Space Coast Area Transit's routes under Breeze Transit's `scat` ([#1982](https://github.com/Civic-Minds/Atlas/issues/1982), CIV-3282). New agencies are checked too. See [Agency identity checks](#agency-identity-checks). |
+| `wrong-place` | yellow | The same, but the live data already sits there: a center set in the wrong place, or a mix-up already live. Listed, not held, so one bad center cannot stop every release; the audit below lists them for fixing. |
+| `name-mismatch` | yellow | `refresh` only: the feed's `agency_name` shares no distinguishing word, acronym or run-together name with any of the config's names (official, common, short, long, qualifier, parent, city). Operators and cities often publish under a name riders never see, so review it rather than block. |
 
 A red flag blocks only its own agency. In refresh and reprocess, that agency keeps its live data and the rest of the batch continues. At publish, the pointer does not move. Yellow flags are informational and never block.
 
 After reviewing a red flag, accept it for one agency with `--allow <slug>:<flag>` (repeatable; `--allow=<slug>:<flag>` also works). `--allow-drop` keeps its old meaning: it accepts the drop flag for every agency in the run, and nothing else. `refresh-release` passes both forms to `refresh` and to `publish-data-release`. Unknown flags or agencies are rejected.
+
+### Agency identity checks
+
+Twelve agency mix-ups shipped in a few months (CIV-3282, [#1983](https://github.com/Civic-Minds/Atlas/issues/1983)). Three checks guard against them, sharing `pipeline/agencyIdentity.ts`:
+
+- **Release gate:** `wrong-place` and `name-mismatch` above.
+- **CI:** `pipeline/__tests__/agencyIdentity.guard.test.ts` fails when two visible agencies read the same feed URL and take the same thing out of it (no differing `agencyId`, `agencyName`, `routeTypes` or `preprocess`), one network under two slugs ([#621](https://github.com/Civic-Minds/Atlas/issues/621)). Split the feed with one of those fields, or hide the copy.
+- **Audit:** `npm run audit-agency-identity [-- --names]` runs all three over every config and the live release, read-only. `--names` reads only `agency.txt` from each feed URL with HTTP range requests; servers that refuse ranges are listed as unchecked.
+
+The 25 km limit (`HOME_MAX_KM`): on the 2026-11-29 release, the farthest correct agencies whose center lies outside their stops sat at 22.5 km (Bay Transit) and 14.8 km (Chemung County); the mix-ups sat at 191 km (`scat`) and 385 km (`ycat`). A center inside the stops' own extent passes however far it is from a stop: BC Ferries' center is 98 km from the nearest terminal, in the middle of its routes.
 
 Before writing anything, preview the gate with read-only reads of the public bucket (no credentials needed):
 

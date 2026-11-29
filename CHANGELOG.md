@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **An agency's map can no longer fill with another agency's routes**: the data update now holds any feed whose stops sit far from the agency's own area, after Breeze Transit in Sarasota showed Space Coast Area Transit's routes
 - **Live's cloud reader can be updated again**: a change for the Mac's Studio assistant stopped it from starting in the cloud, so its last update stayed live
 - **TTC Live figures count a streetcar more than 30 seconds early as early**: the TTC has counted any early departure as early since 2025, and Atlas still allowed a minute, so its on-time share read higher than the TTC's own
 - **Live's status pill shows "Delayed" in orange, matching its dot**: the word alone was grey, so a late feed was easy to miss
