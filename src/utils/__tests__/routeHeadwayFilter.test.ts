@@ -96,7 +96,7 @@ describe('the one frequency-filter rule: worst direction decides', () => {
   // whole route. Coverage now uses the same pool as the period headway.
   it('TTC 506/63/84/100 weekday: a rare variant no longer sets the route coverage', () => {
     // Live values before the fix (wdpch amPeak/midday): 506 136/345, 63 85/338, 84 62/322, 100 17/286.
-    // Regenerated for step 5a (scripts/build-headway-filter-fixture.ts): newer feed, and step 2a's
+    // Regenerated for step 5a (scripts/build/build-headway-filter-fixture.ts): newer feed, and step 2a's
     // coverage fallback. The filter now reads routeFilterHeadwayByPeriod; these legacy coverage
     // stamps still feed the cards until step 5b.
     const expected: Record<string, { amPeak: number; midday: number }> = {

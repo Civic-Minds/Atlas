@@ -5,7 +5,7 @@ import Papa from 'papaparse';
 
 const [inputPath, agencySlug, outputPath] = process.argv.slice(2);
 if (!inputPath || !agencySlug || !outputPath) {
-  console.error('Usage: node scripts/build-gtfs-flex-on-demand.mjs <gtfs-flex.zip> <agency-slug> <output.ts>');
+  console.error('Usage: node scripts/build/build-gtfs-flex-on-demand.mjs <gtfs-flex.zip> <agency-slug> <output.ts>');
   process.exit(1);
 }
 

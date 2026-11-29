@@ -5,7 +5,7 @@
  * nothing is written to R2. It is a heavy run (every public agency's full route file, around
  * 1.5 GB in total), so it is NOT part of `npm run build`. Run it after a data release, throttled:
  *
- *   nice -n 15 npx tsx scripts/build-agency-page-summaries.ts [slug ...]
+ *   nice -n 15 npx tsx scripts/build/build-agency-page-summaries.ts [slug ...]
  *
  * Each release route file is downloaded once into tmp/agency-pages-cache/<releaseId>/ and read from
  * there on later runs, so a run stopped by a fetch outage (on 2026-10-17 every fetch failed for
@@ -27,24 +27,24 @@
  */
 import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_R2_PUBLIC_URL } from '../shared/config';
-import { effectiveFeedExpiry, type SupplementalFeedExpiryEntry } from '../shared/feedAvailability';
-import { effectiveMode } from '../shared/modes';
-import { routeGroupKey } from '../shared/routeGroupKey';
-import { normalizeRouteFilterFeatures } from '../shared/routeHeadwayFilter';
-import { routeReading } from '../src/utils/routeReading';
-import type { ShapeProperties } from '../src/hooks/useAgencyData';
-import { routeRuns } from '../shared/routeRuns';
+import { DEFAULT_R2_PUBLIC_URL } from '../../shared/config';
+import { effectiveFeedExpiry, type SupplementalFeedExpiryEntry } from '../../shared/feedAvailability';
+import { effectiveMode } from '../../shared/modes';
+import { routeGroupKey } from '../../shared/routeGroupKey';
+import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
+import { routeReading } from '../../src/utils/routeReading';
+import type { ShapeProperties } from '../../src/hooks/useAgencyData';
+import { routeRuns } from '../../shared/routeRuns';
 export { routeRuns };
-import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../shared/agencyPages';
-import { agencyShortLabel, trimRedundantCity } from '../shared/agencyPages';
-import { computeConnections, extractStops, type AgencyStops } from './agency-connections';
-import { countryForRegion } from '../shared/regionCountry';
-import { agencyNames } from '../src/utils/agencyName';
-import { compareRouteNumber } from '../shared/sortCompare';
-import { areasForStops, type AreaBoundaries } from '../shared/areaBoundaries';
-import { writeAreaPageList } from './build-area-page-list';
-import { atlasCoverageBySite } from '../shared/agencyIndex';
+import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../../shared/agencyPages';
+import { agencyShortLabel, trimRedundantCity } from '../../shared/agencyPages';
+import { computeConnections, extractStops, type AgencyStops } from '../agency-connections';
+import { countryForRegion } from '../../shared/regionCountry';
+import { agencyNames } from '../../src/utils/agencyName';
+import { compareRouteNumber } from '../../shared/sortCompare';
+import { areasForStops, type AreaBoundaries } from '../../shared/areaBoundaries';
+import { writeAreaPageList } from '../build-area-page-list';
+import { atlasCoverageBySite } from '../../shared/agencyIndex';
 
 const OUT = 'shared/data/agency-pages.json';
 // Slugs with a page, small enough for the map bundle (the agency card links only to real pages).
@@ -52,9 +52,9 @@ const SLUGS_OUT = 'shared/data/agency-page-slugs.json';
 const PAGE_RENAMES_OUT = 'shared/data/agency-page-renames.json';
 // CIV-1724: how many agencies and which countries Atlas covers, for prose (shared/atlasCoverage.ts).
 const COVERAGE_OUT = 'shared/data/atlas-coverage.json';
-// CIV-274: official boundaries of the paged areas (scripts/build-area-boundaries.ts).
+// CIV-274: official boundaries of the paged areas (scripts/build/build-area-boundaries.ts).
 const BOUNDARIES = 'shared/data/area-boundaries.json';
-// #1283: official boundaries of the states and provinces (scripts/build-region-boundaries.ts).
+// #1283: official boundaries of the states and provinces (scripts/build/build-region-boundaries.ts).
 const REGION_BOUNDARIES = 'shared/data/region-boundaries.json';
 const base = (process.env.R2_PUBLIC_URL || DEFAULT_R2_PUBLIC_URL).replace(/\/$/, '');
 const only = new Set(process.argv.slice(2).filter(arg => !arg.startsWith('--')));

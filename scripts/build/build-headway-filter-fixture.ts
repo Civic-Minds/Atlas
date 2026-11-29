@@ -9,7 +9,7 @@
  *
  *   npm run reprocess-derived-artifacts -- --only-slug miway --only-slug translink --only-slug ttc \
  *     --only-slug lacmta --only-slug cta
- *   npx tsx scripts/build-headway-filter-fixture.ts tmp/derived-reprocess "<source note>"
+ *   npx tsx scripts/build/build-headway-filter-fixture.ts tmp/derived-reprocess "<source note>"
  *
  * Keeps the same routes (Weekday, plus MiWay 3 Saturday), the route-level fields the filter and
  * cards read, and only the first and last point of each line.

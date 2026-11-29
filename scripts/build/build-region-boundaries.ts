@@ -10,11 +10,11 @@
  * Canada 2021) are under the Statistics Canada Open Licence.
  * READ ONLY: public boundary services only; nothing here touches R2. Run by hand, review, commit:
  *
- *   npx tsx scripts/build-region-boundaries.ts
+ *   npx tsx scripts/build/build-region-boundaries.ts
  */
 import { writeFileSync } from 'node:fs';
-import type { AreaBoundaries, AreaPolygon } from '../shared/areaBoundaries';
-import { countryForRegion } from '../shared/regionCountry';
+import type { AreaBoundaries, AreaPolygon } from '../../shared/areaBoundaries';
+import { countryForRegion } from '../../shared/regionCountry';
 import { getJson, qs, simplify } from './build-area-boundaries';
 
 const TIGER_STATES = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query';

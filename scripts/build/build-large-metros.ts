@@ -8,8 +8,8 @@
  *           the 10 largest CMAs by 2021 population.
  *
  * Re-runnable:
- *   npx tsx scripts/build-large-metros.ts            ranks the committed source files
- *   npx tsx scripts/build-large-metros.ts --fetch    downloads fresh source files first (read-only)
+ *   npx tsx scripts/build/build-large-metros.ts            ranks the committed source files
+ *   npx tsx scripts/build/build-large-metros.ts --fetch    downloads fresh source files first (read-only)
  *
  * The source files are committed in shared/data/metro-population/ with their URLs and fetch date
  * in the README next to them.
@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { rankLargeMetros, parseCsv } from '../shared/largeMetros';
+import { rankLargeMetros, parseCsv } from '../../shared/largeMetros';
 
 const DIR = 'shared/data/metro-population';
 const US_URL = 'https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/metro/totals/cbsa-est2024-alldata.csv';
@@ -42,7 +42,7 @@ async function fetchSources() {
   writeFileSync(`${DIR}/README.md`, `# Metro area population sources
 
 Official population figures used to decide which metro areas count as "large" (see
-scripts/build-large-metros.ts and shared/data/large-metros.json). Fetched read-only on ${new Date().toISOString().slice(0, 10)}.
+scripts/build/build-large-metros.ts and shared/data/large-metros.json). Fetched read-only on ${new Date().toISOString().slice(0, 10)}.
 
 - \`us-cbsa-population-2024.csv\`: US Census Bureau, Vintage 2024 population estimates for
   metropolitan and micropolitan statistical areas, trimmed to CBSA, NAME, LSAD, POPESTIMATE2024.
@@ -52,7 +52,7 @@ scripts/build-large-metros.ts and shared/data/large-metros.json). Fetched read-o
   Source: ${CA_URL} (https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000301)
 
 Rule: the 50 largest US metropolitan statistical areas and the 10 largest Canadian CMAs.
-Regenerate: \`npx tsx scripts/build-large-metros.ts --fetch\`.
+Regenerate: \`npx tsx scripts/build/build-large-metros.ts --fetch\`.
 `);
 }
 

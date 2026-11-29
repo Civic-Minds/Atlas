@@ -1,7 +1,7 @@
 /**
  * The map's `?area=<slug>` link: the same slugs as config/areas and the /area/<slug> pages.
  * shared/data/area-index.json is a trimmed copy of config/areas (agencies and bounds only),
- * small enough for the map bundle; scripts/build-areas.ts writes it.
+ * small enough for the map bundle; scripts/build/build-areas.ts writes it.
  */
 import areaIndexJson from './data/area-index.json';
 import { zoomForSpan } from './mapZoom';

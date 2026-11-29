@@ -1,4 +1,4 @@
-/** The hours a route runs, read from its published rows (moved here from scripts/build-agency-page-summaries.ts, CIV-1840, so a Worker can import it). */
+/** The hours a route runs, read from its published rows (moved here from scripts/build/build-agency-page-summaries.ts, CIV-1840, so a Worker can import it). */
 import { TIME_PERIODS } from './config';
 import { SPARKLINE_HOURS } from './rules/periods';
 import type { RouteDepartureSpan } from './routeProperties';

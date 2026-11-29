@@ -7,11 +7,11 @@
  * matching the official name; a merged area ("Toronto + Hamilton + Oshawa") is the union of its parts.
  * READ ONLY: nothing here touches R2. Run by hand after build-areas.ts, review, commit:
  *
- *   npx tsx scripts/build-area-boundaries.ts
+ *   npx tsx scripts/build/build-area-boundaries.ts
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import type { AreaConfig } from '../shared/areas';
-import type { AreaBoundaries, AreaPolygon } from '../shared/areaBoundaries';
+import type { AreaConfig } from '../../shared/areas';
+import type { AreaBoundaries, AreaPolygon } from '../../shared/areaBoundaries';
 
 const TIGER = ['https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/CBSA/MapServer/3/query', 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/CBSA/MapServer/4/query'];
 // The digital boundary files, not the cartographic ones: a CMA's digital boundary takes in its coastal

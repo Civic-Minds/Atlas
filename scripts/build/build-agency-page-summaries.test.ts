@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { displayNameFor, getReleaseAgency, primaryCity, pruneReleaseCache, summarize } from './build-agency-page-summaries';
-import { bandCounts, FREQUENCY_BANDS } from '../shared/agencyPages';
-import oc6json from '../src/utils/__tests__/fixtures/octranspo-6-weekday.json';
+import { bandCounts, FREQUENCY_BANDS } from '../../shared/agencyPages';
+import oc6json from '../../src/utils/__tests__/fixtures/octranspo-6-weekday.json';
 
 function line(name: string, directionId: number, midday: number | null, extra: Record<string, unknown> = {}) {
   return {

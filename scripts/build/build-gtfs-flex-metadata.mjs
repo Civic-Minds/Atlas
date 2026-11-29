@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 
 const [inputPath, outputPath] = process.argv.slice(2);
 if (!inputPath || !outputPath) {
-  console.error('Usage: node scripts/build-gtfs-flex-metadata.mjs <gtfs-flex.zip> <output.ts>');
+  console.error('Usage: node scripts/build/build-gtfs-flex-metadata.mjs <gtfs-flex.zip> <output.ts>');
   process.exit(1);
 }
 

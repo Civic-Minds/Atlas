@@ -3,8 +3,8 @@
  * in the style of public/assets/atlas-share-map-toronto.jpg. The real Atlas map (public catalog), weekday AM peak, routes
  * every 60 min or better, on CARTO's basemap without place names, no app UI, only the basemap credit the licence requires.
  *
- *   npx tsx scripts/build-share-maps.ts                 # every city in SHARE_CITIES
- *   npx tsx scripts/build-share-maps.ts toronto chicago # only these
+ *   npx tsx scripts/build/build-share-maps.ts                 # every city in SHARE_CITIES
+ *   npx tsx scripts/build/build-share-maps.ts toronto chicago # only these
  *   options: --url http://localhost:5183 (an already-running `vite` dev server), --report <path> (default: the OS temp
  *   folder), --quality 80, --scale 2 and --zoom 10.7 (device px per CSS px and base zoom; see SCALE and REF_ZOOM)
  *
@@ -19,17 +19,17 @@
  * Read-only: data comes from the public R2 bucket through the dev server's proxy; nothing is written outside public/.
  */
 import type { Browser, Page } from 'playwright';
-import { launchBrowser, openPage, waitForMap } from './lib/headless.mjs';
+import { launchBrowser, openPage, waitForMap } from '../lib/headless.mjs';
 import { spawn, type ChildProcess } from 'child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { config } from 'dotenv';
-import { handleCartoTiles } from '../local-api/carto-tiles';
-import { SHARE_CITIES } from '../shared/shareCities';
+import { handleCartoTiles } from '../../local-api/carto-tiles';
+import { SHARE_CITIES } from '../../shared/shareCities';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 config({ path: resolve(ROOT, '.env.local'), quiet: true } as Parameters<typeof config>[0]);
 
 /** Output size in pixels. The page is laid out at WIDTH / SCALE CSS px and rendered at SCALE device px per CSS px,

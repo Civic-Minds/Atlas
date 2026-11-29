@@ -1,7 +1,7 @@
 /**
  * Builds one hub agency's connection data (CIV-101, CIV-1353): src/data/connections/<hub>.json.
  *
- *   npx tsx scripts/build-bustang-connections.ts [--hub bustang] [--from YYYYMMDD] [--zips tmp/connections/zips] [--out path]
+ *   npx tsx scripts/build/build-bustang-connections.ts [--hub bustang] [--from YYYYMMDD] [--zips tmp/connections/zips] [--out path]
  *
  * Read-only. Each agency's feed is the archived zip Atlas published (gtfs/archive/<slug>/, read
  * from R2, never written), checked against the config's recorded feed version and expiry, and
@@ -17,13 +17,13 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadConnectionFeed, readDateFor, runsOn, type ConnectionFeed, type FeedStop } from '../pipeline/connectionTimetables.js';
-import { nextDateWithDow, addDaysYmd } from '../pipeline/serviceDates.js';
-import { connectionWaits, countsAsConnection, departuresWithin, distanceMeters, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../shared/connections.js';
-import type { StopEvent } from '../pipeline/connectionTimetables.js';
-import { agencyShortLabel } from '../shared/agencyPages.js';
-import { effectiveFeedExpiry, todayUtcYmd } from '../shared/feedAvailability.js';
-import { DAY_TYPES, DAYS_SUNDAY_FIRST, type DayType } from '../shared/rules/days.js';
+import { loadConnectionFeed, readDateFor, runsOn, type ConnectionFeed, type FeedStop } from '../../pipeline/connectionTimetables.js';
+import { nextDateWithDow, addDaysYmd } from '../../pipeline/serviceDates.js';
+import { connectionWaits, countsAsConnection, departuresWithin, distanceMeters, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../../shared/connections.js';
+import type { StopEvent } from '../../pipeline/connectionTimetables.js';
+import { agencyShortLabel } from '../../shared/agencyPages.js';
+import { effectiveFeedExpiry, todayUtcYmd } from '../../shared/feedAvailability.js';
+import { DAY_TYPES, DAYS_SUNDAY_FIRST, type DayType } from '../../shared/rules/days.js';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -65,9 +65,9 @@ async function zipFor(c: AgencyConfig): Promise<Buffer> {
   const path = join(ZIPS, `${c.slug}.zip`);
   if (existsSync(path)) return readFileSync(path);
   // Lazy: only reach R2 (read-only) when the cache lacks a zip.
-  const { r2ListArchiveObjects, r2GetArchiveBuffer } = await import('../pipeline/r2.js');
-  const { peekFeedDates } = await import('../pipeline/archiveSelection.js');
-  await import('../pipeline/loadEnv.js');
+  const { r2ListArchiveObjects, r2GetArchiveBuffer } = await import('../../pipeline/r2.js');
+  const { peekFeedDates } = await import('../../pipeline/archiveSelection.js');
+  await import('../../pipeline/loadEnv.js');
   const objs = (await r2ListArchiveObjects(`gtfs/archive/${c.slug}/`)).filter(o => o.key.endsWith('.zip'))
     .sort((a, b) => (b.lastModified?.getTime() ?? 0) - (a.lastModified?.getTime() ?? 0));
   for (const o of objs.slice(0, 8)) {

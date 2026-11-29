@@ -64,7 +64,7 @@ for (const route of shellRoutes(mod.BUILD_FLAGS)) {
 // unreachable R2 cannot fail the build. An empty or missing summary skips them, loudly.
 const agencies = agencyPageSummaries();
 if (agencies.length === 0) {
-  console.warn('\n!!! AGENCY PAGES SKIPPED: shared/data/agency-pages.json has no agencies. Run scripts/build-agency-page-summaries.ts. !!!\n');
+  console.warn('\n!!! AGENCY PAGES SKIPPED: shared/data/agency-pages.json has no agencies. Run scripts/build/build-agency-page-summaries.ts. !!!\n');
 } else {
   const urls: Array<string | SitemapEntry> = [];
   // Metro areas (config/areas): pages only for areas flagged page: true. An agency links to its area.

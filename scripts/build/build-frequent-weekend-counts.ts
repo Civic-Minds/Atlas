@@ -7,16 +7,16 @@
  * loads), and writes src/data/frequent-weekend-counts.json. Public-map agencies only: an agency marked hiddenInProduction,
  * betaOnly or staged in public/data/index.json is refused.
  *
- *   nice -n 15 npx tsx scripts/build-frequent-weekend-counts.ts
+ *   nice -n 15 npx tsx scripts/build/build-frequent-weekend-counts.ts
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PERIOD_KEYS, type PeriodKey } from '../shared/config';
-import type { DayType } from '../shared/dayTypes';
-import { frequentRouteCount, STORY_DAYTIME_PERIODS } from '../shared/frequentDayCounts';
-import { normalizeRouteFilterFeatures } from '../shared/routeHeadwayFilter';
-import { DEFAULT_R2_PUBLIC_URL } from '../shared/rules/paths';
+import { PERIOD_KEYS, type PeriodKey } from '../../shared/config';
+import type { DayType } from '../../shared/dayTypes';
+import { frequentRouteCount, STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
+import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
+import { DEFAULT_R2_PUBLIC_URL } from '../../shared/rules/paths';
 
 const BASE = DEFAULT_R2_PUBLIC_URL;
 const OUT = 'src/data/frequent-weekend-counts.json';
@@ -42,7 +42,7 @@ type PeriodCounts = { daytime: number } & Record<PeriodKey, number>;
 
 async function main() {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const index = JSON.parse(readFileSync(path.join(here, '../public/data/index.json'), 'utf8'));
+  const index = JSON.parse(readFileSync(path.join(here, '../../public/data/index.json'), 'utf8'));
   const entries: Array<{ slug: string; hiddenInProduction?: boolean; betaOnly?: boolean; staged?: boolean }> =
     Array.isArray(index) ? index : (index.agencies ?? Object.values(index));
   const release = await (await fetch(`${BASE}/atlas/release.json`)).json() as { releaseId: string; agencyPrefix: string };
@@ -75,7 +75,7 @@ async function main() {
       releaseId: release.releaseId,
       fetched: new Date().toISOString().slice(0, 10),
       rule: 'Routes the main map draws at every N min or better (routeFeaturePassesMapFilter, worst direction deciding) on that day. "daytime" counts a route only when it passes in AM peak, midday and PM peak, the story map\'s daytime (CIV-1410); each period key counts that period alone.',
-      script: 'scripts/build-frequent-weekend-counts.ts',
+      script: 'scripts/build/build-frequent-weekend-counts.ts',
     },
     cities,
   };

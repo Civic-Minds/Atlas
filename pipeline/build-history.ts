@@ -32,7 +32,7 @@ import { compileAgencyShapes, formatShapeGap, shapeGaps, type ShapeRouteYear } f
 import type { HistoryPeriodShapes } from '../shared/historyV2.js';
 import { yearsAvailable } from '../shared/historyV2Reader.js';
 import { parsePeriodKey, getPeriodKeySortValue, isRefreshRunPeriodKey, labelFromRefDate, afterBuildMonth, yearMonthOf } from './historyPeriods.js';
-import { writeHistoryAgencyList } from '../scripts/build-history-agency-list.js';
+import { writeHistoryAgencyList } from '../scripts/build/build-history-agency-list.js';
 import { historyGeometryForRoute } from './historyGeometry.js';
 import { identitySplitApplies, isPeriodExcluded, type HistoryIdentityKeys, type HistoryPeriodExcludes, type HistoryPeriodRemaps, remapKeysByPeriod, seedSidecarOnlyKeys } from './historyRouteConfig.js';
 import { isDrawableLineCoordinates, lineStringCoordinatesOrNull } from '../shared/routeGeometry.js';

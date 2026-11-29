@@ -9,11 +9,11 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DEFAULT_R2_PUBLIC_URL } from '../shared/config.js';
-import { historyV2FromEnv } from '../pipeline/historyV2Flag.js';
-import { buildHistoryAgencyList, type HistoryEligibilityOptions } from '../shared/historyEligibility.js';
+import { DEFAULT_R2_PUBLIC_URL } from '../../shared/config.js';
+import { historyV2FromEnv } from '../../pipeline/historyV2Flag.js';
+import { buildHistoryAgencyList, type HistoryEligibilityOptions } from '../../shared/historyEligibility.js';
 
-export const HISTORY_AGENCY_LIST_PATH = resolve(import.meta.dirname, '../shared/data/history-agencies.json');
+export const HISTORY_AGENCY_LIST_PATH = resolve(import.meta.dirname, '../../shared/data/history-agencies.json');
 
 export function writeHistoryAgencyList(rows: Parameters<typeof buildHistoryAgencyList>[0], options: HistoryEligibilityOptions = {}): number {
   const list = buildHistoryAgencyList(rows, options);

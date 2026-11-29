@@ -19,7 +19,7 @@ describe('agency page summaries freshness (#1156)', () => {
   });
 
   it('tells how to regenerate', () => {
-    expect(REGENERATE_HELP).toContain('scripts/build-agency-page-summaries.ts');
+    expect(REGENERATE_HELP).toContain('scripts/build/build-agency-page-summaries.ts');
     expect(REGENERATE_HELP).toContain('agency-pages.json');
   });
 });

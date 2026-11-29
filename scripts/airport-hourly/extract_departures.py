@@ -1,4 +1,4 @@
-"""Feed stage of the airport story data (CIV-1550); scripts/build-airport-hourly.ts reads its output.
+"""Feed stage of the airport story data (CIV-1550); scripts/build/build-airport-hourly.ts reads its output.
 
 Usage: python3 extract_departures.py <study folder with curated.json, stops/, gtfs/<slug>/feed.zip> <out folder> [IATA ...]
 Writes <out>/per/<IATA>.json: every departure from the airport's stops (within 100 m of the curated terminal

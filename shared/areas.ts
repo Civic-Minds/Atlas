@@ -56,7 +56,7 @@ export { AREA_PATH_PREFIX, areaPagePath } from './pagePaths';
 /**
  * Whether an area is one of the large metros (shared/data/large-metros.json: the 50 largest US
  * MSAs by Census Bureau estimates and the 10 largest Canadian CMAs by the 2021 Census, generated
- * by scripts/build-large-metros.ts). A merged area counts when any official part does.
+ * by scripts/build/build-large-metros.ts). A merged area counts when any official part does.
  */
 export function isLargeMetro(area: Pick<AreaConfig, 'country' | 'officialName'>): boolean {
   const keys = new Set(area.officialName.split(' + ').map(metroKey));

@@ -6,15 +6,15 @@
  * area contains its center (else a few points inside its bbox). READ ONLY: public boundary
  * services only; nothing here touches R2. Run by hand, review the files, commit them:
  *
- *   npx tsx scripts/build-areas.ts
+ *   npx tsx scripts/build/build-areas.ts
  *
  * Merges (MERGED_AREAS) fold neighbouring official areas into the region people mean, with an
  * optional note shown on the page. A one-agency area earns a page only if it is in large-metros.json.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { countryForRegion } from '../shared/regionCountry';
-import { hasMiddayService } from '../shared/agencyPages';
-import { areaSlug, mainCities, type AreaConfig, type AreaType, MERGED_AREAS, isLargeMetro } from '../shared/areas';
+import { countryForRegion } from '../../shared/regionCountry';
+import { hasMiddayService } from '../../shared/agencyPages';
+import { areaSlug, mainCities, type AreaConfig, type AreaType, MERGED_AREAS, isLargeMetro } from '../../shared/areas';
 
 const TIGER_MSA = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/CBSA/MapServer/3/query';
 const TIGER_MICRO = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/CBSA/MapServer/4/query';
