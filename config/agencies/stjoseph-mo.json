@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/11982/google_transit.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false,
+  "hiddenInProduction": true,
   "excludeRouteShortNames": [
     "DR 1 SAT",
     "DR 2 SAT",
@@ -488,5 +488,6 @@
         "longName": "Industrial Park"
       }
     }
-  ]
+  ],
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

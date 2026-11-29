@@ -15,5 +15,7 @@
   ],
   "feedUrl": "https://passio3.com/ozark/passioTransit/gtfs/google_transit.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4470/latest.zip",
-  "timezone": "America/Chicago"
+  "timezone": "America/Chicago",
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

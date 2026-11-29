@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://www.ridelakexpress.com/gtfs/gtfs.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": false,
+  "hiddenInProduction": true,
   "routeRenames": [
     {
       "routeId": "4",
@@ -105,5 +105,6 @@
         "longName": "Minneola to Winter Garden"
       }
     }
-  ]
+  ],
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://data.trilliumtransit.com/gtfs/danville-va-us/danville-va-us--flex-v2.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": false,
+  "hiddenInProduction": true,
   "routeRenames": [
     {
       "routeId": "33014",
@@ -138,5 +138,6 @@
         "longName": ""
       }
     }
-  ]
+  ],
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

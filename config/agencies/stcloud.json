@@ -15,5 +15,7 @@
     -94.1823
   ],
   "feedUrl": "https://files.mobilitydatabase.org/ntd-50028/latest.zip",
-  "timezone": "America/Chicago"
+  "timezone": "America/Chicago",
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

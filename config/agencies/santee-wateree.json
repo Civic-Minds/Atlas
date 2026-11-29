@@ -22,5 +22,6 @@
   ],
   "feedUrl": "https://santeebus.com/gtfs",
   "timezone": "America/New_York",
-  "hiddenInProduction": false
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }
