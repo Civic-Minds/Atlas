@@ -29,9 +29,9 @@
     "301",
     "401"
   ],
-  "lastFeedExpiry": "20261128",
-  "lastFeedVersion": "S1000288",
-  "lastRefreshedAt": "2026-11-02",
+  "lastFeedExpiry": "20270102",
+  "lastFeedVersion": "S1000295",
+  "lastRefreshedAt": "2026-11-29",
   "websiteUrl": "https://nrtransit.ca/",
   "cities": [
     "St. Catharines, Ontario",
@@ -50,29 +50,29 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 448,
-      "feedExpiry": "20261128",
+      "feedExpiry": "20270102",
       "routeCount": 99,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-28"
+    "checkedAt": "2026-11-29"
   },
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261129",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20261128",
+  "expiredFeedCheckExpiry": "20270102",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://68.71.24.110/gtfs/GTFSExport.zip",
-  "lastPeekedExpiry": "20261128",
-  "lastServiceWeek": "e33f8e7e7040af64",
-  "feedObtainedAt": "20260930",
-  "lastFeedStart": "20261011",
+  "lastPeekedExpiry": "20270102",
+  "lastServiceWeek": "c14afd5ac22dbb59",
+  "feedObtainedAt": "20261129",
+  "lastFeedStart": "20261129",
   "dataLicense": {
     "url": "https://niagaraopendata.ca/pages/open-government-license-2-0-niagara-region",
     "attribution": "required",
@@ -80,6 +80,8 @@
     "credit": "Contains information licensed under the Open Government Licence - Niagara Region",
     "checkedOn": "2026-11-26"
   },
-  "lastTimetableKey": "f1d6e721d6a629b6",
-  "timetableChangedAt": "20260930"
+  "lastTimetableKey": "d86a1338e5147a8b",
+  "timetableChangedAt": "20261129",
+  "lastRawArchiveKey": "20270102-b1e128dafd93cb4f",
+  "lastFeedContentKey": "12593cdf27a3409c"
 }
