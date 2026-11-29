@@ -14,9 +14,9 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { R2_PUBLIC_URL } from '../shared/config.js';
-import { parseCsv } from '../pipeline/parseGtfs.js';
-import { liveBaselinePrefixes, publicBucketGetter, summarizeArtifact } from '../pipeline/releaseDiff.js';
+import { R2_PUBLIC_URL } from '../../shared/config.js';
+import { parseCsv } from '../../pipeline/parseGtfs.js';
+import { liveBaselinePrefixes, publicBucketGetter, summarizeArtifact } from '../../pipeline/releaseDiff.js';
 import {
   configCenter,
   configNames,
@@ -27,7 +27,7 @@ import {
   stopsJsonPoints,
   wrongPlace,
   type FeedConfig,
-} from '../pipeline/agencyIdentity.js';
+} from '../../pipeline/agencyIdentity.js';
 
 const args = process.argv.slice(2);
 const argValue = (name: string): string | null => {
