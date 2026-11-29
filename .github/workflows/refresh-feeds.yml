@@ -136,7 +136,9 @@ jobs:
         if: steps.refresh-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref automation/weekly-gtfs-refresh
+        run: |
+          gh workflow run ci.yml --ref automation/weekly-gtfs-refresh
+          bash .github/scripts/cancel-bot-pr-ci.sh automation/weekly-gtfs-refresh
 
       - name: Auto-merge refresh pull request once checks pass
         if: steps.refresh-pr.outputs.pull-request-number != ''
@@ -296,7 +298,9 @@ jobs:
         if: steps.agency-pages-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref automation/agency-pages
+        run: |
+          gh workflow run ci.yml --ref automation/agency-pages
+          bash .github/scripts/cancel-bot-pr-ci.sh automation/agency-pages
 
       - name: Auto-merge agency pages pull request once checks pass
         if: steps.agency-pages-pr.outputs.pull-request-number != ''
