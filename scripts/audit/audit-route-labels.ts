@@ -17,9 +17,8 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { strFromU8, unzipSync } from 'fflate';
-import { routeLabels } from '../../src/utils/format';
+import { routeLabels, routeRowLabels } from '../../src/utils/format';
 import { agencyNames } from '../../src/utils/agencyName';
-import { routeRowLabels } from '../../src/components/Interval/SearchSuggestionsPanel';
 import { effectiveMode } from '../../shared/modes';
 import { configAgencyName } from '../../shared/agencyRegistryName';
 

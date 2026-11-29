@@ -250,7 +250,9 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
   'shared/onDemand/onDemandServiceAreas.ts': ['within 3 miles of Sandy'],
   // Live's notices, word for word (CIV-1045; item 40, Ryan 2026-11-17: "Live doesn’t cover TTC 512.").
-  'src/content/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.'],
+  'src/content/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.',
+    // CIV-3254: the AI assistant page's example quotes Atlas's own answer word for word (Ryan approved the page's words).
+    'each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route'],
   // The no-end-date warning, approved word for word by Ryan (CIV-3115, DECISIONS 2026-11-27): "The agency hasn't changed its timetable since February 2022, so it may be out of date."
   'shared/agencyPages.ts': ['The agency hasn’t changed its timetable since'],
 };

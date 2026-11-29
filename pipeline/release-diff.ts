@@ -70,6 +70,7 @@ async function main(): Promise<void> {
       slug,
       next: await readLiveSummary(slug, get, [newPrefix]) ?? summarizeArtifact('{"features":[]}', null),
       service: { end: registry.get(slug)?.lastFeedExpiry ?? null },
+      home: { center: registry.get(slug)?.center },
     })), 6));
     if (release?.agencyPrefix) prefixes.splice(prefixes.indexOf('atlas'), 1);
   } else {
@@ -92,6 +93,7 @@ async function main(): Promise<void> {
       slug,
       next,
       service: dates ? { start: dates.feedStart, end: dates.feedExpiry } : { end: registry.get(slug)?.lastFeedExpiry ?? null },
+      home: { center: registry.get(slug)?.center },
     });
   }
 

@@ -86,6 +86,7 @@
     "sync-feed-refresh-meta": "npx tsx scripts/sync-feed-refresh-meta.ts",
     "audit-frequency": "npx tsx scripts/audit/audit-frequency.ts",
     "audit-shape-share": "npx tsx scripts/audit/audit-shape-share.ts",
+    "audit-agency-identity": "npx tsx scripts/audit-agency-identity.ts",
     "audit-feed-freshness": "npx tsx scripts/audit/audit-feed-freshness.ts",
     "audit-expired-sources": "npx tsx scripts/audit/audit-expired-sources.ts",
     "poc:burlington": "npx tsx scripts/poc/burlington-rt.ts",

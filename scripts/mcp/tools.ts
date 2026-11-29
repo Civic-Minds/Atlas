@@ -82,7 +82,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       return {
         ...rest, ...(pilotNote ? { note: [rest.note, pilotNote].filter(Boolean).join(' ') } : {}),
         agencies: res.agencies.slice(0, 40).map(a => `${a.name} | ${a.region ?? ''} | ${a.km} km${partial && !a.here ? ' | not on this server' : ''}`),
-        columns: `name | region | distance from ${res.centredOn} to each agency's area centre${partial ? ' | "not on this server" where this server has no schedules for it' : ''}`,
+        columns: `name | region | distance from ${res.centredOn} to each agency's nearest stop or route end (its area centre where Atlas has no stops for it)${partial ? ' | "not on this server" where this server has no schedules for it' : ''}`,
       };
     }
     const q = String(query ?? '').trim().toLowerCase(), reg = String(region ?? '').trim().toLowerCase(), ctry = String(country ?? '').trim();

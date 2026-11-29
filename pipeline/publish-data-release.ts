@@ -152,6 +152,8 @@ const candidates: GateCandidate[] = await runWithConcurrency(includedSlugs.map(s
   // A snapshot missing from the new release counts as empty output.
   next: await readLiveSummary(slug, getPublic, [newPrefix]) ?? summarizeArtifact('{"features":[]}', null),
   service: { end: expiryBySlug.get(slug) ?? null, pinnedExpiry: pinnedExpiryBySlug.get(slug) ?? null },
+  // CIV-3282: another agency's stops under this slug are held (wrong-place).
+  home: { center: indexAgencies.find(a => a.slug === slug)?.center },
 })), 6);
 const gateFlags = acceptRecordedSameSeason(await evaluateRun({
   candidates,

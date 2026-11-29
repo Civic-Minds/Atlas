@@ -63,6 +63,8 @@ describe('Atlas Studio MCP stores (CIV-1840)', () => {
     files.set(splitPaths.manifest, { releaseId: 'test', builtAt: '', agencies: ['fixture'] });
     files.set(splitPaths.catalog, [AGENCY]);
     files.set(splitPaths.meta, { fixture: { shortName: 'FX', parentAgency: null } });
+    // CIV-3289: the release-wide places file, as splitRelease makes it while the route file is loaded.
+    files.set(splitPaths.places, { fixture: await data.agencyPlacesOf('fixture') });
     data.useStore(splitStore(async path => (files.has(path) ? JSON.parse(JSON.stringify(files.get(path))) : null)));
     expect(await results(data)).toEqual(fromDisk);
     expect(fromDisk.routes).toEqual(['29']);
@@ -149,5 +151,44 @@ describe('routes_at_frequency counts as the map filter does (CIV-2014, #1643)', 
     // A wait file written before the readings (plain numbers) still counts by its number.
     expect(data.rankWaitPasses(16, 20)).toBe(true);
     expect(data.rankWaitPasses([16, 12], 20)).toBe(false);
+  });
+});
+
+describe('list_agencies near measures to where an agency runs (CIV-3289)', () => {
+  // A corridor whose area centre is 70 km from the city it serves (Hudson Link: centre at Poughkeepsie, stops in White Plains).
+  const corridor = { slug: 'corridor', name: 'Corridor Link', region: 'New York', lastFeedExpiry: '20271231', center: [41.73, -73.94] as [number, number] };
+  const line = { geometry: { type: 'LineString', coordinates: [[-74.15, 41.08], [-73.77, 41.03]] }, properties: { routeId: 'H1', routeShortName: 'H1', day: 'Weekday', headway: 30, tier: '30' } };
+  const stop = { geometry: { type: 'Point', coordinates: [-73.77, 41.03] as [number, number] }, properties: { stopId: 'wp', stopName: 'White Plains TransCenter', routeIds: ['H1'] } };
+
+  it('lists an agency whose stops are near the city though its centre is far', async () => {
+    const data = await import('./atlasData');
+    data.useStore(memoryStore({ catalog: [corridor], meta: { corridor: { shortName: 'CL', parentAgency: null } }, files: { corridor: JSON.parse(JSON.stringify([line, stop])) } }));
+    const res = await data.agenciesNear('White Plains, New York', 20);
+    expect(res?.agencies.map(a => a.name)).toEqual(['Corridor Link']);
+    expect(res?.agencies[0].km).toBeLessThanOrEqual(1);
+  });
+
+  it('reads the split release places file, and falls back to the centre on a release built before it', async () => {
+    const data = await import('./atlasData');
+    data.useStore(memoryStore({ catalog: [corridor], meta: { corridor: { shortName: 'CL', parentAgency: null } }, files: { corridor: JSON.parse(JSON.stringify([line, stop])) } }));
+    const places = { corridor: await data.agencyPlacesOf('corridor') };
+    const base = new Map<string, unknown>([
+      [splitPaths.manifest, { releaseId: 'test', builtAt: '', agencies: ['corridor'] }],
+      [splitPaths.catalog, [corridor]],
+      [splitPaths.meta, { corridor: { shortName: 'CL', parentAgency: null } }],
+    ]);
+    const withPlaces = new Map([...base, [splitPaths.places, places]]);
+    data.useStore(splitStore(async path => (withPlaces.has(path) ? JSON.parse(JSON.stringify(withPlaces.get(path))) : null)));
+    expect((await data.agenciesNear('White Plains, New York', 20))?.agencies.map(a => a.name)).toEqual(['Corridor Link']);
+    data.useStore(splitStore(async path => (base.has(path) ? JSON.parse(JSON.stringify(base.get(path))) : null)));
+    expect((await data.agenciesNear('White Plains, New York', 20))?.agencies).toEqual([]);
+  });
+
+  it('finds towns of 20,000 to 49,999 (Poughkeepsie, Eureka)', async () => {
+    const { placesNamed } = await import('./places');
+    expect(placesNamed('Poughkeepsie, New York')[0]).toMatchObject({ name: 'Poughkeepsie', region: 'New York' });
+    expect(placesNamed('Eureka, California')[0]).toMatchObject({ name: 'Eureka', region: 'California' });
+    // A larger place of the same name still comes first.
+    expect(placesNamed('Arlington')[0].population).toBeGreaterThanOrEqual(50_000);
   });
 });

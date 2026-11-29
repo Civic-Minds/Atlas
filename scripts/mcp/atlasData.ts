@@ -25,6 +25,7 @@ import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
 import { departuresInPeriod, routeRuns, runsEveryHour } from '../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../shared/routeMatch';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
+import { nearestPointKm, placePoints, thinPlacePoints } from '../../shared/agencyPlace';
 import { andOthers, joinList } from '../../shared/overflowText';
 import { placesNamed } from './places';
 import { snapshotsNewestFirst, usableSnapshots } from '../../src/utils/historySnapshots';
@@ -1080,6 +1081,28 @@ export async function routeIdNames(agency: CatalogAgency): Promise<Map<string, {
  * city an agency lists. `centredOn` says which it used, and `note` names the other places or agency the name could mean.
  * `here` is false for an agency this server has no schedules for (#1687: the hosted pilot carries 8).
  */
+/** CIV-3289: an agency's thinned place points (its stops and route line ends), made from its route file. Empty with no route data. */
+export async function agencyPlacesOf(slug: string): Promise<Array<[number, number]>> {
+  const [features, stops] = await Promise.all([store.routeFeatures(slug), store.stops(slug)]);
+  if (!features && !stops) return [];
+  return thinPlacePoints(placePoints((stops ?? []).map(s => [s.lat, s.lon] as const), (features ?? []) as Array<{ geometry?: { type?: string; coordinates?: unknown } | null }>));
+}
+
+/**
+ * Each agency's place points by slug: the split release's ready-made file, or, for a store with route files and no such
+ * file (tests, opt-in disk folders), made from them. A split release built before the file has none, so every agency
+ * is measured from its centre, as before, rather than reading each agency's stops on every call.
+ */
+async function agencyPlaces(slugs: string[]): Promise<Record<string, Array<[number, number]>>> {
+  if (store.agencyPlaces) return (await store.agencyPlaces()) ?? {};
+  const out: Record<string, Array<[number, number]>> = {};
+  for (const slug of slugs) {
+    const points = await agencyPlacesOf(slug);
+    if (points.length) out[slug] = points;
+  }
+  return out;
+}
+
 export async function agenciesNear(query: string, km = 60) {
   const q = query.trim().toLowerCase();
   const all = await publicAgencies();
@@ -1105,10 +1128,17 @@ export async function agenciesNear(query: string, km = 60) {
   }
   if (!centre) return null;
   const at = { lat: centre[0], lon: centre[1] };
-  const dist = (c?: [number, number]) => c ? metresBetween(at, { lat: c[0], lon: c[1] }) / 1000 : Infinity;
   const have = new Set((await availableAgencies()).map(a => a.slug));
+  // CIV-3289: to the agency's nearest stop or route line end, so a corridor (ACE at Livermore, Hudson Link at White
+  // Plains) counts where it runs, not only near its area centre. An agency with no route data here uses its centre.
+  const placePointsBySlug = await agencyPlaces([...have]);
+  const dist = (m: McpAgency) => {
+    const points = placePointsBySlug[m.slug];
+    if (points?.length) return nearestPointKm([at.lat, at.lon], points) ?? Infinity;
+    return m.center ? metresBetween(at, { lat: m.center[0], lon: m.center[1] }) / 1000 : Infinity;
+  };
   // One entry per agency or region (shared/agencyGroups.ts): a parent's feeds are one row at its nearest feed's distance.
-  const entries = groupAgencies(all).map(g => ({ name: agencyGroupName(g, a => a.name), region: groupHome(g).region ?? null, d: Math.min(...g.members.map(m => dist(m.center))), here: g.members.some(m => have.has(m.slug)) }));
+  const entries = groupAgencies(all).map(g => ({ name: agencyGroupName(g, a => a.name), region: groupHome(g).region ?? null, d: Math.min(...g.members.map(dist)), here: g.members.some(m => have.has(m.slug)) }));
   return {
     near, centredOn, km, ...(notes.length ? { note: notes.join(' ') } : {}), serverHas: have.size, atlasHas: all.length,
     agencies: entries.filter(x => x.d <= km).sort((x, y) => x.d - y.d).map(x => ({ name: x.name, region: x.region, km: Math.round(x.d), here: x.here })),

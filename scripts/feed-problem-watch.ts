@@ -22,7 +22,9 @@ import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../shared/
 export type Check =
   | { type: 'feed-end-date'; slug: string }
   | { type: 'url-zip'; slug?: string; url?: string }
-  | { type: 'rt-direction'; slug: string; routes: string[] };
+  | { type: 'rt-direction'; slug: string; routes: string[] }
+  /** CIV-3279: a route's trips that start before a time of day (a trip coded 12 hours early). Fixed when none do. */
+  | { type: 'early-trips'; slug: string; route: string; before: string };
 export interface Problem { id: string; title: string; linear: string[]; check: Check }
 export type Status = 'fixed' | 'broken';
 export interface Result { id: string; status: Status | 'error'; detail: string }
@@ -68,6 +70,30 @@ async function download(url: string): Promise<{ ok: boolean; status: number; buf
 
 const feedUrlOf = (slug: string) => (JSON.parse(readFileSync(resolve('config/agencies', `${slug}.json`), 'utf8')) as { feedUrl?: string }).feedUrl;
 
+/** Trips on the route (by short name) whose first stop time is before `before` (HH:MM:SS), as "trip_id first-time". */
+export async function earlyTrips(buf: Buffer, route: string, before: string): Promise<string[]> {
+  const zip = await JSZip.loadAsync(buf);
+  const rows = async (name: string): Promise<Array<Record<string, string>>> => {
+    const text = (await zip.file(name)?.async('string'))?.replace(/^\uFEFF/, '') ?? '';
+    const [head, ...lines] = text.split(/\r?\n/).filter(Boolean);
+    const cols = (head ?? '').split(',');
+    return lines.map(l => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v.replace(/^"|"$/g, '')])));
+  };
+  const routeIds = new Set((await rows('routes.txt')).filter(r => r.route_short_name === route).map(r => r.route_id));
+  const tripIds = new Set((await rows('trips.txt')).filter(t => routeIds.has(t.route_id)).map(t => t.trip_id));
+  const first = new Map<string, { seq: number; time: string }>();
+  for (const st of await rows('stop_times.txt')) {
+    if (!tripIds.has(st.trip_id)) continue;
+    const time = st.departure_time || st.arrival_time;
+    const seq = Number(st.stop_sequence);
+    if (!time) continue;
+    const cur = first.get(st.trip_id);
+    if (!cur || seq < cur.seq) first.set(st.trip_id, { seq, time });
+  }
+  const pad = (t: string) => t.padStart(8, '0');
+  return [...first].filter(([, f]) => pad(f.time) < pad(before)).map(([id, f]) => `${id} ${f.time}`);
+}
+
 async function isGtfsZip(buf: Buffer): Promise<boolean> {
   try { const zip = await JSZip.loadAsync(buf); return Object.keys(zip.files).some(f => f.endsWith('trips.txt')); } catch { return false; }
 }
@@ -95,6 +121,15 @@ export async function runCheck(p: Problem, today: string): Promise<Result> {
       return (await isGtfsZip(d.buf))
         ? { id: p.id, status: 'fixed', detail: 'the URL now returns a GTFS zip' }
         : { id: p.id, status: 'broken', detail: 'the URL answers but not with a GTFS zip' };
+    }
+    if (c.type === 'early-trips') {
+      const url = feedUrlOf(c.slug);
+      const d = url ? await download(url) : null;
+      if (!d?.buf) return { id: p.id, status: 'error', detail: 'feed unreachable' };
+      const early = await earlyTrips(d.buf, c.route, c.before);
+      return early.length === 0
+        ? { id: p.id, status: 'fixed', detail: `no route ${c.route} trip starts before ${c.before.slice(0, 5)}` }
+        : { id: p.id, status: 'broken', detail: `route ${c.route} still has ${early.join(', ')}` };
     }
     const url = feedUrlOf(c.slug);
     const d = url ? await download(url) : null;

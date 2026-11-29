@@ -6,6 +6,13 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live route cards offer the full analysis for routes Atlas records by the feed's own route code (Hamilton)**: the link never showed for them, because their analysis was looked up only by the route number
+- **A route whose name already holds its code shows the name once, "Viva Blue" not "blue Viva Blue"**: route titles and lists repeated the code in front of a name that ends with it (YRT Viva, LADOT DASH, Bustang and others)
+- **A letter that ends a name stays a capital, "Dash A" and "Bay A", not "Dash a"**: names sent in capitals read the closing letter as the word "a" (LADOT DASH A, YRT Viva Purple A, OC Transpo and MARTA station bays)
+- **Atlas Studio's "agencies near" lists the ones that run through a town, and finds towns as small as Poughkeepsie or Eureka**: it measured only to each agency's centre, so ACE was missing near Livermore and Hudson Link near White Plains
+- **An agency's map can no longer fill with another agency's routes**: the data update now holds any feed whose stops sit far from the agency's own area, after Breeze Transit in Sarasota showed Space Coast Area Transit's routes
+- **Live route cards show live gaps for routes Atlas records by the feed's own route code (Hamilton, and YRT, Edmonton and Burlington once a week is recorded)**: those routes' gap figures were built but never found, so their rows showed only the schedule
+- **Studio Live shows each running route's destinations and live gaps for cities with live buses only (YRT, Halifax, Edmonton, Muni, Burlington)**: the city's panel showed only a count of buses in service
 - **Live's cloud reader can be updated again**: a change for the Mac's Studio assistant stopped it from starting in the cloud, so its last update stayed live
 - **TTC Live figures count a streetcar more than 30 seconds early as early**: the TTC has counted any early departure as early since 2025, and Atlas still allowed a minute, so its on-time share read higher than the TTC's own
 - **Live's status pill shows "Delayed" in orange, matching its dot**: the word alone was grey, so a late feed was easy to miss

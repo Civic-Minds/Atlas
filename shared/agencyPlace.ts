@@ -1,0 +1,69 @@
+/**
+ * Where an agency runs, as points (CIV-3282, CIV-3289): its stops plus every route line's two ends. The stops index holds
+ * only stops some line lists in stopOrder, so on its own it can cover one corridor of a network (Ontario Northland: 8 of
+ * 220 stops); the line ends reach the rest. One definition for the release gate's wrong-place check
+ * (pipeline/releaseDiff.ts) and Atlas Studio's `list_agencies near` (scripts/mcp/atlasData.ts).
+ */
+import { metresBetween } from './geoDistance.js';
+
+/** [lat, lon]. */
+export type LatLon = readonly [number, number];
+
+interface LineGeometry { type?: string; coordinates?: unknown }
+
+/** [lat, lon] of the first and last coordinate of each LineString or MultiLineString. */
+export function lineEndPoints(features: Iterable<{ geometry?: LineGeometry | null }>): LatLon[] {
+  const out: LatLon[] = [];
+  for (const f of features) {
+    const g = f.geometry;
+    if (g?.type !== 'LineString' && g?.type !== 'MultiLineString') continue;
+    const coords = g.coordinates;
+    if (!Array.isArray(coords) || coords.length === 0) continue;
+    const line = (g.type === 'MultiLineString' ? coords.flat() : coords) as number[][];
+    for (const pt of [line[0], line[line.length - 1]]) {
+      if (!Array.isArray(pt)) continue;
+      const lat = Number(pt[1]);
+      const lon = Number(pt[0]);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) out.push([lat, lon]);
+    }
+  }
+  return out;
+}
+
+/** The agency's place points: its stops ([lat, lon]) and its route lines' ends. */
+export function placePoints(stops: Iterable<LatLon>, features: Iterable<{ geometry?: LineGeometry | null }>): LatLon[] {
+  const out: LatLon[] = [];
+  for (const [lat, lon] of stops) if (Number.isFinite(lat) && Number.isFinite(lon)) out.push([lat, lon]);
+  out.push(...lineEndPoints(features));
+  return out;
+}
+
+/** Grid step (degrees, about 5 km) a place file keeps one point per cell of, so a big network's file stays small. */
+export const PLACE_GRID_DEG = 0.05;
+
+/** One point per PLACE_GRID_DEG cell, rounded to 3 decimals (about 100 m), in first-seen order. */
+export function thinPlacePoints(points: Iterable<LatLon>, step = PLACE_GRID_DEG): Array<[number, number]> {
+  const seen = new Set<string>();
+  const out: Array<[number, number]> = [];
+  for (const [lat, lon] of points) {
+    const cell = `${Math.floor(lat / step)},${Math.floor(lon / step)}`;
+    if (seen.has(cell)) continue;
+    seen.add(cell);
+    out.push([Math.round(lat * 1000) / 1000, Math.round(lon * 1000) / 1000]);
+  }
+  return out;
+}
+
+/** Distance (km) from `center` ([lat, lon]) to the nearest of `points` ([lat, lon]); null with no usable point. */
+export function nearestPointKm(center: LatLon, points: Iterable<LatLon>): number | null {
+  let best = Infinity;
+  const from = { lat: center[0], lon: center[1] };
+  for (const [lat, lon] of points) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    // Cheap reject before the exact distance: 1 degree of latitude is about 111 km.
+    if (Math.abs(lat - center[0]) * 111 > best) continue;
+    const km = metresBetween(from, { lat, lon }) / 1000;
+    if (km < best) best = km;
+  }
+  return Number.isFinite(best) ? best : null;
+}

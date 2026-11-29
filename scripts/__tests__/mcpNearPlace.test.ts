@@ -16,7 +16,7 @@ const catalog = [
 const store = (available: string[]) => ({
   catalog: async () => catalog, available: async () => new Set(available),
   meta: async () => new Map(catalog.map(a => [a.slug, { shortName: a.slug.toUpperCase(), parentAgency: null }])),
-  index: async () => null, routeFeatures: async () => [], vehicles: async () => null,
+  index: async () => null, routeFeatures: async () => [], stops: async () => null, vehicles: async () => null,
 }) as unknown as AtlasStore;
 type Near = { near: string; centredOn: string; note?: string; agencies: string[] };
 
@@ -25,7 +25,8 @@ describe('list_agencies near a city (#1699)', () => {
     for (const q of ['Washington DC', 'Washington D.C.', 'Washington, District of Columbia']) expect(placesNamed(q)[0], q).toMatchObject({ name: 'Washington', region: 'District of Columbia' });
     expect(placesNamed('Arlington, Virginia').map(p => p.region)).toEqual(['Virginia']);
     expect(placesNamed('Arlington VA').map(p => p.region)).toEqual(['Virginia']);
-    expect(placesNamed('Arlington').map(p => p.region)).toEqual(['Texas', 'Virginia']);
+    // CIV-3289 added towns of 20,000+, so Arlington, Massachusetts counts too.
+    expect(placesNamed('Arlington').map(p => p.region)).toEqual(['Texas', 'Virginia', 'Massachusetts']);
     expect(placesNamed('Montreal')[0]?.name).toBe('Montréal');
     expect(placesNamed('Nowhereville')).toEqual([]);
   });
@@ -40,7 +41,7 @@ describe('list_agencies near a city (#1699)', () => {
     const bethesda = await handlers.list_agencies({ near: 'Bethesda', km: 60 }) as Near;
     expect(bethesda.agencies.find(a => a.startsWith('Maryland Transit'))).not.toMatch(/\| 0 km/);
     const arlington = await handlers.list_agencies({ near: 'Arlington', km: 30 }) as Near;
-    expect(arlington.note).toMatch(/also Arlington, Virginia\. This used the largest/);
+    expect(arlington.note).toMatch(/also Arlington, Virginia; Arlington, Massachusetts\. This used the largest/);
   });
   it("an agency's exact name still measures from its area", async () => {
     data.useStore(store(catalog.map(a => a.slug)));

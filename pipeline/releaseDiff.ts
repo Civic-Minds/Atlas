@@ -32,6 +32,11 @@
  *                        likely a placeholder; the recorded expiry is capped
  *   yellow added         no live artifact to compare with (new to the release),
  *                        or the live one predates route schema v2; no diff is taken
+ *   red    wrong-place   the agency's configured center is outside the area the new stops and route line ends
+ *                        cover and more than HOME_MAX_KM from every one: another agency's feed under this slug (#1982, CIV-3282)
+ *   yellow wrong-place   the same, but the live data already sits there (a wrong center, or a mix-up already
+ *                        live, listed by audit-agency-identity), so this run changes nothing
+ *   yellow name-mismatch the feed's agency_name shares no word with any of the config's names (refresh only)
  *
  * A red flag blocks only its own agency. `--allow <slug>:<flag>` accepts one
  * reviewed flag for one agency; `--allow-drop` keeps its old meaning (accept a
@@ -54,9 +59,11 @@ import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
  */
 const GATE_TIERS = new Set([...TIER_MAXES.map(String), 'infrequent']);
 import { addYearsYmd, PLACEHOLDER_EXPIRY_YEARS } from './refreshMeta.js';
+import { configCenter, feedNameMismatch, homeCheck, stopsJsonPoints, wrongPlace, type LatLon } from './agencyIdentity.js';
+import { placePoints as agencyPlacePoints } from '../shared/agencyPlace.js';
 import { DAY_TYPES } from '../shared/rules/days.js';
 
-export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added'] as const;
+export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
 export type GateFlagName = typeof GATE_FLAGS[number];
 export type GateLevel = 'red' | 'yellow';
 
@@ -163,6 +170,12 @@ export interface ArtifactSummary {
   dayFeatures?: Record<string, number>;
   /** Mean of the route line endpoints, [lon, lat], or null with no lines. */
   centroid: [number, number] | null;
+  /**
+   * Where the agency runs, [lat, lon], for the wrong-place check (CIV-3282): the stops index plus every route line's two
+   * ends. The stops index holds only stops some line lists in stopOrder, so on its own it can cover one corridor of a
+   * network (Ontario Northland: 8 of 220 stops). Optional: older summaries skip the check.
+   */
+  placePoints?: LatLon[];
 }
 
 export interface ServiceWindow {
@@ -280,6 +293,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     filterHeadways,
     dayFeatures,
     centroid: points ? [lonSum / points, latSum / points] : null,
+    placePoints: agencyPlacePoints(stopsJsonPoints(stopsJson), features),
   };
 }
 
@@ -504,6 +518,17 @@ export interface AgencyGateInput {
   service?: ServiceWindow;
   /** Reprocess refuses agencies with no readable live artifact; refresh and publish allow them. */
   allowMissingLive: boolean;
+  home?: AgencyHome;
+}
+
+/** What the agency's config says it is, for the wrong-place and name-mismatch checks (CIV-3282). */
+export interface AgencyHome {
+  /** The config's [lat, lon] center. */
+  center?: unknown;
+  /** The config's names (agencyIdentity.configNames). */
+  names?: string[];
+  /** agency_name values from the feed's agency.txt, when the caller has the feed (refresh). */
+  feedAgencyNames?: string[];
 }
 
 export interface GatePeer {
@@ -639,6 +664,21 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
     }
   }
 
+  // CIV-3282: another agency's routes under this slug. Red only when this run moves it there; live data already
+  // in the same place is a config problem the audit lists, and holding it would stop every release.
+  const center = configCenter(input.home?.center);
+  if (center && next.counts.routes > 0 && next.placePoints?.length) {
+    const message = wrongPlace(center, homeCheck(center, next.placePoints));
+    if (message) {
+      const liveToo = !!input.live?.placePoints?.length && !!wrongPlace(center, homeCheck(center, input.live.placePoints));
+      flags.push(liveToo
+        ? flag(slug, 'wrong-place', 'yellow', `${message}; the live data is the same, so this does not block`)
+        : flag(slug, 'wrong-place', 'red', message));
+    }
+  }
+  const nameMessage = feedNameMismatch(input.home?.names ?? [], input.home?.feedAgencyNames ?? []);
+  if (nameMessage) flags.push(flag(slug, 'name-mismatch', 'yellow', nameMessage));
+
   const end = input.service?.end ?? null;
   if (end && /^\d{8}$/.test(end) && end < todayYmd) {
     const unchanged = !!live && live.contentHash === next.contentHash;
@@ -689,6 +729,7 @@ export interface GateCandidate {
   slug: string;
   next: ArtifactSummary;
   service?: ServiceWindow;
+  home?: AgencyHome;
 }
 
 export interface RegistryAgency {
@@ -748,7 +789,7 @@ export async function evaluateRun(options: {
         if (summary) outside.push({ slug, summary });
       }
       flags.push(...evaluateAgency(
-        { slug: candidate.slug, live, next: candidate.next, service: candidate.service, allowMissingLive: options.allowMissingLive },
+        { slug: candidate.slug, live, next: candidate.next, service: candidate.service, allowMissingLive: options.allowMissingLive, home: candidate.home },
         [...runPeers, ...outside, ...hiddenPeers],
         typeof options.todayYmd === 'function' ? options.todayYmd(candidate.slug) : options.todayYmd,
       ));

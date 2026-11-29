@@ -4,11 +4,16 @@
  * city, was left out, and "Bethesda" measured from Maryland Transit Administration's area centre.
  */
 import naPlaces from '../../shared/data/na-places.json';
+// CIV-3289: towns of 20,000 to 49,999 too, for lookup only ("Poughkeepsie", "Eureka" found nothing). Kept apart so the
+// pipeline's city naming (pipeline/deriveCities.ts), which reads na-places.json alone, is unchanged.
+import naPlaces20k from '../../shared/data/na-places-20k.json';
 import { REGION_TILES } from '../../src/data/regionTileGrid';
 
 export interface Place { name: string; lat: number; lon: number; region: string; population: number }
 
-const PLACES: Place[] = (naPlaces as [string, number, number, string, string, number][]).map(([name, lat, lon, , region, population]) => ({ name, lat, lon, region, population }));
+const PLACES: Place[] = ([...naPlaces, ...naPlaces20k] as [string, number, number, string, string, number][])
+  .map(([name, lat, lon, , region, population]) => ({ name, lat, lon, region, population }))
+  .sort((a, b) => b.population - a.population);
 
 /** Lowercase, without accents or dots ("Montréal" → "montreal", "D.C." → "dc"). */
 export const plainText = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\./g, '').replace(/\s+/g, ' ').trim().toLowerCase();

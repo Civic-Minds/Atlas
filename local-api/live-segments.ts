@@ -5,6 +5,8 @@
  */
 import { liveFiles } from './liveFiles.js';
 import { getPolledRoute, hasLiveAnalysis } from '../shared/livePollingConfig.js';
+import { listedSegmentsFile } from './liveSegmentsFile.js';
+import { routeNames } from './routeNames.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -23,8 +25,7 @@ async function handler(req: Request): Promise<Response> {
   const files = liveFiles();
   const cfg = getPolledRoute(agency, route);
   const configured = cfg && hasLiveAnalysis(cfg.slug, cfg.displayRouteShortName) ? `${cfg.slug}-${cfg.displayRouteShortName}-segments.json` : null;
-  const listed = (await files.list()).find(f => f === `${agency.toLowerCase()}-${route}-segments.json`);
-  const file = configured ?? listed;
+  const file = configured ?? await listedSegmentsFile(files, agency, route, () => routeNames(agency.toLowerCase()));
   if (!file) return json({ noData: true });
   try {
     const raw = await files.read(file);
