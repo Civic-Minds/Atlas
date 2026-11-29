@@ -84,8 +84,8 @@
       "slug": "scat",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 4,
+      "lastHeld": "2026-11-29",
+      "runs": 5,
       "message": "output would drop sharply against live data (routes 20 -> 15) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -102,8 +102,8 @@
       "slug": "siskiyou",
       "check": "headway-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-27",
-      "runs": 5,
+      "lastHeld": "2026-11-29",
+      "runs": 6,
       "message": "3 of 4 weekday route/directions with a headway live have none now (75%; 10985 d1, 32882 d0, 32882 d1)",
       "outcome": "held"
     },

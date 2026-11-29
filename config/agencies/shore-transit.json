@@ -22,5 +22,44 @@
   "feedUrl": "https://files.mobilitydatabase.org/mdb-3149/latest.zip",
   "timezone": "America/New_York",
   "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
+  "lastFeedSourceKind": "configured",
+  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-3149/latest.zip",
+  "lastFeedCheckAt": "20261129",
+  "expiredFeedCheckCount": 0,
+  "expiredFeedCheckSince": null,
+  "expiredFeedCheckExpiry": "20270528",
+  "feedQuality": {
+    "status": "review",
+    "score": 71,
+    "reasons": [
+      "11 route shapes needed adjustment before display."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 0,
+      "shapeAnomalies": 11,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 14,
+      "feedExpiry": "20270528",
+      "routeCount": 7,
+      "problemShapes": 11,
+      "problemShapeRoutes": 2,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20270528-9a5f8670fac4226d",
+  "lastFeedExpiry": "20270528",
+  "lastPeekedExpiry": "20270528",
+  "lastFeedStart": "20260907",
+  "lastFeedVersion": "2026 Fsll - 2027 Spring",
+  "lastRefreshedAt": "2026-11-29",
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "lastServiceWeek": "c3f4d54dcc2d706f",
+  "feedObtainedAt": "20261128"
 }
