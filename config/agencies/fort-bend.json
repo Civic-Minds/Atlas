@@ -1,7 +1,7 @@
 {
   "slug": "fort-bend",
   "officialName": "Fort Bend County Transit",
-  "hiddenInProduction": true,
+  "hiddenInProduction": false,
   "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/759",
   "websiteUrl": "http://fbctransit.org",
   "region": "Texas",
@@ -21,7 +21,6 @@
   "lastFeedVersion": "1",
   "lastRefreshedAt": "2026-11-29",
   "lastFeedCheckAt": "20261129",
-  "pmtilesPending": true,
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20281230",
