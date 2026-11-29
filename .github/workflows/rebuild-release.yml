@@ -669,7 +669,9 @@ jobs:
         if: always() && steps.reprocess-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref automation/reprocess-metadata
+        run: |
+          gh workflow run ci.yml --ref automation/reprocess-metadata
+          bash .github/scripts/cancel-bot-pr-ci.sh automation/reprocess-metadata
 
       - name: Auto-merge reprocess metadata pull request once checks pass
         if: always() && steps.reprocess-pr.outputs.pull-request-number != ''
@@ -885,7 +887,9 @@ jobs:
         if: steps.agency-pages-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref automation/agency-pages
+        run: |
+          gh workflow run ci.yml --ref automation/agency-pages
+          bash .github/scripts/cancel-bot-pr-ci.sh automation/agency-pages
 
       - name: Auto-merge agency pages pull request once checks pass
         if: steps.agency-pages-pr.outputs.pull-request-number != ''
