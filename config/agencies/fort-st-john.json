@@ -41,7 +41,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-27"
+    "checkedAt": "2026-11-29"
   },
   "lastRawArchiveKey": "20271231-5f8cc06a136b2e8e",
   "lastFeedContentKey": "c1fd5e1c29a6ed88",
@@ -55,5 +55,7 @@
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastServiceWeek": "c645b58fd443dc48",
-  "feedObtainedAt": "20261127"
+  "feedObtainedAt": "20261127",
+  "lastTimetableKey": "50590b0b7ed92ec8",
+  "timetableChangedAt": "20261127"
 }

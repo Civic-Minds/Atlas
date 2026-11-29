@@ -16,7 +16,7 @@
   ],
   "feedUrl": "https://tracksctbus.org/gtfs",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3115/latest.zip",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": "272-10/31/2026,262-10/31/2026,265-11/19/2026",
   "lastRefreshedAt": "2026-11-23",
   "cities": [
@@ -39,7 +39,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 127,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 23,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

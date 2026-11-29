@@ -19,7 +19,7 @@
     "51D"
   ],
   "region": "Tennessee",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": "August 2026 Shake-Up",
   "lastRefreshedAt": "2026-11-16",
   "cities": [
@@ -42,7 +42,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 118,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 20,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

@@ -14,7 +14,7 @@
     -115.92
   ],
   "feedUrl": "https://sunlinebus.com/gtfs",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": "Add training route",
   "region": "California",
   "lastRefreshedAt": "2026-11-23",
@@ -42,7 +42,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
       "featureCount": 74,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 17,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

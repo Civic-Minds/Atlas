@@ -15,7 +15,7 @@
     -118.24
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-1210/latest.zip",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": "30-5-20-2026 El Sereno Tripper,47-7/9/2026 Changes,45-CE 142 Detour and Southeast Regular Route,183-Downtown DASH eff 7-11-2026",
   "region": "California",
   "lastRefreshedAt": "2026-11-16",
@@ -48,7 +48,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 225,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 51,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
