@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { torontoServiceStart } from '../live-fetch-archive';
-import { surfaceKeyForDate } from '../live-gtfs-for-date';
-import type { FeedCoverage } from '../live-gtfs-feeds';
-import { agencyFeedsForWindow, dayMatch, serviceDateTripIds, windowServiceDates } from '../live-gtfs-for-window';
+import { torontoServiceStart } from '../live/live-fetch-archive';
+import { surfaceKeyForDate } from '../live/live-gtfs-for-date';
+import type { FeedCoverage } from '../live/live-gtfs-feeds';
+import { agencyFeedsForWindow, dayMatch, serviceDateTripIds, windowServiceDates } from '../live/live-gtfs-for-window';
 
 const snap = (ts: number, ...trips: (string | null)[]) => JSON.stringify({ ts, v: trips.map((t, i) => [`car${i}`, t, 0, 0, ts]) });
 
@@ -75,7 +75,7 @@ describe('live-gtfs-for-window', () => {
   });
 
   it('leaves the MBTA\'s made-up trip ids out of the match: ADDED Green Line runs and Silver Line extras (#1801)', async () => {
-    const { loadLiveAgencyConfig } = await import('../live-agency-config');
+    const { loadLiveAgencyConfig } = await import('../live/live-agency-config');
     const mbta = loadLiveAgencyConfig('mbta');
     const t = Date.parse('2026-11-24T15:00:00Z') / 1000;
     const files = { '66-2026-11-24.jsonl': [snap(t, '78181357'), snap(t, 'ADDED-1585103711'), snap(t, '78591918-OL1')].join('\n') };

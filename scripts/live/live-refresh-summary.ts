@@ -6,15 +6,15 @@
  * It also puts the new numbers beside the ones published now, lists the days left out for poor recordings, how many
  * runs each route matched to the timetable, and the snapshots the fetch could not read.
  *
- *   npx tsx scripts/live-refresh-summary.ts --files <dir of built files> [--match <report.json>] [--fetch <report.json>]
+ *   npx tsx scripts/live/live-refresh-summary.ts --files <dir of built files> [--match <report.json>] [--fetch <report.json>]
  *                                           [--published <dir of the files published now>] [--out <summary.md>]
  *
- * Reads only local files: the set scripts/live-publish.ts wrote, the reports of scripts/live-gtfs-for-window.ts and
- * scripts/live-fetch-archive.ts, and a downloaded copy of the published set.
+ * Reads only local files: the set scripts/live/live-publish.ts wrote, the reports of scripts/live/live-gtfs-for-window.ts and
+ * scripts/live/live-fetch-archive.ts, and a downloaded copy of the published set.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { WeekMetrics } from '../shared/liveDashboard';
+import type { WeekMetrics } from '../../shared/liveDashboard';
 import type { FetchDayReport } from './live-fetch-archive';
 import type { WindowDayMatch } from './live-gtfs-for-window';
 import type { ReportManifest } from './live-publish-upload';

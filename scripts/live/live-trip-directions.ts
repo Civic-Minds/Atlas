@@ -6,8 +6,8 @@
  * Caveat: the pipeline runs this after its other preprocessing (terminal-bay merges, headsign fill); here it runs on the
  * raw feed. The stop-order reading (CIV-1500) only looks at each trip's stops in order, which those steps rarely change.
  */
-import type { GtfsData, GtfsStop, GtfsStopTime, GtfsTrip } from '../types/gtfs.js';
-import { synthesizeMissingDirections } from '../pipeline/synthesize-directions.js';
+import type { GtfsData, GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs.js';
+import { synthesizeMissingDirections } from '../../pipeline/synthesize-directions.js';
 
 export interface DirectionFill { trips: Record<string, string>[]; synthesized: boolean; inferred: boolean }
 

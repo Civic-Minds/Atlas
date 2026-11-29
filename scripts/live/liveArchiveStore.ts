@@ -3,7 +3,7 @@
  * from the agency's own archive bucket. Read only.
  */
 import { GetObjectCommand, ListObjectsV2Command, type S3Client } from '@aws-sdk/client-s3';
-import { LIVE_V2_BUCKET, type ArchiveDayStore } from '../shared/liveArchiveDay';
+import { LIVE_V2_BUCKET, type ArchiveDayStore } from '../../shared/liveArchiveDay';
 
 /** Every key under a prefix. */
 export async function listAllKeys(client: S3Client, bucket: string, prefix: string): Promise<string[]> {

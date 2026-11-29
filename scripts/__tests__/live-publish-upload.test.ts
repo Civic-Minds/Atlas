@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BACKUP_NOTE, backupProblem, checkReportSet, readReportFolder, wouldGoBackwards, type ReportManifest } from '../live-publish-upload';
+import { BACKUP_NOTE, backupProblem, checkReportSet, readReportFolder, wouldGoBackwards, type ReportManifest } from '../live/live-publish-upload';
 
 const manifest = (over: Partial<ReportManifest> = {}): ReportManifest => ({
   schema: 1, agency: 'ttc', thisWeek: { from: '2026-11-05', to: '2026-11-11' }, lastWeek: { from: '2026-10-29', to: '2026-11-04' }, routes: ['504', '512'], ...over,

@@ -1,6 +1,6 @@
 /**
  * Local only: every measured gap at each stop of one Live route (the gaps-through-the-day chart), the -gaps.json file
- * scripts/live-segment-delay.ts writes beside the route analysis. Loaded by the full analysis only when it is shown.
+ * scripts/live/live-segment-delay.ts writes beside the route analysis. Loaded by the full analysis only when it is shown.
  */
 import { liveFiles } from './liveFiles.js';
 import { getPolledRoute } from '../shared/livePollingConfig.js';

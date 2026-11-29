@@ -2,11 +2,11 @@
 /**
  * CIV-2897: a Live route's setup read from data, never typed by hand.
  *
- *   npx tsx scripts/live-route-setup.ts headways [--write]
+ *   npx tsx scripts/live/live-route-setup.ts headways [--write]
  *     Each Live route's scheduled headway (scheduledHeadwayMin) for the agencies in HEADWAY_FROM_SCHEDULE: its midday
  *     typical wait as the published schedule gives it (route_frequency's waitMinutes, periodFigure), written to
  *     shared/data/live-scheduled-headways.json, which shared/livePollingConfig.ts reads.
- *   npx tsx scripts/live-route-setup.ts stops <gtfs.zip> <route short name> <YYYYMMDD>
+ *   npx tsx scripts/live/live-route-setup.ts stops <gtfs.zip> <route short name> <YYYYMMDD>
  *     The route's target stops and their minutes from the start of the trip, per direction, from the feed's longest
  *     pattern that day: its first stop, the stop nearest the middle of the trip and its last stop.
  */
@@ -17,12 +17,12 @@ import Papa from 'papaparse';
 const [mode, ...rest] = process.argv.slice(2);
 
 if (mode === 'headways') {
-  const { getReleaseAgency } = await import('./build-agency-page-summaries');
-  const { DEFAULT_R2_PUBLIC_URL } = await import('../shared/rules/paths');
-  const { normalizeRouteFilterFeatures } = await import('../shared/routeHeadwayFilter');
-  const { routeGroupKey } = await import('../shared/routeGroupKey');
-  const { periodFigure } = await import('./mcp/atlasData');
-  const { LIVE_POLLING_ROUTES, HEADWAY_FROM_SCHEDULE } = await import('../shared/livePollingConfig');
+  const { getReleaseAgency } = await import('../build-agency-page-summaries');
+  const { DEFAULT_R2_PUBLIC_URL } = await import('../../shared/rules/paths');
+  const { normalizeRouteFilterFeatures } = await import('../../shared/routeHeadwayFilter');
+  const { routeGroupKey } = await import('../../shared/routeGroupKey');
+  const { periodFigure } = await import('../mcp/atlasData');
+  const { LIVE_POLLING_ROUTES, HEADWAY_FROM_SCHEDULE } = await import('../../shared/livePollingConfig');
   const release = await (await fetch(`${DEFAULT_R2_PUBLIC_URL}/atlas/release.json?t=${Date.now()}`)).json();
   const out: Record<string, Record<string, number>> = {};
   for (const slug of HEADWAY_FROM_SCHEDULE) {

@@ -24,14 +24,14 @@ describe("Live's thresholds (shared/rules/live.ts)", () => {
   it('keeps the rolling window at 7 days', () => {
     expect(LIVE_WINDOW_DAYS).toBe(7);
     // live-analyze.sh's default is a shell copy; it must match.
-    const sh = readFileSync(join(import.meta.dirname, '..', '..', '..', 'scripts', 'live-analyze.sh'), 'utf8');
+    const sh = readFileSync(join(import.meta.dirname, '..', '..', '..', 'scripts', 'live', 'live-analyze.sh'), 'utf8');
     expect(/^DAYS=(\d+)$/m.exec(sh)?.[1]).toBe(String(LIVE_WINDOW_DAYS));
   });
 
   // CIV-2186: the TTC route list's shell copies match the one list.
   it('keeps every copy of the TTC route list the same', () => {
     const root = join(import.meta.dirname, '..', '..', '..');
-    const sh = readFileSync(join(root, 'scripts', 'live-analyze.sh'), 'utf8');
+    const sh = readFileSync(join(root, 'scripts', 'live', 'live-analyze.sh'), 'utf8');
     expect(/ROUTES=\(([\d ]+)\)/.exec(sh)?.[1].split(' ')).toEqual([...LIVE_TTC_ANALYSED_ROUTES]);
     const yml = readFileSync(join(root, '.github', 'workflows', 'live-report-refresh.yml'), 'utf8');
     expect(/--routes ([\d,]+)/.exec(yml)?.[1].split(',')).toEqual([...LIVE_TTC_ANALYSED_ROUTES]);

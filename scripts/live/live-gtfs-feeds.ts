@@ -2,7 +2,7 @@
  * Which timetable (GTFS feed) a service date belongs to, when the Live analysis is given several (CIV-297).
  *
  * A feed covers the dates its calendar.txt rows span, plus any date it adds service on in calendar_dates.txt. For a date, the
- * feed to use is the one among those covering it that starts latest (the same rule scripts/live-gtfs-for-date.ts
+ * feed to use is the one among those covering it that starts latest (the same rule scripts/live/live-gtfs-for-date.ts
  * uses to pick a zip), so a newer feed wins an overlap. No feed covering a date is an error to report, never a date to
  * drop quietly or to give to a feed that does not cover it. A third feed is just another folder in the list.
  * Pure: no file reads here except `readFeedCoverage`, which takes the CSV reader.

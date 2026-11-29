@@ -1,6 +1,6 @@
 /**
  * Local proof of concept: serves precomputed "where vehicles lose time"
- * stats (scripts/live-segment-delay.ts) for a live route. Data lives on
+ * stats (scripts/live/live-segment-delay.ts) for a live route. Data lives on
  * the cloud's published files, or LIVE_SEGMENTS_DIR when set (local-api/liveFiles.ts, CIV-2186).
  */
 import { liveFiles } from './liveFiles.js';

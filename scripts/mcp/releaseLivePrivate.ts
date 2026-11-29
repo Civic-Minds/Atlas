@@ -23,7 +23,7 @@ import { join, resolve } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS, liveCoverage, liveFiguresReady } from '../../shared/liveCoverage';
 import { LIVE_ARCHIVE_BUCKET_BY_SLUG, DEFAULT_LIVE_ARCHIVE_BUCKET, LIVE_MIN_DAYS_TO_SHOW } from '../../shared/rules/live';
-import { analyseArchivedAgency, LiveBuildFailed } from '../liveArchiveAnalysis';
+import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
 import { LIVE_V2_BUCKET, onRecorder, snapshotsPerDay } from '../../shared/liveArchiveDay';
 import { LIVE_V2_PREFIX } from '../../shared/liveSlots';
 import { liveReliabilityFile } from '../../shared/liveReliability';

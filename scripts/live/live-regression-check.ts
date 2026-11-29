@@ -1,8 +1,8 @@
 /**
  * Standing regression cases for Live: the TTC 501 and 507 analyses, pinned to hand-checked values.
- *   npx tsx scripts/live-regression-check.ts            (reads ../_live-data/out, or LIVE_DATA/out)
+ *   npx tsx scripts/live/live-regression-check.ts            (reads ../_live-data/out, or LIVE_DATA/out)
  * Exits non-zero, naming each difference, when a pinned output moves. Run it by hand after a rebuild: it is not wired into live-analyze.sh.
- * The pinned values live in scripts/handcheck/live-regression-cases.json. Today's file is a SNAPSHOT (scripts/live-regression-snapshot.ts), not hand-checked: replace it with hand-checked values, and change them only after a new hand-check.
+ * The pinned values live in scripts/handcheck/live-regression-cases.json. Today's file is a SNAPSHOT (scripts/live/live-regression-snapshot.ts), not hand-checked: replace it with hand-checked values, and change them only after a new hand-check.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,8 +29,8 @@ interface RouteCase {
 }
 interface Cases { cases: RouteCase[] }
 
-const DATA = process.env.LIVE_DATA ?? join(import.meta.dirname, '..', '..', '_live-data');
-const cases: Cases = JSON.parse(readFileSync(join(import.meta.dirname, 'handcheck', 'live-regression-cases.json'), 'utf8'));
+const DATA = process.env.LIVE_DATA ?? join(import.meta.dirname, '..', '..', '..', '_live-data');
+const cases: Cases = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'handcheck', 'live-regression-cases.json'), 'utf8'));
 const problems: string[] = [];
 const same = (a: Stretch | null | undefined, b: Stretch | null) => (a == null || b == null ? a == null && b == null : a.fromStopId === b.fromStopId && a.toStopId === b.toStopId);
 const show = (s: Stretch | null | undefined) => (s ? `${s.fromStopId}->${s.toStopId}` : 'none');

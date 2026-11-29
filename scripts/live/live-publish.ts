@@ -1,18 +1,18 @@
 /**
  * Publish the Live report data as static JSON, so the route and agency pages work on Vercel without any Live endpoint.
- *   npx tsx scripts/live-publish.ts ttc            write ../_live-data/publish/atlas/live/ttc/*.json (no upload)
- *   npx tsx scripts/live-publish.ts ttc --upload   also upload them to R2 under atlas/live/ttc/ (that prefix only)
+ *   npx tsx scripts/live/live-publish.ts ttc            write ../_live-data/publish/atlas/live/ttc/*.json (no upload)
+ *   npx tsx scripts/live/live-publish.ts ttc --upload   also upload them to R2 under atlas/live/ttc/ (that prefix only)
  * Each file is exactly what the local API answers (local-api/live-dashboard.ts, live-agency.ts), so dev and the
  * published pages read the same thing. manifest.json holds when the data was built and which weeks it covers.
  */
-import '../pipeline/loadEnv.js';
+import '../../pipeline/loadEnv.js';
 import { mkdirSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
-import dashboard from '../local-api/live-dashboard';
-import agencyApi from '../local-api/live-agency';
-import { LIVE_POLLING_ROUTES } from '../shared/livePollingConfig';
-import type { AgencySummary } from '../shared/liveAgency';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import dashboard from '../../local-api/live-dashboard';
+import agencyApi from '../../local-api/live-agency';
+import { LIVE_POLLING_ROUTES } from '../../shared/livePollingConfig';
+import type { AgencySummary } from '../../shared/liveAgency';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 assertKnownFlags(process.argv.slice(2), { '--upload': 'flag' }); // CIV-3017: a mistyped flag must not turn into a real write
 const args = process.argv.slice(2);
@@ -53,7 +53,7 @@ for (const f of files) writeFileSync(join(outDir, f.name), JSON.stringify(f.body
 console.log(`live:publish: wrote ${files.length} files to ${outDir} (routes ${published.join(', ')})`);
 
 if (upload) {
-  const { r2PutFile } = await import('../pipeline/r2');
+  const { r2PutFile } = await import('../../pipeline/r2');
   for (const f of files) {
     const key = `${PREFIX}${f.name}`;
     if (!key.startsWith('atlas/live/')) throw new Error(`live:publish: refusing key ${key}`);

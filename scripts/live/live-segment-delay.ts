@@ -5,7 +5,7 @@
  * match the live feed (for the TTC, the "Surface Routes and Schedules for
  * BusTime" GTFS).
  *
- *   npx tsx scripts/live-segment-delay.ts [--agency ttc] --gtfs <dir> --archive <dir> --route 504 --out <file> [--days 7] [--obs-out <file>]
+ *   npx tsx scripts/live/live-segment-delay.ts [--agency ttc] --gtfs <dir> --archive <dir> --route 504 --out <file> [--days 7] [--obs-out <file>]
  *
  * --agency picks the timezone (config/agencies/<slug>.json), the service-day end and any agency-only places such as
  * the TTC's carhouses (shared/liveAgencyConfig.ts). Keep each agency's archive in its own folder.
@@ -14,33 +14,33 @@
  * the most delay, where delays start, and where and why bunching forms. See docs/operations/LIVE_ANALYSIS.md.
  *
  * Days the GTFS calendar doesn't cover are dropped, not guessed (with several --gtfs folders, a window date none covers is an error).
- * --gtfs takes one folder or a comma-separated list; each service date uses the feed that covers it (scripts/live-gtfs-feeds.ts).
+ * --gtfs takes one folder or a comma-separated list; each service date uses the feed that covers it (scripts/live/live-gtfs-feeds.ts).
  */
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedStretch, type SpeedTraversal } from '../shared/liveSpeed.js';
+import { speedStretches, speedTraversals, summarizeSpeed, type SpeedStretch, type SpeedTraversal } from '../../shared/liveSpeed.js';
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
-import { buildShape, haversineM, projectOntoShape, type Shape } from '../shared/shapeProjection.js';
+import { buildShape, haversineM, projectOntoShape, type Shape } from '../../shared/shapeProjection.js';
 import {
   SEGMENT_DEFAULTS, TRIP_STOP_STATUS_LABELS, aggregateSegments, bandForHour, classifyTripStops, isTurnBack, standingStillExcess, detectHolds, headwayBandStat, headwayWindows, median, projectRun, segmentKey,
   segmentObservations, stopPassages,
   type HoldEvent, type Pattern, type TripPing, type TripStopStatus, type PositionSample, type ScheduledRunTimes, type SegmentObservation, type TimeBand,
-} from '../shared/segmentDelay.js';
-import { adherenceReport, delayBuildup, stopDelayStats, tripStartLateness, type RunDelays, type RunStopDelay } from '../shared/stopDelay.js';
-import { gapCounter, gapRatioCounter } from '../shared/liveCutoffs.js';
-import { addGapCounts, BUNCHED_GAP_SEC, bunchingLinks, bunchingProfile, stopBunching, stopGapsRow, type GapWindow, type StopGapsRow } from '../shared/bunching.js';
-import { delayStatus } from '../shared/liveDelayStatus.js';
-import { onTimeWindow } from '../shared/rules/live.js';
-import { feedGaps, routeEmptyMinutes, MIN_SCHEDULED_TRIPS } from '../shared/feedOutages.js';
-import { dayHealth, delivered, goodDates, goodDayTotals, keepGoodDays, limitCounts, runTimeStat, snapshotsPerDate, weekSplit, MIN_HEALTHY_DAYS, type RunTimeRow } from '../shared/routeMetrics.js';
-import { branchOnlyStops, branchPatterns, mainStretchStops, regularPatterns, reliableStretch, stationOrLoop, RELIABLE_STOP_MIN_SHARE } from '../shared/mainStretch.js';
-import { PIECE_PARAMS } from '../pipeline/pieceParams.js';
-import { LIVE_DASHBOARD_UNCERTAIN_START } from '../shared/liveDashboard.js';
+} from '../../shared/segmentDelay.js';
+import { adherenceReport, delayBuildup, stopDelayStats, tripStartLateness, type RunDelays, type RunStopDelay } from '../../shared/stopDelay.js';
+import { gapCounter, gapRatioCounter } from '../../shared/liveCutoffs.js';
+import { addGapCounts, BUNCHED_GAP_SEC, bunchingLinks, bunchingProfile, stopBunching, stopGapsRow, type GapWindow, type StopGapsRow } from '../../shared/bunching.js';
+import { delayStatus } from '../../shared/liveDelayStatus.js';
+import { onTimeWindow } from '../../shared/rules/live.js';
+import { feedGaps, routeEmptyMinutes, MIN_SCHEDULED_TRIPS } from '../../shared/feedOutages.js';
+import { dayHealth, delivered, goodDates, goodDayTotals, keepGoodDays, limitCounts, runTimeStat, snapshotsPerDate, weekSplit, MIN_HEALTHY_DAYS, type RunTimeRow } from '../../shared/routeMetrics.js';
+import { branchOnlyStops, branchPatterns, mainStretchStops, regularPatterns, reliableStretch, stationOrLoop, RELIABLE_STOP_MIN_SHARE } from '../../shared/mainStretch.js';
+import { PIECE_PARAMS } from '../../pipeline/pieceParams.js';
+import { LIVE_DASHBOARD_UNCERTAIN_START } from '../../shared/liveDashboard.js';
 import { loadLiveAgencyConfig } from './live-agency-config.js';
 import { fillMissingDirections } from './live-trip-directions.js';
 import { assertDistinctFeeds, canonicalShapeIds, describeFeeds, droppedDaysWarning, feedForDate, feedsOverlapping, prefixedId, readFeedCoverage, uncoveredDates } from './live-gtfs-feeds.js';
-import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../shared/rules/days.js';
-import { DAYTIME_PERIOD_KEYS } from '../shared/rules/periods.js';
-import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M } from '../shared/rules/live.js';
+import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../shared/rules/days.js';
+import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods.js';
+import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M } from '../../shared/rules/live.js';
 
 const args: Record<string, string> = {};
 process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith('--')) args[a.slice(2)] = all[i + 1]; });
@@ -1559,6 +1559,6 @@ console.log(`dates ${usedDates.length} (${usedDates[0]}..${usedDates[usedDates.l
     console.log(writeAgencySummary(AGENCY, GTFS, dir));
   } catch (e) {
     rmSync(join(dir, `${AGENCY}-agency.json`), { force: true });
-    console.error(`live-segment-delay: could not rebuild the agency summary (${(e as Error).message}); removed the old one so it cannot go stale. Run "npx tsx scripts/live-agency-summary.ts ${AGENCY}".`);
+    console.error(`live-segment-delay: could not rebuild the agency summary (${(e as Error).message}); removed the old one so it cannot go stale. Run "npx tsx scripts/live/live-agency-summary.ts ${AGENCY}".`);
   }
 }

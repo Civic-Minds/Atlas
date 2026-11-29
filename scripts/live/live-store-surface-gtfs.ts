@@ -2,12 +2,12 @@
  * Store a TTC surface GTFS zip for Live (CIV-278): the timetable whose trip numbers match the live vehicle feed (the
  * GTFS archive holds the TTC's other feed, which matches 0.1% of them). Writes gtfs/live/ttc-surface/<feed start>.zip
  * in the archive bucket, that prefix only. Run by hand when the TTC publishes a new surface GTFS.
- *   npx tsx scripts/live-store-surface-gtfs.ts <surfacegtfs.zip> [--replace]
+ *   npx tsx scripts/live/live-store-surface-gtfs.ts <surfacegtfs.zip> [--replace]
  */
-import '../pipeline/loadEnv.js';
+import '../../pipeline/loadEnv.js';
 import { readFileSync } from 'node:fs';
-import { peekFeedDates } from '../pipeline/archiveSelection.js';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import { peekFeedDates } from '../../pipeline/archiveSelection.js';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 export const LIVE_SURFACE_PREFIX = 'gtfs/live/ttc-surface/';
 
@@ -23,7 +23,7 @@ async function main() {
   if (!dates.feedStart || !/^\d{8}$/.test(dates.feedStart)) { console.error('live-store-surface: the zip has no feed_start_date'); process.exit(1); }
   const key = surfaceKey(dates.feedStart);
   if (!key.startsWith(LIVE_SURFACE_PREFIX)) throw new Error(`refusing key ${key}`);
-  const { r2ListArchiveObjects, r2PutArchive } = await import('../pipeline/r2.js');
+  const { r2ListArchiveObjects, r2PutArchive } = await import('../../pipeline/r2.js');
   const existing = (await r2ListArchiveObjects(LIVE_SURFACE_PREFIX)).map(o => o.key);
   if (existing.includes(key) && !process.argv.includes('--replace')) { console.log(`live-store-surface: ${key} is already stored (pass --replace to overwrite)`); return; }
   await r2PutArchive(key, buf, 'application/zip');

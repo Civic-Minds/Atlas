@@ -7,9 +7,9 @@
 #   npm run studio:report                     Kingston, last 15 service dates
 #   npm run studio:report -- kingston --days 15
 # Reads with whatever R2 keys the environment has (read only: nothing is written to R2). Fetches the agency's archived
-# positions (scripts/live-fetch-archive.ts --agency, from atlas-live), takes each service date's
-# timetable from the agency's own archived static GTFS (scripts/live-gtfs-for-window.ts --agency), analyses every route
-# in its archive (scripts/live-analyze.sh all --agency) and writes a time-loss report per route to
+# positions (scripts/live/live-fetch-archive.ts --agency, from atlas-live), takes each service date's
+# timetable from the agency's own archived static GTFS (scripts/live/live-gtfs-for-window.ts --agency), analyses every route
+# in its archive (scripts/live/live-analyze.sh all --agency) and writes a time-loss report per route to
 # $LIVE_DATA/studio/time-loss/. LIVE_DATA defaults to the one shared folder, Atlas-worktrees/_live-data, whichever checkout
 # runs it (the main one or a worktree). Runs at low priority.
 set -euo pipefail
@@ -28,13 +28,13 @@ done
 export LIVE_DATA="${LIVE_DATA:-$(atlas_worktrees_dir)/_live-data}"
 mkdir -p "$LIVE_DATA/archive-$AGENCY" "$LIVE_DATA/gtfs/candidates" "$LIVE_DATA/review"
 run() { nice -n 15 "$@"; }
-run npx tsx scripts/live-fetch-archive.ts --agency "$AGENCY" --days "$DAYS" --out "$LIVE_DATA/archive-$AGENCY" --prune \
+run npx tsx scripts/live/live-fetch-archive.ts --agency "$AGENCY" --days "$DAYS" --out "$LIVE_DATA/archive-$AGENCY" --prune \
   --routes all --report "$LIVE_DATA/review/$AGENCY-fetch.json"
-run npx tsx scripts/live-gtfs-for-window.ts --agency "$AGENCY" --days "$DAYS" \
+run npx tsx scripts/live/live-gtfs-for-window.ts --agency "$AGENCY" --days "$DAYS" \
   --feeds-dir "$LIVE_DATA/gtfs/candidates/$AGENCY-feeds" --archive "$LIVE_DATA/archive-$AGENCY" \
   --report "$LIVE_DATA/review/$AGENCY-timetable-match.json"
-run bash scripts/live-analyze.sh all --agency "$AGENCY" --days "$DAYS"
+run bash scripts/live/live-analyze.sh all --agency "$AGENCY" --days "$DAYS"
 for f in "$LIVE_DATA"/out/"$AGENCY"-*-segments.json; do
-  run npx tsx scripts/live-time-loss-report.ts --segments "$f" --out-dir "$LIVE_DATA/studio/time-loss"
+  run npx tsx scripts/live/live-time-loss-report.ts --segments "$f" --out-dir "$LIVE_DATA/studio/time-loss"
 done
 echo "studio:report: $AGENCY done. Time-loss reports in $LIVE_DATA/studio/time-loss/"

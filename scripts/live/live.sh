@@ -4,7 +4,7 @@
 #   ATLAS_API_PORT=5003 ATLAS_VITE_PORT=5197 npm run live    (other ports, for a second copy)
 # Ctrl-C stops both. Live is local-only: it is off in every deployment.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 API_PORT="${ATLAS_API_PORT:-5001}"
 VITE_PORT="${ATLAS_VITE_PORT:-5100}"
 fail() { echo "live: $1" >&2; exit 1; }

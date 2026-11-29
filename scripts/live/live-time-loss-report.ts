@@ -1,18 +1,18 @@
 /**
  * Atlas Studio time-loss report (CIV-1683): ranks a route's stop pairs by typical extra running time, per band and
- * direction, from one scripts/live-segment-delay.ts output. Local only; writes nothing to R2.
+ * direction, from one scripts/live/live-segment-delay.ts output. Local only; writes nothing to R2.
  *
- *   npx tsx scripts/live-time-loss-report.ts --segments <agency>-<route>-segments.json [--out-dir tmp/time-loss] [--top 10]
+ *   npx tsx scripts/live/live-time-loss-report.ts --segments <agency>-<route>-segments.json [--out-dir tmp/time-loss] [--top 10]
  *
  * Writes <out-dir>/<agency>-<route>.json (every listed stop pair) and <agency>-<route>.md (the top --top per band and
  * direction). Rules and wording: docs/GLOSSARY.md "## Live" (see src/utils/timeLossReport.ts).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
-import { TIME_LOSS_BANDS, timeLossReport, type TimeLossReport, type TimeLossRow } from '../src/utils/timeLossReport';
-import type { SegmentBand, SegmentDelayData } from '../src/utils/segmentDelayView';
-import { minutesText } from '../shared/liveFormat';
-import { timeLostLine } from '../shared/liveWording';
+import { TIME_LOSS_BANDS, timeLossReport, type TimeLossReport, type TimeLossRow } from '../../src/utils/timeLossReport';
+import type { SegmentBand, SegmentDelayData } from '../../src/utils/segmentDelayView';
+import { minutesText } from '../../shared/liveFormat';
+import { timeLostLine } from '../../shared/liveWording';
 
 /** The Live card's band names (GLOSSARY "## Live"). */
 const BAND_NAMES: Record<SegmentBand, string> = { all: 'All day', amPeak: 'AM Peak', midday: 'Midday', pmPeak: 'PM Peak', evening: 'Evening' };

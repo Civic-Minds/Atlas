@@ -1,10 +1,10 @@
 /**
- * Upload Live report files that were already built (scripts/live-publish.ts without --upload) to R2, after saving a
+ * Upload Live report files that were already built (scripts/live/live-publish.ts without --upload) to R2, after saving a
  * copy of every file about to be replaced (CIV-1407). The cloud refresh builds with read-only keys in one job and
  * uploads here in another, so the write keys never run the analysis.
  *
- *   npx tsx scripts/live-publish-upload.ts ttc --from <dir of built files> --backup <dir>            save the current files only
- *   npx tsx scripts/live-publish-upload.ts ttc --from <dir of built files> --backup <dir> --upload   then upload
+ *   npx tsx scripts/live/live-publish-upload.ts ttc --from <dir of built files> --backup <dir>            save the current files only
+ *   npx tsx scripts/live/live-publish-upload.ts ttc --from <dir of built files> --backup <dir> --upload   then upload
  *
  * --from holds <route>.json, agency.json and manifest.json, exactly as live-publish.ts wrote them. Only keys under
  * atlas/live/<agency>/ are read or written, and only the names in --from. Refuses files that are not the report set
@@ -17,7 +17,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 export interface ReportManifest { schema: number; agency: string; generatedAt?: string; thisWeek: { from: string; to: string } | null; lastWeek: { from: string; to: string } | null; routes: string[] }
 
@@ -70,7 +70,7 @@ export function wouldGoBackwards(publishedManifest: string | null, next: ReportM
 }
 
 async function main() {
-  await import('../pipeline/loadEnv.js');
+  await import('../../pipeline/loadEnv.js');
   assertKnownFlags(process.argv.slice(2), { '--upload': 'flag', '--allow-older': 'flag', '--first-publish': 'flag', '--from': 'value', '--backup': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
   const argv = process.argv.slice(2);
   const flags = new Set(argv.filter(a => a === '--upload' || a === '--allow-older' || a === '--first-publish'));
@@ -90,7 +90,7 @@ async function main() {
   const manifest = JSON.parse(texts.get('manifest.json')!) as ReportManifest;
 
   // Save what is published now, every file, before anything is written.
-  const { r2Get, r2PutFile } = await import('../pipeline/r2.js');
+  const { r2Get, r2PutFile } = await import('../../pipeline/r2.js');
   mkdirSync(backup, { recursive: true });
   const saved: string[] = [], fresh: string[] = [];
   let publishedManifest: string | null = null;

@@ -1,6 +1,6 @@
 /**
  * Route-level headline measures for the Live dashboard that are not per-stop: running time against the timetable,
- * service delivered, and which days of the archive are healthy enough to count. Pure functions; scripts/live-segment-delay.ts
+ * service delivered, and which days of the archive are healthy enough to count. Pure functions; scripts/live/live-segment-delay.ts
  * feeds them. The same functions describe this week and last week, so a comparison never mixes two ways of counting.
  */
 import { median, percentile } from './segmentDelay.js';

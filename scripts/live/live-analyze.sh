@@ -7,10 +7,10 @@
 # Reads ../_live-data (archive/ = archived positions, gtfs/candidates/surface = the TTC surface timetable, or every folder under
 # gtfs/candidates/surface-feeds/ when it exists: one timetable per feed, each service date uses the feed that covers it) and writes
 # ../_live-data/out/ttc-<route>-segments.json, which the local API serves. Set LIVE_DATA to use another folder.
-# Another agency (--agency <slug>) reads archive-<slug>/ (scripts/live-fetch-archive.ts --agency) and every timetable folder
-# under gtfs/candidates/<slug>-feeds/ (scripts/live-gtfs-for-window.ts --agency), and writes out/<slug>-<route>-segments.json.
+# Another agency (--agency <slug>) reads archive-<slug>/ (scripts/live/live-fetch-archive.ts --agency) and every timetable folder
+# under gtfs/candidates/<slug>-feeds/ (scripts/live/live-gtfs-for-window.ts --agency), and writes out/<slug>-<route>-segments.json.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 DATA="${LIVE_DATA:-../_live-data}"
 # LIVE_WINDOW_DAYS (shared/rules/live.ts); a shell script can't import it, so liveRules.test.ts checks this copy.
 DAYS=7
@@ -48,10 +48,10 @@ if [ "$AGENCY" = "ttc" ]; then
   fi
   [ "$GTFS" != "$DATA/gtfs/candidates/surface" ] || [ -f "$DATA/gtfs/candidates/surface/trips.txt" ] || { echo "live:analyze: no timetable at $DATA/gtfs/candidates/surface (the TTC surface GTFS, trip numbers matching the live feed)." >&2; exit 1; }
 else
-  # The agency's own static timetables, one folder per feed (scripts/live-gtfs-for-window.ts --agency <slug>).
+  # The agency's own static timetables, one folder per feed (scripts/live/live-gtfs-for-window.ts --agency <slug>).
   FEEDS=()
   for d in "$DATA"/gtfs/candidates/"$AGENCY"-feeds/*/; do [ -f "${d}trips.txt" ] && FEEDS+=("${d%/}"); done
-  [ ${#FEEDS[@]} -gt 0 ] || { echo "live:analyze: no timetable under $DATA/gtfs/candidates/$AGENCY-feeds/ (run scripts/live-gtfs-for-window.ts --agency $AGENCY)." >&2; exit 1; }
+  [ ${#FEEDS[@]} -gt 0 ] || { echo "live:analyze: no timetable under $DATA/gtfs/candidates/$AGENCY-feeds/ (run scripts/live/live-gtfs-for-window.ts --agency $AGENCY)." >&2; exit 1; }
   GTFS=$(IFS=,; echo "${FEEDS[*]}")
 fi
 mkdir -p "$DATA/out"
@@ -68,11 +68,11 @@ for route in "${ROUTES[@]}"; do
   else
     EXTRA=(--agency "$AGENCY")
   fi
-  NODE_OPTIONS=--max-old-space-size=8192 npx tsx scripts/live-segment-delay.ts \
+  NODE_OPTIONS=--max-old-space-size=8192 npx tsx scripts/live/live-segment-delay.ts \
     --gtfs "$GTFS" --archive "$ARCHIVE" --route "$route" --days "$DAYS" ${EXTRA[@]+"${EXTRA[@]}"} \
     --out "$DATA/out/$AGENCY-$route-segments.json" | grep -E "^(v3|dates|#1789)" || exit 1
 done
 # The agency page (/apps/live/ttc) reads one summary of every route's analysis. Other agencies have no agency page
 # (live-segment-delay.ts still rebuilds <slug>-agency.json after each route).
 [ "$AGENCY" = "ttc" ] || exit 0
-npx tsx scripts/live-agency-summary.ts ttc || exit 1
+npx tsx scripts/live/live-agency-summary.ts ttc || exit 1

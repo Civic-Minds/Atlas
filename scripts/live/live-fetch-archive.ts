@@ -6,9 +6,9 @@
  * shared/liveArchiveDay.ts). Each snapshot holds the whole network, so keeping every route costs the same download as
  * keeping one (the old one-route fetcher in ../_live-data/fetch-archive.mts dropped the rest).
  *
- *   npx tsx scripts/live-fetch-archive.ts --days 2026-10-01,2026-10-02 [--routes all|504,505] [--agency ttc] [--concurrency 12] [--force]
- *   npx tsx scripts/live-fetch-archive.ts --from 2026-09-30 --to 2026-10-14
- *   npx tsx scripts/live-fetch-archive.ts --days 8 --out <dir> [--routes 501,503] [--prune]
+ *   npx tsx scripts/live/live-fetch-archive.ts --days 2026-10-01,2026-10-02 [--routes all|504,505] [--agency ttc] [--concurrency 12] [--force]
+ *   npx tsx scripts/live/live-fetch-archive.ts --from 2026-09-30 --to 2026-10-14
+ *   npx tsx scripts/live/live-fetch-archive.ts --days 8 --out <dir> [--routes 501,503] [--prune]
  *
  * Timezone and service-day end come from the agency (shared/liveAgencyConfig.ts); the TTC's are used below as the example.
  * --days N (a bare number) means the last N Toronto service dates before today. Archive folders are UTC dates and a
@@ -16,7 +16,7 @@
  * days ago up to today; today's folder is cut at the end of yesterday's service and never marked done, so the next
  * run fetches it again in full. --prune deletes day files outside that window (the nightly job's cache stays small).
  *
- * Writes <--out, or LIVE_DATA/archive, or ../_live-data/archive>/<route>-<day>.jsonl, the format scripts/live-segment-delay.ts reads:
+ * Writes <--out, or LIVE_DATA/archive, or ../_live-data/archive>/<route>-<day>.jsonl, the format scripts/live/live-segment-delay.ts reads:
  * one line per snapshot, {"ts": capturedAt, "v": [[vehicleId, tripId, lat, lon, positionTime, bearing, speed], ...]}.
  * A day is skipped only when its marker (archive/.<agency>-<day>.all, or .<agency>-<day>.<routes hash> for a --routes
  * list) exists, unless --force; files without a marker are fetched again, because they may be a day that was cut at
@@ -29,12 +29,12 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { createHash } from 'crypto';
-import { liveArchiveClient } from '../shared/liveArchive';
-import { localDate, localServiceStart } from '../shared/liveAgencyConfig';
+import { liveArchiveClient } from '../../shared/liveArchive';
+import { localDate, localServiceStart } from '../../shared/liveAgencyConfig';
 import { loadLiveAgencyConfig } from './live-agency-config';
-import { mapArchiveDay } from '../shared/liveArchiveDay';
+import { mapArchiveDay } from '../../shared/liveArchiveDay';
 import { s3ArchiveDayStore } from './liveArchiveStore';
-import { LIVE_TTC_ANALYSED_ROUTES } from '../shared/rules/live';
+import { LIVE_TTC_ANALYSED_ROUTES } from '../../shared/rules/live';
 
 /** Toronto calendar date (YYYY-MM-DD) at an instant (the TTC default of localDate). */
 export function torontoDate(ms: number): string {
@@ -124,7 +124,7 @@ export function splitSnapshot(snap: { capturedAt?: number; ts?: number; vehicles
 }
 
 async function main() {
-  await import('../pipeline/loadEnv.js');
+  await import('../../pipeline/loadEnv.js');
   const argv = process.argv.slice(2);
   const args: Record<string, string | undefined> = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) args[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') || argv[i + 1] == null ? 'true' : argv[++i];

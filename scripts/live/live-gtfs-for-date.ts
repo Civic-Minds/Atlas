@@ -2,9 +2,9 @@
  * Get the TTC timetable the Live analysis needs for a service date, from the GTFS archive in R2, and check it matches
  * the archived vehicle positions.
  *
- *   npx tsx scripts/live-gtfs-for-date.ts --target <dir> [--date YYYY-MM-DD] [--archive <dir>] [--slug ttc]
+ *   npx tsx scripts/live/live-gtfs-for-date.ts --target <dir> [--date YYYY-MM-DD] [--archive <dir>] [--slug ttc]
  *                                         [--cache <dir>] [--min-share 0.9]
- *   npx tsx scripts/live-gtfs-for-date.ts --check-only <dir with trips.txt> --archive <dir> [--date ...]
+ *   npx tsx scripts/live/live-gtfs-for-date.ts --check-only <dir with trips.txt> --archive <dir> [--date ...]
  *
  * 1. Picks the zip with the same selection code the reprocess uses (scripts/handcheck/resolve-archive-zip.ts,
  *    pipeline/archiveSelection.ts), with the in-service check made against --date (default: yesterday in Toronto).
@@ -19,8 +19,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import JSZip from 'jszip';
-import { peekFeedDates } from '../pipeline/archiveSelection.js';
-import { resolveArchiveZip } from './handcheck/resolve-archive-zip.js';
+import { peekFeedDates } from '../../pipeline/archiveSelection.js';
+import { resolveArchiveZip } from '../handcheck/resolve-archive-zip.js';
 import { torontoDate } from './live-fetch-archive.js';
 import { LIVE_SURFACE_PREFIX } from './live-store-surface-gtfs.js';
 
@@ -86,7 +86,7 @@ export function surfaceKeyForDate(keys: readonly string[], date: string): string
 
 /** The stored surface zip that starts on or before `date` (keys are named by feed start), downloaded once into `cache`. */
 async function pickSurfaceZip(date: string, cache: string): Promise<{ zip: string; key: string; reason: string }> {
-  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../pipeline/r2.js');
+  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../../pipeline/r2.js');
   const keys = (await r2ListArchiveObjects(LIVE_SURFACE_PREFIX)).map(o => o.key).filter(k => /\d{4}-\d{2}-\d{2}\.zip$/.test(k)).sort();
   const key = surfaceKeyForDate(keys, date);
   if (!key) { console.error(`live-gtfs: no stored surface GTFS in ${LIVE_SURFACE_PREFIX} starts on or before ${date}`); process.exit(1); }
@@ -101,7 +101,7 @@ async function pickSurfaceZip(date: string, cache: string): Promise<{ zip: strin
 }
 
 async function main() {
-  await import('../pipeline/loadEnv.js');
+  await import('../../pipeline/loadEnv.js');
   const argv = process.argv.slice(2);
   const args: Record<string, string> = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) args[argv[i].slice(2)] = argv[++i] ?? '';

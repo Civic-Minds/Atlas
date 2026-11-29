@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hand-check Live end-to-end trip times against the raw archive and the timetable, without the analysis code.
 
-Takes random trips from a segment-delay run (the --runtimes-out file of scripts/live-segment-delay.ts) and recomputes each:
+Takes random trips from a segment-delay run (the --runtimes-out file of scripts/live/live-segment-delay.ts) and recomputes each:
 project the archived positions of that trip number onto its GTFS shape (plain geometry, written here), interpolate the moment
 the vehicle was 25 m past the first stop (its departure) and the moment it reached the last stop, and subtract. The timetable
 side is the first stop's departure and the last stop's arrival for that trip. Prints both numbers side by side.

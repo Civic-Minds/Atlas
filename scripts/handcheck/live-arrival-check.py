@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hand-check Live stop delays against the raw archive and the timetable, without the analysis code.
 
-Takes random stop passages from a segment-delay run (the --obs-out file of scripts/live-segment-delay.ts) and recomputes
+Takes random stop passages from a segment-delay run (the --obs-out file of scripts/live/live-segment-delay.ts) and recomputes
 each one from scratch: project the archived positions of that trip onto its GTFS shape (plain geometry, written here),
 interpolate the time the car LEFT the stop (25 m past it along the shape, the timetable's departure moment) between the two positions around that point, and subtract the timetable's
 departure for that trip at that stop. Prints both numbers side by side.

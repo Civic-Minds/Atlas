@@ -2,7 +2,7 @@
  * Live agency dashboard (CIV-262): one page for a whole agency, built from the route analysis files (`v3` blocks) of the
  * routes that have one. Network figures are weighted by what was measured (departures, trips, gaps), never averaged per
  * route, so a quiet route does not count as much as the 504. Every figure says how many of the agency's routes it covers.
- * Pure: the builder script (scripts/live-agency-summary.ts) reads the files, this turns them into the page's numbers.
+ * Pure: the builder script (scripts/live/live-agency-summary.ts) reads the files, this turns them into the page's numbers.
  */
 import { directionLabel as dirLabel, runTimeDiffMin, withMainPatternTrip, dailyValuesOf, healthyLateByHour, rankStops, type DailyValues, type LiveV3, type UncertainStart, type WeekBands, type WeekMetrics } from './liveDashboard.js';
 import { DAYTIME_PERIOD_KEYS } from './rules/periods.js';

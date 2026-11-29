@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { readCsv } from './live-agency-summary';
-import type { LiveV3 } from '../shared/liveDashboard';
+import type { LiveV3 } from '../../shared/liveDashboard';
 
 export type RunScript = (script: string, args: string[]) => boolean;
 
@@ -31,8 +31,8 @@ export function analyseArchivedAgency(slug: string, opts: { work: string; days: 
   const reason = () => opts.lastError?.() ?? null;
   const archive = join(work, `archive-${slug}`), feeds = join(work, 'gtfs', 'candidates', `${slug}-feeds`), outDir = join(work, 'out');
   mkdirSync(outDir, { recursive: true });
-  if (!run('scripts/live-fetch-archive.ts', ['--agency', slug, '--days', String(days), '--out', archive, '--prune'])) throw new LiveBuildFailed('fetch');
-  if (!run('scripts/live-gtfs-for-window.ts', ['--agency', slug, '--days', String(days), '--feeds-dir', feeds, '--archive', archive])) throw new LiveBuildFailed(`timetables${reason() ? ` (${reason()})` : ''}`);
+  if (!run('scripts/live/live-fetch-archive.ts', ['--agency', slug, '--days', String(days), '--out', archive, '--prune'])) throw new LiveBuildFailed('fetch');
+  if (!run('scripts/live/live-gtfs-for-window.ts', ['--agency', slug, '--days', String(days), '--feeds-dir', feeds, '--archive', archive])) throw new LiveBuildFailed(`timetables${reason() ? ` (${reason()})` : ''}`);
   const feedDirs = existsSync(feeds) ? readdirSync(feeds).map(d => join(feeds, d)).filter(d => existsSync(join(d, 'trips.txt'))).sort() : [];
   if (!feedDirs.length) throw new LiveBuildFailed('timetables');
   const gtfs = feedDirs.join(',');
@@ -44,7 +44,7 @@ export function analyseArchivedAgency(slug: string, opts: { work: string; days: 
   const routes = new Map<string, { file: string; generatedAt?: string; v3?: LiveV3 }>();
   for (const route of archived) {
     const file = join(outDir, `${slug}-${route}-segments.json`);
-    if (!run('scripts/live-segment-delay.ts', ['--gtfs', gtfs, '--archive', archive, '--route', route, '--days', String(days), '--agency', slug, '--out', file])) continue;
+    if (!run('scripts/live/live-segment-delay.ts', ['--gtfs', gtfs, '--archive', archive, '--route', route, '--days', String(days), '--agency', slug, '--out', file])) continue;
     const r = JSON.parse(readFileSync(file, 'utf8')) as { generatedAt?: string; v3?: LiveV3 };
     routes.set(route, { file, generatedAt: r.generatedAt, v3: r.v3 });
   }

@@ -5,7 +5,7 @@
  * built on the Mac.
  *
  * For every agency Live records, the TTC included (its analysed routes, LIVE_TTC_ANALYSED_ROUTES, with the same steps as
- * live-report-refresh.yml; CIV-2186), it runs Live's route analysis (scripts/liveArchiveAnalysis.ts) and uploads the
+ * live-report-refresh.yml; CIV-2186), it runs Live's route analysis (scripts/live/liveArchiveAnalysis.ts) and uploads the
  * files Studio's Live page reads (`<slug>-<route>-segments.json`, `-gaps.json`, `<slug>-agency.json`) to the PRIVATE
  * Live bucket (MCP_LIVE_BUCKET, which the Mac's read-only key can read; CIV-2186). Timetables are read from the private
  * archive bucket. Studio is private and this
@@ -34,7 +34,7 @@ import { isRecordingNow } from '../shared/liveArchiveFeeds';
 import { LIVE_TTC_ANALYSED_ROUTES } from '../shared/rules/live';
 import type { LiveV3 } from '../shared/liveDashboard';
 import { getR2Client, privateLiveBucketName, requireEnv } from '../pipeline/r2';
-import { analyseArchivedAgency, LiveBuildFailed } from './liveArchiveAnalysis';
+import { analyseArchivedAgency, LiveBuildFailed } from './live/liveArchiveAnalysis';
 import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from './studioLiveRun';
 import { assertKnownFlags } from '../pipeline/cliFlags';
 
@@ -118,9 +118,9 @@ function analyseTtc(): { outDir: string; routes: Map<string, { file: string; v3?
   const outDir = join(work, 'out');
   mkdirSync(outDir, { recursive: true });
   const routes = LIVE_TTC_ANALYSED_ROUTES.join(',');
-  if (!run('scripts/live-fetch-archive.ts', ['--days', String(days), '--out', join(work, 'archive'), '--prune', '--routes', routes])) throw new LiveBuildFailed('fetch');
-  if (!run('scripts/live-gtfs-for-window.ts', ['--days', String(days), '--feeds-dir', join(work, 'gtfs', 'candidates', 'surface-feeds'), '--surface', join(work, 'gtfs', 'candidates', 'surface'), '--archive', join(work, 'archive')])) throw new LiveBuildFailed(`timetables${lastStepError ? ` (${lastStepError})` : ''}`);
-  if (!runShell('scripts/live-analyze.sh', ['all', '--days', String(days)])) throw new LiveBuildFailed('analysis');
+  if (!run('scripts/live/live-fetch-archive.ts', ['--days', String(days), '--out', join(work, 'archive'), '--prune', '--routes', routes])) throw new LiveBuildFailed('fetch');
+  if (!run('scripts/live/live-gtfs-for-window.ts', ['--days', String(days), '--feeds-dir', join(work, 'gtfs', 'candidates', 'surface-feeds'), '--surface', join(work, 'gtfs', 'candidates', 'surface'), '--archive', join(work, 'archive')])) throw new LiveBuildFailed(`timetables${lastStepError ? ` (${lastStepError})` : ''}`);
+  if (!runShell('scripts/live/live-analyze.sh', ['all', '--days', String(days)])) throw new LiveBuildFailed('analysis');
   const out = new Map<string, { file: string; v3?: LiveV3 }>();
   for (const route of LIVE_TTC_ANALYSED_ROUTES) {
     const file = join(outDir, `ttc-${route}-segments.json`);

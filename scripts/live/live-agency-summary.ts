@@ -1,7 +1,7 @@
 /**
  * Build the Live agency dashboard file (CIV-262) from the route analysis files that exist.
  *
- *   npx tsx scripts/live-agency-summary.ts [agency=ttc]
+ *   npx tsx scripts/live/live-agency-summary.ts [agency=ttc]
  *
  * Reads ../_live-data/out/<agency>-<route>-segments.json for every route with Live analysis (shared/livePollingConfig
  * LIVE_ANALYSIS_ROUTES), leaves held routes out (LIVE_DASHBOARD_HOLD, or failing qualityHold) and lists them, counts the agency's routes in its
@@ -11,11 +11,11 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
-import { LIVE_ANALYSIS_ROUTES } from '../shared/livePollingConfig';
-import { LIVE_DASHBOARD_HOLD, LIVE_DASHBOARD_UNCERTAIN_START, qualityHold, type LiveV3 } from '../shared/liveDashboard';
-import { agencySummary, type AgencyHeldRoute, type AgencyRouteInput } from '../shared/liveAgency';
-import { getRouteLabel, routeLabelParts } from '../shared/routeDisplay';
-import { nameCase } from '../src/utils/format';
+import { LIVE_ANALYSIS_ROUTES } from '../../shared/livePollingConfig';
+import { LIVE_DASHBOARD_HOLD, LIVE_DASHBOARD_UNCERTAIN_START, qualityHold, type LiveV3 } from '../../shared/liveDashboard';
+import { agencySummary, type AgencyHeldRoute, type AgencyRouteInput } from '../../shared/liveAgency';
+import { getRouteLabel, routeLabelParts } from '../../shared/routeDisplay';
+import { nameCase } from '../../src/utils/format';
 
 /** Quote-aware CSV (stop and route names hold commas). */
 export function readCsv(text: string): Record<string, string>[] {

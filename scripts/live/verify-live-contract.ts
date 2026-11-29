@@ -1,4 +1,4 @@
-import { SITE_URL } from '../shared/rules/paths';
+import { SITE_URL } from '../../shared/rules/paths';
 
 // Today's site by default (rules audit 5 #10; it named an old Vercel address). The live-snapshot and live-replay
 // endpoints it checks are local only now (local-api/), so point ATLAS_URL at the local API server to run it.

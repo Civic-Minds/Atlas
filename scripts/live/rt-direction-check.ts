@@ -4,7 +4,7 @@
  * per route. Read-only: it fetches the agency's public realtime feeds and its static feed, changes nothing and contacts
  * no one.
  *
- *   npx tsx scripts/rt-direction-check.ts --slug burlington [--zip path/to/gtfs.zip] [--out report.md]
+ *   npx tsx scripts/live/rt-direction-check.ts --slug burlington [--zip path/to/gtfs.zip] [--out report.md]
  *
  * The realtime URLs are the recorder's own (shared/liveArchiveFeeds.ts); feeds that need an API key are skipped. The
  * static feed is --zip, else the agency config's feedUrl. Joined on trip_id; a realtime trip with no direction_id, or one
@@ -18,9 +18,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
-import { parseCsv } from '../pipeline/parseGtfs.js';
-import { isEntryPoint, parseFlags } from '../pipeline/historyPublishLib.js';
-import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../shared/liveArchiveFeeds.js';
+import { parseCsv } from '../../pipeline/parseGtfs.js';
+import { isEntryPoint, parseFlags } from '../../pipeline/historyPublishLib.js';
+import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../../shared/liveArchiveFeeds.js';
 
 export interface StaticTrip { routeId: string; directionId: number | null }
 export interface RtTrip { tripId: string; routeId: string | null; directionId: number | null }

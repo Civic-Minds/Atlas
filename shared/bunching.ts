@@ -3,7 +3,7 @@
  * Where: the share of gaps under two minutes (bunched) plus gaps over twice the scheduled gap (gapped), stop by stop;
  * bunching forms at the largest step up in that share that stays up for the next few stops (a slow climb with no such step is gradual). Why: which measured things sit at that stretch
  * ("linked to", never "caused by"): uneven departures at the terminal, vehicles standing still, slow running vs the
- * timetable, short turns. Pure functions; scripts/live-segment-delay.ts feeds them.
+ * timetable, short turns. Pure functions; scripts/live/live-segment-delay.ts feeds them.
  */
 import { median, percentile } from './segmentDelay.js';
 

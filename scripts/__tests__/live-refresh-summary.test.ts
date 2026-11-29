@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WeekMetrics } from '../../shared/liveDashboard';
-import { refreshSummary, type SummaryRoute } from '../live-refresh-summary';
+import { refreshSummary, type SummaryRoute } from '../live/live-refresh-summary';
 
 const week = (dates: string[], healthy: string[], late: number): WeekMetrics => ({
   days: dates.length, dates, healthyDates: healthy,

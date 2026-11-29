@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillMissingDirections } from '../live-trip-directions';
+import { fillMissingDirections } from '../live/live-trip-directions';
 
 const st = (trip: string, stops: string[]) => stops.map((s, i) => ({ trip_id: trip, stop_id: s, stop_sequence: String(i + 1) }));
 

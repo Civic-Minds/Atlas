@@ -16,7 +16,7 @@ import JSZip from 'jszip';
 import { peekFeedDates } from '../pipeline/archiveSelection.js';
 import { recordedFeedExpiry } from '../pipeline/refreshMeta.js';
 import { isEntryPoint } from '../pipeline/historyPublishLib.js';
-import { compareDirections, rtTrips, staticTripsFromZip } from './rt-direction-check.js';
+import { compareDirections, rtTrips, staticTripsFromZip } from './live/rt-direction-check.js';
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../shared/liveArchiveFeeds.js';
 
 export type Check =

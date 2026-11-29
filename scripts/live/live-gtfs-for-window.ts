@@ -2,12 +2,12 @@
  * Get every TTC timetable a window of service dates needs for the Live analysis (CIV-1407), and report how well each
  * day's archived vehicle positions match the timetable that day uses.
  *
- *   npx tsx scripts/live-gtfs-for-window.ts --days 15 --feeds-dir <dir> --surface <dir> --archive <dir>
+ *   npx tsx scripts/live/live-gtfs-for-window.ts --days 15 --feeds-dir <dir> --surface <dir> --archive <dir>
  *                                           [--report <file.json>] [--cache <dir>] [--min-share 0.9]
  *
- * 1. The window is the last --days Toronto service dates before today (the dates scripts/live-fetch-archive.ts --days fetches).
- * 2. For each date it picks the stored surface zip with the rule scripts/live-gtfs-for-date.ts uses (surfaceKeyForDate),
- *    and unzips each distinct zip into --feeds-dir/<feed start>/, the layout scripts/live-analyze.sh reads when a window
+ * 1. The window is the last --days Toronto service dates before today (the dates scripts/live/live-fetch-archive.ts --days fetches).
+ * 2. For each date it picks the stored surface zip with the rule scripts/live/live-gtfs-for-date.ts uses (surfaceKeyForDate),
+ *    and unzips each distinct zip into --feeds-dir/<feed start>/, the layout scripts/live/live-analyze.sh reads when a window
  *    spans a timetable change. The newest one also goes into --surface, which the agency summary reads route names from.
  * 3. For each date it takes the trip ids the vehicles reported during that SERVICE date (4 a.m. to 4 a.m. Toronto, so
  *    two UTC archive files) and counts how many are in the timetable the analysis will use for it (feedForDate, the
@@ -28,7 +28,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { basename, join, resolve } from 'node:path';
 import { readCsv } from './live-agency-summary.js';
 import { torontoDate, torontoServiceStart } from './live-fetch-archive.js';
-import { localDate, localServiceStart } from '../shared/liveAgencyConfig.js';
+import { localDate, localServiceStart } from '../../shared/liveAgencyConfig.js';
 import { loadLiveAgencyConfig } from './live-agency-config.js';
 import { describeFeeds, feedForDate, readFeedCoverage, type FeedCoverage } from './live-gtfs-feeds.js';
 import { matchShare, surfaceKeyForDate, tripsTxtIds, unzipTxt } from './live-gtfs-for-date.js';
@@ -124,7 +124,7 @@ export async function agencyFeedsForWindow(
 }
 
 async function main() {
-  await import('../pipeline/loadEnv.js');
+  await import('../../pipeline/loadEnv.js');
   const argv = process.argv.slice(2);
   const args: Record<string, string> = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) args[argv[i].slice(2)] = argv[++i] ?? '';
@@ -141,7 +141,7 @@ async function main() {
   if (!existsSync(archiveDir)) { console.error(`live-gtfs-window: no archive folder at ${archiveDir}`); process.exit(1); }
 
   const dates = windowServiceDates(days, Date.now());
-  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../pipeline/r2.js');
+  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../../pipeline/r2.js');
   const keys = (await r2ListArchiveObjects(LIVE_SURFACE_PREFIX)).map(o => o.key);
   const wanted = [...new Set(dates.map(d => surfaceKeyForDate(keys, d)).filter((k): k is string => !!k))].sort();
   if (!wanted.length) { console.error(`live-gtfs-window: no stored surface GTFS in ${LIVE_SURFACE_PREFIX} starts on or before ${dates.at(-1)}`); process.exit(1); }
@@ -207,7 +207,7 @@ async function otherAgency(agency: string, days: number, minShare: number, args:
   if (!existsSync(archiveDir)) { console.error(`live-gtfs-window: no archive folder at ${archiveDir}`); process.exit(1); }
 
   const dates = windowServiceDates(days, Date.now(), clock);
-  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../pipeline/r2.js');
+  const { r2GetArchiveBuffer, r2ListArchiveObjects } = await import('../../pipeline/r2.js');
   const prefix = `gtfs/archive/${agency}/`;
   const zips = await r2ListArchiveObjects(prefix);
   if (!zips.length) { console.error(`live-gtfs-window: no archived GTFS in ${prefix}`); process.exit(1); }

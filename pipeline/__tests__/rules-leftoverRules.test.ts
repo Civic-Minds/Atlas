@@ -10,7 +10,7 @@ import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
 
 /**
  * CIV-1835: leftover hand-typed copies now read from shared/rules, each pinned to the literal it replaced so the swap is
- * proven to change nothing. scripts/live-segment-delay.ts builds its BANDS from the same ['all', ...DAYTIME_PERIOD_KEYS]
+ * proven to change nothing. scripts/live/live-segment-delay.ts builds its BANDS from the same ['all', ...DAYTIME_PERIOD_KEYS]
  * as TIME_LOSS_BANDS (the script runs on import, so it is pinned through the shared expression).
  */
 describe('leftover copies read from shared/rules (CIV-1835)', () => {

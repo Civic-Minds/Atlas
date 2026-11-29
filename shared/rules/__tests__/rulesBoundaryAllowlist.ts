@@ -34,7 +34,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'scripts/build-frequent-weekend-counts.ts': { 'scale-array': 1 },
   'scripts/build-share-maps.ts': { 'colour': 2 },
   'scripts/check-logo-icon.mjs': { 'colour': 1, 'scale-array': 1 },
-  'scripts/live-gtfs-for-window.ts': { 'min-sample': 1 },
+  'scripts/live/live-gtfs-for-window.ts': { 'min-sample': 1 },
   'scripts/planner-pictures/capture.mts': { 'colour': 2 },
   'scripts/verify-deployments.mjs': { 'origin': 3 },
   'shared/config.ts': { 'definition': 2 },

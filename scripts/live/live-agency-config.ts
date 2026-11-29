@@ -2,9 +2,9 @@
 import { existsSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { liveAgencyConfig, type LiveAgencyConfig } from '../shared/liveAgencyConfig.js';
+import { liveAgencyConfig, type LiveAgencyConfig } from '../../shared/liveAgencyConfig.js';
 
-const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'config', 'agencies');
+const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'config', 'agencies');
 
 export function loadLiveAgencyConfig(slug: string, configDir = CONFIG_DIR): LiveAgencyConfig {
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`live agency: bad slug ${JSON.stringify(slug)}`);

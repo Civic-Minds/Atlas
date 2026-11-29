@@ -22,12 +22,12 @@ success (`scripts/ci/refresh-last-success.sh`) is over 30 hours old (CIV-2177):
   days with good recordings, how well each service date's positions matched its timetable, and each route's headline numbers
   for both weeks. Review that first.
 - `-f mode=publish` runs only from `main`. A separate job saves the published files as the artifact `live-report-backup-<run id>`
-  and then replaces them (`scripts/live-publish-upload.ts`). It refuses an incomplete file set and data older than what is
+  and then replaces them (`scripts/live/live-publish-upload.ts`). It refuses an incomplete file set and data older than what is
   published, and stops if it could not save the published set. To undo, upload a backup folder back with
   `--from <backup> --allow-older --upload`. Publishing is an R2 write: it
   needs the same go-ahead as any other.
 
-A window that spans a TTC timetable change uses each service date's own timetable (`scripts/live-gtfs-for-window.ts` unpacks
+A window that spans a TTC timetable change uses each service date's own timetable (`scripts/live/live-gtfs-for-window.ts` unpacks
 every stored surface zip the window needs into `gtfs/candidates/surface-feeds/`). The run stops when a day's positions match
 its timetable below 90%, when another stored timetable matches a day better than the one chosen, or when the fetch could not
 read more than 2% of a day's snapshots.
@@ -137,7 +137,7 @@ Also `scripts/handcheck/live-triptime-check.py` (end-to-end trip times), `live-e
 
 `python3 scripts/handcheck/live-arrival-check.py --route 505 --obs <obs.json> --gtfs ../_live-data/gtfs/candidates/surface --archive ../_live-data/archive`
 recomputes random stop departures (25 m past the stop) from the raw archive and the timetable with separate code and prints both numbers
-(`--obs-out` on `scripts/live-segment-delay.ts` writes the passages it used).
+(`--obs-out` on `scripts/live/live-segment-delay.ts` writes the passages it used).
 
 ## The page
 

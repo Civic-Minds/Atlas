@@ -1,6 +1,6 @@
 /**
  * Live route dashboard (B1-B4): the page and the card read the same analysis file (`v3` block written by
- * scripts/live-segment-delay.ts), through /api/live-dashboard. Types for that block, which routes are held back, and
+ * scripts/live/live-segment-delay.ts), through /api/live-dashboard. Types for that block, which routes are held back, and
  * the plain-language sentences, so the page and the tests share one wording.
  */
 import { hasLiveAnalysis } from './livePollingConfig.js';

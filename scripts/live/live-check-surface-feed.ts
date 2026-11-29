@@ -1,7 +1,7 @@
 /**
  * Has the TTC published a new surface GTFS? (CIV-297) A read-only HEAD request on the Mobility Database mirror of the feed
  * Live reads (mdb-2253, "Static feed for beta realtime feed"); nothing is downloaded or written.
- *   npx tsx scripts/live-check-surface-feed.ts
+ *   npx tsx scripts/live/live-check-surface-feed.ts
  * Compares the file's ETag, Last-Modified and size with those of the stored feed S1000542 (valid to 2026-10-31). A change
  * means "download it and check its feed_version", not "a new feed is out": a re-upload can change the ETag alone.
  * Exit code 0: unchanged. 10: changed. 1: the check itself failed.
@@ -29,7 +29,7 @@ async function main() {
   if (!changes.length) { console.log(`unchanged: the mirror still serves ${KNOWN_FEED.version} (no new surface feed yet)`); return; }
   console.log(`CHANGED: the file at ${SURFACE_FEED_URL} differs from ${KNOWN_FEED.version}:`);
   for (const c of changes) console.log(`  - ${c}`);
-  console.log('Download it and check its feed_version (a new feed has a different one and a start on or before 2026-11-01), then: npx tsx scripts/live-store-surface-gtfs.ts surfacegtfs.zip');
+  console.log('Download it and check its feed_version (a new feed has a different one and a start on or before 2026-11-01), then: npx tsx scripts/live/live-store-surface-gtfs.ts surfacegtfs.zip');
   process.exit(10);
 }
 

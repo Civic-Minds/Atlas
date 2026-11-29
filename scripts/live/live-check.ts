@@ -7,10 +7,10 @@
  * Prints "N of N placed" per route. A vehicle whose direction cannot be told is still placed (group "Direction unclear") and
  * is counted separately so it shows. Exits 1 if any vehicle is missing from the groups, or the API or shapes are unreachable.
  */
-import { inferLiveDirection } from '../src/utils/liveDirection';
-import { DIRECTION_UNCLEAR, groupVehiclesByDirection, routeDirectionLabels } from '../src/utils/liveGrouping';
-import type { LiveVehicle } from '../src/context/LiveVehiclesMapOverlay';
-import { DEFAULT_R2_PUBLIC_URL } from '../shared/rules/paths';
+import { inferLiveDirection } from '../../src/utils/liveDirection';
+import { DIRECTION_UNCLEAR, groupVehiclesByDirection, routeDirectionLabels } from '../../src/utils/liveGrouping';
+import type { LiveVehicle } from '../../src/context/LiveVehiclesMapOverlay';
+import { DEFAULT_R2_PUBLIC_URL } from '../../shared/rules/paths';
 
 const TIER_1: Record<string, string[]> = { ttc: ['501', '503', '504', '505', '506', '507', '509', '510', '511', '512'] };
 const args = process.argv.slice(2);

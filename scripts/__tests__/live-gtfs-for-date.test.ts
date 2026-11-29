@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { archiveTripIds, matchShare, tripsTxtIds } from '../live-gtfs-for-date';
+import { archiveTripIds, matchShare, tripsTxtIds } from '../live/live-gtfs-for-date';
 
 describe('live-gtfs-for-date guard', () => {
   it('collects trip ids from every route file of the date only', () => {
