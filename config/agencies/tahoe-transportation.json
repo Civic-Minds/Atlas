@@ -16,8 +16,6 @@
   "feedUrl": "http://data.trilliumtransit.com/gtfs/tahoe-ca-us/tahoe-ca-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-897/latest.zip",
   "timezone": "America/Los_Angeles",
-  "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://data.trilliumtransit.com/gtfs/tahoe-ca-us/tahoe-ca-us.zip",
   "lastFeedCheckAt": "20261129",

@@ -22,8 +22,6 @@
   "feedUrl": "https://ontarionorthland.tmix.se/gtfs/gtfs.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4817/latest.zip",
   "timezone": "America/Toronto",
-  "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://ontarionorthland.tmix.se/gtfs/gtfs.zip",
   "lastFeedCheckAt": "20261129",
