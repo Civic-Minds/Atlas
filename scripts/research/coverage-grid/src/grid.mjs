@@ -9,7 +9,7 @@
 // Tiers, periods and day types come from Atlas's own rules (shared/rules/*.ts, loaded with tsx), never typed here. A
 // route's reading in a period is the map's own frequency filter (shared/routeHeadwayFilter.ts), read on the route's trunk
 // where only the trunk passes (the map-filter-trunk rule, CIV-1579), so a stop's tier is the one the map would show.
-import { CANADIAN_REGIONS, US_REGIONS, loadMapCode, publicMapAgencies } from './coverage.mjs';
+import { CANADIAN_REGIONS, EARTH_RADIUS_M, US_REGIONS, loadMapCode, publicMapAgencies } from './coverage.mjs';
 
 const SHARED = new URL('../../../../shared/', import.meta.url);
 /** Walking distances, metres (Ryan, CIV-3110: "200m, 400m, 600m"). Study parameters, not Atlas values. */
@@ -99,11 +99,10 @@ export function countedAndNot(agencies) {
   };
 }
 
-const R = 6_371_000;
 export function metres(a, b) {
   const la1 = a[1] * Math.PI / 180, la2 = b[1] * Math.PI / 180, dLa = la2 - la1, dLo = (b[0] - a[0]) * Math.PI / 180;
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
 /** A coarse grid of points, to find what lies within a straight-line distance (walking is never shorter). */
