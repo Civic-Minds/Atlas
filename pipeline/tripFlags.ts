@@ -39,7 +39,17 @@ export interface TripFlag {
   evidence: string;
 }
 
-export type TripFlagInput = Pick<GtfsData, 'trips' | 'stopTimes'>;
+export type TripFlagInput = Pick<GtfsData, 'trips' | 'stopTimes'> & Partial<Pick<GtfsData, 'frequencies'>>;
+
+/**
+ * Trips run by frequencies.txt. Their stop times are a template: only the times relative to the first stop mean
+ * anything, and some feeds stretch the template over the whole service window (Clemson CAT's Gold Route template runs
+ * 07:00 to 18:07, its frequency window). So the time-of-day check skips them, the speed check judges only "too fast",
+ * and the backwards check, which reads relative order, runs as usual (CIV-3299 follow-up).
+ */
+export function frequencyTripIds(gtfs: Partial<Pick<GtfsData, 'frequencies'>>): Set<string> {
+  return new Set((gtfs.frequencies ?? []).map(f => f.trip_id));
+}
 
 const DAY = 24 * 60;
 
@@ -85,7 +95,9 @@ export function tripSpans(gtfs: TripFlagInput): TripSpan[] {
  */
 export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['timeOfDay'] = TRIP_FLAG_RULES.timeOfDay): TripFlag[] {
   const groups = new Map<string, TripSpan[]>();
+  const templated = frequencyTripIds(gtfs);
   for (const s of tripSpans(gtfs)) {
+    if (templated.has(s.tripId)) continue;
     const key = `${s.routeId}\u0000${s.serviceId}`;
     let list = groups.get(key);
     if (!list) groups.set(key, (list = []));
@@ -122,7 +134,7 @@ function median(xs: number[]): number {
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
 }
 
-export type SpeedFlagInput = Pick<GtfsData, 'trips' | 'stopTimes' | 'stops'> & Partial<Pick<GtfsData, 'routes'>>;
+export type SpeedFlagInput = Pick<GtfsData, 'trips' | 'stopTimes' | 'stops'> & Partial<Pick<GtfsData, 'routes' | 'frequencies'>>;
 
 /** Intercity and commuter rail: GTFS route_type 2 and the extended railway types 100-199. */
 const isRail = (routeType: string | undefined) => { const n = Number(routeType); return n === ROUTE_TYPE.RAIL || (n >= 100 && n < 200); };
@@ -137,6 +149,7 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'
   const stopAt = new Map(gtfs.stops.map(s => [s.stop_id, { lat: Number(s.stop_lat), lon: Number(s.stop_lon), name: s.stop_name ?? s.stop_id }]));
   const routeType = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_type]));
   const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const templated = frequencyTripIds(gtfs);
   const byTrip = new Map<string, typeof gtfs.stopTimes>();
   for (const st of gtfs.stopTimes) {
     let rows = byTrip.get(st.trip_id);
@@ -147,6 +160,7 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'
   for (const [tripId, rows] of byTrip) {
     const routeId = tripRoute.get(tripId);
     if (routeId == null) continue;
+    const checkSlow = !templated.has(tripId);
     const fastKmh = isRail(routeType.get(routeId)) ? rules.tooFastKmhRail : rules.tooFastKmh;
     rows.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
     // Walk timing points: the last stop with a departure time, and the distance travelled since it.
@@ -166,7 +180,7 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'
         const legText = `trip ${tripId} on route ${routeId}: ${stopAt.get(from.stopId)?.name} at ${from.text} to ${here.name} at ${st.arrival_time || st.departure_time}, ${km.toFixed(1)} km${via ? ` via ${via} untimed stops` : ''} (straight lines stop to stop)`;
         const fastest = km / ((minutes + rules.roundingMinutes) / 60);
         if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)` });
-        else if (minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
+        else if (checkSlow && minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
       }
       // Equal times stay one timing point: only a later time starts a new leg.
       if (!from || dep > from.time) { from = { stopId: st.stop_id, time: dep, text: st.departure_time || st.arrival_time }; metres = 0; via = 0; }
