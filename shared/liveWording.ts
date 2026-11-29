@@ -148,9 +148,15 @@ export const lateOwnLimitSentence = (agencyStart: string, t?: OnTimeWords | null
   `${agencyStart} counts a vehicle as late when it is ${lateLimitText(t)} behind schedule.`;
 /** LATE_THRESHOLD at a page's window. */
 export const lateThreshold = (t?: OnTimeWords | null): string => `${lateLimitText(t)} late`;
-/** An agency's own on-time window in Ryan's words (2026-11-24, CIV-2222: ">1 min early or >5 min late"). */
+/** An early limit under a minute in seconds ("30 s", #1765), else in minutes ("1 min"). `long`: "30 seconds", "1 minute". */
+export const earlyLimitAmount = (min: number, long = false): string => {
+  const abs = Math.abs(min);
+  if (abs < 1) { const s = Math.round(abs * 60); return long ? countOf(s, 'second') : `${s} s`; }
+  return long ? countOf(abs, 'minute') : `${halfMinText(abs)} min`;
+};
+/** An agency's own on-time window in Ryan's words (2026-11-24, CIV-2222: ">1 min early or >5 min late"; TTC since #1765: ">30 s early"). */
 export const onTimeWindowText = (w: Pick<OnTimeWindow, 'earlyAtOrBelowMin' | 'lateAboveMin'>): string =>
-  `>${halfMinText(Math.abs(w.earlyAtOrBelowMin))} min early or >${halfMinText(w.lateAboveMin)} min late`;
+  `>${earlyLimitAmount(w.earlyAtOrBelowMin)} early or >${halfMinText(w.lateAboveMin)} min late`;
 /** The Late definition at a page's window: the agency's own window in Ryan's words, else Atlas's LATE_DEFINITION. */
 export const lateDefinition = (t?: OnTimeWords | null): string =>
   t?.onTimeWindowPublished && t.lateAtOrAboveMin != null && t.earlyAtOrBelowMin != null

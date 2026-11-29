@@ -51,7 +51,7 @@ const ROUTE = args.route ?? '504';
 const OUT = args.out;
 const AGENCY = args.agency ?? 'ttc';
 const LIVE = loadLiveAgencyConfig(AGENCY);
-/** CIV-2222: the agency's own on-time window where it publishes one (TTC: 1 min early to 5 min late), else Atlas's. */
+/** CIV-2222: the agency's own on-time window where it publishes one (TTC: 30 s early to 5 min late), else Atlas's. */
 const WINDOW = onTimeWindow(AGENCY);
 /** #1789: per service date, runs with no departure from their trip's first stop, rated at the first stop they served. */
 const partwayByDate = new Map<string, { runs: number; far: number; rematched: number }>();

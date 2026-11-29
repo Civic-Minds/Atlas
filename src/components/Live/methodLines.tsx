@@ -13,7 +13,7 @@ import { Term } from './MethodFootnote';
 export const lateLine = <Term t={LATE_LABEL}>{LATE_DEFINITION}</Term>;
 /**
  * CIV-2222: the Late line at a page's window. An agency's own published window reads in Ryan's words after a colon
- * ("Late: >1 min early or >5 min late", TTC); Atlas's window keeps lateLine.
+ * ("Late: >30 s early or >5 min late", TTC); Atlas's window keeps lateLine.
  */
 export const lateLineFor = (t?: OnTimeWords | null) => (t?.onTimeWindowPublished ? <Term t={LATE_LABEL} colon>{lateDefinition(t)}</Term> : lateLine);
 /** What "ahead" means, its own line after the Late definition. */

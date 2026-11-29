@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Live's cloud reader can be updated again**: a change for the Mac's Studio assistant stopped it from starting in the cloud, so its last update stayed live
+- **TTC Live figures count a streetcar more than 30 seconds early as early**: the TTC has counted any early departure as early since 2025, and Atlas still allowed a minute, so its on-time share read higher than the TTC's own
 - **Live's status pill shows "Delayed" in orange, matching its dot**: the word alone was grey, so a late feed was easy to miss
 - **Atlas Studio says how often any route leaves a stop on the hosted version too**: it gave each route's own figure but said the combined one was only on the Mac
 - **On a route with branches, the shared stretch and each branch are one colour each on the map**: Spokane 20's shared stretch flipped between two colours stop by stop for the same buses
