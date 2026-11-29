@@ -198,4 +198,28 @@ export function latitudeBand(points, i, n) {
   return points.filter(p => p.point[1] >= lo && p.point[1] < hi);
 }
 
+/**
+ * Problems with an area run in bands, from each grid's provenance ({ area, part: 'i/n' | null }): a band missing (its
+ * job failed; the merge always runs, so the area would read low with no error) or a band given twice (counted twice).
+ * Empty when every split area has each of its bands exactly once.
+ */
+export function bandProblems(provenance) {
+  const byArea = new Map();
+  for (const p of provenance.filter(p => p.part)) {
+    const [i, n] = String(p.part).split('/').map(Number);
+    const a = byArea.get(p.area) ?? { n, seen: [] };
+    a.n = Math.max(a.n, n); a.seen.push(i); byArea.set(p.area, a);
+  }
+  const problems = [];
+  for (const [area, { n, seen }] of byArea) {
+    for (let i = 1; i <= n; i++) {
+      const count = seen.filter(s => s === i).length;
+      if (count === 0) problems.push(`${area} part ${i}/${n} is missing`);
+      if (count > 1) problems.push(`${area} part ${i}/${n} appears ${count} times`);
+    }
+    if (provenance.some(p => p.area === area && !p.part)) problems.push(`${area} has both a whole run and parts`);
+  }
+  return problems;
+}
+
 export { loadMapCode };
