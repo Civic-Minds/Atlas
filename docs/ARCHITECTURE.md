@@ -1,5 +1,11 @@
 # Atlas architecture
 
+## Code layout
+
+- `src/pages/`: the site's pages (About, Docs, Agencies and the rest). `src/App.tsx`, `main.tsx`, `prerender.tsx` and `HomeStatic.tsx` stay in `src/`.
+- `src/apps/`: the map apps and research views. Live is all in `src/apps/live/`: its pages, the Live map's vehicle list and `components/`. Studio is in `src/apps/studio/`.
+- `scripts/`, grouped by job: `live/` (Live recording, analysis and publishing), `audit/` (audits, checks and comparisons), `studio/` (Studio's files and Live runs), `build/` (data builds), and `mcp/`, `ci/`, `lib/`. The scripts the Vercel build needs stay loose in `scripts/`, because `.vercelignore` names each one.
+
 ## R2 buckets
 
 Four production Cloudflare R2 buckets. Public access means the browser fetches directly; private means only Vercel API functions, Workers or the pipeline can read it. A separate non-production `atlas-staging` bucket mirrors the public key layout for rehearsals and beta-only agencies (see [Staging R2](operations/STAGING.md)).
