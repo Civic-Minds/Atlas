@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+// CIV-3293: the coverage study runs in this public repo only because its Actions are free. Its results never land here:
+// every artifact keeps for 1 day, nothing goes on the public run page, and the workflow can't commit or push.
+const wf = readFileSync('.github/workflows/coverage-grid.yml', 'utf8');
+const code = wf.split('\n').filter(line => !line.trim().startsWith('#')).join('\n');
+
+describe('coverage grid workflow (CIV-3293)', () => {
+  it('keeps every artifact for 1 day', () => {
+    const uploads = code.split('actions/upload-artifact').slice(1);
+    expect(uploads.length).toBeGreaterThan(0);
+    for (const u of uploads) expect(u.match(/retention-days:\s*(\d+)/)?.[1]).toBe('1');
+  });
+  it('writes no figures to the public run page and never commits', () => {
+    expect(code).not.toMatch(/GITHUB_STEP_SUMMARY/);
+    expect(code).not.toMatch(/git (commit|push)|contents: write/);
+  });
+});
