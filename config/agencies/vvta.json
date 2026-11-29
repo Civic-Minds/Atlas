@@ -7,10 +7,10 @@
     -117.2393
   ],
   "feedUrl": "https://api.transloc.com/gtfs/vvta.zip",
-  "lastFeedExpiry": "20261128",
-  "lastFeedVersion": "2026.09",
+  "lastFeedExpiry": "20270102",
+  "lastFeedVersion": "2026.10",
   "region": "California",
-  "lastRefreshedAt": "2026-11-16",
+  "lastRefreshedAt": "2026-11-29",
   "websiteUrl": "http://vvta.org/",
   "cities": [
     "Victorville, California",
@@ -22,17 +22,16 @@
     "Rancho Cucamonga, California"
   ],
   "timezone": "America/Los_Angeles",
-  "lastRawArchiveKey": "20261128-79f6041fcbc4b05c",
-  "lastFeedCheckAt": "20261123",
+  "lastRawArchiveKey": "20270102-cbdd2274398b8758",
+  "lastFeedCheckAt": "20261129",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270102",
   "feedQuality": {
-    "status": "degraded",
-    "score": 55,
+    "status": "review",
+    "score": 90,
     "reasons": [
-      "1 minor schedule issue found while reading the feed.",
-      "The schedule dates in this feed have passed."
+      "1 minor schedule issue found while reading the feed."
     ],
     "metrics": {
       "validationErrors": 0,
@@ -40,7 +39,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 181,
-      "feedExpiry": "20261128",
+      "feedExpiry": "20270102",
       "routeCount": 32,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
@@ -55,12 +54,11 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://api.transloc.com/gtfs/vvta.zip",
-  "lastPeekedExpiry": "20261128",
+  "lastPeekedExpiry": "20270102",
   "lastServiceWeek": "faad8a4c315f5c09",
-  "feedObtainedAt": "20261116",
-  "lastFeedStart": "20261025",
-  "lastFeedContentKey": "e70036c332e2922f",
-  "heldFeedStart": "20261129",
+  "feedObtainedAt": "20261129",
+  "lastFeedStart": "20261129",
+  "lastFeedContentKey": "19f0d7e291653fd5",
   "lastTimetableKey": "20928eebe763127d",
   "timetableChangedAt": "20261116"
 }

@@ -14,9 +14,9 @@
     -122.33
   ],
   "feedUrl": "http://pride.kitsaptransit.com/gtfs/google_transit.zip",
-  "lastFeedExpiry": "20261205",
-  "lastFeedVersion": "S1000068",
-  "lastRefreshedAt": "2026-11-02",
+  "lastFeedExpiry": "20270313",
+  "lastFeedVersion": "S1000070:S1000068",
+  "lastRefreshedAt": "2026-11-29",
   "websiteUrl": "http://www.kitsaptransit.com",
   "dataLicense": {
     "url": "http://www.kitsaptransit.com/privacy-policy#developer",
@@ -30,10 +30,10 @@
     "Shoreline, Washington"
   ],
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-1304/latest.zip",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261129",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20261205",
+  "expiredFeedCheckExpiry": "20270313",
   "timezone": "America/Los_Angeles",
   "feedQuality": {
     "status": "healthy",
@@ -45,7 +45,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 196,
-      "feedExpiry": "20261205",
+      "feedExpiry": "20270313",
       "routeCount": 77,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
@@ -60,10 +60,12 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://pride.kitsaptransit.com/gtfs/google_transit.zip",
-  "lastPeekedExpiry": "20261205",
-  "lastServiceWeek": "88154364510f1ed3",
-  "feedObtainedAt": "20260910",
+  "lastPeekedExpiry": "20270313",
+  "lastServiceWeek": "aa9645002ac92407",
+  "feedObtainedAt": "20261129",
   "lastFeedStart": "20260913",
-  "lastTimetableKey": "29197222cad92076",
-  "timetableChangedAt": "20260910"
+  "lastTimetableKey": "cd54b9c1edd9035d",
+  "timetableChangedAt": "20261129",
+  "lastRawArchiveKey": "20270313-82b1fe7d56511eb8",
+  "lastFeedContentKey": "12cd4884d60cfeaf"
 }
