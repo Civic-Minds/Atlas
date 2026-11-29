@@ -60,6 +60,7 @@ import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
 const GATE_TIERS = new Set([...TIER_MAXES.map(String), 'infrequent']);
 import { addYearsYmd, PLACEHOLDER_EXPIRY_YEARS } from './refreshMeta.js';
 import { configCenter, feedNameMismatch, homeCheck, stopsJsonPoints, wrongPlace, type LatLon } from './agencyIdentity.js';
+import { placePoints as agencyPlacePoints } from '../shared/agencyPlace.js';
 import { DAY_TYPES } from '../shared/rules/days.js';
 
 export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
@@ -246,7 +247,6 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   let lonSum = 0;
   let latSum = 0;
   let points = 0;
-  const placePoints: LatLon[] = stopsJsonPoints(stopsJson);
   for (const feature of features) {
     const p = feature.properties ?? {};
     if (p.routeId == null) continue;
@@ -256,10 +256,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     const ends = lineEndpoints(feature.geometry);
     if (ends) {
       signatures.add(`${routeId}|${roundCoord(ends[0])}|${roundCoord(ends[1])}`);
-      for (const pt of ends) {
-        lonSum += Number(pt[0]); latSum += Number(pt[1]); points++;
-        placePoints.push([Number(pt[1]), Number(pt[0])]);
-      }
+      for (const pt of ends) { lonSum += Number(pt[0]); latSum += Number(pt[1]); points++; }
     }
     const headway = Number(p.headway);
     const hasHeadway = p.headway != null && Number.isFinite(headway) && headway > 0;
@@ -296,7 +293,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     filterHeadways,
     dayFeatures,
     centroid: points ? [lonSum / points, latSum / points] : null,
-    placePoints,
+    placePoints: agencyPlacePoints(stopsJsonPoints(stopsJson), features),
   };
 }
 

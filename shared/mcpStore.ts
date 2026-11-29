@@ -113,6 +113,11 @@ export interface AtlasStore {
   rankLabels?(slug: string): Promise<Partial<Record<DayType, RouteLabel[]>> | null>;
   /** Each agency's weekday route names as one text, a line per route, for finding a service brand in route names. */
   routeNameText?(): Promise<Record<string, string> | null>;
+  /**
+   * CIV-3289: where each agency runs, as thinned [lat, lon] points (its stops and route line ends, shared/agencyPlace.ts),
+   * by slug, for list_agencies near. A store without it makes them from routeFeatures and stops.
+   */
+  agencyPlaces?(): Promise<Record<string, Array<[number, number]>> | null>;
   /** Frees an agency's loaded route data (the index build holds one agency at a time). */
   evict?(slug: string): void;
 }
