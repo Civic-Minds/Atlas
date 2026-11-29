@@ -27,10 +27,4 @@ describe('no hand-typed copies of shared values (CIV-1814)', () => {
       expect(found).toEqual([]);
     });
   }
-
-  it('the Live stop card lists arrivals up to the shared count, not a typed one', () => {
-    const card = readFileSync('src/components/Interval/panels/LiveStopArrivals.tsx', 'utf8');
-    expect(card).toMatch(/\bLIVE_STOP_CARD_ARRIVALS\b/);
-    expect(card).not.toMatch(/\.slice\(0, \d+\)/);
-  });
 });

@@ -18,7 +18,6 @@ const handlers: Record<string, (req: Request) => Promise<Response>> = {};
 async function loadHandlers() {
   const { default: liveVehicles } = await import('./local-api/live-vehicles.js');
   const { default: cartoTiles } = await import('./local-api/carto-tiles.js');
-  const { default: liveStop } = await import('./local-api/live-stop.js');
   const { privacyRegionResponse } = await import('./shared/privacyRegion.js');
   const { default: liveSegments } = await import('./local-api/live-segments.js');
   const { default: liveRecent } = await import('./local-api/live-recent.js');
@@ -33,7 +32,6 @@ async function loadHandlers() {
   const { default: liveGaps } = await import('./local-api/live-gaps.js');
   handlers['/api/live-gaps'] = liveGaps.fetch;
   handlers['/api/live-vehicles'] = liveVehicles.fetch;
-  handlers['/api/live-stop'] = liveStop.fetch;
   handlers['/api/carto-tiles'] = cartoTiles.fetch;
   const { default: mcpCoverage } = await import('./local-api/mcp-coverage.js');
   handlers['/api/mcp-coverage'] = mcpCoverage.fetch;
@@ -86,5 +84,5 @@ createServer(async (req, res) => {
   }
 }).listen(API_PORT, () => {
   console.log(`API dev server listening on http://localhost:${API_PORT}`);
-  console.log('Routes: /api/live-vehicles, /api/live-segments, /api/live-dashboard, /api/live-agency, /api/live-studio-agencies, /api/live-gaps, /api/live-recent, /api/live-stop, /api/carto-tiles (dev basemap), /api/privacy-region');
+  console.log('Routes: /api/live-vehicles, /api/live-segments, /api/live-dashboard, /api/live-agency, /api/live-studio-agencies, /api/live-gaps, /api/live-recent, /api/carto-tiles (dev basemap), /api/privacy-region');
 });

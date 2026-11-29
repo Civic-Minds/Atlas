@@ -1152,9 +1152,6 @@ export const MEASURE_LABEL = 'Views';
 export const MEASURES_COLUMN_LABEL = 'Measure';
 export const LOADING_LABEL = 'Loading…';
 export const ROUTE_MENU_LABEL = 'Route';
-export const LIVE_AT_STOP_LABEL = 'Live at this stop';
-/** N128 live-stop-unavailable (CIV-959 gap 13): as Live's other "can’t be shown right now" lines. */
-export const LIVE_STOP_ARRIVALS_UNAVAILABLE = 'Live arrivals for this stop can’t be shown right now.';
 export const NOTE_COLUMN = 'Note';
 export const DELIVERED_BY_DAY_LABEL = 'Share of scheduled trips that ran, day by day';
 export const STOP_COLUMN = 'Stop';
@@ -1223,7 +1220,6 @@ export const LIVE_UNMATCHED_DESTINATION = 'No destination';
 export const VEHICLES_LABEL = 'Vehicles';
 /** The Live map's link to the agency list filtered to Live agencies, and a stop card's recent arrivals. */
 export const BROWSE_LIVE_AGENCIES_LINK = 'Browse all live agencies';
-export const RECENTLY_SEEN_HERE = 'Recently seen here';
 
 /** CIV-1786 (Ryan picked 1): a region page's line under an agency that only partly serves it, "1 route in West Virginia · 68 total". */
 export const partOfAgencyRoutesNote = (here: number, place: string, total: number): string =>

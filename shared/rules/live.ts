@@ -132,10 +132,7 @@ export const GRADUAL_CLIMB = 0.05;
 
 /** Positions older than this aren't used for "Right now". */
 export const LIVE_STALE_SEC = 180;
-// ---- A stop right now (the Live stop card; CIV-3233, the MCP's stop_now) ----
-
-/** The Live stop card's arrivals, and its recently-seen passings, each listed up to this many. */
-export const LIVE_STOP_CARD_ARRIVALS = 3;
+// ---- A stop right now (CIV-3233, the MCP's stop_now) ----
 
 /** stop_now's arrivals per route when none are asked for (the rider's "next 5")... */
 export const STOP_NOW_DEFAULT_ARRIVALS = 5;
