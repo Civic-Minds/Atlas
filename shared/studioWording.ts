@@ -70,12 +70,12 @@ export const STUDIO_CHANGES_TEXT = {
  * list's heading for routes whose change is at another time of day.
  */
 /**
- * Fleet's vehicles with no trip, and how many of them are parked at a garage (CIV-2990's count; CIV-3180, #1940: Ryan,
- * 2026-11-28, "first line X not on trip then below it X at garage", number first on two lines): "294 not on a trip", then
- * "230 at garages"; the first line alone where none are at a garage.
+ * Fleet's vehicles with no trip, and how many of them are parked at a garage (CIV-2990's count; CIV-3317, #2001: Ryan,
+ * 2026-11-29, "right aligned"): two quiet rows, "not on a trip" and "at garages", each figure in the count column beside
+ * "In service now"; the second only where some are at a garage.
  */
-export const notOnTripLines = (noTrip: number, atGarage?: number): string[] =>
-  [`${countText(noTrip)} not on a trip`, ...(atGarage ? [`${countText(atGarage)} at garages`] : [])];
+export const notOnTripRows = (noTrip: number, atGarage?: number): { key: string; label: string; n: number }[] =>
+  [{ key: 'noTrip', label: 'not on a trip', n: noTrip }, ...(atGarage ? [{ key: 'atGarage', label: 'at garages', n: atGarage }] : [])];
 
 /** Fleet's chart line for a time of day, number first: "1,790 buses at midday" (CIV-2182; CIV-3185, Ryan's pick A1, his example). */
 export const fleetPeriodCountText = (period: PeriodKey, count: number, word: string) => `${countText(count)} ${word} ${PERIOD_IN_SENTENCE[period]}`;

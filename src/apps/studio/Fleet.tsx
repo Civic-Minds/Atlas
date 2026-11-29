@@ -24,7 +24,7 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripLines, vehiclesNeededTitle, vehiclesTitleText } from '../../../shared/studioWording';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows, vehiclesNeededTitle, vehiclesTitleText } from '../../../shared/studioWording';
 import Widget from '../live/components/tool/Widget';
 import { PanelSection, PanelSectionsProvider } from '../live/components/panelSections';
 import { CARD_NOTE, MAP_APP_PAGE, MAP_APP_PAGE_COLUMN } from '../../styles';
@@ -84,20 +84,18 @@ export function FleetNowTable({ modes, runningNow, scheduledNow }: { modes: read
   const N = fleetNetworkText(modes);
   const R = STUDIO_REDESIGN_TEXT;
   // A row with no figure is left out, never a dash (CIV-2182: no placeholder reaches Ryan).
+  // CIV-2939 (Ryan, 2026-11-25: "1"): vehicles reporting a position with no trip, quieter rows straight under "In service
+  // now", only where the feed reports any (never 0) and never added into a total. CIV-3317 (#2001; Ryan, 2026-11-29):
+  // "not on a trip" and "at garages" keep their own lines, their figures right-aligned in the count column.
+  const quiet = new Set(['noTrip', 'atGarage']);
   const rows = [
     { key: 'live', label: N.inServiceNow, n: runningNow?.onTrip ?? null },
-    // CIV-2939 (Ryan, 2026-11-25: "1"): vehicles reporting a position with no trip, a quieter row straight under "In service
-    // now", only where the feed reports any (never 0) and never added into a total.
-    { key: 'noTrip', label: N.notOnTrip, n: runningNow?.noTrip ?? null },
+    ...(runningNow?.noTrip == null ? [] : notOnTripRows(runningNow.noTrip, runningNow.atGarage)),
     { key: 'now', label: R.scheduledNow, n: scheduledNow },
-  ].flatMap(r => (r.n == null ? [] : [r.key === 'noTrip'
-    // CIV-3180 (#1940; Ryan, 2026-11-28): number first, one line each, "294 not on a trip" then "230 at garages", so
-    // nothing wraps beside a label.
-    ? { key: r.key, label: notOnTripLines(r.n, runningNow?.atGarage).map(t => <span key={t} className="block">{t}</span>), value: '' }
-    : { key: r.key, label: r.label, value: countText(r.n) }]));
+  ].flatMap(r => (r.n == null ? [] : [{ key: r.key, label: r.label, value: countText(r.n) }]));
   if (!rows.length) return null;
   return (
-    <DataTable caption={fleetNetworkTitle(modes)} layout="fill" rows={rows} rowKey={r => r.key} rowMuted={r => r.key === 'noTrip'} columns={[
+    <DataTable caption={fleetNetworkTitle(modes)} layout="fill" rows={rows} rowKey={r => r.key} rowMuted={r => quiet.has(r.key)} columns={[
       { key: 'label', header: TIME_LABEL, rowHeader: true, width: 9, className: 'font-normal', cell: r => r.label },
       { key: 'value', header: <span className="block text-right">{N.count}</span>, className: 'text-right', cell: r => r.value },
     ]} />
