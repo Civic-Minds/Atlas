@@ -69,6 +69,16 @@ describe('routeDisplay', () => {
     expect(d('LE', 'Lakeshore East', 2)).toMatchObject({ primary: 'LE', secondary: 'Lakeshore East' });
     expect(d('501', 'Queen', 0)).toMatchObject({ primary: '501', secondary: 'Queen' });
   });
+  it('shows a name that ends with the short name once (YRT "Viva Blue" on route "blue", #1990)', () => {
+    expect(d('blue', 'VIVA BLUE', 3)).toMatchObject({ primary: 'VIVA BLUE', text: 'VIVA BLUE' });
+    expect(d('purple A', 'VIVA PURPLE A', 3).text).toBe('VIVA PURPLE A');
+    expect(d('Trolley', 'Decatur Trolley', 3).text).toBe('Decatur Trolley');
+    expect(d('1A', 'TRANSWAY 1A', 3).text).toBe('TRANSWAY 1A');
+    // Unchanged: a number short name, a word that only appears inside the name, and a name that doesn't hold the code.
+    expect(d('7', 'Highway 7', 3)).toMatchObject({ primary: '7', secondary: 'Highway 7' });
+    expect(d('Blue', 'Bluewater Express', 3)).toMatchObject({ primary: 'Blue', secondary: 'Bluewater Express' });
+    expect(d('LE', 'Lakeshore East', 2)).toMatchObject({ primary: 'LE', secondary: 'Lakeshore East' });
+  });
   it('keeps the words after a repeated number, and tells apart routes that share a public brand', () => {
     expect(d('10', '10 Bathurst', 3)).toMatchObject({ primary: '10', secondary: 'Bathurst' });
     expect(d('961', '757X - NORFOLK TO NNTC', 3)).toMatchObject({ primary: '757X', secondary: 'NORFOLK TO NNTC' });
@@ -127,7 +137,7 @@ describe('agency name at the start of a long name (#1373)', () => {
   it('keeps place names and one-word line names that share the agency name', () => {
     expect(routeDisplay({ shortName: '40', longName: 'Niagara College NOTL Campus', routeType: 3, agencySlug: 'niagara' }).text).toBe('40 — Niagara College NOTL Campus');
     expect(d('ME', 'Metra Electric', 2, 'Metra').text).toBe('ME — Metra Electric');
-    expect(d('Estes', 'Bustang to Estes', 3, 'Bustang').text).toBe('Estes — Bustang to Estes');
+    expect(d('Estes', 'Bustang to Estes', 3, 'Bustang').text).toBe('Bustang to Estes'); // the name holds the short one, so it reads once (#1990)
     expect(routeDisplay({ shortName: '1', longName: 'Nanaimo Rapid Line', routeType: 3, agencySlug: 'nanaimo', agencyName: 'BC Transit (Nanaimo)' }).text).toBe('1 — Nanaimo Rapid Line');
   });
 });
