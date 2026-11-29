@@ -9,6 +9,7 @@
 import { gtfsTimeToMinutes } from '../shared/connections';
 import { metresBetween } from '../shared/geoDistance';
 import { ROUTE_TYPE } from '../shared/rules/modes';
+import { MINUTES_PER_DAY } from '../shared/rules/periods';
 import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
 import type { GtfsData } from '../types/gtfs';
 
@@ -51,11 +52,9 @@ export function frequencyTripIds(gtfs: Partial<Pick<GtfsData, 'frequencies'>>): 
   return new Set((gtfs.frequencies ?? []).map(f => f.trip_id));
 }
 
-const DAY = 24 * 60;
-
 /** "HH:MM" on the 24-hour clock, from minutes after the service day's midnight (25:10 reads 01:10). */
 export function clockText(minutes: number): string {
-  const m = ((Math.round(minutes) % DAY) + DAY) % DAY;
+  const m = ((Math.round(minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
@@ -106,11 +105,11 @@ export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['tim
   const flags: TripFlag[] = [];
   for (const trips of groups.values()) {
     if (trips.length < rules.minOtherTrips + 1) continue;
-    const clock = (t: TripSpan) => ((t.first % DAY) + DAY) % DAY;
+    const clock = (t: TripSpan) => ((t.first % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
     const sorted = [...trips].sort((a, b) => clock(a) - clock(b));
     const n = sorted.length;
     // Gap from each trip to the next around the clock (the last trip's gap wraps to the first trip of the next day).
-    const after = sorted.map((t, i) => (i + 1 < n ? clock(sorted[i + 1]) - clock(t) : clock(sorted[0]) + DAY - clock(t)));
+    const after = sorted.map((t, i) => (i + 1 < n ? clock(sorted[i + 1]) - clock(t) : clock(sorted[0]) + MINUTES_PER_DAY - clock(t)));
     for (let i = 0; i < n; i++) {
       const t = sorted[i];
       const gapBefore = after[(i - 1 + n) % n], gapAfter = after[i];
