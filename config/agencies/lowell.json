@@ -21,11 +21,43 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://data.trilliumtransit.com/gtfs/lowell-ma-us/lowell-ma-us.zip",
   "lastFeedCheckAt": "20261129",
-  "expiredFeedCheckCount": 1,
+  "expiredFeedCheckCount": 2,
   "expiredFeedCheckSince": "20260622",
   "expiredFeedCheckExpiry": "20261114",
-  "feedRefreshStatus": "stale",
-  "feedRefreshError": "all available feeds expired (latest 20261114)",
-  "feedRefreshErrorAt": "20261129",
-  "feedRefreshRetryCount": 1
+  "feedRefreshStatus": "current",
+  "feedRefreshError": null,
+  "feedRefreshErrorAt": null,
+  "feedRefreshRetryCount": 0,
+  "feedQuality": {
+    "status": "degraded",
+    "score": 65,
+    "reasons": [
+      "The schedule dates in this feed have passed."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 0,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 79,
+      "feedExpiry": "20261114",
+      "routeCount": 21,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-11-29"
+  },
+  "lastRawArchiveKey": "20261114-ed08d1ea9f1ee4e1",
+  "lastFeedContentKey": "484aa947eb23a134",
+  "lastFeedExpiry": "20261114",
+  "lastPeekedExpiry": "20261114",
+  "lastFeedStart": "20261014",
+  "lastFeedVersion": null,
+  "lastRefreshedAt": "2026-11-29",
+  "lastServiceWeek": "96caf811a3bbb893",
+  "feedObtainedAt": "20261128",
+  "lastTimetableKey": "fcfd63b5bc3b2abd",
+  "timetableChangedAt": "20261128"
 }
