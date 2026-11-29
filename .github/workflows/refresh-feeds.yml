@@ -14,6 +14,11 @@ on:
         description: 'Space-separated reviewed release-gate overrides, each <slug>:<flag> (e.g. "xpress-ga:expired path:drop"). Passed to both the refresh and publish steps. Leave empty for the weekly run.'
         required: false
         type: string
+      force:
+        description: 'Pass --force to the refresh: process feeds even when all are expired or the schedule period is unchanged. Needs agencies set; the release gate still applies.'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -71,6 +76,11 @@ jobs:
             [[ "$pair" =~ ^[a-z0-9-]+:[a-z-]+$ ]] || { echo "Bad allow value: $pair (expected <slug>:<flag>)"; exit 1; }
             allow_args+=(--allow "$pair")
           done
+          if [ "$FORCE_INPUT" = "true" ]; then
+            # Forcing every agency would reprocess the whole registry: only with a named list.
+            [ -n "${{ inputs.agencies }}" ] || { echo "force needs agencies"; exit 1; }
+            allow_args+=(--force)
+          fi
           if [ -n "${{ inputs.agencies }}" ]; then
             npm run refresh -- ${{ inputs.agencies }} "${allow_args[@]}"
           else
@@ -78,6 +88,7 @@ jobs:
           fi
         env:
           ALLOW_INPUT: ${{ inputs.allow }}
+          FORCE_INPUT: ${{ inputs.force }}
           # CIV-1959 (#1620, #1086): the four pieces switches, set as repo variables so publish and the weekly refresh always agree. Unset = empty = off.
           ATLAS_HEADLINE_FROM_TRUNK: ${{ vars.ATLAS_HEADLINE_FROM_TRUNK }}
           ATLAS_PIECE_READING: ${{ vars.ATLAS_PIECE_READING }}
