@@ -28,10 +28,13 @@ export const DEFAULT_ON_TIME_WINDOW: OnTimeWindow = { earlyAtOrBelowMin: EARLY_A
 
 /**
  * CIV-2222 (Ryan, 2026-11-24: "I think we do 1 but no Atlas one for now"): an agency's figures use its own published on-time
- * window. TTC: 1 min early to 5 min late (his OK for those two numbers). Add an agency only with its published definition.
+ * window. Add an agency only with its published definition.
+ * TTC: early is more than 30 s before the schedule, late more than 5 min after (#1765, CIV-3024, Ryan 2026-11-28, "1"). The TTC
+ * has counted any early departure as early since its February 2025 Board Period; Atlas sees each car once a minute, so its
+ * departure times can be about 30 s off, and 30 s early is the TTC's rule plus that buffer. Supersedes 1 min early (CIV-2222).
  */
 export const AGENCY_ON_TIME_WINDOWS: Readonly<Record<string, OnTimeWindow>> = {
-  ttc: { earlyAtOrBelowMin: -1, lateAboveMin: 5, earlyStrict: true },
+  ttc: { earlyAtOrBelowMin: -0.5, lateAboveMin: 5, earlyStrict: true },
 };
 
 /** The window an agency's figures use, and whether it is the agency's own (published) or Atlas's default. */

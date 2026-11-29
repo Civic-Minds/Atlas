@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { adherenceReport, delayBuildup, MIN_SAMPLES, stopDelayStats, type RunDelays } from '../stopDelay';
 import { delayStatus, EARLY_AT_OR_BELOW_MIN, LATE_ABOVE_MIN } from '../liveDelayStatus';
 import { onTimeWindow } from '../rules/live';
+import { onTimeWindowText } from '../liveWording';
+import { reliabilityDefinitionText } from '../liveReliability';
 
 /** A run on direction 0 through stops A, B, C, D with the given delays in minutes. */
 const run = (date: string, delays: number[], hour = 8, directionId = 0): RunDelays => ({
@@ -17,11 +19,13 @@ describe('on-time thresholds (shared with the map)', () => {
     expect([-2, -1.5, -1.4, 0, 5.4, 5.5, 9].map(m => delayStatus(m))).toEqual(['early', 'early', 'on_time', 'on_time', 'on_time', 'on_time', 'late']);
   });
 
-  it("CIV-2222: an agency's own published window (TTC 1 min early to 5 min late); others keep Atlas's", () => {
+  it("CIV-2222, #1765: an agency's own published window (TTC 30 s early to 5 min late); others keep Atlas's", () => {
     const ttc = onTimeWindow('ttc');
-    expect(ttc).toEqual({ earlyAtOrBelowMin: -1, lateAboveMin: 5, earlyStrict: true, published: true });
-    // Ryan's words, ">1 min early or >5 min late": exactly 1 min early and exactly 5 min late are on time.
-    expect([-1.2, -1, -0.9, 5, 5.1].map(m => delayStatus(m, ttc))).toEqual(['early', 'on_time', 'on_time', 'on_time', 'late']);
+    expect(ttc).toEqual({ earlyAtOrBelowMin: -0.5, lateAboveMin: 5, earlyStrict: true, published: true });
+    // ">30 s early or >5 min late" (Ryan's pick, 2026-11-28): exactly 30 s early and exactly 5 min late are on time.
+    expect([-0.6, -0.5, -0.4, 5, 5.1].map(m => delayStatus(m, ttc))).toEqual(['early', 'on_time', 'on_time', 'on_time', 'late']);
+    expect(onTimeWindowText(ttc)).toBe('>30 s early or >5 min late');
+    expect(reliabilityDefinitionText('ttc').early).toBe('More than 30 seconds before the scheduled time.');
     expect(onTimeWindow('kingston')).toEqual({ earlyAtOrBelowMin: EARLY_AT_OR_BELOW_MIN, lateAboveMin: LATE_ABOVE_MIN, published: false });
     const runs = [run('2026-10-01', [5.2, 0, -1.2, 1])];
     expect(adherenceReport(runs, { window: ttc }).overall).toMatchObject({ late: 1, early: 1, onTime: 2 });
