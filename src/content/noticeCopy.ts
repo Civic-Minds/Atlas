@@ -12,7 +12,7 @@ import { PAGE_NAMES } from '../../shared/pageNames';
 import { PERIOD_LABELS, PUBLIC_TIER_MAXES, type PeriodKey } from '../../shared/config';
 import { BACK_PLACES, backLinkLabel } from './backLinks';
 import { FREQUENT_SERVICE_TITLE } from '../../shared/frequentService';
-import { shortDate } from '../../shared/dateText';
+import { longDate, shortDate } from '../../shared/dateText';
 import { clockTime } from '../../shared/timeText';
 import { metresText } from '../../shared/unitText';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
@@ -274,6 +274,30 @@ export const RESEARCHERS_COPY = {
     cite: { title: 'Maps You Can Cite', text: 'Every exported map has a source and a date on it, so it’s ready to cite. A link opens the same view with the latest schedules.' },
   } satisfies Record<string, FeatureCardCopy>,
   demo: 'We’ll explore your research question with you and show how the map can back up your next study.',
+};
+/**
+ * Atlas Studio for AI assistants (CIV-3254): the feature page and its About card. Every word is proposed, waiting on
+ * Ryan's word-for-word OK (Strategy's contents list: examples, coverage, exclusions, hosted only, the privacy line,
+ * never overstated). Counts come from their shared sources: `agencies` from coverageAgenciesText, `excluded` from
+ * NO_REDISTRIBUTION.
+ */
+/** The schedule end date Atlas's answer quoted in the AI assistant page's example (TTC, November 28, 2026). */
+const AI_EXAMPLE_SCHEDULE_END = '20261221';
+
+export const AI_ASSISTANT_COPY = {
+  intro: 'Ask your AI assistant how often a route runs, and it answers with Atlas’s own figures from the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
+  cards: {
+    ask: { title: 'Ask in Your Own Words', text: 'Ask the way you’d ask a colleague, such as “How often does the 504 run on Sunday mornings?” The answer gives the figures and says where they come from.' },
+    // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
+    example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered: the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
+    covers: { title: 'Schedules and Live Readings', text: 'How often each route runs at each time of day and the routes near a corner or station; how a route has changed over the years and the vehicles it needs, where Atlas has them. Where Atlas records live positions, it also says where vehicles are bunched or far apart right now.' },
+    hosted: { title: 'Nothing to Install', text: 'It runs on Atlas’s own server. You add one private link to Claude as a custom connector, or to Claude Code with one command.' },
+    privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
+  } satisfies Record<string, FeatureCardCopy>,
+  coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),
+  access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
+  /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
+  aboutCard: { title: 'Ask Atlas From Your AI Assistant', text: 'Ask Claude how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
 };
 /**
  * Every search box's hint, in one place (CIV-1569): "Find " + what the box finds + "…" ("Find routes…", "Find an

@@ -10,7 +10,8 @@ import { PageHero } from '../components/FeaturePageSections';
 import { newestResearch } from '../data/research';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { DOCS_PATH } from '../../shared/pagePaths';
-import { ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, ATLAS_INTRO_TEXT, ATLAS_MAP_SUMMARY, READ_HOW_ATLAS_WORKS, EXPLORE_RESEARCH_LABEL, WHAT_ATLAS_SHOWS_LABEL } from '../content/noticeCopy';
+import { ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, AI_ASSISTANT_COPY, ATLAS_INTRO_TEXT, ATLAS_MAP_SUMMARY, READ_HOW_ATLAS_WORKS, EXPLORE_RESEARCH_LABEL, WHAT_ATLAS_SHOWS_LABEL } from '../content/noticeCopy';
+import FeatureCard from '../components/FeatureCard';
 
 /** "Explore our research" (Ryan) shows the newest research, so a new page appears here without editing this one (CIV-1205). */
 const KEEP_LOOKING_COUNT = 3;
@@ -97,6 +98,15 @@ export default function AboutPage() {
             })}
           </div>
         </section>
+
+        {/* CIV-3254 (Ryan, 2026-11-28: "keep the card the same visibility as the feature"): the AI assistant card shows only
+            where its page does, on the one switch FEATURES.aiAssistant. */}
+        {FEATURES.aiAssistant && <section className="pb-16 sm:pb-20">
+          <FeatureCard title={AI_ASSISTANT_COPY.aboutCard.title} color={tiers[1].color} picture={null}>
+            <p>{AI_ASSISTANT_COPY.aboutCard.text}</p>
+            <ArrowLink href={FEATURE_ROUTES.studioAi}>{AI_ASSISTANT_COPY.aboutCard.link}</ArrowLink>
+          </FeatureCard>
+        </section>}
 
         <section className="grid gap-10 py-16 sm:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
           <h2 className="max-w-xs text-2xl font-black tracking-tight">{ABOUT_CLOSER_HEADING}</h2>
