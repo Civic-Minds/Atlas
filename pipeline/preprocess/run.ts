@@ -17,6 +17,7 @@ import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-ren
 import { renameRoutes, type RouteRename } from '../transforms/route-renames.js';
 import { fixMountainLineFrequencyWindow } from '../transforms/mountain-line-frequency-fix.js';
 import { addSantaFePickUpWeekendFrequency } from '../transforms/santafe-pickup-schedule.js';
+import { fixSiskiyouRoute5PmTrip } from '../transforms/siskiyou-route5-pm-trip.js';
 import { interpolateUntimedStops } from '../transforms/interpolate-untimed-stops.js';
 import { dropMnrExpressBusPairs } from '../transforms/mnr-bus-pairs.js';
 import { dropSameSlotSubsetTrips } from '../transforms/same-slot-subset-trips.js';
@@ -31,7 +32,7 @@ import { poolSingleTripShapes } from './pool-single-trip-shapes.js';
 
 // WVU PRT publishes route geometry separately from the schedule feed.
 // Keep this agency-specific transform opt-in rather than changing shared shape handling.
-export type GtfsPreprocess = 'nrt-day-night' | 'nrt-cleanup' | 'london-route-names' | 'metrolink-shapes' | 'wvu-prt-shapes' | 'wvu-prt-line' | 'brantford-route-labels' | 'st-george-labels' | 'interpolate-untimed-stops' | 'mountain-line-frequency-fix' | 'santafe-pickup-schedule' | 'mnr-bus-pairs' | 'cta-loop-directions' | 'eugene-emx-patterns';
+export type GtfsPreprocess = 'nrt-day-night' | 'nrt-cleanup' | 'london-route-names' | 'metrolink-shapes' | 'wvu-prt-shapes' | 'wvu-prt-line' | 'brantford-route-labels' | 'st-george-labels' | 'interpolate-untimed-stops' | 'mountain-line-frequency-fix' | 'santafe-pickup-schedule' | 'mnr-bus-pairs' | 'cta-loop-directions' | 'eugene-emx-patterns' | 'siskiyou-route5-pm-trip';
 
 export interface GtfsTransformOptions {
   agencyId?: string;
@@ -215,6 +216,11 @@ export function normalizeGtfs(
     const result = fixMountainLineFrequencyWindow(gtfs);
     gtfs = result.gtfs;
     if (result.fixed) onStatus?.('Mountain Line RT 46: afternoon frequency window starts at 14:15 like its trip (#727)');
+  }
+  if (options?.preprocess === 'siskiyou-route5-pm-trip') {
+    const result = fixSiskiyouRoute5PmTrip(gtfs);
+    gtfs = result.gtfs;
+    if (result.fixed) onStatus?.('Siskiyou Route 5: the 02:42 trip moved to 14:42, as the agency timetable runs it (CIV-3279)');
   }
   if (options?.preprocess === 'santafe-pickup-schedule') {
     const result = addSantaFePickUpWeekendFrequency(gtfs);
