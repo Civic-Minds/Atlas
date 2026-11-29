@@ -12,7 +12,7 @@ import { ROUTE_TYPE } from '../shared/rules/modes';
 import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
 import type { GtfsData } from '../types/gtfs';
 
-export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow';
+export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow' | 'times-backwards';
 
 export interface TripFlag {
   /** Which check fired. */
@@ -154,6 +154,41 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'
       }
       // Equal times stay one timing point: only a later time starts a new leg.
       if (!from || dep > from.time) { from = { stopId: st.stop_id, time: dep, text: st.departure_time || st.arrival_time }; metres = 0; }
+    }
+  }
+  return flags;
+}
+
+/**
+ * CIV-3302: stop times that go backwards within a trip, in stop_sequence order. Times are compared as elapsed minutes
+ * from the service day's midnight, so 23:50 then 24:10 runs forward, while 24:10 then 00:15 (an hour past midnight
+ * written as if the day had restarted) runs backwards. A stop whose departure is before its own arrival is backwards too.
+ */
+export function flagTripBackwardsTimes(gtfs: TripFlagInput): TripFlag[] {
+  const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const byTrip = new Map<string, typeof gtfs.stopTimes>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push(st);
+  }
+  const flags: TripFlag[] = [];
+  for (const [tripId, rows] of byTrip) {
+    const routeId = tripRoute.get(tripId);
+    if (routeId == null) continue;
+    rows.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
+    let prev: { stopId: string; seq: string; time: number; text: string } | null = null;
+    for (const st of rows) {
+      const arr = gtfsTimeToMinutes(st.arrival_time), dep = gtfsTimeToMinutes(st.departure_time);
+      if (arr != null && dep != null && dep < arr) {
+        flags.push({ rule: 'times-backwards', tripId, routeId, evidence: `trip ${tripId} on route ${routeId}: stop ${st.stop_id} (sequence ${st.stop_sequence}) departs at ${st.departure_time}, before it arrives at ${st.arrival_time}` });
+      }
+      const at = arr ?? dep;
+      if (at != null && prev && at < prev.time) {
+        flags.push({ rule: 'times-backwards', tripId, routeId, evidence: `trip ${tripId} on route ${routeId}: stop ${prev.stopId} (sequence ${prev.seq}) at ${prev.text}, then stop ${st.stop_id} (sequence ${st.stop_sequence}) at ${st.arrival_time || st.departure_time}, ${Math.round(prev.time - at)} min earlier` });
+      }
+      const last = dep ?? arr;
+      if (last != null && (!prev || last >= prev.time)) prev = { stopId: st.stop_id, seq: st.stop_sequence, time: last, text: st.departure_time || st.arrival_time };
     }
   }
   return flags;
