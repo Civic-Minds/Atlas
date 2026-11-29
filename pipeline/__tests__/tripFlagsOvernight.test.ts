@@ -4,8 +4,8 @@
  * or backwards. These fixtures keep the format and the pattern apart. No hour range is asserted to be error free.
  */
 import { describe, expect, it } from 'vitest';
-import { flagTripTimeOfDay } from '../tripFlags';
-import { fixtureFeed, patternTrips, syntheticFeed } from './tripFlagFixtures';
+import { flagTripSpeed, flagTripTimeOfDay } from '../tripFlags';
+import { fixtureFeed, lineStops, patternTrips, syntheticFeed } from './tripFlagFixtures';
 
 const STOPS = ['a', 'b', 'c', 'd'];
 
@@ -39,5 +39,11 @@ describe('overnight GTFS times versus suspect patterns (CIV-3303)', () => {
 
   // (c) a 24:00+ time that runs too fast or goes backwards is flagged by those rules: added with CIV-3301 and CIV-3302.
   it.todo('(c) a 24:00+ trip that goes backwards is flagged by the ordering rule (CIV-3302)');
-  it.todo('(c) a 24:00+ trip that runs too fast is flagged by the speed rule (CIV-3301)');
+  it('(c) a 24:00+ trip that runs too fast is flagged by the speed rule (CIV-3301)', () => {
+    const feed = syntheticFeed([['night', 'n', [['a', '25:10:00'], ['b', '25:13:00']]]], lineStops(['a', 'b'], 20));
+    expect(flagTripSpeed(feed).map(f => [f.rule, f.tripId])).toEqual([['speed-too-fast', 'night']]);
+    // The same leg at a believable pace past midnight is fine.
+    const ok = syntheticFeed([['night', 'n', [['a', '25:10:00'], ['b', '25:40:00']]]], lineStops(['a', 'b'], 20));
+    expect(flagTripSpeed(ok)).toEqual([]);
+  });
 });

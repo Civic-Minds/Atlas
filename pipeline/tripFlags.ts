@@ -7,10 +7,12 @@
  * format, only for a pattern (CIV-3303): a 25:10 trip on a daytime route can still be out of line.
  */
 import { gtfsTimeToMinutes } from '../shared/connections';
+import { metresBetween } from '../shared/geoDistance';
+import { ROUTE_TYPE } from '../shared/rules/modes';
 import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
 import type { GtfsData } from '../types/gtfs';
 
-export type TripFlagRule = 'time-of-day-isolated';
+export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow';
 
 export interface TripFlag {
   /** Which check fired. */
@@ -102,4 +104,57 @@ export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['tim
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+}
+
+export type SpeedFlagInput = Pick<GtfsData, 'trips' | 'stopTimes' | 'stops'> & Partial<Pick<GtfsData, 'routes'>>;
+
+/** Intercity and commuter rail: GTFS route_type 2 and the extended railway types 100-199. */
+const isRail = (routeType: string | undefined) => { const n = Number(routeType); return n === ROUTE_TYPE.RAIL || (n >= 100 && n < 200); };
+
+/**
+ * CIV-3301: an implausible speed between two timed stops of a trip. Stops that share a time are one timing point, so
+ * equal times are never flagged on their own; a layover (arrival then a later departure at one stop) is not a leg.
+ * Distance is a straight line between the stops. "Too fast" allows `roundingMinutes` extra for times rounded to the
+ * minute; "too slow" needs a leg of at least `tooSlowMinMinutes`.
+ */
+export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'] = TRIP_FLAG_RULES.speed): TripFlag[] {
+  const stopAt = new Map(gtfs.stops.map(s => [s.stop_id, { lat: Number(s.stop_lat), lon: Number(s.stop_lon), name: s.stop_name ?? s.stop_id }]));
+  const routeType = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_type]));
+  const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const byTrip = new Map<string, typeof gtfs.stopTimes>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push(st);
+  }
+  const flags: TripFlag[] = [];
+  for (const [tripId, rows] of byTrip) {
+    const routeId = tripRoute.get(tripId);
+    if (routeId == null) continue;
+    const fastKmh = isRail(routeType.get(routeId)) ? rules.tooFastKmhRail : rules.tooFastKmh;
+    rows.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
+    // Walk timing points: the last stop with a departure time, and the distance travelled since it.
+    let from: { stopId: string; time: number; text: string } | null = null;
+    let metres = 0, prevStop: { lat: number; lon: number } | null = null;
+    for (const st of rows) {
+      const here = stopAt.get(st.stop_id);
+      if (!here || !Number.isFinite(here.lat) || !Number.isFinite(here.lon)) { prevStop = null; continue; }
+      if (prevStop) metres += metresBetween(prevStop, here);
+      prevStop = here;
+      const arr = gtfsTimeToMinutes(st.arrival_time) ?? gtfsTimeToMinutes(st.departure_time);
+      const dep = gtfsTimeToMinutes(st.departure_time) ?? arr;
+      if (arr == null || dep == null) continue;
+      if (from && arr > from.time && metres > 0) {
+        const minutes = arr - from.time;
+        const km = metres / 1000;
+        const legText = `trip ${tripId} on route ${routeId}: ${stopAt.get(from.stopId)?.name} at ${from.text} to ${here.name} at ${st.arrival_time || st.departure_time}, ${km.toFixed(1)} km in a straight line`;
+        const fastest = km / ((minutes + rules.roundingMinutes) / 60);
+        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)` });
+        else if (minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
+      }
+      // Equal times stay one timing point: only a later time starts a new leg.
+      if (!from || dep > from.time) { from = { stopId: st.stop_id, time: dep, text: st.departure_time || st.arrival_time }; metres = 0; }
+    }
+  }
+  return flags;
 }

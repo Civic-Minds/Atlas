@@ -21,6 +21,21 @@ export const TRIP_FLAG_RULES = {
     /** The route needs at least this many other trips that day type to compare with; a 2-trip route is never flagged. */
     minOtherTrips: 4,
   },
+  /**
+   * CIV-3301: implausible speed between two timed stops of a trip, measured in a straight line (so a real route is
+   * longer, which makes "too fast" cautious and "too slow" generous). Stops that share a time are one timing point.
+   */
+  speed: {
+    /** Too fast for a bus, streetcar, subway or ferry, in km/h, even allowing one extra minute for rounded times. */
+    tooFastKmh: 130,
+    /** Too fast for intercity and commuter rail (GTFS route_type 2 and 100-199), in km/h. */
+    tooFastKmhRail: 320,
+    /** The minutes added before judging "too fast": feeds round times to the minute. */
+    roundingMinutes: 1,
+    /** Too slow, in km/h, over a stop-to-stop leg that takes at least `tooSlowMinMinutes`. A layover at one stop is never a leg. */
+    tooSlowKmh: 2,
+    tooSlowMinMinutes: 60,
+  },
 } as const;
 
 export type TripFlagRules = typeof TRIP_FLAG_RULES;
