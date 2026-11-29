@@ -4,7 +4,7 @@
 // it shows publicly, and the agencies it doesn't count are listed by name.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { gridCsv } from './grid.mjs';
+import { bandProblems, gridCsv } from './grid.mjs';
 
 const args = process.argv.slice(2);
 const take = name => { const i = args.indexOf(`--${name}`); if (i === -1) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -24,6 +24,12 @@ for (const { provenance: p, areas: a } of grids) {
     c.population += row.population;
     row.rows.forEach((r, i) => { for (const k of Object.keys(r.within)) c.rows[i].within[k] += r.within[k]; });
   }
+}
+// An area run in bands is merged only when every band is there once: a failed band would make it read low, silently.
+const problems = bandProblems(provenance);
+if (problems.length) {
+  console.error(`Not merged: ${problems.join('; ')}. Rerun the missing band (or drop the extra copy), then merge again.`);
+  process.exit(1);
 }
 const distances = Object.keys(grids[0]?.areas ? Object.values(grids[0].areas)[0].rows[0].within : {}).map(Number);
 await mkdir(out, { recursive: true });
