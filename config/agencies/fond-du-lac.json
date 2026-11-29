@@ -15,5 +15,6 @@
   ],
   "feedUrl": "http://www.fonddulac.ridesystems.net/Secure/Admin/Reports/GTFSDownload.aspx",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

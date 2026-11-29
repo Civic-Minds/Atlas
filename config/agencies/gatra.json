@@ -15,5 +15,7 @@
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/gatra-ma-us/gatra-ma-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-418/latest.zip",
-  "timezone": "America/New_York"
+  "timezone": "America/New_York",
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

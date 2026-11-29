@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2298/latest.zip",
   "timezone": "America/Los_Angeles",
-  "hiddenInProduction": false,
+  "hiddenInProduction": true,
   "routeRenames": [
     {
       "routeId": "32518",
@@ -105,5 +105,6 @@
         "longName": ""
       }
     }
-  ]
+  ],
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

@@ -15,5 +15,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2603/latest.zip",
   "timezone": "America/Montreal",
-  "hiddenInProduction": false
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

@@ -15,5 +15,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-7037/latest.zip",
   "timezone": "America/Denver",
-  "hiddenInProduction": false
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

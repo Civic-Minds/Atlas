@@ -46,6 +46,8 @@ describe('destinations in normal case (CIV-2915)', () => {
     expect(mcp).toMatch(/towards: placeOrNull\(b\.towards\)/);
     expect(mcp).toMatch(/to: placeOrNull\(b\.to\)/);
     expect(mcp).toMatch(/towards: placeOrNull\(b\.headsign\)/);
-    expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/localTools.ts'), 'utf8')).toMatch(/towards: s\.towards\.map\(feedPlaceName\)/);
+    // stop_frequency's every-route destinations, one reading for both servers since CIV-3264 (localTools.ts calls it too).
+    expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/tripData.ts'), 'utf8')).toMatch(/towards: s\.towards\.map\(feedPlaceName\)/);
+    expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/localTools.ts'), 'utf8')).toMatch(/allRoutes: allRoutesReading\(stops\)/);
   });
 });

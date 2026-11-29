@@ -15,5 +15,7 @@
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/lowell-ma-us/lowell-ma-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-444/latest.zip",
-  "timezone": "America/New_York"
+  "timezone": "America/New_York",
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }

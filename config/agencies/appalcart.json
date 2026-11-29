@@ -14,5 +14,7 @@
     -81.6773
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
-  "timezone": "America/New_York"
+  "timezone": "America/New_York",
+  "hiddenInProduction": true,
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972"
 }
