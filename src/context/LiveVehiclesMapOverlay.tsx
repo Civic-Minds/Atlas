@@ -74,8 +74,11 @@ interface LiveFeedsDownValue {
   /** CIV-2084: the agencies in view as Live last polled them, for the status pill; null while Live is closed. */
   feeds: readonly LiveAgencyFeed[] | null;
   setFeeds: (feeds: readonly LiveAgencyFeed[] | null) => void;
+  /** CIV-3237: whether the list the Live button opens is open (the button is in the map's bottom bar, the list in Live's card column). */
+  listOpen: boolean;
+  setListOpen: (open: boolean) => void;
 }
-const LiveFeedsDownContext = createContext<LiveFeedsDownValue>({ retryAt: null, setRetryAt: () => {}, feeds: null, setFeeds: () => {} });
+const LiveFeedsDownContext = createContext<LiveFeedsDownValue>({ retryAt: null, setRetryAt: () => {}, feeds: null, setFeeds: () => {}, listOpen: false, setListOpen: () => {} });
 export const useLiveFeedsDown = () => useContext(LiveFeedsDownContext);
 
 export function LiveVehiclesMapOverlayProvider({ children }: { children: React.ReactNode }) {
@@ -84,7 +87,8 @@ export function LiveVehiclesMapOverlayProvider({ children }: { children: React.R
   const value = useMemo(() => ({ overlay, setOverlay }), [overlay, setOverlay]);
   const [retryAt, setRetryAt] = useState<number | null>(null);
   const [feeds, setFeeds] = useState<readonly LiveAgencyFeed[] | null>(null);
-  const feedsDown = useMemo(() => ({ retryAt, setRetryAt, feeds, setFeeds }), [retryAt, feeds]);
+  const [listOpen, setListOpen] = useState(false);
+  const feedsDown = useMemo(() => ({ retryAt, setRetryAt, feeds, setFeeds, listOpen, setListOpen }), [retryAt, feeds, listOpen]);
   return (
     <LiveVehiclesMapOverlayContext.Provider value={value}>
       <LiveFeedsDownContext.Provider value={feedsDown}>

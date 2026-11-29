@@ -717,9 +717,16 @@ export const liveRetryCountdown = (seconds: number) => `Retrying in ${seconds}s`
 export const liveUnableToLoadPill = (seconds: number) => `${LIVE_UNABLE_TO_LOAD} · ${liveRetryCountdown(seconds)}`;
 /** CIV-2084 (Ryan picked 1): the Live status pill's words, by state. */
 export const LIVE_FEED_STATE_LABEL = { live: 'Live', delayed: 'Delayed', unavailable: 'Unavailable' } as const;
-/** Its hover, one line per agency in view (proposed wording, not yet Ryan's): "TTC: positions last came in at 9:42 PM". */
-export const livePositionsLastText = (agencyName: string, time: string | null) =>
-  time ? `${agencyName}: positions last came in at ${time}` : `${agencyName}: no positions right now`;
+/**
+ * CIV-3237 (Ryan, 2026-11-29, picked 1 on the review page): the list the Live button opens (on click, in a card like Near You: "I meant a thing like the locate me panel", "clicking on it shows a panel") has only the delayed or unavailable agencies,
+ * one line each, named unless it's the only agency in view; nothing when all is fine. The time line is the route card's
+ * (CIV-3047 B): "Locations last updated at 9:42 PM (TTC)"; with no locations, "No locations right now (Brampton Transit)".
+ */
+export const LIVE_NO_LOCATIONS_NOW = 'No locations right now';
+export const liveStatusListLine = (time: string | null, agencyName: string | null) => {
+  const line = time ? liveLocationsUpdatedAt(time) : LIVE_NO_LOCATIONS_NOW;
+  return agencyName ? `${line} (${agencyName})` : line;
+};
 /** Some feeds in view failed while others work: "Live vehicles from TTC and YRT can't be shown right now." (CIV-941 #57; "vehicles", as Live tracks streetcars too). */
 export const liveUnreachableText = (agencyNames: readonly string[]) => `Live vehicles from ${joinList(agencyNames)} can’t be shown right now.`;
 export const LIVE_NO_WEEK_COMPARISON = 'No comparison with last week';
