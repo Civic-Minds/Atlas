@@ -1,0 +1,105 @@
+/**
+ * Suspicious-trip flags (CIV-3299): pure checks that point a person at a GTFS trip worth comparing with the agency's
+ * published timetable. A flag is evidence for review, never an error and never "confirmed". Not wired into the
+ * pipeline; validateGtfs reports them as warnings (CIV-3304). Thresholds: shared/rules/tripFlags.ts.
+ *
+ * Times of 24:00 and later are GTFS's valid way to write service past midnight. They are never flagged for their
+ * format, only for a pattern (CIV-3303): a 25:10 trip on a daytime route can still be out of line.
+ */
+import { gtfsTimeToMinutes } from '../shared/connections';
+import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
+import type { GtfsData } from '../types/gtfs';
+
+export type TripFlagRule = 'time-of-day-isolated';
+
+export interface TripFlag {
+  /** Which check fired. */
+  rule: TripFlagRule;
+  tripId: string;
+  routeId: string;
+  /** One line a person can check against the timetable: the trip's times and what they were compared with. */
+  evidence: string;
+}
+
+export type TripFlagInput = Pick<GtfsData, 'trips' | 'stopTimes'>;
+
+const DAY = 24 * 60;
+
+/** "HH:MM" on the 24-hour clock, from minutes after the service day's midnight (25:10 reads 01:10). */
+export function clockText(minutes: number): string {
+  const m = ((Math.round(minutes) % DAY) + DAY) % DAY;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+interface TripSpan { tripId: string; routeId: string; serviceId: string; first: number; last: number }
+
+/** Each trip's first departure and last arrival, in minutes after the service day's midnight. */
+export function tripSpans(gtfs: TripFlagInput): TripSpan[] {
+  const byTrip = new Map<string, { seq: number; dep: number | null; arr: number | null }[]>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push({ seq: Number(st.stop_sequence), dep: gtfsTimeToMinutes(st.departure_time), arr: gtfsTimeToMinutes(st.arrival_time) });
+  }
+  const out: TripSpan[] = [];
+  for (const trip of gtfs.trips) {
+    const rows = byTrip.get(trip.trip_id);
+    if (!rows?.length) continue;
+    rows.sort((a, b) => a.seq - b.seq);
+    const timed = rows.map(r => r.dep ?? r.arr).filter((t): t is number => t != null);
+    if (!timed.length) continue;
+    const lastRow = [...rows].reverse().find(r => (r.arr ?? r.dep) != null);
+    out.push({ tripId: trip.trip_id, routeId: trip.route_id, serviceId: trip.service_id, first: timed[0], last: lastRow?.arr ?? lastRow?.dep ?? timed[0] });
+  }
+  return out;
+}
+
+/**
+ * CIV-3300: a trip isolated from the rest of its own route's trips on the same day type (service_id). Ryan, 2026-11-29:
+ * "Yes if there were hourly buses all night then it's a different story but this is clearly different." Siskiyou Route
+ * 5 runs 8 weekday trips 10:55 AM to 6:17 PM; a trip at 2:42 AM sits 8 hours and more from them on both sides.
+ *
+ * Trips are placed around the 24-hour clock (25:10 is 01:10), so a run of night trips crossing midnight is one run.
+ * A trip is flagged when the empty gap both before and after it is at least `isolationGapMinutes` and at least
+ * `spacingMultiple` times the route's usual spacing (the median gap between its other trips), with `minOtherTrips`
+ * others to compare with. Hourly service all night never flags: each night trip has a trip an hour either side.
+ * Known limit: when several trips are mis-coded the same way they form their own run, and nothing flags.
+ */
+export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['timeOfDay'] = TRIP_FLAG_RULES.timeOfDay): TripFlag[] {
+  const groups = new Map<string, TripSpan[]>();
+  for (const s of tripSpans(gtfs)) {
+    const key = `${s.routeId}\u0000${s.serviceId}`;
+    let list = groups.get(key);
+    if (!list) groups.set(key, (list = []));
+    list.push(s);
+  }
+  const flags: TripFlag[] = [];
+  for (const trips of groups.values()) {
+    if (trips.length < rules.minOtherTrips + 1) continue;
+    const clock = (t: TripSpan) => ((t.first % DAY) + DAY) % DAY;
+    const sorted = [...trips].sort((a, b) => clock(a) - clock(b));
+    const n = sorted.length;
+    // Gap from each trip to the next around the clock (the last trip's gap wraps to the first trip of the next day).
+    const after = sorted.map((t, i) => (i + 1 < n ? clock(sorted[i + 1]) - clock(t) : clock(sorted[0]) + DAY - clock(t)));
+    for (let i = 0; i < n; i++) {
+      const t = sorted[i];
+      const gapBefore = after[(i - 1 + n) % n], gapAfter = after[i];
+      // The route's usual spacing, from its other trips: the gaps either side of this one are left out and the gap
+      // that spans it is put back.
+      const spacing = median([...after.filter((_, j) => j !== i && j !== (i - 1 + n) % n), gapBefore + gapAfter]);
+      const need = Math.max(rules.isolationGapMinutes, rules.spacingMultiple * spacing);
+      if (gapBefore < need || gapAfter < need) continue;
+      const prev = sorted[(i - 1 + n) % n], next = sorted[(i + 1) % n];
+      flags.push({
+        rule: 'time-of-day-isolated', tripId: t.tripId, routeId: t.routeId,
+        evidence: `trip ${t.tripId} on route ${t.routeId} (service ${t.serviceId}) runs ${clockText(t.first)}-${clockText(t.last)}; the route's trip before it starts at ${clockText(prev.first)} (${Math.round(gapBefore)} min earlier) and the one after at ${clockText(next.first)} (${Math.round(gapAfter)} min later), against a usual spacing of ${Math.round(spacing)} min over ${n - 1} other trips`,
+      });
+    }
+  }
+  return flags;
+}
+
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+}
