@@ -103,6 +103,15 @@ export function routeLabels(input: Parameters<typeof routeDisplay>[0]) {
 }
 
 /**
+ * A route's bold and lighter parts for a list row. Same cleaned names as the card title (see shared/routeDisplay.ts). Here,
+ * not in the list component, so scripts can call it without loading the UI (#1995: the route label audit crashed on it).
+ */
+export function routeRowLabels(route: Parameters<typeof routeLabels>[0]) {
+  const { primary, secondary } = routeLabels(route);
+  return { shortName: primary, name: secondary };
+}
+
+/**
  * A route named by its number in a sentence or a small label (CIV-1569): "Route " + the number as `routeLabels` shows it
  * ("Route 504", "Route 52A", "Route 1" for "01", "Route SSSF"). Never build "Route " + a short name by hand, and never
  * parseInt a short name (it turns "52A" into "52"). Empty when there is no short name.
