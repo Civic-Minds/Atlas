@@ -19,7 +19,11 @@ export const US_REGIONS = new Set([
 
 const PERIODS = ['amPeak', 'midday', 'pmPeak'];
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 7));
-const EARTH_RADIUS = 6_371_000;
+// Atlas's own values come from shared/rules/ (rules audit 4.2), never typed here. tsx loads the .ts files under plain node.
+const { tsImport } = await import('tsx/esm/api');
+const SHARED_RULES = new URL('../../../../shared/rules/', import.meta.url);
+const [{ EARTH_RADIUS_M }, { DEFAULT_R2_PUBLIC_URL }] = await Promise.all(['limits.ts', 'paths.ts'].map(f => tsImport(new URL(f, SHARED_RULES).href, import.meta.url)));
+export { EARTH_RADIUS_M };
 
 const num = (value) => {
   if (value == null || String(value).trim() === '') return null;
@@ -48,7 +52,7 @@ function distance(a, b) {
   const lat1 = a[1] * Math.PI / 180; const lat2 = b[1] * Math.PI / 180;
   const dLat = lat2 - lat1; const dLon = (b[0] - a[0]) * Math.PI / 180;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
 function centroid(geometry) {
@@ -269,13 +273,13 @@ export function qualifyingRows(features, maxHeadwayMinutes = 15, rule = coverage
   return { rows: result, stopsFor: row => (Array.isArray(row.properties?.stopOrder) ? row.properties.stopOrder.map(String) : []), diagnostics: null };
 }
 
-// #1367: Atlas's published files. Reads from GitHub runners to data.transitatlas.fyi hit Cloudflare
+// #1367: Atlas's published files. Reads from GitHub runners to Atlas's public data host hit Cloudflare
 // bot challenges (403 "Just a moment...") and dropped connections (ECONNRESET / undici "terminated"),
 // so when the workflow passes the read-only R2 keys, files are read straight from the R2 bucket over
 // S3 (signed GET, no extra packages) and Cloudflare's bot checks are out of the path. Without keys
 // (a local run) they come from the public domain. Either way, a thrown network error, including one
 // while reading the body, is retried like an error status, with a long backoff.
-export const DEFAULT_ATLAS_BASE_URL = 'https://data.transitatlas.fyi';
+export const DEFAULT_ATLAS_BASE_URL = DEFAULT_R2_PUBLIC_URL;
 export const ATLAS_FETCH_HEADERS = { 'User-Agent': 'atlas-coverage-study/1.0', Accept: 'application/json' };
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
