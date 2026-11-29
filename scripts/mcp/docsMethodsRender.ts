@@ -16,15 +16,23 @@ const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: 
     : e.startsWith('#') ? String.fromCodePoint(Number(e.slice(1)))
       : ENTITIES[e.toLowerCase()] ?? m);
 
+/** Removes tags until none are left, so a nested "<<script>script>" can't leave a tag behind. */
+export function stripTags(html: string): string {
+  let prev: string;
+  let out = html;
+  do { prev = out; out = out.replace(/<[^>]+>/g, ''); } while (out !== prev);
+  return out;
+}
+
 /** One section's HTML as plain text: a line per heading, paragraph, list item, definition and table row. */
 export function sectionText(html: string): string {
-  return decode(html
+  return decode(stripTags(html
     .replace(/<(h[1-6])[^>]*>([\s\S]*?)<\/\1>/g, '\n## $2\n')
     .replace(/<li[^>]*>/g, '\n- ')
     .replace(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>/g, '\n$1: ')
     .replace(/<\/t[dh]>\s*<t[dh][^>]*>/g, ' | ')
     .replace(/<(p|tr|div|ul|dl|section)[^>]*>/g, '\n')
-    .replace(/<[^>]+>/g, ''))
+  ))
     .split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
 }
 
