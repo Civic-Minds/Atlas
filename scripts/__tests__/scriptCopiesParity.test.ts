@@ -29,10 +29,10 @@ describe('script copies match their shared source (CIV-1814)', () => {
   });
 
   it('the layout checks visit the app\'s own page paths', () => {
-    const overlay = read('scripts/check-overlay-overlap.mjs');
+    const overlay = read('scripts/audit/check-overlay-overlap.mjs');
     for (const path of [FEATURE_ROUTES.nightService, FEATURE_ROUTES.frequentService.map, LIVE_PATH]) expect(overlay).toContain(`path: '${path}'`);
     expect(overlay).toContain(`path: '${HISTORY_PATH}?`);
-    const logo = read('scripts/check-logo-consistency.mjs');
+    const logo = read('scripts/audit/check-logo-consistency.mjs');
     for (const path of [FEATURE_ROUTES.frequentService.map, DIAGNOSTICS_UNEVEN_PATH, DIAGNOSTICS_PERFORMANCE_PATH, ABOUT_PATH, RESEARCH_PATH]) expect(logo).toContain(`path: '${path}'`);
   });
 });

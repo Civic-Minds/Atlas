@@ -96,7 +96,7 @@ The first two live in `src/utils/rowTrips.ts`, the last in `shared/headwayText.t
   - TransLink 99 AM Peak still fails every-20: its eastbound main stretch ramps up through 7:00 (gaps 16-19), so it reads its full-window wait. That is a steadiness question, not trip selection.
   - TTC 506, 63, 84 and 100 weekday, and CTA 77 midday, pass despite a rare variant with a long gap (#658).
 - Rule unit tests: `shared/__tests__/worstDirection.test.ts`.
-- All-agency audit (read-only): `npx tsx scripts/audit-headway-filter-consistency.ts`. Expect zero app/map disagreements.
+- All-agency audit (read-only): `npx tsx scripts/audit/audit-headway-filter-consistency.ts`. Expect zero app/map disagreements.
 
 ## Known gaps
 

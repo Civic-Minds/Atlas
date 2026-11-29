@@ -1,6 +1,6 @@
 /**
  * Which agencies Atlas Studio offers (CIV-1827 follow-up): those with a built Schedules file,
- * tmp/studio/<slug>-before-after.json (scripts/compare-feed-dates.ts), read from the folder rather than typed by hand.
+ * tmp/studio/<slug>-before-after.json (scripts/audit/compare-feed-dates.ts), read from the folder rather than typed by hand.
  * A newly built file appears in the agency menu with no code change. The Vite dev server lists the folder at
  * STUDIO_MANIFEST_DEV_URL (vite.config.ts); nothing here is uploaded or built into a deployment.
  */

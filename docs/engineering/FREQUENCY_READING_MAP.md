@@ -77,7 +77,7 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 
 ### 9. Other median or gap code
 
-`pipeline/transit-utils.ts` `computeMedian`; `scripts/route-accuracy-spot-check.ts` (independent on purpose).
+`pipeline/transit-utils.ts` `computeMedian`; `scripts/audit/route-accuracy-spot-check.ts` (independent on purpose).
 
 ## How often they disagree (release-mwvbser2)
 

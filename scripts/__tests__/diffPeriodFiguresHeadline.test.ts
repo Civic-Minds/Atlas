@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffSummaries, summarizeFeatures } from '../diff-period-figures';
+import { diffSummaries, summarizeFeatures } from '../audit/diff-period-figures';
 
 // CIV-209: the dry-run summary carries each row's headline (all day and per period), so two cloud dry runs
 // list every route whose route card headline moved, not only filter figures.

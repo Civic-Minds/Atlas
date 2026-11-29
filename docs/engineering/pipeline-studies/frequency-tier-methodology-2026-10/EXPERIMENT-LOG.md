@@ -107,7 +107,7 @@ records the decision trail in a consistent format. Current values live only in
 - **Metrics:** Changed observations, upgrades, downgrades, affected tier,
   number of internal exceptions, and representative schedules with one edge
   gap plus middle near misses.
-- **Command:** `npx tsx scripts/audit-edge-gap-impact.ts --edge-count-only`
+- **Command:** `npx tsx scripts/audit/audit-edge-gap-impact.ts --edge-count-only`
 - **Coverage:** 1,160 archives; 1,015 feeds with usable departure rows;
   332,239 route-period observations; 0 baseline mismatches.
 - **Result:** With the edge gap kept separate, both-edge treatment changed

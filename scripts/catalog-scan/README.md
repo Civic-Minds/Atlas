@@ -76,7 +76,7 @@ gives 29 departures, max gap 15, edges 4 and 20 in direction 0.
 
 ## Consistency audit on a branch (local mode)
 
-`npx tsx scripts/audit-headway-filter-consistency.ts --dir=PATH [slug ...]` runs the app-vs-map consistency audit on a local folder
+`npx tsx scripts/audit/audit-headway-filter-consistency.ts --dir=PATH [slug ...]` runs the app-vs-map consistency audit on a local folder
 (`<slug>/<slug>.json` reprocess output, or `<slug>.json`) instead of the live release, so a branch can be checked before it is published.
 Without slugs it audits every agency in the folder; expect zero mismatches of every kind.
 

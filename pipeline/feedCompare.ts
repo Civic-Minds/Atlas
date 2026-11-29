@@ -8,7 +8,7 @@
  * departureSpan, run times from its runningTimes block (midday median per direction).
  *
  * Descriptive only: the output says what changed and gives no advice. Local tool: nothing here
- * writes files or changes a published artifact (scripts/compare-feed-dates.ts writes the report).
+ * writes files or changes a published artifact (scripts/audit/compare-feed-dates.ts writes the report).
  */
 import { processGtfsBuffer, type ProcessOptions } from './process-core.js';
 import { DAYTIME_PERIOD_KEYS } from '../shared/rules/periods.js';

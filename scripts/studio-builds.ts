@@ -10,7 +10,7 @@
  * published until Ryan OKs its values.
  *
  * Each feed is fetched once: an archived zip from the archive bucket (gtfs/archive/<slug>/<name>.zip, read only) or a
- * MobilityDatabase dataset (public). The builds themselves are scripts/vehicles-needed.ts and scripts/compare-feed-dates.ts,
+ * MobilityDatabase dataset (public). The builds themselves are scripts/vehicles-needed.ts and scripts/audit/compare-feed-dates.ts,
  * run one at a time. Writes only to --out; nothing goes to R2. Exits 1 when any agency failed (the others are still written).
  */
 import { spawnSync } from 'node:child_process';
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
       console.log(`studio-builds: ${slug} buses needed from ${feedName(source.feed)}${source.current ? ' (the map\'s current feed)' : ' (pinned)'}`);
       const before = await fetchFeed(slug, b.before.feed);
       const after = await fetchFeed(slug, b.after.feed);
-      run('scripts/compare-feed-dates.ts', ['--slug', slug, '--before', `${before}@${b.before.date}`, '--after', `${after}@${b.after.date}`, '--json', join(out, `${slug}-before-after.json`)]);
+      run('scripts/audit/compare-feed-dates.ts', ['--slug', slug, '--before', `${before}@${b.before.date}`, '--after', `${after}@${b.after.date}`, '--json', join(out, `${slug}-before-after.json`)]);
       console.log(`studio-builds: ${slug} done`);
     } catch (e) {
       failed.push(slug);

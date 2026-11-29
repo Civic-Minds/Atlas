@@ -578,10 +578,10 @@ edge-allowance data.
 - Experiment log: `EXPERIMENT-LOG.md`
 - Candidate rule harness: `scripts/frequency-candidate-rules.ts`
 - Candidate rule tests: `scripts/frequency-candidate-rules.test.ts`
-- Census audit: `scripts/audit-frequency-candidates.ts`
-- Edge-gap distribution audit: `scripts/audit-edge-gap-amounts.ts`
-- Edge-gap impact audit: `scripts/audit-edge-gap-impact.ts`
-- Full-pipeline comparison: `scripts/audit-edge-gap-pipeline.ts`
+- Census audit: `scripts/audit/audit-frequency-candidates.ts`
+- Edge-gap distribution audit: `scripts/audit/audit-edge-gap-amounts.ts`
+- Edge-gap impact audit: `scripts/audit/audit-edge-gap-impact.ts`
+- Full-pipeline comparison: `scripts/audit/audit-edge-gap-pipeline.ts`
 - Related issues: [#567](https://github.com/Civic-Minds/Atlas/issues/567),
   [#568](https://github.com/Civic-Minds/Atlas/issues/568),
   [#569](https://github.com/Civic-Minds/Atlas/issues/569),

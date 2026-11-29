@@ -6,7 +6,7 @@ import { runNow } from '../../shared/runClock';
 import { pipelineRunDateYmd } from '../pipelineTimeZone';
 import { serviceAnchor } from '../serviceDays';
 import { agencyTodayYmd } from '../../shared/feedAvailability';
-import { runDateCheck, sideRunDate } from '../../scripts/diff-period-figures';
+import { runDateCheck, sideRunDate } from '../../scripts/audit/diff-period-figures';
 
 // #1523: #1514's base dry run (23:40 Toronto, Nov 14) and fix run (01:42, Nov 15) read the same zips
 // and still differed, because the pipeline reads "today". ATLAS_RUN_AT pins every date read.

@@ -58,7 +58,7 @@ jobs:
 
       - name: Peek feeds that end within 7 days
         id: peek
-        run: npx tsx scripts/check-expiring-feeds.ts --days 7 --pending-index "$RUNNER_TEMP/pending-index.json" --github-output "$GITHUB_OUTPUT"
+        run: npx tsx scripts/audit/check-expiring-feeds.ts --days 7 --pending-index "$RUNNER_TEMP/pending-index.json" --github-output "$GITHUB_OUTPUT"
         env:
           MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
           CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}

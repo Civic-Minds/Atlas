@@ -79,7 +79,7 @@ Studio's Fleet page reads two files per agency, built on this Mac from static GT
 
 1. **Pick the agency and two zips.** The slug is the agency's own (`config/agencies/<slug>.json`, e.g. `rtd-denver`), so the run reads the map's preprocessing and excludes. Take an older and a newer feed zip (archived zips are in `/Users/ryan/Developer/Data/GTFS/Files/` or the private `atlas-archive` bucket) and the date to read each at.
 2. **Schedule changes** (the before-after file), dates as `YYYY-MM-DD`:
-   `nice -n 15 npx tsx scripts/compare-feed-dates.ts --slug <slug> --before <old.zip>@<date> --after <new.zip>@<date> --json tmp/studio/<slug>-before-after.json`
+   `nice -n 15 npx tsx scripts/audit/compare-feed-dates.ts --slug <slug> --before <old.zip>@<date> --after <new.zip>@<date> --json tmp/studio/<slug>-before-after.json`
    It also writes `tmp/feed-compare/<slug>.{json,md}`. A date the pipeline cannot read stops the run (exit 2) with a message.
 3. **Vehicles needed** (the vehicles file), from the same newer zip, anchored on the same date written `YYYYMMDD`, so both files describe one schedule and week:
    `nice -n 15 npx tsx scripts/vehicles-needed.ts <new.zip> --slug <slug> --anchor <YYYYMMDD> --json tmp/studio/<slug>-vehicles.json`

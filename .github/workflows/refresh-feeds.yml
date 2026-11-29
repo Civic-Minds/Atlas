@@ -173,8 +173,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           body="$RUNNER_TEMP/stale-feeds.md"
-          npx tsx scripts/report-stale-feeds.ts > "$body"
-          count=$(npx tsx scripts/report-stale-feeds.ts --count)
+          npx tsx scripts/audit/report-stale-feeds.ts > "$body"
+          count=$(npx tsx scripts/audit/report-stale-feeds.ts --count)
           title="Agencies on expired timetables"
           num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -1)
@@ -198,7 +198,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: npx tsx scripts/find-expired-feed-links.ts
+        run: npx tsx scripts/audit/find-expired-feed-links.ts
 
       - name: Install tippecanoe
         run: sudo apt-get install -y tippecanoe
