@@ -31,7 +31,7 @@ describe('implausible stop-to-stop speed (CIV-3301)', () => {
     const flags = flagTripSpeed(feed);
     expect(flags).toHaveLength(1);
     expect(flags[0]).toMatchObject({ rule: 'speed-too-fast', tripId });
-    expect(flags[0].evidence).toMatch(/km in a straight line in 2 min: \d+ km\/h \(over 130 km\/h even with 1 min more\)/);
+    expect(flags[0].evidence).toMatch(/km \(straight lines stop to stop\) in 2 min: \d+ km\/h \(over 130 km\/h even with 1 min more\)/);
   });
 
   it('flags a trip that is clearly too slow: its last leg takes 10 hours', () => {
