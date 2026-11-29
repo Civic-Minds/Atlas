@@ -13,7 +13,7 @@
  * fails when two visible configs share a feed. `npm run audit-agency-identity` runs all three over the live release.
  */
 import { pointsExtent } from '../shared/agencyBbox.js';
-import { metresBetween } from '../shared/geoDistance.js';
+import { nearestPointKm, type LatLon } from '../shared/agencyPlace.js';
 
 /**
  * How far (km) a config center outside its stops' extent may sit from the nearest stop. Calibrated on the live release
@@ -21,21 +21,8 @@ import { metresBetween } from '../shared/geoDistance.js';
  */
 export const HOME_MAX_KM = 25;
 
-export type LatLon = readonly [number, number];
-
-/** Distance (km) from `center` ([lat, lon]) to the nearest of `points` ([lat, lon]); null with no usable point. */
-export function nearestPointKm(center: LatLon, points: Iterable<LatLon>): number | null {
-  let best = Infinity;
-  const from = { lat: center[0], lon: center[1] };
-  for (const [lat, lon] of points) {
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    // Cheap reject before the exact distance: 1 degree of latitude is about 111 km.
-    if (Math.abs(lat - center[0]) * 111 > best) continue;
-    const km = metresBetween(from, { lat, lon }) / 1000;
-    if (km < best) best = km;
-  }
-  return Number.isFinite(best) ? best : null;
-}
+export type { LatLon } from '../shared/agencyPlace.js';
+export { nearestPointKm };
 
 /** A usable [lat, lon] config center, or null (missing, [0, 0], out of range). */
 export function configCenter(center: unknown): LatLon | null {

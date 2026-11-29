@@ -41,11 +41,18 @@ if (index) for (const [path, value] of rankFiles(index)) put(path, value);
 const history = (await store.allHistory())?.filter(a => mayRedistribute(a.slug)) ?? null;
 if (history) for (const [path, value] of historyFiles(history)) put(path, value);
 
+// CIV-3289: each agency's place points for list_agencies near, made while its route file is loaded.
+const places: Record<string, Array<[number, number]>> = {};
 for (const [i, a] of agencies.entries()) {
   for (const [path, value] of await agencyFiles(a)) put(path, value);
+  if (mayRedistribute(a.slug)) {
+    const points = await data.agencyPlacesOf(a.slug);
+    if (points.length) places[a.slug] = points;
+  }
   data.forget(a.slug);
   if ((i + 1) % 25 === 0 || i + 1 === agencies.length) console.error(`${i + 1}/${agencies.length}`);
 }
+put(splitPaths.places, places);
 const manifest: SplitManifest = { releaseId: process.env.ATLAS_MCP_RELEASE ?? cachedReleaseId() ?? 'local', builtAt: new Date().toISOString(), // A check build of a few agencies can still list every agency (ATLAS_SPLIT_MANIFEST_ALL=1), so list_agencies answers as the full release does.
   agencies: (process.env.ATLAS_SPLIT_MANIFEST_ALL ? have : agencies).map(a => a.slug) };
 put(splitPaths.manifest, manifest);

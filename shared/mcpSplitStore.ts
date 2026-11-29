@@ -33,6 +33,7 @@ export const splitPaths = {
   rankWaits: (day: DayType) => `rank/waits-${day}.json`,
   rankLabels: (slug: string) => `rank/labels/${slug}.json`,
   routeNameText: 'rank/route-names.json',
+  places: 'places.json',
   historyIndex: (slug: string) => `history/${slug}/index.json`,
   historyRoute: (slug: string, i: number) => `history/${slug}/${i}.json`,
   historyNetwork: (slug: string) => `history/${slug}/network.json`,
@@ -116,6 +117,7 @@ export function splitStore(read: SplitRead): AtlasStore {
     async rankWaits(day) { return get<Record<string, Array<Array<RankWait>>>>(splitPaths.rankWaits(day)); },
     async rankLabels(slug) { return get<Partial<Record<DayType, RouteLabel[]>>>(splitPaths.rankLabels(slug)); },
     async routeNameText() { return get<Record<string, string>>(splitPaths.routeNameText); },
+    async agencyPlaces() { return get<Record<string, Array<[number, number]>>>(splitPaths.places); },
     evict(slug) { for (const k of [...memo.keys()]) if (k.startsWith(`agencies/${slug}/`)) memo.delete(k); },
   };
 }

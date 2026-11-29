@@ -69,6 +69,7 @@ Tools: compare_agencies, rank_agencies, list_agencies.
 | C15 | Rank US agencies with rail by routes every 10 minutes or better at weekday midday. Is WMATA in the list? | planner | The ranking without WMATA, saying why it's left out (its terms), not that it has no frequent routes. |
 | C16 | Which agencies near Washington DC does Atlas cover? | planner | Finds DC as a place (#1699): ART, DASH, Ride On, The Bus, Fairfax Connector and so on, without WMATA. On the pilot, says it carries none of them. |
 | C17 | Which 5 agencies in Ontario have the fewest routes every 30 minutes or better at weekday midday? | planner | From rank_agencies across all 35 Ontario agencies (paged by size if needed), ties shown. |
+| C18 | Which agencies run near Livermore, California? And near Poughkeepsie, New York? | planner | From list_agencies near, measured to each agency's nearest stop or route end (CIV-3289): ACE and LAVTA at Livermore (ACE was missing when only area centres counted); Dutchess County Public Transit and MTA New York (Metro-North) at Poughkeepsie, a town under 50,000 that found no place before. |
 
 ## Places and trips
 
