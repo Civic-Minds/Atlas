@@ -1,7 +1,9 @@
 import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+// CIV-3296: the agency's route file, without the network (Hamilton route_id 5780 is the route riders know as 02).
+vi.mock('../routeNames.js', () => ({ routeNames: async (slug: string) => new Map(slug === 'hamilton' ? [['5780', { shortName: '02', displayName: 'BARTON' }]] : []) }));
 import liveDashboard from '../live-dashboard.js';
 
 const get = async (q: string) => { const res = await liveDashboard.fetch(new Request(`http://localhost/api/live-dashboard?${q}`)); return { status: res.status, body: await res.json() as Record<string, unknown> }; };
@@ -65,5 +67,14 @@ describe('live-dashboard API: always a status and a reason, never a bare 404 or 
     // Its line is judged on the full file, not on the gaps-only copy (which would read as having no stop times).
     expect(String(held.body.line)).toMatch(/^Its delays are hidden because about 20% of its trips/);
     expect((await get('agency=ttc&route=36')).body.status).toBe('unknown_route');
+  });
+  it('finds a route the build keyed by route_id when asked by its number (CIV-3296, #1993)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'live-dash-'));
+    process.env.LIVE_SEGMENTS_DIR = dir;
+    const v3 = { schema: 3, window: { days: 7, dates: [] }, swaps: { rate: 0.01, reassigned: 0, dropped: 0 }, adherence: { timepoints: { all: { overall: { n: 900 } } } } };
+    writeFileSync(join(dir, 'hamilton-5780-segments.json'), JSON.stringify({ generatedAt: 'x', v3 }));
+    writeFileSync(join(dir, 'hamilton-agency.json'), JSON.stringify({ routes: [{ route: '5780', titleLabel: '2 Barton' }] }));
+    expect((await get('agency=hamilton&route=02')).body).toMatchObject({ status: 'ready', route: '02', routeTitle: '2 Barton' });
+    expect((await get('agency=hamilton&route=03')).body.status).toBe('unknown_route');
   });
 });
