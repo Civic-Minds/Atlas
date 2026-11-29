@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio's Fleet "not on a trip" and "at garages" counts sit right-aligned in the number column beside "In service now"**: the numbers stood first in the label column, off the column the other figures use
 - **Atlas Studio answers how often a route runs for routes the feed names without a number (TransLink's Expo Line, all of Clemson's)**: the hosted version said it had "no route data" for them, though it answered trip times on the same routes
 - **Live route cards offer the full analysis for routes Atlas records by the feed's own route code (Hamilton)**: the link never showed for them, because their analysis was looked up only by the route number
 - **A route whose name already holds its code shows the name once, "Viva Blue" not "blue Viva Blue"**: route titles and lists repeated the code in front of a name that ends with it (YRT Viva, LADOT DASH, Bustang and others)
