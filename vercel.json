@@ -176,16 +176,6 @@
       "permanent": true
     },
     {
-      "source": "/area/salt-lake-city",
-      "destination": "/agency/uta",
-      "permanent": true
-    },
-    {
-      "source": "/area/salt-lake-city/",
-      "destination": "/agency/uta",
-      "permanent": true
-    },
-    {
       "source": "/area/san-antonio",
       "destination": "/agency/via",
       "permanent": true
