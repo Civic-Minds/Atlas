@@ -23,8 +23,8 @@ export default function AiAssistantPage() {
   const [cAsk, cExample, cCovers, cCoverage, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false]);
   return (
     <PageShell variant="wide">
-      {/* Placeholder picture: the About page's map of Toronto, until the page has its own (not asked for). */}
-      <PageHero title={PAGE_NAMES.aiAssistant} intro={AI_ASSISTANT_COPY.intro} picture="/assets/about/atlas-routes-toronto" />
+      {/* No picture until the page has its own (a placeholder was not asked for). */}
+      <PageHero title={PAGE_NAMES.aiAssistant} intro={AI_ASSISTANT_COPY.intro} />
       <div className="grid gap-5 py-16 sm:py-20">
         <FeatureCard title={cards.ask.title} color={cAsk} picture={null}><p>{cards.ask.text}</p></FeatureCard>
         <FeatureCard title={cards.example.title} color={cExample} picture={null} flip><p>{cards.example.text}</p></FeatureCard>

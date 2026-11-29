@@ -282,13 +282,14 @@ export const RESEARCHERS_COPY = {
  * NO_REDISTRIBUTION.
  */
 export const AI_ASSISTANT_COPY = {
-  intro: 'Ask your AI assistant how often a route runs, and it answers with Atlas’s own figures: the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
+  intro: 'Ask your AI assistant how often a route runs, and it answers with Atlas’s own figures from the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
   cards: {
-    ask: { title: 'Ask in Your Own Words', text: 'Ask the way you’d ask a colleague: “How often does the 504 run on Sunday mornings?” or “Which routes near Bathurst and Bloor come every 10 minutes at midday?” The answer gives the figures and says where they come from.' },
-    example: { title: 'A Real Answer', text: 'Asked “Is Edmonton’s route 4 frequent?”, it answered: every 12 minutes at weekday midday and every 15 in the PM peak and evening, so it meets every 15 minutes or better then, but not in the AM peak, from the schedule valid through February 6, 2027.' },
-    covers: { title: 'From Schedules to Right Now', text: 'How often each route runs at each time of day, the routes near a corner or station, how a route has changed over the years and the vehicles a route needs. Where Atlas records live positions, it also says where vehicles are bunched or far apart right now.' },
-    hosted: { title: 'Nothing to Install', text: 'It runs on Atlas’s own server. You add one private link to Claude, as a custom connector, and it works in the Claude app and in Claude Code.' },
-    privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool to make its answers better, and deletes yours if you ask.' },
+    ask: { title: 'Ask in Your Own Words', text: 'Ask the way you’d ask a colleague, such as “How often does the 504 run on Sunday mornings?” The answer gives the figures and says where they come from.' },
+    // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
+    example: { title: 'A Real Answer', text: 'Asked “How often does the 504 run on Sunday mornings?”, it answered: the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through December 21, 2026.' },
+    covers: { title: 'Schedules and Live Readings', text: 'How often each route runs at each time of day and the routes near a corner or station; how a route has changed over the years and the vehicles it needs, where Atlas has them. Where Atlas records live positions, it also says where vehicles are bunched or far apart right now.' },
+    hosted: { title: 'Nothing to Install', text: 'It runs on Atlas’s own server. You add one private link to Claude as a custom connector, or to Claude Code with one command.' },
+    privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
   } satisfies Record<string, FeatureCardCopy>,
   coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
