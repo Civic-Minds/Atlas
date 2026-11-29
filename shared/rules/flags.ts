@@ -4,7 +4,7 @@
  * The VITE_* reads stay literal import.meta.env reads so Vite can drop off features from each build. Flag docs:
  * docs/FEATURE_FLAGS.md.
  */
-import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH } from './paths';
+import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH } from './paths';
 
 // Live and History cover a tiny sliver of agencies with no scaling plan yet (Ryan, 2026-07-29) --
 // off by default until that's resolved. Env-driven rather than a hardcoded constant so production
@@ -153,6 +153,11 @@ export const AGENCY_HOURS_BAR_ENABLED = typeof import.meta !== 'undefined' && !!
 // header's Studio link. Local only until the demo is ready: on the Vite dev server, never on beta or public builds.
 export const STUDIO_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
 
+// Atlas Studio for AI assistants (CIV-3254; Ryan, 2026-11-28, picked 1: "keep the card the same visibility as the
+// feature"): ONE switch for its feature page and its About page card, hidden together now (the dev server only, like For
+// Planners) and public together the day the tool opens to the public. No second flag for either.
+export const AI_ASSISTANT_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
+
 /**
  * Single source of truth for feature exposure. Consumers should use this registry for navigation,
  * routes, data, and controls instead of checking environment flags independently.
@@ -195,6 +200,8 @@ export const FEATURES = {
   connectionsBar: CONNECTIONS_BAR_ENABLED,
   agencyHoursBar: AGENCY_HOURS_BAR_ENABLED,
   studio: STUDIO_ENABLED,
+  /** CIV-3254: the AI assistant feature page and its About card, one switch. */
+  aiAssistant: AI_ASSISTANT_ENABLED,
   branchReadings: BRANCH_READINGS_ENABLED,
   /** CIV-1872: the /internal home page and the header's internal links: the dev server only. */
   internal: STUDIO_ENABLED,
@@ -218,6 +225,8 @@ export const FEATURE_ROUTES = {
   studioVehicles: STUDIO_VEHICLES_PATH,
   studioChanges: STUDIO_CHANGES_PATH,
   studioCoverage: STUDIO_COVERAGE_PATH,
+  /** CIV-3254: the AI assistant feature page (FEATURES.aiAssistant). */
+  studioAi: STUDIO_AI_PATH,
   internal: INTERNAL_PATH,
   /** CIV-1900: the MCP's internal docs page, local only like /internal. */
   mcpDocs: MCP_DOCS_PATH,
