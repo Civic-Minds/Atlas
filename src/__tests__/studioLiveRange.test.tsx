@@ -28,7 +28,7 @@ vi.mock('../utils/liveGrouping', async orig => ({
   rowDirectionKey: () => 'Finch',
 }));
 // Live's reading hands each destination's gaps up, as it does from the route's analysis file.
-vi.mock('../components/Live/LiveRoutePerformance', () => ({
+vi.mock('../apps/live/components/LiveRoutePerformance', () => ({
   default: ({ onDestinationGaps }: { onDestinationGaps?: (d: number, g: ReadonlyMap<string, LiveRowGap>) => void }) => {
     useEffect(() => { onDestinationGaps?.(1, new Map([['Finch', GAP]])); }, [onDestinationGaps]);
     return null;
