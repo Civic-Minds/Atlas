@@ -1,0 +1,19 @@
+{
+  "_about": "CIV-3267: agency feed problems Atlas has reported (or drafted an email about), each with a machine check. scripts/feed-problem-watch.ts runs them weekly and comments on the tracking issue the first week one reads fixed, and once if it breaks again. When Instinct emails an agency about a data problem or a missing or expired feed, add an entry here.",
+  "trackingIssue": 1973,
+  "problems": [
+    { "id": "burlington-rt-direction", "title": "Burlington realtime direction_id is always 0 on routes 371, 374, 3710, 3712", "linear": ["CIV-3046", "CIV-3221"], "check": { "type": "rt-direction", "slug": "burlington", "routes": ["371", "374", "3710", "3712"] } },
+    { "id": "appalcart-expired", "title": "AppalCART feed expired", "linear": ["CIV-3246"], "check": { "type": "feed-end-date", "slug": "appalcart" } },
+    { "id": "lowell-expired", "title": "Lowell RTA feed expired", "linear": ["CIV-3249"], "check": { "type": "feed-end-date", "slug": "lowell" } },
+    { "id": "gatra-expired", "title": "GATRA feed expired", "linear": ["CIV-3250"], "check": { "type": "feed-end-date", "slug": "gatra" } },
+    { "id": "westberkeley-expired", "title": "West Berkeley Shuttle feed expired", "linear": ["CIV-2101"], "check": { "type": "feed-end-date", "slug": "westberkeley" } },
+    { "id": "taft-expired", "title": "Taft Area Transit feed expired", "linear": ["CIV-2102"], "check": { "type": "feed-end-date", "slug": "taft" } },
+    { "id": "ecat-expired", "title": "ECAT feed expired", "linear": ["CIV-2103"], "check": { "type": "feed-end-date", "slug": "ecat" } },
+    { "id": "moose-jaw-expired", "title": "Moose Jaw Transit feed expired", "linear": ["CIV-2104"], "check": { "type": "feed-end-date", "slug": "moose-jaw" } },
+    { "id": "saint-hyacinthe-expired", "title": "Saint-Hyacinthe feed expired", "linear": ["CIV-2105"], "check": { "type": "feed-end-date", "slug": "saint-hyacinthe" } },
+    { "id": "leetran-expired", "title": "LeeTran feed expired", "linear": ["CIV-2115"], "check": { "type": "feed-end-date", "slug": "leetran" } },
+    { "id": "rockford-expired", "title": "Rockford MTD feed expired (fall schedule)", "linear": ["CIV-1644"], "check": { "type": "feed-end-date", "slug": "rockford" } },
+    { "id": "evansville-blocked", "title": "Evansville's feed URL refuses automated downloads (403)", "linear": ["CIV-2151"], "check": { "type": "url-zip", "slug": "evansville" } },
+    { "id": "lawa-flyaway-gone", "title": "LAWA FlyAway feed URL returns 404", "linear": ["CIV-1844"], "check": { "type": "url-zip", "url": "https://www.flylax.com/google_transit.ashx" } }
+  ]
+}
