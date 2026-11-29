@@ -22,7 +22,6 @@ import { reportDetails } from '../../../utils/reportIssue';
 import StopRouteGroup from './StopRouteGroup';
 import RouteRowName from '../../RouteRowName';
 import { stopRouteBestHeadway, type StopRoute } from '../../../utils/stopRoutes';
-import LiveStopArrivals from './LiveStopArrivals';
 import { compareHeadwayThenNumber } from '../../../utils/sortCompare';
 import { routeListHeadwayText } from '../../../utils/effectiveHeadway';
 import type { RouteLabel } from '../../../utils/routeFacts';
@@ -164,8 +163,6 @@ export const StopCard: React.FC<StopCardProps> = ({
           />
         </div>
       </SidebarCardHeaderBlock>
-
-      {liveStop && <LiveStopArrivals slug={liveStop.slug} stopId={liveStop.stopId} lat={liveStop.lat} lon={liveStop.lon} />}
 
       <SidebarCardList>
         {sortedRoutes.map(route => route.noNumber ? (

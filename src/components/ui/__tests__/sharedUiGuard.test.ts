@@ -93,7 +93,6 @@ const ALLOWED: Record<string, string[]> = {
   'apps/live/LiveVehicles.tsx': ['route label written by hand', 'hand-rolled grey note', 'hand-rolled sidebar card top or height'],
   // Live's own "← TTC" (CIV-1446: Ryan kept the Live map's look), one component for the Live map and the route pages.
   'apps/live/components/LiveBackLink.tsx': ['hand-written back arrow'],
-  'components/Interval/panels/LiveStopArrivals.tsx': ['hand-rolled grey note', 'hand-rolled chip'],
   // SectionTitle always renders an h2; these item headings wait for its level prop (CIV-1117 LV10).
   'AboutPage.tsx': ['hand-rolled item heading'],
   'apps/live/LiveDashboardView.tsx': ['hand-rolled item heading'],

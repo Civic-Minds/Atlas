@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The map's stop card shows the schedule only; live buses at a stop are in the Live app**: its "Live at this stop" box went in unannounced and is gone
 - **Atlas Studio answers how often a route runs for routes the feed names without a number (TransLink's Expo Line, all of Clemson's)**: the hosted version said it had "no route data" for them, though it answered trip times on the same routes
 - **Live route cards offer the full analysis for routes Atlas records by the feed's own route code (Hamilton)**: the link never showed for them, because their analysis was looked up only by the route number
 - **A route whose name already holds its code shows the name once, "Viva Blue" not "blue Viva Blue"**: route titles and lists repeated the code in front of a name that ends with it (YRT Viva, LADOT DASH, Bustang and others)
