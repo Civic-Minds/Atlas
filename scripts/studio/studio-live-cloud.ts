@@ -21,7 +21,7 @@
  *   LIVE_MIN_HEALTHY_DAYS_PER_WEEK good days (on any of its routes). A first build needs only this week. Otherwise the
  *   pointer keeps the agency's previous run.
  *
- *   npx tsx scripts/studio-live-cloud.ts [--dry-run] [--days 15] [--work <dir>] [--only <slug,...>] [--run-id <id>]
+ *   npx tsx scripts/studio/studio-live-cloud.ts [--dry-run] [--days 15] [--work <dir>] [--only <slug,...>] [--run-id <id>]
  * Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ARCHIVE_BUCKET_NAME (timetables), MCP_LIVE_BUCKET (the
  * private bucket the files go to), R2_BUCKET_NAME (the public bucket, only to refuse writing there).
  */
@@ -29,14 +29,14 @@ import { spawnSync } from 'child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { basename, join, resolve } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
-import { LIVE_ARCHIVE_SLUGS } from '../shared/liveCoverage';
-import { isRecordingNow } from '../shared/liveArchiveFeeds';
-import { LIVE_TTC_ANALYSED_ROUTES } from '../shared/rules/live';
-import type { LiveV3 } from '../shared/liveDashboard';
-import { getR2Client, privateLiveBucketName, requireEnv } from '../pipeline/r2';
-import { analyseArchivedAgency, LiveBuildFailed } from './live/liveArchiveAnalysis';
-import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from './studioLiveRun';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
+import { isRecordingNow } from '../../shared/liveArchiveFeeds';
+import { LIVE_TTC_ANALYSED_ROUTES } from '../../shared/rules/live';
+import type { LiveV3 } from '../../shared/liveDashboard';
+import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r2';
+import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
+import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from '../studioLiveRun';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--days': 'value', '--work': 'value', '--log': 'value', '--only': 'value', '--run-id': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const argv = process.argv.slice(2);

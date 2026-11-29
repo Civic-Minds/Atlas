@@ -113,8 +113,8 @@ describe('live report refresh workflow contract', () => {
       expect([name, /--agency|kingston/i.test(text)]).toEqual([name, false]);
       for (const block of text.split(/uses: actions\/upload-artifact/).slice(1)) expect([name, /tmp\/studio/.test(block.split(/\n\s+- name:/)[0])]).toEqual([name, false]);
     }
-    const local = readFileSync(resolve('scripts/studio-report.sh'), 'utf8');
-    expect(JSON.parse(readFileSync(resolve('package.json'), 'utf8')).scripts['studio:report']).toBe('bash scripts/studio-report.sh');
+    const local = readFileSync(resolve('scripts/studio/studio-report.sh'), 'utf8');
+    expect(JSON.parse(readFileSync(resolve('package.json'), 'utf8')).scripts['studio:report']).toBe('bash scripts/studio/studio-report.sh');
     // Read only: no publish step, no upload flag, no public files.
     expect(local).not.toMatch(/live-publish|--upload|atlas\/live\//);
     const fetch = local.indexOf('scripts/live/live-fetch-archive.ts --agency');

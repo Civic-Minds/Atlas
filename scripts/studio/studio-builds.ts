@@ -4,7 +4,7 @@
  * the files Studio's pages and the Studio MCP read (tmp/studio/<slug>-vehicles.json, tmp/studio/<slug>-before-after.json).
  * Runs in the cloud rebuild before the MCP files are built, so a release carries them without a run on a laptop.
  *
- *   npx tsx scripts/studio-builds.ts [--dry-run] [--out tmp/studio] [--feeds <dir>] [--only ttc,mbta]
+ *   npx tsx scripts/studio/studio-builds.ts [--dry-run] [--out tmp/studio] [--feeds <dir>] [--only ttc,mbta]
  *
  * An agency marked dryRunOnly is built only with --dry-run (the rebuild's dry run), so its files are reported but never
  * published until Ryan OKs its values.
@@ -16,7 +16,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { studioVehiclesFileName } from '../shared/studioVehicles';
+import { studioVehiclesFileName } from '../../shared/studioVehicles';
 
 type FeedSource = { archive: string } | { mdb: string };
 type Side = { feed: FeedSource; date: string };
@@ -56,7 +56,7 @@ async function fetchFeed(slug: string, feed: FeedSource): Promise<string> {
   mkdirSync(join(feedsDir, slug), { recursive: true });
   let body: Buffer | null;
   if ('archive' in feed) {
-    const { r2GetArchiveBuffer } = await import('../pipeline/r2');
+    const { r2GetArchiveBuffer } = await import('../../pipeline/r2');
     body = await r2GetArchiveBuffer(`gtfs/archive/${slug}/${feed.archive}.zip`);
   } else {
     const res = await fetch(mdbUrl(feed.mdb));

@@ -3,9 +3,9 @@
  * STUDIO_FILES_PREFIX, where the dev server reads them (local-api/studioFiles.ts). Each file replaces its own key only;
  * an agency not in --from keeps the files it has.
  *
- *   npx tsx scripts/studio-files-upload.ts [--from tmp/studio] [--only ttc,hamilton] [--dry-run]
+ *   npx tsx scripts/studio/studio-files-upload.ts [--from tmp/studio] [--only ttc,hamilton] [--dry-run]
  *
- * The cloud rebuild runs it after scripts/studio-builds.ts (agencies marked dryRunOnly are never built there, so their
+ * The cloud rebuild runs it after scripts/studio/studio-builds.ts (agencies marked dryRunOnly are never built there, so their
  * cloud files stay as they are). TTC, Hamilton and Kingston's files are the Mac's current ones, uploaded once by hand with
  * --only after Ryan's go, until their values are cleared (#1710, Hamilton 01, Kingston's value OK).
  * Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (write), MCP_LIVE_BUCKET, R2_BUCKET_NAME (only to refuse it).
@@ -13,9 +13,9 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join, resolve } from 'path';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
-import { STUDIO_FILES_PREFIX, isStudioFileName } from '../shared/studioFiles';
-import { getR2Client, privateLiveBucketName } from '../pipeline/r2';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import { STUDIO_FILES_PREFIX, isStudioFileName } from '../../shared/studioFiles';
+import { getR2Client, privateLiveBucketName } from '../../pipeline/r2';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--from': 'value', '--only': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const argv = process.argv.slice(2);

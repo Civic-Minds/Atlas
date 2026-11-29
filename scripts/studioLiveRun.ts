@@ -1,6 +1,6 @@
 /**
  * The pure rules of Studio's daily Live run (CIV-2077): where a run's files go, when an agency's new build replaces its
- * last one, the pointer Studio reads, and which old runs can go. scripts/studio-live-cloud.ts writes; scripts/studio-
+ * last one, the pointer Studio reads, and which old runs can go. scripts/studio/studio-live-cloud.ts writes; scripts/studio-
  * live-sync.ts reads.
  */
 import { LIVE_MIN_HEALTHY_DAYS_PER_WEEK } from '../shared/rules/live';

@@ -25,7 +25,7 @@ describe('publish flags for Mac builds (#1708)', () => {
 
   it('#1874: every workflow step that runs a flag-reading script sets the switches itself, never reading them with gh', () => {
     // The scripts that call applyPublishFlags, and studio-builds, which runs compare-feed-dates as a child process.
-    const flagScripts = ['scripts/audit/compare-feed-dates.ts', 'scripts/studio-builds.ts'];
+    const flagScripts = ['scripts/audit/compare-feed-dates.ts', 'scripts/studio/studio-builds.ts'];
     const steps = readFileSync('.github/workflows/rebuild-release.yml', 'utf8').split(/\n(?=      - name: )/);
     const using = steps.filter(step => flagScripts.some(s => step.includes(s)));
     expect(using.length).toBe(2);

@@ -1,5 +1,5 @@
 /**
- * Opt-in only (CIV-2186): copies Studio's cloud-built Live files (CIV-2077, scripts/studio-live-cloud.ts) into a local
+ * Opt-in only (CIV-2186): copies Studio's cloud-built Live files (CIV-2077, scripts/studio/studio-live-cloud.ts) into a local
  * folder (LIVE_SEGMENTS_DIR, default ../_live-data/out), for a same-zip comparison. Studio itself no longer needs this:
  * the dev server reads the cloud's files directly (local-api/liveFiles.ts). Reads only.
  *
@@ -13,9 +13,9 @@
 import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { parseSegmentsFileName } from '../shared/liveStudioAgencies';
-import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, type StudioLivePointer } from './studioLiveRun';
-import { getR2Client, requireEnv } from '../pipeline/r2';
+import { parseSegmentsFileName } from '../../shared/liveStudioAgencies';
+import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, type StudioLivePointer } from '../studioLiveRun';
+import { getR2Client, requireEnv } from '../../pipeline/r2';
 
 const argv = process.argv.slice(2);
 const opt = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };

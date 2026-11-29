@@ -34,7 +34,7 @@ read more than 2% of a day's snapshots.
 
 Atlas Studio's Live files, for every city Live records (the TTC included since CIV-2186), are rebuilt in the cloud every
 day (CIV-2077; Ryan picked "Add those two checks and switch on a daily automatic run for every Studio city, matching TTC").
-The workflow `studio-live-refresh.yml` runs Live's route analysis for each of them (`scripts/studio-live-cloud.ts`; the
+The workflow `studio-live-refresh.yml` runs Live's route analysis for each of them (`scripts/studio/studio-live-cloud.ts`; the
 TTC's routes are `LIVE_TTC_ANALYSED_ROUTES`) and uploads the files Studio's Live page reads
 (`<slug>-<route>-segments.json`, `-gaps.json`, `<slug>-agency.json`) to the PRIVATE Live bucket (`atlas-mcp-live`) under
 `studio-live/`. The repository is public (CIV-1716), so the log shows counts only and the job uploads no artifact and saves
@@ -59,11 +59,11 @@ another) builds the same on this Mac, for a local comparison, plus a time-loss r
 the one shared folder, `Atlas-worktrees/_live-data`, whichever checkout runs it.
 
 Studio's Fleet and Schedules files (`<slug>-vehicles.json`, `<slug>-before-after.json`; CIV-1974) are built in the cloud
-rebuild too (`rebuild-release.yml`: `scripts/studio-builds.ts` from the feeds and dates in `config/studio-builds.json`,
-then `scripts/studio-files-upload.ts`) and go to the same private Live bucket under `studio/files/`; the dev server reads
+rebuild too (`rebuild-release.yml`: `scripts/studio/studio-builds.ts` from the feeds and dates in `config/studio-builds.json`,
+then `scripts/studio/studio-files-upload.ts`) and go to the same private Live bucket under `studio/files/`; the dev server reads
 them from there (`local-api/studioFiles.ts`), or from a folder when `STUDIO_DIR` is set. An agency marked `dryRunOnly` is
 not built for publishing, so its cloud files stay as uploaded: TTC, Hamilton and Kingston keep the files built on this
-Mac (uploaded once with `npx tsx scripts/studio-files-upload.ts --from <folder> --only ttc,hamilton,kingston`, an R2
+Mac (uploaded once with `npx tsx scripts/studio/studio-files-upload.ts --from <folder> --only ttc,hamilton,kingston`, an R2
 write that needs a go) until #1710, Hamilton 01's late-night line and Kingston's values are cleared.
 
 One exception, for the hosted Atlas Studio MCP only (CIV-1860, Ryan approved 2026-11-18): the `mcp-live` job in

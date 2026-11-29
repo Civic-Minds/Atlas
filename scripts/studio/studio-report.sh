@@ -13,7 +13,7 @@
 # $LIVE_DATA/studio/time-loss/. LIVE_DATA defaults to the one shared folder, Atlas-worktrees/_live-data, whichever checkout
 # runs it (the main one or a worktree). Runs at low priority.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 AGENCY="${1:-kingston}"
 [ $# -gt 0 ] && shift
 DAYS=15

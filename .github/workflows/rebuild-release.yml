@@ -332,7 +332,7 @@ jobs:
       - name: Build Atlas Studio's buses-needed and schedule-change files (dry run)
         if: always() && steps.summary.outputs.report == 'true'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/studio-builds.ts --dry-run || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
+        run: nice -n 10 npx tsx scripts/studio/studio-builds.ts --dry-run || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
         env:
           # #1874: the schedule comparison reads the pipeline switches; here they are the dry run's own, already in the
           # job env from its flags step, so it must not read the repo variables with gh (it has no token and failed).
@@ -773,7 +773,7 @@ jobs:
       - name: Build Atlas Studio's buses-needed and schedule-change files
         if: inputs.start_at != 'promote'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/studio-builds.ts || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
+        run: nice -n 10 npx tsx scripts/studio/studio-builds.ts || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
         env:
           # #1874: the schedule comparison reads routes as the publish job does: the same four switches from the repo
           # variables, set here, so it never calls gh (this step has no token; every comparison failed on 2026-11-26).
@@ -792,7 +792,7 @@ jobs:
       - name: Upload Atlas Studio's buses-needed and schedule-change files
         if: inputs.start_at != 'promote'
         continue-on-error: true
-        run: npx tsx scripts/studio-files-upload.ts || { echo "::warning::The Studio files were not uploaded; Studio keeps the previous ones."; exit 1; }
+        run: npx tsx scripts/studio/studio-files-upload.ts || { echo "::warning::The Studio files were not uploaded; Studio keeps the previous ones."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

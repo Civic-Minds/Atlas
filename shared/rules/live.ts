@@ -82,7 +82,7 @@ export const LIVE_WINDOW_DAYS = 7;
 
 /**
  * The TTC routes Live analyses: the streetcars and, since CIV-2174, the Ten-Minute Network routes.
- * The one list: the cloud's Studio build reads it (scripts/studio-live-cloud.ts); live-analyze.sh and
+ * The one list: the cloud's Studio build reads it (scripts/studio/studio-live-cloud.ts); live-analyze.sh and
  * live-report-refresh.yml keep shell copies, which liveRules.test.ts checks against it.
  */
 export const LIVE_TTC_ANALYSED_ROUTES: readonly string[] = [
