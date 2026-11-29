@@ -3,15 +3,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
-import type { GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs';
+import type { GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs';
 
-export interface FixtureFeed { trips: GtfsTrip[]; stopTimes: GtfsStopTime[]; stops: GtfsStop[] }
+export interface FixtureFeed { trips: GtfsTrip[]; stopTimes: GtfsStopTime[]; stops: GtfsStop[]; routes: GtfsRoute[] }
 
 /** One trip as [trip id, route id, [stop id, "HH:MM:SS"] pairs in order]. */
 export type SyntheticTrip = [string, string, [string, string][]];
 
-export function syntheticFeed(trips: SyntheticTrip[], stops: GtfsStop[] = []): FixtureFeed {
+export function syntheticFeed(trips: SyntheticTrip[], stops: GtfsStop[] = [], routeType = '3'): FixtureFeed {
   return {
+    routes: [...new Set(trips.map(t => t[1]))].map(route_id => ({ route_id, route_type: routeType })),
     trips: trips.map(([trip_id, route_id]) => ({ trip_id, route_id, service_id: 'WK' })),
     stopTimes: trips.flatMap(([trip_id, , times]) => times.map(([stop_id, t], i) => ({ trip_id, stop_id, arrival_time: t, departure_time: t, stop_sequence: String(i + 1) }))),
     stops,
@@ -36,5 +37,11 @@ const read = <T>(dir: string, file: string): T[] =>
 
 /** A fixture folder's trips, stop times and stops, as the pipeline reads them. */
 export function fixtureFeed(dir: string): FixtureFeed {
-  return { trips: read<GtfsTrip>(dir, 'trips.txt'), stopTimes: read<GtfsStopTime>(dir, 'stop_times.txt'), stops: read<GtfsStop>(dir, 'stops.txt') };
+  return { trips: read<GtfsTrip>(dir, 'trips.txt'), stopTimes: read<GtfsStopTime>(dir, 'stop_times.txt'), stops: read<GtfsStop>(dir, 'stops.txt'), routes: read<GtfsRoute>(dir, 'routes.txt') };
+}
+
+/** Stops along a line heading east from a point, `km` apart (about 0.009 degrees of latitude per km). */
+export function lineStops(ids: string[], kmApart: number, lat = 41.88, lon = -87.63): GtfsStop[] {
+  const perKmLon = 1 / (111.32 * Math.cos((lat * Math.PI) / 180));
+  return ids.map((stop_id, i) => ({ stop_id, stop_name: stop_id, stop_lat: String(lat), stop_lon: String(lon + i * kmApart * perKmLon) } as GtfsStop));
 }
