@@ -9,7 +9,7 @@
   ],
   "region": "California",
   "feedUrl": "https://files.mobilitydatabase.org/mdb-1999/latest.zip",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": "New Schedule",
   "lastRefreshedAt": "2026-11-23",
   "cities": [
@@ -35,7 +35,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 12,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 2,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

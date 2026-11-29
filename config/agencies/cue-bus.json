@@ -14,7 +14,7 @@
     -77.35
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2885/latest.zip",
-  "lastFeedExpiry": "20281128",
+  "lastFeedExpiry": "20281129",
   "lastFeedVersion": null,
   "region": "Virginia",
   "lastRefreshedAt": "2026-11-02",
@@ -41,7 +41,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 12,
-      "feedExpiry": "20281128",
+      "feedExpiry": "20281129",
       "routeCount": 4,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
