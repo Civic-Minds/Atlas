@@ -214,7 +214,9 @@ function titleCase(s: string): string {
         return word.toUpperCase();
       }
       // A single letter joined by a hyphen is a code ("20 A-LINE EXPRESS" -> "20 A-Line Express"), not the article "a" (#1647).
-      if (offset > 0 && KEEP_LOWER.test(word) && !(word.length === 1 && str[offset + 1] === '-')) {
+      // A single letter that ends the name is a code too ("DASH A" -> "Dash A", "VIVA PURPLE A"; #1996): the article never ends one.
+      const endsName = !/[\p{L}\p{N}]/u.test(str.slice(offset + word.length));
+      if (offset > 0 && KEEP_LOWER.test(word) && !(word.length === 1 && (str[offset + 1] === '-' || endsName))) {
         return word;
       }
       return camelCaseWords.get(word) ?? word.replace(/^\p{L}/u, (c: string) => c.toUpperCase());
