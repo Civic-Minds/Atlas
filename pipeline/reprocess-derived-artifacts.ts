@@ -194,6 +194,7 @@ const expiryUpdates: string[] = [];
 const indexPath = resolve('public/data/index.json');
 const outputDir = resolve('tmp/derived-reprocess');
 const studioVehiclesDir = resolve(STUDIO_VEHICLES_PASS_DIR);
+const studioFailTest = new Set((process.env.ATLAS_STUDIO_VEHICLES_FAIL_TEST ?? '').split(/\s+/).filter(Boolean));
 const localArchiveDir = process.env.ATLAS_LOCAL_ARCHIVE_DIR
   ? resolve(process.env.ATLAS_LOCAL_ARCHIVE_DIR)
   : null;
@@ -378,6 +379,8 @@ function writeStudioVehicles(slug: string, days: ServiceDays | null, feed: strin
   const started = Date.now();
   try {
     if (!days) throw new Error('the map read reported no service days');
+    // The dry run's isolation check (rebuild-release.yml's studio_fail_test input; the publish job never sets it).
+    if (studioFailTest.has(slug)) throw new Error('failed on purpose by the dry run\'s studio_fail_test input');
     const file = buildStudioVehiclesFile(days, slug, feed);
     mkdirSync(studioVehiclesDir, { recursive: true });
     writeFileSync(resolve(studioVehiclesDir, studioVehiclesFileName(slug)), `${JSON.stringify(file, null, 1)}\n`);

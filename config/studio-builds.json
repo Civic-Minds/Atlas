@@ -27,8 +27,7 @@
       "after": {
         "feed": { "archive": "20261226-eaf4e760f7d15362" },
         "date": "20261118"
-      },
-      "dryRunOnly": true
+      }
     },
     "kingston": {
       "vehicles": {
@@ -42,8 +41,7 @@
       "after": {
         "feed": { "archive": "20271115-d9ac3c697d060b79" },
         "date": "20261118"
-      },
-      "dryRunOnly": true
+      }
     },
     "mbta": {
       "vehicles": {

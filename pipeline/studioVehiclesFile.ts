@@ -73,7 +73,7 @@ export function buildStudioVehiclesFile(days: ServiceDays, slug: string, feed: s
 
 /**
  * Where the rebuild's reprocess writes each agency's buses-needed file (<slug>-vehicles.json), for every agency it
- * processes. scripts/studio-builds.ts copies only the approved agencies' files from here into tmp/studio, the folder
+ * processes. scripts/studio/studio-builds.ts copies only the approved agencies' files from here into tmp/studio, the folder
  * the MCP files and Studio's upload read; the rest stay in the run's report artifacts.
  */
 export const STUDIO_VEHICLES_PASS_DIR = 'tmp/studio-vehicles';
