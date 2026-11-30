@@ -47,15 +47,18 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
     const all = [...c.byRoute.values()].flat().map(x => x.start);
     // A window that starts after midnight (12 AM–3 AM) is also read as the late night of the service day (24:00–27:00).
     const inWin = (starts: number[], win: { start: number; end: number }) => (w ? startsInWindow(starts, win) : starts);
+    // #2010: a route with no trip in a window isn't listed for it ("York Region Transit 098|099", late night only, read "no trips" at 7–9 AM).
+    const reading = (runs: Array<{ start: number }>, win: { start: number; end: number }) => trips.combinedReading(inWin(runs.map(x => x.start), win), win.start, win.end);
+    const shown = windows.filter(win => inWin(all, win).length);
     return {
       ...(now ? nowBlock(now, !inWin(all, w!).length) : {}),
       agency: ags.map(x => x.label).join(', '), from: c.from, to: c.to, day: dayType, scheduleRead: c.readOn, scheduleValidThrough: c.scheduleEnds ?? ags.map(x => x.scheduleEnds).find(Boolean) ?? null,
       ...noTimetable(c.noTimetable), ...(c.noDirectTrip && !c.noTimetable.length ? { answer: NO_DIRECT } : {}),
-      routes: [...c.byRoute.keys()],
+      routes: [...c.byRoute.entries()].filter(([, runs]) => !shown.length || shown.some(win => reading(runs, win).departures > 0)).map(([route]) => route),
       byWindow: windows.map(win => ({
         window: win.name,
         combined: trips.combinedReading(inWin(all, win), win.start, win.end),
-        eachRoute: Object.fromEntries([...c.byRoute.entries()].map(([route, runs]) => [route, trips.combinedReading(inWin(runs.map(x => x.start), win), win.start, win.end)])),
+        eachRoute: Object.fromEntries([...c.byRoute.entries()].map(([route, runs]) => [route, reading(runs, win)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
       })).filter(x => x.combined.departures > 0),
       ...(w ? { windowNote: windowNote(w) } : {}),
       leaveTogether: windows.map(win => ({ window: win.name, departuresCountedAsOne: trips.bunchedCount(inWin(all, win), win.start, win.end) })).filter(x => x.departuresCountedAsOne > 0),

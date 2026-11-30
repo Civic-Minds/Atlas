@@ -51,7 +51,8 @@ export function withAgency(label: string, route: string): string {
 }
 
 const placeOf = (s: McpStop) => s.parent ?? s.id;
-const named = (stops: McpStop[], query: string) => { const q = stopMatchText(query); return stops.filter(s => stopMatchText(s.name).includes(q)); };
+// Whole words only (#2010): "Finch" matched "Martin Grove Rd / Goldfinch Pl".
+export const named = (stops: McpStop[], query: string) => { const q = ` ${stopMatchText(query)} `; return stops.filter(s => ` ${stopMatchText(s.name)} `.includes(q)); };
 const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
 
 /** One side of the street or platform at a stop: its most common destinations and every departure from it, in minutes. */
