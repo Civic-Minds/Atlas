@@ -104,7 +104,7 @@ Read by the Live page's vehicles (CIV-2894): the `atlas-live-read` Worker (`work
 `https://atlas-live-read.rhanna-334.workers.dev/live/vehicles?agency=<slug>`) reads the recorder's newest v2 snapshot through
 a read-only binding, for recorded agencies only (`RECORDER_SLUGS`), with CORS for Atlas's sites and localhost
 (`shared/liveCloud.ts`). It is the same reading as local-api's `fromRecorder`, so /apps/live needs nothing running on the Mac.
-It writes nothing. Deploy from its folder with `npx wrangler deploy`.
+It writes nothing. It deploys in the daily deploy run (`vercel-daily-deploy.yml`, CIV-3490) at the site's commit; a hand deploy from its folder (`npx wrangler deploy`) is only for an urgent fix.
 
 60-day retention enforced by the bucket's R2 lifecycle rule.
 

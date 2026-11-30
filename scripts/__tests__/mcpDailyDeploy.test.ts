@@ -32,3 +32,20 @@ describe('the hosted MCP deploys with the site (CIV-3258)', () => {
     expect(mcp).not.toMatch(/always\(\)/);
   });
 });
+
+// CIV-3490 (Ryan, 2026-11-30, picked 1): atlas-live-read redeploys in the same daily run, so it never needs a hand deploy.
+describe('atlas-live-read deploys with the site (CIV-3490)', () => {
+  it('deploys the Worker after the checkout of the site commit, from its own folder', () => {
+    expect(at('Deploy the atlas-live-read Worker')).toBeGreaterThan(at('Checkout the site\'s commit'));
+    expect(wf).toMatch(/working-directory: workers\/atlas-live-read\n\s+run: npx --yes wrangler@[\d.]+ deploy -c wrangler\.jsonc/);
+  });
+
+  it('still deploys after a failed MCP deploy, but only once the token check passed', () => {
+    expect(at('Deploy the atlas-live-read Worker')).toBeGreaterThan(at('Say the MCP deploy failed'));
+    expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && steps\.cloudflare\.outcome == 'success' \}\}/);
+  });
+
+  it('both Workers use one wrangler version', () => {
+    expect(new Set(wf.match(/wrangler@[\d.]+/g)).size).toBe(1);
+  });
+});
