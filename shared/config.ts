@@ -1,14 +1,14 @@
-import { headwayTierLabel } from './headwayText';
-import { PUBLIC_TIER_MAXES } from './rules/frequency';
-import { hourRange, hourTime } from './timeText';
-import { TIME_PERIODS, type PeriodKey } from './rules/periods';
-import { FEATURES } from './rules/flags';
+import { headwayTierLabel } from './headwayText.ts';
+import { PUBLIC_TIER_MAXES } from './rules/frequency.ts';
+import { hourRange, hourTime } from './timeText.ts';
+import { TIME_PERIODS, type PeriodKey } from './rules/periods.ts';
+import { FEATURES } from './rules/flags.ts';
 /**
  * Shared configuration constants
  */
 
-import { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL } from './rules/paths';
-import { TIER_COLOURS } from './rules/colours';
+import { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL } from './rules/paths.ts';
+import { TIER_COLOURS } from './rules/colours.ts';
 // The bucket origins are in shared/rules/paths.ts (rules audit, move 6). The beta bucket holds staged artifacts used by
 // beta-only agencies while a country rollout is being validated.
 export { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL };
@@ -45,7 +45,7 @@ export const BETA_R2_PUBLIC_URL = getBetaR2PublicUrl().replace(/\/$/, '');
 
 // The feature switches (envFlag, ATLAS_MODE, every *_ENABLED, FEATURES, FEATURE_ROUTES) moved to shared/rules/flags.ts
 // (rules audit, move 10); this re-export stays until no file imports them here.
-export * from './rules/flags';
+export * from './rules/flags.ts';
 
 /**
  * Derive the public URLs for an agency's processed artifacts.
@@ -71,7 +71,7 @@ export function getAgencyDataUrl(slug: string, variant: '' | '-stops' | '-corrid
 
 // The periods, their minutes and the sparkline hours moved to shared/rules/periods.ts (rules audit, move 4); this
 // re-export stays until no file imports them here.
-export * from './rules/periods';
+export * from './rules/periods.ts';
 
 /** A period's hours for its filter chip, in the app's one time format (CIV-1095): "6–9 AM", "9 AM–3 PM". */
 export function formatPeriodRange(key: string): string {
@@ -135,7 +135,7 @@ export { PUBLIC_TIER_MAXES };
 export {
   DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, AGENCY_BBOX_PAD, VIEWPORT_BBOX_PAD, AGENCY_CHIP_PAD,
   MAP_ZOOM_HEADWAY_STEPS, MAP_ZOOM_DEFAULT_MAX_HEADWAY,
-} from './rules/limits';
+} from './rules/limits.ts';
 
 /**
  * CIV-3115 (Ryan, 2026-11-27, word-for-word OK of the 12 months): a feed with no end date whose timetable hasn't changed

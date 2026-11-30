@@ -1,5 +1,5 @@
 import { LIVE_ARCHIVE_TRIP_FEEDS, LIVE_MAP_ARCHIVE_FEEDS } from './liveArchiveFeeds.js';
-import scheduledHeadways from './data/live-scheduled-headways.json';
+import scheduledHeadways from './data/live-scheduled-headways.json' with { type: 'json' };
 import { LIVE_TTC_ANALYSED_ROUTES } from './rules/live.js';
 
 /**

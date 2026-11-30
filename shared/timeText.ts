@@ -4,7 +4,7 @@
  * once when both times share it. Every time and time range the UI shows comes from here.
  */
 
-import { MINUTES_PER_DAY } from './rules/periods';
+import { MINUTES_PER_DAY } from './rules/periods.ts';
 
 const HALF_DAY = 720;
 

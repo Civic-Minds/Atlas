@@ -3,14 +3,14 @@
  * 2026-11-18: "Then just have it mention the limits right now if applicable for each one"). Pure: the caller passes the
  * service dates found in the archive; the release step lists them, and the MCP's Live tools read the result.
  */
-import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS, RECORDER_SLUGS } from './liveArchiveFeeds';
-import { liveRecorderFeed } from './liveRecorderFeeds';
-import { LIVE_MIN_DAYS_TO_SHOW } from './rules/live';
-import { HEALTHY_DAY_SHARE, dayHealth } from './routeMetrics';
-import { dayTypeOfDow } from './rules/days';
-import { percentText } from './numberText';
-import { countOf, plural } from './overflowText';
-import { qualityHold, type LiveV3 } from './liveDashboard';
+import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS, RECORDER_SLUGS } from './liveArchiveFeeds.ts';
+import { liveRecorderFeed } from './liveRecorderFeeds.ts';
+import { LIVE_MIN_DAYS_TO_SHOW } from './rules/live.ts';
+import { HEALTHY_DAY_SHARE, dayHealth } from './routeMetrics.ts';
+import { dayTypeOfDow } from './rules/days.ts';
+import { percentText } from './numberText.ts';
+import { countOf, plural } from './overflowText.ts';
+import { qualityHold, type LiveV3 } from './liveDashboard.ts';
 
 export interface LiveCoverage {
   slug: string;

@@ -3,7 +3,7 @@
  * (public, beta, preview), the data bucket's origins and the release keys inside it. Imports only the small table of
  * moved agency pages, so any bundle can link to the pages without their data.
  */
-import agencyPageRenames from '../data/agency-page-renames.json';
+import agencyPageRenames from '../data/agency-page-renames.json' with { type: 'json' };
 
 /** CIV-1277: agency slug → its page's slug, for members whose parent's page took their slug ("exo" → "exo-trains"). */
 const PAGE_RENAMES = agencyPageRenames as Readonly<Record<string, string>>;

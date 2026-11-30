@@ -3,7 +3,7 @@
  * own page, the map's agency picker and the agency list. Members name theirs with `parentAgency`. Imports only the list,
  * so the map bundle can group by it.
  */
-import parentAgencyList from '../config/parent-agencies.json';
+import parentAgencyList from '../config/parent-agencies.json' with { type: 'json' };
 
 export interface ParentAgency { slug: string; name: string; websiteUrl?: string }
 export const PARENT_AGENCIES: readonly ParentAgency[] = parentAgencyList;

@@ -1,10 +1,10 @@
-import { noDataText } from './noDataText';
-import { agencyInSentence } from './agencyArticle';
-import { dateRange } from './dateText';
-import { countOf, plural } from './overflowText';
-import { countText, percentText } from './numberText';
-import { gapText, minutesText, tenth } from './liveFormat';
-import { BUNCHED_GAP_SEC, GAPPED_FACTOR, LATE_ABOVE_MIN, onTimeWindow, type OnTimeWindow } from './rules/live';
+import { noDataText } from './noDataText.ts';
+import { agencyInSentence } from './agencyArticle.ts';
+import { dateRange } from './dateText.ts';
+import { countOf, plural } from './overflowText.ts';
+import { countText, percentText } from './numberText.ts';
+import { gapText, minutesText, tenth } from './liveFormat.ts';
+import { BUNCHED_GAP_SEC, GAPPED_FACTOR, LATE_ABOVE_MIN, onTimeWindow, type OnTimeWindow } from './rules/live.ts';
 
 /**
  * Approved Live wording used in more than one place (tiles, page subtitles, link previews), kept here so the copies

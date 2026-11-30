@@ -13,7 +13,7 @@
  * shortDate / longDate give null for anything else. Never type a date by hand or build one with toLocaleDateString.
  */
 
-import { clockTime } from './timeText';
+import { clockTime } from './timeText.ts';
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
