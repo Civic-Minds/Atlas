@@ -14,7 +14,7 @@ import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../src/utils/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES, bunchedCount } from '../../shared/combinedService';
+import { BUNCHED_DEPARTURE_MINUTES, departureMerge } from '../../shared/combinedService';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
 import { currentStore, routeLongNames } from './atlasData';
@@ -34,14 +34,21 @@ const MAX_SHARD_READS = 30;
  */
 export function combinedReading(starts: number[], start: number, end: number) {
   const r = pooledReadingInWindow(starts, start, end);
-  const n = new Set(starts.filter(s => s >= start && s < end)).size;
+  // #2026: departures is the count after the merge, the same list the wait is read from; trips is every trip listed.
+  const { trips, departures: n } = departureMerge(starts, start, end);
   const low = r.typical != null ? Math.round(r.typical) : null;
   const uneven = r.worstWait == null ? null
     : headwayRangeShown(low, r.worstWait) ? headwayEveryRange(low, r.worstWait)
     : `uneven: waits up to ${headwayAmount(r.worstWait)}`;
-  return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips') };
+  return { trips, departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips') };
 }
-export { bunchedCount };
+export { departureMerge };
+/** #2026: the leaveTogether line for one window, whose counts add up: tripsListed − departuresCountedAsOne = departures. */
+export function leaveTogether(window: string, starts: number[], start: number, end: number) {
+  const m = departureMerge(starts, start, end);
+  return { window, tripsListed: m.trips, sameMinute: m.sameMinute, withinAMinute: m.withinAMinute, departuresCountedAsOne: m.sameMinute + m.withinAMinute, departures: m.departures };
+}
+export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), are one bus to a rider, which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
 
 /** A short label for an agency in a list of several. */
 export const agencyLabel = (name: string) => agencyNames(name).short;

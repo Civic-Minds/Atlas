@@ -72,8 +72,8 @@ export const localHandlers: Record<string, (args: Args) => unknown | Promise<unk
         eachRoute: Object.fromEntries([...c.byRoute.entries()].map(([route, runs]) => [route, c.reading(inWin(runs.map(x => x.start), win), win.start, win.end)])),
       })).filter(x => x.combined.departures > 0),
       ...(w ? { windowNote: windowNote(w) } : {}),
-      leaveTogether: windows.map(win => ({ window: win.name, departuresCountedAsOne: local.bunchedCount(inWin(all, win), win.start, win.end) })).filter(x => x.departuresCountedAsOne > 0),
-      leaveTogetherNote: `Where two routes leave within ${local.BUNCHED_MINUTES} minute of each other, Atlas counts them as one departure, so the combined wait can read longer than the trips listed.`,
+      leaveTogether: windows.map(win => local.leaveTogether(win.name, inWin(all, win), win.start, win.end)).filter(x => x.departuresCountedAsOne > 0),
+      leaveTogetherNote: local.LEAVE_TOGETHER_NOTE,
       note: 'Departures from the first stop on trips that go on to the second.', source: "The agency's own schedule file that Atlas processed.",
     };
   },

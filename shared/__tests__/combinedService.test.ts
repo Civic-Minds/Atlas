@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bunchedCount, collapseBunched, combinedPerMinute, combinedWait, pooledReading, averageRiderWait, type WindowReaders } from '../combinedService';
+import { departureMerge, collapseBunched, combinedPerMinute, combinedWait, pooledReading, averageRiderWait, type WindowReaders } from '../combinedService';
 
 const every = (from: number, to: number, step: number) => { const out: number[] = []; for (let t = from; t <= to; t += step) out.push(t); return out; };
 
@@ -21,8 +21,12 @@ describe('bunched departures', () => {
   it('a departure a minute or less after the last kept one is the same bus', () => {
     expect(collapseBunched([600, 600, 601, 602, 610])).toEqual([600, 602, 610]);
   });
-  it('bunchedCount counts the departures that fold into the one before, inside [start, end)', () => {
-    expect(bunchedCount([600, 601, 620, 620, 640, 641, 700], 600, 700)).toBe(2);
+  it('departureMerge says how trips become departures inside [start, end), and the counts add up (#2026)', () => {
+    // 600 and 601 fold, 620 twice is one, 640/641/642 keep 640 and 642 (642 is two after the kept 640), 700 is outside.
+    const m = departureMerge([600, 601, 620, 620, 640, 641, 642, 700], 600, 700);
+    expect(m).toEqual({ trips: 7, sameMinute: 1, withinAMinute: 2, departures: 4 });
+    expect(m.trips - m.sameMinute - m.withinAMinute).toBe(m.departures);
+    expect(m.departures).toBe(collapseBunched([600, 601, 620, 620, 640, 641, 642]).length);
   });
 });
 

@@ -33,10 +33,16 @@ export function collapseBunched(sorted: readonly number[]): number[] {
   return out;
 }
 
-/** How many departures in [start, end) leave within BUNCHED_DEPARTURE_MINUTES of the one before, and so count as one. */
-export function bunchedCount(starts: readonly number[], start: number, end: number): number {
-  const times = [...new Set(starts.filter(t => t >= start && t < end))].sort((a, b) => a - b);
-  return times.filter((t, i) => i > 0 && t - times[i - 1] <= BUNCHED_DEPARTURE_MINUTES).length;
+/**
+ * How a window's trips in [start, end) become departures (#2026): trips leaving the same minute are one, then
+ * collapseBunched folds each into the one kept before it. trips − sameMinute − withinAMinute = departures, the count
+ * pooledReading reads the wait from.
+ */
+export function departureMerge(starts: readonly number[], start: number, end: number) {
+  const trips = starts.filter(t => t >= start && t < end);
+  const distinct = [...new Set(trips)].sort((a, b) => a - b);
+  const departures = collapseBunched(distinct).length;
+  return { trips: trips.length, sameMinute: trips.length - distinct.length, withinAMinute: distinct.length - departures, departures };
 }
 
 // ---- combinedWait: adding published frequencies ----
