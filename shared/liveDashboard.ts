@@ -326,7 +326,9 @@ export function gapsOnlyV3(v3: LiveV3, routeKey: string): LiveV3 {
   };
 }
 function gapsOnlyFigures(v3: LiveV3): LiveV3 {
-  const bands = Object.fromEntries(Object.keys(v3.bands ?? {}).map(b => [b, { stops: [], buildup: [], adherence: emptyAdherence() }])) as unknown as LiveV3['bands'];
+  // #2005: each stop keeps its place on the route, unmeasured (n 0, never ranked), so the map still draws and frames the route.
+  const unmeasured = (s: DashboardStop): DashboardStop => ({ stopId: s.stopId, name: s.name, directionId: s.directionId, order: s.order, ...(s.lonLat ? { lonLat: s.lonLat } : {}), n: 0, medianMin: 0, p90Min: 0, lateShare: 0, earlyShare: 0, ranked: false });
+  const bands = Object.fromEntries(Object.entries(v3.bands ?? {}).map(([b, d]) => [b, { stops: (d?.stops ?? []).map(unmeasured), buildup: [], adherence: emptyAdherence() }])) as unknown as LiveV3['bands'];
   return {
     ...v3,
     adherence: emptyAdherence(), stops: [], buildup: [], bands,

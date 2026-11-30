@@ -143,7 +143,7 @@ describe('qualityHold', () => {
 
 describe('a held route in Studio (CIV-2000)', () => {
   const week = { days: 7, dates: [], healthyDates: [], late: { share: 0.3, n: 900 }, tripTime: { n: 50, scheduledMin: 30, typicalMin: 34, overMin: 4 }, extraWait: { minutes: 1.2, gaps: 400 }, bunching: { share: 0.2, gaps: 400 }, delivered: { share: 0.98, seen: 98, notSeen: 2, unknown: 0 }, cutoffCounts: { lateness: { start: 0, counts: [5] }, gaps: { start: 0, counts: [7] }, gapRatio: { start: 0, counts: [3] } } };
-  const band = { stops: [{ stopId: 's' }], buildup: [{ directionId: 0 }], adherence: { timepoints: { all: { overall: { n: 900 } } } } };
+  const band = { stops: [{ stopId: 's', name: 'S', directionId: 0, order: 0, n: 900, medianMin: 3, p90Min: 7, lateShare: 0.3, earlyShare: 0.1, ranked: true, lonLat: [-79.4, 43.6] }], buildup: [{ directionId: 0 }], adherence: { timepoints: { all: { overall: { n: 900 } } } } };
   const file = (swap: number, n: number, unlisted = 0) => ({
     schema: 3, swaps: { rate: swap, reassigned: 0, dropped: 0 }, leftOut: { kept: 100 - unlisted, noTimetableTrip: unlisted, excluded: 0, excludedLabel: null },
     adherence: { timepoints: { all: { overall: { n } } } }, stops: [{ stopId: 's' }], buildup: [{ directionId: 0 }], bands: { all: band, amPeak: band },
@@ -156,7 +156,9 @@ describe('a held route in Studio (CIV-2000)', () => {
     const { gapsOnlyV3, heldRouteLine } = await import('../liveDashboard');
     const g = gapsOnlyV3(file(0.15, 1500), K);
     expect(heldRouteLine(file(0.15, 1500), K)).toBe('Its delays are hidden because about 15% of its trips ran under a trip number that does not match the schedule.');
-    expect([g.stops, g.buildup, g.bands.all.stops, g.bands.amPeak.buildup]).toEqual([[], [], [], []]);
+    expect([g.stops, g.buildup, g.bands.amPeak.buildup]).toEqual([[], [], []]);
+    // #2005: the map keeps each stop's place, with no delay figure and never ranked.
+    expect(g.bands.all.stops).toEqual([{ stopId: 's', name: 'S', directionId: 0, order: 0, lonLat: [-79.4, 43.6], n: 0, medianMin: 0, p90Min: 0, lateShare: 0, earlyShare: 0, ranked: false }]);
     expect(g.adherence.timepoints.all.overall.n).toBe(0);
     expect(g.runningTime).toBeUndefined();
     expect(g.serviceDelivered).toBeUndefined();
