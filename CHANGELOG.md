@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Route lists say "Irregular" where the map shows the route grey, instead of one direction's number**: a route whose other direction was too thin for a number read "every 30" in the list while the map called it infrequent
 - **Atlas Studio names routes as the map does in every answer, "Viva Blue" not "blue"**: its answers used the feed's own code and capitals
 - **Atlas Studio's trips between two stops match whole words of a stop's name, and list only routes that run in the hours asked**: "Finch" also matched "Goldfinch Pl", and a late-night route showed "no trips" in a morning answer
+- **Atlas Studio says which stop each route figure reads: a stop's departures, the whole route, or the times trips reach a branch's end**: GO Barrie gave three PM figures that disagreed with no reason given
 - **Atlas Studio's departure counts between two stops add up: every route's trips, less those leaving together, give the combined count**: it gave three counts (96, 69 and 36) that a reader couldn't reconcile
 - **Atlas Studio gives uneven combined service between two stops as a range, "every 11–21 min", as the stops do**: it said only "waits up to 21 min", dropping the usual wait
 - **Studio's Fleet figures for Hamilton and Kingston update with every data update, like the other Studio cities, and always match the map's schedule**: they were held at Nov 24, and Fleet's buses needed was read separately from the map's own schedule so it could lag behind

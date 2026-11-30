@@ -111,6 +111,13 @@ describe('time windows that start after midnight (CIV-1840)', () => {
       ['2–3 AM', 'every 30 min'], ['3–4 AM', 'every 30 min'], ['4–5 AM', 'every 30 min'], ['5–6 AM', 'every 20 min'],
     ]);
   });
+  it('names the stop each hourly column reads: the end stop its trips reach (#2025, GO Barrie toward Allandale)', () => {
+    const rows = [{ directionId: 0, headsign: 'Allandale Waterfront GO', stopOrder: ['UN', 'AL'], departuresByHour: { '18': 3 }, headwayByHour: { '18': 23 } }];
+    const br = { key: 'b', name: 'BR', shortName: 'BR', longName: 'Barrie', mode: 'Commuter rail', rows } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const endOf = (row: { stopOrder: string[] }) => ({ UN: 'Union Station GO', AL: 'Allandale Waterfront GO' } as Record<string, string>)[row.stopOrder.at(-1)!];
+    expect(hourlyFrequency(br, 1080, 1140, endOf as never)[0]).toMatchObject({ towards: 'Allandale Waterfront GO', timesAt: 'Allandale Waterfront GO' });
+    expect(hourlyFrequency(br, 1080, 1140)[0]).not.toHaveProperty('timesAt');
+  });
 });
 
 describe('tool annotations (CIV-1854: every directory asks for a title and readOnlyHint)', () => {

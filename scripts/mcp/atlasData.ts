@@ -769,6 +769,9 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   };
   return columns.filter(({ row }) => runs(row) || !servedByAnother(row)).map(({ row, towards }) => ({
     towards,
+    // #2025: the hour chart reads the times trips reach the branch's end stop, not departures from its first stop, so the
+    // MCP names that stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale, which left Union by 5:53 PM).
+    ...(endOf?.(row) ? { timesAt: endOf(row) } : {}),
     // #1788 (Ryan "1"): an hour with departures but no regular gap says how many, in the periods' own words.
     byHour: hours(row).map(([h, v]) => ({ hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (hoursOf(row)[String(h)] ?? 0) > 0 ? someTripsText(hoursOf(row)[String(h)]) : 'no regular trips' })),
   }));
@@ -1061,6 +1064,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   return {
     matched: name,
     stopsRead: at.length,
+    // #2025: say what each figure reads, since route_frequency reads the whole route and its hour chart each branch's end stop.
+    reads: `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
       route: r.route, name: r.name,
