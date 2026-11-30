@@ -103,6 +103,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### What the map shows and never shows
 
+- **Five audited UI elements are kept (pre-October audit)**
+  - What: the stop card's agency names at the top (click to filter), the stop card's "Nearby routes" (local/dev build only for now), the route chooser for overlapping routes, the attribution corner (badge, "Feedback", "What's New") and the "Runs only from 3–6 PM" line on route and stop cards.
+  - Why: Ryan approved each when the audit asked; "no approval found" only meant not recorded.
+  - Source: [decision log](#decision-log) (2026-11-30, CIV-3314)
 - **The MCP can say where vehicles are, as the Live map shows them**
   - What: the MCP may describe what the Live map already shows about vehicle locations ("the next car north passed Queens Quay 4 min ago"), matching the app. The Live map keeps drawing every vehicle.
   - Why: the MCP never differs from the website (2026-11-27, CIV-3111), and the Live map already draws each vehicle.
@@ -473,6 +477,14 @@ Dated, newest first. The rules above are the short form; this is the reasoning.
 Ryan, 2026-11-30 (via the Questions chat), looking at a route list reading "every 30" beside a grey map line: "why does it say every 30 if it's not every 30"; picked "1" (the list follows the map's rule: where a direction is too thin for a number, the list reads Irregular).
 - The rule: where the map grades a route past its last tier (grey, the filter's number) and the card reads one plain number in a faster tier (the number of the directions that have one), the list reads "Irregular" (the one no-number word, IRREGULAR_PERIOD_SHORT_LABEL) instead of that number. Unchanged: a list that is also past the last tier, a range, words naming a time or gap, a period edge (late start or early end) and "all day". Extends 2026-11-28 CIV-3210.
 - Counts (release-mwpxhroh, 486 agencies, 196,470 route-periods): 1,952 change, every one from a plain number to "Irregular" under a grey map (NJT 110, VIA 67, RTC 53, SEPTA 51, RTL 48, CTtransit 39); 0 change outside that. OC Transpo 92 weekday PM peak: "every 30" → "Irregular". A first, wider version also changed 9,094 rows with a range, "from"/"until" words or a gap note (NYC B "every 9 min from 7:12 AM", Halifax 1 "until 12:42 AM"); those stay as they were, not asked for. Left as they are: 7,989 grey-map rows reading words or an edge, and the grey-map ranges, for Ryan's call.
+
+### 2026-11-30 — Pre-October UI audit picks: five elements kept (CIV-3314)
+Ryan, 2026-11-30, on the audit's five "no approval found" items. Note: the audit's "no approval found" meant not recorded; approvals he gave in chat before records were kept aren't in the written record.
+- CIV-3320, stop card's agency names at the top ("TTC · GO Transit", click to filter): keep. Ryan: "1". He then raised grouping routes under agency headings, which is being mocked; the pick stands until he sees it.
+- CIV-3338, stop card's "Nearby routes" with "· N m away": keep, local/dev build only for now. Ryan: "I thnk keep but local only for now"; also "the nearby routes list is long too" (a shorter version is being mocked).
+- CIV-3358, route chooser for overlapping routes: keep as is. Ryan: "1".
+- CIV-3366, attribution corner (badge, "Feedback", "What's New"): already approved. Ryan: "These were added with my ok".
+- CIV-3421, "Runs only from 3–6 PM" line on route and stop cards: keep. Ryan: "I mean I approved it now so as long as that is noted somewhere then it is fine".
 
 ### 2026-11-29 — The map's stop card shows no live info; the live scheduled-time wording has no screen (CIV-3241, #1962; supersedes 2026-11-28 CIV-3229 Q2)
 Ryan, 2026-11-29 (Questions chat), on the CIV-3229 Q2 build. Shown "504 · in 9 min, due 5:20 PM, on time", he said: ""in 9 min, due 5:20 PM, on time" in 9 minutes and then another at 5:20 is what I read this as", and picked "1" (reword it on a mock-up). On that mock-up he said: ""Live at this stop" i did not approve these fucking ugly pills on the card wha the fuck", then "Well I never approved them nor was told they were being added so", and "I also never approved the wording "coming every 6 minutes right now" either". Asked "If this card is all about scheduled service then why are we showing info aout real time service", he was shown 1 Take the live box off the scheduled stop card, so live info stays in the Live app (Recommended); 2 Keep it, but restyle it and reword it on a review page. He picked "1".
