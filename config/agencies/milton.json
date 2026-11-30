@@ -20,14 +20,14 @@
   ],
   "feedUrl": "http://metrolinx.tmix.se/gtfs/gtfs-milton.zip",
   "lastFeedExpiry": "20270102",
-  "lastFeedVersion": "1/20261119 22:00:00/20261120 00:00:00",
+  "lastFeedVersion": "1/20261124 15:50:51/20261125 00:00:00",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-759/latest.zip",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Milton, Ontario",
     "Brampton, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270102",
@@ -48,7 +48,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -58,11 +58,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://metrolinx.tmix.se/gtfs/gtfs-milton.zip",
   "lastPeekedExpiry": "20270102",
-  "lastServiceWeek": "dd93b49cbb70dc8a",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261119",
-  "lastRawArchiveKey": "20270102-1bf36f6ea17106d2",
-  "lastFeedContentKey": "4b783437c528c0e5",
-  "lastTimetableKey": "558718170fa40093",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "c19a1ab869b35213",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastRawArchiveKey": "20270102-5158491acffda2e9",
+  "lastFeedContentKey": "3d636b96fa13f566",
+  "lastTimetableKey": "0f1fe8ed1ee25b95",
+  "timetableChangedAt": "20261130"
 }

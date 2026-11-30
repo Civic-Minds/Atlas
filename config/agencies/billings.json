@@ -17,11 +17,11 @@
   "region": "Montana",
   "lastFeedExpiry": "20271231",
   "lastFeedVersion": "20260917",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Billings, Montana"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -46,17 +46,17 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "20a2aa6db3b08110",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261122",
-  "lastRawArchiveKey": "20261223-906f74ae4e96045f",
-  "lastFeedContentKey": "d18df41c0e1e8e63",
-  "lastTimetableKey": "26b3a67061cbf329",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "baa3ef4358a8a932",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261129",
+  "lastRawArchiveKey": "20261230-8efe67233c351300",
+  "lastFeedContentKey": "a93710c430aaa6db",
+  "lastTimetableKey": "a9ee8a8d519bdaba",
+  "timetableChangedAt": "20261130"
 }

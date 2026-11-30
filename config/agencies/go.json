@@ -37,7 +37,7 @@
       "1": "Westbound"
     }
   },
-  "lastFeedCheckAt": "20261129",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270101",
@@ -60,7 +60,8 @@
       "mismatchRoutes": 9,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,

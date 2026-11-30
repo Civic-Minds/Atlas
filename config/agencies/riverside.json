@@ -8,9 +8,9 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-98/latest.zip",
   "lastFeedExpiry": "20270109",
-  "lastFeedVersion": "S1000249",
+  "lastFeedVersion": "S1000250",
   "region": "California",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Riverside, California",
     "Moreno Valley, California",
@@ -23,7 +23,7 @@
     "Corona, California",
     "Menifee, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270109",
@@ -45,7 +45,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -54,9 +54,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-98/latest.zip",
   "lastPeekedExpiry": "20270109",
-  "lastServiceWeek": "5dfc2a2ece588370",
-  "feedObtainedAt": "20260909",
-  "lastFeedStart": "20260913",
-  "lastTimetableKey": "5885c5eb9c463ca1",
-  "timetableChangedAt": "20260909"
+  "lastServiceWeek": "678ee05c73baa2d3",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261119",
+  "lastTimetableKey": "31b0f34fab2f85a5",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20270109-a3d31227c97da06f",
+  "lastFeedContentKey": "4b6489a8e4b2ce52"
 }

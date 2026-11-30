@@ -15,12 +15,12 @@
   ],
   "feedUrl": "https://data.trilliumtransit.com/gtfs/corona-ca-us/corona-ca-us.zip",
   "lastFeedExpiry": "20270331",
-  "lastFeedVersion": "UTC: 17-Nov-2026 17:41",
-  "lastRefreshedAt": "2026-11-23",
+  "lastFeedVersion": "UTC: 23-Nov-2026 18:05",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Corona, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270331",
@@ -47,17 +47,17 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastServiceWeek": "4209c8e0df1a6b1a",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261117",
-  "lastRawArchiveKey": "20270331-db41d85647f80fcf",
-  "lastFeedContentKey": "a142ef4c3ea9b5a8",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261123",
+  "lastRawArchiveKey": "20270331-1b0e174b9302691e",
+  "lastFeedContentKey": "8f04e5071cb9a1b8",
   "lastTimetableKey": "0cae7cdf8a19f01b",
   "timetableChangedAt": "20261123"
 }

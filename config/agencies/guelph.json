@@ -16,8 +16,8 @@
   "lastFeedExpiry": "20270102",
   "lastFeedVersion": null,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3140/latest.zip",
-  "lastRefreshedAt": "2026-11-16",
-  "lastFeedCheckAt": "20261123",
+  "lastRefreshedAt": "2026-11-30",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270102",
@@ -33,7 +33,7 @@
     "Guelph, Ontario"
   ],
   "timezone": "America/Toronto",
-  "lastRawArchiveKey": "20270102-e0355092013a310b",
+  "lastRawArchiveKey": "20270102-2080a0f055669820",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://drive.usercontent.google.com/download?id=1SsCgQ0agO_EONavJoOuBPMlbcu2VcUs4&export=download",
   "feedQuality": {
@@ -53,17 +53,17 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastPeekedExpiry": "20270102",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "808385f81c8ca7f8",
-  "feedObtainedAt": "20261116",
+  "lastServiceWeek": "322938995fff72cb",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20260906",
-  "lastFeedContentKey": "0b9acf680f4db355",
-  "lastTimetableKey": "756e9df0698b8446",
-  "timetableChangedAt": "20261116"
+  "lastFeedContentKey": "2dfd828e60848a23",
+  "lastTimetableKey": "9ade7e06df041abc",
+  "timetableChangedAt": "20261130"
 }

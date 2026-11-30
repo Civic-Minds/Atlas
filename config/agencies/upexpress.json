@@ -18,13 +18,13 @@
   "feedUrl": "https://assets.metrolinx.com/raw/upload/v1/Documents/Metrolinx/Open%20Data/UP-GTFS.zip",
   "lastFeedExpiry": "20270516",
   "lastFeedVersion": "20261117104023",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Waterfront Communities-The Island, Ontario",
     "Etobicoke, Ontario",
     "Toronto, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270516",
@@ -46,7 +46,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -55,7 +55,7 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://assets.metrolinx.com/raw/upload/v1/Documents/Metrolinx/Open%20Data/UP-GTFS.zip",
   "lastPeekedExpiry": "20270516",
-  "lastServiceWeek": "9eb4968051149b87",
+  "lastServiceWeek": "63afaf3a1252f934",
   "feedObtainedAt": "20261123",
   "lastFeedStart": "20261117",
   "lastRawArchiveKey": "20270516-601c23ab7fb80d54",

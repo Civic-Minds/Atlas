@@ -35,8 +35,8 @@
       "slug": "evansville",
       "check": "day-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 4,
+      "lastHeld": "2026-11-30",
+      "runs": 5,
       "message": "no route lines on Sunday now (Sunday 6 -> 0)",
       "outcome": "held"
     },
@@ -44,8 +44,8 @@
       "slug": "evansville",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 4,
+      "lastHeld": "2026-11-30",
+      "runs": 5,
       "message": "output would drop sharply against live data (stops 373 -> 0) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -94,8 +94,8 @@
       "slug": "simi-valley",
       "check": "expired",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 5,
+      "lastHeld": "2026-11-30",
+      "runs": 6,
       "message": "service ended 20230601, before today (20261101)",
       "outcome": "held"
     },
@@ -103,8 +103,8 @@
       "slug": "siskiyou",
       "check": "headway-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-29",
-      "runs": 6,
+      "lastHeld": "2026-11-30",
+      "runs": 7,
       "message": "3 of 4 weekday route/directions with a headway live have none now (75%; 10985 d1, 32882 d0, 32882 d1)",
       "outcome": "held"
     },
@@ -122,8 +122,8 @@
       "slug": "southportlandme",
       "check": "duplicate",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-29",
-      "runs": 20,
+      "lastHeld": "2026-11-30",
+      "runs": 21,
       "message": "route output is identical to portlandme",
       "outcome": "held",
       "cause": "broken feed: same feed as portlandme, live headways of 840 min"
@@ -132,8 +132,8 @@
       "slug": "southportlandme",
       "check": "headway-shift",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-29",
-      "runs": 20,
+      "lastHeld": "2026-11-30",
+      "runs": 21,
       "message": "10 of 15 routes' filter headway halves or doubles in some day and period (67%; 1 Weekday amPeak 170->30 min, 2 Weekday all 840->90 min, 24A Weekday all 840->122 min, 3 Weekday amPeak 140->63 min, 4 Weekday all 135->30 min, 5 Weekday all 495->30 min, ...)",
       "outcome": "held",
       "cause": "broken feed: same feed as portlandme, live headways of 840 min"
@@ -153,8 +153,8 @@
       "slug": "start",
       "check": "duplicate",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-27",
-      "runs": 5,
+      "lastHeld": "2026-11-30",
+      "runs": 6,
       "message": "route output is identical to modesto",
       "outcome": "held"
     },
@@ -193,8 +193,8 @@
       "slug": "wvu-prt",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 4,
+      "lastHeld": "2026-11-30",
+      "runs": 5,
       "message": "output would drop sharply against live data (routes 20 -> 1) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -202,8 +202,8 @@
       "slug": "wvu-prt",
       "check": "mode-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-23",
-      "runs": 4,
+      "lastHeld": "2026-11-30",
+      "runs": 5,
       "message": "loses Tram/Light Rail (live Tram/Light Rail; new Commuter Rail)",
       "outcome": "held"
     },
@@ -211,8 +211,8 @@
       "slug": "ycat",
       "check": "day-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-27",
-      "runs": 5,
+      "lastHeld": "2026-11-30",
+      "runs": 6,
       "message": "no route lines on Sunday now (Sunday 12 -> 0)",
       "outcome": "held"
     },
@@ -220,8 +220,8 @@
       "slug": "ycat",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-27",
-      "runs": 5,
+      "lastHeld": "2026-11-30",
+      "runs": 6,
       "message": "output would drop sharply against live data (stops 174 -> 68) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -355,8 +355,8 @@
       "slug": "unitrans",
       "check": "drop",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-29",
-      "runs": 8,
+      "lastHeld": "2026-11-30",
+      "runs": 9,
       "message": "output would drop sharply against live data (stops 71 -> 49) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -364,8 +364,8 @@
       "slug": "unitrans",
       "check": "headway-lost",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-29",
-      "runs": 8,
+      "lastHeld": "2026-11-30",
+      "runs": 9,
       "message": "28 of 34 weekday route/directions with a headway live have none now (82%; A d0, A d1, B d0, B d1, C d0, C d1, D d0, D d1, E d0, E d1, ...)",
       "outcome": "held"
     },
@@ -373,8 +373,8 @@
       "slug": "unitrans",
       "check": "headway-shift",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-29",
-      "runs": 8,
+      "lastHeld": "2026-11-30",
+      "runs": 9,
       "message": "4 of 7 routes' filter headway halves or doubles in some day and period (57%; K Weekday all 30->60 min, M Weekday pmPeak 25->60 min, P Weekday all 30->60 min, Q Weekday all 30->60 min)",
       "outcome": "held",
       "cause": "seasonal: likely Thanksgiving break service"
@@ -458,6 +458,87 @@
       "message": "service ended 20261114, before today (20261128)",
       "outcome": "let-through",
       "outcomeOn": "2026-11-29"
+    },
+    {
+      "slug": "blacksburg",
+      "check": "day-lost",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "no route lines on Sunday now (Sunday 13 -> 0)",
+      "outcome": "held"
+    },
+    {
+      "slug": "blacksburg",
+      "check": "drop",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "output would drop sharply against live data (stops 281 -> 62, stopPoints 297 -> 62, routes 24 -> 2) (pass --allow-drop after review)",
+      "outcome": "held"
+    },
+    {
+      "slug": "coast-nh",
+      "check": "day-lost",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "no route lines on Sunday now (Sunday 1 -> 0)",
+      "outcome": "held"
+    },
+    {
+      "slug": "coralville",
+      "check": "drop",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "output would drop sharply against live data (stopPoints 117 -> 81) (pass --allow-drop after review)",
+      "outcome": "held"
+    },
+    {
+      "slug": "lake-charles",
+      "check": "headway-shift",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "5 of 5 routes' filter headway halves or doubles in some day and period (100%; 1 Weekday midday 60->120 min, 2 Weekday midday 60->120 min, 3 Weekday midday 60->120 min, 4 Weekday midday 60->120 min, 5 Weekday midday 60->120 min)",
+      "outcome": "held"
+    },
+    {
+      "slug": "moorpark",
+      "check": "drop",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "output would drop sharply against live data (stopPoints 52 -> 33) (pass --allow-drop after review)",
+      "outcome": "held"
+    },
+    {
+      "slug": "snowmass-village",
+      "check": "expired",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "service ended 20261125, before today (20261130)",
+      "outcome": "held"
+    },
+    {
+      "slug": "stl",
+      "check": "drop",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "output would drop sharply against live data (stopPoints 5689 -> 2845) (pass --allow-drop after review)",
+      "outcome": "held"
+    },
+    {
+      "slug": "wilmington-nc",
+      "check": "drop",
+      "firstHeld": "2026-11-30",
+      "lastHeld": "2026-11-30",
+      "runs": 1,
+      "message": "output would drop sharply against live data (routes 17 -> 11) (pass --allow-drop after review)",
+      "outcome": "held"
     }
   ]
 }

@@ -22,7 +22,7 @@
   "lastFeedVersion": null,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-748/latest.zip",
   "gtfsFares": true,
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Pierrefonds, Quebec",
     "Notre-Dame-de-Grâce, Quebec",
@@ -35,7 +35,7 @@
     "Verdun, Quebec",
     "Rivière-des-Prairies–Pointe-aux-Trembles, Quebec"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270103",
@@ -63,10 +63,10 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastPeekedExpiry": "20270103",
-  "lastServiceWeek": "da015c0a7e7f48cd",
+  "lastServiceWeek": "0a38785762a2f798",
   "feedObtainedAt": "20261028",
   "lastFeedStart": "20261119",
   "lastRawArchiveKey": "20270103-d8af2d31da7d3f7e",

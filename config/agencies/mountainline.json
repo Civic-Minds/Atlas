@@ -8,14 +8,14 @@
     -111.65
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-1979/latest.zip",
-  "lastFeedExpiry": "20281129",
+  "lastFeedExpiry": "20281130",
   "lastFeedVersion": "11/17/2026",
   "region": "Arizona",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Flagstaff, Arizona"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20991231",
@@ -32,14 +32,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 39,
-      "feedExpiry": "20281129",
+      "feedExpiry": "20281130",
       "routeCount": 9,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -48,9 +48,9 @@
   "lastPeekedExpiry": "20991231",
   "lastFeedStart": "20261116",
   "lastServiceWeek": "e28199187bffc3b7",
-  "feedObtainedAt": "20261123",
-  "lastRawArchiveKey": "unknown-de0e0abdf928ba36",
-  "lastFeedContentKey": "278595ed04e2e7a5",
+  "feedObtainedAt": "20261130",
+  "lastRawArchiveKey": "unknown-45248ab9482eef65",
+  "lastFeedContentKey": "7f8ab3c463780a22",
   "noFeedEnd": true,
   "lastTimetableKey": "1dc4a775d32d5346",
   "timetableChangedAt": "20261123"

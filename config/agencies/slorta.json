@@ -10,13 +10,13 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-43/latest.zip",
   "lastFeedExpiry": "20271231",
-  "lastFeedVersion": "20261122",
+  "lastFeedVersion": "20261128",
   "region": "California",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Santa Maria, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -40,18 +40,18 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastPeekedExpiry": "20271231",
-  "lastServiceWeek": "a8c830f388fd3e37",
-  "feedObtainedAt": "20261123",
+  "lastServiceWeek": "4bc2ed495fbdd034",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20260816",
-  "lastRawArchiveKey": "20271231-1d8a9a43f11bdab5",
-  "lastFeedContentKey": "83852099296760f8",
-  "lastTimetableKey": "a197c7dfc0f0d13f",
-  "timetableChangedAt": "20261123"
+  "lastRawArchiveKey": "20271231-5e0488a5bad24256",
+  "lastFeedContentKey": "889f64284c7da4f3",
+  "lastTimetableKey": "346e14bd21cc4054",
+  "timetableChangedAt": "20261130"
 }

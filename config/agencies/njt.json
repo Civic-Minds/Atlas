@@ -73,46 +73,46 @@
   ],
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-508/latest.zip",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270516",
   "feedQuality": {
     "status": "review",
-    "score": 97,
+    "score": 96,
     "reasons": [
-      "9 route have stops whose frequency differs from the overall route schedule."
+      "11 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 19,
-      "featureCount": 2087,
+      "featureCount": 2055,
       "feedExpiry": "20270516",
-      "routeCount": 261,
+      "routeCount": 263,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
-      "mismatchRoutes": 9,
+      "mismatchRoutes": 11,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastFeedExpiry": "20270516",
   "lastPeekedExpiry": "20270516",
   "lastFeedVersion": null,
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "a119e04c61677460",
-  "feedObtainedAt": "20261123",
+  "lastServiceWeek": "527664ee42b3855b",
+  "feedObtainedAt": "20261130",
   "lastSupplementalFeeds": [
     {
-      "feedExpiry": "20270516",
+      "feedExpiry": "20270524",
       "feedVersion": null,
-      "rawArchiveKey": "20270516-99ec46b5279860ed"
+      "rawArchiveKey": "20270524-11ba8a68e333eafa"
     }
   ],
   "lastFeedStart": "20261118",
@@ -126,8 +126,8 @@
       "reason": "Main/Bergen County Line to Hoboken: the Main Line (Paterson 15:29, 16:00, 16:48, 17:37, 18:29) and the Bergen County Line (15:48, 17:05, 17:53) each run about hourly between Ridgewood and Secaucus; the route read the combined trunk."
     }
   ],
-  "lastRawArchiveKey": "20270516-53ef75e0dbd62e53",
-  "lastFeedContentKey": "35591de8c444eb48",
+  "lastRawArchiveKey": "20270516-8537cef9584e7119",
+  "lastFeedContentKey": "b95e656a1acbf8b3",
   "lastTimetableKey": "ba367b76a88f5337",
   "timetableChangedAt": "20261123"
 }

@@ -15,13 +15,13 @@
   ],
   "feedUrl": "https://metrolinx.tmix.se/gtfs/gtfs-belleville.zip",
   "lastFeedExpiry": "20261231",
-  "lastFeedVersion": "1/20261119 22:00:00/20261120 00:00:00",
+  "lastFeedVersion": "1/20261124 15:50:51/20261125 00:00:00",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-1858/latest.zip",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Belleville, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261231",
@@ -42,7 +42,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -52,11 +52,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://metrolinx.tmix.se/gtfs/gtfs-belleville.zip",
   "lastPeekedExpiry": "20261231",
-  "lastServiceWeek": "a027e2a0c7f92767",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261119",
-  "lastRawArchiveKey": "20261231-6ce1ef354ae8cb15",
-  "lastFeedContentKey": "bdcfa43cc2d9b3d4",
-  "lastTimetableKey": "371d815dda662942",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "c43dfa9398fc4a7f",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastRawArchiveKey": "20261231-d990b85e0d18778d",
+  "lastFeedContentKey": "6700af4a0c022c5b",
+  "lastTimetableKey": "1e2d9f70b9a2de3c",
+  "timetableChangedAt": "20261130"
 }

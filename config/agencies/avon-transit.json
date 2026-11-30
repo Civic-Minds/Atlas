@@ -10,19 +10,21 @@
   "feedUrl": "https://www.avon.org/DocumentCenter/View/25051/TownOfAvon_gtfs",
   "lastFeedExpiry": "20270411",
   "lastFeedVersion": "1",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Avon, Colorado",
     "Beaver Creek, Colorado"
   ],
   "timezone": "America/Denver",
   "feedQuality": {
-    "status": "healthy",
-    "score": 100,
-    "reasons": [],
+    "status": "review",
+    "score": 90,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed."
+    ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 12,
@@ -33,9 +35,9 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270412",
@@ -46,10 +48,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.avon.org/DocumentCenter/View/25051/TownOfAvon_gtfs",
   "lastPeekedExpiry": "20270412",
-  "lastServiceWeek": "6217a724b65a9523",
+  "lastServiceWeek": "90fc3f28c1fd5361",
   "feedObtainedAt": "20260513",
   "lastFeedStart": "20261126",
-  "heldFeedStart": "20261125",
   "lastTimetableKey": "0fc4e4e86c8642b2",
-  "timetableChangedAt": "20260513"
+  "timetableChangedAt": "20260513",
+  "lastRawArchiveKey": "20270412-ecc7402afe0dca83",
+  "lastFeedContentKey": "da073357adb8784b"
 }

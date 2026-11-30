@@ -34,13 +34,13 @@
     "San Jose, California",
     "Pleasanton, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
   "timezone": "America/Los_Angeles",
   "lastFeedSourceKind": "configured",
-  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-2684/latest.zip",
+  "lastFeedSourceUrl": "https://api.511.org/transit/datafeeds?operator_id=CE",
   "feedQuality": {
     "status": "healthy",
     "score": 100,
@@ -58,7 +58,8 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
