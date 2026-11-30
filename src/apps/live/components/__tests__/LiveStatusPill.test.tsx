@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveStatusPill, LiveStatusPanel, liveStatusRows } from '../LiveStatusPill';
-import { LIVE_FEED_STATE_LABEL, LIVE_NO_LOCATIONS_NOW } from '../../../../content/noticeCopy';
+import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE } from '../../../../content/noticeCopy';
 
 describe('LiveStatusPill (CIV-2084)', () => {
   const now = Date.UTC(2026, 10, 21, 22, 0, 0);
@@ -60,17 +60,17 @@ describe('LiveStatusPill (CIV-2084)', () => {
 
     it('has one row per delayed or unavailable agency: the name, and how long ago its locations updated', () => {
       expect(liveStatusRows([late('ttc', 'TTC'), fresh('go', 'GO Transit'), down('brampton', 'Brampton Transit')], sec)).toEqual([
-        { slug: 'ttc', name: 'TTC', status: 'delayed', value: 'Updated 3 min ago' },
-        { slug: 'brampton', name: 'Brampton Transit', status: 'unavailable', value: LIVE_NO_LOCATIONS_NOW },
+        { slug: 'ttc', name: 'TTC', status: 'delayed', value: '3 mins ago' },
+        { slug: 'brampton', name: 'Brampton Transit', status: 'unavailable', value: LIVE_FEED_STATE_LABEL.unavailable },
       ]);
     });
 
     it('draws each row as the agency list does, the name on the left and the value on the right', () => {
       render(<LiveStatusPanel feeds={[late('ttc', 'TTC'), fresh('go', 'GO Transit')]} />);
       const panel = screen.getByTestId('live-status-panel');
-      expect(panel).toHaveTextContent(LIVE_FEED_STATE_LABEL.delayed);
+      expect(panel).toHaveTextContent(LIVE_STATUS_LIST_TITLE);
       expect(panel).toHaveTextContent('TTC');
-      expect(panel).toHaveTextContent('Updated 3 min ago');
+      expect(panel).toHaveTextContent('3 mins ago');
       expect(panel).not.toHaveTextContent('GO Transit');
       expect(panel.querySelector('button')).toBeNull();
     });

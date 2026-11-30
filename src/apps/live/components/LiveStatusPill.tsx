@@ -3,7 +3,7 @@ import { MAP_BADGE, MAP_BADGE_LABEL } from '../../../styles';
 import LegendItem from '../../../components/ui/LegendItem';
 import { AgencyList, AgencyListRow } from '../../../components/ui/AgencyList';
 import Panel, { PanelTitleBar } from '../../../components/ui/Panel';
-import { LIVE_FEED_STATE_LABEL, liveAgencyUpdatedText } from '../../../content/noticeCopy';
+import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE, liveAgencyUpdatedText } from '../../../content/noticeCopy';
 import { liveAgencyStatus, worstLiveStatus, type LiveAgencyFeed, type LiveStatus } from '../../../../shared/liveStatus';
 
 /** The colour by state, the status tokens: the dot's, and the pill's word where it is coloured too. */
@@ -80,8 +80,8 @@ export function LiveStatusPill({ feeds, open = false, onToggle }: PillProps) {
 /**
  * CIV-3237: the card the Live button opens, at the top of Live's card column above its route list, closed by a tap outside
  * it. Its rows are the agency list's (AgencyListRow, as the Live city list and the agencies list draw them): the name on the
- * left, the state's dot and "Updated 3 min ago" on the right, where Near You puts a route's dot and frequency. Its title is
- * the pill's own word, pending Ryan's pick on keeping it. Nothing renders when every agency in view is live.
+ * left, the state's dot and "3 mins ago" on the right, where Near You puts a route's dot and frequency. Its title is
+ * "Last Updated" (Ryan, 2026-11-30). Nothing renders when every agency in view is live.
  */
 export const LiveStatusPanel = forwardRef<HTMLDivElement, { feeds: readonly LiveAgencyFeed[] }>(
   function LiveStatusPanel({ feeds }, ref) {
@@ -91,7 +91,7 @@ export const LiveStatusPanel = forwardRef<HTMLDivElement, { feeds: readonly Live
     if (!status || status === 'live' || rows.length === 0) return null;
     return (
       <Panel enter ref={ref} className="shrink-0" data-testid="live-status-panel">
-        <PanelTitleBar title={LIVE_FEED_STATE_LABEL[status]} />
+        <PanelTitleBar title={LIVE_STATUS_LIST_TITLE} />
         <AgencyList>
           {rows.map(r => (
             <AgencyListRow key={r.slug} primary={r.name} tags={(
