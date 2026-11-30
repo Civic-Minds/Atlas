@@ -17,8 +17,8 @@ import { parseGtfsZip } from '../../pipeline/parseGtfs';
 import { placeOf, stopToStopRuns } from '../../pipeline/stopToStop';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 // CIV-3205: one copy of the combining rules and place distance, shared with the hosted trip tools.
-import { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, mostCommon, withAgency, type StopDepartures } from './tripData';
-export { BUNCHED_MINUTES, SAME_PLACE_METRES, bunchedCount, combinedReading, withAgency };
+import { BUNCHED_MINUTES, SAME_PLACE_METRES, LEAVE_TOGETHER_NOTE, leaveTogether, combinedReading, mostCommon, withAgency, type StopDepartures } from './tripData';
+export { BUNCHED_MINUTES, SAME_PLACE_METRES, LEAVE_TOGETHER_NOTE, leaveTogether, combinedReading, withAgency };
 import { ATLAS_ROOT, feedFile, writeIndexFile } from './diskStore';
 export { feedFile };
 import { RAIL_MODE_LABELS, availableAgencies, currentStore, forget, periodFigure, routesOn } from './atlasData';

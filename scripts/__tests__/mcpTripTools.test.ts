@@ -61,10 +61,13 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
   });
   it('combined_frequency counts the routes together, with two departures a minute or less apart as one', async () => {
     const h = await withStore(true);
-    const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { departures: number } }>; leaveTogether: Array<{ departuresCountedAsOne: number }> };
+    const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { trips: number; departures: number }; eachRoute: Record<string, { trips: number }> }>; leaveTogether: Array<{ tripsListed: number; departuresCountedAsOne: number; departures: number }> };
     expect(res.routes.sort()).toEqual(['10', '9']);
     expect(res.byWindow[0].combined.departures).toBe(2); // 10:00, and 10:10 on both routes
-    expect(res.leaveTogether).toEqual([]);
+    // #2026: the counts add up: every route's trips, less those counted as one, is the combined departures.
+    const listed = Object.values(res.byWindow[0].eachRoute).reduce((sum, r) => sum + r.trips, 0);
+    expect(res.byWindow[0].combined.trips).toBe(listed);
+    expect(res.leaveTogether).toEqual([expect.objectContaining({ tripsListed: listed, departuresCountedAsOne: 1, departures: 2 })]);
   });
   it('says Atlas has no trip times for an agency with no timetable, rather than no trip', async () => {
     const h = await withStore(false);
