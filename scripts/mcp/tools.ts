@@ -20,6 +20,11 @@ import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowA
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { STUDIO_TARGETS, groupAtTarget } from '../../shared/studioVehicles';
+import { routeLabels } from '../../src/utils/format';
+
+/** CIV-3508: a route as the map and cards label it, from the shared routeLabels (the same text trip answers use, CIV-3507). */
+export const mapLabel = (a: { slug: string; name: string }, shortName: string, longName: string | null | undefined) =>
+  routeLabels({ shortName, longName: longName ?? null, agencySlug: a.slug, agencyName: a.name }).text;
 
 export * from './toolDefs';
 export * from './toolHelpers';
@@ -234,7 +239,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // #1867: a route that runs all night says so, with its Overnight figure, in place of a first or last time.
     const allNight = data.runsThroughNight(found.night);
     return {
-      agency: a.name, route: r.name, name: r.longName, mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
+      // CIV-3508: name is the route as the map labels it ("Viva Blue", not the feed's "VIVA BLUE"); route stays the code other tools take.
+      agency: a.name, route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: PERIOD_KEYS.map(p => found.figures[p]),
       runsAllNight: allNight,
@@ -242,7 +248,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       branches: await data.branchesOf(a, dayType, r),
       branchesNote: 'Branches that end at the same stop are one row, with their trips counted once; startsAt names where its trips begin.',
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
-      ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: o.longName, mode: o.mode })), alsoNamedNote: `"${args.route}" also names ${also.map(o => `${o.name} (${o.mode.toLowerCase()})`).join(', ')}. This answer is ${found.name} (${found.mode.toLowerCase()}); say so, name the other, and offer it.` } : {}),
+      ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: mapLabel(a, o.name, o.longName), mode: o.mode })), alsoNamedNote: `"${args.route}" also names ${also.map(o => `${o.name} (${o.mode.toLowerCase()})`).join(', ')}. This answer is ${found.name} (${found.mode.toLowerCase()}); say so, name the other, and offer it.` } : {}),
       ...(() => { const same = sameRoutes; return same.length ? { sameNameRoutes: same, sameNameNote: `Other ${a.name} routes with the same name, often a night or express version on the same street. A rider on this street can use them too; combined_frequency between two stops counts them together.` } : {}; })(),
       ...(w ? { window: w.label, hourly: data.hourlyFrequency(r, w.start, w.end, await data.endOfRows(a, dayType, r)), windowNote: windowNote(w), hourlyNote: "Each column is one branch's own frequency by hour. Branches that end at the same stop share their trips, so the direction as a whole runs more often than any one column says." } : {}),
       mapLink: mapLink({ route: found.routeIds[0] != null ? { agency: a.slug, routeId: found.routeIds[0] } : undefined, day: dayType }),
