@@ -18,7 +18,7 @@
   "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-994/latest.zip",
-  "lastFeedCheckAt": "20261127",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20301231",
@@ -39,7 +39,8 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "lastRawArchiveKey": "20301231-6e0e3b1deee7d7a4",
   "lastFeedContentKey": "0bb72cb8607b71fd",

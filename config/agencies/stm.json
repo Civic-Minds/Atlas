@@ -44,7 +44,7 @@
     "Rosemont–La Petite-Patrie, Quebec",
     "Ville-Marie, Quebec"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270103",
@@ -67,11 +67,12 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "timezone": "America/Montreal",
   "lastFeedSourceKind": "configured",
-  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-2126/latest.zip",
+  "lastFeedSourceUrl": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip",
   "lastPeekedExpiry": "20270103",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,

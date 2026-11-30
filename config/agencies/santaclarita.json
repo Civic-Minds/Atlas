@@ -8,9 +8,9 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-1256/latest.zip",
   "lastFeedExpiry": "20271231",
-  "lastFeedVersion": "20261108",
+  "lastFeedVersion": "20261127",
   "region": "California",
-  "lastRefreshedAt": "2026-11-09",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Santa Clarita, California",
     "Canyon Country, California",
@@ -23,7 +23,7 @@
     "Northridge, California",
     "North Hollywood, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -39,24 +39,26 @@
       "validationWarnings": 0,
       "shapeAnomalies": 1,
       "routeHeadwayMismatches": 0,
-      "featureCount": 120,
+      "featureCount": 121,
       "feedExpiry": "20271231",
-      "routeCount": 38,
+      "routeCount": 39,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastPeekedExpiry": "20271231",
-  "lastServiceWeek": "b5140e564c388a1e",
-  "feedObtainedAt": "20261109",
-  "lastFeedStart": "20261107",
-  "lastTimetableKey": "3a722ae7a8d6a006",
-  "timetableChangedAt": "20261109"
+  "lastServiceWeek": "be9c0dcf2ec2c9fb",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261125",
+  "lastTimetableKey": "9993d91d4c7d5c41",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20271231-7fb8906079bb995f",
+  "lastFeedContentKey": "2ef948c351c4aef5"
 }

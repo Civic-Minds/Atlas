@@ -31,7 +31,7 @@
     "Kings Bridge, New York"
   ],
   "timezone": "America/New_York",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270514",
@@ -61,7 +61,8 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "lastServiceWeek": "1e81c1b3092fe8cc",
   "feedObtainedAt": "20261123",

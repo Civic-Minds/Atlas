@@ -18,7 +18,7 @@
   "timezone": "America/Toronto",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://geomatique.drummondville.ca/GTFS/GTFS_DMV.zip",
-  "lastFeedCheckAt": "20261126",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270101",
@@ -39,21 +39,21 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
-  "lastRawArchiveKey": "20270101-ddaba57ac2b75d4b",
-  "lastFeedContentKey": "2e8763292036bab3",
+  "lastRawArchiveKey": "20270101-6ef8f89c4b0546af",
+  "lastFeedContentKey": "700a9910ab1a8bc7",
   "lastFeedExpiry": "20270101",
   "lastPeekedExpiry": "20270101",
   "lastFeedStart": "20260415",
   "lastFeedVersion": null,
-  "lastRefreshedAt": "2026-11-26",
+  "lastRefreshedAt": "2026-11-30",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "4c41a4a6423ef0be",
-  "feedObtainedAt": "20261125",
-  "lastTimetableKey": "bb19629012067e4c",
-  "timetableChangedAt": "20261125"
+  "lastServiceWeek": "8a7c961276a4ea0d",
+  "feedObtainedAt": "20261130",
+  "lastTimetableKey": "c2d581203ee127a7",
+  "timetableChangedAt": "20261130"
 }

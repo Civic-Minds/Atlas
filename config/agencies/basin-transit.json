@@ -15,48 +15,51 @@
     -116.03
   ],
   "feedUrl": "https://data.trilliumtransit.com/gtfs/morongobasin-ca-us/morongobasin-ca-us.zip",
-  "lastFeedExpiry": "20270101",
-  "lastFeedVersion": "UTC: 11-Jul-2026 00:25",
-  "lastRefreshedAt": "2026-11-02",
+  "lastFeedExpiry": "20270601",
+  "lastFeedVersion": "UTC: 24-Nov-2026 16:12",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Cathedral City, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20270101",
+  "expiredFeedCheckExpiry": "20270601",
   "timezone": "America/Los_Angeles",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://data.trilliumtransit.com/gtfs/morongobasin-ca-us/morongobasin-ca-us.zip",
-  "lastPeekedExpiry": "20270101",
+  "lastPeekedExpiry": "20270601",
   "feedQuality": {
     "status": "review",
-    "score": 87,
+    "score": 77,
     "reasons": [
+      "1 minor schedule issue found while reading the feed.",
       "1 route shape needed adjustment before display."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 1,
       "routeHeadwayMismatches": 0,
       "featureCount": 19,
-      "feedExpiry": "20270101",
+      "feedExpiry": "20270601",
       "routeCount": 8,
       "problemShapes": 1,
       "problemShapeRoutes": 1,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "c266f6ed23d91ffe",
-  "feedObtainedAt": "20260711",
-  "lastFeedStart": "20260710",
-  "lastTimetableKey": "9dc3c071e0205c2f",
-  "timetableChangedAt": "20260711"
+  "lastServiceWeek": "9ca02d0cda9a2689",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastTimetableKey": "f1b3acc16387c910",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20270601-7ba93467787599bb",
+  "lastFeedContentKey": "26dd1381591389ad"
 }

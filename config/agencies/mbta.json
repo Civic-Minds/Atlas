@@ -43,10 +43,10 @@
     }
   ],
   "lastFeedExpiry": "20261212",
-  "lastFeedVersion": "Fall 2026, 2026-11-19T01:01:13+00:00, version D",
+  "lastFeedVersion": "Fall 2026, 2026-11-27T21:14:36+00:00, version D",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-437/latest.zip",
   "gtfsFares": true,
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Dorchester, Massachusetts",
     "Brookline, Massachusetts",
@@ -59,31 +59,32 @@
     "Newton, Massachusetts",
     "Cambridge, Massachusetts"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261212",
   "feedQuality": {
     "status": "review",
-    "score": 96,
+    "score": 66,
     "reasons": [
+      "3 minor schedule issues found while reading the feed.",
       "6 route shapes needed adjustment before display.",
       "6 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 3,
       "shapeAnomalies": 7,
       "routeHeadwayMismatches": 12,
-      "featureCount": 1104,
+      "featureCount": 1111,
       "feedExpiry": "20261212",
-      "routeCount": 182,
+      "routeCount": 185,
       "problemShapes": 6,
       "problemShapeRoutes": 1,
       "mismatchRoutes": 6,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
@@ -125,9 +126,9 @@
     }
   ],
   "lastPeekedExpiry": "20261212",
-  "lastServiceWeek": "6df3839dd8e7f50a",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261112",
+  "lastServiceWeek": "9679d0a1652cd15b",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261120",
   "branchReadCorrections": [
     {
       "routeShortName": "id:CR-Providence",
@@ -138,8 +139,8 @@
       "reason": "Inbound, the Providence branch beyond Canton Junction runs hourly in the PM peak (Mansfield 15:25, 16:28, 17:34, 18:37) while the trunk it shares with Stoughton runs every 25; its trains each skip a different stop, so the branch was never read."
     }
   ],
-  "lastRawArchiveKey": "20261212-04cd2571fed0494c",
-  "lastFeedContentKey": "9a0852f3240f5e9d",
-  "lastTimetableKey": "4d4ef24924407cc6",
-  "timetableChangedAt": "20261123"
+  "lastRawArchiveKey": "20261212-10b653ec53ade630",
+  "lastFeedContentKey": "d60a8ffdd49b826a",
+  "lastTimetableKey": "7da84352a0c54351",
+  "timetableChangedAt": "20261130"
 }

@@ -26,7 +26,7 @@
   "lastFeedExpiry": "20261219",
   "lastFeedVersion": "2026.11.01_November_20261006",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-728/latest.zip",
-  "lastRefreshedAt": "2026-11-16",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Vaughan, Ontario",
     "Richmond Hill, Ontario",
@@ -39,7 +39,7 @@
     "Etobicoke, Ontario",
     "Pickering, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261219",
@@ -63,7 +63,7 @@
       "mismatchRoutes": 5,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.yrt.ca/google/google_transit.zip",
@@ -73,10 +73,10 @@
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastServiceWeek": "e8a2deb3cea81d16",
-  "feedObtainedAt": "20261101",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20261101",
-  "lastRawArchiveKey": "20261219-4486ee2b5656dd7d",
-  "lastFeedContentKey": "f5f9d2ea6aea33ca",
+  "lastRawArchiveKey": "20261219-2dea1c9295dd3283",
+  "lastFeedContentKey": "478ab767feeb61e1",
   "lastTimetableKey": "cb61512b0a2ddbd0",
   "timetableChangedAt": "20261101"
 }

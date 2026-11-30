@@ -15,10 +15,10 @@
     -118.24
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-1210/latest.zip",
-  "lastFeedExpiry": "20281129",
-  "lastFeedVersion": "30-5-20-2026 El Sereno Tripper,47-7/9/2026 Changes,45-CE 142 Detour and Southeast Regular Route,183-Downtown DASH eff 7-11-2026",
+  "lastFeedExpiry": "20281130",
+  "lastFeedVersion": "30-5-20-2026 El Sereno Tripper,47-7/9/2026 Changes,183-Downtown DASH eff 7-11-2026,45-v2 CE 142 Detour and Southeast Regular Route",
   "region": "California",
-  "lastRefreshedAt": "2026-11-16",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Los Angeles, California",
     "Florence-Graham, California",
@@ -31,7 +31,7 @@
     "North Hills, California",
     "North Hollywood, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20991231",
@@ -39,35 +39,37 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-1210/latest.zip",
   "feedQuality": {
-    "status": "healthy",
-    "score": 100,
-    "reasons": [],
+    "status": "review",
+    "score": 90,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed."
+    ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 225,
-      "feedExpiry": "20281129",
+      "feedExpiry": "20281130",
       "routeCount": 51,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastPeekedExpiry": "20991231",
-  "lastServiceWeek": "fd6fac75912664ca",
-  "feedObtainedAt": "20261116",
+  "lastServiceWeek": "d6a4beb14be9f062",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20260519",
-  "lastRawArchiveKey": "unknown-b842821b724faeed",
-  "lastFeedContentKey": "6ac6431149d377b8",
+  "lastRawArchiveKey": "unknown-1d8875110d4b7335",
+  "lastFeedContentKey": "3ef0e5a5c72bf7a4",
   "noFeedEnd": true,
-  "lastTimetableKey": "361549d4d1838999",
-  "timetableChangedAt": "20261116"
+  "lastTimetableKey": "a90315148f0ff70a",
+  "timetableChangedAt": "20261130"
 }

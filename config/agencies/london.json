@@ -22,13 +22,13 @@
   ],
   "feedUrl": "https://www.londontransit.ca/gtfsfeed/google_transit.zip",
   "lastFeedExpiry": "20270206",
-  "lastFeedVersion": "2026 September (D)_20261021",
+  "lastFeedVersion": "2026 November_20261111",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2/latest.zip",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "London, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270206",
@@ -51,7 +51,7 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -61,10 +61,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.londontransit.ca/gtfsfeed/google_transit.zip",
   "lastPeekedExpiry": "20270206",
-  "lastServiceWeek": "12d581fc8a6d1f8b",
-  "feedObtainedAt": "20261102",
+  "lastServiceWeek": "d6c8c1a843a58f7e",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20261129",
-  "heldFeedStart": "20261129",
   "lastTimetableKey": "6a9c23cb532b49b4",
-  "timetableChangedAt": "20261129"
+  "timetableChangedAt": "20261129",
+  "lastRawArchiveKey": "20270206-22d69ea78ddcd039",
+  "lastFeedContentKey": "9583ff884ae163a7"
 }

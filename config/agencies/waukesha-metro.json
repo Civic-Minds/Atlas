@@ -9,16 +9,16 @@
   "mdbFeedUrl": "https://mywaukeshametro.com/gtfs",
   "region": "Wisconsin",
   "lastFeedExpiry": "20270110",
-  "lastFeedVersion": "11/27/2026,11/7/2026,Christmas,Fall 2026,Fall 2026 1/27,New Year's Day,Thanksgiving",
-  "lastRefreshedAt": "2026-11-23",
+  "lastFeedVersion": "11/27/2026,Christmas,Fall 2026,Fall 2026 1/27,New Year's Day",
+  "lastRefreshedAt": "2026-11-30",
   "websiteUrl": "https://www.waukesha-wi.gov/departments/transit.php",
   "cities": [
     "Waukesha, Wisconsin",
     "West Allis, Wisconsin"
   ],
   "timezone": "America/Chicago",
-  "lastRawArchiveKey": "20270110-a69d10e9e1f3d9e1",
-  "lastFeedCheckAt": "20261123",
+  "lastRawArchiveKey": "20270110-af74e16f3291d366",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270110",
@@ -42,16 +42,16 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
-  "lastFeedStart": "20261106",
+  "lastFeedStart": "20261126",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "4bccfc5c8f563b82",
-  "feedObtainedAt": "20261123",
-  "lastFeedContentKey": "d1a84b7dba2d1324",
-  "lastTimetableKey": "1dbef4fc93ad8567",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "b43d1f94565de44c",
+  "feedObtainedAt": "20261130",
+  "lastFeedContentKey": "841624037e75c106",
+  "lastTimetableKey": "5e24107b711ff10e",
+  "timetableChangedAt": "20261130"
 }

@@ -12,13 +12,13 @@
   "lastFeedExpiry": "20270228",
   "lastFeedVersion": "2026-09 Centro_20260813",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-534/latest.zip",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Syracuse, New York",
     "Utica, New York",
     "Clay, New York"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270228",
@@ -41,7 +41,7 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
@@ -51,9 +51,11 @@
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "e8b923e5e514e457",
+  "lastServiceWeek": "2fd7960901bfcab5",
   "feedObtainedAt": "20261102",
   "lastFeedStart": "20260907",
   "lastTimetableKey": "287bb37ae24d5ad7",
-  "timetableChangedAt": "20261102"
+  "timetableChangedAt": "20261102",
+  "lastRawArchiveKey": "20270228-9e708576bb3d114e",
+  "lastFeedContentKey": "399faed27db35dbd"
 }

@@ -14,33 +14,33 @@
   ],
   "feedUrl": "https://metrolinx.tmix.se/gtfs/gtfs-cornwall.zip",
   "lastFeedExpiry": "20261231",
-  "lastFeedVersion": "1/20261119 22:00:00/20261120 00:00:00",
+  "lastFeedVersion": "1/20261124 15:50:51/20261125 00:00:00",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-718/latest.zip",
-  "lastRefreshedAt": "2026-11-23",
-  "lastFeedCheckAt": "20261123",
+  "lastRefreshedAt": "2026-11-30",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261231",
   "feedQuality": {
     "status": "review",
-    "score": 92,
+    "score": 80,
     "reasons": [
-      "5 route shapes needed adjustment before display."
+      "2 minor schedule issues found while reading the feed."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
-      "shapeAnomalies": 5,
+      "validationWarnings": 2,
+      "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 27,
       "feedExpiry": "20261231",
       "routeCount": 12,
-      "problemShapes": 5,
-      "problemShapeRoutes": 1,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -50,11 +50,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://metrolinx.tmix.se/gtfs/gtfs-cornwall.zip",
   "lastPeekedExpiry": "20261231",
-  "lastServiceWeek": "4bab61f5be684f94",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261119",
-  "lastRawArchiveKey": "20261231-12ea865f1741edd6",
-  "lastFeedContentKey": "53f0e48140f83a34",
-  "lastTimetableKey": "5621bf23c3605eda",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "df69a7eea7fd7f02",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastRawArchiveKey": "20261231-c2568f0add1f20ce",
+  "lastFeedContentKey": "ed6183f8c06e7cb3",
+  "lastTimetableKey": "79f5541509bf6c91",
+  "timetableChangedAt": "20261130"
 }

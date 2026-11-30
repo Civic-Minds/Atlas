@@ -15,10 +15,10 @@
   "feedUrl": "https://passio3.com/watertown/passioTransit/gtfs/google_transit.zip",
   "lastFeedExpiry": "20271231",
   "lastFeedVersion": "20260917",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "websiteUrl": "http://passiotech.com/",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2881/latest.zip",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -45,17 +45,17 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "aa270f40f9da1d05",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261122",
-  "lastRawArchiveKey": "20261223-16d9a1e95874e0dc",
-  "lastFeedContentKey": "66080939369c84a2",
-  "lastTimetableKey": "329dd01075944022",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "5a3250cc54cf7905",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261129",
+  "lastRawArchiveKey": "20261230-1620b9275dc902f3",
+  "lastFeedContentKey": "a20411afd570242f",
+  "lastTimetableKey": "5adbc91b7929a0ae",
+  "timetableChangedAt": "20261130"
 }

@@ -18,7 +18,7 @@
   "feedUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
   "lastFeedExpiry": "20270319",
   "lastFeedVersion": null,
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Sainte-Foy, Quebec",
     "Les Rivières, Quebec",
@@ -28,20 +28,21 @@
     "La Cité-Limoilou, Quebec",
     "Québec, Quebec"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20270518",
+  "expiredFeedCheckExpiry": "20270525",
   "timezone": "America/Montreal",
   "feedQuality": {
     "status": "review",
-    "score": 99,
+    "score": 89,
     "reasons": [
+      "1 minor schedule issue found while reading the feed.",
       "2 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
       "featureCount": 482,
@@ -52,7 +53,7 @@
       "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -60,12 +61,12 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
-  "lastPeekedExpiry": "20270518",
-  "lastServiceWeek": "86952f5b7f9fe5fd",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261121",
-  "lastRawArchiveKey": "20270518-8e78a2f148e16eff",
-  "lastFeedContentKey": "528148df80e635c5",
+  "lastPeekedExpiry": "20270525",
+  "lastServiceWeek": "c0e36c0ffb245a4f",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261128",
+  "lastRawArchiveKey": "20270525-80ad28f1d9ad20ee",
+  "lastFeedContentKey": "ffcb54c08fa3b080",
   "dataLicense": {
     "url": "https://www.rtcquebec.ca/donnees-ouvertes",
     "attribution": "required",
@@ -74,6 +75,6 @@
     "updatedLabel": "mises à jour le",
     "checkedOn": "2026-11-26"
   },
-  "lastTimetableKey": "87a73c24162a2977",
-  "timetableChangedAt": "20261123"
+  "lastTimetableKey": "3171f3473328b14e",
+  "timetableChangedAt": "20261130"
 }
