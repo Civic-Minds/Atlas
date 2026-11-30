@@ -99,6 +99,7 @@ Read first: [Decisions](product/DECISIONS.md) to check the behavior is not inten
 | [Issue filing](engineering/ISSUES.md) | Open when you file, triage or close a GitHub issue. |
 | [Branch and deployment workflow](engineering/BRANCH_WORKFLOW.md) | Open before you start a branch or worktree, before a version cut (What's new entry), or when a deployment looks stale. |
 | [Pipeline studies index](engineering/pipeline-studies/INDEX.md) | Open before you start an internal pipeline study. |
+| [CIV-1092 combining methods](engineering/pipeline-studies/civ-1092-combining/README.md) | Open when you need the counts behind the pick of one combined-frequency method. |
 | [CIV-845 evenness evidence](engineering/pipeline-studies/civ-845-evenness/README.md) | Open when you need the replay scripts and outputs behind the #1086 "Everything tried" log. |
 | [CIV-1959 technical appendix (draft)](engineering/pipeline-studies/civ-845-evenness/civ1959/github-appendix.md) | Open when you need the replay method and numbers behind the CIV-1959 "even enough" proposal. |
 | [CIV-1959 per-attempt comment drafts](engineering/pipeline-studies/civ-845-evenness/civ1959/github-comment-drafts.md) | Open when you need the per-attempt replay results drafted for the #1086 log. |

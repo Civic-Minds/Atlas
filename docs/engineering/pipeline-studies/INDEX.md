@@ -27,3 +27,6 @@ results, and implementation commit.
 - [CIV-845 stop-value evenness](civ-845-evenness/README.md):
   replay scripts, small outputs and the CIV-1957 22-agency dry run behind the
   GitHub #1086 "Everything tried" log.
+- [CIV-1092 combining methods](civ-1092-combining/README.md):
+  how often adding frequencies, the pooled reading and a rider's average wait disagree
+  on shared stretches, 10 agencies, with three named streets.
