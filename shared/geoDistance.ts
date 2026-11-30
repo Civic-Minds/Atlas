@@ -3,7 +3,7 @@
  * Points are always `{ lat, lon }` objects, so a caller can't swap latitude and longitude the way the old
  * positional and [lon, lat] / [lat, lon] tuple versions invited.
  */
-import { EARTH_RADIUS_M } from './rules/limits';
+import { EARTH_RADIUS_M } from './rules/limits.ts';
 
 export interface LatLon {
   lat: number;

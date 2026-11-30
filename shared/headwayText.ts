@@ -29,7 +29,7 @@
  * Nothing here changes a number except the one-decimal rounding, so the wording can change without the data changing.
  */
 
-import { MISSING_VALUE } from './missingValue';
+import { MISSING_VALUE } from './missingValue.ts';
 import { RANGE_MAX_RATIO } from './rules/frequency.js';
 
 const MISSING = MISSING_VALUE;

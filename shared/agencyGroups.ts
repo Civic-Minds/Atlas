@@ -6,7 +6,7 @@
  *
  * Imports only the parent list, so the map bundle, the pages and the MCP tools can all use it.
  */
-import { parentAgency, type ParentAgency } from './parentAgencyList';
+import { parentAgency, type ParentAgency } from './parentAgencyList.ts';
 
 export interface AgencyGroup<T> {
   /** The parent's slug for a parent, else the agency's own slug. */

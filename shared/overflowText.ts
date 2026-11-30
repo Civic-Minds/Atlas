@@ -5,7 +5,7 @@
  * "and 3 others" or "+3 more".
  */
 
-import { countText } from './numberText';
+import { countText } from './numberText.ts';
 
 /** The singular for exactly one, the plural otherwise (0 is plural): plural(1, 'route') is "route", plural(0, 'agency', 'agencies') is "agencies". */
 export function plural(count: number, singular: string, pluralForm: string = `${singular}s`): string {

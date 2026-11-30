@@ -3,12 +3,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { existsSync, statSync, createReadStream } from 'fs';
 import { resolve } from 'path';
-import { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL } from './shared/config';
-import { historyYearCounts } from './shared/historyEligibility';
-import { STUDIO_COVERAGE_DEV_URL, STUDIO_MANIFEST_DEV_URL, studioAgenciesFromFiles } from './shared/studioAgencies';
-import { studioFiles } from './local-api/studioFiles';
-import { featuresForEnv, pickSwitches, type FlagsFile } from './scripts/featureFlags';
-import { writeAgencyIndexAndCatalogs } from './scripts/agencyIndexGeneration';
+import { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL } from './shared/config.ts';
+import { historyYearCounts } from './shared/historyEligibility.ts';
+import { STUDIO_COVERAGE_DEV_URL, STUDIO_MANIFEST_DEV_URL, studioAgenciesFromFiles } from './shared/studioAgencies.ts';
+import { studioFiles } from './local-api/studioFiles.ts';
+import { featuresForEnv, pickSwitches, type FlagsFile } from './scripts/featureFlags.ts';
+import { writeAgencyIndexAndCatalogs } from './scripts/agencyIndexGeneration.ts';
 
 /**
  * CIV-2975: public/data/index.json and the catalogs aren't committed. The dev server (every `dev:*` script) writes them
@@ -225,7 +225,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
         // daily mcp-live job writes to the private bucket. CIV-2914: from the cloud, never tmp/ on this Mac.
         if (path === STUDIO_COVERAGE_DEV_URL) {
           const names = await files.list();
-          const { readMcpCoverage } = await import('./local-api/mcp-coverage');
+          const { readMcpCoverage } = await import('./local-api/mcp-coverage.ts');
           const coverage = await readMcpCoverage();
           // Distinct History years for every archived agency, from the published history-config.json (the file the MCP reads).
           let historyYears: Record<string, number> = {};

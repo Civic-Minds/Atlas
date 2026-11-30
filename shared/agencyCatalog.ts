@@ -1,5 +1,5 @@
-import { isAgencyVisibleInBrowser, type BrowserAgencyVisibility } from './agencyVisibility';
-import { feedCreditFor, type FeedCreditKey } from './feedCredits';
+import { isAgencyVisibleInBrowser, type BrowserAgencyVisibility } from './agencyVisibility.ts';
+import { feedCreditFor, type FeedCreditKey } from './feedCredits.ts';
 import type { AtlasMode } from './config';
 import type { SupplementalFeedMeta } from './feedAvailability';
 import type { HiddenAgencyReason } from './hiddenAgencyNote';
