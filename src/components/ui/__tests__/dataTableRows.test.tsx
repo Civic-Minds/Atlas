@@ -48,3 +48,14 @@ describe('DataTable row detail (MCP page testers, Ryan 2026-11-22)', () => {
     expect(trs[2].textContent).toContain('B');
   });
 });
+
+describe('DataTable alignTop (CIV-3522)', () => {
+  it('puts every cell at the top of its row only when asked, so first lines line up', () => {
+    const { unmount } = render(<DataTable layout="page" alignTop rows={rows} rowKey={r => r.id} columns={columns} />);
+    expect(screen.getByRole('rowheader', { name: 'TTC' }).className).toContain('align-top');
+    expect(screen.getByRole('cell', { name: '210' }).className).toContain('align-top');
+    unmount();
+    render(<DataTable layout="page" rows={rows} rowKey={r => r.id} columns={columns} />);
+    expect(screen.getByRole('cell', { name: '210' }).className).not.toContain('align-top');
+  });
+});
