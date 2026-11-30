@@ -10,6 +10,7 @@
  * Public agencies only (public/data/catalog-public.json): a beta-only or unlaunched agency is never answered.
  */
 import { agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
+import { routeName as mapRouteName } from './routeName';
 import type { AtlasStore, IndexedAgency, McpAgency, McpFeature, McpStop, PeriodFigure, RankAgency, RankWait, RouteLabel, RouteSummary } from '../../shared/mcpStore';
 import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type PeriodKey } from '../../shared/config';
 import { DAY_TYPES, dayPlural, type DayType } from '../../shared/rules/days';
@@ -524,7 +525,7 @@ export async function routesByHours(agency: CatalogAgency, day: DayType, endsBef
     if (endsBefore != null && !(last != null && last < endsBefore)) continue;
     if (startsAfter != null && !(first != null && first > startsAfter)) continue;
     const span = r.span;
-    out.push({ route: r.name, name: r.longName, first: span?.first ?? null, last: span?.last ?? null });
+    out.push({ route: r.name, name: mapRouteName(agency, r.name, r.longName), first: span?.first ?? null, last: span?.last ?? null });
   }
   return out.sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name));
 }
@@ -1042,7 +1043,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   for (const period of PERIOD_KEYS) {
     const label = `${PERIOD_LABELS[period]} (${formatPeriodRange(period)})`;
     for (const sr of buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set(at.map(s => s.id)) }, routesByAgency: { [agency.slug]: routeIds }, layers, day, period })) {
-      const r = routes.get(sr.shortName) ?? routes.set(sr.shortName, { route: sr.shortName, name: sr.longName || null, destinations: new Map(), allDestinations: {} }).get(sr.shortName)!;
+      const r = routes.get(sr.shortName) ?? routes.set(sr.shortName, { route: sr.shortName, name: mapRouteName(agency, sr.shortName, sr.longName), destinations: new Map(), allDestinations: {} }).get(sr.shortName)!;
       if (sr.noNumber) { r.allDestinations[label] = sr.noNumber.text; continue; }
       const line = stopRouteLineHeadway(sr.branches, period);
       if (line != null) r.allDestinations[label] = headwayEvery(line);

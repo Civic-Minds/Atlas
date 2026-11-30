@@ -5,6 +5,7 @@
  * wait) come from shared/liveNow.ts. Served by the local MCP and the hosted Worker (workers/atlas-mcp).
  */
 import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { routeName } from './routeName';
 import { clockTime } from '../../shared/timeText';
 import { serviceDayOf } from './nowClock';
 import { periodKeyForHour } from '../../shared/rules/periods';
@@ -207,7 +208,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     if (!directions.length) return { agency: a.name, route: s.name, live: null, note: `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.` };
     const routeIds = [...new Set(rows.map(x => String(x.routeId)))];
     // A route Atlas Live doesn't record has no readings at all, which is not the same as a recorded route with no vehicles on it.
-    if (!routeIsRecorded(a.slug, routeIds)) return { agency: a.name, route: s.longName ? `${s.name} ${s.longName}` : s.name, live: null, note: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).` };
+    if (!routeIsRecorded(a.slug, routeIds)) return { agency: a.name, route: routeName(a, s.name, s.longName), live: null, note: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).` };
     const snapshots = await source.snapshots(a.slug, now - NOW_WINDOW_MIN * 60, now);
     const r = routeNow({ snapshots, routeIds, directions, nowSec: now, cutoffs });
     // CIV-3173: the Live map card's own reading, from the same recordings, where Live has the route's analysis.
@@ -264,7 +265,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       };
     });
     const asOf = r.asOf != null ?`${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(r.asOf * 1000))}, ${clockTime(localClock(r.asOf, timeZone).minutes)}` : null;
-    const base = { agency: a.name, route: s.longName ? `${s.name} ${s.longName}` : s.name, source: NOW_SOURCE };
+    const base = { agency: a.name, route: routeName(a, s.name, s.longName), source: NOW_SOURCE };
     if (r.stale) {
       return { ...base, live: null, ...(asOf ? { latestReading: asOf } : {}), note: `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).` };
     }

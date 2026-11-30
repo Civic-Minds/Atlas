@@ -5,6 +5,7 @@
  * Overnight figures as route_frequency gives them.
  */
 import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency, NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { routeName } from './routeName';
 import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { nightRuleText } from '../../src/content/researchRules';
@@ -27,7 +28,7 @@ export const nightHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const routes = list.filter(r => r.night != null && r.night <= every)
       .sort((x, y) => x.night! - y.night! || compareRouteNumber(x.name, y.name, x.longName, y.longName))
       .map(r => ({
-        route: r.name, name: r.longName, night: `${headwayOrBetter(r.night!)} from ${NIGHT_HOURS_LABEL}`,
+        route: r.name, name: routeName(a, r.name, r.longName), night: `${headwayOrBetter(r.night!)} from ${NIGHT_HOURS_LABEL}`,
         ...Object.fromEntries(LATE_PERIODS.map(k => [k, { hours: r.figures[k].hours, shown: r.figures[k].shown, waitMinutes: r.figures[k].waitMinutes }])),
       }));
     return {
