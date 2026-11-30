@@ -252,7 +252,7 @@ export type QualityFail = { kind: 'diversion' | 'swaps' | 'fewDepartures' | 'noS
 /** `routeKey`: liveRouteKey(agency, route), for the diversions list. */
 export function qualityFail(v3: LiveV3, routeKey: string): QualityFail | null {
   const diversion = activeDiversion(v3, routeKey);
-  if (diversion) return { kind: 'diversion', fact: `${diversion.what} until ${longDate(diversion.to)}, and the schedule Atlas compares with doesn't show the change` };
+  if (diversion) return { kind: 'diversion', fact: `${diversion.what} until ${longDate(diversion.to)}, and the schedule Atlas compares with doesn’t show the change` };
   // A file without these blocks cannot be judged here; the page says what is missing section by section.
   if (!v3.swaps || !v3.adherence?.timepoints?.all?.overall) return null;
   if (v3.swaps.rate > QUALITY_MAX_SWAP_RATE) return { kind: 'swaps', fact: `about ${percentText(v3.swaps.rate)} of its trips ran under a trip number that does not match the schedule` };
