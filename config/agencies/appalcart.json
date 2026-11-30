@@ -2,6 +2,8 @@
   "slug": "appalcart",
   "officialName": "AppalCART",
   "websiteUrl": "https://www.appalcart.com/",
+  "hiddenInProduction": true,
+  "internalNote": "CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). The newest public feed (tld-7056) ended 20220821 and draws only 7 route lines.",
   "dataLicense": {
     "url": "https://www.appalcart.com/",
     "attribution": "unread",
