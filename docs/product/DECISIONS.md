@@ -193,7 +193,7 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - Why: Ryan asked "can the MCP use info if we don't show it to end users", and picked 1 over keeping the MCP to what end users see.
   - Source: [decision log](#decision-log) (2026-11-26)
 - **The hosted MCP deploys with the site, at the same commit**
-  - What: the site's daily deploy run (`.github/workflows/vercel-daily-deploy.yml`, 10:05 UTC) and its deploy-now also deploy the hosted MCP Worker, at main's commit read right after the atlas Deploy Hook call (the commit Vercel builds), then check the live MCP answers with that commit and at least 500 agencies, and warn if the MCP's commit and the site's differ. A failed atlas hook deploys neither. No per-push MCP deploy.
+  - What: the site's daily deploy run (`.github/workflows/vercel-daily-deploy.yml`, started at 10:05 UTC by the `workers/daily-deploy-cron` Cloudflare cron, CIV-3277) and its deploy-now also deploy the hosted MCP Worker, at main's commit read right after the atlas Deploy Hook call (the commit Vercel builds), then check the live MCP answers with that commit and at least 500 agencies, and warn if the MCP's commit and the site's differ. A failed atlas hook deploys neither. No per-push MCP deploy.
   - Why: Ryan: "My biggest concern is the different versions of MCP becoming out of date". Once the site moved to one deploy a day (CIV-3248), deploying the MCP on every push put it ahead of the site, and automation merges skipped it (#1967).
   - Source: [decision log](#decision-log) (2026-11-28, CIV-3258; supersedes 2026-11-27, CIV-3111)
 - **Modes come from GTFS route_type**

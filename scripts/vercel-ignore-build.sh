@@ -36,7 +36,7 @@ fi
 # projects, atlas (transitatlas.fyi) and atlas-beta (beta/preview.transitatlas.fyi), build main only for the daily
 # deploy: .github/workflows/vercel-daily-deploy.yml calls each project's Deploy Hook each morning and on demand. A
 # Deploy Hook build runs this same step and can't be told apart from a push, so main builds here only when one of these holds, else it is skipped:
-#   - the daily window, DAILY_WINDOW_START_UTC for DAILY_WINDOW_HOURS (the workflow's cron sits inside it);
+#   - the daily window, DAILY_WINDOW_START_UTC for DAILY_WINDOW_HOURS (the daily-deploy-cron Worker's 10:05 UTC start sits inside it, CIV-3277);
 #   - that workflow has a run in progress (a manual "deploy now"; it stays running while Vercel starts the build);
 #   - the commit message contains [deploy] (an urgent fix pushed by hand).
 # A project this list doesn't know (or a build with no VERCEL_PROJECT_PRODUCTION_URL) builds as before. A build that

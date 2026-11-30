@@ -1,0 +1,11 @@
+{
+  // CIV-3277: starts the site's daily deploy at 10:05 UTC (5:05 AM Toronto in winter), in place of GitHub's late cron.
+  // Deploy: npx wrangler deploy -c workers/daily-deploy-cron/wrangler.jsonc; secret: GITHUB_DISPATCH_TOKEN (see src/index.ts).
+  "name": "atlas-daily-deploy-cron",
+  "account_id": "334f99db1478f9e95eaea65b3b9e1fdd",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["5 10 * * *"] },
+  "observability": { "enabled": true }
+}
