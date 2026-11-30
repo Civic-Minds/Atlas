@@ -39,7 +39,7 @@ import { useTimeLossData } from './useTimeLossReports';
 import FallsBehindWidget from './FallsBehindWidget';
 import { CardHelpNotice } from '../../../../components/Interval/cardUi';
 import type { LiveDashboardResponse } from '../../../../../shared/liveDashboard';
-import type { MapPick } from '../../../../components/MapApp';
+import type { MapPick } from '../../../../context/PageMapOverlay';
 
 /**
  * Live's page logic (CIV-1828) for Studio's Live page on the main map's frame; the old Live tool page that shared it

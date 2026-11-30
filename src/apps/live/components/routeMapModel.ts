@@ -20,8 +20,6 @@ export type MapMeasure = 'late' | 'runTime' | 'extraWait' | 'bunching' | 'delayS
 export const MEASURES: ReadonlyArray<readonly [MapMeasure, string]> = [['late', LATE_LABEL], ['runTime', TRIP_TIME_LABEL], ['extraWait', EXTRA_WAIT_LABEL], ['bunching', BUNCHING_LABEL]];
 /** "Delays start" is the CIV-942 heatmap: its own toggle on the map, not in the switch (the top bar has no room for a fifth pill). Its name is DELAY_STARTS_LABEL (CIV-1602). */
 export { DELAY_STARTS_LABEL };
-/** The Live tool's measure switch: the four measures, then Delays start. */
-export const MAP_MEASURES: ReadonlyArray<readonly [MapMeasure, string]> = [...MEASURES, ['delayStarts', DELAY_STARTS_LABEL]];
 /**
  * CIV-1828: Studio's Live page leads with the stop-to-stop timetable measure (where vehicles fall behind the schedule).
  * CIV-2924 (Ryan, 2026-11-27, "1"): it is Studio's one "Lateness" entry, so the delay-starts heatmap leaves Studio's menu.
