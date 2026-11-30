@@ -65,6 +65,8 @@ jobs:
       R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
       R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
       R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      # A period whose zip isn't in the archive is fetched from the Mobility Database (LA Metro, Nashville; CIV-1862).
+      MDB_REFRESH_TOKEN: ${{ secrets.MDB_REFRESH_TOKEN }}
       # A dry run runs the code of any ref, so it only ever sees the read-only keys.
       R2_ACCESS_KEY_ID: ${{ inputs.mode == 'write' && secrets.R2_ACCESS_KEY_ID || secrets.R2_RO_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ inputs.mode == 'write' && secrets.R2_SECRET_ACCESS_KEY || secrets.R2_RO_SECRET_ACCESS_KEY }}
