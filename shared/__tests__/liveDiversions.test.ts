@@ -1,0 +1,63 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { LIVE_DIVERSIONS, activeDiversion, gapsOnlyV3, heldRouteLine, qualityFail, type LiveV3 } from '../liveDashboard';
+
+// CIV-3470: a service change the timetable doesn't show (509's streetcars replaced by buses east of Spadina) holds a
+// route's delays while its report covers those days. The dated list lives in one place: LIVE_DIVERSIONS.
+
+const [KEY, DIV] = Object.entries(LIVE_DIVERSIONS)[0];
+const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+const dayAfter = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const shown = (dates: string[]) => ({
+  schema: 3, window: { days: dates.length, dates, requestedDays: dates.length },
+  swaps: { rate: 0.002, reassigned: 2, dropped: 4 }, leftOut: { kept: 65, noTimetableTrip: 35, excluded: 0, excludedLabel: null },
+  adherence: { timepoints: { all: { overall: { n: 3298 } } } }, stops: [{ stopId: 's' }], buildup: [], bands: {}, bunching: [{ directionId: 0, bands: {} }],
+}) as unknown as LiveV3;
+
+describe('a route the timetable no longer describes (CIV-3470)', () => {
+  it('holds the route while any day of its report falls in the diversion, and only then', () => {
+    expect(activeDiversion(shown([dayBefore(DIV.from), DIV.from]), KEY)).toBe(DIV);
+    expect(activeDiversion(shown([DIV.to, dayAfter(DIV.to)]), KEY)).toBe(DIV);
+    expect(activeDiversion(shown([dayBefore(DIV.from)]), KEY)).toBeNull();
+    expect(activeDiversion(shown([dayAfter(DIV.to)]), KEY)).toBeNull();
+    expect(activeDiversion(shown([DIV.from]), 'ttc::501')).toBeNull();
+  });
+
+  it('hides its delays, keeps its gaps and says why in the held line', () => {
+    const v3 = shown([DIV.from]);
+    expect(qualityFail(v3, KEY)?.kind).toBe('diversion');
+    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^Its delays are hidden because ${DIV.what} until `));
+    const g = gapsOnlyV3(v3, KEY);
+    expect([g.stops, g.adherence.timepoints.all.overall.n]).toEqual([[], 0]);
+    expect(g.bunching).toHaveLength(1);
+  });
+
+  it('each entry is a real date range on a route key', () => {
+    for (const [key, d] of Object.entries(LIVE_DIVERSIONS)) {
+      expect(key).toMatch(/^[a-z0-9-]+::[A-Za-z0-9]+$/);
+      expect(d.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(d.to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(d.from <= d.to).toBe(true);
+    }
+  });
+});
+
+// Guard: the dates and wording of a diversion are typed once, in LIVE_DIVERSIONS. No other source file repeats them.
+describe('diversions guard (CIV-3470)', () => {
+  const root = join(__dirname, '../..');
+  const walk = (dir: string): string[] => readdirSync(dir).flatMap(n => {
+    const p = join(dir, n);
+    if (n === 'node_modules' || n === '__tests__' || n.startsWith('.')) return [];
+    return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : [];
+  });
+  it('no source outside shared/liveDashboard.ts types a diversion\'s wording or its date range', () => {
+    const files = ['shared', 'src', 'scripts', 'local-api', 'api', 'workers'].flatMap(d => walk(join(root, d)))
+      .filter(f => relative(root, f) !== join('shared', 'liveDashboard.ts'));
+    const copies = files.filter(f => {
+      const src = readFileSync(f, 'utf8');
+      return Object.values(LIVE_DIVERSIONS).some(d => src.includes(d.what) || (src.includes(d.from) && src.includes(d.to)));
+    }).map(f => relative(root, f));
+    expect(copies).toEqual([]);
+  });
+});

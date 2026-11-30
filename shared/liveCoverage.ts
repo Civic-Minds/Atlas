@@ -89,8 +89,8 @@ export const LIVE_ARCHIVE_SLUGS: readonly string[] = [...new Set([...LIVE_ARCHIV
  * days and Live's own quality check holds nothing back. The same rule for every agency, so figures switch on (and off)
  * by themselves as recordings build up or lapse.
  */
-export function liveFiguresReady(v3: LiveV3 | undefined | null): boolean {
-  return !!v3?.weekly && v3.weekly.thisWeek.healthyDates.length >= LIVE_MIN_DAYS_TO_SHOW && !qualityHold(v3);
+export function liveFiguresReady(v3: LiveV3 | undefined | null, routeKey: string): boolean {
+  return !!v3?.weekly && v3.weekly.thisWeek.healthyDates.length >= LIVE_MIN_DAYS_TO_SHOW && !qualityHold(v3, routeKey);
 }
 
 /** What a good day is, in words, from the shared values. */

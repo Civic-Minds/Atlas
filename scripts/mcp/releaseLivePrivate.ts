@@ -27,7 +27,7 @@ import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnaly
 import { LIVE_V2_BUCKET, onRecorder, snapshotsPerDay } from '../../shared/liveArchiveDay';
 import { LIVE_V2_PREFIX } from '../../shared/liveSlots';
 import { liveReliabilityFile } from '../../shared/liveReliability';
-import type { LiveV3 } from '../../shared/liveDashboard';
+import { liveRouteKey, type LiveV3 } from '../../shared/liveDashboard';
 import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r2';
 import type { AgencySummary } from '../../shared/liveAgency';
 import { liveIndexPath, liveSplitPaths, slimRanking, type LiveIndex, type LiveManifest } from './liveData';
@@ -103,7 +103,7 @@ async function fromPublished(slug: string): Promise<Built> {
   for (const route of manifest.routes) {
     const r = await getText(PUBLIC, `atlas/live/${slug}/${route}.json`);
     const f = r ? JSON.parse(r) as { route: string; routeTitle: string; generatedAt: string; v3?: LiveV3 } : null;
-    if (f?.v3 && liveFiguresReady(f.v3)) { files.set(liveSplitPaths.route(slug, route), liveReliabilityFile(slug, f.route, f.routeTitle, f.generatedAt, f.v3)); routes.push(route); }
+    if (f?.v3 && liveFiguresReady(f.v3, liveRouteKey(slug, route))) { files.set(liveSplitPaths.route(slug, route), liveReliabilityFile(slug, f.route, f.routeTitle, f.generatedAt, f.v3)); routes.push(route); }
   }
   const agency = await getText(PUBLIC, `atlas/live/${slug}/agency.json`);
   const summary = agency ? (JSON.parse(agency) as { summary?: AgencySummary }).summary : undefined;
@@ -117,7 +117,7 @@ function fromArchive(slug: string): Built {
   const { outDir: out, shortOf, routes: analysed } = analyseArchivedAgency(slug, { work, days, run, lastError: () => lastStepError });
   const short = (id: string) => shortOf.get(id) ?? id;
   const ready = new Map<string, { generatedAt: string; v3: LiveV3 }>();
-  for (const [route, r] of analysed) if (r.v3 && liveFiguresReady(r.v3)) ready.set(route, { generatedAt: r.generatedAt ?? new Date().toISOString(), v3: r.v3 });
+  for (const [route, r] of analysed) if (r.v3 && liveFiguresReady(r.v3, liveRouteKey(slug, short(route)))) ready.set(route, { generatedAt: r.generatedAt ?? new Date().toISOString(), v3: r.v3 });
   const routes = [...ready.keys()].map(short);
   if (!routes.length) return { files, routes, manifest: null };
   // Titles and the ranking come from the agency summary live-segment-delay.ts rebuilds after each route.

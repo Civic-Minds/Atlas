@@ -5,7 +5,7 @@
  */
 import { hasLiveAnalysis } from './livePollingConfig.js';
 import type { DaytimePeriodKey } from './rules/periods.js';
-import { dateRange } from './dateText.js';
+import { dateRange, longDate } from './dateText.js';
 import { directionBranchFallback } from './headsignDisplay.js';
 import { minutesText as min } from './liveFormat.js';
 import { hourTime } from './timeText.js';
@@ -214,7 +214,26 @@ export interface UncertainStart { directionId: number; stops: number }
 export const LIVE_DASHBOARD_UNCERTAIN_START: Readonly<Record<string, readonly UncertainStart[]>> = { 'ttc::510': [{ directionId: 1, stops: 4 }] };
 
 export function dashboardHold(agency: string, route: string): string | null {
-  return LIVE_DASHBOARD_HOLD[`${agency}::${route}`] ?? null;
+  return LIVE_DASHBOARD_HOLD[liveRouteKey(agency, route)] ?? null;
+}
+
+/** The key the per-route lists here use: "ttc::509". */
+export const liveRouteKey = (agency: string, route: string): string => `${agency}::${route}`;
+
+/**
+ * CIV-3470: service changes the agency runs but its timetable doesn't show (a stretch served by buses, a diversion).
+ * Live would compare those vehicles with trips they no longer run, so while any day of a route's report falls between
+ * `from` and `to` (service dates, inclusive) its delays are hidden; gaps and bunching stay. The hold lifts by itself
+ * once the report's days have passed `to`. `what` finishes "Its delays are hidden because ...", before the end date.
+ */
+export interface LiveDiversion { from: string; to: string; what: string }
+export const LIVE_DIVERSIONS: Readonly<Record<string, LiveDiversion>> = {
+  'ttc::509': { from: '2026-11-23', to: '2026-12-19', what: 'buses are replacing its streetcars east of Spadina' },
+};
+/** The diversion overlapping this report's days, if any. */
+export function activeDiversion(v3: LiveV3, routeKey: string): LiveDiversion | null {
+  const d = LIVE_DIVERSIONS[routeKey];
+  return d && (v3.window?.dates ?? []).some(day => day >= d.from && day <= d.to) ? d : null;
 }
 
 /**
@@ -228,8 +247,11 @@ export const QUALITY_MAX_SWAP_RATE = 0.1;
 export const QUALITY_MIN_TIMEPOINT_DEPARTURES = 300;
 export const QUALITY_MAX_UNLISTED_SHARE = 0.5;
 /** Which quality check a route fails (CIV-2000), with the fact behind it: the one sentence qualityHold and Studio's line share. */
-export type QualityFail = { kind: 'swaps' | 'fewDepartures' | 'noStopTimes' | 'unlisted'; fact: string };
-export function qualityFail(v3: LiveV3): QualityFail | null {
+export type QualityFail = { kind: 'diversion' | 'swaps' | 'fewDepartures' | 'noStopTimes' | 'unlisted'; fact: string };
+/** `routeKey`: liveRouteKey(agency, route), for the diversions list. */
+export function qualityFail(v3: LiveV3, routeKey: string): QualityFail | null {
+  const diversion = activeDiversion(v3, routeKey);
+  if (diversion) return { kind: 'diversion', fact: `${diversion.what} until ${longDate(diversion.to)}, and the schedule Atlas compares with doesn't show the change` };
   // A file without these blocks cannot be judged here; the page says what is missing section by section.
   if (!v3.swaps || !v3.adherence?.timepoints?.all?.overall) return null;
   if (v3.swaps.rate > QUALITY_MAX_SWAP_RATE) return { kind: 'swaps', fact: `about ${percentText(v3.swaps.rate)} of its trips ran under a trip number that does not match the schedule` };
@@ -241,11 +263,12 @@ export function qualityFail(v3: LiveV3): QualityFail | null {
   if (lo && seen > 0 && lo.noTimetableTrip / seen > QUALITY_MAX_UNLISTED_SHARE) return { kind: 'unlisted', fact: `${percentText(lo.noTimetableTrip / seen)} of its vehicles ran under trip numbers that are not on the schedule` };
   return null;
 }
-export function qualityHold(v3: LiveV3): string | null {
-  const f = qualityFail(v3);
+export function qualityHold(v3: LiveV3, routeKey: string): string | null {
+  const f = qualityFail(v3, routeKey);
   if (!f) return null;
   const fact = f.fact.charAt(0).toUpperCase() + f.fact.slice(1);
   switch (f.kind) {
+    case 'diversion': return `${fact}. Its delays cannot be measured against the schedule.`;
     case 'swaps': return `${fact}. Its delays cannot be trusted yet.`;
     case 'noStopTimes': return `${fact}. How late it runs cannot be measured.`;
     case 'fewDepartures': return `${fact}, too few to say how late it runs.`;
@@ -257,11 +280,11 @@ export function qualityHold(v3: LiveV3): string | null {
  * the stop's scheduled trip numbers: a swapped trip number still counts, and a thin week only means fewer gaps. A route
  * with no stop times has no scheduled gaps, and one run mostly under unlisted trip numbers would leave most vehicles out.
  */
-export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'swaps' || f.kind === 'fewDepartures';
+export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'diversion' || f.kind === 'swaps' || f.kind === 'fewDepartures';
 
 /** Studio's one line on a held route (CIV-2000): what is shown and why. PENDING RYAN'S OK. */
-export function heldRouteLine(v3: LiveV3): string | null {
-  const f = qualityFail(v3);
+export function heldRouteLine(v3: LiveV3, routeKey: string): string | null {
+  const f = qualityFail(v3, routeKey);
   if (!f) return null;
   return gapsTrusted(f) ? `Its delays are hidden because ${f.fact}.` : `No figures: ${f.fact}.`;
 }
@@ -286,8 +309,8 @@ export const GAP_MEASURES: ReadonlySet<string> = new Set(['extraWait', 'bunching
  * whatever trip number it carries, so they stay; every delay figure (lateness, run time, build-up, late stops) and
  * service delivered (which counts trip numbers) is emptied at build time, so no published file carries them.
  */
-export function gapsOnlyV3(v3: LiveV3): LiveV3 {
-  const f = qualityFail(v3);
+export function gapsOnlyV3(v3: LiveV3, routeKey: string): LiveV3 {
+  const f = qualityFail(v3, routeKey);
   const g = gapsOnlyFigures(v3);
   if (!f || gapsTrusted(f)) return g;
   // Gaps can't be trusted either: no figures at all, only the route's shape for the map.
