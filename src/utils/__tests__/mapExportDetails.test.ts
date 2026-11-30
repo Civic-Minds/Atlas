@@ -23,7 +23,7 @@ const AGENCIES: Agency[] = [
   agency('brampton', 'Brampton Transit', { region: 'Ontario', cities: ['Brampton, Ontario'] }),
   agency('stm', 'STM (Montréal)', { region: 'Quebec', cities: ['Saint-Laurent, Quebec'] }),
   agency('mbta', 'Massachusetts Bay Transportation Authority', { region: 'Massachusetts', cities: ['Dorchester, Massachusetts'] }),
-  agency('go', 'GO Transit', { region: 'Ontario', displayArea: 'Greater Toronto & Hamilton Area', cities: ['Mississauga, Ontario'] }),
+  agency('go', 'GO Transit', { region: 'Ontario', displayArea: 'Greater Toronto and Hamilton Area', cities: ['Mississauga, Ontario'] }),
 ];
 
 function samples(counts: Record<string, number>, color = '#22863a'): RenderedRouteSample[] {
