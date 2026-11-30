@@ -473,6 +473,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-30 — The footer tagline reads "From schedule to street." (CIV-3521)
+Ryan, 2026-11-30: "Should we change "Transit service, from schedule to street." to just From schedule to street", then picked "1" (change it).
+- The footer line under the Atlas logo reads "From schedule to street." It was "Transit service, from schedule to street." (came in with cb88094, no earlier decision). The footer is its only place: no meta, OG or other copy carries it.
+
 ### 2026-11-30 — A route list reads "Irregular" where the map grades the route grey because one direction is too thin for a number (CIV-2954)
 Ryan, 2026-11-30 (via the Questions chat), looking at a route list reading "every 30" beside a grey map line: "why does it say every 30 if it's not every 30"; picked "1" (the list follows the map's rule: where a direction is too thin for a number, the list reads Irregular).
 - The rule: where the map grades a route past its last tier (grey, the filter's number) and the card reads one plain number in a faster tier (the number of the directions that have one), the list reads "Irregular" (the one no-number word, IRREGULAR_PERIOD_SHORT_LABEL) instead of that number. Unchanged: a list that is also past the last tier, a range, words naming a time or gap, a period edge (late start or early end) and "all day". Extends 2026-11-28 CIV-3210.

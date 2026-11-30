@@ -74,7 +74,7 @@ export default function SiteFooter() {
         <div className="col-span-3 sm:col-span-1">
           <AtlasLogo href={ABOUT_HOME_PATH} ariaLabel={ATLAS_BYLINE} showMark={false} size="page" />
           {/* Wraps below 1024px so the link columns fit beside it from 640px up. */}
-          <p className="mt-2 lg:whitespace-nowrap">Transit service, from schedule to street.</p>
+          <p className="mt-2 lg:whitespace-nowrap">From schedule to street.</p>
         </div>
         <nav className={`col-span-3 ${SPAN_COLS[columns]} mb-2 grid grid-cols-subgrid gap-y-5`} aria-label={FOOTER_LINKS_LABEL}>
           {groups.map(group => (
