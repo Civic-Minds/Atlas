@@ -27,7 +27,8 @@ describe('route row range badge', () => {
   });
   it('a route list row keeps a long value in its column on two right-aligned lines, the dot by the first (CIV-1300, OC Transpo 6 midday)', () => {
     const { container } = render(<RouteDirectionRow label="6 Greenboro ↔ Rockcliffe" routeName={{ shortName: '6', name: 'Greenboro ↔ Rockcliffe' }} headway={15} colorHeadway={32} headwayLabel="every 15 min, with one 32 min gap" />);
-    const lines = [...container.querySelectorAll('span.flex-col.items-end > span')].map(el => el.textContent);
+    // #2029: each line keeps its last short word with a no-break space; the words read the same.
+    const lines = [...container.querySelectorAll('span.flex-col.items-end > span')].map(el => el.textContent?.replace(/\u00a0/g, ' '));
     expect(lines).toEqual(['every 15 min,', 'with one 32 min gap']);
     expect(container.querySelector('div.flex.flex-wrap')).toBeNull();
   });

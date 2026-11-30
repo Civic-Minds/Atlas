@@ -42,3 +42,13 @@ describe('part-period badges', () => {
     expect(container.querySelector('.flex-wrap')).toBeNull();
   });
 });
+
+// #2029 (CIV-3527): a route list's two-line value wraps inside its column instead of running over the route's name.
+describe('stacked list values', () => {
+  it('lets each line wrap between words, and keeps "10:09 AM," together', () => {
+    const { container } = render(<HeadwayBadge headway={8} label="every 8 min until 10:09 AM, then every 10 min" stacked />);
+    expect(container.textContent).toBe('every 8 min until 10:09 AM, then every 10 min');
+    expect(container.querySelector('.whitespace-nowrap')).toBeNull();
+    expect(container.firstElementChild?.className).toContain('min-w-0');
+  });
+});

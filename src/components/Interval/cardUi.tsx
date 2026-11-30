@@ -1,4 +1,5 @@
 import React from 'react';
+import { keepLastWord } from '../../utils/keepLastWord';
 import { createPortal } from 'react-dom';
 import { Flag } from 'lucide-react';
 import { LiveIcon } from '../../apps/live/components/LiveIcon';
@@ -594,11 +595,14 @@ function TwoPartBadge({ dot, text, className }: { dot: React.ReactNode; text: st
 function StackedBadge({ dot, text }: { dot: React.ReactNode; text: string }) {
   const [first, second] = twoPartSplit(text) ?? [text, ''];
   return (
-    <span className="inline-flex flex-col items-end min-w-0">
-      <span className="inline-flex items-center gap-1 whitespace-nowrap">{dot}{first}</span>
+    <span className="inline-flex flex-col items-end min-w-0 text-right">
+      {/* #2029 (CIV-3527): where the column is narrower than a line ("every 8 min until 10:09 AM,"), the line wraps at a
+          space inside the column instead of running left over the route's name, never leaving "AM," alone (keepLastWord).
+          A line that fits stays on one line. */}
+      <span className="inline-flex items-center gap-1">{dot}<span>{keepLastWord(first)}</span></span>
       {/* Read as one phrase ("every 9 min from 7:17 AM"); the space takes no room between the lines. */}
       {' '}
-      <span className="whitespace-nowrap">{second}</span>
+      <span>{keepLastWord(second)}</span>
     </span>
   );
 }

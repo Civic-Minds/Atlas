@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A long frequency in a route list no longer runs over the route's name**: "every 8 min until 10:09 AM, then every 10 min" on the 503 at Union overlapped "Kingston Rd"; it now wraps inside its column
 - **The stop card no longer shows "Nearby routes" on the public site**: it stays on the local build only until it is reviewed again
 - **Route lists say "Irregular" where the map shows the route grey, instead of one direction's number**: a route whose other direction was too thin for a number read "every 30" in the list while the map called it infrequent
 - **Atlas Studio names routes as the map does in every answer, "Viva Blue" not "blue"**: its answers used the feed's own code and capitals
