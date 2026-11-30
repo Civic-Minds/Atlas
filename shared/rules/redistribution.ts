@@ -41,6 +41,18 @@ export const NO_REDISTRIBUTION: readonly RedistributionExclusion[] = [
   // Metro Bus's prior express written permission, "mirror" any material on any other server"; its content is for personal use only.
   // The TriMet ruling (2026-11-22) applies: on the map and in History, out of the MCP until it gives written permission.
   { slug: 'stcloud', reason: 'Metro Bus’s data terms don’t allow sharing its data with other tools without its consent, so it’s left out until the agency gives written permission.' },
+  // CIV-3500 (CIV-2957, Strategy 2026-11-30): "Does not fit" in the licence table (CIV-3014). The CIV-2124 rule applies:
+  // on the map and in History, out of the MCP until written permission. The six 511NY feeds come under NYSDOT's 511NY
+  // developer agreement, which needs an approved request; Broward, Sun Tran and Flint Hills need the agency's agreement.
+  { slug: 'part', reason: 'PART’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'tor', reason: 'Transport of Rockland’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'dutchess', reason: 'Dutchess County Public Transit’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'hudsonlink', reason: 'Hudson Link’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'jfk-airtrain', reason: 'JFK AirTrain’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'chemung-county', reason: 'Chemung County C-TRAN’s data comes through 511NY, whose terms don’t allow sharing it with other tools without NYSDOT’s approval, so it’s left out until written permission is given.' },
+  { slug: 'broward-transit', reason: 'Broward County Transit’s data terms don’t allow sharing its data with other tools without its consent, so it’s left out until the agency gives written permission.' },
+  { slug: 'sun-tran', reason: 'Sun Tran’s data terms don’t allow sharing its data with other tools without its consent, so it’s left out until the agency gives written permission.' },
+  { slug: 'flint-hills', reason: 'Flint Hills ATA’s data terms don’t allow sharing its data with other tools without its consent, so it’s left out until the agency gives written permission.' },
 ];
 
 /** The exclusion for an agency, or undefined when Atlas may serve its data to other tools. */
