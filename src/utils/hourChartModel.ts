@@ -9,6 +9,7 @@ import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunk
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
 import { combinedWait } from '../../shared/combinedService';
+import type { PeriodEdge } from '../../shared/periodEdge';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -129,7 +130,13 @@ function maxGapByHour(directions: ShapeProperties[], hours: readonly number[]): 
 }
 
 /** A direction's "Shared stretch" value in a period, as the route card's row reads it (sharedStretchByPeriod); null where the card has none. */
-export type SharedStretchIn = (dirId: number, period: PeriodKey) => number | null;
+export interface SharedStretchReading {
+  /** The line's number (a part-period line's full-window wait). */
+  headway: number;
+  /** The late start or early end the card words with it ("every 30 min until 12:11 AM"). */
+  edge?: PeriodEdge;
+}
+export type SharedStretchIn = (dirId: number, period: PeriodKey) => SharedStretchReading | null;
 
 /** The direction groups the hour chart reads: the card's rows (realTier) and its limited patterns (span). */
 export interface HourChartGroup {

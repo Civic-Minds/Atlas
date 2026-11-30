@@ -9,6 +9,7 @@ import { SHARED_STRETCH_RATIO, stretchRowsFromMeta, trunkBeatsBranches } from '.
 import { hourHasService } from './periodActiveRanges';
 import { rowIrregularInPeriod } from './effectiveHeadway';
 import { combinedWait } from '../../shared/combinedService';
+import type { SharedStretchReading } from './hourChartModel';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
 export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
@@ -244,13 +245,23 @@ export function trunkSparklineByHour(
   branches: ShapeProperties[],
   hours: readonly number[],
   /** CIV-3515: the card's own Shared stretch value for a period; where it has none, the branches' waits added up (groupTrunkHeadway). */
-  sharedIn?: (period: PeriodKey) => number | null,
+  sharedIn?: (period: PeriodKey) => SharedStretchReading | null,
 ): Record<number, number | null> {
   const hourly = branches.some(b => b.headwayByHour || b.departuresByHour || b.maxGapByHour);
   const out: Record<number, number | null> = {};
   for (const h of hours) {
     const pk = periodKeyForHour(h);
-    const trunk = pk && (!hourly || branches.some(b => hourHasService(b, h))) ? sharedIn?.(pk) ?? groupTrunkHeadway(branches, pk) : null;
+    const inService = pk && (!hourly || branches.some(b => hourHasService(b, h)));
+    const shared = inService ? sharedIn?.(pk) : null;
+    // CIV-3515: the card's own line. Its edge ("every 30 min until 12:11 AM") sets which hours it speaks for: an hour that starts
+    // after the line ends has the line's "then" wait or no bar, one that ends before it starts has its "before" wait or none.
+    const hourStart = (h < 6 ? h + 24 : h) * 60;
+    const edge = shared?.edge;
+    const trunk = !inService ? null
+      : !shared ? groupTrunkHeadway(branches, pk!)
+        : edge?.until != null && hourStart >= edge.until ? edge.then ?? null
+          : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null
+            : edge?.every ?? shared.headway;
     out[h] = trunk == null ? null : thinHourHeadway(branches, h, trunk) ?? trunk;
   }
   return out;

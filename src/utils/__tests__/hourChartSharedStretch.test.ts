@@ -9,14 +9,14 @@ import { groupTrunkHeadway } from '../routeCardTrunk';
 // CIV-3515 (OC Transpo 40 southbound, weekday): the hour chart read the branches' waits added up (two every 30 = every 15, 4 an
 // hour) beside the card's "Shared stretch every 30" (2 an hour). The chart reads the card's own number for each hour's period.
 const meta = {
-  main: { stops: 20, refStop: 's', trips: 40, period: { amPeak: 10, midday: 15, pmPeak: 30, evening: 30 }, noRegular: [] },
+  main: { stops: 20, refStop: 's', trips: 40, period: { amPeak: 10, midday: 15, pmPeak: 30, evening: 30, late: 109 }, noRegular: [], edge: { late: { until: 1451, every: 30 } } },
   tails: [],
 };
 // The trunk's own reading per period (CIV-1959 pieceReadings), which the card's Shared stretch line shows: the OC 40 evening trunk is every 30.
 const pieceReadings = {
   pieces: [
-    { kind: 'trunk', index: 0, stopCount: 4, refStop: 'm', periods: { amPeak: { t: 'reading', v: 10 }, midday: { t: 'reading', v: 15 }, pmPeak: { t: 'reading', v: 30 }, evening: { t: 'reading', v: 30 } } },
-    { kind: 'branch', index: 0, stopCount: 2, refStop: 'd', periods: { amPeak: { t: 'reading', v: 20 }, midday: { t: 'reading', v: 30 }, pmPeak: { t: 'reading', v: 30 }, evening: { t: 'reading', v: 30 } } },
+    { kind: 'trunk', index: 0, stopCount: 4, refStop: 'm', periods: { amPeak: { t: 'reading', v: 10 }, midday: { t: 'reading', v: 15 }, pmPeak: { t: 'reading', v: 30 }, evening: { t: 'reading', v: 30 }, late: { t: 'tail', v: 109, until: 1451, every: 30 } } },
+    { kind: 'branch', index: 0, stopCount: 2, refStop: 'd', periods: { amPeak: { t: 'reading', v: 20 }, midday: { t: 'reading', v: 30 }, pmPeak: { t: 'reading', v: 30 }, evening: { t: 'reading', v: 30 }, late: { t: 'tail', v: 94, until: 1466, every: 30 } } },
   ],
 };
 const branch = (headsign: string, stretchRole: 'main' | 'tail', byPeriod: Partial<Record<string, number>>): ShapeProperties => ({
@@ -25,8 +25,8 @@ const branch = (headsign: string, stretchRole: 'main' | 'tail', byPeriod: Partia
   stopOrder: stretchRole === 'main' ? ['a', 'm', 'b', 'c'] : ['a', 'm', 'b', 'd'],
 } as ShapeProperties);
 const directions = [
-  branch('Elmvale', 'main', { amPeak: 20, midday: 30, pmPeak: 30, evening: 30 }),
-  branch('Greenboro', 'tail', { amPeak: 20, midday: 30, pmPeak: 30, evening: 30 }),
+  branch('Elmvale', 'main', { amPeak: 20, midday: 30, pmPeak: 30, evening: 30, late: 30 }),
+  branch('Greenboro', 'tail', { amPeak: 20, midday: 30, pmPeak: 30, evening: 30, late: 30 }),
 ];
 
 const periods = TIME_PERIODS.map(p => p.key as TimePeriod);
@@ -40,10 +40,12 @@ const cardShared = (p: TimePeriod) => {
     ...route, directionGroups: groupsFor(p), period: p, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false,
   }).groups.find(g => g.dirId === 1);
   if (!group) return null;
-  if (group.shared) return group.shared.headway;
+  if (group.shared) return group.shared.edgeEvery ?? group.shared.headway;
   const main = group.rows.find(r => r.feature.stretchRole === 'main')?.display(null).value;
   return main && !main.isLimited ? main.trunkHeadway ?? main.headway ?? null : null;
 };
+
+const lateGroup = () => groupsFor('late').find(g => g.dirId === 1)!;
 
 describe('hour chart vs the card\'s Shared stretch (CIV-3515)', () => {
   it('OC 40 southbound at 7 PM: the chart reads every 30 (2 an hour), not the branches added up (every 15)', () => {
@@ -68,6 +70,16 @@ describe('hour chart vs the card\'s Shared stretch (CIV-3515)', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+
+  it('a period with an edge (OC 40 late, "every 30 min until 12:11 AM"): the chart reads 30, and draws no bar once the line has ended', () => {
+    const shown = buildRouteCardModel({
+      ...route, directionGroups: groupsFor('late'), period: 'late', maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false,
+    }).groups.find(g => g.dirId === 1)!.shared;
+    expect(shown?.edgeText).toBe('every 30 min until 12:11 AM');
+    const series = directionHourSeries(lateGroup(), 'late', [23, 0, 1], sharedIn);
+    // 11 PM and the 12 AM hour (it starts before 12:11) read 30; 1 AM starts after the line ends.
+    expect(series).toEqual({ 23: 30, 0: 30, 1: null });
   });
 
   it('without the card\'s value the chart keeps adding the branches up (the fallback)', () => {

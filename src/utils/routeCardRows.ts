@@ -18,6 +18,8 @@ import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { headwayAbout, headwayAboutRange, headwayRangeShown } from './headwayText';
 import { LIMITED_SERVICE_LABEL, noNumberRowLabel, SHARED_STRETCH_LABEL } from '../content/noticeCopy';
 import { buildDirectionGroups, type RouteCardDirectionGroup } from './routeCardDirectionGroups';
+import { copyPeriodEdge } from '../../shared/periodEdge';
+import type { SharedStretchReading } from './hourChartModel';
 import { rowNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 
 /**
@@ -549,19 +551,24 @@ function directionBranchPieces(group: RouteCardDirectionGroup, period: TimePerio
 }
 
 /**
- * The one number a direction's "Shared stretch" row stands for in a period, or null where the card has none: the trunk
- * line's reading when the branch readings give one (CIV-1959), else the row's own value (CIV-82, CIV-937, CIV-1251).
- * The card's row and the hour chart's bars both read this (CIV-3515): the chart never adds the branches' waits up itself.
+ * What a direction's "Shared stretch" row stands for in a period, or null where the card has none: its number and, where the
+ * card words a late start or early end ("every 30 min until 12:11 AM"), that edge. The trunk line's reading when the branch
+ * readings give one (CIV-1959), else the row's own value (CIV-82, CIV-937, CIV-1251). The card's row and the hour chart's bars
+ * both read this (CIV-3515): the chart never adds the branches' waits up itself.
  */
-export function directionSharedStretchHeadway(
+export function directionSharedStretch(
   group: RouteCardDirectionGroup,
   period: TimePeriod,
   ctx: SharedStretchContext & { branchReadings?: boolean },
-): number | null {
+): SharedStretchReading | null {
   const parts = directionSharedStretchParts(group, period, ctx);
   const pieces = (ctx.branchReadings ?? BRANCH_READINGS_ENABLED) && ctx.stretchMode && !ctx.nightView ? directionBranchPieces(group, period).pieces : null;
-  if (pieces) return pieces.trunk.v;
-  return parts.hasCoreSummary ? parts.coreHeadway : null;
+  if (pieces) {
+    const t = pieces.trunk;
+    return { headway: t.v, ...(t.t === 'tail' ? { edge: copyPeriodEdge(t) } : {}) };
+  }
+  if (!parts.hasCoreSummary || parts.coreHeadway == null) return null;
+  return { headway: parts.coreHeadway, ...(parts.sharedEdge ? { edge: copyPeriodEdge(parts.sharedEdge) } : {}) };
 }
 
 /**
@@ -575,13 +582,13 @@ export function sharedStretchByPeriod(input: {
   nightView: boolean;
   groupsFor: (period: TimePeriod) => RouteCardDirectionGroup[];
   branchReadings?: boolean;
-}): (dirId: number, period: TimePeriod) => number | null {
+}): (dirId: number, period: TimePeriod) => SharedStretchReading | null {
   const stretchMode = hasStretchRoles(input.directions);
   const groups = new Map<TimePeriod, RouteCardDirectionGroup[]>();
   return (dirId, period) => {
     if (!groups.has(period)) groups.set(period, input.groupsFor(period));
     const group = groups.get(period)!.find(g => dirIdNum(g.dirId) === dirIdNum(dirId));
-    return group ? directionSharedStretchHeadway(group, period, { ...input, stretchMode }) : null;
+    return group ? directionSharedStretch(group, period, { ...input, stretchMode }) : null;
   };
 }
 
