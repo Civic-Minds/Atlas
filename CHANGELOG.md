@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx
 - **Studio's map draws and frames a route whose figures are held back**: it stayed zoomed out over the whole city with no route line
 - **The TTC 509 shows no weekly Live figures while buses replace its streetcars east of Spadina, with a line saying why**: the TTC's schedule doesn't show the change, so Live read the short-turning streetcars as about a third late
 - **Studio Fleet shows only the whole network; clicking a route no longer opens a one-route view**: that view's dated heading and unexplained "As scheduled" row weren't useful

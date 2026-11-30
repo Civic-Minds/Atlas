@@ -43,7 +43,7 @@ export function agencyCredit(a: Credited): AgencyCredit | null {
   // The licence asks for the data's last-updated date in its own words (STO): the day Atlas last took the feed.
   const updated = l.updatedLabel && a.lastRefreshedAt ? ` ${l.updatedLabel} ${a.lastRefreshedAt.slice(0, 10)}.` : '';
   return {
-    slug: a.slug, name: a.name, shortName: agencyNames(a.name).short, url: l.url, text: `${text}${updated}`,
+    slug: a.slug, name: a.name, shortName: l.creditName ?? agencyNames(a.name).short, url: l.url, text: `${text}${updated}`,
     label: names.list, licenceName: l.name ?? null, words: l.credit ? `${l.credit}${updated}` : null, feedLink, byLicence: true,
   };
 }
