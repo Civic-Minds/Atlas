@@ -10,7 +10,7 @@ import { devOnly, liveAgencyDataUrl, liveDataMissing, liveReportTitle } from '..
 import { liveRead } from '../../lib/liveCloudFetch';
 import { applySeoToDocument } from '../../lib/seoDom';
 import { SITE_URL } from '../../../shared/seo';
-import { liveDashboardPath, liveToolPath } from '../../hooks/useLiveDashboard';
+import { liveDashboardPath, studioLivePath } from '../../hooks/useLiveDashboard';
 import { routesByMode } from '../../../shared/agencyPages';
 import { RouteNameCell } from '../../pages/pageParts';
 import { agencyKpiTiles } from '../../utils/liveAgencyKpi';
@@ -212,7 +212,7 @@ export default function LiveAgencyPage() {
               {liveSubtitle({ thisWeek: dates, lastWeek: w?.comparable ? w.lastWeek.dates : null, middle: coverage, agency: agencyName })}
             </p>
           </div>
-          {FEATURES.liveReports && <ArrowLink href={liveToolPath(agency)} className="shrink-0 whitespace-nowrap">{VIEW_ON_LIVE_MAP}</ArrowLink>}
+          {FEATURES.studio && <ArrowLink href={studioLivePath(agency)} className="shrink-0 whitespace-nowrap">{VIEW_ON_LIVE_MAP}</ArrowLink>}
         </div>
         <ErrorBoundary>
           {w && tiles.length

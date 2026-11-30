@@ -1,7 +1,7 @@
 import React from 'react';
 import { DIAGNOSTICS_PERFORMANCE_PATH, DIAGNOSTICS_UNEVEN_PATH } from '../shared/internalPages';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import App from './App';
 import LegalPage from './pages/LegalPage';
 import AboutDocsPage from './pages/AboutDocsPage';
@@ -22,7 +22,7 @@ import { RETIRED_APP_PATHS } from './utils/appGate';
 import RouteTracker from './components/RouteTracker';
 import RouteSeo from './components/RouteSeo';
 import ScrollToTop from './components/ScrollToTop';
-import { parseStudioPath } from '../shared/studioAgencies';
+import { parseStudioPath, studioLiveFromRetiredTool } from '../shared/studioAgencies';
 import { STUDIO_SCHEDULES_PATH } from '../shared/rules/paths';
 import HomeRemount from './components/HomeRemount';
 import { isInternalTestSession } from './lib/internalTest';
@@ -36,7 +36,6 @@ import { ABOUT_PATH, AGENCY_INDEX_PATH, AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, CH
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
 const LiveRoutePage = React.lazy(() => import('./apps/live/LiveRoutePage'));
 const LiveAgencyPage = React.lazy(() => import('./apps/live/LiveAgencyPage'));
-const LiveToolPage = React.lazy(() => import('./apps/live/LiveToolPage'));
 const ResearchPage = React.lazy(() => import('./apps/ResearchPage'));
 const FreeChildFaresPage = React.lazy(() => import('./apps/FreeChildFaresPage'));
 const FrequentServiceStoryPage = React.lazy(() => import('./apps/FrequentServiceStoryPage'));
@@ -64,6 +63,13 @@ function StudioChangesRedirect() {
   const { pathname, search, hash } = useLocation();
   const rest = pathname.slice(FEATURE_ROUTES.studioChanges.length);
   return <Navigate to={`${STUDIO_SCHEDULES_PATH}${rest}${search}${hash}`} replace />;
+}
+
+/** CIV-3481: the old Live tool page is retired; its addresses open Studio's Live page for the same agency and route. */
+function RetiredLiveToolRedirect() {
+  const { agency = '' } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={`${studioLiveFromRetiredTool(agency, search)}${hash}`} replace />;
 }
 
 /** The map answers only the addresses the site knows; anything else gets the not-found page. */
@@ -122,7 +128,8 @@ ReactDOM.createRoot(rootElement).render(
             </>
           )}
           {/* Live report pages: on where FEATURES.liveReports is, which includes the dev server (docs/FEATURE_FLAGS.md). */}
-          {FEATURES.liveReports && <Route path={`${LIVE_PATH}/:agency/tool`} element={<LiveToolPage />} />}
+          {/* CIV-3481: the old Live tool page is retired; its address opens Studio's Live page (local only, as Studio is). */}
+          {FEATURES.studio && <Route path={`${LIVE_PATH}/:agency/tool`} element={<RetiredLiveToolRedirect />} />}
           {FEATURES.liveReports && <Route path={`${LIVE_PATH}/:agency/:route`} element={<LiveRoutePage />} />}
           {FEATURES.liveReports && <Route path={`${LIVE_PATH}/:agency`} element={<LiveAgencyPage />} />}
           {/* Atlas Studio (CIV-1693): local only, on where FEATURES.studio is (docs/FEATURE_FLAGS.md). It is a view of the

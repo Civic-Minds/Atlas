@@ -8,7 +8,7 @@ import {
   freshness, goodDayCounts,
   type DashboardBand, type DashboardBandData, type LiveDashboardResponse, type LiveV3, type UncertainStart,
 } from '../../../shared/liveDashboard';
-import { useLiveDashboard, liveAgencyPath, liveToolPath } from '../../hooks/useLiveDashboard';
+import { useLiveDashboard, liveAgencyPath, studioLivePath } from '../../hooks/useLiveDashboard';
 import { useLiveGaps } from '../../hooks/useLiveGaps';
 import { devOnly, liveReportTitle, liveRouteTitleLabel } from '../../lib/liveReportData';
 import { RouteTitleName } from '../../components/RouteRowName';
@@ -137,7 +137,7 @@ export function RouteReportHeader({ toAgency, data, v3, agency, route, title }: 
         <p className="m-0 text-sm text-[var(--text-muted)] sm:col-span-2 sm:row-start-2">
           <RouteSubtitle v3={v3} agency={agency} route={route} />
         </p>
-        {FEATURES.liveReports && <ArrowLink href={liveToolPath(agency, route)} className="mt-3 shrink-0 whitespace-nowrap sm:col-start-2 sm:row-start-1 sm:mt-0">{VIEW_ON_LIVE_MAP}</ArrowLink>}
+        {FEATURES.studio && <ArrowLink href={studioLivePath(agency, route)} className="mt-3 shrink-0 whitespace-nowrap sm:col-start-2 sm:row-start-1 sm:mt-0">{VIEW_ON_LIVE_MAP}</ArrowLink>}
       </div>
       <RouteDevHint v3={v3} route={route} />
       {data.note && <p className="mt-4 max-w-3xl text-sm font-bold text-[var(--status-caution-text)]">{data.note}</p>}

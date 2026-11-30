@@ -301,6 +301,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How Live reads
 
+- **The old Live tool page is retired; its address opens Studio's Live page**
+  - What: `/apps/live/<agency>/tool` is no page of its own. It redirects to Studio's Live page for the same agency, its `?route=` as the route and any other query kept (local only, as Studio is). The Live agency and route pages' "View on Live map" links go to Studio's Live page. Nothing links to the old address (guard test).
+  - Why: Ryan called the tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, and picked 1: retire it and redirect to Studio's Live page.
+  - Source: [decision log](#decision-log) (2026-11-29, CIV-3481)
 - **When the recorder misses a minute, Live keeps the last positions as "Delayed" for up to 2 minutes**
   - What: an agency's positions read "Live" while they are within 2 of its paces (CIV-2084), "Delayed" (the last positions stay on the map) until they are 4 of its paces old (2 minutes at the TTC's 30 s), then "Unavailable". Per agency, each at its own pace. The limits are LIVE_STALE_PACES (2) and LIVE_UNAVAILABLE_PACES (4) in shared/rules/live.ts; before this, "Unavailable" came after 2 paces.
   - Why: Ryan: "1" to keeping the last positions as "Delayed" for up to 2 minutes; in the test it showed "Unavailable" 8% of the time instead of 28%. "The issue is one agency could be delayed and another one not right" (so per agency).
@@ -451,6 +455,9 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-29 — The old Live tool page is retired; its address opens Studio's Live page (CIV-3481; moots CIV-3474 and CIV-3480)
+Ryan, 2026-11-29, via Questions on CIV-3474: called the Live tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, then picked 1: retire `/apps/live/:agency/tool` and redirect it to Studio's Live page. The address now redirects (route and query kept) to `/studio/live/<agency>/<route>`; the page's code, its URL schema and its key pill are gone; "View on Live map" on the Live agency and route pages links to Studio's Live page; a guard test (`src/__tests__/retiredLiveTool.test.ts`) fails if anything links to the old address. The MCP and public pages had no links to it. Its two open fixes (CIV-3474's held-route view, CIV-3480's stray "C") close as moot.
 
 ### 2026-11-29 — Fleet's "not on a trip" and "at garages" lines read label first, number right-aligned (CIV-3317, #2001; supersedes CIV-3180's number-first layout)
 Ryan, 2026-11-29: "Then fix the alignment of 271 not on a trip and 203 at garages to be right aligned omfg"; then, on the wording: "Honestly this is going to go against what i said but in ths case i think we can do not on trip 271 and at garage 203 instead of number first". The two lines keep their words ("not on a trip", "at garages") and quiet style, label on the left and the figure right-aligned in the same count column as "In service now". The garage rule and the second line's condition are unchanged. His reason: "I say this because it is on a panel and it is to keep the same style as the line above it" (the "In service now | 936" row). Scope: panel rows that sit under a label | number row; not every number-first line in the app, so the 2026-11-28 number-first wording rule stands elsewhere.

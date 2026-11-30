@@ -12,10 +12,10 @@ function stubPhone(phone: boolean) {
 }
 
 const page = () => render(
-  <MemoryRouter initialEntries={['/apps/live/ttc/tool']}>
+  <MemoryRouter initialEntries={['/apps/live/ttc']}>
     <Routes>
       <Route path="/" element={<p>the map</p>} />
-      <Route path="/apps/live/ttc/tool" element={<MapAppShell><MapAppHeader>Top bar</MapAppHeader></MapAppShell>} />
+      <Route path="/apps/live/ttc" element={<MapAppShell><MapAppHeader>Top bar</MapAppHeader></MapAppShell>} />
     </Routes>
   </MemoryRouter>,
 );

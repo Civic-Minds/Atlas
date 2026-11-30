@@ -2,9 +2,7 @@ import MapKey from '../../../components/ui/MapKey';
 import { dashedLineSwatch, MAP_BADGE, MAP_BADGE_LABEL } from '../../../styles';
 import { MAP_STEP_LIMITS, measureLabel, type MapMeasure } from './routeMapModel';
 import { STEP_LABELS, stepColor, type Step } from './routeStripModel';
-import { useState } from 'react';
 import { NOT_MEASURED_LABEL, lateKeyLimit, type OnTimeWords } from '../../../../shared/liveWording';
-import { FLOATING_CARD } from '../../../styles';
 import { percentText } from '../../../../shared/numberText';
 import { minutesText } from '../../../../shared/liveFormat';
 import { headwayBandLabel } from '../../../../shared/headwayText';
@@ -65,27 +63,6 @@ export default function LiveMapKey({ measure, notMeasured = true, variant = 'pil
           ...(notMeasured ? [{ ...NOT_MEASURED_SWATCH, label: <span className={`${MAP_BADGE_LABEL} whitespace-nowrap`}>{NOT_MEASURED_LABEL}</span> }] : []),
         ]} />
       </div>
-    </div>
-  );
-}
-
-/**
- * The Live map's key as one bottom pill (Ryan, 2026-11-27: "should this be a pill at the bottom instead of this ugly shit",
- * picked 1): "Late · 5½+ min", in the map's pill style beside "Data up to…", opening the full key above it when tapped.
- */
-export function LiveMapKeyPill({ measure, window, notMeasured = true }: { measure: MapMeasure; window?: OnTimeWords | null; notMeasured?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const short = measure === 'late' ? lateKeyLimit(window) : keyDefinition(measure, window);
-  return (
-    <div className="relative pointer-events-auto">
-      <button type="button" aria-expanded={open} aria-label={MAP_COLOURS_LABEL} onClick={() => setOpen(o => !o)} className={`${MAP_BADGE} h-8 max-sm:h-[32px] cursor-pointer`}>
-        <span className={`${MAP_BADGE_LABEL} whitespace-nowrap`}>{measureLabel(measure)}{short && ` · ${short}`}</span>
-      </button>
-      {open && (
-        <div role="group" aria-label={MAP_COLOURS_LABEL} className={`${FLOATING_CARD} absolute bottom-full right-0 mb-2 w-72 max-w-[calc(100vw-2.5rem)] p-3`}>
-          <LiveMapKey measure={measure} window={window} notMeasured={notMeasured} variant="card" />
-        </div>
-      )}
     </div>
   );
 }

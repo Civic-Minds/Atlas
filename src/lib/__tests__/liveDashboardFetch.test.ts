@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearLiveDashboardCache, fetchLiveDashboard } from '../liveDashboardFetch';
-import { liveToolPath } from '../../hooks/useLiveDashboard';
+import { studioLivePath } from '../../hooks/useLiveDashboard';
 
 // #1149: every Live surface reads a route's run time over each direction's main pattern, as the network list does.
 describe('fetchLiveDashboard run time', () => {
@@ -20,8 +20,8 @@ describe('fetchLiveDashboard run time', () => {
 });
 
 describe('View on Live map (#1153)', () => {
-  it('opens the Live planner, with the route picked from a route page', () => {
-    expect(liveToolPath('ttc', '504')).toBe('/apps/live/ttc/tool?route=504');
-    expect(liveToolPath('ttc')).toBe('/apps/live/ttc/tool');
+  it("opens Studio's Live page, with the route picked from a route page (CIV-3481)", () => {
+    expect(studioLivePath('ttc', '504')).toBe('/studio/live/ttc/504');
+    expect(studioLivePath('ttc')).toBe('/studio/live/ttc');
   });
 });

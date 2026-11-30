@@ -103,6 +103,18 @@ export function studioPath({ page, agency, route }: StudioLocation): string {
   return `${STUDIO_PATH}/${seg.join('/')}`;
 }
 
+/**
+ * CIV-3481 (Ryan picked 1, 2026-11-29): the old Live tool page (`/apps/live/<agency>/tool`) is retired; its addresses open
+ * Studio's Live page for the same agency, its `?route=` as the address's route and every other query key kept as it was.
+ */
+export function studioLiveFromRetiredTool(agency: string, search: string): string {
+  const q = new URLSearchParams(search);
+  const route = q.get('route');
+  q.delete('route');
+  const rest = q.toString();
+  return `${studioPath({ page: 'live', agency: agency || null, route })}${rest ? `?${rest}` : ''}`;
+}
+
 /** The query keys Studio's addresses used before they became paths (CIV-1924). */
 export const STUDIO_LEGACY_PARAMS = ['page', 'agency', 'route', 'panel'] as const;
 
