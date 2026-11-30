@@ -24,13 +24,12 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
     expect(activeDiversion(shown([DIV.from]), 'ttc::501')).toBeNull();
   });
 
-  it('hides its delays, keeps its gaps and says why in the held line', () => {
+  it('shows no figures, gaps included, and says why in the held line', () => {
     const v3 = shown([DIV.from]);
     expect(qualityFail(v3, KEY)?.kind).toBe('diversion');
-    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^Its delays are hidden because ${DIV.what} until `));
+    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^No figures: ${DIV.what} until `));
     const g = gapsOnlyV3(v3, KEY);
-    expect([g.stops, g.adherence.timepoints.all.overall.n]).toEqual([[], 0]);
-    expect(g.bunching).toHaveLength(1);
+    expect([g.stops, g.adherence.timepoints.all.overall.n, g.bunching]).toEqual([[], 0, []]);
   });
 
   it('each entry is a real date range on a route key', () => {

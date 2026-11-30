@@ -223,8 +223,9 @@ export const liveRouteKey = (agency: string, route: string): string => `${agency
 /**
  * CIV-3470: service changes the agency runs but its timetable doesn't show (a stretch served by buses, a diversion).
  * Live would compare those vehicles with trips they no longer run, so while any day of a route's report falls between
- * `from` and `to` (service dates, inclusive) its delays are hidden; gaps and bunching stay. The hold lifts by itself
- * once the report's days have passed `to`. `what` finishes "Its delays are hidden because ...", before the end date.
+ * `from` and `to` (service dates, inclusive) it shows no figures: the stretch the change covers has no passes under
+ * scheduled trip numbers, so gaps fail too. The hold lifts by itself once the report's days have passed `to`.
+ * `what` finishes "No figures: ...", before the end date.
  */
 export interface LiveDiversion { from: string; to: string; what: string }
 export const LIVE_DIVERSIONS: Readonly<Record<string, LiveDiversion>> = {
@@ -280,7 +281,7 @@ export function qualityHold(v3: LiveV3, routeKey: string): string | null {
  * the stop's scheduled trip numbers: a swapped trip number still counts, and a thin week only means fewer gaps. A route
  * with no stop times has no scheduled gaps, and one run mostly under unlisted trip numbers would leave most vehicles out.
  */
-export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'diversion' || f.kind === 'swaps' || f.kind === 'fewDepartures';
+export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'swaps' || f.kind === 'fewDepartures';
 
 /** Studio's one line on a held route (CIV-2000): what is shown and why. PENDING RYAN'S OK. */
 export function heldRouteLine(v3: LiveV3, routeKey: string): string | null {
