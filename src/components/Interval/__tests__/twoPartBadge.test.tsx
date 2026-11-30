@@ -52,3 +52,14 @@ describe('stacked list values', () => {
     expect(container.firstElementChild?.className).toContain('min-w-0');
   });
 });
+
+// CIV-3527 follow-up: on a wrapped first line the dot stays with "every", in the line's own text, not centred beside it.
+describe('stacked list value dot', () => {
+  it('puts the dot inside the first line, before its words', () => {
+    const { getByTestId } = render(<HeadwayBadge headway={8} label="every 8 min until 10:09 AM, then every 10 min" stacked />);
+    const line = getByTestId('stacked-first-line');
+    expect(line.firstElementChild).toBe(getByTestId('stacked-dot'));
+    expect(line.textContent).toBe('every 8 min until 10:09 AM,');
+    expect(line.className).not.toContain('items-center');
+  });
+});

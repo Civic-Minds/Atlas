@@ -599,7 +599,9 @@ function StackedBadge({ dot, text }: { dot: React.ReactNode; text: string }) {
       {/* #2029 (CIV-3527): where the column is narrower than a line ("every 8 min until 10:09 AM,"), the line wraps at a
           space inside the column instead of running left over the route's name, never leaving "AM," alone (keepLastWord).
           A line that fits stays on one line. */}
-      <span className="inline-flex items-center gap-1">{dot}<span>{keepLastWord(first)}</span></span>
+      {/* The dot sits in the text's own flow, so on a wrapped line it stays just before "every", on the first line, as on
+          an unwrapped row, never centred in the gap beside the whole figure (CIV-3527 follow-up). */}
+      <span data-testid="stacked-first-line"><span className="inline-flex align-middle mr-1 -mt-px" data-testid="stacked-dot">{dot}</span>{keepLastWord(first)}</span>
       {/* Read as one phrase ("every 9 min from 7:17 AM"); the space takes no room between the lines. */}
       {' '}
       <span>{keepLastWord(second)}</span>
