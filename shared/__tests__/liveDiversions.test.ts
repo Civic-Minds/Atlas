@@ -27,7 +27,7 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
   it('shows no figures, gaps included, and says why in the held line', () => {
     const v3 = shown([DIV.from]);
     expect(qualityFail(v3, KEY)?.kind).toBe('diversion');
-    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^No figures: ${DIV.what} until `));
+    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^No weekly figures: ${DIV.what} until `));
     const g = gapsOnlyV3(v3, KEY);
     expect([g.stops, g.adherence.timepoints.all.overall.n, g.bunching]).toEqual([[], 0, []]);
   });

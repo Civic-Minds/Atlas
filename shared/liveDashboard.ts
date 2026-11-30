@@ -225,7 +225,7 @@ export const liveRouteKey = (agency: string, route: string): string => `${agency
  * Live would compare those vehicles with trips they no longer run, so while any day of a route's report falls between
  * `from` and `to` (service dates, inclusive) it shows no figures: the stretch the change covers has no passes under
  * scheduled trip numbers, so gaps fail too. The hold lifts by itself once the report's days have passed `to`.
- * `what` finishes "No figures: ...", before the end date.
+ * `what` finishes "No weekly figures: ...", before the end date.
  */
 export interface LiveDiversion { from: string; to: string; what: string }
 export const LIVE_DIVERSIONS: Readonly<Record<string, LiveDiversion>> = {
@@ -287,7 +287,10 @@ export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'swaps' || f.
 export function heldRouteLine(v3: LiveV3, routeKey: string): string | null {
   const f = qualityFail(v3, routeKey);
   if (!f) return null;
-  return gapsTrusted(f) ? `Its delays are hidden because ${f.fact}.` : `No figures: ${f.fact}.`;
+  if (gapsTrusted(f)) return `Its delays are hidden because ${f.fact}.`;
+  // CIV-3470: a diversion hides the week's figures only; the card's live rows (the agency's own arrival predictions,
+  // not matched to the schedule) stay, so the line names which figures are gone.
+  return f.kind === 'diversion' ? `No weekly figures: ${f.fact}.` : `No figures: ${f.fact}.`;
 }
 
 const emptyCounts = (): AdherenceCounts => ({ n: 0, early: 0, onTime: 0, late: 0, earlyShare: 0, onTimeShare: 0, lateShare: 0, notLateShare: 0 });
