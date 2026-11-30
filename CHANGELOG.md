@@ -10,6 +10,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's trips between two stops match whole words of a stop's name, and list only routes that run in the hours asked**: "Finch" also matched "Goldfinch Pl", and a late-night route showed "no trips" in a morning answer
 - **Atlas Studio gives uneven combined service between two stops as a range, "every 11–21 min", as the stops do**: it said only "waits up to 21 min", dropping the usual wait
 - **Studio's Fleet figures for Hamilton and Kingston update with every data update, like the other Studio cities, and always match the map's schedule**: they were held at Nov 24, and Fleet's buses needed was read separately from the map's own schedule so it could lag behind
+- **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx
 - **Studio's map draws and frames a route whose figures are held back**: it stayed zoomed out over the whole city with no route line
 - **The TTC 509 shows no weekly Live figures while buses replace its streetcars east of Spadina, with a line saying why**: the TTC's schedule doesn't show the change, so Live read the short-turning streetcars as about a third late
 - **Clicking the Live button opens a "Last Updated" list of the agencies whose locations are late or unavailable, each with how long ago it updated ("4 mins ago", or "Unavailable")**: its hover listed every agency in view, so a long list buried the late one

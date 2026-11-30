@@ -30,6 +30,16 @@ describe('agencyCredits (CIV-461)', () => {
     expect(agencyCredit({ ...sto, lastRefreshedAt: null })?.text).toBe('Le présent service intègre les données.');
   });
 
+  it("shows the licence's credited name on the map where it isn't the agency, once for every agency under it (CIV-3483)", () => {
+    const metrolinx = { ...lic('required', { credit: 'Provided with the permission of Metrolinx.' }), creditName: 'Metrolinx' };
+    const credits = agencyCredits([
+      { slug: 'go', name: 'GO Transit', dataLicense: metrolinx },
+      { slug: 'upexpress', name: 'UP Express', dataLicense: metrolinx },
+    ]);
+    expect(credits.map(c => c.shortName)).toEqual(['Metrolinx', 'Metrolinx']);
+    expect(credits.map(c => c.label.primary)).toEqual(['GO Transit', 'UP Express']);
+  });
+
   it('credits 511.org for an agency read through the 511 API, alone or after its own licence (#1692)', () => {
     const samtrans = agencyCredit({ slug: 'samtrans', name: 'SamTrans', feedCredit: '511', dataLicense: lic('none') });
     expect(samtrans?.feedLink).toEqual({ href: 'https://511.org/', text: 'Data provided by 511.org' });

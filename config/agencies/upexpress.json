@@ -61,11 +61,12 @@
   "lastRawArchiveKey": "20270516-601c23ab7fb80d54",
   "lastFeedContentKey": "a203a30d661f8e20",
   "dataLicense": {
-    "url": "https://assets.metrolinx.com/image/upload/v1663237565/Documents/Metrolinx/Open-Government-Licence-Ontario-Metrolinx.pdf",
+    "url": "https://www.gotransit.com/en/partner-with-us/software-developers",
     "attribution": "required",
-    "name": "Open Government Licence - Ontario - Metrolinx",
-    "credit": "Contains information licensed under the Open Government Licence - Ontario - Metrolinx.",
-    "checkedOn": "2026-11-26"
+    "name": "Metrolinx Access and Use Agreement",
+    "creditName": "Metrolinx",
+    "credit": "Data used in this product or service is provided with the permission of Metrolinx. Metrolinx makes no representations or warranties of any kind, express or implied, with respect to the Data and assumes no responsibility for the accuracy or currency of the data used in this product or service.",
+    "checkedOn": "2026-11-29"
   },
   "lastTimetableKey": "dbdeb727cefc44c2",
   "timetableChangedAt": "20261123"

@@ -17,6 +17,9 @@ export interface AgencyDataLicense {
   /** The page's own words before the data's last-updated date, where it asks for one (STO: "Dernière mise à jour :"); the
    *  credit then ends with that label and the date Atlas last took the feed (lastRefreshedAt). */
   updatedLabel?: string;
+  /** CIV-3483: the name the licence credits, where it isn't the agency (Metrolinx for GO and UP Express); the map's credit pill
+   *  shows it once for every agency under that licence. */
+  creditName?: string;
   checkedOn: string;
 }
 
