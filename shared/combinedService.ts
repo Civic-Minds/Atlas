@@ -1,0 +1,149 @@
+/**
+ * CIV-1092: the one module that combines the service of several trips, branches or routes into one figure. Every
+ * combining rule lives here, each as its own method, and a guard test (combinedServiceGuard) fails if departures or
+ * waits are combined anywhere else. The methods today:
+ *
+ * - combinedWait: adds up published frequencies (two every-30 branches = every 15). The route card's Combined row,
+ *   the hour chart's stack and the map's shared segment read it (CIV-2976 F3).
+ * - pooledReading: merges real departures, counts two within BUNCHED_DEPARTURE_MINUTES as one, reads the typical gap
+ *   and refuses an uneven list (pooled stop values, #690; the MCP's combined_frequency and stop_frequency).
+ * - averageRiderWait: the average wait of a rider who turns up at random, as an even headway (the parked corridors build).
+ *   No caller yet.
+ *
+ * Nothing here reads a feed; the pipeline passes its own window readers into pooledReading (pipeline/stopPools.ts).
+ */
+import { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO } from './rules/frequency.js';
+
+export { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO };
+
+/**
+ * Merged departures this close together are one bus to a rider: two every-10 patterns one minute apart are a bus every
+ * 10, not every 9 or 5 (Ryan's IndyGo point). GTFS times are whole minutes, so one minute is the smallest offset two
+ * trips can have without being the same time; two minutes apart is kept, since subway trunks really run every 2.
+ */
+export const BUNCHED_DEPARTURE_MINUTES = 1;
+
+/** Collapse departures within BUNCHED_DEPARTURE_MINUTES of the previous kept one into it. `sorted` is in time order. */
+export function collapseBunched(sorted: readonly number[]): number[] {
+  const out: number[] = [];
+  for (const t of sorted) {
+    if (out.length > 0 && t - out[out.length - 1] <= BUNCHED_DEPARTURE_MINUTES) continue;
+    out.push(t);
+  }
+  return out;
+}
+
+/** How many departures in [start, end) leave within BUNCHED_DEPARTURE_MINUTES of the one before, and so count as one. */
+export function bunchedCount(starts: readonly number[], start: number, end: number): number {
+  const times = [...new Set(starts.filter(t => t >= start && t < end))].sort((a, b) => a - b);
+  return times.filter((t, i) => i > 0 && t - times[i - 1] <= BUNCHED_DEPARTURE_MINUTES).length;
+}
+
+// ---- combinedWait: adding published frequencies ----
+
+/** Trips a minute that branches each every h_i minutes give together: Σ(1/h_i), unrounded. */
+export function combinedPerMinute(waits: readonly number[]): number {
+  return waits.reduce((sum, wait) => sum + 1 / wait, 0);
+}
+
+/**
+ * Branches that share a stretch, each every h_i minutes, together run every 1 / Σ(1/h_i). Whole minutes, at least 1;
+ * null when the waits add up to no service. Callers decide which waits count.
+ */
+export function combinedWait(waits: readonly number[]): number | null {
+  const perMinute = combinedPerMinute(waits);
+  return perMinute > 0 ? Math.max(1, Math.round(1 / perMinute)) : null;
+}
+
+// ---- pooledReading: merged departures, typical gap, evenness guard ----
+
+/**
+ * #813: no gap in the window may exceed about 1.5 times the pooled value itself. 1.6 leaves room for a 15/15/30
+ * alternation of a 30- and a 60-minute pattern read at 19 where the window clips the list (RTC 219), while a
+ * 165-minute hole against 98 (freedom M) is out.
+ */
+export const POOLED_MAX_GAP_TYPICAL_RATIO = 1.6;
+
+/** The pooled evenness test's first clause (CIV-2976 F2): the longest gap is within POOLED_MAX_GAP_RATIO times the mean, or the grace over it. */
+export const gapFitsMean = (longest: number, mean: number): boolean =>
+  !(longest > Math.max(POOLED_MAX_GAP_RATIO * mean, Math.round(mean) + POOLED_MAX_GAP_GRACE_MINUTES));
+
+/** #813, the second clause: the longest gap is within POOLED_MAX_GAP_TYPICAL_RATIO times the value, or the grace over it. */
+export const gapFitsValue = (longest: number, value: number): boolean =>
+  !(longest > Math.max(POOLED_MAX_GAP_TYPICAL_RATIO * value, value + POOLED_MAX_GAP_GRACE_MINUTES));
+
+/** The pooled evenness test: both clauses. The one copy of it (CIV-2976 F2). */
+export const pooledListIsEven = (longest: number, mean: number, value: number): boolean =>
+  gapFitsMean(longest, mean) && gapFitsValue(longest, value);
+
+/**
+ * How a caller reads a window of departures: `inWindow` gives the window's departures in order (the end counted),
+ * `typical` reads a list's typical gap over [start, end] (`allDay`: the whole-day reader). The pipeline's readers are
+ * in pipeline/stopPools.ts.
+ */
+export interface WindowReaders {
+  inWindow(times: readonly number[], start: number, end: number): number[];
+  typical(list: number[], start: number, end: number, minDeps: number, allDay: boolean): number | null;
+}
+
+export interface PooledReading { value: number | null; worstWait: number | null; typical?: number }
+
+/**
+ * The headway of a merged departure list inside [start, end]: the typical wait, never better than the mean gap, never
+ * worse than the own pattern's reading of the same window, and only when the gaps are even enough. When the evenness
+ * guard refuses the list, worstWait is its longest gap (CIV-1072: two 30s three minutes apart read 27, never 15;
+ * #813's 165-minute hole reads 165, never 98) and `typical` the value it would have read (#1667). worstWait is null
+ * whenever value is set or the list is too short to read.
+ *
+ * Why each step: a merged list of two patterns alternates by nature, and a mild alternation (DRT 900: 10/14, branches
+ * 14/18) falls under typicalOfGaps's 1.5x long-gap threshold, so its median lands on the short gap; the mean is the wait
+ * riders see. Pooling can only add departures, so a pooled stop never reads worse than its own pattern there (ttc 41
+ * Saturday: every 8 with a few 16-minute gaps read 10 from the mean once five trips outside the window were pooled
+ * in). Two 30-minute branches 3 minutes apart are not a 15-minute service: the 27-minute gap is over
+ * POOLED_MAX_GAP_RATIO times the mean, so no pooled value is published.
+ */
+export function pooledReading(read: WindowReaders, times: readonly number[], start: number, end: number, minDeps = 3, allDay = false, own?: readonly number[]): PooledReading {
+  const inWindow = collapseBunched(read.inWindow(times, start, end));
+  if (inWindow.length < minDeps) return { value: null, worstWait: null };
+  const typical = read.typical(inWindow, start, end, minDeps, allDay);
+  if (typical == null || inWindow.length < 2) return { value: typical, worstWait: null };
+  const mean = (inWindow[inWindow.length - 1] - inWindow[0]) / (inWindow.length - 1);
+  let longest = 0;
+  for (let i = 1; i < inWindow.length; i++) longest = Math.max(longest, inWindow[i] - inWindow[i - 1]);
+  // Never worse than the own pattern's reading of the same window.
+  const ownSorted = own ? read.inWindow(own, start, end) : [];
+  const ownValue = ownSorted.length >= minDeps ? read.typical(ownSorted, start, end, minDeps, allDay) : null;
+  const floored = Math.max(typical, Math.round(mean));
+  const value = ownValue != null ? Math.min(floored, ownValue) : floored;
+  // Even enough: no gap over POOLED_MAX_GAP_RATIO times the mean (two 30s three minutes apart are not a 15) and,
+  // #813, none over POOLED_MAX_GAP_TYPICAL_RATIO times the value itself.
+  if (!pooledListIsEven(longest, mean, value)) return { value: null, worstWait: longest, typical: value };
+  return { value, worstWait: null };
+}
+
+// ---- averageRiderWait: a random rider's average wait ----
+
+/**
+ * The parked corridors build's reading (CIV-1092, parked/corridors-v2): the average wait of a rider arriving at random
+ * in [start, end), as an even headway (twice the average wait). Read from the start of the period, so a period whose
+ * buses all come in one burst does not read as that burst's spacing. When the day's last bus leaves more than two of
+ * its own gaps before the period ends, service stops partway and the period has no value. `times` is the whole day's
+ * list; null under `minDeps` departures in the period.
+ */
+export function averageRiderWait(times: readonly number[], start: number, end: number, minDeps = 3): number | null {
+  const list = collapseBunched([...new Set(times)].sort((a, b) => a - b));
+  if (list.filter(t => t >= start && t < end).length < minDeps) return null;
+  const until = Math.min(end, list[list.length - 1]);
+  if (until <= start) return null;
+  let waited = 0;
+  let from = start;
+  for (const d of list) {
+    if (d <= from) continue;
+    const to = Math.min(d, until);
+    waited += ((d - from) ** 2 - (d - to) ** 2) / 2;
+    from = to;
+    if (from >= until) break;
+  }
+  const value = (2 * waited) / (until - start);
+  return end - until > 2 * value ? null : value;
+}

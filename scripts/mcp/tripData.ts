@@ -14,7 +14,7 @@ import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../src/utils/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES } from '../../pipeline/headway-utils';
+import { BUNCHED_DEPARTURE_MINUTES, bunchedCount } from '../../shared/combinedService';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
 import { currentStore } from './atlasData';
@@ -32,11 +32,7 @@ export function combinedReading(starts: number[], start: number, end: number) {
   const n = new Set(starts.filter(s => s >= start && s < end)).size;
   return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : r.worstWait != null ? `uneven: waits up to ${headwayAmount(r.worstWait)}` : n ? 'too few trips for a regular frequency' : 'no trips' };
 }
-/** How many departures in a window leave within the bunched minutes of the one before (another route's), and so count as one. */
-export function bunchedCount(starts: readonly number[], start: number, end: number): number {
-  const times = [...new Set(starts.filter(t => t >= start && t < end))].sort((a, b) => a - b);
-  return times.filter((t, i) => i > 0 && t - times[i - 1] <= BUNCHED_DEPARTURE_MINUTES).length;
-}
+export { bunchedCount };
 
 /** A short label for an agency in a list of several. */
 export const agencyLabel = (name: string) => agencyNames(name).short;

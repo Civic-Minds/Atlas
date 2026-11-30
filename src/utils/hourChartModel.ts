@@ -8,7 +8,7 @@ import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteService
 import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
-import { combinedWait } from '../../shared/combinedWait';
+import { combinedWait } from '../../shared/combinedService';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and

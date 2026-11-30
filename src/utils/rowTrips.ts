@@ -44,7 +44,8 @@ function stretchSlot(d: ShapeProperties) {
   return null;
 }
 
-import { MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
+import { MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
+import { gapFitsMean } from '../../shared/combinedService';
 export { ROW_GAP_WORDS_RATIO };
 
 /**
@@ -293,7 +294,7 @@ export function rowOwnTripsEven(d: ShapeProperties, period: TimePeriod): boolean
   const hw = d.headwayByPeriod?.[period];
   const gap = d.maxGapByPeriod?.[period];
   return trips >= MIN_SCHEDULE_DEPARTURES && typeof hw === 'number' && typeof gap === 'number'
-    && gap <= Math.max(POOLED_MAX_GAP_RATIO * hw, Math.round(hw) + POOLED_MAX_GAP_GRACE_MINUTES);
+    && gapFitsMean(gap, hw);
 }
 
 /**

@@ -20,7 +20,7 @@ import {
   sharedStretchStopIds,
   type SharedStopIndex,
 } from '../../shared/sharedStops';
-import { combinedWait } from '../../shared/combinedWait';
+import { combinedWait } from '../../shared/combinedService';
 
 /** Identifies one route feature (a single direction/headsign/day shape) for MapLibre filter matching. */
 export interface FrequencySegmentRouteKey {
