@@ -42,8 +42,8 @@ import type { LiveDashboardResponse } from '../../../../../shared/liveDashboard'
 import type { MapPick } from '../../../../components/MapApp';
 
 /**
- * Live's page logic, one source for both frames (CIV-1828): the Live tool page's own (LiveToolPage's Body) and Studio's
- * Live page on the main map's frame. It owns what the screen derives from the picks: the data, the map's model and
+ * Live's page logic (CIV-1828) for Studio's Live page on the main map's frame; the old Live tool page that shared it
+ * is retired (CIV-3481). It owns what the screen derives from the picks: the data, the map's model and
  * card, the sidebar's widgets, the route menu's options. The frames own where each goes.
  */
 

@@ -310,7 +310,7 @@ describe('UI code follows the style guide (docs/style/TEXT.md, docs/style/VISUAL
     const card = RULES.find(r => r.name.startsWith('a card built by hand'))!;
     expect(breaks(card, "export const TILE = `min-w-0 rounded-2xl p-4 ${SURFACE}`;")).toBe(true);
     const csv = RULES.find(r => r.name === 'a CSV download in Live code')!.only!;
-    expect(['src/apps/live/components/RouteStrip.tsx', 'src/apps/live/LiveToolPage.tsx', 'src/apps/Interval.tsx'].map(f => csv.test(f))).toEqual([true, true, false]);
+    expect(['src/apps/live/components/RouteStrip.tsx', 'src/apps/live/LiveRoutePage.tsx', 'src/apps/Interval.tsx'].map(f => csv.test(f))).toEqual([true, true, false]);
   });
 });
 
