@@ -120,6 +120,12 @@ interface DataTableProps<T> {
    * group, as on the MCP page's Tools table); null or undefined draws nothing.
    */
   rowGroupLabel?: (row: T) => ReactNode;
+  /**
+   * Every cell sits at the top of its row, so the first line of each column lines up where one cell wraps onto more
+   * lines than the others (CIV-3522, Studio's Coverage table: the name beside two lines of Live tags). Off by default:
+   * cells are vertically centred.
+   */
+  alignTop?: boolean;
   /** Current sort, for the sortable columns' arrow and aria-sort. */
   sort?: DataTableSort;
   /** Called with a sortable column's key when its header is clicked (or Enter / Space on it). */
@@ -151,7 +157,7 @@ export type DataTableLayout = 'content' | 'fixed' | 'fill' | 'page';
 const SELECTION_ROW = 'bg-[var(--selection-active-bg)] shadow-[inset_2px_0_0_var(--selection-active-border)]';
 
 /** Plain data table. Wrap it in an overflow-x-auto element where it may be wider than its container. */
-export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, sort, onSort }: DataTableProps<T>) {
+export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort, onSort }: DataTableProps<T>) {
   const openPath = useOpenPath();
   const fixed = layout !== 'content';
   const fill = layout === 'fill';
@@ -243,7 +249,7 @@ export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact
             onAuxClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
           >
             {columns.map((col, i) => {
-              const className = `${v.td}${cellPad(i)}${rowEdge(i)}${hide(i)}${fixed && i === 0 ? ' break-words' : ''}${col.className ? ` ${col.className}` : ''}`;
+              const className = `${v.td}${cellPad(i)}${rowEdge(i)}${hide(i)}${fixed && i === 0 ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
               return col.rowHeader
                 ? <th key={col.key} scope="row" className={className}>{col.cell(row)}</th>
                 : <td key={col.key} className={className}>{col.cell(row)}</td>;

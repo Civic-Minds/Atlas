@@ -81,11 +81,12 @@ const columns = (live: LiveDays | null): DataTableColumn<CoverageRow>[] => [
   { key: 'mcp', header: H.mcp, width: WIDE, cell: r => <TagList tags={mcpPills(r)} /> },
 ];
 
+// CIV-3522 (Ryan: "first line of text in them shoud be aligned"): every column starts at the row's top.
 function CoverageTable({ rows, caption, live }: { rows: CoverageRow[]; caption: string; live: LiveDays | null }) {
   const cols = useMemo(() => columns(live), [live]);
   return (
     <PageTable>
-      <DataTable caption={caption} layout="page" rows={rows} rowKey={r => r.slug} columns={cols} />
+      <DataTable caption={caption} layout="page" alignTop rows={rows} rowKey={r => r.slug} columns={cols} />
     </PageTable>
   );
 }
