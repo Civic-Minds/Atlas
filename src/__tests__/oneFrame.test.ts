@@ -68,4 +68,23 @@ describe('one frame for every map view (CIV-1828)', () => {
     const offending = views.filter(f => /\bsidebarLeft\b|\bsearchBarWidth\b|sidebarFrameStyle\(/.test(read(f)));
     expect(offending).toEqual([]);
   });
+
+  // CIV-1821 (Ryan: "why the fuck are we doing things differently here"), moved here from the deleted map-app frame's test
+  // (CIV-3486): Studio places its overlays in the regular map's slots with the regular map's components.
+  it('puts Studio\'s key, note and chips in the regular map\'s slots and components (CIV-1821)', () => {
+    expect(read('src/apps/studio/Fleet.tsx')).toContain('<MapLegendCard');
+    expect(read('src/components/ui/MapLegendCard.tsx')).toContain('MAP_LEGEND_SLOT');
+    expect(read('src/components/ui/MapNote.tsx')).toContain('MAP_NOTICE_SLOT');
+    // The top-bar menus are the main map's chip (Ryan: "Are the pills in Studio different design than elsewhere").
+    expect(read('src/components/Interval/FilterChips.tsx')).toContain('topBarChipClass');
+  });
+
+  it('places nothing over the map by hand in Studio: no edge offsets outside the slot table (CIV-1821)', () => {
+    // Menus open under their pill (top-full, left-0 / right-0), which is not a map placement.
+    const offsets = ['src/apps/studio/Fleet.tsx', 'src/apps/studio/Live.tsx']
+      .flatMap(f => read(f).split('\n').map((line, i) => [f, i + 1, line] as const))
+      .filter(([, , line]) => /\b(top|bottom|left|right)-(\d|\[)/.test(line) && !/\/\/|^\s*\*/.test(line.trim().slice(0, 2)))
+      .map(([f, n, line]) => `${f}:${n}: ${line.trim()}`);
+    expect(offsets).toEqual([]);
+  });
 });
