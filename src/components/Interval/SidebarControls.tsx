@@ -529,7 +529,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   [stopRoutes, stopAgencyFilter]);
 
   const nearbyConnections = useMemo(() => {
-    if (!currentStop) return [];
+    // CIV-3338: local only for now (FEATURES.nearbyRoutes); the stop card hides the section when this is empty.
+    if (!FEATURES.nearbyRoutes || !currentStop) return [];
     const { lat, lon } = currentStop as any;
     if (lat == null || lon == null) return [];
 
