@@ -25,6 +25,30 @@ import { selectArchiveForAgency, type ArchiveObject } from './archiveSelection.j
  * carry its period key it takes the one reprocess and the map read (selectArchiveForAgency: the newest upload), not
  * the first by name. TransLink has 10 zips for 20270103; the first by name gave figures neither History nor the map shows.
  */
+export interface LatestOnlyRead { key: string; refDate?: string; routes?: Record<string, unknown>; supplementalRoutes?: Record<string, string[]> | null }
+
+/** CIV-3495: a sidecar whose every route came from a supplemental feed (a rail-only period, CIV-437). */
+export function isSupplementalOnly(r: LatestOnlyRead): boolean {
+  const supp = new Set(Object.values(r.supplementalRoutes ?? {}).flat());
+  const keys = Object.keys(r.routes ?? {});
+  return supp.size > 0 && keys.length > 0 && keys.every(k => supp.has(k));
+}
+
+/**
+ * CIV-3495: the period a superseding rebuild reads: the latest refDate among sidecars holding main-feed routes.
+ * LA Metro's latest sidecar by refDate is its rail-only period (6 rail routes); its bus routes sit in the period before.
+ */
+export function latestMainSidecar<T extends LatestOnlyRead>(reads: readonly T[]): T | undefined {
+  return [...reads].filter(r => !isSupplementalOnly(r)).sort((a, b) => (a.refDate ?? '').localeCompare(b.refDate ?? '') || a.key.localeCompare(b.key)).at(-1);
+}
+
+/** CIV-3495: extra backfill flags for the kept period: --bus-only when the agency has supplemental feeds but the period
+ *  holds none of their routes (it was built bus-only); null when it holds some (a merged period, not supported here). */
+export function latestOnlyBackfillArgs(supplementalFeedUrls: readonly string[], kept: LatestOnlyRead): string[] | null {
+  if (supplementalFeedUrls.length === 0) return [];
+  return Object.values(kept.supplementalRoutes ?? {}).flat().length === 0 ? ['--bus-only'] : null;
+}
+
 export function pickLatestPeriodZip(
   candidates: readonly string[], objects: readonly ArchiveObject[], agency: { lastFeedExpiry?: string | null; lastRawArchiveKey?: string | null },
 ): { key: string; why: string } | { key: null; why: string } {
@@ -156,11 +180,21 @@ async function main(): Promise<void> {
 
   let sidecarKeys = (await r2.r2ListArchive(`history-v2/${slug}/`)).filter(k => k.endsWith('.json')).sort();
   // CIV-3209: --latest-only keeps just the period History shows (the latest refDate), for a superseding rebuild.
-  if (bools.has('--latest-only') && sidecarKeys.length > 1) {
-    const reads = await Promise.all(sidecarKeys.map(async key => ({ key, refDate: (JSON.parse((await r2.r2GetArchive(key)) ?? '{}') as { refDate?: string }).refDate ?? '' })));
-    const latest = reads.sort((a, b) => a.refDate.localeCompare(b.refDate) || a.key.localeCompare(b.key)).at(-1)!;
-    console.log(`${slug}: --latest-only keeps ${latest.key} (read ${latest.refDate})`);
+  // CIV-3495: the latest main-feed period; a rail-only sidecar (CIV-437) is skipped.
+  if (bools.has('--latest-only')) {
+    const reads = await Promise.all(sidecarKeys.map(async key => ({ ...(JSON.parse((await r2.r2GetArchive(key)) ?? '{}') as Omit<LatestOnlyRead, 'key'>), key })));
+    const latest = latestMainSidecar(reads);
+    if (!latest) throw new Error(`${slug}: no published sidecar holds main-feed routes`);
+    const skipped = reads.filter(r => r.key !== latest.key && isSupplementalOnly(r) && (r.refDate ?? '') > (latest.refDate ?? ''));
+    console.log(`${slug}: --latest-only keeps ${latest.key} (read ${latest.refDate})${skipped.length ? `; skipped later supplemental-only ${skipped.map(r => r.key).join(', ')}` : ''}`);
     sidecarKeys = [latest.key];
+    // A main-feed-only period of an agency with supplemental feeds was built with --bus-only, and is rebuilt the same way.
+    const indexJson = JSON.parse(readFileSync(resolve('public/data/index.json'), 'utf8')) as { agencies: Array<{ slug: string; supplementalFeedUrls?: string[] }> };
+    const urls = indexJson.agencies.find(a => a.slug === slug)?.supplementalFeedUrls ?? [];
+    const backfillArgs = latestOnlyBackfillArgs(urls, latest);
+    if (backfillArgs === null) throw new Error(`${slug}: ${latest.key} holds supplemental-feed routes; a superseding rebuild of a merged period isn't supported`);
+    writeFileSync(resolve(out, 'backfill-args.txt'), backfillArgs.join('\n'));
+    if (backfillArgs.length) console.log(`${slug}: backfill args ${backfillArgs.join(' ')} (the period holds main-feed routes only)`);
   }
   const archiveKeys = await r2.r2ListArchive(`gtfs/archive/${slug}/`);
   console.log(`${slug}: ${sidecarKeys.length} published sidecar(s), ${archiveKeys.length} archived object(s)`);
@@ -200,6 +234,12 @@ async function main(): Promise<void> {
       const indexJson = JSON.parse(readFileSync(resolve('public/data/index.json'), 'utf8')) as { agencies: Array<{ slug: string; lastFeedExpiry?: string | null; lastRawArchiveKey?: string | null }> };
       const latest = pickLatestPeriodZip(pick.candidates, await r2.r2ListArchiveObjects(`gtfs/archive/${slug}/`), indexJson.agencies.find(a => a.slug === slug) ?? {});
       pick = latest.key ? { ...pick, source: { kind: 'r2', key: latest.key, why: latest.why } } : { ...pick, source: null, reason: latest.why };
+    } else if (bools.has('--latest-only') && !pick.source) {
+      // CIV-3495: no zip carries the period key (MARTA's 20260822 period was read from the zip archived as 20261211):
+      // take the archive's live zip, as reprocess does. The backfill's pin refuses it unless it reads the published week.
+      const indexJson = JSON.parse(readFileSync(resolve('public/data/index.json'), 'utf8')) as { agencies: Array<{ slug: string; lastFeedExpiry?: string | null; lastRawArchiveKey?: string | null }> };
+      const live = selectArchiveForAgency(await r2.r2ListArchiveObjects(`gtfs/archive/${slug}/`), indexJson.agencies.find(a => a.slug === slug) ?? {});
+      if (live.ok) pick = { ...pick, source: { kind: 'r2', key: live.key, why: `no zip carries the period key; the live archived zip (${live.reason}), held to the published week by the pin` }, candidates: [live.key] };
     }
     if (!pick.source && mdbFeeds) {
       const mdb = pickMdbSource(sc.refDate, mdbFeeds);

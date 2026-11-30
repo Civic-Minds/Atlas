@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pinnedReadFor, readPinnedSidecars } from '../historyV2Pin.js';
-import { mdbDatasetsAsArchive, mdbFeedIdOf, parseMbtaArchiveIndex, pickLatestPeriodZip, pickMdbSource, pickZipSource } from '../history-v2-fetch-pinned.js';
+import { mdbDatasetsAsArchive, mdbFeedIdOf, parseMbtaArchiveIndex, isSupplementalOnly, latestMainSidecar, latestOnlyBackfillArgs, pickLatestPeriodZip, pickMdbSource, pickZipSource } from '../history-v2-fetch-pinned.js';
 
 // CIV-1430: a pinned rebuild reads each published period at its own refDate.
 describe('pinned History v2 rebuild (CIV-1430)', () => {
@@ -76,5 +76,18 @@ describe('pinned History v2 rebuild (CIV-1430)', () => {
     expect(pickLatestPeriodZip(candidates, objects, {})).toMatchObject({ key: k('ffff000000000000') });
     const tied = objects.map(o => ({ ...o, lastModified: new Date('2026-11-25T00:00:00Z') }));
     expect(pickLatestPeriodZip(candidates, tied, {})).toMatchObject({ key: null });
+  });
+
+  it('a superseding rebuild reads the latest main-feed period, skipping a later rail-only one, bus-only when it was built so (CIV-3495)', () => {
+    const rail = 'https://example.test/gtfs_rail.zip';
+    const bus = { key: 'history-v2/lacmta/20261212.json', refDate: '20260701', routes: { '2': {}, '4': {} }, supplementalRoutes: null };
+    const railOnly = { key: 'history-v2/lacmta/20261014.json', refDate: '20261014', routes: { '801': {}, '802': {} }, supplementalRoutes: { [rail]: ['801', '802'] } };
+    const merged = { key: 'history-v2/x/20261212.json', refDate: '20261101', routes: { '2': {}, '801': {} }, supplementalRoutes: { [rail]: ['801'] } };
+    expect(isSupplementalOnly(railOnly)).toBe(true);
+    expect(isSupplementalOnly(merged)).toBe(false);
+    expect(latestMainSidecar([railOnly, bus])?.key).toBe(bus.key);
+    expect(latestOnlyBackfillArgs([rail], bus)).toEqual(['--bus-only']);
+    expect(latestOnlyBackfillArgs([], bus)).toEqual([]);
+    expect(latestOnlyBackfillArgs([rail], merged)).toBeNull();
   });
 });
