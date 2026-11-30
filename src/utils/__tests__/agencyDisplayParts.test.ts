@@ -108,9 +108,9 @@ describe('agencyDisplayParts', () => {
   });
 
   it('uses an explicit service area for regional agencies', () => {
-    expect(agencyDisplayParts('GO Transit', ['Mississauga, Ontario'], 'Greater Toronto & Hamilton Area')).toEqual({
+    expect(agencyDisplayParts('GO Transit', ['Mississauga, Ontario'], 'Greater Toronto and Hamilton Area')).toEqual({
       primary: 'GO Transit',
-      secondary: 'Greater Toronto & Hamilton Area',
+      secondary: 'Greater Toronto and Hamilton Area',
     });
   });
 });

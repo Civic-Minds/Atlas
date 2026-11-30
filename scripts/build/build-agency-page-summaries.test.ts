@@ -93,7 +93,7 @@ describe('names', () => {
     expect(displayNameFor({ slug: 'b', name: 'Broward County Transit', cities: ['Pompano Beach, Florida'], region: 'Florida' })).toBe('Broward County Transit');
     expect(displayNameFor({ slug: 'm', name: 'Marin Transit', cities: ['San Rafael, California'], region: 'California' })).toBe('Marin Transit (San Rafael)');
     // a curated displayArea is kept even on a regional name
-    expect(displayNameFor({ slug: 'g', name: 'GO Transit', displayArea: 'Greater Toronto & Hamilton Area', cities: ['Mississauga, Ontario'], region: 'Ontario' })).toBe('GO Transit (Greater Toronto & Hamilton Area)');
+    expect(displayNameFor({ slug: 'g', name: 'GO Transit', displayArea: 'Greater Toronto and Hamilton Area', cities: ['Mississauga, Ontario'], region: 'Ontario' })).toBe('GO Transit (Greater Toronto and Hamilton Area)');
   });
 
   it('puts the short name first with the city in brackets, falling back to the full name', () => {
