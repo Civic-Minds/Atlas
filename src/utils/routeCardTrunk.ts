@@ -1,5 +1,5 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import { periodKeyForHour } from '../../shared/config';
+import { periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
 import { hasDirectionPeriodService } from './effectiveHeadway';
 import { MIN_SHARED_STOPS_FOR_TRUNK, sharedStopIds, sharesOrderedTrunk } from './routeBranchGeometry';
@@ -243,12 +243,14 @@ export function oneRowMainStretchHeadway(
 export function trunkSparklineByHour(
   branches: ShapeProperties[],
   hours: readonly number[],
+  /** CIV-3515: the card's own Shared stretch value for a period; where it has none, the branches' waits added up (groupTrunkHeadway). */
+  sharedIn?: (period: PeriodKey) => number | null,
 ): Record<number, number | null> {
   const hourly = branches.some(b => b.headwayByHour || b.departuresByHour || b.maxGapByHour);
   const out: Record<number, number | null> = {};
   for (const h of hours) {
     const pk = periodKeyForHour(h);
-    const trunk = pk && (!hourly || branches.some(b => hourHasService(b, h))) ? groupTrunkHeadway(branches, pk) : null;
+    const trunk = pk && (!hourly || branches.some(b => hourHasService(b, h))) ? sharedIn?.(pk) ?? groupTrunkHeadway(branches, pk) : null;
     out[h] = trunk == null ? null : thinHourHeadway(branches, h, trunk) ?? trunk;
   }
   return out;
