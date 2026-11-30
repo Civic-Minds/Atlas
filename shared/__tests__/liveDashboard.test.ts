@@ -125,22 +125,25 @@ describe('branch lines follow the time of day', () => {
   });
 });
 
+/** A route no diversion lists (CIV-3470). */
+const K = 'ttc::501';
+
 describe('qualityHold', () => {
   const v3 = (swap: number, n: number, unlisted = 0) => ({ swaps: { rate: swap, reassigned: 0, dropped: 0 }, adherence: { timepoints: { all: { overall: { n } } } }, leftOut: { kept: 100 - unlisted, noTimetableTrip: unlisted, excluded: 0, excludedLabel: null } }) as unknown as LiveV3;
   it('holds a route the way the 512 is held, and passes the shown streetcars', async () => {
     const { qualityHold } = await import('../liveDashboard');
-    expect(qualityHold(v3(0.152, 1554))).toMatch(/15% of its trips ran under a trip number/);
-    expect(qualityHold(v3(0.06, 2434))).toBeNull();
-    expect(qualityHold(v3(0.033, 3126, 35))).toBeNull(); // 501: 35% unlisted runs, still shown
-    expect(qualityHold(v3(0, 120))).toMatch(/Only 120 departures/);
-    expect(qualityHold(v3(0, 0))).toMatch(/gives no stop times/);
-    expect(qualityHold(v3(0, 900, 60))).toMatch(/60% of its vehicles/);
+    expect(qualityHold(v3(0.152, 1554), K)).toMatch(/15% of its trips ran under a trip number/);
+    expect(qualityHold(v3(0.06, 2434), K)).toBeNull();
+    expect(qualityHold(v3(0.033, 3126, 35), K)).toBeNull(); // 501: 35% unlisted runs, still shown
+    expect(qualityHold(v3(0, 120), K)).toMatch(/Only 120 departures/);
+    expect(qualityHold(v3(0, 0), K)).toMatch(/gives no stop times/);
+    expect(qualityHold(v3(0, 900, 60), K)).toMatch(/60% of its vehicles/);
   });
 });
 
 describe('a held route in Studio (CIV-2000)', () => {
   const week = { days: 7, dates: [], healthyDates: [], late: { share: 0.3, n: 900 }, tripTime: { n: 50, scheduledMin: 30, typicalMin: 34, overMin: 4 }, extraWait: { minutes: 1.2, gaps: 400 }, bunching: { share: 0.2, gaps: 400 }, delivered: { share: 0.98, seen: 98, notSeen: 2, unknown: 0 }, cutoffCounts: { lateness: { start: 0, counts: [5] }, gaps: { start: 0, counts: [7] }, gapRatio: { start: 0, counts: [3] } } };
-  const band = { stops: [{ stopId: 's' }], buildup: [{ directionId: 0 }], adherence: { timepoints: { all: { overall: { n: 900 } } } } };
+  const band = { stops: [{ stopId: 's', name: 'S', directionId: 0, order: 0, n: 900, medianMin: 3, p90Min: 7, lateShare: 0.3, earlyShare: 0.1, ranked: true, lonLat: [-79.4, 43.6] }], buildup: [{ directionId: 0 }], adherence: { timepoints: { all: { overall: { n: 900 } } } } };
   const file = (swap: number, n: number, unlisted = 0) => ({
     schema: 3, swaps: { rate: swap, reassigned: 0, dropped: 0 }, leftOut: { kept: 100 - unlisted, noTimetableTrip: unlisted, excluded: 0, excludedLabel: null },
     adherence: { timepoints: { all: { overall: { n } } } }, stops: [{ stopId: 's' }], buildup: [{ directionId: 0 }], bands: { all: band, amPeak: band },
@@ -151,9 +154,11 @@ describe('a held route in Studio (CIV-2000)', () => {
   }) as unknown as LiveV3;
   it('keeps gaps and bunching and empties every delay figure for a swapped-trip route', async () => {
     const { gapsOnlyV3, heldRouteLine } = await import('../liveDashboard');
-    const g = gapsOnlyV3(file(0.15, 1500));
-    expect(heldRouteLine(file(0.15, 1500))).toBe('Its delays are hidden because about 15% of its trips ran under a trip number that does not match the schedule.');
-    expect([g.stops, g.buildup, g.bands.all.stops, g.bands.amPeak.buildup]).toEqual([[], [], [], []]);
+    const g = gapsOnlyV3(file(0.15, 1500), K);
+    expect(heldRouteLine(file(0.15, 1500), K)).toBe('Its delays are hidden because about 15% of its trips ran under a trip number that does not match the schedule.');
+    expect([g.stops, g.buildup, g.bands.amPeak.buildup]).toEqual([[], [], []]);
+    // #2005: the map keeps each stop's place, with no delay figure and never ranked.
+    expect(g.bands.all.stops).toEqual([{ stopId: 's', name: 'S', directionId: 0, order: 0, lonLat: [-79.4, 43.6], n: 0, medianMin: 0, p90Min: 0, lateShare: 0, earlyShare: 0, ranked: false }]);
     expect(g.adherence.timepoints.all.overall.n).toBe(0);
     expect(g.runningTime).toBeUndefined();
     expect(g.serviceDelivered).toBeUndefined();
@@ -169,12 +174,12 @@ describe('a held route in Studio (CIV-2000)', () => {
   });
   it('shows no figures when gaps cannot be trusted either', async () => {
     const { gapsOnlyV3, heldRouteLine } = await import('../liveDashboard');
-    const g = gapsOnlyV3(file(0, 900, 60));
-    expect(heldRouteLine(file(0, 900, 60))).toBe('No figures: 60% of its vehicles ran under trip numbers that are not on the schedule.');
-    expect(heldRouteLine(file(0, 0))).toBe('No figures: its schedule gives no stop times to compare with.');
+    const g = gapsOnlyV3(file(0, 900, 60), K);
+    expect(heldRouteLine(file(0, 900, 60), K)).toBe('No figures: 60% of its vehicles ran under trip numbers that are not on the schedule.');
+    expect(heldRouteLine(file(0, 0), K)).toBe('No figures: its schedule gives no stop times to compare with.');
     expect(g.bunching).toEqual([]);
     expect([g.weekly!.thisWeek.extraWait, g.weekly!.thisWeek.bunching, g.weekly!.thisWeek.late]).toEqual([null, null, null]);
     expect(g.stopHours).toBeUndefined();
-    expect(heldRouteLine(file(0.05, 1500))).toBeNull();
+    expect(heldRouteLine(file(0.05, 1500), K)).toBeNull();
   });
 });

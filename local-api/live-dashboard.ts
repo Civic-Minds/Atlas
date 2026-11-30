@@ -9,7 +9,7 @@ import { LIVE_ARCHIVE_SLUGS } from '../shared/liveCoverage.js';
 import { liveAgencyName } from './agencyName.js';
 import { listedSegmentsFile } from './liveSegmentsFile.js';
 import { routeNames } from './routeNames.js';
-import { LIVE_DASHBOARD_NOTES, LIVE_DASHBOARD_UNCERTAIN_START, dashboardUnavailable, gapsOnlyV3, heldRouteLine, qualityHold, type LiveDashboardResponse, type LiveV3 } from '../shared/liveDashboard.js';
+import { LIVE_DASHBOARD_NOTES, LIVE_DASHBOARD_UNCERTAIN_START, dashboardUnavailable, gapsOnlyV3, heldRouteLine, liveRouteKey, qualityHold, type LiveDashboardResponse, type LiveV3 } from '../shared/liveDashboard.js';
 
 function json(body: LiveDashboardResponse, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -46,9 +46,10 @@ async function handler(req: Request): Promise<Response> {
     if (!data.v3 || data.v3.schema !== 3) {
       return json({ status: 'no_analysis', reason: `The analysis file for ${name} is from an older version.` });
     }
-    const quality = qualityHold(data.v3);
+    const routeKey = liveRouteKey(slug, name);
+    const quality = qualityHold(data.v3, routeKey);
     // CIV-2000: held with what can be trusted (gaps and bunching), which Studio shows; the delay figures never leave this file.
-    if (quality) return json({ status: 'held', reason: `${await liveAgencyName(slug)} ${name} is held back: ${quality.charAt(0).toLowerCase()}${quality.slice(1)}`, agency: slug, route: name, generatedAt: data.generatedAt, v3: gapsOnlyV3(data.v3), line: heldRouteLine(data.v3) ?? undefined });
+    if (quality) return json({ status: 'held', reason: `${await liveAgencyName(slug)} ${name} is held back: ${quality.charAt(0).toLowerCase()}${quality.slice(1)}`, agency: slug, route: name, generatedAt: data.generatedAt, v3: gapsOnlyV3(data.v3, routeKey), line: heldRouteLine(data.v3, routeKey) ?? undefined });
     const routeTitle = await files.read(`${slug}-agency.json`)
       .then(t => t == null ? null : (JSON.parse(t) as { routes?: Array<{ route: string; titleLabel?: string }> }).routes?.find(r => r.route === fileRoute)?.titleLabel ?? null)
       .catch(() => null);
