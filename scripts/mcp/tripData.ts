@@ -17,7 +17,8 @@ import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, bunchedCount } from '../../shared/combinedService';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
-import { currentStore } from './atlasData';
+import { currentStore, routeLongNames } from './atlasData';
+import { routeLabels } from '../../src/utils/format';
 
 export { runningTimeSummary };
 export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
@@ -51,7 +52,8 @@ export function withAgency(label: string, route: string): string {
 }
 
 const placeOf = (s: McpStop) => s.parent ?? s.id;
-const named = (stops: McpStop[], query: string) => { const q = stopMatchText(query); return stops.filter(s => stopMatchText(s.name).includes(q)); };
+// Whole words only (#2010): "Finch" matched "Martin Grove Rd / Goldfinch Pl".
+export const named = (stops: McpStop[], query: string) => { const q = ` ${stopMatchText(query)} `; return stops.filter(s => ` ${stopMatchText(s.name)} `.includes(q)); };
 const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
 
 /** One side of the street or platform at a stop: its most common destinations and every departure from it, in minutes. */
@@ -115,7 +117,7 @@ export interface TripAgency { slug: string; name: string; label: string; schedul
  */
 export async function tripTimes(agencies: readonly TripAgency[], fromQuery: string, toQuery: string, day: DayType, routes: readonly string[]) {
   const store = currentStore();
-  const loaded = await Promise.all(agencies.map(async a => ({ a, stops: (await store.stops(a.slug)) ?? [], index: (await store.timetableIndex?.(a.slug)) ?? null })));
+  const loaded = await Promise.all(agencies.map(async a => ({ a, stops: (await store.stops(a.slug)) ?? [], index: (await store.timetableIndex?.(a.slug)) ?? null, longNames: await routeLongNames(a.slug) })));
   const fromPts = loaded.flatMap(l => named(l.stops, fromQuery));
   const toPts = loaded.flatMap(l => named(l.stops, toQuery));
   const names = agencies.map(a => a.label).join(', ');
@@ -126,7 +128,7 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
   const byRoute = new Map<string, Array<{ start: number; minutes: number }>>();
   const from: string[] = [], to: string[] = [], ends: string[] = [], noTimetable: string[] = [];
   let readOn: string | null = null, reads = 0;
-  for (const { a, stops, index } of loaded) {
+  for (const { a, stops, index, longNames } of loaded) {
     if (!index) { noTimetable.push(a.label); continue; }
     // Feed by feed, as the local tool read each schedule file: a feed whose stop names don't match (LA Metro's bus feed
     // against "7th Street / Metro Center", named only in its rail feed) uses its stops a short walk from the matched ones.
@@ -150,7 +152,9 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
     if (!runs.length) continue;
     from.push(...f.map(s => s.name)); to.push(...t.map(s => s.name)); readOn ??= index.days[day];
     if (a.scheduleEnds) ends.push(a.scheduleEnds);
-    for (const r of runs) { const n = many ? withAgency(a.label, r.route) : r.route; (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes }); }
+    // CIV-3507: the route as the map names it ("Viva Blue", not the feed's "blue").
+    const label = (route: string) => routeLabels({ shortName: route, longName: longNames.get(route) ?? null, agencySlug: a.slug, agencyName: a.name }).text;
+    for (const r of runs) { const n = many ? withAgency(a.label, label(r.route)) : label(r.route); (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes }); }
   }
   return { from: [...new Set(from)].slice(0, 8), to: [...new Set(to)].slice(0, 8), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
 }

@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio names routes in trip answers as the map does, "Viva Blue" not "blue"**: trips between two stops listed each route by the feed's own code
+- **Atlas Studio's trips between two stops match whole words of a stop's name, and list only routes that run in the hours asked**: "Finch" also matched "Goldfinch Pl", and a late-night route showed "no trips" in a morning answer
 - **Atlas Studio gives uneven combined service between two stops as a range, "every 11–21 min", as the stops do**: it said only "waits up to 21 min", dropping the usual wait
 - **Studio's Fleet figures for Hamilton and Kingston update with every data update, like the other Studio cities, and always match the map's schedule**: they were held at Nov 24, and Fleet's buses needed was read separately from the map's own schedule so it could lag behind
 - **Studio's map draws and frames a route whose figures are held back**: it stayed zoomed out over the whole city with no route line

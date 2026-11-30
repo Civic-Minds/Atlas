@@ -816,6 +816,14 @@ export async function rankLabels(slug: string, day: DayType): Promise<RouteLabel
   if (store.rankLabels) return (await store.rankLabels(slug))?.[day] ?? [];
   return labelsOf(((await agencyIndex())?.find(a => a.slug === slug))?.days[day] ?? []);
 }
+/** CIV-3507: each route's long name by its short name, every day type, in one read, so an answer can name it as the map does. */
+export async function routeLongNames(slug: string): Promise<Map<string, string | null>> {
+  const byDay: Partial<Record<DayType, RouteLabel[]>> = store.rankLabels ? ((await store.rankLabels(slug)) ?? {})
+    : Object.fromEntries(Object.entries(((await agencyIndex())?.find(a => a.slug === slug))?.days ?? {}).map(([d, routes]) => [d, labelsOf(routes ?? [])]));
+  const out = new Map<string, string | null>();
+  for (const labels of Object.values(byDay)) for (const [route, name] of labels ?? []) if (!out.get(route)) out.set(route, name);
+  return out;
+}
 /** Agencies with a weekday route whose name holds the text as whole words (#1682), each with up to six of those routes' names (finding a service brand such as Viva). */
 export async function agenciesWithRouteName(text: string): Promise<Array<{ agency: string; routes: string[] }>> {
   const q = text.trim().toLowerCase();

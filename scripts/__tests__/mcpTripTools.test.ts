@@ -74,6 +74,24 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
   });
 });
 
+describe('trip answers name routes as the map does (CIV-3507)', () => {
+  it('reads each route\'s long name and labels it with routeLabels, not the feed\'s code', async () => {
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const { routeLabels } = await import('../../src/utils/format');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    const labels = { Weekday: [['9', 'BATHURST'], ['10', null]], Saturday: [['10', 'VIVA BLUE']] } as const;
+    data.useStore({ ...base, stops: async () => stops, timetableIndex: async () => index, timetableShard: async (_s, n) => shards[n].places, rankLabels: async () => labels as never });
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[] };
+    const nine = routeLabels({ shortName: '9', longName: 'BATHURST', agencySlug: 'fx', agencyName: 'Fixture Transit' }).text;
+    const ten = routeLabels({ shortName: '10', longName: 'VIVA BLUE', agencySlug: 'fx', agencyName: 'Fixture Transit' }).text;
+    expect(nine).not.toBe('9');
+    expect(ten).not.toBe('10');
+    expect(res.routes.sort()).toEqual([ten, nine].sort());
+  });
+});
+
 describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1971)', () => {
   it('gives every departure from the stop with a later stop to go to, on the day type, with its destinations', async () => {
     await withStore(true);
