@@ -65,6 +65,7 @@ Read first: [Decisions](product/DECISIONS.md), then [Adding agencies](data/ADDIN
 | Doc | Job |
 |---|---|
 | [Adding agencies](data/ADDING_AGENCIES.md) | Open when you add one agency, or the agency is in a new country. |
+| [France pre-launch checklist](engineering/france-pre-launch.md) | Open before the first French agency goes live. |
 | [Known issues](operations/KNOWN_ISSUES.md) | Open when something looks wrong, to check whether the gap is already known. |
 | [Manual GTFS refresh queue](operations/MANUAL_GTFS_REFRESHES.md) | Open when a feed has expired and you need to recover its source. |
 | [Manually maintained GTFS sources](operations/MANUAL_GTFS_SOURCES.md) | Open when an agency has no feed URL and its data is kept by hand. |
