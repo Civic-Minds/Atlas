@@ -6,7 +6,7 @@
  */
 import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
-import { headwayAmount, headwayEvery } from '../../shared/headwayText';
+import { headwayAmount, headwayEvery, headwayEveryRange, headwayRangeShown } from '../../shared/headwayText';
 import { metresBetween } from '../../shared/geoDistance';
 import { tripsBetween, departuresFrom, shardFor, type TimetableIndex } from '../../shared/timetable';
 import { formatPeriodRange } from '../../shared/config';
@@ -26,11 +26,19 @@ export const SAME_PLACE_METRES = 500;
 /** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. */
 const MAX_SHARD_READS = 30;
 
-/** How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one). */
+/**
+ * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one).
+ * Uneven combined trips read as the stops read them (#1667, CIV-53; #2009): the typical wait to the longest gap, in the one range rule's
+ * words, and only the longest gap where that rule shows no range.
+ */
 export function combinedReading(starts: number[], start: number, end: number) {
   const r = pooledReadingInWindow(starts, start, end);
   const n = new Set(starts.filter(s => s >= start && s < end)).size;
-  return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : r.worstWait != null ? `uneven: waits up to ${headwayAmount(r.worstWait)}` : n ? 'too few trips for a regular frequency' : 'no trips' };
+  const low = r.typical != null ? Math.round(r.typical) : null;
+  const uneven = r.worstWait == null ? null
+    : headwayRangeShown(low, r.worstWait) ? headwayEveryRange(low, r.worstWait)
+    : `uneven: waits up to ${headwayAmount(r.worstWait)}`;
+  return { departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips') };
 }
 export { bunchedCount };
 
