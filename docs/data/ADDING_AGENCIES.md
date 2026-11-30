@@ -6,6 +6,8 @@ This is the single canonical procedure for adding or updating an agency. [`AGENC
 
 ## Integrating a new transit agency
 
+France launch items: see [France pre-launch checklist](../engineering/france-pre-launch.md).
+
 **Stop before step 3 if this is the first agency for a country with zero live agencies yet** (e.g. any France/Belgium/Spain candidate right now). Steps 1-2 (dry-run + local preview) are always fine to run freely — nothing in them touches R2. Step 3 onward writes real data to the live bucket: for an already-live country, that's routine once an agency is validated; for a brand-new country, publishing its first agency is a country-launch decision, not just a routine agency add, and needs separate maintainer sign-off. `hiddenInProduction` only hides an agency from the UI *after* its data is already live on R2 — it is not a substitute for staying offline, and a previously-hidden agency should not be treated as precedent for publishing the next one in the same country.
 
 **Hard refuse:** `npm run process` without `--dry-run` will exit with an error for any country that still has zero production-visible agencies (France and Mexico today: all 143 configured agencies there are `hiddenInProduction`). `npm run refresh` skips those agencies so weekly jobs don't keep rewriting them. After Ryan explicitly authorizes the country launch (or an intentional pre-launch R2 fix), re-run with `--i-am-launching-country`. See `pipeline/countryLaunchGate.ts`.
