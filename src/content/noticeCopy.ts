@@ -18,7 +18,7 @@ import { metresText } from '../../shared/unitText';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { joinList, plural, countOf } from '../../shared/overflowText';
 import { countText, countWord } from '../../shared/numberText';
-import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE } from '../../shared/liveWording';
+import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE, UPDATED_LABEL, updatedAgoText } from '../../shared/liveWording';
 import { agencyNames } from '../utils/agencyName';
 import { agencyPossessive, agencyPossessiveSentenceStart, agencySentenceStart } from '../../shared/agencyArticle';
 import { delayAmount, headwayAbout, headwayOrBetter } from '../utils/headwayText';
@@ -718,15 +718,12 @@ export const liveUnableToLoadPill = (seconds: number) => `${LIVE_UNABLE_TO_LOAD}
 /** CIV-2084 (Ryan picked 1): the Live status pill's words, by state. */
 export const LIVE_FEED_STATE_LABEL = { live: 'Live', delayed: 'Delayed', unavailable: 'Unavailable' } as const;
 /**
- * CIV-3237 (Ryan, 2026-11-29, picked 1 on the review page): the list the Live button opens (on click, in a card like Near You: "I meant a thing like the locate me panel", "clicking on it shows a panel") has only the delayed or unavailable agencies,
- * one line each, named unless it's the only agency in view; nothing when all is fine. The time line is the route card's
- * (CIV-3047 B): "Locations last updated at 9:42 PM (TTC)"; with no locations, "No locations right now (Brampton Transit)".
+ * CIV-3237 (Ryan, 2026-11-29: "use the normal agency list layout but put updated x mins ago or smth"): the list the Live
+ * button opens is the agency list, one row per late or unavailable agency, its value on the right: "Updated 3 min ago",
+ * the vehicle card's words (CIV-2024); with no locations, "No locations right now".
  */
 export const LIVE_NO_LOCATIONS_NOW = 'No locations right now';
-export const liveStatusListLine = (time: string | null, agencyName: string | null) => {
-  const line = time ? liveLocationsUpdatedAt(time) : LIVE_NO_LOCATIONS_NOW;
-  return agencyName ? `${line} (${agencyName})` : line;
-};
+export const liveAgencyUpdatedText = (ageSec: number | null) => (ageSec == null ? LIVE_NO_LOCATIONS_NOW : `${UPDATED_LABEL} ${updatedAgoText(ageSec)}`);
 /** Some feeds in view failed while others work: "Live vehicles from TTC and YRT can't be shown right now." (CIV-941 #57; "vehicles", as Live tracks streetcars too). */
 export const liveUnreachableText = (agencyNames: readonly string[]) => `Live vehicles from ${joinList(agencyNames)} can’t be shown right now.`;
 export const LIVE_NO_WEEK_COMPARISON = 'No comparison with last week';

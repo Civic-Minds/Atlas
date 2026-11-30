@@ -1,11 +1,10 @@
 import { forwardRef, useEffect, useState } from 'react';
-import { MAP_BADGE, MAP_BADGE_LABEL, PANEL_TITLE } from '../../../styles';
+import { MAP_BADGE, MAP_BADGE_LABEL } from '../../../styles';
 import LegendItem from '../../../components/ui/LegendItem';
-import ListRow from '../../../components/ui/ListRow';
-import Panel, { PanelBody, PanelTitleBar } from '../../../components/ui/Panel';
-import { LIVE_FEED_STATE_LABEL, liveStatusListLine } from '../../../content/noticeCopy';
+import { AgencyList, AgencyListRow } from '../../../components/ui/AgencyList';
+import Panel, { PanelTitleBar } from '../../../components/ui/Panel';
+import { LIVE_FEED_STATE_LABEL, liveAgencyUpdatedText } from '../../../content/noticeCopy';
 import { liveAgencyStatus, worstLiveStatus, type LiveAgencyFeed, type LiveStatus } from '../../../../shared/liveStatus';
-import { clockTime } from '../../../../shared/timeText';
 
 /** The colour by state, the status tokens: the dot's, and the pill's word where it is coloured too. */
 const STATUS_COLOR: Record<LiveStatus, string> = {
@@ -32,17 +31,19 @@ function useNowSec() {
   return nowSec;
 }
 
-const timeOf = (sec: number) => { const d = new Date(sec * 1000); return clockTime(d.getHours() * 60 + d.getMinutes()); };
+export interface LiveStatusRow { slug: string; name: string; status: LiveStatus; value: string }
 
 /**
- * CIV-3237 (Ryan, 2026-11-29: picked 1, then "I meant a thing like the locate me panel", "clicking on it shows a panel"):
- * the list the Live button opens. Only the agencies in view that are delayed or unavailable, one line each, named unless
- * it's the only agency in view. Empty when all are live. (The retry countdown stays in the map's loading pill, CIV-1768.)
+ * CIV-3237 (Ryan, 2026-11-29: "use the normal agency list layout but put updated x mins ago or smth"): the rows the Live
+ * button's list shows. Only the agencies in view that are delayed or unavailable, one row each, its name and how long ago
+ * its locations last updated. Empty when all are live. (The retry countdown stays in the map's loading pill, CIV-1768.)
  */
-export function liveStatusLines(feeds: readonly LiveAgencyFeed[], nowSec: number): string[] {
-  return feeds
-    .filter(f => liveAgencyStatus(f, nowSec) !== 'live')
-    .map(f => liveStatusListLine(f.newestSec == null ? null : timeOf(f.newestSec), feeds.length === 1 ? null : f.name));
+export function liveStatusRows(feeds: readonly LiveAgencyFeed[], nowSec: number): LiveStatusRow[] {
+  return feeds.flatMap(f => {
+    const status = liveAgencyStatus(f, nowSec);
+    if (status === 'live') return [];
+    return [{ slug: f.slug, name: f.name, status, value: liveAgencyUpdatedText(f.newestSec == null ? null : nowSec - f.newestSec) }];
+  });
 }
 
 interface PillProps {
@@ -77,26 +78,29 @@ export function LiveStatusPill({ feeds, open = false, onToggle }: PillProps) {
 }
 
 /**
- * CIV-3237: the card the Live button opens, at the top of Live's card column above its route list, from the same card
- * pieces as the map errors card (MapErrorsPanel) and closed the same way (a tap outside it). Its title is the pill's own
- * word. Nothing renders when every agency in view is live.
+ * CIV-3237: the card the Live button opens, at the top of Live's card column above its route list, closed by a tap outside
+ * it. Its rows are the agency list's (AgencyListRow, as the Live city list and the agencies list draw them): the name on the
+ * left, the state's dot and "Updated 3 min ago" on the right, where Near You puts a route's dot and frequency. Its title is
+ * the pill's own word, pending Ryan's pick on keeping it. Nothing renders when every agency in view is live.
  */
 export const LiveStatusPanel = forwardRef<HTMLDivElement, { feeds: readonly LiveAgencyFeed[] }>(
   function LiveStatusPanel({ feeds }, ref) {
     const nowSec = useNowSec();
     const status = worstLiveStatus(feeds.map(f => liveAgencyStatus(f, nowSec)));
-    const lines = liveStatusLines(feeds, nowSec);
-    if (!status || status === 'live' || lines.length === 0) return null;
+    const rows = liveStatusRows(feeds, nowSec);
+    if (!status || status === 'live' || rows.length === 0) return null;
     return (
       <Panel enter ref={ref} className="shrink-0" data-testid="live-status-panel">
-        <PanelTitleBar>
-          <span className={PANEL_TITLE}>{LIVE_FEED_STATE_LABEL[status]}</span>
-        </PanelTitleBar>
-        <PanelBody>
-          {lines.map(line => (
-            <ListRow key={line} as="div" variant="spaced" className="text-xs text-[var(--text-muted)] cursor-default">{line}</ListRow>
+        <PanelTitleBar title={LIVE_FEED_STATE_LABEL[status]} />
+        <AgencyList>
+          {rows.map(r => (
+            <AgencyListRow key={r.slug} primary={r.name} tags={(
+              <LegendItem color={STATUS_COLOR[r.status]}>
+                <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">{r.value}</span>
+              </LegendItem>
+            )} />
           ))}
-        </PanelBody>
+        </AgencyList>
       </Panel>
     );
   },

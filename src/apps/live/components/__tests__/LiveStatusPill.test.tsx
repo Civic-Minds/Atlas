@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LiveStatusPill, LiveStatusPanel, liveStatusLines } from '../LiveStatusPill';
-import { LIVE_FEED_STATE_LABEL, LIVE_NO_LOCATIONS_NOW, liveLocationsUpdatedAt } from '../../../../content/noticeCopy';
+import { LiveStatusPill, LiveStatusPanel, liveStatusRows } from '../LiveStatusPill';
+import { LIVE_FEED_STATE_LABEL, LIVE_NO_LOCATIONS_NOW } from '../../../../content/noticeCopy';
 
 describe('LiveStatusPill (CIV-2084)', () => {
   const now = Date.UTC(2026, 10, 21, 22, 0, 0);
@@ -43,41 +43,36 @@ describe('LiveStatusPill (CIV-2084)', () => {
     expect(word().style.color).toBe('');
   });
 
-  // CIV-3237, Ryan's words (2026-11-29): picked option 1, "Only the delayed or unavailable agencies, each named unless
-  // it's the only agency in view; nothing when all is fine", then "I meant a thing like the locate me panel",
-  // "clicking on it shows a panel" and "And keep delayed".
+  // CIV-3237, Ryan's words (2026-11-29): "clicking on it shows a panel", then "use the normal agency list layout but put
+  // updated x mins ago or smth".
   describe('the list the Live button opens (CIV-3237)', () => {
     const sec = now / 1000;
     const fresh = (slug: string, name: string) => ({ slug, name, newestSec: sec - 5, failed: false });
-    const late = (slug: string, name: string) => ({ slug, name, newestSec: sec - 3600, failed: false });
+    const late = (slug: string, name: string) => ({ slug, name, newestSec: sec - 180, failed: false });
     const down = (slug: string, name: string) => ({ slug, name, newestSec: null, failed: true });
 
     it('is empty when every agency in view is live: no panel, and the pill is not a button', () => {
-      expect(liveStatusLines([fresh('ttc', 'TTC'), fresh('go', 'GO Transit')], sec)).toEqual([]);
+      expect(liveStatusRows([fresh('ttc', 'TTC'), fresh('go', 'GO Transit')], sec)).toEqual([]);
       render(<><LiveStatusPill feeds={[fresh('ttc', 'TTC')]} onToggle={() => {}} /><LiveStatusPanel feeds={[fresh('ttc', 'TTC')]} /></>);
       expect(screen.getByRole('status').tagName).toBe('DIV');
       expect(screen.queryByTestId('live-status-panel')).toBeNull();
     });
 
-    it('lists only the delayed or unavailable agencies, each named, when several are in view', () => {
-      const lines = liveStatusLines([late('ttc', 'TTC'), fresh('go', 'GO Transit'), down('brampton', 'Brampton Transit')], sec);
-      expect(lines).toHaveLength(2);
-      expect(lines[0]).toMatch(new RegExp(`^${liveLocationsUpdatedAt('.+')} \\(TTC\\)$`));
-      expect(lines[1]).toBe(`${LIVE_NO_LOCATIONS_NOW} (Brampton Transit)`);
-      expect(lines.join('\n')).not.toMatch(/GO Transit/);
+    it('has one row per delayed or unavailable agency: the name, and how long ago its locations updated', () => {
+      expect(liveStatusRows([late('ttc', 'TTC'), fresh('go', 'GO Transit'), down('brampton', 'Brampton Transit')], sec)).toEqual([
+        { slug: 'ttc', name: 'TTC', status: 'delayed', value: 'Updated 3 min ago' },
+        { slug: 'brampton', name: 'Brampton Transit', status: 'unavailable', value: LIVE_NO_LOCATIONS_NOW },
+      ]);
     });
 
-    it('leaves the name off when only one agency is in view', () => {
-      expect(liveStatusLines([late('ttc', 'TTC')], sec)).toEqual([expect.stringMatching(/^Locations last updated at [^()]+$/)]);
-      expect(liveStatusLines([down('ttc', 'TTC')], sec)).toEqual([LIVE_NO_LOCATIONS_NOW]);
-    });
-
-    it('opens as a card titled with the pill\'s word ("Delayed" kept), with the lines in it', () => {
+    it('draws each row as the agency list does, the name on the left and the value on the right', () => {
       render(<LiveStatusPanel feeds={[late('ttc', 'TTC'), fresh('go', 'GO Transit')]} />);
       const panel = screen.getByTestId('live-status-panel');
       expect(panel).toHaveTextContent(LIVE_FEED_STATE_LABEL.delayed);
-      expect(LIVE_FEED_STATE_LABEL.delayed).toBe('Delayed');
-      expect(panel).toHaveTextContent('(TTC)');
+      expect(panel).toHaveTextContent('TTC');
+      expect(panel).toHaveTextContent('Updated 3 min ago');
+      expect(panel).not.toHaveTextContent('GO Transit');
+      expect(panel.querySelector('button')).toBeNull();
     });
   });
 });
