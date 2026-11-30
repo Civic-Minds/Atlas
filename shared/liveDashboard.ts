@@ -227,13 +227,13 @@ export const liveRouteKey = (agency: string, route: string): string => `${agency
  * scheduled trip numbers, so gaps fail too. The hold lifts by itself once the report's days have passed `to`.
  * `to` is the one stored end date: the held line's Learn more explainer reads it too (CIV-3478).
  */
-export interface LiveDiversion { from: string; to: string; /** The route's number as riders say it ("509"). */ route: string; /** What the buses replace ("streetcars"). */ vehicles: string; /** Where ("east of Spadina"). */ place: string }
+export interface LiveDiversion { from: string; to: string; /** The route's number as riders say it ("509"). */ route: string; /** The route's name ("Harbourfront"): the explainer says "the 509 Harbourfront" (CIV-3478, Ryan's pick "2"). */ routeName: string; /** What runs instead ("buses"). */ replacement: string; /** What is replaced ("streetcars"). */ vehicles: string; /** Where ("east of Spadina"). */ place: string }
 /** The diversion in a clause: "buses are replacing its streetcars east of Spadina". */
 export const diversionWhat = (d: LiveDiversion): string => `buses are replacing its ${d.vehicles} ${d.place}`;
 /** Studio's line on a diversion-held route, Ryan's words (CIV-3478, 2026-11-30); its Learn more opens the Service change explainer. */
 export const DIVERSION_LINE = 'Weekly figures are unavailable due to bus replacement of streetcars.';
 export const LIVE_DIVERSIONS: Readonly<Record<string, LiveDiversion>> = {
-  'ttc::509': { from: '2026-11-23', to: '2026-12-19', route: '509', vehicles: 'streetcars', place: 'east of Spadina' },
+  'ttc::509': { from: '2026-11-23', to: '2026-12-19', route: '509', routeName: 'Harbourfront', replacement: 'buses', vehicles: 'streetcars', place: 'east of Spadina' },
 };
 /** The diversion overlapping this report's days, if any. */
 export function activeDiversion(v3: LiveV3, routeKey: string): LiveDiversion | null {

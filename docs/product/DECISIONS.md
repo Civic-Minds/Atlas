@@ -473,6 +473,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-30 — The 509's Service change explainer names the route "the 509 Harbourfront" and explains in Ryan's words (CIV-3478)
+Ryan, 2026-11-30 (via the Questions chat), on paragraph 1: "that whole para actually is bad"; asked how to name the route ("509 what"), he picked "2" ("the 509 Harbourfront") over "Route 509" (the routeShortLabel form) and "Route 509 Harbourfront". Then: "This is an explainer tho so lol should we not be explaining right", "Feel like first sentence shouldnt include the 509 or date details that should be in the second or third", "Yes to first phara second one could say the Toronto Transit Commission is replacing X on the Y with Z". He then dropped "weekly figures" from the explainer as confusing, and gave paragraph 2's middle sentence in his own words: "Because the replacement buses are not included in the schedule, we are unable to match them to their scheduled departures."
+- Scope: this explainer only (E12, Service change). Everywhere else a route named by its number still reads "Route 52A" (TEXT.md, `routeShortLabel`).
+- Paragraph 1: "We can’t compare this week with last week while buses replace streetcars on this route. The Toronto Transit Commission is replacing streetcars on the 509 Harbourfront with buses east of Spadina. The change lasts until December 19, 2026." Paragraph 2: "We match each vehicle to a trip in the schedule. Because the replacement buses are not included in the schedule, we are unable to match them to their scheduled departures. We’ll bring the comparison back when the change ends." Heading "Service change" and the card line unchanged.
+- "Replacing X on the Y with Z" is a template: the agency's full name comes from the agency list; the modes, route number and name, stretch and end date from the one stored diversion (LIVE_DIVERSIONS), so a future replacement reads right with no new wording. Waiting on his word-for-word OK.
+
 ### 2026-11-30 — The footer tagline reads "From schedule to street." (CIV-3521)
 Ryan, 2026-11-30: "Should we change "Transit service, from schedule to street." to just From schedule to street", then picked "1" (change it).
 - The footer line under the Atlas logo reads "From schedule to street." It was "Transit service, from schedule to street." (came in with cb88094, no earlier decision). The footer is its only place: no meta, OG or other copy carries it.

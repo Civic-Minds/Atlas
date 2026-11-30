@@ -23,7 +23,7 @@ import type { Agency } from '../App';
 import { isAgencyFeedExpired } from '../../shared/feedAvailability';
 import { trackEvent } from '../lib/analytics';
 import { OutboundLink } from './OutboundLink';
-import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../content/noticeCopy';
+import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, serviceChangeP2After, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../content/noticeCopy';
 import { BUNCHING_LABEL, LATE_LABEL, STUDIO_ROUTE_PANEL_PENDING, lateOwnLimitSentence, onTimeWindowWords } from '../../shared/liveWording';
 import LiveMapKey from '../apps/live/components/LiveMapKey';
 import { getSavedStudioAgency } from '../utils/studioAgency';
@@ -138,6 +138,8 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const FEATURES = { ...BASE_FEATURES, history: BASE_FEATURES.history && phoneModeFlags(isPhone).history };
   const [view, setView] = useState<View>('home');
+  // E12 (CIV-3478): the explainer names the agency in full ("Toronto Transit Commission"), from the agency list, never typed.
+  const serviceChangeAgency = helpContext?.diversionKey ? agencies.find(a => a.slug === helpContext.diversionKey!.split('::')[0])?.name : undefined;
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   /** CIV-3119: the agency whose credit page Sources has open. */
   const [creditSlug, setCreditSlug] = useState<string | null>(null);
@@ -630,7 +632,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
           })()}
           {view === 'edge-gap-allowance' && <ExplainerBody layout="edge-gap-allowance" lead={EDGE_GAP_ALLOWANCE_LEAD} helpContext={helpContext} />}
           {view === 'weekday-variation' && <ExplainerBody layout="weekday-variation" lead={WEEKDAY_VARIATION_LEAD} helpContext={helpContext} />}
-          {view === 'service-change' && helpContext?.diversionKey && LIVE_DIVERSIONS[helpContext.diversionKey] && <ExplainerBody layout="service-change" lead={serviceChangeLead(LIVE_DIVERSIONS[helpContext.diversionKey])} helpContext={helpContext} />}
+          {view === 'service-change' && helpContext?.diversionKey && LIVE_DIVERSIONS[helpContext.diversionKey] && serviceChangeAgency && <ExplainerBody layout="service-change" lead={serviceChangeLead(LIVE_DIVERSIONS[helpContext.diversionKey], serviceChangeAgency)} p2After={serviceChangeP2After(LIVE_DIVERSIONS[helpContext.diversionKey])} helpContext={helpContext} />}
           {view === 'late-limit' && <ExplainerBody layout="late-limit" lead={LATE_LIMIT_LEAD} helpContext={helpContext} />}
           {view === 'route-rating' && helpContext?.filterNotice && <ExplainerBody layout="route-rating" lead={routeRatingLead(helpContext.filterNotice)} helpContext={helpContext} />}
           {view === 'new-schedule-data' && (

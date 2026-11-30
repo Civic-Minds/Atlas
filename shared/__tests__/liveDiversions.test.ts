@@ -45,15 +45,19 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
 
 // Guard: the dates and wording of a diversion are typed once, in LIVE_DIVERSIONS. No other source file repeats them.
 describe('the Service change explainer (CIV-3478)', () => {
-  it('reads its date, route and place from the stored entry, so a changed entry changes the text', async () => {
-    const { serviceChangeLead } = await import('../../src/content/noticeCopy');
+  const NAME = 'Toronto Transit Commission';
+  it('reads Ryan\'s two paragraphs word for word for the 509 (2026-11-30)', async () => {
+    const { serviceChangeLead, serviceChangeP2After, EXPLAINER_PIECES } = await import('../../src/content/noticeCopy');
+    const d = LIVE_DIVERSIONS['ttc::509'];
+    expect(serviceChangeLead(d, NAME)).toBe('We can’t compare this week with last week while buses replace streetcars on this route. The Toronto Transit Commission is replacing streetcars on the 509 Harbourfront with buses east of Spadina. The change lasts until December 19, 2026.');
+    expect(`${EXPLAINER_PIECES.WEEKLY_FIGURES_NEED_SCHEDULE.text} ${serviceChangeP2After(d)}`).toBe('We match each vehicle to a trip in the schedule. Because the replacement buses are not included in the schedule, we are unable to match them to their scheduled departures. We’ll bring the comparison back when the change ends.');
+  });
+  it('fills every part from the stored entry, so another replacement reads right with no new wording', async () => {
+    const { serviceChangeLead, serviceChangeP2After } = await import('../../src/content/noticeCopy');
     const { longDate } = await import('../dateText');
-    expect(serviceChangeLead(DIV)).toContain(`This runs until ${longDate(DIV.to)}.`);
-    expect(serviceChangeLead(DIV)).toContain(`${DIV.route}’s ${DIV.vehicles} ${DIV.place}`);
-    const moved = { ...DIV, to: '2027-01-09', place: 'west of Bathurst' };
-    expect(serviceChangeLead(moved)).toContain('January 9, 2027');
-    expect(serviceChangeLead(moved)).toContain('west of Bathurst');
-    expect(serviceChangeLead(moved)).not.toContain(longDate(DIV.to) as string);
+    const other = { ...DIV, to: '2027-01-09', route: '1', routeName: 'Yonge-University', replacement: 'shuttle buses', vehicles: 'subway trains', place: 'between Union and St Clair' };
+    expect(serviceChangeLead(other, 'Somewhere Transit')).toBe(`We can’t compare this week with last week while shuttle buses replace subway trains on this route. The Somewhere Transit is replacing subway trains on the 1 Yonge-University with shuttle buses between Union and St Clair. The change lasts until ${longDate('2027-01-09')}.`);
+    expect(serviceChangeP2After(other)).toContain('Because the replacement shuttle buses are not included in the schedule,');
   });
 });
 
