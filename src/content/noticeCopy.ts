@@ -18,7 +18,7 @@ import { metresText } from '../../shared/unitText';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { joinList, plural, countOf } from '../../shared/overflowText';
 import { countText, countWord } from '../../shared/numberText';
-import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE } from '../../shared/liveWording';
+import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE, updatedAgoText } from '../../shared/liveWording';
 import { agencyNames } from '../utils/agencyName';
 import { agencyPossessive, agencyPossessiveSentenceStart, agencySentenceStart } from '../../shared/agencyArticle';
 import { delayAmount, headwayAbout, headwayOrBetter } from '../utils/headwayText';
@@ -717,9 +717,19 @@ export const liveRetryCountdown = (seconds: number) => `Retrying in ${seconds}s`
 export const liveUnableToLoadPill = (seconds: number) => `${LIVE_UNABLE_TO_LOAD} · ${liveRetryCountdown(seconds)}`;
 /** CIV-2084 (Ryan picked 1): the Live status pill's words, by state. */
 export const LIVE_FEED_STATE_LABEL = { live: 'Live', delayed: 'Delayed', unavailable: 'Unavailable' } as const;
-/** Its hover, one line per agency in view (proposed wording, not yet Ryan's): "TTC: positions last came in at 9:42 PM". */
-export const livePositionsLastText = (agencyName: string, time: string | null) =>
-  time ? `${agencyName}: positions last came in at ${time}` : `${agencyName}: no positions right now`;
+/**
+ * CIV-3237 (Ryan, 2026-11-30: "changed the word "Unavailable" to "Last Updated" then "No locations right now" becomes
+ * unavailable" then "Updated 4 min ago" becomes just "4 mins ago"): the list the Live button opens is titled "Last
+ * Updated", one agency row per late or unavailable agency, its value on the right: "4 mins ago", or "Unavailable" when
+ * the agency has no locations. "mins" is his word (not the vehicle card's "min").
+ */
+export const LIVE_STATUS_LIST_TITLE = 'Last Updated';
+export const liveAgencyUpdatedText = (ageSec: number | null) => {
+  if (ageSec == null) return LIVE_FEED_STATE_LABEL.unavailable;
+  const sec = Math.max(0, Math.round(ageSec));
+  if (sec < 60) return updatedAgoText(sec);
+  return `${countOf(Math.floor(sec / 60), 'min')} ago`;
+};
 /** Some feeds in view failed while others work: "Live vehicles from TTC and YRT can't be shown right now." (CIV-941 #57; "vehicles", as Live tracks streetcars too). */
 export const liveUnreachableText = (agencyNames: readonly string[]) => `Live vehicles from ${joinList(agencyNames)} can’t be shown right now.`;
 export const LIVE_NO_WEEK_COMPARISON = 'No comparison with last week';

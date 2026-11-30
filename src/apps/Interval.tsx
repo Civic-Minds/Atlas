@@ -671,7 +671,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
   const clearUserLocation = useCallback(() => setUserLocation(null), []);
   const [isTilesLoading, setIsTilesLoading] = useState(false);
   // CIV-1768: Live's next try while every Live feed in view is down, counted down in the loading pill's spot.
-  const { retryAt: liveRetryAt, feeds: liveFeeds } = useLiveFeedsDown();
+  const { retryAt: liveRetryAt, feeds: liveFeeds, listOpen: liveListOpen, setListOpen: setLiveListOpen } = useLiveFeedsDown();
   const liveRetrySeconds = useRetrySeconds(liveRetryAt);
   // CIV-2084: Live's status pill (Live / Delayed / Unavailable) holds the row while Live has agencies in view.
   const liveStatusOn = !!liveFeeds?.length;
@@ -1557,7 +1557,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
         <div data-map-overlay="counts" className={`${MAP_COUNTS_PHONE_SLOT} ${compareActive ? MAP_COUNTS_COMPARE_SLOT : ''} ${Z_PANEL} shrink-0 flex gap-2 transition-all ${TRANSITION_SLOW} ${countsRowShown || liveRowOn ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'} ${pagePill && !(countsRowShown || liveRowOn) ? 'hidden' : ''}`}>
           {/* CIV-2084 (Ryan picked 1): Live's status pill, where CIV-1768's "Unable to load · Retrying in 12s" was; the
               countdown is in its hover when the feeds are down. */}
-          {liveStatusOn && <LiveStatusPill feeds={liveFeeds!} retrySeconds={liveRetrySeconds} />}
+          {liveStatusOn && <LiveStatusPill feeds={liveFeeds!} open={liveListOpen} onToggle={() => setLiveListOpen(!liveListOpen)} />}
           {(isLoading || isTilesLoading || isBasemapLoading || liveDownBadge) && (
             <MapLoadingPill down={liveDownBadge} label={liveDownBadge ? liveUnableToLoadPill(liveRetrySeconds!) : isLoading ? networksLoadingText(loadedCount, requestedCount) : loadingText('map')} />
           )}

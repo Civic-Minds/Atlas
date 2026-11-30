@@ -23,7 +23,8 @@ export function AgencyRegionSection({ region, compact = false, children }: { reg
 
 /**
  * One agency row: its name (and place), an optional second line (`detail`, e.g. History's route
- * count) and optional tags on the right (`tags`).
+ * count) and optional tags on the right (`tags`). Without `onClick` it is a plain row, not a button (the Live button's
+ * list, CIV-3237).
  */
 export function AgencyListRow({ primary, secondary, title, detail, tags, onClick }: {
   primary: string;
@@ -31,7 +32,7 @@ export function AgencyListRow({ primary, secondary, title, detail, tags, onClick
   title?: string;
   detail?: ReactNode;
   tags?: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
 }) {
   const name = (
     <span className={AGENCY_LIST_PRIMARY} title={title}>
@@ -39,7 +40,7 @@ export function AgencyListRow({ primary, secondary, title, detail, tags, onClick
     </span>
   );
   return (
-    <ListRow variant="agency" onClick={onClick}>
+    <ListRow variant="agency" {...(onClick ? { onClick } : { as: 'div', className: 'cursor-default' })}>
       {detail != null ? (
         <span className="min-w-0">
           {name}
