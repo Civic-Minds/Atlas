@@ -8,7 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Studio's map draws and frames a route whose figures are held back**: it stayed zoomed out over the whole city with no route line
 - **The TTC 509 shows no weekly Live figures while buses replace its streetcars east of Spadina, with a line saying why**: the TTC's schedule doesn't show the change, so Live read the short-turning streetcars as about a third late
-- **Clicking the Live button opens a card listing only the agencies whose locations are late or unavailable, with when each last updated**: its hover listed every agency in view, so a long list buried the late one
+- **Clicking the Live button lists the agencies whose locations are late or unavailable, each with how long ago it updated**: its hover listed every agency in view, so a long list buried the late one
 - **Studio Fleet shows only the whole network; clicking a route no longer opens a one-route view**: that view's dated heading and unexplained "As scheduled" row weren't useful
 - **The map's stop card shows the schedule only; live buses at a stop are in the Live app**: its "Live at this stop" box went in unannounced and is gone
 - **Studio's Fleet "not on a trip" and "at garages" counts sit right-aligned in the number column beside "In service now"**: the numbers stood first in the label column, off the column the other figures use
