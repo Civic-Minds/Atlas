@@ -14,8 +14,10 @@ const store = {
 
 describe('agencies the MCP may not serve', () => {
   it('lists WMATA with its reason', () => {
-    // CIV-2124 (Whitehorse from CIV-2125, St. Cloud from CIV-3245): group A (terms bar sharing) and group C (out until written permission), each with its own reason.
-    expect(NO_REDISTRIBUTION.map(x => x.slug)).toEqual(['wmata', 'des-moines', 'nyc-ferry', 'beeline', 'norta', 'cata-lansing', 'spokane', 'trimet', 'vre', 'rtcwashoe', 'mta-flint', 'max-transit', 'citybus-lafayette', 'topeka', 'cherriots', 'embark', 'uta', 'indygo', 'whitehorse', 'stcloud']);
+    // CIV-2124 (Whitehorse from CIV-2125, St. Cloud from CIV-3245, the 511NY six, Broward, Sun Tran and Flint Hills from CIV-3500):
+    // group A (terms bar sharing) and group C (out until written permission), each with its own reason.
+    expect(NO_REDISTRIBUTION.map(x => x.slug)).toEqual(['wmata', 'des-moines', 'nyc-ferry', 'beeline', 'norta', 'cata-lansing', 'spokane', 'trimet', 'vre', 'rtcwashoe', 'mta-flint', 'max-transit', 'citybus-lafayette', 'topeka', 'cherriots', 'embark', 'uta', 'indygo', 'whitehorse', 'stcloud', 'part', 'tor', 'dutchess', 'hudsonlink', 'jfk-airtrain', 'chemung-county', 'broward-transit', 'sun-tran', 'flint-hills']);
+    for (const slug of ['part', 'jfk-airtrain', 'broward-transit', 'sun-tran', 'flint-hills']) expect(redistributionExclusion(slug)?.reason).toMatch(/permission is given\.$|until the agency gives written permission\.$/);
     expect(new Set(NO_REDISTRIBUTION.map(x => x.reason)).size).toBe(NO_REDISTRIBUTION.length);
     for (const slug of ['norta', 'trimet', 'cherriots']) expect(redistributionExclusion(slug)?.reason).toMatch(/until the agency gives written permission\.$/);
     for (const slug of ['des-moines', 'nyc-ferry', 'beeline']) expect(redistributionExclusion(slug)?.reason).not.toMatch(/permission/);

@@ -236,6 +236,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - Why: Ryan approved it word for word. He rejected the three drafted sentences ("Feel like all those options sound gossipy") and "Agencies that ask for a credit" ("sounds bad tho"), and wants wording that doesn't imply every agency is listed.
   - Source: [decision log](#decision-log) (2026-11-26), CIV-3096
 
+- **A public feed with no written licence or terms is usable**
+  - What: an agency whose feed is public and has no written licence or terms is usable on the map, cards, History and the MCP; a licence check looks only for restricting terms. A feed behind a login isn't public, and site terms that bar distribution without consent are written terms.
+  - Why: schedules are mostly fact, and Atlas shows readings, not raw downloads. He said he may be being optimistic, so these rows stay marked "No licence found" in the licence table.
+  - Source: [decision log](#decision-log) (2026-11-26), CIV-3014
+
 - **Atlas adds a layer; it doesn't change the agency's data**
   - What: Atlas's readings (frequencies, grades, map colours, cards, History) are a layer on the agency's data, not changes to it, so licence clauses against modification or derivative works don't bar the map, cards or History. A fix that restores what the agency meant (a cut-off or garbled stop name, a wrong route type) is also a layer. Giving something a new name of Atlas's choosing is not. Licence fit is judged separately for the MCP, which passes figures on to other AIs: clauses on redistribution or API-style sharing are judged for it on their own, as the WMATA entry does.
   - Why: Ryan: "Because we don't change the data - we just "add" a layer on to it". On fixes: "But those "small" corrections - like fixing a stop name (not renaming it!) I think would be fine". On the MCP: "So then we should treat the MCP as separate".
@@ -650,6 +655,12 @@ Ryan, 2026-11-26, on About > Measurements and the Live pill: "Grey within normal
 
 ### 2026-11-26 — Sources intro reads "Licences and attributions." (CIV-3096)
 Ryan, 2026-11-26, on CIV-3096: "Feel like above the agency names here we need a lilttle sentence or para too". He rejected the manager's three drafted sentences: "Feel like all those options sound gossipy"; rejected "Agencies that ask for a credit": "sounds bad tho"; on the plainer drafts: "But like that doesnt include all of them so shouldnt say it does so i think 3 might be best? idk" and "remove the word "below" maybe? idk". Approved word for word: "Licences and attributions." Rejected wordings: the three drafted sentences ("These agencies' data licences ask us to credit them...", "Some agencies require credit for their schedules...", "Agencies whose schedule data comes with a credit requirement...") and "Agencies that ask for a credit".
+
+### 2026-11-26 — A public feed with no written licence or terms is usable (CIV-3014)
+Ryan, 2026-11-26, during the licence review (CIV-3014, run from the ryan Mac user). His exact words aren't in any Linear comment or in a transcript the atlas Mac user can read. The same day it was recorded as "Ryan's rule: a public feed with no written terms is usable" (CIV-3014, round 3 comment) and as "a public feed with **no written licence or terms is usable**" (memory note `project_atlas_data_licences.md`). That note adds that he said he may be being optimistic, so those agencies stay easy to pull back out.
+- The rule: an agency whose feed is public and has no written licence or terms is usable on the map, cards, History and the MCP. A licence check looks only for restricting terms (a purpose limit, no modification, a sign-up, or written acceptance or agreement). Both conditions must hold: a feed behind a login isn't public (Topeka), and general site terms that bar distribution without consent are written terms (MAX Transit, CityBus, Whitehorse), so those stay out of the MCP (CIV-2957, Strategy 2026-11-30).
+- Kept distinguishable: the Notion licence table keeps these rows' verdict as "No licence found" (about 450 agencies on 2026-11-26), listed in its "Safe for Atlas today" view, so they can be filtered back out.
+- Added 2026-11-30 (CIV-3500): the rule had no entry here, though CIV-2957's verdicts rely on it.
 
 ### 2026-11-26 — Licence fit: Atlas adds a layer; fixes count; the MCP is judged separately (CIV-3066; extends 2026-11-22 "MTA and NJ Transit readings are reads, not changes")
 Ryan, 2026-11-26, three rulings on CIV-3066:
