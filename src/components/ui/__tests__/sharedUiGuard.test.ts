@@ -85,8 +85,6 @@ const ALLOWED: Record<string, string[]> = {
   'components/Interval/cardUi.tsx': ['hand-drawn frequency dot', 'hand-rolled card title', 'hand-rolled card facts line'],
   'components/CardBack.tsx': ['hand-written back arrow'],
   'components/RouteListRow.tsx': ['hand-drawn frequency dot'],
-  // MapPillGroup copies PillGroup (2026-11-17); Studio's frame rebuild replaces it with PillGroup. Remove this line then.
-  'components/MapApp/PillMenu.tsx': ['hand-rolled pill group'],
   // Live copies listed in CIV-1117, waiting for Ryan's call on the visible change each move makes.
   'apps/live/components/LiveRoutePerformance.tsx': ['hand-rolled grey note'],
   // Live sidebars never scroll, so LiveVehicles keeps its own height (CIV-1117 LV2, dropped).

@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
  * One frame for every map view (CIV-1828; Ryan, 2026-11-17: "I am getting increasingly annoyed at the fact this seems to
  * be consistently different from the main app"). Studio is a view of the main map, as History is: App draws the one top
  * bar, and Studio's files build on the main map's components, never the separate map-app frame. A source scan, so a
- * second top bar or a second Studio route fails here before anyone sees it. The clause deleting components/MapApp
- * outright joins in step 3, once the Live tool page has moved onto the main map (step 2).
+ * second top bar or a second Studio route fails here before anyone sees it. The separate map-app frame
+ * (components/MapApp) is deleted (CIV-3481: its last user, the Live tool page, is retired) and must not come back.
  */
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
@@ -32,6 +32,10 @@ describe('one frame for every map view (CIV-1828)', () => {
     expect(studio.length).toBeGreaterThan(0);
     const offending = studio.filter(f => /components\/MapApp|from '\.\.\/MapApp|topBarChipClass/.test(read(f))).map(f => relative(ROOT, join(ROOT, f)));
     expect(offending).toEqual([]);
+  });
+
+  it('has no separate map-app frame at all (CIV-3481)', () => {
+    expect(readdirSync(join(ROOT, 'src/components'))).not.toContain('MapApp');
   });
 
   it('opens /studio inside App, never as a page of its own', () => {
