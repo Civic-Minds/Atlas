@@ -584,6 +584,12 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
   if (!card && followsMap && tierOfHeadway(filter.headway) !== 'infrequent') return filter;
   if (!card && filter.headway != null && period !== 'all') return { headway: null, limited: false, noRegular: true };
   if (!card) return filter;
+  // CIV-2954 (Ryan 2026-11-30, "1"): where the map grades the route past its last tier (grey) because one direction is too thin
+  // for a number, the list says so (the one no-number word) instead of the other direction's faster number alone. Only where
+  // the card reads that one plain number: a range, words naming a time or gap, and a period edge (a late start, an early end)
+  // keep their own readings (NYC B "every 9 min from 7:12 AM", Halifax 1 "until 12:42 AM", GO Lakeshore West's branch range).
+  if (followsMap && tierOfHeadway(filter.headway) === 'infrequent' && tierOfHeadway(card.high) !== 'infrequent'
+    && !filter.edge && !card.words && !(card.low < card.high && card.range)) return { headway: null, limited: false, noRegular: true };
   if (followsMap && !(card.low < card.high && card.range) && card.high > filter.headway! && tierOfHeadway(card.high) !== tierOfHeadway(filter.headway)) return filter;
   const display: RouteListDisplay = { headway: card.high, limited: filter.limited };
   if (filter.noRegular) display.noRegular = true;
