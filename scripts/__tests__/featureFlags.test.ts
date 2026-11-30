@@ -41,4 +41,11 @@ describe('npm run flags (CIV-1402)', () => {
     expect((await featuresForEnv(devScriptEnv('dev:public'))).features.studio).toBe(true);
     expect((await featuresForEnv(devScriptEnv('dev:beta'))).features.studio).toBe(true);
   });
+
+  it('keeps the stop card\'s Nearby routes local only: off on public and beta builds, on in local dev (CIV-3338)', async () => {
+    expect((await featuresForEnv({ VITE_ATLAS_MODE: 'public', PROD: true, DEV: false })).features.nearbyRoutes).toBe(false);
+    expect((await featuresForEnv({ VITE_ATLAS_MODE: 'beta', VITE_HISTORY_ENABLED: 'true', VITE_LIVE_REPORTS_ENABLED: 'true', PROD: true, DEV: false })).features.nearbyRoutes).toBe(false);
+    expect((await featuresForEnv(devScriptEnv('dev:public'))).features.nearbyRoutes).toBe(true);
+    expect((await featuresForEnv(devScriptEnv('dev:beta'))).features.nearbyRoutes).toBe(true);
+  });
 });

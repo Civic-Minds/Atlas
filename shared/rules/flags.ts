@@ -158,6 +158,10 @@ export const STUDIO_ENABLED = typeof import.meta !== 'undefined' && !!import.met
 // Planners) and public together the day the tool opens to the public. No second flag for either.
 export const AI_ASSISTANT_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
 
+// The stop card's "Nearby routes" section: routes at other stops close by, with stop and distance (CIV-3338; Ryan,
+// 2026-11-30: "I thnk keep but local only for now"). Local only: on the Vite dev server, never on beta or public builds.
+export const NEARBY_ROUTES_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
+
 /**
  * Single source of truth for feature exposure. Consumers should use this registry for navigation,
  * routes, data, and controls instead of checking environment flags independently.
@@ -203,6 +207,8 @@ export const FEATURES = {
   /** CIV-3254: the AI assistant feature page and its About card, one switch. */
   aiAssistant: AI_ASSISTANT_ENABLED,
   branchReadings: BRANCH_READINGS_ENABLED,
+  /** CIV-3338: the stop card's "Nearby routes" section: the dev server only. */
+  nearbyRoutes: NEARBY_ROUTES_ENABLED,
   /** CIV-1872: the /internal home page and the header's internal links: the dev server only. */
   internal: STUDIO_ENABLED,
 } as const;
