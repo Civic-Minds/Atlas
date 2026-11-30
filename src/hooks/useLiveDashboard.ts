@@ -3,6 +3,7 @@ import type { LiveDashboardResponse } from '../../shared/liveDashboard';
 import { devOnly } from '../lib/liveReportData';
 import { fetchLiveDashboard } from '../lib/liveDashboardFetch';
 import { LIVE_PATH } from '../../shared/pagePaths';
+import { studioPath } from '../../shared/studioAgencies';
 import { LIVE_API_NO_ANSWER } from '../content/noticeCopy';
 
 export type LiveDashboardState =
@@ -31,6 +32,5 @@ export const liveAgencyPath = (agency: string) => `${LIVE_PATH}/${encodeURICompo
 /** The page's URL for a route's full analysis. */
 export const liveDashboardPath = (agency: string, route: string) => `${LIVE_PATH}/${encodeURIComponent(agency)}/${encodeURIComponent(route)}`;
 
-/** The Live planner's URL, with a route picked when given (#1153): where "View on Live map" goes. */
-export const liveToolPath = (agency: string, route?: string | null) =>
-  `${LIVE_PATH}/${encodeURIComponent(agency)}/tool${route ? `?route=${encodeURIComponent(route)}` : ''}`;
+/** Where "View on Live map" goes (#1153): Studio's Live page, with the route picked when given (CIV-3481: the old Live tool page is retired). */
+export const studioLivePath = (agency: string, route?: string | null) => studioPath({ page: 'live', agency, route: route ?? null });

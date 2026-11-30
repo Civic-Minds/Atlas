@@ -9,7 +9,7 @@ import { PanelBody } from '../../components/ui/Panel';
 import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
 import StudioPanel from '../../components/ui/WidePanel';
 import PanelEmpty from '../../components/ui/PanelEmpty';
-import ViewLoadingPanel, { CardLoadingLine } from '../../components/ViewLoadingPanel';
+import ViewLoadingPanel from '../../components/ViewLoadingPanel';
 import { MapLegendCard } from '../../components/ui/MapLegendCard';
 import { CardBodyText, CardSectionLabel, SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardSection, SidebarCardShell } from '../../components/Interval/cardUi';
 import CardRouteList from '../../components/Interval/CardRouteList';
@@ -24,9 +24,9 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripLines, vehiclesNeededTitle, vehiclesTitleText } from '../../../shared/studioWording';
-import Widget from '../../components/Live/tool/Widget';
-import { PanelSection, PanelSectionsProvider } from '../../components/Live/panelSections';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows } from '../../../shared/studioWording';
+import Widget from '../live/components/tool/Widget';
+import { PanelSection, PanelSectionsProvider } from '../live/components/panelSections';
 import { CARD_NOTE, MAP_APP_PAGE, MAP_APP_PAGE_COLUMN } from '../../styles';
 import { PageTitle } from '../../components/ui/PageTitle';
 import SplitBar from '../../components/charts/SplitBar';
@@ -40,18 +40,16 @@ import { hourChartMaxFreq } from '../../utils/hourChartModel';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import type { HeadwayByHour } from '../../../shared/routeProperties';
 import { StudioRouteTable, periodCell, routeTitle } from './StudioRouteTable';
-import { StudioGroupFigures } from './StudioGroupFigures';
-import { CHANGE_COLOR, DEFAULT_PERIOD, IMPACT_KEYS, agencyFleet, agencyRouteCount, modesFor, groupFor, impactGroups, rowChange, studioMapLines, type ImpactKey, type ImpactRoute } from './fleetModel';
+import { CHANGE_COLOR, DEFAULT_PERIOD, IMPACT_KEYS, agencyFleet, agencyRouteCount, modesFor, impactGroups, rowChange, studioMapLines, type ImpactKey, type ImpactRoute } from './fleetModel';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import { useDevFile } from './useDevFile';
 import { agencyNow } from '../../../scripts/mcp/nowClock';
-import { useInServiceNow } from './useInServiceNow';
 import { useNetworkInService, type NetworkCount } from './useNetworkInService';
 
 /**
  * Fleet (CIV-1828, a placeholder name) and Schedules, two pages of Atlas Studio on the main map (CIV-1922: Fleet
- * leads with the fleet, Schedules is its own page). Fleet: the agency's buses needed and, for an open route, the
- * buses its group needs (CIV-1693, CIV-1827). Schedules: how the agency's schedule changed between two files
+ * leads with the fleet, Schedules is its own page). Fleet: the agency's buses needed; it has no one-route view (CIV-3256).
+ * Schedules: how the agency's schedule changed between two files
  * (CIV-1715, CIV-1806). The sidebar is
  * the main map's card (Panel sidebar), the map draws through the page overlay, the key sits in the map's key slot.
  * Local only (FEATURES.studio): both files come from scripts run on this Mac and are served by the Vite dev server.
@@ -84,20 +82,18 @@ export function FleetNowTable({ modes, runningNow, scheduledNow }: { modes: read
   const N = fleetNetworkText(modes);
   const R = STUDIO_REDESIGN_TEXT;
   // A row with no figure is left out, never a dash (CIV-2182: no placeholder reaches Ryan).
+  // CIV-2939 (Ryan, 2026-11-25: "1"): vehicles reporting a position with no trip, quieter rows straight under "In service
+  // now", only where the feed reports any (never 0) and never added into a total. CIV-3317 (#2001; Ryan, 2026-11-29):
+  // "not on a trip" and "at garages" keep their own lines, their figures right-aligned in the count column.
+  const quiet = new Set(['noTrip', 'atGarage']);
   const rows = [
     { key: 'live', label: N.inServiceNow, n: runningNow?.onTrip ?? null },
-    // CIV-2939 (Ryan, 2026-11-25: "1"): vehicles reporting a position with no trip, a quieter row straight under "In service
-    // now", only where the feed reports any (never 0) and never added into a total.
-    { key: 'noTrip', label: N.notOnTrip, n: runningNow?.noTrip ?? null },
+    ...(runningNow?.noTrip == null ? [] : notOnTripRows(runningNow.noTrip, runningNow.atGarage)),
     { key: 'now', label: R.scheduledNow, n: scheduledNow },
-  ].flatMap(r => (r.n == null ? [] : [r.key === 'noTrip'
-    // CIV-3180 (#1940; Ryan, 2026-11-28): number first, one line each, "294 not on a trip" then "230 at garages", so
-    // nothing wraps beside a label.
-    ? { key: r.key, label: notOnTripLines(r.n, runningNow?.atGarage).map(t => <span key={t} className="block">{t}</span>), value: '' }
-    : { key: r.key, label: r.label, value: countText(r.n) }]));
+  ].flatMap(r => (r.n == null ? [] : [{ key: r.key, label: r.label, value: countText(r.n) }]));
   if (!rows.length) return null;
   return (
-    <DataTable caption={fleetNetworkTitle(modes)} layout="fill" rows={rows} rowKey={r => r.key} rowMuted={r => r.key === 'noTrip'} columns={[
+    <DataTable caption={fleetNetworkTitle(modes)} layout="fill" rows={rows} rowKey={r => r.key} rowMuted={r => quiet.has(r.key)} columns={[
       { key: 'label', header: TIME_LABEL, rowHeader: true, width: 9, className: 'font-normal', cell: r => r.label },
       { key: 'value', header: <span className="block text-right">{N.count}</span>, className: 'text-right', cell: r => r.value },
     ]} />
@@ -244,8 +240,9 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
   const searchRoutes = useMemo(() => [...new Set([...Object.keys(file.lines?.after ?? {}), ...Object.keys(file.lines?.before ?? {}), ...file.changes.map(c => c.route)])]
     .map(r => ({ route: r, longName: file.changes.find(c => c.route === r)?.name ?? null })), [file]);
   const fleet = useMemo(() => (vehicles && vehicles !== 'missing' ? agencyFleet(vehicles, period) : null), [vehicles, period]);
-  const routeGroup = route && vehicles && vehicles !== 'missing' ? groupFor(vehicles, route, period) : null;
-  const inService = useInServiceNow(slug, routeGroup?.routes ?? null, period);
+  // CIV-3256 (#1745; Ryan, 2026-11-29: "Yes option 1 remove it"): Fleet has no one-route view. Only Schedules opens a route;
+  // on Fleet a route click leaves the network view as it is, and a route carried in from another page is dropped.
+  const openRoute = view === 'schedules' ? route : null;
   // CIV-2182 "now" design: the agency's current time of day, its scheduled vehicles then and Live's count now, whatever the
   // top bar's time; the top bar's time gives the second "scheduled" figure.
   const { agencies } = useAgencies();
@@ -256,34 +253,36 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
   // "Scheduled now" is left out rather than shown as today's.
   const nowFleet = useMemo(() => (now?.day === 'Weekday' && vehicles && vehicles !== 'missing' && (PERIOD_KEYS as readonly string[]).includes(nowPeriod) ? agencyFleet(vehicles, nowPeriod) : null), [now, vehicles, nowPeriod]);
   // CIV-2939: every vehicle on the road now, the recorder's whole-network count; read only while Fleet's agency panel shows.
-  const runningNow = useNetworkInService(slug, view === 'fleet' && !route);
+  const runningNow = useNetworkInService(slug, view === 'fleet');
   // The words follow the modes even at a time of day with no service (CIV-2002).
-  const routeModes = routeGroup?.modes ?? (route && vehicles && vehicles !== 'missing' ? modesFor(vehicles, route) : undefined);
   const agencyModes = fleet?.modes ?? (vehicles && vehicles !== 'missing' ? modesFor(vehicles, null) : undefined);
   // Fleet's map has no change story: the newer schedule's lines in one colour (its route list is Schedules').
   const lines = useMemo(() => {
-    const all = studioMapLines(file, period, route);
+    const all = studioMapLines(file, period, openRoute);
     return view === 'schedules' ? all : all.filter(l => !l.dashed).map(l => ({ ...l, color: CHANGE_COLOR.same }));
-  }, [file, period, route, view]);
+  }, [file, period, openRoute, view]);
+  useEffect(() => { if (view === 'fleet' && route) setRoute(null); }, [view, route, setRoute]);
   // The map's pick in a ref: a new callback each render would redraw the overlay every time.
   const setRouteRef = useRef(setRoute);
   setRouteRef.current = setRoute;
-  const routeRef = useRef(route);
-  routeRef.current = route;
+  const routeRef = useRef(openRoute);
+  routeRef.current = openRoute;
+  const viewRef = useRef(view);
+  viewRef.current = view;
   // #1748: an empty-map click or Escape (a null pick) closes the open route, as on the main map.
   const onPick = useMemo(() => (p: MapPick | null) => {
-    if (p?.kind === 'line' && p.route) setRouteRef.current(p.route);
+    if (p?.kind === 'line' && p.route && viewRef.current === 'schedules') setRouteRef.current(p.route);
     else if (!p && routeRef.current) setRouteRef.current(null);
   }, []);
   const { setOverlay } = usePageMapOverlay();
   // Studio's frame owns where the map is framed (CIV-1925).
   const { frameKey, framedMemory, holdFrame } = useStudioMapFrame();
   useEffect(() => {
-    setOverlay({ layer: { kind: 'lines', lines }, selected: null, onPick, highlightRoute: route, frameKey, framedMemory, holdFrame, frameCard: cardRef });
-  }, [setOverlay, lines, onPick, route, frameKey, framedMemory, holdFrame]);
+    setOverlay({ layer: { kind: 'lines', lines }, selected: null, onPick, highlightRoute: openRoute, frameKey, framedMemory, holdFrame, frameCard: cardRef });
+  }, [setOverlay, lines, onPick, openRoute, frameKey, framedMemory, holdFrame]);
   useEffect(() => () => setOverlay(null), [setOverlay]);
 
-  const change = route ? file.changes.find(c => c.route === route) ?? null : null;
+  const change = openRoute ? file.changes.find(c => c.route === openRoute) ?? null : null;
   const intro = file.day ? C.intro(agency, dayInSentence(file.day), shortDate(file.before.date) ?? file.before.date, shortDate(file.after.date) ?? file.after.date) : C.noDay;
   // CIV-2058: when no earlier schedule from the same season exists, the page names the two seasons compared.
   const seasons = [studioSeason(file.before.date), studioSeason(file.after.date)] as const;
@@ -292,13 +291,13 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
     const days = file.leftOut.filter(l => l.sides.includes(side)).map(l => capitalizeFirst(dayPlural(l.day)));
     return days.length ? C.leftOut(joinList(days), side === 'after') : null;
   }).filter((n): n is string => !!n);
-  const routeLabel = route ? routeTitle({ route, name: change?.name ?? null }) : null;
+  const routeLabel = openRoute ? routeTitle({ route: openRoute, name: change?.name ?? null }) : null;
 
   return (
     <>
-      {searchOpen ? (
+      {searchOpen && view === 'schedules' ? (
         <StudioRouteSearch agencySlug={slug} agencyName={agency} routes={searchRoutes} onPick={setRoute} frameStyle={frameStyle} />
-      ) : route && routeLabel ? (
+      ) : openRoute && routeLabel ? (
         // CIV-1827: one card for the open route, as the main map's route card: the way back, the route's name, what
         // changed between the two dates, then what running it at other frequencies takes.
         <StudioPanel ref={cardRef} style={frameStyle} aria-label={routeLabel.text}>
@@ -307,19 +306,10 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
               <SidebarCardHeaderBlock>
                 <SidebarCardHeader back={{ to: agency, onClick: () => setRoute(null) }} title={<RouteTitleName label={routeLabel} />} />
               </SidebarCardHeaderBlock>
-              {view === 'schedules' && change && (
+              {change && (
                 <SidebarCardSection label={PAGE_NAMES.studioSchedules}>
                   <StudioRouteTable change={change} beforeDate={file.before.date} afterDate={file.after.date} period={period} />
                   <ScheduleSparklines change={change} period={period} beforeDate={file.before.date} afterDate={file.after.date} />
-                </SidebarCardSection>
-              )}
-              {view === 'fleet' && (
-                <SidebarCardSection label={vehiclesTitleText(dateRange(file.after.date, file.after.date), routeModes) || vehiclesNeededTitle(routeModes)}>
-                  {/* CIV-2003: a line inside the card is the card's body text. */}
-                  {vehicles === 'missing' ? <CardBodyText className="!mt-0">{C.noData}</CardBodyText>
-                    : routeGroup ? <StudioGroupFigures group={routeGroup} inService={inService} /> : vehicles ? <StudioGroupFigures group={null} modes={routeModes} />
-                    // CIV-2003: while the vehicles load, the shared loading line in the mode word, as the no-service line.
-                    : <CardLoadingLine what={vehiclesWord(routeModes)} />}
                 </SidebarCardSection>
               )}
             </SidebarCardShell>
@@ -370,7 +360,7 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
         </section>
       )}
       {/* The map's key, only while the map shows (a route's card); the full page has no map. */}
-      {view === 'schedules' && route && <FleetMapKey beforeDate={file.before.date} afterDate={file.after.date} />}
+      {openRoute && <FleetMapKey beforeDate={file.before.date} afterDate={file.after.date} />}
     </>
   );
 }

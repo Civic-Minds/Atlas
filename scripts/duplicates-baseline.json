@@ -1,4 +1,4 @@
 {
-  "note": "Copied code that exists today (2026-11-17). May only shrink: see scripts/check-duplicates.mjs.",
+  "note": "Copied code that exists today (2026-11-17). May only shrink: see scripts/audit/check-duplicates.mjs.",
   "pairs": {}
 }

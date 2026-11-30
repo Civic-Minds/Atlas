@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Flag } from 'lucide-react';
-import { LiveIcon } from '../Live/LiveIcon';
+import { LiveIcon } from '../../apps/live/components/LiveIcon';
 import { fmtHeadway } from '../../utils/format';
 import { placeAlreadyInName } from '../../utils/agencyName';
 import { headwayToTierColor } from './HeadwaySparkline';

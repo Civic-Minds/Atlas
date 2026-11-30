@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { timeLostLine } from '../../shared/liveWording';
 import { fleetPeriodCountText } from '../../shared/studioWording';
-import { stopCardGroups } from '../components/Live/stopCardModel';
+import { stopCardGroups } from '../apps/live/components/stopCardModel';
 
 // CIV-3185 (Ryan, 2026-11-28, picked A1 + B1): a number and its label read number first in the wording ("2 min lost",
 // "1,790 buses at midday"), never "Label: 2 min". Rows and tables keep their layout; that is not checked here.

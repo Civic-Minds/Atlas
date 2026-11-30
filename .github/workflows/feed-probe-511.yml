@@ -57,7 +57,7 @@ jobs:
           {
             echo "## $SLUG: 511 operators matching /$MATCH/: $(cat out/ids.txt)"
             for id in $(cat out/ids.txt); do
-              python3 -I scripts/compare-gtfs-feeds.py feeds/configured.zip "feeds/511-${id}.zip" configured "511 ${id}"
+              python3 -I scripts/audit/compare-gtfs-feeds.py feeds/configured.zip "feeds/511-${id}.zip" configured "511 ${id}"
               echo
             done
           } | tee out/report.md >> "$GITHUB_STEP_SUMMARY"

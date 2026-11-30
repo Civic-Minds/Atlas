@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveV3 } from '../../shared/liveDashboard';
-import { withNiceNames } from '../LiveRoutePage';
+import { withNiceNames } from '../apps/live/LiveRoutePage';
 
 describe('withNiceNames', () => {
   it('puts every stop name in normal case, wherever it sits in the file', () => {

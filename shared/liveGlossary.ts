@@ -1,6 +1,6 @@
 /**
  * The Live terms: the one home for their words. The Live agency and route pages' "How this is measured" lines
- * (src/components/Live/methodLines.tsx) are built from these pieces, and the Docs page's Glossary shows LIVE_GLOSSARY.
+ * (src/apps/live/components/methodLines.tsx) are built from these pieces, and the Docs page's Glossary shows LIVE_GLOSSARY.
  * Each `text` is the rest of the sentence after the bold term, no colon (CIV-1075). A page that adds its own clause
  * passes it through the function, so the clause lands before the full stop.
  */

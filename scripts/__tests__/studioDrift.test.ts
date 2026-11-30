@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 // CIV-3172 (Ryan, "1"): close the gaps where Studio's own files could drift from the map.
 describe('Studio files follow the map (CIV-3172)', () => {
   it('buses needed reads the map current feed unless the build pins one', async () => {
-    const { vehiclesSource } = await import('../studio-builds');
+    const { vehiclesSource } = await import('../studio/studio-builds');
     const b = { vehicles: { feed: { archive: '20261212-old' }, anchor: '20261121' } };
     expect(vehiclesSource('mbta', b, { lastRawArchiveKey: '20261212-new' })).toEqual({ feed: { archive: '20261212-new' }, anchor: null, current: true });
     expect(vehiclesSource('mbta', { vehicles: { ...b.vehicles, pinned: true } }, { lastRawArchiveKey: '20261212-new' })).toEqual({ feed: { archive: '20261212-old' }, anchor: '20261121', current: false });

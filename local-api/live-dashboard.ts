@@ -7,7 +7,9 @@ import { liveFiles } from './liveFiles.js';
 import { LIVE_POLLING_ROUTES, getPolledRoute, hasLiveAnalysis } from '../shared/livePollingConfig.js';
 import { LIVE_ARCHIVE_SLUGS } from '../shared/liveCoverage.js';
 import { liveAgencyName } from './agencyName.js';
-import { LIVE_DASHBOARD_NOTES, LIVE_DASHBOARD_UNCERTAIN_START, dashboardUnavailable, gapsOnlyV3, heldRouteLine, qualityHold, type LiveDashboardResponse, type LiveV3 } from '../shared/liveDashboard.js';
+import { listedSegmentsFile } from './liveSegmentsFile.js';
+import { routeNames } from './routeNames.js';
+import { LIVE_DASHBOARD_NOTES, LIVE_DASHBOARD_UNCERTAIN_START, dashboardUnavailable, gapsOnlyV3, heldRouteLine, liveRouteKey, qualityHold, type LiveDashboardResponse, type LiveV3 } from '../shared/liveDashboard.js';
 
 function json(body: LiveDashboardResponse, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -26,15 +28,17 @@ async function handler(req: Request): Promise<Response> {
   if (!cfg && (!/^[A-Za-z0-9-]+$/.test(route) || !(LIVE_ARCHIVE_SLUGS.includes(slugLower) || LIVE_POLLING_ROUTES.some(r => r.slug === slugLower)))) return unknown();
   // The cloud's published files, or LIVE_SEGMENTS_DIR when set (CIV-2186).
   const files = liveFiles();
-  // Whitelist: a configured live route, or a route whose analysis file is in the folder listing. Only a name found in the
-  // listing reaches the filesystem, never the request's text.
-  const listed = (await files.list()).find(f => f === `${slugLower}-${route}-segments.json`);
+  // Whitelist: a configured live route, or a route whose analysis file is in the folder listing, by its route_id or by the
+  // number riders know (CIV-3296, #1993: liveSegmentsFile). Only a name found in the listing reaches the filesystem.
+  const listed = await listedSegmentsFile(files, slugLower, route, () => routeNames(slugLower));
   if (!cfg && !listed) return unknown();
   const slug = cfg?.slug ?? agency.toLowerCase();
   const name = cfg?.displayRouteShortName ?? route;
   const unavailable = dashboardUnavailable(slug, name, !!listed || hasLiveAnalysis(slug, name));
   if (unavailable) return json(unavailable);
   const file = listed ?? `${slug}-${name}-segments.json`;
+  // The agency file keys routes as the analysis file does (the feed's route_id where it was found by number).
+  const fileRoute = file.slice(slug.length + 1, -'-segments.json'.length);
   try {
     const raw = await files.read(file);
     if (raw == null) throw new Error('no file');
@@ -42,11 +46,12 @@ async function handler(req: Request): Promise<Response> {
     if (!data.v3 || data.v3.schema !== 3) {
       return json({ status: 'no_analysis', reason: `The analysis file for ${name} is from an older version.` });
     }
-    const quality = qualityHold(data.v3);
+    const routeKey = liveRouteKey(slug, name);
+    const quality = qualityHold(data.v3, routeKey);
     // CIV-2000: held with what can be trusted (gaps and bunching), which Studio shows; the delay figures never leave this file.
-    if (quality) return json({ status: 'held', reason: `${await liveAgencyName(slug)} ${name} is held back: ${quality.charAt(0).toLowerCase()}${quality.slice(1)}`, agency: slug, route: name, generatedAt: data.generatedAt, v3: gapsOnlyV3(data.v3), line: heldRouteLine(data.v3) ?? undefined });
+    if (quality) return json({ status: 'held', reason: `${await liveAgencyName(slug)} ${name} is held back: ${quality.charAt(0).toLowerCase()}${quality.slice(1)}`, agency: slug, route: name, generatedAt: data.generatedAt, v3: gapsOnlyV3(data.v3, routeKey), line: heldRouteLine(data.v3, routeKey) ?? undefined });
     const routeTitle = await files.read(`${slug}-agency.json`)
-      .then(t => t == null ? null : (JSON.parse(t) as { routes?: Array<{ route: string; titleLabel?: string }> }).routes?.find(r => r.route === name)?.titleLabel ?? null)
+      .then(t => t == null ? null : (JSON.parse(t) as { routes?: Array<{ route: string; titleLabel?: string }> }).routes?.find(r => r.route === fileRoute)?.titleLabel ?? null)
       .catch(() => null);
     return json({
       status: 'ready', agency: slug, route: name, routeTitle, generatedAt: data.generatedAt,

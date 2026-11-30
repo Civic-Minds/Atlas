@@ -1,7 +1,7 @@
 /**
- * Per-agency settings for the local Live analysis (scripts/live-fetch-archive.ts, scripts/live-segment-delay.ts),
+ * Per-agency settings for the local Live analysis (scripts/live/live-fetch-archive.ts, scripts/live/live-segment-delay.ts),
  * so the same run works for any archived agency (CIV-1683). Pure: the timezone is passed in from
- * config/agencies/<slug>.json by the caller (scripts/live-agency-config.ts loads it).
+ * config/agencies/<slug>.json by the caller (scripts/live/live-agency-config.ts loads it).
  *
  * Everything TTC-specific (streetcar carhouses, the Dufferin Gate loop, "Eastbound"-style direction labels) lives in
  * the TTC entry here, not in the scripts. Other agencies get none of it.

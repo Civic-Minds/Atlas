@@ -77,7 +77,7 @@ The shared components live in `src/components/ui/`.
 
 ## Live
 
-- The "Along the route" strip (`src/components/Live/RouteStrip.tsx`) is the model for every Live visual:
+- The "Along the route" strip (`src/apps/live/components/RouteStrip.tsx`) is the model for every Live visual:
   - stops as dots on a line
   - a three-step colour scale (the `--strip-delay-*` and `--strip-bunching-*` tokens)
   - the marked stretch drawn as a bracket

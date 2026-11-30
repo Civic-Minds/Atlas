@@ -301,6 +301,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How Live reads
 
+- **The old Live tool page is retired; its address opens Studio's Live page**
+  - What: `/apps/live/<agency>/tool` is no page of its own. It redirects to Studio's Live page for the same agency, its `?route=` as the route and any other query kept (local only, as Studio is). The Live agency and route pages' "View on Live map" links go to Studio's Live page. Nothing links to the old address (guard test).
+  - Why: Ryan called the tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, and picked 1: retire it and redirect to Studio's Live page.
+  - Source: [decision log](#decision-log) (2026-11-29, CIV-3481)
 - **When the recorder misses a minute, Live keeps the last positions as "Delayed" for up to 2 minutes**
   - What: an agency's positions read "Live" while they are within 2 of its paces (CIV-2084), "Delayed" (the last positions stay on the map) until they are 4 of its paces old (2 minutes at the TTC's 30 s), then "Unavailable". Per agency, each at its own pace. The limits are LIVE_STALE_PACES (2) and LIVE_UNAVAILABLE_PACES (4) in shared/rules/live.ts; before this, "Unavailable" came after 2 paces.
   - Why: Ryan: "1" to keeping the last positions as "Delayed" for up to 2 minutes; in the test it showed "Unavailable" 8% of the time instead of 28%. "The issue is one agency could be delayed and another one not right" (so per agency).
@@ -310,9 +314,9 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - Why: Ryan: "Why does it say both of these"; then "1 because sometimes it might not be in minutes right but maybe like 2 where they're on separate lines?"; then "1" to bolding the live line with the dot on it; on the dot's colour, option 3 (the median live gap): "Feel like using a colour for a single gap isn't ideal".
   - Source: [decision log](#decision-log) (2026-11-28, CIV-3158, #1931)
 - **Fleet's "Not on a trip" says how many are parked at garages**
-  - What: the count stays whole and nothing is hidden; number first on two lines, "294 not on a trip", then "230 at garages" below it (the second line only where any are at a garage). A vehicle with no trip is at a garage when it stands still (under 1 m/s, or no speed reported) in a group of 5 or more such vehicles within 100 m. No garage list: a garage is where parked vehicles gather.
+  - What: the count stays whole and nothing is hidden; label first on two lines, "not on a trip" then "at garages" below it, each figure right-aligned in the count column beside "In service now" (the second line only where any are at a garage); words unchanged, quiet style kept. Scope: a panel row sitting under a label | number row takes that row's style (his reason in the decision log); other number-first lines are unchanged. A vehicle with no trip is at a garage when it stands still (under 1 m/s, or no speed reported) in a group of 5 or more such vehicles within 100 m. No garage list: a garage is where parked vehicles gather.
   - Why: Ryan: "Well those 622 buses aren't operating technically right so I have no clue"; most of the TTC's evening count is buses pulled in for the night.
-  - Source: [decision log](#decision-log) (2026-11-26, CIV-2990; 2026-11-28, CIV-3180 layout)
+  - Source: [decision log](#decision-log) (2026-11-26, CIV-2990; 2026-11-28, CIV-3180 layout, superseded by 2026-11-29, CIV-3317)
 - **Apps and modes, never "views"; the measure pill is "Views"**
   - What: Live, Fleet, Schedules, History, Compare and Studio's other tabs are "apps"; the main map's Night and Frequent service are "modes". No doc, copy or label calls either a "view". The pill that picks what the map's lines are coloured to show (once "Measure", shared by Studio's Live and the Live page) reads "Views".
   - Why: Ryan: "There's "apps" and "modes" but not "views""; "Live, Fleet, and Schedules are apps, not "views""; on Measure: ""Measure" but all of these just change the filter on the map - what the lines are coloured to show".
@@ -452,6 +456,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-29 — The old Live tool page is retired; its address opens Studio's Live page (CIV-3481; moots CIV-3474 and CIV-3480)
+Ryan, 2026-11-29, via Questions on CIV-3474: called the Live tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, then picked 1: retire `/apps/live/:agency/tool` and redirect it to Studio's Live page. The address now redirects (route and query kept) to `/studio/live/<agency>/<route>`; the page's code, its URL schema and its key pill are gone; "View on Live map" on the Live agency and route pages links to Studio's Live page; a guard test (`src/__tests__/retiredLiveTool.test.ts`) fails if anything links to the old address. The MCP and public pages had no links to it. Its two open fixes (CIV-3474's held-route view, CIV-3480's stray "C") close as moot.
+
+### 2026-11-29 — Fleet's "not on a trip" and "at garages" lines read label first, number right-aligned (CIV-3317, #2001; supersedes CIV-3180's number-first layout)
+Ryan, 2026-11-29: "Then fix the alignment of 271 not on a trip and 203 at garages to be right aligned omfg"; then, on the wording: "Honestly this is going to go against what i said but in ths case i think we can do not on trip 271 and at garage 203 instead of number first". The two lines keep their words ("not on a trip", "at garages") and quiet style, label on the left and the figure right-aligned in the same count column as "In service now". The garage rule and the second line's condition are unchanged. His reason: "I say this because it is on a panel and it is to keep the same style as the line above it" (the "In service now | 936" row). Scope: panel rows that sit under a label | number row; not every number-first line in the app, so the 2026-11-28 number-first wording rule stands elsewhere.
+
 ### 2026-11-28 — TTC: early is more than 30 s before the schedule (#1765, CIV-3024; supersedes CIV-2222's "1 min early")
 Ryan, 2026-11-28 (via the manager), picked "1" of: "1. Early is more than 30 s before the schedule, matching the TTC's 2025 "no early" rule plus Atlas's once-a-minute buffer. 2. Keep 1 min early, and say it's the TTC's pre-2025 window. 3. 0 s, exactly as the TTC."
 - The rule: the TTC's Live figures count a departure early when it is more than 30 s before the schedule, and late (unchanged) when it is more than 5 min after. Since its February 2025 Board Period the TTC counts any early departure as early (0 to +5 min; CIV-3219, from its July 2025 KPI report and November 2025 CEO report). Atlas sees each car once a minute, so its departure times can be about 30 s off, the same reason Atlas's own late limit has a 30-second buffer. The window reads ">30 s early or >5 min late". Other agencies keep Atlas's window.
@@ -527,7 +537,7 @@ Ryan, 2026-11-28 (Questions chat), on the review page _review/civ-3135 (OC Trans
 - Counts: about 120 card readings change (the 2026-11-27 count of "from" rows where buses also run earlier, TTC, Spokane, MBTA, TransLink, SEPTA, OC Transpo, RTD and Hamilton); plain "from" (887) and every "until" reading are unchanged. Checked on a local dry run of today's feeds: TTC 68 to Major Mackenzie, weekday AM peak (branch row), "every 33 min, then every 16 from 7:07 AM"; RTD 40 to Colorado Station, Saturday midday, "every 31 min, then every 15 from 10:45 AM".
 - Not changed: route lists, agency pages and the map keep their number (a list row still reads the faster figure where it shows no words). The new words show after the next data rebuild.
 
-### 2026-11-28 — Fleet's garage count is its own line under the not-on-a-trip count, number first (CIV-3180, #1940; supersedes CIV-2990's one-row "of which" wording)
+### 2026-11-28 — (superseded by 2026-11-29 / CIV-3317) Fleet's garage count is its own line under the not-on-a-trip count, number first (CIV-3180, #1940; supersedes CIV-2990's one-row "of which" wording)
 Ryan, 2026-11-28, answering the Questions chat on CIV-3180 ("and should it be 2 lines instead first line X not on trip then below it X at garage"), first picked 1 (two label-first rows, "Not on a trip | 294" and an indented "At garages | 230"), then settled on number first, on two lines: "294 not on a trip", with "230 at garages" below it. This replaces the one-row "Not on a trip: 622, of which 521 at garages" from 2026-11-26. The rule for what counts as at a garage is unchanged.
 
 ### 2026-11-28 — Studio Live's Views pill sits at the bottom, by locate me (CIV-3160)

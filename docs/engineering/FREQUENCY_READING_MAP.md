@@ -72,12 +72,12 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 
 ### 8. Agency pages and History
 
-- `scripts/build-agency-page-summaries.ts` stores `routeListFilterDisplay`, with the text from `routeListDisplay`.
+- `scripts/build/build-agency-page-summaries.ts` stores `routeListFilterDisplay`, with the text from `routeListDisplay`.
 - History (`pipeline/historyRoutePeriods.ts` `periodsOf`) **takes the largest raw rv_ across rows. It skips the filter's row and span check (#1247) and the trunk value.**
 
 ### 9. Other median or gap code
 
-`pipeline/transit-utils.ts` `computeMedian`; `scripts/route-accuracy-spot-check.ts` (independent on purpose).
+`pipeline/transit-utils.ts` `computeMedian`; `scripts/audit/route-accuracy-spot-check.ts` (independent on purpose).
 
 ## How often they disagree (release-mwvbser2)
 

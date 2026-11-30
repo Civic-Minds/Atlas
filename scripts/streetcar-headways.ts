@@ -15,7 +15,7 @@
  * Requires R2_* env vars (.env.local).
  */
 import { mapArchiveDay } from '../shared/liveArchiveDay.js';
-import { s3ArchiveDayStore } from './liveArchiveStore.js';
+import { s3ArchiveDayStore } from './live/liveArchiveStore.js';
 import { getR2Client, r2PublicUrl } from '../pipeline/r2.js';
 import { pickBestShape, projectOntoShape, shapesFromGeometry, type Shape } from '../shared/shapeProjection.js';
 import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../shared/rules/live.js';

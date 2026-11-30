@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bucketGet } from './index';
+import { splitPaths, splitUrl } from '../../../shared/mcpSplitStore';
 
 // CIV-3165: the hosted MCP reads the published release through its R2 binding (ATLAS_DATA), and the Live files through
 // MCP_LIVE and MCP_LIVE_ARCHIVE. It only ever reads them: no write, delete or upload call may appear in its code.
@@ -35,5 +36,12 @@ describe('hosted MCP buckets are read only (CIV-3165)', () => {
     expect(await ok.json()).toEqual({ releaseId: 'r1' });
     expect((await get(new URL('https://data.transitatlas.fyi/atlas/releases/r1/mcp/manifest.json'))).status).toBe(404);
     expect(asked).toEqual(['atlas/release.json', 'atlas/releases/r1/mcp/manifest.json']);
+  });
+
+  it('bucketGet reads the key a file was uploaded under, for a path splitUrl encoded (CIV-3310, #1999)', async () => {
+    const path = splitPaths.rows('translink', 'Weekday', 'id:30053');
+    const uploaded = `atlas/releases/r1/mcp/${path}`; // releaseMcpFiles.ts uploads each file under its path as written
+    const bucket = { get: async (key: string) => (key === uploaded ? { body: '{"rows":[]}' } : null) } as unknown as R2Bucket;
+    expect((await bucketGet(bucket)(splitUrl('https://data.transitatlas.fyi/atlas/releases/r1/mcp', path))).status).toBe(200);
   });
 });

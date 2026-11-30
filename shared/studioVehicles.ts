@@ -1,6 +1,6 @@
 /**
  * CIV-1693: the Studio "buses needed" page's data, one file per agency. Built by `scripts/vehicles-needed.ts` in the
- * cloud rebuild (scripts/studio-builds.ts, CIV-1974), uploaded to the private Live bucket under studio/files/ and read
+ * cloud rebuild (scripts/studio/studio-builds.ts, CIV-1974), uploaded to the private Live bucket under studio/files/ and read
  * from there by the dev server (STUDIO_VEHICLES_DEV_URL) and the MCP; never in a public deployment.
  */
 import { type PeriodKey } from './config';

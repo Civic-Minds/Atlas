@@ -57,3 +57,41 @@ describe('validateGtfs', () => {
     expect(report.issues.some(i => i.code === 'E010')).toBe(true);
   });
 });
+
+describe('validateGtfs suspicious-trip warnings (CIV-3304)', () => {
+  /** The minimal feed plus Siskiyou-style Route 5: 8 daytime weekday trips and one at 02:42. */
+  function siskiyouStyle(): GtfsData {
+    const gtfs = minimalValidGtfs();
+    gtfs.stops!.push({ stop_id: 'S2', stop_name: 'End', stop_lat: '43.05', stop_lon: '-79.0' });
+    const starts = ['10:55', '11:50', '12:45', '13:40', '14:35', '15:30', '16:25', '17:20', '02:42'];
+    starts.forEach((start, i) => {
+      const trip_id = `R5-${i + 1}`;
+      gtfs.trips!.push({ route_id: 'R1', service_id: 'WK', trip_id });
+      const [h, m] = start.split(':').map(Number);
+      const end = `${String(h).padStart(2, '0')}:${String(m + 15).padStart(2, '0')}:00`;
+      gtfs.stopTimes!.push(
+        { trip_id, stop_id: 'S1', stop_sequence: '1', arrival_time: `${start}:00`, departure_time: `${start}:00` },
+        { trip_id, stop_id: 'S2', stop_sequence: '2', arrival_time: end, departure_time: end },
+      );
+    });
+    return gtfs;
+  }
+
+  it('reports the Siskiyou-style trip as a warning with its evidence, and adds no error', () => {
+    const before = validateGtfs(minimalValidGtfs(), 'ok');
+    const report = validateGtfs(siskiyouStyle(), 'siskiyou-style');
+    expect(report.errors).toBe(before.errors);
+    const flag = report.issues.find(i => i.code === 'W090');
+    expect(flag).toMatchObject({ severity: 'warning', file: 'stop_times.txt', count: 1 });
+    expect(flag!.message).toContain('Not confirmed');
+    expect(flag!.examples![0]).toContain('trip R5-9 on route R1');
+    expect(flag!.examples![0]).toContain('runs 02:42-02:57');
+    // Nothing anywhere calls a flag confirmed.
+    expect(JSON.stringify(report).toLowerCase()).not.toMatch(/"confirmed"|status.*confirmed/);
+  });
+
+  it('adds no suspicious-trip warning to a feed without one', () => {
+    const report = validateGtfs(minimalValidGtfs(), 'ok');
+    expect(report.issues.filter(i => /^W09[0-3]$/.test(i.code))).toEqual([]);
+  });
+});

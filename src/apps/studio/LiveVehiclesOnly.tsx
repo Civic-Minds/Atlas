@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { RouteTitleName } from '../../components/RouteRowName';
+import RouteListRow from '../../components/RouteListRow';
 import { PanelBody } from '../../components/ui/Panel';
 import StudioPanel from '../../components/ui/WidePanel';
-import Widget from '../../components/Live/tool/Widget';
-import { PanelSectionsProvider } from '../../components/Live/panelSections';
+import { PanelSectionsProvider } from '../live/components/panelSections';
 import { CardHelpNotice, SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardShell } from '../../components/Interval/cardUi';
 import PanelEmpty from '../../components/ui/PanelEmpty';
 import ViewLoadingPanel from '../../components/ViewLoadingPanel';
@@ -17,17 +17,20 @@ import { useAgencyGeo } from '../../hooks/useAgencyGeo';
 import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { buildRouteFacts, type RouteLabel } from '../../utils/routeFacts';
-import { fleetNetworkTitle } from '../../../shared/studioWording';
+import { compareRouteNumber } from '../../../shared/sortCompare';
 import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import RouteRightNow from './RouteRightNow';
-import { FleetNowTable } from './Fleet';
 
 /**
  * CIV-3188 (b), CIV-3173 (Ryan picked 1: "Until each has a week of data, Studio lists all 5 with live buses only"): Studio
- * Live for a city the Live map shows vehicles for that has no weekly figures yet. Only Studio's existing live parts: the
- * agency panel's "In service now" table (Fleet's), the top bar's route search, and a route's own Right now rows
- * (RouteRightNow, the map card's), with the Live map's vehicle dots on the map. No week figures, so no Time chip, no Views and no segments on the map.
+ * Live for a city the Live map shows vehicles for that has no weekly figures yet, with the Live map's vehicle dots on the map.
+ * No week figures, so no Time chip, no Views and no segments on the map.
+ *
+ * CIV-3188 (Ryan, 2026-11-29: "Shouldn't it be showing the destinations and ranges too?", "We don't have a panel that shows
+ * only this info is my point"): no panel of its own. The city's panel lists each route running now with the Live route
+ * card's own rows (RouteRightNow: each destination with its live vehicles and live ranges), and a route's panel is that
+ * same card. Guarded by liveVehiclesOnlyPanel.test.tsx.
  */
 const NO_VEHICLES: LiveVehicle[] = [];
 
@@ -68,8 +71,11 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
   const { vehiclesBySlug, errorBySlug } = useLiveFeeds(true, [slug], slug);
   const feedError = errorBySlug[slug] ?? null;
   const vehicles = vehiclesBySlug[slug] ?? NO_VEHICLES;
-  // "In service now" counts the vehicles the map draws (the same live answer), so the panel and the map agree.
-  const runningNow = useMemo(() => (vehiclesBySlug[slug] ? { onTrip: vehicles.length, noTrip: null } : null), [vehiclesBySlug, slug, vehicles.length]);
+  // The routes running now, in route order, each drawn with the Live route card's own rows.
+  const running = useMemo(() => {
+    const live = new Set(vehicles.map(v => v.routeShortName));
+    return routes.filter(r => live.has(r.route)).sort((a, b) => compareRouteNumber(a.route, b.route, a.longName, b.longName));
+  }, [routes, vehicles]);
   const { setOverlay: setVehicleOverlay } = useLiveVehiclesMapOverlay();
   useEffect(() => {
     setVehicleOverlay({ vehicles, focus: route ? { agencySlug: slug, routeShortName: route } : null });
@@ -104,15 +110,39 @@ export default function LiveVehiclesOnly({ slug, route, setRoute, agencyMenu, he
         </StudioPanel>
       ) : (
         <StudioPanel ref={cardRef} style={frameStyle} aria-label={agencyName}>
-          <PanelBody className="px-4 pt-3 pb-3">
-            <PanelSectionsProvider>
-              <Widget title={fleetNetworkTitle(undefined)}>
-                <FleetNowTable modes={undefined} runningNow={runningNow} scheduledNow={null} />
-              </Widget>
-            </PanelSectionsProvider>
+          <PanelBody className="px-4 pt-4 pb-2">
+            <SidebarCardShell>
+              {running.map(r => (
+                <section key={r.route} aria-label={r.label.text} className="mb-4">
+                  {/* The route's row as the Live map's route list draws it; opens the route's own panel. */}
+                  <RouteListRow shortName={r.label.primary} name={r.label.secondary} onClick={() => setRoute(r.route)} variant="spaced" />
+                  <MountWhenSeen>
+                    <PanelSectionsProvider>
+                      <RouteRightNow slug={slug} routeShortName={r.route} />
+                    </PanelSectionsProvider>
+                  </MountWhenSeen>
+                </section>
+              ))}
+            </SidebarCardShell>
           </PanelBody>
         </StudioPanel>
       )}
     </>
   );
+}
+
+/**
+ * A city like Halifax runs dozens of routes at once, and each route's rows read their own live figures, so a route's rows
+ * mount only once its section scrolls into the panel (then stay).
+ */
+function MountWhenSeen({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (seen || !ref.current) return;
+    const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) setSeen(true); }, { rootMargin: '200px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [seen]);
+  return <div ref={ref} className={seen ? undefined : 'min-h-16'}>{seen ? children : null}</div>;
 }

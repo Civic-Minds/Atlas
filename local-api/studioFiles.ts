@@ -2,8 +2,8 @@
  * Local only (CIV-1974, with CIV-2186): where the dev server reads Atlas Studio's buses-needed and schedule-change files
  * (`<slug>-vehicles.json`, `<slug>-before-after.json`), so nothing is built on the Mac.
  *
- * - **The cloud, by default.** The cloud rebuild (rebuild-release.yml, scripts/studio-builds.ts) uploads them to the
- *   private Live bucket (MCP_LIVE_BUCKET) under STUDIO_FILES_PREFIX (scripts/studio-files-upload.ts). They are read with
+ * - **The cloud, by default.** The cloud rebuild (rebuild-release.yml, scripts/studio/studio-builds.ts) uploads them to the
+ *   private Live bucket (MCP_LIVE_BUCKET) under STUDIO_FILES_PREFIX (scripts/studio/studio-files-upload.ts). They are read with
  *   the READ-ONLY keys picked out of the main checkout's .env.local (mcp-coverage.ts mainCheckoutEnv), and kept in memory
  *   for a few minutes; nothing is written to disk.
  * - **A folder, only when asked.** STUDIO_DIR (for example tmp/studio after a local build) reads that folder instead.

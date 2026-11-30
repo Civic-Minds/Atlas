@@ -1,6 +1,6 @@
 /**
  * Which agencies Atlas Studio offers (CIV-1827 follow-up): those with a built Schedules file,
- * tmp/studio/<slug>-before-after.json (scripts/compare-feed-dates.ts), read from the folder rather than typed by hand.
+ * tmp/studio/<slug>-before-after.json (scripts/audit/compare-feed-dates.ts), read from the folder rather than typed by hand.
  * A newly built file appears in the agency menu with no code change. The Vite dev server lists the folder at
  * STUDIO_MANIFEST_DEV_URL (vite.config.ts); nothing here is uploaded or built into a deployment.
  */
@@ -101,6 +101,18 @@ export function studioPath({ page, agency, route }: StudioLocation): string {
   if (!page) return STUDIO_PATH;
   const seg = [page, agency, agency ? route : null].filter((s): s is string => !!s).map(encodeURIComponent);
   return `${STUDIO_PATH}/${seg.join('/')}`;
+}
+
+/**
+ * CIV-3481 (Ryan picked 1, 2026-11-29): the old Live tool page (`/apps/live/<agency>/tool`) is retired; its addresses open
+ * Studio's Live page for the same agency, its `?route=` as the address's route and every other query key kept as it was.
+ */
+export function studioLiveFromRetiredTool(agency: string, search: string): string {
+  const q = new URLSearchParams(search);
+  const route = q.get('route');
+  q.delete('route');
+  const rest = q.toString();
+  return `${studioPath({ page: 'live', agency: agency || null, route })}${rest ? `?${rest}` : ''}`;
 }
 
 /** The query keys Studio's addresses used before they became paths (CIV-1924). */

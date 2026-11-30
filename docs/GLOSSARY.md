@@ -74,14 +74,14 @@ Paths are from the repo root. "Main" means `origin/main` as of 2026-10-14 (741ee
 
 Live is a mode, not a product; its naming rule is in [TEXT.md](style/TEXT.md) (Words).
 
-Every entry in this section is **on feature/live-local-poc, not main yet**, unless it says "main". The code is in `shared/segmentDelay.ts`, `scripts/live-segment-delay.ts`, `src/utils/segmentDelayView.ts`, plus a card section component (`SegmentDelaySection`, branch only). The methods are in Atlas-Editorial's `research/live-route-performance-2026-10/INDEX.md`. The card section is titled "Where the {route} falls behind" and has three views: "Running time", "Spacing" and "Standing still". Its time bands are "All day", "AM Peak", "Midday", "PM Peak" and "Evening".
+Every entry in this section is **on feature/live-local-poc, not main yet**, unless it says "main". The code is in `shared/segmentDelay.ts`, `scripts/live/live-segment-delay.ts`, `src/utils/segmentDelayView.ts`, plus a card section component (`SegmentDelaySection`, branch only). The methods are in Atlas-Editorial's `research/live-route-performance-2026-10/INDEX.md`. The card section is titled "Where the {route} falls behind" and has three views: "Running time", "Spacing" and "Standing still". Its time bands are "All day", "AM Peak", "Midday", "PM Peak" and "Evening".
 
 ### Measuring
 
 - **stop passage** (interpolated): `stopPassages` returns a `StopPassage`. The time a vehicle passed a stop is interpolated by distance along the shape between the two positions on either side of the stop. A stop is skipped when those two positions are over 150 s apart (`maxBracketGapSec`). A position over 50 m off the shape ends the leg (`maxPerpM`), so no stop pair is measured across a detour. A position implying over 25 m/s (90 km/h) is dropped as a bad fix.
 - **segment running time**: one `SegmentObservation` per consecutive stop pair within a leg (`segmentObservations`). It is compared with the timetable's median time for that stop pair in the same band on that service date (`aggregateSegments`). It does not depend on trip identity. A pass with no timetable counterpart is dropped, not guessed.
 - **headway window**: `headwayWindows`. A stretch of 4 or more consecutive scheduled trips at one stop, in one band on one service date, where every trip was seen at that stop by trip ID and no scheduled gap exceeds 30 minutes. Spacing is measured only inside these windows, because a missed vehicle would otherwise look like one long gap. Only passes by trips on that stop's timetable for that date are counted (filtered in the script).
-- **degraded snapshot**: a minute of feed trouble (`scripts/live-segment-delay.ts`). Any one of these counts:
+- **degraded snapshot**: a minute of feed trouble (`scripts/live/live-segment-delay.ts`). Any one of these counts:
   - empty: 0 vehicles while 4 or more are scheduled in service;
   - stale: the newest vehicle report is over 300 s old, or the same as the previous snapshot taken 50 s or more earlier;
   - thin: fewer than half the scheduled vehicles are reporting while 4 or more are scheduled;

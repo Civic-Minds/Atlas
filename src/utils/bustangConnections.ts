@@ -1,6 +1,6 @@
 /**
  * Connection data for one hub agency (CIV-101; CIV-1353 for any agency): src/data/connections/<hub>.json, built by
- * scripts/build-bustang-connections.ts --hub <slug> from the shared calculation in shared/connections.ts. Loaded only
+ * scripts/build/build-bustang-connections.ts --hub <slug> from the shared calculation in shared/connections.ts. Loaded only
  * when a view needs it, so the map's own code never carries it. Every wait and count shown comes from this file as
  * built. Bustang is the only hub built so far.
  */

@@ -7,7 +7,7 @@
 import { existsSync } from 'fs';
 import { liveFiles, type LiveFiles } from './liveFiles.js';
 import { resolve } from 'path';
-import { dashboardHold, qualityHold, type LiveV3 } from '../shared/liveDashboard.js';
+import { dashboardHold, liveRouteKey, qualityHold, type LiveV3 } from '../shared/liveDashboard.js';
 import { liveStudioAgencies, liveStudioMinDays, parseSegmentsFileName, type LiveRouteFile } from '../shared/liveStudioAgencies.js';
 import { liveAgencyCoverage, type LiveAgencyCoverage } from '../shared/liveCore.js';
 import { LIVE_AGENCY_SLUGS } from '../shared/livePollingConfig.js';
@@ -25,7 +25,7 @@ async function readRouteFile(files: LiveFiles, name: string): Promise<LiveRouteF
   const raw = await files.read(name);
   if (raw == null) return null;
   const data = JSON.parse(raw) as { dates?: string[]; v3?: LiveV3 };
-  const held = !data.v3 || data.v3.schema !== 3 || dashboardHold(parsed.slug, parsed.route) != null || qualityHold(data.v3) != null;
+  const held = !data.v3 || data.v3.schema !== 3 || dashboardHold(parsed.slug, parsed.route) != null || qualityHold(data.v3, liveRouteKey(parsed.slug, parsed.route)) != null;
   const file: LiveRouteFile = { ...parsed, days: data.dates?.length ?? 0, held };
   if (stamp != null) seen.set(name, { stamp, file });
   return file;

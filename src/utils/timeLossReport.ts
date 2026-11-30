@@ -1,6 +1,6 @@
 /**
  * Atlas Studio time-loss report (CIV-1683): where a route loses time, stop to stop, ranked, from one
- * live-segment-delay output. Pure; scripts/live-time-loss-report.ts writes it to JSON and markdown.
+ * live-segment-delay output. Pure; scripts/live/live-time-loss-report.ts writes it to JSON and markdown.
  *
  * Every rule is the Live card's (docs/GLOSSARY.md "## Live", "typical extra running time" and "the 1-in-10"):
  * - a stop pair needs MIN_SEGMENT_TRIPS passes over MIN_DAYS days in the band;

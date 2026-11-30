@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datesFromArgs, dayIsDone, daysOverFailedShare, splitSnapshot, fileSafe, serviceWindowFolders, torontoServiceStart, torontoDate, MAX_FAILED_SHARE } from '../live-fetch-archive';
+import { datesFromArgs, dayIsDone, daysOverFailedShare, splitSnapshot, fileSafe, serviceWindowFolders, torontoServiceStart, torontoDate, MAX_FAILED_SHARE } from '../live/live-fetch-archive';
 
 describe('live-fetch-archive', () => {
   it('keeps every route of a snapshot, one line per route in the analysis format', () => {

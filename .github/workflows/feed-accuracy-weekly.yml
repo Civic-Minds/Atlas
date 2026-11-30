@@ -1,0 +1,93 @@
+name: Weekly feed-accuracy list
+
+# CIV-3312 (Ryan, 2026-11-29, picked 1 on CIV-3311): one weekly list of agencies whose feeds need a look, in one GitHub
+# issue. It runs the audits that ran only by hand (audit-agency-identity, audit-expired-sources, audit-current-gtfs),
+# MobilityData's GTFS Validator on feeds that changed this week (a few notice codes only), and adds the release-gate
+# holds, expired timetables and the reported-problems watch. Read-only: it reads the archive and public files and
+# posts only to that issue. Every check may fail on its own; the list then says "Not run this week".
+
+on:
+  schedule:
+    # Mondays 13:00 UTC, after the 06:00 weekly refresh.
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the list; post nothing.'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: feed-accuracy-weekly
+  cancel-in-progress: false
+
+env:
+  GTFS_VALIDATOR_VERSION: '8.0.1'
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
+      CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
+      GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - run: npm ci
+
+      # The index and catalogs aren't committed (CIV-2975).
+      - run: npm run build:agency-data
+
+      - name: Audits
+        run: |
+          mkdir -p "$RUNNER_TEMP/accuracy"
+          npm run --silent audit-current-gtfs > "$RUNNER_TEMP/accuracy/current-gtfs.json" || echo "audit-current-gtfs reported failures (its JSON is still read)"
+          npm run --silent audit-expired-sources > "$RUNNER_TEMP/accuracy/expired-sources.json" || echo "audit-expired-sources failed"
+          npm run --silent audit-agency-identity -- --json "$RUNNER_TEMP/accuracy/identity.json" > /dev/null || echo "audit-agency-identity failed"
+
+      # The jar is checked against the SHA-256 pinned in shared/rules/feedAccuracy.ts before it runs.
+      - name: MobilityData validator on this week's changed feeds
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "v$GTFS_VALIDATOR_VERSION" --repo MobilityData/gtfs-validator -p "gtfs-validator-$GTFS_VALIDATOR_VERSION-cli.jar" -D "$RUNNER_TEMP"
+          GTFS_VALIDATOR_JAR="$RUNNER_TEMP/gtfs-validator-$GTFS_VALIDATOR_VERSION-cli.jar" npx tsx scripts/audit/validate-changed-feeds.ts --out "$RUNNER_TEMP/accuracy/validator.json"
+
+      - name: Build and post the list
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          body="$RUNNER_TEMP/feed-accuracy.md"
+          npx tsx scripts/audit/weekly-feed-accuracy.ts --dir "$RUNNER_TEMP/accuracy" > "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DRY_RUN" = "true" ]; then cat "$body"; exit 0; fi
+          title="Weekly feed-accuracy list"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then gh issue edit "$num" --body-file "$body"
+          else gh issue create --title "$title" --body-file "$body" --label data-quality; fi

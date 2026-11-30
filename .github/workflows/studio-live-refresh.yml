@@ -121,7 +121,7 @@ jobs:
       - name: Build and upload Studio's Live files
         run: |
           if [ "$MODE" = "publish" ]; then
-            npx tsx scripts/studio-live-cloud.ts --days 15 --work "$RUNNER_TEMP/studio-live"
+            npx tsx scripts/studio/studio-live-cloud.ts --days 15 --work "$RUNNER_TEMP/studio-live"
           else
-            npx tsx scripts/studio-live-cloud.ts --dry-run --days 15 --work "$RUNNER_TEMP/studio-live"
+            npx tsx scripts/studio/studio-live-cloud.ts --dry-run --days 15 --work "$RUNNER_TEMP/studio-live"
           fi

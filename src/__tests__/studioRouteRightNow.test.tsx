@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const card = vi.fn((_props: Record<string, unknown>) => null);
-vi.mock('../components/Live/LiveRoutePerformance', () => ({ default: (p: Record<string, unknown>) => card(p) }));
+vi.mock('../apps/live/components/LiveRoutePerformance', () => ({ default: (p: Record<string, unknown>) => card(p) }));
 vi.mock('../hooks/useAgencies', () => ({ useAgencies: () => ({ agencies: [] }) }));
 const v = (id: string, routeShortName: string) => ({ id, routeShortName, agencySlug: 'ttc' });
 vi.mock('../hooks/useLiveFeeds', () => ({ useLiveFeeds: () => ({ vehiclesBySlug: { ttc: [v('a', '501'), v('b', '504'), v('c', '501')] }, degradedBySlug: {}, errorBySlug: {} }) }));

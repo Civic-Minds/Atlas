@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KNOWN_FEED, feedChanges } from '../live-check-surface-feed';
+import { KNOWN_FEED, feedChanges } from '../live/live-check-surface-feed';
 
 describe('surface feed check', () => {
   it('reports nothing when the file looks the same as the stored feed', () => {

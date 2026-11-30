@@ -1,5 +1,5 @@
 /**
- * Official boundaries of the paged metro areas (CIV-274), written by scripts/build-area-boundaries.ts
+ * Official boundaries of the paged metro areas (CIV-274), written by scripts/build/build-area-boundaries.ts
  * to shared/data/area-boundaries.json. A route counts on an area page when two of its stops
  * inside the area's boundary are more than AREA_SAME_PLACE_METERS apart, whichever agency runs it.
  */

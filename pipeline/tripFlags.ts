@@ -1,0 +1,224 @@
+/**
+ * Suspicious-trip flags (CIV-3299): pure checks that point a person at a GTFS trip worth comparing with the agency's
+ * published timetable. A flag is evidence for review, never an error and never "confirmed". Not wired into the
+ * pipeline; validateGtfs reports them as warnings (CIV-3304). Thresholds: shared/rules/tripFlags.ts.
+ *
+ * Times of 24:00 and later are GTFS's valid way to write service past midnight. They are never flagged for their
+ * format, only for a pattern (CIV-3303): a 25:10 trip on a daytime route can still be out of line.
+ */
+import { gtfsTimeToMinutes } from '../shared/connections';
+import { metresBetween } from '../shared/geoDistance';
+import { ROUTE_TYPE } from '../shared/rules/modes';
+import { MINUTES_PER_DAY } from '../shared/rules/periods';
+import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
+import type { GtfsData } from '../types/gtfs';
+
+export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow' | 'times-backwards';
+
+/**
+ * The validateGtfs warning code for each rule (CIV-3304). Warnings only: a flag never blocks a release and is never
+ * "confirmed"; only the agency's published timetable or notice can confirm a problem.
+ */
+export const TRIP_FLAG_CODES: Record<TripFlagRule, string> = {
+  'time-of-day-isolated': 'W090',
+  'speed-too-fast': 'W091',
+  'speed-too-slow': 'W092',
+  'times-backwards': 'W093',
+};
+
+/** Every suspicious-trip flag for a feed, in rule order. */
+export function flagSuspiciousTrips(gtfs: SpeedFlagInput): TripFlag[] {
+  return [...flagTripTimeOfDay(gtfs), ...flagTripSpeed(gtfs), ...flagTripBackwardsTimes(gtfs)];
+}
+
+export interface TripFlag {
+  /** Which check fired. */
+  rule: TripFlagRule;
+  tripId: string;
+  routeId: string;
+  /** One line a person can check against the timetable: the trip's times and what they were compared with. */
+  evidence: string;
+}
+
+export type TripFlagInput = Pick<GtfsData, 'trips' | 'stopTimes'> & Partial<Pick<GtfsData, 'frequencies'>>;
+
+/**
+ * Trips run by frequencies.txt. Their stop times are a template: only the times relative to the first stop mean
+ * anything, and some feeds stretch the template over the whole service window (Clemson CAT's Gold Route template runs
+ * 07:00 to 18:07, its frequency window). So the time-of-day check skips them, the speed check judges only "too fast",
+ * and the backwards check, which reads relative order, runs as usual (CIV-3299 follow-up).
+ */
+export function frequencyTripIds(gtfs: Partial<Pick<GtfsData, 'frequencies'>>): Set<string> {
+  return new Set((gtfs.frequencies ?? []).map(f => f.trip_id));
+}
+
+/** "HH:MM" on the 24-hour clock, from minutes after the service day's midnight (25:10 reads 01:10). */
+export function clockText(minutes: number): string {
+  const m = ((Math.round(minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+interface TripSpan { tripId: string; routeId: string; serviceId: string; first: number; last: number }
+
+/** Each trip's first departure and last arrival, in minutes after the service day's midnight. */
+export function tripSpans(gtfs: TripFlagInput): TripSpan[] {
+  const byTrip = new Map<string, { seq: number; dep: number | null; arr: number | null }[]>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push({ seq: Number(st.stop_sequence), dep: gtfsTimeToMinutes(st.departure_time), arr: gtfsTimeToMinutes(st.arrival_time) });
+  }
+  const out: TripSpan[] = [];
+  for (const trip of gtfs.trips) {
+    const rows = byTrip.get(trip.trip_id);
+    if (!rows?.length) continue;
+    rows.sort((a, b) => a.seq - b.seq);
+    const timed = rows.map(r => r.dep ?? r.arr).filter((t): t is number => t != null);
+    if (!timed.length) continue;
+    const lastRow = [...rows].reverse().find(r => (r.arr ?? r.dep) != null);
+    out.push({ tripId: trip.trip_id, routeId: trip.route_id, serviceId: trip.service_id, first: timed[0], last: lastRow?.arr ?? lastRow?.dep ?? timed[0] });
+  }
+  return out;
+}
+
+/**
+ * CIV-3300: a trip isolated from the rest of its own route's trips on the same day type (service_id). Ryan, 2026-11-29:
+ * "Yes if there were hourly buses all night then it's a different story but this is clearly different." Siskiyou Route
+ * 5 runs 8 weekday trips 10:55 AM to 6:17 PM; a trip at 2:42 AM sits 8 hours and more from them on both sides.
+ *
+ * Trips are placed around the 24-hour clock (25:10 is 01:10), so a run of night trips crossing midnight is one run.
+ * A trip is flagged when the empty gap both before and after it is at least `isolationGapMinutes` and at least
+ * `spacingMultiple` times the route's usual spacing (the median gap between its other trips), with `minOtherTrips`
+ * others to compare with. Hourly service all night never flags: each night trip has a trip an hour either side.
+ * Known limit: when several trips are mis-coded the same way they form their own run, and nothing flags.
+ */
+export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['timeOfDay'] = TRIP_FLAG_RULES.timeOfDay): TripFlag[] {
+  const groups = new Map<string, TripSpan[]>();
+  const templated = frequencyTripIds(gtfs);
+  for (const s of tripSpans(gtfs)) {
+    if (templated.has(s.tripId)) continue;
+    const key = `${s.routeId}\u0000${s.serviceId}`;
+    let list = groups.get(key);
+    if (!list) groups.set(key, (list = []));
+    list.push(s);
+  }
+  const flags: TripFlag[] = [];
+  for (const trips of groups.values()) {
+    if (trips.length < rules.minOtherTrips + 1) continue;
+    const clock = (t: TripSpan) => ((t.first % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+    const sorted = [...trips].sort((a, b) => clock(a) - clock(b));
+    const n = sorted.length;
+    // Gap from each trip to the next around the clock (the last trip's gap wraps to the first trip of the next day).
+    const after = sorted.map((t, i) => (i + 1 < n ? clock(sorted[i + 1]) - clock(t) : clock(sorted[0]) + MINUTES_PER_DAY - clock(t)));
+    for (let i = 0; i < n; i++) {
+      const t = sorted[i];
+      const gapBefore = after[(i - 1 + n) % n], gapAfter = after[i];
+      // The route's usual spacing, from its other trips: the gaps either side of this one are left out and the gap
+      // that spans it is put back.
+      const spacing = median([...after.filter((_, j) => j !== i && j !== (i - 1 + n) % n), gapBefore + gapAfter]);
+      const need = Math.max(rules.isolationGapMinutes, rules.spacingMultiple * spacing);
+      if (gapBefore < need || gapAfter < need) continue;
+      const prev = sorted[(i - 1 + n) % n], next = sorted[(i + 1) % n];
+      flags.push({
+        rule: 'time-of-day-isolated', tripId: t.tripId, routeId: t.routeId,
+        evidence: `trip ${t.tripId} on route ${t.routeId} (service ${t.serviceId}) runs ${clockText(t.first)}-${clockText(t.last)}; the route's trip before it starts at ${clockText(prev.first)} (${Math.round(gapBefore)} min earlier) and the one after at ${clockText(next.first)} (${Math.round(gapAfter)} min later), against a usual spacing of ${Math.round(spacing)} min over ${n - 1} other trips`,
+      });
+    }
+  }
+  return flags;
+}
+
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+}
+
+export type SpeedFlagInput = Pick<GtfsData, 'trips' | 'stopTimes' | 'stops'> & Partial<Pick<GtfsData, 'routes' | 'frequencies'>>;
+
+/** Intercity and commuter rail: GTFS route_type 2 and the extended railway types 100-199. */
+const isRail = (routeType: string | undefined) => { const n = Number(routeType); return n === ROUTE_TYPE.RAIL || (n >= 100 && n < 200); };
+
+/**
+ * CIV-3301: an implausible speed between two timed stops of a trip. Stops that share a time are one timing point, so
+ * equal times are never flagged on their own; a layover (arrival then a later departure at one stop) is not a leg.
+ * Distance is the sum of straight lines from stop to stop, untimed stops included. "Too fast" allows `roundingMinutes` extra for times rounded to the
+ * minute; "too slow" needs a leg of at least `tooSlowMinMinutes`.
+ */
+export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'] = TRIP_FLAG_RULES.speed): TripFlag[] {
+  const stopAt = new Map(gtfs.stops.map(s => [s.stop_id, { lat: Number(s.stop_lat), lon: Number(s.stop_lon), name: s.stop_name ?? s.stop_id }]));
+  const routeType = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_type]));
+  const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const templated = frequencyTripIds(gtfs);
+  const byTrip = new Map<string, typeof gtfs.stopTimes>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push(st);
+  }
+  const flags: TripFlag[] = [];
+  for (const [tripId, rows] of byTrip) {
+    const routeId = tripRoute.get(tripId);
+    if (routeId == null) continue;
+    const checkSlow = !templated.has(tripId);
+    const fastKmh = isRail(routeType.get(routeId)) ? rules.tooFastKmhRail : rules.tooFastKmh;
+    rows.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
+    // Walk timing points: the last stop with a departure time, and the distance travelled since it.
+    let from: { stopId: string; time: number; text: string } | null = null;
+    let metres = 0, via = 0, prevStop: { lat: number; lon: number } | null = null;
+    for (const st of rows) {
+      const here = stopAt.get(st.stop_id);
+      if (!here || !Number.isFinite(here.lat) || !Number.isFinite(here.lon)) { prevStop = null; continue; }
+      if (prevStop) metres += metresBetween(prevStop, here);
+      prevStop = here;
+      const arr = gtfsTimeToMinutes(st.arrival_time) ?? gtfsTimeToMinutes(st.departure_time);
+      const dep = gtfsTimeToMinutes(st.departure_time) ?? arr;
+      if (arr == null || dep == null) { via++; continue; }
+      if (from && arr > from.time && metres > 0) {
+        const minutes = arr - from.time;
+        const km = metres / 1000;
+        const legText = `trip ${tripId} on route ${routeId}: ${stopAt.get(from.stopId)?.name} at ${from.text} to ${here.name} at ${st.arrival_time || st.departure_time}, ${km.toFixed(1)} km${via ? ` via ${via} untimed stops` : ''} (straight lines stop to stop)`;
+        const fastest = km / ((minutes + rules.roundingMinutes) / 60);
+        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)` });
+        else if (checkSlow && minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
+      }
+      // Equal times stay one timing point: only a later time starts a new leg.
+      if (!from || dep > from.time) { from = { stopId: st.stop_id, time: dep, text: st.departure_time || st.arrival_time }; metres = 0; via = 0; }
+    }
+  }
+  return flags;
+}
+
+/**
+ * CIV-3302: stop times that go backwards within a trip, in stop_sequence order. Times are compared as elapsed minutes
+ * from the service day's midnight, so 23:50 then 24:10 runs forward, while 24:10 then 00:15 (an hour past midnight
+ * written as if the day had restarted) runs backwards. A stop whose departure is before its own arrival is backwards too.
+ */
+export function flagTripBackwardsTimes(gtfs: TripFlagInput): TripFlag[] {
+  const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const byTrip = new Map<string, typeof gtfs.stopTimes>();
+  for (const st of gtfs.stopTimes) {
+    let rows = byTrip.get(st.trip_id);
+    if (!rows) byTrip.set(st.trip_id, (rows = []));
+    rows.push(st);
+  }
+  const flags: TripFlag[] = [];
+  for (const [tripId, rows] of byTrip) {
+    const routeId = tripRoute.get(tripId);
+    if (routeId == null) continue;
+    rows.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
+    let prev: { stopId: string; seq: string; time: number; text: string } | null = null;
+    for (const st of rows) {
+      const arr = gtfsTimeToMinutes(st.arrival_time), dep = gtfsTimeToMinutes(st.departure_time);
+      if (arr != null && dep != null && dep < arr) {
+        flags.push({ rule: 'times-backwards', tripId, routeId, evidence: `trip ${tripId} on route ${routeId}: stop ${st.stop_id} (sequence ${st.stop_sequence}) departs at ${st.departure_time}, before it arrives at ${st.arrival_time}` });
+      }
+      const at = arr ?? dep;
+      if (at != null && prev && at < prev.time) {
+        flags.push({ rule: 'times-backwards', tripId, routeId, evidence: `trip ${tripId} on route ${routeId}: stop ${prev.stopId} (sequence ${prev.seq}) at ${prev.text}, then stop ${st.stop_id} (sequence ${st.stop_sequence}) at ${st.arrival_time || st.departure_time}, ${Math.round(prev.time - at)} min earlier` });
+      }
+      const last = dep ?? arr;
+      if (last != null && (!prev || last >= prev.time)) prev = { stopId: st.stop_id, seq: st.stop_sequence, time: last, text: st.departure_time || st.arrival_time };
+    }
+  }
+  return flags;
+}

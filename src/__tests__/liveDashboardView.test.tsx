@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveV3 } from '../../shared/liveDashboard';
-import LiveDashboardView from '../LiveDashboardView';
+import LiveDashboardView from '../apps/live/LiveDashboardView';
 
 const counts = (late: number) => ({ n: 1000, early: 100, onTime: 1000 - 100 - Math.round(1000 * late), late: Math.round(1000 * late), earlyShare: 0.1, onTimeShare: 0.9 - late, lateShare: late, notLateShare: 1 - late });
 const block = (late: number) => ({ overall: counts(late), byHour: [{ hour: 8, ...counts(late) }], byDate: [], byDirection: { '0': counts(late), '1': counts(late) } });

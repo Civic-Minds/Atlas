@@ -1,6 +1,6 @@
 /**
  * CIV-2312: a lasting record of every release diff gate hold (a red flag), and how each turned out, so a monthly tally
- * shows which checks mostly flag normal changes and which catch real problems (scripts/gate-holds-tally.ts).
+ * shows which checks mostly flag normal changes and which catch real problems (scripts/audit/gate-holds-tally.ts).
  *
  * The log is config/release-gate-holds.json, committed. The refresh and the rebuild's publish (reprocess --write) update
  * it after each gate run, and their automated pull requests carry it to main. Outcomes fill in on their own:

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PATTERN_MERGE_REQUIRES_SAME_STOPS, assertDistinctFeeds, droppedDaysWarning, canonicalShapeIds, feedForDate, feedsOverlapping, prefixedId, readFeedCoverage, uncoveredDates, type FeedCoverage } from '../live-gtfs-feeds';
+import { PATTERN_MERGE_REQUIRES_SAME_STOPS, assertDistinctFeeds, droppedDaysWarning, canonicalShapeIds, feedForDate, feedsOverlapping, prefixedId, readFeedCoverage, uncoveredDates, type FeedCoverage } from '../live/live-gtfs-feeds';
 
 const csv = (path: string) => {
   const [head, ...rows] = readFileSync(path, 'utf8').trim().split('\n') as string[];

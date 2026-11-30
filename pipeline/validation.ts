@@ -9,6 +9,7 @@
  */
 
 import { GtfsData } from '../types/gtfs';
+import { flagSuspiciousTrips, TRIP_FLAG_CODES, type TripFlagRule } from './tripFlags';
 
 export type ValidationSeverity = 'error' | 'warning' | 'info';
 
@@ -406,6 +407,26 @@ export function validateGtfs(gtfs: GtfsData, feedName: string = 'Uploaded Feed')
                 message: `${emptyRoutes.length} routes have no trips defined and will appear empty in analysis.`,
                 count: emptyRoutes.length,
                 examples: emptyRoutes.slice(0, 5).map(r => `${r.route_id} (${r.route_short_name || r.route_long_name || 'unnamed'})`),
+            });
+        }
+    }
+
+    // --- Suspicious trips (CIV-3299, CIV-3304): flags for a person to compare with the agency's published timetable.
+    // Warnings only, one per rule, with the evidence as examples. Never errors and never "confirmed", so nothing here
+    // changes what blocks a release.
+    if (gtfs.trips?.length && gtfs.stopTimes?.length) {
+        const byRule = new Map<TripFlagRule, string[]>();
+        for (const f of flagSuspiciousTrips({ trips: gtfs.trips, stopTimes: gtfs.stopTimes, stops: gtfs.stops ?? [], routes: gtfs.routes, frequencies: gtfs.frequencies })) {
+            let list = byRule.get(f.rule);
+            if (!list) byRule.set(f.rule, (list = []));
+            list.push(f.evidence);
+        }
+        for (const [rule, evidence] of byRule) {
+            issues.push({
+                severity: 'warning', code: TRIP_FLAG_CODES[rule], file: 'stop_times.txt',
+                message: `${evidence.length} trip ${evidence.length === 1 ? 'time looks' : 'times look'} suspicious (${rule}). Not confirmed: compare with the agency's published timetable.`,
+                count: evidence.length,
+                examples: evidence.slice(0, 5),
             });
         }
     }

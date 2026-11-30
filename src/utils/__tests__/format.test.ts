@@ -221,6 +221,15 @@ describe('routeLabels case', () => {
     expect(routeLabelCase('10 B-LINE EXPRESS')).toBe('10 B-Line Express');
     expect(routeLabelCase('ROUTE TO A STATION')).toBe('Route to a Station');
   });
+  // #1996: LADOT "DASH A" read "Dash a", YRT "VIVA PURPLE A" read "Viva Purple a"; a lone letter that ends a name is a code.
+  it('capitalises a one-letter code that ends the name, in routes, stops and destinations', () => {
+    expect(routeLabelCase('DASH A')).toBe('Dash A');
+    expect(routeLabelCase('VIVA PURPLE A')).toBe('Viva Purple A');
+    expect(routeLabelCase('CL-A')).toBe('Cl-A');
+    expect(nameCase('GEORGIA STATE STATION - BAY A', 'stop')).toBe('Georgia State Station - Bay A');
+    expect(nameCase('E 14 ST/AVENUE A', 'stop')).toBe('E 14 St/Avenue A');
+    expect(nameCase('AIRPORT (A)', 'stop')).toBe('Airport (A)');
+  });
   it('title-cases a shouting feed, and leaves a feed\'s own mixed-case spelling and short codes alone', () => {
     expect(routeLabelCase('STAMFORD/CT STATE')).toBe('Stamford/Ct State');
     expect(routeLabelCase('Kendall/MIT Station')).toBe('Kendall/MIT Station');

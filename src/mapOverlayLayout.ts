@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 /**
  * The map's fixed overlays, placed against each other in one table (CIV-1136, from CIV-1011 #12): the bottom-edge rows
  * from the edge up, the side insets, and the slot each overlay sits in. Every slot below is built from these, so moving
- * a row moves every overlay that sits on or above it. scripts/check-overlay-overlap.mjs measures the slots at 360, 390,
+ * a row moves every overlay that sits on or above it. scripts/audit/check-overlay-overlap.mjs measures the slots at 360, 390,
  * 768, 1024 and 1280 in each map mode and fails on any overlap; each overlay carries `data-map-overlay="<name>"` for it.
  *
  * Tailwind reads class names from the source, so every class here is written out whole, never pieced together.

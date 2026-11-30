@@ -152,6 +152,8 @@ const candidates: GateCandidate[] = await runWithConcurrency(includedSlugs.map(s
   // A snapshot missing from the new release counts as empty output.
   next: await readLiveSummary(slug, getPublic, [newPrefix]) ?? summarizeArtifact('{"features":[]}', null),
   service: { end: expiryBySlug.get(slug) ?? null, pinnedExpiry: pinnedExpiryBySlug.get(slug) ?? null },
+  // CIV-3282: another agency's stops under this slug are held (wrong-place).
+  home: { center: indexAgencies.find(a => a.slug === slug)?.center },
 })), 6);
 const gateFlags = acceptRecordedSameSeason(await evaluateRun({
   candidates,
@@ -205,11 +207,11 @@ console.log(`Published Atlas data release ${manifest.releaseId} (${Object.keys(a
 // fails, must not undo or block the release, so it only logs. The generator writes its files
 // atomically and leaves them untouched when most agencies fail. Commit the changed files afterwards.
 try {
-  const result = spawnSync('npx', ['tsx', 'scripts/build-agency-page-summaries.ts'], { stdio: 'inherit', timeout: 30 * 60 * 1000 });
+  const result = spawnSync('npx', ['tsx', 'scripts/build/build-agency-page-summaries.ts'], { stdio: 'inherit', timeout: 30 * 60 * 1000 });
   if (result.status !== 0) throw new Error(result.error?.message ?? `exited with ${result.status ?? result.signal}`);
   console.log('Agency page summaries refreshed from the new release; commit shared/data/agency-pages.json and agency-page-slugs.json.');
 } catch (err) {
   console.error('\n!!! RELEASE PUBLISHED, BUT THE AGENCY PAGE SUMMARIES WERE NOT REFRESHED !!!');
   console.error(`    ${err instanceof Error ? err.message : err}`);
-  console.error('    Run: npx tsx scripts/build-agency-page-summaries.ts\n');
+  console.error('    Run: npx tsx scripts/build/build-agency-page-summaries.ts\n');
 }

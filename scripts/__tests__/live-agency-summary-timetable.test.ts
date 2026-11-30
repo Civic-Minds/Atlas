@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { summaryTimetable } from '../live-agency-summary';
+import { summaryTimetable } from '../live/live-agency-summary';
 
 const feed = (dir: string) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'routes.txt'), 'route_id,route_short_name\n1,504\n'); };
 

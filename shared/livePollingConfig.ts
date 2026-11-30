@@ -4,7 +4,7 @@ import { LIVE_TTC_ANALYSED_ROUTES } from './rules/live.js';
 
 /**
  * CIV-2897 (Ryan, 2026-11-24): agencies whose Live routes take their scheduled headway from the published schedule (the
- * route's midday typical wait, scripts/live-route-setup.ts headways), never a typed number.
+ * route's midday typical wait, scripts/live/live-route-setup.ts headways), never a typed number.
  */
 export const HEADWAY_FROM_SCHEDULE = ['hamilton', 'burlington'] as const;
 const scheduled = (slug: (typeof HEADWAY_FROM_SCHEDULE)[number], route: string): number =>
@@ -408,7 +408,7 @@ export const LIVE_POLLING_ROUTES: LiveRouteConfig[] = [
   },
   // CIV-2897 (Ryan, 2026-11-24: "Yes to the 2 Barton, 51 University, and the 20"). Route ids, target stops and their
   // minutes from the trip's start read from HSR's GTFS (2026-11-25 weekday, each direction's longest pattern: first, middle
-  // and last stop) by scripts/live-route-setup.ts stops; later renumbered ids are added from the route file (#1696).
+  // and last stop) by scripts/live/live-route-setup.ts stops; later renumbered ids are added from the route file (#1696).
   {
     slug: 'hamilton',
     displayRouteShortName: '02',

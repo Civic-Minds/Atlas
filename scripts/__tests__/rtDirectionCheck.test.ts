@@ -1,6 +1,6 @@
-/** CIV-3224: the realtime vs static direction_id check (scripts/rt-direction-check.ts). */
+/** CIV-3224: the realtime vs static direction_id check (scripts/live/rt-direction-check.ts). */
 import { describe, expect, it } from 'vitest';
-import { compareDirections, reportMarkdown, type StaticTrip } from '../rt-direction-check';
+import { compareDirections, reportMarkdown, type StaticTrip } from '../live/rt-direction-check';
 
 // Burlington route 371's shape (measured 2026-11-28): every realtime trip says 0, the static feed has both directions.
 const staticTrips = new Map<string, StaticTrip>([

@@ -71,7 +71,7 @@ import { linkValueUnknown } from '../utils/linkSelection';
 import { useMissingLinkCard } from '../hooks/useMissingLinkCard';
 import { AGENCY_NOT_FOUND, frequentNoRoutesNotice, nightNoRoutesNotice, liveUnableToLoadPill, loadingText, NEAR_YOU_TITLE, ON_DEMAND_AREAS_FAILED, ON_DEMAND_NOT_FOUND, networksFailedHint, networksFailedText, networksLoadingText, noRoutesMatchText, noServiceOnDayNotice, ROUTE_NOT_FOUND, STOP_NOT_FOUND, LOCATE_ME_LABEL, AGENCIES_IN_VIEW_LABEL, ROUTES_IN_VIEW_LABEL, DEFAULT_EXPORT_TITLE } from '../content/noticeCopy';
 import { useLiveFeedsDown } from '../context/LiveVehiclesMapOverlay';
-import { LiveStatusPill } from '../components/Live/LiveStatusPill';
+import { LiveStatusPill } from './live/components/LiveStatusPill';
 import { useRetrySeconds } from '../hooks/useRetrySeconds';
 import { useIndexSearch } from '../hooks/useIndexSearch';
 import { mergeRouteResults, mergeStopResults } from '../utils/searchResults';

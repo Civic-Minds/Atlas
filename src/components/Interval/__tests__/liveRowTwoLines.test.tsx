@@ -63,7 +63,7 @@ describe('a Live destination row (CIV-3158)', () => {
   });
 
   it('never brings back "every … · gaps …" on Live, Studio or the map card', () => {
-    for (const p of ['src/components/Interval/panels/RouteCardHeadway.tsx', 'src/components/Live/LiveRoutePerformance.tsx', 'src/apps/studio/RouteRightNow.tsx', 'src/apps/LiveVehicles.tsx', 'shared/liveWording.ts']) {
+    for (const p of ['src/components/Interval/panels/RouteCardHeadway.tsx', 'src/apps/live/components/LiveRoutePerformance.tsx', 'src/apps/studio/RouteRightNow.tsx', 'src/apps/live/LiveVehicles.tsx', 'shared/liveWording.ts']) {
       const s = src(p);
       expect(s, p).not.toMatch(/headwaySuffix=\{[^}]*gap/);
       expect(s, p).not.toMatch(/`gaps \$\{/);
@@ -71,7 +71,7 @@ describe('a Live destination row (CIV-3158)', () => {
     }
     // Both the card's rows and Live's own rows build the value with the one helper.
     expect(src('src/components/Interval/panels/RouteCardHeadway.tsx')).toContain('liveOrScheduleProps(live.gap');
-    expect(src('src/components/Live/LiveRoutePerformance.tsx')).toContain('liveOrScheduleProps(');
+    expect(src('src/apps/live/components/LiveRoutePerformance.tsx')).toContain('liveOrScheduleProps(');
   });
 
   // Critic follow-ups on 5182 (2026-11-28).
@@ -89,16 +89,16 @@ describe('a Live destination row (CIV-3158)', () => {
     const card = src('src/components/Interval/panels/RouteCardHeadway.tsx');
     expect(card).toContain('liveOrScheduleProps(sharedLive?.(group.dirId)');
     expect(card).toMatch(/liveOrScheduleProps\(sharedLive\?\.\(group\.dirId\)[^\n]*\{ firstLine: true \}\)/);
-    expect(src('src/components/Live/LiveRoutePerformance.tsx')).toContain('{ firstLine: shared }');
-    expect(src('src/components/Live/LiveRoutePerformance.tsx')).toContain("r.key === 'shared' ? LIVE_SHARED_GAP_KEY");
+    expect(src('src/apps/live/components/LiveRoutePerformance.tsx')).toContain('{ firstLine: shared }');
+    expect(src('src/apps/live/components/LiveRoutePerformance.tsx')).toContain("r.key === 'shared' ? LIVE_SHARED_GAP_KEY");
     expect(src('src/apps/studio/RouteRightNow.tsx')).toContain('get(LIVE_SHARED_GAP_KEY)');
-    expect(src('src/apps/LiveVehicles.tsx')).toContain('get(LIVE_SHARED_GAP_KEY)');
+    expect(src('src/apps/live/LiveVehicles.tsx')).toContain('get(LIVE_SHARED_GAP_KEY)');
   });
 
   it('no stray "Direction unclear" row under the card rows, on the map as in Studio', () => {
     expect(rowlessGroupShown(DIRECTION_UNCLEAR)).toBe(false);
     expect(rowlessGroupShown('to Keele')).toBe(true);
-    expect(src('src/apps/LiveVehicles.tsx')).toContain('!rowlessGroupShown(dirKey)');
+    expect(src('src/apps/live/LiveVehicles.tsx')).toContain('!rowlessGroupShown(dirKey)');
     expect(src('src/apps/studio/RouteRightNow.tsx')).toContain('rowlessGroupShown(k)');
   });
 

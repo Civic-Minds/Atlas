@@ -3,7 +3,7 @@
     "releaseId": "release-mwpxhroh",
     "fetched": "2026-11-21",
     "rule": "Routes the main map draws at every N min or better (routeFeaturePassesMapFilter, worst direction deciding) on that day. \"daytime\" counts a route only when it passes in AM peak, midday and PM peak, the story map's daytime (CIV-1410); each period key counts that period alone.",
-    "script": "scripts/build-frequent-weekend-counts.ts"
+    "script": "scripts/build/build-frequent-weekend-counts.ts"
   },
   "cities": [
     {

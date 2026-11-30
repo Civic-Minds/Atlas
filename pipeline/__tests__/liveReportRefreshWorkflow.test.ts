@@ -62,10 +62,10 @@ describe('live report refresh workflow contract', () => {
   });
 
   it('fetches 15 days, gets each date its timetable, analyses, then builds, in the layout live-analyze.sh reads', () => {
-    const fetch = buildJob.indexOf('scripts/live-fetch-archive.ts --days 15');
-    const gtfs = buildJob.indexOf('scripts/live-gtfs-for-window.ts --days 15');
-    const analyse = buildJob.indexOf('bash scripts/live-analyze.sh all --days 15');
-    const build = buildJob.indexOf('npx tsx scripts/live-publish.ts ttc');
+    const fetch = buildJob.indexOf('scripts/live/live-fetch-archive.ts --days 15');
+    const gtfs = buildJob.indexOf('scripts/live/live-gtfs-for-window.ts --days 15');
+    const analyse = buildJob.indexOf('bash scripts/live/live-analyze.sh all --days 15');
+    const build = buildJob.indexOf('npx tsx scripts/live/live-publish.ts ttc');
     expect(fetch).toBeGreaterThan(0);
     expect(gtfs).toBeGreaterThan(fetch);
     expect(analyse).toBeGreaterThan(gtfs);
@@ -113,14 +113,14 @@ describe('live report refresh workflow contract', () => {
       expect([name, /--agency|kingston/i.test(text)]).toEqual([name, false]);
       for (const block of text.split(/uses: actions\/upload-artifact/).slice(1)) expect([name, /tmp\/studio/.test(block.split(/\n\s+- name:/)[0])]).toEqual([name, false]);
     }
-    const local = readFileSync(resolve('scripts/studio-report.sh'), 'utf8');
-    expect(JSON.parse(readFileSync(resolve('package.json'), 'utf8')).scripts['studio:report']).toBe('bash scripts/studio-report.sh');
+    const local = readFileSync(resolve('scripts/studio/studio-report.sh'), 'utf8');
+    expect(JSON.parse(readFileSync(resolve('package.json'), 'utf8')).scripts['studio:report']).toBe('bash scripts/studio/studio-report.sh');
     // Read only: no publish step, no upload flag, no public files.
     expect(local).not.toMatch(/live-publish|--upload|atlas\/live\//);
-    const fetch = local.indexOf('scripts/live-fetch-archive.ts --agency');
-    const gtfs = local.indexOf('scripts/live-gtfs-for-window.ts --agency');
-    const analyse = local.indexOf('scripts/live-analyze.sh all --agency');
-    const timeLoss = local.indexOf('scripts/live-time-loss-report.ts');
+    const fetch = local.indexOf('scripts/live/live-fetch-archive.ts --agency');
+    const gtfs = local.indexOf('scripts/live/live-gtfs-for-window.ts --agency');
+    const analyse = local.indexOf('scripts/live/live-analyze.sh all --agency');
+    const timeLoss = local.indexOf('scripts/live/live-time-loss-report.ts');
     expect(fetch).toBeGreaterThan(0);
     expect(gtfs).toBeGreaterThan(fetch);
     expect(analyse).toBeGreaterThan(gtfs);

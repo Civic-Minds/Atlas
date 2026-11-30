@@ -8,7 +8,7 @@ import { AgencyList, AgencyListRow } from '../../components/ui/AgencyList';
 import { PANEL_SECTION_HEAD } from '../../styles';
 import { studioNoPageDataText, studioPageHasText } from '../../../shared/studioWording';
 import StudioChips, { type StudioMenu } from './StudioChips';
-import LiveCityList from '../../components/Live/LiveCityList';
+import LiveCityList from '../live/components/LiveCityList';
 import type { Agency } from '../../App';
 
 /**

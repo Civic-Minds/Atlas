@@ -5,7 +5,7 @@ import { DAY_TYPES } from '../../shared/dayTypes';
 import type { DashboardBand } from '../../shared/liveDashboard';
 import type { NightServiceFrequency } from '../../shared/nightService';
 import { parseFrequentServiceDays, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import type { MapMeasure } from '../components/Live/routeMapModel';
+import type { MapMeasure } from '../apps/live/components/routeMapModel';
 import { currentAgencyKey } from './formerSlugs';
 import { AREA_PARAM } from '../../shared/areaIndex';
 import { AGENCY_CARD_PARAM } from '../../shared/rules/paths';
@@ -191,21 +191,6 @@ export const LIVE_ROUTE_URL = {
   band: oneOf<DashboardBand>('band', LIVE_BAND_IDS, null),
 } as const;
 
-/** The Live tool page: its route, direction, band, measure and the picked stop or stretch. */
-export const LIVE_TOOL_URL = {
-  route: { key: 'route', presence: 'any', parse: identity, serialize: value => value || null } satisfies UrlParam<string>,
-  dir: direction,
-  band: LIVE_ROUTE_URL.band,
-  // Live's beta heatmap of where delay starts (CIV-942) is linkable too, though it isn't one of the measure pills.
-  measure: oneOf<MapMeasure>('measure', [...LIVE_MEASURE_IDS, 'delayStarts'], 'late'),
-  stop: { key: 'stop', presence: 'any', parse: identity, serialize: value => value || null } satisfies UrlParam<string>,
-  /** A stretch: fromStopId>toStopId. */
-  segment: { key: 'seg', presence: 'any', parse: identity, serialize: value => value || null } satisfies UrlParam<string>,
-  /** Older keys the tool page clears. */
-  view: { key: 'view', presence: 'any', parse: () => undefined, serialize: () => null } satisfies UrlParam<never>,
-  tab: { key: 'tab', presence: 'any', parse: () => undefined, serialize: () => null } satisfies UrlParam<never>,
-} as const;
-
 /** A Live agency page: its routes table's sort. */
 export const LIVE_AGENCY_URL = {
   sort: oneOf<LiveSort>('sort', LIVE_SORT_IDS, 'late'),
@@ -249,14 +234,14 @@ export const URL_PARAM_ORDER: readonly string[] = [
   // Route: what is open on it (route, stop, zone, vehicle), its direction, the part of it and the view of it.
   MAP_URL.route.key, HISTORY_ROUTE_PARAM, HISTORY_ROUTE_QUERY_PARAM, HISTORY_ROUTE_MODE_PARAM, ROUTE_CHOOSER_PARAM,
   MAP_URL.stop.key, STOP_BACK_PARAM, MAP_URL.onDemand.key, MAP_URL.highlight.key, LIVE_MAP_URL.vehicle.key, LIVE_MAP_URL.group.key,
-  LIVE_MAP_URL.dir.key, FULL_DAY_OPEN_PARAM, FULL_DAY_DIRECTION_PARAM, LIVE_MAP_URL.stretch.key, LIVE_TOOL_URL.segment.key,
-  LIVE_ROUTE_URL.view.key, LIVE_TOOL_URL.tab.key,
+  LIVE_MAP_URL.dir.key, FULL_DAY_OPEN_PARAM, FULL_DAY_DIRECTION_PARAM, LIVE_MAP_URL.stretch.key,
+  LIVE_ROUTE_URL.view.key,
   // Day and time.
   MAP_URL.day.key, HISTORY_VIEW_URL.day.key, FREQUENT_URL.days.key, HISTORY_YEAR_PARAM, MAP_URL.period.key, LIVE_ROUTE_URL.band.key,
   FREQUENT_URL.window.key, COMPARE_DAY_PARAM, COMPARE_PERIOD_PARAM,
   // Filters and settings.
   MAP_URL.headway.key, COMPARE_HEADWAY_PARAM, MAP_URL.hideSpan.key, MAP_URL.hideLimited.key, MODES_PARAM, APP_URL.hideLowQuality.key,
-  FREQUENT_URL.frequency.key, NIGHT_URL.frequency.key, BUSTANG_WITHIN_PARAM, LIVE_TOOL_URL.measure.key, LIVE_AGENCY_URL.sort.key,
+  FREQUENT_URL.frequency.key, NIGHT_URL.frequency.key, BUSTANG_WITHIN_PARAM, LIVE_AGENCY_URL.sort.key,
   APP_URL.forceSlowConnection.key,
 ];
 

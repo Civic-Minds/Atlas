@@ -184,7 +184,7 @@ describe('committed areas (config/areas)', () => {
       expect(seen.has(s), `${s} is in ${seen.get(s)} and ${a.slug}`).toBe(false);
       seen.set(s, a.slug);
     }
-    // Agencies added, hidden or removed after the last `npx tsx scripts/build-areas.ts` are simply not placed yet.
+    // Agencies added, hidden or removed after the last `npx tsx scripts/build/build-areas.ts` are simply not placed yet.
     for (const s of unassigned) expect(seen.has(s), s).toBe(false);
   });
 

@@ -46,4 +46,4 @@ jobs:
         run: |
           args=(--limit "$LIMIT")
           if [ "$POST" != "true" ]; then args+=(--dry-run); fi
-          npx tsx scripts/find-expired-feed-links.ts "${args[@]}"
+          npx tsx scripts/audit/find-expired-feed-links.ts "${args[@]}"

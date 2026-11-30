@@ -228,11 +228,11 @@ jobs:
           GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
 
       # Every route's and direction's period figures, small enough to upload for every agency, so
-      # two dry runs (an old rule and a new one) compare with scripts/diff-period-figures.ts.
+      # two dry runs (an old rule and a new one) compare with scripts/audit/diff-period-figures.ts.
       - name: Summarize the period figures
         if: always()
         continue-on-error: true
-        run: npx tsx scripts/diff-period-figures.ts --summary=tmp/derived-reprocess --out=tmp/derived-reprocess/period-figures.json
+        run: npx tsx scripts/audit/diff-period-figures.ts --summary=tmp/derived-reprocess --out=tmp/derived-reprocess/period-figures.json
 
       # CIV-3130: every agency's trips file, counted (trips, trips with their last stop id, bytes against live), since
       # the dry run uploads no agency files and a change to them would otherwise show only after publishing.
@@ -332,7 +332,7 @@ jobs:
       - name: Build Atlas Studio's buses-needed and schedule-change files (dry run)
         if: always() && steps.summary.outputs.report == 'true'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/studio-builds.ts --dry-run || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
+        run: nice -n 10 npx tsx scripts/studio/studio-builds.ts --dry-run || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
         env:
           # #1874: the schedule comparison reads the pipeline switches; here they are the dry run's own, already in the
           # job env from its flags step, so it must not read the repo variables with gh (it has no token and failed).
@@ -774,7 +774,7 @@ jobs:
       - name: Build Atlas Studio's buses-needed and schedule-change files
         if: inputs.start_at != 'promote'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/studio-builds.ts || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
+        run: nice -n 10 npx tsx scripts/studio/studio-builds.ts || { echo "::warning::Some Studio files failed to build; see the log."; exit 1; }
         env:
           # #1874: the schedule comparison reads routes as the publish job does: the same four switches from the repo
           # variables, set here, so it never calls gh (this step has no token; every comparison failed on 2026-11-26).
@@ -793,7 +793,7 @@ jobs:
       - name: Upload Atlas Studio's buses-needed and schedule-change files
         if: inputs.start_at != 'promote'
         continue-on-error: true
-        run: npx tsx scripts/studio-files-upload.ts || { echo "::warning::The Studio files were not uploaded; Studio keeps the previous ones."; exit 1; }
+        run: npx tsx scripts/studio/studio-files-upload.ts || { echo "::warning::The Studio files were not uploaded; Studio keeps the previous ones."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

@@ -1,5 +1,11 @@
 # Atlas architecture
 
+## Code layout
+
+- `src/pages/`: the site's pages (About, Docs, Agencies and the rest). `src/App.tsx`, `main.tsx`, `prerender.tsx` and `HomeStatic.tsx` stay in `src/`.
+- `src/apps/`: the map apps and research views. Live is all in `src/apps/live/`: its pages, the Live map's vehicle list and `components/`. Studio is in `src/apps/studio/`. Live's planner view is Studio's Live page (`/studio/live/<agency>/<route>`); the old stand-alone Live tool page (`/apps/live/<agency>/tool`) is retired and only redirects there (`main.tsx`, CIV-3481).
+- `scripts/`, grouped by job: `live/` (Live recording, analysis and publishing), `audit/` (audits, checks and comparisons), `studio/` (Studio's files and Live runs), `build/` (data builds), and `mcp/`, `ci/`, `lib/`. The scripts the Vercel build needs stay loose in `scripts/`, because `.vercelignore` names each one.
+
 ## R2 buckets
 
 Four production Cloudflare R2 buckets. Public access means the browser fetches directly; private means only Vercel API functions, Workers or the pipeline can read it. A separate non-production `atlas-staging` bucket mirrors the public key layout for rehearsals and beta-only agencies (see [Staging R2](operations/STAGING.md)).
@@ -106,8 +112,8 @@ It writes nothing. Deploy from its folder with `npx wrangler deploy`.
 
 Studio's and the hosted Atlas Studio MCP's Live and schedule files, never public.
 
-- `studio-live/runs/{runId}/{slug}/` and `studio-live/current.json` — Studio's Live files and the pointer to the current run (`scripts/studio-live-cloud.ts`, CIV-2186)
-- Studio's buses-needed and schedule-change files under `STUDIO_FILES_PREFIX` (`scripts/studio-files-upload.ts`, CIV-1974)
+- `studio-live/runs/{runId}/{slug}/` and `studio-live/current.json` — Studio's Live files and the pointer to the current run (`scripts/studio/studio-live-cloud.ts`, CIV-2186)
+- Studio's buses-needed and schedule-change files under `STUDIO_FILES_PREFIX` (`scripts/studio/studio-files-upload.ts`, CIV-1974)
 - `live/` — the hosted MCP's Live files, `live/index.json` written last (`scripts/mcp/releaseLivePrivate.ts`, CIV-1860)
 
 Written by those three scripts from cloud workflows; each refuses the public bucket (CIV-2988).

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FIGURE_HEAD, FIGURE_MAIN, FIGURE_OTHER, FIGURE_ROW_LABEL, FIGURE_SCOPE_HEAD, FigureNotes, FiguresCard } from '../../components/Live/FiguresCard';
+import { FIGURE_HEAD, FIGURE_MAIN, FIGURE_OTHER, FIGURE_ROW_LABEL, FIGURE_SCOPE_HEAD, FigureNotes, FiguresCard } from '../live/components/FiguresCard';
 import DataTable from '../../components/ui/DataTable';
 import Pill from '../../components/ui/Pill';
 import { PickerSection } from '../../components/Interval/pickers';

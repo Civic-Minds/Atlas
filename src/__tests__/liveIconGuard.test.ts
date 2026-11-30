@@ -11,7 +11,7 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap(f => {
 
 describe('Live icon (#1919)', () => {
   it('imports the Live icon from the shared module only', () => {
-    const own = files('src').filter(p => !p.endsWith(join('Live', 'LiveIcon.ts')))
+    const own = files('src').filter(p => !p.endsWith(join('live', 'components', 'LiveIcon.ts')))
       .filter(p => /import\s*\{[^}]*\b(Radio|Activity)\b[^}]*\}\s*from\s*'lucide-react'/.test(readFileSync(p, 'utf8')));
     expect(own).toEqual([]);
   });

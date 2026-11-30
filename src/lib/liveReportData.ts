@@ -5,7 +5,7 @@ import { seoTitlePrefix } from '../../shared/seo';
 
 /**
  * Where the Live report pages read their data. Dev: the cloud reader atlas-live-read (CIV-2914; nothing runs on the Mac). Production and
- * beta builds: the published analysis JSON on R2 (scripts/live-publish.ts writes atlas/live/<agency>/<route>.json and
+ * beta builds: the published analysis JSON on R2 (scripts/live/live-publish.ts writes atlas/live/<agency>/<route>.json and
  * agency.json), so the pages work without any Live endpoint deployed.
  */
 const fromR2 = !import.meta.env.DEV;
@@ -37,7 +37,7 @@ export const liveReportTitle = (name: string, route = false) => `${seoTitlePrefi
 
 /**
  * The per-stop gaps file for the gaps-through-the-day chart: the cloud reader in dev; null on deployed builds, because
- * scripts/live-publish.ts publishes no gaps file, so asking R2 only logged a 404 on every route page (#1475). When the
+ * scripts/live/live-publish.ts publishes no gaps file, so asking R2 only logged a 404 on every route page (#1475). When the
  * publish uploads `<route>-gaps.json`, return its R2 URL here again.
  */
 export function liveGapsDataUrl(agency: string, route: string): string | null {

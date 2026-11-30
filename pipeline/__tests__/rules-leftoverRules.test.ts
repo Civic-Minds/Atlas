@@ -3,14 +3,14 @@ import { NIGHT_SERVICE_CRITERIA } from '../nightServiceIndex';
 import { NIGHT_ONLY_DAY_START_MIN } from '../tripSets';
 import { PREVIOUS_NIGHT_TAIL_LAST_DEPARTURE_BEFORE_MIN } from '../transit-phase2';
 import { AIRPORTS } from '../../src/data/airportHourly';
-import { PERIOD_BANDS_ONLY } from '../../src/components/Live/sections/figures';
+import { PERIOD_BANDS_ONLY } from '../../src/apps/live/components/sections/figures';
 import { LIVE_DAY_HOURS } from '../../src/utils/sparklinePeriods';
 import { TIME_LOSS_BANDS } from '../../src/utils/timeLossReport';
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
 
 /**
  * CIV-1835: leftover hand-typed copies now read from shared/rules, each pinned to the literal it replaced so the swap is
- * proven to change nothing. scripts/live-segment-delay.ts builds its BANDS from the same ['all', ...DAYTIME_PERIOD_KEYS]
+ * proven to change nothing. scripts/live/live-segment-delay.ts builds its BANDS from the same ['all', ...DAYTIME_PERIOD_KEYS]
  * as TIME_LOSS_BANDS (the script runs on import, so it is pinned through the shared expression).
  */
 describe('leftover copies read from shared/rules (CIV-1835)', () => {

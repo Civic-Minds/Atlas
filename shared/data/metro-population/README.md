@@ -1,7 +1,7 @@
 # Metro area population sources
 
 Official population figures used to decide which metro areas count as "large" (see
-scripts/build-large-metros.ts and shared/data/large-metros.json). Fetched read-only on 2026-10-13.
+scripts/build/build-large-metros.ts and shared/data/large-metros.json). Fetched read-only on 2026-10-13.
 
 - `us-cbsa-population-2024.csv`: US Census Bureau, Vintage 2024 population estimates for
   metropolitan and micropolitan statistical areas, trimmed to CBSA, NAME, LSAD, POPESTIMATE2024.
@@ -11,4 +11,4 @@ scripts/build-large-metros.ts and shared/data/large-metros.json). Fetched read-o
   Source: https://www150.statcan.gc.ca/n1/tbl/csv/98100003-eng.zip (https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000301)
 
 Rule: the 50 largest US metropolitan statistical areas and the 10 largest Canadian CMAs.
-Regenerate: `npx tsx scripts/build-large-metros.ts --fetch`.
+Regenerate: `npx tsx scripts/build/build-large-metros.ts --fetch`.

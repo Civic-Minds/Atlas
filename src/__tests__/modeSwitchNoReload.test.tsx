@@ -25,7 +25,7 @@ vi.mock('../apps/Interval', () => ({
     return <div data-testid="map">{compareTabElsewhere && <button type="button" aria-label="Compare two maps" onClick={compareTabElsewhere} />}</div>;
   },
 }));
-vi.mock('../apps/LiveVehicles', () => ({ default: () => null }));
+vi.mock('../apps/live/LiveVehicles', () => ({ default: () => null }));
 vi.mock('../apps/History', () => ({ default: () => null }));
 vi.mock('../apps/NightService', () => ({ default: () => null }));
 vi.mock('../components/InfoPanel', () => ({ default: () => null }));

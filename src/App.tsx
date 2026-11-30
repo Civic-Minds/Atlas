@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { Search, Info, History as HistoryIcon, ChevronDown } from 'lucide-react';
-import { LiveIcon } from './components/Live/LiveIcon';
+import { LiveIcon } from './apps/live/components/LiveIcon';
 import { CompareTab } from './components/Interval/CompareControl';
 import { MODE_EASE, ModeCrossFadeText, useModeEasing, useModeEntering, useModeLeaving } from './components/ModeTransition';
 import { useUrlPathname } from './hooks/useUrlPathname';
@@ -25,7 +25,7 @@ const BustangConnections = React.lazy(() => import('./apps/BustangConnections'))
 // Lazy-loaded and rendered only when their flag is on (shared/config.ts) -- keeps this code out
 // of what main's build actually fetches, not just hidden behind a runtime check.
 const History = React.lazy(() => import('./apps/History'));
-const LiveVehicles = React.lazy(() => import('./apps/LiveVehicles'));
+const LiveVehicles = React.lazy(() => import('./apps/live/LiveVehicles'));
 // Atlas Studio is local only (FEATURES.studio is the dev server); the DEV check keeps it out of deployed bundles entirely.
 const Studio = import.meta.env.DEV ? React.lazy(() => import('./apps/studio/Studio')) : () => null;
 import { COMPARE_PATH, isAppGated, isCompareGated, type AppId } from './utils/appGate';

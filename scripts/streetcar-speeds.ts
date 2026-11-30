@@ -11,7 +11,7 @@
  */
 import type { S3Client } from '@aws-sdk/client-s3';
 import { mapArchiveDay } from '../shared/liveArchiveDay.js';
-import { s3ArchiveDayStore } from './liveArchiveStore.js';
+import { s3ArchiveDayStore } from './live/liveArchiveStore.js';
 import { getR2Client } from '../pipeline/r2.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
 import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../shared/rules/live.js';

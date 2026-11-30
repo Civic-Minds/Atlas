@@ -1,5 +1,5 @@
 /**
- * Local only: the Live agency dashboard's data (CIV-262), the file scripts/live-agency-summary.ts writes from the route
+ * Local only: the Live agency dashboard's data (CIV-262), the file scripts/live/live-agency-summary.ts writes from the route
  * analysis files. Always answers with a status; `reason` is a plain sentence (what is missing and what to do).
  */
 import { liveFiles } from './liveFiles.js';

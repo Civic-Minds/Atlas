@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { timeLossReport } from '../../src/utils/timeLossReport';
-import { timeLossMarkdown } from '../live-time-loss-report';
+import { timeLossMarkdown } from '../live/live-time-loss-report';
 import type { SegmentBandStat, SegmentDelayData, SegmentDelaySegment } from '../../src/utils/segmentDelayView';
 
 const stat = (gainedMedianSec: number, gainedP90Sec: number, trips = 40, days = 6): SegmentBandStat => ({

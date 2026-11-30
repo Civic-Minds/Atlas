@@ -22,19 +22,19 @@ success (`scripts/ci/refresh-last-success.sh`) is over 30 hours old (CIV-2177):
   days with good recordings, how well each service date's positions matched its timetable, and each route's headline numbers
   for both weeks. Review that first.
 - `-f mode=publish` runs only from `main`. A separate job saves the published files as the artifact `live-report-backup-<run id>`
-  and then replaces them (`scripts/live-publish-upload.ts`). It refuses an incomplete file set and data older than what is
+  and then replaces them (`scripts/live/live-publish-upload.ts`). It refuses an incomplete file set and data older than what is
   published, and stops if it could not save the published set. To undo, upload a backup folder back with
   `--from <backup> --allow-older --upload`. Publishing is an R2 write: it
   needs the same go-ahead as any other.
 
-A window that spans a TTC timetable change uses each service date's own timetable (`scripts/live-gtfs-for-window.ts` unpacks
+A window that spans a TTC timetable change uses each service date's own timetable (`scripts/live/live-gtfs-for-window.ts` unpacks
 every stored surface zip the window needs into `gtfs/candidates/surface-feeds/`). The run stops when a day's positions match
 its timetable below 90%, when another stored timetable matches a day better than the one chosen, or when the fetch could not
 read more than 2% of a day's snapshots.
 
 Atlas Studio's Live files, for every city Live records (the TTC included since CIV-2186), are rebuilt in the cloud every
 day (CIV-2077; Ryan picked "Add those two checks and switch on a daily automatic run for every Studio city, matching TTC").
-The workflow `studio-live-refresh.yml` runs Live's route analysis for each of them (`scripts/studio-live-cloud.ts`; the
+The workflow `studio-live-refresh.yml` runs Live's route analysis for each of them (`scripts/studio/studio-live-cloud.ts`; the
 TTC's routes are `LIVE_TTC_ANALYSED_ROUTES`) and uploads the files Studio's Live page reads
 (`<slug>-<route>-segments.json`, `-gaps.json`, `<slug>-agency.json`) to the PRIVATE Live bucket (`atlas-mcp-live`) under
 `studio-live/`. The repository is public (CIV-1716), so the log shows counts only and the job uploads no artifact and saves
@@ -59,11 +59,11 @@ another) builds the same on this Mac, for a local comparison, plus a time-loss r
 the one shared folder, `Atlas-worktrees/_live-data`, whichever checkout runs it.
 
 Studio's Fleet and Schedules files (`<slug>-vehicles.json`, `<slug>-before-after.json`; CIV-1974) are built in the cloud
-rebuild too (`rebuild-release.yml`: `scripts/studio-builds.ts` from the feeds and dates in `config/studio-builds.json`,
-then `scripts/studio-files-upload.ts`) and go to the same private Live bucket under `studio/files/`; the dev server reads
+rebuild too (`rebuild-release.yml`: `scripts/studio/studio-builds.ts` from the feeds and dates in `config/studio-builds.json`,
+then `scripts/studio/studio-files-upload.ts`) and go to the same private Live bucket under `studio/files/`; the dev server reads
 them from there (`local-api/studioFiles.ts`), or from a folder when `STUDIO_DIR` is set. An agency marked `dryRunOnly` is
 not built for publishing, so its cloud files stay as uploaded: TTC, Hamilton and Kingston keep the files built on this
-Mac (uploaded once with `npx tsx scripts/studio-files-upload.ts --from <folder> --only ttc,hamilton,kingston`, an R2
+Mac (uploaded once with `npx tsx scripts/studio/studio-files-upload.ts --from <folder> --only ttc,hamilton,kingston`, an R2
 write that needs a go) until #1710, Hamilton 01's late-night line and Kingston's values are cleared.
 
 One exception, for the hosted Atlas Studio MCP only (CIV-1860, Ryan approved 2026-11-18): the `mcp-live` job in
@@ -79,7 +79,7 @@ Studio's Fleet page reads two files per agency, built on this Mac from static GT
 
 1. **Pick the agency and two zips.** The slug is the agency's own (`config/agencies/<slug>.json`, e.g. `rtd-denver`), so the run reads the map's preprocessing and excludes. Take an older and a newer feed zip (archived zips are in `/Users/ryan/Developer/Data/GTFS/Files/` or the private `atlas-archive` bucket) and the date to read each at.
 2. **Schedule changes** (the before-after file), dates as `YYYY-MM-DD`:
-   `nice -n 15 npx tsx scripts/compare-feed-dates.ts --slug <slug> --before <old.zip>@<date> --after <new.zip>@<date> --json tmp/studio/<slug>-before-after.json`
+   `nice -n 15 npx tsx scripts/audit/compare-feed-dates.ts --slug <slug> --before <old.zip>@<date> --after <new.zip>@<date> --json tmp/studio/<slug>-before-after.json`
    It also writes `tmp/feed-compare/<slug>.{json,md}`. A date the pipeline cannot read stops the run (exit 2) with a message.
 3. **Vehicles needed** (the vehicles file), from the same newer zip, anchored on the same date written `YYYYMMDD`, so both files describe one schedule and week:
    `nice -n 15 npx tsx scripts/vehicles-needed.ts <new.zip> --slug <slug> --anchor <YYYYMMDD> --json tmp/studio/<slug>-vehicles.json`
@@ -137,7 +137,7 @@ Also `scripts/handcheck/live-triptime-check.py` (end-to-end trip times), `live-e
 
 `python3 scripts/handcheck/live-arrival-check.py --route 505 --obs <obs.json> --gtfs ../_live-data/gtfs/candidates/surface --archive ../_live-data/archive`
 recomputes random stop departures (25 m past the stop) from the raw archive and the timetable with separate code and prints both numbers
-(`--obs-out` on `scripts/live-segment-delay.ts` writes the passages it used).
+(`--obs-out` on `scripts/live/live-segment-delay.ts` writes the passages it used).
 
 ## The page
 

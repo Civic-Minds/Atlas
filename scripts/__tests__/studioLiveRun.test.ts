@@ -50,7 +50,7 @@ describe('pointer and runs', () => {
 });
 
 describe('the cloud script (public repository)', () => {
-  const src = readFileSync(resolve(__dirname, '../studio-live-cloud.ts'), 'utf8');
+  const src = readFileSync(resolve(__dirname, '../studio/studio-live-cloud.ts'), 'utf8');
 
   // #1811: every printing call, and every helper that wraps one (such as CIV-2910's reasons.push), may interpolate
   // only these counts; anything else (a slug, route, reason or error message) must go to the private log.

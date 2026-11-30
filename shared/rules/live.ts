@@ -82,7 +82,7 @@ export const LIVE_WINDOW_DAYS = 7;
 
 /**
  * The TTC routes Live analyses: the streetcars and, since CIV-2174, the Ten-Minute Network routes.
- * The one list: the cloud's Studio build reads it (scripts/studio-live-cloud.ts); live-analyze.sh and
+ * The one list: the cloud's Studio build reads it (scripts/studio/studio-live-cloud.ts); live-analyze.sh and
  * live-report-refresh.yml keep shell copies, which liveRules.test.ts checks against it.
  */
 export const LIVE_TTC_ANALYSED_ROUTES: readonly string[] = [
@@ -132,10 +132,7 @@ export const GRADUAL_CLIMB = 0.05;
 
 /** Positions older than this aren't used for "Right now". */
 export const LIVE_STALE_SEC = 180;
-// ---- A stop right now (the Live stop card; CIV-3233, the MCP's stop_now) ----
-
-/** The Live stop card's arrivals, and its recently-seen passings, each listed up to this many. */
-export const LIVE_STOP_CARD_ARRIVALS = 3;
+// ---- A stop right now (CIV-3233, the MCP's stop_now) ----
 
 /** stop_now's arrivals per route when none are asked for (the rider's "next 5")... */
 export const STOP_NOW_DEFAULT_ARRIVALS = 5;

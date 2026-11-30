@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import sharedLinks from './fixtures/shared-links.json';
 import {
-  APP_URL, FREQUENT_URL, HISTORY_VIEW_URL, LIVE_AGENCY_URL, LIVE_BAND_IDS, LIVE_MAP_URL, LIVE_MEASURE_IDS, LIVE_ROUTE_URL, LIVE_TOOL_URL,
+  APP_URL, FREQUENT_URL, HISTORY_VIEW_URL, LIVE_AGENCY_URL, LIVE_BAND_IDS, LIVE_MAP_URL, LIVE_MEASURE_IDS, LIVE_ROUTE_URL,
   MAP_URL, NIGHT_URL, linkUpdate, readLink, type UrlParam,
 } from '../urlSchema';
 import {
@@ -14,8 +14,8 @@ import { mergeUrlSearchParams } from '../syncUrlParams';
 import { parseHistoryView, encodeHistoryView } from '../historyViewUrl';
 import { DAY_TYPES } from '../../../shared/dayTypes';
 import { PERIOD_KEYS } from '../../../shared/config';
-import { PERIOD_BANDS_ONLY } from '../../components/Live/sections/figures';
-import { MEASURES } from '../../components/Live/routeMapModel';
+import { PERIOD_BANDS_ONLY } from '../../apps/live/components/sections/figures';
+import { MEASURES } from '../../apps/live/components/routeMapModel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Table = Record<string, UrlParam<any>>;
@@ -118,12 +118,10 @@ describe('older names and odd values still read', () => {
     expect(readLink('?dir=&view=nope', LIVE_ROUTE_URL)).toMatchObject({ dir: undefined, view: undefined });
     expect(linkUpdate(LIVE_ROUTE_URL, { view: 'lite', dir: 0 })).toEqual({ view: null, dir: '0' });
     expect(linkUpdate(LIVE_ROUTE_URL, { view: 'explore', day: 'all', band: 'midday' })).toEqual({ view: 'explore', day: null, band: 'midday' });
-    expect(readLink('?route=504&band=pmPeak&measure=bunching&seg=a>b', LIVE_TOOL_URL)).toMatchObject({ route: '504', band: 'pmPeak', measure: 'bunching', segment: 'a>b' });
-    expect(linkUpdate(LIVE_TOOL_URL, { view: null, tab: null, measure: 'late' })).toEqual({ view: null, tab: null, measure: null });
     // CIV-1451: the Live map has no All day (the map has none, CIV-1097): an old band=all link reads as absent and opens on
     // the current period; the period is always written.
-    expect(readLink('?band=all', LIVE_TOOL_URL).band).toBeUndefined();
-    expect(linkUpdate(LIVE_TOOL_URL, { band: 'midday' })).toEqual({ band: 'midday' });
+    expect(readLink('?band=all', LIVE_ROUTE_URL).band).toBeUndefined();
+    expect(linkUpdate(LIVE_ROUTE_URL, { band: 'midday' })).toEqual({ band: 'midday' });
     expect(readLink('?sort=delivered', LIVE_AGENCY_URL).sort).toBe('delivered');
     // Live's band shares p with the map's period, and is always written while a route is open.
     expect(readLink('?p=midday', LIVE_MAP_URL).band).toBe('midday');

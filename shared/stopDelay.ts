@@ -2,7 +2,7 @@
  * Route analysis from stop delays (Live dashboard: adherence, stops with the most delay, where delays start).
  * Our own calculation, for feeds with no delay values: delay at a stop = the time a vehicle actually passed the stop
  * (interpolated from archived positions) minus the timetable's departure time for that trip at that stop.
- * Pure functions over per-run stop delays; scripts/live-segment-delay.ts builds the runs.
+ * Pure functions over per-run stop delays; scripts/live/live-segment-delay.ts builds the runs.
  */
 import { delayStatus } from './liveDelayStatus.js';
 import { median, percentile } from './segmentDelay.js';
