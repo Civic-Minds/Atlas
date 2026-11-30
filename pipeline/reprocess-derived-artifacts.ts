@@ -376,7 +376,8 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
  * its last one.
  */
 function writeStudioVehicles(slug: string, days: ServiceDays | null, feed: string): NonNullable<ReportRow['studioVehicles']> {
-  const started = Date.now();
+  // A duration, not a date: performance.now() keeps the run clock (#1523) the only date source.
+  const started = performance.now();
   try {
     if (!days) throw new Error('the map read reported no service days');
     // The dry run's isolation check (rebuild-release.yml's studio_fail_test input; the publish job never sets it).
@@ -384,11 +385,11 @@ function writeStudioVehicles(slug: string, days: ServiceDays | null, feed: strin
     const file = buildStudioVehiclesFile(days, slug, feed);
     mkdirSync(studioVehiclesDir, { recursive: true });
     writeFileSync(resolve(studioVehiclesDir, studioVehiclesFileName(slug)), `${JSON.stringify(file, null, 1)}\n`);
-    return { status: 'built', ms: Date.now() - started };
+    return { status: 'built', ms: Math.round(performance.now() - started) };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Studio buses needed::' : '  WARNING '}${slug}: buses needed not built in the reprocess (${reason}); the map files are unaffected.`);
-    return { status: 'failed', ms: Date.now() - started, reason };
+    return { status: 'failed', ms: Math.round(performance.now() - started), reason };
   }
 }
 
