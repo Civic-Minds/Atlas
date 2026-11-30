@@ -18,6 +18,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isEntryPoint, parseFlags } from './historyPublishLib.js';
+import { selectArchiveForAgency, type ArchiveObject } from './archiveSelection.js';
+
+/**
+ * CIV-3209: a superseding rebuild (--latest-only) reads the period History shows now, so when several archived zips
+ * carry its period key it takes the one reprocess and the map read (selectArchiveForAgency: the newest upload), not
+ * the first by name. TransLink has 10 zips for 20270103; the first by name gave figures neither History nor the map shows.
+ */
+export function pickLatestPeriodZip(
+  candidates: readonly string[], objects: readonly ArchiveObject[], agency: { lastFeedExpiry?: string | null; lastRawArchiveKey?: string | null },
+): { key: string; why: string } | { key: null; why: string } {
+  const sel = selectArchiveForAgency(objects.filter(o => candidates.includes(o.key)), agency);
+  return sel.ok
+    ? { key: sel.key, why: `${candidates.length} archived zips named by the period key; ${sel.reason}, the archive pick reprocess uses` }
+    : { key: null, why: `${candidates.length} archived zips named by the period key; ${sel.reason}` };
+}
 
 export interface ArchiveFeed { startDate: string; endDate: string; version: string; url: string }
 
@@ -181,6 +196,11 @@ async function main(): Promise<void> {
     writeFileSync(resolve(pubDir, `${periodKey}.json`), body);
     const sc = JSON.parse(body) as { refDate: string; feedSha256?: string; refDateQuality?: unknown };
     let pick = pickZipSource(periodKey, sc.refDate, sc.feedSha256, archiveKeys, index);
+    if (bools.has('--latest-only') && pick.source?.kind === 'r2' && pick.candidates.length > 1) {
+      const indexJson = JSON.parse(readFileSync(resolve('public/data/index.json'), 'utf8')) as { agencies: Array<{ slug: string; lastFeedExpiry?: string | null; lastRawArchiveKey?: string | null }> };
+      const latest = pickLatestPeriodZip(pick.candidates, await r2.r2ListArchiveObjects(`gtfs/archive/${slug}/`), indexJson.agencies.find(a => a.slug === slug) ?? {});
+      pick = latest.key ? { ...pick, source: { kind: 'r2', key: latest.key, why: latest.why } } : { ...pick, source: null, reason: latest.why };
+    }
     if (!pick.source && mdbFeeds) {
       const mdb = pickMdbSource(sc.refDate, mdbFeeds);
       pick = mdb.source ? mdb : { ...mdb, reason: `${pick.reason}; ${mdb.reason}` };

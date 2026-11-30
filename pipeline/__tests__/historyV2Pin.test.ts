@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pinnedReadFor, readPinnedSidecars } from '../historyV2Pin.js';
-import { mdbDatasetsAsArchive, mdbFeedIdOf, parseMbtaArchiveIndex, pickMdbSource, pickZipSource } from '../history-v2-fetch-pinned.js';
+import { mdbDatasetsAsArchive, mdbFeedIdOf, parseMbtaArchiveIndex, pickLatestPeriodZip, pickMdbSource, pickZipSource } from '../history-v2-fetch-pinned.js';
 
 // CIV-1430: a pinned rebuild reads each published period at its own refDate.
 describe('pinned History v2 rebuild (CIV-1430)', () => {
@@ -63,4 +63,18 @@ describe('pinned History v2 rebuild (CIV-1430)', () => {
     expect(pickMdbSource('20210101', feeds)).toMatchObject({ source: null });
   });
 
+
+  it('a superseding rebuild takes the newest upload of the zips named by the period key, never the first by name (CIV-3209)', () => {
+    const k = (h: string) => `gtfs/archive/translink/20270103-${h}.zip`;
+    const objects = [
+      { key: k('0c7de4f37b4578a2'), lastModified: new Date('2026-09-10T00:00:00Z') },
+      { key: k('ffff000000000000'), lastModified: new Date('2026-11-25T00:00:00Z') },
+      { key: k('8888000000000000'), lastModified: new Date('2026-10-01T00:00:00Z') },
+      { key: 'gtfs/archive/translink/20260601-aaaa000000000000.zip', lastModified: new Date('2026-12-01T00:00:00Z') },
+    ];
+    const candidates = [k('0c7de4f37b4578a2'), k('8888000000000000'), k('ffff000000000000')];
+    expect(pickLatestPeriodZip(candidates, objects, {})).toMatchObject({ key: k('ffff000000000000') });
+    const tied = objects.map(o => ({ ...o, lastModified: new Date('2026-11-25T00:00:00Z') }));
+    expect(pickLatestPeriodZip(candidates, tied, {})).toMatchObject({ key: null });
+  });
 });
