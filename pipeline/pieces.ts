@@ -21,7 +21,8 @@ import { headwayGradeOn, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js'
 import { copyPeriodEdge } from '../shared/periodEdge.js';
 import { departuresInWindow, HEADLINE_MIN_DEPARTURES, isSteadyPeriodGaps, medianHeadwayInWindow } from './headway-utils.js';
 import type { SharedStretchPattern } from './sharedStretch.js';
-import { collapseBunched, computeStopSharers, gapFitsMean, POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO, pooledListIsEven, type StopSharers } from './stopPools.js';
+import { collapseBunched, gapFitsMean, pooledListIsEven } from '../shared/combinedService.js';
+import { computeStopSharers, type StopSharers } from './stopPools.js';
 import { periodEdge, type DirectionStretches, type Stretch } from './tripSets.js';
 
 export { PIECE_PARAMS, pieceMinimum, piecesByTripsFromEnv } from './pieceParams.js';
@@ -343,11 +344,11 @@ export function classifyPiecePeriod(times: readonly number[], start: number, end
   // second test on a reading and does not apply to a piece with no value yet).
   if (!gapFitsMean(inner, mean)) return { t: 'limited' };
   const every = Math.max(typical, Math.round(mean));
-  const allowance = Math.max(POOLED_MAX_GAP_RATIO * every, every + POOLED_MAX_GAP_GRACE_MINUTES);
+  // A whole-minute `every`, so this is the mean clause's own allowance (gapFitsMean), read on the lead and trail gaps.
   const lead = t[0] - start;
   const trail = end - t[t.length - 1];
-  const leadOk = lead <= allowance;
-  const trailOk = trail <= allowance;
+  const leadOk = gapFitsMean(lead, every);
+  const trailOk = gapFitsMean(trail, every);
   if (leadOk && trailOk) return { t: 'reading', v: readingValue ?? every };
   return {
     t: 'tail',

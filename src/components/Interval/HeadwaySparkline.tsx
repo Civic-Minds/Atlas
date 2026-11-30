@@ -20,6 +20,7 @@ import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { encodeFullDayUrlState, parseFullDayUrlState } from '../../utils/shareUrlState';
 import { HOUR_TO_PERIOD, PERIOD_BANDS } from '../../utils/sparklinePeriods';
 import { FullDayPeriodBands, HoveredPeriodName } from './FullDayPeriodBands';
+import { combinedPerMinute } from '../../../shared/combinedService';
 import { tripsPerHourAxisTicks, hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, sparklineBarHeight } from '../../utils/hourChartModel';
 import { CLOSE_PLACES, closeLabel, FREQUENCY_LABEL, TRIPS_PER_HOUR_LABEL, EXPAND_SCHEDULE_LABEL, SCHEDULE_DIRECTION_LABEL, SCHEDULE_OVERVIEW_TITLE, ALL_PERIODS_SHOWN_NOTE } from '../../content/noticeCopy';
 export { tripsPerHourAxisTicks, sparklineBarHeight };
@@ -307,7 +308,7 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
             const barH = sparklineBarHeight(hw, maxFreq, H);
             const isTooltipHover = sharedMode ? sharedHour === h : (hoveredHour === h || hoveredTripHour === h);
             const segments = stackedByHour?.[h] ?? [];
-            const segmentTotalFreq = segments.reduce((sum, segment) => sum + 1 / segment.headway, 0);
+            const segmentTotalFreq = combinedPerMinute(segments.map(segment => segment.headway));
             // One rule for every hour with trips (CIV-497): its colour (tier, or branch colours when
             // stacked), faded outside the selected period. Hours with no trips draw no bar.
             const barColor = hasValue ? colorByHour?.[h] ?? headwayToTierColor(hourBarColorHeadway(hw, maxGap), colorMode) : undefined;

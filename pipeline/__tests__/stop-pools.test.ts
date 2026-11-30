@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPooledStopMap, collapseBunched, computeStopSharers, pooledHeadwayInWindow } from '../stopPools';
+import { buildPooledStopMap, computeStopSharers, pooledHeadwayInWindow } from '../stopPools';
+import { collapseBunched } from '../../shared/combinedService';
 import type { SharedStretchPattern } from '../sharedStretch';
 
 // #690: who pools with whom at each stop, and how a line is cut into segments.

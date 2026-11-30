@@ -1,4 +1,5 @@
 import { MIN_UNSUSTAINED_EXCESS_MINUTES, MIN_UNSUSTAINED_RATIO } from '../shared/unevenGap.js';
+import { BUNCHED_DEPARTURE_MINUTES } from '../shared/combinedService.js';
 import type { HeadwayByHour, RouteDepartureSpan } from '../shared/routeProperties.js';
 import { asNextNight, MINUTES_PER_DAY, PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../shared/config.js';
 import { headwayGradeOn, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_RATIO, TIER_MAXES } from '../shared/rules/frequency.js';
@@ -782,13 +783,7 @@ export function computePeriodCoverageHeadways(departureTimes: number[], windows:
  * the wait inside the period. This keeps the value useful to riders while ensuring the gap is not
  * silently dropped from both adjacent periods (#281).
  */
-/**
- * Merged departures this close together are one bus to a rider: two every-10 patterns one
- * minute apart are a bus every 10, not every 9 or 5 (Ryan's IndyGo point). GTFS times are
- * whole minutes, so one minute is the smallest offset two trips can have without being the
- * same time; two minutes apart is kept, since subway trunks really run every 2.
- */
-export const BUNCHED_DEPARTURE_MINUTES = 1;
+// BUNCHED_DEPARTURE_MINUTES lives in shared/combinedService.ts (CIV-1092), with every other combining rule.
 
 export function computePeriodMaxGaps(departureTimes: number[]): HeadwayByPeriodMaxGap {
   const result: HeadwayByPeriodMaxGap = {};
