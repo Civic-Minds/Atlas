@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Route lists say "Irregular" where the map shows the route grey, instead of one direction's number**: a route whose other direction was too thin for a number read "every 30" in the list while the map called it infrequent
+- **The TTC 509's held line now reads "Weekly figures are unavailable due to bus replacement of streetcars" with a Learn more that opens a Service change explainer**: the details (where, until when) moved from the line into the explainer, filled in from one stored end date
 - **Atlas Studio names routes as the map does in every answer, "Viva Blue" not "blue"**: its answers used the feed's own code and capitals
 - **Atlas Studio's trips between two stops match whole words of a stop's name, and list only routes that run in the hours asked**: "Finch" also matched "Goldfinch Pl", and a late-night route showed "no trips" in a morning answer
 - **Atlas Studio says which stop each route figure reads: a stop's departures, the whole route, or the times trips reach a branch's end**: GO Barrie gave three PM figures that disagreed with no reason given

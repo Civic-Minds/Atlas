@@ -76,7 +76,7 @@ import { BustangRouteDepartures, BustangStopConnections } from './components/res
 import { BUSTANG_MAP_BOUNDS, BUSTANG_WITHIN_PARAM, bustangMapSlugs, bustangStopFor, useBustangData } from './utils/bustangConnections';
 import { NEARBY_METERS, parseNearbyChoice, type NearbyChoice } from '../shared/connections';
 import { splitRouteKey } from './utils/routeKey';
-import { LIVE_MAP_TITLE, OPEN_ABOUT_LIVE_EVENT, OPEN_LATE_LIMIT_EVENT } from '../shared/liveWording';
+import { LIVE_MAP_TITLE, OPEN_ABOUT_LIVE_EVENT, OPEN_LATE_LIMIT_EVENT, OPEN_SERVICE_CHANGE_EVENT } from '../shared/liveWording';
 import type { StopCardExtraInput } from './components/Interval/SidebarControls';
 import { FREQUENCY_PATH, HISTORY_PATH, LIVE_PATH } from '../shared/rules/paths';
 import type { AgencyCatalogEntry } from '../shared/agencyCatalog';
@@ -230,6 +230,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
       overrideNote: opts.overrideNote,
       rolloutNotice: opts.rolloutNotice,
       filterNotice: opts.filterNotice,
+      diversionKey: opts.diversionKey,
     } : null);
     setInfoOpen(true);
   }, []);
@@ -251,6 +252,12 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     const on = () => openInfo('about', { helpTopic: explainerFor('N133') });
     window.addEventListener(OPEN_LATE_LIMIT_EVENT, on);
     return () => window.removeEventListener(OPEN_LATE_LIMIT_EVENT, on);
+  }, [openInfo]);
+  // CIV-3478: a diversion-held route's Learn more opens E12; the event's detail names the stored diversion.
+  useEffect(() => {
+    const on = (e: Event) => openInfo('about', { helpTopic: explainerFor('N134'), diversionKey: (e as CustomEvent<string>).detail });
+    window.addEventListener(OPEN_SERVICE_CHANGE_EVENT, on);
+    return () => window.removeEventListener(OPEN_SERVICE_CHANGE_EVENT, on);
   }, [openInfo]);
   const toggleInfo = useCallback(() => {
     setInfoOpen(isOpen => {

@@ -74,7 +74,7 @@ export function KpiTile({ k, className = '', math, bare = false, caption = false
  * they match, the row says nothing extra (its hover text says "same as last week"). The short math lines are notes under
  * the table. One component for any surface that wants it; the planner's left panel uses it today.
  */
-export function WeekTable({ tiles, notes: givenNotes, caption, captionTitle, scope, period, excluding, excludingTitle, aboutLive, lead, label, lateNote }: {
+export function WeekTable({ tiles, notes: givenNotes, caption, captionTitle, scope, period, excluding, excludingTitle, aboutLive, lead, onLeadLearnMore, label, lateNote }: {
   tiles: Kpi[];
   /** The lines that explain how the figures are worked out, in order, under the table. */
   notes?: readonly string[];
@@ -92,6 +92,8 @@ export function WeekTable({ tiles, notes: givenNotes, caption, captionTitle, sco
   aboutLive?: boolean;
   /** A line under the table about what it can show (CIV-2021: a held route's line, read where the figures are). */
   lead?: string | null;
+  /** CIV-3478: the held line has a Learn more link (a diversion's explainer); it fires this. */
+  onLeadLearnMore?: () => void;
   /** A short line over the table saying what its figures are (CIV-2021: Studio's route panel, recorded past service). */
   label?: string;
   /** CIV-2222 line B (N133): the agency publishes no on-time window; the note says which limit Late uses, with Learn more (E11). */
@@ -127,7 +129,9 @@ export function WeekTable({ tiles, notes: givenNotes, caption, captionTitle, sco
         ]}
       />
       {/* CIV-2021: a held route's line under the rows it explains, in the card notices' small grey style. */}
-      {lead && <FigureNotes lines={[lead]} tone="secondary" />}
+      {lead && (onLeadLearnMore
+        ? <CardHelpNotice message={lead} actionLabel={LEARN_MORE_LABEL} onLearnMore={onLeadLearnMore} className="m-0 mt-1 border-t border-[var(--border-primary)] pt-1" />
+        : <FigureNotes lines={[lead]} tone="secondary" />)}
       {/* The footnote: how the figures are worked out, kept visible but small and light (Live rule: math explanations stay visible). */}
       {notes && notes.length > 0 && <FigureNotes lines={notes} />}
       {caption && <FigureFootnote ruled={!notes?.length} title={captionTitle}>{caption}</FigureFootnote>}

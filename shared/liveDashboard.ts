@@ -225,11 +225,15 @@ export const liveRouteKey = (agency: string, route: string): string => `${agency
  * Live would compare those vehicles with trips they no longer run, so while any day of a route's report falls between
  * `from` and `to` (service dates, inclusive) it shows no figures: the stretch the change covers has no passes under
  * scheduled trip numbers, so gaps fail too. The hold lifts by itself once the report's days have passed `to`.
- * `what` finishes "No weekly figures: ...", before the end date.
+ * `to` is the one stored end date: the held line's Learn more explainer reads it too (CIV-3478).
  */
-export interface LiveDiversion { from: string; to: string; what: string }
+export interface LiveDiversion { from: string; to: string; /** The route's number as riders say it ("509"). */ route: string; /** What the buses replace ("streetcars"). */ vehicles: string; /** Where ("east of Spadina"). */ place: string }
+/** The diversion in a clause: "buses are replacing its streetcars east of Spadina". */
+export const diversionWhat = (d: LiveDiversion): string => `buses are replacing its ${d.vehicles} ${d.place}`;
+/** Studio's line on a diversion-held route, Ryan's words (CIV-3478, 2026-11-30); its Learn more opens the Service change explainer. */
+export const DIVERSION_LINE = 'Weekly figures are unavailable due to bus replacement of streetcars.';
 export const LIVE_DIVERSIONS: Readonly<Record<string, LiveDiversion>> = {
-  'ttc::509': { from: '2026-11-23', to: '2026-12-19', what: 'buses are replacing its streetcars east of Spadina' },
+  'ttc::509': { from: '2026-11-23', to: '2026-12-19', route: '509', vehicles: 'streetcars', place: 'east of Spadina' },
 };
 /** The diversion overlapping this report's days, if any. */
 export function activeDiversion(v3: LiveV3, routeKey: string): LiveDiversion | null {
@@ -252,7 +256,7 @@ export type QualityFail = { kind: 'diversion' | 'swaps' | 'fewDepartures' | 'noS
 /** `routeKey`: liveRouteKey(agency, route), for the diversions list. */
 export function qualityFail(v3: LiveV3, routeKey: string): QualityFail | null {
   const diversion = activeDiversion(v3, routeKey);
-  if (diversion) return { kind: 'diversion', fact: `${diversion.what} until ${longDate(diversion.to)}, and the schedule Atlas compares with doesn’t show the change` };
+  if (diversion) return { kind: 'diversion', fact: `${diversionWhat(diversion)} until ${longDate(diversion.to)}, and the schedule Atlas compares with doesn’t show the change` };
   // A file without these blocks cannot be judged here; the page says what is missing section by section.
   if (!v3.swaps || !v3.adherence?.timepoints?.all?.overall) return null;
   if (v3.swaps.rate > QUALITY_MAX_SWAP_RATE) return { kind: 'swaps', fact: `about ${percentText(v3.swaps.rate)} of its trips ran under a trip number that does not match the schedule` };
@@ -290,7 +294,7 @@ export function heldRouteLine(v3: LiveV3, routeKey: string): string | null {
   if (gapsTrusted(f)) return `Its delays are hidden because ${f.fact}.`;
   // CIV-3470: a diversion hides the week's figures only; the card's live rows (the agency's own arrival predictions,
   // not matched to the schedule) stay, so the line names which figures are gone.
-  return f.kind === 'diversion' ? `No weekly figures: ${f.fact}.` : `No figures: ${f.fact}.`;
+  return f.kind === 'diversion' ? DIVERSION_LINE : `No figures: ${f.fact}.`;
 }
 
 const emptyCounts = (): AdherenceCounts => ({ n: 0, early: 0, onTime: 0, late: 0, earlyShare: 0, onTimeShare: 0, lateShare: 0, notLateShare: 0 });

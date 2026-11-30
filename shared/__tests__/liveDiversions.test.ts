@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LIVE_DIVERSIONS, activeDiversion, gapsOnlyV3, heldRouteLine, qualityFail, type LiveV3 } from '../liveDashboard';
+import { DIVERSION_LINE, LIVE_DIVERSIONS, activeDiversion, diversionWhat, gapsOnlyV3, heldRouteLine, qualityFail, type LiveV3 } from '../liveDashboard';
 
 // CIV-3470: a service change the timetable doesn't show (509's streetcars replaced by buses east of Spadina) holds a
 // route's delays while its report covers those days. The dated list lives in one place: LIVE_DIVERSIONS.
@@ -27,7 +27,8 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
   it('shows no figures, gaps included, and says why in the held line', () => {
     const v3 = shown([DIV.from]);
     expect(qualityFail(v3, KEY)?.kind).toBe('diversion');
-    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^No weekly figures: ${DIV.what} until `));
+    expect(heldRouteLine(v3, KEY)).toBe(DIVERSION_LINE);
+    expect(qualityFail(v3, KEY)?.fact).toContain(`${diversionWhat(DIV)} until `);
     const g = gapsOnlyV3(v3, KEY);
     expect([g.stops, g.adherence.timepoints.all.overall.n, g.bunching]).toEqual([[], 0, []]);
   });
@@ -43,6 +44,19 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
 });
 
 // Guard: the dates and wording of a diversion are typed once, in LIVE_DIVERSIONS. No other source file repeats them.
+describe('the Service change explainer (CIV-3478)', () => {
+  it('reads its date, route and place from the stored entry, so a changed entry changes the text', async () => {
+    const { serviceChangeLead } = await import('../../src/content/noticeCopy');
+    const { longDate } = await import('../dateText');
+    expect(serviceChangeLead(DIV)).toContain(`This runs until ${longDate(DIV.to)}.`);
+    expect(serviceChangeLead(DIV)).toContain(`${DIV.route}’s ${DIV.vehicles} ${DIV.place}`);
+    const moved = { ...DIV, to: '2027-01-09', place: 'west of Bathurst' };
+    expect(serviceChangeLead(moved)).toContain('January 9, 2027');
+    expect(serviceChangeLead(moved)).toContain('west of Bathurst');
+    expect(serviceChangeLead(moved)).not.toContain(longDate(DIV.to) as string);
+  });
+});
+
 describe('diversions guard (CIV-3470)', () => {
   const root = join(__dirname, '../..');
   const walk = (dir: string): string[] => readdirSync(dir).flatMap(n => {
@@ -55,7 +69,7 @@ describe('diversions guard (CIV-3470)', () => {
       .filter(f => relative(root, f) !== join('shared', 'liveDashboard.ts'));
     const copies = files.filter(f => {
       const src = readFileSync(f, 'utf8');
-      return Object.values(LIVE_DIVERSIONS).some(d => src.includes(d.what) || (src.includes(d.from) && src.includes(d.to)));
+      return Object.values(LIVE_DIVERSIONS).some(d => src.includes(d.place) || (src.includes(d.from) && src.includes(d.to)));
     }).map(f => relative(root, f));
     expect(copies).toEqual([]);
   });

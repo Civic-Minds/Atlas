@@ -13,6 +13,7 @@ import { PERIOD_LABELS, PUBLIC_TIER_MAXES, type PeriodKey } from '../../shared/c
 import { BACK_PLACES, backLinkLabel } from './backLinks';
 import { FREQUENT_SERVICE_TITLE } from '../../shared/frequentService';
 import { longDate, shortDate } from '../../shared/dateText';
+import { DIVERSION_LINE, LIVE_DIVERSIONS, type LiveDiversion } from '../../shared/liveDashboard';
 import { clockTime } from '../../shared/timeText';
 import { metresText } from '../../shared/unitText';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
@@ -791,6 +792,8 @@ export const EXPLAINERS = {
   'official-data': { code: 'E10', title: 'Official data' },
   /** E11 (CIV-2222): title Ryan's pick, "Late departures" (2026-11-25). */
   'late-limit': { code: 'E11', title: 'Late departures' },
+  /** E12 (CIV-3478): title Ryan's pick, "Service change" (2026-11-30). */
+  'service-change': { code: 'E12', title: 'Service change' },
 } as const;
 export type HelpTopic = keyof typeof EXPLAINERS;
 
@@ -823,6 +826,10 @@ export const WEEKDAY_VARIATION_LEAD = `${WEEKDAY_VARIATION_SENTENCE} Some weekda
 export const routeRatingLead = (filterNotice: string) => `${filterNotice} A part of the route runs less often than the rest.`;
 // E11 (CIV-2222, Ryan 2026-11-25, word for word; the whole page, no third paragraph: "Do we need a third paragraph then", then "1").
 export const LATE_LIMIT_LEAD = 'We check each vehicle’s location once per minute. The departure times can be up to 30 seconds off, so we add a 30 second buffer to the limit to allow for this.';
+
+// E12 (CIV-3478, Ryan 2026-11-30): paragraph 1 is filled in from the one stored diversion (LIVE_DIVERSIONS): its route, what it replaces, where and its end date.
+export const serviceChangeLead = (d: LiveDiversion): string =>
+  `Buses replace the ${d.route}’s ${d.vehicles} ${d.place}. This runs until ${longDate(d.to)}. The schedule we compare with doesn’t show this change.`;
 
 // ---- Explainer pieces (CIV-1061): every paragraph 2 and 3 sentence, written once ----
 /** Where a paragraph-3 piece's links go, in order. */
@@ -858,6 +865,8 @@ export const EXPLAINER_PIECES = {
   STRETCH_AND_BRANCHES_SEPARATE: { code: 'X15', text: "We check the shared stretch and each branch separately, which means one busier part can’t make the whole route look more frequent than it is." },
   // Paragraph 2 of E10 (CIV-1978), approved word for word by Ryan (2026-11-20).
   OFFICIAL_DATA_AS_PUBLISHED: { code: 'X16', text: "We show this data as the agency published it." },
+  // Paragraph 2 of E12 (CIV-3478), kept as the page had it.
+  WEEKLY_FIGURES_NEED_SCHEDULE: { code: 'X17', text: "We work out weekly figures by comparing each vehicle with that schedule. While the two don’t match, we don’t show weekly figures for this route." },
 } as const satisfies Record<string, ExplainerPieceDef>;
 export type ExplainerPiece = keyof typeof EXPLAINER_PIECES;
 export const pieceText = (piece: ExplainerPiece): string => EXPLAINER_PIECES[piece].text;
@@ -880,6 +889,8 @@ export const EXPLAINER_LAYOUT: Record<ExplainerLayoutKey, { p2: readonly Explain
   'official-data': { p2: ['OFFICIAL_DATA_AS_PUBLISHED'] },
   // E11: Ryan's two sentences are the whole page (2026-11-25): nothing for the reader to do, so no paragraph 3.
   'late-limit': { p2: [] },
+  // E12: Ryan's two paragraphs are the whole page: nothing for the reader to do.
+  'service-change': { p2: ['WEEKLY_FIGURES_NEED_SCHEDULE'] },
 };
 
 /**
@@ -900,6 +911,8 @@ export const NOTICE_EXPLAINERS = {
   N131: 'official-data',
   /** CIV-2222 line B: an agency with no published on-time window (Live's week figures). */
   N133: 'late-limit',
+  /** CIV-3478: a diversion-held route's line (Studio's Live card). */
+  N134: 'service-change',
   /** An agency's own rollout note from its config (none set today); the beta-only notices link to beta instead. */
   N19: 'beta-rollout',
   N21: 'new-schedule-data',
@@ -956,6 +969,8 @@ export const NOTICE_PARTS: Record<Exclude<LearnMoreCode, 'N19'>, NoticeParts> = 
   N25: { card: s => listingEndedNotice(s.date, s.ended), page: s => listingEndedPanelLead(s.agencyName, s.date, s.ended) },
   N131: { card: s => officialDataOnlyNotice(s.agencyName), page: s => officialDataLead(s.agencyName) },
   N133: { card: s => noPublishedWindowNotice(s.agencyName), page: () => LATE_LIMIT_LEAD },
+  // N134 (CIV-3478): the page's sample is the first stored diversion.
+  N134: { card: () => DIVERSION_LINE, page: () => serviceChangeLead(Object.values(LIVE_DIVERSIONS)[0]) },
 };
 
 /**
