@@ -33,15 +33,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { processGtfsBuffer, type ProcessOptions } from '../pipeline/process-core.js';
 import { agencyProcessOptions, type AgencyFeedConfig } from '../pipeline/agencyFeeds.js';
-import { pickRepresentativeWeekday } from '../pipeline/representativeWeekday.js';
-import { tripRunsForDay } from '../pipeline/vehiclesNeeded.js';
 import { PRODUCT_FOCUS } from '../shared/rules/focus.js';
-import { cycleMin, needVehicles, unevenLegs, parseRecovery, periodPatterns, recoveryMin, targetVehicles, type Places, type TargetOptions } from '../pipeline/vehiclePatterns.js';
-import { vehicleGroupRows } from '../pipeline/vehicleGroups.js';
-import { effectiveMode } from '../shared/modes.js';
-import type { StudioVehiclesFile } from '../shared/studioVehicles.js';
-import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, type HeadwayByPeriod, type PeriodKey } from '../shared/config.js';
-import { WEEKDAYS, type DayName, type GtfsData } from '../types/gtfs.js';
+import { cycleMin, needVehicles, unevenLegs, parseRecovery, recoveryMin, targetVehicles, type TargetOptions } from '../pipeline/vehiclePatterns.js';
+import { buildStudioVehiclesFile, vehicleAnalysis, type ServiceDays } from '../pipeline/studioVehiclesFile.js';
+import { PERIOD_KEYS, PERIOD_LABELS, type HeadwayByPeriod, type PeriodKey } from '../shared/config.js';
 
 const args = process.argv.slice(2);
 function option(name: string): string | undefined {
@@ -85,11 +80,10 @@ const options: ProcessOptions = {
   ...(anchor ? { serviceAnchor: anchor } : {}),
 };
 
-type ServiceDays = { gtfs: GtfsData; referenceDate: string; activeServiceIdsByCalendarDay: ReadonlyMap<DayName, ReadonlySet<string>> };
 const seen: { value: ServiceDays | null } = { value: null };
 const result = await processGtfsBuffer(readFileSync(zipPath), undefined, { ...options, onServiceDays: input => { seen.value = input; } });
 if (!seen.value) throw new Error('processGtfsBuffer did not report its service days');
-const { gtfs, referenceDate, activeServiceIdsByCalendarDay } = seen.value;
+const { gtfs, referenceDate } = seen.value;
 
 // The map's route value per period: worst direction, Weekday features, by route_id.
 type Props = { routeId: string; routeShortName?: string; day?: string; worstDirectionHeadwayByPeriod?: HeadwayByPeriod; headsign?: string | null; routeBranch?: string | null };
@@ -107,45 +101,13 @@ for (const { properties: p } of features) {
   mapHeadway.set(p.routeId, entry);
 }
 
-// Runs per weekday (days with identical service share one pass), then each route's representative weekday.
-const runsByDay = new Map<DayName, ReturnType<typeof tripRunsForDay>>();
-const runsByServiceKey = new Map<string, ReturnType<typeof tripRunsForDay>>();
-for (const day of WEEKDAYS) {
-  const ids = activeServiceIdsByCalendarDay.get(day) ?? new Set<string>();
-  const key = [...ids].sort().join('\u0000');
-  if (!runsByServiceKey.has(key)) runsByServiceKey.set(key, tripRunsForDay(gtfs, ids, { withStops: true }));
-  runsByDay.set(day, runsByServiceKey.get(key)!);
-}
-const countsByRoute = new Map<string, number[]>();
-WEEKDAYS.forEach((day, i) => {
-  for (const run of runsByDay.get(day)!) {
-    const counts = countsByRoute.get(run.routeId) ?? [0, 0, 0, 0, 0];
-    counts[i]++;
-    countsByRoute.set(run.routeId, counts);
-  }
-});
-
-const places: Places = {
-  coords: new Map(gtfs.stops.map(s => [s.stop_id, { lat: Number(s.stop_lat), lon: Number(s.stop_lon) }])),
-  parentOf: new Map(gtfs.stops.filter(s => s.parent_station).map(s => [s.stop_id, s.parent_station!])),
-};
+// Runs per weekday, each route's representative weekday, names, modes and period patterns: the same analysis the
+// rebuild's reprocess builds Studio's file from (pipeline/studioVehiclesFile.ts, CIV-3176).
+const a0 = vehicleAnalysis(seen.value, slug ?? undefined);
+const { routeIds, nameOf, analysis } = a0;
 const stopName = new Map(gtfs.stops.map(s => [s.stop_id, s.stop_name]));
-const shortNameOf = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_short_name || r.route_long_name || r.route_id]));
-const nameOf = (routeId: string) => shortNameOf.get(routeId) ?? routeId;
-// The map's mode for each route (its listed corrections and light-rail rules too), for the Studio file's wording (CIV-2002).
-const modeById = new Map((gtfs.routes ?? []).map(r => [r.route_id, effectiveMode({ routeType: r.route_type, routeShortName: r.route_short_name, routeLongName: r.route_long_name, agencySlug: slug ?? undefined })]));
-const modeOf = (routeId: string) => modeById.get(routeId);
 const fmt = (v: number | null | undefined) => (v == null ? '-' : String(Math.round(v)));
 
-type Analysis = ReturnType<typeof periodPatterns>;
-const cache = new Map<string, Analysis>();
-const analysis = (day: DayName, period: PeriodKey) => {
-  const key = `${day}|${period}`;
-  if (!cache.has(key)) cache.set(key, periodPatterns(runsByDay.get(day)!, PERIOD_MINUTES[period], places));
-  return cache.get(key)!;
-};
-
-const routeIds = [...countsByRoute.keys()].sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true }));
 const recoveryLabel = recovery.kind === 'schedule' ? "schedule's layover" : recovery.kind === 'percent' ? `${recovery.value}% of running time` : `${recovery.value} min per leg`;
 
 console.log(`Feed ${zipPath}${slug ? ` (${slug})` : ''}, reference date ${referenceDate}${result.serviceWeekStart ? `, week of ${result.serviceWeekStart}` : ''}`);
@@ -162,9 +124,8 @@ for (const period of periods) {
   for (const routeId of routeIds) {
     const shortName = nameOf(routeId);
     if (routeFilter && shortName !== routeFilter) continue;
-    const index = pickRepresentativeWeekday(countsByRoute.get(routeId)!, true);
-    if (index == null) continue;
-    const day = WEEKDAYS[index];
+    const day = a0.dayOf(routeId);
+    if (day == null) continue;
     const a = analysis(day, period);
     const patterns = a.patterns.filter(p => p.routeId === routeId);
     if (patterns.length === 0) continue;
@@ -234,14 +195,7 @@ for (const period of periods) {
 console.log('\nPull-out and pull-in between the garage and the route are not in GTFS and are not estimated.');
 
 if (jsonOut) {
-  const file: StudioVehiclesFile = { slug: slug ?? basename(zipPath, '.zip'), feed: basename(zipPath), referenceDate, periods: {} };
-  for (const period of PERIOD_KEYS) {
-    const routes = routeIds.flatMap(routeId => {
-      const index = pickRepresentativeWeekday(countsByRoute.get(routeId)!, true);
-      return index == null ? [] : [{ routeId, analysis: analysis(WEEKDAYS[index], period) }];
-    });
-    file.periods[period] = vehicleGroupRows(routes, nameOf, modeOf);
-  }
+  const file = buildStudioVehiclesFile(seen.value, slug ?? basename(zipPath, '.zip'), basename(zipPath), a0);
   mkdirSync(dirname(resolve(jsonOut)), { recursive: true });
   writeFileSync(resolve(jsonOut), `${JSON.stringify(file, null, 1)}\n`);
   console.error(`Wrote ${jsonOut}`);

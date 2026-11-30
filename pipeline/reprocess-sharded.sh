@@ -21,7 +21,8 @@ for arg in "$@"; do [ "$arg" = "--write" ] || shard_args+=("$arg"); done
 
 out=tmp/derived-reprocess
 mem=tmp/reprocess-shards
-rm -rf "$out" "$mem"
+# CIV-3176: Studio's buses-needed files the shards build in the same pass (pipeline/studioVehiclesFile.ts).
+rm -rf "$out" "$mem" tmp/studio-vehicles
 mkdir -p "$out" "$mem"
 
 pids=()

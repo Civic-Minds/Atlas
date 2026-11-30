@@ -216,6 +216,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - What: new information on a published or persisted field goes in a new same-named field; the original's value type never changes.
   - Why: a file can declare its own copy of the type, so `tsc` misses it, and persisted snapshots cannot be fixed afterwards.
   - Source: [decision log](#decision-log) (2026-07-25), [#281](https://github.com/Civic-Minds/Atlas/issues/281)
+- **Studio's Fleet figures are current for every Studio city on every rebuild**
+  - What: every rebuild builds each agency's buses-needed file in the same pass, from the same feed and week, as the map's files, and publishes it for every city in `config/studio-builds.json`; no city is held to the dry run. A Studio error keeps that agency's last file, is logged as a warning and never stops the map.
+  - Why: Ryan: "Why are the Fleet figures old at all ever", then "But then it should always be up to date".
+  - Source: [decision log](#decision-log) (2026-11-29, CIV-3176; supersedes 2026-11-28 CIV-2196's TTC-only pick)
 - **Atlas Studio is a section of Atlas, local only**
   - What: Studio lives in the Atlas code as its own section behind its own feature flag, on only in local dev until the demo is ready.
   - Why: one codebase shares the map's data and rules; the agency tier isn't ready to show.
@@ -455,6 +459,9 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-29 — Studio's Fleet figures are current for every Studio city on every rebuild (CIV-3176; supersedes 2026-11-28 CIV-2196's TTC-only pick)
+Ryan, 2026-11-29: "Why are the Fleet figures old at all ever", then "But then it should always be up to date". The rebuild now builds Studio's buses-needed files in the reprocess's own pass (Strategy's option 1, which Ryan approved 2026-11-28: "Then approved"), isolated per agency: a Studio error keeps that agency's last file, logs a warning and never counts as a failed agency. `dryRunOnly` comes off Hamilton and Kingston, so all seven Studio cities (Guelph, Hamilton, Kingston, MBTA, RTD Denver, TTC, YRT) refresh on every rebuild. This replaces the 2026-11-28 pick on CIV-2196 ("1": update TTC's Studio files only, Hamilton and Kingston stay held), which had no entry of its own here. The first publish rides the next rebuild batch with Ryan's go (CIV-3213).
 
 ### 2026-11-29 — The old Live tool page is retired; its address opens Studio's Live page (CIV-3481; moots CIV-3474 and CIV-3480)
 Ryan, 2026-11-29, via Questions on CIV-3474: called the Live tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, then picked 1: retire `/apps/live/:agency/tool` and redirect it to Studio's Live page. The address now redirects (route and query kept) to `/studio/live/<agency>/<route>`; the page's code, its URL schema and its key pill are gone; "View on Live map" on the Live agency and route pages links to Studio's Live page; a guard test (`src/__tests__/retiredLiveTool.test.ts`) fails if anything links to the old address. The MCP and public pages had no links to it. Its two open fixes (CIV-3474's held-route view, CIV-3480's stray "C") close as moot.

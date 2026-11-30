@@ -56,7 +56,7 @@
 import { logGateRun } from './gateHoldLog.js';
 import { futureFeedHoldUntil, startedArchiveInstead } from './futureFeedHold.js';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import './loadEnv.js';
 import { type GtfsPreprocess } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem } from './agencyFeeds.js';
@@ -108,6 +108,8 @@ import { agencyTodayYmd } from '../shared/feedAvailability.js';
 import { COUNTRY_LAUNCH_FLAG, assertCountryMayWriteToR2, resolveAgencyCountry, type AgencyCountrySource } from './countryLaunchGate.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { assertKnownFlags } from './cliFlags.js';
+import { STUDIO_VEHICLES_PASS_DIR, buildStudioVehiclesFile, type ServiceDays } from './studioVehiclesFile.js';
+import { studioVehiclesFileName } from '../shared/studioVehicles.js';
 
 interface Agency {
   slug: string;
@@ -168,6 +170,11 @@ interface ReportRow {
   /** The same feed under the count rules it replaced, and the metrics both read (CIV-533 audit; report only). */
   feedQualityCountRules?: { status: FeedQuality['status']; score: number };
   feedQualityMetrics?: FeedQuality['metrics'];
+  /**
+   * CIV-3176: Studio's buses-needed file, built in this same pass from the feed and week the map read. A failure here is
+   * only a warning: it never changes `status`, so the agency's map files go ahead and Studio keeps its last file.
+   */
+  studioVehicles?: { status: 'built' | 'failed'; ms: number; reason?: string };
 }
 
 class Refusal extends Error {}
@@ -186,6 +193,8 @@ const expiryUpdates: string[] = [];
 
 const indexPath = resolve('public/data/index.json');
 const outputDir = resolve('tmp/derived-reprocess');
+const studioVehiclesDir = resolve(STUDIO_VEHICLES_PASS_DIR);
+const studioFailTest = new Set((process.env.ATLAS_STUDIO_VEHICLES_FAIL_TEST ?? '').split(/\s+/).filter(Boolean));
 const localArchiveDir = process.env.ATLAS_LOCAL_ARCHIVE_DIR
   ? resolve(process.env.ATLAS_LOCAL_ARCHIVE_DIR)
   : null;
@@ -311,8 +320,10 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     // The safeguard's file date: the archive upload, or for a pinned or local file the agency's record,
     // else the zip's own date (#1253), never the last refresh.
     const fileDate = selected?.uploaded ?? agency.feedObtainedAt ?? await zipFileDate(body, todayYmd) ?? null;
+    const serviceDays: { value: ServiceDays | null } = { value: null };
     const result = await processAgencyFeeds(body, supplementalFeeds, agency, {
       fileDate,
+      onServiceDays: input => { serviceDays.value = input; },
       // Same rule as refresh (#1535): an override only fills routes whose feed has no fare.
       manualBaseFare: manualBaseFareFor(fareOverrides, agency.slug, agency.fare),
     }, message => process.stdout.write(`  ${message}`));
@@ -342,6 +353,7 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     writeFileSync(resolve(agencyDir, `${agency.slug}-stops-meta.json`), result.stopsMetaJson);
     writeFileSync(resolve(agencyDir, `${agency.slug}-sections.json`), result.sectionsJson);
     writeFileSync(resolve(agencyDir, `${agency.slug}-timetable.json`), result.timetableJson);
+    row.studioVehicles = writeStudioVehicles(agency.slug, serviceDays.value, basename(row.sourceKey!));
 
     return {
       ...row,
@@ -354,6 +366,30 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     const status = error instanceof Refusal ? 'refused' : 'failed';
     console.error(`  ${status.toUpperCase()} ${agency.slug}: ${reason}`);
     return { ...row, status, reason };
+  }
+}
+
+/**
+ * CIV-3176 (Ryan approved Strategy's option 1, 2026-11-28): Studio's buses-needed file, from the same read of the same
+ * feed as the map's files. Isolated per agency: any error is caught here and logged as a warning, so it can never make
+ * the agency "failed" or hold up the map; studio-builds.ts then builds that agency's file the old way, or Studio keeps
+ * its last one.
+ */
+function writeStudioVehicles(slug: string, days: ServiceDays | null, feed: string): NonNullable<ReportRow['studioVehicles']> {
+  // A duration, not a date: performance.now() keeps the run clock (#1523) the only date source.
+  const started = performance.now();
+  try {
+    if (!days) throw new Error('the map read reported no service days');
+    // The dry run's isolation check (rebuild-release.yml's studio_fail_test input; the publish job never sets it).
+    if (studioFailTest.has(slug)) throw new Error('failed on purpose by the dry run\'s studio_fail_test input');
+    const file = buildStudioVehiclesFile(days, slug, feed);
+    mkdirSync(studioVehiclesDir, { recursive: true });
+    writeFileSync(resolve(studioVehiclesDir, studioVehiclesFileName(slug)), `${JSON.stringify(file, null, 1)}\n`);
+    return { status: 'built', ms: Math.round(performance.now() - started) };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Studio buses needed::' : '  WARNING '}${slug}: buses needed not built in the reprocess (${reason}); the map files are unaffected.`);
+    return { status: 'failed', ms: Math.round(performance.now() - started), reason };
   }
 }
 
@@ -383,6 +419,8 @@ async function gateProcessedRows(rows: ReportRow[], registry: Agency[]): Promise
     row.status = 'refused';
     row.reason = reason;
     rmSync(resolve(outputDir, row.slug), { recursive: true, force: true });
+    // A refused agency keeps its live data, so Studio keeps the file that matches it (CIV-3176).
+    rmSync(resolve(studioVehiclesDir, studioVehiclesFileName(row.slug)), { force: true });
   }
 }
 
@@ -433,7 +471,10 @@ async function main(): Promise<void> {
   if (overrideErrors.length) throw new Error(overrideErrors.join('\n'));
   if (shard && (writeToR2 || mergeShards)) throw new Error('--shard only processes and saves its results: it never runs with --write or --merge-shards.');
   // Shards share the output directory and the merge reads it: only an unsharded run starts it clean.
-  if (!shard && !mergeShards) rmSync(outputDir, { recursive: true, force: true });
+  if (!shard && !mergeShards) {
+    rmSync(outputDir, { recursive: true, force: true });
+    rmSync(studioVehiclesDir, { recursive: true, force: true });
+  }
   mkdirSync(outputDir, { recursive: true });
 
   const rows: ReportRow[] = [];
@@ -525,6 +566,11 @@ async function main(): Promise<void> {
   writeFileSync(resolve(outputDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(`\nWrote ${report.totals.processed} reprocessed agencies to ${outputDir}`);
   console.log(`Report: ${resolve(outputDir, 'report.json')}`);
+  const studio = rows.flatMap(row => (row.status === 'processed' && row.studioVehicles ? [row.studioVehicles] : []));
+  if (studio.length) {
+    const failedStudio = studio.filter(s => s.status === 'failed').length;
+    console.log(`Studio buses needed (CIV-3176): ${studio.length - failedStudio} built, ${failedStudio} not built (warnings only), ${(studio.reduce((sum, s) => sum + s.ms, 0) / 60000).toFixed(1)} min in total, in ${studioVehiclesDir}`);
+  }
   // Staged files are not public yet: the publish and promote steps bump the version.
   if (writeToR2 && !runPrefix) await bumpPublicDataVersion(`derived artifact reprocess (${report.totals.processed})`);
   for (const row of skipRows) console.log(`  skipped ${row.slug}: ${row.reason}`);

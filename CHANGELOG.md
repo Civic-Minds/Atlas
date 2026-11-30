@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio's Fleet figures for Hamilton and Kingston update with every data update, like the other Studio cities, and always match the map's schedule**: they were held at Nov 24, and Fleet's buses needed was read separately from the map's own schedule so it could lag behind
 - **Studio's map draws and frames a route whose figures are held back**: it stayed zoomed out over the whole city with no route line
 - **The TTC 509 shows no weekly Live figures while buses replace its streetcars east of Spadina, with a line saying why**: the TTC's schedule doesn't show the change, so Live read the short-turning streetcars as about a third late
 - **Studio Fleet shows only the whole network; clicking a route no longer opens a one-route view**: that view's dated heading and unexplained "As scheduled" row weren't useful

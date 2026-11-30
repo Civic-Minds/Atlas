@@ -67,6 +67,10 @@ on:
         required: false
         default: ''
         type: string
+      studio_fail_test:
+        description: 'Dry run only (CIV-3176). Space-separated agency slugs whose Studio buses-needed build in the reprocess is made to fail, to check the map files still go ahead. Empty: none.'
+        required: false
+        type: string
       timetables:
         description: 'Publish only (CIV-3205, CIV-3213). Also upload each agency''s timetable file (about 0.9 GB in all), for the hosted MCP''s trip tools. Off until Ryan''s go.'
         required: false
@@ -107,6 +111,8 @@ jobs:
       SHARDS_INPUT: ${{ inputs.shards }}
       AGENCIES_INPUT: ${{ inputs.agencies }}
       RUN_AT_INPUT: ${{ inputs.run_at }}
+      # CIV-3176: the dry run only; the publish job never sets it.
+      ATLAS_STUDIO_VEHICLES_FAIL_TEST: ${{ inputs.studio_fail_test }}
       NODE_OPTIONS: --max-old-space-size=8192
     # GUARD (#1652): by default the dry run turns on the same CIV-1959 switches the publish job reads
     # from vars.ATLAS_*, so its release diff compares like with like. A dry run with them off compared
