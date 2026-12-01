@@ -41,8 +41,9 @@ export interface TimetableIndex {
   routes: Array<[routeId: string, name: string]>;
   routeFeeds?: number[];
   headsigns: string[];
-  /** Per trip: [routeIdx, headsignIdx, dayMask, visit count]. */
-  trips: Array<[number, number, number, number]>;
+  /** Per trip: [routeIdx, headsignIdx, dayMask, visit count, first departure]. The first departure (minutes after midnight
+   *  of the service day, CIV-3571) is missing from indexes released before it was added. */
+  trips: Array<[number, number, number, number, number?]>;
   /** Each place's shard, where places were grouped by where they are (shardFor); a place not listed is found by shardOf. */
   placeShards?: Record<string, number>;
 }
@@ -111,9 +112,32 @@ export function splitTimetable(t: Timetable, coordOf?: (place: string) => { lat:
     }
   });
   return {
-    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3]) },
+    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: timetableTripStarts(t) },
     shards: out,
   };
+}
+
+/** Each trip as the shard index lists it: [routeIdx, headsignIdx, dayMask, visit count, first departure] (CIV-3571). */
+export function timetableTripStarts(t: Pick<Timetable, 'trips'>): TimetableIndex['trips'] {
+  return t.trips.map(([r, h, m, v]) => [r, h, m, v.length / 3, v[1]]);
+}
+
+/**
+ * CIV-3571 (#2044): a route's first departure on a day type, read from the published timetable: the earliest start of
+ * its trips that run that day, in minutes after midnight of the service day. Atlas's day window starts at 5 AM, so its
+ * route figures have no exact first time for a route that starts before then (Pittsburgh Regional Transit 1: 4:30 AM);
+ * the timetable keeps every trip. Null when the timetable has no trip of these routes that day, or no starts (an index
+ * released before the starts were added).
+ */
+export function firstDepartureOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number | null {
+  const want = new Set(routeIds);
+  const routes = new Set(t.routes.flatMap(([id], i) => (want.has(id) ? [i] : [])));
+  let first: number | null = null;
+  for (const [route, , mask, , start] of t.trips) {
+    if (start == null || !routes.has(route) || !(mask & DAY_BIT[day])) continue;
+    if (first == null || start < first) first = start;
+  }
+  return first;
 }
 
 /** One trip from a `from` place to a later `to` place: its route, headsign, departure and minutes. */

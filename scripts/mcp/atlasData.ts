@@ -442,7 +442,18 @@ export function waitBelowShown(shown: string | null, waitMinutes: number | null)
 /** A clock time in the service day, said as a rider hears it: a trip at 28:23 leaves at 4:23 AM after midnight (CIV-1840: the 329's last trip read as before its first). */
 const serviceClock = (minutes: number) => `${clockTime(minutes)}${minutes >= MINUTES_PER_DAY ? ' (after midnight)' : ''}`;
 
-const duringHour = (h: number) => `during the ${clockTime(h * 60)} hour${h >= 24 ? ' after midnight' : ''}`;
+const DURING_HOUR = 'during the ';
+const duringHour = (h: number) => `${DURING_HOUR}${clockTime(h * 60)} hour${h >= 24 ? ' after midnight' : ''}`;
+
+/**
+ * CIV-3571 (#2044): a route's span with its first trip's real time where the route figures only know the hour it falls in
+ * (a route starting before Atlas's 5 AM day start read "during the 5 AM hour"; Pittsburgh Regional Transit 1 leaves at
+ * 4:30 AM). `first` is the published timetable's first departure (firstDepartureOf); null leaves the span as it is.
+ */
+export function withTimetableFirst<S extends { first: string | null }>(span: S | null, first: number | null): S | null {
+  if (!span || first == null || (span.first != null && !span.first.startsWith(DURING_HOUR))) return span;
+  return { ...span, first: serviceClock(first) };
+}
 
 export function serviceSpan(r: RouteRows) {
   const runs = routeRuns(r.rows as never, undefined);
