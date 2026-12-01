@@ -830,10 +830,16 @@ export const LATE_LIMIT_LEAD = 'We check each vehicle’s location once per minu
 // E12 (CIV-3478, Ryan 2026-11-30: "This is an explainer tho so lol should we not be explaining right", "the Toronto Transit Commission
 // is replacing X on the Y with Z"; route named "the 509 Harbourfront", his pick "2"; "weekly figures" dropped as confusing). Every part is filled in from the one stored
 // diversion (LIVE_DIVERSIONS) and the agency's full name, so a future replacement reads right with no new wording.
-export const serviceChangeLead = (d: LiveDiversion, agencyName: string): string =>
-  `We can’t compare this week with last week while ${d.replacement} replace ${d.vehicles} on this route. The ${agencyName} is replacing ${d.vehicles} on the ${d.route} ${d.routeName} with ${d.replacement} ${d.place}. The change lasts until ${longDate(d.to)}.`;
-/** E12 paragraph 2's last two sentences (CIV-3478), after X17. The first is Ryan's own words (2026-11-30), with what runs instead from the stored diversion. */
-export const serviceChangeP2After = (d: LiveDiversion): string =>
+// Three paragraphs (Ryan, 2026-11-30: "I asked for 3 paras so why is there 2 now"); paragraph 2 one sentence with the date in it
+// ("Can the secon para be one sentence instead tho like instead of 2").
+/** E12 paragraph 1: what can't be compared and why. */
+export const serviceChangeLead = (d: LiveDiversion): string =>
+  `We can’t compare this week with last week while ${d.replacement} replace ${d.vehicles} on this route.`;
+/** E12 paragraph 2: who is replacing what, where, until when (Ryan, 2026-11-30: "with buses east of spadina" is confusing; "between x and y", "1 is mihch better"). */
+export const serviceChangeP2 = (d: LiveDiversion, agencyName: string): string =>
+  `The ${agencyName} is replacing ${d.vehicles} with ${d.replacement} on the ${d.route} ${d.routeName} between ${d.stretchStart} and ${d.stretchEnd} until ${longDate(d.to)}.`;
+/** E12 paragraph 3's last two sentences, after X17. The first is Ryan's own words (2026-11-30), with what runs instead from the stored diversion. */
+export const serviceChangeP3After = (d: LiveDiversion): string =>
   `Because the replacement ${d.replacement} are not included in the schedule, we are unable to match them to their scheduled departures. We’ll bring the comparison back when the change ends.`;
 
 // ---- Explainer pieces (CIV-1061): every paragraph 2 and 3 sentence, written once ----
@@ -870,7 +876,7 @@ export const EXPLAINER_PIECES = {
   STRETCH_AND_BRANCHES_SEPARATE: { code: 'X15', text: "We check the shared stretch and each branch separately, which means one busier part can’t make the whole route look more frequent than it is." },
   // Paragraph 2 of E10 (CIV-1978), approved word for word by Ryan (2026-11-20).
   OFFICIAL_DATA_AS_PUBLISHED: { code: 'X16', text: "We show this data as the agency published it." },
-  // Paragraph 2's first sentence of E12 (CIV-3478, Ryan 2026-11-30); serviceChangeP2After adds the rest from the stored diversion.
+  // Paragraph 3's first sentence of E12 (CIV-3478, Ryan 2026-11-30); serviceChangeP3After adds the rest from the stored diversion.
   WEEKLY_FIGURES_NEED_SCHEDULE: { code: 'X17', text: 'We match each vehicle to a trip in the schedule.' },
 } as const satisfies Record<string, ExplainerPieceDef>;
 export type ExplainerPiece = keyof typeof EXPLAINER_PIECES;
@@ -895,7 +901,8 @@ export const EXPLAINER_LAYOUT: Record<ExplainerLayoutKey, { p2: readonly Explain
   // E11: Ryan's two sentences are the whole page (2026-11-25): nothing for the reader to do, so no paragraph 3.
   'late-limit': { p2: [] },
   // E12: Ryan's two paragraphs are the whole page: nothing for the reader to do.
-  'service-change': { p2: ['WEEKLY_FIGURES_NEED_SCHEDULE'] },
+  // E12: paragraph 2 is the stored diversion's sentence (serviceChangeP2); paragraph 3 explains the matching, with no links.
+  'service-change': { p2: [], p3: 'WEEKLY_FIGURES_NEED_SCHEDULE' },
 };
 
 /**
@@ -975,7 +982,7 @@ export const NOTICE_PARTS: Record<Exclude<LearnMoreCode, 'N19'>, NoticeParts> = 
   N131: { card: s => officialDataOnlyNotice(s.agencyName), page: s => officialDataLead(s.agencyName) },
   N133: { card: s => noPublishedWindowNotice(s.agencyName), page: () => LATE_LIMIT_LEAD },
   // N134 (CIV-3478): the page's sample is the first stored diversion.
-  N134: { card: () => DIVERSION_LINE, page: s => serviceChangeLead(Object.values(LIVE_DIVERSIONS)[0], s.agencyName) },
+  N134: { card: () => DIVERSION_LINE, page: () => serviceChangeLead(Object.values(LIVE_DIVERSIONS)[0]) },
 };
 
 /**

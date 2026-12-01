@@ -23,7 +23,7 @@ import type { Agency } from '../App';
 import { isAgencyFeedExpired } from '../../shared/feedAvailability';
 import { trackEvent } from '../lib/analytics';
 import { OutboundLink } from './OutboundLink';
-import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, serviceChangeP2After, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../content/noticeCopy';
+import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, serviceChangeP2, serviceChangeP3After, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../content/noticeCopy';
 import { BUNCHING_LABEL, LATE_LABEL, STUDIO_ROUTE_PANEL_PENDING, lateOwnLimitSentence, onTimeWindowWords } from '../../shared/liveWording';
 import LiveMapKey from '../apps/live/components/LiveMapKey';
 import { getSavedStudioAgency } from '../utils/studioAgency';
@@ -107,7 +107,7 @@ function tabToView(tab: Tab): View {
 }
 
 /** One explainer: its own paragraph 1, then the pieces its layout names (EXPLAINER_LAYOUT), then their links. */
-function ExplainerBody({ layout, lead, p2After = '', helpContext }: { layout: ExplainerLayoutKey; lead: string; p2After?: string; helpContext?: HelpContext | null }) {
+function ExplainerBody({ layout, lead, p2After = '', p3After = '', helpContext }: { layout: ExplainerLayoutKey; lead: string; p2After?: string; /** Words after paragraph 3's piece (E12's stored-diversion sentences). */ p3After?: string; helpContext?: HelpContext | null }) {
   const { p2, p3 } = EXPLAINER_LAYOUT[layout];
   const last: { text: string; links?: readonly ExplainerLink[]; needsWebsite?: boolean } | null = p3 ? EXPLAINER_PIECES[p3] : null;
   const showLast = !!last && (!last.needsWebsite || !!helpContext?.websiteUrl);
@@ -125,7 +125,7 @@ function ExplainerBody({ layout, lead, p2After = '', helpContext }: { layout: Ex
     <div className="h-full overflow-y-auto px-5 py-4 space-y-4">
       {lead && <p className="text-xs text-[var(--text-primary)] leading-relaxed">{lead}</p>}
       <p className="text-xs text-[var(--text-dim)] leading-relaxed">{[...p2.map(pieceText), p2After].filter(Boolean).join(' ')}</p>
-      {showLast && <p className="text-xs text-[var(--text-dim)] leading-relaxed">{last.text}</p>}
+      {showLast && <p className="text-xs text-[var(--text-dim)] leading-relaxed">{[last.text, p3After].filter(Boolean).join(' ')}</p>}
       {showLast && last.links?.map(link)}
     </div>
   );
@@ -632,7 +632,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
           })()}
           {view === 'edge-gap-allowance' && <ExplainerBody layout="edge-gap-allowance" lead={EDGE_GAP_ALLOWANCE_LEAD} helpContext={helpContext} />}
           {view === 'weekday-variation' && <ExplainerBody layout="weekday-variation" lead={WEEKDAY_VARIATION_LEAD} helpContext={helpContext} />}
-          {view === 'service-change' && helpContext?.diversionKey && LIVE_DIVERSIONS[helpContext.diversionKey] && serviceChangeAgency && <ExplainerBody layout="service-change" lead={serviceChangeLead(LIVE_DIVERSIONS[helpContext.diversionKey], serviceChangeAgency)} p2After={serviceChangeP2After(LIVE_DIVERSIONS[helpContext.diversionKey])} helpContext={helpContext} />}
+          {view === 'service-change' && helpContext?.diversionKey && LIVE_DIVERSIONS[helpContext.diversionKey] && serviceChangeAgency && <ExplainerBody layout="service-change" lead={serviceChangeLead(LIVE_DIVERSIONS[helpContext.diversionKey])} p2After={serviceChangeP2(LIVE_DIVERSIONS[helpContext.diversionKey], serviceChangeAgency)} p3After={serviceChangeP3After(LIVE_DIVERSIONS[helpContext.diversionKey])} helpContext={helpContext} />}
           {view === 'late-limit' && <ExplainerBody layout="late-limit" lead={LATE_LIMIT_LEAD} helpContext={helpContext} />}
           {view === 'route-rating' && helpContext?.filterNotice && <ExplainerBody layout="route-rating" lead={routeRatingLead(helpContext.filterNotice)} helpContext={helpContext} />}
           {view === 'new-schedule-data' && (
