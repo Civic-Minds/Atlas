@@ -8,7 +8,6 @@ import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteService
 import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
-import { combinedWait } from '../../shared/combinedService';
 import type { PeriodEdge } from '../../shared/periodEdge';
 
 /**
@@ -209,9 +208,17 @@ export function branchHourStack(
     .filter((segment): segment is HourStackSegment & { headway: number } => segment.headway != null);
 }
 
-/** A stack's combined wait in whole minutes, like the Combined row (groupTrunkHeadway), so it reads "every 15 min". */
-export function stackHeadway(segments: readonly { headway: number }[]): number | null {
-  return combinedWait(segments.map(segment => segment.headway));
+/**
+ * A stack's bar: the direction's trips in the hour at its main stretch (stretchMeta.main.departuresByHour, the count
+ * refStopHourDirections reads), as the minutes per trip the bars are drawn from (60 / trips). CIV-3615: never the
+ * branches' frequencies added into one "every N" the card and stops don't show, and never the rows' own counts summed
+ * (they count at each row's end stop, so branches ending together count the same trips twice). Null when the stack
+ * draws no segment or the data has no count for the hour.
+ */
+export function stackHeadway(branches: readonly ShapeProperties[], segments: readonly unknown[], hour: number): number | null {
+  if (segments.length === 0) return null;
+  const trips = branches.find(branch => branch.stretchMeta?.main?.departuresByHour)?.stretchMeta?.main?.departuresByHour?.[hour] ?? 0;
+  return trips > 0 ? 60 / trips : null;
 }
 
 /** A group's branches as its stack draws them: the rows, then the limited patterns. */
@@ -266,7 +273,7 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
     // Only directions that can draw a branch stack (two or more branches): a one-branch direction's raw
     // hourly reading is never drawn, so it must not set the top (Milton 4: a 6 a.m. reading of 18 vs 30 shown).
     ...groups.filter(group => stackBranches(group).length >= 2)
-      .map(group => Object.fromEntries(hours.map(h => [h, stackHeadway(branchHourStack(stackBranches(group), h))]))),
+      .map(group => Object.fromEntries(hours.map(h => [h, stackHeadway(stackBranches(group), branchHourStack(stackBranches(group), h), h)]))),
   ], hours);
   return { defaultSparklineDirs, perDirection, directionsWithHours, defaultMerged, hasTrunkSparkline, mergedMaxGaps, defaultStackedByHour, scaleMaxFreq };
 }

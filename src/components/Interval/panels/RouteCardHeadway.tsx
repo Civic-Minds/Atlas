@@ -370,7 +370,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           ? Object.fromEntries(HOURS.map(h => [h, branchHourStack(stackBranches(selectedGroup), h, isSelectedBranch, branchColorOf)]))
           : null;
         const selectionByHour = selectionStacked
-          ? Object.fromEntries(HOURS.map(h => [h, stackHeadway(selectionStacked[h])])) as Record<number, number | null>
+          ? Object.fromEntries(HOURS.map(h => [h, stackHeadway(stackBranches(selectedGroup!), selectionStacked[h], h)])) as Record<number, number | null>
           : null;
         // A selected branch's direction can have no hourly data in the active period. Falling back to
         // the route chart keeps the chart mounted, so its layout does not shift under the pointer (#550).

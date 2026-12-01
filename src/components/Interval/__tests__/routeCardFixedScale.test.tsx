@@ -9,8 +9,10 @@ import { SPARKLINE_CARD_HEIGHT } from '../HeadwaySparkline';
 // branch every 30 and a part-day ("infrequent") branch every 30 at midday only.
 const base = { routeId: '20', routeShortName: '20', routeType: 3, day: 'Weekday', serviceClass: 'regular', stretchRole: 'main', stretchIndex: 0 };
 const west = { ...base, directionId: 1, headsign: 'Five Points', tier: '15', headway: 15, headwayByHour: { 7: 15, 8: 15, 12: 15, 13: 15 }, headwayByPeriod: { amPeak: 15, midday: 15 } } as unknown as ShapeProperties;
-const main = { ...base, directionId: 0, headsign: 'Snapfinger', tier: '30', headway: 30, headwayByHour: { 7: 30, 8: 30, 12: 30, 13: 30 }, headwayByPeriod: { amPeak: 30, midday: 30 } } as unknown as ShapeProperties;
-const partDay = { ...base, directionId: 0, headsign: 'S DeKalb', tier: 'infrequent', headway: 30, headwayByHour: { 12: 30, 13: 30 }, headwayByPeriod: { midday: 30 } } as unknown as ShapeProperties;
+// CIV-3615: a selected branch's bars read the direction's trips at its main stretch: 2 an hour at 7 a.m., 4 at noon.
+const dir0Stretch = { main: { stops: 20, refStop: 'kensington', trips: 0, departuresByHour: { 7: 2, 8: 2, 12: 4, 13: 4 } }, tails: [] };
+const main = { ...base, stretchMeta: dir0Stretch, directionId: 0, headsign: 'Snapfinger', tier: '30', headway: 30, headwayByHour: { 7: 30, 8: 30, 12: 30, 13: 30 }, headwayByPeriod: { amPeak: 30, midday: 30 } } as unknown as ShapeProperties;
+const partDay = { ...base, stretchMeta: dir0Stretch, directionId: 0, headsign: 'S DeKalb', tier: 'infrequent', headway: 30, headwayByHour: { 12: 30, 13: 30 }, headwayByPeriod: { midday: 30 } } as unknown as ShapeProperties;
 
 const renderCard = (hoveredBranch: HoveredBranch | null) => render(
   <RouteCardHeadway
@@ -51,8 +53,8 @@ describe('route card hour chart: one fixed scale, a selected branch shows its sh
     // The axis top is the route's busiest hour (every 15, the other direction), not the shown
     // series' own: with nothing selected the every-30 bars are half height, not full.
     expect(before[i7].height).toBe(SPARKLINE_CARD_HEIGHT / 2);
-    // Selecting the part-day branch keeps that axis: at noon both branches run, every 15 together,
-    // drawn at full height; at 7 a.m. only the main branch runs (every 30), still half height.
+    // Selecting the part-day branch keeps that axis: at noon both branches run, 4 trips an hour at the main stretch,
+    // drawn at full height; at 7 a.m. only the main branch runs (2 an hour), still half height.
     expect(after[i12].height).toBe(SPARKLINE_CARD_HEIGHT);
     expect(after[i7].height).toBe(SPARKLINE_CARD_HEIGHT / 2);
     // The part-day branch is a segment: the selected one in full colour, the other faded.
