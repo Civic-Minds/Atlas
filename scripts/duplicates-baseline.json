@@ -1,4 +1,16 @@
 {
-  "note": "Copied code that exists today (2026-11-17). May only shrink: see scripts/audit/check-duplicates.mjs.",
-  "pairs": {}
+  "note": "Copied code that exists today (2026-11-17), plus same-body functions and Live gap-rule copies (2026-11-30, CIV-3616). May only shrink: see scripts/audit/check-duplicates.mjs.",
+  "pairs": {},
+  "functions": {
+    "pipeline/backfill-cdta-history.ts#writeSnapshot = pipeline/backfill-gcrta-history.ts#writeSnapshot": 2,
+    "pipeline/backfill-mbta-history.ts#snapshotRoutes = pipeline/backfill-norta-history.ts#snapshotRoutes": 2,
+    "pipeline/serviceDates.ts#addDaysYmd = pipeline/transit-calendar.ts#addDaysYmd": 2,
+    "shared/agencyIndex.ts#resolveAgencyIndexSeo = shared/agencyPages.ts#resolveAgencySeo = shared/areaPages.ts#resolveAreaSeo = shared/regionPages.ts#resolveRegionSeo": 4,
+    "src/apps/live/components/BranchStrip.tsx#fits = src/apps/live/components/routeStripModel.ts#fits": 2
+  },
+  "gapRule": {
+    "shared/bunching.ts": 2,
+    "shared/liveCore.ts": 2,
+    "src/components/charts/GapsChart.tsx": 2
+  }
 }

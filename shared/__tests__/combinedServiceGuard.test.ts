@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { expectOnlyShrinks } from '../../scripts/__tests__/onlyShrinks';
 
 // CIV-1092: every rule that combines several trips, branches or routes into one figure lives in
 // shared/combinedService.ts. This fails if one is written again anywhere else: a sum of frequencies (1 / wait),
@@ -62,5 +63,27 @@ describe('combined service guard (CIV-1092)', () => {
     for (const name of ['combinedWait', 'pooledReading', 'averageRiderWait', 'collapseBunched', 'pooledListIsEven']) {
       expect(text).toMatch(new RegExp(`export (function|const) ${name}\\b`));
     }
+  });
+
+  // CIV-3616 (refactor Phase 0, CIV-3534 §3): a sum of departures or trips written out by hand (a summing reduce or a +=
+  // on a line about departures, trips or hourly counts) combines branches with no named rule. Today's sites (the MCP's
+  // branchesOf, pipeline/vehiclePatterns.ts and others) are a baseline per file that can only shrink; a new file or a
+  // further sum fails. Comments don't count.
+  const SUM = /\.reduce\(\s*\(\s*\w+\s*,\s*[^)]*\)\s*=>\s*\w+!?\s*\+|\+=/;
+  const ABOUT_DEPARTURES = /departure|\btrips?\b|tripCount|ByHour|perHour/i;
+  it('catches a hand-written departure sum', () => {
+    for (const line of ['const total = branches.reduce((s, q) => s + q.departures, 0);', 'trips += row.departuresInDay;', 'const n = Object.values(row.departuresByHour).reduce((a, b) => a + b, 0);']) {
+      expect(SUM.test(line) && ABOUT_DEPARTURES.test(line), line).toBe(true);
+    }
+  });
+
+  it(`hand-written departure sums outside ${MODULE} only shrink`, () => {
+    const found: Record<string, number> = {};
+    for (const f of files) {
+      if (f.rel === MODULE) continue;
+      const n = f.text.split('\n').filter(line => !/^\s*(\/\/|\*|\/\*)/.test(line) && SUM.test(line) && ABOUT_DEPARTURES.test(line)).length;
+      if (n) found[f.rel] = n;
+    }
+    expectOnlyShrinks('departureSums', found, { about: 'CIV-3616: lines outside shared/combinedService.ts that add up departures, trips or hourly counts by hand (a summing reduce or +=), per file. Moving a site onto a named combinedService function lowers its count; a new site fails.' });
   });
 });

@@ -3,7 +3,10 @@ import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { passesRouteFilter, type ShapeProperties, type TimePeriod } from '../useIntervalStats';
 import { buildRouteTileFilter } from '../../../shared/routeTileFilter';
 import { routeFilterTileProps } from '../../../shared/routeHeadwayFilter';
-import { tileRouteKeyExpr } from '../../../shared/tileFilterExprs';
+import { buildTileHeadwayFilterClause, tileRouteKeyExpr } from '../../../shared/tileFilterExprs';
+import { buildEffectiveHeadwayColorExpression } from '../../components/Interval/map/routeStyle';
+import { getHeadwayTiers } from '../../utils/colors';
+import { expectOnlyShrinks } from '../../../scripts/__tests__/onlyShrinks';
 import fixture from './fixtures/route-filter-parity.json';
 
 // CIV-1011 #8: the map's route filter (tile expression) and the in-memory predicate that feeds the
@@ -82,4 +85,47 @@ describe('map filter and in-memory filter agree (CIV-1011 #8)', () => {
       ['case', ['==', tileRouteKeyExpr(), 'ttc::51'], ['==', ['get', 'directionId'], 1], ['==', ['get', 'directionId'], 0]],
     ]);
   });
+});
+
+// CIV-3616 (refactor Phase 0, CIV-3534 §3): the map's colour must agree with its frequency filter: a route drawn in a
+// tier's colour passes the filter set to that tier, and fails the filter one tier tighter. The filter also applies the
+// all-day midday cap (#899) and the edge-wait mask (CIV-238); the colour expression (routeStyle.ts) reads neither today,
+// so routes they catch are coloured better than the filter grades them. Counted per period and tier as a baseline that
+// can only shrink: a new kind of disagreement fails, and closing the cap/mask gap lowers the counts.
+// Shapes the fixture lacks: a route whose midday is far worse than its all-day reading, and one whose first or last
+// waits break every grade in each period (ewf_ bits set; the release fixture predates the mask).
+const EWF_ALL = (2 ** getHeadwayTiers('default').length) - 1;
+const COLOUR_CASES = [
+  ...features,
+  { ...base, routeId: 'edge-cap', routeMiddayCap: 120, worstDirectionMiddayCap: 120 },
+  { ...base, routeId: 'edge-ewf', tileExtra: Object.fromEntries(PERIODS.map(p => [`ewf_${p}`, EWF_ALL])) },
+] as unknown as ShapeProperties[];
+
+describe('map colour and map filter agree (CIV-3616)', () => {
+  it('disagreements per period and tier only shrink', () => {
+    const tiers = getHeadwayTiers('default').filter(t => t.max !== Infinity);
+    const found: Record<string, number> = {};
+    let checked = 0;
+    for (const period of PERIODS) {
+      const colourExpr = buildEffectiveHeadwayColorExpression(period, 'default');
+      const colourIs = tiers.map(t => featureFilter(['==', colourExpr, t.color] as never, {} as never));
+      const passes = tiers.map(t => featureFilter(buildTileHeadwayFilterClause(period, t.max) as never, {} as never));
+      for (const p of COLOUR_CASES) {
+        const props = { properties: { ...routeFilterTileProps(p), ...(p as unknown as { tileExtra?: object }).tileExtra } } as never;
+        const at = colourIs.findIndex(c => c.filter({ zoom: 10 } as never, props));
+        const colourTier = at < 0 ? tiers.length : at;
+        tiers.forEach((t, k) => {
+          const byColour = colourTier <= k;
+          const byFilter = passes[k].filter({ zoom: 10 } as never, props);
+          checked++;
+          if (byColour !== byFilter) {
+            const key = `${period} every ${t.max}: ${byColour ? 'coloured within, filter drops' : 'filter keeps, coloured outside'}`;
+            found[key] = (found[key] ?? 0) + 1;
+          }
+        });
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
+    expectOnlyShrinks('mapColourFilterParity', found, { about: 'CIV-3616: fixture route features (route-filter-parity.json, plus a midday-cap case and an edge-wait-mask case) whose map colour and map frequency filter disagree, per period and tier. The filter applies the all-day midday cap (tileFilterExprs.ts, #899) and the edge-wait mask (CIV-238); the colour expression (routeStyle.ts) reads neither. Matching them changes what the map shows, so it needs its own item.' });
+  }, 30_000);
 });
