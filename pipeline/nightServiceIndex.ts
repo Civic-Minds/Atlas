@@ -12,8 +12,12 @@
  */
 
 import type { RouteIndexProperties } from '../shared/routeIndexProperties.js';
-import { rowPassesNightGrade } from '../shared/nightService.js';
+import { NIGHT_GRADES, rowPassesNightGrade } from '../shared/nightService.js';
+
 import { STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../shared/rules/periods.js';
+
+/** CIV-1329: the Night Service page's loosest grade (90), the last of NIGHT_GRADES. */
+const PAGE_LOOSEST_GRADE = NIGHT_GRADES[NIGHT_GRADES.length - 1];
 
 type RouteFeatureProperties = RouteIndexProperties;
 
@@ -52,7 +56,7 @@ const clockWord = (min: number): string => {
 };
 
 export const NIGHT_SERVICE_CRITERIA =
-  `At least one departure every 30, 60 or 90 minutes, ${clockWord(STRETCH_NIGHT_START_MIN)}-${clockWord(STRETCH_NIGHT_END_MIN)} local time, with no gap at the start or end of the core overnight window.`;
+  `At least one departure every ${NIGHT_GRADES.slice(0, -1).join(', ')} or ${PAGE_LOOSEST_GRADE} minutes, ${clockWord(STRETCH_NIGHT_START_MIN)}-${clockWord(STRETCH_NIGHT_END_MIN)} local time, with no gap at the start or end of the core overnight window.`;
 
 /**
  * Pure: pull the qualifying routes out of one agency's already-processed feature
@@ -67,7 +71,7 @@ export function extractNightServiceRoutes(
 ): NightServiceRouteEntry[] {
   return features
     // CIV-1329: the Night Service page lists every grade up to 90 (the Overnight view stops at 60).
-    .filter(f => rowPassesNightGrade(f.properties, 90))
+    .filter(f => rowPassesNightGrade(f.properties, PAGE_LOOSEST_GRADE))
     .map(f => ({
       agencySlug,
       agencyName,
@@ -80,7 +84,7 @@ export function extractNightServiceRoutes(
       day: f.properties.day ?? null,
       nightService30: f.properties.nightService30 === true,
       nightService60: f.properties.nightService60 === true || f.properties.nightService === true,
-      nightService90: rowPassesNightGrade(f.properties, 90),
+      nightService90: rowPassesNightGrade(f.properties, PAGE_LOOSEST_GRADE),
     }));
 }
 

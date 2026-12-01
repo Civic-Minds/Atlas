@@ -12,6 +12,7 @@
  * I/O and no feature access. The scripts/handcheck/stretch-departures.py oracle (`--at mid`)
  * computes the same stretches from the feed zip.
  */
+import { NIGHT_GRADES } from '../shared/nightService.js';
 import { PERIOD_KEYS, PERIOD_MINUTES, SPARKLINE_HOURS, asNextNight, MINUTES_PER_DAY, type PeriodKey } from '../shared/config.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY, periodFilterValue } from '../shared/periodEligibility.js';
 import { edgeWaitFailMask } from './edgeWaits.js';
@@ -1802,7 +1803,7 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
   const v30 = directionNightVerdict(d, 30);
   const v60 = directionNightVerdict(d, 60);
   // CIV-1329: the 90 grade, for the Night Service page only (Ryan, 2026-11-04).
-  const v90 = directionNightVerdict(d, 90);
+  const v90 = directionNightVerdict(d, NIGHT_GRADES[NIGHT_GRADES.length - 1]);
   // Step 6 shadow values. Tails count when they run steadily through some daytime period.
   // Tails that run steadily through midday are all-day branches; a peak-only tail (CTA 9's Beverly
   // tail, a 313-minute midday hole) is limited and takes no part in the all-day value or Frequent.

@@ -66,6 +66,7 @@ import { periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnly
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
 import { periodFilterValue } from '../shared/periodEligibility.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv, patternPools, pieceReadingFromEnv, pieceReadingOverlay, readFeaturePieces } from './pieces.js';
+import { NIGHT_GRADES, type NightServiceFrequency } from '../shared/nightService.js';
 import { runNow } from '../shared/runClock.js';
 import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
 
@@ -514,13 +515,14 @@ export { selectPeriodCoverageHeadway } from './routeGrading.js';
  * later from the route's own every-direction verdict.
  */
 export function combineRowNightDirections(rows: ReadonlyArray<{ routeDay: string; dirId: number | string; props: Record<string, unknown> }>): void {
-  const grades = ['30', '60', '90'] as const;
-  const byRouteDay = new Map<string, Map<number | string, Record<'30' | '60' | '90', boolean>>>();
+  type Grade = `${NightServiceFrequency}`;
+  const grades = NIGHT_GRADES.map(String) as Grade[];
+  const byRouteDay = new Map<string, Map<number | string, Record<Grade, boolean>>>();
   for (const { routeDay, dirId, props } of rows) {
     let dirs = byRouteDay.get(routeDay);
     if (!dirs) { dirs = new Map(); byRouteDay.set(routeDay, dirs); }
-    const prev = dirs.get(dirId) ?? { '30': false, '60': false, '90': false };
-    dirs.set(dirId, Object.fromEntries(grades.map(g => [g, prev[g] || props[`nightService${g}`] === true])) as Record<'30' | '60' | '90', boolean>);
+    const prev = dirs.get(dirId) ?? (Object.fromEntries(grades.map(g => [g, false])) as Record<Grade, boolean>);
+    dirs.set(dirId, Object.fromEntries(grades.map(g => [g, prev[g] || props[`nightService${g}`] === true])) as Record<Grade, boolean>);
   }
   for (const { routeDay, props } of rows) {
     const dirs = [...byRouteDay.get(routeDay)!.values()];
@@ -2817,7 +2819,7 @@ export async function processGtfsBuffer(
       nightEndpointStopIds,
       metricStopMap,
       stopDepsByGroupNight.get(gKey),
-      90,
+      NIGHT_GRADES[NIGHT_GRADES.length - 1],
       handoverAt,
       nextAt,
     );
