@@ -37,7 +37,7 @@ import { showBasemapTheme } from '../../lib/basemap';
 import { MAP_CONTROLS_SLOT, MAP_NOTICE_SLOT, MAP_NOTICE_SLOT_RAISED, Z_PANEL, MAP_BADGE } from '../../styles';
 import { useColorVision } from '../../context/ColorVisionContext';
 import { useColorMode } from '../../hooks/useColorMode';
-import { routeFilterHeadway } from '../../../shared/routeHeadwayFilter';
+import { routeFilterColourHeadway } from '../../../shared/routeHeadwayFilter';
 import { resolveOnDemandLinkTarget } from '../../utils/onDemandSelection';
 import { isOnDemandStopFocused, isOnDemandZoneFocused, ON_DEMAND_FOCUSED_PROP, type OnDemandFocusTarget } from './map/onDemandFocus';
 import { TRANSFER_POINT_SERVICE_TYPE, transferPointStop } from './map/transferPointStop';
@@ -763,7 +763,7 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
         const properties = feature.properties as Record<string, any> | null;
         if (!properties?.routeId || !properties.routeShortName) return [];
         if (feature.geometry.type !== 'LineString' && feature.geometry.type !== 'MultiLineString') return [];
-        const periodHeadway = routeFilterHeadway(properties, period);
+        const periodHeadway = routeFilterColourHeadway(properties, period);
         return [{
           ...feature,
           properties: {
