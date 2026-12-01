@@ -34,16 +34,22 @@ async function table<T>(zip: JSZip, file: string): Promise<T[]> {
 
 export interface FeedFlags { feed: string; trips: number; counts: Record<string, number>; flags: TripFlag[]; error?: string }
 
+/** The tables the trip flags read, from a GTFS zip's bytes (also used by the feed problem watch, CIV-3569). */
+export async function flagInputFromZip(buf: Buffer) {
+  const zip = await JSZip.loadAsync(buf);
+  const [trips, stopTimes, stops, routes, frequencies] = await Promise.all([
+    table<GtfsTrip>(zip, 'trips.txt'), table<GtfsStopTime>(zip, 'stop_times.txt'), table<GtfsStop>(zip, 'stops.txt'), table<GtfsRoute>(zip, 'routes.txt'),
+    table<GtfsFrequency>(zip, 'frequencies.txt'),
+  ]);
+  return { trips, stopTimes, stops, routes, frequencies };
+}
+
 /** The flags for one GTFS zip. */
 export async function flagsForZip(path: string): Promise<FeedFlags> {
   // A zip in a folder named for the agency (../_feeds/<slug>/<date>.zip) is named by that folder.
   const feed = `${basename(resolve(path, '..'))}/${basename(path)}`;
   try {
-    const zip = await JSZip.loadAsync(readFileSync(path));
-    const [trips, stopTimes, stops, routes, frequencies] = await Promise.all([
-      table<GtfsTrip>(zip, 'trips.txt'), table<GtfsStopTime>(zip, 'stop_times.txt'), table<GtfsStop>(zip, 'stops.txt'), table<GtfsRoute>(zip, 'routes.txt'),
-      table<GtfsFrequency>(zip, 'frequencies.txt'),
-    ]);
+    const { trips, stopTimes, stops, routes, frequencies } = await flagInputFromZip(readFileSync(path));
     const flags = flagSuspiciousTrips({ trips, stopTimes, stops, routes, frequencies });
     const counts: Record<string, number> = {};
     for (const f of flags) { const key = `${TRIP_FLAG_CODES[f.rule]} ${f.rule}`; counts[key] = (counts[key] ?? 0) + 1; }

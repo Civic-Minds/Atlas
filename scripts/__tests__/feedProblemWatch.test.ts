@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
-import { commentBody, earlyTrips, lastPosted, notices, type Problem, type Result } from '../feed-problem-watch';
+import { commentBody, earlyTrips, lastPosted, notices, tripProblems, type Problem, type Result } from '../feed-problem-watch';
 
 // CIV-3267: post the first week a reported problem reads fixed, and once if it breaks again; never repeat.
 const problems: Problem[] = [
@@ -32,7 +32,7 @@ describe('feed problem watch (CIV-3267)', () => {
     for (const p of list.problems) {
       expect(ids.has(p.id)).toBe(false); ids.add(p.id);
       expect(p.linear.length).toBeGreaterThan(0);
-      expect(['feed-end-date', 'url-zip', 'rt-direction', 'early-trips']).toContain(p.check.type);
+      expect(['feed-end-date', 'url-zip', 'rt-direction', 'early-trips', 'trip-flags']).toContain(p.check.type);
       const slug = (p.check as { slug?: string }).slug;
       if (slug) expect(() => readFileSync(resolve(__dirname, `../../config/agencies/${slug}.json`))).not.toThrow();
     }
@@ -46,5 +46,22 @@ describe('feed problem watch (CIV-3267)', () => {
     expect(await earlyTrips(buf, '5', '05:00:00')).toEqual(['early 02:42:00']);
     expect(await earlyTrips(buf, '1', '05:00:00')).toEqual(['other 4:30:00']);
     expect(await earlyTrips(buf, '5', '02:00:00')).toEqual([]);
+  });
+  it('reads the CIV-3532 trip errors by route: backwards times, a doubled stop_sequence, a stop at 0,0, a too-fast leg (CIV-3569)', () => {
+    const trips = [{ route_id: 'r1', service_id: 'wk', trip_id: 'flip' }, { route_id: 'r2', service_id: 'wk', trip_id: 'ok' }, { route_id: 'r3', service_id: 'wk', trip_id: 'fast' }];
+    const stops = [{ stop_id: 'a', stop_name: 'A', stop_lat: '39.3933', stop_lon: '-82.1204' }, { stop_id: 'b', stop_name: 'B', stop_lat: '39.3572', stop_lon: '-82.1037' }, { stop_id: 'z', stop_name: 'buffer (not a stop)', stop_lat: '0', stop_lon: '0' }];
+    const st = (trip_id: string, t: string, stop_id: string, seq: number) => ({ trip_id, arrival_time: t, departure_time: t, stop_id, stop_sequence: String(seq) });
+    const gtfs = {
+      trips, stops, routes: [],
+      stopTimes: [st('flip', '23:12:00', 'a', 1), st('flip', '11:15:00', 'b', 2), st('ok', '07:33:00', 'a', 1), st('ok', '07:34:00', 'b', 2), st('ok', '07:40:00', 'b', 2), st('ok', '07:50:00', 'z', 3), st('fast', '07:33:00', 'a', 1), st('fast', '07:34:00', 'b', 2)],
+    } as unknown as Parameters<typeof tripProblems>[0];
+    expect(tripProblems(gtfs, 'times-backwards', ['r1'])).toHaveLength(1);
+    expect(tripProblems(gtfs, 'times-backwards', ['r3'])).toEqual([]);
+    expect(tripProblems(gtfs, 'duplicate-sequence')).toEqual(['trip ok lists stop_sequence 2 twice']);
+    expect(tripProblems(gtfs, 'stop-at-zero', ['r2'])).toEqual(['stop z at 0,0 is on trip ok']);
+    expect(tripProblems(gtfs, 'stop-at-zero', ['r1'])).toEqual([]);
+    // 4.3 km in one minute sits under the review flag's 130 km/h once a rounding minute is allowed; the watch's plain cap catches it.
+    expect(tripProblems(gtfs, 'speed-too-fast', ['r3'])).toEqual([]);
+    expect(tripProblems(gtfs, 'speed-too-fast', ['r3'], 110)).toHaveLength(1);
   });
 });
