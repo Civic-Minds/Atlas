@@ -63,7 +63,7 @@ import { configCenter, feedNameMismatch, homeCheck, stopsJsonPoints, wrongPlace,
 import { placePoints as agencyPlacePoints } from '../shared/agencyPlace.js';
 import { DAY_TYPES } from '../shared/rules/days.js';
 
-export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
+export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'span-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
 export type GateFlagName = typeof GATE_FLAGS[number];
 export type GateLevel = 'red' | 'yellow';
 
@@ -87,6 +87,11 @@ export const HEADWAY_SHIFT_MIN_ROUTES = 5;
 export const HEADWAY_SHIFT_MIN_SHIFTED = 3;
 /** A single route is flagged when its weekday tier moves at least this many steps (#707). */
 export const ROUTE_SHIFT_TIER_STEPS = 2;
+/**
+ * span-shift (CIV-3657): a weekday route/direction is listed when its first or last trip start moves by at least this
+ * many minutes against live. Yellow and report-only: a starting number for review, not a frequency rule.
+ */
+export const SPAN_SHIFT_MINUTES = 60;
 
 /** A gate tier as riders see it: a numeric tier's public grade (5 and 8 read 10), 'infrequent' as is. */
 const publicTier = (tier: string | undefined): string | undefined => {
@@ -163,6 +168,11 @@ export interface ArtifactSummary {
    * lose its headway while the other keeps it (kalamazoo 1, #710).
    */
   weekdayDirectionHeadway: Record<string, boolean>;
+  /**
+   * CIV-3657: each weekday route/direction's ('routeId|directionId') first and last trip start, in minutes after the
+   * service day's midnight (the route lines' tripStartFirst / tripStartLast). Optional: older summaries skip span-shift.
+   */
+  weekdaySpans?: Record<string, [number, number]>;
   /**
    * Route line features per day type (GATE_DAYS). Optional: summaries built
    * without it skip the day-lost / day-shrunk checks instead of reading as 0.
@@ -244,6 +254,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   const directionHeadway: Record<string, boolean> = {};
   const dayFeatures: Record<string, number> = Object.fromEntries(GATE_DAYS.map(day => [day, 0]));
   const filterHeadways: Record<string, number> = {};
+  const spans: Record<string, [number, number]> = {};
   let lonSum = 0;
   let latSum = 0;
   let points = 0;
@@ -266,6 +277,11 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     if (p.day === 'Weekday') {
       const key = `${routeId}|${p.directionId == null ? '' : String(p.directionId)}`;
       directionHeadway[key] = (directionHeadway[key] ?? false) || hasHeadway;
+      const first = p.tripStartFirst, last = p.tripStartLast;
+      if (typeof first === 'number' && typeof last === 'number' && Number.isFinite(first) && Number.isFinite(last)) {
+        const span = spans[key];
+        spans[key] = span ? [Math.min(span[0], first), Math.max(span[1], last)] : [first, last];
+      }
     }
     if (typeof p.day === 'string' && p.day in dayFeatures) {
       for (const period of GATE_PERIODS) {
@@ -290,6 +306,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     weekdayHeadways: Object.fromEntries(Object.entries(headways).map(([id, values]) => [id, median(values)])),
     weekdayTiers: tiers,
     weekdayDirectionHeadway: directionHeadway,
+    weekdaySpans: spans,
     filterHeadways,
     dayFeatures,
     centroid: points ? [lonSum / points, latSum / points] : null,
@@ -619,6 +636,13 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
         `${routes.length} route${routes.length === 1 ? '' : 's'} with a weekday tier change of ${ROUTE_SHIFT_TIER_STEPS}+ steps or a halved/doubled headway (${routes.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${routes.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
     }
 
+    // CIV-3657: a route's weekday first or last trip moving by an hour or more. Report only (yellow), every agency.
+    const spanMoved = spanShifts(live, next);
+    if (spanMoved.length) {
+      flags.push(flag(slug, 'span-shift', 'yellow',
+        `${spanMoved.length} weekday route/direction${spanMoved.length === 1 ? '' : 's'} whose first or last trip moved ${SPAN_SHIFT_MINUTES}+ min (${spanMoved.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${spanMoved.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+    }
+
     // Routes live ran only on weekends that now run on weekdays are never in
     // the comparison above, which starts from live's weekday rows (#714).
     if (gained.length) {
@@ -704,6 +728,30 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
       `calendar runs to ${calendarEnd}, more than ${PLACEHOLDER_EXPIRY_YEARS} years out; likely a placeholder, recorded expiry is capped`));
   }
   return flags;
+}
+
+/** "H:MM" from minutes after the service day's midnight; past 24:00 stays past (25:10), as GTFS writes it. */
+const spanClock = (minutes: number): string => `${Math.floor(minutes / 60)}:${String(Math.round(minutes % 60)).padStart(2, '0')}`;
+
+/**
+ * CIV-3657: weekday route/directions in both live and the new output whose first or last trip start moved by
+ * SPAN_SHIFT_MINUTES or more, each as 'routeId dir N first 6:10 -> 7:40'. Route/directions only one side has are left
+ * to the drop and headway-lost checks.
+ */
+export function spanShifts(live: ArtifactSummary, next: ArtifactSummary): string[] {
+  if (!live.weekdaySpans || !next.weekdaySpans) return [];
+  const out: string[] = [];
+  for (const [key, [liveFirst, liveLast]] of Object.entries(live.weekdaySpans).sort(([a], [b]) => a.localeCompare(b))) {
+    const now = next.weekdaySpans[key];
+    if (!now) continue;
+    const parts: string[] = [];
+    if (Math.abs(now[0] - liveFirst) >= SPAN_SHIFT_MINUTES) parts.push(`first ${spanClock(liveFirst)} -> ${spanClock(now[0])}`);
+    if (Math.abs(now[1] - liveLast) >= SPAN_SHIFT_MINUTES) parts.push(`last ${spanClock(liveLast)} -> ${spanClock(now[1])}`);
+    if (!parts.length) continue;
+    const [routeId, dir] = [key.slice(0, key.lastIndexOf('|')), key.slice(key.lastIndexOf('|') + 1)];
+    out.push(`${routeId}${dir === '' ? '' : ` dir ${dir}`} ${parts.join(', ')}`);
+  }
+  return out;
 }
 
 /** Agencies whose registry location is near a point, as duplicate-check peers that are not in the run. */
