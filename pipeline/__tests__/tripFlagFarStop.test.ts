@@ -26,4 +26,8 @@ describe('stop far from its agency\'s area (CIV-3532)', () => {
     expect(flagFarStops(feed([{ stop_id: 'park', stop_name: 'Park and ride', stop_lat: '26.10', stop_lon: '-97.50' }]))).toEqual([]);
     expect(flagFarStops(feed([]))).toEqual([]);
   });
+
+  it('leaves real long-distance service alone: an intercity stop about 250 km out (RABA to Sacramento, 234 km)', () => {
+    expect(flagFarStops(feed([{ stop_id: 'far-town', stop_name: 'Intercity terminal', stop_lat: '28.15', stop_lon: '-97.50' }]))).toEqual([]);
+  });
 });
