@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
-import { commentBody, earlyTrips, lastPosted, notices, tripProblems, type Problem, type Result } from '../feeds/feed-problem-watch';
+import { commentBody, earlyTrips, lastPosted, notices, runCheck, stopOffByKm, tripProblems, type Problem, type Result } from '../feeds/feed-problem-watch';
 
 // CIV-3267: post the first week a reported problem reads fixed, and once if it breaks again; never repeat.
 const problems: Problem[] = [
@@ -32,7 +32,7 @@ describe('feed problem watch (CIV-3267)', () => {
     for (const p of list.problems) {
       expect(ids.has(p.id)).toBe(false); ids.add(p.id);
       expect(p.linear.length).toBeGreaterThan(0);
-      expect(['feed-end-date', 'url-zip', 'rt-direction', 'early-trips', 'trip-flags']).toContain(p.check.type);
+      expect(['feed-end-date', 'url-zip', 'rt-direction', 'early-trips', 'trip-flags', 'stop-location', 'manual']).toContain(p.check.type);
       const slug = (p.check as { slug?: string }).slug;
       if (slug) expect(() => readFileSync(resolve(__dirname, `../../config/agencies/${slug}.json`))).not.toThrow();
     }
@@ -63,5 +63,18 @@ describe('feed problem watch (CIV-3267)', () => {
     // 4.3 km in one minute sits under the review flag's 130 km/h once a rounding minute is allowed; the watch's plain cap catches it.
     expect(tripProblems(gtfs, 'speed-too-fast', ['r3'])).toEqual([]);
     expect(tripProblems(gtfs, 'speed-too-fast', ['r3'], 110)).toHaveLength(1);
+  });
+  it('a manual entry is listed every run and never posts (CIV-3715)', async () => {
+    const p: Problem = { id: 'm', title: 'M', linear: ['CIV-3715'], check: { type: 'manual', note: 'check the printed timetable' } };
+    const r = await runCheck(p, '20261201');
+    expect(r).toEqual({ id: 'm', status: 'manual', detail: 'check the printed timetable' });
+    expect(notices([r], lastPosted(['<!-- feed-watch:m:fixed -->']))).toEqual([]);
+  });
+  it('measures how far a stop sits from where it should (CIV-3715: Brownsville TL-822, longitude sign flipped)', () => {
+    const near: [number, number] = [25.912015, -97.492988];
+    const flipped = [{ stop_id: 'TL-822', stop_lat: '25.9120150000', stop_lon: '97.4929880000' }];
+    expect(stopOffByKm(flipped, 'TL-822', near)!).toBeGreaterThan(10_000);
+    expect(stopOffByKm([{ stop_id: 'TL-822', stop_lat: '25.9120150000', stop_lon: '-97.4929880000' }], 'TL-822', near)).toBeLessThan(0.01);
+    expect(stopOffByKm(flipped, 'TL-999', near)).toBeNull();
   });
 });

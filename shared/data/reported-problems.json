@@ -1,5 +1,5 @@
 {
-  "_about": "CIV-3267: agency feed problems Atlas has reported (or drafted an email about), each with a machine check. scripts/feeds/feed-problem-watch.ts runs them weekly and comments on the tracking issue the first week one reads fixed, and once if it breaks again. When Instinct emails an agency about a data problem or a missing or expired feed, add an entry here.",
+  "_about": "CIV-3267: agency feed problems Atlas has reported (or drafted an email about), each with a machine check, or a manual entry (listed every run, never posted) where no machine check can test it. scripts/feeds/feed-problem-watch.ts runs them weekly and comments on the tracking issue the first week one reads fixed, and once if it breaks again. When Instinct emails an agency about a data problem or a missing or expired feed, add an entry here.",
   "trackingIssue": 1973,
   "problems": [
     { "id": "burlington-rt-direction", "title": "Burlington realtime direction_id is always 0 on routes 371, 374, 3710, 3712", "linear": ["CIV-3046", "CIV-3221"], "check": { "type": "rt-direction", "slug": "burlington", "routes": ["371", "374", "3710", "3712"] } },
@@ -28,6 +28,7 @@
     { "id": "athens-oh-line6-speed", "title": "Athens Line 6 return from Chauncey is scheduled 4.2 km in 1 minute (#2041)", "linear": ["CIV-3557", "CIV-3568"], "check": { "type": "trip-flags", "slug": "athens-oh", "rule": "speed-too-fast", "routes": ["7833"], "maxKmh": 110} },
     { "id": "brownsville-buffer-stop", "title": "Brownsville's \"buffer (not a stop)\" and \"Out of service\" stops sit at 0,0 and end trips (#2042)", "linear": ["CIV-3558", "CIV-3561"], "check": { "type": "trip-flags", "slug": "brownsville", "rule": "stop-at-zero"} },
     { "id": "brownsville-template-negative", "title": "Brownsville's template trips on Routes 5 and 7 run backwards: window times stored on the buffer stop (#2043)", "linear": ["CIV-3559", "CIV-3561"], "check": { "type": "trip-flags", "slug": "brownsville", "rule": "times-backwards", "routes": ["TL-61", "TL-63"]} },
+    { "id": "brownsville-tl822-longitude", "title": "Brownsville stop TL-822 (Ringgold & E. 7th) has longitude +97.49, which puts it in China; it should be -97.49 (#2056)", "linear": ["CIV-3660", "CIV-3561"], "check": { "type": "stop-location", "slug": "brownsville", "stopId": "TL-822", "near": [25.912015, -97.492988], "withinKm": 1 } },
     { "id": "simi-valley-expired", "title": "Simi Valley Transit feed expired", "linear": ["CIV-2109"], "check": { "type": "feed-end-date", "slug": "simi-valley" } },
     { "id": "xpress-ga-expired", "title": "Xpress (GRTA) feed expired", "linear": ["CIV-2110"], "check": { "type": "feed-end-date", "slug": "xpress-ga" } },
     { "id": "cheyenne-expired", "title": "Cheyenne Transit Program feed expired", "linear": ["CIV-2111"], "check": { "type": "feed-end-date", "slug": "cheyenne" } },

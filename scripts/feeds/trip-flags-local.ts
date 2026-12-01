@@ -32,6 +32,11 @@ async function table<T>(zip: JSZip, file: string): Promise<T[]> {
   return Papa.parse<T>((await entry.async('string')).replace(/^﻿/, ''), { header: true, skipEmptyLines: true, transformHeader: h => h.trim() }).data;
 }
 
+/** A GTFS zip's stops.txt alone (the feed problem watch's stop-location check, CIV-3715). */
+export async function stopsFromZip(buf: Buffer): Promise<GtfsStop[]> {
+  return table<GtfsStop>(await JSZip.loadAsync(buf), 'stops.txt');
+}
+
 export interface FeedFlags { feed: string; trips: number; counts: Record<string, number>; flags: TripFlag[]; error?: string }
 
 /** The tables the trip flags read, from a GTFS zip's bytes (also used by the feed problem watch, CIV-3569). */

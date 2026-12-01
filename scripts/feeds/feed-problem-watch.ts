@@ -19,7 +19,8 @@ import { isEntryPoint } from '../../pipeline/historyPublishLib.js';
 import { compareDirections, rtTrips, staticTripsFromZip } from '../live/rt-direction-check.js';
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../../shared/liveArchiveFeeds.js';
 import { flagTripBackwardsTimes, flagTripSpeed, type SpeedFlagInput } from '../../pipeline/tripFlags.js';
-import { flagInputFromZip } from './trip-flags-local.js';
+import { flagInputFromZip, stopsFromZip } from './trip-flags-local.js';
+import { metresBetween } from '../../shared/geoDistance.js';
 import { TRIP_FLAG_RULES } from '../../shared/rules/tripFlags.js';
 
 export type Check =
@@ -34,12 +35,22 @@ export type Check =
    * so a person confirms against the feed before anything closes. maxKmh: for speed-too-fast, a plain cap with no
    * allowance for minute rounding (the reported leg can sit under the review flag's rounded threshold).
    */
-  | { type: 'trip-flags'; slug: string; rule: TripProblem; routes?: string[]; maxKmh?: number };
+  | { type: 'trip-flags'; slug: string; rule: TripProblem; routes?: string[]; maxKmh?: number }
+  /**
+   * CIV-3715: a stop drawn in the wrong place (a flipped sign on its longitude). Fixed when the stop sits within withinKm
+   * of where it really is (near, [lat, lon]); a stop_id the agency drops reads as an error, not fixed.
+   */
+  | { type: 'stop-location'; slug: string; stopId: string; near: [number, number]; withinKm: number }
+  /**
+   * CIV-3715 (outreach.md): a reported problem no machine check can test. Listed every run as "manual" so it stays on the
+   * watch list; it never posts. `note` says what a person looks at.
+   */
+  | { type: 'manual'; slug?: string; note: string };
 /** Backwards times and impossible speeds as the CIV-3299 trip flags see them; a stop_sequence used twice in one trip; a stop at 0,0 a trip uses. */
 export type TripProblem = 'times-backwards' | 'speed-too-fast' | 'duplicate-sequence' | 'stop-at-zero';
 export interface Problem { id: string; title: string; linear: string[]; check: Check }
 export type Status = 'fixed' | 'broken';
-export interface Result { id: string; status: Status | 'error'; detail: string }
+export interface Result { id: string; status: Status | 'error' | 'manual'; detail: string }
 
 const MARKER = /<!-- feed-watch:([a-z0-9-]+):(fixed|broken) -->/g;
 const FETCH_TIMEOUT_MS = 120_000;
@@ -133,9 +144,27 @@ async function isGtfsZip(buf: Buffer): Promise<boolean> {
   try { const zip = await JSZip.loadAsync(buf); return Object.keys(zip.files).some(f => f.endsWith('trips.txt')); } catch { return false; }
 }
 
+/** CIV-3715: how far a stop sits from where it should (km), or null when the feed has no such stop. */
+export function stopOffByKm(stops: ReadonlyArray<{ stop_id: string; stop_lat: string | number; stop_lon: string | number }>, stopId: string, near: readonly [number, number]): number | null {
+  const s = stops.find(x => String(x.stop_id) === stopId);
+  if (!s) return null;
+  return metresBetween({ lat: Number(s.stop_lat), lon: Number(s.stop_lon) }, { lat: near[0], lon: near[1] }) / 1000;
+}
+
 export async function runCheck(p: Problem, today: string): Promise<Result> {
   const c = p.check;
+  if (c.type === 'manual') return { id: p.id, status: 'manual', detail: c.note };
   try {
+    if (c.type === 'stop-location') {
+      const url = feedUrlOf(c.slug);
+      const d = url ? await download(url) : null;
+      if (!d?.buf) return { id: p.id, status: 'error', detail: 'feed unreachable' };
+      const km = stopOffByKm(await stopsFromZip(d.buf), c.stopId, c.near);
+      if (km == null) return { id: p.id, status: 'error', detail: `stop ${c.stopId} is no longer in the feed` };
+      return km <= c.withinKm
+        ? { id: p.id, status: 'fixed', detail: `stop ${c.stopId} is now within ${c.withinKm} km of where it should be` }
+        : { id: p.id, status: 'broken', detail: `stop ${c.stopId} is still ${Math.round(km)} km from where it should be` };
+    }
     if (c.type === 'feed-end-date') {
       const url = feedUrlOf(c.slug);
       if (!url) return { id: p.id, status: 'error', detail: 'no feedUrl in the agency config' };
