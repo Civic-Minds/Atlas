@@ -54,7 +54,7 @@ import { isRegularPieceInPeriod, piecesByTripsFromEnv, pieceMinimum, branchReadi
 import { SAME_TERMINAL_METERS } from './featureDedupe.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
 import { EARTH_RADIUS_KM } from '../shared/rules/limits.js';
-import { ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO } from '../shared/rules/frequency.js';
+import { PUBLIC_TIER_MAXES, ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO, publicTierOf } from '../shared/rules/frequency.js';
 import { DAYTIME_PERIOD_KEYS, FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN, NIGHT_MIDPOINT_MIN, STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../shared/rules/periods.js';
 import type { PeriodEdge } from '../shared/periodEdge.js';
 
@@ -894,6 +894,18 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
   return { cadence, longestGap, consistent, hourly };
 }
 
+/** CIV-3694: the longer of the wait from a period's start to its first departure and from its last departure to its end. */
+function edgeWait(times: readonly number[], start: number, end: number): number | null {
+  const t = times.filter(x => x >= start && x < end);
+  return t.length ? Math.ceil(Math.max(t[0] - start, end - t[t.length - 1])) : null;
+}
+
+/** CIV-3694: whether the period's edge waits fail the public grade `value` reads at (edgeWaits.ts, the filter's mask). */
+function edgeWaitFailsGrade(times: readonly number[], start: number, end: number, value: number): boolean {
+  const bit = PUBLIC_TIER_MAXES.indexOf(publicTierOf(value) ?? -1);
+  return bit >= 0 && (edgeWaitFailMask(times, start, end) & (1 << bit)) !== 0;
+}
+
 export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, number | null>; noRegular: PeriodKey[]; maxGap: Record<PeriodKey, number | null>; edge?: Partial<Record<PeriodKey, StretchPeriodEdge>>; departuresByHour: Record<number, number>; span?: DepartureSpan } {
   const own = stretchPeriods(s);
   // CIV-1069: the longest gap between the same departures the value reads, so a card row never pairs
@@ -910,9 +922,13 @@ export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, numb
   const edges: Partial<Record<PeriodKey, StretchPeriodEdge>> = {};
   for (const { key, start, end } of PERIOD_WINDOWS) {
     if (key === 'overnight' || own[key].uneven) continue;
-    const edge = runsThroughPeriod(s.times, start, end, own[key].sustained)
-      ? periodEdge(s.times, start, end, stretchFilterValue(own[key]))
-      : periodPartialEdge(s.times, start, end);
+    const runsThrough = runsThroughPeriod(s.times, start, end, own[key].sustained);
+    const value = stretchFilterValue(own[key]);
+    const edge = (runsThrough ? periodEdge(s.times, start, end, value) : periodPartialEdge(s.times, start, end))
+      // CIV-3694 (Strategy, 2026-12-01): the card says when service starts or stops whenever the wait before the first bus
+      // or after the last one fails the grade the row shows (CIV-238's edge-wait rule, as the filter reads it), not only
+      // when that wait is the row's value. The stretch reader leaves a true start or end of service out of the value.
+      ?? (runsThrough && value != null && edgeWaitFailsGrade(s.times, start, end, value) ? periodEdge(s.times, start, end, edgeWait(s.times, start, end)) : null);
     if (edge) edges[key] = edge;
   }
   return {
