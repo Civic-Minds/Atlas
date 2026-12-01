@@ -95,13 +95,18 @@ function fmt(cache: Map<string | undefined, Intl.DateTimeFormat>, timeZone: stri
 }
 
 /** Local calendar date (YYYY-MM-DD) at an instant (ms). */
-export function localDate(ms: number, timeZone: string): string {
+export function localDate(ms: number, timeZone: string | undefined): string {
   return fmt(dateFmts, timeZone, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 }
 
 /** Local hour (0-23) at an instant (ms). With no zone, the runtime's own clock. */
 export function localHour(ms: number, timeZone: string | undefined): number {
   return Number(fmt(hourFmts, timeZone, { hour: 'numeric', hourCycle: 'h23' }).format(ms));
+}
+
+/** Local day of the week (0 Sunday to 6 Saturday, as Date.getDay() numbers it) at an instant (ms). With no zone, the runtime's own clock. */
+export function localDow(ms: number, timeZone: string | undefined): number {
+  return new Date(`${localDate(ms, timeZone)}T12:00:00Z`).getUTCDay();
 }
 
 /** Epoch seconds when `hour`:00 local time starts on `day`: the end of the previous service date. */

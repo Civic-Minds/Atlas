@@ -3,7 +3,9 @@ import { buildCurrentRoute } from './routeCardRoute';
 import { buildDirectionGroups, routeDirectionOverrides, type RouteDirectionOverrides } from './routeCardDirectionGroups';
 import { routeKeyForShortName } from './routeKey';
 import { periodKeyForHour } from '../../shared/config';
-import { getNowDay } from '../../shared/dayTypes';
+import { dayTypeOfDow } from '../../shared/dayTypes';
+import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
+import { localDow, localHour } from '../../shared/liveAgencyConfig';
 import { buildRouteCardModel, cardGroupLines, type RouteCardModel } from './routeCardRows';
 import { rowDirectionKey, type CardRowKey } from './liveGrouping';
 import { lineCoords } from './directionLabel';
@@ -131,8 +133,17 @@ export function liveScheduledHeadway(
 }
 
 /**
- * The Live route card's Scheduled lines right now (CIV-2045) for a route by its short name: today's day type and the
- * period of the clock hour, the agency's direction overrides, the picked direction by its number and name. Null where
+ * The agency's own clock (#2055): its day type and hour in its time zone, not the viewer's, so a rider in Vancouver
+ * looking at TTC at 8:30 AM Toronto time gets the AM peak. An agency with no Live zone reads the runtime's clock.
+ */
+export function agencyNow(slug: string, d: Date = new Date()): { day: DayType; hour: number } {
+  const timeZone = LIVE_AGENCY_TIMEZONES[slug];
+  return { day: dayTypeOfDow(localDow(d.getTime(), timeZone)), hour: localHour(d.getTime(), timeZone) };
+}
+
+/**
+ * The Live route card's Scheduled lines right now (CIV-2045) for a route by its short name: the agency's day type and
+ * the period of its clock hour (#2055), its direction overrides, the picked direction by its number and name. Null where
  * the route has no card or the hour has no period. One call for main Live and Studio's Live route panel (CIV-2021).
  */
 export function liveScheduledRowsNow(
@@ -141,23 +152,27 @@ export function liveScheduledRowsNow(
   slug: string,
   routeShortName: string,
   counted: { directionId: number; label: string } | null,
+  now: Date = new Date(),
 ): LiveScheduledRow[] | null {
-  const routeKey = fc ? routeKeyForShortName(slug, fc.features, routeShortName, getNowDay()) : null;
+  const { day, hour } = agencyNow(slug, now);
+  const routeKey = fc ? routeKeyForShortName(slug, fc.features, routeShortName, day) : null;
   if (!fc || !routeKey) return null;
-  const period = periodKeyForHour(new Date().getHours());
+  const period = periodKeyForHour(hour);
   if (!period) return null;
-  return liveScheduledRows(fc, routeKey, getNowDay(), period, counted?.directionId ?? null, routeDirectionOverrides(agencies, slug, routeShortName), counted?.label ?? null);
+  return liveScheduledRows(fc, routeKey, day, period, counted?.directionId ?? null, routeDirectionOverrides(agencies, slug, routeShortName), counted?.label ?? null);
 }
 
-/** The main map's route card model for a route now (today, the clock hour's period): what Studio's Live panel draws its rows from, as the map's card does. */
+/** The main map's route card model for a route now (the agency's day and clock hour's period, #2055): what Studio's Live panel draws its rows from, as the map's card does. */
 export function liveCardModelNow(
   fc: GeoJSON.FeatureCollection | undefined,
   agencies: Parameters<typeof routeDirectionOverrides>[0],
   slug: string,
   routeShortName: string,
+  now: Date = new Date(),
 ): RouteCardModel | null {
-  const period = periodKeyForHour(new Date().getHours());
-  return period ? liveCardModelAt(fc, agencies, slug, routeShortName, getNowDay(), period) : null;
+  const { day, hour } = agencyNow(slug, now);
+  const period = periodKeyForHour(hour);
+  return period ? liveCardModelAt(fc, agencies, slug, routeShortName, day, period) : null;
 }
 
 /** The same model for a given day and period. */

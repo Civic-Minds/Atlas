@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live's "scheduled every N min" matches the agency's own time of day, wherever you are**: it read your clock, so someone in Vancouver looking at the TTC at 9:30 AM Toronto time got the morning-peak schedule
 - **A scrolled stop card's route list no longer greys out one row partway down**: the list's bottom fade scrolled up with the rows instead of staying at the card's bottom edge
 - **Atlas Studio's schedule changes no longer say "no service" for a route that still runs**: a route with no frequency grade in a period read as cut (Kingston 2 runs every 30, but its other direction has only 2 trips)
 - **A stop reads "every N min" only when its buses really come that evenly**: the evenness check rounded the numbers first, so some uneven stops passed (LA Metro 108 westbound midday read every 10 with a 21-minute gap)
