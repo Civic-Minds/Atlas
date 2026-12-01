@@ -148,6 +148,7 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
   2. What we are doing about it, in the "We…" voice ("We show this data as the agency published it.").
   3. What the reader can do.
      - Left out when the reader has nothing to do (Ryan, 2026-11-25, CIV-2222, on E11 "Late departures": "Do we need a third paragraph then", then "1").
+  - One exception: E12 "Service change" (the 509 Harbourfront) keeps Ryan's own three paragraphs, the change itself in paragraph 2 and why the comparison is missing in paragraph 3 (Ryan, 2026-11-30, CIV-3478: "1", OK word for word; DECISIONS 2026-11-30).
   - Notices themselves stay without first person.
 - No "so" joining two clauses in a notice or error (Ryan, 2026-10-26).
   - State what happened, then what it means, as two short sentences if needed.
