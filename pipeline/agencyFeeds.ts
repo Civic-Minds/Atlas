@@ -19,6 +19,7 @@ import type { SameNameRoute } from './preprocess/same-name-routes.js';
 import type { StopRename } from './transforms/stop-renames.js';
 import type { StopTimeFix } from './transforms/stop-time-fixes.js';
 import type { HeadsignRename } from './transforms/headsign-renames.js';
+import type { TripSplit } from './transforms/trip-splits.js';
 import type { RouteRename } from './transforms/route-renames.js';
 import { processGtfsBuffer, type GtfsPreprocess, type ProcessOptions, type ProcessResult } from './process-core.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
@@ -68,6 +69,8 @@ export interface AgencyFeedConfig {
   headsignRenames?: HeadsignRename[];
   /** CIV-2237: see GtfsTransformOptions.routeRenames. */
   routeRenames?: RouteRename[];
+  /** CIV-3549: see GtfsTransformOptions.tripSplits. */
+  tripSplits?: TripSplit[];
   /** CIV-1485: History only. A route with no long name keeps the feed's route_desc for the reused-number test. */
   historyNameFromDesc?: boolean;
   referenceDateFromRunDate?: boolean;
@@ -145,6 +148,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     stopTimeFixes: agency.stopTimeFixes,
     headsignRenames: agency.headsignRenames,
     routeRenames: agency.routeRenames,
+    tripSplits: agency.tripSplits,
     bookingRequiredRoutes: agency.bookingRequiredRoutes,
     secondsRoutes: agency.secondsRoutes,
     excludeTripHeadsigns: agency.excludeTripHeadsigns,
