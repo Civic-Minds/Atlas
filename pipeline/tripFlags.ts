@@ -13,7 +13,7 @@ import { MINUTES_PER_DAY } from '../shared/rules/periods';
 import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
 import type { GtfsData } from '../types/gtfs';
 
-export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow' | 'times-backwards';
+export type TripFlagRule = 'time-of-day-isolated' | 'speed-too-fast' | 'speed-too-slow' | 'times-backwards' | 'stop-far-from-area';
 
 /**
  * The validateGtfs warning code for each rule (CIV-3304). Warnings only: a flag never blocks a release and is never
@@ -24,11 +24,12 @@ export const TRIP_FLAG_CODES: Record<TripFlagRule, string> = {
   'speed-too-fast': 'W091',
   'speed-too-slow': 'W092',
   'times-backwards': 'W093',
+  'stop-far-from-area': 'W094',
 };
 
 /** Every suspicious-trip flag for a feed, in rule order. */
 export function flagSuspiciousTrips(gtfs: SpeedFlagInput): TripFlag[] {
-  return [...flagTripTimeOfDay(gtfs), ...flagTripSpeed(gtfs), ...flagTripBackwardsTimes(gtfs)];
+  return [...flagTripTimeOfDay(gtfs), ...flagTripSpeed(gtfs), ...flagTripBackwardsTimes(gtfs), ...flagFarStops(gtfs)];
 }
 
 export interface TripFlag {
@@ -220,5 +221,36 @@ export function flagTripBackwardsTimes(gtfs: TripFlagInput): TripFlag[] {
       if (last != null && (!prev || last >= prev.time)) prev = { stopId: st.stop_id, seq: st.stop_sequence, time: last, text: st.departure_time || st.arrival_time };
     }
   }
+  return flags;
+}
+
+/**
+ * CIV-3532 follow-up: a stop a trip uses that sits far outside the area the agency's own stops cover (rules in
+ * TRIP_FLAG_RULES.farStop), such as a placeholder at 0,0 or a stop with its latitude and longitude swapped or a digit
+ * lost. One flag a stop, naming the first trip that uses it.
+ */
+export function flagFarStops(gtfs: SpeedFlagInput, rules: TripFlagRules['farStop'] = TRIP_FLAG_RULES.farStop): TripFlag[] {
+  const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
+  const firstTrip = new Map<string, string>();
+  for (const st of gtfs.stopTimes) if (!firstTrip.has(st.stop_id) && tripRoute.has(st.trip_id)) firstTrip.set(st.stop_id, st.trip_id);
+  const used = gtfs.stops
+    .filter(s => firstTrip.has(s.stop_id) && String(s.stop_lat ?? '').trim() !== '' && String(s.stop_lon ?? '').trim() !== '')
+    .map(s => ({ id: s.stop_id, name: s.stop_name ?? s.stop_id, lat: Number(s.stop_lat), lon: Number(s.stop_lon) }))
+    .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  if (used.length < 3) return [];
+  const centre = { lat: median(used.map(s => s.lat)), lon: median(used.map(s => s.lon)) };
+  const km = used.map(s => metresBetween(centre, s) / 1000);
+  const sorted = [...km].sort((a, b) => a - b);
+  const reach = sorted[Math.min(sorted.length - 1, Math.floor(rules.spreadShare * (sorted.length - 1)))];
+  const limit = Math.max(rules.minKm, rules.spreadMultiple * reach);
+  const flags: TripFlag[] = [];
+  used.forEach((s, i) => {
+    if (km[i] < limit) return;
+    const tripId = firstTrip.get(s.id)!;
+    flags.push({
+      rule: 'stop-far-from-area', tripId, routeId: tripRoute.get(tripId)!,
+      evidence: `stop ${s.id} (${s.name}) at ${s.lat},${s.lon} is ${Math.round(km[i])} km from the centre of the agency's stops; ${Math.round(rules.spreadShare * 100)}% of its ${used.length} stops lie within ${reach.toFixed(1)} km (first used by trip ${tripId})`,
+    });
+  });
   return flags;
 }

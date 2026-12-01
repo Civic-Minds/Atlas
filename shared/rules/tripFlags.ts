@@ -36,6 +36,20 @@ export const TRIP_FLAG_RULES = {
     tooSlowKmh: 2,
     tooSlowMinMinutes: 60,
   },
+  /**
+   * CIV-3532 follow-up (Ryan, 2026-11-30, picked "1": a check for "stop far from its agency's area"): a stop a trip uses
+   * that sits far outside the area the agency's own stops cover, the wider version of Brownsville's stops at 0,0 (#2042).
+   * "Far" comes from the agency's stops, not a radius per agency: the distance from the centre of its stops (median
+   * latitude and longitude) within which `spreadShare` of them lie, times `spreadMultiple`, and never under `minKm`.
+   */
+  farStop: {
+    /** The share of the agency's stops whose distance from the centre sets its usual reach. */
+    spreadShare: 0.9,
+    /** A stop is far beyond this many times that reach... */
+    spreadMultiple: 4,
+    /** ...and at least this many km from the centre (a compact city's edge stops are never flagged). */
+    minKm: 50,
+  },
 } as const;
 
 export type TripFlagRules = typeof TRIP_FLAG_RULES;
