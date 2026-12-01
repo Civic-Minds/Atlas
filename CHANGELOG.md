@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says which frequency tier the map's filter keeps a route at, "≤60 min" for OC Transpo 1 late at night, not only its "every 15" wait**: a route whose last trip ends well before the period's end looked as if it passed the faster tiers the map drops it from
 - **Atlas Studio says where its hour-by-hour figures are measured: the same stop as the map**: it still told assistants they were read where trips reach the end of the line
 - **After midnight, Live compares buses with the night's own schedule**: before 6 AM it read the new day's timetable, so at 1 AM Saturday the TTC was held to Saturday's schedule instead of Friday night's late service
 - **Live's faint route lines under the vehicles follow the agency's own day, wherever you are**: they followed your day, so late on a Saturday in Toronto a viewer already on Sunday saw Sunday's routes

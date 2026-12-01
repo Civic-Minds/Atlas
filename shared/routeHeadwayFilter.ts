@@ -245,3 +245,12 @@ export function readingPassesHeadwayFilter(reading: RouteFilterReading, maxHeadw
   const bit = edgeWaitBit(maxHeadway);
   return bit == null || (reading.breaks & bit) === 0;
 }
+
+/**
+ * CIV-3695 (#2069): the fastest frequency tier (≤10, ≤15, ≤20, ≤30 or ≤60 min) the map's frequency filter keeps a reading
+ * at, by readingPassesHeadwayFilter; null where it passes none. A wait of 15 whose last wait breaks ≤15, ≤20 and ≤30
+ * (OC Transpo 1 weekday late) is kept at ≤60.
+ */
+export function readingKeptAt(reading: RouteFilterReading): number | null {
+  return PUBLIC_TIER_MAXES.find(grade => readingPassesHeadwayFilter(reading, grade)) ?? null;
+}
