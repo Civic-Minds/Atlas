@@ -13,7 +13,7 @@ import { basename, join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import Papa from 'papaparse';
 import { flagSuspiciousTrips, TRIP_FLAG_CODES, type TripFlag } from '../../pipeline/tripFlags';
-import type { GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs';
+import type { GtfsCalendar, GtfsCalendarDate, GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs';
 
 /** Every .zip under a folder, in name order. */
 export function zipsIn(dir: string): string[] {
@@ -37,11 +37,11 @@ export interface FeedFlags { feed: string; trips: number; counts: Record<string,
 /** The tables the trip flags read, from a GTFS zip's bytes (also used by the feed problem watch, CIV-3569). */
 export async function flagInputFromZip(buf: Buffer) {
   const zip = await JSZip.loadAsync(buf);
-  const [trips, stopTimes, stops, routes, frequencies] = await Promise.all([
+  const [trips, stopTimes, stops, routes, frequencies, calendar, calendarDates] = await Promise.all([
     table<GtfsTrip>(zip, 'trips.txt'), table<GtfsStopTime>(zip, 'stop_times.txt'), table<GtfsStop>(zip, 'stops.txt'), table<GtfsRoute>(zip, 'routes.txt'),
-    table<GtfsFrequency>(zip, 'frequencies.txt'),
+    table<GtfsFrequency>(zip, 'frequencies.txt'), table<GtfsCalendar>(zip, 'calendar.txt'), table<GtfsCalendarDate>(zip, 'calendar_dates.txt'),
   ]);
-  return { trips, stopTimes, stops, routes, frequencies };
+  return { trips, stopTimes, stops, routes, frequencies, calendar, calendarDates };
 }
 
 /** The flags for one GTFS zip. */
@@ -49,8 +49,9 @@ export async function flagsForZip(path: string): Promise<FeedFlags> {
   // A zip in a folder named for the agency (../_feeds/<slug>/<date>.zip) is named by that folder.
   const feed = `${basename(resolve(path, '..'))}/${basename(path)}`;
   try {
-    const { trips, stopTimes, stops, routes, frequencies } = await flagInputFromZip(readFileSync(path));
-    const flags = flagSuspiciousTrips({ trips, stopTimes, stops, routes, frequencies });
+    const input = await flagInputFromZip(readFileSync(path));
+    const { trips } = input;
+    const flags = flagSuspiciousTrips(input);
     const counts: Record<string, number> = {};
     for (const f of flags) { const key = `${TRIP_FLAG_CODES[f.rule]} ${f.rule}`; counts[key] = (counts[key] ?? 0) + 1; }
     return { feed, trips: trips.length, counts, flags };
