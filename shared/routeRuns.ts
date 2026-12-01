@@ -45,10 +45,19 @@ export function runsEveryHour(rows: ReadonlyArray<{ directionId?: unknown; depar
   return [...byDirection.values()].every(dir => SPARKLINE_HOURS.every(h => dir.some(row => runsIn(row, h))));
 }
 
+/**
+ * When a route runs on weekdays. `hours`: each service-day hour (can pass 24) with a departure at any of its directions' and
+ * branches' reference stops (the published departuresByHour). `first`/`last`: the exact first and last times (minutes after
+ * midnight), only where the data has them (a period edge in the first or last hour). CIV-2229: with published trip starts,
+ * `first` is where trips start (first boarding) and `hours` begins at its hour; `last` stays at the reference stops. Read by
+ * the MCP (the agency page's hours column that first used it is gone, CIV-3531).
+ */
+export interface RouteRunHours { hours: number[]; first?: number; last?: number; /** Each break inside the day: [last departure before, first after], exact or widened to the hour, never narrowed. */ gaps?: Array<[number, number]> }
+
 export function routeRuns(
   rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null; departureSpan?: RouteDepartureSpan | null; tripStartFirst?: number | null; tripStartLast?: number | null; routeRunsByPeriod?: Partial<Record<string, boolean>> | null; stretchMeta?: { main?: StretchHours | null; tails?: StretchHours[] } | null }>,
   edge: AgencyPageRoute['edge'],
-): AgencyPageRoute['runs'] | null {
+): RouteRunHours | null {
   // Every list a route's hours are read from: each row's own (departuresByHour with departureSpan) and its stretches'.
   const lists: StretchHours[] = rows.flatMap(p => [
     { departuresByHour: p.departuresByHour, span: p.departureSpan },
