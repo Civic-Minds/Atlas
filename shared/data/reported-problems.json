@@ -27,6 +27,14 @@
     { "id": "guadalajara-doubled-stops", "title": "Guadalajara light rail trips list every stop twice under the same stop_sequence (#2039)", "linear": ["CIV-3555", "CIV-3567"], "check": { "type": "trip-flags", "slug": "guadalajara", "rule": "duplicate-sequence", "routes": ["MT_L1", "MT_L2"]} },
     { "id": "athens-oh-line6-speed", "title": "Athens Line 6 return from Chauncey is scheduled 4.2 km in 1 minute (#2041)", "linear": ["CIV-3557", "CIV-3568"], "check": { "type": "trip-flags", "slug": "athens-oh", "rule": "speed-too-fast", "routes": ["7833"], "maxKmh": 110} },
     { "id": "brownsville-buffer-stop", "title": "Brownsville's \"buffer (not a stop)\" and \"Out of service\" stops sit at 0,0 and end trips (#2042)", "linear": ["CIV-3558", "CIV-3561"], "check": { "type": "trip-flags", "slug": "brownsville", "rule": "stop-at-zero"} },
-    { "id": "brownsville-template-negative", "title": "Brownsville's template trips on Routes 5 and 7 run backwards: window times stored on the buffer stop (#2043)", "linear": ["CIV-3559", "CIV-3561"], "check": { "type": "trip-flags", "slug": "brownsville", "rule": "times-backwards", "routes": ["TL-61", "TL-63"]} }
+    { "id": "brownsville-template-negative", "title": "Brownsville's template trips on Routes 5 and 7 run backwards: window times stored on the buffer stop (#2043)", "linear": ["CIV-3559", "CIV-3561"], "check": { "type": "trip-flags", "slug": "brownsville", "rule": "times-backwards", "routes": ["TL-61", "TL-63"]} },
+    { "id": "simi-valley-expired", "title": "Simi Valley Transit feed expired", "linear": ["CIV-2109"], "check": { "type": "feed-end-date", "slug": "simi-valley" } },
+    { "id": "xpress-ga-expired", "title": "Xpress (GRTA) feed expired", "linear": ["CIV-2110"], "check": { "type": "feed-end-date", "slug": "xpress-ga" } },
+    { "id": "cheyenne-expired", "title": "Cheyenne Transit Program feed expired", "linear": ["CIV-2111"], "check": { "type": "feed-end-date", "slug": "cheyenne" } },
+    { "id": "tor-expired", "title": "Transport of Rockland feed expired", "linear": ["CIV-2113"], "check": { "type": "feed-end-date", "slug": "tor" } },
+    { "id": "path-expired", "title": "PATH feed expired", "linear": ["CIV-2114"], "check": { "type": "feed-end-date", "slug": "path" } },
+    { "id": "mata-expired", "title": "MATA (Memphis) feed ends 2026-12-05", "linear": ["CIV-3628"], "check": { "type": "feed-end-date", "slug": "mata" } },
+    { "id": "cat-savannah-expired", "title": "Chatham Area Transit feed expired", "linear": ["CIV-3673"], "check": { "type": "feed-end-date", "slug": "cat-savannah" } },
+    { "id": "carson-circuit-expired", "title": "Carson Circuit feed_info end date (2026-11-26) passed while its calendar runs to 2032", "linear": ["CIV-3674"], "check": { "type": "feed-end-date", "slug": "carson-circuit" } }
   ]
 }
