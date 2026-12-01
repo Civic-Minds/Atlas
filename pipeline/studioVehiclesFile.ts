@@ -1,6 +1,6 @@
 /**
  * CIV-3176: Atlas Studio's buses-needed file (shared/studioVehicles.ts) from one processed feed's service days, the
- * input processGtfsBuffer reports through onServiceDays. One builder for both callers: scripts/vehicles-needed.ts (a
+ * input processGtfsBuffer reports through onServiceDays. One builder for both callers: scripts/studio/vehicles-needed.ts (a
  * zip on its own) and the rebuild's reprocess (pipeline/reprocess-derived-artifacts.ts), which builds it in the same
  * pass as the map's files, so buses needed can never read a different feed or week than the map.
  */

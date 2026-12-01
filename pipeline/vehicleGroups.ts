@@ -1,6 +1,6 @@
 /**
  * CIV-1693: the Studio "buses needed" rows, by interlined route group. Built from the same
- * periodPatterns analysis the CLI prints (scripts/vehicles-needed.ts), so the numbers match it:
+ * periodPatterns analysis the CLI prints (scripts/studio/vehicles-needed.ts), so the numbers match it:
  * - A group the engine found (InterlineGroup) takes its scheduledVehicles and impliedVehicles as they are.
  * - A route in no group is a group of one: scheduled is the sum of its patterns' buses now, implied the
  *   sum of needVehicles over its regular patterns, rounded up once (the CLI's route totals).
