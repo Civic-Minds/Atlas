@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { expectOnlyShrinks } from '../../scripts/__tests__/onlyShrinks';
+import { expectOnlyShrinks } from './onlyShrinks';
 
 // CIV-1092: every rule that combines several trips, branches or routes into one figure lives in
 // shared/combinedService.ts. This fails if one is written again anywhere else: a sum of frequencies (1 / wait),

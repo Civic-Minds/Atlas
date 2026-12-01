@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { collapseBunched, departureMerge, STEADY_STREAM_MAX_MINUTES } from '../combinedService';
-import { combinedReading } from '../../scripts/mcp/tripData';
+import { collapseBunched, departureMerge, STEADY_STREAM_MAX_MINUTES } from '../../shared/combinedService';
+import { combinedReading } from './tripData';
 
 /**
  * CIV-3512 (Ryan, 2026-11-30, "1"): where a window's trips, spread over the whole window, already come every

@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
 import { cardChartDisagreements } from '../audit/readingParity';
-import { expectOnlyShrinks } from './onlyShrinks';
+import { expectOnlyShrinks } from '../../shared/__tests__/onlyShrinks';
 
 // CIV-3616 (refactor Phase 0, CIV-3534 §3): the route card and its hour chart read the same figure for a multi-branch
 // direction (CIV-3515, CIV-1447). It can't pass today, so it is a baseline that can only shrink: each known

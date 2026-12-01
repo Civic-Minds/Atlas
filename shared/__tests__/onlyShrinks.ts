@@ -6,7 +6,7 @@ import { expect } from 'vitest';
 // key (a file, a route, a pair); the count may go down or the key go away, never up, and no new key may appear. That
 // checks every later refactor without forcing a value change now (a pass/fail gate would). When counts drop, lock the
 // smaller numbers in with SHRINK_BASELINES=1 (rewrites the file with only the lower counts; it never raises or adds one).
-export const BASELINE_DIR = join(__dirname, 'baselines');
+export const BASELINE_DIR = join(__dirname, '../../scripts/__tests__/baselines');
 
 export interface Baseline {
   /** What the guard counts and why the listed keys are allowed for now. */

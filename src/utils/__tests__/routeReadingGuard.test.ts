@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { expectOnlyShrinks, stripComments } from '../../../scripts/__tests__/onlyShrinks';
+import { expectOnlyShrinks, stripComments } from '../../../shared/__tests__/onlyShrinks';
 
 // CIV-3616 (refactor Phase 0, CIV-3534 §3): a route's published hourly waits, stretch reading and filter number are read for
 // display through src/utils/routeReading.ts only, so every screen shows one figure. Today many readers take the fields

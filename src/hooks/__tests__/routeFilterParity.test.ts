@@ -6,7 +6,7 @@ import { routeFilterTileProps } from '../../../shared/routeHeadwayFilter';
 import { buildTileHeadwayFilterClause, tileRouteKeyExpr } from '../../../shared/tileFilterExprs';
 import { buildEffectiveHeadwayColorExpression } from '../../components/Interval/map/routeStyle';
 import { getHeadwayTiers } from '../../utils/colors';
-import { expectOnlyShrinks } from '../../../scripts/__tests__/onlyShrinks';
+import { expectOnlyShrinks } from '../../../shared/__tests__/onlyShrinks';
 import fixture from './fixtures/route-filter-parity.json';
 
 // CIV-1011 #8: the map's route filter (tile expression) and the in-memory predicate that feeds the
