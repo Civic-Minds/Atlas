@@ -19,6 +19,7 @@ import type { PieceReadingEntry, PieceReadings, PieceTreatment } from '../shared
 import { PERIOD_MINUTES, type PeriodKey } from '../shared/rules/periods.js';
 import { headwayGradeOn, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js';
 import { copyPeriodEdge } from '../shared/periodEdge.js';
+import { publicTierIndex } from '../shared/publicTierIndex.js';
 import { departuresInWindow, HEADLINE_MIN_DEPARTURES, isSteadyPeriodGaps, medianHeadwayInWindow } from './headway-utils.js';
 import type { SharedStretchPattern } from './sharedStretch.js';
 import { collapseBunched, gapFitsMean, pooledListIsEven } from '../shared/combinedService.js';
@@ -115,11 +116,6 @@ export function pieceReadingFromEnv(): boolean {
 /** The periods a piece is read in: every daytime period and late (overnight stays on the night verdict). */
 export const PIECE_READING_PERIODS = ['amPeak', 'midday', 'pmPeak', 'evening', 'late'] as const satisfies readonly PeriodKey[];
 
-/** Public tier index of a headway (PUBLIC_TIER_MAXES order, 5 and 8 count as 10; past the last is the infrequent step). */
-const publicTierIndex = (value: number): number => {
-  const i = PUBLIC_TIER_MAXES.findIndex(max => value <= max);
-  return i < 0 ? PUBLIC_TIER_MAXES.length : i;
-};
 
 /** Infrequent: past the last public tier (Ryan: "if it is less than hourly then it is infrequent"). */
 const isInfrequent = (value: number): boolean => headwayGradeOn(value, PUBLIC_TIER_MAXES) === null;
@@ -143,12 +139,12 @@ const runsThroughWindow = (list: readonly number[], start: number, end: number):
   return list.some(t => t < mid) && list.some(t => t >= mid);
 };
 
-/** A member pattern's own reading of a window: its list, 3+ departures, steady by the settled 15 min / 1.7x test. */
+/** A member pattern's own reading of a window: its list, 3+ departures (HEADLINE_MIN_DEPARTURES), steady by the settled 15 min / 1.7x test. */
 function memberReading(list: readonly number[] | undefined, start: number, end: number) {
   if (!list) return null;
   const w = collapseBunched(departuresInWindow(list, start, end, true), end - start);
-  if (w.length < 3) return null;
-  const typical = medianHeadwayInWindow(w, start, end, 3, true);
+  if (w.length < HEADLINE_MIN_DEPARTURES) return null;
+  const typical = medianHeadwayInWindow(w, start, end, HEADLINE_MIN_DEPARTURES, true);
   if (typical == null) return null;
   const mean = (w[w.length - 1] - w[0]) / (w.length - 1);
   return { value: Math.max(typical, Math.round(mean)), steady: isSteadyPeriodGaps(gapsOf(w), typical), through: runsThroughWindow(w, start, end) };
@@ -186,8 +182,8 @@ export interface PieceRead {
 export function readPieceAt(ctx: PieceReadContext, stops: readonly string[], refIdx: number, start: number, end: number): PieceRead {
   const ref = stops[refIdx];
   const w = collapseBunched(departuresInWindow([...(ctx.pooledMap.get(ref) ?? [])], start, end, true), end - start);
-  if (w.length < 3 || !runsThroughWindow(w, start, end)) return { step: 0, value: null, list: w };
-  const typical = medianHeadwayInWindow(w, start, end, 3, true);
+  if (w.length < HEADLINE_MIN_DEPARTURES || !runsThroughWindow(w, start, end)) return { step: 0, value: null, list: w };
+  const typical = medianHeadwayInWindow(w, start, end, HEADLINE_MIN_DEPARTURES, true);
   if (typical == null) return { step: 0, value: null, list: w };
   const mean = (w[w.length - 1] - w[0]) / (w.length - 1);
   const longest = Math.max(...gapsOf(w));
