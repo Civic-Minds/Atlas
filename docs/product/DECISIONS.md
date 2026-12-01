@@ -20,6 +20,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How a route's frequency is decided
 
+- **Two trips a minute apart are one chance to board, except on a steady stream**
+  - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
+  - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.
+  - Source: [decision log](#decision-log) (2026-11-30, CIV-3512; settles #851's one-minute rule)
 - **On-demand zones show only with no frequency filter, and the map opens with no filter**
   - What: under any frequency filter (every 10, 15, 20, 30 or 60) the map hides on-demand zones and stops; with no filter (all service) they show by their hours as before. One rule (shared/viewLayers.ts mapDrawsOnDemand), so the failed-to-load notice follows it too. The map's default filter is All (DEFAULT_MAX_HEADWAY), so zones show on a fresh map.
   - Why: on-demand service has no headway, so it can't pass a frequency filter; with an every-60 default, zones never showed on a fresh map.
@@ -472,6 +476,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-11-30 — Two trips a minute apart are one chance to board, except where buses already come every 2 minutes or better (CIV-3512, with CIV-3492)
+Ryan, 2026-11-30 (via the Questions chat), on "Where buses already come every 2 minutes or better, should every bus count as a new chance to board?": "1" (every bus counts where buses already come every 2 minutes or better). Earlier, on #2010: "buses combined run every like 1-2 minutes".
+- The rule: the one-minute merge (BUNCHED_DEPARTURE_MINUTES = 1, from #851, 2026-10-14, which had no entry until now; this settles it) stays for pairs. It is skipped where the window's trips, spread over the whole window, come every STEADY_STREAM_MAX_MINUTES (2) minutes or more often; same-minute trips stay one. Measured over the window, not the list's own span, so three trips a minute apart in an empty period stay pairs.
+- Counts (8 agencies, Canada and the US: TTC, YRT, STM, IndyGo, MBTA, WMATA, SFMTA, OC Transpo; busiest Wednesday, every stop and period): map colours, route cards, the filter and published stop values: 0 changes. Atlas Studio's combined answers: 40 of 228,663 stop-periods change, all to more often, 0 colour changes (TTC 26, STM 9, MBTA 4, OC Transpo 1). Yonge, Finch → Steeles, 7–9 AM: every 3 → every 2 (45 → 69 departures of 96 trips). King St 504: unchanged. Finch → Richmond Hill Centre: unchanged, every 5 (25 trips).
 
 ### 2026-11-30 — The footer tagline reads "From schedule to street." (CIV-3521)
 Ryan, 2026-11-30: "Should we change "Transit service, from schedule to street." to just From schedule to street", then picked "1" (change it).

@@ -14,7 +14,7 @@ import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../src/utils/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES, departureMerge } from '../../shared/combinedService';
+import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
 import { runningTimeSummary } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
 import { currentStore, routeLongNames } from './atlasData';
@@ -28,7 +28,8 @@ export const SAME_PLACE_METRES = 500;
 const MAX_SHARD_READS = 30;
 
 /**
- * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one).
+ * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one, except where trips already come every
+ * STEADY_STREAM_MAX_MINUTES minutes or more often across the window, CIV-3512).
  * Uneven combined trips read as the stops read them (#1667, CIV-53; #2009): the typical wait to the longest gap, in the one range rule's
  * words, and only the longest gap where that rule shows no range.
  */
@@ -48,7 +49,7 @@ export function leaveTogether(window: string, starts: number[], start: number, e
   const m = departureMerge(starts, start, end);
   return { window, tripsListed: m.trips, sameMinute: m.sameMinute, withinAMinute: m.withinAMinute, departuresCountedAsOne: m.sameMinute + m.withinAMinute, departures: m.departures };
 }
-export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), are one bus to a rider, which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
+export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), are one bus to a rider (except where the window's trips already come every ${STEADY_STREAM_MAX_MINUTES} minutes or more often, where each different minute counts), which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
 
 /** A short label for an agency in a list of several. */
 export const agencyLabel = (name: string) => agencyNames(name).short;

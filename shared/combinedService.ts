@@ -5,16 +5,17 @@
  *
  * - combinedWait: adds up published frequencies (two every-30 branches = every 15). The route card's Combined row,
  *   the hour chart's stack and the map's shared segment read it (CIV-2976 F3).
- * - pooledReading: merges real departures, counts two within BUNCHED_DEPARTURE_MINUTES as one, reads the typical gap
+ * - pooledReading: merges real departures, counts two within BUNCHED_DEPARTURE_MINUTES as one (not on a steady stream,
+ *   CIV-3512), reads the typical gap
  *   and refuses an uneven list (pooled stop values, #690; the MCP's combined_frequency and stop_frequency).
  * - averageRiderWait: the average wait of a rider who turns up at random, as an even headway (the parked corridors build).
  *   No caller yet.
  *
  * Nothing here reads a feed; the pipeline passes its own window readers into pooledReading (pipeline/stopPools.ts).
  */
-import { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO } from './rules/frequency.js';
+import { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO, STEADY_STREAM_MAX_MINUTES } from './rules/frequency.js';
 
-export { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO };
+export { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO, STEADY_STREAM_MAX_MINUTES };
 
 /**
  * Merged departures this close together are one bus to a rider: two every-10 patterns one minute apart are a bus every
@@ -23,8 +24,17 @@ export { POOLED_MAX_GAP_GRACE_MINUTES, POOLED_MAX_GAP_RATIO };
  */
 export const BUNCHED_DEPARTURE_MINUTES = 1;
 
-/** Collapse departures within BUNCHED_DEPARTURE_MINUTES of the previous kept one into it. `sorted` is in time order. */
-export function collapseBunched(sorted: readonly number[]): number[] {
+/**
+ * Collapse departures within BUNCHED_DEPARTURE_MINUTES of the previous kept one into it. `sorted` is in time order.
+ * CIV-3512: given the window's length, a steady stream (window ÷ distinct minutes ≤ STEADY_STREAM_MAX_MINUTES) keeps every
+ * distinct minute; only same-minute trips stay one. Measured over the whole window, never the list's own span, so three
+ * trips a minute apart in an otherwise empty period are still pairs, not "every 1".
+ */
+export function collapseBunched(sorted: readonly number[], windowMinutes?: number): number[] {
+  if (windowMinutes != null && windowMinutes > 0) {
+    const distinct = sorted.filter((t, i) => i === 0 || t !== sorted[i - 1]);
+    if (distinct.length > 0 && windowMinutes / distinct.length <= STEADY_STREAM_MAX_MINUTES) return distinct;
+  }
   const out: number[] = [];
   for (const t of sorted) {
     if (out.length > 0 && t - out[out.length - 1] <= BUNCHED_DEPARTURE_MINUTES) continue;
@@ -41,7 +51,7 @@ export function collapseBunched(sorted: readonly number[]): number[] {
 export function departureMerge(starts: readonly number[], start: number, end: number) {
   const trips = starts.filter(t => t >= start && t < end);
   const distinct = [...new Set(trips)].sort((a, b) => a - b);
-  const departures = collapseBunched(distinct).length;
+  const departures = collapseBunched(distinct, end - start).length;
   return { trips: trips.length, sameMinute: trips.length - distinct.length, withinAMinute: distinct.length - departures, departures };
 }
 
@@ -109,7 +119,7 @@ export interface PooledReading { value: number | null; worstWait: number | null;
  * POOLED_MAX_GAP_RATIO times the mean, so no pooled value is published.
  */
 export function pooledReading(read: WindowReaders, times: readonly number[], start: number, end: number, minDeps = 3, allDay = false, own?: readonly number[]): PooledReading {
-  const inWindow = collapseBunched(read.inWindow(times, start, end));
+  const inWindow = collapseBunched(read.inWindow(times, start, end), end - start);
   if (inWindow.length < minDeps) return { value: null, worstWait: null };
   const typical = read.typical(inWindow, start, end, minDeps, allDay);
   if (typical == null || inWindow.length < 2) return { value: typical, worstWait: null };
