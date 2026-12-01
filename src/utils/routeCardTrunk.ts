@@ -11,6 +11,7 @@ import { rowIrregularInPeriod } from './effectiveHeadway';
 import { combinedWait } from '../../shared/combinedService';
 import type { SharedStretchReading } from './hourChartModel';
 import { directionStretch } from '../../shared/measuringStop';
+import { THIN_HOUR_MAX_DEPARTURES } from '../../shared/rules/frequency';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
 export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
@@ -278,7 +279,7 @@ export function trunkSparklineByHour(
 function thinHourHeadway(branches: ShapeProperties[], hour: number, trunk: number): number | null {
   const counted = branches.filter(b => !isLimitedBranch(b));
   if (counted.length === 0 || !counted.every(b => b.departuresByHour)) return null;
-  if (!counted.every(b => b.headwayByHour?.[hour] == null || (b.departuresByHour?.[hour] ?? Infinity) <= 3)) return null;
+  if (!counted.every(b => b.headwayByHour?.[hour] == null || (b.departuresByHour?.[hour] ?? Infinity) <= THIN_HOUR_MAX_DEPARTURES)) return null;
   const departures = counted.reduce((sum, b) => sum + (b.departuresByHour?.[hour] ?? 0), 0);
   if (departures === 0) return null;
   const own = 60 / departures;

@@ -10,6 +10,7 @@ import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
 import { mainStretchTripsInHour } from './routeReading';
 import type { PeriodEdge } from '../../shared/periodEdge';
+import { SPARKLINE_HOUR_FLOOR_SHARE } from '../../shared/rules/frequency';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -114,7 +115,7 @@ export function sparklineHeadwayByHour(
       .filter((v): v is number => v != null);
     if (periodVals.length === 0) { out[h] = hw; continue; }
     const periodRep = periodVals.length === 1 ? periodVals[0] : medianHeadway(periodVals);
-    out[h] = hw < periodRep * 0.75 ? periodRep : hw;
+    out[h] = hw < periodRep * SPARKLINE_HOUR_FLOOR_SHARE ? periodRep : hw;
   }
   return out;
 }

@@ -42,7 +42,7 @@ function stretchSlot(d: ShapeProperties) {
   return rowStretch(d);
 }
 
-import { MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
+import { INFREQUENT_STRETCH_GAP_RATIO, MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
 import { gapFitsMean } from '../../shared/combinedService';
 import { directionStretch, rowStretch, tailStretches } from '../../shared/measuringStop';
 export { ROW_GAP_WORDS_RATIO };
@@ -87,7 +87,7 @@ function mainFilterReading(d: ShapeProperties, key: PeriodKey): { every: number;
 export function rowStretchValue(d: ShapeProperties, period: TimePeriod): (StretchRowReading & { cadence: number }) | null {
   const r = rowStretchReading(d, period);
   if (!r || r.cadence == null) return null;
-  if (d.tier === 'infrequent' && r.longestGap != null && r.longestGap > r.cadence * 1.5) return null;
+  if (d.tier === 'infrequent' && r.longestGap != null && r.longestGap > r.cadence * INFREQUENT_STRETCH_GAP_RATIO) return null;
   // #773: a row the all-day grade called infrequent that now runs steadily in the period keeps its own value where the stretch
   // is materially better than its own trips (the card's Combined rule's ratio, which then shows the "Shared stretch every N"
   // row): TTC 43 PM, Village Green Square every 20 on a stretch of 7.

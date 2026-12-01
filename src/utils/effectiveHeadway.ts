@@ -7,7 +7,7 @@ import { buildRouteServiceSummary, metricValueForPeriod } from './routeFacts';
 import { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
 import { headwayEvery, headwayEveryRange, headwayPeriodShape, headwayRangeShown } from './headwayText';
 import { hasRegularServiceInPeriod, isOneGapRow, routeFilterAllDayContract, routeFilterContract, routeValueIsOneGap, tailNotThroughPeriod } from './stretchCard';
-import { MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO, SLOW_START_STEADY_RATIO } from '../../shared/rules/frequency';
+import { EVERY_HOUR_STEADY_RATIO, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO, SLOW_START_STEADY_RATIO } from '../../shared/rules/frequency';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../../shared/periodEligibility';
 import { clockTime } from '../../shared/timeText';
 import { LIMITED_SERVICE_LABEL, IRREGULAR_PERIOD_SHORT_LABEL, ON_PART_OF_ROUTE } from '../content/noticeCopy';
@@ -60,7 +60,7 @@ function runsEveryHourAt(p: ShapeProperties, period: Exclude<TimePeriod, 'all'>,
   for (let hour = window.startHour; hour < window.endHour; hour++) {
     const value = byHour[hour];
     const gap = gapByHour[hour];
-    if (value == null || value > median * 1.5 || gap == null || gap > median * 1.5) return false;
+    if (value == null || value > median * EVERY_HOUR_STEADY_RATIO || gap == null || gap > median * EVERY_HOUR_STEADY_RATIO) return false;
   }
   return true;
 }

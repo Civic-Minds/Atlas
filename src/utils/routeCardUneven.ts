@@ -3,6 +3,7 @@ import { shouldShowTrunkSummary } from './routeCardTrunk';
 import { rowStretchValue, rowTrips } from './rowTrips';
 import { ownRowSteady } from './stretchCard';
 import { MIN_UNSUSTAINED_EXCESS_MINUTES, MIN_UNSUSTAINED_RATIO } from '../../shared/unevenGap';
+import { NEAR_PRIMARY_BRANCH_RATIO } from '../../shared/rules/frequency';
 
 interface DirectionGroupLike {
   realTier: ShapeProperties[];
@@ -61,7 +62,7 @@ export function unevenPeriodMaxGap(
         if ((stretch ? stretch.consistent : ownRowSteady(direction, period)) !== false) return false;
         if (primaryHw === Infinity) return true;
         // Keep primary / near-primary; drop branches clearly sparser short-turns.
-        return direction.headway == null || direction.headway <= primaryHw * 1.5;
+        return direction.headway == null || direction.headway <= primaryHw * NEAR_PRIMARY_BRANCH_RATIO;
       })
       // The gap of the trips the row's value reads (CIV-1069): a stretch row shared with another headsign reads the
       // stretch's gap, not one headsign's (CIV-939, Sun Metro 205); a row with no service of its own has none.

@@ -127,6 +127,26 @@ export const SLOW_START_MIN_DEPARTURES = 4;
 /** CIV-1411: no gap in a steady run is over this many times its typical gap. */
 export const SLOW_START_STEADY_RATIO = 1.5;
 /**
+ * CIV-3649: five numbers the route card and hour chart had typed by hand, each named where it was used (CIV-3635 found no
+ * existing constant with the same meaning). Named from the values the code already used; none is a rule Ryan has set.
+ *
+ * A row "runs every hour" of a period (effectiveHeadway runsEveryHourAt) when each hour's cadence and longest gap are at
+ * most this many times the period's median.
+ */
+export const EVERY_HOUR_STEADY_RATIO = 1.5;
+/** A branch is near-primary on the uneven-service note (routeCardUneven) when its headway is at most this times the primary's. */
+export const NEAR_PRIMARY_BRANCH_RATIO = 1.5;
+/** An infrequent row shows no stretch number (rowTrips rowStretchValue) when its longest gap is over this times the cadence. */
+export const INFREQUENT_STRETCH_GAP_RATIO = 1.5;
+/** The hour chart draws an hour under this share of its period's value at the period's value (sparklineHeadwayByHour, #91). */
+export const SPARKLINE_HOUR_FLOOR_SHARE = 0.75;
+/**
+ * An hour is thin (routeCardTrunk thinHourHeadway, CIV-1106) when every branch has at most this many departures in it.
+ * Three departures are enough for a schedule (MIN_SCHEDULE_DEPARTURES), but an hour of three still reads its own wait here.
+ */
+export const THIN_HOUR_MAX_DEPARTURES = 3;
+
+/**
  * #1239 (Ryan, 2026-10-31): a gap goes into a row's words ("every 6 min, with a 25 min gap") only when it is at least this
  * many times the row's usual wait. "every 63 min, with a 66 min gap" (AC Transit 281 AM) isn't worth mentioning.
  */
