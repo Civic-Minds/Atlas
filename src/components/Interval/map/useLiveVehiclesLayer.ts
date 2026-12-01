@@ -12,7 +12,7 @@ import { LIVE_VEHICLE_ARROW_EDGE_PX, LIVE_VEHICLE_ARROW_PX, LIVE_VEHICLE_LAYER_I
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { focusOpacity } from '../../../utils/routeFocus';
 import { buildRouteKey, splitRouteKey } from '../../../utils/routeKey';
-import { getNowDay } from '../../../../shared/dayTypes';
+import { agencyNow } from '../../../utils/liveScheduledHeadway';
 import { metresPerPixel } from '../../../../shared/geoDistance';
 import { MAP_HALO } from '../../../../shared/rules/colours';
 
@@ -28,6 +28,20 @@ const ARROW_ATLAS = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ARROW
 const ARROW_MAPPING = { arrow: { x: 0, y: 0, width: 64, height: 64, mask: true } };
 /** A heading the feed actually gives: a number in 0–360. */
 export const hasHeading = (v: Pick<LiveVehicle, 'bearing'>): boolean => typeof v.bearing === 'number' && Number.isFinite(v.bearing) && v.bearing >= 0 && v.bearing <= 360;
+
+/**
+ * The Live context lines' filter (CIV-326): the routes with a vehicle on the map, today's shapes only, like the route
+ * lines: every day's copy drawn on top of the others stacks a faded line back to full strength. "Today" is each
+ * agency's own day (#2060), not the viewer's. Matches nothing with no routes.
+ */
+export function liveContextFilter(keys: string[], now: Date = new Date()): maplibregl.FilterSpecification {
+  if (keys.length === 0) return ['==', ['get', 'agencySlug'], ''] as maplibregl.FilterSpecification;
+  return ['any', ...keys.map(k => {
+    const { agencySlug, routeId: routeShortName } = splitRouteKey(k);
+    const { day } = agencyNow(agencySlug, now);
+    return ['all', ['==', ['get', 'agencySlug'], agencySlug], ['==', ['get', 'routeShortName'], routeShortName], ['==', ['coalesce', ['get', 'day'], day], day]];
+  })] as maplibregl.FilterSpecification;
+}
 
 /**
  * Live vehicle map layers: deck.gl is dynamically imported only when Live is
@@ -240,14 +254,7 @@ export function useLiveVehiclesLayer(
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
     const keys = contextRoutesKey ? contextRoutesKey.split('\n') : [];
-    // Today's shapes only, like the route lines: every day's copy drawn on top of the others stacks a faded line
-    // back to full strength.
-    const filter = (keys.length > 0
-      ? ['all', ['==', ['coalesce', ['get', 'day'], getNowDay()], getNowDay()], ['any', ...keys.map(k => {
-        const { agencySlug, routeId: routeShortName } = splitRouteKey(k);
-        return ['all', ['==', ['get', 'agencySlug'], agencySlug], ['==', ['get', 'routeShortName'], routeShortName]];
-      })]]
-      : ['==', ['get', 'agencySlug'], '']) as maplibregl.FilterSpecification;
+    const filter = liveContextFilter(keys);
     for (const id of LIVE_CONTEXT_LAYER_IDS) {
       if (!map.getLayer(id)) continue;
       map.setFilter(id, filter);
