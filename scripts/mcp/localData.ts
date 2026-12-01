@@ -15,7 +15,7 @@ import type { IndexedAgency } from '../../shared/mcpStore';
 import type { GtfsData } from '../../types/gtfs';
 import { parseGtfsZip } from '../../pipeline/parseGtfs';
 import { placeOf, stopToStopRuns } from '../../pipeline/stopToStop';
-import { runningTimeSummary } from '../../pipeline/runningTime';
+import { runningTimeSummary, runsRange } from '../../pipeline/runningTime';
 // CIV-3205: one copy of the combining rules and place distance, shared with the hosted trip tools.
 import { BUNCHED_MINUTES, SAME_PLACE_METRES, LEAVE_TOGETHER_NOTE, leaveTogether, combinedReading, mostCommon, withAgency, type StopDepartures } from './tripData';
 export { BUNCHED_MINUTES, SAME_PLACE_METRES, LEAVE_TOGETHER_NOTE, leaveTogether, combinedReading, withAgency };
@@ -169,7 +169,7 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   return [...out.values()].filter(e => e.starts.length).map(e => ({ towards: mostCommon(e.towards), starts: e.starts }));
 }
 
-export { runningTimeSummary };
+export { runningTimeSummary, runsRange };
 
 /** Build the index from every available route file, with the same functions route_frequency uses. Takes a few minutes. Local only: it writes next to the route files. */
 export async function buildIndex(onProgress?: (done: number, total: number) => void): Promise<IndexedAgency[]> {

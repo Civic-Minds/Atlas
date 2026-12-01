@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayName, GtfsData, GtfsRoute } from '../../types/gtfs.js';
-import { computeRunningTimes, runningTimesJson } from '../runningTime.js';
+import { computeRunningTimes, runningTimesJson, runsRange, wholeMinutes } from '../runningTime.js';
 
 const ALL: DayName[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`;
@@ -174,5 +174,20 @@ describe('one full pattern under several shape ids (#852)', () => {
     expect(hours[0]).toBe(6);
     expect(hours[hours.length - 1]).toBe(20);
     expect(rt.get('r1::0::Weekday')!.byHour['7']).toBe(50);
+  });
+});
+
+describe("trip_time's figures between two stops come in whole minutes (CIV-3632, #2051)", () => {
+  it('rounds the median, shortest and longest the way the hour-by-hour figures are rounded', () => {
+    // TTC Wilson to Union on Line 1 gave shortest 26.15000000000009 and longest 29.916666666666742 (2026-11-30).
+    const runs = [29.25, 26.15000000000009, 29.916666666666742, 29.25];
+    expect(runsRange(runs)).toEqual({ typicalMinutes: 29, shortest: 26, longest: 30 });
+    expect(Object.values(runsRange(runs)).every(v => v === wholeMinutes(v!))).toBe(true);
+  });
+
+  it('leaves whole-minute runs as they are, and gives nulls with no runs', () => {
+    // The typical run is the upper of the two middle runs, as trip_time has always given it.
+    expect(runsRange([45, 40])).toEqual({ typicalMinutes: 45, shortest: 40, longest: 45 });
+    expect(runsRange([])).toEqual({ typicalMinutes: null, shortest: null, longest: null });
   });
 });

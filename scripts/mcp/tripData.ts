@@ -15,12 +15,12 @@ import { feedPlaceName } from '../../src/utils/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
-import { runningTimeSummary } from '../../pipeline/runningTime';
+import { runningTimeSummary, runsRange } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
 import { currentStore, routeLongNames } from './atlasData';
 import { routeLabels } from '../../src/utils/format';
 
-export { runningTimeSummary };
+export { runningTimeSummary, runsRange };
 export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
 /** How near a stop on another agency must be to the matched stops to count as the same place: a short walk. */
 export const SAME_PLACE_METRES = 500;
