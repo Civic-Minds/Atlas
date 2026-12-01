@@ -1,7 +1,6 @@
 /**
- * Shared point-to-shape projection used by both the live per-vehicle headway
- * path (api/live-vehicles.ts, shared/liveHeadway.ts) and the offline
- * streetcar-headways measurement script. Projects onto the nearest *segment*
+ * Shared point-to-shape projection used by the live segment-delay script and the
+ * offline streetcar-headways measurement script. Projects onto the nearest *segment*
  * (not nearest vertex), so GPS noise near closely-spaced vertices — e.g.
  * opposite-direction tracks on the same street — doesn't cause the
  * distance-along-shape value to jump or go non-monotonic between samples.
