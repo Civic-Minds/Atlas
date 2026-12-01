@@ -42,3 +42,19 @@ describe('the whole-network count (CIV-2939)', () => {
     }
   });
 });
+
+describe('the deploy parity check (CIV-3658)', () => {
+  it('/health answers with the commit the deploy stamped, and null without one', async () => {
+    const call = (env: object) => worker.fetch(new Request('https://x/health?check=1'), env as never);
+    expect(await (await call({ BUILD_SHA: 'abc123' })).json()).toEqual({ ok: true, build: 'abc123' });
+    expect(await (await call({})).json()).toEqual({ ok: true, build: null });
+  });
+
+  it("the daily deploy checks the address the app reads Live from", async () => {
+    const { readFileSync } = await import('node:fs');
+    const { LIVE_CLOUD_ORIGIN } = await import('../../../shared/liveCloud');
+    const workflow = readFileSync(new URL('../../../.github/workflows/vercel-daily-deploy.yml', import.meta.url), 'utf8');
+    expect(workflow.match(/^\s*LIVE_READ_URL:\s*(\S+)\s*$/m)?.[1]).toBe(LIVE_CLOUD_ORIGIN);
+    expect(workflow).toContain('--var "BUILD_SHA:$BUILD_SHA"');
+  });
+});

@@ -32,6 +32,8 @@ concurrency:
 
 env:
   MCP_URL: https://atlas-studio-mcp.rhanna-334.workers.dev
+  # atlas-live-read's address, as shared/liveCloud.ts LIVE_CLOUD_ORIGIN has it (a guard test keeps the two equal, CIV-3658).
+  LIVE_READ_URL: https://atlas-live-read.rhanna-334.workers.dev
   # The MCP smoke check fails below this many agencies (527 served on 2026-11-27).
   MIN_AGENCIES: 500
 
@@ -139,22 +141,29 @@ jobs:
       - name: Deploy the atlas-live-read Worker
         if: ${{ !cancelled() && steps.liveread_types.outcome == 'success' }}
         working-directory: workers/atlas-live-read
-        run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc
+        env:
+          BUILD_SHA: ${{ steps.site.outputs.sha }}
+        run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc --var "BUILD_SHA:$BUILD_SHA"
 
       - name: Stay running while Vercel starts the build (the ignored build step checks for this run)
         if: always()
         run: sleep 600
 
-      # After the run: the hosted MCP still answers with the site's commit (a hand deploy or a failed deploy would show here).
-      # The site's own commit can't be read from here (its /api/version is behind Vercel's bot checkpoint), so the commit
-      # read straight after the hook call stands in for it.
-      - name: Check the hosted MCP and the site run the same commit
+      # After the run: the hosted MCP and atlas-live-read still answer with the site's commit (a hand deploy or a failed
+      # deploy would show here, CIV-3658). The site's own commit can't be read from here (its /api/version is behind
+      # Vercel's bot checkpoint), so the commit read straight after the hook call stands in for it.
+      - name: Check the hosted MCP, atlas-live-read and the site run the same commit
         if: always() && steps.site.outputs.sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
           SITE_SHA: ${{ steps.site.outputs.sha }}
         run: |
-          built=$(curl -fsS "$MCP_URL/health?check=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).build??""))}catch{}})' || true)
-          if [ "$built" != "$SITE_SHA" ]; then echo "::warning::The hosted MCP runs ${built:-an unknown build}, not the site's $SITE_SHA."; exit 0; fi
+          build_of() { curl -fsS "$1/health?check=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).build??""))}catch{}})' || true; }
+          drift=0
+          for piece in "hosted MCP|$MCP_URL" "atlas-live-read|$LIVE_READ_URL"; do
+            name="${piece%%|*}"; built=$(build_of "${piece#*|}")
+            if [ "$built" != "$SITE_SHA" ]; then echo "::warning::The $name runs ${built:-an unknown build}, not the site's $SITE_SHA."; drift=1; fi
+          done
+          [ "$drift" = 0 ] || exit 0
           dated=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SITE_SHA" --jq .commit.committer.date)
-          echo "The hosted MCP and the site both run $SITE_SHA (committed $dated)."
+          echo "The hosted MCP, atlas-live-read and the site all run $SITE_SHA (committed $dated)."
