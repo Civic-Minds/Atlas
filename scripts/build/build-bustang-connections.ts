@@ -19,9 +19,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { loadConnectionFeed, readDateFor, runsOn, type ConnectionFeed, type FeedStop } from '../../pipeline/connectionTimetables.js';
 import { nextDateWithDow, addDaysYmd } from '../../pipeline/serviceDates.js';
-import { connectionWaits, countsAsConnection, departuresWithin, distanceMeters, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../../shared/connections.js';
+import { connectionWaits, countsAsConnection, departuresWithin, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../../shared/connections.js';
 import type { StopEvent } from '../../pipeline/connectionTimetables.js';
 import { agencyShortLabel } from '../../shared/agencyPages.js';
+import { metresBetween } from '../../shared/geoDistance.js';
 import { earliestFeedExpiry, todayUtcYmd } from '../../shared/feedAvailability.js';
 import { DAY_TYPES, DAYS_SUNDAY_FIRST, type DayType } from '../../shared/rules/days.js';
 
@@ -127,7 +128,7 @@ for (const [groupId, hubStops] of groups) {
   for (const agency of loaded) {
     for (const stop of agency.feed.stops) {
       if (!agency.feed.boardingStopIds.has(stop.stopId)) continue;
-      const d = Math.min(...hubStops.map(h => distanceMeters(h, stop)));
+      const d = Math.min(...hubStops.map(h => metresBetween(h, stop)));
       if (d <= MAX_NEARBY_METERS) nearby.push({ agency, stop, distanceM: Math.round(d) });
     }
   }
