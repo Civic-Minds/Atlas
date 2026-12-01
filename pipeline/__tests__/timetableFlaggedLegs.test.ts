@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import type { GtfsData } from '../../types/gtfs';
+import { buildTimetable } from '../timetable';
+import { watchedSpeedLegs } from '../watchedTripFlags';
+import { mergeTimetables, shardFor, splitTimetable, tripsBetween, type Timetable } from '../../shared/timetable';
+import { flaggedTripsWarning } from '../../scripts/mcp/tripTools';
+
+// CIV-3557 (#2041): Athens Line 6 times JFS County Home to Columbus Rd - HRS, 4.2 km, at 1 minute. Trips that pass a leg
+// the weekly feed watch names say the agency's time looks wrong in trip_time; the warning clears with the feed.
+const all = { monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '1', sunday: '1' };
+const st = (trip: string, stop: string, seq: number, time: string) => ({ trip_id: trip, stop_id: stop, stop_sequence: String(seq), arrival_time: time, departure_time: time });
+// A to B is about 4.4 km (0.04° of latitude), C another 1.1 km.
+const stops = [
+  { stop_id: 'A', stop_name: 'Chauncey', stop_lat: '39.40', stop_lon: '-82.10' },
+  { stop_id: 'B', stop_name: 'JFS County Home', stop_lat: '39.44', stop_lon: '-82.10' },
+  { stop_id: 'C', stop_name: 'Columbus Rd - HRS', stop_lat: '39.48', stop_lon: '-82.10' },
+  { stop_id: 'D', stop_name: 'Uptown', stop_lat: '39.49', stop_lon: '-82.10' },
+];
+const feed = (cToTime: string) => ({
+  routes: [{ route_id: '7833', route_short_name: '6', route_type: '3' }, { route_id: 'other', route_short_name: '7', route_type: '3' }],
+  trips: [
+    { trip_id: 'bad', route_id: '7833', service_id: 's', trip_headsign: 'Uptown' },
+    { trip_id: 'other', route_id: 'other', service_id: 's', trip_headsign: 'Uptown' },
+  ],
+  stops,
+  stopTimes: [
+    st('bad', 'A', 1, '10:00:00'), st('bad', 'B', 2, '10:10:00'), st('bad', 'C', 3, cToTime), st('bad', 'D', 4, '10:20:00'),
+    // The same 1-minute leg on a route the watch doesn't list.
+    st('other', 'A', 1, '11:00:00'), st('other', 'B', 2, '11:10:00'), st('other', 'C', 3, '11:11:00'), st('other', 'D', 4, '11:20:00'),
+  ],
+  calendar: [{ service_id: 's', ...all, start_date: '20260101', end_date: '20271231' }],
+  calendarDates: [],
+}) as unknown as GtfsData;
+const watch = [{ id: 'athens-oh-line6-speed', check: { type: 'trip-flags', slug: 'athens-oh', rule: 'speed-too-fast', routes: ['7833'], maxKmh: 110 } }];
+
+const runs = (t: Timetable, from: string, to: string) => {
+  const { index, shards } = splitTimetable(t);
+  return tripsBetween(index, p => shards[shardFor(index, p)].places[p], [from], [to], 'Weekday');
+};
+
+describe('trips over a leg the feed watch names (CIV-3557)', () => {
+  const legs = watchedSpeedLegs(feed('10:11:00'), 'athens-oh', watch);
+
+  it('reads the watched leg only, on the watched route and agency', () => {
+    expect(legs).toEqual([{ tripId: 'bad', fromStopId: 'B', toStopId: 'C' }]);
+    expect(watchedSpeedLegs(feed('10:11:00'), 'another-agency', watch)).toEqual([]);
+  });
+
+  it('marks the runs that pass the leg, not those that stop short of it or start after it', () => {
+    const t = buildTimetable(feed('10:11:00'), undefined, legs);
+    expect(t.flagged).toEqual([[0, 1, 2]]);
+    expect(runs(t, 'B', 'C').map(r => [r.route, r.flagged ?? false])).toEqual([['6', true], ['7', false]]);
+    expect(runs(t, 'A', 'D')[0].flagged).toBe(true);
+    expect(runs(t, 'A', 'B')[0].flagged).toBeUndefined();
+    expect(runs(t, 'C', 'D')[0].flagged).toBeUndefined();
+  });
+
+  it('clears once the agency fixes its time', () => {
+    const fixed = feed('10:15:00');
+    const t = buildTimetable(fixed, undefined, watchedSpeedLegs(fixed, 'athens-oh', watch));
+    expect(t.flagged).toBeUndefined();
+    expect(runs(t, 'B', 'C')[0].flagged).toBeUndefined();
+  });
+
+  it('keeps a supplemental feed\'s flagged legs on its own trips when timetables merge', () => {
+    const main = buildTimetable(feed('10:15:00'));
+    const extra = buildTimetable(feed('10:11:00'), undefined, legs);
+    const merged = mergeTimetables(main, extra);
+    expect(merged.flagged).toEqual([[main.trips.length, 1, 2]]);
+  });
+
+  it('trip_time says so only for routes with flagged trips (draft wording, awaiting Ryan)', () => {
+    expect(flaggedTripsWarning([{ route: '7', trips: 3 }])).toEqual({});
+    expect(flaggedTripsWarning([{ route: 'Line 6', trips: 12, flaggedTrips: 12 }]).warning).toContain('Line 6 (all 12 trips)');
+  });
+});

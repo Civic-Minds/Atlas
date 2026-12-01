@@ -36,6 +36,7 @@ import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, co
 import { computeRouteBaseFares, detectBusSubType } from './route-metadata.js';
 import { buildStopsMeta } from './stopsMeta.js';
 import { buildTimetable } from './timetable.js';
+import { watchedSpeedLegs } from './watchedTripFlags.js';
 import { haversineDistance } from './utils.js';
 import { clipLineBetweenPositions, clipLineBetweenStops, projectStopsOntoShape, simplifyLine } from './geometry.js';
 import { computeLivePollingOffsets, computeLiveTripStopTimes } from './live-polling-offsets.js';
@@ -4663,7 +4664,7 @@ export async function processGtfsBuffer(
     tripsJson: JSON.stringify(tripsLookup),
     stopsMetaJson: JSON.stringify(stopsMeta),
     // Read on processing's own week, so an expired feed's timetable is read on the week its map shows.
-    timetableJson: JSON.stringify(buildTimetable(gtfs, { referenceDate: refDate, byDay: activeServiceIdsByCalendarDay })),
+    timetableJson: JSON.stringify(buildTimetable(gtfs, { referenceDate: refDate, byDay: activeServiceIdsByCalendarDay }, watchedSpeedLegs(gtfs, options?.slug))),
     featureCount: mainFeatures.length,
     center,
     timezone,

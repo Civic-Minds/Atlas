@@ -10,6 +10,16 @@ import { needAgency, window, withAlso, windowOrNow, nowBlock, windowNote, window
 
 const NO_DIRECT = 'No scheduled trip goes from the first stop to the second without a transfer on these agencies. Atlas Studio counts direct trips only.';
 const agenciesOf = async (args: Args) => (await withAlso(await needAgency(args.agency), args)).map(x => ({ slug: x.slug, name: x.name, label: trips.agencyLabel(x.name), scheduleEnds: validThrough(x) }));
+/**
+ * CIV-3557 (Ryan, 2026-12-01, picked 4): trips that pass a leg the agency's feed times wrong (a reported problem on the
+ * weekly feed watch, timetable.flagged) say so. The wording is a draft awaiting Ryan's word-for-word OK.
+ */
+export function flaggedTripsWarning(routes: ReadonlyArray<{ route: string; trips: number; flaggedTrips?: number }>): { warning: string } | Record<string, never> {
+  const hit = routes.filter(r => r.flaggedTrips);
+  if (!hit.length) return {};
+  const which = hit.map(r => `${r.route} (${r.flaggedTrips === r.trips ? `all ${r.trips} trips` : `${r.flaggedTrips} of ${r.trips} trips`})`).join(', ');
+  return { warning: `The agency's scheduled time looks wrong on part of this trip: ${which} ${hit.length > 1 || (hit[0].flaggedTrips ?? 0) > 1 ? 'are' : 'is'} timed faster than a vehicle can travel between two of its stops. Those trip times may be too short.` };
+}
 const noTimetable = (list: string[]) => (list.length ? { noTimetable: `Atlas has no trip times yet for ${list.join(', ')}; say so rather than estimating.` } : {});
 
 export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
@@ -23,6 +33,7 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       const s = trips.runningTimeSummary(inWindow);
       return {
         route, trips: inWindow.length,
+        ...(inWindow.some(x => x.flagged) ? { flaggedTrips: inWindow.filter(x => x.flagged).length } : {}),
         ...trips.runsRange(inWindow.map(x => x.minutes)),
         byHour: s ? Object.entries(s.byHour).map(([h, m]) => ({ leaving: hourRange(+h, +h + 1), minutes: m })) : [],
       };
@@ -31,6 +42,7 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       agency: ags.map(x => x.label).join(', '), from: t.from, to: t.to, day: dayType, scheduleRead: t.readOn, scheduleValidThrough: t.scheduleEnds ?? ags.map(x => x.scheduleEnds).find(Boolean) ?? null,
       ...(w ? { window: w.label, windowNote: windowNote(w) } : {}), ...noTimetable(t.noTimetable),
       ...(t.noDirectTrip && !t.noTimetable.length ? { answer: NO_DIRECT } : {}),
+      ...flaggedTripsWarning(routes),
       routes, note: 'Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips.', source: SOURCE,
     };
   },
