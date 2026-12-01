@@ -36,7 +36,7 @@
     "Saint-Léonard, Quebec",
     "Saint-Laurent, Quebec"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270108",
@@ -57,7 +57,8 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "timezone": "America/Montreal",
   "feedRefreshStatus": "current",
@@ -67,7 +68,7 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.stlaval.ca/datas/opendata/GTF_STL.zip",
   "lastPeekedExpiry": "20270108",
-  "refusedFeedSha256": "e669ec09f2b6e9bb483a9127bed987187a7877ea8801909c05622866925cd7eb",
+  "refusedFeedSha256": "ada3f0b40fd125dc38116b020aeabb626a769158838ce102c8e9ed67ba0847e1",
   "lastFeedStart": "20260822",
   "lastTimetableKey": "ae0e877bf0b42522",
   "timetableChangedAt": "20261128"

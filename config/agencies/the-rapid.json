@@ -9,38 +9,39 @@
     -85.668
   ],
   "feedUrl": "http://connect.ridetherapid.org/InfoPoint/gtfs-zip.ashx",
-  "lastFeedExpiry": "20270103",
-  "lastFeedVersion": "20261105",
-  "lastRefreshedAt": "2026-11-09",
+  "lastFeedExpiry": "20270108",
+  "lastFeedVersion": "20261123",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Grand Rapids, Michigan",
     "Wyoming, Michigan",
     "Kentwood, Michigan"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20270103",
+  "expiredFeedCheckExpiry": "20270108",
   "feedQuality": {
     "status": "review",
-    "score": 93,
+    "score": 83,
     "reasons": [
+      "1 minor schedule issue found while reading the feed.",
       "2 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
-      "shapeAnomalies": 17,
+      "validationWarnings": 1,
+      "shapeAnomalies": 22,
       "routeHeadwayMismatches": 3,
       "featureCount": 160,
-      "feedExpiry": "20270103",
+      "feedExpiry": "20270108",
       "routeCount": 30,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
@@ -49,10 +50,12 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://connect.ridetherapid.org/InfoPoint/gtfs-zip.ashx",
-  "lastPeekedExpiry": "20270103",
-  "lastServiceWeek": "62e03227e2efc4a2",
-  "feedObtainedAt": "20261109",
-  "lastFeedStart": "20261106",
-  "lastTimetableKey": "8a246daac3aaf806",
-  "timetableChangedAt": "20261109"
+  "lastPeekedExpiry": "20270108",
+  "lastServiceWeek": "619e67c2e651745c",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastTimetableKey": "229e4701d28f580e",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20270108-a139c8cbb0ec5b77",
+  "lastFeedContentKey": "4aeca072e3060354"
 }

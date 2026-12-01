@@ -22,7 +22,7 @@
   "cities": [
     "Wilmington, North Carolina"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -47,7 +47,8 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -59,5 +60,6 @@
   "lastRawArchiveKey": "20271231-ed5764c0c63e6ad5",
   "lastFeedContentKey": "286e344d5f290fe2",
   "lastTimetableKey": "10566b2967c8ac4c",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "refusedFeedSha256": "8bd808ec7b16eb50bfec3271670f94c79e69d1fed7af3fa2aec5d7c32beb478a"
 }

@@ -8,10 +8,10 @@
     -93.27
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-205/latest.zip",
-  "lastFeedExpiry": "20270108",
-  "lastFeedVersion": "1795018227",
+  "lastFeedExpiry": "20270115",
+  "lastFeedVersion": "1795536574",
   "region": "Minnesota",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Minneapolis, Minnesota",
     "Saint Paul, Minnesota",
@@ -24,30 +24,31 @@
     "Plymouth, Minnesota",
     "West Coon Rapids, Minnesota"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20270108",
+  "expiredFeedCheckExpiry": "20270115",
   "feedQuality": {
     "status": "review",
-    "score": 99,
+    "score": 89,
     "reasons": [
+      "1 minor schedule issue found while reading the feed.",
       "1 route has stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 1,
-      "featureCount": 662,
-      "feedExpiry": "20270108",
+      "featureCount": 664,
+      "feedExpiry": "20270115",
       "routeCount": 126,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Chicago",
   "feedRefreshStatus": "current",
@@ -56,12 +57,12 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-205/latest.zip",
-  "lastPeekedExpiry": "20270108",
-  "lastServiceWeek": "d9aeb41f8cf4aae6",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261121",
-  "lastRawArchiveKey": "20270108-fd13b23f8650385d",
-  "lastFeedContentKey": "af0f9659be22e1b6",
+  "lastPeekedExpiry": "20270115",
+  "lastServiceWeek": "87bbe9403c79bdc4",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261128",
+  "lastRawArchiveKey": "20270115-5b016485e98e419e",
+  "lastFeedContentKey": "c834854954ce32a5",
   "modeOverrides": [
     {
       "routeType": 0,
@@ -76,6 +77,6 @@
       "reason": "Light rail the feed publishes as route_type 0; listed here because modes are no longer guessed from agency or route names (CIV-2025)"
     }
   ],
-  "lastTimetableKey": "be8c532f947fa9c1",
-  "timetableChangedAt": "20261123"
+  "lastTimetableKey": "ec196d9cd7adcb8b",
+  "timetableChangedAt": "20261130"
 }

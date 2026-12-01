@@ -29,12 +29,12 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastFeedExpiry": "20271231",
-  "lastFeedVersion": "20261120",
-  "lastRefreshedAt": "2026-11-23",
-  "lastFeedCheckAt": "20261123",
+  "lastFeedVersion": "20261123",
+  "lastRefreshedAt": "2026-11-30",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -46,11 +46,11 @@
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "1d4f4a272f924494",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261123",
-  "lastRawArchiveKey": "20271231-b4fa7493eca6269a",
-  "lastFeedContentKey": "b6842a541f42ef2a",
-  "lastTimetableKey": "4a2614209a27e156",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "bc52cb9d300d1a8c",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastRawArchiveKey": "20271231-cef4eb615c2bee7d",
+  "lastFeedContentKey": "ffc55d8c3d7e9baa",
+  "lastTimetableKey": "276b2c2a19f2c008",
+  "timetableChangedAt": "20261130"
 }

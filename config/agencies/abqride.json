@@ -14,18 +14,18 @@
     -106.65
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-166/latest.zip",
-  "lastFeedExpiry": "20261211",
-  "lastFeedVersion": "2026-08_20260806",
+  "lastFeedExpiry": "20270416",
+  "lastFeedVersion": "2026-12_20261125",
   "region": "New Mexico",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Albuquerque, New Mexico",
     "Rio Rancho, New Mexico"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20261211",
+  "expiredFeedCheckExpiry": "20270416",
   "timezone": "America/Denver",
   "feedQuality": {
     "status": "healthy",
@@ -37,14 +37,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 128,
-      "feedExpiry": "20261211",
+      "feedExpiry": "20270416",
       "routeCount": 22,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -52,10 +52,12 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-166/latest.zip",
-  "lastPeekedExpiry": "20261211",
-  "lastServiceWeek": "c416610b1e8043d9",
-  "feedObtainedAt": "20260807",
-  "lastFeedStart": "20260806",
-  "lastTimetableKey": "14ddace381215ad3",
-  "timetableChangedAt": "20260807"
+  "lastPeekedExpiry": "20270416",
+  "lastServiceWeek": "da68cf57becbea68",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261125",
+  "lastTimetableKey": "dd38f25d178d13df",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20270416-7d65e7555be882ed",
+  "lastFeedContentKey": "0314ffb9e6de7473"
 }

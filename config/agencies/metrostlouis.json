@@ -83,7 +83,7 @@
   "lastFeedExpiry": "20270228",
   "lastFeedVersion": null,
   "region": "Missouri",
-  "lastRefreshedAt": "2026-11-22",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "St. Louis, Missouri",
     "Florissant, Missouri",
@@ -91,8 +91,8 @@
     "Saint Peters, Missouri"
   ],
   "timezone": "America/Chicago",
-  "lastRawArchiveKey": "20270228-8d78af1d9027c164",
-  "lastFeedCheckAt": "20261123",
+  "lastRawArchiveKey": "20270228-bbba2826dd135997",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270228",
@@ -119,7 +119,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "modeOverrides": [
     {
@@ -136,10 +136,10 @@
     }
   ],
   "lastPeekedExpiry": "20270228",
-  "lastServiceWeek": "478f9cff7f907a13",
-  "feedObtainedAt": "20261122",
-  "lastFeedStart": "20261119",
-  "lastFeedContentKey": "28cab6342c17b780",
-  "lastTimetableKey": "006d94f0ed9bdb76",
-  "timetableChangedAt": "20261122"
+  "lastServiceWeek": "98fce254ba4024d1",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261125",
+  "lastFeedContentKey": "9a8b77d66c803241",
+  "lastTimetableKey": "672b7d14237da697",
+  "timetableChangedAt": "20261130"
 }

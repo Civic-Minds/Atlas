@@ -27,8 +27,8 @@
     }
   ],
   "lastFeedExpiry": "20271231",
-  "lastFeedVersion": "FAL26-161.5",
-  "lastRefreshedAt": "2026-11-16",
+  "lastFeedVersion": "FAL26-161.6",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Seattle, Washington",
     "Shoreline, Washington",
@@ -42,7 +42,7 @@
     "Redmond, Washington"
   ],
   "historyNameFromDesc": true,
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -64,7 +64,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -73,11 +73,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://metro.kingcounty.gov/gtfs/google_transit.zip",
   "lastPeekedExpiry": "20271231",
-  "lastServiceWeek": "519eb4a14554b073",
-  "feedObtainedAt": "20261102",
-  "lastFeedStart": "20261029",
-  "lastRawArchiveKey": "20270326-ff9b26cf8dc49558",
-  "lastFeedContentKey": "f7c177636f1ad8e5",
+  "lastServiceWeek": "c502f65ded5a7cd5",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261123",
+  "lastRawArchiveKey": "20270326-dbcea36bdf4dca4f",
+  "lastFeedContentKey": "52947b716c581387",
   "dataLicense": {
     "url": "https://kingcounty.gov/en/dept/metro/rider-tools/mobile-and-web-apps",
     "attribution": "required",
@@ -85,6 +85,6 @@
     "credit": "Transit scheduling, geographic, and real-time data provided by permission of King County",
     "checkedOn": "2026-11-26"
   },
-  "lastTimetableKey": "c680d8b9b51669be",
-  "timetableChangedAt": "20261102"
+  "lastTimetableKey": "49a9c0834f83708b",
+  "timetableChangedAt": "20261130"
 }

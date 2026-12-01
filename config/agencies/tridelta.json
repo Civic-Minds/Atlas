@@ -25,20 +25,20 @@
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-1974/latest.zip",
   "lastFeedExpiry": "20271231",
   "lastFeedVersion": "20260810",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Antioch, California",
     "Pittsburg, California",
     "Brentwood, California",
     "Concord, California"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
   "timezone": "America/Los_Angeles",
   "lastFeedSourceKind": "configured",
-  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-1974/latest.zip",
+  "lastFeedSourceUrl": "https://api.511.org/transit/datafeeds?operator_id=3D",
   "feedQuality": {
     "status": "healthy",
     "score": 100,
@@ -56,7 +56,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -67,5 +67,7 @@
   "feedObtainedAt": "20260810",
   "lastFeedStart": "20260809",
   "lastTimetableKey": "7392311ef7d720b5",
-  "timetableChangedAt": "20260810"
+  "timetableChangedAt": "20260810",
+  "lastRawArchiveKey": "20271231-3973fb782f461304",
+  "lastFeedContentKey": "c3b6e8f2462db470"
 }

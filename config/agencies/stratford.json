@@ -15,15 +15,15 @@
   ],
   "feedUrl": "https://metrolinx.tmix.se/gtfs/gtfs-stratford.zip",
   "lastFeedExpiry": "20270924",
-  "lastFeedVersion": "1/20261119 22:00:00/20261120 00:00:00",
+  "lastFeedVersion": "1/20261124 15:50:51/20261125 00:00:00",
   "excludeRouteShortNames": [
     "LOS"
   ],
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Kitchener, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270924",
@@ -46,7 +46,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -56,11 +56,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://metrolinx.tmix.se/gtfs/gtfs-stratford.zip",
   "lastPeekedExpiry": "20270924",
-  "lastServiceWeek": "dbb5bbe7ea7381eb",
-  "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261119",
-  "lastRawArchiveKey": "20270924-c4af3256e60be894",
-  "lastFeedContentKey": "7bea9a2354936fb3",
-  "lastTimetableKey": "7eb4ce0c07056107",
-  "timetableChangedAt": "20261123"
+  "lastServiceWeek": "6daa885eb6bf5551",
+  "feedObtainedAt": "20261130",
+  "lastFeedStart": "20261124",
+  "lastRawArchiveKey": "20270924-6b3cf68cd9130b44",
+  "lastFeedContentKey": "264f29c85fafe2fb",
+  "lastTimetableKey": "5874ba4a78e34a3c",
+  "timetableChangedAt": "20261130"
 }

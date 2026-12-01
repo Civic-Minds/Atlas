@@ -17,7 +17,7 @@
   "lastFeedExpiry": "20261220",
   "lastFeedVersion": null,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-726/latest.zip",
-  "lastRefreshedAt": "2026-11-23",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Oshawa, Ontario",
     "Ajax, Ontario",
@@ -27,7 +27,7 @@
     "Newmarket, Ontario",
     "Barrie, Ontario"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261220",
@@ -48,7 +48,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "timezone": "America/Toronto",
   "lastFeedSourceKind": "configured",
@@ -58,7 +58,7 @@
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastPeekedExpiry": "20261220",
-  "lastServiceWeek": "253997e39d5649b9",
+  "lastServiceWeek": "49c894d747bfeb45",
   "feedObtainedAt": "20261123",
   "lastFeedStart": "20261106",
   "lastRawArchiveKey": "20261220-5f7c292ddabfbebb",

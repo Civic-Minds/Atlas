@@ -26,7 +26,7 @@
   "lastFeedVersion": "Nov2926_20261111",
   "lastRawArchiveKey": "20270213-ee038d006023303e",
   "lastRefreshedAt": "2026-11-29",
-  "lastFeedCheckAt": "20261129",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270213",
@@ -47,7 +47,8 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-29",
+    "scoredAt": "2026-11-30"
   },
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs-rt.suntran.com/TMGTFSRealTimeWebService/Static/SunTranGTFS.zip",

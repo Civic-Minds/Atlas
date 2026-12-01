@@ -16,12 +16,12 @@
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2266/latest.zip",
   "region": "Indiana",
   "lastFeedExpiry": "20261231",
-  "lastFeedVersion": "Updated: Sep 1, 2026, 7:20 PM",
-  "lastRefreshedAt": "2026-11-02",
+  "lastFeedVersion": "Updated: Nov 24, 2026, 8:20 PM",
+  "lastRefreshedAt": "2026-11-30",
   "cities": [
     "Fort Wayne, Indiana"
   ],
-  "lastFeedCheckAt": "20261123",
+  "lastFeedCheckAt": "20261130",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261231",
@@ -35,15 +35,15 @@
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 76,
+      "featureCount": 78,
       "feedExpiry": "20261231",
-      "routeCount": 20,
+      "routeCount": 21,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29"
+    "checkedAt": "2026-11-30"
   },
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-2266/latest.zip",
@@ -52,9 +52,11 @@
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "lastServiceWeek": "9b13dc6ed710dea0",
-  "feedObtainedAt": "20260901",
+  "lastServiceWeek": "5765af4ae40e2d8d",
+  "feedObtainedAt": "20261130",
   "lastFeedStart": "20260302",
-  "lastTimetableKey": "212cb872d0b6ce3d",
-  "timetableChangedAt": "20260901"
+  "lastTimetableKey": "ce37ebe231c2ea19",
+  "timetableChangedAt": "20261130",
+  "lastRawArchiveKey": "20261231-6f0773b5d3ff1d56",
+  "lastFeedContentKey": "15370107aef7a3f7"
 }
