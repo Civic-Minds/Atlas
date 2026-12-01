@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { PERIOD_KEYS } from '../rules/periods';
 import { routeFilterHeadway } from '../routeHeadwayFilter';
-import { filterHeadway, headwayInHour, hourlyHeadways } from '../routeReadingFields';
+import { allStretches, branchStretches, filterHeadway, firstMainStretch, headwayInHour, hourlyHeadways, mainStretch, ownStretch } from '../routeReadingFields';
 import type { RouteProperties } from '../routeProperties';
 
 // CIV-3641 (CIV-3534 Phase 2a): each accessor returns exactly what today's readers read from the field, on real routes
@@ -26,6 +26,19 @@ describe('route reading accessors return today\'s field reads (CIV-3641)', () =>
     for (const r of rows) {
       expect(hourlyHeadways(r)).toEqual(r.headwayByHour ?? undefined);
       for (let h = 0; h < 30; h++) expect(headwayInHour(r, h)).toBe(r.headwayByHour?.[h]);
+    }
+  });
+
+  it('stretch readings, through measuringStop (rowTrips.ts, stretchCard.ts, routeRuns.ts, routeCardDirectionGroups.ts)', () => {
+    for (const r of rows) {
+      expect(mainStretch(r)).toBe(r.stretchMeta?.main ?? null);
+      expect(branchStretches(r)).toEqual(r.stretchMeta?.tails ?? []);
+      const own = r.stretchRole === 'main' ? r.stretchMeta?.main ?? null : r.stretchRole === 'tail' ? r.stretchMeta?.tails?.[r.stretchIndex ?? 0] ?? null : null;
+      expect(ownStretch(r)).toBe(own);
+      expect(allStretches(r)).toEqual([...(r.stretchMeta?.main ? [r.stretchMeta.main] : []), ...(r.stretchMeta?.tails ?? [])]);
+    }
+    for (const list of Object.values(fixture)) {
+      expect(firstMainStretch(list)).toBe(list.find(d => d.stretchMeta?.main)?.stretchMeta?.main ?? null);
     }
   });
 
