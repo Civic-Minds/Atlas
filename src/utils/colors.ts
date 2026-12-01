@@ -1,4 +1,5 @@
 import { delayStatus } from '../../shared/liveDelayStatus';
+import { publicTierIndex } from '../../shared/publicTierIndex';
 import { HEADWAY_TIERS, MAP_ZOOM_HEADWAY_STEPS, MAP_ZOOM_DEFAULT_MAX_HEADWAY, type HeadwayTier } from '../../shared/config';
 import type { NightServiceFrequency } from '../../shared/nightService';
 import {
@@ -31,21 +32,22 @@ function statusPalette(mode: ColorVisionMode) {
 export const getTierColor = (tier: string | null, mode: ColorVisionMode = 'default'): string => {
   const tiers = palette(mode);
   if (!tier || tier === 'span' || tier === 'infrequent') return tiers[tiers.length - 1].color;
-  const t = parseInt(tier);
-  for (const { max, color } of tiers) {
-    if (t <= max) return color;
-  }
-  return FALLBACK_GREY;
+  // CIV-3637: an unreadable tier keeps its grey; publicTierIndex alone would give it the infrequent step.
+  return tierColorAt(parseInt(tier), mode) ?? FALLBACK_GREY;
 };
+
+/**
+ * CIV-3637 (CIV-3534 1C): a headway's colour in the palette, read through publicTierIndex (the palette is
+ * PUBLIC_TIER_MAXES plus the infrequent step, in that order); null for a headway that isn't a number.
+ */
+function tierColorAt(h: number, mode: ColorVisionMode): string | null {
+  return Number.isNaN(h) ? null : palette(mode)[publicTierIndex(h)].color;
+}
 
 /** Map a numeric headway (minutes) to its tier color hex. */
 export function headwayToTierColor(h: number | null | undefined, mode: ColorVisionMode = 'default'): string {
-  const tiers = palette(mode);
   if (h == null) return getTierColor(null, mode);
-  for (const { max, color } of tiers) {
-    if (h <= max) return color;
-  }
-  return getTierColor('infrequent', mode);
+  return tierColorAt(h, mode) ?? getTierColor('infrequent', mode);
 }
 
 /** The tier a headway falls in (the palette's ceilings: 10, 15, 20, 30, 60, then infrequent). */
