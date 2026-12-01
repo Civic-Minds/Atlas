@@ -17,6 +17,7 @@ import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-ren
 import { renameRoutes, type RouteRename } from '../transforms/route-renames.js';
 import { fixMountainLineFrequencyWindow } from '../transforms/mountain-line-frequency-fix.js';
 import { addSantaFePickUpWeekendFrequency } from '../transforms/santafe-pickup-schedule.js';
+import { splitTrips, type TripSplit } from '../transforms/trip-splits.js';
 import { fixSiskiyouRoute5PmTrip } from '../transforms/siskiyou-route5-pm-trip.js';
 import { fixStopTimes, type StopTimeFix } from '../transforms/stop-time-fixes.js';
 import { interpolateUntimedStops } from '../transforms/interpolate-untimed-stops.js';
@@ -53,6 +54,8 @@ export interface GtfsTransformOptions {
   headsignRenames?: HeadsignRename[];
   /** CIV-2237: the agency's hand-checked route name fixes (transforms/route-renames.ts). */
   routeRenames?: RouteRename[];
+  /** CIV-3549: the agency's hand-checked splits of trips listed under one trip_id (transforms/trip-splits.ts). */
+  tripSplits?: TripSplit[];
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;
   mergeEquivalentShapeVariants?: boolean;
@@ -94,6 +97,13 @@ export function normalizeGtfs(
   options: GtfsTransformOptions | undefined,
   onStatus?: (msg: string) => void,
 ): GtfsData {
+  if (options?.tripSplits?.length) {
+    // CIV-3549: first of all, so every later step (and every map keyed by trip_id) sees one trip per trip_id.
+    const result = splitTrips(gtfs, options.tripSplits);
+    gtfs = result.gtfs;
+    onStatus?.(`Trip splits: ${result.split} of ${options.tripSplits.length} applied (CIV-3549)`);
+    if (result.stale.length) onStatus?.(`Trip splits: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(t => t.tripId).join(', ')}`);
+  }
   if (options?.stopRenames?.length) {
     // CIV-3021: first, so every step after it (last-stop headsigns, bay merges, stop lists) reads the checked name.
     const result = renameStops(gtfs, options.stopRenames);
