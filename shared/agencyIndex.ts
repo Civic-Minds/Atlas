@@ -11,7 +11,7 @@ import { plural } from './overflowText';
 import { compareAgencyName, compareText } from './sortCompare';
 import { AGENCY_INDEX_PATH, agencyIndexHeadingHref, agencyIndexHeadingId, parentAgencyPagePath } from './pagePaths';
 import { parentMembers, parentRoutes } from './parentAgencies';
-import { groupAgencies } from './agencyGroups';
+import { agencyCount, groupAgencies } from './agencyGroups';
 import { countText } from './numberText';
 import { PAGE_NAMES, tabTitle } from './pageNames';
 
@@ -86,8 +86,6 @@ export function buildAgencyIndexData(
     const members = parentMembers(p, agencies);
     add(members, { slug: p.slug, name: p.name, shortName: p.name, routes: parentRoutes(members).length, parent: { href: parentAgencyPagePath(p.slug) } });
   }
-  // An agency listed under two states still counts once.
-  const rows = new Set([...tree.values()].flatMap(regions => [...regions.values()].flatMap(list => list.map(x => x.slug)))).size;
   const last = (x: string, y: string) => (x === OTHER ? 1 : 0) - (y === OTHER ? 1 : 0) || compareText(x, y);
   const groups = [...tree.entries()].sort(([x], [y]) => last(x, y)).map(([country, regions]) => ({
     country,
@@ -96,8 +94,9 @@ export function buildAgencyIndexData(
       return { region, agencies: list.sort((x, y) => compareAgencyName(x.name, y.name)), ...(href ? { href } : {}) };
     }),
   }));
-  // The count says how many agencies the list shows: a parent agency counts once (CIV-1277), as does one listed under two states (#1306).
-  return { areas: areaList, groups, agencyCount: rows, releaseDate };
+  // The count says how many agencies the list shows: a parent agency counts once (CIV-1277), as does one listed under two
+  // states (#1306), since each entry is one row however many headings it sits under. #2070: the MCP counts with it too.
+  return { areas: areaList, groups, agencyCount: agencyCount(agencies), releaseDate };
 }
 
 /**

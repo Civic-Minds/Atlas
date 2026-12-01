@@ -72,10 +72,9 @@ export type { RouteSummary };
  * #1675: the catalog with each feed's parent agency, so every tool groups "MTA New York" the same way. The split
  * release's slim catalog has no parentAgency; its meta file names the parent, which is mapped back to its slug here.
  */
-async function catalogWithParents(): Promise<CatalogAgency[]> {
+async function wholeCatalogWithParents(): Promise<CatalogAgency[]> {
   const meta = await store.meta();
-  // #1693: an agency whose terms bar serving its data to other tools is never answered for (shared/rules/redistribution.ts).
-  return (await store.catalog()).filter(a => mayRedistribute(a.slug)).map(a => {
+  return (await store.catalog()).map(a => {
     if (a.parentAgency) return a;
     const name = meta.get(a.slug)?.parentAgency;
     const parent = name ? PARENT_AGENCIES.find(p => p.name === name || p.slug === name) : undefined;
@@ -83,7 +82,18 @@ async function catalogWithParents(): Promise<CatalogAgency[]> {
   });
 }
 
-/** The public catalog: the agencies the public site shows. */
+/**
+ * #2070: every agency the public site shows, those left out by their data terms included. Only for saying how many
+ * agencies Atlas covers (counted with agencyCount, as the Agencies page counts them); never answered for.
+ */
+export const coveredAgencies = (): Promise<CatalogAgency[]> => wholeCatalogWithParents();
+
+/** #1693: an agency whose terms bar serving its data to other tools is never answered for (shared/rules/redistribution.ts). */
+async function catalogWithParents(): Promise<CatalogAgency[]> {
+  return (await wholeCatalogWithParents()).filter(a => mayRedistribute(a.slug));
+}
+
+/** The public catalog, less the agencies left out by their data terms. */
 export const publicAgencies = (): Promise<CatalogAgency[]> => catalogWithParents();
 
 /** The public agencies Atlas can answer for here. */
