@@ -9,10 +9,7 @@ const SCRIPTS = execSync('git ls-files scripts', { encoding: 'utf8' })
   .split('\n').filter(f => /\.(ts|mts|mjs)$/.test(f) && !/__tests__\/|\.test\.|\.d\.ts$/.test(f));
 
 // Known broken, each with its issue; this list may only shrink.
-const KNOWN_BROKEN: Record<string, string> = {
-  'scripts/audit/audit-edge-transition-sample.ts': '#2068',
-  'scripts/audit/compare-edge-transition-omaha.ts': '#2068',
-};
+const KNOWN_BROKEN: Record<string, string> = {};
 
 async function bundleError(file: string): Promise<string | null> {
   try {
