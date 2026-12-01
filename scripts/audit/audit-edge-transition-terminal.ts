@@ -1,5 +1,6 @@
 #!/usr/bin/env npx tsx
 /** Audit every candidate transition using the pipeline's exact terminal/shape source. */
+import { agencyIdPickFrom } from '../../pipeline/filterGtfs.js';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { processGtfsBuffer, type EdgeTransitionAuditRecord, type ProcessOptions } from '../../pipeline/process-core.js';
@@ -38,7 +39,7 @@ function processOptions(slug: string): ProcessOptions {
     slug,
     force: true,
     edgeTransitionAudit: true,
-    agencyId: typeof source.agencyId === 'string' ? source.agencyId : undefined,
+    agencyId: agencyIdPickFrom(source.agencyId),
     preprocess: typeof source.preprocess === 'string' ? source.preprocess as ProcessOptions['preprocess'] : undefined,
     excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
     excludeTripHeadsigns: Array.isArray(source.excludeTripHeadsigns) ? source.excludeTripHeadsigns as string[] : undefined,

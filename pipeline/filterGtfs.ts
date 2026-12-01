@@ -1,25 +1,55 @@
 import type { GtfsData } from '../types/gtfs';
 
 /**
- * The agency a route belongs to. GTFS lets a feed with one agency leave agency_id blank (agency.txt and routes.txt):
- * a route with no agency_id then belongs to that one agency. CIV-1580: HART's feeds before 2023 have no agency_id,
- * so the configured filter (agency_id 1) kept nothing.
+ * A config's `agencyId`: which agency_ids it takes out of a multi-agency feed. One id or a list keeps those agencies;
+ * `{ "exclude": [...] }` keeps every agency but those (CIV-3712: Guadalajara's feed also carries Puerto Vallarta,
+ * Lagos de Moreno and Tepatitlán). Every reader of the field matches through agencyIdMatches.
  */
-function routeAgencyId(route: { agency_id?: string | null }, soleAgencyId: string | null): string | null {
-  const own = String(route.agency_id ?? '');
-  if (own) return own;
-  return soleAgencyId;
+export type AgencyIdPick = string | readonly string[] | { readonly exclude: readonly string[] };
+
+function isExcludePick(pick: AgencyIdPick): pick is { readonly exclude: readonly string[] } {
+  return typeof pick === 'object' && !Array.isArray(pick);
+}
+
+/** Whether a feed agency_id is one the pick keeps. */
+export function agencyIdMatches(pick: AgencyIdPick, agencyId: string): boolean {
+  if (typeof pick === 'string') return agencyId === pick;
+  if (isExcludePick(pick)) return !pick.exclude.includes(agencyId);
+  return pick.includes(agencyId);
+}
+
+/** The pick read from an untyped config value; undefined when it isn't a valid pick. */
+export function agencyIdPickFrom(value: unknown): AgencyIdPick | undefined {
+  const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every(id => typeof id === 'string' && id !== '');
+  if (typeof value === 'string' && value !== '') return value;
+  if (isIdList(value)) return value;
+  if (value && typeof value === 'object' && isIdList((value as { exclude?: unknown }).exclude)) return { exclude: (value as { exclude: string[] }).exclude };
+  return undefined;
+}
+
+/** The pick in words, for the status line. */
+export function agencyIdPickLabel(pick: AgencyIdPick): string {
+  if (typeof pick === 'string') return `kept agency_id=${pick}`;
+  if (isExcludePick(pick)) return `dropped agency_id ${pick.exclude.join(', ')}`;
+  return `kept agency_id ${pick.join(', ')}`;
 }
 
 /**
- * Keep only the routes belonging to one agency inside a multi-agency feed. In a feed with one agency, a route with no
- * agency_id is that agency's, and a sole agency with no agency_id of its own matches any requested id (the feed has
- * nothing else to filter out).
+ * Keep only the routes of the agencies the pick keeps inside a multi-agency feed. GTFS lets a feed with one agency
+ * leave agency_id blank (agency.txt and routes.txt): a route with no agency_id is then that agency's, and a sole
+ * agency with no agency_id of its own is kept whatever the pick (the feed has nothing else to filter out). CIV-1580:
+ * HART's feeds before 2023 have no agency_id, so the configured filter (agency_id 1) kept nothing.
  */
-export function filterGtfsByAgencyId(gtfs: GtfsData, agencyId: string): GtfsData {
+export function filterGtfsByAgencyId(gtfs: GtfsData, pick: AgencyIdPick): GtfsData {
   const agencies = gtfs.agencies ?? [];
-  const soleAgencyId = agencies.length === 1 ? String(agencies[0].agency_id ?? '') || agencyId : null;
-  const routes = (gtfs.routes ?? []).filter(r => routeAgencyId(r, soleAgencyId) === agencyId);
+  const soleAgencyId = agencies.length === 1 ? String(agencies[0].agency_id ?? '') : null;
+  const keeps = (agencyId: string | null | undefined): boolean => {
+    const own = String(agencyId ?? '') || soleAgencyId;
+    if (own === null) return false; // no agency_id in a feed with several agencies: nobody's
+    if (own === '') return true; // the sole agency has no id: nothing to filter out
+    return agencyIdMatches(pick, own);
+  };
+  const routes = (gtfs.routes ?? []).filter(r => keeps(r.agency_id));
   const routeIds = new Set(routes.map(r => r.route_id));
   const trips = (gtfs.trips ?? []).filter(t => routeIds.has(t.route_id));
   const tripIds = new Set(trips.map(t => t.trip_id));
@@ -28,7 +58,7 @@ export function filterGtfsByAgencyId(gtfs: GtfsData, agencyId: string): GtfsData
 
   return {
     ...gtfs,
-    agencies: agencies.filter(a => (String(a.agency_id ?? '') || soleAgencyId) === agencyId),
+    agencies: agencies.filter(a => keeps(a.agency_id)),
     routes,
     trips,
     stopTimes: (gtfs.stopTimes ?? []).filter(st => tripIds.has(st.trip_id)),
@@ -36,7 +66,7 @@ export function filterGtfsByAgencyId(gtfs: GtfsData, agencyId: string): GtfsData
     frequencies: (gtfs.frequencies ?? []).filter(f => tripIds.has(f.trip_id)),
     calendarDates: (gtfs.calendarDates ?? []).filter(cd => serviceIds.has(cd.service_id)),
     calendar: (gtfs.calendar ?? []).filter(c => serviceIds.has(c.service_id)),
-    fareAttributes: (gtfs.fareAttributes ?? []).filter(f => !f.agency_id || f.agency_id === agencyId),
+    fareAttributes: (gtfs.fareAttributes ?? []).filter(f => !f.agency_id || agencyIdMatches(pick, f.agency_id)),
     fareRules: (gtfs.fareRules ?? []).filter(r => !r.route_id || routeIds.has(r.route_id)),
   };
 }

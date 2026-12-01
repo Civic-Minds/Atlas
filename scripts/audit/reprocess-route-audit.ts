@@ -7,6 +7,7 @@
  *   npm run audit:reprocess -- --slugs=go,ttc
  *   npm run audit:reprocess -- --out-dir=tmp/route-accuracy-reprocess-2026-09-26 --resume
  */
+import { agencyIdPickFrom } from '../../pipeline/filterGtfs.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { processGtfsBuffer } from '../../pipeline/process-core.js';
@@ -45,7 +46,7 @@ function processOptions(slug: string): ProcessOptions {
     slug,
     force: true,
     edgeTransitionAudit: true,
-    agencyId: typeof source.agencyId === 'string' ? source.agencyId : undefined,
+    agencyId: agencyIdPickFrom(source.agencyId),
     preprocess: typeof source.preprocess === 'string' ? source.preprocess as ProcessOptions['preprocess'] : undefined,
     excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
     excludeTripHeadsigns: Array.isArray(source.excludeTripHeadsigns) ? source.excludeTripHeadsigns as string[] : undefined,

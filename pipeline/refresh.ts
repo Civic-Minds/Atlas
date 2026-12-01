@@ -50,6 +50,7 @@ import {
 } from './overrideAudit.js';
 import { logGateRun } from './gateHoldLog.js';
 import { configNames } from './agencyIdentity.js';
+import type { AgencyIdPick } from './filterGtfs.js';
 import { readFeedReviewHistory, reviewStatusForNewFeed } from './feedReview.js';
 import { compareStopSnapshots, formatStopAuditLog, type AuditedStop } from './stopAudit.js';
 import { feedContentsChanged, feedFileDate, feedPeriodStart, isNewFeedFile, lowerStoredFeedExpiry, candidateIsOlderThanActive, shouldClearStaged, decideRefreshSkipUnchanged, rawArchiveKeyDigest, isFeedExpired, markFeedStale, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, refreshedFeedExpiry, routeLineCount, stampSupplementalFeedMeta, isPlaceholderFeedEnd, stampNoFeedEnd, stampTimetableChange } from './refreshMeta.js';
@@ -311,7 +312,7 @@ interface AgencyEntry {
   expiredFeedCheckCount?: number;
   expiredFeedCheckSince?: string | null;
   expiredFeedCheckExpiry?: string | null;
-  agencyId?: string;
+  agencyId?: AgencyIdPick;
   routeTypes?: number[];
   agencyName?: string;
   preprocess?: GtfsPreprocess;

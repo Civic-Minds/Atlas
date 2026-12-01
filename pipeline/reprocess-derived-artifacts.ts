@@ -54,6 +54,7 @@
  * expired notice read the right date (#837). Commit those files after the run.
  */
 import { logGateRun } from './gateHoldLog.js';
+import type { AgencyIdPick } from './filterGtfs.js';
 import { futureFeedHoldUntil, startedArchiveInstead } from './futureFeedHold.js';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
@@ -117,7 +118,7 @@ interface Agency {
   /** [lat, lon], for the gate's wrong-place check (CIV-3282). */
   center?: number[];
   timezone?: string | null;
-  agencyId?: string;
+  agencyId?: AgencyIdPick;
   agencyName?: string;
   supplementalFeedUrls?: string[];
   lastSupplementalFeeds?: Array<{ rawArchiveKey: string | null }>;

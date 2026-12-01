@@ -17,6 +17,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { AgencyIdPick } from '../../pipeline/filterGtfs.js';
 import { loadConnectionFeed, readDateFor, runsOn, type ConnectionFeed, type FeedStop } from '../../pipeline/connectionTimetables.js';
 import { nextDateWithDow, addDaysYmd } from '../../pipeline/serviceDates.js';
 import { connectionWaits, countsAsConnection, departuresWithin, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../../shared/connections.js';
@@ -42,7 +43,7 @@ interface AgencyConfig {
   region?: string;
   timezone?: string;
   parentAgency?: string;
-  agencyId?: string;
+  agencyId?: AgencyIdPick;
   excludeRouteShortNames?: string[];
   onDemandRoutes?: string[];
   staged?: boolean;
