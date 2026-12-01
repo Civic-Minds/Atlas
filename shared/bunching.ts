@@ -8,10 +8,10 @@
 import { median, percentile } from './segmentDelay.js';
 
 import { gapRatioStep, gapStep, type StepCounter } from './liveCutoffs.js';
-import { BASELINE_STOPS, BUNCHED_GAP_SEC, GAPPED_FACTOR, GRADUAL_CLIMB, isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, RISE, STAYS_UP_M, STAYS_UP_SHARE, STAYS_UP_STOPS } from './rules/live.js';
+import { BASELINE_STOPS, BUNCHED_GAP_SEC, GRADUAL_CLIMB, isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, RISE, STAYS_UP_M, STAYS_UP_SHARE, STAYS_UP_STOPS } from './rules/live.js';
 
 /** The bunching thresholds live in shared/rules/live.ts (rules move 2). */
-export { BASELINE_STOPS, BUNCHED_GAP_SEC, GAPPED_FACTOR, GRADUAL_CLIMB, isBunchedGap, isLongGap, RISE, STAYS_UP_M, STAYS_UP_SHARE, STAYS_UP_STOPS };
+export { BASELINE_STOPS, BUNCHED_GAP_SEC, GRADUAL_CLIMB, isBunchedGap, isLongGap, RISE, STAYS_UP_M, STAYS_UP_SHARE, STAYS_UP_STOPS };
 /** A stop needs this many gaps before it counts. */
 export const MIN_GAPS = LIVE_MIN_SAMPLE;
 
