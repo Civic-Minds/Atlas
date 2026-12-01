@@ -247,7 +247,7 @@ jobs:
         continue-on-error: true
         env:
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
-        run: npx tsx scripts/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json
+        run: npx tsx scripts/feeds/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json
 
       # The settings this dry run processed with, kept beside its figures so a comparison knows which side is which.
       # (The release manifest is written by the tile build, which only the publish job runs.)

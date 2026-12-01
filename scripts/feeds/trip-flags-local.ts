@@ -4,7 +4,7 @@
  * zips under the folder and writes one JSON file; no R2, no network, nothing else written. Each flag is for a person to
  * compare with the agency's published timetable, never a confirmed problem.
  *
- *   npx tsx scripts/trip-flags-local.ts <folder of zips> --out <file.json>
+ *   npx tsx scripts/feeds/trip-flags-local.ts <folder of zips> --out <file.json>
  *
  * Not for a run across every agency: that needs Ryan's separate go-ahead (CIV-3299).
  */
@@ -12,8 +12,8 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import Papa from 'papaparse';
-import { flagSuspiciousTrips, TRIP_FLAG_CODES, type TripFlag } from '../pipeline/tripFlags';
-import type { GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../types/gtfs';
+import { flagSuspiciousTrips, TRIP_FLAG_CODES, type TripFlag } from '../../pipeline/tripFlags';
+import type { GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTrip } from '../../types/gtfs';
 
 /** Every .zip under a folder, in name order. */
 export function zipsIn(dir: string): string[] {
@@ -62,7 +62,7 @@ export async function flagsForZip(path: string): Promise<FeedFlags> {
 async function main() {
   const args = process.argv.slice(2);
   const dir = args[0], outAt = args.indexOf('--out'), out = outAt >= 0 ? args[outAt + 1] : undefined;
-  if (!dir || !out) { console.error('usage: npx tsx scripts/trip-flags-local.ts <folder of zips> --out <file.json>'); process.exit(1); }
+  if (!dir || !out) { console.error('usage: npx tsx scripts/feeds/trip-flags-local.ts <folder of zips> --out <file.json>'); process.exit(1); }
   const results: FeedFlags[] = [];
   for (const path of zipsIn(resolve(dir))) {
     const r = await flagsForZip(path);

@@ -10,14 +10,14 @@
  * timezone for a feed version that isn't the one currently live. Those need a real
  * reprocess instead (same as seattle-streetcar in the previous commit).
  *
- * Run: npx tsx scripts/backfill-timezone-from-archive.ts [--dry-run]
+ * Run: npx tsx scripts/feeds/backfill-timezone-from-archive.ts [--dry-run]
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import JSZip from 'jszip';
-import '../pipeline/loadEnv.js';
-import { r2ListArchive, r2GetArchiveBuffer } from '../pipeline/r2.js';
-import { parseCsv } from '../pipeline/parseGtfs.js';
+import '../../pipeline/loadEnv.js';
+import { r2ListArchive, r2GetArchiveBuffer } from '../../pipeline/r2.js';
+import { parseCsv } from '../../pipeline/parseGtfs.js';
 
 const dryRun = process.argv.includes('--dry-run');
 

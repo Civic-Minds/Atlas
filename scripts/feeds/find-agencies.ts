@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { GTFS_FILES_DIR } from '../pipeline/gtfsArchivePath';
+import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
 
 interface Agency {
   slug: string;

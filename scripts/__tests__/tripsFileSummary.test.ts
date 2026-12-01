@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countTrips, summarize } from '../trips-file-summary';
+import { countTrips, summarize } from '../feeds/trips-file-summary';
 
 describe('trips-file summary (CIV-3130)', () => {
   it('counts trips and those carrying their last stop id', () => {

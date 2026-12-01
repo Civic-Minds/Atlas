@@ -5,7 +5,7 @@
  * fixed, and once if it breaks again. Read-only towards agencies and Atlas data: it downloads public feeds and posts
  * only to its own GitHub issue. No R2 writes, no emails.
  *
- *   npx tsx scripts/feed-problem-watch.ts [--dry-run]
+ *   npx tsx scripts/feeds/feed-problem-watch.ts [--dry-run]
  *
  * GITHUB_TOKEN and GITHUB_REPOSITORY are needed to read and post comments (the workflow sets both). --dry-run prints
  * the checks and the comment it would post.
@@ -13,14 +13,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
-import { peekFeedDates } from '../pipeline/archiveSelection.js';
-import { recordedFeedExpiry } from '../pipeline/refreshMeta.js';
-import { isEntryPoint } from '../pipeline/historyPublishLib.js';
-import { compareDirections, rtTrips, staticTripsFromZip } from './live/rt-direction-check.js';
-import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../shared/liveArchiveFeeds.js';
-import { flagTripBackwardsTimes, flagTripSpeed, type SpeedFlagInput } from '../pipeline/tripFlags.js';
+import { peekFeedDates } from '../../pipeline/archiveSelection.js';
+import { recordedFeedExpiry } from '../../pipeline/refreshMeta.js';
+import { isEntryPoint } from '../../pipeline/historyPublishLib.js';
+import { compareDirections, rtTrips, staticTripsFromZip } from '../live/rt-direction-check.js';
+import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../../shared/liveArchiveFeeds.js';
+import { flagTripBackwardsTimes, flagTripSpeed, type SpeedFlagInput } from '../../pipeline/tripFlags.js';
 import { flagInputFromZip } from './trip-flags-local.js';
-import { TRIP_FLAG_RULES } from '../shared/rules/tripFlags.js';
+import { TRIP_FLAG_RULES } from '../../shared/rules/tripFlags.js';
 
 export type Check =
   | { type: 'feed-end-date'; slug: string }

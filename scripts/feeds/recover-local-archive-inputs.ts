@@ -13,9 +13,9 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { processGtfsBuffer, type GtfsPreprocess } from '../pipeline/process-core.js';
-import { buildFeedCandidates } from '../pipeline/feedSourceCandidates.js';
-import { resolveFeedUrl } from '../pipeline/feedUrl.js';
+import { processGtfsBuffer, type GtfsPreprocess } from '../../pipeline/process-core.js';
+import { buildFeedCandidates } from '../../pipeline/feedSourceCandidates.js';
+import { resolveFeedUrl } from '../../pipeline/feedUrl.js';
 
 interface Agency {
   slug: string;
