@@ -2,6 +2,7 @@ import './pipelineTimeZone.js';
 import { GtfsCalendar, GtfsCalendarDate, DayName } from '../types/gtfs';
 import { DAY_FIELD_MAP } from './transit-utils';
 import { runNow } from '../shared/runClock';
+import { addDaysYmd } from '../shared/ymdDates';
 import { ALL_DAYS, CALENDAR_DAY_FIELDS, CALENDAR_DAY_FIELDS_SUNDAY_FIRST, DAYS_SUNDAY_FIRST } from '../shared/rules/days';
 
 /**
@@ -528,11 +529,6 @@ function ymdToDate(ymd: string): Date {
     return new Date(parseInt(ymd.substring(0, 4)), parseInt(ymd.substring(4, 6)) - 1, parseInt(ymd.substring(6, 8)));
 }
 
-function addDaysYmd(ymd: string, days: number): string {
-    const d = ymdToDate(ymd);
-    const r = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
-    return `${r.getFullYear()}${String(r.getMonth() + 1).padStart(2, '0')}${String(r.getDate()).padStart(2, '0')}`;
-}
 
 /** Same-weekday dates looked at on each side of the reference week. */
 const TYPICAL_WINDOW_WEEKS = 4;
