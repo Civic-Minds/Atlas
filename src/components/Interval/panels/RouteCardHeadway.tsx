@@ -42,6 +42,7 @@ import { directionBranchFallback } from '../../../../shared/headsignDisplay';
 import { correctionNoteForRoute } from '../../../../shared/correctionNotices';
 import type { LiveRowGap } from '../../../../shared/liveWording';
 import { liveOrScheduleProps, type RowSchedule } from '../../../utils/liveRowValue';
+import { soleDestinationRow } from '../../../utils/liveGrouping';
 
 /**
  * Labels for the full-day schedule's direction pills. Uses the bound label
@@ -529,7 +530,9 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
           )}
           {/* #1840 (Ryan, "2"): the shared row sits in its group's rows, so the gap under it matches the gaps between them. */}
           <div className="space-y-1">
-          {group.shared && (
+          {/* CIV-3524: on a live card, a direction with one destination row has no Shared stretch row: Live reads both
+              over the same vehicles, so it would repeat that row's figure. */}
+          {group.shared && !(rowLive && soleDestinationRow([...group.rows, ...group.spanRows])) && (
             <>
               <CardDirectionRow
                 label={group.shared.label}

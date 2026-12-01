@@ -128,6 +128,15 @@ export function rowDirectionKey(headsign: unknown, routeShortName: string): stri
 }
 
 /**
+ * A direction's only destination row, or null when it has none or several. Live reads that row over every vehicle in the
+ * direction, the same vehicles as the Shared stretch, so the two would show one figure twice (CIV-3524: YRT Viva Blue
+ * southbound read "Shared stretch 7" over "to Finch GO 7"). Live's reading and the live card's rows both ask this.
+ */
+export function soleDestinationRow<T>(rows: readonly T[]): T | null {
+  return rows.length === 1 ? rows[0] : null;
+}
+
+/**
  * #1877 (Ryan: the same destination listed again under another name): which destination each vehicle's trip really goes
  * to. Vehicles whose trips end at the same stop (the timetable's last stop, within SAME_STOP_M, same direction) are one
  * destination, named by the headsign most of them carry when that is where most of that headsign's vehicles end (TTC 505's
