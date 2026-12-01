@@ -580,10 +580,13 @@ export const twoPart = (text: string | undefined) => twoPartSplit(text) != null;
 function TwoPartBadge({ dot, text, className }: { dot: React.ReactNode; text: string; className: string }) {
   const [first, second] = twoPartSplit(text) ?? [text, ''];
   return (
-    <span className={`inline-flex flex-wrap justify-end gap-x-1 min-w-0 ${className}`}>
-      <span className="inline-flex items-center gap-1 whitespace-nowrap">{dot}{first}</span>
+    <span className={`inline-flex flex-wrap justify-end gap-x-1 min-w-0 text-right ${className}`}>
+      {/* #2029 (CIV-3527): the value breaks between its two parts first; a part still wider than the column ("every 6 min
+          until 10:38 PM," beside "to Spadina Station") then wraps between its own words instead of running left over the
+          destination, never leaving "PM," alone (keepLastWord). The dot sits in the first part's text, before "every". */}
+      <span data-testid="two-part" className="min-w-0"><span className="inline-flex align-middle mr-1 -mt-px">{dot}</span>{keepLastWord(first)}</span>
       {' '}
-      <span className="whitespace-nowrap">{second}</span>
+      <span data-testid="two-part" className="min-w-0">{keepLastWord(second)}</span>
     </span>
   );
 }
