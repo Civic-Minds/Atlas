@@ -332,10 +332,16 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
   // The cars and their gaps need a band's stops either way; only the scheduled comparison waits for a period.
   const liveBand: SegmentBand = period ?? 'all';
   const extraTrips = liveTripDirections(vehicles, data.tripDirections).get(directionId);
-  const wholeOf = (rec: RecentSnapshot[], atMs: number) => (line ? liveGaps(data, line, withStats(line, liveBand), liveBand, rec, Math.floor(atMs / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips }) : null);
+  // CIV-3648: the line's stops with their recorded gaps, built once per line and band; liveGaps only reads them.
+  const lineStops = useMemo(() => (line ? withStats(line, liveBand) : []), [line, liveBand]);
+  const wholeOf = (rec: RecentSnapshot[], atMs: number) => (line ? liveGaps(data, line, lineStops, liveBand, rec, Math.floor(atMs / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips }) : null);
   const shared = wholeOf(recent, now);
+  // This page's own whole-line reading, worked out at most once per render (CIV-3648): the direction's stand-in below and
+  // the rows' second look both use it.
+  let ownWhole: LiveGaps | null | undefined;
+  const ownWholeOf = () => (ownWhole === undefined ? (ownWhole = wholeOf(ownRecent, ownNow)) : ownWhole);
   // CIV-3173 part 2 critic: where the shared reading has nothing for the direction, this page's own reading stands in.
-  const own = shared && !shared.incomplete ? null : wholeOf(ownRecent, ownNow);
+  const own = shared && !shared.incomplete ? null : ownWholeOf();
   const live = own && !own.incomplete ? own : shared;
   const countedKey = live && !live.incomplete ? (live.carIds ?? []).join('\n') : null;
   useEffect(() => {
@@ -368,7 +374,7 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
       // As main measures it: the shared stretch and a direction's only row over every car, other rows over their own
       // cars, all along the direction's line.
       const ids = new Set(mine.map(v => v.id));
-      const onLine = all ? live : liveGaps(data, line, withStats(line, liveBand), liveBand, recent.map(sn => ({ ...sn, v: sn.v.filter(e => ids.has(e[0])) })), Math.floor(now / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips, rowSubset: true });
+      const onLine = all ? live : liveGaps(data, line, lineStops, liveBand, recent.map(sn => ({ ...sn, v: sn.v.filter(e => ids.has(e[0])) })), Math.floor(now / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips, rowSubset: true });
       const reading = (g: typeof onLine) => (g && !g.incomplete ? gapExtremes({ gapsMin: g.gapsMin, scheduledSec: r.headwayMin != null ? r.headwayMin * 60 : g.scheduledSec }) : null);
       let sub = onLine;
       let ext = reading(onLine);
@@ -381,7 +387,7 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
         const off = new Set(all ? live.offCarIds ?? [] : []);
         if (own || off.size) {
           const keep = new Set([...ids].filter(id => !off.has(id)));
-          const alt = liveGaps(data, own ?? line, own ? [] : withStats(line, liveBand), liveBand, recent.map(sn => ({ ...sn, v: sn.v.filter(e => keep.has(e[0])) })), Math.floor(now / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips, rowSubset: true });
+          const alt = liveGaps(data, own ?? line, own ? [] : lineStops, liveBand, recent.map(sn => ({ ...sn, v: sn.v.filter(e => keep.has(e[0])) })), Math.floor(now / 1000), { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips, rowSubset: true });
           const altExt = reading(alt);
           if (altExt) { sub = alt; ext = altExt; }
         }
@@ -394,7 +400,7 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
     // CIV-3173 part 2 critic (2026-11-28): a row the shared reading leaves blank takes this page's own reading, so the card
     // never shows less than before part 2. Rows the shared reading fills keep its figure, the same on the map and in Studio.
     if (first && [...first.values()].every(f => f.extremes)) return first;
-    const second = rowsOf(own ?? wholeOf(ownRecent, ownNow), ownRecent, ownNow);
+    const second = rowsOf(own ?? ownWholeOf(), ownRecent, ownNow);
     if (!first) return second;
     if (second) for (const [k, f] of second) if (!first.get(k)?.extremes && f.extremes) first.set(k, f);
     return first;
