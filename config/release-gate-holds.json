@@ -103,10 +103,11 @@
       "slug": "siskiyou",
       "check": "headway-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-30",
-      "runs": 7,
+      "lastHeld": "2026-12-01",
+      "runs": 8,
       "message": "3 of 4 weekday route/directions with a headway live have none now (75%; 10985 d1, 32882 d0, 32882 d1)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-12-01"
     },
     {
       "slug": "snowmass-village",
