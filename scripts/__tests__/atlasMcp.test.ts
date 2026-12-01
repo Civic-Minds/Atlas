@@ -118,6 +118,24 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(hourlyFrequency(br, 1080, 1140, endOf as never)[0]).toMatchObject({ towards: 'Allandale Waterfront GO', timesAt: 'Allandale Waterfront GO' });
     expect(hourlyFrequency(br, 1080, 1140)[0]).not.toHaveProperty('timesAt');
   });
+  it("reads each hour at the map's stop, the direction's main stretch, where the row serves it (CIV-3513: QM20 to Midtown)", () => {
+    // QM20 toward Midtown: the drop-off-only terminal reads every 13 / 15 at 9-11 AM; the main stretch's stop, where riders board,
+    // reads every 23 then one trip.
+    const main = { refStop: 'UNION', departuresByHour: { 9: 3, 10: 1 }, rows: { hourly: { 9: 23 } } };
+    const row = { directionId: 0, headsign: 'Midtown 57 St', stretchRole: 'main', stopOrder: ['BAY', 'UNION', 'E57'], departuresByHour: { '9': 5, '10': 4 }, headwayByHour: { '9': 13, '10': 15 }, stretchMeta: { main, tails: [] } };
+    const qm20 = { key: 'q', name: 'QM20', shortName: 'QM20', longName: null, mode: 'Bus', rows: [row] } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const names = (id: string) => ({ UNION: 'UNION ST/26 AV', E57: 'E 57 ST/LEXINGTON AV' } as Record<string, string>)[id] ?? null;
+    const endOf = () => 'E 57 ST/LEXINGTON AV';
+    expect(hourlyFrequency(qm20, 540, 660, endOf as never, names)[0]).toMatchObject({
+      timesAt: 'UNION ST/26 AV',
+      byHour: [{ hour: '9–10 AM', every: 'every 23 min' }, { hour: '10–11 AM', every: 'some trips (1), but no regular frequency' }],
+    });
+    // A row that doesn't serve the main stretch's stop keeps its own end-stop reading.
+    const short = { ...row, stopOrder: ['BAY', 'E57'] };
+    const own = hourlyFrequency({ ...qm20, rows: [short] } as typeof qm20, 540, 660, endOf as never, names)[0];
+    expect(own).toMatchObject({ timesAt: 'E 57 ST/LEXINGTON AV' });
+    expect(own.byHour.map(h => h.every)).toEqual(['every 13 min', 'every 15 min']);
+  });
 });
 
 describe('tool annotations (CIV-1854: every directory asks for a title and readOnlyHint)', () => {

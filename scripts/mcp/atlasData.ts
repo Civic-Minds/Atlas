@@ -47,6 +47,7 @@ import { feedPlaceName } from '../../src/utils/nameCase';
 import { agencyCredit } from '../../src/utils/agencyCredits';
 import { OVERNIGHT_NIGHT_GRADE, routeNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 import type { StudioVehicleGroup } from '../../shared/studioVehicles';
+import { directionHourly, directionStretch } from '../../shared/measuringStop';
 
 /** CIV-2915: a destination or stop name the feed sent in capitals, in normal case, as the map and Live show it. */
 const placeOrNull = (name: string | null | undefined): string | null => (name?.trim() ? feedPlaceName(name) : null);
@@ -738,8 +739,25 @@ export function periodsIn(start: number, end: number): string[] {
  * one direction can differ (TTC 29's Dufferin Gate and Princes' Gates ends), so each is listed; patterns with under a
  * tenth of their direction's trips are left out.
  */
-export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?: (row: ShapeProperties) => string | null) {
+export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?: (row: ShapeProperties) => string | null, nameOf?: (stopId: string) => string | null) {
+  // CIV-3513 (option "measure at the map's stop"): a row that stands for its direction's main stretch or one tail reads its hours at
+  // that stretch's reference stop, the stop the map grades and the route card's chart reads (stretchMeta rows), not at the drawn
+  // shape's last stop. A row without stretch rows (a variant, or older data) keeps its own reading.
+  const stretchOf = (row: ShapeProperties) => {
+    const main = directionStretch(row);
+    const hourly = directionHourly(row);
+    // Only the main stretch's stop, which every trip of the direction serves (YRT Blue toward Finch has trips from two starts), and only
+    // where the row's own stops include it.
+    return main && hourly && main.refStop != null && ((row.stopOrder as string[] | undefined) ?? []).includes(main.refStop) ? { ...main, hourly } : null;
+  };
+  const hwOf = (row: ShapeProperties): Record<string, number | null> | undefined => {
+    const own = row.headwayByHour as Record<string, number | null> | undefined;
+    const slot = stretchOf(row);
+    return slot ? Object.fromEntries(Object.keys(own ?? slot.hourly).map(h => [h, slot.hourly[Number(h)] ?? null])) : own;
+  };
   const hoursOf = (row: ShapeProperties) => (row.departuresByHour as Record<string, number> | undefined) ?? {};
+  // The trips behind an hour's "some trips (n)" come from the stop that hour is read at.
+  const countsOf = (row: ShapeProperties) => ((stretchOf(row)?.departuresByHour ?? row.departuresByHour) as Record<string, number> | undefined) ?? {};
   // #1868: an early-morning window reads the night's hours too (2 AM to 6 AM is 26:00 to 28:00 and 5 AM), in clock order.
   const hourWindow = { start: Math.floor(start / 60) * 60, end };
   const inWindow = (h: number) => windowHas(h * 60, hourWindow);
@@ -770,7 +788,7 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   const seen = new Map<string, number>();
   for (const row of kept) {
     const end = endOf?.(row);
-    const sig = end ? `${row.directionId ?? '0'}|${end}|${JSON.stringify(row.headwayByHour ?? null)}` : null;
+    const sig = end ? `${row.directionId ?? '0'}|${end}|${JSON.stringify(hwOf(row) ?? null)}` : null;
     const at = sig != null ? seen.get(sig) : undefined;
     if (at != null) {
       const first = columns[at];
@@ -781,7 +799,7 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     if (sig != null) seen.set(sig, columns.length);
     columns.push({ row, towards: towardsOf(row) });
   }
-  const hours = (row: ShapeProperties) => Object.entries((row.headwayByHour as Record<string, number | null> | undefined) ?? {})
+  const hours = (row: ShapeProperties) => Object.entries(hwOf(row) ?? {})
     .map(([h, v]) => [+h, v] as const).filter(([h]) => inWindow(h)).sort((a, b) => clockOrder(a[0]) - clockOrder(b[0]));
   const runs = (row: ShapeProperties) => hours(row).some(([, v]) => v != null);
   const stopsOf = (row: ShapeProperties) => (row.stopOrder as string[] | undefined) ?? [];
@@ -796,9 +814,9 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     towards,
     // #2025: the hour chart reads the times trips reach the branch's end stop, not departures from its first stop, so the
     // MCP names that stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale, which left Union by 5:53 PM).
-    ...(endOf?.(row) ? { timesAt: endOf(row) } : {}),
+    ...(() => { const slot = stretchOf(row); const at = slot?.refStop != null ? nameOf?.(slot.refStop) : endOf?.(row); return at ? { timesAt: at } : {}; })(),
     // #1788 (Ryan "1"): an hour with departures but no regular gap says how many, in the periods' own words.
-    byHour: hours(row).map(([h, v]) => ({ hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (hoursOf(row)[String(h)] ?? 0) > 0 ? someTripsText(hoursOf(row)[String(h)]) : 'no regular trips' })),
+    byHour: hours(row).map(([h, v]) => ({ hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (countsOf(row)[String(h)] ?? 0) > 0 ? someTripsText(countsOf(row)[String(h)]) : 'no regular trips' })),
   }));
 }
 
@@ -907,6 +925,12 @@ async function stopParentsFor(agency: CatalogAgency, day: DayType, r: RouteRows)
 export function stopCount(order: readonly string[], parentOf: ReadonlyMap<string, string>): number {
   const parentsInList = new Set(order.map(id => parentOf.get(id)).filter((p): p is string => p != null));
   return order.filter(id => !parentsInList.has(id)).length;
+}
+
+/** A stop's name by id, for naming a stretch's reference stop. */
+export async function stopNameOfRows(agency: CatalogAgency, day: DayType, r: RouteRows): Promise<(stopId: string) => string | null> {
+  const name = await stopNamesFor(agency, day, r);
+  return id => name.get(id) ?? null;
 }
 
 /** Where each row of an agency's route ends (its last stop's name), for grouping branches that end at the same place. */

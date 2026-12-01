@@ -15,6 +15,7 @@ import { routeCardLowestHeadway, routeCardRange } from './routeListRange';
 import { withOneGap } from '../../shared/headwayText';
 import { tierOfHeadway } from './colors';
 import { copyPeriodEdge, type PeriodEdge as SharedPeriodEdge } from '../../shared/periodEdge';
+import { directionStretch, tailStretches } from '../../shared/measuringStop';
 
 export { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
 
@@ -304,20 +305,20 @@ export function periodEdgeText(edge: PeriodEdge): string {
 
 /** CIV-1251: the data carries each stretch's own edge (stretchMeta main.edge, tails[i].edge). */
 function hasStretchEdges(p: ShapeProperties): boolean {
-  return p.stretchMeta?.main?.edge != null || (p.stretchMeta?.tails ?? []).some(t => t.edge != null);
+  return directionStretch(p)?.edge != null || tailStretches(p).some(t => t.edge != null);
 }
 
 /** CIV-1251: a branch row's own late start or early end, read from its own trips (stretchMeta.tails[i].edge). */
 export function tailOwnEdge(p: ShapeProperties, period: TimePeriod): PeriodEdge | undefined {
   if (period === 'all' || p.stretchRole !== 'tail') return undefined;
-  const edge = p.stretchMeta?.tails?.[p.stretchIndex ?? 0]?.edge?.[period as PeriodKey];
+  const edge = tailStretches(p)[p.stretchIndex ?? 0]?.edge?.[period as PeriodKey];
   return edge && (edge.from != null || edge.until != null) ? edge : undefined;
 }
 
 /** CIV-1251: the shared main stretch's own edge, for the Shared stretch row above branch rows. */
 export function mainStretchEdge(p: ShapeProperties, period: TimePeriod): PeriodEdge | undefined {
   if (period === 'all') return undefined;
-  const edge = p.stretchMeta?.main?.edge?.[period as PeriodKey];
+  const edge = directionStretch(p)?.edge?.[period as PeriodKey];
   return edge && (edge.from != null || edge.until != null) ? edge : undefined;
 }
 
