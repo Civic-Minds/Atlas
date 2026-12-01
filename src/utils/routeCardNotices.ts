@@ -1,4 +1,5 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import { totalDepartures } from '../../shared/combinedService';
 import { formatPeriodHourLong, formatPeriodRangeLong, TIME_PERIODS } from '../../shared/config';
 import { ROUTE_DATA_QUALITY_WARNING } from '../../shared/routeDataQuality';
 import { joinList } from '../../shared/overflowText';
@@ -344,11 +345,8 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
  */
 function tripsField(directions: readonly { departuresByHour?: Record<number, number> }[], ranges: readonly (readonly [number, number])[]): { trips?: number } {
   if (directions.length === 0 || !directions.every(d => d.departuresByHour)) return {};
-  const each = directions.map(d => ranges.reduce((sum, [start, end]) => {
-    let n = 0;
-    for (let h = start; h < end; h++) n += d.departuresByHour![h] ?? 0;
-    return sum + n;
-  }, 0));
+  const hours = ranges.flatMap(([start, end]) => Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i));
+  const each = directions.map(d => totalDepartures(hours.map(h => d.departuresByHour![h])));
   const trips = Math.max(...each);
   return trips > 0 ? { trips } : {};
 }
