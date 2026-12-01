@@ -24,6 +24,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - What: before a stop or stretch gets an "every N min" number from combined trips, the check that its buses come evenly (no gap over 1.75 × the mean gap or 5 min over it, and none over 1.6 × the value) uses the unrounded mean and the unrounded value. Only the number shown is rounded.
   - Why: rounding first let uneven stops pass (LA Metro 108 westbound midday read "every 10 min, with one 21 min gap" instead of "every 20 min").
   - Source: [decision log](#decision-log) (2026-11-30, CIV-3057, #1608)
+- **On a shared stretch, the stops' evenness test decides**
+  - What: where every stop on a route card's shared stretch reads slower than the card's "Shared stretch" row (the stops' combined trips failed the evenness test), the row reads as a range like its stops, from its own number to the slowest stop ("every 15–28 min"), by the one range rule. The row's number itself, the map colour and the filter don't change.
+  - Why: one street gave two answers; the card said "every 15" over a 28-minute wait the stops counted.
+  - Source: [decision log](#decision-log) (2026-12-01, CIV-3491, #2007)
 - **Two trips a minute apart are one chance to board, except on a steady stream**
   - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
   - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.
@@ -488,6 +492,17 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-12-01 — The route card's Shared stretch row reads like its stops (CIV-3491, #2007)
+Ryan (2026-12-01, Questions chat), answering: "TTC 97 on Yonge, weekday midday (9 AM–3 PM). Buses on the shared part of Yonge come about every 15 minutes, with one 28-minute wait. The route card's "Shared stretch" row says "every 15". A stop card on the same street says "every 28" on the 97's own line and "every 15–28" on its all-routes line. … 1. "every 15–28", like the stop's all-routes line (Recommended) 2. "every 28", like the 97's own line on the stop card 3. Keep "every 15"". His words: "1".
+- The rule: where the card's Shared stretch row and its stops read the same departures, the stops' pooled evenness test (CIV-3057, #1667) decides. Where every stop on the stretch reads slower than the row, the row reads a range from its number to the slowest stop. The card reads the stops through the stop card's own reader (`src/utils/sharedStretchStops.ts`); a guard test keeps it from growing a copy.
+- Relation to #1142 (the route-stretch evenness rule: uneven only with 2 or more gaps of at least twice the typical gap, adding up to a quarter of the period; Ryan 2026-10-27, CIV-1018, with no entry here): it still decides every route row. It no longer has the last word on a Shared stretch row whose stops all read slower; there the stops' test wins (narrows #1142 for those rows only).
+- Counts (release-mx4b6sk2, weekday, all periods; TTC, OC Transpo, TransLink, MBTA, WMATA, SFMTA): 1,126 Shared stretch rows. In 72, every stop on the stretch reads slower than the row (TTC 40, MBTA 16, WMATA 6, TransLink 4, OC Transpo 3, SFMTA 3); 16 are off by more than 2 minutes. 27 of the 72 change on screen (TTC 14, MBTA 7, OC Transpo 3, TransLink 1, WMATA 1, SFMTA 1), all 14 rows where the gap reaches the range rule's 5 minutes among them; the other 45 keep one number because the range rule shows no range under 5 minutes. TTC 97: midday "every 15–28" and "every 15–29", PM peak "every 23–30" and "every 15–33", late "every 13–30" and "every 14–30". Map colour, filter, route lists, Live and the hour chart: 0 changes.
+
+### 2026-12-01 — A stop card's part-time route reads "2 trips from 7–9 PM" (CIV-3421)
+Ryan (2026-11-30, Questions chat): "2 trips from 7-9 but bolded same style as every 29 until 804 etc". On the built version (2026-12-01): "1", to "OK word for word (Recommended)".
+- The rule: on a stop card, a stop's own route that runs only part of the period reads "N trips from H–H" (with AM/PM by the times rule: "2 trips from 7–9 PM", "1 trip from 9–10 PM"), bold, in the value column, the same row style as "every 29 min until 8:04 PM". The count is the busier direction's departures in the named hours. Data without the counts keeps "Runs only from 7–9 PM".
+- Shown: Union Station GO, weekday Evening (7–11 PM): GO Milton and Stouffville.
 
 ### 2026-12-01 — Topeka Metro is back in the MCP (CIV-3716; supersedes Topeka's part of 2026-11-22 CIV-2124)
 Settled by the 2026-11-26 rule (CIV-3014), not asked: Questions and the manager, 2026-12-01.
