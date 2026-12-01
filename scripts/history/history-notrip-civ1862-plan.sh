@@ -5,7 +5,7 @@
 # are left out (--bus-only), so their routes never match and never get the flag. Read-only: the upload is a separate
 # step. Used by both the dry-run and the write job of history-notrip-sidecars.yml, so they plan the same way.
 #
-# Usage: scripts/history-notrip-civ1862-plan.sh <slug> <out> [max-disagree-pct]
+# Usage: scripts/history/history-notrip-civ1862-plan.sh <slug> <out> [max-disagree-pct]
 # With max-disagree-pct, exits 3 when more than that share of the periods read disagree (the CIV-1850 write limit).
 set -euo pipefail
 slug="$1"; out="$2"; max_pct="${3:-}"
