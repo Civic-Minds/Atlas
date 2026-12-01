@@ -152,7 +152,7 @@ export function bandForHour(hour: number): TimeBand {
   return TIME_PERIODS.find(p => h >= p.startHour && h < p.endHour)?.key ?? 'overnight';
 }
 
-export function median(xs: number[]): number | null {
+export function median(xs: readonly number[]): number | null {
   if (xs.length === 0) return null;
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
