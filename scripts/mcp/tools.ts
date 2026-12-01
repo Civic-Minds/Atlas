@@ -2,7 +2,7 @@
  * The Atlas Studio MCP tools that read only published data (CIV-1840): their handlers, with no file, process or pipeline
  * import, so the local stdio server and the hosted Worker serve the very same tools. The store they read is set with
  * useStore() in atlasData.ts. Definitions are in toolDefs.ts, shared helpers in toolHelpers.ts, the Live tools in
- * liveTools.ts, and the tools that read files on this Mac (trip times, combined frequency, buses needed) in localTools.ts.
+ * liveTools.ts, and trip times and combined frequency in tripTools.ts.
  */
 import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { clockTime } from '../../shared/timeText';

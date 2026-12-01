@@ -1,6 +1,6 @@
 /**
  * The Atlas Studio MCP's tool definitions (CIV-1864): each tool's input schema, title and annotations, the server version
- * and the instructions every assistant gets. Both servers list these; the handlers are in tools.ts, liveTools.ts and localTools.ts.
+ * and the instructions every assistant gets. Both servers list these; the handlers are in tools.ts, tripTools.ts and liveTools.ts.
  */
 import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { DAY_TYPES } from '../../shared/rules/days';

@@ -1,8 +1,4 @@
 {
   "about": "CIV-3616: MCP tools with more than one handler (count of handlers). Phase 1A (CIV-3617) diffs each twin on real feeds before one is removed; a tool gaining a second handler fails.",
-  "counts": {
-    "combined_frequency": 2,
-    "stop_frequency": 2,
-    "trip_time": 2
-  }
+  "counts": {}
 }

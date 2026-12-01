@@ -1,6 +1,6 @@
 /**
  * CIV-3205: trip_time and combined_frequency on both servers, from the agency's published timetable (tripData.ts).
- * The local server's zip readers (localTools.ts) still take over when ATLAS_MCP_FEEDS_DIR is set, for tests.
+ * The only copy: the local schedule-zip twins were retired in CIV-3633 (Ryan picked the app's counting).
  */
 import { PERIOD_KEYS, PERIOD_MINUTES, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { hourRange } from '../../shared/timeText';

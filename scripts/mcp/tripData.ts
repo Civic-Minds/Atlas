@@ -1,7 +1,7 @@
 /**
  * CIV-3205: trips between two stops, read from the agency's published timetable (shared/timetable.ts) through the
- * store, so the hosted server answers trip_time and combined_frequency as the local server did from the schedule zip.
- * A place is matched as localData matched it: stops whose name holds the words (a stop's station counts as one place),
+ * store, so the hosted server answers trip_time and combined_frequency as the local server once did from the schedule zip.
+ * A place is matched by stops whose name holds the words (a stop's station counts as one place),
  * else, on another agency, stops within SAME_PLACE_METRES of the stops matched elsewhere.
  */
 import type { DayType } from '../../shared/rules/days';

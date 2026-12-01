@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
-import { agencyLabel, withAgency } from '../mcp/localData';
+import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
 import { startsInWindow, windowHas } from '../mcp/tools';
 import { stopToStopRuns } from '../../pipeline/stopToStop';
@@ -84,8 +84,8 @@ describe('edgeWait', () => {
 
 describe('agency labels for trips across agencies', () => {
   it('shortens a name and does not repeat a word', () => {
-    expect(agencyLabel('no-such-agency', 'Los Angeles County Metropolitan Transportation Authority (LA Metro)')).toBe('LA Metro');
-    expect(agencyLabel('no-such-agency', 'Big Blue Bus (Santa Monica)')).toBe('Big Blue Bus');
+    expect(agencyLabel('Los Angeles County Metropolitan Transportation Authority (LA Metro)')).toBe('LA Metro');
+    expect(agencyLabel('Big Blue Bus (Santa Monica)')).toBe('Big Blue Bus');
     expect(withAgency('LA Metro', 'Metro E Line')).toBe('LA Metro E Line');
     expect(withAgency('Big Blue Bus', 'R10')).toBe('Big Blue Bus R10');
   });
