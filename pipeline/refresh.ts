@@ -570,7 +570,7 @@ async function refreshAgency(
       const previousExpiry = lowerStoredFeedExpiry(agency, {
         feedInfoEnd: peekedFeedInfoEnd ?? null, calendarEnd: peekedCalendarEnd ?? null, calendarOnlyEnd: peekedCalendarOnlyEnd ?? null, todayYmd: todayUtcIsoDate(),
       });
-      if (previousExpiry) writeLog(`\n  [info] recorded expiry ${previousExpiry} -> ${agency.lastFeedExpiry} (calendar's last service date)\n  `);
+      if (previousExpiry) writeLog(`\n  [info] recorded expiry ${previousExpiry} -> ${agency.lastFeedExpiry} (the feed's own end date under today's rule)\n  `);
       // CIV-3115: an unchanged feed still records whether it gives an end date and when its timetable last changed.
       stampNoFeedEnd(agency, isPlaceholderFeedEnd(peekedFeedInfoEnd ?? null, peekedCalendarEnd ?? null, todayUtcIsoDate(), peekedCalendarOnlyEnd ?? null));
       stampTimetableChange(agency, timetableKey, runDate, feedObtainedAt);

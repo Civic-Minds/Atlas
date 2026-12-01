@@ -174,9 +174,13 @@ export function lowerStoredFeedExpiry(
 ): string | null {
   const recorded = recordedFeedExpiry(opts.feedInfoEnd, opts.calendarEnd, opts.todayYmd, opts.calendarOnlyEnd);
   const stored = agency.lastFeedExpiry ?? null;
-  // Only the #1039 case: today's value is the calendar's own last service date. A lower value from
-  // the placeholder cap (today + 2 years) moves every week and says nothing new.
-  if (!isYmd(recorded) || !isYmd(stored) || recorded >= stored || recorded !== opts.calendarOnlyEnd) return null;
+  // The #1039 case: today's value is the calendar's own last service date. And #2072: a placeholder calendar
+  // (past today + 2 years), where feed_info's end now wins outright (#875), though an older rule stored
+  // feed_info end + 2 years (Simi Valley: 20250601 stored, feed_info 20230601). Both are fixed dates of
+  // the feed. A lower value from the placeholder cap (today + 2 years) moves every week and says nothing new.
+  const calendarIsPlaceholder = isYmd(opts.calendarEnd) && opts.calendarEnd > addYearsYmd(opts.todayYmd.replace(/-/g, ''), PLACEHOLDER_EXPIRY_YEARS);
+  const fixedDate = recorded === opts.calendarOnlyEnd || (calendarIsPlaceholder && recorded === opts.feedInfoEnd);
+  if (!isYmd(recorded) || !isYmd(stored) || recorded >= stored || !fixedDate) return null;
   agency.lastFeedExpiry = recorded;
   return stored;
 }
