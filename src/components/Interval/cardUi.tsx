@@ -767,38 +767,6 @@ export function CardDivider({ className = '' }: { className?: string }) {
   return <div className={`border-t border-[var(--border-primary)] opacity-30 ${className}`} />;
 }
 
-export function AgencyFilterChips({
-  agencies,
-  selected,
-  onSelect,
-}: {
-  agencies: string[];
-  selected: string | null;
-  onSelect: (name: string | null) => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0 mb-0.5">
-      {agencies.map((name, i) => (
-        <React.Fragment key={name}>
-          <button
-            onClick={() => onSelect(selected === name ? null : name)}
-            className={`text-xs font-bold transition-colors ${
-              selected === name
-                ? 'text-[var(--accent)]'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            {name}
-          </button>
-          {i < agencies.length - 1 && (
-            <span className="text-xs text-[var(--border-primary)] select-none">·</span>
-          )}
-        </React.Fragment>
-      ))}
-    </div>
-  );
-}
-
 /** Shared inline notice: muted sentence + action link (outdated, corrected, outside filters, …). */
 export function CardHelpNotice({
   message,

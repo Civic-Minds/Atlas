@@ -1,6 +1,6 @@
 import React from 'react';
 import { FEATURES } from '../../shared/config';
-import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, TOP_BAR_TAB_INACTIVE } from '../styles';
+import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, PILL_COUNT, TOP_BAR_TAB_INACTIVE } from '../styles';
 import { ModeTabLabel, modeTabSpacing, modeTabCollapsed, useModeTabsCollapseOthers, NARROW_TOP_BAR_QUERY, COMPACT_TOP_BAR_QUERY } from './ModeTabLabel';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
@@ -48,7 +48,7 @@ export default function ModeTab({
   // On the bar an unselected tab takes the top bar's outline (CIV-1020); the phone menu's items sit in a panel and keep the panel border.
   const state = active ? APP_TAB_ACTIVE : variant === 'menu' ? APP_TAB_INACTIVE : TOP_BAR_TAB_INACTIVE;
   const dim = dimmed && !active ? ' opacity-50' : '';
-  const extraEl = extra != null && extra !== '' ? <span className="font-normal text-[var(--text-dim)]">{extra}</span> : null;
+  const extraEl = extra != null && extra !== '' ? <span className={PILL_COUNT}>{extra}</span> : null;
   if (variant === 'menu-trigger') {
     return (
       <button

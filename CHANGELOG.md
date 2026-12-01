@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A stop served by several agencies lists its routes under each agency, with one row of agency pills to filter them**: at stops like Union Station the TTC and GO routes were one mixed list
 ### Map and route behavior
 
 - **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx

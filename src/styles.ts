@@ -163,6 +163,9 @@ export const PANEL_EMPTY = `px-4 py-3 ${PANEL_EMPTY_TEXT}`;
  * Use via CardHelpNotice — these tokens keep one visual language.
  */
 export const CARD_NOTICE = 'text-xs font-normal text-[var(--text-dim)]';
+/** The count after a pill's or tab's label ("Live 9", "TTC 4"): lighter than the label, never bold (CIV-3320, Ryan
+ *  2026-11-30: "similar to the live pill should the number in the agency pill be not bolded"). */
+export const PILL_COUNT = 'font-normal text-[var(--text-dim)]';
 /** A short grey note inside a card (the route card's pattern label and "No midday service."; the chart's period
  *  name and legend). Bold, to read beside the card's bold rows. */
 export const CARD_NOTE = 'text-xs font-bold text-[var(--text-dim)]';

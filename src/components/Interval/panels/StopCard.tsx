@@ -4,7 +4,6 @@ import { CardBackLink } from '../../CardBack';
 import { nameCase } from '../../../utils/format';
 import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
 import {
-  AgencyFilterChips,
   CARD_SUMMARY,
   CardSummaryRow,
   CardDirectionRow,
@@ -28,6 +27,7 @@ import type { RouteLabel } from '../../../utils/routeFacts';
 import { BACK_TO_MAP_LABEL, stopNoRoutesNotice, NEARBY_ROUTES_LABEL } from '../../../content/noticeCopy';
 import { formatPeriodRangeLong, TIME_PERIODS } from '../../../../shared/config';
 import { metresText } from '../../../../shared/unitText';
+import ModeFilterPillRow from '../../ui/ModeFilterPillRow';
 
 // The stop card's route and branch shapes live with the code that builds them (CIV-997).
 export type { StopBranch, StopRoute } from '../../../utils/stopRoutes';
@@ -75,6 +75,9 @@ export interface StopCardProps {
   stopAgencyFilter: string | null;
   setStopAgencyFilter: React.Dispatch<React.SetStateAction<string | null>>;
   filteredStopRoutes: StopRoute[];
+  /** Every route at the stop, before the agency filter: each agency pill counts its own routes from these, so picking one
+   *  never turns the others' counts to 0 (CIV-3320). */
+  stopRoutes: StopRoute[];
   period: TimePeriod;
   nearbyConnections: NearbyConnection[];
   /** Live arrivals lookup — set when the stop belongs to a live-capable agency. */
@@ -95,6 +98,7 @@ export const StopCard: React.FC<StopCardProps> = ({
   stopAgencyFilter,
   setStopAgencyFilter,
   filteredStopRoutes,
+  stopRoutes,
   period,
   nearbyConnections,
   liveStop,
@@ -118,6 +122,18 @@ export const StopCard: React.FC<StopCardProps> = ({
       ))
       .map(({ route }) => route);
   }, [filteredStopRoutes, period]);
+  // CIV-3320 (Ryan picked 4b, 2026-11-30): at a stop served by more than one agency, the routes sit under a heading per
+  // agency, in the order the sorted list first meets each agency.
+  const grouped = stopAgencies.length > 1;
+  const agencyGroups = useMemo(() => {
+    const order: string[] = [];
+    for (const r of sortedRoutes) if (!order.includes(r.agencyName)) order.push(r.agencyName);
+    return order.map(name => ({ name, routes: sortedRoutes.filter(r => r.agencyName === name) }));
+  }, [sortedRoutes]);
+  const agencyPills = useMemo(
+    () => stopAgencies.map(name => ({ key: name, label: name, count: stopRoutes.filter(r => r.agencyName === name).length })),
+    [stopAgencies, stopRoutes],
+  );
   const stopPeriod = period !== 'all' ? TIME_PERIODS.find(p => p.key === period) : undefined;
 
   return (
@@ -136,17 +152,14 @@ export const StopCard: React.FC<StopCardProps> = ({
               </FlaggableValue>
             ) : (
               <>
-                <AgencyFilterChips
-                  agencies={stopAgencies}
-                  selected={stopAgencyFilter}
-                  onSelect={setStopAgencyFilter}
-                />
                 <FlaggableValue reason={REPORT_REASON.stop} reportRef={reportRef} className="block w-full text-left">
                   <SidebarCardHeader
                     title={`${nameCase(currentStop.stopName, 'stop')}${currentStop.direction ? ` — ${currentStop.direction}` : ''}`}
                     titleClamp
                   />
                 </FlaggableValue>
+                {/* CIV-3320: the agency filter is the agency card's filter pills, on one row that scrolls sideways. */}
+                <ModeFilterPillRow filters={agencyPills} selected={stopAgencyFilter} onSelect={setStopAgencyFilter} scroll />
               </>
             )}
           </div>
@@ -165,7 +178,8 @@ export const StopCard: React.FC<StopCardProps> = ({
       </SidebarCardHeaderBlock>
 
       <SidebarCardList>
-        {sortedRoutes.map(route => route.noNumber ? (
+        {(grouped ? agencyGroups : [{ name: '', routes: sortedRoutes }]).map(group => {
+          const rows = group.routes.map(route => route.noNumber ? (
           // #1278: the stop's own route with trips here but no number in the period: the route card's own words.
           <CardSummaryRow
             key={route.shortName}
@@ -185,7 +199,11 @@ export const StopCard: React.FC<StopCardProps> = ({
             hoveredBranch={hoveredBranch}
             setHoveredBranch={setHoveredBranch}
           />
-        ))}
+          ));
+          return group.name
+            ? <SidebarCardSection key={group.name} label={group.name}>{rows}</SidebarCardSection>
+            : <React.Fragment key="all">{rows}</React.Fragment>;
+        })}
         {/* N35 (Ryan): none of the stop's routes run in the chosen time of day. */}
         {sortedRoutes.length === 0 && stopPeriod && (
           <div className="-mx-4"><PanelEmpty>{stopNoRoutesNotice(formatPeriodRangeLong(stopPeriod.startHour, stopPeriod.endHour))}</PanelEmpty></div>

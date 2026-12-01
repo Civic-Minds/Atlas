@@ -12,7 +12,7 @@ describe('stop card with none of its routes in the chosen time', () => {
         currentStop={{ stopName: 'Dream Crest Rd At Rick Hansen Secondary School' }}
         setSelectedStop={vi.fn()} setSelectedRoute={vi.fn()}
         stopAgencies={['MiWay']} stopAgencyFilter={null} setStopAgencyFilter={vi.fn()}
-        filteredStopRoutes={[]}
+        filteredStopRoutes={[]} stopRoutes={[]}
         period="midday"
         nearbyConnections={[{ rKey: 'miway::10', routeShortName: '10', label: { text: '10', primary: '10', secondary: 'Bristol' } as never, routeLongName: 'Bristol', agencyName: 'MiWay', headway: 25, nearestStopName: 'Bristol Rd At Lismic Blvd', distanceMeters: 489 }]}
       />,
@@ -27,7 +27,7 @@ describe('stop card with none of its routes in the chosen time', () => {
         currentStop={{ stopName: 'Dream Crest Rd At Rick Hansen Secondary School' }}
         setSelectedStop={vi.fn()} setSelectedRoute={vi.fn()}
         stopAgencies={['MiWay']} stopAgencyFilter={null} setStopAgencyFilter={vi.fn()}
-        filteredStopRoutes={[]} period="all" nearbyConnections={[]}
+        filteredStopRoutes={[]} stopRoutes={[]} period="all" nearbyConnections={[]}
       />,
     ).container.textContent ?? '';
     expect(text).not.toContain('No routes stop here');
