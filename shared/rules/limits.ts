@@ -24,6 +24,13 @@ export const DEFAULT_MAP_ZOOM = 11;
  */
 export const DEFAULT_MAX_HEADWAY = Infinity;
 
+/**
+ * A stop placed here has no location: Atlas leaves out its stop times, for every agency (Ryan, 2026-11-30, CIV-3558,
+ * picked "1"). Brownsville Metro's "buffer (not a stop)" and "Out of service" placeholders sat here, drawn as a hub off
+ * the coast of Africa and named as where routes go.
+ */
+export const NO_LOCATION_COORD = { lat: 0, lon: 0 } as const;
+
 /** Bbox padding from agency center when index.json has no explicit bbox. */
 export const AGENCY_BBOX_PAD = { lat: 0.4, lon: 0.5 } as const;
 /** Initial viewport padding around center. */

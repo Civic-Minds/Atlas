@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A placeholder stop at map point 0,0 no longer shows as a hub or a destination, "buffer (not a stop)" for Brownsville Metro**: scheduling-only stops with no location were read as real ones, and ran some trips backwards
+
 - **A station's stop card is the same whichever platform you click, "Shared stretch every 15 min" for BART Yellow at SFIA from either one**: each route read the first platform listed, which was the one clicked
 - **Nearby routes lists two routes that share a number as two rows, Metro St. Louis 1 Gold and 1 Main Street - State Street**: it merged them into one row showing the faster route's frequency
 - **A route list shows the wait the map colours a route by, "every 10–34 min" for Brampton 50 weekday midday**: it said "every 10–19" beside a line coloured for its slower every-34 part, and sorted the route among faster ones
