@@ -104,6 +104,13 @@ export const POOLED_MAX_GAP_RATIO = 1.75;
  */
 export const POOLED_MAX_GAP_GRACE_MINUTES = 5;
 /**
+ * CIV-3512 (Ryan, 2026-11-30, "1"): where a window's trips, spread over the whole window, already come this often or more
+ * (window minutes ÷ distinct departure minutes ≤ this), every departure in a different minute is a new chance to board, so
+ * the one-minute merge (BUNCHED_DEPARTURE_MINUTES) is skipped. Yonge, Finch → Steeles, 7–9 AM: 69 distinct minutes in 120,
+ * every 3 → every 2. Pairs on a sparser street (King St 504) keep the merge.
+ */
+export const STEADY_STREAM_MAX_MINUTES = 2;
+/**
  * CIV-2976 F6: the period range (computePeriodHeadwayRanges) leaves out one exceptional hole: its largest gap, when that is at
  * least RANGE_HOLE_MIN_EXTRA_MINUTES longer than the next largest and at least RANGE_HOLE_MIN_RATIO times it. Named here from
  * the numbers the function already used; not yet shared with typicalOfGaps' own long-gap rule.
