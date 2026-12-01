@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio gives the real first trip of a route that starts before 5 AM, "4:30 AM" not "during the 5 AM hour"**: Atlas's day starts at 5 AM, so earlier starts read as the 5 AM hour
 - **A stop served by several agencies lists its routes under each agency, with one row of agency pills to filter them**: at stops like Union Station the TTC and GO routes were one mixed list
 - **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
+- **The Docs page and Atlas Studio's method answers say a slower steady branch can set a route's frequency**: they said a branch never does, but on the public map the slowest steadily running branch decides (King County Metro 7 midday reads 30, not its shared stretch's 10)
 ### Map and route behavior
 
 - **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx
