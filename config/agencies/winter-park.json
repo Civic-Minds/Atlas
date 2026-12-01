@@ -17,6 +17,14 @@
     "Granby, Colorado"
   ],
   "timezone": "America/Denver",
+  "stopTimeFixes": [
+    {
+      "tripId": "TL-9585",
+      "stopSequence": "190",
+      "from": "11:15:00",
+      "to": "23:15:00"
+    }
+  ],
   "feedQuality": {
     "status": "review",
     "score": 90,
