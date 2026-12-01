@@ -17,7 +17,6 @@ import type { HeadwayByHour, RouteProperties } from './routeProperties';
 type Meta = NonNullable<RouteProperties['stretchMeta']>;
 export type MainStretch = NonNullable<Meta['main']>;
 export type TailStretch = Meta['tails'][number];
-export type Stretch = MainStretch | TailStretch;
 
 type HasMain<M> = { stretchMeta?: { main?: M | null } | null };
 type HasTails<T> = { stretchMeta?: { tails?: T[] } | null };
