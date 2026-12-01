@@ -44,3 +44,11 @@ export function routeReading(rows: readonly ShapeProperties[], period: TimePerio
     filterText: (compact = false) => routeListCellText(readFilterDisplay(), compact),
   };
 }
+
+/**
+ * CIV-3615's stack bar, read through the accessor (CIV-3616 guard): a direction's trips in one hour at its main stretch,
+ * from the first branch whose stretch carries an hourly count (stretchMeta.main.departuresByHour); 0 when none does.
+ */
+export function mainStretchTripsInHour(branches: readonly ShapeProperties[], hour: number): number {
+  return branches.find(branch => branch.stretchMeta?.main?.departuresByHour)?.stretchMeta?.main?.departuresByHour?.[hour] ?? 0;
+}

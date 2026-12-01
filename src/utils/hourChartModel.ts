@@ -8,6 +8,7 @@ import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteService
 import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
+import { mainStretchTripsInHour } from './routeReading';
 import type { PeriodEdge } from '../../shared/periodEdge';
 
 /**
@@ -217,7 +218,7 @@ export function branchHourStack(
  */
 export function stackHeadway(branches: readonly ShapeProperties[], segments: readonly unknown[], hour: number): number | null {
   if (segments.length === 0) return null;
-  const trips = branches.find(branch => branch.stretchMeta?.main?.departuresByHour)?.stretchMeta?.main?.departuresByHour?.[hour] ?? 0;
+  const trips = mainStretchTripsInHour(branches, hour);
   return trips > 0 ? 60 / trips : null;
 }
 
