@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says where its hour-by-hour figures are measured: the same stop as the map**: it still told assistants they were read where trips reach the end of the line
 - **After midnight, Live compares buses with the night's own schedule**: before 6 AM it read the new day's timetable, so at 1 AM Saturday the TTC was held to Saturday's schedule instead of Friday night's late service
 - **Live's faint route lines under the vehicles follow the agency's own day, wherever you are**: they followed your day, so late on a Saturday in Toronto a viewer already on Sunday saw Sunday's routes
 - **Live's "scheduled every N min" matches the agency's own time of day, wherever you are**: it read your clock, so someone in Vancouver looking at the TTC at 9:30 AM Toronto time got the morning-peak schedule
