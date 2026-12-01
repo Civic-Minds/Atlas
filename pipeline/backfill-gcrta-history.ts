@@ -11,8 +11,8 @@ import { config } from 'dotenv';
 config({ path: resolve('.env.local') });
 import JSZip from 'jszip';
 import { processGtfsBuffer } from './process-core.js';
-import { backfillRouteKey } from './historyRouteKey.js';
-import { r2PutArchive, r2PutArchiveJson, r2GetArchive } from './r2.js';
+import { r2PutArchive } from './r2.js';
+import { writeSnapshot } from './historyBackfillSnapshot.js';
 import { assertKnownFlags } from './cliFlags.js';
 
 const FEEDS = [
@@ -42,56 +42,6 @@ async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | null; f
   } catch {
     return { feedExpiry: null, feedVersion: null };
   }
-}
-
-async function writeSnapshot(slug: string, geojson: string, periodKey: string) {
-  const fc = JSON.parse(geojson) as { features: Array<{ properties: Record<string, unknown> }> };
-  const current: Record<string, { headway: number; tier: string | null; routeLongName?: string }> = {};
-  for (const f of fc.features) {
-    const p = f.properties;
-    if (p.day !== 'Weekday' || p.directionId !== 0) continue;
-    const sn = backfillRouteKey(p);
-    if (!sn) continue;
-    const h = p.headway != null ? Number(p.headway) : null;
-    if (h == null) continue;
-    const t = p.tier != null ? String(p.tier) : null;
-    const ln = p.routeLongName ? String(p.routeLongName) : undefined;
-    if (!current[sn] || h < current[sn].headway) {
-      current[sn] = { headway: h, tier: t, routeLongName: ln ?? current[sn]?.routeLongName };
-    }
-  }
-
-  const latestKey = `history/${slug}/latest.json`;
-  let prev: Record<string, { headway: number }> = {};
-  try {
-    const raw = await r2GetArchive(latestKey);
-    if (raw) prev = JSON.parse(raw).routes ?? {};
-  } catch { /* first run */ }
-
-  const processedAt = new Date().toISOString();
-  const writes: Array<() => Promise<void>> = [];
-  const changed: string[] = [];
-
-  for (const [routeShortName, route] of Object.entries(current)) {
-    const prevHeadway = prev[routeShortName]?.headway ?? null;
-    if (prevHeadway !== null && prevHeadway === route.headway) continue;
-    changed.push(routeShortName);
-    const key = `history/${slug}/${routeShortName}/${periodKey}.json`;
-    const body = JSON.stringify({ headway: route.headway, prevHeadway, tier: route.tier, routeLongName: route.routeLongName ?? null, processedAt });
-    writes.push(() => r2PutArchiveJson(key, body));
-  }
-
-  const CHUNK = 20;
-  for (let i = 0; i < writes.length; i += CHUNK) {
-    await Promise.all(writes.slice(i, i + CHUNK).map(fn => fn()));
-  }
-
-  await r2PutArchiveJson(latestKey, JSON.stringify({
-    processedAt,
-    routes: Object.fromEntries(Object.entries(current).map(([sn, r]) => [sn, { headway: r.headway }])),
-  }));
-
-  return { changed, total: Object.keys(current).length };
 }
 
 async function main() {
