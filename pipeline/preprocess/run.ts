@@ -20,6 +20,7 @@ import { addSantaFePickUpWeekendFrequency } from '../transforms/santafe-pickup-s
 import { splitTrips, type TripSplit } from '../transforms/trip-splits.js';
 import { fixSiskiyouRoute5PmTrip } from '../transforms/siskiyou-route5-pm-trip.js';
 import { fixStopTimes, type StopTimeFix } from '../transforms/stop-time-fixes.js';
+import { fixStopCoordinates, type StopCoordinateFix } from '../transforms/stop-coordinate-fixes.js';
 import { interpolateUntimedStops } from '../transforms/interpolate-untimed-stops.js';
 import { dropMnrExpressBusPairs } from '../transforms/mnr-bus-pairs.js';
 import { dropSameSlotSubsetTrips } from '../transforms/same-slot-subset-trips.js';
@@ -50,6 +51,8 @@ export interface GtfsTransformOptions {
   stopRenames?: StopRename[];
   /** CIV-3544: the agency's hand-checked stop time fixes (transforms/stop-time-fixes.ts). */
   stopTimeFixes?: StopTimeFix[];
+  /** CIV-3660: the agency's hand-checked stop position fixes (transforms/stop-coordinate-fixes.ts). */
+  stopCoordinateFixes?: StopCoordinateFix[];
   /** CIV-3124: the agency's hand-checked trip headsign renames (transforms/headsign-renames.ts). */
   headsignRenames?: HeadsignRename[];
   /** CIV-2237: the agency's hand-checked route name fixes (transforms/route-renames.ts). */
@@ -117,6 +120,13 @@ export function normalizeGtfs(
     gtfs = result.gtfs;
     onStatus?.(`Stop time fixes: ${result.fixed} of ${options.stopTimeFixes.length} applied (CIV-3544)`);
     if (result.stale.length) onStatus?.(`Stop time fixes: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(f => `${f.tripId} seq ${f.stopSequence}`).join(', ')}`);
+  }
+  if (options?.stopCoordinateFixes?.length) {
+    // CIV-3660: before anything reads stop positions (bay merges, shapes, distances), so every step reads the fixed place.
+    const result = fixStopCoordinates(gtfs, options.stopCoordinateFixes);
+    gtfs = result.gtfs;
+    onStatus?.(`Stop position fixes: ${result.fixed} of ${options.stopCoordinateFixes.length} applied (CIV-3660)`);
+    if (result.stale.length) onStatus?.(`Stop position fixes: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(f => f.stopId).join(', ')}`);
   }
   if (options?.headsignRenames?.length) {
     // CIV-3124: before anything groups or fills trips by headsign, so every step reads the checked name.
