@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route list reads "Irregular" beside a grey map line even where its card names a time or a range, "every 29 min until 12:38 AM" for Calgary 58 late**: the earlier fix covered only plain numbers, so these rows still showed a frequency the map doesn't give the route
 - **An unchanged feed's end date follows today's rule when its calendar is a placeholder, "June 2023" for Simi Valley, not "June 2025"**: a date stored under an older rule was never corrected
 - **Atlas Studio finds an on-demand service by the city it serves, "Twin Falls" for Ride TFT**: it answered "no agency matches" unless asked by the service's own name
 - **Atlas Studio gives Atlas's full agency count, 651 as on the Agencies page, then how many it can answer for**: it gave only the 622 it serves, leaving out the 29 whose data terms bar other tools, so Atlas's size was quoted short
