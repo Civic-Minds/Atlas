@@ -96,6 +96,12 @@ export async function shortNames(): Promise<Map<string, string>> {
   for (const [slug, m] of await store.meta()) if (m.shortName) out.set(slug, m.shortName.toLowerCase());
   return out;
 }
+/** #2049: names agencies went by before (config formerNames, such as Pittsburgh Regional Transit's "Port Authority"), by slug. */
+export async function formerNames(): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  for (const [slug, m] of await store.meta()) if (m.formerNames?.length) out.set(slug, m.formerNames);
+  return out;
+}
 /** An agency's own time zone from its config, or null (#1627). */
 export async function timeZoneOf(slug: string): Promise<string | null> { return (await store.meta()).get(slug)?.timezone ?? null; }
 
@@ -219,6 +225,14 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   // #1676: a name inside another agency's name ("Sound Transit" in "Owen Sound Transit") must not win silently. The
   // best match starts with the words asked, then has them at a word's start, then anywhere; a tie is asked about.
   const named = (a: CatalogAgency) => a.name.toLowerCase();
+  // #2049: a former name ("Port Authority", Pittsburgh Regional Transit's) never wins silently over an agency whose own
+  // name has those words ("PATH (Port Authority Trans-Hudson)"): both are asked about.
+  const former = list.filter(a => (meta.get(a.slug)?.formerNames ?? []).some(n => hasWordsAt(n, q)));
+  if (former.length) {
+    const hits = [...new Set([...former, ...list.filter(a => hasWordsAt(a.name, q))])];
+    if (hits.length === 1) return hits[0];
+    throw several(hits);
+  }
   for (const tier of [(a: CatalogAgency) => named(a).startsWith(q), (a: CatalogAgency) => hasWordsAt(a.name, q), (a: CatalogAgency) => named(a).includes(q)]) {
     const hits = list.filter(tier);
     if (hits.length === 1) return hits[0];
