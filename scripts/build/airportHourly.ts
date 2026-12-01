@@ -6,7 +6,7 @@
 // Sunday. Departures after midnight (GTFS times of 24:00 or later) count on the next day, and
 // Sunday night wraps into Monday morning.
 
-import { MINUTES_PER_DAY } from '../shared/rules/periods';
+import { MINUTES_PER_DAY } from '../../shared/rules/periods';
 
 export type DayKey = 'wk' | 'sat' | 'sun';
 export const DAY_KEYS: readonly DayKey[] = ['wk', 'sat', 'sun'];

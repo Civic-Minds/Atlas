@@ -12,7 +12,7 @@
 // Dates: weekday = Tuesday 2026-11-17 (stands for Monday to Friday), Saturday 2026-11-21, Sunday 2026-11-22.
 // A feed whose calendar doesn't cover a date is shifted by whole weeks to the nearest covered one.
 //
-// Method (scripts/airportHourly.ts): a departure goes "downtown" when the same vehicle later stops within
+// Method (scripts/build/airportHourly.ts): a departure goes "downtown" when the same vehicle later stops within
 // 1.2 km of the city's downtown point (city hall or main hub, per airport in centres.py). "With one change":
 // a downtown-bound departure from any stop the airport vehicle reaches, within a 300 m walk (3 minutes
 // added when the stop differs) and 60 minutes. "Any transit": any departure from the airport. An hour is
@@ -35,7 +35,7 @@ import {
     type DayKey,
     type DeparturesByDay,
     type LandableSummary,
-} from '../airportHourly';
+} from './airportHourly';
 
 type RawDeparture = [number, string, string, string, boolean, boolean];
 interface PerAirport {
