@@ -1,7 +1,7 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import type { AgencyLayers } from '../hooks/useAgencyData';
 import type { PeriodKey } from '../../shared/config';
-import { clipBetweenStopIndices, clipLinestring } from './lineClip';
+import { clipBetweenStopIndices } from './lineClip';
 import { headwayToTierColor, type ColorVisionMode } from './colors';
 import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
 import { PERIOD_KEYS } from '../../shared/config';
@@ -10,7 +10,6 @@ import { splitRouteKey } from './routeKey';
 import { cardIrregularLines } from './routeListRange';
 import { isHiddenByIrregularFilter } from '../../shared/irregularRoutes';
 import { routeGroupKey } from '../../shared/routeGroupKey';
-import { rowIrregularInPeriod } from './effectiveHeadway';
 import {
   buildSharedStopIndex,
   getPooledPeriod,
@@ -20,7 +19,6 @@ import {
   sharedStretchStopIds,
   type SharedStopIndex,
 } from '../../shared/sharedStops';
-import { combinedWait } from '../../shared/combinedService';
 
 /** Identifies one route feature (a single direction/headsign/day shape) for MapLibre filter matching. */
 export interface FrequencySegmentRouteKey {
@@ -122,62 +120,8 @@ export function lineStopHeadways(p: ShapeProperties, period: TimePeriod): Array<
   });
 }
 
-function branchHeadway(p: ShapeProperties, period: TimePeriod): number | null {
-  if (period !== 'all') return p.headwayByPeriod?.[period as PeriodKey] ?? null;
-  return p.headway ?? null;
-}
-
-function combinedHeadway(values: number[]): number | null {
-  const valid = values.filter(v => Number.isFinite(v) && v > 0);
-  if (valid.length < 2) return null;
-  return combinedWait(valid);
-}
-
 function featureKey(key: FrequencySegmentRouteKey): string {
   return [key.agencySlug, key.routeId, key.directionId, key.headsign ?? '', key.day ?? ''].join('|');
-}
-
-function addClippedSegments(
-  feature: GeoJSON.Feature,
-  p: ShapeProperties,
-  slug: string,
-  ranges: Array<[number, number]>,
-  maxHeadway: number,
-  segments: GeoJSON.Feature<GeoJSON.LineString, FrequencySegmentProperties>[],
-  colorMode: ColorVisionMode,
-  includeShapeEndpoints = false,
-): boolean {
-  if (feature.geometry.type !== 'LineString' || !p.stopPositions || !p.stopOrder) return false;
-  let added = false;
-  for (const [from, to] of ranges) {
-    const clipped = includeShapeEndpoints
-      ? clipLinestring(
-        feature.geometry.coordinates,
-        from === 0 ? 0 : (p.stopPositions[from] + p.stopPositions[from - 1]) / 2,
-        to === p.stopPositions.length - 1 ? 1 : (p.stopPositions[to] + p.stopPositions[to + 1]) / 2,
-      )
-      : clipBetweenStopIndices(feature.geometry.coordinates, p.stopPositions, from, to);
-    if (!clipped) continue;
-    segments.push({
-      type: 'Feature',
-      geometry: { type: 'LineString', coordinates: clipped },
-      properties: {
-        color: headwayToTierColor(maxHeadway, colorMode),
-        agencySlug: p.agencySlug ?? slug,
-        routeId: p.routeId,
-        routeBranch: (p as any).routeBranch ?? null,
-        // The route's names and type, so a route drawn only by its segments is named and counted like its line (#1090).
-        routeShortName: p.routeShortName ?? null,
-        routeLongName: p.routeLongName ?? null,
-        routeType: (p as any).routeType ?? null,
-        directionId: p.directionId,
-        headsign: p.headsign ?? null,
-        day: p.day ?? null,
-      },
-    });
-    added = true;
-  }
-  return added;
 }
 
 /**
@@ -722,65 +666,6 @@ export function computeFrequencySegmentOverlay(
       }
 
       markPartial(p, slug);
-    }
-
-    // A shared core uses the branch cadences shown in the route card and used by the map filter.
-    // Stop-level values can be noisy (MARTA 121 reports 32/33/30 at different shared stops even
-    // though both branches are displayed as every 30), which otherwise cuts one core into pieces.
-    for (const group of groups.values()) {
-      // Reciprocals of medians (or maximum waits) cannot prove combined coverage.
-      if (period !== 'all' && group.some(f => {
-        const p = f.properties as unknown as ShapeProperties;
-        return p.periodCoverageHeadway !== undefined || p.worstDirectionPeriodCoverageHeadway !== undefined;
-      })) continue;
-      const branches = group
-        .map(feature => ({ feature, p: feature.properties as unknown as ShapeProperties }))
-        .filter(({ p }) => p.tier !== 'span' && !rowIrregularInPeriod(p, period))
-        .filter(({ p }) => !/drop[- ]?offs?\s+only/i.test(p.headsign ?? ''));
-      const distinctHeadsigns = new Set(branches.map(({ p }) => p.headsign ?? ''));
-      if (branches.length < 2 || distinctHeadsigns.size < 2) continue;
-      // A combined shared-core cadence is one direction's busiest stretch. It may only narrow the
-      // display of a route that already passes in every direction, never make a failing route
-      // (or branch) appear on the map.
-      if (!branches.every(({ p }) => routePassesFrequencyFilter(p, period, maxHeadway))) continue;
-      if (!branches.some(({ p }) => (branchHeadway(p, period) ?? Infinity) > maxHeadway)) continue;
-
-      const ref = branches[0].p;
-      const stopBranches = new Map<string, Array<{ p: ShapeProperties }>>();
-      for (const branch of branches) {
-        branch.p.stopOrder!.forEach(stopId => {
-          const list = stopBranches.get(stopId) ?? [];
-          list.push({ p: branch.p });
-          stopBranches.set(stopId, list);
-        });
-      }
-      const commonStops = ref.stopOrder!.filter(stopId => (stopBranches.get(stopId)?.length ?? 0) >= 2);
-      if (commonStops.length < 2) continue;
-
-      const branchCadence = branches
-        .map(({ p }) => branchHeadway(p, period))
-        .filter((v): v is number => v != null);
-      const ranges = findQualifyingStopRanges(commonStops, () => combinedHeadway(branchCadence), maxHeadway);
-      if (ranges.length === 0) continue;
-
-      for (const branch of branches) {
-        const branchRanges: Array<[number, number]> = [];
-        for (const [from, to] of ranges) {
-          // Terminal loops can list the same first two shared stops in opposite order
-          // (MARTA 121 does this at Kensington). Use the extrema of the shared stops on
-          // each branch instead of assuming every branch has the reference order.
-          const rangeStopIds = new Set(commonStops.slice(from, to + 1));
-          const indices = branch.p.stopOrder!
-            .map((stopId, index) => rangeStopIds.has(stopId) ? index : -1)
-            .filter(index => index >= 0);
-          if (indices.length >= 2) {
-            branchRanges.push([Math.min(...indices), Math.max(...indices)]);
-          }
-        }
-        if (branchRanges.length > 0 && addClippedSegments(branch.feature, branch.p, slug, branchRanges, maxHeadway, segments, colorMode, true)) {
-          markPartial(branch.p, slug);
-        }
-      }
     }
   }
 
