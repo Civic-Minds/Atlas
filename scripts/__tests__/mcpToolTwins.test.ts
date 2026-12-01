@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { expectOnlyShrinks, stripComments } from './onlyShrinks';
+import { expectOnlyShrinks, stripComments } from '../../shared/__tests__/onlyShrinks';
 
 // CIV-3616 (refactor Phase 0, CIV-3534 §3, Phase 1A): each MCP tool has one handler, and each MCP data function one
 // definition. Today localTools.ts / localData.ts are twins of tools.ts / tripTools.ts / tripData.ts (stop_frequency,

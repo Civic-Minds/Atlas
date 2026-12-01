@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { expectOnlyShrinks, stripComments } from './onlyShrinks';
+import { expectOnlyShrinks, stripComments } from '../../shared/__tests__/onlyShrinks';
 
 // CIV-1814 (copies sweep, 2026-11-28): shared values that were hand-typed in code no other guard scans. Each rule names
 // the one source to import; comments don't count (issue numbers such as #1440 are fine there).
