@@ -88,6 +88,21 @@ function zoneText(service: OnDemandServiceDetails, areaName: string | undefined)
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
 }
 
+/**
+ * #2073: an on-demand-only agency asked for by the city it serves ("Twin Falls" for Ride TFT), as list_agencies finds it:
+ * its cities and display area, where a word starts. Only when no agency name matched; two in one city are asked about.
+ */
+export function onDemandOnlyInPlace(services: readonly OnDemandIndexEntry[], query: string): OnDemandIndexEntry | undefined {
+  const places = (s: OnDemandIndexEntry) => {
+    const a = s.agency as { cities?: unknown; displayArea?: unknown } | undefined;
+    const cities = Array.isArray(a?.cities) ? a.cities.map(c => String(c).split(',')[0].trim()) : [];
+    return [...cities, ...(typeof a?.displayArea === 'string' ? [a.displayArea] : [])];
+  };
+  const hits = services.filter(s => s.agency && places(s).some(p => data.hasWordsAt(p, query)));
+  if (hits.length > 1) throw new Error(`"${query}" has on-demand service from several agencies: ${hits.map(s => s.agency!.name).join('; ')}. Call again with one of them.`);
+  return hits[0];
+}
+
 export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   on_demand_zones: async ({ agency: q, place, metres }) => {
     const query = String(q ?? '').trim();
@@ -96,7 +111,8 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     // An agency that runs only on-demand has no fixed-route entry; the release lists it with its own name.
     const entry = catalogAgency
       ? r.index.services.find(s => s.slug === catalogAgency.slug)
-      : r.index.services.find(s => s.agency && (s.slug === query.toLowerCase() || s.agency.name.toLowerCase().includes(query.toLowerCase())));
+      : r.index.services.find(s => s.agency && (s.slug === query.toLowerCase() || s.agency.name.toLowerCase().includes(query.toLowerCase())))
+        ?? onDemandOnlyInPlace(r.index.services, query);
     const name = catalogAgency?.name ?? entry?.agency?.name;
     if (!entry || (!entry.public && !BETA)) {
       if (!name) throw new Error(`No agency matches "${query}". Use list_agencies to search.`);

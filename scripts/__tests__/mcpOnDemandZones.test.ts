@@ -6,6 +6,7 @@ vi.mock('../mcp/atlasData', () => {
   return {
     publicAgencies: async () => [hamilton, { slug: 'ttc', name: 'Toronto Transit Commission' }],
     availableAgencies: async () => [hamilton],
+    hasWordsAt: (text: string, q: string) => new RegExp(`(^|[^a-z0-9])${q.toLowerCase()}`).test(text.toLowerCase()),
     findAgency: async (q: string, list: Array<{ slug: string; name: string }>) => list.find(a => a.name.toLowerCase().includes(q.toLowerCase()) || a.slug === q) ?? null,
     placeStops: async (_a: unknown, place: string) => ({
       stops: [],
@@ -73,5 +74,18 @@ describe('on_demand_zones', () => {
     const { onDemandHandlers, useOnDemandBase } = await import('../mcp/onDemandTools');
     useOnDemandBase('https://od.test', false);
     expect(((await onDemandHandlers.on_demand_zones({ agency: 'Hamilton' })) as { zones: unknown[] }).zones).toEqual([]);
+  });
+});
+
+describe('on_demand_zones finds an on-demand-only agency by the city it serves (#2073)', () => {
+  const svc = (slug: string, name: string, cities: string[], displayArea?: string) => ({ slug, geometryKey: '', area: {} as never, agency: { slug, name, cities, ...(displayArea ? { displayArea } : {}) } });
+  it('"Twin Falls" finds Ride TFT; a city two agencies serve is asked about; no match is undefined', async () => {
+    const { onDemandOnlyInPlace } = await import('../mcp/onDemandTools');
+    const services = [svc('ride-tft', 'Ride TFT', ['Twin Falls, Idaho'], 'Twin Falls'), svc('a', 'Alpha', ['Springfield, Ohio']), svc('b', 'Beta', ['Springfield, Ohio'])];
+    expect(onDemandOnlyInPlace(services, 'Twin Falls')?.slug).toBe('ride-tft');
+    expect(onDemandOnlyInPlace(services, 'twin')?.slug).toBe('ride-tft');
+    expect(() => onDemandOnlyInPlace(services, 'Springfield')).toThrow('several agencies: Alpha; Beta');
+    expect(onDemandOnlyInPlace(services, 'Boise')).toBeUndefined();
+    expect(onDemandOnlyInPlace(services, 'falls')?.slug).toBe('ride-tft');
   });
 });
