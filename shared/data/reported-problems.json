@@ -35,6 +35,8 @@
     { "id": "path-expired", "title": "PATH feed expired", "linear": ["CIV-2114"], "check": { "type": "feed-end-date", "slug": "path" } },
     { "id": "mata-expired", "title": "MATA (Memphis) feed ends 2026-12-05", "linear": ["CIV-3628"], "check": { "type": "feed-end-date", "slug": "mata" } },
     { "id": "cat-savannah-expired", "title": "Chatham Area Transit feed expired", "linear": ["CIV-3673"], "check": { "type": "feed-end-date", "slug": "cat-savannah" } },
-    { "id": "carson-circuit-expired", "title": "Carson Circuit feed_info end date (2026-11-26) passed while its calendar runs to 2032", "linear": ["CIV-3674"], "check": { "type": "feed-end-date", "slug": "carson-circuit" } }
+    { "id": "carson-circuit-expired", "title": "Carson Circuit feed_info end date (2026-11-26) passed while its calendar runs to 2032", "linear": ["CIV-3674"], "check": { "type": "feed-end-date", "slug": "carson-circuit" } },
+    { "id": "clemson-pier1-time-backwards", "title": "Clemson CATbus TL-23: Pier #1 timed before Pier #4 on 21 trips (#1998)", "linear": ["CIV-3482", "CIV-3309"], "check": { "type": "trip-flags", "slug": "clemson-cat", "rule": "times-backwards", "routes": ["TL-23"] } },
+    { "id": "brantford-feed-end", "title": "Brantford Transit has no public feed; the emailed schedule file ends Dec 30", "linear": ["CIV-1759"], "check": { "type": "feed-end-date", "slug": "brantford" } }
   ]
 }
