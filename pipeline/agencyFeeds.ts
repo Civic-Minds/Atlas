@@ -18,6 +18,7 @@ import type { RouteSplit } from './preprocess/split-routes.js';
 import type { SameNameRoute } from './preprocess/same-name-routes.js';
 import type { StopRename } from './transforms/stop-renames.js';
 import type { StopTimeFix } from './transforms/stop-time-fixes.js';
+import type { StopCoordinateFix } from './transforms/stop-coordinate-fixes.js';
 import type { HeadsignRename } from './transforms/headsign-renames.js';
 import type { TripSplit } from './transforms/trip-splits.js';
 import type { RouteRename } from './transforms/route-renames.js';
@@ -65,6 +66,8 @@ export interface AgencyFeedConfig {
   stopRenames?: StopRename[];
   /** CIV-3544: see GtfsTransformOptions.stopTimeFixes. */
   stopTimeFixes?: StopTimeFix[];
+  /** CIV-3660: see GtfsTransformOptions.stopCoordinateFixes. */
+  stopCoordinateFixes?: StopCoordinateFix[];
   /** CIV-3124: see GtfsTransformOptions.headsignRenames. */
   headsignRenames?: HeadsignRename[];
   /** CIV-2237: see GtfsTransformOptions.routeRenames. */
@@ -146,6 +149,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     headsignFromLastStop: agency.headsignFromLastStop,
     stopRenames: agency.stopRenames,
     stopTimeFixes: agency.stopTimeFixes,
+    stopCoordinateFixes: agency.stopCoordinateFixes,
     headsignRenames: agency.headsignRenames,
     routeRenames: agency.routeRenames,
     tripSplits: agency.tripSplits,

@@ -48,6 +48,15 @@
       "to": "12:49:00"
     }
   ],
+  "stopCoordinateFixes": [
+    {
+      "stopId": "TL-822",
+      "fromLat": "25.9120150000",
+      "fromLon": "97.4929880000",
+      "toLat": "25.9120150000",
+      "toLon": "-97.4929880000"
+    }
+  ],
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7927/latest.zip",
   "feedQuality": {
