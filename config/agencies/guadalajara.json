@@ -21,9 +21,18 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-3632/latest.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3632/latest.zip",
+  "agencyId": {
+    "exclude": [
+      "PV",
+      "PVMT",
+      "LGM",
+      "TEP"
+    ]
+  },
   "lastFeedExpiry": null,
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-07-16",
   "hiddenInProduction": true,
-  "timezone": "America/Mexico_City"
+  "timezone": "America/Mexico_City",
+  "internalNote": "CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a 9 GB Node heap (--max-old-space-size=9216)."
 }

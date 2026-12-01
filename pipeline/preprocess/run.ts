@@ -1,6 +1,6 @@
 import type { GtfsData } from '../../types/gtfs.js';
 import { dropFeedSeconds } from '../parseGtfs.js';
-import { filterGtfsByAgencyId, filterGtfsByAgencyName, filterGtfsByExcludedShortNames, filterGtfsByExcludedTripHeadsigns, filterGtfsByRouteTypes } from '../filterGtfs.js';
+import { type AgencyIdPick, agencyIdPickLabel, filterGtfsByAgencyId, filterGtfsByAgencyName, filterGtfsByExcludedShortNames, filterGtfsByExcludedTripHeadsigns, filterGtfsByRouteTypes } from '../filterGtfs.js';
 import { synthesizeMissingDirections, synthesizeTripHeadsigns } from '../synthesize-directions.js';
 import { mergeLetterSuffixBranches } from '../transforms/letter-suffix-branches.js';
 import { mergeNrtDayNightRoutes, sanitizeNrtFeed } from '../transforms/nrt-day-night.js';
@@ -38,7 +38,8 @@ import { poolSingleTripShapes } from './pool-single-trip-shapes.js';
 export type GtfsPreprocess = 'nrt-day-night' | 'nrt-cleanup' | 'london-route-names' | 'metrolink-shapes' | 'wvu-prt-shapes' | 'wvu-prt-line' | 'brantford-route-labels' | 'st-george-labels' | 'interpolate-untimed-stops' | 'mountain-line-frequency-fix' | 'santafe-pickup-schedule' | 'mnr-bus-pairs' | 'cta-loop-directions' | 'eugene-emx-patterns' | 'siskiyou-route5-pm-trip';
 
 export interface GtfsTransformOptions {
-  agencyId?: string;
+  /** One agency_id, a list to keep, or `{ exclude: [...] }` (filterGtfs.ts AgencyIdPick, CIV-3712). */
+  agencyId?: AgencyIdPick;
   routeTypes?: number[];
   agencyName?: string;
   preprocess?: GtfsPreprocess;
@@ -144,7 +145,7 @@ export function normalizeGtfs(
   }
   if (options?.agencyId) {
     gtfs = filterGtfsByAgencyId(gtfs, options.agencyId);
-    onStatus?.(`Agency filter: kept agency_id=${options.agencyId}`);
+    onStatus?.(`Agency filter: ${agencyIdPickLabel(options.agencyId)}`);
   }
   if (options?.routeRenames?.length) {
     // CIV-2237: after the agency filters, before anything reads, excludes or groups routes by short name.

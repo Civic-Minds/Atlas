@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterGtfsByAgencyId } from '../filterGtfs';
+import { agencyIdPickFrom, filterGtfsByAgencyId } from '../filterGtfs';
 import { filterGtfsByAgencyName } from '../filterGtfs';
 import type { GtfsData } from '../../types/gtfs';
 
@@ -62,6 +62,43 @@ describe('filterGtfsByAgencyId', () => {
   it('in a multi-agency feed a route with no agency_id is still left out', () => {
     const g = { ...oneAgency('1', [undefined, '1']), agencies: [{ agency_id: '1', agency_name: 'A' }, { agency_id: '2', agency_name: 'B' }] } as unknown as GtfsData;
     expect(filterGtfsByAgencyId(g, '1').routes.map(r => r.route_id)).toEqual(['r1']);
+  });
+
+  // CIV-3712: Guadalajara's feed also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP).
+  const metro = () => ({
+    agencies: ['BUS', 'MT', 'PV', 'PVMT', 'LGM', 'TEP', 'ZAP'].map(id => ({ agency_id: id, agency_name: id })),
+    routes: ['BUS', 'MT', 'PV', 'PVMT', 'LGM', 'TEP', 'ZAP'].map(id => ({ route_id: `${id}-1`, agency_id: id, route_type: '3' })),
+    trips: ['BUS', 'MT', 'PV', 'PVMT', 'LGM', 'TEP', 'ZAP'].map(id => ({ trip_id: `${id}-t`, route_id: `${id}-1`, service_id: `${id}-wk`, shape_id: `${id}-s` })),
+    stopTimes: [], shapes: ['BUS', 'PV'].map(id => ({ id: `${id}-s`, points: [] })), frequencies: [],
+    calendar: [], calendarDates: [{ service_id: 'PV-wk', date: '20261225', exception_type: '2' }, { service_id: 'BUS-wk', date: '20261225', exception_type: '2' }],
+    fareAttributes: [{ fare_id: 'f-pv', agency_id: 'PV' }, { fare_id: 'f-bus', agency_id: 'BUS' }, { fare_id: 'f-any' }], fareRules: [],
+  }) as unknown as GtfsData;
+
+  it('an exclude pick drops only the listed agencies and their schedule data', () => {
+    const f = filterGtfsByAgencyId(metro(), { exclude: ['PV', 'PVMT', 'LGM', 'TEP'] });
+    expect(f.routes.map(r => r.agency_id)).toEqual(['BUS', 'MT', 'ZAP']);
+    expect(f.agencies.map(a => a.agency_id)).toEqual(['BUS', 'MT', 'ZAP']);
+    expect(f.shapes.map(s => s.id)).toEqual(['BUS-s']);
+    expect(f.calendarDates.map(d => d.service_id)).toEqual(['BUS-wk']);
+    expect(f.fareAttributes?.map(a => a.fare_id)).toEqual(['f-bus', 'f-any']);
+  });
+
+  it('a list pick keeps exactly the listed agencies; one id still keeps one', () => {
+    expect(filterGtfsByAgencyId(metro(), ['BUS', 'ZAP']).routes.map(r => r.agency_id)).toEqual(['BUS', 'ZAP']);
+    expect(filterGtfsByAgencyId(metro(), 'MT').routes.map(r => r.agency_id)).toEqual(['MT']);
+  });
+
+  it('a one-agency feed with no agency_id keeps every route under an exclude pick too', () => {
+    expect(filterGtfsByAgencyId(oneAgency(undefined, [undefined]), { exclude: ['PV'] }).routes).toHaveLength(1);
+  });
+});
+
+describe('agencyIdPickFrom', () => {
+  it('reads one id, a list or an exclude list, and nothing else', () => {
+    expect(agencyIdPickFrom('23')).toBe('23');
+    expect(agencyIdPickFrom(['1', '2'])).toEqual(['1', '2']);
+    expect(agencyIdPickFrom({ exclude: ['PV'] })).toEqual({ exclude: ['PV'] });
+    for (const bad of [undefined, '', [], [''], [1], { exclude: [] }, { include: ['1'] }, 7]) expect(agencyIdPickFrom(bad)).toBeUndefined();
   });
 });
 

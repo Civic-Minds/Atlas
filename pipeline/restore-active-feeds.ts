@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import './loadEnv.js';
+import type { AgencyIdPick } from './filterGtfs.js';
 import JSZip from 'jszip';
 import { parseCsv } from './parseGtfs.js';
 import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
@@ -46,7 +47,7 @@ interface Agency extends FeedAvailabilityEntry {
   feedApiKeyEnvVar?: string;
   feedApiKeyParam?: string;
   supplementalFeedUrls?: string[];
-  agencyId?: string;
+  agencyId?: AgencyIdPick;
   routeTypes?: number[];
   preprocess?: GtfsPreprocess;
   excludeRouteShortNames?: string[];
