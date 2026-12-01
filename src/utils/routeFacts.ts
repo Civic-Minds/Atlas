@@ -1,4 +1,6 @@
 import type { ShapeProperties } from '../hooks/useAgencyData';
+import type { HeadwayByHour } from '../../shared/routeProperties';
+import { hourlyHeadways } from '../../shared/routeReadingFields';
 import { PERIOD_KEYS, TIME_PERIODS, periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { getPooledStop, type SharedStopIndex } from '../../shared/sharedStops';
 import { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
@@ -27,7 +29,7 @@ export type HeadwayProvenance =
 export interface HeadwayMetric {
   value: number | null;
   byPeriod?: ShapeProperties['headwayByPeriod'];
-  byHour?: ShapeProperties['headwayByHour'];
+  byHour?: HeadwayByHour;
   provenance: HeadwayProvenance;
 }
 
@@ -45,14 +47,14 @@ export interface RouteServiceSummary {
 function metric(
   value: number | null,
   byPeriod: ShapeProperties['headwayByPeriod'] | undefined,
-  byHour: ShapeProperties['headwayByHour'] | undefined,
+  byHour: HeadwayByHour | undefined,
   provenance: HeadwayProvenance,
 ): HeadwayMetric {
   return { value, byPeriod, byHour, provenance };
 }
 
 function periodHeadwayFromByHour(
-  byHour: ShapeProperties['headwayByHour'] | undefined,
+  byHour: HeadwayByHour | undefined,
   period: PeriodKey,
 ): number | null {
   if (!byHour) return null;
@@ -121,8 +123,8 @@ function computeRouteServiceSummary(p: ShapeProperties): RouteServiceSummary {
     ? 'period-summary' : branchValue != null ? 'all-day-summary' : 'none';
 
   return {
-    display: metric(displayValue, p.headwayByPeriod, p.headwayByHour, displayProvenance),
-    branch: metric(branchValue, p.headwayByPeriod, p.headwayByHour, branchProvenance),
+    display: metric(displayValue, p.headwayByPeriod, hourlyHeadways(p), displayProvenance),
+    branch: metric(branchValue, p.headwayByPeriod, hourlyHeadways(p), branchProvenance),
     shared: {
       ...metric(p.minStopHeadway ?? null, p.minStopHeadwayByPeriod, undefined,
         p.minStopHeadway != null ? 'minimum-stop' : 'none'),
@@ -235,7 +237,7 @@ export interface RouteFacts {
   routeType?: number;
   headway: number | null;
   headwayByPeriod?: ShapeProperties['headwayByPeriod'];
-  headwayByHour?: ShapeProperties['headwayByHour'];
+  headwayByHour?: HeadwayByHour;
   tier: string | null;
   service: RouteServiceSummary;
 }
@@ -272,7 +274,7 @@ function computeRouteFacts(p: ShapeProperties, agencySlug?: string): RouteFacts 
     routeType: (p as ShapeProperties & { routeType?: number }).routeType,
     headway: p.headway ?? null,
     headwayByPeriod: p.headwayByPeriod,
-    headwayByHour: p.headwayByHour,
+    headwayByHour: hourlyHeadways(p),
     tier: p.tier ?? null,
     service: buildRouteServiceSummary(p),
   };
