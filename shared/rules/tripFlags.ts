@@ -49,6 +49,8 @@ export const TRIP_FLAG_RULES = {
     spreadMultiple: 4,
     /** ...and at least this many km from the centre (a compact city's edge stops are never flagged). */
     minKm: 50,
+    /** Fewer stops in use than this and there is no usual area to judge a stop against. */
+    minStops: 3,
   },
 } as const;
 

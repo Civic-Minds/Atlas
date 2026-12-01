@@ -237,7 +237,7 @@ export function flagFarStops(gtfs: SpeedFlagInput, rules: TripFlagRules['farStop
     .filter(s => firstTrip.has(s.stop_id) && String(s.stop_lat ?? '').trim() !== '' && String(s.stop_lon ?? '').trim() !== '')
     .map(s => ({ id: s.stop_id, name: s.stop_name ?? s.stop_id, lat: Number(s.stop_lat), lon: Number(s.stop_lon) }))
     .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
-  if (used.length < 3) return [];
+  if (used.length < rules.minStops) return [];
   const centre = { lat: median(used.map(s => s.lat)), lon: median(used.map(s => s.lon)) };
   const km = used.map(s => metresBetween(centre, s) / 1000);
   const sorted = [...km].sort((a, b) => a - b);
