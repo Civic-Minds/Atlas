@@ -80,6 +80,37 @@ describe('livePerformance', () => {
     expect(g.scheduledSec).toBe(300);
   });
 
+  it('gives the same reading when one stops list is shared across calls, and changes neither it nor the snapshots (CIV-3648)', () => {
+    // LiveRoutePerformance builds the line's stops once and reuses them for the whole line, each row and the second look.
+    const line = lineModel(data, 0)!;
+    const t0 = 10_000;
+    const snaps = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => snap(t0 + k * 60, [
+      ['a', 't1', 0 + k * 0.5],
+      ...(k >= 4 ? [['b', 't2', (k - 4) * 0.5] as [string, string, number]] : []),
+      ...(k >= 6 ? [['n', 'new', 1 + (k - 6) * 0.5] as [string, string, number]] : []),
+      ['c', 'other', 2],
+    ]));
+    const sharedStops = withStats(line, 'all');
+    const stopsBefore = structuredClone(sharedStops);
+    const snapsBefore = structuredClone(snaps);
+    const optsList = [
+      { skipUnseenAdded: true, countFewCars: true, wholeLine: true },
+      { skipUnseenAdded: true, countFewCars: true, wholeLine: true, rowSubset: true },
+      { countFewCars: true },
+      {},
+    ];
+    for (const opts of optsList) for (const at of [t0, t0 + 240, t0 + 480]) {
+      const subsets = [snaps, snaps.map(sn => ({ ...sn, v: sn.v.filter(e => e[0] !== 'b') }))];
+      for (const s of subsets) {
+        expect(liveGaps(data, line, sharedStops, 'all', s, at, opts)).toEqual(liveGaps(data, line, withStats(line, 'all'), 'all', s, at, opts));
+        // Called twice on the same inputs: the same answer, so caching the page's own reading is safe.
+        expect(liveGaps(data, line, sharedStops, 'all', s, at, opts)).toEqual(liveGaps(data, line, sharedStops, 'all', s, at, opts));
+      }
+    }
+    expect(sharedStops).toEqual(stopsBefore);
+    expect(snaps).toEqual(snapsBefore);
+  });
+
   it('keeps a gap under a minute to the second, so the card can say "30 sec" (CIV-2021)', () => {
     const line = lineModel(data, 0)!;
     const t0 = 10_000;
