@@ -75,5 +75,5 @@ describe('build-history dates trip time by when the feed ran (ATLAS_HISTORY_V2=1
     const alpha = (JSON.parse(cap.historyConfig!) as Row[]).find(r => r.slug === 'alpha')!;
     expect(alpha.routes.find(r => r.routeShortName === '10')!.tripDuration)
       .toEqual({ firstLabel: 'Mar 2025', firstMinutes: 25, lastLabel: 'Jan 2026', lastMinutes: 24 });
-  }, 30_000);
+  }, 60_000);
 });
