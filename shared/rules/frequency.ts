@@ -117,6 +117,8 @@ export const STEADY_STREAM_MAX_MINUTES = 2;
  */
 export const RANGE_HOLE_MIN_EXTRA_MINUTES = 10;
 export const RANGE_HOLE_MIN_RATIO = 1.6;
+/** CIV-3680: and only from a period of at least this many gaps, so two remain once the hole is left out. */
+export const RANGE_HOLE_MIN_GAPS = 3;
 /**
  * CIV-2232 (Ryan, 2026-11-24, "1" to "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular"): a route
  * card row read from its own trips shows a number only with at least this many of them in the period. Card wording only.

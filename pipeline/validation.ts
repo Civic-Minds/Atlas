@@ -42,6 +42,10 @@ export interface ValidationReport {
     };
 }
 
+/** CIV-3680: a stop's coordinates must lie on the globe. */
+const MAX_LATITUDE = 90;
+const MAX_LONGITUDE = 180;
+
 // --- Required fields per GTFS spec ---
 
 const REQUIRED_ROUTE_FIELDS = ['route_id', 'route_type'] as const;
@@ -285,7 +289,7 @@ export function validateGtfs(gtfs: GtfsData, feedName: string = 'Uploaded Feed')
             if (!requires && latRaw === '' && lonRaw === '') return false;
             const lat = parseFloat(latRaw);
             const lon = parseFloat(lonRaw);
-            return isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180;
+            return isNaN(lat) || isNaN(lon) || lat < -MAX_LATITUDE || lat > MAX_LATITUDE || lon < -MAX_LONGITUDE || lon > MAX_LONGITUDE;
         });
         if (badCoords.length > 0) {
             issues.push({

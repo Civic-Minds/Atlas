@@ -917,7 +917,7 @@ export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, numb
   }
   return {
     period: Object.fromEntries(PERIOD_WINDOWS.map(({ key }) => [key, stretchFilterValue(own[key])])) as Record<PeriodKey, number | null>,
-    noRegular: PERIOD_WINDOWS.filter(({ key, start, end }) => own[key].coverage != null && (own[key].oneGap || departures(start, end) < 3)).map(w => w.key),
+    noRegular: PERIOD_WINDOWS.filter(({ key, start, end }) => own[key].coverage != null && (own[key].oneGap || departures(start, end) < MIN_SCHEDULE_DEPARTURES)).map(w => w.key),
     maxGap: Object.fromEntries(PERIOD_WINDOWS.map(({ key }) => [key, own[key].value == null ? null : gaps[key] ?? null])) as Record<PeriodKey, number | null>,
     ...(Object.keys(edges).length > 0 ? { edge: edges } : {}),
     // #1343: the departures per clock hour at the reference stop, the stop whose times decide whether the direction runs
@@ -1000,7 +1000,7 @@ export function runsThroughPeriod(times: readonly number[], start: number, end: 
   const inWindow = departuresInWindow(times, start, end, true);
   if (!(inWindow.some(x => x < mid) && inWindow.some(x => x >= mid))) return false;
   if (sustained !== false) return true;
-  const median = medianHeadwayInWindow(forCrossMidnightWindow([...times], end), start, end, 3);
+  const median = medianHeadwayInWindow(forCrossMidnightWindow([...times], end), start, end, MIN_SCHEDULE_DEPARTURES);
   if (median == null || median <= 0) return true;
   const longest = innerMaxGapInWindow(times, start, end) ?? 0;
   return !(longest / median > BOUNDARY_DOMINANT_RATIO);

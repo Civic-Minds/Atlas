@@ -1,5 +1,8 @@
 import { representativeIndexByCount, representativeWeekdayIndex } from './transit-phase2.js';
 
+/** CIV-3680: a route that runs on at least this many of the five weekdays serves the full week (`routeServesFullWeek`). */
+export const ROUTE_FULL_WEEK_MIN_WEEKDAYS = 3;
+
 /**
  * The one weekday (index 0-4, Monday-Friday) a pattern's Weekday values describe, or null when it
  * has none. Shared by the Weekday stop data and the running time (CIV-84) so both read the same day.
