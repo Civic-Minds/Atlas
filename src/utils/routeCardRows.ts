@@ -8,6 +8,7 @@ import { unevenPeriodMaxGap } from './routeCardUneven';
 import { rowOwnTreatment, rowOwnTripsEven, rowTrips } from './rowTrips';
 import { routeCardRowValue, type RouteCardRowValue } from './routeCardRowValue';
 import { dirIdNum, groupTrunkHeadway, oneRowMainStretchHeadway, sharedStopIdsForBranches, sharedStretchHeadway, shouldShowTrunkSummary, sparklineSourceDirections, stretchSharedHeadway } from './routeCardTrunk';
+import { sharedStretchStopsTop } from './sharedStretchStops';
 import { shouldShowDirectionSections } from './routeCardDirectionLayout';
 import { rowLabelWithOrigin } from './rowOriginLabel';
 import { branchBase, branchCodeOf } from '../../shared/branchCode';
@@ -72,6 +73,8 @@ export interface CardSharedRow {
   edgeText?: string;
   /** #1825: the in-service spacing edgeText names, where `headway` is the full-window wait the colour uses (a trunk tail). Lists read this. */
   edgeEvery?: number;
+  /** CIV-3491: the slowest stop on the stretch where every stop reads slower than the row (sharedStretchStopsTop); the row reads "every headway–unevenTop min". */
+  unevenTop?: number;
   hover: HoveredBranch;
 }
 
@@ -182,7 +185,7 @@ export function cardGroupLines(group: CardGroup, gi: number, limitedWord: string
     .map(({ value }) => (value && !value.isLimited ? value.headway : undefined))
     .filter((h): h is number => h != null))].sort((a, b) => a - b);
   const sharedLines = group.shared
-    ? [{ label: group.shared.label, value: `${group.shared.edgeText ?? headwayAbout(group.shared.headway)}${!branchSpread || branchHeadways.length === 0 ? ''
+    ? [{ label: group.shared.label, value: `${group.shared.edgeText ?? (group.shared.unevenTop != null ? headwayAboutRange(group.shared.headway, group.shared.unevenTop) : headwayAbout(group.shared.headway))}${!branchSpread || branchHeadways.length === 0 ? ''
       : `; each branch ${branchHeadways.length === 1 ? headwayAbout(branchHeadways[0]) : headwayAboutRange(branchHeadways[0], branchHeadways[branchHeadways.length - 1])}`}`, shared: true as const }]
     : [];
   // The report's whole job is completeness: a row whose label is empty (redundant with its section) still gets one (#300).
@@ -310,12 +313,17 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       .filter(d => !rowIrregularInPeriod(d, period) && d.tier !== 'span' && !/drop[- ]?offs?\s+only/i.test(d.headsign ?? ''))
       .map(d => d.headsign)
       .filter((headsign): headsign is string => !!headsign);
+    // CIV-3491 (Ryan, 2026-12-01, "1"): where every stop on the shared stretch reads slower than the row (the stops' pooled
+    // evenness test refused the merged departures), the row reads as a range like its stops ("every 15–28 min").
+    const unevenTop = groupHasCoreSummary && groupCoreHeadway != null && !sharedEdge && !nightView && period !== 'all'
+      ? sharedStretchStopsTop(agencyFeatures, group, period, groupCoreHeadway) : null;
     const sharedRow: CardSharedRow | null = groupHasCoreSummary && groupCoreHeadway != null
       ? {
         // CIV-1251: one name for the shared part of a route; how its number was worked out belongs in the glossary.
         label: SHARED_STRETCH_LABEL,
         headway: groupCoreHeadway,
         ...(sharedEdge ? { edgeText: periodEdgeText(sharedEdge) } : {}),
+        ...(unevenTop != null ? { unevenTop } : {}),
         hover: { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: groupCoreHeadway, isCore: true },
       }
       : null;
@@ -368,7 +376,11 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       shared = mainRowIsTrunk ? null : {
         label: SHARED_STRETCH_LABEL,
         headway: trunkValue,
-        ...(pieces.trunk.t === 'tail' ? { edgeText: tailText(pieces.trunk), edgeEvery: pieces.trunk.every } : {}),
+        ...(pieces.trunk.t === 'tail' ? { edgeText: tailText(pieces.trunk), edgeEvery: pieces.trunk.every } : (() => {
+          // CIV-3491: the trunk line reads like its stops too.
+          const top = period !== 'all' ? sharedStretchStopsTop(agencyFeatures, group, period, trunkValue) : null;
+          return top != null ? { unevenTop: top } : {};
+        })()),
         hover: sharedRow?.hover ?? { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: trunkValue, isCore: true },
       };
       const rowOf = (d: ShapeProperties, i: number): CardRow => {
