@@ -3,7 +3,7 @@
   "officialName": "AppalCART",
   "websiteUrl": "https://www.appalcart.com/",
   "hiddenInProduction": true,
-  "internalNote": "CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). The newest public feed (tld-7056) ended 20220821 and draws only 7 route lines.",
+  "internalNote": "CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). CIV-3711 (2026-12-01): feed switched to AppalCART's ETA Spot feed (24 routes, calendar 2023-07-05 to 2040-02-29). Stays hidden: its Game Day routes (G1, GY1, GDO, POP1, R1, GR1) have services marked every day of the week for years, so a plain read overstates daily service; and the licence check couldn't read appalcart.com (HTTP 403).",
   "dataLicense": {
     "url": "https://www.appalcart.com/",
     "attribution": "unread",
@@ -15,7 +15,7 @@
     36.2127,
     -81.6773
   ],
-  "feedUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
+  "feedUrl": "https://s3.amazonaws.com/etatransit.gtfs/appalcart.etaspot.net/gtfs.zip",
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
