@@ -119,7 +119,7 @@ function Intro({ data }: { data: AgencyPageData }) {
  */
 function PeriodCell({ text }: { text: string }) {
   const { main, note } = periodShapeParts(text);
-  return <>{main}{note && <span className="block whitespace-nowrap text-xs text-[var(--text-muted)]">{note}</span>}</>;
+  return <>{main}{note && <span className="block text-xs text-[var(--text-muted)]">{note}</span>}</>;
 }
 
 function cell(col: 'am' | 'midday' | 'pm' | 'evening' | 'overnight', r: AgencyPageRoute): string {

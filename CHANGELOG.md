@@ -12,6 +12,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Pointing at a branch on a route card draws the hour chart from the buses that actually run each hour**: the bars added the branches' frequencies together, which could show a busier or quieter hour than the timetable has
 - **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
 - **Atlas Studio asks which agency "Port Authority" means, PATH or Pittsburgh Regional Transit**: it answered for PATH, although Pittsburgh's agency went by Port Authority until 2022
+- **Agency pages wrap a long note under a frequency inside its own column**: notes such as "then every 15 from 6:40 AM" ran into the next time of day
 ### Map and route behavior
 
 - **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx
