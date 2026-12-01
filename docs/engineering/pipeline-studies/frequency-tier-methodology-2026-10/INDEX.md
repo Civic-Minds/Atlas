@@ -576,8 +576,8 @@ edge-allowance data.
 ## Supporting artifacts
 
 - Experiment log: `EXPERIMENT-LOG.md`
-- Candidate rule harness: `scripts/frequency-candidate-rules.ts`
-- Candidate rule tests: `scripts/frequency-candidate-rules.test.ts`
+- Candidate rule harness: `scripts/audit/frequency-candidate-rules.ts`
+- Candidate rule tests: `scripts/audit/frequency-candidate-rules.test.ts`
 - Census audit: `scripts/audit/audit-frequency-candidates.ts`
 - Edge-gap distribution audit: `scripts/audit/audit-edge-gap-amounts.ts`
 - Edge-gap impact audit: `scripts/audit/audit-edge-gap-impact.ts`

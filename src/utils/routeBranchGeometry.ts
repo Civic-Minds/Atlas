@@ -6,7 +6,7 @@ function dirIdNum(dirId: number | string | undefined | null): number {
 }
 
 /** Minimum real stops branches must share before being treated as the same physical trunk -- one
- *  shared stop can be a coincidental terminal. Matches scripts/detect-route-branches.ts's
+ *  shared stop can be a coincidental terminal. Matches scripts/audit/detect-route-branches.ts's
  *  MIN_SHARED_STOPS; raised from 2 to 3 after #448's validation found 2 let Halifax 7A/7B and
  *  GoRaleigh 11/11L misclassify as sharing a trunk in one direction on a single coincidental
  *  terminal stop. */
