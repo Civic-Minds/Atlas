@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
 ### Map and route behavior
 
 - **The map credits GO Transit and UP Express once, as "Metrolinx"**: both feeds come under one Metrolinx agreement, whose credit names only Metrolinx

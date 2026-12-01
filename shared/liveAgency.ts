@@ -31,6 +31,14 @@ export interface AgencyRouteInput {
 /** The number a route row shows (CIV-1896): its short name where the analysis is keyed by another id, else its key. */
 export const liveRouteNumber = (r: Pick<AgencyRouteRow, 'route' | 'shortName'>): string => r.shortName ?? r.route;
 
+/**
+ * The row an address's route names: by its key ("601"), else by the number riders know ("blue"), as Live's figures are
+ * found (CIV-3188). An address with "blue" found no row, so Studio Live's title read the bare code "blue", not "Viva Blue".
+ */
+export function findLiveRouteRow<T extends { route: string; shortName?: string }>(rows: readonly T[], route: string): T | null {
+  return rows.find(r => r.route === route) ?? rows.find(r => liveRouteNumber(r) === route) ?? null;
+}
+
 export interface AgencyRouteRow {
   route: string;
   /** As AgencyRouteInput.shortName; absent when it is the same as route. */
