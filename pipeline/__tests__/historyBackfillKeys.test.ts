@@ -21,10 +21,15 @@ describe('history route keys', () => {
   });
 
   it('the legacy backfills take their key from backfillRouteKey (flag-gated, default = old skip)', () => {
+    // CIV-3683: the CDTA/GCRTA writer and the MBTA/NORTA dry-run snapshots moved into historyBackfillSnapshot.ts, which
+    // holds their backfillRouteKey calls now; those four scripts only call the shared functions.
+    const shared = readFileSync(resolve(__dirname, '..', 'historyBackfillSnapshot.ts'), 'utf8');
+    expect(shared).toMatch(/backfillRouteKey\(/);
+    expect(shared).not.toMatch(/historyRouteKey\(/);
     for (const slug of ['mdb', 'gcrta', 'cdta', 'mbta', 'norta']) {
       const src = readFileSync(resolve(__dirname, '..', `backfill-${slug}-history.ts`), 'utf8');
-      expect(src, slug).toMatch(/backfillRouteKey\(/);
       expect(src, slug).not.toMatch(/historyRouteKey\(/);
+      expect(src, slug).toMatch(slug === 'mdb' ? /backfillRouteKey\(/ : /writeSnapshot\(|snapshotRoutes\(/);
     }
   });
 });

@@ -6,6 +6,9 @@ import { addDaysYmd } from '../shared/ymdDates';
 import { ALL_DAYS, CALENDAR_DAY_FIELDS, CALENDAR_DAY_FIELDS_SUNDAY_FIRST, DAYS_SUNDAY_FIRST } from '../shared/rules/days';
 import { totalDepartures } from '../shared/combinedService.js';
 
+/** How far from the reference date (days) a calendar_dates occurrence still counts as the same service. */
+const CALENDAR_PROXIMITY_DAYS = 90;
+
 /**
  * Auto-detect a reference date from the feed's calendar data.
  * Returns the midpoint of the dominant service period, formatted as YYYYMMDD.
@@ -363,7 +366,7 @@ export function detectReferenceDate(
                 const calendarRefMs = mid.getTime();
                 const datesMidMs = datesMid.getTime();
                 const diffDays = Math.abs(calendarRefMs - datesMidMs) / 86400000;
-                if (diffDays > 90 && datesMidMs < calendarRefMs && addedSpanDays < 365) {
+                if (diffDays > CALENDAR_PROXIMITY_DAYS && datesMidMs < calendarRefMs && addedSpanDays < 365) {
                     const datesRef = `${datesMid.getFullYear()}${String(datesMid.getMonth() + 1).padStart(2, '0')}${String(datesMid.getDate()).padStart(2, '0')}`;
                     // Never land before the period this reference date stands for. SCT's
                     // calendar runs to the open-ended 20991231, so the calendar midpoint is
@@ -694,7 +697,7 @@ export function getActiveServiceIds(
                 const sy = parseInt(cal.start_date.substring(0, 4)), sm = parseInt(cal.start_date.substring(4, 6)) - 1, sd = parseInt(cal.start_date.substring(6, 8));
                 const ry = parseInt(referenceDate.substring(0, 4)), rm = parseInt(referenceDate.substring(4, 6)) - 1, rd = parseInt(referenceDate.substring(6, 8));
                 const diffDays = Math.abs(new Date(sy, sm, sd).getTime() - new Date(ry, rm, rd).getTime()) / 86400000;
-                if (diffDays <= 90) singleDayCalEntries.push(cal);
+                if (diffDays <= CALENDAR_PROXIMITY_DAYS) singleDayCalEntries.push(cal);
             } else {
                 singleDayCalEntries.push(cal);
             }
@@ -832,7 +835,7 @@ export function getActiveServiceIds(
             const rm = parseInt(referenceDate.substring(4, 6)) - 1;
             const rDay = parseInt(referenceDate.substring(6, 8));
             const diffDays = Math.abs(new Date(cy, cm, cDay).getTime() - new Date(ry, rm, rDay).getTime()) / 86400000;
-            if (diffDays > 90) continue;
+            if (diffDays > CALENDAR_PROXIMITY_DAYS) continue;
         }
 
         const y = parseInt(cd.date.substring(0, 4));
