@@ -355,7 +355,7 @@ describe('schedule_changes never says "no service" for a route that still runs (
       changes: [{ route: '2', name: 'Division St - Train Station', before, after, size: 'frequency' }] } as never;
     const am = frequencyChanges(file).find(c => c.period === 'AM peak')!;
     expect([am.after, am.afterRuns]).toEqual([null, true]);
-    expect(scheduleSideText(am.after, am.afterRuns)).toBe('runs, but no regular frequency');
+    expect(scheduleSideText(am.after, am.afterRuns)).toBe('Irregular');
     expect(scheduleSideText(am.before, am.beforeRuns)).toBe('every 30 min');
   });
   it('still says "no service" where the route has no trips in the period, or none that day', async () => {

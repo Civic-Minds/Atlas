@@ -9,6 +9,7 @@ import { clockTime } from '../../shared/timeText';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery } from '../../shared/headwayText';
+import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../src/content/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
@@ -34,10 +35,10 @@ export const COMPARISON_STALE_DAYS = 45;
 /** A note when a comparison's later schedule is from well before today, so an answer doesn't call a route gone that runs now. */
 /**
  * #1674: one side of a schedule_changes period. No grade while the route still runs then (Kingston 2 after November:
- * every 30 one way, 2 trips the other, so the map has no grade) reads as route_frequency's own words, never "no service".
+ * every 30 one way, 2 trips the other, so the map has no grade) reads Atlas's one no-number word, never "no service".
  */
 export const scheduleSideText = (grade: number | null, runs: boolean): string =>
-  grade != null ? headwayEvery(grade) : runs ? 'runs, but no regular frequency' : 'no service';
+  grade != null ? headwayEvery(grade) : runs ? IRREGULAR_PERIOD_SHORT_LABEL : 'no service';
 
 export function staleComparisonNote(afterYmd: string, nowMs: number): { staleNote?: string } {
   const after = Date.parse(`${afterYmd.slice(0, 4)}-${afterYmd.slice(4, 6)}-${afterYmd.slice(6, 8)}T12:00:00Z`);
