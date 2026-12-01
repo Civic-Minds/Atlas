@@ -3,8 +3,7 @@
   "pairs": {},
   "functions": {
     "pipeline/backfill-cdta-history.ts#writeSnapshot = pipeline/backfill-gcrta-history.ts#writeSnapshot": 2,
-    "pipeline/backfill-mbta-history.ts#snapshotRoutes = pipeline/backfill-norta-history.ts#snapshotRoutes": 2,
-    "src/apps/live/components/BranchStrip.tsx#fits = src/apps/live/components/routeStripModel.ts#fits": 2
+    "pipeline/backfill-mbta-history.ts#snapshotRoutes = pipeline/backfill-norta-history.ts#snapshotRoutes": 2
   },
   "gapRule": {}
 }
