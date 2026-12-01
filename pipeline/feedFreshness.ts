@@ -10,7 +10,7 @@ import { isYmd } from '../shared/feedAvailability.js';
  * calendar 2026-12-31, feed_info 2027-12-31, #1126). The recorded expiry caps
  * that with the calendar's own end (recordedFeedExpiry in refreshMeta.ts, #1039).
  */
-export function effectiveFeedExpiry(opts: {
+export function latestAdvertisedServiceDate(opts: {
   feedInfoEnd?: unknown;
   calendarEnds?: unknown[];
   calendarDates?: Array<{ date?: unknown; exception_type?: unknown }>;

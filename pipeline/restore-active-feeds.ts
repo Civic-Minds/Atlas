@@ -14,7 +14,7 @@ import { resolve } from 'node:path';
 import './loadEnv.js';
 import JSZip from 'jszip';
 import { parseCsv } from './parseGtfs.js';
-import { calendarWithTrips, effectiveFeedExpiry } from './feedFreshness.js';
+import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
 import { type GtfsPreprocess } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
@@ -98,7 +98,7 @@ async function readFeedInfo(body: Buffer): Promise<FeedInfo> {
     // #1768: only services some trip runs on, as processing records them.
     const { calendar, calendarDates } = calendarWithTrips(await rows('calendar.txt'), await rows('calendar_dates.txt'), (await rows('trips.txt')).map(t => t.service_id));
     return {
-      expiry: effectiveFeedExpiry({
+      expiry: latestAdvertisedServiceDate({
         feedInfoEnd: feedInfo.feed_end_date,
         calendarEnds: calendar.map(row => row.end_date),
         calendarDates,

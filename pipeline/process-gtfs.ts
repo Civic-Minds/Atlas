@@ -36,7 +36,7 @@ import {
   upstreamFeedChanged,
 } from './overrideAudit.js';
 import { readFeedReviewHistory, reviewStatusForNewFeed } from './feedReview.js';
-import { todayUtcYmd } from './utils.js';
+import { todayUtcIsoDate } from './utils.js';
 import { agencyTodayYmd } from '../shared/feedAvailability.js';
 import { configFromIndexEntry, withRegistryName } from '../shared/agencyRegistryName.js';
 import { readConfigAgencyName, resolveAgencyName } from './agencyName.js';
@@ -202,7 +202,7 @@ async function main() {
   }
   const center = argCenter ?? computedCenter ?? [0, 0];
 
-  const todayYmd = todayUtcYmd().replace(/-/g, '');
+  const todayYmd = todayUtcIsoDate().replace(/-/g, '');
   // Same rule as refresh: the later of feed_info's end and the capped calendar end (#687).
   const feedExpiry = recordedFeedExpiry(feedInfoExpiry, calendarExpiry, todayYmd, calendarOnlyEnd);
   // --force is the explicit maintainer override for a known-current source that omits or
@@ -293,7 +293,7 @@ async function main() {
       lastFeedExpiry: feedExpiry,
       lastPeekedExpiry: calendarExpiry,
       lastFeedVersion: feedVersion,
-      lastRefreshedAt: todayUtcYmd(),
+      lastRefreshedAt: todayUtcIsoDate(),
       feedQuality,
     };
     stampListingEnd(updated, listingEnd);
@@ -306,7 +306,7 @@ async function main() {
     }
     index.agencies[existing] = updated;
   } else {
-    index.agencies.push({ slug, name: agencyName, center, timezone: resolveAgencyTimezone(timezone, agencyConfig), feedUrl: null, lastFeedExpiry: feedExpiry, lastPeekedExpiry: calendarExpiry, lastFeedVersion: feedVersion, lastRefreshedAt: todayUtcYmd(), feedQuality });
+    index.agencies.push({ slug, name: agencyName, center, timezone: resolveAgencyTimezone(timezone, agencyConfig), feedUrl: null, lastFeedExpiry: feedExpiry, lastPeekedExpiry: calendarExpiry, lastFeedVersion: feedVersion, lastRefreshedAt: todayUtcIsoDate(), feedQuality });
   }
   writeFileSync(indexPath, JSON.stringify(index, null, 2));
   const savedAgency = index.agencies.find(a => a.slug === slug);

@@ -11,7 +11,7 @@ import { resolve } from 'path';
 import JSZip from 'jszip';
 import '../../pipeline/loadEnv.js';
 import { parseCsv } from '../../pipeline/parseGtfs.js';
-import { effectiveFeedExpiry } from '../../pipeline/feedFreshness.js';
+import { latestAdvertisedServiceDate } from '../../pipeline/feedFreshness.js';
 import { resolveFeedUrl } from '../../pipeline/feedUrl.js';
 import { agencyTodayYmd } from '../../shared/feedAvailability.js';
 
@@ -68,7 +68,7 @@ async function readMetadata(buffer: Buffer): Promise<{ expiry: string | null; ve
   const calendar = await readRows('calendar.txt');
   const calendarDates = await readRows('calendar_dates.txt');
   return {
-    expiry: effectiveFeedExpiry({
+    expiry: latestAdvertisedServiceDate({
       feedInfoEnd: feedInfo.feed_end_date,
       calendarEnds: calendar.map(row => row.end_date),
       calendarDates,

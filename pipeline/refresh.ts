@@ -39,7 +39,7 @@ import type { HeadwayByPeriod } from '../shared/config.js';
 import { loadFareOverrides, manualBaseFareFor } from './fareOverrides.js';
 import { configFromIndexEntry } from '../shared/agencyRegistryName.js';
 import { downloadFeed, feedSetSha256, peekAgencyNames, peekFeedInfo, pickFeedSource, timetableContentKey, zipContentKey } from './feedPeek.js';
-import { runWithConcurrency, todayUtcYmd } from './utils.js';
+import { runWithConcurrency, todayUtcIsoDate } from './utils.js';
 import {
   clearOverrideUserFacingOnFeedChange,
   formatOverrideUserFacingClearedLog,
@@ -568,11 +568,11 @@ async function refreshAgency(
       await tryArchiveUnchangedFeed(agency.slug, buf, peekedExpiry, peekedVersion, writeLog);
       // The feed is unchanged, but the expiry rule may not be (CIV-443): record what it gives now.
       const previousExpiry = lowerStoredFeedExpiry(agency, {
-        feedInfoEnd: peekedFeedInfoEnd ?? null, calendarEnd: peekedCalendarEnd ?? null, calendarOnlyEnd: peekedCalendarOnlyEnd ?? null, todayYmd: todayUtcYmd(),
+        feedInfoEnd: peekedFeedInfoEnd ?? null, calendarEnd: peekedCalendarEnd ?? null, calendarOnlyEnd: peekedCalendarOnlyEnd ?? null, todayYmd: todayUtcIsoDate(),
       });
       if (previousExpiry) writeLog(`\n  [info] recorded expiry ${previousExpiry} -> ${agency.lastFeedExpiry} (calendar's last service date)\n  `);
       // CIV-3115: an unchanged feed still records whether it gives an end date and when its timetable last changed.
-      stampNoFeedEnd(agency, isPlaceholderFeedEnd(peekedFeedInfoEnd ?? null, peekedCalendarEnd ?? null, todayUtcYmd(), peekedCalendarOnlyEnd ?? null));
+      stampNoFeedEnd(agency, isPlaceholderFeedEnd(peekedFeedInfoEnd ?? null, peekedCalendarEnd ?? null, todayUtcIsoDate(), peekedCalendarOnlyEnd ?? null));
       stampTimetableChange(agency, timetableKey, runDate, feedObtainedAt);
       return { summary: skipDecision.reason };
     }
@@ -654,7 +654,7 @@ async function refreshAgency(
   // recorded expiry. lastPeekedExpiry stays the raw zip's, which the next refresh compares against.
   const { feedStart, feedExpiry: keptCalendarExpiry, calendarOnlyEnd } = await peekFeedDates(buf, agency.excludeRouteShortNames);
   // The end this refresh records (#1304): an expired feed is refused here and keeps its live file.
-  const serviceEnd = refreshedFeedExpiry({ feedExpiry, peekedExpiry, todayYmd: todayUtcYmd(), calendarExpiry: keptCalendarExpiry, calendarOnlyEnd });
+  const serviceEnd = refreshedFeedExpiry({ feedExpiry, peekedExpiry, todayYmd: todayUtcIsoDate(), calendarExpiry: keptCalendarExpiry, calendarOnlyEnd });
   let agencyFlags = await evaluateRun({
     candidates: [{
       slug: agency.slug,
@@ -688,7 +688,7 @@ async function refreshAgency(
   }
   gateRunPeers.push({ slug: agency.slug, summary: next });
   // publish-data-release reads this to let the same release through (it has no archive access).
-  if (sameSeason) agency.sameSeasonMatch = { ...sameSeason, refreshedAt: todayUtcYmd() };
+  if (sameSeason) agency.sameSeasonMatch = { ...sameSeason, refreshedAt: todayUtcIsoDate() };
   else delete agency.sameSeasonMatch;
 
   const currentStops = (JSON.parse(stopsMetaJson) as { stops?: AuditedStop[] }).stops ?? [];
@@ -741,7 +741,7 @@ async function refreshAgency(
       feedVersion,
       peekedExpiry,
       peekedVersion,
-      todayYmd: todayUtcYmd(),
+      todayYmd: todayUtcIsoDate(),
       calendarExpiry: keptCalendarExpiry,
       calendarOnlyEnd,
       listingEnd: primary.listingEnd,

@@ -9,7 +9,7 @@
  */
 import JSZip from 'jszip';
 import { parseCsv } from './parseGtfs.js';
-import { calendarWithTrips, effectiveFeedExpiry, effectiveFeedStart } from './feedFreshness.js';
+import { calendarWithTrips, latestAdvertisedServiceDate, effectiveFeedStart } from './feedFreshness.js';
 import { isYmd } from '../shared/feedAvailability.js';
 import { addYearsYmd, PLACEHOLDER_EXPIRY_YEARS } from './refreshMeta.js';
 import { COUNTRY_LAUNCH_FLAG, isCountryLaunchBlocked, resolveAgencyCountry, type AgencyCountrySource } from './countryLaunchGate.js';
@@ -242,7 +242,7 @@ export async function peekFeedDates(buf: Buffer, excludeRouteShortNames?: readon
         calendarStarts: calendar.map(row => row.start_date),
         calendarDates,
       }),
-      feedExpiry: effectiveFeedExpiry({
+      feedExpiry: latestAdvertisedServiceDate({
         feedInfoEnd: feedInfo.feed_end_date,
         calendarEnds: calendar.map(row => row.end_date),
         calendarDates,
@@ -250,7 +250,7 @@ export async function peekFeedDates(buf: Buffer, excludeRouteShortNames?: readon
       feedVersion: feedInfo.feed_version || null,
       feedInfoStart: isYmd(feedInfo.feed_start_date) ? feedInfo.feed_start_date : null,
       feedInfoEnd: feedInfo.feed_end_date || null,
-      calendarOnlyEnd: effectiveFeedExpiry({
+      calendarOnlyEnd: latestAdvertisedServiceDate({
         calendarEnds: calendar.map(row => row.end_date),
         calendarDates,
       }),

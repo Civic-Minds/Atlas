@@ -9,7 +9,7 @@
  *   npx tsx scripts/audit/report-stale-feeds.ts [--count]   (reads public/data/index.json)
  */
 import { readFileSync } from 'node:fs';
-import { agencyTodayYmd, effectiveFeedExpiry, isStaleProductionFeed, todayUtcYmd, type FeedAvailabilityEntry } from '../../shared/feedAvailability';
+import { agencyTodayYmd, earliestFeedExpiry, isStaleProductionFeed, todayUtcYmd, type FeedAvailabilityEntry } from '../../shared/feedAvailability';
 
 export interface StaleFeedAgency extends FeedAvailabilityEntry {
   slug: string;
@@ -37,7 +37,7 @@ export function staleFeedRows(agencies: StaleFeedAgency[], today?: string): Stal
     .filter(a => isStaleProductionFeed(a, today ?? agencyTodayYmd(a)))
     .map(a => {
       const agencyToday = today ?? agencyTodayYmd(a);
-      const expiry = effectiveFeedExpiry(a);
+      const expiry = earliestFeedExpiry(a);
       const known = expiry != null && /^\d{8}$/.test(expiry);
       return {
         slug: a.slug,

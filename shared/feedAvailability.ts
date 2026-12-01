@@ -11,9 +11,9 @@ export function agencyTodayYmd(agency: { timezone?: string | null }, now: Date =
   return localDateIn(agency.timezone, now).replace(/-/g, '');
 }
 
-/** Whether the agency's published service (every feed, effectiveFeedExpiry) has ended, in its own local date. */
+/** Whether the agency's published service (every feed, earliestFeedExpiry) has ended, in its own local date. */
 export function isAgencyFeedExpired(agency: SupplementalFeedExpiryEntry & { timezone?: string | null }, now: Date = runNow()): boolean {
-  return isExpiredFeedExpiry(effectiveFeedExpiry(agency), agencyTodayYmd(agency, now));
+  return isExpiredFeedExpiry(earliestFeedExpiry(agency), agencyTodayYmd(agency, now));
 }
 
 /** Whether a value is a GTFS date (YYYYMMDD). */
@@ -57,7 +57,7 @@ export interface SupplementalFeedExpiryEntry {
  * rail feed that has ended makes the agency outdated even when its bus feed is
  * still current (#630).
  */
-export function effectiveFeedExpiry(agency: SupplementalFeedExpiryEntry): string | null {
+export function earliestFeedExpiry(agency: SupplementalFeedExpiryEntry): string | null {
   const dated = [agency.lastFeedExpiry, ...(agency.lastSupplementalFeeds ?? []).map(feed => feed.feedExpiry)]
     .filter(isYmd)
     .sort();
@@ -80,7 +80,7 @@ export function isProductionVisibleFeed(agency: FeedAvailabilityEntry): boolean 
 export function isActiveProductionFeed(agency: FeedAvailabilityEntry, today = agencyTodayYmd(agency)): boolean {
   return isProductionVisibleFeed(agency) && (
     (typeof agency.lastRefreshedAt === 'string' && agency.lastRefreshedAt.length > 0) ||
-    isCurrentFeedExpiry(effectiveFeedExpiry(agency), today)
+    isCurrentFeedExpiry(earliestFeedExpiry(agency), today)
   );
 }
 
@@ -89,7 +89,7 @@ export function isCurrentProductionFeed(
   agency: FeedAvailabilityEntry,
   today = agencyTodayYmd(agency),
 ): boolean {
-  return isActiveProductionFeed(agency, today) && !isExpiredFeedExpiry(effectiveFeedExpiry(agency), today);
+  return isActiveProductionFeed(agency, today) && !isExpiredFeedExpiry(earliestFeedExpiry(agency), today);
 }
 
 /** An active production feed whose published schedule may be outdated. */
@@ -97,7 +97,7 @@ export function isStaleProductionFeed(
   agency: FeedAvailabilityEntry,
   today = agencyTodayYmd(agency),
 ): boolean {
-  return isActiveProductionFeed(agency, today) && isExpiredFeedExpiry(effectiveFeedExpiry(agency), today);
+  return isActiveProductionFeed(agency, today) && isExpiredFeedExpiry(earliestFeedExpiry(agency), today);
 }
 
 /**

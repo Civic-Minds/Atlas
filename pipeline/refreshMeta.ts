@@ -319,7 +319,7 @@ export function stampReprocessedFeedExpiry(
 /**
  * Record each supplemental feed's expiry, version and raw archive key next to
  * the main feed's lastFeed* fields, in supplementalFeedUrls order. Freshness
- * checks read these through effectiveFeedExpiry so an expired supplemental
+ * checks read these through earliestFeedExpiry so an expired supplemental
  * (e.g. a separate rail feed) marks the agency outdated (#630).
  */
 export function stampSupplementalFeedMeta(agency: FeedMetaFields, feeds: SupplementalFeedMeta[]): void {

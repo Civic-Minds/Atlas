@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { agencyTodayYmd, effectiveFeedExpiry, isAgencyFeedExpired, isActiveProductionFeed, isStalePrimaryProductionFeed, isCurrentFeedExpiry, isExpiredFeedExpiry, isCurrentProductionFeed, isStaleProductionFeed } from '../feedAvailability.js';
+import { agencyTodayYmd, earliestFeedExpiry, isAgencyFeedExpired, isActiveProductionFeed, isStalePrimaryProductionFeed, isCurrentFeedExpiry, isExpiredFeedExpiry, isCurrentProductionFeed, isStaleProductionFeed } from '../feedAvailability.js';
 
 describe('isCurrentFeedExpiry', () => {
   it('accepts service through today or later', () => {
@@ -49,18 +49,18 @@ describe('active and stale production feeds', () => {
   });
 });
 
-describe('effectiveFeedExpiry', () => {
+describe('earliestFeedExpiry', () => {
   it('uses the earliest dated expiry across the main and supplemental feeds', () => {
     const rail = { feedExpiry: '20261021', feedVersion: null, rawArchiveKey: null };
-    expect(effectiveFeedExpiry({ lastFeedExpiry: '20261212', lastSupplementalFeeds: [rail] })).toBe('20261021');
-    expect(effectiveFeedExpiry({ lastFeedExpiry: '20261001', lastSupplementalFeeds: [rail] })).toBe('20261001');
-    expect(effectiveFeedExpiry({ lastFeedExpiry: '20261212' })).toBe('20261212');
+    expect(earliestFeedExpiry({ lastFeedExpiry: '20261212', lastSupplementalFeeds: [rail] })).toBe('20261021');
+    expect(earliestFeedExpiry({ lastFeedExpiry: '20261001', lastSupplementalFeeds: [rail] })).toBe('20261001');
+    expect(earliestFeedExpiry({ lastFeedExpiry: '20261212' })).toBe('20261212');
   });
 
   it('ignores undated supplementals and keeps a missing main expiry missing when nothing is dated', () => {
     const undated = { feedExpiry: null, feedVersion: 'v1', rawArchiveKey: null };
-    expect(effectiveFeedExpiry({ lastFeedExpiry: '20261212', lastSupplementalFeeds: [undated] })).toBe('20261212');
-    expect(effectiveFeedExpiry({ lastFeedExpiry: null, lastSupplementalFeeds: [undated] })).toBeNull();
+    expect(earliestFeedExpiry({ lastFeedExpiry: '20261212', lastSupplementalFeeds: [undated] })).toBe('20261212');
+    expect(earliestFeedExpiry({ lastFeedExpiry: null, lastSupplementalFeeds: [undated] })).toBeNull();
   });
 });
 
