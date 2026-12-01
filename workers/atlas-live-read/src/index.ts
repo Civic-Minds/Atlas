@@ -37,7 +37,11 @@ setAgencyNameLookup(async slug => {
 });
 
 /** LIVE_ARCHIVE: the recorder (atlas-live). MCP_LIVE: the daily Live analysis files (atlas-mcp-live, studio-live/). Both read only. */
-interface Env { LIVE_ARCHIVE: R2Bucket; MCP_LIVE: R2Bucket }
+/** BUILD_SHA: the commit the daily deploy shipped (wrangler --var), read back by its parity check (CIV-3658). */
+interface Env { LIVE_ARCHIVE: R2Bucket; MCP_LIVE: R2Bucket; BUILD_SHA?: string }
+
+/** CIV-3658: the deploy workflow checks this Worker runs the site's commit, as it checks the hosted MCP's /health. */
+export const HEALTH_PATH = '/health';
 
 /** CIV-2914: the Live card's own reads, served by local-api's handlers so the answers are the same; agency-gated here too. */
 const ROUTE_HANDLERS: Record<string, { fetch: (req: Request) => Promise<Response> }> = {
@@ -74,6 +78,7 @@ export default {
     const url = new URL(request.url);
     const origin = liveVehiclesCorsOrigin(request.headers.get('Origin'));
     const cors: Record<string, string> = origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+    if (url.pathname === HEALTH_PATH) return json({ ok: true, build: env.BUILD_SHA ?? null }, 200, { 'Cache-Control': 'no-store' });
     const handler = ROUTE_HANDLERS[url.pathname];
     const counting = url.pathname === NETWORK_COUNT_PATH;
     if (url.pathname !== '/live/vehicles' && !handler && !counting) return json({ error: 'Not found' }, 404, cors);
