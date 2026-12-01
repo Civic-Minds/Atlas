@@ -480,6 +480,27 @@ describe('lowerStoredFeedExpiry: an unchanged feed gets today\'s expiry rule (CI
     expect(lowerStoredFeedExpiry(same, { feedInfoEnd: '20270609', calendarEnd: '20270609', calendarOnlyEnd: '20270609', todayYmd: today })).toBeNull();
   });
 
+  it("lowers Simi Valley's stored feed_info end + 2 years to feed_info's own end under a placeholder calendar (#2072)", () => {
+    // The zip: feed_info 20230601, calendar 20301231 (placeholder). An older rule stored 20250601 (feed_info + 2 years).
+    const simi = { lastFeedExpiry: '20250601' };
+    const input = { feedInfoEnd: '20230601', calendarEnd: '20301231', calendarOnlyEnd: '20301231', todayYmd: '20261201' };
+    expect(recordedFeedExpiry(input.feedInfoEnd, input.calendarEnd, input.todayYmd, input.calendarOnlyEnd)).toBe('20230601');
+    expect(lowerStoredFeedExpiry(simi, input)).toBe('20250601');
+    expect(simi.lastFeedExpiry).toBe('20230601');
+    expect(lowerStoredFeedExpiry(simi, input)).toBeNull();
+  });
+
+  it('leaves feed_info alone when the calendar is a real date, and never lowers to the moving placeholder cap (#2072)', () => {
+    // Calendar is a real date within today + 2 years: feed_info does not win outright, nothing to lower here.
+    const real = { lastFeedExpiry: '20270601' };
+    expect(lowerStoredFeedExpiry(real, { feedInfoEnd: '20260601', calendarEnd: '20270601', calendarOnlyEnd: '20270601', todayYmd: '20261201' })).toBeNull();
+    expect(real.lastFeedExpiry).toBe('20270601');
+    // Placeholder calendar with no feed_info: today's value is the cap, which moves weekly; left alone.
+    const capOnly = { lastFeedExpiry: '20290101' };
+    expect(lowerStoredFeedExpiry(capOnly, { feedInfoEnd: null, calendarEnd: '20991231', calendarOnlyEnd: '20991231', todayYmd: '20261201' })).toBeNull();
+    expect(capOnly.lastFeedExpiry).toBe('20290101');
+  });
+
   it('records a real calendar end earlier than feed_info that has not passed yet', () => {
     const agency = { lastFeedExpiry: '20261231' };
     expect(lowerStoredFeedExpiry(agency, { feedInfoEnd: '20261231', calendarEnd: '20261126', calendarOnlyEnd: '20261126', todayYmd: today })).toBe('20261231');
