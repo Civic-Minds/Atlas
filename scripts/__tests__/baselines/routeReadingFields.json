@@ -5,22 +5,16 @@
     "scripts/build/build-agency-page-summaries.ts": 2,
     "scripts/build/build-headway-filter-fixture.ts": 1,
     "scripts/catalog-scan/routeValues.ts": 2,
-    "shared/agencySections.ts": 3,
     "shared/routeHeadwayFilter.ts": 2,
     "shared/routeProperties.ts": 2,
-    "shared/routeRuns.ts": 3,
     "shared/shareImage.ts": 2,
     "src/components/AirportStoryMap.tsx": 2,
     "src/components/FrequentServiceStoryMap.tsx": 2,
     "src/components/Interval/MapCanvas.tsx": 2,
-    "src/utils/effectiveHeadway.ts": 5,
     "src/utils/frequencySegments.ts": 2,
     "src/utils/liveRouteColours.ts": 2,
-    "src/utils/periodActiveRanges.ts": 3,
     "src/utils/routeCardRowValue.ts": 2,
     "src/utils/routeFacts.ts": 2,
-    "src/utils/routePattern.ts": 2,
-    "src/utils/routeVariants.ts": 3,
-    "src/utils/stretchCard.ts": 3
+    "src/utils/routePattern.ts": 2
   }
 }

@@ -6,7 +6,7 @@
  */
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../../shared/pmtilesProps';
-import { routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { filterHeadway, hourlyHeadways } from '../../shared/routeReadingFields';
 import { routeRunsThroughNight } from '../../shared/nightService';
 import { hasDirectionPeriodService, rowReadsPeriodEdge } from './effectiveHeadway';
 import { departuresInPeriod } from '../../shared/routeRuns';
@@ -161,7 +161,7 @@ function filterReadValue(features: readonly ShapeProperties[], period: TimePerio
   if (stored == null) return null;
   let best: number | null = null;
   for (const feature of features) {
-    const value = routeFilterHeadway(feature, period);
+    const value = filterHeadway(feature, period);
     if (value != null && (best == null || value < best)) best = value;
   }
   return best;
@@ -266,7 +266,7 @@ export function stretchRow(f: ShapeProperties, period: TimePeriod): StretchRowRe
     cadence: f.headwayByPeriod?.[key] ?? null,
     longestGap: f.maxGapByPeriod?.[key] ?? null,
     consistent: ownRowSteady(f, key) ?? null,
-    hourly: f.headwayByHour,
+    hourly: hourlyHeadways(f),
   };
 }
 

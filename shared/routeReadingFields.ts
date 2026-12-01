@@ -11,7 +11,11 @@
 import type { HeadwayByHour } from './routeProperties.js';
 import { directionStretch } from './measuringStop.js';
 
-type WithHours = { headwayByHour?: HeadwayByHour | null };
+/** A row that may carry published hourly waits (for readers' own parameter types). */
+export type WithHours = { headwayByHour?: HeadwayByHour | null };
+
+/** A row that may carry stretch readings, typed by its readers' own main and tail shapes. */
+export type WithStretches<M, T = M> = { stretchMeta?: { main?: M | null; tails?: T[] } | null };
 
 /** The row's typical wait in each clock hour, as published (undefined when the row has none). */
 export function hourlyHeadways(row: WithHours): HeadwayByHour | undefined {
@@ -32,6 +36,14 @@ export { directionStretch as mainStretch, tailStretches as branchStretches, allS
 /** The main stretch of the first row in a list that carries one (null when none does), as the route card reads it. */
 export function firstMainStretch<M>(rows: readonly Parameters<typeof directionStretch<M>>[0][]): M | null {
   return directionStretch(rows.find(row => directionStretch(row)));
+}
+
+/**
+ * CIV-3677: puts a feature's stretch readings back on a properties object, for the one mover that splits them between the
+ * route file and the sections file (shared/agencySections.ts). Writes exactly the object it is given.
+ */
+export function setStretches<M, T>(props: Record<string, unknown>, stretches: { main: M | null; tails: T[] }): void {
+  props.stretchMeta = stretches;
 }
 
 /** The filter's number for a row in a period (the map's frequency filter and colour): shared/routeHeadwayFilter.ts. */
