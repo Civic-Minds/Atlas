@@ -492,3 +492,10 @@ function findDuplicates(ids: string[]): string[] {
     }
     return [...dupes];
 }
+
+/** CIV-3620 (#2047): one log line per error in a report (code, file, message, up to 3 example ids), for the refresh log. */
+export function validationErrorLines(report: Pick<ValidationReport, 'issues'>): string[] {
+    return report.issues
+        .filter(i => i.severity === 'error')
+        .map(i => `${i.code} ${i.file}${i.field ? `.${i.field}` : ''}: ${i.message}${i.examples?.length ? ` (e.g. ${i.examples.slice(0, 3).join(', ')})` : ''}`);
+}

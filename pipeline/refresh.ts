@@ -30,6 +30,7 @@ import { canRebuildPmtilesAfterRefresh, clearDataRefreshHandoff, writeDataRefres
 import { LOADED_ENV_FILE, isProductionPublicR2Bucket } from './loadEnv.js';
 import { r2Put, r2Get, r2PutArchive, r2PutArchiveJson, r2GetArchive, r2GetArchiveBuffer, r2ListArchiveObjects, rawFeedArchiveKey, rawFeedDigest } from './r2.js';
 import { GtfsValidationError, type GtfsPreprocess } from './process-core.js';
+import { validationErrorLines } from './validation.js';
 import { loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem, type SupplementalFeed } from './agencyFeeds.js';
 import { serviceWeekKey } from './serviceWeekKey.js';
 import { buildAgencyIndex } from './agencyIndex.js';
@@ -615,6 +616,8 @@ async function refreshAgency(
   } catch (err) {
     if (err instanceof GtfsValidationError) {
       writeLog(`  [warn] GTFS validation failed (${err.report.errors} error(s)) — skipping update\n`);
+      // CIV-3620 (#2047): name each error, so a stale agency's cause can be read from the run log (Duluth failed 7 runs with no detail).
+      for (const line of validationErrorLines(err.report)) writeLog(`    ${line}\n`);
       // Do not stamp lastFeed* — leave previous metadata so a later good feed can run.
       markFeedStale(agency, { reason: `GTFS validation failed (${err.report.errors} error(s))`, todayYmd: today });
       return { summary: 'stale (GTFS validation failed)', stale: true };
