@@ -15,7 +15,6 @@
     "pipeline/vehiclePatterns.ts": 2,
     "scripts/live/live-segment-delay.ts": 1,
     "scripts/live/rt-direction-check.ts": 1,
-    "scripts/mcp/atlasData.ts": 2,
     "shared/liveDashboard.ts": 1,
     "shared/mainStretch.ts": 2,
     "shared/routeRuns.ts": 1,

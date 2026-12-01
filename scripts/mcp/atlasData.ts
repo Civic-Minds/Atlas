@@ -47,7 +47,9 @@ import { feedPlaceName } from '../../src/utils/nameCase';
 import { agencyCredit } from '../../src/utils/agencyCredits';
 import { OVERNIGHT_NIGHT_GRADE, routeNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 import type { StudioVehicleGroup } from '../../shared/studioVehicles';
-import { directionHourly, directionStretch } from '../../shared/measuringStop';
+import { directionHourly } from '../../shared/measuringStop';
+import { hourlyHeadways, mainStretch } from '../../shared/routeReadingFields';
+import { totalDepartures } from '../../shared/combinedService';
 
 /** CIV-2915: a destination or stop name the feed sent in capitals, in normal case, as the map and Live show it. */
 const placeOrNull = (name: string | null | undefined): string | null => (name?.trim() ? feedPlaceName(name) : null);
@@ -768,14 +770,14 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   // that stretch's reference stop, the stop the map grades and the route card's chart reads (stretchMeta rows), not at the drawn
   // shape's last stop. A row without stretch rows (a variant, or older data) keeps its own reading.
   const stretchOf = (row: ShapeProperties) => {
-    const main = directionStretch(row);
+    const main = mainStretch(row);
     const hourly = directionHourly(row);
     // Only the main stretch's stop, which every trip of the direction serves (YRT Blue toward Finch has trips from two starts), and only
     // where the row's own stops include it.
     return main && hourly && main.refStop != null && ((row.stopOrder as string[] | undefined) ?? []).includes(main.refStop) ? { ...main, hourly } : null;
   };
   const hwOf = (row: ShapeProperties): Record<string, number | null> | undefined => {
-    const own = row.headwayByHour as Record<string, number | null> | undefined;
+    const own = hourlyHeadways(row) as Record<string, number | null> | undefined;
     const slot = stretchOf(row);
     return slot ? Object.fromEntries(Object.keys(own ?? slot.hourly).map(h => [h, slot.hourly[Number(h)] ?? null])) : own;
   };
@@ -789,8 +791,8 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   // #1714: a row that carries a tenth of its direction's trips inside the asked window keeps its column too, after the
   // day's columns, so a branch that runs mostly late (TTC 501 Sunday westbound "towards Long Branch": 23 of 253 trips a
   // day, nearly all after 10 PM) is not left out. The day's columns and their order stay as they were.
-  const windowTrips = (row: ShapeProperties) => Object.entries(hoursOf(row)).reduce((a, [h, n]) => a + (inWindow(+h) ? n : 0), 0);
-  const trips = (row: ShapeProperties) => Object.values(hoursOf(row)).reduce((a, b) => a + b, 0);
+  const windowTrips = (row: ShapeProperties) => totalDepartures(Object.entries(hoursOf(row)).map(([h, n]) => (inWindow(+h) ? n : 0)));
+  const trips = (row: ShapeProperties) => totalDepartures(Object.values(hoursOf(row)));
   const dirOf = (row: ShapeProperties) => String(row.directionId ?? '0');
   const towardsOf = (row: ShapeProperties) => placeOrNull([row.headsign, row.routeVariant].filter(Boolean).join(' '));
   const dirTrips = new Map<string, number>(), dirWindow = new Map<string, number>();
@@ -974,7 +976,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
   type Branch = { direction: string; towards: string | null; from?: string | null; to?: string | null; stops?: number; trips: number; startsAt?: string[] };
   const groups = new Map<string, { rows: ShapeProperties[]; branch: Branch; hours: Map<string, number>; from: string[]; headsigns: Set<string> }>();
   const hoursOf = (row: ShapeProperties) => (row.departuresByHour as Record<string, number> | undefined) ?? {};
-  const total = (h: Record<string, number>) => Object.values(h).reduce((a, b) => a + b, 0);
+  const total = (h: Record<string, number>) => totalDepartures(Object.values(h));
   for (const row of r.rows) {
     const order = (row.stopOrder as string[] | undefined) ?? [];
     const towards = [row.headsign, row.routeVariant].filter(Boolean).join(' ') || null;
@@ -997,7 +999,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const merged = g.rows.length > 1 && g.from.length > 1;
     const b = {
       ...g.branch,
-      trips: [...g.hours.values()].reduce((a, b) => a + b, 0),
+      trips: totalDepartures([...g.hours.values()]),
       // Rows that start at different stops but end at the same one are a single way to the end.
       ...(merged ? { towards: g.headsigns.size === 1 ? [...g.headsigns][0] : g.branch.towards, from: g.from.join(' or '), startsAt: g.from } : {}),
     };

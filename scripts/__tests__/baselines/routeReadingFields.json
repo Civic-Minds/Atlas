@@ -5,7 +5,6 @@
     "scripts/build/build-agency-page-summaries.ts": 2,
     "scripts/build/build-headway-filter-fixture.ts": 1,
     "scripts/catalog-scan/routeValues.ts": 2,
-    "scripts/mcp/atlasData.ts": 1,
     "shared/agencySections.ts": 3,
     "shared/routeHeadwayFilter.ts": 2,
     "shared/routeProperties.ts": 2,
