@@ -55,7 +55,7 @@ export interface RouteCardNoticeInput {
 }
 
 export type CardNoticeCode = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8' | 'N9' | 'N10' | 'N11' | 'N12' | 'N13' | 'N15' | 'N16' | 'N25' | 'N123';
-export interface CardNotice { code: CardNoticeCode; text: string; place: NoticePlace; /** CIV-1199 case 1: N12 opens the Route rating explainer (E9). */ learnMore?: true; /** CIV-2896: the full sentence its Learn more page opens with, when the card shows a short line. */ pageText?: string; /** N9: the hours it names, for the stop card's own words (CIV-1251). */ activeRange?: string }
+export interface CardNotice { code: CardNoticeCode; text: string; place: NoticePlace; /** CIV-1199 case 1: N12 opens the Route rating explainer (E9). */ learnMore?: true; /** CIV-2896: the full sentence its Learn more page opens with, when the card shows a short line. */ pageText?: string; /** N9: the hours it names, for the stop card's own words (CIV-1251). */ activeRange?: string; /** N9: the trips each way inside those hours (CIV-3421), when the data has the counts. */ trips?: number }
 /** N4 and N5 render through their own components (they carry the agency's own wording and Learn more), so they have no text here. */
 export interface CardFooterNotice { code: Exclude<CardNoticeCode, 'N8' | 'N9' | 'N10' | 'N11' | 'N12' | 'N13' | 'N15' | 'N16' | 'N123'>; text?: string; place: 3 }
 /** A note under one direction's heading: it has no rows in the period, or only its shared section meets the filter. */
@@ -176,6 +176,7 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
       place: 3,
       text: periodServiceNotice(periodRange!, runsInPeriod, activeRange),
       ...(runsInPeriod ? { activeRange: activeRange || periodRange! } : {}),
+      ...(runsInPeriod ? tripsField(refDirections ?? model.activeRangeDirections, periodRanges) : {}),
     };
   } else if (!input.hideFilterNotices && selectedPeriod && model.hasPeriodService) {
     // Only primary patterns per direction drive the uneven notice (#381); the model reads them.
@@ -337,6 +338,21 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
  * where every row reads it, the rows' label ("Irregular"). Null when the card shows a number or neither. The stop
  * card lists such a route with these words, so the two cards agree. `features` are the route's for the day, as the card's.
  */
+/**
+ * CIV-3421: the trips inside the named hours, the busier direction's (a stop sees one direction's trips, never both
+ * added). Empty on data without the departure counts.
+ */
+function tripsField(directions: readonly { departuresByHour?: Record<number, number> }[], ranges: readonly (readonly [number, number])[]): { trips?: number } {
+  if (directions.length === 0 || !directions.every(d => d.departuresByHour)) return {};
+  const each = directions.map(d => ranges.reduce((sum, [start, end]) => {
+    let n = 0;
+    for (let h = start; h < end; h++) n += d.departuresByHour![h] ?? 0;
+    return sum + n;
+  }, 0));
+  const trips = Math.max(...each);
+  return trips > 0 ? { trips } : {};
+}
+
 export function routeCardNoNumberWords(features: readonly ShapeProperties[], period: TimePeriod): string | null {
   if (period === 'all' || features.length === 0) return null;
   const directions = [...features];
@@ -355,6 +371,6 @@ export function routeCardNoNumberWords(features: readonly ShapeProperties[], per
     directions, model, period, maxHeadway: Infinity, selectedRouteOutOfFilter: model.doesNotRun, hideFilterNotices: false,
     unevenEnabled: false, routeIsStale: false, expDateStr: '', listingEndedDate: '', listingEnded: false,
   });
-  if (notices.period?.code === 'N9') return stopRunsOnlyText(notices.period.activeRange!);
+  if (notices.period?.code === 'N9') return stopRunsOnlyText(notices.period.activeRange!, notices.period.trips);
   return rows.length > 0 ? model.noRegularLabel : null;
 }

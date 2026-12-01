@@ -232,7 +232,8 @@ describe('buildStopRoutes: a stop\'s own route with trips here but no number in 
   it('lists the route with the route card\'s own words for the period', () => {
     const rows = build([sundayAm]);
     expect(rows.map(r => [r.shortName, r.branches.length])).toEqual([['110', 0]]);
-    expect(plain(rows[0].noNumber?.text)).toBe('Runs only from 7–9 AM');
+    // CIV-3421: the trips counted inside the hours, Ryan's "2 trips from 7-9".
+    expect(plain(rows[0].noNumber?.text)).toBe('3 trips from 7–9 AM');
   });
 
   it('leaves it out where the stop has no trip in the period, or the data has no field', () => {

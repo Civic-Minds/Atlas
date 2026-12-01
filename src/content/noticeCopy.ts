@@ -85,9 +85,14 @@ export function periodServiceNotice(periodRange: string, partial: boolean, activ
     : routeNoTripsText(`from ${keepRangeTogether(periodRange)}`);
 }
 
-/** CIV-1251: the stop card's N9, "Runs only from 7–9 AM", for a route the route card says runs only part of the period. */
-export function stopRunsOnlyText(activeRange: string): string {
-  return `Runs only from ${keepRangeTogether(activeRange)}`;
+/**
+ * CIV-1251: the stop card's N9 for a route the route card says runs only part of the period, in the row's value column.
+ * CIV-3421 (Ryan, 2026-11-30: "2 trips from 7-9 but bolded same style as every 29 until 804 etc"): "2 trips from 7–9 PM"
+ * where the trips are counted; "Runs only from 7–9 PM" on data without the counts.
+ */
+export function stopRunsOnlyText(activeRange: string, trips?: number | null): string {
+  const range = keepRangeTogether(activeRange);
+  return trips != null && trips > 0 ? `${countOf(trips, 'trip')} from ${range}` : `Runs only from ${range}`;
 }
 
 // N10 uneven-gaps (Ryan's wording, CIV-1202)

@@ -22,6 +22,9 @@ describe('card wording (CIV-1251), word for word', () => {
     ['row 3: no trips before', selectedRouteFilterNotice({ activeRange: '7–9 AM', periodRange: '6–9 AM', outside: [{ service: 'none', range: '6–7 AM' }] }), 'This route runs only from 7–9 AM. It has no trips from 6–7 AM.'],
     ['row 3: less often after', selectedRouteFilterNotice({ activeRange: '7–9 AM', periodRange: '6–9 AM', outside: [{ service: 'less', after: '9 AM' }] }), 'This route runs only from 7–9 AM. It runs less often after 9 AM.'],
     ['row 3: stop card', stopRunsOnlyText('7–9 AM'), 'Runs only from 7–9 AM'],
+    // CIV-3421, Ryan: "2 trips from 7-9".
+    ['row 3: stop card, trips counted', stopRunsOnlyText('7–9 PM', 2), '2 trips from 7–9 PM'],
+    ['row 3: stop card, one trip', stopRunsOnlyText('7–9 PM', 1), '1 trip from 7–9 PM'],
     ['row 4: cards', noNumberRowLabel({}), IRREGULAR_PERIOD_SHORT_LABEL],
     ['row 4: tight spots', IRREGULAR_PERIOD_SHORT_LABEL, 'Irregular'],
     ['row 4: agency bar', noMiddayBarSentence(3), '3 routes run irregularly or not at all at midday'],

@@ -4,7 +4,6 @@ import { CardBackLink } from '../../CardBack';
 import { nameCase } from '../../../utils/format';
 import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
 import {
-  CARD_SUMMARY,
   CardSummaryRow,
   CardDirectionRow,
   SidebarCardHeader,
@@ -194,7 +193,8 @@ export const StopCard: React.FC<StopCardProps> = ({
             key={route.shortName}
             label={<RouteRowName shortName={route.label.primary} name={route.label.secondary} />}
             onClick={() => openRoute(route.noNumber!.rKey)}
-            below={<p className={CARD_SUMMARY}>{route.noNumber.text}</p>}
+            // CIV-3421 (Ryan: "Why is it left justified"): the words sit in the value column, bold, like "every 29 min until 8:04 PM".
+            text={route.noNumber.text}
           />
         ) : (
           <StopRouteGroup
