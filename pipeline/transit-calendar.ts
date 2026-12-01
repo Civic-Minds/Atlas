@@ -4,6 +4,7 @@ import { DAY_FIELD_MAP } from './transit-utils';
 import { runNow } from '../shared/runClock';
 import { addDaysYmd } from '../shared/ymdDates';
 import { ALL_DAYS, CALENDAR_DAY_FIELDS, CALENDAR_DAY_FIELDS_SUNDAY_FIRST, DAYS_SUNDAY_FIRST } from '../shared/rules/days';
+import { totalDepartures } from '../shared/combinedService.js';
 
 /**
  * Auto-detect a reference date from the feed's calendar data.
@@ -83,7 +84,7 @@ export function detectReferenceDate(
         ? trips!.reduce((m, t) => m.set(t.service_id, (m.get(t.service_id) ?? 0) + 1), new Map<string, number>())
         : null;
     const substantialMultiStarts = tripCountByServiceId
-        ? rawMultiStarts.filter(s => groups.get(s)!.reduce((sum, c) => sum + (tripCountByServiceId.get(c.service_id) ?? 0), 0) >= MIN_GROUP_TRIPS)
+        ? rawMultiStarts.filter(s => totalDepartures(groups.get(s)!.map(c => tripCountByServiceId.get(c.service_id))) >= MIN_GROUP_TRIPS)
         : rawMultiStarts;
     // Only apply the floor if it doesn't eliminate every candidate — preserves
     // existing behavior for feeds where every period is genuinely small.
@@ -298,8 +299,8 @@ export function detectReferenceDate(
                 // Oct 12 Indigenous Peoples' Day: 16 school-day services out, 11 in).
                 if (additionDates.has(date) && running.some(c => removed.has(c.service_id))) return false;
                 if (tripCountByServiceId) {
-                    const total = running.reduce((n, c) => n + (tripCountByServiceId.get(c.service_id) ?? 0), 0);
-                    const gone = running.filter(c => removed.has(c.service_id)).reduce((n, c) => n + (tripCountByServiceId.get(c.service_id) ?? 0), 0);
+                    const total = totalDepartures(running.map(c => tripCountByServiceId.get(c.service_id)));
+                    const gone = totalDepartures(running.filter(c => removed.has(c.service_id)).map(c => tripCountByServiceId.get(c.service_id)));
                     if (total > 0 && gone * 2 >= total) return false;
                 }
             }

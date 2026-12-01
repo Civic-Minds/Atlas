@@ -24,6 +24,7 @@
 import { alignedSharedRuns, qualifyingSharedRuns } from './sharedStretch.js';
 import { LEGACY_PIECE_MINIMUM } from './pieceParams.js';
 import { concurrentAt, median, vehiclesForHeadway, type TripRun } from './vehiclesNeeded.js';
+import { totalDepartures } from '../shared/combinedService.js';
 
 /** A gap between a block's trips longer than this is a lay-up or a garage trip, not layover. */
 export const MAX_LAYOVER_MIN = 60;
@@ -444,7 +445,7 @@ export function periodPatterns(
   const patterns: Pattern[] = paired.map(({ legs: pl, pairedBy }, i) => {
     const id = `${pl[0].routeId}#${i + 1}`;
     for (const l of pl) legPattern.set(l.key, id);
-    const departures = pl.reduce((s, l) => s + l.departures, 0) / pl.length;
+    const departures = totalDepartures(pl.map(l => l.departures)) / pl.length;
     const layovers = pl.map(l => l.layoverMin);
     const notes: string[] = [];
     const variants = pl.reduce((s, l) => s + Math.max(0, l.variants - 1), 0);
@@ -618,7 +619,7 @@ export function targetVehicles(patterns: readonly Pattern[], trunks: readonly Tr
       continue;
     }
     const branches = patterns.filter(q => trunk.branches.includes(q.id));
-    const total = branches.reduce((s, q) => s + q.departures, 0);
+    const total = totalDepartures(branches.map(q => q.departures));
     const share = opts.branchSplit === 'even' ? 1 / branches.length : p.departures / total;
     const hw = opts.headwayMin / share;
     out.push({ id: p.id, headwayMin: hw, vehicles: vehiclesForHeadway(cycle, hw), basis: `target on shared middle, ${Math.round(share * 100)}% of trips (${opts.branchSplit} split)` });

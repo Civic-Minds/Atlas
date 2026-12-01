@@ -43,7 +43,7 @@ function stretchSlot(d: ShapeProperties) {
 }
 
 import { INFREQUENT_STRETCH_GAP_RATIO, MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
-import { gapFitsMean } from '../../shared/combinedService';
+import { gapFitsMean, totalDepartures } from '../../shared/combinedService';
 import { directionStretch, rowStretch, tailStretches } from '../../shared/measuringStop';
 export { ROW_GAP_WORDS_RATIO };
 
@@ -64,7 +64,7 @@ function mainFilterReading(d: ShapeProperties, key: PeriodKey): { every: number;
   // The stretch's spacing counts every trip at its stop: the row reads it only when its own trips are all of them (SEPTA 19
   // Saturday midday: two destinations every 120 on a stretch every 63 keep their own), and a period with a late start or
   // early end keeps its own reading (A2).
-  const ownTrips = Object.values(d.departuresByHour ?? {}).reduce((sum, n) => sum + n, 0);
+  const ownTrips = totalDepartures(Object.values(d.departuresByHour ?? {}));
   if (ownTrips !== directionStretch(d)?.trips || rowReadsPeriodEdge(d, key)) return null;
   const filter = d.directionFilterHeadwayByPeriod?.[key];
   const gap = directionStretch(d)?.maxGap?.[key];
@@ -284,7 +284,7 @@ export function unsteadyDirectionFallback(d: ShapeProperties, period: TimePeriod
  */
 /** A row's own departures in a period (departuresByHour), the count rule D and MIN_CARD_ROW_DEPARTURES read. */
 function ownDeparturesIn(d: ShapeProperties, period: Exclude<TimePeriod, 'all'>): number {
-  return Object.entries(d.departuresByHour ?? {}).filter(([h]) => isHourInPeriod(Number(h), period)).reduce((sum, [, n]) => sum + n, 0);
+  return totalDepartures(Object.entries(d.departuresByHour ?? {}).filter(([h]) => isHourInPeriod(Number(h), period)).map(([, n]) => n));
 }
 
 export function rowOwnTripsEven(d: ShapeProperties, period: TimePeriod): boolean {
