@@ -16,7 +16,7 @@ import { AREA_INDEX } from './areaIndex';
 import { countryForRegion } from './regionCountry';
 import { BETA_BUILD } from './config';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, firstThatFits, truncateAtWord } from './seoText';
-import { SITE_URL, seoTitlePrefix, type SeoMode } from './seo';
+import { SITE_URL, resolvePageSeo, type PageSeo, type SeoMode } from './seo';
 import { AGENCY_PATH_PREFIX, agencyIndexHeadingHref, agencyPagePath, areaPagePath, parentAgencyPagePath, regionPagePath, AGENCY_CARD_PARAM } from './pagePaths';
 import { PARENT_AGENCIES, parentAgency } from './parentAgencyList';
 import { agencyInSentence, agencySentenceStart } from './agencyArticle';
@@ -810,17 +810,8 @@ export function nearbyAgencies(a: AgencyPageSummary, all: readonly AgencyPageSum
 export function resolveAgencySeo(
   a: AgencyPageSummary,
   ctx: { mode: SeoMode; origin?: string; intro?: string; description?: string; /** The page's path (AgencyPageData.path); a parent's differs from agencyPagePath. */ path?: string; /** AgencyPageData.pageTitle, told apart from the other pages' (#1291). */ pageTitle?: string },
-): { title: string; description: string; canonicalUrl: string; noindex: boolean; matchedPath: string } {
-  const path = ctx.path ?? agencyPagePath(a.slug);
-  const origin = (ctx.origin ?? SITE_URL).replace(/\/$/, '');
-  const prefix = seoTitlePrefix(ctx.mode);
-  return {
-    title: `${prefix}${ctx.pageTitle ?? agencyPageTitle(a)}`,
-    description: ctx.description ?? agencyPageDescription(a, ctx.intro),
-    canonicalUrl: `${origin}${path}`,
-    noindex: ctx.mode !== 'public',
-    matchedPath: path,
-  };
+): PageSeo {
+  return resolvePageSeo(ctx, { title: ctx.pageTitle ?? agencyPageTitle(a), description: ctx.description ?? agencyPageDescription(a, ctx.intro), path: ctx.path ?? agencyPagePath(a.slug) });
 }
 
 /** Organization (the agency), BreadcrumbList and Dataset. No FAQ markup. */
