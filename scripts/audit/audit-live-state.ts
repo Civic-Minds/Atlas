@@ -129,13 +129,19 @@ function makeClient(token: string) {
     return body;
   };
 }
-type Get = ReturnType<typeof makeClient>;
+export type Get = ReturnType<typeof makeClient>;
 
 async function resolveAccount(get: Get): Promise<string> {
   if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
   const { result } = await get<{ id: string; name: string }[]>('/accounts');
   if (result.length !== 1) throw new Error(`Token sees ${result.length} accounts: set CLOUDFLARE_ACCOUNT_ID.`);
   return result[0].id;
+}
+
+/** A read-only Cloudflare API client and the account it reads (CIV-3671: the recorder's daily deploy reads snapshots with it too). */
+export async function cloudflareClient(): Promise<{ get: Get; account: string }> {
+  const get = makeClient(resolveToken());
+  return { get, account: await resolveAccount(get) };
 }
 
 interface R2Object { key: string; last_modified: string }
@@ -153,7 +159,7 @@ async function listDelimited(get: Get, acct: string, bucket: string, prefix: str
 }
 
 /** Newest object under `prefix`, reading `<prefix><date>/` folders newest-first. Keys within a day are unix seconds, so the last key is the newest. */
-async function newestObject(get: Get, acct: string, bucket: string, prefix: string): Promise<R2Object | null> {
+export async function newestObject(get: Get, acct: string, bucket: string, prefix: string): Promise<R2Object | null> {
   const days = (await listDelimited(get, acct, bucket, prefix)).reverse();
   for (const day of days) {
     let last: R2Object | null = null;
@@ -187,8 +193,7 @@ function describeRule(rule: LifecycleRule): string {
 // ---------- main ----------
 
 async function main() {
-  const get = makeClient(resolveToken());
-  const acct = await resolveAccount(get);
+  const { get, account: acct } = await cloudflareClient();
   const here = dirname(fileURLToPath(import.meta.url));
   const workerDir = join(here, '../../workers/gtfs-rt-archiver');
   const configs = readdirSync(workerDir).filter(f => /^wrangler.*\.toml$/.test(f)).sort()

@@ -40,7 +40,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Call the atlas Deploy Hook (production, main)
         env:
@@ -170,22 +170,10 @@ jobs:
           dated=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SITE_SHA" --jq .commit.committer.date)
           echo "The hosted MCP, atlas-live-read and the site all run $SITE_SHA (committed $dated)."
 
-      # CIV-3658: the Live recorder (atlas-live-recorder) isn't deployed here (a redeploy restarts recording); it's deployed
-      # by hand with `npm run deploy:recorder`, which stamps its commit. Report which commit it runs and the commits since
-      # that touch the files it bundles (scripts/live/recorder-sources.mjs), so a recorder behind main shows up daily.
-      - name: Report the Live recorder's build
-        if: always() && steps.site.outputs.sha != '' && steps.cloudflare.outcome == 'success'
-        working-directory: workers/gtfs-rt-archiver
-        run: |
-          latest=$(npx --yes wrangler@4.164.0 deployments list --name atlas-live-recorder --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).sort((x,y)=>x.created_on.localeCompare(y.created_on)).at(-1)||{};const m=/build ([0-9a-f]{40})/.exec((a.annotations||{})["workers/message"]||"");process.stdout.write((m?m[1]:"-")+" "+(a.created_on||""))})') || { echo "::warning::Couldn't read the Live recorder's deployments."; exit 0; }
-          sha="${latest%% *}"; when="${latest#* }"
-          cd "$GITHUB_WORKSPACE"
-          files="$(node scripts/live/recorder-sources.mjs) workers/gtfs-rt-archiver/wrangler.recorder.toml"
-          if [ "$sha" != "-" ] && git cat-file -e "$sha^{commit}" 2>/dev/null; then since="$sha..HEAD"; label="$sha"; else since="--since=$when HEAD"; label="an unstamped hand deploy of $when"; fi
-          behind=$(git log --no-merges --format='%h %s' $since -- $files)
-          if [ -n "$behind" ]; then
-            echo "::warning::The Live recorder runs $label; $(echo "$behind" | wc -l | tr -d ' ') commit(s) since change the files it bundles. Deploy it with npm run deploy:recorder."
-            echo "$behind"
-          else
-            echo "The Live recorder runs $label, with no change to its files since."
-          fi
+      # CIV-3671 (the one-week bar, CIV-3490): the Live recorder (atlas-live-recorder) deploys here when the files it bundles
+      # (scripts/live/recorder-sources.mjs) changed since its stamped build, after a dry run, outside the hourly pack minutes
+      # (it waits them out: this run starts at 10:05 UTC), then checks a snapshot lands and rolls back if none does. A redeploy
+      # loses no minute (a stateless cron Worker). Runs whenever the token check passed, like atlas-live-read.
+      - name: Deploy the Live recorder when its files changed
+        if: ${{ !cancelled() && steps.cloudflare.outcome == 'success' && steps.install.outcome == 'success' }}
+        run: npx tsx scripts/live/recorder-daily-deploy.ts
