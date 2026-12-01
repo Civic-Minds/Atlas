@@ -27,6 +27,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
 - **Atlas Studio asks which agency "Port Authority" means, PATH or Pittsburgh Regional Transit**: it answered for PATH, although Pittsburgh's agency went by Port Authority until 2022
 - **The Docs page and Atlas Studio's method answers say a slower steady branch can set a route's frequency**: they said a branch never does, but on the public map the slowest steadily running branch decides (King County Metro 7 midday reads 30, not its shared stretch's 10)
+- **Agency pages wrap a long note under a frequency inside its own column**: notes such as "then every 15 from 6:40 AM" ran into the next time of day
 ### Map and route behavior
 
 - **Route lists say "Irregular" where the map shows the route grey, instead of one direction's number**: a route whose other direction was too thin for a number read "every 30" in the list while the map called it infrequent
