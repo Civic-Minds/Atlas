@@ -26,5 +26,6 @@ describe('route_now stops in order (CIV-3234)', () => {
     expect(res.live, res.note).not.toBeNull();
     expect(res.directions![0].stopsInOrder).toEqual(longest(0).map(id => `Stop ${id}`));
     expect(res.directions![0].otherPatterns).toBe(1);
-  });
+    // The first import of the MCP data layer takes 5-7 s on a loaded Mac (nice'd runs), past vitest's 5 s default.
+  }, 30_000);
 });

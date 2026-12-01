@@ -148,10 +148,12 @@ describe('tile rules fingerprint', () => {
   // CIV-3017: flag check in build-pmtiles only, no tile change: hash only.
   // CIV-2995 records the staged run a release was built from (sourcePrefix) in its manifest; the manifest is not tile
   // content: hash only.
+  // CIV-3695 adds readingKeptAt to routeHeadwayFilter.ts, a new export only the MCP calls; no existing function or tile
+  // value changes: hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 5,
-      fingerprint: 'c51dac59827d2b852e97e95c25f89e728e3bdbb10ac116510bba7ace5bc7492a',
+      fingerprint: '951c8cc6bc4220a49680641183999cf809d38b29657b5df92b0ed02581bfa1b9',
     });
   });
 });

@@ -24,7 +24,7 @@ describe('the hosted MCP deploys with the site (CIV-3258)', () => {
 
   it('smoke-checks the MCP and warns when it and the site run different commits', () => {
     expect(wf).toMatch(/- name: Smoke check the live MCP/);
-    expect(wf).toMatch(/- name: Check the hosted MCP and the site run the same commit/);
+    expect(wf).toMatch(/- name: Check the hosted MCP, atlas-live-read and the site run the same commit/);
   });
 
   it("the MCP steps don't run after a failed atlas hook (no always() on them)", () => {
@@ -37,12 +37,14 @@ describe('the hosted MCP deploys with the site (CIV-3258)', () => {
 describe('atlas-live-read deploys with the site (CIV-3490)', () => {
   it('deploys the Worker after the checkout of the site commit, from its own folder', () => {
     expect(at('Deploy the atlas-live-read Worker')).toBeGreaterThan(at('Checkout the site\'s commit'));
-    expect(wf).toMatch(/working-directory: workers\/atlas-live-read\n\s+run: npx --yes wrangler@[\d.]+ deploy -c wrangler\.jsonc/);
+    expect(wf).toMatch(/working-directory: workers\/atlas-live-read\n(?:\s+env:\n\s+BUILD_SHA: .*\n)?\s+run: npx --yes wrangler@[\d.]+ deploy -c wrangler\.jsonc( --var "BUILD_SHA:\$BUILD_SHA")?\n/);
   });
 
   it('still deploys after a failed MCP deploy, but only once the token check passed', () => {
     expect(at('Deploy the atlas-live-read Worker')).toBeGreaterThan(at('Say the MCP deploy failed'));
+    // CIV-3658: its own type check gates the deploy, and that check runs only once the token check passed.
     expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && steps\.cloudflare\.outcome == 'success' \}\}/);
+    expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && steps\.liveread_types\.outcome == 'success' \}\}/);
   });
 
   it('both Workers use one wrangler version', () => {
