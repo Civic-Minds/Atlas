@@ -2,7 +2,7 @@ import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { HEADWAY_NO_SERVICE_FROM } from '../../shared/rules/limits';
 import { isHourInPeriod, MINUTES_PER_DAY, PERIOD_KEYS, PERIOD_MINUTES, TIME_PERIODS, type PeriodKey } from '../../shared/config';
 import { hasNoPeriodService } from '../../shared/periodEligibility';
-import { routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { filterHeadway } from '../../shared/routeReadingFields';
 import { buildRouteServiceSummary, metricValueForPeriod } from './routeFacts';
 import { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
 import { headwayEvery, headwayEveryRange, headwayPeriodShape, headwayRangeShown } from './headwayText';
@@ -406,7 +406,7 @@ function directionSharedHeadway(rows: readonly ShapeProperties[], period: TimePe
 }
 
 interface RouteListCadence {
-  /** The slower direction's number, on the map's own rule (routeFilterHeadway): what lists sort and colour by. */
+  /** The slower direction's number, on the map's own rule (filterHeadway): what lists sort and colour by. */
   headway: number | null;
   /** The slower direction's cadence with shared stretches combined, only when lower than headway. */
   shared: number | null;
@@ -443,13 +443,13 @@ function routeListCadence(features: readonly ShapeProperties[], period: TimePeri
       continue;
     }
     // Whether the direction has a number to show is decided above (the row rules, #708/#821). The
-    // number itself is the map's: the same value the frequency filter compares (routeFilterHeadway,
+    // number itself is the map's: the same value the frequency filter compares (filterHeadway,
     // stamped worst direction), falling back to the best row's cadence when the map has none.
     // The shared-stretch range is display only: it appears only where a direction's branches alternate
     // on a shared stretch (a pooled value), so the map's number alone never invents one.
     const bestRow = Math.min(...values);
     const filterValues = rows
-      .map(feature => routeFilterHeadway(feature, period))
+      .map(feature => filterHeadway(feature, period))
       .filter((value): value is number => value != null);
     const best = filterValues.length > 0 ? Math.min(...filterValues) : bestRow;
     const pooled = directionSharedHeadway(rows, period);
@@ -462,7 +462,7 @@ function routeListCadence(features: readonly ShapeProperties[], period: TimePeri
 }
 
 /**
- * The route list number: the map's own value (routeFilterHeadway, the stamped worst-direction
+ * The route list number: the map's own value (filterHeadway, the stamped worst-direction
  * number), so a list, an agency page and a map colour never disagree about one route. The
  * per-branch number belongs to the route card only. Whether a route shows a number at all still
  * follows the row rules: within a direction any branch with a real cadence counts, so an
