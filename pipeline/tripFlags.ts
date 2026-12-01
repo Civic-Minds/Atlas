@@ -27,9 +27,29 @@ export const TRIP_FLAG_CODES: Record<TripFlagRule, string> = {
   'stop-far-from-area': 'W094',
 };
 
-/** Every suspicious-trip flag for a feed, in rule order. */
-export function flagSuspiciousTrips(gtfs: SpeedFlagInput): TripFlag[] {
-  return [...flagTripTimeOfDay(gtfs), ...flagTripSpeed(gtfs), ...flagTripBackwardsTimes(gtfs), ...flagFarStops(gtfs)];
+/**
+ * Every suspicious-trip flag for a feed, in rule order. Trips whose service never runs are left out of every check
+ * (CIV-3532 follow-up): MBTA publishes "canonical" pattern trips and shuttle "-sample" trips, timed from 00:00, on a
+ * service with no days and no added dates, and they are not service anyone can ride. Only read when the calendar is given.
+ */
+export function flagSuspiciousTrips(gtfs: SpeedFlagInput & Partial<Pick<GtfsData, 'calendar' | 'calendarDates'>>): TripFlag[] {
+  const idle = servicesWithoutRunningDates(gtfs);
+  const input = idle.size ? { ...gtfs, trips: gtfs.trips.filter(t => !idle.has(t.service_id)) } : gtfs;
+  return [...flagTripTimeOfDay(input), ...flagTripSpeed(input), ...flagTripBackwardsTimes(input), ...flagFarStops(input)];
+}
+
+const DAY_FIELDS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+/**
+ * The trips' service_ids that never run: no calendar.txt row with a day set and a start no later than its end, and no
+ * date added in calendar_dates.txt. Empty when the feed gives neither file, so a caller without the calendar loses nothing.
+ */
+export function servicesWithoutRunningDates(gtfs: Pick<GtfsData, 'trips'> & Partial<Pick<GtfsData, 'calendar' | 'calendarDates'>>): Set<string> {
+  if (!gtfs.calendar?.length && !gtfs.calendarDates?.length) return new Set();
+  const runs = new Set<string>();
+  for (const c of gtfs.calendar ?? []) if (c.start_date <= c.end_date && DAY_FIELDS.some(d => c[d] === '1')) runs.add(c.service_id);
+  for (const d of gtfs.calendarDates ?? []) if (d.exception_type === '1') runs.add(d.service_id);
+  return new Set(gtfs.trips.map(t => t.service_id).filter(id => !runs.has(id)));
 }
 
 export interface TripFlag {
