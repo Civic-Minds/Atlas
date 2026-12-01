@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A scrolled stop card's route list no longer greys out one row partway down**: the list's bottom fade scrolled up with the rows instead of staying at the card's bottom edge
 - **A stop reads "every N min" only when its buses really come that evenly**: the evenness check rounded the numbers first, so some uneven stops passed (LA Metro 108 westbound midday read every 10 with a 21-minute gap)
 - **Atlas Studio's hour-by-hour frequency is measured at the same stop as the map, "every 23 min" for QM20 at 9 AM, not "every 13"**: it timed express buses by their arrivals at drop-off-only terminals, where nobody can board
 - **Atlas Studio's trip times give whole minutes, "26 to 30 min" not "26.15000000000009"**: the shortest and longest trip between two stops came back unrounded
