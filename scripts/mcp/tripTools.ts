@@ -21,11 +21,9 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
     const routes = [...t.byRoute.entries()].map(([route, runs]) => {
       const inWindow = w ? runs.filter(x => windowHas(x.start, w)) : runs;
       const s = trips.runningTimeSummary(inWindow);
-      const mins = inWindow.map(x => x.minutes).sort((x, y) => x - y);
       return {
         route, trips: inWindow.length,
-        typicalMinutes: mins.length ? mins[Math.floor(mins.length / 2)] : null,
-        shortest: mins[0] ?? null, longest: mins[mins.length - 1] ?? null,
+        ...trips.runsRange(inWindow.map(x => x.minutes)),
         byHour: s ? Object.entries(s.byHour).map(([h, m]) => ({ leaving: hourRange(+h, +h + 1), minutes: m })) : [],
       };
     }).sort((x, y) => (x.typicalMinutes ?? 1e9) - (y.typicalMinutes ?? 1e9));

@@ -56,6 +56,22 @@ function median(sorted: readonly number[]): number {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/** Minutes as Atlas gives a running time: whole minutes. Every running-time figure rounds here (CIV-3632). */
+export function wholeMinutes(minutes: number): number {
+  return Math.round(minutes);
+}
+
+/**
+ * trip_time's figures for one route's runs between two stops (CIV-3632): the typical run (the middle one, the upper
+ * of the two middle runs when the count is even) and the shortest and longest, in whole minutes like the hour-by-hour
+ * figures, or nulls with no runs.
+ */
+export function runsRange(minutes: readonly number[]): { typicalMinutes: number | null; shortest: number | null; longest: number | null } {
+  if (!minutes.length) return { typicalMinutes: null, shortest: null, longest: null };
+  const sorted = [...minutes].sort((a, b) => a - b);
+  return { typicalMinutes: wholeMinutes(sorted[Math.floor(sorted.length / 2)]), shortest: wholeMinutes(sorted[0]), longest: wholeMinutes(sorted[sorted.length - 1]) };
+}
+
 function hashStop(stopId: string): number {
   let h = 2166136261;
   for (let i = 0; i < stopId.length; i++) h = Math.imul(h ^ stopId.charCodeAt(i), 16777619);
@@ -71,12 +87,12 @@ function summarize(runs: readonly TripRun[], loop: boolean): RunningTimeSummary 
   const byHour: Record<string, number> = {};
   for (const hour of SPARKLINE_HOURS) {
     const mins = deps.filter(([start]) => Math.floor(start / 60) === hour).map(([, m]) => m).sort((a, b) => a - b);
-    if (mins.length >= MIN_TRIPS) byHour[String(hour)] = Math.round(median(mins));
+    if (mins.length >= MIN_TRIPS) byHour[String(hour)] = wholeMinutes(median(mins));
   }
   const byPeriod: Partial<Record<PeriodKey, RunningTimeRange>> = {};
   for (const { key, startHour, endHour } of TIME_PERIODS) {
     const mins = deps.filter(([start]) => start >= startHour * 60 && start < endHour * 60).map(([, m]) => m).sort((a, b) => a - b);
-    if (mins.length >= MIN_TRIPS) byPeriod[key] = { median: Math.round(median(mins)), min: mins[0], max: mins[mins.length - 1] };
+    if (mins.length >= MIN_TRIPS) byPeriod[key] = { median: wholeMinutes(median(mins)), min: mins[0], max: mins[mins.length - 1] };
   }
   if (Object.keys(byHour).length === 0 && Object.keys(byPeriod).length === 0) return null;
   return { byHour, byPeriod, ...(loop ? { loop: true as const } : {}) };
