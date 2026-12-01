@@ -23,7 +23,8 @@
  */
 import { alignedSharedRuns, qualifyingSharedRuns } from './sharedStretch.js';
 import { LEGACY_PIECE_MINIMUM } from './pieceParams.js';
-import { concurrentAt, median, vehiclesForHeadway, type TripRun } from './vehiclesNeeded.js';
+import { concurrentAt, vehiclesForHeadway, type TripRun } from './vehiclesNeeded.js';
+import { median } from '../shared/segmentDelay.js';
 import { totalDepartures } from '../shared/combinedService.js';
 
 /** A gap between a block's trips longer than this is a lay-up or a garage trip, not layover. */

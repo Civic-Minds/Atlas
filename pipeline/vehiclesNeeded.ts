@@ -15,6 +15,7 @@
  */
 import { PERIOD_MINUTES, type PeriodKey } from '../shared/config.js';
 import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
+import { median } from '../shared/segmentDelay.js';
 
 /** One run of a vehicle on one calendar day: a trip, or one departure of a frequencies.txt trip. */
 export interface TripRun {
@@ -166,13 +167,6 @@ export function cycleSamples(piece: BlockPiece): Array<[number, number]> {
     }
   }
   return samples;
-}
-
-export function median(values: readonly number[]): number | null {
-  if (values.length === 0) return null;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
 function inWindow(t: number, w: { start: number; end: number }): boolean {
