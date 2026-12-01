@@ -24,8 +24,9 @@ describe('RouteDirectionRow long values', () => {
     expect(row?.className).toContain('justify-between');
     const value = container.querySelector('span.ml-auto');
     expect(value?.className).toContain('justify-end');
-    expect(value?.textContent).toContain('every 60 min');
-    expect(value?.textContent).toContain('until 5:05 PM');
+    const words = value?.textContent?.replace(/\u00a0/g, ' '); // #2029: no-break spaces keep "PM" with its time
+    expect(words).toContain('every 60 min');
+    expect(words).toContain('until 5:05 PM');
   });
 
   it('does the same for a limited-service reading (CIV-3040)', () => {
