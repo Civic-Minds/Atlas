@@ -34,6 +34,10 @@ describe('no hand-typed copies of shared values (CIV-1814)', () => {
 // one import yet. Counted per file in frequency code (files that mention headways or departures); the counts may only
 // shrink as Phase 1 moves each identical site onto its named constant. A definition (`const NAME = 3`) is not a copy.
 const FREQUENCY_FILE = /headway|departure/i;
+// Text in quotes or backticks, an escaped character counting as one: each step has one way to match (a backslash only
+// starts an escape), so a long line can't make it backtrack (code scanning js/redos, CIV-3662).
+const QUOTED_TEXT = /(["'])(?:\\.|(?!\1)[^\\\n])*\1/g;
+const TEMPLATE_TEXT = /`(?:\\.|[^`\\])*`/g;
 const DEFINITION = /\bconst\s+[A-Z][A-Z0-9_]*\s*(?::\s*\w+\s*)?=\s*[\d.]+\s*;?\s*$/;
 const MINIMUM_CONTEXT = /length|departure|trips?\b|count|gaps|times|\bn\b|MinDepartures|minDepartures/;
 const FREQUENCY_VALUES: Array<{ value: string; pattern: RegExp; slip: string }> = [
@@ -54,7 +58,7 @@ describe('hand-typed frequency numbers only shrink (CIV-3616)', () => {
     for (const v of FREQUENCY_VALUES) expect(v.slip.match(v.pattern), v.value).not.toBeNull();
     expect('const HEADLINE_MIN_DEPARTURES = 3;').toMatch(DEFINITION);
     // CIV-3616: a log line's first three examples is not a minimum (pipeline/validation.ts, CIV-3620).
-    expect('className="gap-1.5 mb-1.5"'.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""').match(FREQUENCY_VALUES.find(v => v.value === '1.5')!.pattern)).toBeNull();
+    expect('className="gap-1.5 mb-1.5"'.replace(QUOTED_TEXT, '""').match(FREQUENCY_VALUES.find(v => v.value === '1.5')!.pattern)).toBeNull();
     expect('i.examples.slice()'.match(FREQUENCY_VALUES.find(v => v.value === '3')!.pattern)).toBeNull();
   });
 
@@ -66,7 +70,7 @@ describe('hand-typed frequency numbers only shrink (CIV-3616)', () => {
         // A list cut to its first few items (`.slice(0, 3)`, examples in a log line) is not a departure minimum.
         const line = raw.replace(/\.slice\([^)]*\)/g, '.slice()')
           // Text in quotes is not a number in code (class names such as "gap-1.5", CIV-3636).
-          .replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""').replace(/`(?:\\.|[^`])*`/g, '``');
+          .replace(QUOTED_TEXT, '""').replace(TEMPLATE_TEXT, '``');
         for (const v of FREQUENCY_VALUES) {
           if ((v.value === '3' || v.value === '8') && !MINIMUM_CONTEXT.test(line)) continue;
           const n = line.match(v.pattern)?.length ?? 0;
