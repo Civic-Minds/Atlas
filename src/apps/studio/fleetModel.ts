@@ -178,7 +178,7 @@ export function modesFor(vehicles: StudioVehiclesFile, route: string | null): nu
 /**
  * The whole agency's buses at the time of day (CIV-1922): the groups' own figures added up (groups share no routes, so
  * no bus counts twice), as one group the buses table reads. A target where any group has no figure has none. Nothing is
- * calculated again here: each number is the engine's (scripts/vehicles-needed.ts).
+ * calculated again here: each number is the engine's (scripts/studio/vehicles-needed.ts).
  */
 export function agencyFleet(vehicles: StudioVehiclesFile, period: PeriodKey): StudioVehicleGroup | null {
   const groups = vehicles.periods[period];

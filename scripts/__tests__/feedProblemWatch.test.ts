@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
-import { commentBody, earlyTrips, lastPosted, notices, tripProblems, type Problem, type Result } from '../feed-problem-watch';
+import { commentBody, earlyTrips, lastPosted, notices, tripProblems, type Problem, type Result } from '../feeds/feed-problem-watch';
 
 // CIV-3267: post the first week a reported problem reads fixed, and once if it breaks again; never repeat.
 const problems: Problem[] = [

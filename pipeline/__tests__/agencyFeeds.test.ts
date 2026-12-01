@@ -95,7 +95,7 @@ describe('every artifact-writing path uses the shared agency feed loader', () =>
     'pipeline/refresh.ts',
     'pipeline/reprocess-derived-artifacts.ts',
     'pipeline/restore-active-feeds.ts',
-    'scripts/publish-stops-meta-only.ts',
+    'scripts/feeds/publish-stops-meta-only.ts',
   ];
 
   it.each(paths)('%s loads supplementals and processes through processAgencyFeeds', path => {

@@ -127,7 +127,7 @@ jobs:
         env:
           # CIV-1862: read-only Mobility Database API token (public datasets), for periods the archive has no zip for.
           MDB_REFRESH_TOKEN: ${{ secrets.MDB_REFRESH_TOKEN }}
-        run: scripts/history-notrip-civ1862-plan.sh "$SLUG" "$OUT"
+        run: scripts/history/history-notrip-civ1862-plan.sh "$SLUG" "$OUT"
       - name: Upload plan with the add-only check (dry run, read-only)
         run: |
           set -o pipefail
@@ -255,7 +255,7 @@ jobs:
           mkdir -p "$OUT"
           for s in $(echo "$SLUG_LIST" | jq -r '.[]'); do
             if [ "$TICKET" = "CIV-1862" ]; then
-              scripts/history-notrip-civ1862-plan.sh "$s" "$OUT/$s" 20 2>&1 | tee -a "$OUT/write.log"
+              scripts/history/history-notrip-civ1862-plan.sh "$s" "$OUT/$s" 20 2>&1 | tee -a "$OUT/write.log"
             else
               npx tsx pipeline/history-v2-notrip-backfill.ts --slug "$s" --out "$OUT/$s" --max-disagree-pct 20 2>&1 | tee -a "$OUT/write.log"
             fi

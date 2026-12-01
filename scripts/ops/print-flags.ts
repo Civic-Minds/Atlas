@@ -9,8 +9,8 @@
  *
  *   --json   print the raw results instead of the table
  */
-import { devScriptEnv, featuresForEnv, type FlagsFile } from './featureFlags.js';
-import { BETA_SITE_URL, SITE_URL } from '../shared/rules/paths';
+import { devScriptEnv, featuresForEnv, type FlagsFile } from '../featureFlags.js';
+import { BETA_SITE_URL, SITE_URL } from '../../shared/rules/paths';
 
 const SITES = [
   { name: 'public', url: `${SITE_URL}/flags.json` },

@@ -6,15 +6,15 @@
  * speed = haversine distance / elapsed time per consecutive pair. This is the
  * speed riders experience (stops, lights, and dwell time included).
  *
- * Usage: npx tsx scripts/streetcar-speeds.ts [YYYY-MM-DD]
+ * Usage: npx tsx scripts/research/streetcar-speeds.ts [YYYY-MM-DD]
  * Requires R2_* env vars (.env.local).
  */
 import type { S3Client } from '@aws-sdk/client-s3';
-import { mapArchiveDay } from '../shared/liveArchiveDay.js';
-import { s3ArchiveDayStore } from './live/liveArchiveStore.js';
-import { getR2Client } from '../pipeline/r2.js';
-import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
-import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../shared/rules/live.js';
+import { mapArchiveDay } from '../../shared/liveArchiveDay.js';
+import { s3ArchiveDayStore } from '../live/liveArchiveStore.js';
+import { getR2Client } from '../../pipeline/r2.js';
+import { EARTH_RADIUS_M } from '../../shared/rules/limits.js';
+import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../../shared/rules/live.js';
 
 const BUCKET = process.env.R2_LIVE_BUCKET_NAME ?? DEFAULT_LIVE_ARCHIVE_BUCKET;
 const MAX_PAIR_GAP_SEC = 180;   // ignore pairs across archiver outages

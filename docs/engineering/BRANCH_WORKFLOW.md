@@ -19,7 +19,7 @@ git pull --ff-only origin main
 git switch -c fix/short-description
 ```
 
-New worktree: `scripts/new-worktree.sh <name> <branch>` creates it under `../Atlas-worktrees/` from `origin/main` and links `.env.local` to the main checkout's key-free `.env.dev-public` (never the full `.env.local`, which holds R2 write keys). Then run `npm ci`, or symlink `node_modules` from another worktree on the same lockfile and run `npm run build:agency-data`: `public/data/index.json` and the catalogs aren't committed (CIV-2975), and only `npm ci`, the dev server, the build, the test run and the git hooks write them.
+New worktree: `scripts/ops/new-worktree.sh <name> <branch>` creates it under `../Atlas-worktrees/` from `origin/main` and links `.env.local` to the main checkout's key-free `.env.dev-public` (never the full `.env.local`, which holds R2 write keys). Then run `npm ci`, or symlink `node_modules` from another worktree on the same lockfile and run `npm run build:agency-data`: `public/data/index.json` and the catalogs aren't committed (CIV-2975), and only `npm ci`, the dev server, the build, the test run and the git hooks write them.
 
 ## Deployments
 
@@ -56,7 +56,7 @@ Vercel builds only `main`: both projects (`atlas`, `atlas-beta`) have `main` as 
 2. Get Ryan's word-for-word OK on the wording before it is committed.
 3. Show him the list as it will read on the public site and on the beta site.
 4. Make the entry's version and date match the CHANGELOG release header.
-5. After the tag is pushed, publish the GitHub release in the one format (Ryan, 2026-11-14): title "Atlas X.Y.Z", "- **Lead**: text" bullets, then a changelog link pinned to the tag. `gh release create vX.Y.Z --title "Atlas X.Y.Z" --notes "$(npx tsx scripts/release-notes.ts X.Y.Z)"` prints it from the public What's new entry.
+5. After the tag is pushed, publish the GitHub release in the one format (Ryan, 2026-11-14): title "Atlas X.Y.Z", "- **Lead**: text" bullets, then a changelog link pinned to the tag. `gh release create vX.Y.Z --title "Atlas X.Y.Z" --notes "$(npx tsx scripts/ops/release-notes.ts X.Y.Z)"` prints it from the public What's new entry.
 
 ## Deployment verification
 

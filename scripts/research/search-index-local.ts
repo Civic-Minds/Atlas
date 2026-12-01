@@ -1,15 +1,15 @@
 /**
  * Local check of the search index (CIV-1048): builds it from per-agency output folders
  * (`<dir>/<slug>/<slug>.json` and `<slug>-stops.json`) and reports sizes. Writes nothing to R2.
- * Usage: npx tsx scripts/search-index-local.ts <dir> [outDir]
+ * Usage: npx tsx scripts/research/search-index-local.ts <dir> [outDir]
  */
 import fs from 'fs';
 import path from 'path';
 import { gzipSync } from 'zlib';
-import { planSearchIndex, uploadSearchIndex, type SearchAgencyInput } from '../pipeline/searchIndex';
+import { planSearchIndex, uploadSearchIndex, type SearchAgencyInput } from '../../pipeline/searchIndex';
 
 const [dir, outDir] = process.argv.slice(2);
-if (!dir) throw new Error('Usage: npx tsx scripts/search-index-local.ts <dir> [outDir]');
+if (!dir) throw new Error('Usage: npx tsx scripts/research/search-index-local.ts <dir> [outDir]');
 const agencies: SearchAgencyInput[] = [];
 for (const slug of fs.readdirSync(dir).sort()) {
   const routesPath = path.join(dir, slug, `${slug}.json`);

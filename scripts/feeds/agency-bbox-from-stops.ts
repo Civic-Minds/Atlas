@@ -5,12 +5,12 @@
  * (<dir>/<slug>/<slug>-stops.json and <slug>.json, as a dry run's agencies artifact holds them) and the on-demand
  * registry; writes only config/agencies/<slug>.json. Then run build:agency-index.
  *
- *   npx tsx scripts/agency-bbox-from-stops.ts <stops-dir> [--write]
+ *   npx tsx scripts/feeds/agency-bbox-from-stops.ts <stops-dir> [--write]
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bboxOversized, bboxUndersized, pointsExtent, stopsBbox, type Bbox } from '../shared/agencyBbox';
-import { buildOnDemandRelease } from '../shared/onDemand/onDemandExport';
+import { bboxOversized, bboxUndersized, pointsExtent, stopsBbox, type Bbox } from '../../shared/agencyBbox';
+import { buildOnDemandRelease } from '../../shared/onDemand/onDemandExport';
 
 /** Every [lat, lon] in GeoJSON coordinates (stored [lon, lat]). */
 function* coords(c: unknown): Generator<[number, number]> {
@@ -22,7 +22,7 @@ for (const g of buildOnDemandRelease('beta').geometries) zones.set(g.slug, [...(
 
 const [dir] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const write = process.argv.includes('--write');
-if (!dir) { console.error('Usage: npx tsx scripts/agency-bbox-from-stops.ts <stops-dir> [--write]'); process.exit(1); }
+if (!dir) { console.error('Usage: npx tsx scripts/feeds/agency-bbox-from-stops.ts <stops-dir> [--write]'); process.exit(1); }
 const changed: string[] = [];
 for (const file of readdirSync('config/agencies').filter(f => f.endsWith('.json') && f !== 'order.json').sort()) {
   const slug = file.slice(0, -5);

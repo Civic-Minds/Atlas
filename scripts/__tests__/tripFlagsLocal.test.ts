@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { flagsForZip, zipsIn } from '../trip-flags-local';
+import { flagsForZip, zipsIn } from '../feeds/trip-flags-local';
 
 /** A small GTFS zip: route 5 with 8 daytime trips and, when `odd`, one more at 02:42 (Siskiyou-style, CIV-3279). */
 async function feedZip(odd: boolean): Promise<Buffer> {

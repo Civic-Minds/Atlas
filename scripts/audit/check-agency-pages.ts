@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { R2_PUBLIC_URL } from '../../shared/config.js';
-import { agencyPagesFreshness, REGENERATE_HELP } from '../agencyPagesFreshness.js';
+import { agencyPagesFreshness, REGENERATE_HELP } from './agencyPagesFreshness.js';
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {

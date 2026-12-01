@@ -6,10 +6,10 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { deriveCitiesFromStops } from '../pipeline/deriveCities';
-import { R2_PUBLIC_URL } from '../shared/config';
+import { deriveCitiesFromStops } from '../../pipeline/deriveCities';
+import { R2_PUBLIC_URL } from '../../shared/config';
 
-const root = resolve(import.meta.dirname, '..');
+const root = resolve(import.meta.dirname, '..', '..');
 const sourceDir = resolve(root, 'config/agencies');
 const onlySlugs = process.argv.slice(2);
 

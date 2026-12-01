@@ -6,12 +6,12 @@
  * Read-only: it reads local files and the live trips files' sizes (HEAD requests), and writes only --out.
  *
  * Run:
- *   npx tsx scripts/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json [--no-live]
+ *   npx tsx scripts/feeds/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json [--no-live]
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getAgencyDataUrl } from '../shared/config.js';
+import { getAgencyDataUrl } from '../../shared/config.js';
 
 export interface TripsFileRow {
   slug: string;

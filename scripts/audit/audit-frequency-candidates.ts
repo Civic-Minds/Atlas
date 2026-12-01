@@ -17,7 +17,7 @@ import {
   EdgeMode,
   HardGapPolicy,
   determineCandidateTier,
-} from '../frequency-candidate-rules';
+} from './frequency-candidate-rules';
 import { TIER_MAXES } from '../../shared/rules/frequency';
 
 type CandidateGroup = 'edge' | 'internal' | 'hardGap' | 'minimumEvidence' | 'q2Internal';

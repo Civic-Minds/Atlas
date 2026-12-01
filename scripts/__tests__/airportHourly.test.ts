@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayMask, landableWeek, summarizeDepartures, weekMinutes, type DeparturesByDay } from '../airportHourly';
+import { dayMask, landableWeek, summarizeDepartures, weekMinutes, type DeparturesByDay } from '../build/airportHourly';
 import { AIRPORTS, landableAt, landableCount } from '../../src/data/airportHourly';
 
 const dep = (minute: number, downtown = true, downtownWithChange = downtown) => ({ minute, downtown, downtownWithChange });

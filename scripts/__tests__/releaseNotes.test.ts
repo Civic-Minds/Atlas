@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { releaseNotes, releaseTitle } from '../release-notes';
+import { releaseNotes, releaseTitle } from '../ops/release-notes';
 
 describe('GitHub release notes', () => {
   // The published 3.4.0 notes said "now on the public map on desktop and tablet…"; Ryan reworded the public line as a launch (CIV-1999).

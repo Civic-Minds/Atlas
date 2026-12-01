@@ -10,7 +10,7 @@
  * direction) haven't meaningfully changed since the live artifacts were
  * last refreshed — those facts change far less often than schedules/shapes.
  *
- * Usage: npx tsx scripts/publish-stops-meta-only.ts <path/to/feed.zip> <slug>
+ * Usage: npx tsx scripts/feeds/publish-stops-meta-only.ts <path/to/feed.zip> <slug>
  *
  * The zip is the agency's main feed; any supplemental feeds configured in
  * public/data/index.json are downloaded and merged so their stops are kept.
@@ -18,9 +18,9 @@
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { config } from 'dotenv';
-import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, type AgencyFeedConfig } from '../pipeline/agencyFeeds.js';
-import { r2Put } from '../pipeline/r2.js';
-import { assertKnownFlags } from '../pipeline/cliFlags';
+import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, type AgencyFeedConfig } from '../../pipeline/agencyFeeds.js';
+import { r2Put } from '../../pipeline/r2.js';
+import { assertKnownFlags } from '../../pipeline/cliFlags';
 
 config({ path: resolve('.env.local') });
 
@@ -28,7 +28,7 @@ async function main() {
   assertKnownFlags(process.argv.slice(2), {}); // CIV-3017: a mistyped flag must not turn into a real write
   const [zipPath, slug] = process.argv.slice(2);
   if (!zipPath || !slug) {
-    console.error('Usage: npx tsx scripts/publish-stops-meta-only.ts <feed.zip> <slug>');
+    console.error('Usage: npx tsx scripts/feeds/publish-stops-meta-only.ts <feed.zip> <slug>');
     process.exit(1);
   }
 

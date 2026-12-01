@@ -13,7 +13,7 @@ import type { OnDemandAvailability, OnDemandPickup, OnDemandZoneDetails } from '
 import { CYRIDE_MOONLIGHT_EXPRESS_FEATURE, RFTA_CARBONDALE_DOWNTOWNER_FEATURE, UTA_NORTH_UTAH_COUNTY_FEATURE } from './onDemandOfficialLayers';
 import { ON_DEMAND_PUBLIC } from '../config';
 
-/** GTFS-Flex zone polygons kept as JSON in config/on-demand-geometry/<slug>.json (written by scripts/generate-flex-service-data.mjs). */
+/** GTFS-Flex zone polygons kept as JSON in config/on-demand-geometry/<slug>.json (written by scripts/feeds/generate-flex-service-data.mjs). */
 const ON_DEMAND_GEOMETRY_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../config/on-demand-geometry');
 function loadFlexZones(slug: string): GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>[] {
   return JSON.parse(fs.readFileSync(path.join(ON_DEMAND_GEOMETRY_DIR, `${slug}.json`), 'utf8')) as GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>[];

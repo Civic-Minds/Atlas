@@ -1,5 +1,5 @@
 /**
- * CIV-1693: the Studio "buses needed" page's data, one file per agency. Built by `scripts/vehicles-needed.ts` in the
+ * CIV-1693: the Studio "buses needed" page's data, one file per agency. Built by `scripts/studio/vehicles-needed.ts` in the
  * cloud rebuild (scripts/studio/studio-builds.ts, CIV-1974), uploaded to the private Live bucket under studio/files/ and read
  * from there by the dev server (STUDIO_VEHICLES_DEV_URL) and the MCP; never in a public deployment.
  */
@@ -61,7 +61,7 @@ export interface StudioVehiclesFile {
   periods: Partial<Record<PeriodKey, StudioVehicleGroup[]>>;
 }
 
-/** An agency's buses-needed file name, in tmp/studio/ (scripts/vehicles-needed.ts writes it; Studio and the MCP read it). */
+/** An agency's buses-needed file name, in tmp/studio/ (scripts/studio/vehicles-needed.ts writes it; Studio and the MCP read it). */
 export const studioVehiclesFileName = (slug: string) => `${slug}-vehicles.json`;
 /** Where the Vite dev server serves an agency's file (tmp/studio/<slug>-vehicles.json). */
 export const studioVehiclesDevUrl = (slug: string) => `/dev-studio/${studioVehiclesFileName(slug)}`;

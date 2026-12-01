@@ -16,7 +16,7 @@ function shape(overrides: Partial<ShapeProperties>): ShapeProperties {
 }
 
 describe('routeBranchGeometry', () => {
-  it('MIN_SHARED_STOPS_FOR_TRUNK matches scripts/detect-route-branches.ts (#448)', () => {
+  it('MIN_SHARED_STOPS_FOR_TRUNK matches scripts/audit/detect-route-branches.ts (#448)', () => {
     expect(MIN_SHARED_STOPS_FOR_TRUNK).toBe(3);
   });
 

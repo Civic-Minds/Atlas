@@ -82,7 +82,7 @@ Studio's Fleet page reads two files per agency, built on this Mac from static GT
    `nice -n 15 npx tsx scripts/audit/compare-feed-dates.ts --slug <slug> --before <old.zip>@<date> --after <new.zip>@<date> --json tmp/studio/<slug>-before-after.json`
    It also writes `tmp/feed-compare/<slug>.{json,md}`. A date the pipeline cannot read stops the run (exit 2) with a message.
 3. **Vehicles needed** (the vehicles file), from the same newer zip, anchored on the same date written `YYYYMMDD`, so both files describe one schedule and week:
-   `nice -n 15 npx tsx scripts/vehicles-needed.ts <new.zip> --slug <slug> --anchor <YYYYMMDD> --json tmp/studio/<slug>-vehicles.json`
+   `nice -n 15 npx tsx scripts/studio/vehicles-needed.ts <new.zip> --slug <slug> --anchor <YYYYMMDD> --json tmp/studio/<slug>-vehicles.json`
    It writes every time of day by group of routes that share vehicles, at each target of the public frequency scale (`STUDIO_TARGETS`, 10/15/20/30/60) with the schedule's own layover. A large agency (RTD Denver, 498 groups) takes under half a minute and about 200 KB. Run one at a time.
 4. **Check it in Studio.** The Vite dev server reads the folder live (no restart): `/studio?page=fleet&agency=<slug>` must list the agency in its Agency menu, show the change list, and open a route card with the Needed table. A vehicles file alone adds no agency; the before-after file does.
 

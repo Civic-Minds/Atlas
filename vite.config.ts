@@ -57,7 +57,7 @@ function assertDevEnv(env: Record<string, string>): void {
     `[atlas] Dev env missing: ${missing.join(', ')}.`,
     'In a worktree, link the dev-only settings (no R2 write keys) from the main checkout:',
     '  ln -s <main checkout>/.env.dev-public .env.local',
-    'New worktrees: scripts/new-worktree.sh <name> <branch> does this for you.',
+    'New worktrees: scripts/ops/new-worktree.sh <name> <branch> does this for you.',
     'Set ATLAS_SKIP_ENV_CHECK=1 to start anyway.',
   ].join('\n')));
 }

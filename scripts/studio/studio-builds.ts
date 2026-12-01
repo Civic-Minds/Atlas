@@ -10,7 +10,7 @@
  * published until Ryan OKs its values.
  *
  * Each feed is fetched once: an archived zip from the archive bucket (gtfs/archive/<slug>/<name>.zip, read only) or a
- * MobilityDatabase dataset (public). The builds themselves are scripts/vehicles-needed.ts and scripts/audit/compare-feed-dates.ts,
+ * MobilityDatabase dataset (public). The builds themselves are scripts/studio/vehicles-needed.ts and scripts/audit/compare-feed-dates.ts,
  * run one at a time. Writes only to --out; nothing goes to R2. Exits 1 when any agency failed (the others are still written).
  */
 import { spawnSync } from 'node:child_process';
@@ -98,7 +98,7 @@ async function main(): Promise<void> {
         const source = vehiclesSource(slug, b, agencyConfigOf(slug));
         const vehicles = await fetchFeed(slug, source.feed);
         // Without --anchor, vehicles-needed reads today's rider week, the one the current feed covers.
-        run('scripts/vehicles-needed.ts', [vehicles, '--slug', slug, ...(source.anchor ? ['--anchor', source.anchor] : []), '--json', join(out, studioVehiclesFileName(slug))]);
+        run('scripts/studio/vehicles-needed.ts', [vehicles, '--slug', slug, ...(source.anchor ? ['--anchor', source.anchor] : []), '--json', join(out, studioVehiclesFileName(slug))]);
         console.log(`studio-builds: ${slug} buses needed from ${feedName(source.feed)}${source.current ? ' (the map\'s current feed)' : ' (pinned)'}`);
       }
       const before = await fetchFeed(slug, b.before.feed);

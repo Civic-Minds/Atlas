@@ -4,7 +4,7 @@
 
 - `src/pages/`: the site's pages (About, Docs, Agencies and the rest). `src/App.tsx`, `main.tsx`, `prerender.tsx` and `HomeStatic.tsx` stay in `src/`.
 - `src/apps/`: the map apps and research views. Live is all in `src/apps/live/`: its pages, the Live map's vehicle list and `components/`. Studio is in `src/apps/studio/`. Live's planner view is Studio's Live page (`/studio/live/<agency>/<route>`); the old stand-alone Live tool page (`/apps/live/<agency>/tool`) is retired and only redirects there (`main.tsx`, CIV-3481).
-- `scripts/`, grouped by job: `live/` (Live recording, analysis and publishing), `audit/` (audits, checks and comparisons), `studio/` (Studio's files and Live runs), `build/` (data builds), and `mcp/`, `ci/`, `lib/`. The scripts the Vercel build needs stay loose in `scripts/`, because `.vercelignore` names each one.
+- `scripts/`, grouped by job: `live/` (Live recording, analysis and publishing), `audit/` (audits, checks and comparisons), `studio/` (Studio's files, Live runs and the buses-needed engine), `build/` (data builds and their helpers), `feeds/` (feed checks, reviews, backfills and agency-data fixes), `history/` (History rebuild helpers), `ops/` (deploy, release and dev tooling), `research/` (one-off studies), and `mcp/`, `ci/`, `lib/`. Still loose in `scripts/`: the scripts the Vercel build needs (`.vercelignore` names each one), `write-agency-data.ts` (the git hooks run it), `duplicates-baseline.json` (CI's duplicate check) and the two Vercel build tests.
 
 ## R2 buckets
 

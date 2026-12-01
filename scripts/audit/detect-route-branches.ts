@@ -15,13 +15,13 @@
  * tmp/route-branch-report.json.
  *
  * Usage:
- *   npx tsx scripts/detect-route-branches.ts            # all agencies with a feedUrl
- *   npx tsx scripts/detect-route-branches.ts grtc yrt    # specific slugs
+ *   npx tsx scripts/audit/detect-route-branches.ts            # all agencies with a feedUrl
+ *   npx tsx scripts/audit/detect-route-branches.ts grtc yrt    # specific slugs
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { resolve } from 'path';
-import { parseGtfsZip } from '../pipeline/parseGtfs.js';
-import type { GtfsData } from '../types/gtfs';
+import { parseGtfsZip } from '../../pipeline/parseGtfs.js';
+import type { GtfsData } from '../../types/gtfs';
 
 interface AgencyEntry {
   slug: string;

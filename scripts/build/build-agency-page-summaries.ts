@@ -36,7 +36,7 @@ import { routeReading } from '../../src/utils/routeReading';
 import type { ShapeProperties } from '../../src/hooks/useAgencyData';
 import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../../shared/agencyPages';
 import { agencyShortLabel, trimRedundantCity } from '../../shared/agencyPages';
-import { computeConnections, extractStops, type AgencyStops } from '../agency-connections';
+import { computeConnections, extractStops, type AgencyStops } from './agency-connections';
 import { countryForRegion } from '../../shared/regionCountry';
 import { agencyNames } from '../../src/utils/agencyName';
 import { compareRouteNumber } from '../../shared/sortCompare';

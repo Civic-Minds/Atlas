@@ -4,7 +4,7 @@
  * Local only: reads a GTFS zip, writes nothing (no R2, no registry, no files).
  *
  * Usage:
- *   npx tsx scripts/vehicles-needed.ts <feed.zip> [--slug <slug>] [--headway <min>] [--period <key>]
+ *   npx tsx scripts/studio/vehicles-needed.ts <feed.zip> [--slug <slug>] [--headway <min>] [--period <key>]
  *     [--route <short name>] [--anchor YYYYMMDD] [--target-applies trunk|branch] [--branch-split current|even]
  *     [--short-turn-headway <min>] [--recovery schedule|<n>%|<n>] [--json <out.json>]
  *
@@ -31,12 +31,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
-import { processGtfsBuffer, type ProcessOptions } from '../pipeline/process-core.js';
-import { agencyProcessOptions, type AgencyFeedConfig } from '../pipeline/agencyFeeds.js';
-import { PRODUCT_FOCUS } from '../shared/rules/focus.js';
-import { cycleMin, needVehicles, unevenLegs, parseRecovery, recoveryMin, targetVehicles, type TargetOptions } from '../pipeline/vehiclePatterns.js';
-import { buildStudioVehiclesFile, vehicleAnalysis, type ServiceDays } from '../pipeline/studioVehiclesFile.js';
-import { PERIOD_KEYS, PERIOD_LABELS, type HeadwayByPeriod, type PeriodKey } from '../shared/config.js';
+import { processGtfsBuffer, type ProcessOptions } from '../../pipeline/process-core.js';
+import { agencyProcessOptions, type AgencyFeedConfig } from '../../pipeline/agencyFeeds.js';
+import { PRODUCT_FOCUS } from '../../shared/rules/focus.js';
+import { cycleMin, needVehicles, unevenLegs, parseRecovery, recoveryMin, targetVehicles, type TargetOptions } from '../../pipeline/vehiclePatterns.js';
+import { buildStudioVehiclesFile, vehicleAnalysis, type ServiceDays } from '../../pipeline/studioVehiclesFile.js';
+import { PERIOD_KEYS, PERIOD_LABELS, type HeadwayByPeriod, type PeriodKey } from '../../shared/config.js';
 
 const args = process.argv.slice(2);
 function option(name: string): string | undefined {
@@ -47,7 +47,7 @@ const optionNames = new Set(['--slug', '--headway', '--period', '--route', '--an
 const positional = args.filter((a, i) => !a.startsWith('--') && !optionNames.has(args[i - 1]));
 const zipPath = positional[0];
 if (!zipPath || !existsSync(zipPath)) {
-  console.error('Usage: npx tsx scripts/vehicles-needed.ts <feed.zip> [--slug <slug>] [--headway <min>] [--period <key>] [--route <short name>] [--anchor YYYYMMDD]');
+  console.error('Usage: npx tsx scripts/studio/vehicles-needed.ts <feed.zip> [--slug <slug>] [--headway <min>] [--period <key>] [--route <short name>] [--anchor YYYYMMDD]');
   process.exit(1);
 }
 const slug = option('--slug');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEdgeGapCandidateCriteria as applyToDays } from './edge-gap-candidate';
-import { WEEKDAYS, type RawRouteDepartures } from '../types/gtfs';
+import { WEEKDAYS, type RawRouteDepartures } from '../../types/gtfs';
 
 // Each Monday row stands for the same timetable on every weekday: the Weekday rollup needs
 // service on its representative weekday (#710).

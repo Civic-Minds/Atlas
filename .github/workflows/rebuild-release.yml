@@ -247,7 +247,7 @@ jobs:
         continue-on-error: true
         env:
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
-        run: npx tsx scripts/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json
+        run: npx tsx scripts/feeds/trips-file-summary.ts --dir=tmp/derived-reprocess --out=tmp/derived-reprocess/trips-summary.json
 
       # The settings this dry run processed with, kept beside its figures so a comparison knows which side is which.
       # (The release manifest is written by the tile build, which only the publish job runs.)
@@ -543,7 +543,7 @@ jobs:
         if: inputs.start_at != 'reprocess' && inputs.resume_run_id != ''
         run: |
           # Main may have moved on only by this run's own stamps pull request (#1865); anything else is refused.
-          bash scripts/rebuild-resume-check.sh tmp/rebuild-state tmp/rebuild-manifest
+          bash scripts/ops/rebuild-resume-check.sh tmp/rebuild-state tmp/rebuild-manifest
           if [ -f tmp/rebuild-manifest/atlas-release-manifest.json ]; then
             cp tmp/rebuild-manifest/atlas-release-manifest.json tmp/atlas-release-manifest.json
           fi

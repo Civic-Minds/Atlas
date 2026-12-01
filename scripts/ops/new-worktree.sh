@@ -7,7 +7,7 @@
 # point at the main checkout's full .env.local: that file holds R2 write keys,
 # and worktrees rely on having none so pipeline runs there stay dry-runs.
 #
-# Usage: scripts/new-worktree.sh <name> <branch>
+# Usage: scripts/ops/new-worktree.sh <name> <branch>
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -17,7 +17,7 @@ fi
 name="$1"
 branch="$2"
 
-. "$(dirname "$0")/lib/atlas-paths.sh"
+. "$(dirname "$0")/../lib/atlas-paths.sh"
 main_checkout="$(atlas_main_checkout)"
 dev_env="$main_checkout/.env.dev-public"
 target="$(atlas_worktrees_dir)/$name"

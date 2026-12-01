@@ -2,7 +2,7 @@
 /** Record a completed feed review and update the agency's public review status. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { readFeedReviewHistory, shouldReviewNextFeed, writeFeedReviewHistory, type FeedReviewResult } from '../pipeline/feedReview.js';
+import { readFeedReviewHistory, shouldReviewNextFeed, writeFeedReviewHistory, type FeedReviewResult } from '../../pipeline/feedReview.js';
 
 const [slug, resultArg, feedKey, issueUrl] = process.argv.slice(2);
 const result = resultArg as FeedReviewResult;

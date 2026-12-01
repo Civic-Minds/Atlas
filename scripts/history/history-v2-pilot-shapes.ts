@@ -3,7 +3,7 @@
  * Local-only: build History v2 route shapes for one pilot from archived zips and an agency-level
  * v2 file (the pilot's `{slug}-v2-agency.json`). No network, no R2.
  *
- *   npx tsx scripts/history-v2-pilot-shapes.ts --slug marta --zip-dir <dir of zips> \
+ *   npx tsx scripts/history/history-v2-pilot-shapes.ts --slug marta --zip-dir <dir of zips> \
  *     --agency-file <.../marta-v2-agency.json> --out-dir <pilot out dir> [--raw-cache <dir>] [--tolerance-m 15] [--decimals 5]
  *
  * All four pilots at once, from the scratchpad layout used by `npm run history-v2:fixtures`
@@ -17,12 +17,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { parseGtfsZip } from '../pipeline/parseGtfs.js';
+import { parseGtfsZip } from '../../pipeline/parseGtfs.js';
 import {
   buildPeriodShapes, compileAgencyShapes, extractRouteShapes, periodShapesKey,
   HISTORY_SHAPE_DECIMALS, HISTORY_SHAPE_TOLERANCE_M, type RouteShape, type ShapeRouteYear,
-} from '../pipeline/historyShapes.js';
-import type { HistoryPeriodShapes } from '../shared/historyV2.js';
+} from '../../pipeline/historyShapes.js';
+import type { HistoryPeriodShapes } from '../../shared/historyV2.js';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);

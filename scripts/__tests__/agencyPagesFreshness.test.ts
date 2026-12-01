@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyPagesFreshness, REGENERATE_HELP } from '../agencyPagesFreshness';
+import { agencyPagesFreshness, REGENERATE_HELP } from '../audit/agencyPagesFreshness';
 
 describe('agency page summaries freshness (#1156)', () => {
   it('is current when the summaries come from the release the site serves', () => {
