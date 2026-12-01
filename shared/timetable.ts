@@ -6,6 +6,7 @@
  */
 import type { DayType } from './rules/days.js';
 import { MINUTES_PER_DAY, PERIOD_MINUTES, PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN } from './rules/periods.js';
+import { totalDepartures } from './combinedService.js';
 
 export const TIMETABLE_VERSION = 1;
 
@@ -87,7 +88,7 @@ const MAX_SHARDS = 256;
  * place's shard is then listed in the index. Without it, by hash.
  */
 export function splitTimetable(t: Timetable, coordOf?: (place: string) => { lat: number; lon: number } | undefined, perShard = VISITS_PER_SHARD): { index: TimetableIndex; shards: TimetableShard[] } {
-  const visits = t.trips.reduce((n, trip) => n + trip[3].length / 3, 0);
+  const visits = totalDepartures(t.trips.map(trip => trip[3].length / 3));
   let shards = Math.max(1, Math.min(MAX_SHARDS, Math.ceil(visits / perShard)));
   let placeShards: Record<string, number> | undefined;
   if (coordOf && shards > 1) {

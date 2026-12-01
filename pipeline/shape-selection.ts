@@ -3,6 +3,7 @@ import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { haversineDistance } from './utils.js';
 import type { GeoJsonFeature } from './geojson-types.js';
 import type { DayType } from '../shared/dayTypes.js';
+import { totalDepartures } from '../shared/combinedService.js';
 
 /**
  * Real geographic length (meters), not raw point count — a shape's point count
@@ -61,8 +62,8 @@ function busAnalysisShapeIds(shapeEntries: { sid: string; trips: number; len: nu
       for (const sid of c.shapeIds) shapeIds.add(sid);
     }
   }
-  const totalTrips = shapeEntries.reduce((s, e) => s + e.trips, 0);
-  const coveredTrips = shapeEntries.filter(e => shapeIds.has(e.sid)).reduce((s, e) => s + e.trips, 0);
+  const totalTrips = totalDepartures(shapeEntries.map(e => e.trips));
+  const coveredTrips = totalDepartures(shapeEntries.filter(e => shapeIds.has(e.sid)).map(e => e.trips));
   // Length normally correlates inversely with trip share (a real short-turn is both shorter
   // AND rarer), but that can invert: a rarely-used long detour/extension can be the single
   // longest shape while carrying a small minority of trips (STAR Rennes 77 direction 1: the

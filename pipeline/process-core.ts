@@ -69,6 +69,7 @@ import { branchReadingsFromEnv, headlineFromTrunkFromEnv, patternPools, pieceRea
 import { NIGHT_GRADES, type NightServiceFrequency } from '../shared/nightService.js';
 import { runNow } from '../shared/runClock.js';
 import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
+import { totalDepartures } from '../shared/combinedService.js';
 
 export type { GtfsPreprocess };
 export type { HeadwayByPeriod };
@@ -299,7 +300,7 @@ export function windowsRepeatedByTimetable(
   scheduledStartMinutes: readonly number[],
 ): Set<FrequencyWindow> {
   const repeated = new Set<FrequencyWindow>();
-  const generated = templates.reduce((sum, template) => sum + template.departures, 0);
+  const generated = totalDepartures(templates.map(template => template.departures));
   if (generated === 0 || scheduledStartMinutes.length === 0) return repeated;
   const inWindow = (minute: number, window: FrequencyWindow) => minute >= window.start && minute < window.end;
   const inside = scheduledStartMinutes.filter(minute =>
@@ -4147,7 +4148,7 @@ export async function processGtfsBuffer(
         feature.properties.departureSpan = computeDepartureSpan(terminalDepartureList, SPARKLINE_HOURS);
       } else {
         // #1873: the merged hours, plus the row's own trips outside them (a night trip written before 5 AM).
-        const hourTotal = (byHour: Record<number, number> | undefined) => Object.values(byHour ?? {}).reduce((a, b) => a + b, 0);
+        const hourTotal = (byHour: Record<number, number> | undefined) => totalDepartures(Object.values(byHour ?? {}));
         const ownOutside = typeof feature.properties.departuresInDay === 'number' ? feature.properties.departuresInDay - hourTotal(branchHourDepartures) : 0;
         feature.properties.departuresInDay = hourTotal(mergedHourDepartures) + Math.max(0, ownOutside);
         feature.properties.departuresByHour = mergedHourDepartures;

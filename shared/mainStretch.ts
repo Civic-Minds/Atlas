@@ -6,6 +6,7 @@
  * longest regular pattern's order; if that is empty, the stops more than half the trips serve. Tails are not used here.
  * Pure: no I/O.
  */
+import { totalDepartures } from './combinedService.js';
 
 /** The spec's REGULAR_PATTERN_MIN_SHARE. */
 export const REGULAR_PATTERN_MIN_SHARE = 0.2;
@@ -24,7 +25,7 @@ export interface PatternTrips {
 export function regularPatterns<P extends PatternTrips>(patterns: readonly P[]): P[] {
   const all = patterns.filter(p => p.trips > 0 && p.stops.length > 0);
   if (!all.length) return [];
-  const total = all.reduce((n, p) => n + p.trips, 0);
+  const total = totalDepartures(all.map(p => p.trips));
   const regular = all.filter(p => p.trips >= REGULAR_PATTERN_MIN_SHARE * total);
   return regular.length ? regular : [all.reduce((a, b) => (b.trips > a.trips ? b : a))];
 }
@@ -44,7 +45,7 @@ export function branchOnlyStops(regular: ReadonlyArray<{ stops: readonly string[
 export function mainStretchStops(patterns: readonly PatternTrips[]): string[] {
   const all = patterns.filter(p => p.trips > 0 && p.stops.length > 0);
   if (!all.length) return [];
-  const total = all.reduce((n, p) => n + p.trips, 0);
+  const total = totalDepartures(all.map(p => p.trips));
   const regular = regularPatterns(all);
   const longest = regular.reduce((a, b) => (b.stops.length > a.stops.length ? b : a));
   const shared = longest.stops.filter(s => regular.every(p => p.stops.includes(s)));
