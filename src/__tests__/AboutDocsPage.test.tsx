@@ -81,7 +81,11 @@ describe('Docs page in the public build (CIV-1440)', () => {
       expect(text).not.toMatch(/never makes the whole route pass|and each branch are checked on their own/);
       expect(text).toContain('The wait from the start of a time period to its first trip, and from its last trip to the period’s end, counts like any other gap.');
     }
-    expect(await renderWith(['modeTransitions'])).toContain('come from the shared stretch, where all of a direction’s branches run');
+    // CIV-3574 (#2046): public keeps the slower steady branch deciding (FREQUENCY_RULES rule 3, D1), so the public text says so.
+    const pub = await renderWith(['modeTransitions']);
+    expect(pub).toContain('the shared stretch, where all of its branches run, and each branch that runs steadily through the time period, and the slowest of them sets the result');
+    expect(pub).not.toContain('does not set the route’s result');
+    expect(pub).toContain('It and each steadily running branch set the route’s colour and filter result');
   });
 
   it('describes the card’s branch lines and History’s day chip only where those are on', async () => {
