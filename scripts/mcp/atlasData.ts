@@ -760,6 +760,12 @@ export function periodsIn(start: number, end: number): string[] {
 }
 
 /**
+ * CIV-3672: what route_frequency tells the model about its hourly columns. It must say what hourlyFrequency does: each
+ * column is measured at its stretch's stop, as the map is (CIV-3513), else at its end stop; atlasMcp.test.ts holds the two together.
+ */
+export const HOURLY_NOTE = "Each column is one branch's own frequency by hour, measured at the same stop as the map (timesAt): the stop where the map and the route card's hour chart read that part of the route, or the branch's end stop where it has none. On a long route those hours can run later than departures from the first stop. Branches that end at the same stop share their trips, so the direction as a whole runs more often than any one column says. For departures at one stop, use stop_frequency.";
+
+/**
  * A route's hour-by-hour frequency in a time window, per branch (each drawn pattern: direction and destination), from
  * the hourly chart data on the route's rows (headwayByHour: the typical wait for trips leaving that hour). Branches of
  * one direction can differ (TTC 29's Dufferin Gate and Princes' Gates ends), so each is listed; patterns with under a
@@ -838,8 +844,8 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   };
   return columns.filter(({ row }) => runs(row) || !servedByAnother(row)).map(({ row, towards }) => ({
     towards,
-    // #2025: the hour chart reads the times trips reach the branch's end stop, not departures from its first stop, so the
-    // MCP names that stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale, which left Union by 5:53 PM).
+    // #2025, CIV-3513: the MCP names the stop each column is measured at: the stretch's stop, as the map and the hour chart
+    // read it, else the branch's end stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale). HOURLY_NOTE says so.
     ...(() => { const slot = stretchOf(row); const at = slot?.refStop != null ? nameOf?.(slot.refStop) : endOf?.(row); return at ? { timesAt: at } : {}; })(),
     // #1788 (Ryan "1"): an hour with departures but no regular gap says how many, in the periods' own words.
     byHour: hours(row).map(([h, v]) => ({ hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (countsOf(row)[String(h)] ?? 0) > 0 ? someTripsText(countsOf(row)[String(h)]) : 'no regular trips' })),

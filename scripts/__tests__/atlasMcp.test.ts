@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
+import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/localData';
 import { diskStore } from '../mcp/diskStore';
 import { startsInWindow, windowHas } from '../mcp/tools';
@@ -135,6 +135,14 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     const own = hourlyFrequency({ ...qm20, rows: [short] } as typeof qm20, 540, 660, endOf as never, names)[0];
     expect(own).toMatchObject({ timesAt: 'E 57 ST/LEXINGTON AV' });
     expect(own.byHour.map(h => h.every)).toEqual(['every 13 min', 'every 15 min']);
+  });
+  it('tells the model the stop each column is measured at, as hourlyFrequency reads it (CIV-3672)', () => {
+    // The reading above: the map's stop first, the end stop only for a branch without one. The note must say the same.
+    expect(HOURLY_NOTE).toMatch(/measured at the same stop as the map \(timesAt\)/);
+    expect(HOURLY_NOTE).toMatch(/or the branch's end stop where it has none/);
+    expect(HOURLY_NOTE).not.toMatch(/reach its end stop/);
+    const tools = readFileSync(resolve(__dirname, '../mcp/tools.ts'), 'utf8');
+    expect(tools).toContain('hourlyNote: data.HOURLY_NOTE');
   });
 });
 
