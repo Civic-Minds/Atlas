@@ -11,14 +11,14 @@
  * position samples match best — not simply the longest one, since a spur or
  * pocket-track shape can be geometrically longer than the mainline.
  *
- * Usage: npx tsx scripts/streetcar-headways.ts [YYYY-MM-DD]
+ * Usage: npx tsx scripts/research/streetcar-headways.ts [YYYY-MM-DD]
  * Requires R2_* env vars (.env.local).
  */
-import { mapArchiveDay } from '../shared/liveArchiveDay.js';
-import { s3ArchiveDayStore } from './live/liveArchiveStore.js';
-import { getR2Client, r2PublicUrl } from '../pipeline/r2.js';
-import { pickBestShape, projectOntoShape, shapesFromGeometry, type Shape } from '../shared/shapeProjection.js';
-import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../shared/rules/live.js';
+import { mapArchiveDay } from '../../shared/liveArchiveDay.js';
+import { s3ArchiveDayStore } from '../live/liveArchiveStore.js';
+import { getR2Client, r2PublicUrl } from '../../pipeline/r2.js';
+import { pickBestShape, projectOntoShape, shapesFromGeometry, type Shape } from '../../shared/shapeProjection.js';
+import { DEFAULT_LIVE_ARCHIVE_BUCKET } from '../../shared/rules/live.js';
 
 const BUCKET = process.env.R2_LIVE_BUCKET_NAME ?? DEFAULT_LIVE_ARCHIVE_BUCKET;
 const STREETCARS = ['501', '503', '504', '505', '506', '507', '509', '510', '511', '512'];
