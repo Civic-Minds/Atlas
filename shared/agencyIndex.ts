@@ -6,7 +6,7 @@ import { agencyMention, agencyPlaces, agencyTitle, areaPageStatus, regionPageHre
 import { countryForRegion } from './regionCountry';
 import { areaRegionTitle, areaShortName } from './areaRegions';
 import { type AreaConfig } from './areas';
-import { SITE_URL, seoTitlePrefix, type SeoMode } from './seo';
+import { resolvePageSeo, type PageSeo, type SeoMode } from './seo';
 import { plural } from './overflowText';
 import { compareAgencyName, compareText } from './sortCompare';
 import { AGENCY_INDEX_PATH, agencyIndexHeadingHref, agencyIndexHeadingId, parentAgencyPagePath } from './pagePaths';
@@ -128,15 +128,7 @@ export function agencyIndexDescription(d: Pick<AgencyIndexData, 'agencyCount' | 
 export function resolveAgencyIndexSeo(
   d: AgencyIndexData,
   ctx: { mode: SeoMode; origin?: string },
-): { title: string; description: string; canonicalUrl: string; noindex: boolean; matchedPath: string } {
-  const origin = (ctx.origin ?? SITE_URL).replace(/\/$/, '');
-  const prefix = seoTitlePrefix(ctx.mode);
-  return {
-    title: `${prefix}${agencyIndexTitle()}`,
-    description: agencyIndexDescription(d),
-    canonicalUrl: `${origin}${AGENCY_INDEX_PATH}`,
-    noindex: ctx.mode !== 'public',
-    matchedPath: AGENCY_INDEX_PATH,
-  };
+): PageSeo {
+  return resolvePageSeo(ctx, { title: agencyIndexTitle(), description: agencyIndexDescription(d), path: AGENCY_INDEX_PATH });
 }
 

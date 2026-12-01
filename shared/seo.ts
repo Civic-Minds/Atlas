@@ -226,6 +226,24 @@ export function seoTitlePrefix(mode: SeoMode): string {
   return word ? `[${word}] ` : '';
 }
 
+/** A built page's head: title (with the build tag), description, canonical URL, noindex and the path it matched. */
+export interface PageSeo { title: string; description: string; canonicalUrl: string; noindex: boolean; matchedPath: string }
+
+/**
+ * CIV-3678: the one resolver for agency, agency index, area and region pages' heads. The page gives its own title,
+ * description and path; the build tag, canonical origin and noindex are the same for every page.
+ */
+export function resolvePageSeo(ctx: { mode: SeoMode; origin?: string }, page: { title: string; description: string; path: string }): PageSeo {
+  const origin = (ctx.origin ?? SITE_URL).replace(/\/$/, '');
+  return {
+    title: `${seoTitlePrefix(ctx.mode)}${page.title}`,
+    description: page.description,
+    canonicalUrl: `${origin}${page.path}`,
+    noindex: ctx.mode !== 'public',
+    matchedPath: page.path,
+  };
+}
+
 export interface SeoContext {
   mode: SeoMode;
   flags: SeoFlags;

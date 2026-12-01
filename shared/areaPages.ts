@@ -21,7 +21,7 @@ import { AREA_INDEX, AREA_PARAM } from './areaIndex';
 import { areaPagePath, type AreaConfig } from './areas';
 import { agencyIndexHeadingHref, agencyPagePath, parentAgencyPagePath } from './pagePaths';
 import { areaRegionName, areaRegionSentenceStart, areaRegionTitle } from './areaRegions';
-import { SITE_URL, seoTitlePrefix, type SeoMode } from './seo';
+import { SITE_URL, resolvePageSeo, type PageSeo, type SeoMode } from './seo';
 import { countOf, plural } from './overflowText';
 import { capitalizeFirst } from './headwayText';
 import { compareAgencyName } from './sortCompare';
@@ -342,16 +342,8 @@ export function areaMapHref(d: Pick<AreaPageData, 'area'> & Partial<Pick<AreaPag
 export function resolveAreaSeo(
   d: AreaPageData,
   ctx: { mode: SeoMode; origin?: string },
-): { title: string; description: string; canonicalUrl: string; noindex: boolean; matchedPath: string } {
-  const origin = (ctx.origin ?? SITE_URL).replace(/\/$/, '');
-  const prefix = seoTitlePrefix(ctx.mode);
-  return {
-    title: `${prefix}${areaPageTitle(d)}`,
-    description: areaPageDescription(d),
-    canonicalUrl: `${origin}${areaPagePath(d.area.slug)}`,
-    noindex: ctx.mode !== 'public',
-    matchedPath: areaPagePath(d.area.slug),
-  };
+): PageSeo {
+  return resolvePageSeo(ctx, { title: areaPageTitle(d), description: areaPageDescription(d), path: areaPagePath(d.area.slug) });
 }
 
 /** BreadcrumbList and Dataset; the breadcrumb is not shown on the page. */

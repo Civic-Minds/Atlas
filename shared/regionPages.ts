@@ -11,7 +11,7 @@ import { agencyGroupData, groupIntroParts, groupPageDescription, groupPageTitle,
 import { agencyIndexHeadingHref, regionPagePath, regionSlug } from './pagePaths';
 import { parentMembers, parentRoutes } from './parentSummary';
 import { zoomForSpan } from './mapZoom';
-import { SITE_URL, seoTitlePrefix, type SeoMode } from './seo';
+import { SITE_URL, resolvePageSeo, type PageSeo, type SeoMode } from './seo';
 import { SITE_NAME } from './pageNames';
 
 export { regionPagePath, regionSlug };
@@ -203,16 +203,8 @@ export function regionMapHref(d: Pick<RegionPageData, 'agencies' | 'bbox'>): str
 export function resolveRegionSeo(
   d: RegionPageData,
   ctx: { mode: SeoMode; origin?: string },
-): { title: string; description: string; canonicalUrl: string; noindex: boolean; matchedPath: string } {
-  const origin = (ctx.origin ?? SITE_URL).replace(/\/$/, '');
-  const path = regionPagePath(d.region.name);
-  return {
-    title: `${seoTitlePrefix(ctx.mode)}${regionPageTitle(d)}`,
-    description: regionPageDescription(d),
-    canonicalUrl: `${origin}${path}`,
-    noindex: ctx.mode !== 'public',
-    matchedPath: path,
-  };
+): PageSeo {
+  return resolvePageSeo(ctx, { title: regionPageTitle(d), description: regionPageDescription(d), path: regionPagePath(d.region.name) });
 }
 
 /** BreadcrumbList and Dataset, as on area pages; the breadcrumb is not shown on the page. */
