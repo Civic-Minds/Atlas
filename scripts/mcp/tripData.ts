@@ -8,7 +8,7 @@ import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery, headwayEveryRange, headwayRangeShown } from '../../shared/headwayText';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, departuresFrom, firstDepartureOf, shardFor, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, shardFor, type TimetableIndex } from '../../shared/timetable';
 import { formatPeriodRange } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../src/utils/nameCase';
@@ -74,10 +74,10 @@ export function mostCommon(names: Iterable<string>, n = 4): string[] {
   return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, n);
 }
 
-/** CIV-3571 (#2044): a route's first departure on a day type from the published timetable, or null (see firstDepartureOf). */
-export async function routeFirstDeparture(slug: string, routeIds: readonly string[], day: DayType): Promise<number | null> {
+/** CIV-3571 (#2044): a route's first departure on a day type from the published timetable, or null (see firstDepartureOf), and whether it may be the night before's tail (CIV-3629). */
+export async function routeFirstDeparture(slug: string, routeIds: readonly string[], day: DayType): Promise<{ first: number | null; mayBeNightTail: boolean }> {
   const index = (await currentStore().timetableIndex?.(slug)) ?? null;
-  return index ? firstDepartureOf(index, routeIds, day) : null;
+  return index ? { first: firstDepartureOf(index, routeIds, day), mayBeNightTail: firstStartMayBeNightTail(index, routeIds, day) } : { first: null, mayBeNightTail: false };
 }
 
 /**

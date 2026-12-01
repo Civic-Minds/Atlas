@@ -13,6 +13,7 @@ import { computeMedian } from './transit-utils';
 import { computePeriodHeadways, TIER_RANK, typicalOfGaps } from './headway-utils';
 import { DEFAULT_CRITERIA } from './defaults';
 import { MINUTES_PER_DAY, PERIOD_MINUTES, TIME_PERIODS } from '../shared/config.js';
+import { PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN } from '../shared/rules/periods.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
 import { isRailLikeRoute } from '../shared/modes.js';
 import { computeRawDepartures } from './transit-phase1';
@@ -364,8 +365,8 @@ export function representativeIndexByCount(counts: number[]): number {
 /** A day counts as the previous night's tail only if all of its departures are before 06:00
  * (the same early-morning cutoff #297 uses for overnight-only service ids)... */
 export const PREVIOUS_NIGHT_TAIL_LAST_DEPARTURE_BEFORE_MIN = PERIOD_MINUTES.amPeak.start;
-/** ...and its first departure follows the previous day's last one within 90 minutes. */
-export const PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN = 90;
+/** ...and its first departure follows the previous day's last one within 90 minutes (shared/rules/periods.ts). */
+export { PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN };
 
 /**
  * Route/direction/days (`route::dir::DayName`) whose only service is the after-midnight tail of

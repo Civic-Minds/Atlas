@@ -5,6 +5,7 @@
  * call reads only the places asked about. Both servers answer through tripsBetween/departuresFrom below.
  */
 import type { DayType } from './rules/days.js';
+import { MINUTES_PER_DAY, PERIOD_MINUTES, PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN } from './rules/periods.js';
 
 export const TIMETABLE_VERSION = 1;
 
@@ -130,14 +131,34 @@ export function timetableTripStarts(t: Pick<Timetable, 'trips'>): TimetableIndex
  * released before the starts were added).
  */
 export function firstDepartureOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number | null {
+  const starts = dayStartsOf(t, routeIds, day);
+  return starts.length ? Math.min(...starts) : null;
+}
+
+/** Every start of the routes' trips that run that day (minutes after midnight of the service day). */
+function dayStartsOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number[] {
   const want = new Set(routeIds);
   const routes = new Set(t.routes.flatMap(([id], i) => (want.has(id) ? [i] : [])));
-  let first: number | null = null;
+  const starts: number[] = [];
   for (const [route, , mask, , start] of t.trips) {
     if (start == null || !routes.has(route) || !(mask & DAY_BIT[day])) continue;
-    if (first == null || start < first) first = start;
+    starts.push(start);
   }
-  return first;
+  return starts;
+}
+
+/**
+ * CIV-3629: whether the routes' first start that day (firstDepartureOf) may be the night before's after-midnight tail
+ * written as 0:xx rather than the day's start: before the AM peak, and within PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN of the
+ * day's last start a day later (#718's rule; the same day type stands in for the night before). Mason Transit 21's lone
+ * 3:25 AM trip, 11 h 25 min after its 4 PM start, is not one; a 0:20 trip after a 23:50 one is.
+ */
+export function firstStartMayBeNightTail(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): boolean {
+  const starts = dayStartsOf(t, routeIds, day);
+  if (!starts.length) return false;
+  const first = Math.min(...starts), last = Math.max(...starts);
+  const gap = first + MINUTES_PER_DAY - last;
+  return first < PERIOD_MINUTES.amPeak.start && gap >= 0 && gap <= PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN;
 }
 
 /** One trip from a `from` place to a later `to` place: its route, headsign, departure and minutes. */

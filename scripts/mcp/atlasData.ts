@@ -39,7 +39,7 @@ import { headwayAboutRange, headwayEvery } from '../../shared/headwayText';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../src/utils/stopRoutes';
 import { pairChanges } from '../../shared/scheduleChangePairing';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
-import { DAYTIME_PERIOD_KEYS, MINUTES_PER_DAY, TIME_PERIODS } from '../../shared/rules/periods';
+import { DAYTIME_PERIOD_KEYS, MINUTES_PER_DAY, SPARKLINE_START_HOUR, TIME_PERIODS } from '../../shared/rules/periods';
 import { placeParts, stopMatchText } from '../../shared/stopNameText';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { mayRedistribute, redistributionExclusion } from '../../shared/rules/redistribution';
@@ -459,13 +459,27 @@ const serviceClock = (minutes: number) => `${clockTime(minutes)}${minutes >= MIN
 const DURING_HOUR = 'during the ';
 const duringHour = (h: number) => `${DURING_HOUR}${clockTime(h * 60)} hour${h >= 24 ? ' after midnight' : ''}`;
 
+/** The minutes a serviceClock text names ("4:30 AM", "12:17 AM (after midnight)"), or null for other text. */
+export function serviceClockMinutes(text: string): number | null {
+  const m = /^(\d{1,2})(?::(\d{2}))? (AM|PM)( \(after midnight\))?$/.exec(text);
+  if (!m) return null;
+  const h = (Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0);
+  return h * 60 + Number(m[2] ?? 0) + (m[4] ? MINUTES_PER_DAY : 0);
+}
+
 /**
- * CIV-3571 (#2044): a route's span with its first trip's real time where the route figures only know the hour it falls in
- * (a route starting before Atlas's 5 AM day start read "during the 5 AM hour"; Pittsburgh Regional Transit 1 leaves at
- * 4:30 AM). `first` is the published timetable's first departure (firstDepartureOf); null leaves the span as it is.
+ * CIV-3571 (#2044): a route's span with its first trip's real time from the published timetable. Atlas's route figures
+ * read a 5 AM to 5 AM day, so a trip before 5 AM is outside them: the first read "during the 5 AM hour" (Pittsburgh
+ * Regional Transit 1 leaves at 4:30 AM), or the day's later trips only (CIV-3629, #2050: Mason Transit 21's 3:25 AM
+ * trip, read as "first 4 PM"). `first` is the timetable's first departure (firstDepartureOf); it replaces an hour-only
+ * first, or an exact one when it is earlier and before the 5 AM day start. Null leaves the span as it is.
  */
-export function withTimetableFirst<S extends { first: string | null }>(span: S | null, first: number | null): S | null {
-  if (!span || first == null || (span.first != null && !span.first.startsWith(DURING_HOUR))) return span;
+export function withTimetableFirst<S extends { first: string | null }>(span: S | null, first: number | null, mayBeNightTail = false): S | null {
+  if (!span || first == null) return span;
+  const given = span.first == null || span.first.startsWith(DURING_HOUR) ? null : serviceClockMinutes(span.first);
+  // An exact first is replaced only by a trip before Atlas's day start, the part of the day the route figures can't see,
+  // and not by the night before's after-midnight trips written as 0:xx (firstStartMayBeNightTail).
+  if (span.first != null && !span.first.startsWith(DURING_HOUR) && (given == null || first >= given || first >= SPARKLINE_START_HOUR * 60 || mayBeNightTail)) return span;
   return { ...span, first: serviceClock(first) };
 }
 

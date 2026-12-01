@@ -32,6 +32,13 @@ export const PERIOD_MINUTES = Object.fromEntries(
 /** Minutes in a day: a departure written at or past this belongs to the night after its service day. */
 export const MINUTES_PER_DAY = 1440;
 
+/**
+ * #718: early trips (all before the AM peak) that follow a night's last departure within this many minutes are that
+ * night's after-midnight tail, not the next day's start. Read by the pipeline (previousNightTailDays) and by the MCP's
+ * first trip from the timetable (CIV-3629).
+ */
+export const PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN = 90;
+
 /** The day's times before midnight, moved to the following night (02:00 read as 26:00). */
 export const asNextNight = (times: readonly number[]): number[] =>
   times.filter(t => t < MINUTES_PER_DAY).map(t => t + MINUTES_PER_DAY);
