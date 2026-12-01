@@ -18,6 +18,7 @@ import { renameRoutes, type RouteRename } from '../transforms/route-renames.js';
 import { fixMountainLineFrequencyWindow } from '../transforms/mountain-line-frequency-fix.js';
 import { addSantaFePickUpWeekendFrequency } from '../transforms/santafe-pickup-schedule.js';
 import { fixSiskiyouRoute5PmTrip } from '../transforms/siskiyou-route5-pm-trip.js';
+import { fixStopTimes, type StopTimeFix } from '../transforms/stop-time-fixes.js';
 import { interpolateUntimedStops } from '../transforms/interpolate-untimed-stops.js';
 import { dropMnrExpressBusPairs } from '../transforms/mnr-bus-pairs.js';
 import { dropSameSlotSubsetTrips } from '../transforms/same-slot-subset-trips.js';
@@ -46,6 +47,8 @@ export interface GtfsTransformOptions {
   headsignFromLastStop?: boolean;
   /** CIV-3021: the agency's hand-checked stop renames (transforms/stop-renames.ts). */
   stopRenames?: StopRename[];
+  /** CIV-3544: the agency's hand-checked stop time fixes (transforms/stop-time-fixes.ts). */
+  stopTimeFixes?: StopTimeFix[];
   /** CIV-3124: the agency's hand-checked trip headsign renames (transforms/headsign-renames.ts). */
   headsignRenames?: HeadsignRename[];
   /** CIV-2237: the agency's hand-checked route name fixes (transforms/route-renames.ts). */
@@ -97,6 +100,13 @@ export function normalizeGtfs(
     gtfs = result.gtfs;
     onStatus?.(`Stop renames: ${result.renamed} of ${options.stopRenames.length} applied (CIV-3021)`);
     if (result.stale.length) onStatus?.(`Stop renames: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(r => r.stopId).join(', ')}`);
+  }
+  if (options?.stopTimeFixes?.length) {
+    // CIV-3544: before anything reads stop times, so every step (departures, trip times, spans) reads the fixed time.
+    const result = fixStopTimes(gtfs, options.stopTimeFixes);
+    gtfs = result.gtfs;
+    onStatus?.(`Stop time fixes: ${result.fixed} of ${options.stopTimeFixes.length} applied (CIV-3544)`);
+    if (result.stale.length) onStatus?.(`Stop time fixes: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(f => `${f.tripId} seq ${f.stopSequence}`).join(', ')}`);
   }
   if (options?.headsignRenames?.length) {
     // CIV-3124: before anything groups or fills trips by headsign, so every step reads the checked name.

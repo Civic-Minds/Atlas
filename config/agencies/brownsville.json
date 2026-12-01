@@ -34,6 +34,20 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20501230",
   "timezone": "America/Chicago",
+  "stopTimeFixes": [
+    {
+      "tripId": "TL-5509",
+      "stopSequence": "35",
+      "from": "00:40:00",
+      "to": "12:40:00"
+    },
+    {
+      "tripId": "TL-5509",
+      "stopSequence": "80",
+      "from": "00:49:00",
+      "to": "12:49:00"
+    }
+  ],
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7927/latest.zip",
   "feedQuality": {
