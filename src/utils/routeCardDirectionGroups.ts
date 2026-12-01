@@ -9,6 +9,7 @@ import { PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
 import { BRANCH_READINGS_ENABLED } from '../../shared/rules/flags';
 import { directionPieceTreatments } from './branchReadings';
 import type { PeriodKey } from '../../shared/config';
+import { directionStretch } from '../../shared/measuringStop';
 
 export interface RouteCardDirectionGroup {
   dirId: number;
@@ -180,7 +181,7 @@ function missingDirectionRow(directionFeatures: ShapeProperties[], period: TimeP
   if (hidden.length === 0) return null;
   const pieces = BRANCH_READINGS_ENABLED ? directionPieceTreatments(directionFeatures, period) : null;
   if (pieces && [...pieces.branches.keys()].some(i => pieces.names.has(i) || tails.some(d => (d.stretchIndex ?? 0) === i))) return null;
-  const main = directionFeatures.find(d => d.stretchMeta?.main)?.stretchMeta?.main;
+  const main = directionStretch(directionFeatures.find(d => directionStretch(d)));
   const every = main?.period?.[key];
   if (typeof every !== 'number' || every > PUBLIC_TIER_MAXES[PUBLIC_TIER_MAXES.length - 1] || (main?.noRegular ?? []).includes(key)) return null;
   // The row needs a name ("to <place>") and a number of its own: a row with neither would not say the direction runs every 60 or better.

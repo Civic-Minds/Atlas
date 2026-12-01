@@ -10,6 +10,7 @@ import { routeFilterHeadway } from '../../shared/routeHeadwayFilter';
 import { routeRunsThroughNight } from '../../shared/nightService';
 import { hasDirectionPeriodService, rowReadsPeriodEdge } from './effectiveHeadway';
 import { departuresInPeriod } from '../../shared/routeRuns';
+import { directionStretch, rowStretch, tailStretches } from '../../shared/measuringStop';
 
 type PeriodKey = Exclude<TimePeriod, 'all'>;
 
@@ -39,14 +40,14 @@ export function trunkBeatsBranches(trunk: number, terminal: number): boolean {
 
 /** The stretch rows a feature's stretchMeta describes, main first then tails in order. Empty on data without it. */
 export function stretchRowsFromMeta(f: ShapeProperties, period: TimePeriod): StretchRow[] {
-  const meta = f.stretchMeta;
-  if (!meta || period === 'all') return [];
+  if (period === 'all') return [];
   const key = period as PeriodKey;
   const row = (role: StretchRow['role'], index: number, m: { refStop: string; period?: Partial<Record<PeriodKey, number | null>>; noRegular?: PeriodKey[] }): StretchRow => {
     const noRegular = m.noRegular?.includes(key) ?? false;
     return { role, index, refStop: m.refStop, value: m.period ? (noRegular ? null : (m.period[key] ?? null)) : undefined, noRegular };
   };
-  return [...(meta.main ? [row('main', 0, meta.main)] : []), ...meta.tails.map((t, i) => row('tail', i, t))];
+  const main = directionStretch(f);
+  return [...(main ? [row('main', 0, main)] : []), ...tailStretches(f).map((t, i) => row('tail', i, t))];
 }
 
 /**
@@ -94,7 +95,7 @@ export function variantRowHeadway(f: ShapeProperties, period: TimePeriod): numbe
  */
 export function tailNotThroughPeriod(f: ShapeProperties, period: TimePeriod): boolean {
   if (period === 'all' || f.stretchRole !== 'tail') return false;
-  return f.stretchMeta?.tails?.[f.stretchIndex ?? 0]?.notThrough?.includes(period as PeriodKey) ?? false;
+  return tailStretches(f)[f.stretchIndex ?? 0]?.notThrough?.includes(period as PeriodKey) ?? false;
 }
 
 /**
@@ -255,8 +256,7 @@ export function stretchSlotKey(f: ShapeProperties): string | null {
 export function stretchRow(f: ShapeProperties, period: TimePeriod): StretchRowReading | null {
   if (period === 'all') return null;
   const key = period as PeriodKey;
-  const meta = f.stretchMeta;
-  const slot = f.stretchRole === 'main' ? meta?.main : f.stretchRole === 'tail' ? meta?.tails[f.stretchIndex ?? 0] : undefined;
+  const slot = rowStretch(f);
   const rows = slot?.rows;
   if (rows) {
     return { source: 'stretch', cadence: rows.cadence[key] ?? null, longestGap: rows.longestGap[key] ?? null, consistent: rows.consistent.includes(key), hourly: rows.hourly };
@@ -281,7 +281,7 @@ export function rowStretchReading(f: ShapeProperties, period: TimePeriod): Stret
   const r = stretchRow(f, period);
   if (r?.source !== 'stretch' || r.cadence == null) return null;
   // A stretch whose row reads Irregular in the period (one gap, or under three departures, #955) gives no cadence.
-  const slot = f.stretchRole === 'main' ? f.stretchMeta?.main : f.stretchMeta?.tails[f.stretchIndex ?? 0];
+  const slot = rowStretch(f);
   if (!slot || slot.noRegular?.includes(period as PeriodKey)) return null;
   // Every one of the row's own trips in the period runs its stretch (the pipeline's stretchRowPeriods, from trip ids), so the
   // stretch's number never stands for a row that also runs elsewhere (TTC 73 weekday to Royal York). Data without it: own trips.
@@ -310,7 +310,7 @@ export function rowStretchRunByOthers(d: ShapeProperties, directionFeatures: rea
   if (!others) return false;
   // Only where the stretch really has more departures in the period than the row's own: with the same trips, its reading is
   // the row's own (SDMTS 227 evening, every trip to Iris Ave: the stretch's 30, not a re-read 20 that the 30s after 8:22 PM undercut).
-  const stretch = d.stretchRole === 'main' ? d.stretchMeta?.main : d.stretchMeta?.tails?.[d.stretchIndex ?? 0];
+  const stretch = rowStretch(d);
   if (!stretch?.departuresByHour || !d.departuresByHour) return true;
   return departuresInPeriod([stretch], period) > departuresInPeriod([d], period);
 }

@@ -1,5 +1,6 @@
 import type { ShapeProperties } from '../hooks/useIntervalStats';
 import { headwayAboutMinutes } from './headwayText';
+import { directionStretch } from '../../shared/measuringStop';
 
 type HourFields = Pick<ShapeProperties, 'headwayByHour' | 'maxGapByHour' | 'departuresByHour'>;
 
@@ -185,7 +186,7 @@ export function refStopHourDirections(directions: readonly ShapeProperties[]): P
   if (directions.length === 0) return null;
   const out: Partial<HourFields>[] = [];
   for (const direction of directions) {
-    const hours = direction.stretchMeta?.main?.departuresByHour;
+    const hours = directionStretch(direction)?.departuresByHour;
     if (!hours) return null;
     out.push({ departuresByHour: hours });
   }

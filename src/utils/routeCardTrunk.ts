@@ -10,6 +10,7 @@ import { hourHasService } from './periodActiveRanges';
 import { rowIrregularInPeriod } from './effectiveHeadway';
 import { combinedWait } from '../../shared/combinedService';
 import type { SharedStretchReading } from './hourChartModel';
+import { directionStretch } from '../../shared/measuringStop';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
 export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
@@ -201,7 +202,7 @@ export function stretchSharedHeadway(
   // #1185: two or more destinations on one main stretch (pooledMainStretch) get the row too.
   if (rows.length < 2 || !(rows.some(d => d.stretchRole === 'tail') || rows.filter(d => d.stretchRole === 'main').length >= 2)) return null;
   // Every feature of the direction carries the same stretchMeta; a direction of tails alone (MARTA 20) has no main feature.
-  const meta = group.directionFeatures.find(d => d.stretchRole === 'main') ?? group.directionFeatures.find(d => d.stretchMeta?.main);
+  const meta = group.directionFeatures.find(d => d.stretchRole === 'main') ?? group.directionFeatures.find(d => directionStretch(d));
   const shared = meta ? stretchRowsFromMeta(meta, period).find(r => r.role === 'main') : undefined;
   if (shared?.value == null || shared.noRegular) return null;
   // CIV-2232 (Ryan, 2026-11-24, "1": keep the shared-stretch row when a branch turns Irregular): a row that reads Runs

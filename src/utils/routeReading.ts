@@ -14,6 +14,7 @@ import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import type { PeriodKey } from '../../shared/config';
 import { routeFilterReading, type RouteFilterReading } from '../../shared/routeHeadwayFilter';
 import { routeListCellText, routeListDisplay, routeListFilterDisplay, routeWaitMinutes, type RouteListDisplay } from './effectiveHeadway';
+import { directionStretch } from '../../shared/measuringStop';
 
 export interface RouteReading {
   filter: RouteFilterReading;
@@ -50,5 +51,5 @@ export function routeReading(rows: readonly ShapeProperties[], period: TimePerio
  * from the first branch whose stretch carries an hourly count (stretchMeta.main.departuresByHour); 0 when none does.
  */
 export function mainStretchTripsInHour(branches: readonly ShapeProperties[], hour: number): number {
-  return branches.find(branch => branch.stretchMeta?.main?.departuresByHour)?.stretchMeta?.main?.departuresByHour?.[hour] ?? 0;
+  return directionStretch(branches.find(branch => directionStretch(branch)?.departuresByHour))?.departuresByHour?.[hour] ?? 0;
 }

@@ -39,13 +39,12 @@ const NONE: RowTrips = { value: null, longestGap: null, partPeriod: undefined, n
 
 /** The stretch slot a main or tail row stands for, from its stretchMeta; null for a variant or data without it. */
 function stretchSlot(d: ShapeProperties) {
-  if (d.stretchRole === 'main') return d.stretchMeta?.main ?? null;
-  if (d.stretchRole === 'tail') return d.stretchMeta?.tails?.[d.stretchIndex ?? 0] ?? null;
-  return null;
+  return rowStretch(d);
 }
 
 import { MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from '../../shared/rules/frequency';
 import { gapFitsMean } from '../../shared/combinedService';
+import { directionStretch, rowStretch, tailStretches } from '../../shared/measuringStop';
 export { ROW_GAP_WORDS_RATIO };
 
 /**
@@ -58,17 +57,17 @@ export { ROW_GAP_WORDS_RATIO };
  */
 function mainFilterReading(d: ShapeProperties, key: PeriodKey): { every: number; gap?: number } | null {
   if (d.stretchRole !== 'main' || d.stretchPeriodSustained?.[key] !== true || d.stretchPeriodOneGap?.[key] === true) return null;
-  if (d.stretchPeriodTypical?.[key] != null || d.stretchMeta?.main?.noRegular?.includes(key)) return null;
-  if (d.stretchMeta?.tails?.some(t => t.period?.[key] != null)) return null;
+  if (d.stretchPeriodTypical?.[key] != null || directionStretch(d)?.noRegular?.includes(key)) return null;
+  if (tailStretches(d).some(t => t.period?.[key] != null)) return null;
   const every = d.stretchPeriodHeadway?.[key];
   if (typeof every !== 'number') return null;
   // The stretch's spacing counts every trip at its stop: the row reads it only when its own trips are all of them (SEPTA 19
   // Saturday midday: two destinations every 120 on a stretch every 63 keep their own), and a period with a late start or
   // early end keeps its own reading (A2).
   const ownTrips = Object.values(d.departuresByHour ?? {}).reduce((sum, n) => sum + n, 0);
-  if (ownTrips !== d.stretchMeta?.main?.trips || rowReadsPeriodEdge(d, key)) return null;
+  if (ownTrips !== directionStretch(d)?.trips || rowReadsPeriodEdge(d, key)) return null;
   const filter = d.directionFilterHeadwayByPeriod?.[key];
-  const gap = d.stretchMeta?.main?.maxGap?.[key];
+  const gap = directionStretch(d)?.maxGap?.[key];
   if (typeof filter !== 'number') return null;
   const gapSetsFilter = filter > PERIOD_COVERAGE_MAX_HEADWAY && filter > every && gap === filter;
   // A filter value over the limit that no gap between buses explains is the full-period wait of service that starts late or

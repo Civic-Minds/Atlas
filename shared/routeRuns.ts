@@ -3,6 +3,7 @@ import { TIME_PERIODS } from './config';
 import { SPARKLINE_HOURS } from './rules/periods';
 import type { RouteDepartureSpan } from './routeProperties';
 import type { AgencyPageRoute } from './agencyPages';
+import { allStretches } from './measuringStop';
 
 /** The agency page's period columns, by the map's period key. */
 const COLUMN_OF_PERIOD: Partial<Record<string, 'am' | 'midday' | 'pm' | 'evening' | 'overnight'>> = { amPeak: 'am', midday: 'midday', pmPeak: 'pm', evening: 'evening', overnight: 'overnight' };
@@ -61,8 +62,7 @@ export function routeRuns(
   // Every list a route's hours are read from: each row's own (departuresByHour with departureSpan) and its stretches'.
   const lists: StretchHours[] = rows.flatMap(p => [
     { departuresByHour: p.departuresByHour, span: p.departureSpan },
-    p.stretchMeta?.main,
-    ...(p.stretchMeta?.tails ?? []),
+    ...allStretches(p),
   ]).filter((s): s is StretchHours => !!s && Object.values(s.departuresByHour ?? {}).some(n => n > 0));
   if (lists.length > 0 && lists.every(s => s.span)) {
     const hoursOf = (s: StretchHours) => new Set(Object.entries(s.departuresByHour ?? {}).filter(([, n]) => n > 0).map(([h]) => Number(h)));
@@ -78,7 +78,7 @@ export function routeRuns(
     // the bar a list (its own or a stretch's) has it; a trip before the day window (null) leaves the first out. A reference
     // stop's departure earlier than every counted start (a list holding trips the starts don't) stays the first.
     const hasList = (s: StretchHours | null | undefined) => !!s && Object.values(s.departuresByHour ?? {}).some(n => n > 0);
-    const listRows = rows.filter(p => hasList(p) || hasList(p.stretchMeta?.main) || (p.stretchMeta?.tails ?? []).some(hasList));
+    const listRows = rows.filter(p => hasList(p) || allStretches(p).some(hasList));
     const boardings = listRows.map(p => p.tripStartFirst);
     // #1791: the last time is read where trips start too: the last boarding of the day's trips, none where a row has none (a
     // trip after the window, or a day that runs on into the night). Data without the field keeps the reference stops' last.
