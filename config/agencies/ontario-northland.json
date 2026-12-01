@@ -22,6 +22,276 @@
   "feedUrl": "https://ontarionorthland.tmix.se/gtfs/gtfs.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4817/latest.zip",
   "timezone": "America/Toronto",
+  "routeRenames": [
+    {
+      "routeId": "90",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Northlander Southbound"
+      },
+      "to": {
+        "shortName": "Northlander Southbound",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "91",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Northlander Northbound"
+      },
+      "to": {
+        "shortName": "Northlander Northbound",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "95",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Cochrane - Moosonee"
+      },
+      "to": {
+        "shortName": "Cochrane - Moosonee",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "96",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Moosonee - Cochrane"
+      },
+      "to": {
+        "shortName": "Moosonee - Cochrane",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "101",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Toronto - North Bay"
+      },
+      "to": {
+        "shortName": "Toronto - North Bay",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "102",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "North Bay - Toronto"
+      },
+      "to": {
+        "shortName": "North Bay - Toronto",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "201",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Toronto - Sudbury"
+      },
+      "to": {
+        "shortName": "Toronto - Sudbury",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "202",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sudbury - Toronto"
+      },
+      "to": {
+        "shortName": "Sudbury - Toronto",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "301",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "North Bay - Timmins"
+      },
+      "to": {
+        "shortName": "North Bay - Timmins",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "302",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Timmins - North Bay"
+      },
+      "to": {
+        "shortName": "Timmins - North Bay",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "401",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sudbury - Hearst"
+      },
+      "to": {
+        "shortName": "Sudbury - Hearst",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "402",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Hearst - Sudbury"
+      },
+      "to": {
+        "shortName": "Hearst - Sudbury",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "403",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Timmins - Thunder Bay"
+      },
+      "to": {
+        "shortName": "Timmins - Thunder Bay",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "404",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Thunder Bay - Timmins"
+      },
+      "to": {
+        "shortName": "Thunder Bay - Timmins",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "501",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Ottawa - Sudbury"
+      },
+      "to": {
+        "shortName": "Ottawa - Sudbury",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "502",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sudbury - Ottawa"
+      },
+      "to": {
+        "shortName": "Sudbury - Ottawa",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "503",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sudbury - Sault Ste Marie"
+      },
+      "to": {
+        "shortName": "Sudbury - Sault Ste Marie",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "504",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sault Ste Marie - Sudbury"
+      },
+      "to": {
+        "shortName": "Sault Ste Marie - Sudbury",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "601",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Sault Ste Marie to Thunder Bay"
+      },
+      "to": {
+        "shortName": "Sault Ste Marie to Thunder Bay",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "602",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Thunder Bay to Sault Ste Marie"
+      },
+      "to": {
+        "shortName": "Thunder Bay to Sault Ste Marie",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "603",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Thunder Bay to Winnipeg"
+      },
+      "to": {
+        "shortName": "Thunder Bay to Winnipeg",
+        "longName": ""
+      }
+    },
+    {
+      "routeId": "604",
+      "from": {
+        "shortName": "ONTC",
+        "longName": "Winnipeg to Thunder Bay"
+      },
+      "to": {
+        "shortName": "Winnipeg to Thunder Bay",
+        "longName": ""
+      }
+    }
+  ],
+  "modeOverrides": [
+    {
+      "routeType": 3,
+      "routeShortName": "Northlander Southbound",
+      "mode": 2,
+      "reason": "Train (the Northlander and the Polar Bear Express) the feed publishes as route_type 3, bus (CIV-3670)"
+    },
+    {
+      "routeType": 3,
+      "routeShortName": "Northlander Northbound",
+      "mode": 2,
+      "reason": "Train (the Northlander and the Polar Bear Express) the feed publishes as route_type 3, bus (CIV-3670)"
+    },
+    {
+      "routeType": 3,
+      "routeShortName": "Cochrane - Moosonee",
+      "mode": 2,
+      "reason": "Train (the Northlander and the Polar Bear Express) the feed publishes as route_type 3, bus (CIV-3670)"
+    },
+    {
+      "routeType": 3,
+      "routeShortName": "Moosonee - Cochrane",
+      "mode": 2,
+      "reason": "Train (the Northlander and the Polar Bear Express) the feed publishes as route_type 3, bus (CIV-3670)"
+    }
+  ],
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://ontarionorthland.tmix.se/gtfs/gtfs.zip",
   "lastFeedCheckAt": "20261130",
