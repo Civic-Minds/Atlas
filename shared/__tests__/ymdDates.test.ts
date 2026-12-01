@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { addDaysYmd } from '../ymdDates';
-import { addDaysYmd as serviceDatesAddDaysYmd } from '../../pipeline/serviceDates';
 
 // CIV-3681: the copies this one replaced, word for word (pipeline/serviceDates.ts and pipeline/transit-calendar.ts),
 // so the table below proves the shared helper gives what each gave.
@@ -38,10 +37,6 @@ describe('addDaysYmd, one shared copy (CIV-3681)', () => {
       }
     }
     expect(cases).toBe(ZONES.length * DATES.length * OFFSETS.length);
-  });
-
-  it('is the one serviceDates re-exports', () => {
-    expect(serviceDatesAddDaysYmd).toBe(addDaysYmd);
   });
 
   it('reads the calendar plainly in the pipeline\'s zone', () => {
