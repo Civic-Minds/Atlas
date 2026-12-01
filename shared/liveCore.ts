@@ -7,7 +7,7 @@
 import { MIN_DAYS, MIN_SEGMENT_TRIPS, stopNameParts, type HeadwayBandStat, type HeadwayStop, type SegmentBand, type SegmentDelayData, type SegmentDelaySegment } from './liveSegmentData.js';
 import { lonLatPoint, metresBetween, projectOntoSegment } from './geoDistance.js';
 import { liveCloudServesVehicles } from './liveCloud.js';
-import { BUNCHED_GAP_SEC, GAPPED_FACTOR, LIVE_MIN_SAMPLE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
+import { isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
 
 /** A stop needs this many gaps (over MIN_DAYS days) to appear in the strip. */
 export const MIN_STRIP_GAPS = LIVE_MIN_SAMPLE;
@@ -254,8 +254,8 @@ export function gapExtremes(live: Pick<LiveGaps, 'gapsMin' | 'gapsSchedSec' | 's
   const short = measured.reduce((a, b) => (b.g < a.g ? b : a));
   const sched = live.gapsSchedSec?.[long.i] ?? live.scheduledSec;
   return {
-    longest: { min: long.g, tooFar: sched != null && long.g * 60 > GAPPED_FACTOR * sched },
-    shortest: { min: short.g, tooClose: short.g * 60 < BUNCHED_GAP_SEC },
+    longest: { min: long.g, tooFar: isLongGap(long.g * 60, sched) },
+    shortest: { min: short.g, tooClose: isBunchedGap(short.g * 60) },
     rangeFrom: measured.reduce<number | null>((a, b) => (b.g * 60 >= GAP_RANGE_FROM_SEC && (a == null || b.g < a) ? b.g : a), null),
   };
 }

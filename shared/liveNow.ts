@@ -13,7 +13,7 @@
 import { buildShape } from './shapeProjection.js';
 import { projectRun, stopPassages, SEGMENT_DEFAULTS, type Pattern, type PositionSample } from './segmentDelay.js';
 import { DEFAULT_CUTOFFS, type Cutoffs } from './liveCutoffs.js';
-import { LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_STOP_LINE_MAX_M, LIVE_STALE_SEC } from './rules/live.js';
+import { isBunchedGap, isLongGap, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_STOP_LINE_MAX_M, LIVE_STALE_SEC } from './rules/live.js';
 import type { PeriodKey } from './rules/periods.js';
 import { directionBranchFallback } from './headsignDisplay.js';
 
@@ -98,8 +98,9 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** A gap's kind at the cut-offs: bunched under the bunched cut-off, gapped over the factor times the scheduled gap. */
 export function gapKind(gapSec: number, scheduledGapMin: number | null, c: Cutoffs): GapKind {
-  if (gapSec < c.bunchedWithinMin * 60) return 'bunched';
-  if (scheduledGapMin != null && gapSec > c.gappedFactor * scheduledGapMin * 60) return 'gapped';
+  if (isBunchedGap(gapSec, c.bunchedWithinMin * 60)) return 'bunched';
+  // The limit keeps its own order of multiplication (factor x minutes x 60), so a gap exactly on it reads as before.
+  if (isLongGap(gapSec, scheduledGapMin == null ? null : c.gappedFactor * scheduledGapMin * 60, 1)) return 'gapped';
   return 'even';
 }
 
@@ -228,7 +229,7 @@ export function routeNow(input: {
         waitMin: r1((input.nowSec - (last ?? from)) / 60), atLeast: last == null, scheduledGapMin: s.scheduledGapMin,
       });
     }
-    const isGapped = (x: StopNow) => !x.atLeast && x.scheduledGapMin != null && x.waitMin > c.gappedFactor * x.scheduledGapMin;
+    const isGapped = (x: StopNow) => !x.atLeast && isLongGap(x.waitMin, x.scheduledGapMin, c.gappedFactor);
     const stretches = (flag: (x: StopNow) => boolean, make: (run: NowStop[], xs: StopNow[]) => NowStretch) => {
       const out: NowStretch[] = [];
       // A stop shows in one stretch only, though every pattern through a shared trunk finds it: a branch's stretch

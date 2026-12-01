@@ -82,13 +82,69 @@ for (const places of windows.values()) {
 }
 const found = Object.fromEntries([...pairs].map(([k, p]) => [k, p.covered.size]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])));
 
+// CIV-3616 (refactor Phase 0, CIV-3534 §3): short helpers copied whole fall under WINDOW, so the same function body in
+// two files is checked on its own (publicTierIndex-style tier lookups). Bodies are compared with the function's own
+// name taken out, strings as "s", whitespace dropped; numbers are kept, so helpers that differ only by a limit don't
+// match. Plus the Live gap rule (bunched under the cut-off, gapped over the factor times the scheduled gap) written out
+// as a comparison instead of read from one function. Both are counts that may only shrink.
+const FUNCTION_DIRS = ['src', 'shared', 'pipeline', 'scripts/mcp', 'local-api', 'workers'];
+const MIN_BODY_CHARS = 80;
+const sourceText = file => readFileSync(join(ROOT, file), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/(^|[^:'"`\w\\])\/\/.*$/gm, '$1');
+/** The text from an opening brace to its match (strings and templates skipped roughly), or null. */
+function braced(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'" || ch === '`') { const end = text.indexOf(ch, i + 1); if (end < 0) return null; i = end; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return text.slice(open, i + 1);
+  }
+  return null;
+}
+const functionFiles = FUNCTION_DIRS.flatMap(d => { try { return files(d); } catch { return []; } })
+  .filter(f => !SKIP_DIRS.has(f.split('/').slice(0, 2).join('/'))).sort();
+const bodies = new Map(); // normalized body -> [{ file, name }]
+const gapRule = {};
+const GAP_RULE = /[<>]=?\s*(?:BUNCHED_GAP_SEC|\w*bunchedWithinMin\w*\s*\*\s*60)\b|>\s*(?:GAPPED_FACTOR|\w*\.gappedFactor)\s*\*/;
+const GAP_RULE_HOME = 'shared/rules/live.ts'; // isBunchedGap / isLongGap, the one comparison every reader uses (CIV-3617)
+for (const file of functionFiles) {
+  const text = sourceText(file);
+  for (const m of text.matchAll(/(?:function\s+(\w+)\s*(?:<[^>]*>)?\s*\([^)]*\)[^{=;]*\{|(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*\{)/g)) {
+    const name = m[1] ?? m[2];
+    const body = braced(text, m.index + m[0].length - 1);
+    if (!body) continue;
+    const norm = body.replace(new RegExp(`\\b${name}\\b`, 'g'), 'SELF').replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '"s"').replace(/\s+/g, '');
+    if (norm.length < MIN_BODY_CHARS) continue;
+    (bodies.get(norm) ?? bodies.set(norm, []).get(norm)).push({ file, name });
+  }
+  if (file !== GAP_RULE_HOME) {
+    const n = text.split('\n').filter(l => GAP_RULE.test(l)).length;
+    if (n) gapRule[file] = n;
+  }
+}
+const sameFunctions = Object.fromEntries([...bodies.values()]
+  .filter(at => new Set(at.map(a => a.file)).size > 1)
+  .map(at => [at.map(a => `${a.file}#${a.name}`).sort().join(' = '), at.length])
+  .sort((x, y) => x[0].localeCompare(y[0])));
+
 const args = process.argv.slice(2);
 const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
 const listed = baseline.pairs ?? {};
+const listedFunctions = baseline.functions ?? {};
+const listedGapRule = baseline.gapRule ?? {};
+const shrinkCounts = (was, now) => Object.fromEntries(Object.entries(was).filter(([k]) => now[k] != null).map(([k, v]) => [k, Math.min(v, now[k])]));
+
+if (args.includes('--seed-functions')) {
+  // One-time: list today's copied functions and gap-rule copies (CIV-3616). Never touches the pairs.
+  writeFileSync(BASELINE, JSON.stringify({ ...baseline, functions: sameFunctions, gapRule }, null, 2) + '\n');
+  console.log(`Seeded ${Object.keys(sameFunctions).length} copied functions, ${Object.keys(gapRule).length} gap-rule files.`);
+  process.exit(0);
+}
 
 if (args.includes('--shrink')) {
   const kept = Object.fromEntries(Object.entries(listed).filter(([k]) => found[k] != null).map(([k, v]) => [k, Math.min(v, found[k])]));
-  writeFileSync(BASELINE, JSON.stringify({ ...baseline, pairs: kept }, null, 2) + '\n');
+  writeFileSync(BASELINE, JSON.stringify({ ...baseline, pairs: kept, functions: shrinkCounts(listedFunctions, sameFunctions), gapRule: shrinkCounts(listedGapRule, gapRule) }, null, 2) + '\n');
   console.log(`Baseline: ${Object.keys(listed).length} -> ${Object.keys(kept).length} pairs.`);
   process.exit(0);
 }
@@ -101,7 +157,19 @@ if (top) {
   }
 }
 
+const grew = (now, was) => Object.entries(now).filter(([k, n]) => was[k] == null || n > was[k]);
+const functionProblems = grew(sameFunctions, listedFunctions);
+const gapRuleProblems = grew(gapRule, listedGapRule);
+if (functionProblems.length) {
+  console.error(`Copied functions (${functionProblems.length}): import the existing one instead of writing it again.`);
+  for (const [k, n] of functionProblems) console.error(`  ${n} copies: ${k}`);
+}
+if (gapRuleProblems.length) {
+  console.error(`Live gap rule written out (${gapRuleProblems.length}): use isBunchedGap / isLongGap (${GAP_RULE_HOME}) instead of comparing with the cut-offs.`);
+  for (const [k, n] of gapRuleProblems) console.error(`  ${k}: ${n}${listedGapRule[k] != null ? ` (was ${listedGapRule[k]})` : ''}`);
+}
 const problems = Object.entries(found).filter(([k, n]) => listed[k] == null || n > listed[k]);
+if (!problems.length && (functionProblems.length || gapRuleProblems.length)) process.exit(1);
 const shrinkable = Object.keys(listed).filter(k => found[k] == null || found[k] < listed[k]);
 if (shrinkable.length) console.log(`${shrinkable.length} baseline pair(s) shrank or are gone: run node scripts/audit/check-duplicates.mjs --shrink to lock that in.`);
 if (problems.length) {

@@ -5,7 +5,7 @@ import { clipBetweenStopIndices, clipLinestring } from './lineClip';
 import { headwayToTierColor, type ColorVisionMode } from './colors';
 import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
 import { PERIOD_KEYS } from '../../shared/config';
-import { PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
+import { publicTierIndex } from '../../shared/publicTierIndex';
 import { splitRouteKey } from './routeKey';
 import { cardIrregularLines } from './routeListRange';
 import { isHiddenByIrregularFilter } from '../../shared/irregularRoutes';
@@ -486,11 +486,6 @@ export function sharedStretchStopPass(
 
 export interface StretchPiece { from: number; to: number; headway: number }
 
-/** A headway's public tier as an index, fastest first; past the last public tier is one more. */
-const publicTierIndex = (h: number): number => {
-  const i = PUBLIC_TIER_MAXES.findIndex(m => h <= m);
-  return i < 0 ? PUBLIC_TIER_MAXES.length : i;
-};
 
 /** The same-direction patterns whose shared stretches pool at a stop (empty off every shared stretch). */
 function patternsAt(features: readonly StretchProps[], stopId: string): Set<StretchProps> {

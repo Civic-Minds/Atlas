@@ -1,0 +1,27 @@
+{
+  "about": "CIV-3616: lines outside shared/combinedService.ts that add up departures, trips or hourly counts by hand (a summing reduce or +=), per file. Moving a site onto a named combinedService function lowers its count; a new site fails.",
+  "counts": {
+    "pipeline/backfill-history-v2.ts": 1,
+    "pipeline/convergingOrigins.ts": 1,
+    "pipeline/feedCompare.ts": 1,
+    "pipeline/preprocess/merge-identical-shapes.ts": 1,
+    "pipeline/process-core.ts": 5,
+    "pipeline/shape-selection.ts": 3,
+    "pipeline/timetable.ts": 1,
+    "pipeline/transit-calendar.ts": 3,
+    "pipeline/transit-phase2.ts": 1,
+    "pipeline/transit-utils.ts": 1,
+    "pipeline/tripSets.ts": 1,
+    "pipeline/vehiclePatterns.ts": 2,
+    "scripts/live/live-segment-delay.ts": 1,
+    "scripts/live/rt-direction-check.ts": 1,
+    "scripts/mcp/atlasData.ts": 2,
+    "shared/liveDashboard.ts": 1,
+    "shared/mainStretch.ts": 2,
+    "shared/routeRuns.ts": 1,
+    "shared/timetable.ts": 3,
+    "src/apps/BustangConnections.tsx": 1,
+    "src/utils/routeCardTrunk.ts": 1,
+    "src/utils/rowTrips.ts": 2
+  }
+}

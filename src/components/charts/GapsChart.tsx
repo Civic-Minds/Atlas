@@ -1,5 +1,5 @@
 import { SPARKLINE_HOUR_LABELS } from '../../../shared/config';
-import { BUNCHED_GAP_SEC, GAPPED_FACTOR } from '../../../shared/bunching';
+import { isBunchedGap, isLongGap } from '../../../shared/bunching';
 import { liveChartHours } from '../../utils/sparklinePeriods';
 import type { StopGaps } from '../../hooks/useLiveGaps';
 import LegendItem from '../ui/LegendItem';
@@ -19,8 +19,8 @@ const MIN_HOUR_GAPS = 10;
 
 /** The strip's three bunching steps, per gap: bunched (under 2 min), near the timetable, or over twice the scheduled gap. */
 export function gapStep(gapSec: number, scheduledSec: number): 0 | 1 | 2 {
-  if (gapSec < BUNCHED_GAP_SEC) return 2;
-  if (scheduledSec > 0 && gapSec > GAPPED_FACTOR * scheduledSec) return 1;
+  if (isBunchedGap(gapSec)) return 2;
+  if (scheduledSec > 0 && isLongGap(gapSec, scheduledSec)) return 1;
   return 0;
 }
 const STEP_COLOR = ['var(--strip-bunching-0)', 'var(--strip-bunching-1)', 'var(--strip-bunching-2)'] as const;
