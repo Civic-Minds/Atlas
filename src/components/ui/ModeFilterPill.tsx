@@ -1,4 +1,5 @@
 import Pill from './Pill';
+import { PILL_COUNT } from '../../styles';
 
 /**
  * A mode filter pill with its route count ("Subway/Metro 4"): one look for the agency card and
@@ -14,7 +15,8 @@ export default function ModeFilterPill({ label, count, selected, onClick, title 
   return (
     <Pill onClick={onClick} selected={selected} title={title} className="px-2">
       {label}
-      <span className={selected ? 'opacity-80' : 'text-[var(--text-dim)]'}> {count}</span>
+      {/* The count in the top bar's tab style ("Live 9"): never bold (CIV-3320). */}
+      <span className={selected ? 'font-normal opacity-80' : PILL_COUNT}> {count}</span>
     </Pill>
   );
 }
