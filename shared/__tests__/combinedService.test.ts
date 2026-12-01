@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { departureMerge, collapseBunched, combinedPerMinute, combinedWait, pooledReading, averageRiderWait, type WindowReaders } from '../combinedService';
+import { departureMerge, collapseBunched, combinedPerMinute, combinedWait, pooledReading, averageRiderWait, gapFitsMean, gapFitsValue, pooledListIsEven, type WindowReaders } from '../combinedService';
 
 const every = (from: number, to: number, step: number) => { const out: number[] = []; for (let t = from; t <= to; t += step) out.push(t); return out; };
 
@@ -46,6 +46,24 @@ describe('pooledReading', () => {
   });
   it('two every-30 patterns a minute apart are one bus every 30', () => {
     expect(pooledReading(plain, [...every(540, 900, 30), ...every(541, 900, 30)], 540, 900).value).toBe(30);
+  });
+});
+
+describe('evenness test compares unrounded numbers (#1608, CIV-3057)', () => {
+  it('the mean clause no longer rounds the mean up before adding the grace', () => {
+    // Mean 4.5: the old Math.round(4.5) + 5 = 10 let a 10-minute gap through; unrounded, 4.5 + 5 = 9.5 does not.
+    expect(gapFitsMean(10, 4.5)).toBe(false);
+    expect(gapFitsMean(9.5, 4.5)).toBe(true);
+  });
+  it('the value clause takes its ratio from the unrounded value', () => {
+    // Shown as 20 but really 19.6: 1.6 × 19.6 = 31.36, so a 32-minute gap is out; 1.6 × 20 would let it in.
+    expect(gapFitsValue(32, 20, 19.6)).toBe(false);
+    expect(gapFitsValue(31, 20, 19.6)).toBe(true);
+  });
+  it('without an unrounded value, the shown value is used', () => {
+    expect(gapFitsValue(32, 20)).toBe(true);
+    expect(pooledListIsEven(32, 20, 20)).toBe(true);
+    expect(pooledListIsEven(32, 20, 20, 19.6)).toBe(false);
   });
 });
 

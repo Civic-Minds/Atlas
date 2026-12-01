@@ -20,6 +20,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### How a route's frequency is decided
 
+- **The evenness test compares unrounded numbers**
+  - What: before a stop or stretch gets an "every N min" number from combined trips, the check that its buses come evenly (no gap over 1.75 × the mean gap or 5 min over it, and none over 1.6 × the value) uses the unrounded mean and the unrounded value. Only the number shown is rounded.
+  - Why: rounding first let uneven stops pass (LA Metro 108 westbound midday read "every 10 min, with one 21 min gap" instead of "every 20 min").
+  - Source: [decision log](#decision-log) (2026-11-30, CIV-3057, #1608)
 - **Two trips a minute apart are one chance to board, except on a steady stream**
   - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
   - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.
@@ -481,6 +485,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-30 — The evenness test compares unrounded numbers (CIV-3057, #1608)
+Ryan, 2026-11-30 (via the Questions chat), on the review page "Should Atlas stop rounding before it checks whether a stop's buses come evenly?": "1" (1: Fix it: check evenness without rounding first; 2: Leave it as it is).
+- The rule: the pooled evenness test (shared/combinedService.ts gapFitsMean, gapFitsValue) adds the 5-minute grace to the unrounded mean, and takes the 1.6 × value ratio from the unrounded value. The value shown stays whole minutes.
+- Counts as shown (today's main, 7 agencies in Canada and the US: DRT, TTC, Hamilton, GO, SEPTA, LA Metro, King County Metro): 2,635 stop readings change, at 1,136 stops on 133 routes: 1,765 slower, 572 faster, 203 gain a value, 95 lose one. 2,226 change colour (1,498 slower, 728 faster). Route-level figures don't change; 10 route card numbers change, on 4 routes. LA Metro 108 midday westbound, Eastern / Harbor to Mesmer / Major: "every 10 min, with one 21 min gap" (green) → "every 20 min" (orange). Durham 900 evening stop card: "every 24 min" → "every 15–24 min".
 ### 2026-11-30 — A route card's hour chart shows the card's own number for a direction with branches (CIV-3515)
 Ryan, 2026-11-30 (via the Questions chat), on the review page "Should a route's full-day hour chart show the same number as its route card?": "I think 1 tho ? idk" (1: the chart shows the same number as the card). He was unsure; asked again if it reads wrong in use.
 - The rule: for a direction with two or more branches, the chart's bars and hover number read the card's Shared stretch value for each hour's period, including its edge wording ("every 30 min until 12:11 AM" reads 30 up to 12:11 AM, no bar after). The thin-hour and no-service-hour rules stay. The chart keeps adding the branches' waits only where the card shows no shared number. One function feeds both (directionSharedStretchHeadway), with a guard test.

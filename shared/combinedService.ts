@@ -82,15 +82,15 @@ export const POOLED_MAX_GAP_TYPICAL_RATIO = 1.6;
 
 /** The pooled evenness test's first clause (CIV-2976 F2): the longest gap is within POOLED_MAX_GAP_RATIO times the mean, or the grace over it. */
 export const gapFitsMean = (longest: number, mean: number): boolean =>
-  !(longest > Math.max(POOLED_MAX_GAP_RATIO * mean, Math.round(mean) + POOLED_MAX_GAP_GRACE_MINUTES));
+  !(longest > Math.max(POOLED_MAX_GAP_RATIO * mean, mean + POOLED_MAX_GAP_GRACE_MINUTES));
 
 /** #813, the second clause: the longest gap is within POOLED_MAX_GAP_TYPICAL_RATIO times the value, or the grace over it. */
-export const gapFitsValue = (longest: number, value: number): boolean =>
-  !(longest > Math.max(POOLED_MAX_GAP_TYPICAL_RATIO * value, value + POOLED_MAX_GAP_GRACE_MINUTES));
+export const gapFitsValue = (longest: number, value: number, exact: number = value): boolean =>
+  !(longest > Math.max(POOLED_MAX_GAP_TYPICAL_RATIO * exact, value + POOLED_MAX_GAP_GRACE_MINUTES));
 
 /** The pooled evenness test: both clauses. The one copy of it (CIV-2976 F2). */
-export const pooledListIsEven = (longest: number, mean: number, value: number): boolean =>
-  gapFitsMean(longest, mean) && gapFitsValue(longest, value);
+export const pooledListIsEven = (longest: number, mean: number, value: number, exact: number = value): boolean =>
+  gapFitsMean(longest, mean) && gapFitsValue(longest, value, exact);
 
 /**
  * How a caller reads a window of departures: `inWindow` gives the window's departures in order (the end counted),
@@ -133,7 +133,9 @@ export function pooledReading(read: WindowReaders, times: readonly number[], sta
   const value = ownValue != null ? Math.min(floored, ownValue) : floored;
   // Even enough: no gap over POOLED_MAX_GAP_RATIO times the mean (two 30s three minutes apart are not a 15) and,
   // #813, none over POOLED_MAX_GAP_TYPICAL_RATIO times the value itself.
-  if (!pooledListIsEven(longest, mean, value)) return { value: null, worstWait: longest, typical: value };
+  const exactFloored = Math.max(typical, mean);
+  const exactValue = ownValue != null ? Math.min(exactFloored, ownValue) : exactFloored;
+  if (!pooledListIsEven(longest, mean, value, exactValue)) return { value: null, worstWait: longest, typical: value };
   return { value, worstWait: null };
 }
 
