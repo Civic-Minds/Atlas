@@ -5,11 +5,10 @@ import { useSegmentDelayStatus } from '../../../hooks/useSegmentDelay';
 import { liveCloudFetch } from '../../../lib/liveCloudFetch';
 import { periodKeyForHour } from '../../../../shared/config';
 import { LIVE_AGENCY_TIMEZONES } from '../../../../shared/livePollingConfig';
-import { localHour } from '../../../../shared/liveAgencyConfig';
 import { clockTime } from '../../../../shared/timeText';
 import { type SegmentBand, type SegmentDelayData } from '../../../utils/segmentDelayView';
 import { headwayEvery, headwayEveryRange } from '../../../../shared/headwayText';
-import type { LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
+import { agencyNow, type LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
 import { branchOnlyStops, vehiclesByPattern } from '../../../../shared/livePatterns';
 import { gapText } from '../../../../shared/liveFormat';
 import { useRouteAnalysis } from '../../../hooks/useRouteAnalysisPatterns';
@@ -38,9 +37,9 @@ export function schedText(st: { scheduledMedianGapSec: number; scheduledP10Sec?:
 
 const AMBER = 'var(--status-caution-text)';
 
-/** The agency's hour (LIVE_AGENCY_TIMEZONES); the browser's clock when the agency has no zone listed. */
+/** The agency's hour (agencyNow, LIVE_AGENCY_TIMEZONES); the browser's clock when the agency has no zone listed. */
 export function agencyHour(slug: string, d = new Date()): number {
-  return localHour(d.getTime(), LIVE_AGENCY_TIMEZONES[slug]);
+  return agencyNow(slug, d).hour;
 }
 
 /** "Right now" names a time only once the vehicles' newest report is older than this: "Right now · last updated 2:04 PM" (CIV-1034). */
