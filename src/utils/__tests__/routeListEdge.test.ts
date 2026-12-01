@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { periodEdgeText, routeListDisplay } from '../effectiveHeadway';
+import { routeListDisplay } from '../effectiveHeadway';
 import { routeCardRange } from '../routeListRange';
 
 // #1292: NYC B AM peak toward Bedford Park: the filter value is 72 (the Bronx end starts at 7:12), the card reads
@@ -11,14 +11,9 @@ const dir = (directionId: number, value: number | null, edge?: object) => ({
 }) as any;
 
 describe('route lists read the edge that sets the value (#1292)', () => {
-  it('NYC B: "every 72" becomes the card\'s "every 9 min from 7:12 AM", its dot coloured for 72 as the card\'s is (CIV-1447)', () => {
+  it('NYC B: "every 72" beside a grey map reads Irregular, not the card\'s "every 9 min from 7:12 AM" (CIV-2954, Ryan 2026-11-30, "1", the wider rule)', () => {
     const d = routeListDisplay([dir(0, 72, { from: 432, every: 9, stretch: 0 }), dir(1, 10)], 'amPeak');
-    expect(d.headway).toBe(9);
-    expect(d.colorHeadway).toBe(72);
-    // #1510: the time was read on the Bronx end (stretch 0, a tail), so the list says it is for part of the route.
-    expect(d.edgeText).toBe(periodEdgeText({ from: 432, every: 9, partOfRoute: true }));
-    expect(d.edgeText).toBe('every 9 min from 7:12 AM on part of the route');
-    expect(d.edge).toEqual({ from: 432, every: 9, partOfRoute: true });
+    expect(d).toEqual({ headway: null, limited: false, noRegular: true });
   });
   it('legitimate: no edge on the direction that sets the value, no edge text', () => {
     expect(routeListDisplay([dir(0, 72), dir(1, 10, { from: 400, every: 8 })], 'amPeak').edgeText).toBeUndefined();
@@ -26,7 +21,8 @@ describe('route lists read the edge that sets the value (#1292)', () => {
   it('two directions setting the value with different edges: the list reads what the card reads (CIV-1300: the card\'s own words)', () => {
     const ds = [dir(0, 72, { from: 432, every: 9 }), dir(1, 72, { until: 500, every: 10 })];
     expect(routeCardRange(ds, 'amPeak')?.words).toBe('every 9 min from 7:12 AM');
-    expect(routeListDisplay(ds, 'amPeak').edgeText).toBe('every 9 min from 7:12 AM');
+    // CIV-2954 (the wider rule): beside a grey map (72) the list reads Irregular; the card keeps its words.
+    expect(routeListDisplay(ds, 'amPeak')).toEqual({ headway: null, limited: false, noRegular: true });
   });
 });
 
