@@ -251,7 +251,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // CIV-3508: name is the route as the map labels it ("Viva Blue", not the feed's "VIVA BLUE"); route stays the code other tools take.
       agency: a.name, route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, periodsRead: 'The whole route, not one stop: its slower direction\'s main stretch plus its steady branches. stop_frequency gives one stop\'s departures, so the two can differ (#2025).',
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
-      periods: PERIOD_KEYS.map(p => found.figures[p]),
+      periods: PERIOD_KEYS.map(p => data.periodForAnswer(found.figures[p])),
       runsAllNight: allNight,
       service: allNight ? data.allNightService(found, data.isNightRoute(found) ? [] : await data.daysRunningEveryHour(a, found)) : await (async () => { const f = await trips.routeFirstDeparture(a.slug, found.routeIds, dayType); return data.withTimetableFirst(found.span, f.first, f.mayBeNightTail); })(),
       branches: await data.branchesOf(a, dayType, r),

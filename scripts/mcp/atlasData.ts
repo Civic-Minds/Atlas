@@ -16,7 +16,7 @@ import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type Per
 import { DAY_TYPES, dayPlural, type DayType } from '../../shared/rules/days';
 import { PUBLIC_TIER_MAXES, headwayGradeOn } from '../../shared/rules/frequency';
 import { routeGroupKey } from '../../shared/routeGroupKey';
-import { normalizeRouteFilterFeatures, readingPassesHeadwayFilter, type RouteFilterReading } from '../../shared/routeHeadwayFilter';
+import { normalizeRouteFilterFeatures, readingKeptAt, readingPassesHeadwayFilter, type RouteFilterReading } from '../../shared/routeHeadwayFilter';
 import { frequencyChange } from '../../shared/frequencyChange';
 import { clockTime, hourRange } from '../../shared/timeText';
 import { compareRouteNumber } from '../../shared/sortCompare';
@@ -404,6 +404,16 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
     ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (every ${waitMinutes} min) is more frequent than anything this route's list shows (${shown}). Give both figures and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.` } : {}),
     filter: reading.filter,
   };
+}
+
+/**
+ * CIV-3695 (#2069): a period figure as route_frequency gives it: the filter's wait and the frequency tier the map's filter
+ * keeps the route at (readingKeptAt), in place of the edge-wait bitmask a model can't read. The summary keeps the reading
+ * whole, for figurePasses.
+ */
+export function periodForAnswer(f: PeriodFigure): Omit<PeriodFigure, 'filter'> & { filter?: { wait: number | null; keptAt: number | null } } {
+  const { filter, ...rest } = f;
+  return { ...rest, ...(filter ? { filter: { wait: filter.wait, keptAt: readingKeptAt(filter) } } : {}) };
 }
 
 /** A wait longer than every figure shown, where the shown text says service starts or stops in the period: the wait to the period's edge counted (settled rule 3). */
