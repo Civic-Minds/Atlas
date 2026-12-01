@@ -297,12 +297,12 @@ describe('agency page cells read the route card', () => {
 
 describe('routeRuns (CIV-1605, hours bar prototype)', () => {
   it('lists every hour with a departure in any direction, in order', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     expect(routeRuns([{ departuresByHour: { '8': 2, '7': 1 } }, { departuresByHour: { '6': 1, '9': 0 } }], undefined)).toEqual({ hours: [6, 7, 8] });
   });
 
   it('takes exact first and last times only from an edge in the first or last hour (Whitehorse 101)', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const span = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
     const hours = Object.fromEntries(span.map(h => [String(h), 1]));
     expect(routeRuns([{ departuresByHour: hours }], { am: { from: 436, every: 30 }, evening: { until: 1276, every: 60 } }))
@@ -312,13 +312,13 @@ describe('routeRuns (CIV-1605, hours bar prototype)', () => {
   });
 
   it('never moves an edge to an end it does not belong to (Whitehorse 201: until 9:01 PM, last departure hour 8 PM)', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const hours = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
     expect(routeRuns([{ departuresByHour: Object.fromEntries(hours.map(h => [String(h), 1])) }], { evening: { until: 1261, every: 60 } })).toEqual({ hours });
   });
 
   it('is null without per-hour departures', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     expect(routeRuns([{}], undefined)).toBeNull();
   });
 });
@@ -327,7 +327,7 @@ describe('routeRuns first time where trips start, last time unchanged (CIV-2229,
   const span = (first: number, last: number) => ({ first, last });
   const day = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [String(i + 5), 10]));
   it('reads STM 1\'s first boarding at Angrignon (5:30), not the reference stop (5:47), and keeps the last', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const rows = [
       { departuresByHour: day, departureSpan: span(347, 1505), tripStartFirst: 330 },
       { departuresByHour: day, departureSpan: span(352, 1517), tripStartFirst: 335 },
@@ -339,7 +339,7 @@ describe('routeRuns first time where trips start, last time unchanged (CIV-2229,
   });
 
   it('keeps an all-night route\'s last time exactly as today (CTA 9: a trip before 5 AM leaves the first out)', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const rows = [{ departuresByHour: { ...day, '25': 4 }, departureSpan: { last: 1510 }, tripStartFirst: null }];
     const runs = routeRuns(rows, undefined)!;
     expect(runs.first).toBeUndefined();
@@ -347,13 +347,13 @@ describe('routeRuns first time where trips start, last time unchanged (CIV-2229,
   });
 
   it('fills the hours on the way to the reference stop rather than drawing a break', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const rows = [{ departuresByHour: { '7': 3, '8': 3 }, departureSpan: span(425, 530), tripStartFirst: 350 }];
     expect(routeRuns(rows, undefined)).toEqual({ hours: [5, 6, 7, 8], first: 350, last: 530 });
   });
 
   it('counts a direction read only through a stretch (AC Transit 604: its 7:17 AM school trip)', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const rows = [
       { departuresByHour: {}, tripStartFirst: 437, stretchMeta: { main: { departuresByHour: { '7': 1 }, span: span(459, 459) }, tails: [] } },
       { departuresByHour: { '15': 1 }, departureSpan: span(930, 930), tripStartFirst: 930, stretchMeta: { main: { departuresByHour: { '15': 1, '16': 1 }, span: span(955, 994) }, tails: [] } },
@@ -362,7 +362,7 @@ describe('routeRuns first time where trips start, last time unchanged (CIV-2229,
   });
 
   it('reads the reference stop when a release has no trip starts', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     expect(routeRuns([{ departuresByHour: { '5': 2, '6': 2 }, departureSpan: span(347, 400) }], undefined)).toEqual({ hours: [5, 6], first: 347, last: 400 });
     // #1791: the last time is the last boarding where trips start; none where a row's day runs on into the night.
     expect(routeRuns([{ departuresByHour: { '21': 2, '22': 2, '23': 1 }, departureSpan: span(1265, 1395), tripStartLast: 1350 }], undefined)).toEqual({ hours: [21, 22], first: 1265, last: 1350 });
@@ -378,7 +378,7 @@ describe('routeRuns first time where trips start, last time unchanged (CIV-2229,
 
 describe('routeRuns from the stretches (CIV-1611)', () => {
   it("reads the exact first and last departure from every stretch's span, and the hours from their counts", async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     const rows = [
       { stretchMeta: { main: { departuresByHour: { '7': 2, '21': 1 }, span: { first: 436, last: 1276, gaps: [[470, 1276]] as Array<[number, number]> } }, tails: [{ departuresByHour: { '6': 1 }, span: { first: 410, last: 415 } }] } },
       { stretchMeta: { main: { departuresByHour: { '8': 1, '22': 1 }, span: { first: 480, last: 1330, gaps: [[480, 1330]] as Array<[number, number]> } }, tails: [] } },
@@ -390,7 +390,7 @@ describe('routeRuns from the stretches (CIV-1611)', () => {
   });
 
   it('falls back to the rows when any stretch lacks a span (a release built before CIV-1611)', async () => {
-    const { routeRuns } = await import('./build-agency-page-summaries');
+    const { routeRuns } = await import('../../shared/routeRuns');
     expect(routeRuns([{ departuresByHour: { '7': 1 }, stretchMeta: { main: { departuresByHour: { '7': 1 } }, tails: [] } }], undefined)).toEqual({ hours: [7] });
   });
 });

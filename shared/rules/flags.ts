@@ -144,11 +144,6 @@ export const DATA_SOURCE_LINK_ENABLED = false;
 // Plain import.meta.env, as getAtlasMode reads it, so Vite and Vitest both resolve it; the guard covers tsx scripts.
 export const CONNECTIONS_BAR_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
 
-// The hours-of-service bar on agency pages (CIV-1605, CIV-1611): a bar per route for the weekday hours it runs, carrying
-// its exact first and last times so the table's cells drop "from"/"until". Local only for now (Ryan, 2026-11-15: "1 but
-// local for now"): on the Vite dev server, as the connections bar is, never on beta or public builds.
-export const AGENCY_HOURS_BAR_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
-
 // Atlas Studio, the agency tools section (CIV-1693; DECISIONS.md 2026-11-15, Ryan: "Yes local only"): its pages and the
 // header's Studio link. Local only until the demo is ready: on the Vite dev server, never on beta or public builds.
 export const STUDIO_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
@@ -202,7 +197,6 @@ export const FEATURES = {
   researchersLink: RESEARCHERS_LINK_ENABLED,
   dataSourceLink: DATA_SOURCE_LINK_ENABLED,
   connectionsBar: CONNECTIONS_BAR_ENABLED,
-  agencyHoursBar: AGENCY_HOURS_BAR_ENABLED,
   studio: STUDIO_ENABLED,
   /** CIV-3254: the AI assistant feature page and its About card, one switch. */
   aiAssistant: AI_ASSISTANT_ENABLED,

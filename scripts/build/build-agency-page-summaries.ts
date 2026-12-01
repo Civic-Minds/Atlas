@@ -34,8 +34,6 @@ import { routeGroupKey } from '../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
 import { routeReading } from '../../src/utils/routeReading';
 import type { ShapeProperties } from '../../src/hooks/useAgencyData';
-import { routeRuns } from '../../shared/routeRuns';
-export { routeRuns };
 import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../../shared/agencyPages';
 import { agencyShortLabel, trimRedundantCity } from '../../shared/agencyPages';
 import { computeConnections, extractStops, type AgencyStops } from '../agency-connections';
@@ -197,8 +195,6 @@ export function summarize(
     if (Object.keys(shared).length) r.shared = shared;
     if (Object.keys(edge).length) r.edge = edge;
     if (Object.keys(text).length) r.text = text;
-    const runs = routeRuns(ps, r.edge);
-    if (runs) r.runs = runs;
   }
   if (boundaries || regionBoundaries) {
     // A route's stops: the stop points that list it, over every direction and branch it runs on weekdays.

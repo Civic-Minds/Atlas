@@ -31,13 +31,11 @@ import { areaPagePath } from '../../shared/areas';
 import { andOthers } from '../../shared/overflowText';
 import { agencyArticle } from '../../shared/agencyArticle';
 import { periodEdgeText, routeListHeadwayText } from '../utils/effectiveHeadway';
-import { ATLAS_MODE, FEATURES, PERIOD_LABELS } from '../../shared/config';
-import HoursBar from '../components/charts/HoursBar';
+import { ATLAS_MODE, PERIOD_LABELS } from '../../shared/config';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { AgencyModeTable } from './AgencyGroupSection';
 import { parentAgencyPagePath } from '../../shared/pagePaths';
 import type { ParentAgencyPageData } from '../../shared/parentAgencies';
-import { copyPeriodEdge, type PeriodEdge } from '../../shared/periodEdge';
 import ArrowLink from '../components/ui/ArrowLink';
 import { SubsectionTitle, PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import EmptyPage from '../components/ui/EmptyPage';
@@ -47,7 +45,7 @@ import { applySeoToDocument, seoOrigin } from '../lib/seoDom';
 import { readEmbeddedJson } from '../lib/embeddedData';
 import { LINK, UNDERLINED_LINK } from './pageStyles';
 import { FrequencyBar, RouteNameCell } from './pageParts';
-import { AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, WEEKDAY_HOURS_LABEL, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../content/noticeCopy';
+import { AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../content/noticeCopy';
 import { periodShapeParts } from '../utils/headwayText';
 
 /** Read this page's numbers from the JSON the prerender embedded next to the app root. */
@@ -111,29 +109,9 @@ function Intro({ data }: { data: AgencyPageData }) {
 }
 
 /**
- * CIV-1605 (Ryan, pick 1): with the hours bar, a "from" equal to the bar's first time or an "until" equal to its last
- * leaves the cell, since the bar's end says it; a time that differs (one direction's later start) keeps its words.
- */
-function edgeWithoutBarEnds(edge: PeriodEdge, runs: AgencyPageRoute['runs']): PeriodEdge {
-  if (!runs) return edge;
-  const { from, until, ...rest } = copyPeriodEdge(edge);
-  return {
-    ...rest,
-    ...(from != null && from !== runs.first ? { from } : {}),
-    ...(until != null && until !== runs.last ? { until } : {}),
-  };
-}
-
-/**
  * A period cell: the card's cadence (a range where alternating branches combine on a shared
  * stretch), "Limited" when the route runs but has no trustworthy cadence, "Irregular" where the
  * map list says so (#1249, CIV-1238), else a dash.
- */
-/**
- * CIV-1787 (Ryan: "omg u have to scroll here that is not acceptable", "we changed it bc the bar was too slim"): with the
- * hours bar, the routes table never scrolls sideways. From lg up the frequency columns take their content's width, the
- * route names wrap in a column at least 10rem wide, and the hours bar takes the rest (at least 10rem, HoursBar); below lg the hours
- * column is hidden (DataTable `grow`).
  */
 /**
  * CIV-1772 (Ryan, option 1): the frequency stays on one line and a gap, start or end note is a small grey second line,
@@ -144,15 +122,14 @@ function PeriodCell({ text }: { text: string }) {
   return <>{main}{note && <span className="block whitespace-nowrap text-xs text-[var(--text-muted)]">{note}</span>}</>;
 }
 
-function cell(col: 'am' | 'midday' | 'pm' | 'evening' | 'overnight', r: AgencyPageRoute, hoursBar = false): string {
+function cell(col: 'am' | 'midday' | 'pm' | 'evening' | 'overnight', r: AgencyPageRoute): string {
   const v = r[col];
   // CIV-1300 (#1311): the route card's own reading, as the map's lists show it.
   const shown = r.text?.[col];
   if (shown) return shown;
   const edge = r.edge?.[col];
   if (v != null && edge) {
-    const kept = hoursBar ? edgeWithoutBarEnds(edge, r.runs) : edge;
-    return kept.from != null || kept.until != null ? periodEdgeText(kept) : routeListHeadwayText(edge.every);
+    return edge.from != null || edge.until != null ? periodEdgeText(edge) : routeListHeadwayText(edge.every);
   }
   if (v != null) return routeListHeadwayText(v, r.shared?.[col], true);
   if (Array.isArray(r.noRegular) && r.noRegular.includes(col)) return IRREGULAR_PERIOD_SHORT_LABEL;
@@ -198,9 +175,6 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
   }
 
   const stats = agencyStats(agency);
-  // CIV-1605 (beta): one hour axis for every route's hours bar, from the agency's earliest to latest hour of service.
-  const runHours = FEATURES.agencyHoursBar ? agency.routes.flatMap(r => r.runs?.hours ?? []) : [];
-  const hoursAxis = runHours.length ? { first: Math.min(...runHours), last: Math.max(...runHours) } : null;
   const nearby = data!.nearby;
 
   return (
@@ -235,20 +209,12 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
                     rows={group.routes}
                     rowKey={r => `${r.name}-${r.longName ?? ''}`}
                     columns={[
-                      { key: 'route', header: ROUTE_COLUMN, rowHeader: true, className: 'font-normal align-top', cell: r => {
-                        const name = <RouteNameCell shortName={r.name} feedShortName={r.shortName} longName={r.longName} mode={r.mode} agencyName={agency.name} />;
-                        // CIV-1787 (Ryan: "different spacing between rows"): with the hours bar, every row is two lines tall, room
-                        // for a two-line name or a value with its note, so the bars sit evenly apart.
-                        return hoursAxis ? <div className="min-h-[2lh] lg:min-w-[10rem]">{name}</div> : name;
-                      } },
-                      // CIV-1605 (local only): the weekday hours bar, under Ryan's "Weekday hours". Every cell is top-aligned (CIV-1787), so
-                      // the main values share one line and a grey note hangs below.
-                      ...(hoursAxis ? [{ key: 'hours', header: WEEKDAY_HOURS_LABEL, align: 'left' as const, grow: true, className: 'align-top', cell: (r: AgencyPageRoute) => r.runs ? <HoursBar runs={r.runs} axis={hoursAxis} /> : MISSING_VALUE }] : []),
-                      { key: 'am', header: PERIOD_LABELS.amPeak, className: hoursAxis ? 'align-top whitespace-nowrap' : 'align-top', cell: r => <PeriodCell text={cell('am', r, !!hoursAxis)} /> },
-                      { key: 'midday', header: PERIOD_LABELS.midday, className: hoursAxis ? 'align-top whitespace-nowrap' : 'align-top', cell: r => <PeriodCell text={cell('midday', r, !!hoursAxis)} /> },
-                      { key: 'pm', header: PERIOD_LABELS.pmPeak, className: hoursAxis ? 'align-top whitespace-nowrap' : 'align-top', cell: r => <PeriodCell text={cell('pm', r, !!hoursAxis)} /> },
-                      { key: 'evening', header: PERIOD_LABELS.evening, className: hoursAxis ? 'align-top whitespace-nowrap' : 'align-top', cell: r => <PeriodCell text={cell('evening', r, !!hoursAxis)} /> },
-                      { key: 'overnight', header: PERIOD_LABELS.overnight, className: hoursAxis ? 'align-top whitespace-nowrap' : 'align-top', cell: r => <PeriodCell text={cell('overnight', r, !!hoursAxis)} /> },
+                      { key: 'route', header: ROUTE_COLUMN, rowHeader: true, className: 'font-normal align-top', cell: r => <RouteNameCell shortName={r.name} feedShortName={r.shortName} longName={r.longName} mode={r.mode} agencyName={agency.name} /> },
+                      { key: 'am', header: PERIOD_LABELS.amPeak, className: 'align-top', cell: r => <PeriodCell text={cell('am', r)} /> },
+                      { key: 'midday', header: PERIOD_LABELS.midday, className: 'align-top', cell: r => <PeriodCell text={cell('midday', r)} /> },
+                      { key: 'pm', header: PERIOD_LABELS.pmPeak, className: 'align-top', cell: r => <PeriodCell text={cell('pm', r)} /> },
+                      { key: 'evening', header: PERIOD_LABELS.evening, className: 'align-top', cell: r => <PeriodCell text={cell('evening', r)} /> },
+                      { key: 'overnight', header: PERIOD_LABELS.overnight, className: 'align-top', cell: r => <PeriodCell text={cell('overnight', r)} /> },
                     ]}
                   />
                 </ScrollX>
