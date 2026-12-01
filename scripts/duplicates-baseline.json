@@ -8,9 +8,5 @@
     "shared/agencyIndex.ts#resolveAgencyIndexSeo = shared/agencyPages.ts#resolveAgencySeo = shared/areaPages.ts#resolveAreaSeo = shared/regionPages.ts#resolveRegionSeo": 4,
     "src/apps/live/components/BranchStrip.tsx#fits = src/apps/live/components/routeStripModel.ts#fits": 2
   },
-  "gapRule": {
-    "shared/bunching.ts": 2,
-    "shared/liveCore.ts": 2,
-    "src/components/charts/GapsChart.tsx": 2
-  }
+  "gapRule": {}
 }

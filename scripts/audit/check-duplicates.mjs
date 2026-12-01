@@ -107,7 +107,7 @@ const functionFiles = FUNCTION_DIRS.flatMap(d => { try { return files(d); } catc
 const bodies = new Map(); // normalized body -> [{ file, name }]
 const gapRule = {};
 const GAP_RULE = /[<>]=?\s*(?:BUNCHED_GAP_SEC|\w*bunchedWithinMin\w*\s*\*\s*60)\b|>\s*(?:GAPPED_FACTOR|\w*\.gappedFactor)\s*\*/;
-const GAP_RULE_HOME = 'shared/liveNow.ts'; // gapKind, the one comparison the copies should read
+const GAP_RULE_HOME = 'shared/rules/live.ts'; // isBunchedGap / isLongGap, the one comparison every reader uses (CIV-3617)
 for (const file of functionFiles) {
   const text = sourceText(file);
   for (const m of text.matchAll(/(?:function\s+(\w+)\s*(?:<[^>]*>)?\s*\([^)]*\)[^{=;]*\{|(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*\{)/g)) {
@@ -165,7 +165,7 @@ if (functionProblems.length) {
   for (const [k, n] of functionProblems) console.error(`  ${n} copies: ${k}`);
 }
 if (gapRuleProblems.length) {
-  console.error(`Live gap rule written out (${gapRuleProblems.length}): use gapKind (${GAP_RULE_HOME}) instead of comparing with the cut-offs.`);
+  console.error(`Live gap rule written out (${gapRuleProblems.length}): use isBunchedGap / isLongGap (${GAP_RULE_HOME}) instead of comparing with the cut-offs.`);
   for (const [k, n] of gapRuleProblems) console.error(`  ${k}: ${n}${listedGapRule[k] != null ? ` (was ${listedGapRule[k]})` : ''}`);
 }
 const problems = Object.entries(found).filter(([k, n]) => listed[k] == null || n > listed[k]);
