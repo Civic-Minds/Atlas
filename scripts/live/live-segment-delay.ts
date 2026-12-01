@@ -40,7 +40,7 @@ import { fillMissingDirections } from './live-trip-directions.js';
 import { assertDistinctFeeds, canonicalShapeIds, describeFeeds, droppedDaysWarning, feedForDate, feedsOverlapping, prefixedId, readFeedCoverage, uncoveredDates } from './live-gtfs-feeds.js';
 import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../shared/rules/days.js';
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods.js';
-import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M } from '../../shared/rules/live.js';
+import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M, SHARED_SECTION_SHARE } from '../../shared/rules/live.js';
 
 const args: Record<string, string> = {};
 process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith('--')) args[a.slice(2)] = all[i + 1]; });
@@ -678,7 +678,7 @@ function sharedSectionStats(terminal: Set<string>) {
   for (const dir of new Set(headways.map(h => h.directionId))) {
     const counts = headways.filter(h => h.directionId === dir).map(h => ({ id: h.stopId, n: (passagesAt.get(`${h.stopId}|${dir}`) ?? []).length }));
     const max = Math.max(...counts.map(c => c.n));
-    const stops = counts.filter(c => c.n >= 0.75 * max && !terminal.has(c.id)).map(c => c.id);
+    const stops = counts.filter(c => c.n >= SHARED_SECTION_SHARE * max && !terminal.has(c.id)).map(c => c.id);
     const pooled = new Map<string, Win[]>();
     for (const id of stops) {
       for (const [b, wins] of headwayByStop.get(`${id}|${dir}`) ?? []) pooled.set(b, [...(pooled.get(b) ?? []), ...wins]);

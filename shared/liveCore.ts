@@ -7,7 +7,7 @@
 import { MIN_DAYS, MIN_SEGMENT_TRIPS, stopNameParts, type HeadwayBandStat, type HeadwayStop, type SegmentBand, type SegmentDelayData, type SegmentDelaySegment } from './liveSegmentData.js';
 import { lonLatPoint, metresBetween, projectOntoSegment } from './geoDistance.js';
 import { liveCloudServesVehicles } from './liveCloud.js';
-import { isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
+import { isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, SHARED_SECTION_SHARE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
 
 /** A stop needs this many gaps (over MIN_DAYS days) to appear in the strip. */
 export const MIN_STRIP_GAPS = LIVE_MIN_SAMPLE;
@@ -93,7 +93,7 @@ export function lineModel(data: SegmentDelayData, directionId: number): LineMode
     if (sharedIds) return sharedIds.has(ids[i]);
     const before = i > 0 ? tripsOf(path[i - 1]) : 0;
     const after = i < path.length ? tripsOf(path[i]) : 0;
-    return Math.max(before, after) >= 0.75 * maxTrips;
+    return Math.max(before, after) >= SHARED_SECTION_SHARE * maxTrips;
   };
   const counts = new Map<string, number>();
   ids.forEach((_, i) => { if (sharedAt(i)) counts.set(stopNameParts(names[i]).street, (counts.get(stopNameParts(names[i]).street) ?? 0) + 1); });
