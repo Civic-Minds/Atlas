@@ -1,7 +1,8 @@
 import type { Agency } from '../App';
 import type { AgencyLayers } from '../hooks/useAgencyData';
 import type { TimePeriod } from '../hooks/useIntervalStats';
-import { routeFilterHeadway, routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
+import { routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
+import { filterHeadway } from '../../shared/routeReadingFields';
 import { headwayToTierColor, type ColorVisionMode } from './colors';
 import { routeLabels } from './format';
 import { agencyNames, placeAlreadyInName } from './agencyName';
@@ -12,7 +13,7 @@ import { buildRouteKey, splitRouteKey } from './routeKey';
 /**
  * One row of the route chooser (the list shown when a map click hits several routes): the route's label, agency and
  * colour from its loaded feature. With no loaded feature its route ID is the last resort, never the whole key (CIV-984).
- * The dot is the map line's colour for the day and period on screen (#1246): the same routeFilterHeadway the line and the
+ * The dot is the map line's colour for the day and period on screen (#1246): the same filterHeadway the line and the
  * route card's dot read, never the stored tier (a stricter whole-day grade that disagrees with the line on most routes).
  */
 export function chooserRouteRow(key: string, layers: AgencyLayers, agencies: Agency[], colorMode: ColorVisionMode, day?: string, period: TimePeriod = 'all') {
@@ -41,7 +42,7 @@ export function chooserRouteRow(key: string, layers: AgencyLayers, agencies: Age
       const onDay = matches.filter(feat => day == null || (feat.properties as any).day == null || (feat.properties as any).day === day);
       const onDayProps = onDay.map(feat => feat.properties as object);
       const runs = onDayProps.length > 0 && routePassesHeadwayFilter(onDayProps, period, undefined, Infinity);
-      const values = onDayProps.map(props => routeFilterHeadway(props, period)).filter((value): value is number => value != null);
+      const values = onDayProps.map(props => filterHeadway(props, period)).filter((value): value is number => value != null);
       const color = runs ? headwayToTierColor(values.length > 0 ? Math.min(...values) : null, colorMode) : undefined;
       return { key, shortName: facts.shortName, label: facts.label, longName: facts.longName ?? '', agencyName, agencyPlace, agencySlug: slug, routeType: facts.routeType, color };
     }
