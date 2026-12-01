@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Atlas Studio gives the real first trip of a route that starts before 5 AM, "4:30 AM" not "during the 5 AM hour"**: Atlas's day starts at 5 AM, so earlier starts read as the 5 AM hour
 - **A stop served by several agencies lists its routes under each agency, with one row of agency pills to filter them**: at stops like Union Station the TTC and GO routes were one mixed list
+- **Pointing at a branch on a route card draws the hour chart from the buses that actually run each hour**: the bars added the branches' frequencies together, which could show a busier or quieter hour than the timetable has
 - **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
 ### Map and route behavior
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPARKLINE_HOURS } from '../../../shared/config';
-import { hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, stableBranchColors } from '../hourChartModel';
+import { hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, stableBranchColors, stackHeadway } from '../hourChartModel';
+import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 // CIV-1011 #10: one model for the route card's chart and every chart of its full-day view.
 describe('hour chart model', () => {
@@ -31,6 +32,27 @@ describe('hour chart model', () => {
     expect(hourChartLitPeriod(null, 'amPeak', { 7: 10 }, SPARKLINE_HOURS)).toBe('amPeak');
     expect(hourChartLitPeriod(null, 'midday', { 7: 10 }, SPARKLINE_HOURS)).toBeNull();
     expect(hourChartLitPeriod(null, null, { 7: 10 }, SPARKLINE_HOURS)).toBeNull();
+  });
+});
+
+// CIV-3615: a branch stack's bar is the direction's trips in the hour at its main stretch, never the branches' waits
+// added up (two every-16 branches are not 7.5 an hour if the stretch counts 8) nor the rows' end-stop counts summed.
+describe('stackHeadway (CIV-3615)', () => {
+  const main = (departuresByHour?: Record<number, number>) => ({ stretchMeta: { main: { stops: 10, refStop: 's', trips: 0, departuresByHour }, tails: [] } });
+  const row = (headway: number, departures: number, meta = main({ 9: 8 })) =>
+    ({ headwayByHour: { 9: headway }, departuresByHour: { 9: departures }, ...meta }) as unknown as ShapeProperties;
+  const seg = [{}, {}];
+
+  it('reads the main stretch count for the hour', () => {
+    // TTC 29 northbound 9 AM: two branches every 16, each row counting 8 at their shared end stop.
+    expect(stackHeadway([row(16, 8), row(16, 8)], seg, 9)).toBe(60 / 8);
+  });
+
+  it('is null with no segment, no count for the hour, or data without the counts', () => {
+    expect(stackHeadway([row(16, 8)], [], 9)).toBeNull();
+    expect(stackHeadway([row(16, 8)], seg, 10)).toBeNull();
+    expect(stackHeadway([row(16, 8, main(undefined)), row(16, 8, main(undefined))], seg, 9)).toBeNull();
+    expect(stackHeadway([row(16, 8, {} as never)], seg, 9)).toBeNull();
   });
 });
 
