@@ -9,6 +9,7 @@ import { clockTime } from '../../shared/timeText';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery } from '../../shared/headwayText';
+import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../src/content/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
@@ -32,6 +33,13 @@ export { LIVE_TOOLS };
 /** Days after which a schedule comparison may no longer be the agency's latest change (#1624: Hamilton's compared two spring 2026 schedules in November). */
 export const COMPARISON_STALE_DAYS = 45;
 /** A note when a comparison's later schedule is from well before today, so an answer doesn't call a route gone that runs now. */
+/**
+ * #1674: one side of a schedule_changes period. No grade while the route still runs then (Kingston 2 after November:
+ * every 30 one way, 2 trips the other, so the map has no grade) reads Atlas's one no-number word, never "no service".
+ */
+export const scheduleSideText = (grade: number | null, runs: boolean): string =>
+  grade != null ? headwayEvery(grade) : runs ? IRREGULAR_PERIOD_SHORT_LABEL : 'no service';
+
 export function staleComparisonNote(afterYmd: string, nowMs: number): { staleNote?: string } {
   const after = Date.parse(`${afterYmd.slice(0, 4)}-${afterYmd.slice(4, 6)}-${afterYmd.slice(6, 8)}T12:00:00Z`);
   if (Number.isNaN(after) || (nowMs - after) / 86_400_000 <= COMPARISON_STALE_DAYS) return {};
@@ -427,7 +435,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       agency: a.name, scheduleValidThrough: validThrough(a),
       figure: `before and after are each ${FIGURE_LABELS.grade}, not the typical wait route_frequency gives.`,
       routesAdded: paired.filter(c => !c.before).map(c => c.route), routesRemoved: paired.filter(c => !c.after).map(c => c.route),
-      frequencyChanges: changes.slice(from, from + size).map(c => ({ route: c.route, name: c.name, period: `${c.period} (${c.hours})`, before: c.before == null ? 'no service' : headwayEvery(c.before), after: c.after == null ? 'no service' : headwayEvery(c.after), better: c.better, ...(c.tripsBefore != null && c.tripsAfter != null ? { tripsPerDay: `${c.tripsBefore} → ${c.tripsAfter}` } : {}), ...(c.publicChange ? {} : { sameOnTheMap: true }) })),
+      frequencyChanges: changes.slice(from, from + size).map(c => ({ route: c.route, name: c.name, period: `${c.period} (${c.hours})`, before: scheduleSideText(c.before, c.beforeRuns), after: scheduleSideText(c.after, c.afterRuns), better: c.better, ...(c.tripsBefore != null && c.tripsAfter != null ? { tripsPerDay: `${c.tripsBefore} → ${c.tripsAfter}` } : {}), ...(c.publicChange ? {} : { sameOnTheMap: true }) })),
       frequencyChangeCount: changes.length, shown: `${from + 1}–${Math.min(from + size, changes.length)}`,
       ...staleComparisonNote(file.after.date, Date.now()),
       howToRead: "before and after are Atlas's frequency grades: the route's slower direction and quietest part, as the map colours it. tripsPerDay is the route's trips that day. A big grade change with about the same trips usually means one long gap or a branch end, not a cut: check route_frequency's 'shown' before calling it one.",

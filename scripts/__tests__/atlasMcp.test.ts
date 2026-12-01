@@ -362,6 +362,35 @@ describe('schedule_changes gives trips beside the grades (#1633)', () => {
   });
 });
 
+describe('schedule_changes never says "no service" for a route that still runs (#1674)', () => {
+  it('marks a period with trips but no map grade as running', async () => {
+    const { frequencyChanges } = await import('../mcp/atlasData');
+    const { scheduleSideText } = await import('../mcp/tools');
+    // Kingston 2, weekday: every 30 before; after November one direction has 2 trips, so the map grades no period.
+    const before = { headway: { amPeak: 30, midday: 30, pmPeak: 30, evening: 60 }, trips: 67, first: 400, last: 1434, runMinutes: [40] };
+    const after = { headway: {}, trips: 35, first: 416, last: 1434, runMinutes: [40] };
+    const file = { slug: 'kingston', before: { file: 'a', date: '20260923' }, after: { file: 'b', date: '20261118' }, day: 'Weekday', leftOut: [], unchanged: [],
+      changes: [{ route: '2', name: 'Division St - Train Station', before, after, size: 'frequency' }] } as never;
+    const am = frequencyChanges(file).find(c => c.period === 'AM peak')!;
+    expect([am.after, am.afterRuns]).toEqual([null, true]);
+    expect(scheduleSideText(am.after, am.afterRuns)).toBe('Irregular');
+    expect(scheduleSideText(am.before, am.beforeRuns)).toBe('every 30 min');
+  });
+  it('still says "no service" where the route has no trips in the period, or none that day', async () => {
+    const { frequencyChanges } = await import('../mcp/atlasData');
+    const { scheduleSideText } = await import('../mcp/tools');
+    const day = { headway: { amPeak: 15, midday: 15, pmPeak: 15 }, trips: 60, first: 360, last: 1130, runMinutes: [30] };
+    const file = { slug: 'x', before: { file: 'a', date: '20260923' }, after: { file: 'b', date: '20261118' }, day: 'Weekday', leftOut: [], unchanged: [],
+      changes: [{ route: '9', name: null, before: { ...day, headway: { ...day.headway, evening: 30 }, last: 1380 }, after: day, size: 'frequency' },
+        { route: '7', name: null, before: day, after: null, size: 'frequency' }] } as never;
+    const ch = frequencyChanges(file);
+    const ev = ch.find(c => c.route === '9' && c.period === 'Evening')!;
+    expect(scheduleSideText(ev.after, ev.afterRuns)).toBe('no service');
+    const gone = ch.find(c => c.route === '7' && c.period === 'AM peak')!;
+    expect(scheduleSideText(gone.after, gone.afterRuns)).toBe('no service');
+  });
+});
+
 describe('waitAboveShown (#1787)', () => {
   it('flags a wait in a slower public grade than anything shown', () => {
     // RTD 31 weekday: AM peak waitMinutes 60 beside "every 10 min"; PM peak 81 beside "every 10–60 min".

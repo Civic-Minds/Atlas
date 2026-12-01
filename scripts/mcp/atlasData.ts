@@ -682,13 +682,23 @@ export function pairedChanges(file: StudioBeforeAfterFile): StudioBeforeAfterFil
   return pairChanges(file.changes);
 }
 
+/**
+ * #1674: whether a side's trips run during a period (its first trip before the period ends, its last after it starts). A
+ * null grade there is a route with no regular frequency on the map (Kingston 2: one direction with 2 trips), not one
+ * with no service.
+ */
+function runsInPeriod(day: { first: number | null; last: number | null } | null, period: PeriodKey): boolean {
+  const p = TIME_PERIODS.find(t => t.key === period);
+  return !!day && !!p && day.first != null && day.last != null && day.first < p.endHour * 60 && day.last >= p.startHour * 60;
+}
+
 /** Frequency changes in a comparison, by the shared rule (a grade move on the one scale), biggest first. */
 export function frequencyChanges(file: StudioBeforeAfterFile) {
-  const out: Array<{ route: string; name: string | null; period: string; hours: string; before: number | null; after: number | null; steps: number; better: boolean; publicChange: boolean; tripsBefore: number | null; tripsAfter: number | null }> = [];
+  const out: Array<{ route: string; name: string | null; period: string; hours: string; before: number | null; after: number | null; beforeRuns: boolean; afterRuns: boolean; steps: number; better: boolean; publicChange: boolean; tripsBefore: number | null; tripsAfter: number | null }> = [];
   for (const c of pairedChanges(file)) for (const period of PERIOD_KEYS) {
     const before = c.before?.headway[period] ?? null, after = c.after?.headway[period] ?? null;
     const change = frequencyChange(before, after);
-    if (change) out.push({ route: c.route, name: c.name, period: PERIOD_LABELS[period], hours: formatPeriodRange(period), before, after, steps: change.steps, better: change.better, publicChange: change.publicChange, tripsBefore: c.before?.trips ?? null, tripsAfter: c.after?.trips ?? null });
+    if (change) out.push({ route: c.route, name: c.name, period: PERIOD_LABELS[period], hours: formatPeriodRange(period), before, after, beforeRuns: runsInPeriod(c.before, period), afterRuns: runsInPeriod(c.after, period), steps: change.steps, better: change.better, publicChange: change.publicChange, tripsBefore: c.before?.trips ?? null, tripsAfter: c.after?.trips ?? null });
   }
   return out.sort((a, b) => b.steps - a.steps || Number(b.publicChange) - Number(a.publicChange));
 }
