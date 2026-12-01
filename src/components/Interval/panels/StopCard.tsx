@@ -89,6 +89,17 @@ export interface StopCardProps {
   extra?: React.ReactNode;
 }
 
+/** The stop card's route order: most frequent first, then by number (one rule for the list and the agency order). */
+function sortStopRoutes(routes: readonly StopRoute[], period: TimePeriod): StopRoute[] {
+  return routes
+    .map(route => ({ route, headway: stopRouteBestHeadway(route.branches, period) }))
+    .sort((a, b) => compareHeadwayThenNumber(
+      { headway: a.headway, shortName: a.route.shortName, longName: a.route.longName },
+      { headway: b.headway, shortName: b.route.shortName, longName: b.route.longName },
+    ))
+    .map(({ route }) => route);
+}
+
 export const StopCard: React.FC<StopCardProps> = ({
   currentStop,
   back,
@@ -113,26 +124,24 @@ export const StopCard: React.FC<StopCardProps> = ({
     setSelectedRoute(rKey);
   };
 
-  const sortedRoutes = useMemo(() => {
-    return [...filteredStopRoutes]
-      .map(route => ({ route, headway: stopRouteBestHeadway(route.branches, period) }))
-      .sort((a, b) => compareHeadwayThenNumber(
-        { headway: a.headway, shortName: a.route.shortName, longName: a.route.longName },
-        { headway: b.headway, shortName: b.route.shortName, longName: b.route.longName },
-      ))
-      .map(({ route }) => route);
-  }, [filteredStopRoutes, period]);
+  const sortedRoutes = useMemo(() => sortStopRoutes(filteredStopRoutes, period), [filteredStopRoutes, period]);
   // CIV-3320 (Ryan picked 4b, 2026-11-30): at a stop served by more than one agency, the routes sit under a heading per
-  // agency, in the order the sorted list first meets each agency.
+  // agency. Headings and pills share one order: the order the whole stop's sorted list first meets each agency (its most
+  // frequent route first), so the pills read in the order the card scrolls, filtered or not.
   const grouped = stopAgencies.length > 1;
-  const agencyGroups = useMemo(() => {
+  const agencyOrder = useMemo(() => {
     const order: string[] = [];
-    for (const r of sortedRoutes) if (!order.includes(r.agencyName)) order.push(r.agencyName);
-    return order.map(name => ({ name, routes: sortedRoutes.filter(r => r.agencyName === name) }));
-  }, [sortedRoutes]);
+    for (const r of sortStopRoutes(stopRoutes, period)) if (!order.includes(r.agencyName)) order.push(r.agencyName);
+    for (const name of stopAgencies) if (!order.includes(name)) order.push(name);
+    return order;
+  }, [stopRoutes, stopAgencies, period]);
+  const agencyGroups = useMemo(
+    () => agencyOrder.map(name => ({ name, routes: sortedRoutes.filter(r => r.agencyName === name) })).filter(g => g.routes.length > 0),
+    [agencyOrder, sortedRoutes],
+  );
   const agencyPills = useMemo(
-    () => stopAgencies.map(name => ({ key: name, label: name, count: stopRoutes.filter(r => r.agencyName === name).length })),
-    [stopAgencies, stopRoutes],
+    () => agencyOrder.filter(name => stopAgencies.includes(name)).map(name => ({ key: name, label: name, count: stopRoutes.filter(r => r.agencyName === name).length })),
+    [agencyOrder, stopAgencies, stopRoutes],
   );
   const stopPeriod = period !== 'all' ? TIME_PERIODS.find(p => p.key === period) : undefined;
 

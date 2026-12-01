@@ -55,4 +55,17 @@ describe('stop card grouped by agency (CIV-3320)', () => {
     expect(row.className).toContain('overflow-x-auto');
     expect(row.className).not.toContain('flex-wrap');
   });
+
+  it('lists the pills in the headings\' order, whatever order the stop names its agencies in', () => {
+    render(
+      <StopCard
+        currentStop={{ stopName: 'Union Station' } as never}
+        setSelectedStop={vi.fn()} setSelectedRoute={vi.fn()}
+        stopAgencies={['GO Transit', 'TTC']} stopAgencyFilter={null} setStopAgencyFilter={vi.fn()}
+        filteredStopRoutes={ALL} stopRoutes={ALL} period="midday" nearbyConnections={[]}
+      />,
+    );
+    const names = screen.getAllByRole('button').map(b => b.textContent ?? '').filter(t => /^(TTC|GO Transit) \d+$/.test(t));
+    expect(names).toEqual(['TTC 2', 'GO Transit 1']);
+  });
 });
