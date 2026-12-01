@@ -3,7 +3,7 @@ import { buildCurrentRoute } from './routeCardRoute';
 import { buildDirectionGroups, routeDirectionOverrides, type RouteDirectionOverrides } from './routeCardDirectionGroups';
 import { routeKeyForShortName } from './routeKey';
 import { periodKeyForHour } from '../../shared/config';
-import { dayTypeOfDow } from '../../shared/dayTypes';
+import { serviceDayOf } from '../../scripts/mcp/nowClock';
 import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
 import { localDow, localHour } from '../../shared/liveAgencyConfig';
 import { buildRouteCardModel, cardGroupLines, type RouteCardModel } from './routeCardRows';
@@ -133,12 +133,15 @@ export function liveScheduledHeadway(
 }
 
 /**
- * The agency's own clock (#2055): its day type and hour in its time zone, not the viewer's, so a rider in Vancouver
- * looking at TTC at 8:30 AM Toronto time gets the AM peak. An agency with no Live zone reads the runtime's clock.
+ * The agency's own clock (#2055): its service day type and hour in its time zone, not the viewer's, so a rider in
+ * Vancouver looking at TTC at 8:30 AM Toronto time gets the AM peak. Before 6 AM is the previous day's service, as the
+ * MCP reads it (serviceDayOf, #2061): 1 AM Saturday is Friday's Weekday late period. An agency with no Live zone reads
+ * the runtime's clock.
  */
 export function agencyNow(slug: string, d: Date = new Date()): { day: DayType; hour: number } {
   const timeZone = LIVE_AGENCY_TIMEZONES[slug];
-  return { day: dayTypeOfDow(localDow(d.getTime(), timeZone)), hour: localHour(d.getTime(), timeZone) };
+  const hour = localHour(d.getTime(), timeZone);
+  return { day: serviceDayOf(localDow(d.getTime(), timeZone), hour).day, hour };
 }
 
 /**
