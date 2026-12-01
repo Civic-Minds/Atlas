@@ -171,9 +171,10 @@ export interface ArtifactSummary {
   /** Mean of the route line endpoints, [lon, lat], or null with no lines. */
   centroid: [number, number] | null;
   /**
-   * Where the agency runs, [lat, lon], for the wrong-place check (CIV-3282): the stops index plus every route line's two
-   * ends. The stops index holds only stops some line lists in stopOrder, so on its own it can cover one corridor of a
-   * network (Ontario Northland: 8 of 220 stops). Optional: older summaries skip the check.
+   * Where the agency runs, [lat, lon], for the wrong-place check (CIV-3282): the stops index, the route file's stop
+   * points (#2062) and every route line's two ends (shared/agencyPlace.ts). The stops index holds only stops some line
+   * lists in stopOrder, so on its own it can cover one corridor of a network (Ontario Northland: 8 of 223 stops).
+   * Optional: older summaries skip the check.
    */
   placePoints?: LatLon[];
 }
@@ -293,7 +294,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     filterHeadways,
     dayFeatures,
     centroid: points ? [lonSum / points, latSum / points] : null,
-    placePoints: agencyPlacePoints(stopsJsonPoints(stopsJson), features),
+    placePoints: agencyPlacePoints(stopsJsonPoints(stopsJson), parsed.features ?? []),
   };
 }
 
