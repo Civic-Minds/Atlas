@@ -71,7 +71,14 @@ async function feed(second: SecondShape): Promise<Buffer> {
 }
 
 type Row = Record<string, any>;
-async function weekdayRows(second: SecondShape): Promise<{ rows: Row[]; status: string[] }> {
+// Each feed is processed once per file and shared by the tests that read it (they only read the rows): a full-suite run
+// under load timed out reading the same feeds again test after test (flaky in the pre-push suite, 2026-12-01).
+const built = new Map<SecondShape, Promise<{ rows: Row[]; status: string[] }>>();
+function weekdayRows(second: SecondShape): Promise<{ rows: Row[]; status: string[] }> {
+  if (!built.has(second)) built.set(second, buildWeekdayRows(second));
+  return built.get(second)!;
+}
+async function buildWeekdayRows(second: SecondShape): Promise<{ rows: Row[]; status: string[] }> {
   const status: string[] = [];
   const result = await processGtfsBuffer(await feed(second), message => status.push(message), { slug: 'synthetic', mergeIdenticalShapeIds: true });
   const rows = JSON.parse(result.geojson).features
@@ -101,7 +108,7 @@ describe('one line written under two identical shape ids (#1446)', () => {
     expect(toAirport[0]).toEqual(pick(plain.rows, '39', 1)[0]);
     expect(status.some(line => line.includes('Identical shapes: 25 trips of 1 pattern'))).toBe(true);
     expect(plain.status.some(line => line.includes('Identical shapes'))).toBe(false);
-  });
+  }, 30_000);
 
   it('the other direction and another route read the same with or without the second shape id', async () => {
     const { rows } = await weekdayRows('identical');
@@ -110,7 +117,7 @@ describe('one line written under two identical shape ids (#1446)', () => {
     expect(pick(rows, '39', 0)[0].headway).toBe(15);
     expect(pick(rows, '41', 0)).toEqual(pick(plain.rows, '41', 0));
     expect(pick(rows, '41', 0)[0].headway).toBe(30);
-  });
+  }, 30_000);
 
   it('the same stops on a path that leaves the line between two stops stay two patterns, as before', async () => {
     const { rows, status } = await weekdayRows('deviation');
@@ -145,5 +152,5 @@ describe('one line written under two identical shape ids (#1446)', () => {
         "tier": "infrequent",
       }
     `);
-  });
+  }, 30_000);
 });
