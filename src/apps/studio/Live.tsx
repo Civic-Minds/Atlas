@@ -32,7 +32,7 @@ import type { PanelWidget } from '../live/components/tool/WidgetPanel';
 import StudioChips, { type StudioMenu } from './StudioChips';
 import { ChipMenu, ChipOptions, useChipRow } from '../../components/Interval/ChipMenu';
 import { CutoffFigures, cutoffsSection, type SetCutoffs } from './StudioCutoffs';
-import { liveRouteNumber } from '../../../shared/liveAgency';
+import { findLiveRouteRow, liveRouteNumber } from '../../../shared/liveAgency';
 
 /**
  * Live, the first page of Atlas Studio on the main map (CIV-1828 step 2): where vehicles lose time, stop to stop, from the
@@ -142,8 +142,8 @@ function Ready({ slug, agencyName, s, route, setRoute, band, setBand, agencyMenu
   // CIV-2001: the top bar's search finds this page's routes; its results take the panel's place while it's open.
   const searchOpen = useStudioSearchOpen();
   const searchRoutes = useMemo(() => s.routes.map(r => ({ route: liveRouteNumber(r), longName: r.longName ?? null, routeType: r.mode ?? null })), [s.routes]);
-  const regularRow = route ? s.routes.find(r => r.route === route) ?? null : null;
-  const routeRow = regularRow ?? (route ? s.held.find(r => r.route === route) ?? null : null);
+  const regularRow = route ? findLiveRouteRow(s.routes, route) : null;
+  const routeRow = regularRow ?? (route ? findLiveRouteRow(s.held, route) : null);
   const label = route ? routeLabels({ shortName: regularRow ? liveRouteNumber(regularRow) : route, longName: routeRow?.longName ?? null, mode: routeRow?.mode ?? 3, agencyName: s.agency }) : null;
 
   return (
