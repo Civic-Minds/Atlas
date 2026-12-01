@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // #1865: a rebuild resumed at start_at=publish was refused once the run's own stamps pull request merged.
-const SCRIPT = resolve('scripts/rebuild-resume-check.sh');
+const SCRIPT = resolve('scripts/ops/rebuild-resume-check.sh');
 
 let repo: string;
 const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();

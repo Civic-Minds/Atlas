@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { findSystemChrome, launchBrowser } from './lib/headless.mjs';
+import { findSystemChrome, launchBrowser } from '../lib/headless.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_SCENARIOS = [
   { name: 'ottawa-city', lat: '45.42150', lon: '-75.69720', z: '10.00' },
   { name: 'ontario-region', lat: '44.37898', lon: '-76.84144', z: '6.00' },

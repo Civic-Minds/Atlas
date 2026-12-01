@@ -36,7 +36,7 @@ The runner is thrown away at the end of a run, so a run saves what a later stage
 | `publish` | `publish-data-release` | `resume_run_id` of a run that finished `build-pmtiles` | Reuses that run's manifest, then promotes its staged files. |
 | `promote` | `promote-run-artifacts` | `resume_run_id` of a run whose release is public | Copies that run's staged files to top-level again. Safe to repeat. |
 
-The manifest and the stamps belong to the commit the earlier run built, so `scripts/rebuild-resume-check.sh` checks main first. A resume is accepted when main is that commit, or when main is exactly that commit plus the earlier run's own saved stamps (its stamps pull request merged and nothing else, #1865). It refuses when main has moved in any other way; start again from `reprocess` then. Not every stage is free to repeat: `build-history` writes `atlas/history-config.json` to the live bucket as soon as it runs, before the release is published.
+The manifest and the stamps belong to the commit the earlier run built, so `scripts/ops/rebuild-resume-check.sh` checks main first. A resume is accepted when main is that commit, or when main is exactly that commit plus the earlier run's own saved stamps (its stamps pull request merged and nothing else, #1865). It refuses when main has moved in any other way; start again from `reprocess` then. Not every stage is free to repeat: `build-history` writes `atlas/history-config.json` to the live bucket as soon as it runs, before the release is published.
 
 ## Running it locally
 

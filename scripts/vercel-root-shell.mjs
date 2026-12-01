@@ -6,7 +6,7 @@
  * (checked on the PR #1438 preview deploy). With no file at "/", vercel.json's rewrites decide: preview bots on a
  * link with a place go to api/share-preview, and everyone else gets /app.html, the same page as before.
  *
- * Only on Vercel (VERCEL=1, which Vercel sets for every build, and scripts/check-vercel.sh sets too): local
+ * Only on Vercel (VERCEL=1, which Vercel sets for every build, and scripts/ops/check-vercel.sh sets too): local
  * `vite preview` still needs dist/index.html.
  */
 import { existsSync, renameSync } from 'node:fs';

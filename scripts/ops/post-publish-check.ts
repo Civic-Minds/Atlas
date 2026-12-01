@@ -3,7 +3,7 @@
  * and that a sample of agencies serves what the pre-flight produced. Read-only: it only
  * GETs public files from the data host and reads local pre-flight output.
  *
- *   npx tsx scripts/post-publish-check.ts --previous <old releaseId> --preflight <dir> [slug ...]
+ *   npx tsx scripts/ops/post-publish-check.ts --previous <old releaseId> --preflight <dir> [slug ...]
  *
  * --previous     the releaseId that was live before publishing (must have changed)
  * --expect       the releaseId that should now be live (optional, stricter than --previous)
@@ -19,10 +19,10 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { R2_PUBLIC_URL } from '../shared/config.js';
-import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
-import { GATE_DAYS, summarizeArtifact, type ArtifactSummary } from '../pipeline/releaseDiff.js';
-import { RELEASE_STAMP_FIELD } from '../pipeline/releaseGuard.js';
+import { R2_PUBLIC_URL } from '../../shared/config.js';
+import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../../shared/artifactSchema.js';
+import { GATE_DAYS, summarizeArtifact, type ArtifactSummary } from '../../pipeline/releaseDiff.js';
+import { RELEASE_STAMP_FIELD } from '../../pipeline/releaseGuard.js';
 
 const DEFAULT_SLUGS = ['cdta', 'mbta', 'mnr', 'stm', 'pvta', 'blacksburg', 'ttc', 'edmonton', 'calgary', 'septa', 'halifax', 'grt'];
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { devScriptEnv, featuresForEnv, pickSwitches } from '../featureFlags';
-import { renderTable } from '../print-flags';
+import { renderTable } from '../ops/print-flags';
 
 describe('npm run flags (CIV-1402)', () => {
   it('computes FEATURES with shared/config.ts for a given env', async () => {

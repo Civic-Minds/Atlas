@@ -3,9 +3,9 @@
  * "- **Lead**: what it does" bullets from that version's public What's new lines (src/data/whatsNew.ts), then the
  * tag-pinned changelog link. Beta-only items are left out: a GitHub release is public.
  *
- *   gh release create v3.5.0 --title "Atlas 3.5.0" --notes "$(npx tsx scripts/release-notes.ts 3.5.0)"
+ *   gh release create v3.5.0 --title "Atlas 3.5.0" --notes "$(npx tsx scripts/ops/release-notes.ts 3.5.0)"
  */
-import { visibleWhatsNew, WHATS_NEW, type WhatsNewFeature } from '../src/data/whatsNew';
+import { visibleWhatsNew, WHATS_NEW, type WhatsNewFeature } from '../../src/data/whatsNew';
 
 export function releaseNotes(version: string, features: WhatsNewFeature[] = WHATS_NEW): string {
   const release = visibleWhatsNew(false, features).find(r => r.version === version);
@@ -18,6 +18,6 @@ export const releaseTitle = (version: string): string => `Atlas ${version}`;
 
 if (process.argv[1]?.endsWith('release-notes.ts')) {
   const version = process.argv[2]?.replace(/^v/, '');
-  if (!version) { console.error('usage: npx tsx scripts/release-notes.ts <version>'); process.exit(2); }
+  if (!version) { console.error('usage: npx tsx scripts/ops/release-notes.ts <version>'); process.exit(2); }
   console.log(releaseNotes(version));
 }
