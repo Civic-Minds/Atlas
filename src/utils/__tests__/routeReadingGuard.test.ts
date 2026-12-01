@@ -8,7 +8,8 @@ import { expectOnlyShrinks, stripComments } from '../../../shared/__tests__/only
 // themselves; each file's count is a baseline that can only shrink as Phase 2 moves readers onto the accessor (CIV-3534).
 // The pipeline writes these fields and is not counted. Comments don't count.
 const READING_FIELDS = /\b(headwayByHour|stretchMeta|routeFilterHeadway)\b/g;
-const ACCESSOR = 'src/utils/routeReading.ts';
+// shared/measuringStop.ts is the one stretchMeta reader (CIV-3513, its own guard: measuringStopGuard).
+const ACCESSORS = ['src/utils/routeReading.ts', 'shared/routeReadingFields.ts', 'shared/measuringStop.ts'];
 
 const files = execSync('git ls-files src shared scripts local-api workers api', { encoding: 'utf8' })
   .split('\n').filter(f => /\.(ts|tsx|mts)$/.test(f) && !/__tests__\/|\.test\.|\.spec\.|\.d\.ts$/.test(f));
@@ -16,16 +17,16 @@ const files = execSync('git ls-files src shared scripts local-api workers api', 
 describe('route readings go through routeReading.ts (CIV-3616)', () => {
   it('reads real source files', () => {
     expect(files.length).toBeGreaterThan(300);
-    expect(files).toContain(ACCESSOR);
+    for (const a of ACCESSORS) expect(files).toContain(a);
   });
 
   it('direct reads of headwayByHour, stretchMeta and routeFilterHeadway outside the accessor only shrink', () => {
     const found: Record<string, number> = {};
     for (const f of files) {
-      if (f === ACCESSOR) continue;
+      if (ACCESSORS.includes(f)) continue;
       const n = stripComments(readFileSync(f, 'utf8')).match(READING_FIELDS)?.length ?? 0;
       if (n) found[f] = n;
     }
-    expectOnlyShrinks('routeReadingFields', found, { about: 'CIV-3616: mentions of headwayByHour, stretchMeta and routeFilterHeadway outside src/utils/routeReading.ts, per file (pipeline writers not counted). Phase 2 (CIV-3534) moves each display reader onto routeReading.ts; a new reader fails.' });
+    expectOnlyShrinks('routeReadingFields', found, { about: 'CIV-3616: mentions of headwayByHour, stretchMeta and routeFilterHeadway outside src/utils/routeReading.ts and shared/routeReadingFields.ts, per file (pipeline writers not counted). Phase 2 (CIV-3534) moves each display reader onto routeReading.ts; a new reader fails.' });
   });
 });

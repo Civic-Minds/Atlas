@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { PERIOD_KEYS } from '../rules/periods';
+import { routeFilterHeadway } from '../routeHeadwayFilter';
+import { filterHeadway, headwayInHour, hourlyHeadways } from '../routeReadingFields';
+import type { RouteProperties } from '../routeProperties';
+
+// CIV-3641 (CIV-3534 Phase 2a): each accessor returns exactly what today's readers read from the field, on real routes
+// (release-mx2dgdqx: every weekday row of 26 multi-branch routes across TTC, OC Transpo, TransLink, WMATA and SFMTA).
+// The readers' own expressions are written out here as they appear in the app, so a reader moved onto an accessor
+// reads the same value.
+const fixture = JSON.parse(gunzipSync(readFileSync(join(__dirname, '../../scripts/__tests__/fixtures/reading-parity.json.gz'))).toString()) as Record<string, RouteProperties[]>;
+const rows = Object.values(fixture).flat() as Array<RouteProperties & { stretchRole?: string; stretchIndex?: number }>;
+
+describe('route reading accessors return today\'s field reads (CIV-3641)', () => {
+  it('reads real rows that carry each field', () => {
+    expect(rows.length).toBeGreaterThan(100);
+    expect(rows.some(r => r.headwayByHour)).toBe(true);
+    expect(rows.some(r => r.stretchMeta?.main)).toBe(true);
+    expect(rows.some(r => r.stretchRole === 'tail')).toBe(true);
+  });
+
+  it('hourly waits: the field, and each hour of it (routePattern.ts, periodActiveRanges.ts, routeCardTrunk.ts)', () => {
+    for (const r of rows) {
+      expect(hourlyHeadways(r)).toEqual(r.headwayByHour ?? undefined);
+      for (let h = 0; h < 30; h++) expect(headwayInHour(r, h)).toBe(r.headwayByHour?.[h]);
+    }
+  });
+
+  it('filter number: the same function as shared/routeHeadwayFilter.ts, every period', () => {
+    expect(filterHeadway).toBe(routeFilterHeadway);
+    for (const r of rows.slice(0, 200)) for (const p of PERIOD_KEYS) expect(filterHeadway(r, p)).toBe(routeFilterHeadway(r, p));
+  });
+});
