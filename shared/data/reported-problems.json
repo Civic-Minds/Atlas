@@ -9,7 +9,7 @@
     { "id": "westberkeley-expired", "title": "West Berkeley Shuttle feed expired", "linear": ["CIV-2101"], "check": { "type": "feed-end-date", "slug": "westberkeley" } },
     { "id": "taft-expired", "title": "Taft Area Transit feed expired", "linear": ["CIV-2102"], "check": { "type": "feed-end-date", "slug": "taft" } },
     { "id": "ecat-expired", "title": "ECAT feed expired", "linear": ["CIV-2103"], "check": { "type": "feed-end-date", "slug": "ecat" } },
-    { "id": "moose-jaw-expired", "title": "Moose Jaw Transit feed expired", "linear": ["CIV-2104"], "check": { "type": "feed-end-date", "slug": "moose-jaw" } },
+    { "id": "moose-jaw-expired", "title": "Moose Jaw Transit feed expired; its new ArcGIS feed has no weekday trips (CIV-3710)", "linear": ["CIV-2104", "CIV-3710", "CIV-3719"], "check": { "type": "feed-end-date", "slug": "moose-jaw" } },
     { "id": "saint-hyacinthe-expired", "title": "Saint-Hyacinthe feed expired", "linear": ["CIV-2105"], "check": { "type": "feed-end-date", "slug": "saint-hyacinthe" } },
     { "id": "leetran-expired", "title": "LeeTran feed expired", "linear": ["CIV-2115"], "check": { "type": "feed-end-date", "slug": "leetran" } },
     { "id": "rockford-expired", "title": "Rockford MTD feed expired (fall schedule)", "linear": ["CIV-1644"], "check": { "type": "feed-end-date", "slug": "rockford" } },
