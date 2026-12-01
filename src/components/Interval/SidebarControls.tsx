@@ -933,8 +933,10 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
         )}
 
 
+        {/* CIV-3651 (#2053): sticky, not absolute: the card body is the scroll container, so an absolute fade scrolled up
+            with the rows and greyed one partway down the list. The negative top margin keeps it from adding height. */}
         {canScrollMore && (
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 rounded-b-2xl bg-gradient-to-t from-[var(--bg-panel)] to-transparent" />
+          <div data-scroll-fade className="pointer-events-none sticky bottom-0 -mx-4 -mt-10 h-10 rounded-b-2xl bg-gradient-to-t from-[var(--bg-panel)] to-transparent" />
         )}
       </div>}
 
