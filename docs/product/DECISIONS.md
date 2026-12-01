@@ -107,6 +107,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 ### What the map shows and never shows
 
+- **A route card's hour chart shows the card's own number for a direction with branches**
+  - What: for a direction with two or more branches, each hour's bar and hover number in the card's hour chart and full-day chart read the card's "Shared stretch" number for that hour's period (with its "until" or "from" wording), not the branches' waits added together. Where the card shows no shared number, the chart keeps adding them.
+  - Why: what a screen shows must match the card (CIV-1447); OC Transpo 40 drew 4 trips an hour beside the card's "every 30".
+  - Source: [decision log](#decision-log) (2026-11-30, CIV-3515)
 - **Five audited UI elements are kept (pre-October audit)**
   - What: the stop card's agency names at the top (click to filter), the stop card's "Nearby routes" (local/dev build only for now), the route chooser for overlapping routes, the attribution corner (badge, "Feedback", "What's New") and the "Runs only from 3–6 PM" line on route and stop cards.
   - Why: Ryan approved each when the audit asked; "no approval found" only meant not recorded.
@@ -477,6 +481,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-11-30 — A route card's hour chart shows the card's own number for a direction with branches (CIV-3515)
+Ryan, 2026-11-30 (via the Questions chat), on the review page "Should a route's full-day hour chart show the same number as its route card?": "I think 1 tho ? idk" (1: the chart shows the same number as the card). He was unsure; asked again if it reads wrong in use.
+- The rule: for a direction with two or more branches, the chart's bars and hover number read the card's Shared stretch value for each hour's period, including its edge wording ("every 30 min until 12:11 AM" reads 30 up to 12:11 AM, no bar after). The thin-hour and no-service-hour rules stay. The chart keeps adding the branches' waits only where the card shows no shared number. One function feeds both (directionSharedStretchHeadway), with a guard test.
+- Counts (weekday releases, OC Transpo, TTC, TransLink, MBTA, WMATA; 1,665 multi-branch direction-hours): 698 bars change, 400 to fewer trips an hour and 296 to more; 218 change colour (136 slower, 82 faster); 2 bars go. OC Transpo 40 southbound 7 PM: 4 → 2 trips an hour. TTC 110 northbound 11 PM–1 AM: 8 → 4. One-branch rows are unchanged (QM20's end-stop reading is CIV-3513). Still adding branches: the chart's axis top and the selected-branch view (follow-up filed).
 ### 2026-11-30 — Two trips a minute apart are one chance to board, except where buses already come every 2 minutes or better (CIV-3512, with CIV-3492)
 Ryan, 2026-11-30 (via the Questions chat), on "Where buses already come every 2 minutes or better, should every bus count as a new chance to board?": "1" (every bus counts where buses already come every 2 minutes or better). Earlier, on #2010: "buses combined run every like 1-2 minutes".
 - The rule: the one-minute merge (BUNCHED_DEPARTURE_MINUTES = 1, from #851, 2026-10-14, which had no entry until now; this settles it) stays for pairs. It is skipped where the window's trips, spread over the whole window, come every STEADY_STREAM_MAX_MINUTES (2) minutes or more often; same-minute trips stay one. Measured over the window, not the list's own span, so three trips a minute apart in an empty period stay pairs.
