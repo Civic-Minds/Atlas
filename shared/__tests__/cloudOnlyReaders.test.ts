@@ -38,7 +38,6 @@ const FS_ALLOWED: Record<string, string> = {
   'scripts/mcp/liveNowData.ts': 'ATLAS_MCP_NOW_DIR, an opt-in test folder, and the read-only credentials file',
   'scripts/mcp/folderReader.ts': 'ATLAS_MCP_STORE=split:<folder> and ATLAS_MCP_LIVE_DIR, opt-in test folders',
   'scripts/mcp/diskStore.ts': 'ATLAS_MCP_DATA_DIR, an opt-in test folder',
-  'scripts/mcp/localData.ts': 'ATLAS_MCP_FEEDS_DIR, an opt-in test folder',
   'scripts/mcp/releaseLivePrivate.ts': 'runs in the cloud job (studio-live-refresh / mcp-live)',
   'scripts/mcp/releaseMcpFiles.ts': 'runs in the cloud rebuild',
   'scripts/mcp/splitRelease.ts': 'runs in the cloud rebuild',

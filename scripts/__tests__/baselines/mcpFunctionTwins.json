@@ -1,8 +1,4 @@
 {
   "about": "CIV-3616: exported functions defined under the same name in more than one MCP file (count of files). Merging the twins (CIV-3617 1A) lowers a count; a new twin fails.",
-  "counts": {
-    "agencyLabel": 2,
-    "departuresAtStop": 2,
-    "tripTimes": 2
-  }
+  "counts": {}
 }
