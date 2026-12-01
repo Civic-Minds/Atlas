@@ -34,7 +34,7 @@ export function regularPatterns<P extends PatternTrips>(patterns: readonly P[]):
  * Stops that only a regular branch serves: on a regular pattern but not on the main pattern's order, each once, in the
  * order the patterns list them. Their gaps are measured like any stop's (CIV-311); they take no part in the profile.
  */
-export function branchOnlyStops(regular: ReadonlyArray<{ stops: readonly string[] }>, mainStops: readonly string[]): string[] {
+export function stopsOffMainStretch(regular: ReadonlyArray<{ stops: readonly string[] }>, mainStops: readonly string[]): string[] {
   const main = new Set(mainStops);
   const seen = new Set<string>();
   const out: string[] = [];

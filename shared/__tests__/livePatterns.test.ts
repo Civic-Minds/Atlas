@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchOnlyStops, patternOf, vehiclesByPattern } from '../livePatterns';
+import { ownStopsByRow, patternOf, vehiclesByPattern } from '../livePatterns';
 
 // The analysis keys stops by public stop number and trip updates by GTFS id, so stops are matched by name and place.
 // Stops sit 0.01° of longitude apart (about 800 m in Toronto).
@@ -14,7 +14,7 @@ const patterns = [
 const rows = [{ key: 'shared', headsign: null }, { key: 'neville', headsign: 'Neville Park' }, { key: 'kingston', headsign: 'Kingston Rd' }];
 
 describe('which service pattern a live vehicle runs (CIV-2047)', () => {
-  const only = branchOnlyStops(patterns, rows);
+  const only = ownStopsByRow(patterns, rows);
   it('ties each row to the pattern whose last stop names it, keeping only that pattern\'s own stops', () => {
     expect(only.get('neville')!.map(b => b.name)).toEqual(['n1', 'queen st east at neville park blvd']);
     expect(only.get('kingston')!.map(b => b.name)).toEqual(['queen st east at kingston rd']);

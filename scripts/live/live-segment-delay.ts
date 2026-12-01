@@ -32,7 +32,7 @@ import { delayStatus } from '../../shared/liveDelayStatus.js';
 import { onTimeWindow } from '../../shared/rules/live.js';
 import { feedGaps, routeEmptyMinutes, MIN_SCHEDULED_TRIPS } from '../../shared/feedOutages.js';
 import { dayHealth, delivered, goodDates, goodDayTotals, keepGoodDays, limitCounts, runTimeStat, snapshotsPerDate, weekSplit, MIN_HEALTHY_DAYS, type RunTimeRow } from '../../shared/routeMetrics.js';
-import { branchOnlyStops, branchPatterns, mainStretchStops, regularPatterns, reliableStretch, stationOrLoop, RELIABLE_STOP_MIN_SHARE } from '../../shared/mainStretch.js';
+import { stopsOffMainStretch, branchPatterns, mainStretchStops, regularPatterns, reliableStretch, stationOrLoop, RELIABLE_STOP_MIN_SHARE } from '../../shared/mainStretch.js';
 import { PIECE_PARAMS } from '../../pipeline/pieceParams.js';
 import { LIVE_DASHBOARD_UNCERTAIN_START } from '../../shared/liveDashboard.js';
 import { loadLiveAgencyConfig } from './live-agency-config.js';
@@ -1097,7 +1097,7 @@ const recentGood = new Set(goodWindowDates.filter(d => recentDates.includes(d)))
 const recentSegments = aggregateSegments(keepGoodDays(observations, recentGood), scheduled, scheduleKeyForDate, hourOf);
 const perDay = (n: number) => (goodWindowDates.length ? n / goodWindowDates.length : 0);
 // Stops only a regular branch serves (CIV-311): gap figures only, no forms/gradual for them.
-const branchOnlyOf = (dir: number, order: string[]) => branchOnlyStops(
+const branchOnlyOf = (dir: number, order: string[]) => stopsOffMainStretch(
   regularPatterns([...patterns.values()].filter(p => p.directionId === dir).map(q => ({ stops: q.stops.map(st => st.stopId), trips: tripsPerShape.get(q.id) ?? 0 }))), order);
 const bunchingV3 = [...stopOrder].map(([dir, order]) => ({
   directionId: dir,

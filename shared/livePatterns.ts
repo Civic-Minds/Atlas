@@ -23,7 +23,7 @@ const near = (a: readonly [number, number], b: readonly [number, number]) => met
  * ("Neville Park" in "Queen St East at Neville Park Blvd"), less every stop another pattern of the direction serves.
  * A row no pattern ends at gets none (its vehicles stay in the shared stretch).
  */
-export function branchOnlyStops(patterns: readonly StopPattern[], rows: readonly PatternRow[]): Map<string, BranchStop[]> {
+export function ownStopsByRow(patterns: readonly StopPattern[], rows: readonly PatternRow[]): Map<string, BranchStop[]> {
   const out = new Map<string, BranchStop[]>();
   for (const r of rows) {
     const h = r.headsign ? norm(r.headsign) : '';
