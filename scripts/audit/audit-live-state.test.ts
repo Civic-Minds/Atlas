@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareCrons, expectedPrefixes, formatAge, parseWranglerToml } from './audit-live-state';
+import { accountFrom, compareCrons, expectedPrefixes, formatAge, parseWranglerToml, workersToCheck } from './audit-live-state';
+import { RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
 
 describe('parseWranglerToml', () => {
   it('reads name, bucket and crons, ignoring comments', () => {
@@ -15,7 +16,7 @@ describe('parseWranglerToml', () => {
       '[triggers]',
       'crons = ["* * * * *", "*/5 * * * *"] # every minute',
     ].join('\n'), 'wrangler.x.toml');
-    expect(cfg).toEqual({ file: 'wrangler.x.toml', name: 'atlas-gtfs-rt-archiver-x', bucket: 'atlas-live', crons: ['* * * * *', '*/5 * * * *'] });
+    expect(cfg).toEqual({ file: 'wrangler.x.toml', name: 'atlas-gtfs-rt-archiver-x', bucket: 'atlas-live', crons: ['* * * * *', '*/5 * * * *'], accountId: null });
   });
 
   it('reads a multi-line crons array, and none when there is no [triggers]', () => {
@@ -36,7 +37,7 @@ describe('parseWranglerToml', () => {
 });
 
 describe('compareCrons', () => {
-  const cfg = (name: string, crons: string[]) => ({ file: `${name}.toml`, name, bucket: 'atlas-live', crons });
+  const cfg = (name: string, crons: string[]) => ({ file: `${name}.toml`, name, bucket: 'atlas-live', crons, accountId: null });
 
   it('flags a live cron the toml lacks, and passes matching ones regardless of order or spacing', () => {
     const rows = compareCrons(
@@ -49,6 +50,26 @@ describe('compareCrons', () => {
   it('flags a live Worker with no toml and a toml with no live Worker', () => {
     const rows = compareCrons({ orphan: [] }, [cfg('undeployed', ['* * * * *'])]);
     expect(rows.map(r => [r.worker, r.status])).toEqual([['orphan', 'no toml'], ['undeployed', 'not deployed']]);
+  });
+});
+
+// #2064: the cloud recorder read as deployed, and the account read without CLOUDFLARE_ACCOUNT_ID by hand.
+describe('the cloud recorder and its account (#2064)', () => {
+  const read = (f: string) => parseWranglerToml(readFileSync(new URL(`../../workers/gtfs-rt-archiver/${f}`, import.meta.url), 'utf8'), f);
+  it('reads atlas-live-recorder\'s cron, not only the atlas-gtfs-rt-archiver-* Workers', () => {
+    const ids = ['atlas-live-recorder', 'atlas-gtfs-rt-archiver-mbta', 'atlas-studio-mcp'];
+    expect(workersToCheck(ids, [read('wrangler.recorder.toml')])).toEqual(['atlas-live-recorder', 'atlas-gtfs-rt-archiver-mbta']);
+  });
+  it('takes the account from CLOUDFLARE_ACCOUNT_ID, else the one account_id the configs name', () => {
+    const configs = [read('wrangler.recorder.toml'), read('wrangler.mbta.toml')];
+    expect(read('wrangler.recorder.toml').accountId).toMatch(/^[0-9a-f]{32}$/);
+    expect(accountFrom(undefined, configs)).toBe(read('wrangler.recorder.toml').accountId);
+    expect(accountFrom(' abc ', configs)).toBe('abc');
+    expect(accountFrom(undefined, [read('wrangler.mbta.toml')])).toBeNull();
+  });
+  it('expects the recorder\'s live/ and packs/ folders for every agency it records', () => {
+    const p = expectedPrefixes()['atlas-live'];
+    for (const slug of RECORDER_SLUGS) expect(p).toEqual(expect.arrayContaining([`live/${slug}/`, `packs/${slug}/`]));
   });
 });
 

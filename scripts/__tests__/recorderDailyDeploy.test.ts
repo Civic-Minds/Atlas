@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { deployDecision, latestBuild, packMinutes, recordedSince, waitOutPackMinutes, type RecorderDeployment } from '../live/recorder-daily-deploy';
+import { PACK_FIRST_MINUTE } from '../../workers/gtfs-rt-archiver/src/v2';
+import { RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
+
+const SHA = 'a6668d9a0'.padEnd(40, '0');
+
+// CIV-3671: the daily run redeploys the Live recorder only by Live's rules.
+describe('the recorder\'s changed-files gate', () => {
+  it('skips when none of the files it bundles changed since its stamped build', () => {
+    expect(deployDecision(SHA, [])).toMatchObject({ deploy: false });
+  });
+  it('deploys when any of them changed, and names them', () => {
+    const d = deployDecision(SHA, ['shared/liveJoin.ts', 'workers/gtfs-rt-archiver/wrangler.recorder.toml']);
+    expect(d.deploy).toBe(true);
+    expect(d.reason).toContain('shared/liveJoin.ts');
+  });
+  it('deploys when its build is unstamped or unknown, since nothing can be compared', () => {
+    expect(deployDecision(null, [])).toMatchObject({ deploy: true });
+  });
+});
+
+describe('the deployed build', () => {
+  const dep = (id: string, created: string, message?: string): RecorderDeployment =>
+    ({ id, created_on: created, annotations: message ? { 'workers/message': message } : {}, versions: [{ version_id: `v-${id}` }] });
+  it('reads the latest deployment\'s "build <sha>" stamp and the version before it', () => {
+    const list = [dep('new', '2026-12-01T15:18:00Z', `build ${SHA}`), dep('old', '2026-11-29T02:23:54Z')];
+    expect(latestBuild(list)).toEqual({ sha: SHA, createdOn: '2026-12-01T15:18:00Z', previousVersion: 'v-old' });
+  });
+  it('has no stamp for a hand deploy without one', () => {
+    expect(latestBuild([dep('old', '2026-11-29T02:23:54Z')]).sha).toBeNull();
+  });
+});
+
+describe('the pack minutes', () => {
+  it('are one recording agency a minute from PACK_FIRST_MINUTE (shared values, not typed here)', () => {
+    expect(packMinutes()).toEqual({ first: PACK_FIRST_MINUTE, last: PACK_FIRST_MINUTE + RECORDER_SLUGS.length - 1 });
+  });
+  it('waits out the window and no longer', () => {
+    const w = { first: 3, last: 13 };
+    expect(waitOutPackMinutes(Date.parse('2026-12-01T10:05:30Z'), w)).toBe(8.5 * 60_000);
+    expect(waitOutPackMinutes(Date.parse('2026-12-01T10:13:59Z'), w)).toBe(1_000);
+    expect(waitOutPackMinutes(Date.parse('2026-12-01T10:14:00Z'), w)).toBe(0);
+    expect(waitOutPackMinutes(Date.parse('2026-12-01T10:02:59Z'), w)).toBe(0);
+  });
+});
+
+describe('the snapshot check', () => {
+  const at = Date.parse('2026-12-01T15:18:00Z');
+  it('passes once any agency\'s snapshot is newer than the deploy', () => {
+    expect(recordedSince([null, '2026-12-01T15:17:30Z', '2026-12-01T15:19:02Z'], at)).toBe(true);
+  });
+  it('fails while every snapshot predates it', () => {
+    expect(recordedSince([null, '2026-12-01T15:17:30Z'], at)).toBe(false);
+  });
+});
