@@ -53,13 +53,17 @@ describe('hand-typed frequency numbers only shrink (CIV-3616)', () => {
   it('each pattern catches its slip', () => {
     for (const v of FREQUENCY_VALUES) expect(v.slip.match(v.pattern), v.value).not.toBeNull();
     expect('const HEADLINE_MIN_DEPARTURES = 3;').toMatch(DEFINITION);
+    // CIV-3616: a log line's first three examples is not a minimum (pipeline/validation.ts, CIV-3620).
+    expect('i.examples.slice()'.match(FREQUENCY_VALUES.find(v => v.value === '3')!.pattern)).toBeNull();
   });
 
   it('counts per value and file stay at or under the baseline', () => {
     const found: Record<string, number> = {};
     for (const [f, text] of frequencyFiles) {
-      for (const line of text.split('\n')) {
-        if (DEFINITION.test(line)) continue;
+      for (const raw of text.split('\n')) {
+        if (DEFINITION.test(raw)) continue;
+        // A list cut to its first few items (`.slice(0, 3)`, examples in a log line) is not a departure minimum.
+        const line = raw.replace(/\.slice\([^)]*\)/g, '.slice()');
         for (const v of FREQUENCY_VALUES) {
           if ((v.value === '3' || v.value === '8') && !MINIMUM_CONTEXT.test(line)) continue;
           const n = line.match(v.pattern)?.length ?? 0;
