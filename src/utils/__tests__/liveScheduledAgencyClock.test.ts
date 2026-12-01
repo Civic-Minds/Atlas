@@ -44,6 +44,19 @@ describe('Live scheduled gap on the agency\'s clock (#2055)', () => {
     });
   });
 
+  it('reads before 6 AM as the previous day\'s service, as the MCP does (#2061)', () => {
+    // 1:30 AM Saturday 5 December in Toronto is Friday night's (Weekday) late service.
+    expect(agencyNow('ttc', new Date('2026-12-05T06:30:00Z'))).toEqual({ day: 'Weekday', hour: 1 });
+    // 1:30 AM Monday is Sunday's; 5:59 AM Sunday is still Saturday's.
+    expect(agencyNow('ttc', new Date('2026-12-07T06:30:00Z')).day).toBe('Sunday');
+    expect(agencyNow('ttc', new Date('2026-12-06T10:59:00Z')).day).toBe('Saturday');
+    // 6 AM starts the new day.
+    expect(agencyNow('ttc', new Date('2026-12-05T11:00:00Z'))).toEqual({ day: 'Saturday', hour: 6 });
+    const late = periodKeyForHour(1)!;
+    expect(liveScheduledRowsNow(ttc29, [], 'ttc', '29', { directionId: 1, label: '' }, new Date('2026-12-05T06:30:00Z')))
+      .toEqual(liveScheduledRows(ttc29, 'ttc::29', 'Weekday', late, 1));
+  });
+
   it('never reads the viewer\'s clock in the Live scheduled helpers', () => {
     // The runtime's zone can't be switched reliably inside a test worker, so guard the source too.
     const src = readFileSync(new URL('../liveScheduledHeadway.ts', import.meta.url), 'utf8');
