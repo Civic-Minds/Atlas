@@ -18,6 +18,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's schedule changes no longer say "no service" for a route that still runs**: a route with no frequency grade in a period read as cut (Kingston 2 runs every 30, but its other direction has only 2 trips)
 - **A stop reads "every N min" only when its buses really come that evenly**: the evenness check rounded the numbers first, so some uneven stops passed (LA Metro 108 westbound midday read every 10 with a 21-minute gap)
 - **Atlas Studio's hour-by-hour frequency is measured at the same stop as the map, "every 23 min" for QM20 at 9 AM, not "every 13"**: it timed express buses by their arrivals at drop-off-only terminals, where nobody can board
+- **A stop card says how many trips a part-time route makes, "2 trips from 7–9 PM", beside the route like its other times**: it read "Runs only from 7–9 PM" under the route name, with no count
 - **Atlas Studio's trip times give whole minutes, "26 to 30 min" not "26.15000000000009"**: the shortest and longest trip between two stops came back unrounded
 - **Atlas Studio gives the real first trip of a route that starts before 5 AM, "4:30 AM" not "during the 5 AM hour"**: Atlas's day starts at 5 AM, so earlier starts read as the 5 AM hour
 - **Atlas Studio gives the real first trip of a route that starts before 5 AM, "4:30 AM" not "during the 5 AM hour"**: Atlas's day starts at 5 AM, so earlier starts read as the 5 AM hour, or were left out (Mason Transit 21's 3:25 AM trip read "first 4 PM")
