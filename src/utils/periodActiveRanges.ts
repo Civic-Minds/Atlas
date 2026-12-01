@@ -1,8 +1,9 @@
 import type { ShapeProperties } from '../hooks/useIntervalStats';
 import { headwayAboutMinutes } from './headwayText';
 import { directionStretch } from '../../shared/measuringStop';
+import { headwayInHour, type WithHours } from '../../shared/routeReadingFields';
 
-type HourFields = Pick<ShapeProperties, 'headwayByHour' | 'maxGapByHour' | 'departuresByHour'>;
+type HourFields = Pick<ShapeProperties, 'maxGapByHour' | 'departuresByHour'> & WithHours;
 
 /**
  * #1236: overnight (2-6 AM, hours 26-29) also holds the next morning's trips at clock hours 2-5, as the pipeline counts
@@ -16,7 +17,7 @@ const departuresAt = (d: Partial<HourFields>, hour: number): number => {
 };
 const headwayAt = (d: Partial<HourFields>, hour: number) => {
   const morning = morningHour(hour);
-  return d.headwayByHour?.[hour] ?? (morning != null ? d.headwayByHour?.[morning] : undefined);
+  return headwayInHour(d, hour) ?? (morning != null ? headwayInHour(d, morning) : undefined);
 };
 const gapAt = (d: Partial<HourFields>, hour: number) => {
   const morning = morningHour(hour);

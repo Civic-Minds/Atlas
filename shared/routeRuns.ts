@@ -4,6 +4,7 @@ import { SPARKLINE_HOURS } from './rules/periods';
 import type { RouteDepartureSpan } from './routeProperties';
 import type { AgencyPageRoute } from './agencyPages';
 import { allStretches } from './measuringStop';
+import { headwayInHour, type WithHours, type WithStretches } from './routeReadingFields';
 
 /** The agency page's period columns, by the map's period key. */
 const COLUMN_OF_PERIOD: Partial<Record<string, 'am' | 'midday' | 'pm' | 'evening' | 'overnight'>> = { amPeak: 'am', midday: 'midday', pmPeak: 'pm', evening: 'evening', overnight: 'overnight' };
@@ -38,11 +39,11 @@ export function runsAllNight(rows: ReadonlyArray<{ routeRunsByPeriod?: Partial<R
  * sparkline's 24 hours, 5 AM to 5 AM) has service in every direction: a departure counted in that hour, or a regular
  * wait read in it (the hours after midnight are often only the latter).
  */
-export function runsEveryHour(rows: ReadonlyArray<{ directionId?: unknown; departuresByHour?: Record<string, number> | null; headwayByHour?: Record<string, number | null> | null }>): boolean {
+export function runsEveryHour(rows: ReadonlyArray<{ directionId?: unknown; departuresByHour?: Record<string, number> | null } & WithHours>): boolean {
   if (rows.length === 0) return false;
   const byDirection = new Map<unknown, typeof rows[number][]>();
   for (const row of rows) byDirection.set(row.directionId ?? null, [...(byDirection.get(row.directionId ?? null) ?? []), row]);
-  const runsIn = (row: typeof rows[number], h: number) => (row.departuresByHour?.[h] ?? 0) > 0 || row.headwayByHour?.[h] != null;
+  const runsIn = (row: typeof rows[number], h: number) => (row.departuresByHour?.[h] ?? 0) > 0 || headwayInHour(row, h) != null;
   return [...byDirection.values()].every(dir => SPARKLINE_HOURS.every(h => dir.some(row => runsIn(row, h))));
 }
 
@@ -56,7 +57,7 @@ export function runsEveryHour(rows: ReadonlyArray<{ directionId?: unknown; depar
 export interface RouteRunHours { hours: number[]; first?: number; last?: number; /** Each break inside the day: [last departure before, first after], exact or widened to the hour, never narrowed. */ gaps?: Array<[number, number]> }
 
 export function routeRuns(
-  rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null; departureSpan?: RouteDepartureSpan | null; tripStartFirst?: number | null; tripStartLast?: number | null; routeRunsByPeriod?: Partial<Record<string, boolean>> | null; stretchMeta?: { main?: StretchHours | null; tails?: StretchHours[] } | null }>,
+  rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null; departureSpan?: RouteDepartureSpan | null; tripStartFirst?: number | null; tripStartLast?: number | null; routeRunsByPeriod?: Partial<Record<string, boolean>> | null } & WithStretches<StretchHours>>,
   edge: AgencyPageRoute['edge'],
 ): RouteRunHours | null {
   // Every list a route's hours are read from: each row's own (departuresByHour with departureSpan) and its stretches'.

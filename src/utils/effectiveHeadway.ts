@@ -2,7 +2,7 @@ import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { HEADWAY_NO_SERVICE_FROM } from '../../shared/rules/limits';
 import { isHourInPeriod, MINUTES_PER_DAY, PERIOD_KEYS, PERIOD_MINUTES, TIME_PERIODS, type PeriodKey } from '../../shared/config';
 import { hasNoPeriodService } from '../../shared/periodEligibility';
-import { filterHeadway } from '../../shared/routeReadingFields';
+import { filterHeadway, hourlyHeadways } from '../../shared/routeReadingFields';
 import { buildRouteServiceSummary, metricValueForPeriod } from './routeFacts';
 import { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
 import { headwayEvery, headwayEveryRange, headwayPeriodShape, headwayRangeShown } from './headwayText';
@@ -32,7 +32,7 @@ export { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor'
 function isBunchedPeriod(p: ShapeProperties, period: Exclude<TimePeriod, 'all'>): boolean {
   const median = p.headwayByPeriod?.[period];
   const coverage = p.periodCoverageHeadway?.[period];
-  const byHour = p.headwayByHour;
+  const byHour = hourlyHeadways(p);
   if (median == null || coverage == null || coverage < 8 * median || !byHour) return false;
   const window = TIME_PERIODS.find(t => t.key === period);
   if (!window) return false;
@@ -54,7 +54,7 @@ function isBunchedPeriod(p: ShapeProperties, period: Exclude<TimePeriod, 'all'>)
  */
 function runsEveryHourAt(p: ShapeProperties, period: Exclude<TimePeriod, 'all'>, median: number): boolean {
   const window = TIME_PERIODS.find(t => t.key === period);
-  const byHour = p.headwayByHour;
+  const byHour = hourlyHeadways(p);
   const gapByHour = p.maxGapByHour;
   if (!window || !byHour || !gapByHour) return false;
   for (let hour = window.startHour; hour < window.endHour; hour++) {
@@ -197,8 +197,9 @@ export function hasDirectionPeriodService(p: ShapeProperties, period: TimePeriod
   if (p.headwayByPeriod && Object.prototype.hasOwnProperty.call(p.headwayByPeriod, period)) {
     return p.headwayByPeriod[period] != null;
   }
-  if (p.headwayByHour) {
-    for (const [hourStr, val] of Object.entries(p.headwayByHour)) {
+  const byHour = hourlyHeadways(p);
+  if (byHour) {
+    for (const [hourStr, val] of Object.entries(byHour)) {
       if (val != null && isHourInPeriod(Number(hourStr), period)) {
         return true;
       }
@@ -353,7 +354,7 @@ function rowRunsInPeriod(p: ShapeProperties, period: TimePeriod): boolean {
   if (period === 'all') return true;
   // Not maxGapByPeriod: it also measures the wait before or after a period with no trips at all.
   if (p.periodCoverageHeadway?.[period] != null || p.headwayByPeriod?.[period] != null) return true;
-  return Object.entries(p.headwayByHour ?? {}).some(([hour, value]) => value != null && isHourInPeriod(Number(hour), period));
+  return Object.entries(hourlyHeadways(p) ?? {}).some(([hour, value]) => value != null && isHourInPeriod(Number(hour), period));
 }
 
 /** The longest gap a steady infrequent-tier row may have and still speak for its direction. */

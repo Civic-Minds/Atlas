@@ -6,11 +6,13 @@
  * (applyAgencySections). Features are matched by route, direction, day, headsign, branch and variant,
  * numbered in file order where those repeat.
  */
+import { branchStretches, mainStretch, setStretches, type WithStretches } from './routeReadingFields.js';
+
 export const SECTION_FIELDS = ['stretchStopPeriodValues', 'fullLine', 'fullStopOrder', 'fullStopPositions'] as const;
 
 type Props = Record<string, unknown>;
 type StretchMetaEntry = Record<string, unknown> & { period?: unknown; noRegular?: unknown; maxGap?: unknown };
-type StretchMeta = { main: StretchMetaEntry | null; tails: StretchMetaEntry[] };
+type Stretched = WithStretches<StretchMetaEntry>;
 
 export interface AgencySectionEntry {
   stretchStopPeriodValues?: unknown;
@@ -77,8 +79,8 @@ export function extractAgencySections(features: ReadonlyArray<{ geometry?: { typ
     for (const field of SECTION_FIELDS) {
       if (p[field] !== undefined) { (entry as Props)[field] = p[field]; delete p[field]; }
     }
-    const meta = p.stretchMeta as StretchMeta | undefined;
-    if (meta && typeof meta === 'object') {
+    const tailRows = branchStretches(p as Stretched);
+    if (tailRows.length > 0) {
       const split = (m: StretchMetaEntry | null) => {
         if (!m) return null;
         const row: { period?: unknown; noRegular?: unknown } = {};
@@ -89,7 +91,7 @@ export function extractAgencySections(features: ReadonlyArray<{ geometry?: { typ
       // The main stretch's values stay on the route file: public route cards read them (CIV-937). Only the tails'
       // period and noRegular move; every stretch's maxGap stays (CIV-1069: public tail rows pair it with their value).
       const main = null;
-      const tails = meta.tails.map(t => split(t) ?? {});
+      const tails = tailRows.map(t => split(t) ?? {});
       if (tails.some(t => Object.keys(t).length > 0)) entry.stretchRows = { main, tails };
     }
     if (Object.keys(entry).length > 0) sections[key] = entry;
@@ -108,12 +110,13 @@ export function applyAgencySections<F extends { geometry?: { type?: string } | n
     if (!entry || !f.properties) return f;
     const props: Props = { ...f.properties };
     for (const field of SECTION_FIELDS) if (entry[field] !== undefined) props[field] = entry[field];
-    const meta = props.stretchMeta as StretchMeta | undefined;
-    if (entry.stretchRows && meta) {
-      props.stretchMeta = {
-        main: meta.main ? { ...meta.main, ...(entry.stretchRows.main ?? {}) } : null,
-        tails: meta.tails.map((t, j) => ({ ...t, ...(entry.stretchRows!.tails[j] ?? {}) })),
-      };
+    const main = mainStretch(props as Stretched);
+    const tailRows = branchStretches(props as Stretched);
+    if (entry.stretchRows && (main || tailRows.length > 0)) {
+      setStretches(props, {
+        main: main ? { ...main, ...(entry.stretchRows.main ?? {}) } : null,
+        tails: tailRows.map((t, j) => ({ ...t, ...(entry.stretchRows!.tails[j] ?? {}) })),
+      });
     }
     return { ...f, properties: props };
   });
