@@ -7,11 +7,8 @@
 import { mkdir, writeFile } from 'fs/promises';
 import { dirname, resolve } from 'path';
 import JSZip from 'jszip';
-import { historyHeadlineWins } from './historyHeadlinePick.js';
-import { historyNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import { processGtfsBuffer } from './process-core.js';
-import { backfillRouteKey } from './historyRouteKey.js';
-import type { HeadwayByPeriod } from '../shared/config.js';
+import { snapshotRoutes } from './historyBackfillSnapshot.js';
 
 const MEDIA_API = 'https://rideneworleans.org/wp-json/wp/v2/media?search=GTFS&per_page=100';
 const SLUG = 'norta';
@@ -62,42 +59,6 @@ async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | null; f
   return { feedExpiry: get('feed_end_date'), feedVersion: get('feed_version') };
 }
 
-function snapshotRoutes(geojson: string, previous: Record<string, { headway: number }>, periodKey: string, noTripPeriodsByRoute?: NoTripPeriodsByRoute) {
-  const fc = JSON.parse(geojson) as { features: Array<{ properties: Record<string, unknown> }> };
-  const noTrips = historyNoTripPeriods(fc.features, backfillRouteKey, noTripPeriodsByRoute);
-  const current: Record<string, { headway: number; tier: string | null; routeLongName?: string; headwayByPeriod?: HeadwayByPeriod }> = {};
-  for (const feature of fc.features) {
-    const properties = feature.properties;
-    if (properties.day !== 'Weekday' || properties.directionId !== 0) continue;
-    const route = backfillRouteKey(properties);
-    if (!route) continue;
-    const headway = properties.headway == null ? null : Number(properties.headway);
-    if (headway == null) continue;
-    // CIV-1081: a feature with period values beats one with none (historyHeadlinePick.ts).
-    if (historyHeadlineWins({ headway, headwayByPeriod: properties.headwayByPeriod as HeadwayByPeriod | undefined }, current[route])) {
-      current[route] = {
-        headway,
-        tier: properties.tier == null ? null : String(properties.tier),
-        routeLongName: properties.routeLongName ? String(properties.routeLongName) : undefined,
-        headwayByPeriod: properties.headwayByPeriod as HeadwayByPeriod | undefined,
-      };
-    }
-  }
-  const snapshots = Object.entries(current)
-    .filter(([route, value]) => previous[route]?.headway !== value.headway)
-    .map(([route, value]) => ({
-      key: `history/${SLUG}/${route}/${periodKey}.json`,
-      route,
-      headway: value.headway,
-      prevHeadway: previous[route]?.headway ?? null,
-      tier: value.tier,
-      routeLongName: value.routeLongName ?? null,
-      headwayByPeriod: value.headwayByPeriod ?? null,
-      noTripPeriods: noTrips[route] ?? null,
-    }));
-  return { current, snapshots };
-}
-
 async function main() {
   const [startArg, endArg] = process.argv.slice(2);
   const endYear = endArg ? Number(endArg) : new Date().getFullYear();
@@ -128,7 +89,7 @@ async function main() {
       const result = await processGtfsBuffer(buffer, message => process.stdout.write(`  ${message}\n`), { slug: SLUG });
       const periodKey = info.feedExpiry ?? info.feedVersion ?? feed.dateKey;
       coverageYears.add(feed.year);
-      const { current, snapshots } = snapshotRoutes(result.geojson, previous, periodKey, result.noTripPeriodsByRoute);
+      const { current, snapshots } = snapshotRoutes(SLUG, result.geojson, previous, periodKey, result.noTripPeriodsByRoute);
       const routeFeatures = (JSON.parse(result.geojson) as { features: Array<{ geometry?: { type?: string }; properties?: Record<string, unknown> }> }).features
         .filter(feature => feature.geometry?.type === 'LineString' && feature.properties?.routeShortName != null).length;
       previous = Object.fromEntries(Object.entries(current).map(([route, value]) => [route, { headway: value.headway }]));
