@@ -3,7 +3,7 @@
  */
 import { createHash } from 'node:crypto';
 import JSZip from 'jszip';
-import { calendarWithTrips, effectiveFeedExpiry } from './feedFreshness.js';
+import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
 import type { FeedCandidate } from './feedSourceCandidates.js';
 import { feedZipProblem } from './feedZipCheck.js';
 import { parseCsv } from './parseGtfs.js';
@@ -72,7 +72,7 @@ export async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | 
     // #1768: only services some trip runs on, as processing records it, so a peek never reads as newer than the same feed.
     const served = calendarWithTrips(await readRows('calendar.txt'), await readRows('calendar_dates.txt'), (await readRows('trips.txt')).map(t => t.service_id));
     return {
-      feedExpiry: effectiveFeedExpiry({
+      feedExpiry: latestAdvertisedServiceDate({
         feedInfoEnd: row.feed_end_date,
         calendarEnds: served.calendar.map(calendar => calendar.end_date),
         calendarDates: served.calendarDates,

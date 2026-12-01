@@ -43,7 +43,7 @@ import { annotateShortTurnVariants, buildShapeSelectionContext, joinsAsLeg } fro
 import { stampWorstDirectionHeadways, stampRouteIrregularDirection } from './worst-direction.js';
 import type { GeoJsonFeature, StopEntry } from './geojson-types.js';
 import { assessFeedQuality, type FeedQuality } from '../shared/feedQuality.js';
-import { calendarWithTrips, effectiveFeedExpiry } from './feedFreshness.js';
+import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
 import { recordedFeedExpiry } from './refreshMeta.js';
 import { routeDataQualityWarningForShape } from './routeDataQuality.js';
 import { deriveRouteBranch } from '../shared/routeBranch.js';
@@ -4555,12 +4555,12 @@ export async function processGtfsBuffer(
   const feedInfo = gtfs.feedInfo?.[0];
   // #1768: only services some trip runs on set the feed's end.
   const servedCalendar = calendarWithTrips(feedCalendar ?? [], feedCalendarDates ?? [], (gtfs.trips ?? []).map(trip => trip.service_id));
-  const calendarExpiry = effectiveFeedExpiry({
+  const calendarExpiry = latestAdvertisedServiceDate({
     feedInfoEnd: feedInfo?.feed_end_date,
     calendarEnds: servedCalendar.calendar.map(calendar => calendar.end_date),
     calendarDates: servedCalendar.calendarDates,
   });
-  const calendarOnlyEnd = effectiveFeedExpiry({
+  const calendarOnlyEnd = latestAdvertisedServiceDate({
     calendarEnds: servedCalendar.calendar.map(calendar => calendar.end_date),
     calendarDates: servedCalendar.calendarDates,
   });

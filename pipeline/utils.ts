@@ -66,7 +66,7 @@ export function formatDistance(meters: number): string {
 }
 
 /** UTC calendar date (YYYY-MM-DD) for index.json lastRefreshedAt. */
-export function todayUtcYmd(): string {
+export function todayUtcIsoDate(): string {
     return new Date().toISOString().slice(0, 10);
 }
 

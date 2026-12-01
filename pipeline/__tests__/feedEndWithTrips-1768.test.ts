@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
-import { calendarWithTrips, effectiveFeedExpiry } from '../feedFreshness.js';
+import { calendarWithTrips, latestAdvertisedServiceDate } from '../feedFreshness.js';
 import { peekFeedInfo } from '../feedPeek.js';
 import { recordedFeedExpiry } from '../refreshMeta.js';
 
@@ -16,14 +16,14 @@ const trips = [{ service_id: '1996' }, { service_id: '2000' }];
 describe('the feed end ignores services with no trips (#1768)', () => {
   it('drops a trip-less service from the calendar, so the end is the last day with trips', () => {
     const served = calendarWithTrips([], calendarDates, trips.map(t => t.service_id));
-    expect(effectiveFeedExpiry({ calendarDates: served.calendarDates })).toBe('20270103');
-    expect(effectiveFeedExpiry({ calendarDates })).toBe('20271115');
+    expect(latestAdvertisedServiceDate({ calendarDates: served.calendarDates })).toBe('20270103');
+    expect(latestAdvertisedServiceDate({ calendarDates })).toBe('20271115');
   });
 
   it('records the last day with trips even when feed_info runs to the trip-less end', () => {
     const served = calendarWithTrips([], calendarDates, trips.map(t => t.service_id));
-    const end = effectiveFeedExpiry({ feedInfoEnd: '20271115', calendarDates: served.calendarDates });
-    const calendarOnlyEnd = effectiveFeedExpiry({ calendarDates: served.calendarDates });
+    const end = latestAdvertisedServiceDate({ feedInfoEnd: '20271115', calendarDates: served.calendarDates });
+    const calendarOnlyEnd = latestAdvertisedServiceDate({ calendarDates: served.calendarDates });
     expect(recordedFeedExpiry('20271115', end, '20261124', calendarOnlyEnd)).toBe('20270103');
   });
 

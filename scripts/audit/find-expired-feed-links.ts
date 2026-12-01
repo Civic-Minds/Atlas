@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 import JSZip from 'jszip';
 import Papa from 'papaparse';
-import { effectiveFeedExpiry, effectiveFeedStart } from '../../pipeline/feedFreshness';
+import { latestAdvertisedServiceDate, effectiveFeedStart } from '../../pipeline/feedFreshness';
 import { todayUtcYmd } from '../../shared/feedAvailability';
 import { staleFeedRows, type StaleFeedAgency, type StaleFeedRow } from './report-stale-feeds';
 
@@ -325,8 +325,8 @@ export async function inspectGtfsZip(
   const feedInfo = (await rows('feed_info.txt'))[0];
   return {
     isGtfs: true,
-    expiry: effectiveFeedExpiry({ calendarEnds: calendar.map(row => row.end_date), calendarDates })
-      ?? effectiveFeedExpiry({ feedInfoEnd: feedInfo?.feed_end_date }),
+    expiry: latestAdvertisedServiceDate({ calendarEnds: calendar.map(row => row.end_date), calendarDates })
+      ?? latestAdvertisedServiceDate({ feedInfoEnd: feedInfo?.feed_end_date }),
     start: effectiveFeedStart({ feedInfoStart: feedInfo?.feed_start_date, calendarStarts: calendar.map(row => row.start_date), calendarDates }),
   };
 }

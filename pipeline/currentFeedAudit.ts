@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { GtfsData } from '../types/gtfs.js';
-import { effectiveFeedExpiry } from './feedFreshness.js';
+import { latestAdvertisedServiceDate } from './feedFreshness.js';
 import { validateGtfs, type ValidationIssue, type ValidationReport } from './validation.js';
 import { bboxOversized, bboxUndersized, pointsExtent, stopsBbox } from '../shared/agencyBbox.js';
 
@@ -38,7 +38,7 @@ export interface CurrentFeedFinding {
 }
 
 function feedExpiry(gtfs: GtfsData): string | null {
-  return effectiveFeedExpiry({
+  return latestAdvertisedServiceDate({
     feedInfoEnd: gtfs.feedInfo?.map(info => info.feed_end_date ?? null).find(Boolean) ?? null,
     calendarEnds: gtfs.calendar?.map(calendar => calendar.end_date) ?? [],
     calendarDates: gtfs.calendarDates,

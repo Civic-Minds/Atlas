@@ -22,7 +22,7 @@ import { getAgencyArtifactUrls, R2_PUBLIC_URL } from '../shared/config.js';
 import { isScheduleOnlyRouteArtifact, isSeasonalPauseRouteArtifact, mustAppearInTiles, tilesForAgency, type TileInclusionAgency } from './pmtilesCoverage.js';
 import { runWithConcurrency } from './utils.js';
 import { livePmtilesUrl } from './livePmtiles.js';
-import { agencyTodayYmd, effectiveFeedExpiry, type SupplementalFeedExpiryEntry } from '../shared/feedAvailability.js';
+import { agencyTodayYmd, earliestFeedExpiry, type SupplementalFeedExpiryEntry } from '../shared/feedAvailability.js';
 
 interface Agency extends TileInclusionAgency, SupplementalFeedExpiryEntry {
   slug: string;
@@ -241,7 +241,7 @@ async function main() {
     const routeArtifact = artifact as Parameters<typeof isScheduleOnlyRouteArtifact>[0];
     if (isScheduleOnlyRouteArtifact(routeArtifact)) scheduleOnly.push(agency);
     // The map's rule (isAgencyFeedExpired): every feed's end, on the agency's own date. An ended feed is never a pause.
-    else if (isSeasonalPauseRouteArtifact(routeArtifact, effectiveFeedExpiry(agency), agencyTodayYmd(agency))) seasonalPause.push(agency);
+    else if (isSeasonalPauseRouteArtifact(routeArtifact, earliestFeedExpiry(agency), agencyTodayYmd(agency))) seasonalPause.push(agency);
     else missing.push(agency);
   }
   if (scheduleOnly.length > 0) {

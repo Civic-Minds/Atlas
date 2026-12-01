@@ -28,7 +28,7 @@
 import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_R2_PUBLIC_URL } from '../../shared/config';
-import { effectiveFeedExpiry, type SupplementalFeedExpiryEntry } from '../../shared/feedAvailability';
+import { earliestFeedExpiry, type SupplementalFeedExpiryEntry } from '../../shared/feedAvailability';
 import { effectiveMode } from '../../shared/modes';
 import { routeGroupKey } from '../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
@@ -274,8 +274,8 @@ function identityFor(a: CatalogAgency) {
     ...(cfg.parentAgency ? { parentAgency: cfg.parentAgency } : {}),
     ...(cfg.pageSlug ? { pageSlug: cfg.pageSlug } : {}),
     ...(cfg.pageTitleQualifier ? { pageTitleQualifier: cfg.pageTitleQualifier } : {}),
-    // Every feed's end, as the map reads it (effectiveFeedExpiry): a supplemental rail feed that ends first ends the page's schedule too.
-    validThrough: effectiveFeedExpiry(a),
+    // Every feed's end, as the map reads it (earliestFeedExpiry): a supplemental rail feed that ends first ends the page's schedule too.
+    validThrough: earliestFeedExpiry(a),
     ...(a.timezone ? { timezone: a.timezone } : {}),
     ...(a.listingEndedOn ? { listingEndedOn: a.listingEndedOn } : {}),
     // CIV-3115: no end date given, and when the timetable last changed.

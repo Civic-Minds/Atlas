@@ -22,7 +22,7 @@ import './loadEnv.js';
 import { r2ListArchive, r2GetArchiveBuffer, r2PutArchiveJson } from './r2.js';
 import { parseGtfsZip } from './parseGtfs.js';
 import { normalizeGtfs, type GtfsTransformOptions } from './preprocess/run.js';
-import { effectiveFeedExpiry } from './feedFreshness.js';
+import { latestAdvertisedServiceDate } from './feedFreshness.js';
 import { computeTripDurations, type RouteTripDuration } from './trip-duration.js';
 import { readFeedEvidence } from './historyWeekend.js';
 import { readQualityRows } from './historyRefQuality.js';
@@ -79,7 +79,7 @@ async function main() {
       let gtfs = await parseGtfsZip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
       gtfs = normalizeGtfs(gtfs, agency);
 
-      const periodKey = effectiveFeedExpiry({
+      const periodKey = latestAdvertisedServiceDate({
         feedInfoEnd: gtfs.feedInfo?.[0]?.feed_end_date,
         calendarEnds: (gtfs.calendar ?? []).map(c => c.end_date),
         calendarDates: gtfs.calendarDates,

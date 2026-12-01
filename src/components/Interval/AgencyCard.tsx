@@ -41,7 +41,7 @@ import {
 import ArrowLink from '../ui/ArrowLink';
 import PanelEmpty from '../ui/PanelEmpty';
 import { compareHeadwayThenNumber } from '../../utils/sortCompare';
-import { effectiveFeedExpiry } from '../../../shared/feedAvailability';
+import { earliestFeedExpiry } from '../../../shared/feedAvailability';
 
 interface RouteRow {
   routeId: string;
@@ -518,7 +518,7 @@ export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard(
         ['Day', day],
         ['Period', period],
         [REPORT_DETAIL_LABELS.scheduleAdded, isoDate(agency.lastRefreshedAt) ?? 'unknown'],
-        [REPORT_DETAIL_LABELS.scheduleCoversUntil, isoDate(effectiveFeedExpiry(agency)) ?? 'unknown'],
+        [REPORT_DETAIL_LABELS.scheduleCoversUntil, isoDate(earliestFeedExpiry(agency)) ?? 'unknown'],
       ])}
       excludeReasons={[REPORT_REASON.stop, REPORT_REASON.line]}
     />

@@ -117,7 +117,7 @@ export interface AgencyPageSummary extends AgencyPageIdentity {
   /** First and last hour (0-28, past 24 is after midnight) with weekday headways. */
   span: { first: number; last: number } | null;
   lastRefreshedAt: string | null;
-  /** Last day the published service covers, yyyymmdd: the earliest end across every feed (effectiveFeedExpiry), the date the map reads. */
+  /** Last day the published service covers, yyyymmdd: the earliest end across every feed (earliestFeedExpiry), the date the map reads. */
   validThrough?: string | null;
   /** The agency's time zone, so "ended" turns on its own local date, as on the map (isAgencyFeedExpired). */
   timezone?: string | null;

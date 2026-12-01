@@ -22,7 +22,7 @@ import { nextDateWithDow, addDaysYmd } from '../../pipeline/serviceDates.js';
 import { connectionWaits, countsAsConnection, departuresWithin, distanceMeters, MAX_NEARBY_METERS, NEARBY_CHOICES, routeConnections, tripStopConnections, type HubArrival, type LocalDeparture } from '../../shared/connections.js';
 import type { StopEvent } from '../../pipeline/connectionTimetables.js';
 import { agencyShortLabel } from '../../shared/agencyPages.js';
-import { effectiveFeedExpiry, todayUtcYmd } from '../../shared/feedAvailability.js';
+import { earliestFeedExpiry, todayUtcYmd } from '../../shared/feedAvailability.js';
 import { DAY_TYPES, DAYS_SUNDAY_FIRST, type DayType } from '../../shared/rules/days.js';
 
 const arg = (name: string): string | undefined => {
@@ -88,7 +88,7 @@ const displayName = (c: AgencyConfig) => c.officialName ?? c.slug;
 const DAY_SAMPLES = DAY_TYPES.map(key => ({ key, dow: key === 'Weekday' ? 3 : DAYS_SUNDAY_FIRST.indexOf(key) }));
 
 const hubFeed = await loadConnectionFeed(await zipFor(hub), hub);
-const hubExpiry = effectiveFeedExpiry(hub);
+const hubExpiry = earliestFeedExpiry(hub);
 const start = addDaysYmd(FROM, 1);
 const dates = Object.fromEntries(DAY_SAMPLES.map(d => [d.key, nextDateWithDow(start, d.dow)])) as Record<DayType, string>;
 // The hub's own schedule is read the same way as a local one: past its end, its last same-weekday timetable
@@ -113,7 +113,7 @@ interface LocalLoaded { config: AgencyConfig; feed: ConnectionFeed; expiry: stri
 const loaded: LocalLoaded[] = [];
 for (const c of locals) {
   const feed = await loadConnectionFeed(await zipFor(c), c);
-  loaded.push({ config: c, feed, expiry: effectiveFeedExpiry(c) });
+  loaded.push({ config: c, feed, expiry: earliestFeedExpiry(c) });
   console.log(`read ${c.slug}`);
 }
 

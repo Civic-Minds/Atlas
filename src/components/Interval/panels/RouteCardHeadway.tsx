@@ -36,7 +36,7 @@ import { buildDirectionGroups } from '../../../utils/routeCardDirectionGroups';
 import type { VariantFamily } from '../../../utils/routeVariants';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../../utils/reportIssue';
 import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, listingEndHasPassed, MAP_KEY_NIGHT, OVERNIGHT_PART_OF_ROUTE } from '../../../content/noticeCopy';
-import { agencyTodayYmd, effectiveFeedExpiry } from '../../../../shared/feedAvailability';
+import { agencyTodayYmd, earliestFeedExpiry } from '../../../../shared/feedAvailability';
 import type { RouteLabel } from '../../../utils/routeFacts';
 import { directionBranchFallback } from '../../../../shared/headsignDisplay';
 import { correctionNoteForRoute } from '../../../../shared/correctionNotices';
@@ -297,7 +297,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
     ['Route', `${routeTitle || 'Unknown'} (short name: ${currentRoute.routeShortName ?? 'none'}; long name: ${currentRoute.routeLongName ?? 'none'})`],
     ...(reportPeriod ? [['Period', reportPeriod] as const] : []),
     [REPORT_DETAIL_LABELS.scheduleAdded, isoDate(routeAgency?.lastRefreshedAt) ?? 'unknown'],
-    [REPORT_DETAIL_LABELS.scheduleCoversUntil, (routeAgency && isoDate(effectiveFeedExpiry(routeAgency))) ?? 'unknown'],
+    [REPORT_DETAIL_LABELS.scheduleCoversUntil, (routeAgency && isoDate(earliestFeedExpiry(routeAgency))) ?? 'unknown'],
     '**Displayed service:**',
     ...(reportServiceLines.length > 0 ? reportServiceLines : ['- No displayed service rows']),
   ]);
