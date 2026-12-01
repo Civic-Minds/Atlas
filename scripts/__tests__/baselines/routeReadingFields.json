@@ -20,7 +20,6 @@
     "src/utils/liveRouteColours.ts": 2,
     "src/utils/periodActiveRanges.ts": 3,
     "src/utils/routeCardRowValue.ts": 2,
-    "src/utils/routeCardTrunk.ts": 2,
     "src/utils/routeFacts.ts": 9,
     "src/utils/routePattern.ts": 2,
     "src/utils/routeVariants.ts": 3,

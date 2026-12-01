@@ -55,6 +55,11 @@ export function departureMerge(starts: readonly number[], start: number, end: nu
   return { trips: trips.length, sameMinute: trips.length - distinct.length, withinAMinute: distinct.length - departures, departures };
 }
 
+/** CIV-3642: departures several branches run together, from each one's count (a missing count adds nothing). */
+export function totalDepartures(counts: readonly (number | null | undefined)[]): number {
+  return counts.reduce<number>((sum, n) => sum + (n ?? 0), 0);
+}
+
 // ---- combinedWait: adding published frequencies ----
 
 /** Trips a minute that branches each every h_i minutes give together: Σ(1/h_i), unrounded. */
