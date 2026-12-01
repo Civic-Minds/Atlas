@@ -1,7 +1,8 @@
 /**
- * Where an agency runs, as points (CIV-3282, CIV-3289): its stops plus every route line's two ends. The stops index holds
- * only stops some line lists in stopOrder, so on its own it can cover one corridor of a network (Ontario Northland: 8 of
- * 220 stops); the line ends reach the rest. One definition for the release gate's wrong-place check
+ * Where an agency runs, as points (CIV-3282, CIV-3289, #2062): its stops, the route file's stop points and every route
+ * line's two ends. The stops index (<slug>-stops.json) holds only stops some line lists in stopOrder, and a line too thin
+ * to have stop headways (a "span" line) lists none, so on its own it can cover one corridor of a network (Ontario
+ * Northland: 8 of 223 stops). The route file's stop points carry every stop; the line ends cover a file without them. One definition for the release gate's wrong-place check
  * (pipeline/releaseDiff.ts) and Atlas Studio's `list_agencies near` (scripts/mcp/atlasData.ts).
  */
 import { metresBetween } from './geoDistance.js';
@@ -10,6 +11,7 @@ import { metresBetween } from './geoDistance.js';
 export type LatLon = readonly [number, number];
 
 interface LineGeometry { type?: string; coordinates?: unknown }
+type PlaceFeature = { geometry?: LineGeometry | null; properties?: Record<string, unknown> | null };
 
 /** [lat, lon] of the first and last coordinate of each LineString or MultiLineString. */
 export function lineEndPoints(features: Iterable<{ geometry?: LineGeometry | null }>): LatLon[] {
@@ -30,11 +32,25 @@ export function lineEndPoints(features: Iterable<{ geometry?: LineGeometry | nul
   return out;
 }
 
-/** The agency's place points: its stops ([lat, lon]) and its route lines' ends. */
-export function placePoints(stops: Iterable<LatLon>, features: Iterable<{ geometry?: LineGeometry | null }>): LatLon[] {
+/** #2062: [lat, lon] of the route file's stop points (Point features carrying a stopId), every stop the agency serves. */
+export function stopPointsOf(features: Iterable<PlaceFeature>): LatLon[] {
+  const out: LatLon[] = [];
+  for (const f of features) {
+    const g = f.geometry;
+    if (g?.type !== 'Point' || f.properties?.stopId == null || !Array.isArray(g.coordinates)) continue;
+    const lat = Number(g.coordinates[1]);
+    const lon = Number(g.coordinates[0]);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) out.push([lat, lon]);
+  }
+  return out;
+}
+
+/** The agency's place points: its stops ([lat, lon]), the route file's stop points and its route lines' ends. */
+export function placePoints(stops: Iterable<LatLon>, features: Iterable<PlaceFeature>): LatLon[] {
+  const all = [...features];
   const out: LatLon[] = [];
   for (const [lat, lon] of stops) if (Number.isFinite(lat) && Number.isFinite(lon)) out.push([lat, lon]);
-  out.push(...lineEndPoints(features));
+  out.push(...stopPointsOf(all), ...lineEndPoints(all));
   return out;
 }
 
