@@ -45,6 +45,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ### Route cards and frequency
 
 - **Atlas Studio counts every bus on the busiest streets**: where buses already come every 2 minutes or better, a bus a minute behind another now counts as a new chance to board, so Yonge north of Finch reads every 2 min, not every 3
+- **A Live route with one destination in a direction no longer shows a "Shared stretch" line repeating it**: Viva Blue southbound read "Shared stretch 7" over "to Finch GO 7", the same buses counted twice
 - **A long frequency in a route list no longer runs over the route's name**: "every 8 min until 10:09 AM, then every 10 min" on the 503 at Union overlapped "Kingston Rd"; it now wraps inside its column
 - **The stop card no longer shows "Nearby routes" on the public site**: it stays on the local build only until it is reviewed again
 - **A route card's hour chart shows the same number as its "Shared stretch" line for a direction with branches**: the chart added the branches' waits together (OC Transpo 40 at 7 PM drew 4 an hour beside the card's "every 30")

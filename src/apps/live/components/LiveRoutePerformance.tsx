@@ -20,7 +20,7 @@ import { LIVE_FEED_INCOMPLETE, LIVE_ROUTE_FIGURES_UNAVAILABLE, LOADING_LABEL, LI
 import { LIVE_SHARED_GAP_KEY, LONGEST_GAP_LABEL, ON_TIME_LABEL, SHORTEST_GAP_LABEL, type LiveRowGap } from '../../../../shared/liveWording';
 import { liveOrScheduleProps } from '../../../utils/liveRowValue';
 import { median } from '../../../../shared/segmentDelay';
-import { rowDirectionKey } from '../../../utils/liveGrouping';
+import { rowDirectionKey, soleDestinationRow } from '../../../utils/liveGrouping';
 import { LIVE_RECENT_REFRESH_SEC, LIVE_STALE_SEC, RIGHT_NOW_STALE_SEC } from '../../../../shared/rules/live';
 
 /** Seconds to minutes at the shared format's precision (a tenth), so two ends that print the same read as one value. */
@@ -359,7 +359,7 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
     const out: Rows = new Map();
     // A direction with one destination row: that row carries every car (Studio 512 westbound showed a bare "Vehicles 3").
     const destRows = scheduledRows.filter(r => r.key !== 'shared');
-    const sole = destRows.length === 1 ? destRows[0].key : null;
+    const sole = soleDestinationRow(destRows)?.key ?? null;
     for (const r of scheduledRows) {
       const all = r.key === 'shared' || r.key === sole;
       const counted = rowVehicles ? rowDirectionKey(r.headsign, routeShortName) : null;
