@@ -29,9 +29,10 @@ import {
 } from '../cardUi';
 import { CARD_NOTE, CARD_NOTICE, CARD_NOTICE_FOOTER } from '../../../styles';
 import { FEATURES, SPARKLINE_HOURS, TIME_PERIODS, formatPeriodRangeLong } from '../../../../shared/config';
-import { buildRouteCardModel, matchesHoveredBranch, rowIsHovered, sharedIsHovered } from '../../../utils/routeCardRows';
+import { buildRouteCardModel, matchesHoveredBranch, rowIsHovered, sharedIsHovered, sharedStretchByPeriod } from '../../../utils/routeCardRows';
 import { routeCardNotices, type CardFooterNotice } from '../../../utils/routeCardNotices';
 import { dirIdNum } from '../../../utils/routeCardTrunk';
+import { buildDirectionGroups } from '../../../utils/routeCardDirectionGroups';
 import type { VariantFamily } from '../../../utils/routeVariants';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../../utils/reportIssue';
 import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, listingEndHasPassed, MAP_KEY_NIGHT, OVERNIGHT_PART_OF_ROUTE } from '../../../content/noticeCopy';
@@ -340,12 +341,20 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
       )}
       {!nightView && (() => {
         const HOURS = SPARKLINE_HOURS;
+        // CIV-3515: a multi-branch direction's bars read the card's own Shared stretch value for each hour's period.
+        const sharedIn = sharedStretchByPeriod({
+          directions: currentRoute.directions,
+          agencyFeatures,
+          maxHeadway,
+          nightView,
+          groupsFor: p => (p === period ? directionGroups : buildDirectionGroups(currentRoute, p)),
+        });
         const branchColorOf = stableColors ? stableBranchColors(agencyFeatures, currentRoute.routeShortName) : undefined;
         const hoveredSingleBranch = hoveredBranch?.headsign != null;
         // One hourly series per direction (the direction pills), the inline chart's series, its gap colours,
         // the default branch stack and the route's y-axis top, from the shared hour model (CIV-1118).
         const { perDirection, defaultMerged, hasTrunkSparkline, mergedMaxGaps, defaultStackedByHour, scaleMaxFreq } =
-          routeHourModel({ groups: displayGroups, directions: currentRoute.directions, primaryMultiBranch, period, hours: HOURS, colorOf: branchColorOf });
+          routeHourModel({ groups: displayGroups, directions: currentRoute.directions, primaryMultiBranch, period, hours: HOURS, colorOf: branchColorOf, sharedIn });
         // A selected branch row (CIV-512) keeps the chart and its scale: the bars become that direction's
         // trips each hour, split by branch (part-day branches too), each segment its own trips on the
         // route's fixed axis, with the selected branch in full colour and the others faded.

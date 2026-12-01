@@ -2,13 +2,14 @@ import { feedPlaceName } from './nameCase';
 import type { AxisTick } from '../components/Interval/TripTimeStrip';
 import type { HeadwayByPeriod } from '../hooks/useAgencyData';
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import { isHourInPeriod, periodKeyForHour } from '../../shared/config';
+import { isHourInPeriod, periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { branchStackColor } from './colors';
 import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
 import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
 import { combinedWait } from '../../shared/combinedService';
+import type { PeriodEdge } from '../../shared/periodEdge';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -128,6 +129,15 @@ function maxGapByHour(directions: ShapeProperties[], hours: readonly number[]): 
   }));
 }
 
+/** A direction's "Shared stretch" value in a period, as the route card's row reads it (sharedStretchByPeriod); null where the card has none. */
+export interface SharedStretchReading {
+  /** The line's number (a part-period line's full-window wait). */
+  headway: number;
+  /** The late start or early end the card words with it ("every 30 min until 12:11 AM"). */
+  edge?: PeriodEdge;
+}
+export type SharedStretchIn = (dirId: number, period: PeriodKey) => SharedStretchReading | null;
+
 /** The direction groups the hour chart reads: the card's rows (realTier) and its limited patterns (span). */
 export interface HourChartGroup {
   realTier: ShapeProperties[];
@@ -138,9 +148,14 @@ export interface HourChartGroup {
  * One direction's hourly series, as every hour chart shows it. A direction whose branches share a trunk uses the
  * combined trunk curve; otherwise its branches are merged.
  */
-export function directionHourSeries(group: HourChartGroup, period: TimePeriod, hours: readonly number[]): Record<number, number | null> {
+export function directionHourSeries(
+  group: HourChartGroup & { dirId?: number },
+  period: TimePeriod,
+  hours: readonly number[],
+  sharedIn?: SharedStretchIn,
+): Record<number, number | null> {
   return group.realTier.length >= 2 && shouldShowTrunkSummary(group.realTier, period)
-    ? trunkSparklineByHour(group.realTier, hours)
+    ? trunkSparklineByHour(group.realTier, hours, sharedIn && group.dirId != null ? p => sharedIn(group.dirId!, p) : undefined)
     : sparklineHeadwayByHour(group.realTier, hours);
 }
 
@@ -209,7 +224,7 @@ export function stackBranches(group: HourChartGroup): ShapeProperties[] {
  * never one direction silently), its gap colours, the primary multi-branch direction's branch stack, and one y-axis
  * top for everything the card or its full-day view can draw.
  */
-export function routeHourModel<G extends HourChartGroup>({ groups, directions, primaryMultiBranch, period, hours, colorOf }: {
+export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ groups, directions, primaryMultiBranch, period, hours, colorOf, sharedIn }: {
   /** The direction groups the card shows. */
   groups: G[];
   /** The route's directions, for the fallback series when no group has hours. */
@@ -220,9 +235,11 @@ export function routeHourModel<G extends HourChartGroup>({ groups, directions, p
   hours: readonly number[];
   /** Branch colours by name instead of stack place (Compare, CIV-844). */
   colorOf?: BranchColorOf;
+  /** CIV-3515: the card's Shared stretch value per direction and period; a multi-branch direction's bars read it, not the branches added up. */
+  sharedIn?: SharedStretchIn;
 }) {
   const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
-  const perDirection = groups.map(group => ({ group, byHour: directionHourSeries(group, period, hours) }));
+  const perDirection = groups.map(group => ({ group, byHour: directionHourSeries(group, period, hours, sharedIn) }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));
   const defaultMerged = directionsWithHours.length > 0
     ? worstDirectionByHour(directionsWithHours.map(entry => entry.byHour), hours)
@@ -235,7 +252,7 @@ export function routeHourModel<G extends HourChartGroup>({ groups, directions, p
   // Branch stacks describe the primary multi-branch direction: every hour that direction
   // runs is stacked, so whether an hour shows branch colours never depends on two series
   // landing on the same number (CIV-497).
-  const primaryTrunkByHour = hasTrunkSparkline ? trunkSparklineByHour(primaryMultiBranch!.realTier, hours) : null;
+  const primaryTrunkByHour = hasTrunkSparkline ? trunkSparklineByHour(primaryMultiBranch!.realTier, hours) : null; // only which hours have service is read
   const defaultStackedByHour = hasTrunkSparkline
     ? Object.fromEntries(hours.map(h => [h, primaryTrunkByHour![h] != null && defaultMerged[h] != null
       ? branchHourStack(primaryMultiBranch!.realTier, h, undefined, colorOf)
