@@ -3,16 +3,16 @@ import { useAgencyGeo } from '../../../../hooks/useAgencyGeo';
 import { useColorMode } from '../../../../hooks/useColorMode';
 import { liveRouteColours } from '../../../../utils/liveRouteColours';
 import { agencyHour } from '../LiveRoutePerformance';
-import { LOADING_LABEL, ALL_ROUTES_LABEL, LIVE_NOISE_CAPTION, noPublishedWindowNotice } from '../../../../content/noticeCopy';
+import { LOADING_LABEL, ALL_ROUTES_LABEL, LIVE_NOISE_CAPTION, noPublishedWindowNotice, LEARN_MORE_LABEL } from '../../../../content/noticeCopy';
 import RouteRowName from '../../../../components/RouteRowName';
 import { routeLabels } from '../../../../utils/format';
 import { liveRouteNumber, type AgencySummary } from '../../../../../shared/liveAgency';
-import { GAP_MEASURES, NOISE_RULE, weekDailyValues, weekForBand, type UncertainStart, type DashboardBand, type DashboardBandData, type LiveV3 } from '../../../../../shared/liveDashboard';
+import { DIVERSION_LINE, GAP_MEASURES, LIVE_DIVERSIONS, NOISE_RULE, liveRouteKey, weekDailyValues, weekForBand, type UncertainStart, type DashboardBand, type DashboardBandData, type LiveV3 } from '../../../../../shared/liveDashboard';
 import { useLiveDashboard } from '../../../../hooks/useLiveDashboard';
 import { datesUpToLastCounted, excludingDays, kpiTiles } from '../../../../utils/liveKpi';
 import { agencyKpiTiles, agencyWeekScope } from '../../../../utils/liveAgencyKpi';
 import { stretchLabel } from '../../../../utils/stopLabel';
-import { TYPICAL_ADDED, GROWS_LABEL, LATE_STOPS_TITLE, excludingText, timeLostLine, STUDIO_LIVE_PENDING, onTimeWindowWords, weekScopeText } from '../../../../../shared/liveWording';
+import { TYPICAL_ADDED, GROWS_LABEL, LATE_STOPS_TITLE, excludingText, timeLostLine, STUDIO_LIVE_PENDING, onTimeWindowWords, weekScopeText, OPEN_SERVICE_CHANGE_EVENT } from '../../../../../shared/liveWording';
 import { PERIOD_LABELS } from '../../../../../shared/config';
 import { measureLabel, routeMapModel, type MapMeasure, type MapSegment, type RouteMapModel } from '../routeMapModel';
 import { delayHeatPoints } from '../delayHeatModel';
@@ -115,10 +115,12 @@ function summaryWidgets(s: AgencySummary, band: DashboardBand, inStudio: boolean
 
 
 /** The figures for a route, in the one left panel: the week's figures in the same table as the network's, then the run time strip, late by hour and the worst stops. A picked stop or segment shows in the map popover only. */
-function routeWidgets({ data, v3, dir, band, setPick, route, inStudio, held, lateNote }: {
+function routeWidgets({ data, v3, dir, band, setPick, route, inStudio, held, lateNote, agency }: {
   data: { uncertainStart?: { directionId: number; stops: number }[] }; v3: LiveV3; dir: number; band: DashboardBand; setPick: (p: MapPick | null) => void; route: string; inStudio: boolean;
   /** CIV-2021: a held route's line, read at the top of the week's figures (it says which of them are hidden). */
   held?: string | null;
+  /** CIV-3478: the agency, to find the stored diversion behind a diversion-held line. */
+  agency: string;
   /** CIV-2222 line B (N133), for an agency with no published on-time window. */
   lateNote: string | null;
 }): PanelWidget[] {
@@ -127,14 +129,17 @@ function routeWidgets({ data, v3, dir, band, setPick, route, inStudio, held, lat
   const hours = routeLateHours(v3);
   const hasRunTime = !!v3.runningTime?.bands[band]?.[String(dir)];
   const tiles = weekly(v3, band, inStudio);
+  // CIV-3478: the diversion line carries a Learn more that opens the Service change explainer, filled in from the stored diversion.
+  const diversionKey = held === DIVERSION_LINE && LIVE_DIVERSIONS[liveRouteKey(agency, route)] ? liveRouteKey(agency, route) : null;
+  const onHeldLearnMore = diversionKey ? () => window.dispatchEvent(new CustomEvent(OPEN_SERVICE_CHANGE_EVENT, { detail: diversionKey })) : undefined;
   const weekLeft = excludingDays(v3.weekly);
   // #1490: the panel names the left-out days once; late by hour adds its own note only when its days differ from the week table's.
   const hourLeft = routeLeftOut(v3);
   const hourLeftShown = excludingText(hourLeft) === weekLeft.text ? undefined : hourLeft;
   return [
     // The week's figures cover the whole route (both directions), while Run time and the stops follow the direction pills.
-    ...(tiles.length ? [{ key: 'week', size: 'medium' as const, node: <WeekTable tiles={tiles} period={inStudio ? studioScope(band) : undefined} scope={inStudio ? undefined : weekScopeText(`${route} · ${BOTH_DIRECTIONS}`, band === 'all' ? null : PERIOD_LABELS[band])} {...weekCaptions(inStudio)} excluding={weekLeft.text} excludingTitle={weekLeft.title ?? undefined} lead={held} lateNote={lateNote} /> }] : []),
-    ...(!tiles.length && held ? [{ key: 'held', size: 'medium' as const, node: <CardHelpNotice message={held} /> }] : []),
+    ...(tiles.length ? [{ key: 'week', size: 'medium' as const, node: <WeekTable tiles={tiles} period={inStudio ? studioScope(band) : undefined} scope={inStudio ? undefined : weekScopeText(`${route} · ${BOTH_DIRECTIONS}`, band === 'all' ? null : PERIOD_LABELS[band])} {...weekCaptions(inStudio)} excluding={weekLeft.text} excludingTitle={weekLeft.title ?? undefined} lead={held} onLeadLearnMore={onHeldLearnMore} lateNote={lateNote} /> }] : []),
+    ...(!tiles.length && held ? [{ key: 'held', size: 'medium' as const, node: <CardHelpNotice message={held} actionLabel={onHeldLearnMore ? LEARN_MORE_LABEL : undefined} onLearnMore={onHeldLearnMore} /> }] : []),
     ...(hasRunTime ? [{ key: 'run-time', size: 'medium' as const, node: <RunTimeWidget v3={v3} dir={dir} band={band} /> }] : []),
     ...(hours.length ? [{ key: 'late-hours', size: 'medium' as const, node: <LateByHourSection chart="mini" hours={hours} band={band} overall={routeLateOverall(v3)} days={routeLateDays(v3)} leftOut={hourLeftShown} scope={inStudio ? undefined : BOTH_DIRECTIONS} period={inStudio ? studioScope(band) : undefined} height={40} /> }] : []),
     ...(worst.length ? [{ key: 'problems', size: 'medium' as const, node: <ProblemsWidget title={LATE_STOPS_TITLE} rows={worst} /> }] : []),
@@ -290,7 +295,7 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   // CIV-1821: the main map's way back from a route (CardBackLink: small and muted, not a big link over the map).
   const back: PanelWidget = { key: 'back', size: 'medium', node: <CardBackLink onClick={backToNetwork}>{agencyName}</CardBackLink> };
   const routeBody: PanelWidget[] | null = !route ? null
-    : v3 && ready ? [...(routeLossWidget ? [routeLossWidget] : []), ...routeWidgets({ data: ready, v3, dir: shown, band, setPick, route: ready.route, inStudio, held: ready.held, lateNote })]
+    : v3 && ready ? [...(routeLossWidget ? [routeLossWidget] : []), ...routeWidgets({ data: ready, v3, dir: shown, band, setPick, route: ready.route, inStudio, held: ready.held, lateNote, agency: ready.agency })]
     : own.kind === 'loading' ? [{ key: 'loading', size: 'medium' as const, node: <LoadingWidget /> }] : [];
   const routePanel = routeBody && [back, ...routeBody];
 

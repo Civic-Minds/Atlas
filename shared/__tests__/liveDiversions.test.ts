@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LIVE_DIVERSIONS, activeDiversion, gapsOnlyV3, heldRouteLine, qualityFail, type LiveV3 } from '../liveDashboard';
+import { DIVERSION_LINE, LIVE_DIVERSIONS, activeDiversion, diversionWhat, gapsOnlyV3, heldRouteLine, qualityFail, type LiveV3 } from '../liveDashboard';
 
 // CIV-3470: a service change the timetable doesn't show (509's streetcars replaced by buses east of Spadina) holds a
 // route's delays while its report covers those days. The dated list lives in one place: LIVE_DIVERSIONS.
@@ -27,7 +27,8 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
   it('shows no figures, gaps included, and says why in the held line', () => {
     const v3 = shown([DIV.from]);
     expect(qualityFail(v3, KEY)?.kind).toBe('diversion');
-    expect(heldRouteLine(v3, KEY)).toMatch(new RegExp(`^No weekly figures: ${DIV.what} until `));
+    expect(heldRouteLine(v3, KEY)).toBe(DIVERSION_LINE);
+    expect(qualityFail(v3, KEY)?.fact).toContain(`${diversionWhat(DIV)} until `);
     const g = gapsOnlyV3(v3, KEY);
     expect([g.stops, g.adherence.timepoints.all.overall.n, g.bunching]).toEqual([[], 0, []]);
   });
@@ -43,6 +44,26 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
 });
 
 // Guard: the dates and wording of a diversion are typed once, in LIVE_DIVERSIONS. No other source file repeats them.
+describe('the Service change explainer (CIV-3478)', () => {
+  const NAME = 'Toronto Transit Commission';
+  it('reads Ryan\'s three paragraphs word for word for the 509 (2026-11-30)', async () => {
+    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After, EXPLAINER_PIECES, EXPLAINER_LAYOUT } = await import('../../src/content/noticeCopy');
+    const d = LIVE_DIVERSIONS['ttc::509'];
+    expect(serviceChangeLead(d)).toBe('We can\u2019t compare this week with last week while buses replace streetcars on this route.');
+    expect(serviceChangeP2(d, NAME)).toBe('The Toronto Transit Commission is replacing streetcars with buses on the 509 Harbourfront between Spadina Avenue and Union Station until December 19, 2026.');
+    expect(EXPLAINER_LAYOUT['service-change']).toEqual({ p2: [], p3: 'WEEKLY_FIGURES_NEED_SCHEDULE' });
+    expect(`${EXPLAINER_PIECES.WEEKLY_FIGURES_NEED_SCHEDULE.text} ${serviceChangeP3After(d)}`).toBe('We match each vehicle to a trip in the schedule. Because the replacement buses are not included in the schedule, we are unable to match them to their scheduled departures. We\u2019ll bring the comparison back when the change ends.');
+  });
+  it('fills every part from the stored entry, so another replacement reads right with no new wording', async () => {
+    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After } = await import('../../src/content/noticeCopy');
+    const { longDate } = await import('../dateText');
+    const other = { ...DIV, to: '2027-01-09', route: '1', routeName: 'Yonge-University', replacement: 'shuttle buses', vehicles: 'subway trains', stretchStart: 'Union', stretchEnd: 'St Clair' };
+    expect(serviceChangeLead(other)).toBe('We can\u2019t compare this week with last week while shuttle buses replace subway trains on this route.');
+    expect(serviceChangeP2(other, 'Somewhere Transit')).toBe(`The Somewhere Transit is replacing subway trains with shuttle buses on the 1 Yonge-University between Union and St Clair until ${longDate('2027-01-09')}.`);
+    expect(serviceChangeP3After(other)).toContain('Because the replacement shuttle buses are not included in the schedule,');
+  });
+});
+
 describe('diversions guard (CIV-3470)', () => {
   const root = join(__dirname, '../..');
   const walk = (dir: string): string[] => readdirSync(dir).flatMap(n => {
@@ -55,7 +76,7 @@ describe('diversions guard (CIV-3470)', () => {
       .filter(f => relative(root, f) !== join('shared', 'liveDashboard.ts'));
     const copies = files.filter(f => {
       const src = readFileSync(f, 'utf8');
-      return Object.values(LIVE_DIVERSIONS).some(d => src.includes(d.what) || (src.includes(d.from) && src.includes(d.to)));
+      return Object.values(LIVE_DIVERSIONS).some(d => (src.includes(`between ${d.stretchStart} and ${d.stretchEnd}`)) || (src.includes(d.from) && src.includes(d.to)));
     }).map(f => relative(root, f));
     expect(copies).toEqual([]);
   });

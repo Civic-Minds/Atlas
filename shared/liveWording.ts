@@ -320,6 +320,8 @@ export const bunchingShortNote = (): string =>
 export const OPEN_ABOUT_LIVE_EVENT = 'atlas:open-about-live';
 /** CIV-2222 line B: Learn more on the no-published-window note opens E11 (Late departures) in the info panel. */
 export const OPEN_LATE_LIMIT_EVENT = 'atlas:open-late-limit';
+/** CIV-3478: Learn more on a diversion-held route's line opens E12 (Service change); the event's detail is the route key (LIVE_DIVERSIONS). */
+export const OPEN_SERVICE_CHANGE_EVENT = 'atlas:open-service-change';
 
 /** "14% · 8%": the two parts, adding up to the total shown anywhere else. */
 export const bunchPartsText = (share: number, bunched: number, gapped: number): string => { const p = bunchTotalParts(share, bunched, gapped); return `${p.bunched}% · ${p.tooLong}%`; };
