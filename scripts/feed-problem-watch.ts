@@ -18,13 +18,25 @@ import { recordedFeedExpiry } from '../pipeline/refreshMeta.js';
 import { isEntryPoint } from '../pipeline/historyPublishLib.js';
 import { compareDirections, rtTrips, staticTripsFromZip } from './live/rt-direction-check.js';
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../shared/liveArchiveFeeds.js';
+import { flagTripBackwardsTimes, flagTripSpeed, type SpeedFlagInput } from '../pipeline/tripFlags.js';
+import { flagInputFromZip } from './trip-flags-local.js';
+import { TRIP_FLAG_RULES } from '../shared/rules/tripFlags.js';
 
 export type Check =
   | { type: 'feed-end-date'; slug: string }
   | { type: 'url-zip'; slug?: string; url?: string }
   | { type: 'rt-direction'; slug: string; routes: string[] }
   /** CIV-3279: a route's trips that start before a time of day (a trip coded 12 hours early). Fixed when none do. */
-  | { type: 'early-trips'; slug: string; route: string; before: string };
+  | { type: 'early-trips'; slug: string; route: string; before: string }
+  /**
+   * CIV-3569: a timetable error inside trips (the CIV-3532 hunt finds). Fixed when no trip on the listed routes (by
+   * route_id; the whole feed when none are listed) shows it. A trip_id or route_id an agency renumbers also reads fixed,
+   * so a person confirms against the feed before anything closes. maxKmh: for speed-too-fast, a plain cap with no
+   * allowance for minute rounding (the reported leg can sit under the review flag's rounded threshold).
+   */
+  | { type: 'trip-flags'; slug: string; rule: TripProblem; routes?: string[]; maxKmh?: number };
+/** Backwards times and impossible speeds as the CIV-3299 trip flags see them; a stop_sequence used twice in one trip; a stop at 0,0 a trip uses. */
+export type TripProblem = 'times-backwards' | 'speed-too-fast' | 'duplicate-sequence' | 'stop-at-zero';
 export interface Problem { id: string; title: string; linear: string[]; check: Check }
 export type Status = 'fixed' | 'broken';
 export interface Result { id: string; status: Status | 'error'; detail: string }
@@ -94,6 +106,29 @@ export async function earlyTrips(buf: Buffer, route: string, before: string): Pr
   return [...first].filter(([, f]) => pad(f.time) < pad(before)).map(([id, f]) => `${id} ${f.time}`);
 }
 
+/** The trips on the given routes (all routes when none are given) that show the problem, as one line each. */
+export function tripProblems(gtfs: SpeedFlagInput, rule: TripProblem, routes?: readonly string[], maxKmh?: number): string[] {
+  const want = routes?.length ? new Set(routes) : null;
+  const trips = want ? gtfs.trips.filter(t => want.has(t.route_id)) : gtfs.trips;
+  const tripIds = new Set(trips.map(t => t.trip_id));
+  const input = { ...gtfs, trips, stopTimes: gtfs.stopTimes.filter(st => tripIds.has(st.trip_id)) };
+  if (rule === 'times-backwards') return flagTripBackwardsTimes(input).map(f => f.evidence);
+  if (rule === 'speed-too-fast') return flagTripSpeed(input, maxKmh ? { ...TRIP_FLAG_RULES.speed, tooFastKmh: maxKmh, tooFastKmhRail: maxKmh, roundingMinutes: 0 } : undefined).filter(f => f.rule === 'speed-too-fast').map(f => f.evidence);
+  const out = new Set<string>();
+  if (rule === 'duplicate-sequence') {
+    const seen = new Set<string>();
+    for (const st of input.stopTimes) {
+      const key = `${st.trip_id}\u0000${Number(st.stop_sequence)}`;
+      if (seen.has(key)) out.add(`trip ${st.trip_id} lists stop_sequence ${st.stop_sequence} twice`);
+      seen.add(key);
+    }
+    return [...out];
+  }
+  const zero = new Set(gtfs.stops.filter(s => Number(s.stop_lat) === 0 && Number(s.stop_lon) === 0).map(s => s.stop_id));
+  for (const st of input.stopTimes) if (zero.has(st.stop_id)) out.add(`stop ${st.stop_id} at 0,0 is on trip ${st.trip_id}`);
+  return [...out];
+}
+
 async function isGtfsZip(buf: Buffer): Promise<boolean> {
   try { const zip = await JSZip.loadAsync(buf); return Object.keys(zip.files).some(f => f.endsWith('trips.txt')); } catch { return false; }
 }
@@ -130,6 +165,16 @@ export async function runCheck(p: Problem, today: string): Promise<Result> {
       return early.length === 0
         ? { id: p.id, status: 'fixed', detail: `no route ${c.route} trip starts before ${c.before.slice(0, 5)}` }
         : { id: p.id, status: 'broken', detail: `route ${c.route} still has ${early.join(', ')}` };
+    }
+    if (c.type === 'trip-flags') {
+      const url = feedUrlOf(c.slug);
+      const d = url ? await download(url) : null;
+      if (!d?.buf) return { id: p.id, status: 'error', detail: 'feed unreachable' };
+      const found = tripProblems(await flagInputFromZip(d.buf), c.rule, c.routes, c.maxKmh);
+      const where = c.routes?.length ? `route${c.routes.length > 1 ? 's' : ''} ${c.routes.join(', ')}` : 'the feed';
+      return found.length === 0
+        ? { id: p.id, status: 'fixed', detail: `no ${c.rule} on ${where}` }
+        : { id: p.id, status: 'broken', detail: `${found.length} on ${where}, e.g. ${found[0]}`.slice(0, 300) };
     }
     const url = feedUrlOf(c.slug);
     const d = url ? await download(url) : null;
