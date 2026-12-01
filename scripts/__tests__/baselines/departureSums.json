@@ -21,7 +21,6 @@
     "shared/routeRuns.ts": 1,
     "shared/timetable.ts": 3,
     "src/apps/BustangConnections.tsx": 1,
-    "src/utils/routeCardTrunk.ts": 1,
     "src/utils/rowTrips.ts": 2
   }
 }

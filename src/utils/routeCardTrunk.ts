@@ -8,9 +8,9 @@ import { rowTrips } from './rowTrips';
 import { SHARED_STRETCH_RATIO, stretchRowsFromMeta, trunkBeatsBranches } from './stretchCard';
 import { hourHasService } from './periodActiveRanges';
 import { rowIrregularInPeriod } from './effectiveHeadway';
-import { combinedWait } from '../../shared/combinedService';
+import { combinedWait, totalDepartures } from '../../shared/combinedService';
 import type { SharedStretchReading } from './hourChartModel';
-import { directionStretch } from '../../shared/measuringStop';
+import { headwayInHour, hourlyHeadways, mainStretch } from '../../shared/routeReadingFields';
 import { THIN_HOUR_MAX_DEPARTURES } from '../../shared/rules/frequency';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
@@ -203,7 +203,7 @@ export function stretchSharedHeadway(
   // #1185: two or more destinations on one main stretch (pooledMainStretch) get the row too.
   if (rows.length < 2 || !(rows.some(d => d.stretchRole === 'tail') || rows.filter(d => d.stretchRole === 'main').length >= 2)) return null;
   // Every feature of the direction carries the same stretchMeta; a direction of tails alone (MARTA 20) has no main feature.
-  const meta = group.directionFeatures.find(d => d.stretchRole === 'main') ?? group.directionFeatures.find(d => directionStretch(d));
+  const meta = group.directionFeatures.find(d => d.stretchRole === 'main') ?? group.directionFeatures.find(d => mainStretch(d));
   const shared = meta ? stretchRowsFromMeta(meta, period).find(r => r.role === 'main') : undefined;
   if (shared?.value == null || shared.noRegular) return null;
   // CIV-2232 (Ryan, 2026-11-24, "1": keep the shared-stretch row when a branch turns Irregular): a row that reads Runs
@@ -249,7 +249,7 @@ export function trunkSparklineByHour(
   /** CIV-3515: the card's own Shared stretch value for a period; where it has none, the branches' waits added up (groupTrunkHeadway). */
   sharedIn?: (period: PeriodKey) => SharedStretchReading | null,
 ): Record<number, number | null> {
-  const hourly = branches.some(b => b.headwayByHour || b.departuresByHour || b.maxGapByHour);
+  const hourly = branches.some(b => hourlyHeadways(b) || b.departuresByHour || b.maxGapByHour);
   const out: Record<number, number | null> = {};
   for (const h of hours) {
     const pk = periodKeyForHour(h);
@@ -279,8 +279,8 @@ export function trunkSparklineByHour(
 function thinHourHeadway(branches: ShapeProperties[], hour: number, trunk: number): number | null {
   const counted = branches.filter(b => !isLimitedBranch(b));
   if (counted.length === 0 || !counted.every(b => b.departuresByHour)) return null;
-  if (!counted.every(b => b.headwayByHour?.[hour] == null || (b.departuresByHour?.[hour] ?? Infinity) <= THIN_HOUR_MAX_DEPARTURES)) return null;
-  const departures = counted.reduce((sum, b) => sum + (b.departuresByHour?.[hour] ?? 0), 0);
+  if (!counted.every(b => headwayInHour(b, hour) == null || (b.departuresByHour?.[hour] ?? Infinity) <= THIN_HOUR_MAX_DEPARTURES)) return null;
+  const departures = totalDepartures(counted.map(b => b.departuresByHour?.[hour]));
   if (departures === 0) return null;
   const own = 60 / departures;
   return own >= 2 * trunk ? Math.round(own) : null;
