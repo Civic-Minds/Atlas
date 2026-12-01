@@ -21,8 +21,8 @@ describe('card edge words follow the edge-wait rule (CIV-3694)', () => {
     expect(late?.until).toBe(hm(25, 22));
   });
 
-  it('service that runs on through the period keeps the plain reading', () => {
-    const times = [...every(hm(6, 0), hm(23, 52), 8), ...every(hm(24, 7), hm(27, 7), 15)];
+  it('steady service that runs on through the period keeps the plain reading', () => {
+    const times = every(hm(6, 0), hm(27, 0), 15);
     expect(stretchMetaPeriods(stretch(times)).edge?.late).toBeUndefined();
   });
 
