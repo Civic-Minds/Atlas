@@ -110,6 +110,8 @@ export const BUNCHED_GAP_SEC = 120;
 export const GAP_RANGE_FROM_SEC = 60;
 /** A gap over this many times the scheduled gap is too long. */
 export const GAPPED_FACTOR = 2;
+/** A stop is on a line's shared section when at least this share of the busiest stop's trips pass it (recorder and Live view). */
+export const SHARED_SECTION_SHARE = 0.75;
 /** CIV-3617 (CIV-3534 1E): the one bunched comparison every Live reader makes; both in the same unit. */
 export const isBunchedGap = (gap: number, bunchedUnder: number = BUNCHED_GAP_SEC): boolean => gap < bunchedUnder;
 /** The one too-long comparison: a gap over `factor` times its scheduled gap (same unit); no scheduled gap, never too long. */
