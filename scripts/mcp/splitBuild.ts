@@ -21,7 +21,7 @@ export async function agencyFiles(a: McpAgency): Promise<Files> {
     for (const r of routes) {
       const names: Record<string, string> = {};
       const parents: Record<string, string> = {};
-      for (const row of r.rows) for (const id of (row.stopOrder as string[] | undefined) ?? []) { const n = stopName.get(id); if (n != null) names[id] = n; const p = stopParent.get(id); if (p != null) parents[id] = p; }
+      for (const row of r.rows) for (const id of [...((row.stopOrder as string[] | undefined) ?? []), ...(row.endStopId ? [String(row.endStopId)] : [])]) { const n = stopName.get(id); if (n != null) names[id] = n; const p = stopParent.get(id); if (p != null) parents[id] = p; }
       files.push([splitPaths.rows(a.slug, day, r.key), { rows: r.rows.map(row => ({ ...row })), names, ...(Object.keys(parents).length ? { parents } : {}) } satisfies SplitRows]);
       for (const row of r.rows) routeNames.set(String(row.routeId), [String(row.routeId), r.name, r.longName, r.mode]);
     }

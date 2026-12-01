@@ -37,6 +37,8 @@ export interface AgencyFeedConfig {
   bookingRequiredRoutes?: Record<string, boolean>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds. */
   secondsRoutes?: string[];
+  /** #1719: drawn end stops that are not a branch's end for riders (yard, garage, layover, gate); see branchEndStop.ts. */
+  branchEndIgnoreStopIds?: string[];
   timezoneOverride?: string;
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;
@@ -143,6 +145,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     routeRenames: agency.routeRenames,
     bookingRequiredRoutes: agency.bookingRequiredRoutes,
     secondsRoutes: agency.secondsRoutes,
+    branchEndIgnoreStopIds: agency.branchEndIgnoreStopIds,
     excludeTripHeadsigns: agency.excludeTripHeadsigns,
     skipLetterSuffixMerge: agency.skipLetterSuffixMerge,
     mergeEquivalentShapeVariants: agency.mergeEquivalentShapeVariants,

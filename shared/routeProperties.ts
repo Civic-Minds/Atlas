@@ -110,6 +110,8 @@ export interface RouteProperties {
    */
   pieceReadings?: PieceReadings;
   stopOrder?: string[];
+  /** #1719: the row's last drawn stop where stopOrder (all-day stops only) ends earlier; read by the MCP's branches. */
+  endStopId?: string;
   stopPositions?: number[];
   /**
    * Shared stretches (CIV-82): stopOrder index ranges where this pattern shares stops with other

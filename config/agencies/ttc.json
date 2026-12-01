@@ -302,5 +302,9 @@
     "4"
   ],
   "lastTimetableKey": "38ca28b8861c096a",
-  "timetableChangedAt": "20261113"
+  "timetableChangedAt": "20261113",
+  "branchEndIgnoreStopIds": [
+    "14533",
+    "16329"
+  ]
 }

@@ -85,5 +85,8 @@
   "lastRawArchiveKey": "20270206-249706d76e1e926a",
   "lastFeedContentKey": "718a4b9e6cb908bb",
   "lastTimetableKey": "6f9cb2c099a28005",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "branchEndIgnoreStopIds": [
+    "6851"
+  ]
 }

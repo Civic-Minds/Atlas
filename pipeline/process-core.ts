@@ -67,6 +67,7 @@ import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type 
 import { periodFilterValue } from '../shared/periodEligibility.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv, patternPools, pieceReadingFromEnv, pieceReadingOverlay, readFeaturePieces } from './pieces.js';
 import { runNow } from '../shared/runClock.js';
+import { branchEndStopId, riderEnd, rowEndTrip, tripRiderStops, type BranchEndContext } from './branchEndStop.js';
 import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
 
 export type { GtfsPreprocess };
@@ -564,6 +565,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   bookingRequiredRoutes?: Record<string, boolean>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds (parseGtfs.ts dropFeedSeconds). */
   secondsRoutes?: string[];
+  /** #1719: drawn end stops that are not a branch's end for riders (yard, garage, layover, gate); see branchEndStop.ts. */
+  branchEndIgnoreStopIds?: string[];
   manualBaseFare?: number;
   /**
    * When true, continue after GTFS validation errors (log only).
@@ -1718,6 +1721,29 @@ export async function processGtfsBuffer(
   for (const stop of gtfs.stops ?? []) {
     if (stop.parent_station) childToParent.set(stop.stop_id, stop.parent_station);
   }
+  // #1719: what a row's own end stop is read against (branchEndStop.ts).
+  const namedStopIds = new Set((gtfs.stops ?? []).filter(s => s.stop_name?.trim()).map(s => s.stop_id));
+  const branchEndStopsById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s]));
+  const branchEndContext: BranchEndContext = {
+    station: stopId => childToParent.get(stopId) ?? stopId,
+    hasName: stopId => namedStopIds.has(stopId),
+    ignored: new Set(options?.branchEndIgnoreStopIds ?? []),
+    // Attempt 5: a yard, garage, layover or non-stop point is never a branch's end (riderEnd).
+    isRiderEnd: stopId => riderEnd(branchEndStopsById.get(stopId)),
+  };
+  // #1719: per shape, the stops of the trip that ends where most of the shape's trips end (rowEndTrip).
+  const tripIdsByShape = new Map<string, string[]>();
+  for (const trip of gtfs.trips ?? []) if (trip.shape_id) (tripIdsByShape.get(trip.shape_id) ?? tripIdsByShape.set(trip.shape_id, []).get(trip.shape_id)!).push(trip.trip_id);
+  const endTripByShape = new Map<string, readonly string[] | null>();
+  const endTripOfShape = (shapeId: string | undefined): readonly string[] | null => {
+    if (!shapeId) return null;
+    if (!endTripByShape.has(shapeId)) {
+      const trips = (tripIdsByShape.get(shapeId) ?? []).map(tripId => [...(stopTimesByTripId.get(tripId) ?? [])]
+        .sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence))).map(tripRiderStops);
+      endTripByShape.set(shapeId, rowEndTrip(trips, branchEndContext.station));
+    }
+    return endTripByShape.get(shapeId)!;
+  };
 
   // CIV-1812: the service-day cutoff, 06:00: a trip before it can belong to the previous day's night (its own
   // minute AND its service_id's max, serviceIdMaxMinute, must be below it -- see that map's comment). Not the
@@ -3436,6 +3462,13 @@ export async function processGtfsBuffer(
       if (onShape.length > 1) {
         feature.properties.stopOrder = onShape.map(p => p.stopId);
         feature.properties.stopPositions = onShape.map(p => Math.round(p.t * 10000) / 10000);
+        // #1719: stopOrder keeps only stops with an all-day value, so a branch whose own stretch runs only outside the day
+        // seems to end where it leaves the daytime route (TTC 501 Sunday to Long Branch "ended" at Humber Loop). Its own
+        // end, the last stop of its own trips, is published where it is another place (pipeline/branchEndStop.ts); the drawn
+        // stops themselves don't change.
+        const endTrip = endTripOfShape(featureShapeId.get(feature));
+        const end = endTrip ? branchEndStopId(endTrip, onShape[onShape.length - 1].stopId, branchEndContext) : undefined;
+        if (end) feature.properties.endStopId = end;
       }
 
       // Step 3: build stopHeadways from on-shape stops only.
@@ -4524,6 +4557,8 @@ export async function processGtfsBuffer(
     for (const id of (f.properties.stopOrder as string[] | undefined) ?? []) {
       referencedStopIds.add(id);
     }
+    // #1719: a row's own end stop needs its name too, or the MCP prints its bare id.
+    if (typeof f.properties.endStopId === 'string') referencedStopIds.add(f.properties.endStopId);
   }
   const allStopsById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s]));
   const stopsIndex: Record<string, StopEntry> = {};
