@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchOnlyStops, branchPatterns, mainStretchStops, reliableStretch, stationOrLoop } from '../mainStretch';
+import { stopsOffMainStretch, branchPatterns, mainStretchStops, reliableStretch, stationOrLoop } from '../mainStretch';
 
 describe('mainStretchStops', () => {
   it('keeps the stops every regular pattern serves, so a common short turn sets the stretch', () => {
@@ -61,14 +61,14 @@ describe('branchPatterns', () => {
   });
 });
 
-describe('branchOnlyStops (CIV-311)', () => {
+describe('stopsOffMainStretch (CIV-311)', () => {
   it('lists stops of non-main regular patterns that are not on the main pattern, once each, in order', () => {
     const main = ['a', 'b', 'T1', 'T2', 'y', 'z'];
     const regular = [{ stops: main }, { stops: ['c', 'd', 'T1', 'T2', 'w'] }, { stops: ['d', 'T2', 'w', 'v'] }];
-    expect(branchOnlyStops(regular, main)).toEqual(['c', 'd', 'w', 'v']);
+    expect(stopsOffMainStretch(regular, main)).toEqual(['c', 'd', 'w', 'v']);
   });
   it('is empty with one pattern or when every stop is on the main pattern', () => {
-    expect(branchOnlyStops([{ stops: ['a', 'b'] }], ['a', 'b'])).toEqual([]);
-    expect(branchOnlyStops([{ stops: ['a', 'b'] }, { stops: ['b', 'a'] }], ['a', 'b'])).toEqual([]);
+    expect(stopsOffMainStretch([{ stops: ['a', 'b'] }], ['a', 'b'])).toEqual([]);
+    expect(stopsOffMainStretch([{ stops: ['a', 'b'] }, { stops: ['b', 'a'] }], ['a', 'b'])).toEqual([]);
   });
 });

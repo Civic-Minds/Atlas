@@ -9,7 +9,7 @@ import { clockTime } from '../../../../shared/timeText';
 import { type SegmentBand, type SegmentDelayData } from '../../../utils/segmentDelayView';
 import { headwayEvery, headwayEveryRange } from '../../../../shared/headwayText';
 import { agencyNow, type LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
-import { branchOnlyStops, vehiclesByPattern } from '../../../../shared/livePatterns';
+import { ownStopsByRow, vehiclesByPattern } from '../../../../shared/livePatterns';
 import { gapText } from '../../../../shared/liveFormat';
 import { useRouteAnalysis } from '../../../hooks/useRouteAnalysisPatterns';
 import { addSnapshot, gapExtremes, lineModel, liveGaps, liveTripDirections, positionsSnapshot, rowLineModel, type RecentSnapshot, withStats, type LineModel, type LiveGaps } from '../../../utils/livePerformance';
@@ -359,7 +359,7 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
     if (!live || live.incomplete || !scheduledRows?.length || !line) return null;
     const ids0 = new Set(live.carIds ?? []);
     const cars = vehicles.filter(v => ids0.has(v.id));
-    const only = branchOnlyStops(stopPatterns?.[String(directionId)] ?? [], scheduledRows);
+    const only = ownStopsByRow(stopPatterns?.[String(directionId)] ?? [], scheduledRows);
     const groups = vehiclesByPattern(cars, only);
     const out: Rows = new Map();
     // A direction with one destination row: that row carries every car (Studio 512 westbound showed a bare "Vehicles 3").
