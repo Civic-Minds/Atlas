@@ -142,6 +142,15 @@ export function labelLines(text: string, maxPx = 120): number {
 
 
 /**
+ * CIV-3679: whether label `i`, at `span(i)`, keeps at least `gap` from every label already placed. One rule for the
+ * route strip's stop labels (pickLabels) and the branch strip's (BranchStrip fitLabels).
+ */
+export function labelFits(span: (i: number) => [number, number], placed: readonly number[], gap: number, i: number): boolean {
+  const [a, b] = span(i);
+  return placed.every(j => { const [c, d] = span(j); return b + gap <= c || d + gap <= a; });
+}
+
+/**
  * Which stops get a label: the two terminals, then the ends of the marked stretches, then `majors` evenly spaced
  * stops (moved to a neighbour when the even spot would overlap). Labels never overlap, and none goes past the edges:
  * the first is left-aligned at the start and the last right-aligned at the end. Returns stop indexes in order.
@@ -164,12 +173,8 @@ export function pickLabels({ xs, widths, width, priority = [], majors = 5, gap =
     return [l, l + widths[i]];
   };
   const placed: number[] = [];
-  const fits = (i: number) => {
-    const [a, b] = span(i);
-    return placed.every(j => { const [c, d] = span(j); return b + gap <= c || d + gap <= a; });
-  };
   const tryAdd = (i: number) => {
-    if (i < 0 || i > last || placed.includes(i) || !fits(i)) return false;
+    if (i < 0 || i > last || placed.includes(i) || !labelFits(span, placed, gap, i)) return false;
     placed.push(i);
     return true;
   };

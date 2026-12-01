@@ -3,7 +3,7 @@ import { useElementWidth } from '../../../hooks/useElementWidth';
 import DataTable from '../../../components/ui/DataTable';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { isMajorStop, shortStopName, stripStopName } from '../../../utils/stopLabel';
-import { MIN_N, NOT_MEASURED_CELL, SHOW_KEY_STOPS, STRIP_COLUMNS, TRACK_NAME, bunchParts, delayText, labelWidth, shownDelayMin, stopDetail, stopN, stopStep, stretchSpan, showAllStopsText, stripTableCaption, type RouteStripMode, type RouteStripStop, stripLegendFlags } from './routeStripModel';
+import { MIN_N, NOT_MEASURED_CELL, SHOW_KEY_STOPS, STRIP_COLUMNS, TRACK_NAME, bunchParts, delayText, labelFits, labelWidth, shownDelayMin, stopDetail, stopN, stopStep, stretchSpan, showAllStopsText, stripTableCaption, type RouteStripMode, type RouteStripStop, stripLegendFlags } from './routeStripModel';
 import { COL_X, NAME_LEFT, StretchBracketPiece, StretchNote, phoneDotSize, phoneRowHeight, PHONE_TAP_ROW, StripFrame, StripLegend, Tooltip, swatchStyle } from './RouteStrip';
 import { allBranchStops, columnsOf, phoneSections, phoneStretchRows, type BranchModel } from './branchStripModel';
 import { countOf } from '../../../../shared/overflowText';
@@ -70,8 +70,7 @@ function fitLabels(items: ReadonlyArray<{ x: number; text: string }>, want: read
   const widths = items.map(i => labelWidth(i.text, Infinity) + 6);
   const span = (i: number): [number, number] => { const l = Math.max(min, Math.min(max - widths[i], items[i].x - widths[i] / 2)); return [l, l + widths[i]]; };
   const placed: number[] = [];
-  const fits = (i: number) => { const [a, b] = span(i); return placed.every(j => { const [c, d] = span(j); return b + gap <= c || d + gap <= a; }); };
-  const tryAdd = (i: number) => { if (i < 0 || i >= items.length || placed.includes(i) || !fits(i)) return false; placed.push(i); return true; };
+  const tryAdd = (i: number) => { if (i < 0 || i >= items.length || placed.includes(i) || !labelFits(span, placed, gap, i)) return false; placed.push(i); return true; };
   want.forEach(tryAdd);
   const rest = items.map((_, i) => i).filter(i => !want.includes(i));
   for (let k = 1; k <= majors && rest.length; k++) {
