@@ -15,7 +15,7 @@ import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
 import { tripHandlers } from './tripTools';
 import * as trips from './tripData';
-import { agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
+import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS } from './toolHelpers';
 import { isNow } from './nowClock';
@@ -101,7 +101,21 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const all = await data.availableAgencies();
     // One entry per agency or region (shared/agencyGroups.ts): a parent's feeds are one row under its name.
     const entries = groupAgencies(all);
-    if (!q && !reg && !ctry) return { agencies: entries.length, note: 'Filter by name or city, region or country to list them.' };
+    if (!q && !reg && !ctry) {
+      // #2070: the total is what the Agencies page counts (agencyCount), never only the ones this server answers for.
+      const covered = agencyCount(await data.coveredAgencies());
+      const byTerms = covered - agencyCount(await data.publicAgencies());
+      const notHere = covered - byTerms - entries.length;
+      const why = [
+        byTerms ? `${byTerms} left out because their data terms don't allow Atlas to serve their data to other tools (the Atlas map still shows them)` : '',
+        notHere ? `${notHere} with no schedules on this server` : '',
+      ].filter(Boolean);
+      return {
+        agencies: covered,
+        ...(why.length ? { answeredHere: entries.length, notAnsweredHere: `This server answers for ${entries.length} of them: ${why.join('; ')}.` } : {}),
+        note: 'Filter by name or city, region or country to list them.',
+      };
+    }
     // #1681: an operator's name (Metrolinx) lists the agencies it runs, which Atlas lists under their own names.
     const operator = q ? data.operatorNamed(q, all) : null;
     // #1705: an agency's short name (HSR) finds it, as it does in the route tools.

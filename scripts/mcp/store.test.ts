@@ -192,3 +192,28 @@ describe('list_agencies near measures to where an agency runs (CIV-3289)', () =>
     expect(placesNamed('Arlington')[0].population).toBeGreaterThanOrEqual(50_000);
   });
 });
+
+describe('list_agencies with no filter counts what the Agencies page counts (#2070)', () => {
+  it('gives the whole count, then how many this server answers for and why the rest are left out', async () => {
+    const data = await import('./atlasData');
+    const { agencyCount } = await import('../../shared/agencyGroups');
+    const copy = () => JSON.parse(JSON.stringify(features));
+    const feed = (slug: string, parentAgency?: string) => ({ ...AGENCY, slug, name: slug.toUpperCase(), ...(parentAgency ? { parentAgency } : {}) });
+    // Two MTA feeds (one agency), one left out by its data terms (wmata), one with no schedules here (nofiles), and fixture.
+    const catalog = [feed('nyct-bus-manhattan', 'mta-new-york'), feed('mta-bus-company', 'mta-new-york'), feed('wmata'), feed('nofiles'), AGENCY];
+    data.useStore(memoryStore({ catalog, files: { 'nyct-bus-manhattan': copy(), 'mta-bus-company': copy(), wmata: copy(), fixture: copy() } }));
+    const { handlers } = await import('./tools');
+    const res = await handlers.list_agencies({}) as { agencies: number; answeredHere?: number; notAnsweredHere?: string };
+    expect(res.agencies).toBe(agencyCount(catalog));
+    expect(res.agencies).toBe(4);
+    expect(res.answeredHere).toBe(2);
+    expect(res.notAnsweredHere).toBe("This server answers for 2 of them: 1 left out because their data terms don't allow Atlas to serve their data to other tools (the Atlas map still shows them); 1 with no schedules on this server.");
+  });
+
+  it('says nothing more when it answers for every agency', async () => {
+    const data = await import('./atlasData');
+    data.useStore(memoryStore({ catalog: [AGENCY], files: { fixture: JSON.parse(JSON.stringify(features)) } }));
+    const { handlers } = await import('./tools');
+    expect(await handlers.list_agencies({})).toEqual({ agencies: 1, note: 'Filter by name or city, region or country to list them.' });
+  });
+});

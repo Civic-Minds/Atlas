@@ -36,6 +36,14 @@ export function groupAgencies<T extends { slug: string; parentAgency?: string | 
   return out;
 }
 
+/**
+ * #2070: how many agencies a list holds, a parent agency once. The one count for "how many agencies": the Agencies page
+ * (shared/agencyIndex.ts) and the MCP's list_agencies both use it, so the two can't disagree.
+ */
+export function agencyCount(agencies: readonly { slug: string; parentAgency?: string | null }[]): number {
+  return groupAgencies(agencies).length;
+}
+
 /** The feed an entry takes its place and card from: the member on the parent's own slug (exo's trains), else its first. */
 export function groupHome<T extends { slug: string }>(g: AgencyGroup<T>): T {
   return g.members.find(m => m.slug === g.slug) ?? g.members[0];

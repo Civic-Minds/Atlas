@@ -5,6 +5,8 @@ import summaries from './data/agency-pages.json';
 import coverage from './data/atlas-coverage.json';
 import { atlasCoverageBySite, buildAgencyIndexData } from './agencyIndex';
 import { coverageAgenciesText, coverageCountriesText } from './atlasCoverage';
+import { agencyCount } from './agencyGroups';
+import catalog from '../public/data/catalog-public.json';
 import type { AgencyPageSummary } from './agencyPages';
 
 const agencies = (summaries as unknown as { agencies: AgencyPageSummary[] }).agencies;
@@ -18,6 +20,12 @@ describe('what Atlas covers (CIV-1724)', () => {
 
   it('counts what the agencies index lists', () => {
     expect(coverage.public.agencies).toBe(buildAgencyIndexData(agencies.filter(a => !a.betaOnly), [], null).agencyCount);
+  });
+
+  it('the MCP counts the public catalog as the Agencies page counts its list (#2070)', () => {
+    // list_agencies says how many agencies Atlas covers with agencyCount over the public catalog; it must match this page.
+    const rows = (catalog as unknown as { agencies: Array<{ slug: string; parentAgency?: string | null }> }).agencies;
+    expect(agencyCount(rows)).toBe(coverage.public.agencies);
   });
 
   it('reads as prose', () => {
