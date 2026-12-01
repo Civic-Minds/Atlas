@@ -212,7 +212,7 @@ export function readPieceAt(ctx: PieceReadContext, stops: readonly string[], ref
  * tier worse than the piece value, and its own list must pass the evenness test against the piece value.
  */
 export function armAKeeps(own: PieceRead, pieceValue: number): boolean {
-  return own.step !== 0 && own.value != null && own.list.length >= 3
+  return own.step !== 0 && own.value != null && own.list.length >= HEADLINE_MIN_DEPARTURES
     && withinArmATiers(own.value, pieceValue)
     && listIsEvenAgainst(own.list, pieceValue);
 }

@@ -6,7 +6,7 @@ import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { boardableDrawnStops, drawnStopsBeforeTerminal, stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
 import { computeRunningTimes, runningTimesJson } from './runningTime.js';
-import { pickRepresentativeWeekday } from './representativeWeekday.js';
+import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
 import { weekdayNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
 import { computeRawDepartures, findBlockOnlyTripIds } from './transit-phase1.js';
@@ -19,7 +19,7 @@ import { prefixGtfsIds } from './supplementalIds.js';
 import { directionSplitsOf, mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
 import { bookingRequiredRouteIds } from './bookedRoutes.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
-import { TIER_MAXES } from '../shared/rules/frequency.js';
+import { MIN_SCHEDULE_DEPARTURES, TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsTransformOptions } from './preprocess/run.js';
 import { clearLoneOriginRows, labelConvergingOrigins, originLabelOf } from './convergingOrigins.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
@@ -483,7 +483,7 @@ export function scopedTerminalHeadline(
   if (!dayConfig) return { headway, tier: null };
   const { start, end } = dayConfig.timeWindow;
   const windowed = sorted.filter(t => t >= start && t <= end);
-  if (windowed.length < 3) return { headway, tier: null };
+  if (windowed.length < MIN_SCHEDULE_DEPARTURES) return { headway, tier: null };
   const gaps = windowed.slice(1).map((t, i) => t - windowed[i]);
   const determined = determineTierWithEdgeGapAllowance(
     gaps,
@@ -728,6 +728,8 @@ export function weekdayServiceDaysByRouteDir(
   const ymd = (date: string) => new Date(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, Number(date.slice(6, 8)));
   const reference = ymd(referenceDate).getTime();
   const DAY = 86400000;
+  /** CIV-3680: how far each side of the reference date calendar_dates removals are counted. */
+  const CALENDAR_REMOVAL_WINDOW_DAYS = 90;
   // Regular weekly pattern: a calendar.txt service whose range covers the reference date
   // runs on its flagged weekdays unless calendar_dates removes most of those dates (within
   // 90 days). A short suspension in the reference week (GCRTA Blue Line, Oct 2026: the
@@ -737,8 +739,8 @@ export function weekdayServiceDaysByRouteDir(
   const regular = new Map<string, boolean[]>();
   for (const cal of gtfs.calendar ?? []) {
     if (cal.start_date > referenceDate || cal.end_date < referenceDate) continue;
-    const from = Math.max(ymd(cal.start_date).getTime(), reference - 90 * DAY);
-    const to = Math.min(ymd(cal.end_date).getTime(), reference + 90 * DAY);
+    const from = Math.max(ymd(cal.start_date).getTime(), reference - CALENDAR_REMOVAL_WINDOW_DAYS * DAY);
+    const to = Math.min(ymd(cal.end_date).getTime(), reference + CALENDAR_REMOVAL_WINDOW_DAYS * DAY);
     const flags = WEEKDAY_CALENDAR_FIELDS.map((field, index) => {
       if (cal[field] !== '1') return false;
       let total = 0;
@@ -831,6 +833,8 @@ export { MIN_THIN_REPLACING_DEPARTURES } from './featureDedupe.js';
 export const MIN_POOLED_TIER_DEPARTURES = 8;
 /** #865: a sibling pattern's terminal this close to the drawn terminal is the same destination for the line's period values. */
 export const SIBLING_TERMINAL_MAX_METERS = 250;
+/** CIV-3680: a drawn pattern needs at least this many stops (a terminal and a pooled stop before it) to read a sibling's terminal. */
+export const SIBLING_TERMINAL_MIN_STOPS = 3;
 
 /**
  * A midday reading, the test behind "limited" for a variant of a line with midday service
@@ -1080,7 +1084,7 @@ export async function processGtfsBuffer(
     if (!meta || !serviceIdToDayTypes.get(trip.service_id)!.has('Weekday')) continue;
     const departures = frequencyDepartureCount.get(trip.trip_id) ?? 1;
     const keys = weekdayMapKeys(meta);
-    const fullWeek = (weekdayServiceDays.get(`${trip.route_id}::${trip.direction_id?.trim() || '0'}`) ?? 0) >= 3;
+    const fullWeek = (weekdayServiceDays.get(`${trip.route_id}::${trip.direction_id?.trim() || '0'}`) ?? 0) >= ROUTE_FULL_WEEK_MIN_WEEKDAYS;
     for (const kind of ['group', 'headsign', 'shape'] as const) {
       const key = keys[kind];
       if (key == null) continue;
@@ -2906,12 +2910,12 @@ export async function processGtfsBuffer(
         const windowHw = (start: number, end: number, allDay = false): number | null => {
           usedOwnFallback = false;
           if (isPooled) {
-            const v = pooledHeadwayInWindow(times, start, end, 3, allDay, own);
+            const v = pooledHeadwayInWindow(times, start, end, MIN_SCHEDULE_DEPARTURES, allDay, own);
             if (v != null) return v;
           }
           const v = allDay
-            ? sustainedMedianHeadwayInWindow(own, start, end, 3, undefined, true)
-            : medianHeadwayInWindow(own, start, end, 3, true);
+            ? sustainedMedianHeadwayInWindow(own, start, end, MIN_SCHEDULE_DEPARTURES, undefined, true)
+            : medianHeadwayInWindow(own, start, end, MIN_SCHEDULE_DEPARTURES, true);
           // The flag describes the window that produced the value: a later window read from the
           // pool clears it, and a window with no value from either list leaves no fallback.
           if (isPooled && v != null) usedOwnFallback = true;
@@ -2932,7 +2936,7 @@ export async function processGtfsBuffer(
         if (hw != null && usedOwnFallback) ownFallbackHw.add(stopId);
         const byPeriod: Partial<Record<PeriodKey, number>> = {};
         for (const [pk, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
-          const pooledReading = isPooled ? pooledReadingInWindow(times, start, end, 3, false, own) : null;
+          const pooledReading = isPooled ? pooledReadingInWindow(times, start, end, MIN_SCHEDULE_DEPARTURES, false, own) : null;
           const pooledPh = pooledReading?.value ?? null;
           const ph = isPooled
             ? (pooledPh ?? periodMedianHeadway(own, pk))
@@ -3070,8 +3074,8 @@ export async function processGtfsBuffer(
         for (const pk of ['amPeak', 'pmPeak'] as const) {
           const { start, end } = PERIODS[pk];
           if (allStopPeriodHw[stopId]?.[pk] == null) continue;
-          if (boarding.filter(t => t >= start && t <= end).length < 3) continue;
-          const value = pooledHeadwayInWindow(merged, start, end, 3, false, own);
+          if (boarding.filter(t => t >= start && t <= end).length < MIN_SCHEDULE_DEPARTURES) continue;
+          const value = pooledHeadwayInWindow(merged, start, end, MIN_SCHEDULE_DEPARTURES, false, own);
           if (value == null || value === allStopPeriodHw[stopId]?.[pk]) continue;
           rushPeriodOverlay.set(stopId, { ...(rushPeriodOverlay.get(stopId) ?? {}), [pk]: value });
         }
@@ -3130,7 +3134,7 @@ export async function processGtfsBuffer(
           const mergedSet = new Set(merged);
           for (const pk of ['amPeak', 'pmPeak'] as const) {
             const { start, end } = PERIODS[pk];
-            if (rushTimes.filter(t => t >= start && t <= end).length < 3) continue;
+            if (rushTimes.filter(t => t >= start && t <= end).length < MIN_SCHEDULE_DEPARTURES) continue;
             if (!runsThroughPeriod(rushTimes, start, end, computePeriodSustained(rushTimes)[pk])) continue;
             // Never add the rush trips while a trip of the route that boards here in the period is
             // left out of the list (a pattern outside the pool): the gap it fills or shows must count.
@@ -3139,7 +3143,7 @@ export async function processGtfsBuffer(
             if (routeTimes.some(t => t >= start && t <= end && !mergedSet.has(t))) continue;
             const ownValue = departureValues.allStopPeriodHw[stopId]?.[pk];
             const current = ownValue ?? departureValues.worstWaitPeriodHw[stopId]?.[pk];
-            const reading = pooledReadingInWindow(merged, start, end, 3, false, own);
+            const reading = pooledReadingInWindow(merged, start, end, MIN_SCHEDULE_DEPARTURES, false, own);
             const value = reading.value
               ?? (ownValue == null && reading.worstWait != null && runsThroughPeriod(merged, start, end, computePeriodSustained(merged)[pk]) ? reading.worstWait : null);
             if (value == null || (current != null && value >= current)) continue;
@@ -3248,7 +3252,7 @@ export async function processGtfsBuffer(
       const none = { reads: false, terminal: null, lastPooled: null };
       if (isMapless || !pooled || !featureHeadsign) return none;
       const drawn = drawnPatternStops();
-      if (drawn.length < 3) return none;
+      if (drawn.length < SIBLING_TERMINAL_MIN_STOPS) return none;
       const terminal = drawn[drawn.length - 1].stopId;
       if (pooled.pooledStops.has(terminal)) return none;
       // A terminal with a grade of its own speaks for the line: the route tier stays the worst drawn

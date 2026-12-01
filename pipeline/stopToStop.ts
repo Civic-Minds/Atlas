@@ -10,7 +10,7 @@ import { ALL_DAYS, WEEKDAYS, type DayType } from '../shared/rules/days.js';
 import { getActiveServiceIds } from './transit-calendar.js';
 import { readWeekOf } from './readWeek.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
-import { pickRepresentativeWeekday } from './representativeWeekday.js';
+import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
 import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
 
 /** One scheduled trip from the first stop to the second: its route, the departure at the first and the minutes to the second. */
@@ -73,7 +73,7 @@ export function stopToStopRuns(gtfs: GtfsData, from: ReadonlySet<string>, to: Re
   let calendarDay: DayName | null = day === 'Weekday' ? null : day;
   if (day === 'Weekday') {
     const counts = WEEKDAYS.map(d => on(d).length);
-    const i = pickRepresentativeWeekday(counts, counts.filter(c => c > 0).length >= 3);
+    const i = pickRepresentativeWeekday(counts, counts.filter(c => c > 0).length >= ROUTE_FULL_WEEK_MIN_WEEKDAYS);
     calendarDay = i == null ? null : WEEKDAYS[i];
   }
   const runs = calendarDay ? on(calendarDay).map(({ serviceId: _s, ...r }) => r) : [];

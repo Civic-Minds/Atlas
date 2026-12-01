@@ -10,7 +10,7 @@ import {
     DAY_TO_TYPE,
 } from '../types/gtfs';
 import { computeMedian } from './transit-utils';
-import { computePeriodHeadways, TIER_RANK, typicalOfGaps } from './headway-utils';
+import { ALTERNATION_MIN_GAPS, computePeriodHeadways, TIER_RANK, typicalOfGaps } from './headway-utils';
 import { DEFAULT_CRITERIA } from './defaults';
 import { MINUTES_PER_DAY, PERIOD_MINUTES, TIME_PERIODS } from '../shared/config.js';
 import { PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN } from '../shared/rules/periods.js';
@@ -240,7 +240,7 @@ export function computeHeadwayStats(times: number[]) {
     const plainMedian = computeMedian(gaps);
     // Alternating short and long gaps read their typical wait, not the short gap (#772).
     // The whole day's gaps, so a break between runs reads the median (#834).
-    const median = gaps.length >= 3 ? typicalOfGaps(gaps, true) : plainMedian;
+    const median = gaps.length >= ALTERNATION_MIN_GAPS ? typicalOfGaps(gaps, true) : plainMedian;
 
     // Peak detection: 2-hour sliding window, O(n) two-pointer
     let peakHeadway = avg;
@@ -548,7 +548,7 @@ export function applyAnalysisCriteria(
                 // The whole rush-hour period from the raw departures: the analysis window opens at
                 // 07:00, which would cut an AM block that starts at 06:00 down to under an hour.
                 .map(({ startHour, endHour }) => [...new Set(raw.departureTimes)].sort((a, b) => a - b).filter(t => t >= startHour * 60 && t < endHour * 60))
-                .filter(block => block.length >= 3)
+                .filter(block => block.length >= MIN_SCHEDULE_DEPARTURES)
                 .map(block => {
                     if (block.length < MIN_PEAK_BLOCK_DEPARTURES) return 'span';
                     const gaps = block.slice(1).map((t, i) => t - block[i]);
@@ -624,7 +624,7 @@ export function applyAnalysisCriteria(
         // The overnight fallback exists for genuinely overnight-only service. One or two trips
         // that merely fall outside the daytime window (stl AOUT2626E: 06:09 and 10:07) are made
         // irregular below, as they would be inside it, when the route has regular service (#732).
-        const tooFewFallbackTrips = isOvernightFallback && analysisWindow.length < 3;
+        const tooFewFallbackTrips = isOvernightFallback && analysisWindow.length < MIN_SCHEDULE_DEPARTURES;
         const windowedClass = fewTripsADay
             ? 'irregular'
             : isSplitPeakService
@@ -652,7 +652,7 @@ export function applyAnalysisCriteria(
         // The whole day's departures, so a burst before 07:00 or after midnight is compared with
         // the hours the regular pattern really runs.
         const rawSpan: [number, number] = [Math.min(...raw.departureTimes), Math.max(...raw.departureTimes)];
-        if (serviceClass === 'regular' && windowedTimes.length >= 3) {
+        if (serviceClass === 'regular' && windowedTimes.length >= MIN_SCHEDULE_DEPARTURES) {
             // A regular pattern without shape data is kept as '' so the coverage checks below fail.
             const routeShapes = routeDaysWithRegularService.get(`${raw.route}::${raw.day}`) ?? [];
             routeShapes.push(raw.shapeId ?? '');

@@ -11,7 +11,7 @@
 import type { DayName, GtfsData, GtfsRoute } from '../types/gtfs.js';
 import { SPARKLINE_HOURS, TIME_PERIODS, type PeriodKey } from '../shared/config.js';
 import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
-import { pickRepresentativeWeekday } from './representativeWeekday.js';
+import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
 import { WEEKDAYS, type DayType } from '../shared/rules/days.js';
 
 export type RunningTimeDayType = DayType;
@@ -248,7 +248,7 @@ export function computeRunningTimes(
     // Weekday: the same representative weekday rule the Weekday stop data uses.
     const weekdayRuns = WEEKDAYS.map(runsOn);
     const routeWeekdays = WEEKDAYS.filter(day => list.some(run => servicesOn(day).has(run.serviceId))).length;
-    const weekdayIndex = pickRepresentativeWeekday(weekdayRuns.map(r => r.length), routeWeekdays >= 3);
+    const weekdayIndex = pickRepresentativeWeekday(weekdayRuns.map(r => r.length), routeWeekdays >= ROUTE_FULL_WEEK_MIN_WEEKDAYS);
     const days: [RunningTimeDayType, TripRun[]][] = [
       ['Saturday', runsOn('Saturday')],
       ['Sunday', runsOn('Sunday')],

@@ -2,7 +2,7 @@ import { MIN_UNSUSTAINED_EXCESS_MINUTES, MIN_UNSUSTAINED_RATIO } from '../shared
 import { BUNCHED_DEPARTURE_MINUTES } from '../shared/combinedService.js';
 import type { HeadwayByHour, RouteDepartureSpan } from '../shared/routeProperties.js';
 import { asNextNight, MINUTES_PER_DAY, PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../shared/config.js';
-import { headwayGradeOn, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_RATIO, TIER_MAXES } from '../shared/rules/frequency.js';
+import { headwayGradeOn, MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO, TIER_MAXES } from '../shared/rules/frequency.js';
 import {
   FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN, HEADLINE_WINDOWS,
   RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, RESEARCH_FREQUENT_SERVICE_START_MIN,
@@ -54,6 +54,8 @@ export const ALTERNATING_LONG_SHARE = 1 / 3;
 // Alternating long gaps read as the wait only when this many times the short gaps: a 90-minute
 // hole between 30s dominates the wait, a 12 between 6s does not (a rider sees the mean, 9).
 export const ALTERNATING_HOLE_RATIO = 3;
+/** CIV-3680: typicalOfGaps reads an alternation only from at least this many gaps; one or two gaps stay on their median. */
+export const ALTERNATION_MIN_GAPS = 3;
 
 /**
  * The typical wait for a list of gaps in time order: the median, unless short and long gaps
@@ -75,9 +77,9 @@ export const ALTERNATING_HOLE_RATIO = 3;
 export function typicalOfGaps(gapsInTimeOrder: readonly number[], wholeDay = false): number {
   const sorted = [...gapsInTimeOrder].sort((a, b) => a - b);
   const median = medianOfSortedGaps(sorted);
-  if (sorted.length < 3 || median <= 0) return median;
+  if (sorted.length < ALTERNATION_MIN_GAPS || median <= 0) return median;
   const inRange = gapsInTimeOrder.filter(g => g <= median * ALTERNATING_MAX_GAP_RATIO);
-  if (inRange.length < 3) return median;
+  if (inRange.length < ALTERNATION_MIN_GAPS) return median;
   // Over a whole day, three gaps (four departures) cannot show an alternation, so a gap at least 3x
   // the median is a break between runs of service (centro 21950 70, 350, 70), not a wait riders see (#834).
   if (wholeDay && inRange.length === 3 && Math.max(...inRange) >= median * ALTERNATING_HOLE_RATIO) return median;
@@ -384,9 +386,11 @@ export function isThinAllDayTerminalSample(departureTimes: readonly number[], br
  * 09:04, 09:30 and 14:35, a 305-minute hole (#833).
  */
 export const UNEVEN_TWO_GAP_RATIO = 1.5;
+/** CIV-3680: the sample this test reads: three midday departures (two gaps), on a branch with more trips than that. */
+export const TWO_GAP_SAMPLE_DEPARTURES = 3;
 export function isUnevenTwoGapMiddayTerminalSample(departureTimes: readonly number[], branchTripCount = Infinity, branchHw = Infinity): boolean {
   const times = oncePerClockMinute(departureTimes).filter(t => clockMinute(t) >= HEADLINE_WINDOWS.midday.start && clockMinute(t) <= HEADLINE_WINDOWS.midday.end);
-  if (times.length !== 3 || branchTripCount <= 3) return false;
+  if (times.length !== TWO_GAP_SAMPLE_DEPARTURES || branchTripCount <= TWO_GAP_SAMPLE_DEPARTURES) return false;
   const g1 = times[1] - times[0];
   const g2 = times[2] - times[1];
   return Math.max(g1, g2) >= Math.min(g1, g2) * UNEVEN_TWO_GAP_RATIO
@@ -717,7 +721,7 @@ export function sparseOvernightHeadway(departureTimes: readonly number[]): numbe
   if (!isSparseOvernightWindow(departureTimes)) return null;
   const { start, end } = PERIODS.overnight;
   // The same three departures the test read (CIV-1746).
-  return medianHeadwayInWindow(sparseTestTimes(departureTimes)!, start, end, 3, true);
+  return medianHeadwayInWindow(sparseTestTimes(departureTimes)!, start, end, MIN_SCHEDULE_DEPARTURES, true);
 }
 
 /**
@@ -727,7 +731,7 @@ export function sparseOvernightHeadway(departureTimes: readonly number[]): numbe
  */
 export function periodMedianHeadway(departureTimes: readonly number[], key: PeriodKey, typical = true): number | null {
   const { start, end } = PERIODS[key];
-  return medianHeadwayInWindow(forCrossMidnightWindow([...departureTimes], end), start, end, 3, typical);
+  return medianHeadwayInWindow(forCrossMidnightWindow([...departureTimes], end), start, end, MIN_SCHEDULE_DEPARTURES, typical);
 }
 
 /** One period's value from a departure list: computePeriodHeadways for a single period. */
@@ -748,7 +752,7 @@ export function computePeriodHeadways(departureTimes: number[], typical = true, 
   for (const { key, start, end } of windows) {
     result[key] = key in PERIODS
       ? periodHeadwayInWindow(departureTimes, key as PeriodKey, typical)
-      : medianHeadwayInWindow(forCrossMidnightWindow([...departureTimes], end), start, end, 3, typical);
+      : medianHeadwayInWindow(forCrossMidnightWindow([...departureTimes], end), start, end, MIN_SCHEDULE_DEPARTURES, typical);
   }
   return result as HeadwayByPeriod;
 }
@@ -843,7 +847,7 @@ export function computePeriodInnerMaxGaps(departureTimes: readonly number[]): He
  */
 export function computeHourHeadways(departureTimes: number[], hours: readonly number[]): HeadwayByHour {
   const byHour: HeadwayByHour = {};
-  for (const h of hours) byHour[h] = adaptiveMedianHeadwayInWindow(departureTimes, h * 60, 3);
+  for (const h of hours) byHour[h] = adaptiveMedianHeadwayInWindow(departureTimes, h * 60, MIN_SCHEDULE_DEPARTURES);
   return byHour;
 }
 
@@ -954,14 +958,14 @@ export function computePeriodHeadwayRanges(departureTimes: number[]): HeadwayByP
   const result: HeadwayByPeriodRange = {};
   for (const [key, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
     const times = departuresInWindow(departureTimes, start, end, true);
-    if (times.length < 3) {
+    if (times.length < MIN_SCHEDULE_DEPARTURES) {
       result[key] = null;
       continue;
     }
     const gaps = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b);
     const last = gaps[gaps.length - 1];
     const next = gaps[gaps.length - 2];
-    if (gaps.length >= 3 && last - next >= RANGE_HOLE_MIN_EXTRA_MINUTES && last / next >= RANGE_HOLE_MIN_RATIO) gaps.pop();
+    if (gaps.length >= RANGE_HOLE_MIN_GAPS && last - next >= RANGE_HOLE_MIN_EXTRA_MINUTES && last / next >= RANGE_HOLE_MIN_RATIO) gaps.pop();
     result[key] = { min: Math.round(gaps[0]), max: Math.round(gaps[gaps.length - 1]) };
   }
   return result;
@@ -1039,7 +1043,7 @@ export function computePeriodSustained(departureTimes: number[], windows: readon
   for (const { key, start, end } of windows) {
     const dt = forCrossMidnightWindow(departureTimes, end);
     const times = departuresInWindow(departureTimes, start, end, true);
-    const value = medianHeadwayInWindow(dt, start, end, 3);
+    const value = medianHeadwayInWindow(dt, start, end, MIN_SCHEDULE_DEPARTURES);
     if (value == null) continue;
     const gaps: number[] = [];
     for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
