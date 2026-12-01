@@ -28,6 +28,7 @@
  */
 import type { GtfsCalendar, GtfsCalendarDate } from '../types/gtfs.js';
 import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST, WEEKDAY_CALENDAR_FIELDS, dayTypeOfDow, type DayType } from '../shared/rules/days.js';
+import { addDaysYmd, ymdToDate } from '../shared/ymdDates.js';
 
 /** Days after the run date looked at for the typical date of each kind. */
 const WINDOW_DAYS = 14;
@@ -38,15 +39,8 @@ const MAX_DAYS_BACK = 366;
 /** Half-width of the synthesized rows' date range around the weekday reference date. */
 const SYNTH_RANGE_DAYS = 14;
 
-function ymdToDate(ymd: string): Date {
-  return new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8)));
-}
-
-export function addDaysYmd(ymd: string, days: number): string {
-  const d = ymdToDate(ymd);
-  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
-  return `${r.getFullYear()}${String(r.getMonth() + 1).padStart(2, '0')}${String(r.getDate()).padStart(2, '0')}`;
-}
+// CIV-3681: one copy of the YYYYMMDD helpers, shared with transit-calendar.ts; re-exported for this module's importers.
+export { addDaysYmd };
 
 /** First date on or after `from` whose day of week is `dow` (0 = Sunday). */
 export function nextDateWithDow(from: string, dow: number): string {
