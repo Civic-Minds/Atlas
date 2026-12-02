@@ -35,7 +35,12 @@ export function repoVariables(): Record<string, string> {
  */
 export function applyPublishFlags(env: Env = process.env, read: () => Record<string, string> = repoVariables): string[] {
   if (env.ATLAS_PUBLISH_FLAGS === PUBLISH_FLAGS_OFF) {
-    console.log('Publish flags: left as the shell set them (ATLAS_PUBLISH_FLAGS=none)');
+    console.log(`Publish flags: left as the shell set them (ATLAS_PUBLISH_FLAGS=none): ${onNow(env)}`);
+    return [];
+  }
+  // CIV-3793: a workflow step gets the switches from the job env (vars.*) and has no gh token; never read them there.
+  if (env.GITHUB_ACTIONS === 'true') {
+    console.log(`Publish flags: as the workflow set them: ${onNow(env)}`);
     return [];
   }
   let vars: Record<string, string>;
@@ -46,7 +51,13 @@ export function applyPublishFlags(env: Env = process.env, read: () => Record<str
   }
   const on = publishFlagsToSet(vars, env);
   for (const flag of on) env[flag] = '1';
-  const all = PUBLISH_FLAGS.filter(flag => env[flag] === '1');
-  console.log(`Publish flags on (as the publish job): ${all.length ? all.join(' ') : 'none'}`);
+  console.log(`Publish flags (as the publish job): ${onNow(env)}`);
   return on;
+}
+
+/** Which switches are on and which off, for the run's log. */
+function onNow(env: Env): string {
+  const on = PUBLISH_FLAGS.filter(flag => env[flag] === '1');
+  const off = PUBLISH_FLAGS.filter(flag => env[flag] !== '1');
+  return `on ${on.length ? on.join(' ') : 'none'}; off ${off.length ? off.join(' ') : 'none'}`;
 }
