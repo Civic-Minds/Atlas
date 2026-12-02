@@ -4,6 +4,7 @@ import { buildSharedStopIndex } from '../../shared/sharedStops';
 import { partPeriodText, periodEdgeText } from './effectiveHeadway';
 import { stopBranchReading } from './branchReadings';
 import { BRANCH_READINGS_ENABLED } from '../../shared/rules/flags';
+import { noNumberRowLabel } from '../content/noticeCopy';
 import { routeCardSharedStretchEdge } from './routeCardRows';
 import { hasRegularServiceInPeriod, hasStretchRoles, routeContract } from './stretchCard';
 import { overnightRowNumber } from './routeCardRowValue';
@@ -308,7 +309,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   // A route that serves the stop but has no trips here in the whole period is left off the card (Ryan, 2026-11-03,
   // reversing CIV-1052's "No trips from" row); if none of the stop's routes run, the card shows N35.
   // #1278: the stop's own route with trips here in the period that got no row (#750: no number in the period) is listed
-  // with the route card's words for the period, where every stop point proves the trips (TTC 110 Sunday AM, 7:52 first trip).
+  // with the route card's words for the period, where every stop point proves the trips (TTC 110 Sunday AM, 7:52 first trip),
+  // or with "Irregular" where the card has no words for it (CIV-3747).
   const noNumber = new Map<string, StopRoute>();
   if (period !== 'all') {
     for (const [slug, fc] of Object.entries(layers)) {
@@ -322,8 +324,11 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
         if (features.length === 0) continue;
         const facts = buildRouteFacts(features[0], slug);
         if (routeMap.has(facts.shortName) || noNumber.has(facts.shortName)) continue;
-        const text = routeCardNoNumberWords(features, period);
-        if (!text) continue;
+        // CIV-3747 (DECISIONS 2026-11-27, CIV-3136: every card row with no number reads "Irregular"): where the route card has
+        // no words for it (another stop or direction gives it a number), the route still runs here in the period, so it is
+        // listed with the card's no-number label, never left off (AC Transit 696 at Broadway & College Av, weekday midday,
+        // read "No routes stop here").
+        const text = routeCardNoNumberWords(features, period) ?? noNumberRowLabel({ nightView: false });
         noNumber.set(facts.shortName, {
           shortName: facts.shortName,
           label: facts.label,

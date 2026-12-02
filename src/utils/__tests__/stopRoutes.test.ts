@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { noNumberRowLabel } from '../../content/noticeCopy';
 import { buildStopRoutes, headlineStandIn, stopCardAgencies, stopRouteBestHeadway, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../stopRoutes';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 import ttc102json from './fixtures/ttc-102-weekday-dir1.json';
 import bartYellowJson from './fixtures/bart-yellow-weekday.json';
-import { stopRoutePeriodBit } from '../../../shared/stopRoutePeriods';
+import { noTripsInPeriod, stopRoutePeriodBit } from '../../../shared/stopRoutePeriods';
 
 // Properties only (no geometry): the stop card reads none.
 const ttc29 = ttc29json as unknown as GeoJSON.FeatureCollection;
@@ -207,8 +208,7 @@ describe('buildStopRoutes: a stop\'s own route with no trips in the period is le
     expect(build('midday', [amPeakWeekday])).toEqual([]);
   });
 
-  it('leaves it out too where it has a trip in the period but no row, the data has no field, or the period is All day', () => {
-    expect(build('amPeak', [amPeakWeekday])).toEqual([]);
+  it('leaves it out where the data has no field, or the period is All day', () => {
     expect(build('midday', [undefined])).toEqual([]);
     expect(build('midday', [0, undefined])).toEqual([]);
     expect(build('all', [0])).toEqual([]);
@@ -217,6 +217,32 @@ describe('buildStopRoutes: a stop\'s own route with no trips in the period is le
   it('never lists a route that runs here as idle', () => {
     const rows = build('midday', [0], ['29']);
     expect(rows.map(r => r.shortName)).toEqual(['29']);
+  });
+
+  // CIV-3747 (DECISIONS 2026-11-27, CIV-3136: every card row with no number reads "Irregular"): a route with a trip here in the
+  // period but no row and none of the route card's own words is listed with the no-number label, never left off.
+  it('lists a route with a trip here in the period but no row as "Irregular"', () => {
+    const rows = build('amPeak', [amPeakWeekday]);
+    expect(rows.map(r => [r.shortName, r.branches.length, r.noNumber?.text])).toEqual([['314', 0, noNumberRowLabel({ nightView: false })]]);
+  });
+
+  // Guard (CIV-3747): a stop card never says "No routes stop here" (an empty route list) while one of its routes has trips at
+  // the stop in the period, for every period and a spread of the stop's trip bits.
+  it('guard: a route with trips here in the period always gives the card a row', () => {
+    const periods = ['amPeak', 'midday', 'pmPeak', 'evening', 'late', 'overnight'] as const;
+    for (const period of periods) {
+      for (const bit of [0, 1, 2, 4, 8, 16, 32, 63, 0x3f << 6, 0xfff << 6]) {
+        for (const routeIds of [['314'], ['29'], ['29', '314']]) {
+          const bits = new Map(routeIds.map(rid => [rid, [bit]]));
+          const runs = routeIds.some(rid => noTripsInPeriod(bits.get(rid)!, 'Weekday', period) === false);
+          const rows = buildStopRoutes({
+            siblingIdsByAgency: { ttc: new Set(['2108']) }, routesByAgency: { ttc: new Set(routeIds) },
+            routePeriodBitsByAgency: { ttc: bits }, layers: { ttc: layer }, day: 'Weekday', period,
+          });
+          if (runs) expect(rows.length, `${period} bits ${bit} routes ${routeIds}`).toBeGreaterThan(0);
+        }
+      }
+    }
   });
 });
 
