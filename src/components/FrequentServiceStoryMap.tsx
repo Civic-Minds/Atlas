@@ -9,7 +9,8 @@ import { fetchAgencyGeo } from '../lib/agencyGeo';
 import type { Agency } from '../App';
 import { headwayOrBetter } from '../utils/headwayText';
 import { countOf } from '../../shared/overflowText';
-import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
+import { filterHeadway } from '../../shared/routeReadingFields';
 import { isLimitedService, type IrregularRouteProperties } from '../../shared/irregularRoutes';
 import { STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
 import { STORY_HIGHLIGHT_WIDTH_PX, STORY_NETWORK_WIDTH_PX } from './Interval/map/routeStyle';
@@ -62,7 +63,7 @@ function isNotRushHourOnly(feature: StoryFeature): boolean {
 // not a row's own terminal reading, which can show midday service the route does not run.
 function runsThroughTheDay(feature: StoryFeature): boolean {
   const properties = feature.properties as { researchFrequentService?: { daytime30?: boolean } } | null;
-  return properties?.researchFrequentService?.daytime30 === true || (properties != null && routeFilterHeadway(properties, 'midday') != null);
+  return properties?.researchFrequentService?.daytime30 === true || (properties != null && filterHeadway(properties, 'midday') != null);
 }
 
 // CIV-1410: the frequency step reads the main map's own frequency filter (featurePassesHeadwayFilter, the route's typical
