@@ -7,7 +7,7 @@ import { periodKeyForHour } from '../../../../shared/config';
 import { LIVE_AGENCY_TIMEZONES } from '../../../../shared/livePollingConfig';
 import { clockTime } from '../../../../shared/timeText';
 import { type SegmentBand, type SegmentDelayData } from '../../../utils/segmentDelayView';
-import { headwayEvery, headwayEveryRange } from '../../../../shared/headwayText';
+import { headwayEvery } from '../../../../shared/headwayText';
 import { agencyNow, type LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
 import { ownStopsByRow, vehiclesByPattern } from '../../../../shared/livePatterns';
 import { gapText } from '../../../../shared/liveFormat';
@@ -21,19 +21,6 @@ import { liveOrScheduleProps } from '../../../utils/liveRowValue';
 import { median } from '../../../../shared/segmentDelay';
 import { rowDirectionKey, soleDestinationRow } from '../../../utils/liveGrouping';
 import { LIVE_RECENT_REFRESH_SEC, LIVE_STALE_SEC, RIGHT_NOW_STALE_SEC } from '../../../../shared/rules/live';
-
-/** Seconds to minutes at the shared format's precision (a tenth), so two ends that print the same read as one value. */
-const tenthMin = (sec: number): number => Math.round(sec / 6) / 10;
-
-/**
- * The schedule's gap as the map writes a frequency: "every 8 min", or "every 8–14 min" when the period mixes headways
- * (shared/headwayText.ts; Ryan, CIV-1160 question 5, 2026-11-13).
- */
-export function schedText(st: { scheduledMedianGapSec: number; scheduledP10Sec?: number; scheduledP90Sec?: number }): string {
-  const lo = st.scheduledP10Sec, hi = st.scheduledP90Sec;
-  if (lo == null || hi == null || tenthMin(lo) === tenthMin(hi)) return headwayEvery(tenthMin(st.scheduledMedianGapSec));
-  return headwayEveryRange(tenthMin(lo), tenthMin(hi));
-}
 
 const AMBER = 'var(--status-caution-text)';
 
