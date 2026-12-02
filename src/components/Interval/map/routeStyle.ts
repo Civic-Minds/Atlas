@@ -61,6 +61,15 @@ export function focusedRouteLineWidth(match: unknown): unknown[] {
   return buildFocusCase(match, SELECTED_ROUTE_WIDTH_PX, FADED_ROUTE_WIDTH_PX);
 }
 
+/**
+ * Live's context lines' width with a route picked or not. CIV-3814 (Ryan, 2026-12-02: "should we bettr "dim" the
+ * non-selected routes too", picked 1): behind a pick they take the faded width as the main map's routes do
+ * (focusedRouteLineWidth); with nothing picked, their regular width.
+ */
+export function contextLineWidth(selectedRoute: string | null): unknown {
+  return selectedRoute ? focusedRouteLineWidth(routeKeyMatchExpression(selectedRoute)) : CONTEXT_LINE_WIDTH_BY_ZOOM;
+}
+
 /** A hovered branch row on the route card: that branch at the selected width, the route's other branches thinner, the rest faded. */
 export const hoveredBranchWidth = (branchMatch: unknown, routeMatch: unknown) => ['case', branchMatch, SELECTED_ROUTE_WIDTH_PX, routeMatch, SELECTED_ROUTE_OTHER_BRANCH_WIDTH_PX, FADED_ROUTE_WIDTH_PX];
 /** A combined (shared-stretch) row hovered: the whole route thinner, the rest faded; the shared overlay is the bright line. */
@@ -78,9 +87,11 @@ export function agencyFocusWidth(agencyMatch: unknown): unknown[] {
 }
 
 /** The Live map's grey context lines (CIV-326), shared with the Live report maps (CIV-1405). */
+/** The context lines' regular width by zoom. */
+export const CONTEXT_LINE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], 0, 1.0, ...ROUTE_LINE_WIDTH_STOPS] as const;
 export const contextLinePaint = (opacity: number) => ({
   'line-color': CONTEXT_LINE_COLOUR,
-  'line-width': ['interpolate', ['linear'], ['zoom'], 0, 1.0, ...ROUTE_LINE_WIDTH_STOPS],
+  'line-width': CONTEXT_LINE_WIDTH_BY_ZOOM,
   'line-opacity': opacity,
 } as const);
 
