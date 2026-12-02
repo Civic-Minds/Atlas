@@ -8,6 +8,7 @@ import { LIVE_ANALYSIS_ROUTES } from '../../../../shared/livePollingConfig';
 import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
+import { selectedRouteFadeMatch, studioAgencyFocus } from './selectedRouteFadeMatch';
 import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
 import { buildRouteSortKeyExpression } from '../../../utils/routeSort';
 import type { OnDemandFocusTarget } from './onDemandFocus';
@@ -232,14 +233,18 @@ export function useRouteStyling(
       const selectedPieces = selectedRoute ? routeKeyMatchExpression(selectedRoute) : ['==', ['get', 'routeId'], ''];
       map.setFilter('selected-route-segments-layer', (liveRoutesOnly ? concatFilters(selectedPieces, liveRoutesFilter()) : selectedPieces) as any);
     }
+    // CIV-3824: the lines a selected-route fade picks out (History's route, a picked route, ...), one answer for the route
+    // lines and the section colours over them.
+    const fadeState = { historyOverlay, focusAgencySlugs, focusRoutes, selectedRoute, hoveredSearchRoute, onDemandFocus };
+    const fadeMatch: any = selectedRouteFadeMatch(fadeState);
     if (map.getLayer('route-segments-layer')) {
-      // With a route selected the other lines' pieces step back like their base lines do.
+      // With a route picked the other lines' pieces step back like their base lines do (History's route too, CIV-3824).
       // #1744: Studio's agency focus dims the other agencies' pieces as it dims their lines.
       // (zoom must stay the top-level interpolate's input, so the agency case sits inside each stop.)
       const inFocus = focusAgencySlugs?.length && !historyOverlay ? ['in', ['get', 'agencySlug'], ['literal', focusAgencySlugs]] : null;
       const segmentStop = (o: number) => (inFocus ? ['case', inFocus, o, 0.18] : o);
-      map.setPaintProperty('route-segments-layer', 'line-opacity', (selectedRoute
-        ? selectionFadeOverlayOpacity(routeKeyMatchExpression(selectedRoute))
+      map.setPaintProperty('route-segments-layer', 'line-opacity', (fadeMatch
+        ? selectionFadeOverlayOpacity(fadeMatch)
         : ['interpolate', ['linear'], ['zoom'], 8, segmentStop(0.7), 11, segmentStop(0.8), 14, segmentStop(0.9)]) as any);
       // Stop focus narrows it below (CIV-1058); every other state draws the layer's own width.
       map.setPaintProperty('route-segments-layer', 'line-width', ROUTE_LINE_WIDTH_BY_ZOOM as any);
@@ -323,11 +328,7 @@ export function useRouteStyling(
       const headway = { expr: headwayExpr, mode: colorMode };
       if (historyOverlay?.routeShortName) {
         // History uses its own route selection state; its route gets the Frequency map's fade.
-        const historyRouteMatch: any = ['all',
-          ['in', ['get', 'agencySlug'], ['literal', historyOverlaySlugs(historyOverlay)]],
-          ['==', historyTileKeyExpression(), historyOverlay.routeShortName],
-        ];
-        setRouteLayerFade(map, historyRouteMatch, headway);
+        setRouteLayerFade(map, fadeMatch, headway);
         if (map.getLayer('history-routes-layer')) {
           // The routes drawn on their own shape carry no frequency to hide by, so they keep the flat fade, at the same widths.
           const ownShapeMatch = ['==', ['get', 'routeShortName'], historyOverlay.routeShortName];
@@ -335,7 +336,7 @@ export function useRouteStyling(
           map.setPaintProperty('history-routes-layer', 'line-opacity', ownShapeFade.opacity as any);
           map.setPaintProperty('history-routes-layer', 'line-width', ownShapeFade.width as any);
         }
-      } else if (historyOverlay?.slug || focusAgencySlugs?.length) {
+      } else if (historyOverlay?.slug || studioAgencyFocus(fadeState)) {
         // History agency selection keeps the whole agency visible while dimming
         // the surrounding network, matching route-level focus without hiding context. Studio with no page open does the
         // same for its remembered agency (#1744).
@@ -349,8 +350,7 @@ export function useRouteStyling(
         }
       } else if (focusRoutes?.length) {
         // The selected route's own fade (below), for the set of routes at once.
-        const routeMatch: any = ['any', ...focusRoutes.map(key => routeKeyMatchExpression(key))];
-        setRouteLayerFade(map, routeMatch, headway);
+        setRouteLayerFade(map, fadeMatch, headway);
       } else if (selectedRoute) {
         const selKey = selectedRoute;
         const routeMatch: any = routeKeyMatchExpression(selKey);
@@ -380,15 +380,12 @@ export function useRouteStyling(
         } else {
           // Same fade as History's route and search hover: the selected route stands out
           // and the rest of the network stays faintly visible and clickable.
-          setRouteLayerFade(map, routeMatch, headway);
+          setRouteLayerFade(map, fadeMatch, headway);
         }
       } else if (hoveredSearchRoute || onDemandFocus) {
         // Hovering a search result spotlights that route and fades the rest. A selected
         // on-demand zone/service matches no fixed route, so the same fade dims every route.
-        const hoverMatch: any = hoveredSearchRoute
-          ? routeKeyMatchExpression(hoveredSearchRoute)
-          : ['==', ['get', 'routeId'], ''];
-        setRouteLayerFade(map, hoverMatch, headway);
+        setRouteLayerFade(map, fadeMatch, headway);
       } else if (selectedStop && routesForStop?.siblingIdsByAgency) {
         const servingMatch = buildServingStopMatchExpression(layers, routesForStop.siblingIdsByAgency);
         let stopFocusOpacity: any;

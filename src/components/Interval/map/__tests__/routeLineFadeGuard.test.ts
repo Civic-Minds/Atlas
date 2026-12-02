@@ -3,7 +3,8 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type * as maplibregl from 'maplibre-gl';
 import { addMapLayers, LIVE_CONTEXT_LAYER_IDS } from '../mapLayers';
-import { RESEARCH_OVERLAY_LAYERS, ROUTE_LAYER_IDS, ROUTE_LINE_LAYER_FADE } from '../routeStyle';
+import { RESEARCH_OVERLAY_LAYERS, ROUTE_LAYER_IDS, ROUTE_LINE_LAYER_FADE, routeKeyMatchExpression } from '../routeStyle';
+import { selectedRouteFadeMatch, studioAgencyFocus } from '../selectedRouteFadeMatch';
 
 /**
  * CIV-3837 (Ryan, 2026-12-02, after CIV-3824 and CIV-3814 each found a layer that skipped the selected-route fade:
@@ -63,5 +64,38 @@ describe('every route line layer takes the one selected-route fade (CIV-3837)', 
     const offenders = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'shared'))]
       .filter(f => !(f in ALLOWED) && /\b(buildFocusedRouteLineOpacityExpression|focusedRouteLineWidth)\b/.test(read(f)));
     expect(offenders).toEqual([]);
+  });
+});
+
+// CIV-3824 (#2117, Ryan: "I dont know if studio doesnt use the same fading either in light mode"): Studio with TTC
+// remembered and 510 open kept every TTC line at full strength (its agency focus came first), and History's route left
+// the section colours unfaded. Every page's pick goes through one match, used by the route lines and the section colours.
+describe('Studio and History pick out their route with the same fade (CIV-3824)', () => {
+  const none = { historyOverlay: null, focusAgencySlugs: null, focusRoutes: null, selectedRoute: null, hoveredSearchRoute: null, onDemandFocus: null };
+
+  it("Studio: a picked route fades the rest, even with Studio's agency remembered", () => {
+    const studio = { ...none, focusAgencySlugs: ['ttc'], selectedRoute: 'ttc::510' };
+    expect(selectedRouteFadeMatch(studio)).toEqual(routeKeyMatchExpression('ttc::510'));
+    expect(studioAgencyFocus(studio)).toBe(false);
+    // With no route picked, the remembered agency stands out as before (#1744).
+    expect(selectedRouteFadeMatch({ ...none, focusAgencySlugs: ['ttc'] })).toBeNull();
+    expect(studioAgencyFocus({ ...none, focusAgencySlugs: ['ttc'] })).toBe(true);
+  });
+
+  it("History: its route is the fade's pick; its open agency alone picks no route", () => {
+    const match = selectedRouteFadeMatch({ ...none, historyOverlay: { slug: 'ttc', routeShortName: '510' } });
+    expect(JSON.stringify(match)).toContain('"510"');
+    expect(JSON.stringify(match)).toContain('"ttc"');
+    expect(selectedRouteFadeMatch({ ...none, historyOverlay: { slug: 'ttc', routeShortName: '' } })).toBeNull();
+  });
+
+  it('the route lines and the section colours fade by that one match', () => {
+    const styling = read('src/components/Interval/map/useRouteStyling.ts');
+    expect(styling).toContain('selectedRouteFadeMatch(fadeState)');
+    const fades = [...styling.matchAll(/setRouteLayerFade\(map, ([^,]+),/g)].map(m => m[1]);
+    expect(fades.length).toBeGreaterThanOrEqual(4);
+    expect(fades.filter(arg => arg !== 'fadeMatch'), 'every setRouteLayerFade takes fadeMatch').toEqual([]);
+    expect(styling).toMatch(/'route-segments-layer', 'line-opacity', \(fadeMatch\s*\? selectionFadeOverlayOpacity\(fadeMatch\)/);
+    expect(styling).toContain('historyOverlay?.slug || studioAgencyFocus(fadeState)');
   });
 });
