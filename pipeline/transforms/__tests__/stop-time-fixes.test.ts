@@ -36,4 +36,14 @@ describe('hand-checked stop time fixes (CIV-3544)', () => {
     expect(fixed).toBe(2);
     expect(gtfs.stopTimes.map(s => s.departure_time)).toEqual(['12:34:00', '12:40:00', '12:49:00', '12:58:00']);
   });
+
+  it("leaves Waco's La Salle shuttle stops untimed where the fix says \"\", keeping its first stop's 06:00 (CIV-3554)", () => {
+    const g = { stopTimes: [st('TL-1043', '1', '06:00:00'), st('TL-1043', '2', '00:17:00'), st('TL-1043', '3', ''), st('TL-1043', '6', '00:00:00')] } as unknown as GtfsData;
+    const { gtfs, fixed } = fixStopTimes(g, [
+      { tripId: 'TL-1043', stopSequence: '2', from: '00:17:00', to: '' },
+      { tripId: 'TL-1043', stopSequence: '6', from: '00:00:00', to: '' },
+    ]);
+    expect(fixed).toBe(2);
+    expect(gtfs.stopTimes.map(s => [s.arrival_time, s.departure_time])).toEqual([['06:00:00', '06:00:00'], ['', ''], ['', ''], ['', '']]);
+  });
 });
