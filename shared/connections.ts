@@ -4,7 +4,7 @@
  * One agency is the "hub" (Bustang): riders get off one of its buses. The other agencies' stops
  * within NEARBY_METERS are the local side: the wait is the time until the next local departure
  * that day, at any of those stops, on any route. There is no minutes cut-off and no pass/fail
- * (docs/product/decisions/rules-frequency.md "No fixed cut-offs"): the real wait is shown, and an arrival with no local bus
+ * (DECISIONS.md "No fixed cut-offs"): the real wait is shown, and an arrival with no local bus
  * after it that day is ranked worst. The build step and the research page both read waits and
  * ranks from these functions only, so the list, the detail table and any summary agree.
  */

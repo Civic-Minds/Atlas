@@ -4,7 +4,7 @@
  * A run of stops is a piece of its own (a tail off the trunk, a pooled stretch) only when it is
  * at least `minStops` stops and `minKm` kilometres long. These were separate literals and
  * imports in sharedStretch, tripSets, convergingOrigins and the Live segment script; they are
- * gathered here with their values unchanged (5 stops, 1 km, D1 in docs/product/decisions/rules-map.md).
+ * gathered here with their values unchanged (5 stops, 1 km, D1 in docs/product/DECISIONS.md).
  * Nothing here is a new rule. A leaf module: it imports only the switch list, so any pipeline file can read it.
  *
  * CIV-1959 B4 (ATLAS_PIECES_BY_TRIPS=1, off by default): `pieceMinimum()` is the one place a size minimum is read. Off it is 5 stops

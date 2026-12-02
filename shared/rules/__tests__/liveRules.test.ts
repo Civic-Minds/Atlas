@@ -20,7 +20,7 @@ describe("Live's thresholds (shared/rules/live.ts)", () => {
     expect(LIVE_STUDIO_MIN_RECORDED_DAYS).toBe(7);
   });
 
-  // docs/product/decisions/rules-live.md "Rolling 7 days only": the window every Live figure covers.
+  // DECISIONS.md "Rolling 7 days only": the window every Live figure covers.
   it('keeps the rolling window at 7 days', () => {
     expect(LIVE_WINDOW_DAYS).toBe(7);
     // live-analyze.sh's default is a shell copy; it must match.
