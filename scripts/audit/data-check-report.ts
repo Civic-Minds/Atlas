@@ -64,10 +64,15 @@ function checkSection(check: Check, result: CheckResult): string[] {
   lines.push('', '| Agency and route | Text | Where (first 3) |', '| --- | --- | --- |');
   for (const [key, e] of [...byRoute].sort(([a], [b]) => a.localeCompare(b)).slice(0, 200)) {
     const where = e.where.slice(0, 3).join('; ') + (e.where.length > 3 ? `; +${e.where.length - 3} more` : '');
-    lines.push(`| ${key} | ${[...e.text].slice(0, 3).join(' / ').replace(/\|/g, '\\|')} | ${where} |`);
+    lines.push(`| ${cell(key)} | ${cell([...e.text].slice(0, 3).join(' / '))} | ${cell(where)} |`);
   }
   if (byRoute.size > 200) lines.push('', `…and ${byRoute.size - 200} more routes (the JSON has all of them).`);
   return [...lines, ''];
+}
+
+/** A Markdown table cell: backslashes first, then pipes, so feed text can't end a cell early (code scanning #61). */
+function cell(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 }
 
 const args = process.argv.slice(2);
