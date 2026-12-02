@@ -183,8 +183,8 @@ export interface RouteProperties {
   stretchRowPeriods?: PeriodKey[];
   /** CIV-3748 (shadow; nothing reads it): per period, whether the row's own trips pass the stretch selector's tests (enough trips in a schedule, steady through the period's midpoint). */
   rowSteadyByPeriod?: Partial<Record<PeriodKey, boolean>>;
-  /** CIV-3748 (shadow; nothing reads it): why the route-day has no stretch figure: it runs on some weekdays only, one direction has no stretch, or no direction has one. */
-  routeNoFigureReason?: 'partialWeekday' | 'directionWithoutStretch' | 'noStretch';
+  /** CIV-3748 (shadow; nothing reads it): why the route-day has no stretch figure: it runs on some weekdays only, one direction has no stretch, no direction has one, or it runs on demand or by booking (its timetable is a placeholder). */
+  routeNoFigureReason?: 'partialWeekday' | 'directionWithoutStretch' | 'noStretch' | 'onDemand';
   /** CIV-1588: on a variant row, per period in which every one of its trips runs the main stretch, the main stretch's steadiness (its rows.consistent). */
   stretchMainConsistent?: Partial<Record<PeriodKey, boolean>>;
   /** 0 for the main stretch; a tail's index into stretchMeta.tails. Absent for variants. */
