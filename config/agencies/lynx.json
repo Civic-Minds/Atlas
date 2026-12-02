@@ -24,6 +24,7 @@
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270417",
+  "preprocess": "interpolate-untimed-stops",
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://gtfsrt.golynx.com/gtfsrt/google_transit.zip",
