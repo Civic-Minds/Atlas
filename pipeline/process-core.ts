@@ -2,6 +2,7 @@
  * Shared processing core: GTFS zip buffer → GeoJSON string + computed center.
  * Used by process-gtfs.ts (local zip) and refresh.ts (downloaded feeds).
  */
+import { branchEndOverride, type BranchEndOverride } from './branchEnds.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { boardableDrawnStops, drawnStopsBeforeTerminal, stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
@@ -568,6 +569,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   bookingRequiredRoutes?: Record<string, boolean>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds (parseGtfs.ts dropFeedSeconds). */
   secondsRoutes?: string[];
+  /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (branchEnds.ts). */
+  branchEnds?: BranchEndOverride[];
   manualBaseFare?: number;
   /**
    * When true, continue after GTFS validation errors (log only).
@@ -3449,6 +3452,9 @@ export async function processGtfsBuffer(
 
       if (onShape.length > 1) {
         feature.properties.stopOrder = onShape.map(p => p.stopId);
+        // #1719: an agency's hand-checked end where the stop list stops short (TTC 501 toward Long Branch); the drawn stops don't change.
+        const ownEnd = branchEndOverride(options?.branchEnds, feature.properties, feature.properties.stopOrder as string[]);
+        if (ownEnd) feature.properties.endStopId = ownEnd;
         feature.properties.stopPositions = onShape.map(p => Math.round(p.t * 10000) / 10000);
       }
 
@@ -4538,6 +4544,8 @@ export async function processGtfsBuffer(
     for (const id of (f.properties.stopOrder as string[] | undefined) ?? []) {
       referencedStopIds.add(id);
     }
+    // #1719: a row's own end stop needs its name too, or the MCP prints its bare id.
+    if (typeof f.properties.endStopId === 'string') referencedStopIds.add(f.properties.endStopId);
   }
   const allStopsById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s]));
   const stopsIndex: Record<string, StopEntry> = {};

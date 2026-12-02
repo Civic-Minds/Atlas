@@ -988,7 +988,13 @@ export async function stopNameOfRows(agency: CatalogAgency, day: DayType, r: Rou
 /** Where each row of an agency's route ends (its last stop's name), for grouping branches that end at the same place. */
 export async function endOfRows(agency: CatalogAgency, day: DayType, r: RouteRows): Promise<(row: ShapeProperties) => string | null> {
   const name = await stopNamesFor(agency, day, r);
-  return row => { const order = (row.stopOrder as string[] | undefined) ?? []; return order.length ? name.get(order[order.length - 1]) ?? null : null; };
+  return row => { const end = rowEndStop(row); return end ? name.get(end) ?? null : null; };
+}
+
+/** #1719: a row's last stop: its own end (endStopId, an agency's hand-checked branch end) where stopOrder stops short of it. */
+export function rowEndStop(row: ShapeProperties): string | null {
+  const order = (row.stopOrder as string[] | undefined) ?? [];
+  return order.length ? (row.endStopId as string | undefined) ?? order[order.length - 1] : null;
 }
 
 /**
@@ -1011,10 +1017,11 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const trips = typeof row.departuresInDay === 'number' ? row.departuresInDay : total(hoursOf(row));
     if (trips <= 0 || !(towards || order.length)) continue;
     // Some rows carry no stop list (night rows, short turns): give where they head, not empty ends.
-    const to = order.length ? name.get(order[order.length - 1]) ?? null : null;
+    const to = order.length ? name.get(rowEndStop(row)!) ?? null : null;
     const key = order.length ? `${direction}|to:${to}` : `${direction}|towards:${towards}`;
     const sig = JSON.stringify(Object.entries(hoursOf(row)).sort(([a], [b]) => +a - +b));
-    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, stops: stopCount(order, parentOf) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
+    // #1719: stopOrder's count stops short of an own end it doesn't list, so such a branch gives no stop count.
+    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
     g.rows.push(row);
     g.hours.set(sig, trips); // the same departures count once
     const from = order.length ? name.get(order[0]) : null;
