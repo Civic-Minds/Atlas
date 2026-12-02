@@ -630,7 +630,25 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
   if (followsMap && filter.headway! > card.high && tierOfHeadway(filter.headway) !== tierOfHeadway(card.high) && !explained) {
     return widenToMapWait(display, card, filter.headway!);
   }
+  // CIV-2969 (#1758, Ryan 2026-12-02, "1"): where the map colours the route a whole tier slower than the row's number and
+  // the row names nothing, it names the late start, early end or long gap that sets that wait (King County Metro 545
+  // weekday evening "every 15 min until 8 PM, then every 30 min, with one 60 min gap").
+  if (followsMap && display.edgeText == null && display.headway != null && filter.headway! > display.headway
+    && tierOfHeadway(filter.headway) !== tierOfHeadway(display.headway)) {
+    // The edge's own words already name any gap after it; a row with no edge adds the one long gap to its number.
+    if (filter.edge && filter.edgeText) return { ...display, edge: filter.edge, edgeText: filter.edgeText };
+    if (mapWaitIsOneGap(features, period, filter.headway!)) {
+      return { ...display, edgeText: withOneGap(routeListHeadwayText(display.headway, display.sharedHeadway, false, display), filter.headway!) };
+    }
+  }
   return display;
+}
+
+/** CIV-2969: the map's wait for the route is one direction's single longest gap (its filter number is that gap). */
+function mapWaitIsOneGap(features: readonly ShapeProperties[], period: TimePeriod, wait: number): boolean {
+  if (period === 'all') return false;
+  return features.some(f => f.directionFilterHeadwayByPeriod?.[period] === wait
+    && (f.stretchMeta?.main?.maxGap?.[period] ?? f.maxGapByPeriod?.[period]) === wait);
 }
 
 /** CIV-2967: the list row's range from its lowest card number to the map's wait for the route, shown whatever the range rule says. */
