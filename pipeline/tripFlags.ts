@@ -59,6 +59,23 @@ export interface TripFlag {
   routeId: string;
   /** One line a person can check against the timetable: the trip's times and what they were compared with. */
   evidence: string;
+  /** CIV-3557: a speed flag's leg, from the timing stop it leaves to the one it reaches (stop_ids), with its scheduled minutes and its km (straight lines stop to stop). */
+  leg?: { fromStopId: string; toStopId: string; minutes: number; km: number };
+}
+
+/**
+ * CIV-3557: the speed-too-fast flags on some routes (by route_id; every route when none are listed), the way the weekly
+ * feed watch reads a reported problem: with maxKmh, a plain cap with no minute-rounding allowance. One reading for the
+ * watch (feed-problem-watch.ts) and for the timetable's flagged legs (pipeline/timetable.ts), so the warning Atlas
+ * Studio gives clears in the same rebuild the watch reads the feed fixed.
+ */
+export function flagSpeedOnRoutes(gtfs: SpeedFlagInput, routes?: readonly string[], maxKmh?: number): TripFlag[] {
+  const want = routes?.length ? new Set(routes) : null;
+  const trips = want ? gtfs.trips.filter(t => want.has(t.route_id)) : gtfs.trips;
+  const tripIds = new Set(trips.map(t => t.trip_id));
+  const input = want ? { ...gtfs, trips, stopTimes: gtfs.stopTimes.filter(st => tripIds.has(st.trip_id)) } : gtfs;
+  return flagTripSpeed(input, maxKmh ? { ...TRIP_FLAG_RULES.speed, tooFastKmh: maxKmh, tooFastKmhRail: maxKmh, roundingMinutes: 0 } : undefined)
+    .filter(f => f.rule === 'speed-too-fast');
 }
 
 export type TripFlagInput = Pick<GtfsData, 'trips' | 'stopTimes'> & Partial<Pick<GtfsData, 'frequencies'>>;
@@ -165,7 +182,7 @@ const isRail = (routeType: string | undefined) => { const n = Number(routeType);
  * Distance is the sum of straight lines from stop to stop, untimed stops included. "Too fast" allows `roundingMinutes` extra for times rounded to the
  * minute; "too slow" needs a leg of at least `tooSlowMinMinutes`.
  */
-export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'] = TRIP_FLAG_RULES.speed): TripFlag[] {
+export function flagTripSpeed(gtfs: SpeedFlagInput, rules: { readonly [K in keyof TripFlagRules['speed']]: number } = TRIP_FLAG_RULES.speed): TripFlag[] {
   const stopAt = new Map(gtfs.stops.map(s => [s.stop_id, { lat: Number(s.stop_lat), lon: Number(s.stop_lon), name: s.stop_name ?? s.stop_id }]));
   const routeType = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_type]));
   const tripRoute = new Map(gtfs.trips.map(t => [t.trip_id, t.route_id]));
@@ -199,7 +216,7 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: TripFlagRules['speed'
         const km = metres / 1000;
         const legText = `trip ${tripId} on route ${routeId}: ${stopAt.get(from.stopId)?.name} at ${from.text} to ${here.name} at ${st.arrival_time || st.departure_time}, ${km.toFixed(1)} km${via ? ` via ${via} untimed stops` : ''} (straight lines stop to stop)`;
         const fastest = km / ((minutes + rules.roundingMinutes) / 60);
-        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)` });
+        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)`, leg: { fromStopId: from.stopId, toStopId: st.stop_id, minutes, km } });
         else if (checkSlow && minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
       }
       // Equal times stay one timing point: only a later time starts a new leg.

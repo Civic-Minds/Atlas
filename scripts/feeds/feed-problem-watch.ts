@@ -18,10 +18,9 @@ import { recordedFeedExpiry } from '../../pipeline/refreshMeta.js';
 import { isEntryPoint } from '../../pipeline/historyPublishLib.js';
 import { compareDirections, rtTrips, staticTripsFromZip } from '../live/rt-direction-check.js';
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../../shared/liveArchiveFeeds.js';
-import { flagTripBackwardsTimes, flagTripSpeed, type SpeedFlagInput } from '../../pipeline/tripFlags.js';
+import { flagSpeedOnRoutes, flagTripBackwardsTimes, type SpeedFlagInput } from '../../pipeline/tripFlags.js';
 import { flagInputFromZip, stopsFromZip } from './trip-flags-local.js';
 import { metresBetween } from '../../shared/geoDistance.js';
-import { TRIP_FLAG_RULES } from '../../shared/rules/tripFlags.js';
 
 export type Check =
   | { type: 'feed-end-date'; slug: string }
@@ -124,7 +123,7 @@ export function tripProblems(gtfs: SpeedFlagInput, rule: TripProblem, routes?: r
   const tripIds = new Set(trips.map(t => t.trip_id));
   const input = { ...gtfs, trips, stopTimes: gtfs.stopTimes.filter(st => tripIds.has(st.trip_id)) };
   if (rule === 'times-backwards') return flagTripBackwardsTimes(input).map(f => f.evidence);
-  if (rule === 'speed-too-fast') return flagTripSpeed(input, maxKmh ? { ...TRIP_FLAG_RULES.speed, tooFastKmh: maxKmh, tooFastKmhRail: maxKmh, roundingMinutes: 0 } : undefined).filter(f => f.rule === 'speed-too-fast').map(f => f.evidence);
+  if (rule === 'speed-too-fast') return flagSpeedOnRoutes(gtfs, routes, maxKmh).map(f => f.evidence);
   const out = new Set<string>();
   if (rule === 'duplicate-sequence') {
     const seen = new Set<string>();

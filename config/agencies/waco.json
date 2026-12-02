@@ -48,6 +48,38 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20501231",
   "timezone": "America/Chicago",
+  "stopTimeFixes": [
+    {
+      "tripId": "TL-1043",
+      "stopSequence": "2",
+      "from": "00:17:00",
+      "to": ""
+    },
+    {
+      "tripId": "TL-1043",
+      "stopSequence": "6",
+      "from": "00:00:00",
+      "to": ""
+    },
+    {
+      "tripId": "TL-1043",
+      "stopSequence": "9",
+      "from": "00:01:00",
+      "to": ""
+    },
+    {
+      "tripId": "TL-1043",
+      "stopSequence": "11",
+      "from": "00:13:00",
+      "to": ""
+    },
+    {
+      "tripId": "TL-1043",
+      "stopSequence": "12",
+      "from": "00:14:00",
+      "to": ""
+    }
+  ],
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://wacotransit.ridesystems.net/Secure/Admin/Reports/GTFSDownload.aspx",
   "lastPeekedExpiry": "20501231",

@@ -3,7 +3,8 @@ import { PMTiles, FetchSource } from 'pmtiles';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { PAGE_BACKGROUND } from './rules/colours.js';
-import { featurePassesHeadwayFilter, routeFilterColourHeadway, routeFilterHeadway } from './routeHeadwayFilter.js';
+import { featurePassesHeadwayFilter, routeFilterColourHeadway } from './routeHeadwayFilter.js';
+import { filterHeadway } from './routeReadingFields.js';
 import { headwayToTierColor } from '../src/utils/colors.js';
 
 /**
@@ -61,7 +62,7 @@ export function tileLines(data: ArrayBuffer | Uint8Array, tile: { z: number; x: 
     const props = f.properties as Record<string, unknown>;
     if (props.day != null && props.day !== VIEW.day) continue;
     if (!featurePassesHeadwayFilter(props, VIEW.period, VIEW.maxHeadway)) continue;
-    const headway = routeFilterHeadway(props, VIEW.period);
+    const headway = filterHeadway(props, VIEW.period);
     const colour = headwayToTierColor(routeFilterColourHeadway(props, VIEW.period));
     const rank = headway ?? 999;
     for (const part of f.loadGeometry()) {

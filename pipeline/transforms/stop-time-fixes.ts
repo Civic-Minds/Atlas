@@ -6,6 +6,8 @@ import type { GtfsData } from '../../types/gtfs.js';
  * agency means (a noon or midnight hour written 12 hours off: The Lift's 11:15 for 23:15, Brownsville's 00:40 for
  * 12:40). The stop takes the fixed time only while the feed still gives exactly `from` for both its arrival and
  * departure, so a feed that fixes or changes the stop is left as published and the entry shows up as stale.
+ * A `to` of "" leaves the stop untimed (CIV-3554, Ryan 2026-11-30 option 1: Waco's La Salle shuttle keeps its first stop's
+ * 6:00 and its later stops, written 00:17, 00:00, 00:01, 00:13 and 00:14, become untimed).
  * No general rule: every fix is listed and checked by hand, like Siskiyou's 12-hour trip (#1986).
  */
 export interface StopTimeFix {
@@ -14,6 +16,7 @@ export interface StopTimeFix {
   stopSequence: string;
   /** The feed's arrival_time and departure_time, exactly (HH:MM:SS). */
   from: string;
+  /** The time the agency means, or "" for an untimed stop. */
   to: string;
 }
 

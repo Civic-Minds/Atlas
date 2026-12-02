@@ -1,0 +1,62 @@
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { frequencyShown, frequencyText } from '../frequencyDisplay';
+import { headwayAboutRange, headwayEvery, headwayEveryRange } from '../headwayText';
+import { expectOnlyShrinks, stripComments } from './onlyShrinks';
+
+// CIV-3746 / CIV-3749: one source for "one number or a range".
+describe('frequencyShown / frequencyText', () => {
+  it('shows a range only where headwayRangeShown allows it', () => {
+    expect(frequencyText(10, 20)).toBe(headwayEveryRange(10, 20));
+    expect(frequencyText(10, 12)).toBe(headwayEvery(10)); // under 5 min apart
+    expect(frequencyText(7, 30)).toBe(headwayEvery(7)); // over the ratio cap (TTC 102 PM)
+    expect(frequencyText(4, 12)).toBe(headwayEvery(4)); // low end under 5
+    expect(frequencyText(10, null)).toBe(headwayEvery(10));
+    expect(frequencyText(10, 8)).toBe(headwayEvery(10)); // a faster "slow end" is no range
+  });
+
+  it('words it as the surface asks', () => {
+    expect(frequencyText(15, 28, 'about')).toBe(headwayAboutRange(15, 28));
+    expect(frequencyText(15, 28, 'everyCompact')).toBe(headwayEveryRange(15, 28, true));
+    expect(frequencyText(15, null, 'everyCompact')).toBe(headwayEveryRange(15, 15, true));
+  });
+
+  it('lets a list lift the ratio cap, and a settled rule show any slower end', () => {
+    expect(frequencyShown(7, 30, { maxRatio: Infinity })).toEqual({ value: 7, top: 30 });
+    expect(frequencyShown(60, 62, { settledRule: 'CIV-2232 rule D' })).toEqual({ value: 60, top: 62 });
+    expect(frequencyShown(null, 30)).toBeNull();
+  });
+});
+
+// The guard: screens that still decide or word a range themselves, or write "every ${n}" by hand. Each file's count can
+// only shrink as P9-b..e (CIV-3746) move them onto frequencyText; a new screen that does it itself fails here.
+const OWNERS = ['shared/headwayText.ts', 'shared/frequencyDisplay.ts', 'src/utils/headwayText.ts'];
+const RANGE_CALL = /\b(headwayEveryRange|headwayAboutRange|headwayRangeShown)\s*\(/g;
+const HAND_WRITTEN = /`[^`]*\bevery \$\{/g;
+
+describe('frequency text goes through frequencyDisplay.ts (CIV-3746)', () => {
+  const files = execSync('git ls-files src shared scripts/mcp local-api workers api', { encoding: 'utf8' })
+    .split('\n').filter(f => /\.(ts|tsx|mts)$/.test(f) && !/__tests__\/|\.test\.|\.spec\.|\.d\.ts$/.test(f));
+
+  it('reads real source files', () => {
+    expect(files.length).toBeGreaterThan(300);
+    for (const f of OWNERS) expect(files).toContain(f);
+  });
+
+  it('range decisions, range wordings and hand-written "every ${…}" outside it only shrink', () => {
+    const found: Record<string, number> = {};
+    for (const f of files) {
+      if (OWNERS.includes(f)) continue;
+      const text = stripComments(readFileSync(f, 'utf8'));
+      const n = (text.match(RANGE_CALL)?.length ?? 0) + (text.match(HAND_WRITTEN)?.length ?? 0);
+      if (n) found[f] = n;
+    }
+    expectOnlyShrinks('frequencyDisplay', found, { about: 'CIV-3746: per file, calls to headwayEveryRange, headwayAboutRange or headwayRangeShown, and hand-written `every ${…}` templates, outside shared/frequencyDisplay.ts and shared/headwayText.ts. Screens get one number or a range from frequencyText; P9-b..e move each site and lower its count.' });
+  });
+
+  it('catches the slip it was written for', () => {
+    expect('const t = `every ${n} min`;'.match(HAND_WRITTEN)).not.toBeNull();
+    expect('headwayRangeShown(low, high)'.match(RANGE_CALL)).not.toBeNull();
+  });
+});

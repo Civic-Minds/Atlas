@@ -139,7 +139,7 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
   if (!toPts.length) throw new Error(`No stop matching "${toQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
   const many = agencies.length > 1;
   const want = new Set(routes.map(r => r.trim().toLowerCase()));
-  const byRoute = new Map<string, Array<{ start: number; minutes: number }>>();
+  const byRoute = new Map<string, Array<{ start: number; minutes: number; flagged?: true; flaggedLegs?: Array<{ minutes: number; km: number }> }>>();
   const from: string[] = [], to: string[] = [], ends: string[] = [], noTimetable: string[] = [];
   let readOn: string | null = null, reads = 0;
   for (const { a, stops, index, longNames } of loaded) {
@@ -168,7 +168,7 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
     if (a.scheduleEnds) ends.push(a.scheduleEnds);
     // CIV-3507: the route as the map names it ("Viva Blue", not the feed's "blue").
     const label = (route: string) => routeLabels({ shortName: route, longName: longNames.get(route) ?? null, agencySlug: a.slug, agencyName: a.name }).text;
-    for (const r of runs) { const n = many ? withAgency(a.label, label(r.route)) : label(r.route); (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes }); }
+    for (const r of runs) { const n = many ? withAgency(a.label, label(r.route)) : label(r.route); (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes, ...(r.flagged ? { flagged: true as const } : {}), ...(r.flaggedLegs ? { flaggedLegs: r.flaggedLegs } : {}) }); }
   }
   return { from: [...new Set(from)].slice(0, 8), to: [...new Set(to)].slice(0, 8), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
 }

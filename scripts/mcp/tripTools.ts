@@ -4,12 +4,26 @@
  */
 import { PERIOD_KEYS, PERIOD_MINUTES, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
 import { hourRange } from '../../shared/timeText';
+import { plural } from '../../shared/overflowText';
 import * as data from './atlasData';
 import * as trips from './tripData';
 import { needAgency, window, withAlso, windowOrNow, nowBlock, windowNote, windowHas, startsInWindow, validThrough, SOURCE, type Args } from './toolHelpers';
 
 const NO_DIRECT = 'No scheduled trip goes from the first stop to the second without a transfer on these agencies. Atlas Studio counts direct trips only.';
 const agenciesOf = async (args: Args) => (await withAlso(await needAgency(args.agency), args)).map(x => ({ slug: x.slug, name: x.name, label: trips.agencyLabel(x.name), scheduleEnds: validThrough(x) }));
+/**
+ * CIV-3557 (Ryan, 2026-12-01, picked 4; wording his own, word for word): each leg the agency's feed times wrong (a
+ * reported problem on the weekly feed watch, timetable.flagged) that a trip in the answer passes gets one sentence,
+ * "This timetable allows 1 minute to travel 4.2 km, so it may be incorrect.", with that leg's minutes and km filled in.
+ */
+export function flaggedLegSentence(leg: { minutes: number; km: number }): string {
+  return `This timetable allows ${leg.minutes} ${plural(leg.minutes, 'minute')} to travel ${leg.km.toFixed(1)} km, so it may be incorrect.`;
+}
+export function flaggedTripsWarning(runs: ReadonlyArray<{ flaggedLegs?: ReadonlyArray<{ minutes: number; km: number }> }>): { warning: string } | Record<string, never> {
+  const legs = new Map<string, { minutes: number; km: number }>();
+  for (const r of runs) for (const l of r.flaggedLegs ?? []) legs.set(`${l.minutes}|${l.km}`, l);
+  return legs.size ? { warning: [...legs.values()].map(flaggedLegSentence).join(' ') } : {};
+}
 const noTimetable = (list: string[]) => (list.length ? { noTimetable: `Atlas has no trip times yet for ${list.join(', ')}; say so rather than estimating.` } : {});
 
 export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
@@ -18,11 +32,14 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
     const w = window(args);
     const ags = await agenciesOf(args);
     const t = await trips.tripTimes(ags, String(args.from_stop ?? ''), String(args.to_stop ?? ''), dayType, Array.isArray(args.routes) ? args.routes.map(String) : []);
+    const answered: Array<{ flaggedLegs?: ReadonlyArray<{ minutes: number; km: number }> }> = [];
     const routes = [...t.byRoute.entries()].map(([route, runs]) => {
       const inWindow = w ? runs.filter(x => windowHas(x.start, w)) : runs;
+      answered.push(...inWindow);
       const s = trips.runningTimeSummary(inWindow);
       return {
         route, trips: inWindow.length,
+        ...(inWindow.some(x => x.flagged) ? { flaggedTrips: inWindow.filter(x => x.flagged).length } : {}),
         ...trips.runsRange(inWindow.map(x => x.minutes)),
         byHour: s ? Object.entries(s.byHour).map(([h, m]) => ({ leaving: hourRange(+h, +h + 1), minutes: m })) : [],
       };
@@ -31,6 +48,7 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       agency: ags.map(x => x.label).join(', '), from: t.from, to: t.to, day: dayType, scheduleRead: t.readOn, scheduleValidThrough: t.scheduleEnds ?? ags.map(x => x.scheduleEnds).find(Boolean) ?? null,
       ...(w ? { window: w.label, windowNote: windowNote(w) } : {}), ...noTimetable(t.noTimetable),
       ...(t.noDirectTrip && !t.noTimetable.length ? { answer: NO_DIRECT } : {}),
+      ...flaggedTripsWarning(answered),
       routes, note: 'Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips.', source: SOURCE,
     };
   },
