@@ -493,6 +493,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-12-01 — The stop card's "Nearby routes" lists at most 5 routes, most frequent first (CIV-3338)
+Ryan, 2026-12-01, on "Should the Nearby routes list stop at a set number?" (1. at most 10, 2. at most 5, 3. no limit): "Feel like 10 is too many", then "5 I think" (picked 2).
+- The list keeps its rule (every route within 200 m that runs in the picked period, most frequent first, no "Show more") and shows the first 5. The limit is NEARBY_ROUTES_MAX in shared/connections.ts.
+- Counts behind it (weekday, current release): at random stops in Toronto, New York, Chicago, Vancouver and Ottawa, 99% of lists have 6 or fewer routes. The longest lists are New York 38 (3 Av/E 55 St), Ottawa 35, Chicago 26, Vancouver 21 and Toronto 15. Ottawa Parliament A, AM peak: 29 → 5.
+- The list is still on the local build only (2026-11-30 pick).
+
 ### 2026-12-01 — Stop times at a stop placed at 0,0 are left out, for every agency (CIV-3558, #2042, #2043)
 Ryan, 2026-11-30 (Questions chat), on Brownsville Metro's "buffer (not a stop)" and "Out of service" placeholders at 0,0: "1. (Recommended) Add one rule for every agency: leave out stop times at any stop placed at 0,0, since nobody can see it on the map or ride to it. Today this changes only Brownsville, and it fixes both items." His words: "1". The manager picked option 1 on the follow-up (2026-12-01): those times had made each frequency window one trip, and the window stays one trip, as Atlas counts today, so only the headsigns, the stop and the backwards times change.
 - The rule: stop times at a stop whose coordinates are 0,0 (NO_LOCATION_COORD) are left out right after the feed is read. A frequency window that read as one trip with those times keeps reading as one (its headway is written as the window's length). A stop with blank coordinates is not 0,0.

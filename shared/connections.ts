@@ -12,6 +12,12 @@ import { metresBetween } from './geoDistance.js';
 
 /** "Nearby" (Ryan, 2026-11-03): within 400 m in a straight line by default. Labelled by distance, never "connects". */
 export const NEARBY_METERS = 400;
+/** The stop card's "Nearby routes" distance (CIV-3338, Ryan 2026-11-30: "from Union Station I wouldn't say the 504 or 501 are
+ * nearby", then "1"): 200 m. The connections tools keep NEARBY_METERS. */
+export const NEARBY_ROUTES_METERS = 200;
+/** The most routes the stop card's "Nearby routes" list shows, most frequent first (CIV-3338, Ryan 2026-12-01: "Feel like 10 is
+ * too many", then "5 I think"). */
+export const NEARBY_ROUTES_MAX = 5;
 /** Every distance the build precomputes, smallest first. The data file lists its own (nearbyChoices), so a file built
  * before a distance was added simply lacks it. */
 export const NEARBY_CHOICES = [200, 400, 600, 800] as const;
