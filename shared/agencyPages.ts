@@ -28,7 +28,11 @@ import { splitRegistryName } from './agencyRegistryName';
 import { countText } from './numberText';
 import { metresBetween } from './geoDistance';
 import { SITE_NAME } from './pageNames';
+
 import type { PeriodEdge } from './periodEdge';
+
+/** How many places an agency page's intro names before "and others" (CIV-3743: a count of names). */
+const PLACES_NAMED = 3;
 
 export { headwayEvery };
 const MAX_NEARBY = 8;
@@ -258,8 +262,8 @@ export function agencyIntroPlace(
   const useAreas = areas.length >= 2 || (areas.length === 1 && ((spansHome && areas[0].slug === home!.slug) || places.regions.length >= 2));
   const all: IntroPlace[] = useAreas ? areas.map(x => ({ name: areaRegionName(x), ...(!pages || pages.has(x.slug) ? { href: areaPagePath(x.slug) } : {}), title: areaRegionTitle(x) })) : [{ name: a.city }];
   const names = all.map(p => p.name);
-  const named = all.slice(0, 3);
-  return { all, named, others: all.length - named.length, text: namesList(names, 3, ...PLACE_OTHERS), short: namesList(names, 1, ...PLACE_OTHERS) };
+  const named = all.slice(0, PLACES_NAMED);
+  return { all, named, others: all.length - named.length, text: namesList(names, PLACES_NAMED, ...PLACE_OTHERS), short: namesList(names, 1, ...PLACE_OTHERS) };
 }
 
 /**

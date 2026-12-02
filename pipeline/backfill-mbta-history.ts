@@ -11,7 +11,11 @@ import { mkdir, writeFile } from 'fs/promises';
 import { dirname, resolve } from 'path';
 import JSZip from 'jszip';
 import { processGtfsBuffer } from './process-core.js';
+
 import { snapshotRoutes } from './historyBackfillSnapshot.js';
+
+/** The date (MMDD, September 0) a year's pick sits closest to: MBTA's fall schedule (CIV-3743: a date, not a frequency). */
+const FALL_SCHEDULE_MMDD = 900;
 
 const ARCHIVE_INDEX = 'https://cdn.mbta.com/archive/archived_feeds.txt';
 const SLUG = 'mbta';
@@ -58,7 +62,7 @@ function pickOnePerYear(feeds: ArchiveFeed[], startYear: number, endYear: number
     if (year < startYear || year > endYear) continue;
     if (ARCHIVE_OVERRIDES[year] && feed.startDate !== String(ARCHIVE_OVERRIDES[year])) continue;
     const existing = byYear.get(year);
-    if (!existing || Math.abs(Number(feed.startDate.slice(4)) - 900) < Math.abs(Number(existing.startDate.slice(4)) - 900)) {
+    if (!existing || Math.abs(Number(feed.startDate.slice(4)) - FALL_SCHEDULE_MMDD) < Math.abs(Number(existing.startDate.slice(4)) - FALL_SCHEDULE_MMDD)) {
       byYear.set(year, feed);
     }
   }

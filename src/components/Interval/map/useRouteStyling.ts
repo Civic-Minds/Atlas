@@ -30,7 +30,11 @@ import {
   researchOverlayPaint,
   RESEARCH_OVERLAY_LAYERS,
 } from './routeStyle';
+
 import { historyTileKeyExpression, historyYearColorExpression, onTodaysLines } from '../../../utils/historyYearMap';
+
+/** Letters typed before an agency's name can match (CIV-3743: a search length). */
+const MIN_NAME_QUERY_CHARS = 3;
 
 export interface RouteStylingInput {
   agencies: Agency[];
@@ -149,7 +153,7 @@ export function useRouteStyling(
       for (const a of agencies) {
         const slug = (a.slug || '').toLowerCase();
         const name = (a.name || '').toLowerCase();
-        if (slug.startsWith(ql) || (ql.length >= 3 && name.includes(ql))) {
+        if (slug.startsWith(ql) || (ql.length >= MIN_NAME_QUERY_CHARS && name.includes(ql))) {
           matchedAgencySlug = a.slug;
           break;
         }
