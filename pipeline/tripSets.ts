@@ -54,7 +54,7 @@ import { isRegularPieceInPeriod, piecesByTripsFromEnv, pieceMinimum, branchReadi
 import { SAME_TERMINAL_METERS } from './featureDedupe.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
 import { EARTH_RADIUS_KM } from '../shared/rules/limits.js';
-import { ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO } from '../shared/rules/frequency.js';
+import { PUBLIC_TIER_MAXES, ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO, publicTierOf } from '../shared/rules/frequency.js';
 import { DAYTIME_PERIOD_KEYS, FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN, NIGHT_MIDPOINT_MIN, STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../shared/rules/periods.js';
 import type { PeriodEdge } from '../shared/periodEdge.js';
 
@@ -894,6 +894,33 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
   return { cadence, longestGap, consistent, hourly };
 }
 
+/**
+ * CIV-3694 (Strategy, 2026-12-01): the card says when service starts or stops whenever the wait before a period's first
+ * departure or after its last one fails the public grade the row's value reads at (or a slower one), as the filter's CIV-238 edge-wait mask
+ * reads it (edgeWaits.ts), not only when that wait is the row's value: the stretch reader leaves a true start or end of
+ * service out of the value. Existing words only, so the filter value and the map are unchanged:
+ * - a period that slows and then ends the day (no departure after it): slowEndEdge's "every N min until <T>, then every M
+ *   min", M being the longest gap after T (OC Transpo 1 to Blair, weekday late: every 8 to 12:11 AM, every 15 to 1:11 AM);
+ * - otherwise the edge reading with the edge wait as the value (periodEdge): "every N min until/from <T>", or the
+ *   slow-start and slow-end words where they hold.
+ */
+export function periodEdgeWithEdgeWaits(times: readonly number[], start: number, end: number, value: number | null): StretchPeriodEdge | null {
+  const edge = periodEdge(times, start, end, value);
+  if (edge || value == null) return edge;
+  const bit = PUBLIC_TIER_MAXES.indexOf(publicTierOf(value) ?? -1);
+  const sorted = [...new Set(forCrossMidnightWindow([...times], end))].sort((a, b) => a - b);
+  // The mask flags only grades whose gaps between buses pass on their own, so a row whose value's grade already fails on
+  // those gaps (OC Transpo 1: every 8, slowing to 15) counts the first grade the edge wait fails at or above it.
+  if (bit < 0 || (edgeWaitFailMask(sorted, start, end) >> bit) === 0) return null;
+  const t = departuresInWindow(times, start, end, false);
+  if (t.length < HEADLINE_MIN_DEPARTURES) return null;
+  const open = t[0] - start, close = end - t[t.length - 1];
+  // A period that slows and then ends the day names both paces first, so a bare "until" never reads the faster one alone.
+  const endsDay = close > open && !times.some(x => x >= end) && slowEndUntilEnabled();
+  const slowEnd = endsDay ? slowEndEdge(t, start, end, Math.ceil(Math.max(...t.slice(1).map((x, i) => x - t[i]))), false) : null;
+  return slowEnd ?? periodEdge(times, start, end, Math.ceil(Math.max(open, close)));
+}
+
 export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, number | null>; noRegular: PeriodKey[]; maxGap: Record<PeriodKey, number | null>; edge?: Partial<Record<PeriodKey, StretchPeriodEdge>>; departuresByHour: Record<number, number>; span?: DepartureSpan } {
   const own = stretchPeriods(s);
   // CIV-1069: the longest gap between the same departures the value reads, so a card row never pairs
@@ -911,7 +938,7 @@ export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, numb
   for (const { key, start, end } of PERIOD_WINDOWS) {
     if (key === 'overnight' || own[key].uneven) continue;
     const edge = runsThroughPeriod(s.times, start, end, own[key].sustained)
-      ? periodEdge(s.times, start, end, stretchFilterValue(own[key]))
+      ? periodEdgeWithEdgeWaits(s.times, start, end, stretchFilterValue(own[key]))
       : periodPartialEdge(s.times, start, end);
     if (edge) edges[key] = edge;
   }
@@ -1773,7 +1800,8 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     // #1276: name the stretch, so the card puts the words on that stretch's row.
     if (uneven) period[key].edge = null;
     else if (runs) {
-      const edge = periodEdge((setterAt?.st ?? d.main).times, start, end, period[key].filterValue);
+      // CIV-3694: the setter's edge words also fire where its edge wait fails the value's grade (the filter's mask).
+      const edge = periodEdgeWithEdgeWaits((setterAt?.st ?? d.main).times, start, end, period[key].filterValue);
       // #1749: where the pieces that set the value have no edge, the slowest tail left out for its wait to the edge still names
       // when it stops or starts, on its own row (#1276), as it did when it set the value (CIV-1241's words, unchanged).
       const tailEdge = !edge && edgeOnly ? periodEdge(edgeOnly.st.times, start, end, filterOf(edgeOnly.p)) : null;
