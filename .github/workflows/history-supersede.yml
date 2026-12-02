@@ -1,4 +1,4 @@
-name: History: update the current period
+name: "History: update the current period"
 
 # CIV-3209: for each listed agency, rebuild the History period it shows now (its latest published sidecar) with today's
 # code, pinned to that period's reference date, and add a superseding sidecar where any figure differs (any headline
