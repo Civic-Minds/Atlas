@@ -439,6 +439,28 @@ describe('pickServiceWeek: issues in the plan (section 4)', () => {
     for (const day of ['Monday', 'Wednesday', 'Friday'] as const) expect(week.services[day]).toEqual(['FALL']);
   });
 
+  it('CIV-3801 TARC: a window placed at the feed end splits with the weeks before it, so a winter break swapped in by calendar_dates is not read in early December', () => {
+    // One weekday row all term; calendar_dates swap in a no-school timetable (no school route) on Thanksgiving Wed/Fri,
+    // Tue Dec 1, then every weekday from Wed Dec 9. The feed ends Jan 9, so the window is placed at its end (from Nov 15)
+    // and the Thanksgiving swaps used to leave too few clean fall weeks to see the break start; it read Dec 9 and 10.
+    const calendar = [cal('WK', 'tu,we,th,fr', '20260804', '20270109'), cal('MO', 'mo', '20260804', '20270109'), cal('WE', 'sa,su', '20260804', '20270109')];
+    const swap = (from: string, to: string, d: string) => [removed(from, d), added(to, d)];
+    const breakDays = ['20261125', '20261127', '20261201', '20261209', '20261210', '20261211', '20261215', '20261216', '20261217', '20261218',
+      '20261222', '20261223', '20261224', '20261229', '20261230', '20261231', '20270105'];
+    const calendarDates = [
+      ...breakDays.flatMap(d => swap('WK', 'NS', d)),
+      ...['20261214', '20261221', '20261228', '20270104'].flatMap(d => swap('MO', 'NSM', d)),
+      ...['20261126', '20261225', '20270101'].flatMap(d => swap('WK', 'WE', d)),
+    ];
+    const trips = [
+      ...tripsOf('WK', 'R', 10), ...tripsOf('WK', 'S', 5), ...tripsOf('MO', 'R', 10), ...tripsOf('MO', 'S', 5),
+      ...tripsOf('NS', 'R', 10), ...tripsOf('NSM', 'R', 9), ...tripsOf('WE', 'R', 4),
+    ];
+    const week = pick({ calendar, calendarDates, trips, anchor: '20261203' });
+    for (const day of ['Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const) expect(week.services[day], day).toEqual(['WK']);
+    expect(week.services.Monday).toEqual(['MO']);
+  });
+
   it('a tied vote in a short period goes to the signature that recurs across the window (HSR 41, stage 4)', () => {
     // The Saturday timetable changes on Nov 14, so the period read holds only two Mondays: Oct 26
     // (a one-off: the weekday service swapped for a 7-trip one) and Nov 2. The 1:1 tie used to go

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **TARC's map reads its regular weekday service in early December, not the winter-break timetable**: a break that starts mid-week in a feed ending soon after was read as the timetable in force (CIV-3801)
 - **A feed with short back-to-back timetables reads the one in force, Unitrans's fall service in early December, not winter break**: a few weeks of break outvoted the last fall weeks (#2093)
 - **A long route name made of places joined by slashes wraps at a slash, not mid-word**: TransLink 250 "Horseshoe Bay/Dundarave/Vancouver" broke as "Vanco" / "uver" in a narrow row
 - **The Live map card's Shared stretch schedule gives the same range as the route card, "schedule 15–28 min" for TTC 97 midday, not "schedule 15 min"**: it showed only the stretch's number where the card shows the range its stops read (CIV-3491)
