@@ -66,6 +66,7 @@ import { decideHeadline, decidePeriod, liftTierOnDestinationPool, OVERSTATED_HEA
 import type { SharedStretchPattern } from './sharedStretch.js';
 import { applyBranchReadCorrections, correctionsFor, type BranchReadCorrection } from './branchReadCorrections.js';
 import { endTailKeys, type EndTailRow } from './endTailRows.js';
+import { mainStretchRuleFor, type MainStretchByVisits } from './mainStretchByVisits.js';
 import { ownEdgesAtStop, periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
 import { periodFilterValue } from '../shared/periodEligibility.js';
@@ -568,6 +569,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   branchReadCorrections?: BranchReadCorrection[];
   /** CIV-3804: route-direction-days whose rows stand for the tail they end on (pipeline/endTailRows.ts). */
   endTailRows?: EndTailRow[];
+  /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
+  mainStretchByVisits?: MainStretchByVisits[];
   /** Prefix for this feed's route, trip and shape ids (a supplemental feed's `supplementalIdPrefixes` entry). */
   idPrefix?: string;
   /** CIV-1006: force a route's booking-required status by short name, over the pickup_type share rule. */
@@ -4234,7 +4237,9 @@ export async function processGtfsBuffer(
       // #1292: a configured reference stop (NYC J: the AM skip-stop pattern runs past Chauncey St).
       const [ovRoute, ovDir] = gKey.split('::');
       const mainRefStop = options?.refStopOverrides?.find(o => o.routeShortName === ovRoute && String(o.directionId) === ovDir)?.stopId;
-      const stretches = directionStretches(gKey, directionTrips, coord, directionTrips, 'shared', mainRefStop);
+      // CIV-3812: a named route-direction's main stretch is its regular pattern with the most stop visits.
+      const mainBy = mainStretchRuleFor(options?.mainStretchByVisits, ovRoute, ovDir);
+      const stretches = directionStretches(gKey, directionTrips, coord, directionTrips, mainBy, mainRefStop);
       // The night version (Ryan, 2026-10-15): the same direction from its 2-5am trips only.
       const nightTrips = nightOnlyTrips(directionTrips);
       if (nightTrips.length > 0) stretches.night = directionStretches(gKey, nightTrips, coord, directionTrips, 'mostVisits');
