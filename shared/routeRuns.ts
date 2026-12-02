@@ -5,6 +5,7 @@ import type { RouteDepartureSpan } from './routeProperties';
 import type { AgencyPageRoute } from './agencyPages';
 import { allStretches } from './measuringStop';
 import { headwayInHour, type WithHours, type WithStretches } from './routeReadingFields';
+import { totalDepartures } from './combinedService';
 
 /** The agency page's period columns, by the map's period key. */
 const COLUMN_OF_PERIOD: Partial<Record<string, 'am' | 'midday' | 'pm' | 'evening' | 'overnight'>> = { amPeak: 'am', midday: 'midday', pmPeak: 'pm', evening: 'evening', overnight: 'overnight' };
@@ -24,9 +25,8 @@ type StretchHours = { departuresByHour?: Record<string, number> | null; span?: R
 export function departuresInPeriod(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string): number {
   const p = TIME_PERIODS.find(t => t.key === period);
   if (!p) return 0;
-  let n = 0;
-  for (const row of rows) for (const [h, c] of Object.entries(row.departuresByHour ?? {})) if (+h >= p.startHour && +h < p.endHour) n += c;
-  return n;
+  return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
+    .filter(([h]) => +h >= p.startHour && +h < p.endHour).map(([, c]) => c)));
 }
 
 /** The Night Service verdict: a route runs through the night when any of its rows runs its Overnight period (routeRunsByPeriod). */

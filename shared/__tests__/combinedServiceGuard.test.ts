@@ -71,9 +71,15 @@ describe('combined service guard (CIV-1092)', () => {
   // further sum fails. Comments don't count.
   const SUM = /\.reduce\(\s*\(\s*\w+\s*,\s*[^)]*\)\s*=>\s*\w+!?\s*\+|\+=/;
   const ABOUT_DEPARTURES = /departure|\btrips?\b|tripCount|ByHour|perHour/i;
+  // CIV-3849: a for loop's step (`k += 3`) and a one-at-a-time counter (`+= 1`) add nothing up.
+  const notASum = (line: string) => line.replace(/\bfor\s*\([^;]*;[^;]*;[^)]*\)/g, 'for ()').replace(/\+=\s*1\s*;/g, ';');
+  const isDepartureSum = (line: string) => SUM.test(notASum(line)) && ABOUT_DEPARTURES.test(line);
   it('catches a hand-written departure sum', () => {
     for (const line of ['const total = branches.reduce((s, q) => s + q.departures, 0);', 'trips += row.departuresInDay;', 'const n = Object.values(row.departuresByHour).reduce((a, b) => a + b, 0);']) {
-      expect(SUM.test(line) && ABOUT_DEPARTURES.test(line), line).toBe(true);
+      expect(isDepartureSum(line), line).toBe(true);
+    }
+    for (const line of ['for (const [, , , v] of t.trips) for (let k = 0; k < v.length; k += 3) perPlace[v[k]]++;', 'for (let t = start; t < end; t += headwayMinutes) departures.push(t);', 'r.trips += 1;']) {
+      expect(isDepartureSum(line), line).toBe(false);
     }
   });
 
@@ -81,7 +87,7 @@ describe('combined service guard (CIV-1092)', () => {
     const found: Record<string, number> = {};
     for (const f of files) {
       if (f.rel === MODULE) continue;
-      const n = f.text.split('\n').filter(line => !/^\s*(\/\/|\*|\/\*)/.test(line) && SUM.test(line) && ABOUT_DEPARTURES.test(line)).length;
+      const n = f.text.split('\n').filter(line => !/^\s*(\/\/|\*|\/\*)/.test(line) && isDepartureSum(line)).length;
       if (n) found[f.rel] = n;
     }
     expectOnlyShrinks('departureSums', found, { about: 'CIV-3616: lines outside shared/combinedService.ts that add up departures, trips or hourly counts by hand (a summing reduce or +=), per file. Moving a site onto a named combinedService function lowers its count; a new site fails.' });

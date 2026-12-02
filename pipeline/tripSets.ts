@@ -20,6 +20,7 @@ import type { StretchRowValues } from '../shared/routeProperties.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { ALL_DAY_MIN_COVERAGE, BURST_MAX_SPAN_MINUTES, MIN_PEAK_BLOCK_DEPARTURES, MIN_SCHEDULE_DEPARTURES, computeHeadwayStats } from './transit-phase2.js';
 import { ALL_DAY_MIDDAY_MAX_WAIT } from '../shared/worstDirection.js';
+import { totalDepartures } from '../shared/combinedService.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
 import {
   departuresInWindow,
@@ -460,7 +461,7 @@ export function directionStretches(
   // No pattern runs steadily: the most common one alone is regular.
   const busiest = (list: typeof all) => list.reduce((x, y) => (y.trips.length > x.trips.length ? y : x));
   if (regular.length === 0) regular = [busiest(all)];
-  const variantTripCount = withVisits.length - regular.reduce((n, p) => n + p.trips.length, 0);
+  const variantTripCount = withVisits.length - totalDepartures(regular.map(p => p.trips.length));
 
   const tripStops = withVisits.map(trip => new Set(trip.visits.map(v => v.stopId)));
   // Main stretch: the stops every regular pattern serves, in the longest regular pattern's order.

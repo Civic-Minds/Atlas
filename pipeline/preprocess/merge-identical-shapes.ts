@@ -1,4 +1,5 @@
 import type { GtfsData } from '../../types/gtfs.js';
+import { totalDepartures } from '../../shared/combinedService.js';
 
 /**
  * #1446: one line written under two shape ids is one pattern.
@@ -117,7 +118,7 @@ export function mergeIdenticalShapes(gtfs: GtfsData): { gtfs: GtfsData; mergedGr
         const [canonical, ...rest] = ids;
         for (const shapeId of rest) aliases.set(`${groupKey}::${shapeId}`, canonical);
         const [routeId, directionId] = groupKey.split('::');
-        merges.push({ routeId, directionId, kept: canonical, merged: rest, trips: rest.reduce((n, id) => n + (counts.get(id) ?? 0), 0) });
+        merges.push({ routeId, directionId, kept: canonical, merged: rest, trips: totalDepartures(rest.map(id => counts.get(id))) });
       }
     }
   }
