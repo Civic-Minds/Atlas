@@ -12,7 +12,6 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **NJT 126 toward Hoboken reads every 8 min on weekday evenings and every 29 min late at night, not Irregular**: the route was measured at Hoboken Terminal, where riders only get off, so it counted two buses (#2112)
 - **A route picked in Studio or History stands out, with the rest of the network faded, as on the main map**: Studio kept its whole remembered agency at full strength behind the route, and History left the section colours unfaded (#2117)
 - **Live's light/dark switch is in the Settings menu, as on the main map**: Live had a sun button of its own, so the setting sat in a different place on each page (#2113)
-- **A route card no longer says "no data for this period" for a direction that runs**: rows such as Yakima 2 "to City Hall" now show their own frequency, because the card was waiting for a direction figure the route doesn't use (#2103)
 - **A route card says "No trips from 3–7 PM" for a direction that runs only at other times of day**: that direction's row was left blank (#2103)
 - **"Show more results" in search shows more results**: pressing it closed the results list instead, on the map and in Studio (#2098)
 - **Live no longer calls a Burlington or Kingston bus "On time" when its feed only repeats the timetable**: those feeds send a delay of 0 for stops they don't predict, which read as a measured on-time bus (#2114)

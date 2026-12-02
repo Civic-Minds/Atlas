@@ -104,29 +104,18 @@ const UNEVEN_PERIOD_RULE = '#1142 (CIV-1018): an uneven period reads typical to 
 const EVEN_TRIPS_PAST_HOUR_RULE = 'CIV-2232 rule D: evenly spaced trips over an hour apart';
 
 export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
-  const value = rowValueOf(d, ctx, false);
-  // #2103 (CIV-3800): a direction with no filter value of its own (null: the route reads its other direction) left its only row
-  // (variant) blank, "no data for this period"; such a row reads its own trips instead, as the route list does (Yakima 2 weekday
-  // midday "to City Hall", every 30). Only a row that would show nothing: one that reads Irregular or Limited keeps its words.
-  // A row whose own trips give no number either keeps its value (a direction with no trips in the period reads its no-trips words).
-  if (value.headway != null || value.isLimited || value.rowNoRegular || ctx.hoveredHour != null || variantRowValue(d, ctx.period) !== null) return value;
-  const own = rowValueOf(d, ctx, true);
-  return own.headway != null ? own : value;
-}
-
-function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext, ownTrips: boolean): RouteCardRowValue {
   const { period, hoveredHour, stretchMode, allDay, contract, noRegularService, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
   // exactly as the map does; the row's own cadence stays display-only (#564).
   // CIV-3685: the dot reads the line's colour headway, so it follows the filter (edge-wait mask included) as the line does.
   const branchFilterHeadway = routeFilterColourHeadway(d, period);
   const dimmed = maxHeadway !== Infinity && !featurePassesHeadwayFilter(d, period, maxHeadway);
+  const variantH = hoveredHour == null ? variantRowValue(d, period) : undefined;
   // A main-stretch row the card cannot read a cadence for (its own gaps are uneven) takes its direction's filter
   // value. A tail never does: that value is the trunk's (#1115, Ryan 2026-10-26).
   // CIV-1069: the row's value, gap and part-period words come from the same trips.
   const runByOthers = ctx.stretchRunByOthers?.has(d) === true;
   const trips = rowTrips(d, period, { stretch: ctx.stretchValues !== false, branchReadings: ctx.branchReadings, stretchRunByOthers: runByOthers });
-  const variantH = hoveredHour == null && !ownTrips ? variantRowValue(d, period) : undefined;
   // CIV-995 (b): the hovered hour reads the row's stretch where the row's value does, under the same checks.
   const stretchHour = hoveredHour != null && ctx.stretchValues !== false && !runByOthers ? rowStretchHourValue(d, hoveredHour) : undefined;
   const ownH = hoveredHour != null

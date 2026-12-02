@@ -188,18 +188,3 @@ describe('a direction with no trips of its own in the period (#2103, CIV-3800)',
     expect(card('amPeak').groups[1].rows[0].display(null).limitedLabel).toBeUndefined();
   });
 });
-
-describe('a direction with no filter value of its own (#2103, CIV-3800)', () => {
-  // Yakima 2 weekday midday style: "to City Hall" runs every 30, but its direction has no filter value (the route reads the other).
-  const dir = (directionId: number, headsign: string, filter: number | null) => ({
-    routeId: '2', routeShortName: '2', directionId, headsign, tier: '30', headway: 30, stretchRole: 'variant',
-    headwayByPeriod: { midday: 30 }, directionFilterHeadwayByPeriod: { midday: filter },
-  }) as unknown as ShapeProperties;
-  const directions = [dir(0, 'Nob Hill', 30), dir(1, 'City Hall', null)];
-
-  it('reads the row its own trips, not a blank row', () => {
-    const m = model(directions);
-    expect(m.groups[1].rows[0].display(null).value.headway).toBe(30);
-    expect(m.reportServiceLines).toContain('- to City Hall: every 30 min');
-  });
-});
