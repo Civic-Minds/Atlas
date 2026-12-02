@@ -168,7 +168,9 @@ export interface ServiceDayTable {
   days: ServiceDay[];
   /**
    * Dates from HISTORY_DAYS_BEFORE before the anchor up to the window's start, for a window placed
-   * around the anchor only (source 'anchor'). Read only by pickServiceWeek's one-off check.
+   * around the anchor (source 'anchor', or 'anchor-feed-end': CIV-3801, TARC's window from Nov 15 to its Jan 9 end
+   * left too few clean fall weeks before a winter break swapped in by calendar_dates for the split to see it start).
+   * Read by the period split and pickServiceWeek's one-off check.
    */
   history?: ServiceDay[];
   /**
@@ -314,7 +316,7 @@ export function buildServiceDayTable(input: ServiceDayTableInput): ServiceDayTab
   const days: ServiceDay[] = [];
   for (let n = start; n <= end; n++) days.push(row(n));
   const history: ServiceDay[] = [];
-  if (source === 'anchor') for (let n = Math.max(lo, anchorDay - HISTORY_DAYS_BEFORE); n < start; n++) history.push(row(n));
+  if (source === 'anchor' || source === 'anchor-feed-end') for (let n = Math.max(lo, anchorDay - HISTORY_DAYS_BEFORE); n < start; n++) history.push(row(n));
   const ranges = rows.filter(r => bearing(r.id) && r.flags.some(Boolean) && r.start <= r.end).map(r => ({ id: r.id, start: r.start, end: r.end, flags: r.flags }));
   return { anchor, span, window: { start: ymdOf(start), end: ymdOf(end) }, source, days, history, ranges };
 }
