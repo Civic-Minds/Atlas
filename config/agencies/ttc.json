@@ -303,5 +303,13 @@
     "4"
   ],
   "lastTimetableKey": "38ca28b8861c096a",
-  "timetableChangedAt": "20261113"
+  "timetableChangedAt": "20261113",
+  "branchEnds": [
+    {
+      "route": "501",
+      "headsign": "Long Branch",
+      "from": "6523",
+      "to": "5511"
+    }
+  ]
 }

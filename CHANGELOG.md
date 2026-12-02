@@ -8,6 +8,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Atlas Studio's trip times warn where the agency's own timetable looks wrong, as on Athens Line 6**: a stretch timed faster than a bus can travel was given as a real 1-minute trip; the warning goes once the agency fixes its feed
 - **Atlas Studio's hour-by-hour figure for a shared stretch names every branch it counts, "towards Elmvale or Greenboro" for OC Transpo 40, not "towards Elmvale"**: the stretch's every 15 counts both branches' trips, but it was labelled with one short branch that runs once in the morning peak
+- **Atlas Studio lists the 501's late-night trips to Long Branch as their own branch, ending at Long Branch Loop**: they were counted under "Humber", because the stops past Humber Loop only see trips at night
+
 - **A placeholder stop at map point 0,0 no longer shows as a hub or a destination, "buffer (not a stop)" for Brownsville Metro**: scheduling-only stops with no location were read as real ones, and ran some trips backwards
 
 - **A station's stop card is the same whichever platform you click, "Shared stretch every 15 min" for BART Yellow at SFIA from either one**: each route read the first platform listed, which was the one clicked

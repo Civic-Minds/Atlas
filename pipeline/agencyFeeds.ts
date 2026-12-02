@@ -1,3 +1,4 @@
+import type { BranchEndOverride } from './branchEnds.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
 /**
@@ -41,6 +42,8 @@ export interface AgencyFeedConfig {
   bookingRequiredRoutes?: Record<string, boolean>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds. */
   secondsRoutes?: string[];
+  /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (pipeline/branchEnds.ts). */
+  branchEnds?: BranchEndOverride[];
   timezoneOverride?: string;
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;
@@ -156,6 +159,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     tripSplits: agency.tripSplits,
     bookingRequiredRoutes: agency.bookingRequiredRoutes,
     secondsRoutes: agency.secondsRoutes,
+    branchEnds: agency.branchEnds,
     excludeTripHeadsigns: agency.excludeTripHeadsigns,
     skipLetterSuffixMerge: agency.skipLetterSuffixMerge,
     mergeEquivalentShapeVariants: agency.mergeEquivalentShapeVariants,
