@@ -19,6 +19,15 @@ export function buildFocusedRoutePaint(routeMatch: unknown, dimOpacity = FOCUS_D
 }
 
 /**
+ * CIV-3824 (#2117, Ryan on TTC 510 in dark mode: "like right now I can barely tell that I have a route selected"): a layer
+ * drawn over the route lines (the section colours) shows only the selection. The lines under it already carry the shared
+ * fade, so drawing the other routes' pieces faded too stacked two fades and doubled their strength (0.18 under 0.2).
+ */
+export function selectionFadeOverlayOpacity(match: unknown): unknown[] {
+  return buildFocusCase(match, 1, 0);
+}
+
+/**
  * What a map selection keeps at full strength, for things that are not route lines (Live's vehicle dots): the
  * selected route's items, narrowed to `ids` when a part of the route (one direction) is picked.
  */

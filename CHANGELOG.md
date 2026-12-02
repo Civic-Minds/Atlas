@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **A Live route or vehicle card closes when you click the map outside it, or press Escape**: it stayed open, unlike the regular map's cards (#2115)
 - **Live route cards show the live gap range on every TTC route Live shows, "live 11–22 min" for TTC 7 Bathurst**: routes added to Live without their own polling showed only "schedule 10 min", because the card never asked for their recorded half hour (#2116)
 - **Route cards no longer give the route's own number as its destination, for Calgary 20, 102, 761 and 809, MATBUS 5 and 9, SMAT 41, StarMetro's night routes and Valley Express Santa Paula**: a trip headsign that only repeats the route's name, such as "ROUTE 809", read "to Route 809"
+- **A selected route stands out on the map again**: the other routes kept their full width behind it, so in dark mode it was hard to tell a route was picked
 - **A route line drawn across an on-demand zone opens the route when clicked**: near Grimsby the Niagara zone took the click on the GO line and opened the zone instead
 - **"This route" in Report a problem works on agency and on-demand cards**: clicking it closed the card, and the form with it
 - **Route cards no longer name a destination "Route" or "Line", for Orangeville Orange and Blue, Lindsay and Imperial Valley**: a trip headsign that was only the route's name, such as "Orange Route", read "to Route" once the route name was taken off

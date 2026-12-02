@@ -52,16 +52,13 @@ export const STORY_NETWORK_WIDTH_PX = 1.1;
 export const STORY_HIGHLIGHT_WIDTH_PX = 2.1;
 
 /**
- * A focused route's width by zoom: the matched lines at the selected route's width, the rest at the regular route width
- * (the main map's selected route, History's route and a hovered search result; Studio's picked route, CIV-2057).
+ * A focused route's width: the matched lines at the selected route's width, the rest at the faded width, as every
+ * other focus (a hovered row, a stop card, History's agency) already draws them (the main map's selected route,
+ * History's route and a hovered search result; Studio's picked route, CIV-2057). CIV-3824 (#2117): the rest kept
+ * the regular width, 2.5 px beside the selection's 3.5 at street zoom, so "I can barely tell that I have a route selected".
  */
 export function focusedRouteLineWidth(match: unknown): unknown[] {
-  const out: unknown[] = ['interpolate', ['linear'], ['zoom']];
-  for (let i = 0; i < ROUTE_LINE_WIDTH_STOPS.length; i += 2) {
-    const base = ROUTE_LINE_WIDTH_STOPS[i + 1];
-    out.push(ROUTE_LINE_WIDTH_STOPS[i], base === SELECTED_ROUTE_WIDTH_PX ? SELECTED_ROUTE_WIDTH_PX : ['case', match, SELECTED_ROUTE_WIDTH_PX, base]);
-  }
-  return out;
+  return buildFocusCase(match, SELECTED_ROUTE_WIDTH_PX, FADED_ROUTE_WIDTH_PX);
 }
 
 /** A hovered branch row on the route card: that branch at the selected width, the route's other branches thinner, the rest faded. */

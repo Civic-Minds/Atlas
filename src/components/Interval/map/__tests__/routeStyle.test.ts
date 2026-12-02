@@ -8,7 +8,11 @@ import {
   RESEARCH_OVERLAY_LAYERS,
   frequentServiceColorExpression,
   researchOverlayPaint,
+  focusedRouteLineWidth,
+  FADED_ROUTE_WIDTH_PX,
+  SELECTED_ROUTE_WIDTH_PX,
 } from '../routeStyle';
+import { buildFocusedRoutePaint, FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../../utils/routeFocus';
 
 type Prop = 'line-opacity' | 'line-width' | 'line-color';
 
@@ -76,5 +80,26 @@ describe('frequent service colour and width', () => {
       expect(evaluate('line-width', FREQUENT_SERVICE_WIDTH_BY_ZOOM, { frequentServiceBand: '15' }, zoom)).toBeCloseTo(w15);
       expect(evaluate('line-width', FREQUENT_SERVICE_WIDTH_BY_ZOOM, { frequentServiceBand: '30' }, zoom)).toBeCloseTo(w30);
     }
+  });
+});
+
+// CIV-3824 (#2117), Ryan on TTC 510: "like right now I can barely tell that I have a route selected". The routes behind a
+// selection kept the regular width (2.5 px beside 3.5) while every other focus drew them at the faded width.
+describe('a selected route stands out (CIV-3824)', () => {
+  const match = ['==', ['get', 'routeId'], '501'];
+
+  it('draws every other route at the faded width and opacity at every zoom, the same as the other focus states', () => {
+    const opacity = buildFocusedRoutePaint(match).opacity;
+    for (const zoom of [8, 11, 14, 17]) {
+      expect(evaluate('line-width', focusedRouteLineWidth(match), selected, zoom)).toBe(SELECTED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-width', focusedRouteLineWidth(match), other, zoom)).toBe(FADED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-opacity', opacity, selected, zoom)).toBe(1);
+      expect(evaluate('line-opacity', opacity, other, zoom)).toBe(FOCUS_DIM_OPACITY);
+    }
+  });
+
+  it('a layer drawn over the route lines shows only the selection, so the fade is not stacked twice', () => {
+    expect(evaluate('line-opacity', selectionFadeOverlayOpacity(match), selected)).toBe(1);
+    expect(evaluate('line-opacity', selectionFadeOverlayOpacity(match), other)).toBe(0);
   });
 });

@@ -6,7 +6,7 @@ import type { TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats'
 import { historyOverlaySlugs, type HistoryMapOverlay } from '../../../context/HistoryMapOverlay';
 import { LIVE_ANALYSIS_ROUTES } from '../../../../shared/livePollingConfig';
 import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
-import { buildFocusCase, buildFocusedRoutePaint, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
+import { buildFocusCase, buildFocusedRoutePaint, FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
 import { LIVE_CONTEXT_LAYER_IDS, LIVE_CONTEXT_OPACITY } from './mapLayers';
 import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
 import { buildRouteSortKeyExpression } from '../../../utils/routeSort';
@@ -237,7 +237,7 @@ export function useRouteStyling(
       const inFocus = focusAgencySlugs?.length && !historyOverlay ? ['in', ['get', 'agencySlug'], ['literal', focusAgencySlugs]] : null;
       const segmentStop = (o: number) => (inFocus ? ['case', inFocus, o, 0.18] : o);
       map.setPaintProperty('route-segments-layer', 'line-opacity', (selectedRoute
-        ? ['case', routeKeyMatchExpression(selectedRoute), 1, 0.2]
+        ? selectionFadeOverlayOpacity(routeKeyMatchExpression(selectedRoute))
         : ['interpolate', ['linear'], ['zoom'], 8, segmentStop(0.7), 11, segmentStop(0.8), 14, segmentStop(0.9)]) as any);
       // Stop focus narrows it below (CIV-1058); every other state draws the layer's own width.
       map.setPaintProperty('route-segments-layer', 'line-width', ROUTE_LINE_WIDTH_BY_ZOOM as any);
