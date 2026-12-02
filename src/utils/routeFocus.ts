@@ -8,16 +8,6 @@ export function buildFocusCase(match: unknown, focused: unknown, faded: unknown)
   return ['case', match, focused, faded];
 }
 
-/** Shared map opacity for a focused route: keep network context visible while spotlighting one line. Its width is
- *  routeStyle.ts's (every map line width lives there, CIV-2057). */
-export function buildFocusedRoutePaint(routeMatch: unknown, dimOpacity = FOCUS_DIM_OPACITY): {
-  opacity: unknown[];
-} {
-  return {
-    opacity: buildFocusCase(routeMatch, 1.0, dimOpacity),
-  };
-}
-
 /**
  * CIV-3824 (#2117, Ryan on TTC 510 in dark mode: "like right now I can barely tell that I have a route selected"): a layer
  * drawn over the route lines (the section colours) shows only the selection. The lines under it already carry the shared

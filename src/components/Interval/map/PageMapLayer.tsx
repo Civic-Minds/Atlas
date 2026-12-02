@@ -4,7 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import { FloatingMapCard, type MapCardAt } from '../../../apps/live/components/MapCard';
 import { pageMapHitPriority, topMapHit } from './mapHitTargets';
 import { stopDotPaint } from './stopStyle';
-import { SELECTED_ROUTE_GLOW_WIDTH_PX, SELECTED_ROUTE_HALO_WIDTH_PX, SELECTED_ROUTE_WIDTH_PX, focusedRouteLineWidth } from './routeStyle';
+import { SELECTED_ROUTE_GLOW_WIDTH_PX, SELECTED_ROUTE_HALO_WIDTH_PX, SELECTED_ROUTE_WIDTH_PX, selectedRouteFade } from './routeStyle';
 import { MAP_STEP_LIMITS, mapStep, type MapMeasure, type RouteMapModel } from '../../../apps/live/components/routeMapModel';
 import { frameRoute, routeFramePadding } from './routeFraming';
 import { FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
@@ -144,8 +144,8 @@ export default function PageMapLayer({ map, light, prefix = '', layer, selected,
     // Static route lines (a `lines` layer), under everything else.
     map.addSource(id('lines'), empty);
     // CIV-2057 (Ryan: "Why do the lines still look so thick here"): the main map's widths, its route lines' for the network and
-    // its selected route's for the picked one (focusedRouteLineWidth), with no halo, as the main map draws them.
-    const lineWidth = focusedRouteLineWidth(['==', ['get', 'hl'], 1]) as unknown as maplibregl.ExpressionSpecification;
+    // its selected route's for the picked one (selectedRouteFade's width, CIV-3837), with no halo, as the main map draws them.
+    const lineWidth = selectedRouteFade(['==', ['get', 'hl'], 1]).width as unknown as maplibregl.ExpressionSpecification;
     map.addLayer({ id: id('line'), type: 'line', source: id('lines'), filter: ['==', ['get', 'dashed'], 0], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': lineWidth, 'line-opacity': ['get', 'op'] } });
     map.addLayer({ id: id('line-dash'), type: 'line', source: id('lines'), filter: ['==', ['get', 'dashed'], 1], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': lineWidth, 'line-opacity': ['get', 'op'], 'line-dasharray': DASHED_LINE } });
     map.addLayer({ id: id('line-sel'), type: 'line', source: id('lines'), filter: ['==', ['get', 'sel'], 1], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': SELECTED_ROUTE_GLOW_WIDTH_PX, 'line-opacity': 0.35 } });

@@ -1,10 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
-import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, type ColorVisionMode } from '../../../utils/colors';
+import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../utils/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
 import { tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { splitRouteKey } from '../../../utils/routeKey';
 import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
-import { buildFocusCase, buildFocusedRoutePaint } from '../../../utils/routeFocus';
+import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { CONTEXT_LINE_COLOUR } from '../../../../shared/rules/colours';
 
 /** Base route line width by zoom, shared by the regular map and the Live context lines. */
@@ -56,18 +56,56 @@ export const STORY_HIGHLIGHT_WIDTH_PX = 2.1;
  * other focus (a hovered row, a stop card, History's agency) already draws them (the main map's selected route,
  * History's route and a hovered search result; Studio's picked route, CIV-2057). CIV-3824 (#2117): the rest kept
  * the regular width, 2.5 px beside the selection's 3.5 at street zoom, so "I can barely tell that I have a route selected".
+ * Only selectedRouteFade calls it (routeLineFadeGuard).
  */
-export function focusedRouteLineWidth(match: unknown): unknown[] {
+function focusedRouteLineWidth(match: unknown): unknown[] {
   return buildFocusCase(match, SELECTED_ROUTE_WIDTH_PX, FADED_ROUTE_WIDTH_PX);
 }
 
+/** How a selected-route fade draws the matched lines: at `opacity` (default 1), or under the main route layers' zoom gate. */
+export interface SelectedRouteFadeOptions {
+  /** The matched lines' opacity (Live's context lines keep their own 0.85). */
+  opacity?: number;
+  /** The main route layers' frequency-by-zoom gate: a line too infrequent for the zoom stays hidden, not faded. */
+  headway?: { expr: unknown; mode: ColorVisionMode };
+}
+
 /**
- * Live's context lines' width with a route picked or not. CIV-3814 (Ryan, 2026-12-02: "should we bettr "dim" the
- * non-selected routes too", picked 1): behind a pick they take the faded width as the main map's routes do
- * (focusedRouteLineWidth); with nothing picked, their regular width.
+ * CIV-3837 (Ryan, 2026-12-02, after CIV-3824 and CIV-3814 each found a layer that skipped the fade: "Should that be
+ * refactored?"): the one selected-route fade. Every route-line layer behind a selection (a picked route, History's route,
+ * a hovered search result, Studio's focus routes, Live's context lines, the research overlays, Studio's page lines) takes
+ * its width and opacity from here: the matched lines at the selected width, the rest at the faded width and the shared
+ * fade opacity. ROUTE_LINE_LAYER_FADE lists every route line layer and how it fades; routeLineFadeGuard.test.ts fails on
+ * a line layer missing from it.
  */
-export function contextLineWidth(selectedRoute: string | null): unknown {
-  return selectedRoute ? focusedRouteLineWidth(routeKeyMatchExpression(selectedRoute)) : CONTEXT_LINE_WIDTH_BY_ZOOM;
+export function selectedRouteFade(match: unknown, options: SelectedRouteFadeOptions = {}): { opacity: unknown[]; width: unknown[] } {
+  const opacity = options.headway
+    ? buildFocusedRouteLineOpacityExpression(match, options.headway.expr, options.headway.mode)
+    : buildFocusCase(match, options.opacity ?? 1, FOCUS_DIM_OPACITY);
+  return { opacity, width: focusedRouteLineWidth(match) };
+}
+
+/** The main route layers (overview, tiles, local shapes): setRouteLayerPaint and setRouteLayerFade paint them together. */
+export const ROUTE_LAYER_IDS = ['overview-routes-layer', 'routes-layer', 'local-routes-layer'] as const;
+
+/** The main route layers behind a selection: the shared fade under their zoom gate. */
+export function setRouteLayerFade(map: maplibregl.Map, match: unknown, headway: { expr: unknown; mode: ColorVisionMode }) {
+  const fade = selectedRouteFade(match, { headway });
+  setRouteLayerPaint(map, 'line-opacity', fade.opacity);
+  setRouteLayerPaint(map, 'line-width', fade.width);
+}
+
+/** Live's context lines' opacity with no route picked; a picked route fades the others (liveContextPaint). */
+export const LIVE_CONTEXT_OPACITY = 0.85;
+
+/**
+ * Live's context lines with a route picked or not. CIV-3814 (Ryan, 2026-12-02: "should we bettr "dim" the non-selected
+ * routes too", picked 1): behind a pick they step back as the main map's routes do (selectedRouteFade), keeping their
+ * own opacity for the pick; with nothing picked, their regular width and opacity.
+ */
+export function liveContextPaint(selectedRoute: string | null): { opacity: unknown; width: unknown } {
+  if (!selectedRoute) return { opacity: LIVE_CONTEXT_OPACITY, width: CONTEXT_LINE_WIDTH_BY_ZOOM };
+  return selectedRouteFade(routeKeyMatchExpression(selectedRoute), { opacity: LIVE_CONTEXT_OPACITY });
 }
 
 /** A hovered branch row on the route card: that branch at the selected width, the route's other branches thinner, the rest faded. */
@@ -127,9 +165,8 @@ export const RESEARCH_OVERLAY_LAYERS = [
  */
 export function researchOverlayPaint(defaultWidth: unknown, selectedRoute: string | null): { opacity: unknown; width: unknown } {
   if (!selectedRoute) return { opacity: OVERLAY_ROUTE_OPACITY, width: defaultWidth };
-  const match = routeKeyMatchExpression(selectedRoute);
-  const focused = buildFocusedRoutePaint(match);
-  return { opacity: focused.opacity, width: focusedOverlayWidth(defaultWidth, buildFocusCase(match, SELECTED_ROUTE_WIDTH_PX, FADED_ROUTE_WIDTH_PX)) };
+  const fade = selectedRouteFade(routeKeyMatchExpression(selectedRoute));
+  return { opacity: fade.opacity, width: focusedOverlayWidth(defaultWidth, fade.width) };
 }
 
 /**
@@ -246,7 +283,7 @@ export function buildFriendlyRouteWidthExpression(headwayExpr: unknown): any {
 // Beta-only agencies are rendered from the local GeoJSON layer until their routes are in the
 // shared PMTiles archive. Keep focus styling in sync across both route sources.
 export function setRouteLayerPaint(map: maplibregl.Map, property: 'line-opacity' | 'line-width', value: any) {
-  for (const layerId of ['overview-routes-layer', 'routes-layer', 'local-routes-layer']) {
+  for (const layerId of ROUTE_LAYER_IDS) {
     if (map.getLayer(layerId)) map.setPaintProperty(layerId, property, value);
   }
 }
@@ -277,3 +314,47 @@ export function resetRoutesLayerDefaultPaint(map: maplibregl.Map, period: TimePe
     if (map.getLayer('local-routes-layer')) map.setPaintProperty('local-routes-layer', 'line-opacity', 0.9);
   }
 }
+
+/** How a map line layer behaves behind a selected route (CIV-3837). */
+export type RouteLineFade =
+  /** Steps back behind a selection with selectedRouteFade: the pick at the selected width, the rest faded. */
+  | 'selected-route-fade'
+  /** Drawn over the faded lines, so it shows only the selection (selectionFadeOverlayOpacity) or hides while one is open. */
+  | 'selection-only'
+  /** Draws the selected route itself (or the hovered part of it). */
+  | 'the-selection'
+  /** An invisible click target. */
+  | 'click-target'
+  /** Not a route line (zone outlines, the debug panel's highlight). */
+  | 'not-a-route-line';
+
+/**
+ * Every line layer the map draws (mapLayers.addMapLayers) and how it fades behind a selected route. A new line layer
+ * fails routeLineFadeGuard.test.ts until it is listed here; a 'selected-route-fade' layer must be painted from
+ * selectedRouteFade (setRouteLayerFade, liveContextPaint, researchOverlayPaint or History's own-shape fade).
+ */
+export const ROUTE_LINE_LAYER_FADE: Record<string, RouteLineFade> = {
+  'overview-routes-layer': 'selected-route-fade',
+  'routes-layer': 'selected-route-fade',
+  'local-routes-layer': 'selected-route-fade',
+  'live-context-overview-layer': 'selected-route-fade',
+  'live-context-routes-layer': 'selected-route-fade',
+  'live-context-local-layer': 'selected-route-fade',
+  'night-service-routes-layer': 'selected-route-fade',
+  'frequent-service-routes-layer': 'selected-route-fade',
+  'history-routes-layer': 'selected-route-fade',
+  'route-segments-layer': 'selection-only',
+  'frequency-qualifying-segments-layer': 'selection-only',
+  'selected-route-layer': 'the-selection',
+  'selected-local-route-layer': 'the-selection',
+  'selected-route-segments-layer': 'the-selection',
+  'shared-hover-segments-layer': 'the-selection',
+  'overview-routes-hit-layer': 'click-target',
+  'routes-hit-layer': 'click-target',
+  'local-routes-hit-layer': 'click-target',
+  'night-service-routes-hit-layer': 'click-target',
+  'frequent-service-routes-hit-layer': 'click-target',
+  'frequency-qualifying-segments-hit-layer': 'click-target',
+  'on-demand-service-area-line': 'not-a-route-line',
+  'debug-highlight-layer': 'not-a-route-line',
+};
