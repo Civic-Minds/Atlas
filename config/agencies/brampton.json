@@ -56,13 +56,14 @@
   "expiredFeedCheckExpiry": "20261220",
   "feedQuality": {
     "status": "review",
-    "score": 97,
+    "score": 87,
     "reasons": [
+      "1 minor schedule issue found while reading the feed.",
       "2 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
       "featureCount": 338,
@@ -73,8 +74,7 @@
       "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",

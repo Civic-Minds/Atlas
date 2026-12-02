@@ -356,8 +356,8 @@
       "slug": "unitrans",
       "check": "drop",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-30",
-      "runs": 9,
+      "lastHeld": "2026-12-02",
+      "runs": 10,
       "message": "output would drop sharply against live data (stops 71 -> 49) (pass --allow-drop after review)",
       "outcome": "held"
     },
@@ -365,8 +365,8 @@
       "slug": "unitrans",
       "check": "headway-lost",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-30",
-      "runs": 9,
+      "lastHeld": "2026-12-02",
+      "runs": 10,
       "message": "28 of 34 weekday route/directions with a headway live have none now (82%; A d0, A d1, B d0, B d1, C d0, C d1, D d0, D d1, E d0, E d1, ...)",
       "outcome": "held"
     },
@@ -374,8 +374,8 @@
       "slug": "unitrans",
       "check": "headway-shift",
       "firstHeld": "2026-11-23",
-      "lastHeld": "2026-11-30",
-      "runs": 9,
+      "lastHeld": "2026-12-02",
+      "runs": 10,
       "message": "4 of 7 routes' filter headway halves or doubles in some day and period (57%; K Weekday all 30->60 min, M Weekday pmPeak 25->60 min, P Weekday all 30->60 min, Q Weekday all 30->60 min)",
       "outcome": "held",
       "cause": "seasonal: likely Thanksgiving break service"
@@ -467,7 +467,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "no route lines on Sunday now (Sunday 13 -> 0)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "blacksburg",
@@ -476,7 +477,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "output would drop sharply against live data (stops 281 -> 62, stopPoints 297 -> 62, routes 24 -> 2) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "coast-nh",
@@ -485,7 +487,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "no route lines on Sunday now (Sunday 1 -> 0)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "coralville",
@@ -494,7 +497,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "output would drop sharply against live data (stopPoints 117 -> 81) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "lake-charles",
@@ -503,7 +507,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "5 of 5 routes' filter headway halves or doubles in some day and period (100%; 1 Weekday midday 60->120 min, 2 Weekday midday 60->120 min, 3 Weekday midday 60->120 min, 4 Weekday midday 60->120 min, 5 Weekday midday 60->120 min)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "moorpark",
@@ -512,7 +517,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "output would drop sharply against live data (stopPoints 52 -> 33) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "snowmass-village",
@@ -530,7 +536,8 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "output would drop sharply against live data (stopPoints 5689 -> 2845) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
     },
     {
       "slug": "wilmington-nc",
@@ -539,6 +546,16 @@
       "lastHeld": "2026-11-30",
       "runs": 1,
       "message": "output would drop sharply against live data (routes 17 -> 11) (pass --allow-drop after review)",
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-02"
+    },
+    {
+      "slug": "advance-transit",
+      "check": "drop",
+      "firstHeld": "2026-12-02",
+      "lastHeld": "2026-12-02",
+      "runs": 1,
+      "message": "output would drop sharply against live data (stops 189 -> 129, routes 12 -> 9) (pass --allow-drop after review)",
       "outcome": "held"
     }
   ]

@@ -7,7 +7,7 @@
     -120.51
   ],
   "feedUrl": "https://yakimatransit.org/gtfs/yakima_gtfs.zip",
-  "lastFeedExpiry": "20281129",
+  "lastFeedExpiry": "20281202",
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-02",
   "region": "Washington",
@@ -30,25 +30,24 @@
   "lastFeedSourceUrl": "https://yakimatransit.org/gtfs/yakima_gtfs.zip",
   "feedQuality": {
     "status": "review",
-    "score": 80,
+    "score": 70,
     "reasons": [
-      "2 minor schedule issues found while reading the feed."
+      "3 minor schedule issues found while reading the feed."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 2,
+      "validationWarnings": 3,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 39,
-      "feedExpiry": "20281129",
+      "feedExpiry": "20281202",
       "routeCount": 23,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "lastPeekedExpiry": "20351231",
   "feedRefreshStatus": "current",

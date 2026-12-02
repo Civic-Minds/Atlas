@@ -7,7 +7,7 @@
     -89.9687
   ],
   "feedUrl": "https://gtfs.mata.cadavl.com/MATA/GTFS/GTFS_MATA.zip",
-  "lastFeedExpiry": "20261205",
+  "lastFeedExpiry": "20261231",
   "lastFeedVersion": null,
   "region": "Tennessee",
   "lastRefreshedAt": "2026-11-23",
@@ -25,26 +25,25 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261225",
   "feedQuality": {
-    "status": "unusable",
-    "score": 0,
+    "status": "review",
+    "score": 96,
     "reasons": [
-      "This agency’s schedule file has no routes we can show."
+      "1 route has stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
       "validationWarnings": 0,
       "shapeAnomalies": 0,
-      "routeHeadwayMismatches": 0,
-      "featureCount": 0,
-      "feedExpiry": "20261225",
-      "routeCount": 0,
+      "routeHeadwayMismatches": 1,
+      "featureCount": 144,
+      "feedExpiry": "20261231",
+      "routeCount": 25,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
-      "mismatchRoutes": 0,
+      "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-01",
-    "scoredAt": "2026-12-01"
+    "checkedAt": "2026-12-02"
   },
   "feedRefreshStatus": "stale",
   "feedRefreshError": "pipeline produced 0 route lines",
@@ -52,11 +51,11 @@
   "feedRefreshRetryCount": 3,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.mata.cadavl.com/MATA/GTFS/GTFS_MATA.zip",
-  "lastPeekedExpiry": "20261205",
+  "lastPeekedExpiry": "20261231",
   "lastServiceWeek": "05993fa8f6c3dfdb",
   "feedObtainedAt": "20261123",
-  "lastFeedStart": "20261123",
+  "lastFeedStart": "20261202",
   "lastFeedContentKey": "60da833a7f8da996",
-  "lastTimetableKey": "4fe8709deadc0339",
-  "timetableChangedAt": "20261123"
+  "lastTimetableKey": "69b515287777a2b0",
+  "timetableChangedAt": "20261202"
 }
