@@ -39,6 +39,18 @@ describe('publish flags for Mac builds (#1708)', () => {
     }
   });
 
+  it('CIV-3793: in a workflow step, leaves the switches the job env set and never reads them with gh', () => {
+    const env = { GITHUB_ACTIONS: 'true', ATLAS_PIECE_READING: '1' };
+    expect(applyPublishFlags(env, () => { throw new Error('not read'); })).toEqual([]);
+    expect(env).toEqual({ GITHUB_ACTIONS: 'true', ATLAS_PIECE_READING: '1' });
+  });
+
+  it('CIV-3793: local process and reprocess runs build with the publish switches', () => {
+    for (const file of ['pipeline/process-gtfs.ts', 'pipeline/reprocess-derived-artifacts.ts']) {
+      expect(readFileSync(file, 'utf8'), file).toMatch(/\n\s+applyPublishFlags\(\);/);
+    }
+  });
+
   it('names the same switches as the rebuild workflow', () => {
     const yml = readFileSync('.github/workflows/rebuild-release.yml', 'utf8');
     const allowed = /allowed=" ([A-Z_ ]+) "/.exec(yml)?.[1].split(' ');

@@ -53,6 +53,7 @@ import { clearDataRefreshHandoff, writeDataRefreshMarker } from './dataRefreshMa
 import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { assertKnownFlags } from './cliFlags.js';
 import { timetableUploadOn } from './runArtifacts.js';
+import { applyPublishFlags } from '../scripts/lib/publishFlags.js';
 
 console.log(LOADED_ENV_FILE === DRY_RUN_ENV_LABEL
   ? `  env: ${DRY_RUN_ENV_LABEL}`
@@ -122,6 +123,8 @@ function loadAgencyCountryHints(slugToLoad: string): { region?: string | null; c
 }
 
 async function main() {
+  // CIV-3793: build with the publish job's switches, so a local run reads routes as the live map does.
+  applyPublishFlags();
   if (!dryRun) clearDataRefreshHandoff();
   // Fail fast on unlaunched countries before any download / parse work.
   // --dry-run is always fine (local disk only).

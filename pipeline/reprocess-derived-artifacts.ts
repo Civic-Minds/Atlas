@@ -109,6 +109,7 @@ import { agencyTodayYmd } from '../shared/feedAvailability.js';
 import { COUNTRY_LAUNCH_FLAG, assertCountryMayWriteToR2, resolveAgencyCountry, type AgencyCountrySource } from './countryLaunchGate.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { assertKnownFlags } from './cliFlags.js';
+import { applyPublishFlags } from '../scripts/lib/publishFlags.js';
 import { STUDIO_VEHICLES_PASS_DIR, buildStudioVehiclesFile, type ServiceDays } from './studioVehiclesFile.js';
 import { studioVehiclesFileName } from '../shared/studioVehicles.js';
 
@@ -460,6 +461,8 @@ async function publishRow(row: ReportRow, agency: Agency, registry: Agency[]): P
 async function main(): Promise<void> {
   const argError = includeHiddenArgError(includeHidden, onlySlugs);
   if (argError) throw new Error(argError);
+  // CIV-3793: on a Mac, the publish job's switches from the repo variables; in a workflow, the job env's.
+  applyPublishFlags();
 
   const index = JSON.parse(readFileSync(indexPath, 'utf8')) as { agencies: Agency[] };
   const knownSlugs = index.agencies.map(agency => agency.slug);
