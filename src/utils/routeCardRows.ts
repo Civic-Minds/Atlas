@@ -422,7 +422,8 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
             // Atlas Issue Response (CIV-1251, CIV-1411): a branch row keeps the wording and value rule the card's rows always had (its typical spacing,
             // the range, the gap form, its own from / until words); a piece's reading is its stretch's longest wait and never replaces them. Only the
             // source of the trips changes (the branch's own departures), not the words.
-            if (t.t === 'reading') return shown;
+            // #2088 again (Centro Sy 20 weekday evening "to 20 James - Lamson"): a row with no value of its own reads its piece's reading.
+            if (t.t === 'reading' && (shown.value.headway != null || shown.value.isLimited)) return shown;
             if (t.t === 'tail' && today != null && t.v < today) return shown;
           }
           // CIV-1959 (Ryan: any 3 or more evenly spaced trips get a number; Atlas Issue Response: a branch's own trips decide it, not the
