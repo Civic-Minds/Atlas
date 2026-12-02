@@ -79,10 +79,10 @@ export const notOnTripRows = (noTrip: number, atGarage?: number): { key: string;
 
 /**
  * CIV-3763: Fleet's chart line for one hour of a hovered row, number first, as in the mock Ryan approved (round 4):
- * "230 not on a trip at 2 PM". With FLEET_HOUR_READOUT_DATE, the day it was read on follows ("… on Dec 1, 2026"); that is
- * new wording, with Ryan (2026-12-02).
+ * "230 not on a trip at 2 PM". With FLEET_HOUR_READOUT_DATE, the day it was read on would follow ("… on Dec 1, 2026"); that is
+ * new wording, off until Ryan picks it (asked after the Worker deploy, 2026-12-02).
  */
-export const FLEET_HOUR_READOUT_DATE = true;
+export const FLEET_HOUR_READOUT_DATE = false;
 export const fleetHourCountText = (count: number, rowLabel: string, hour: number, date?: string | null) =>
   `${countText(count)} ${rowLabel.replace(/ now$/, '').toLowerCase()} at ${clockTime((hour % 24) * 60)}${FLEET_HOUR_READOUT_DATE && date ? ` on ${date}` : ''}`;
 
