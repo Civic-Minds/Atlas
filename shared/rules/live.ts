@@ -77,7 +77,7 @@ export const LIVE_MIN_EVIDENCE_DAYS = 5;
  * minimum (LIVE_MIN_GOOD_DAYS) is used instead, so a new agency shows sooner: liveStudioMinDays.
  */
 export const LIVE_STUDIO_MIN_RECORDED_DAYS = 7;
-/** Live's figures cover the last this many service days, bad-recording days left out and named ("Rolling 7 days only", docs/product/DECISIONS.md; Studio's stop pairs too, CIV-1828). */
+/** Live's figures cover the last this many service days, bad-recording days left out and named ("Rolling 7 days only", docs/product/decisions/rules-live.md; Studio's stop pairs too, CIV-1828). */
 export const LIVE_WINDOW_DAYS = 7;
 
 /**
@@ -229,7 +229,7 @@ export const livePaceSec = (slug: string): number => LIVE_FEED_PACE_SEC[slug] ??
  * "at a garage" when it stands still (speed under GARAGE_STANDING_SPEED_MS, or no speed reported) with at least
  * GARAGE_MIN_VEHICLES such vehicles, itself included, within GARAGE_RADIUS_M. No garage list: a garage is where parked
  * vehicles gather. Ryan's word-for-word OK on all three numbers, 2026-11-26 (under 1 m/s, groups of 5+, within 100 m;
- * DECISIONS.md, CIV-2990).
+ * docs/product/decisions/2026-11.md, CIV-2990).
  */
 export const GARAGE_MIN_VEHICLES = 5;
 export const GARAGE_RADIUS_M = 100;

@@ -18,7 +18,7 @@ When the scope is uncertain, start with the narrower classification and look for
 3. Add a regression test for the motivating case before broadening the behavior.
 4. Follow the appropriate detailed validation runbook.
 5. Update `[Unreleased]`, commit the logical change, and record the validation evidence.
-6. Push only after explicit approval. Worker chats never push or merge; the manager does (see the rule in [DECISIONS.md](../product/DECISIONS.md)).
+6. Push only after explicit approval. Worker chats never push or merge; the manager does (see the rule in [Who decides what](../product/decisions/rules-who-decides.md)).
 
 See [`PIPELINE.md`](../data/PIPELINE.md) for the underlying processing methodology, [`ADDING_AGENCIES.md`](../data/ADDING_AGENCIES.md) for feed onboarding and publication, and [`BRANCH_WORKFLOW.md`](BRANCH_WORKFLOW.md) for the single-`main` branch model.
 
