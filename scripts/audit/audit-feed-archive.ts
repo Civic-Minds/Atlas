@@ -1,11 +1,11 @@
 #!/usr/bin/env npx tsx
 /** Read-only (CIV-3027): fails when a feed version Atlas has used has no copy in the private archive bucket. */
 import { readFileSync } from 'node:fs';
-import './loadEnv.js';
-import { r2ListArchive } from './r2.js';
-import { assertKnownFlags } from './cliFlags.js';
-import { isActiveProductionFeed, type FeedAvailabilityEntry } from '../shared/feedAvailability.js';
-import { auditFeedArchive, feedArchiveAuditFailures, type FeedArchiveAuditAgency } from './feedArchiveAudit.js';
+import '../../pipeline/loadEnv.js';
+import { r2ListArchive } from '../../pipeline/r2.js';
+import { assertKnownFlags } from '../../pipeline/cliFlags.js';
+import { isActiveProductionFeed, type FeedAvailabilityEntry } from '../../shared/feedAvailability.js';
+import { auditFeedArchive, feedArchiveAuditFailures, type FeedArchiveAuditAgency } from '../../pipeline/feedArchiveAudit.js';
 
 assertKnownFlags(process.argv.slice(2), {});
 

@@ -8,13 +8,13 @@
  * also lists exact provider-name matches in the MDB catalog as leads to verify
  * by hand. It never suggests the frozen mirror and never auto-picks a match.
  *
- * Run: npx tsx pipeline/audit-feed-urls.ts
+ * Run: npx tsx scripts/audit/audit-feed-urls.ts
  */
 
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import './loadEnv.js';
-import { isDatedMobilityDatabaseSnapshot, isRetiredMobilityDatabaseMirror } from './feedSourceCandidates.js';
+import '../../pipeline/loadEnv.js';
+import { isDatedMobilityDatabaseSnapshot, isRetiredMobilityDatabaseMirror } from '../../pipeline/feedSourceCandidates.js';
 
 const MDB_API = 'https://api.mobilitydatabase.org/v1';
 

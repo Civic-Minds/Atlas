@@ -52,7 +52,7 @@ Other prefixes:
 - `atlas/search/stops/`, `atlas/search/pages/`: the content-addressed search index; `pipeline/prune-search-index.ts` deletes files no kept release names (CIV-1056).
 - `atlas/history-v2-shapes/{slug}.json`: History's route shapes, written by `pipeline/build-history.ts`.
 - `atlas/live/`, `atlas/live-polling/`: a few Live files (12 and 10 objects).
-- `gtfs/{slug}.zip`: frozen public copies of raw feeds from before 2026-08-15 (466 files). Nothing reads them (`pipeline/audit-active-feeds.ts` lists them as leftovers); the private archive holds every zip.
+- `gtfs/{slug}.zip`: frozen public copies of raw feeds from before 2026-08-15 (466 files). Nothing reads them (`scripts/audit/audit-active-feeds.ts` lists them as leftovers); the private archive holds every zip.
 
 Written by: `pipeline/refresh.ts`, `pipeline/process-gtfs.ts`, `pipeline/restore-active-feeds.ts`, `pipeline/reprocess-derived-artifacts.ts --write` (per-agency artifacts); `pipeline/build-pmtiles.ts` (immutable release); `pipeline/publish-data-release.ts` (`release.json` pointer, only after checks pass); `pipeline/build-history.ts` (`history-config.json`)
 Read by: browser directly via `VITE_R2_PUBLIC_URL` (default `https://data.transitatlas.fyi`); map tiles always from `https://data.transitatlas.fyi`

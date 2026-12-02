@@ -3,7 +3,18 @@
   "compilerOptions": {
     "types": ["node", "vite/client", "geojson"]
   },
-  "include": ["pipeline", "shared", "src/vite-env.d.ts"],
+  "include": [
+    "pipeline",
+    "shared",
+    "src/vite-env.d.ts",
+    "scripts/audit/audit-active-feeds.ts",
+    "scripts/audit/audit-current-gtfs.ts",
+    "scripts/audit/audit-feed-archive.ts",
+    "scripts/audit/audit-feed-urls.ts",
+    "scripts/audit/audit-card-text.ts",
+    "scripts/audit/cardTextCheck.ts",
+    "scripts/audit/data-check-report.ts"
+  ],
   "exclude": [
     "pipeline/__tests__"
   ]

@@ -5,18 +5,18 @@
  * copies stopped updating in August 2026).
  */
 import { readFileSync } from 'node:fs';
-import './loadEnv.js';
-import { parseGtfsZip } from './parseGtfs.js';
-import { validateGtfs } from './validation.js';
-import { r2GetArchiveBuffer, r2ListArchiveObjects } from './r2.js';
-import { selectArchiveForAgency } from './archiveSelection.js';
-import { isActiveProductionFeed } from '../shared/feedAvailability.js';
+import '../../pipeline/loadEnv.js';
+import { parseGtfsZip } from '../../pipeline/parseGtfs.js';
+import { validateGtfs } from '../../pipeline/validation.js';
+import { r2GetArchiveBuffer, r2ListArchiveObjects } from '../../pipeline/r2.js';
+import { selectArchiveForAgency } from '../../pipeline/archiveSelection.js';
+import { isActiveProductionFeed } from '../../shared/feedAvailability.js';
 import {
   aggregateValidationIssues,
   summarizeCurrentFeed,
   type CurrentFeedAgency,
   type CurrentFeedFinding,
-} from './currentFeedAudit.js';
+} from '../../pipeline/currentFeedAudit.js';
 
 interface RegistryAgency extends CurrentFeedAgency {
   staged?: boolean;

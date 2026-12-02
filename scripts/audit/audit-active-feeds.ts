@@ -1,9 +1,9 @@
 #!/usr/bin/env npx tsx
 /** Read-only live audit for the active/latest GTFS lifecycle (raw zips are checked in the private archive bucket). */
 import { readFileSync } from 'node:fs';
-import './loadEnv.js';
-import { r2List, r2ListArchive } from './r2.js';
-import { isActiveProductionFeed, isStaleProductionFeed } from '../shared/feedAvailability.js';
+import '../../pipeline/loadEnv.js';
+import { r2List, r2ListArchive } from '../../pipeline/r2.js';
+import { isActiveProductionFeed, isStaleProductionFeed } from '../../shared/feedAvailability.js';
 
 interface Agency {
   slug: string;
