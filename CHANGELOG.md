@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The A train's card shows the Ozone Park-Lefferts Blvd branch in the weekday morning peak, every 17 min**: the branch was missing because its trains also run a Manhattan section at night, and the card filed them there
 - **A Live route or vehicle card closes when you click the map outside it, or press Escape**: it stayed open, unlike the regular map's cards (#2115)
 - **Live route cards show the live gap range on every TTC route Live shows, "live 11–22 min" for TTC 7 Bathurst**: routes added to Live without their own polling showed only "schedule 10 min", because the card never asked for their recorded half hour (#2116)
 - **Route cards no longer give the route's own number as its destination, for Calgary 20, 102, 761 and 809, MATBUS 5 and 9, SMAT 41, StarMetro's night routes and Valley Express Santa Paula**: a trip headsign that only repeats the route's name, such as "ROUTE 809", read "to Route 809"

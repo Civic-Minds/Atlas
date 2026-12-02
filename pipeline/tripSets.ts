@@ -2086,6 +2086,8 @@ export function stampStretchShadow(
   stopNameOf?: (stopId: string) => string | undefined,
   /** CIV-1959 #1636: told about every branch piece no feature stands for, with its name or why it has none (the log of what was named). */
   onUnnamedPiece?: (info: { key: string; index: number; stops: number; first: string; last: string; tailStops: readonly string[]; refTrips?: number; busiest?: string; busiestTrips?: number; ref: string; to?: string; from?: string; why?: string }) => void,
+  /** CIV-3804: direction keys (`route::dir::day`) from an agency's endTailRows, whose rows stand for the tail they end on. */
+  endTailKeys?: ReadonlySet<string>,
 ): void {
   // CIV-995: each stretch's row values once, for the features whose own slot it is.
   const rowValues = new Map<Stretch, StretchRowValues>();
@@ -2227,10 +2229,14 @@ export function stampStretchShadow(
     {
       const own = new Set(stopsOf(feature));
       const covers = (stops: readonly string[]) => stops.length > 0 && stops.every(stop => own.has(stop));
+      // CIV-3804: in a direction-day an agency names in endTailRows, the tail the row ends on comes first: the one whose
+      // stops reach furthest along the row's own stop order (a tail's end stop can be arrival-only and left out of it, #1425).
+      const ownOrder = endTailKeys?.has(key) ? new Map(((p.stopOrder as readonly string[] | undefined) ?? []).map((s, i) => [s, i])) : null;
+      const reach = (t: { stops: readonly string[] }) => (ownOrder ? Math.max(-1, ...t.stops.map(s => ownOrder.get(s) ?? -1)) : 0);
       const tailIdx = stretches.tails
         .map((t, i) => ({ t, i }))
         .filter(({ t }) => covers(t.stops))
-        .sort((a, b) => b.t.stops.length - a.t.stops.length)[0]?.i;
+        .sort((a, b) => reach(b.t) - reach(a.t) || b.t.stops.length - a.t.stops.length)[0]?.i;
       if (tailIdx != null) { p.stretchRole = 'tail'; p.stretchIndex = tailIdx; }
       else if (stretches.main && covers(stretches.main.stops)) { p.stretchRole = 'main'; p.stretchIndex = 0; }
       else { p.stretchRole = 'variant'; delete p.stretchIndex; }
