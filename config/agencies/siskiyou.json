@@ -2,7 +2,6 @@
   "slug": "siskiyou",
   "officialName": "Siskiyou County",
   "hiddenInProduction": true,
-  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/492",
   "websiteUrl": "https://www.co.siskiyou.ca.us/generalservices/page/stage-siskiyou-transit-and-general-express",
   "center": [
     41.5121,
@@ -22,8 +21,8 @@
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-117/latest.zip",
   "lastFeedExpiry": "20300725",
   "lastFeedVersion": "UTC: 02-Jul-2026 18:56",
-  "lastRefreshedAt": "2026-10-12",
-  "lastFeedCheckAt": "20261130",
+  "lastRefreshedAt": "2026-12-01",
+  "lastFeedCheckAt": "20261201",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20300925",
@@ -31,25 +30,36 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://data.trilliumtransit.com/gtfs/siskiyou-ca-us/siskiyou-ca-us.zip",
   "feedQuality": {
-    "status": "unusable",
-    "score": 0,
+    "status": "review",
+    "score": 80,
     "reasons": [
-      "This agency’s schedule file has no routes we can show."
+      "2 minor schedule issues found while reading the feed."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 1,
+      "validationWarnings": 2,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 0,
-      "feedExpiry": "20300725"
+      "featureCount": 15,
+      "feedExpiry": "20300725",
+      "routeCount": 6,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 0,
+      "resumesOn": null
     },
-    "checkedAt": "2026-10-12",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-01"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
-  "refusedFeedSha256": "7233b0c9446319f4652d6f83187461f3330a2f5cd200ba7e6cc291a37f4fb337"
+  "lastRawArchiveKey": "20300725-7d62b1774302a72e",
+  "lastFeedContentKey": "e1cd06b66da77be8",
+  "lastPeekedExpiry": "20300925",
+  "lastFeedStart": "20260702",
+  "lastServiceWeek": "7e01c0db68e7614f",
+  "feedObtainedAt": "20261201",
+  "lastTimetableKey": "19c8b1f9151522c5",
+  "timetableChangedAt": "20261201"
 }
