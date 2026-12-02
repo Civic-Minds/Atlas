@@ -1,7 +1,7 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { buildDirectionGroups } from './routeCardDirectionGroups';
 import { buildRouteCardModel } from './routeCardRows';
-import { headwayRangeShown } from './headwayText';
+import { frequencyShown } from '../../shared/frequencyDisplay';
 import { periodShapeGap } from '../../shared/headwayText';
 import { routeCardDirectionOrder } from './routeCardRoute';
 import { rowOwnTripsEven } from './rowTrips';
@@ -20,7 +20,7 @@ export interface RouteCardRange {
   words?: string;
   /** #1946: the direction of the high number's words reads it plainly too, so the list reads the number alone, never edge words (the card's or the filter's). */
   plain?: true;
-  /** Whether the list reads low–high as a range (headwayRangeShown, or wider where the slow line has its own number: CIV-2909). */
+  /** Whether the list reads low–high as a range (frequencyShown, or wider where the slow line has its own number: CIV-2909). */
   range: boolean;
   /** CIV-2909: the range is wider than RANGE_MAX_RATIO, shown because its slow line passes rule D; renderers show it as is. */
   wide?: true;
@@ -105,7 +105,7 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
         shown.push(h);
         ownNumbers.push({ h, own: shownRow.pieceNumber === true || rowOwnTripsEven(row.feature, period) });
         color = Math.max(color, h, v.colorHeadway ?? 0);
-        const range = v.trunkHeadway != null && headwayRangeShown(v.trunkHeadway, h);
+        const range = frequencyShown(v.trunkHeadway, h)?.top != null;
         if (range) shown.push(v.trunkHeadway!);
         else if (!v.headwayLabel) plainSeen(h);
         else worded.push({ g: gi, h, full: v.headway, words: v.headwayLabel, ...(periodShapeGap(v.headwayLabel) != null ? { gap: periodShapeGap(v.headwayLabel)! } : {}) });
@@ -155,8 +155,8 @@ function cardRange(features: readonly ShapeProperties[], period: TimePeriod): Ro
  */
 function listRangeShown({ shown, ownNumbers }: { shown: number[]; ownNumbers: Array<{ h: number; own: boolean }> }): { range: boolean; wide?: true } {
   const low = Math.min(...shown), high = Math.max(...shown);
-  if (headwayRangeShown(low, high)) return { range: true };
-  if (headwayRangeShown(low, high, Infinity) && ownNumbers.some(n => n.h === high && n.own)) return { range: true, wide: true };
+  if (frequencyShown(low, high)?.top != null) return { range: true };
+  if (frequencyShown(low, high, { maxRatio: Infinity })?.top != null && ownNumbers.some(n => n.h === high && n.own)) return { range: true, wide: true };
   return { range: false };
 }
 

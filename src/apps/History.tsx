@@ -34,7 +34,8 @@ import type { TimePeriod } from '../hooks/useIntervalStats';
 import { labelsThatFit } from '../utils/chartLabels';
 import RegionFilterPills from '../components/RegionFilterPills';
 import { agencyQualifiesForHistory } from '../../shared/historyEligibility';
-import { headwayEvery, headwayEveryRange, headwayExactAmount, headwayRangeShown, runTimeAmount } from '../utils/headwayText';
+import { headwayEvery, headwayExactAmount, runTimeAmount } from '../utils/headwayText';
+import { frequencyWithLowText } from '../../shared/frequencyDisplay';
 import { historyChartPoints, historyDotPriority, historyYearTicks, placeHistoryDots, snapshotMonth } from '../utils/historyChart';
 import ExpandDialog, { ExpandButton } from '../components/ui/ExpandDialog';
 import Panel, { PanelBody, PanelTitleBar } from '../components/ui/Panel';
@@ -147,17 +148,15 @@ function historyRouteMode(route: RouteHistoryEntry, agencySlug: string): number 
 
 /**
  * A row's words (CIV-555): "every 15–52 min" where a slow branch sets the period's value and the shared stretch runs
- * more often, by the one range rule (headwayRangeShown, headwayEveryRange); else "every 52 min".
+ * more often, by the one range rule (frequencyWithLowText, CIV-3751); else "every 52 min".
  * The number that colours and filters stays the period's value. A Saturday or Sunday row reads that day's own
  * shared-stretch values (CIV-1431); a day without them is the plain "every 52 min".
  */
-function snapshotHeadwayLabel(snapshot: RouteSnapshot, period: TimePeriod, minutes: number, day: DayType = 'Weekday'): string {
+export function snapshotHeadwayLabel(snapshot: RouteSnapshot, period: TimePeriod, minutes: number, day: DayType = 'Weekday'): string {
   const trunk = day === 'Saturday' || day === 'Sunday'
     ? historyDayTrunk(snapshot, day, period)
     : period === 'all' ? snapshot.trunkHeadwayMin : snapshot.trunkHeadwayByPeriod?.[period] ?? undefined;
-  return trunk != null && headwayRangeShown(trunk, minutes)
-    ? headwayEveryRange(trunk, shownMinutes(minutes))
-    : headwayEvery(shownMinutes(minutes));
+  return frequencyWithLowText(shownMinutes(minutes), trunk);
 }
 
 /**

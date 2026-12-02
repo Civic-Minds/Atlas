@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Compare's route list says "A every 3 min", not "A every 3"**: each side's number left out the unit
+- **The agency card and Near You badges read like the route list, "every 21 min" for TTC 131 late, not "every 20–21 min"**: they showed a range the route list's one range rule hides, where the two ends are under 5 minutes apart
 - **Atlas Studio's route history gives the same range as the History page, "every 13–18 min" for TTC 11 weekday AM peak, not "every 18 min"**: it gave only the period's slower number where the History page also showed the faster shared stretch
 - **Atlas Studio's agency rankings say "every 3 min", not "every 3"**: the route list left out the unit
 - **Atlas Studio's trip times warn where the agency's own timetable looks wrong, as on Athens Line 6**: a stretch timed faster than a bus can travel was given as a real 1-minute trip; the warning goes once the agency fixes its feed

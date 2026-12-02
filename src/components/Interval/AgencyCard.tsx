@@ -17,11 +17,10 @@ import Pill from '../ui/Pill';
 import ModeFilterPillRow from '../ui/ModeFilterPillRow';
 import { HIDDEN_AGENCY_NOTE, hiddenAgencyNoteFor } from '../../../shared/hiddenAgencyNote';
 import { buildRouteModeFilters, routeMatchesModeFilter, type RouteModeFilter, type RouteModeFilterKey, type RouteModeFilterRoute } from '../../utils/routeModeFilters';
-import { headwayEveryRange } from '../../utils/headwayText';
 import { agencyCardTitle } from '../../utils/agencyName';
 import type { DayType, TimePeriod, ShapeProperties } from '../../hooks/useIntervalStats';
 import { passesRouteFilter } from '../../hooks/useIntervalStats';
-import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../utils/effectiveHeadway';
+import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../utils/effectiveHeadway';
 import { routeReading } from '../../utils/routeReading';
 import { AgencyCardTop, AgencyDataSourceLink, SidebarCardHeader, CARD_HEADER_BLOCK, CARD_BODY_TEXT, CARD_SUMMARY, CardBodyText, CardHelpNotice, CardSectionLabel, CardReportButton, CorrectedDataNotice, NewScheduleDataNotice, REPORT_REASON } from './cardUi';
 import CardRouteList from './CardRouteList';
@@ -55,6 +54,8 @@ interface RouteRow {
   noRegular?: boolean;
   /** Lower end of a shared-stretch range (display only). */
   sharedHeadway?: number;
+  /** CIV-2909 / CIV-2967: a wide range (routeListDisplay's flag). */
+  wideRange?: true;
   /** CIV-1447: the number the dot is coloured by, where slower than `headway`. */
   colorHeadway?: number;
   /** #1292: the card's late-start or early-end words when they explain the value. */
@@ -383,7 +384,7 @@ function RouteListSection({
     route: r.label,
     headway: r.headway ?? undefined,
     colorHeadway: r.colorHeadway,
-    headwayLabel: r.headway != null ? r.edgeText ?? (r.sharedHeadway != null ? headwayEveryRange(r.sharedHeadway, r.headway) : undefined) : undefined,
+    headwayLabel: routeListBadgeLabel(r),
     limited: r.limited || r.noRegular === true,
     limitedLabel: r.noRegular ? IRREGULAR_PERIOD_SHORT_LABEL : undefined,
     live: FEATURES.live && liveShortNames.has(r.shortName),

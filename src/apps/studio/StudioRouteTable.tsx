@@ -3,7 +3,7 @@ import { DAYTIME_PERIOD_KEYS } from '../../../shared/rules/periods';
 import DataTable from '../../components/ui/DataTable';
 import { routeLabels } from '../../utils/format';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
-import { headwayAmount, headwayEvery, headwayEveryRange, periodShapeParts } from '../../../shared/headwayText';
+import { headwayAmount, headwayEvery, periodShapeParts, runTimeRange } from '../../../shared/headwayText';
 import { clockTime } from '../../../shared/timeText';
 import { countText } from '../../../shared/numberText';
 import { MISSING_VALUE } from '../../../shared/missingValue';
@@ -29,7 +29,8 @@ const T = STUDIO_CHANGES_TEXT;
 /** The periods every route table shows; Late and Overnight join only where either side has a figure. */
 const MAIN_PERIODS: PeriodKey[] = [...DAYTIME_PERIOD_KEYS];
 
-const runText = (d: StudioRouteDay | null) => (d?.runMinutes.length ? headwayEveryRange(d.runMinutes[0], d.runMinutes[d.runMinutes.length - 1], true) : MISSING_VALUE);
+/** The trip time row: the shortest to the longest run, in run-time words (a run time is not a frequency, so no range rule; CIV-3751). */
+const runText = (d: StudioRouteDay | null) => (d?.runMinutes.length ? runTimeRange(d.runMinutes[0], d.runMinutes[d.runMinutes.length - 1]) : MISSING_VALUE);
 /**
  * A time of day's figure: the route card's own words where the period starts late or ends early ("every 15 min from 10:12
  * AM", periodEdgeText; CIV-1806), else the map's frequency.

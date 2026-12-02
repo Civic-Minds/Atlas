@@ -22,6 +22,7 @@ import { clockTime, hourRange } from '../../shared/timeText';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { modeLabel, effectiveMode } from '../../shared/modes';
 import { routeReading } from '../../src/utils/routeReading';
+import { listRangeOptions } from '../../src/utils/effectiveHeadway';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
 import { departuresInPeriod, routeRuns, runsEveryHour } from '../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../shared/routeMatch';
@@ -397,7 +398,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   // CIV-3752: the range shown's words hold, read from the list's own figures (the same ones its words came from, through the
   // one range decision), not parsed back out of the text.
   const list = reading.list;
-  const range = shown != null && list.edgeText == null ? frequencyShown(list.sharedHeadway, list.headway, list.wideRange ? { maxRatio: Infinity } : {}) : null;
+  const range = shown != null && list.edgeText == null ? frequencyShown(list.sharedHeadway, list.headway, listRangeOptions(list)) : null;
   const rangeMeaning = range?.top != null ? `${headwayEvery(range.value)} on the busiest part of the route, ${headwayEvery(range.top)} on the quietest part` : null;
   const edge = edgeWait(shown, waitMinutes) || edgeBehindWait(shown, waitMinutes, filter.edgeText);
   // #1787: the reverse of waitBelowShown (RTD 31 weekday AM peak: waitMinutes 60 beside "every 10 min"). The answer names

@@ -2,8 +2,8 @@ import { forwardRef } from 'react';
 import { nameCase } from '../../utils/format';
 import { CardReportButton, HeadwayBadge, LimitedBadge, REPORT_REASON } from './cardUi';
 import { reportDetails } from '../../utils/reportIssue';
-import { headwayEvery, headwayEveryRange } from '../../utils/headwayText';
-import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../utils/effectiveHeadway';
+import { headwayEvery } from '../../utils/headwayText';
+import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../utils/effectiveHeadway';
 import { LIMITED_SERVICE_LABEL } from '../../content/noticeCopy';
 import type { NearbyRoute } from '../../hooks/useNearbyRoutes';
 import { sidebarFrameStyle } from '../../styles';
@@ -102,7 +102,7 @@ export const NearbyRoutesPanel = forwardRef<HTMLDivElement, NearbyRoutesPanelPro
                     <HeadwayBadge
                       headway={r.headway}
                       colorHeadway={r.colorHeadway}
-                      label={r.edgeText ?? (r.sharedHeadway != null ? headwayEveryRange(r.sharedHeadway, r.headway) : undefined)}
+                      label={routeListBadgeLabel(r)}
                       stacked
                       className="ml-auto"
                     />

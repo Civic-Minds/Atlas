@@ -14,10 +14,12 @@
  *                             ("30–60 min" compact, for narrow table cells)
  *   headwayTierLabel(10)      "≤10 min"                  a frequency band in a legend or key
  *   headwayBandLabel(16, 30)  "16–30 min"                  the band between two tiers in a key
+ *   headwayBandEvery(11, 15)  "every 11–15 min"            a fixed band in a sentence (agency page bands)
  *   headwayAmount(10)         "10 min"                   a bare spacing with no "every" (tables, chart cells)
  *   scheduledEveryText(10)    "Scheduled every 10 min"   Live's scheduled spacing under a measured figure (whole minutes)
  *   delayAmount(3)            "3 min"                    a delay or gap length that is not a headway
  *   runTimeAmount(42)         "42 min"                   a trip's run time, rounded to the whole minute
+ *   runTimeRange(42, 48)      "42–48 min"                a spread of run times (Studio), rounded the same way
  *
  * Units: headways always read in minutes, never hours ("every 90 min", "every 120 min"), so a
  * column of values never mixes units. Above 60 minutes headwayAbout prints the exact minutes ("every 63
@@ -134,6 +136,15 @@ export function headwayBandLabel(lowMinutes: number, highMinutes: number): strin
   return isUsable(lowMinutes) && isUsable(highMinutes) ? `${num(lowMinutes)}–${num(highMinutes)} min` : MISSING;
 }
 
+/**
+ * "every 11–15 min": a fixed frequency band in a sentence (the agency page's bands, an agency's own published band). Fixed
+ * numbers, so no range decision: both ends always print (CIV-3751).
+ */
+export function headwayBandEvery(lowMinutes: number, highMinutes: number): string {
+  const band = headwayBandLabel(lowMinutes, highMinutes);
+  return band === MISSING ? MISSING : `every ${band}`;
+}
+
 /** "3 min": a delay, gap or other length of time that is not a headway. */
 export function delayAmount(minutes: number | null | undefined): string {
   return headwayExactAmount(minutes);
@@ -142,6 +153,16 @@ export function delayAmount(minutes: number | null | undefined): string {
 /** "42 min": how long a trip takes end to end (trip time, run time), rounded to the whole minute. */
 export function runTimeAmount(minutes: number | null | undefined): string {
   return headwayAmount(minutes);
+}
+
+/**
+ * "42–48 min": the spread of a route's trip times (Studio's trip time row), rounded to the whole minute as runTimeAmount;
+ * one value where the ends round the same. A run time is not a frequency, so no range rule applies (CIV-3751).
+ */
+export function runTimeRange(lowMinutes: number | null | undefined, highMinutes: number | null | undefined): string {
+  if (!isUsable(lowMinutes) || !isUsable(highMinutes)) return MISSING;
+  const low = runTimeAmount(lowMinutes), high = runTimeAmount(highMinutes);
+  return low === high ? low : `${Math.round(lowMinutes)}–${high}`;
 }
 
 /**
