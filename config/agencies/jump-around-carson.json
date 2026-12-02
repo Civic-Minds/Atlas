@@ -33,20 +33,19 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 8,
-      "feedExpiry": "20281129",
+      "feedExpiry": "20281202",
       "routeCount": 4,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "noFeedEnd": true,
   "lastRawArchiveKey": "20321030-25e00375318d4308",
   "lastFeedContentKey": "73c1a00719f812d5",
-  "lastFeedExpiry": "20281129",
+  "lastFeedExpiry": "20281202",
   "lastPeekedExpiry": "20321030",
   "lastFeedStart": "20221017",
   "lastFeedVersion": null,

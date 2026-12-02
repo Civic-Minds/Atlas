@@ -25,13 +25,13 @@
   "expiredFeedCheckExpiry": "20270131",
   "feedQuality": {
     "status": "review",
-    "score": 90,
+    "score": 70,
     "reasons": [
-      "1 minor schedule issue found while reading the feed."
+      "3 minor schedule issues found while reading the feed."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 1,
+      "validationWarnings": 3,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
       "featureCount": 22,
@@ -42,8 +42,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "lastRawArchiveKey": "20270131-fe505a20c3a6ffe6",
   "lastFeedContentKey": "042415d352199f24",

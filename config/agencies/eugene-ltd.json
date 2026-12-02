@@ -13,7 +13,10 @@
     -122.11
   ],
   "feedUrl": "https://feed.ltd.org/TMGTFSRealTimeWebService/GTFS/google_transit.zip",
-  "preprocess": ["eugene-emx-patterns", "interpolate-untimed-stops"],
+  "preprocess": [
+    "eugene-emx-patterns",
+    "interpolate-untimed-stops"
+  ],
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-131/latest.zip",
   "lastFeedExpiry": "20270130",
   "lastFeedVersion": "2609a",
@@ -49,8 +52,7 @@
       "mismatchRoutes": 7,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,

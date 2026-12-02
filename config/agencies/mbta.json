@@ -65,26 +65,26 @@
   "expiredFeedCheckExpiry": "20261212",
   "feedQuality": {
     "status": "review",
-    "score": 66,
+    "score": 86,
     "reasons": [
-      "3 minor schedule issues found while reading the feed.",
+      "1 minor schedule issue found while reading the feed.",
       "6 route shapes needed adjustment before display.",
       "6 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 3,
+      "validationWarnings": 1,
       "shapeAnomalies": 7,
       "routeHeadwayMismatches": 12,
-      "featureCount": 1111,
+      "featureCount": 1121,
       "feedExpiry": "20261212",
-      "routeCount": 185,
+      "routeCount": 186,
       "problemShapes": 6,
       "problemShapeRoutes": 1,
       "mismatchRoutes": 6,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
