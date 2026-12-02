@@ -5,6 +5,7 @@
  */
 import { PERIOD_KEYS, type PeriodKey } from '../../shared/config';
 import { isIrregularService, isLimitedService } from '../../shared/irregularRoutes';
+import { hourlyHeadways } from '../../shared/routeReadingFields';
 import type { ShapeProperties } from '../hooks/useIntervalStats';
 
 export type RoutePatternLabel = 'Rush hour only' | 'Evenings only' | 'Some days only' | 'A few trips a day';
@@ -25,9 +26,10 @@ function hoursWithService(directions: readonly ShapeProperties[]): Set<number> |
   const hours = new Set<number>();
   let any = false;
   for (const d of directions) {
-    if (!d.headwayByHour) continue;
+    const byHour = hourlyHeadways(d);
+    if (!byHour) continue;
     any = true;
-    for (const [h, v] of Object.entries(d.headwayByHour)) if (v != null) hours.add(Number(h));
+    for (const [h, v] of Object.entries(byHour)) if (v != null) hours.add(Number(h));
   }
   return any ? hours : null;
 }

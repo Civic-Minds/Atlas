@@ -3,7 +3,8 @@ import type { AgencyLayers } from '../hooks/useAgencyData';
 import type { PeriodKey } from '../../shared/config';
 import { clipBetweenStopIndices } from './lineClip';
 import { headwayToTierColor, type ColorVisionMode } from './colors';
-import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
+import { filterHeadway } from '../../shared/routeReadingFields';
 import { PERIOD_KEYS } from '../../shared/config';
 import { publicTierIndex } from '../../shared/publicTierIndex';
 import { splitRouteKey } from './routeKey';
@@ -274,7 +275,7 @@ function stopFilterValue(ctx: SharedPassContext, p: ShapeProperties, stopId: str
   let value = ctx.viewValues.get(viewKey);
   if (value === undefined) {
     const view = sharedStopFilterView(ctx.index, p, stopId, period);
-    value = routeFilterHeadway(view, period);
+    value = filterHeadway(view, period);
     ctx.viewValues.set(viewKey, value);
   }
   byKey.set(key, value);
