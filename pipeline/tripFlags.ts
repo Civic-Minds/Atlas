@@ -59,8 +59,8 @@ export interface TripFlag {
   routeId: string;
   /** One line a person can check against the timetable: the trip's times and what they were compared with. */
   evidence: string;
-  /** CIV-3557: a speed flag's leg, from the timing stop it leaves to the one it reaches (stop_ids). */
-  leg?: { fromStopId: string; toStopId: string };
+  /** CIV-3557: a speed flag's leg, from the timing stop it leaves to the one it reaches (stop_ids), with its scheduled minutes and its km (straight lines stop to stop). */
+  leg?: { fromStopId: string; toStopId: string; minutes: number; km: number };
 }
 
 /**
@@ -216,7 +216,7 @@ export function flagTripSpeed(gtfs: SpeedFlagInput, rules: { readonly [K in keyo
         const km = metres / 1000;
         const legText = `trip ${tripId} on route ${routeId}: ${stopAt.get(from.stopId)?.name} at ${from.text} to ${here.name} at ${st.arrival_time || st.departure_time}, ${km.toFixed(1)} km${via ? ` via ${via} untimed stops` : ''} (straight lines stop to stop)`;
         const fastest = km / ((minutes + rules.roundingMinutes) / 60);
-        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)`, leg: { fromStopId: from.stopId, toStopId: st.stop_id } });
+        if (fastest > fastKmh) flags.push({ rule: 'speed-too-fast', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${Math.round(km / (minutes / 60))} km/h (over ${fastKmh} km/h even with ${rules.roundingMinutes} min more)`, leg: { fromStopId: from.stopId, toStopId: st.stop_id, minutes, km } });
         else if (checkSlow && minutes >= rules.tooSlowMinMinutes && km / (minutes / 60) < rules.tooSlowKmh) flags.push({ rule: 'speed-too-slow', tripId, routeId, evidence: `${legText} in ${Math.round(minutes)} min: ${(km / (minutes / 60)).toFixed(1)} km/h (under ${rules.tooSlowKmh} km/h)` });
       }
       // Equal times stay one timing point: only a later time starts a new leg.

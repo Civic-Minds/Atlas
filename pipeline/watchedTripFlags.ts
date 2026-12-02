@@ -8,7 +8,8 @@
 import { readFileSync } from 'node:fs';
 import { flagSpeedOnRoutes, type SpeedFlagInput } from './tripFlags.js';
 
-export interface WatchedLeg { tripId: string; fromStopId: string; toStopId: string }
+/** CIV-3557: a watched leg, with the minutes the timetable allows for it and its km, for trip_time's warning. */
+export interface WatchedLeg { tripId: string; fromStopId: string; toStopId: string; minutes: number; km: number }
 
 interface WatchEntry { id: string; check: { type: string; slug?: string; rule?: string; routes?: string[]; maxKmh?: number } }
 

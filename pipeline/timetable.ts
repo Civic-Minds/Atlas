@@ -50,7 +50,7 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
   const idx = <K>(map: Map<K, number>, key: K, add: () => void) => { let i = map.get(key); if (i == null) { i = map.size; map.set(key, i); add(); } return i; };
   const routeName = new Map((gtfs.routes ?? []).map(r => [r.route_id, (r.route_short_name || r.route_long_name || r.route_id).trim()]));
   const out: Timetable['trips'] = [];
-  // CIV-3557: legs a reported feed problem names (watchedTripFlags.ts), as [trip, from position, to position].
+  // CIV-3557: legs a reported feed problem names (watchedTripFlags.ts), as [trip, from position, to position, minutes, km].
   const legsByTrip = new Map<string, WatchedLeg[]>();
   for (const l of flaggedLegs) (legsByTrip.get(l.tripId) ?? legsByTrip.set(l.tripId, []).get(l.tripId)!).push(l);
   const flagged: NonNullable<Timetable['flagged']> = [];
@@ -74,7 +74,7 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
       for (const l of legsByTrip.get(t.trip_id) ?? []) {
         const a = visits.findIndex(v => v.stop === l.fromStopId);
         const b = a < 0 ? -1 : visits.findIndex((v, i) => i > a && v.stop === l.toStopId);
-        if (b > a) flagged.push([out.length - 1, a, b]);
+        if (b > a) flagged.push([out.length - 1, a, b, Math.round(l.minutes), Math.round(l.km * 10) / 10]);
       }
     }
   }

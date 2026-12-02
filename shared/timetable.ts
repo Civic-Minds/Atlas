@@ -31,9 +31,10 @@ export interface Timetable {
   trips: Array<[route: number, headsign: number, dayMask: number, visits: number[]]>;
   /**
    * CIV-3557: legs whose scheduled time a reported feed problem names as wrong (an impossible speed, on the weekly feed
-   * watch): [trip, from position, to position] in the trip's visits. Gone on the rebuild after the agency fixes it.
+   * watch): [trip, from position, to position] in the trip's visits, then the whole minutes the timetable allows for the
+   * leg and its km (one decimal), for trip_time's warning. Gone on the rebuild after the agency fixes it.
    */
-  flagged?: Array<[trip: number, from: number, to: number]>;
+  flagged?: FlaggedLeg[];
 }
 
 /** One place's visits in a shard: [trip, position in the trip, departure, arrival] repeated. */
@@ -54,7 +55,7 @@ export interface TimetableIndex {
   /** Each place's shard, where places were grouped by where they are (shardFor); a place not listed is found by shardOf. */
   placeShards?: Record<string, number>;
   /** CIV-3557: the timetable's flagged legs (Timetable.flagged). */
-  flagged?: Array<[trip: number, from: number, to: number]>;
+  flagged?: FlaggedLeg[];
 }
 
 /** Which shard holds a place: a stable hash, so the Worker finds it without a lookup file. */
@@ -169,11 +170,16 @@ export function firstStartMayBeNightTail(t: Pick<TimetableIndex, 'routes' | 'tri
   return first < PERIOD_MINUTES.amPeak.start && gap >= 0 && gap <= PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN;
 }
 
+/** CIV-3557: a leg a reported feed problem names: [trip, from position, to position, minutes allowed, km]. */
+export type FlaggedLeg = [trip: number, from: number, to: number, minutes?: number, km?: number];
+
 /** One trip from a `from` place to a later `to` place: its route, headsign, departure and minutes. */
 export interface TimetableRun {
   route: string; routeId: string; headsign: string | null; start: number; minutes: number;
   /** CIV-3557: the run passes a leg whose scheduled time the agency's feed has wrong (TimetableIndex.flagged). */
   flagged?: true;
+  /** CIV-3557: those legs' minutes allowed and km, where the timetable has them. */
+  flaggedLegs?: Array<{ minutes: number; km: number }>;
 }
 
 type Visit = { trip: number; pos: number; dep: number; arr: number };
@@ -199,15 +205,16 @@ export function tripsBetween(index: TimetableIndex, visitsAt: (place: string) =>
     const seen = firstTo.get(v.trip);
     if (!seen || v.pos < seen.pos) firstTo.set(v.trip, v);
   }
-  const legs = new Map<number, Array<[number, number]>>();
-  for (const [trip, a, b] of index.flagged ?? []) (legs.get(trip) ?? legs.set(trip, []).get(trip)!).push([a, b]);
+  const legs = new Map<number, Array<[number, number, number?, number?]>>();
+  for (const [trip, a, b, minutes, km] of index.flagged ?? []) (legs.get(trip) ?? legs.set(trip, []).get(trip)!).push([a, b, minutes, km]);
   const runs: TimetableRun[] = [];
   for (const [trip, b] of firstTo) {
     const a = firstFrom.get(trip)!;
     if (!(b.arr > a.dep)) continue;
     const [r, h] = index.trips[trip];
-    const flagged = legs.get(trip)?.some(([from, to]) => from >= a.pos && to <= b.pos);
-    runs.push({ route: index.routes[r][1], routeId: index.routes[r][0], headsign: h >= 0 ? index.headsigns[h] : null, start: a.dep, minutes: b.arr - a.dep, ...(flagged ? { flagged: true as const } : {}) });
+    const passed = (legs.get(trip) ?? []).filter(([from, to]) => from >= a.pos && to <= b.pos);
+    const measured = passed.flatMap(([, , minutes, km]) => (minutes != null && km != null ? [{ minutes, km }] : []));
+    runs.push({ route: index.routes[r][1], routeId: index.routes[r][0], headsign: h >= 0 ? index.headsigns[h] : null, start: a.dep, minutes: b.arr - a.dep, ...(passed.length ? { flagged: true as const } : {}), ...(measured.length ? { flaggedLegs: measured } : {}) });
   }
   return runs.sort((x, y) => x.start - y.start);
 }
@@ -246,7 +253,7 @@ export function mergeTimetables(main: Timetable, extra: Timetable): Timetable {
     out.trips.push([r[route], head >= 0 ? h[head] : -1, mask, visits]);
   }
   // CIV-3557: the supplemental feed's flagged legs, on its trips' new numbers.
-  const flagged = [...(main.flagged ?? []), ...(extra.flagged ?? []).map(([t, a, b]) => [t + tripBase, a, b] as [number, number, number])];
+  const flagged: FlaggedLeg[] = [...(main.flagged ?? []), ...(extra.flagged ?? []).map(([t, ...rest]) => [t + tripBase, ...rest] as FlaggedLeg)];
   if (flagged.length) out.flagged = flagged;
   for (const d of Object.keys(out.days) as DayType[]) out.days[d] ??= extra.days[d];
   return out;

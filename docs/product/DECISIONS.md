@@ -493,6 +493,11 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-12-01 — Atlas Studio's trip_time warns on a stretch timed faster than a vehicle can travel, in Ryan's words (CIV-3557, #2041)
+Ryan, 2026-12-01: picked 4 (no card notice; Atlas Studio's trip-time answer says so), then, after "bad and blame-y wording" (round 1) and "Might be too long" (round 2), on round 3 (Questions chat, review page civ-3557-studio) chose none of the three and wrote his own: "This timetable allows 1 minute to travel 4.2 km, so it may be incorrect."
+- The rule: when a trip in a trip_time answer passes a stretch the weekly feed watch lists as an impossible speed (shared/data/reported-problems.json, read through flagSpeedOnRoutes), the answer's warning is his sentence word for word, one per such stretch, with that stretch's scheduled minutes ("minute"/"minutes" by count) and its distance in km to one decimal (straight lines stop to stop, as the watch measures it). The warning clears on the rebuild after the agency fixes its feed. No map or card notice.
+- Count: one stretch today, Athens Line 6 (12 weekday trips), 1 minute for 4.2 km.
+
 ### 2026-12-01 — Stop times at a stop placed at 0,0 are left out, for every agency (CIV-3558, #2042, #2043)
 Ryan, 2026-11-30 (Questions chat), on Brownsville Metro's "buffer (not a stop)" and "Out of service" placeholders at 0,0: "1. (Recommended) Add one rule for every agency: leave out stop times at any stop placed at 0,0, since nobody can see it on the map or ride to it. Today this changes only Brownsville, and it fixes both items." His words: "1". The manager picked option 1 on the follow-up (2026-12-01): those times had made each frequency window one trip, and the window stays one trip, as Atlas counts today, so only the headsigns, the stop and the backwards times change.
 - The rule: stop times at a stop whose coordinates are 0,0 (NO_LOCATION_COORD) are left out right after the feed is read. A frequency window that read as one trip with those times keeps reading as one (its headway is written as the window's length). A stop with blank coordinates is not 0,0.

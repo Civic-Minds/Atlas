@@ -3,7 +3,7 @@ import type { GtfsData } from '../../types/gtfs';
 import { buildTimetable } from '../timetable';
 import { watchedSpeedLegs } from '../watchedTripFlags';
 import { mergeTimetables, shardFor, splitTimetable, tripsBetween, type Timetable } from '../../shared/timetable';
-import { flaggedTripsWarning } from '../../scripts/mcp/tripTools';
+import { flaggedLegSentence, flaggedTripsWarning } from '../../scripts/mcp/tripTools';
 
 // CIV-3557 (#2041): Athens Line 6 times JFS County Home to Columbus Rd - HRS, 4.2 km, at 1 minute. Trips that pass a leg
 // the weekly feed watch names say the agency's time looks wrong in trip_time; the warning clears with the feed.
@@ -42,13 +42,13 @@ describe('trips over a leg the feed watch names (CIV-3557)', () => {
   const legs = watchedSpeedLegs(feed('10:11:00'), 'athens-oh', watch);
 
   it('reads the watched leg only, on the watched route and agency', () => {
-    expect(legs).toEqual([{ tripId: 'bad', fromStopId: 'B', toStopId: 'C' }]);
+    expect(legs).toEqual([{ tripId: 'bad', fromStopId: 'B', toStopId: 'C', minutes: 1, km: expect.closeTo(4.45, 1) }]);
     expect(watchedSpeedLegs(feed('10:11:00'), 'another-agency', watch)).toEqual([]);
   });
 
   it('marks the runs that pass the leg, not those that stop short of it or start after it', () => {
     const t = buildTimetable(feed('10:11:00'), undefined, legs);
-    expect(t.flagged).toEqual([[0, 1, 2]]);
+    expect(t.flagged).toEqual([[0, 1, 2, 1, 4.4]]);
     expect(runs(t, 'B', 'C').map(r => [r.route, r.flagged ?? false])).toEqual([['6', true], ['7', false]]);
     expect(runs(t, 'A', 'D')[0].flagged).toBe(true);
     expect(runs(t, 'A', 'B')[0].flagged).toBeUndefined();
@@ -66,11 +66,18 @@ describe('trips over a leg the feed watch names (CIV-3557)', () => {
     const main = buildTimetable(feed('10:15:00'));
     const extra = buildTimetable(feed('10:11:00'), undefined, legs);
     const merged = mergeTimetables(main, extra);
-    expect(merged.flagged).toEqual([[main.trips.length, 1, 2]]);
+    expect(merged.flagged).toEqual([[main.trips.length, 1, 2, 1, 4.4]]);
   });
 
-  it('trip_time says so only for routes with flagged trips (draft wording, awaiting Ryan)', () => {
-    expect(flaggedTripsWarning([{ route: '7', trips: 3 }])).toEqual({});
-    expect(flaggedTripsWarning([{ route: 'Line 6', trips: 12, flaggedTrips: 12 }]).warning).toContain('Line 6 (all 12 trips)');
+  it('trip_time gives Ryan\'s sentence word for word, with each flagged leg\'s minutes and km (2026-12-01)', () => {
+    // His words: "This timetable allows 1 minute to travel 4.2 km, so it may be incorrect."
+    expect(flaggedLegSentence({ minutes: 1, km: 4.2 })).toBe('This timetable allows 1 minute to travel 4.2 km, so it may be incorrect.');
+    expect(flaggedLegSentence({ minutes: 2, km: 9 })).toBe('This timetable allows 2 minutes to travel 9.0 km, so it may be incorrect.');
+    expect(flaggedTripsWarning([{}, {}])).toEqual({});
+    // The run over the watched leg carries its minutes and km from the timetable; two trips over one leg give one sentence.
+    const t = buildTimetable(feed('10:11:00'), undefined, legs);
+    const r = runs(t, 'A', 'D');
+    expect(r[0].flaggedLegs).toEqual([{ minutes: 1, km: 4.4 }]);
+    expect(flaggedTripsWarning([...r, ...r])).toEqual({ warning: 'This timetable allows 1 minute to travel 4.4 km, so it may be incorrect.' });
   });
 });
