@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route picked in Studio or History stands out, with the rest of the network faded, as on the main map**: Studio kept its whole remembered agency at full strength behind the route, and History left the section colours unfaded (#2117)
 - **Live's light/dark switch is in the Settings menu, as on the main map**: Live had a sun button of its own, so the setting sat in a different place on each page (#2113)
 - **"Show more results" in search shows more results**: pressing it closed the results list instead, on the map and in Studio (#2098)
 - **Live no longer calls a Burlington or Kingston bus "On time" when its feed only repeats the timetable**: those feeds send a delay of 0 for stops they don't predict, which read as a measured on-time bus (#2114)
