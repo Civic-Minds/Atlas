@@ -6,8 +6,6 @@
     "scripts/mcp/tripData.ts": 1,
     "src/apps/FrequentServiceStory.tsx": 1,
     "src/content/noticeCopy.ts": 1,
-    "src/pages/AboutDocsPage.tsx": 1,
-    "src/utils/format.ts": 1,
-    "src/utils/stopRoutes.ts": 1
+    "src/pages/AboutDocsPage.tsx": 1
   }
 }

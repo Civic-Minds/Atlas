@@ -15,7 +15,7 @@ import { noTripsInPeriod } from '../../shared/stopRoutePeriods';
 import { routeCardNoNumberWords } from './routeCardNotices';
 import type { DayType } from '../../shared/dayTypes';
 import type { PeriodKey } from '../../shared/config';
-import { headwayRangeShown } from './headwayText';
+import { frequencyShown } from '../../shared/frequencyDisplay';
 import { stretchRowWithoutOwnTrips } from '../../shared/ownDepartures';
 
 /**
@@ -102,11 +102,11 @@ export function stopRowHeadway(branch: StopBranch, period: TimePeriod): number |
   return Math.max(own, atStop);
 }
 
-/** #1667: the low end of the row's range, where the row shows the stop's value and the range rule (headwayRangeShown) shows one. */
+/** #1667: the low end of the row's range, where the row shows the stop's value and frequencyShown shows a range (CIV-3746). */
 export function stopRowRangeLow(branch: StopBranch, period: TimePeriod): number | null {
   const hw = stopRowHeadway(branch, period);
   if (branch.rangeLow == null || hw == null || branch.overnightCard || hw !== stopBranchHeadway(branch, period)) return null;
-  return headwayRangeShown(branch.rangeLow, hw) ? branch.rangeLow : null;
+  return frequencyShown(branch.rangeLow, hw)?.top != null ? branch.rangeLow : null;
 }
 
 /**
