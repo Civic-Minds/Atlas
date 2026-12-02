@@ -62,11 +62,10 @@ describe('"Right now" from the map\'s live positions (CIV-893)', () => {
     expect(screen.queryByText('Right now')).toBeNull();
     expect(screen.getByText('Vehicles')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
-    // CIV-2045: the one gap measured is both the longest and the shortest; at 1 min it is too close (amber).
-    expect(screen.getByText('Longest gap').nextElementSibling?.textContent).toBe('1 min');
-    const shortest = screen.getByText('Shortest gap').nextElementSibling as HTMLElement;
-    expect(shortest.textContent).toBe('1 min');
-    expect(shortest.style.color).toBe('var(--status-caution-text)');
+    // CIV-3735 (figures from the stop reading): this analysis has no timetable gap at its stops, so no stop is judged and the
+    // card shows no Longest or Shortest gap rather than the vehicles' spacing.
+    expect(screen.queryByText('Longest gap')).toBeNull();
+    expect(screen.queryByText('Shortest gap')).toBeNull();
     // CIV-2901 v3: no direction pills; each direction is headed by its name, as the regular card's directions are.
     expect(screen.queryByRole('button', { name: 'Westbound' })).toBeNull();
     expect(screen.getByText('Westbound')).toBeTruthy();
@@ -80,7 +79,9 @@ describe('"Right now" from the map\'s live positions (CIV-893)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => recorded })));
     card([car('a', 't1', 2, T0), car('b', 't2', 1, T0)]);
     await act(async () => {});
-    expect(screen.getByText('Longest gap').nextElementSibling?.textContent).toBe('2 min');
+    // CIV-3735: the stop reading needs each stop's timetable gap, which this analysis lacks: no stat.
+    expect(screen.getByText('Vehicles').nextElementSibling?.textContent).toBe('2');
+    expect(screen.queryByText('Longest gap')).toBeNull();
     vi.unstubAllGlobals();
   });
 

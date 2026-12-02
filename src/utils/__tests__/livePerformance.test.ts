@@ -336,10 +336,9 @@ describe('directions for trips the analysis doesn\'t list (CIV-899)', () => {
 });
 
 describe('the route card\'s longest and shortest gap (CIV-2045)', () => {
-  it('judges the longest gap by the timetable where it is, and the shortest by the bunched rule', () => {
-    // Downtown (sched 4 min): a 9 min gap is over 2× 4 min, too far; at an end (sched 10 min) it would not be.
-    expect(gapExtremes({ gapsMin: [9, 3, 1.5], gapsSchedSec: [240, 240, 600], scheduledSec: 600 })).toEqual({ longest: { min: 9, tooFar: true }, shortest: { min: 1.5, tooClose: true }, rangeFrom: 1.5 });
-    expect(gapExtremes({ gapsMin: [9, 3], gapsSchedSec: [600, 600], scheduledSec: 600 })).toEqual({ longest: { min: 9, tooFar: false }, shortest: { min: 3, tooClose: false }, rangeFrom: 3 });
+  it('gives the vehicles\' longest and shortest spacing with no verdict: that is judged at stops (CIV-3735)', () => {
+    expect(gapExtremes({ gapsMin: [9, 3, 1.5], gapsSchedSec: [240, 240, 600], scheduledSec: 600 })).toEqual({ longest: { min: 9 }, shortest: { min: 1.5 }, rangeFrom: 1.5 });
+    expect(gapExtremes({ gapsMin: [9, 3], gapsSchedSec: [600, 600], scheduledSec: 600 })).toEqual({ longest: { min: 9 }, shortest: { min: 3 }, rangeFrom: 3 });
   });
   it('shows nothing unless more than half the gaps were measured', () => {
     expect(gapExtremes({ gapsMin: [5, null], scheduledSec: 600 })).toBeNull();

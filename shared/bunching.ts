@@ -7,7 +7,7 @@
  */
 import { median, percentile } from './segmentDelay.js';
 
-import { gapRatioStep, gapStep, type StepCounter } from './liveCutoffs.js';
+import { DEFAULT_CUTOFFS, gapRatioStep, gapStep, type Cutoffs, type StepCounter } from './liveCutoffs.js';
 import { BASELINE_STOPS, BUNCHED_GAP_SEC, GRADUAL_CLIMB, isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, RISE, STAYS_UP_M, STAYS_UP_SHARE, STAYS_UP_STOPS } from './rules/live.js';
 
 /** The bunching thresholds live in shared/rules/live.ts (rules move 2). */
@@ -36,6 +36,20 @@ export interface StopBunching {
   spread: number | null;
 }
 
+export type GapKind = 'bunched' | 'gapped' | 'even';
+
+/**
+ * CIV-3735: the one verdict on a gap between two vehicles passing the same stop, for the weekly figures (stopBunching) and
+ * every "right now" reader (shared/liveNow.ts routeNow, and through it the Live card, Studio and route_now): bunched under
+ * the bunched cut-off, too far apart over the gapped factor times the stop's scheduled gap. Seconds; standard cut-offs
+ * unless a planner sets their own.
+ */
+export function stopGapKind(gapSec: number, scheduledSec: number | null | undefined, c: Cutoffs = DEFAULT_CUTOFFS): GapKind {
+  if (isBunchedGap(gapSec, c.bunchedWithinMin * 60)) return 'bunched';
+  if (isLongGap(gapSec, scheduledSec, c.gappedFactor)) return 'gapped';
+  return 'even';
+}
+
 export function stopBunching(stopId: string, windows: readonly GapWindow[]): StopBunching {
   let n = 0, bunched = 0, gapped = 0;
   const all: number[] = [];
@@ -43,8 +57,9 @@ export function stopBunching(stopId: string, windows: readonly GapWindow[]): Sto
     const sched = median(w.scheduledGaps);
     for (const g of w.actualGaps) {
       n++; all.push(g);
-      if (isBunchedGap(g)) bunched++;
-      else if (isLongGap(g, sched)) gapped++;
+      const kind = stopGapKind(g, sched);
+      if (kind === 'bunched') bunched++;
+      else if (kind === 'gapped') gapped++;
     }
   }
   const p10 = percentile(all, 0.1);
