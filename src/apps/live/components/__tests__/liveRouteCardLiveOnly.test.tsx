@@ -62,11 +62,12 @@ describe('"Right now" from the map\'s live positions (CIV-893)', () => {
     expect(screen.queryByText('Right now')).toBeNull();
     expect(screen.getByText('Vehicles')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
-    // CIV-2045: the one gap measured is both the longest and the shortest; at 1 min it is too close (amber).
+    // CIV-2045: the one gap measured is both the longest and the shortest.
     expect(screen.getByText('Longest gap').nextElementSibling?.textContent).toBe('1 min');
     const shortest = screen.getByText('Shortest gap').nextElementSibling as HTMLElement;
     expect(shortest.textContent).toBe('1 min');
-    expect(shortest.style.color).toBe('var(--status-caution-text)');
+    // CIV-3735: bunched is judged where vehicles pass stops; car b hasn't passed a stop car a passed yet, so no amber.
+    expect(shortest.style.color).toBe('');
     // CIV-2901 v3: no direction pills; each direction is headed by its name, as the regular card's directions are.
     expect(screen.queryByRole('button', { name: 'Westbound' })).toBeNull();
     expect(screen.getByText('Westbound')).toBeTruthy();

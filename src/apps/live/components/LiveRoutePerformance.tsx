@@ -12,7 +12,7 @@ import { agencyNow, type LiveScheduledRow } from '../../../utils/liveScheduledHe
 import { ownStopsByRow, vehiclesByPattern } from '../../../../shared/livePatterns';
 import { gapText } from '../../../../shared/liveFormat';
 import { useRouteAnalysis } from '../../../hooks/useRouteAnalysisPatterns';
-import { addSnapshot, gapExtremes, lineModel, liveGaps, liveTripDirections, positionsSnapshot, rowLineModel, type RecentSnapshot, withStats, type LineModel, type LiveGaps } from '../../../utils/livePerformance';
+import { addSnapshot, gapExtremes, lineModel, liveGaps, liveTripDirections, positionsSnapshot, rowLineModel, stopVerdictsNow, type RecentSnapshot, withStats, type LineModel, type LiveGaps } from '../../../utils/livePerformance';
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
 import { vehicleStatus } from '../../../utils/colors';
 import { LIVE_FEED_INCOMPLETE, LIVE_ROUTE_FIGURES_UNAVAILABLE, LOADING_LABEL, LIVE_UNMATCHED_DESTINATION, RIGHT_NOW_LABEL, VEHICLES_LABEL, SCHEDULED_COLUMN } from '../../../content/noticeCopy';
@@ -425,9 +425,18 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
     // direction's shared-stretch figure on the other direction's row.
     onDestinationGaps(cardDirId ?? directionId, gaps);
   }, [onDestinationGaps, gapsKey, directionId, cardDirId]);
+  // CIV-2045: the longest and shortest gap, only where the card has no destination rows to carry them. CIV-3735: whether
+  // they are too far apart or bunched is judged where vehicles pass stops (stopVerdictsNow, route_now's own calculation),
+  // over the snapshots behind the reading shown.
+  const showExtremes = !!line && !!live && !live.incomplete && !onDestinationGaps && !(scheduledRows && scheduledRows.length > 0 && rowFigures);
+  const fromOwn = live === own;
+  const verdict = useMemo(
+    () => (showExtremes ? stopVerdictsNow(data, fromOwn ? ownRecent : recent, Math.floor((fromOwn ? ownNow : now) / 1000), liveBand).get(directionId) ?? null : null),
+    [showExtremes, data, fromOwn, ownRecent, recent, ownNow, now, liveBand, directionId],
+  );
   if (!line || !live || onDestinationGaps) return null;
 
-  const extremes = !live.incomplete ? gapExtremes(live) : null;
+  const extremes = showExtremes ? gapExtremes(live) : null;
 
   // On time by the same standard as each vehicle's own label (getVehicleStatus), over the cars counted above.
   // Left out where none of them reports how late it is (TTC streetcars today): the count would only say 0.
@@ -480,11 +489,10 @@ function DirectionRightNow({ data, directionId, directionLabel, heading, slug, r
             );
           })()}
           {period && !(scheduledRows ?? []).some(r => r.key !== 'shared' && rowFigures?.has(r.key)) && scheduledBlock}
-          {/* CIV-2045: the longest and shortest gap, only where the card has no destination rows to carry them. */}
-          {extremes && !(scheduledRows && scheduledRows.length > 0 && rowFigures) && (
+          {extremes && (
             <Stats items={[
-              [LONGEST_GAP_LABEL, gapText(extremes.longest.min), extremes.longest.tooFar ? AMBER : undefined],
-              [SHORTEST_GAP_LABEL, gapText(extremes.shortest.min), extremes.shortest.tooClose ? AMBER : undefined],
+              [LONGEST_GAP_LABEL, gapText(extremes.longest.min), verdict?.longest?.tooFar ? AMBER : undefined],
+              [SHORTEST_GAP_LABEL, gapText(extremes.shortest.min), verdict?.shortest?.tooClose ? AMBER : undefined],
             ]} />
           )}
         </>

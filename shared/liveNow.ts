@@ -13,7 +13,8 @@
 import { buildShape } from './shapeProjection.js';
 import { projectRun, stopPassages, SEGMENT_DEFAULTS, type Pattern, type PositionSample } from './segmentDelay.js';
 import { DEFAULT_CUTOFFS, type Cutoffs } from './liveCutoffs.js';
-import { isBunchedGap, isLongGap, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_STOP_LINE_MAX_M, LIVE_STALE_SEC } from './rules/live.js';
+import { stopGapKind, type GapKind } from './bunching.js';
+import { isLongGap, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_STOP_LINE_MAX_M, LIVE_STALE_SEC } from './rules/live.js';
 import type { PeriodKey } from './rules/periods.js';
 import { directionBranchFallback } from './headsignDisplay.js';
 
@@ -35,7 +36,7 @@ export interface NowStop { stopId: string; name: string; lat: number; lon: numbe
 /** One direction of the route: where it heads and each regular pattern's stops in order (branches, short turns). */
 export interface NowDirection { directionId: number; label: string; patterns: NowStop[][] }
 
-export type GapKind = 'bunched' | 'gapped' | 'even';
+export type { GapKind };
 
 /** Stops next to each other where the same thing is happening now. */
 export interface NowStretch {
@@ -68,6 +69,11 @@ export interface NowDirectionFigures {
   lastPassedNow: Array<{ vehicleId: string; stop: string | null; passedAt: number | null; moving: boolean }>;
   /** Where the last two vehicles passed within the bunched cut-off, the later one in the last NOW_RECENT_MIN minutes. */
   bunchedNow: NowStretch[];
+  /**
+   * CIV-3735: the closest the last two vehicles passed any stop, the later one in the last NOW_RECENT_MIN minutes (minutes,
+   * rounded down as bunchedNow's are). bunchedNow is non-empty exactly when this is under the bunched cut-off.
+   */
+  closestNow: { stop: string; minutes: number; seconds: number } | null;
   /** Where riders have waited more than the gapped factor times the scheduled gap since the last vehicle seen there. */
   gappedNow: NowStretch[];
   /**
@@ -98,10 +104,8 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** A gap's kind at the cut-offs: bunched under the bunched cut-off, gapped over the factor times the scheduled gap. */
 export function gapKind(gapSec: number, scheduledGapMin: number | null, c: Cutoffs): GapKind {
-  if (isBunchedGap(gapSec, c.bunchedWithinMin * 60)) return 'bunched';
-  // The limit keeps its own order of multiplication (factor x minutes x 60), so a gap exactly on it reads as before.
-  if (isLongGap(gapSec, scheduledGapMin == null ? null : c.gappedFactor * scheduledGapMin * 60, 1)) return 'gapped';
-  return 'even';
+  // CIV-3735: the weekly figures' own verdict (shared/bunching.ts), so "right now" and the week can't drift apart.
+  return stopGapKind(gapSec, scheduledGapMin == null ? null : scheduledGapMin * 60, c);
 }
 
 /** The rows a route file holds for one route on one day, as much as nowDirections reads of them. */
@@ -216,13 +220,16 @@ export function routeNow(input: {
     // Each stop now: bunched (the last two passed close, recently) and the wait since the last vehicle.
     type StopNow = { bunchedMin: number | null; minAgo: number | null; waitMin: number; atLeast: boolean; scheduledGapMin: number | null };
     const now = new Map<string, StopNow>();
+    let closest: { stop: string; seconds: number } | null = null;
     // A pattern's first stop is left out: a vehicle waiting at the terminal is seen leaving it only roughly.
     const firsts = new Set(dir.patterns.map(p => p[0].stopId));
     for (const s of stopInfo.values()) {
       if (s.scheduledGapMin == null || firsts.has(s.stopId)) continue; // no service scheduled here this period
       const ts = times.get(s.stopId) ?? [];
       const last = ts.at(-1), prev = ts.at(-2);
-      const bunchedNow = last != null && prev != null && input.nowSec - last <= NOW_RECENT_MIN * 60 && gapKind(last - prev, s.scheduledGapMin, c) === 'bunched';
+      const recentPair = last != null && prev != null && input.nowSec - last <= NOW_RECENT_MIN * 60;
+      if (recentPair && (!closest || last! - prev! < closest.seconds)) closest = { stop: s.name, seconds: last! - prev! };
+      const bunchedNow = recentPair && gapKind(last! - prev!, s.scheduledGapMin, c) === 'bunched';
       now.set(s.stopId, {
         // Rounded down, so a gap just under the cut-off never reads as the cut-off itself ("2 min" for 1.97).
         bunchedMin: bunchedNow ? Math.floor(((last! - prev!) / 60) * 10) / 10 : null, minAgo: bunchedNow ? r1((input.nowSec - last!) / 60) : null,
@@ -267,6 +274,7 @@ export function routeNow(input: {
       vehicleIdsNow: cnt.ids,
       lastPassedNow: lasts.get(dir.directionId)!.sort((a, b) => b.along - a.along).map(({ along: _along, ...x }) => x),
       bunchedNow,
+      closestNow: closest ? { stop: closest.stop, minutes: Math.floor((closest.seconds / 60) * 10) / 10, seconds: closest.seconds } : null,
       gappedNow,
       noneSeen,
       longestWait: longest ? { stop: stopInfo.get(longest[0])!.name, minutes: longest[1].waitMin, scheduledGapMin: longest[1].scheduledGapMin } : null,

@@ -7,7 +7,8 @@
 import { MIN_DAYS, MIN_SEGMENT_TRIPS, stopNameParts, type HeadwayBandStat, type HeadwayStop, type SegmentBand, type SegmentDelayData, type SegmentDelaySegment } from './liveSegmentData.js';
 import { lonLatPoint, metresBetween, projectOntoSegment } from './geoDistance.js';
 import { liveCloudServesVehicles } from './liveCloud.js';
-import { isBunchedGap, isLongGap, LIVE_MIN_SAMPLE, SHARED_SECTION_SHARE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
+import { routeNow, type NowDirection, type NowSnapshot } from './liveNow.js';
+import { LIVE_MIN_SAMPLE, SHARED_SECTION_SHARE, LIVE_STALE_SEC, GAP_RANGE_FROM_SEC, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_SHAPE_MAX_M } from './rules/live.js';
 
 /** A stop needs this many gaps (over MIN_DAYS days) to appear in the strip. */
 export const MIN_STRIP_GAPS = LIVE_MIN_SAMPLE;
@@ -242,20 +243,18 @@ export interface LiveGaps {
 }
 
 /**
- * The route card's longest and shortest gap right now (CIV-2045, Ryan: "1"), each with whether it breaks the shared
- * too-far / too-close rule (shared/rules/live.ts): too far is over GAPPED_FACTOR times the timetable gap where that gap's
- * car behind is (so a downtown gap on an overlapped route is judged by the downtown timetable, not the route's widest),
- * too close is under BUNCHED_GAP_SEC. Null unless more than half the gaps were measured.
+ * The route card's longest and shortest gap between the vehicles on the line right now (CIV-2045), from each car's spot, for
+ * the rows' live range. CIV-3735: no verdict here; whether gaps are too far apart or bunched is judged where vehicles pass
+ * stops (stopVerdictsNow). Null unless more than half the gaps were measured.
  */
-export function gapExtremes(live: Pick<LiveGaps, 'gapsMin' | 'gapsSchedSec' | 'scheduledSec'>): { longest: { min: number; tooFar: boolean }; shortest: { min: number; tooClose: boolean }; /** The range's low end: the shortest gap of at least GAP_RANGE_FROM_SEC (CIV-1828), null when none is. */ rangeFrom: number | null } | null {
+export function gapExtremes(live: Pick<LiveGaps, 'gapsMin' | 'gapsSchedSec' | 'scheduledSec'>): { longest: { min: number }; shortest: { min: number }; /** The range's low end: the shortest gap of at least GAP_RANGE_FROM_SEC (CIV-1828), null when none is. */ rangeFrom: number | null } | null {
   const measured = live.gapsMin.map((g, i) => ({ g, i })).filter((x): x is { g: number; i: number } => x.g != null);
   if (measured.length * 2 <= live.gapsMin.length || measured.length === 0) return null;
   const long = measured.reduce((a, b) => (b.g > a.g ? b : a));
   const short = measured.reduce((a, b) => (b.g < a.g ? b : a));
-  const sched = live.gapsSchedSec?.[long.i] ?? live.scheduledSec;
   return {
-    longest: { min: long.g, tooFar: isLongGap(long.g * 60, sched) },
-    shortest: { min: short.g, tooClose: isBunchedGap(short.g * 60) },
+    longest: { min: long.g },
+    shortest: { min: short.g },
     rangeFrom: measured.reduce<number | null>((a, b) => (b.g * 60 >= GAP_RANGE_FROM_SEC && (a == null || b.g < a) ? b.g : a), null),
   };
 }
@@ -526,6 +525,52 @@ export function rowLineModel(directionId: number, coordinates: readonly [number,
   return { directionId, stops: [], sharedStreet: null, segments: [{ fromStopId: '', toStopId: '', fromName: '', toName: '', directionId, bands: {}, coordinates: [...coordinates] }] };
 }
 
+/**
+ * CIV-3735: whether a direction's gaps are too far apart or bunched right now, judged where vehicles pass stops, as the
+ * weekly figures count them (Ryan, 2026-11-18; OK'd for Live and Studio in CIV-3654, 2026-12-01). The same calculation as
+ * route_now's bunchedNow and gappedNow (shared/liveNow.ts routeNow, whose verdict is shared/bunching.ts's stopGapKind),
+ * along the analysis's line for each direction, each stop against its own timetable gap in the band.
+ * Too far apart: a stop where riders have waited over the gapped factor times its scheduled gap since the last vehicle;
+ * the longest figure is the longest such wait (else the longest wait at any stop). Bunched: the last two vehicles passed a
+ * stop within the bunched cut-off, the later one recently; the shortest figure is the closest such pair at any stop.
+ */
+export interface StopVerdictNow {
+  longest: { min: number; tooFar: boolean } | null;
+  shortest: { min: number; tooClose: boolean } | null;
+}
+
+/** The analysis's directions as routeNow's patterns: each direction's line (lineModel), its stops with the band's timetable gap. */
+export function analysisNowDirections(data: SegmentDelayData & { directionLabels?: Record<string, string> }, band: SegmentBand): NowDirection[] {
+  const ids = [...new Set(data.segments.map(s => s.directionId))].sort((a, b) => a - b);
+  return ids.flatMap(directionId => {
+    const line = lineModel(data, directionId);
+    if (!line) return [];
+    const stops = line.stops.map((s, i) => {
+      const at = i === 0 ? line.segments[0].coordinates[0] : line.segments[i - 1].coordinates.at(-1);
+      // The timetable at the stop, as liveGaps reads it (the band's, else the whole day's).
+      const sched = (s.headway?.bands[band] ?? s.headway?.bands.all)?.scheduledMedianGapSec ?? null;
+      return at ? [{ stopId: s.stopId, name: s.name, lon: at[0], lat: at[1], scheduledGapMin: sched != null ? sched / 60 : null }] : [];
+    }).flat();
+    return stops.length >= 2 ? [{ directionId, label: data.directionLabels?.[String(directionId)] ?? String(directionId), patterns: [stops] }] : [];
+  });
+}
+
+/** Each direction's stop verdict right now (StopVerdictNow), from the card's recorded snapshots of this route's vehicles. */
+export function stopVerdictsNow(data: SegmentDelayData & { tripDirections?: Record<string, string[]>; directionLabels?: Record<string, string> }, recent: readonly RecentSnapshot[], nowSec: number, band: SegmentBand): Map<number, StopVerdictNow> {
+  const directions = analysisNowDirections(data, band);
+  const dirOf = analysisTripDirections(data.tripDirections);
+  const snapshots: NowSnapshot[] = recent.map(s => ({ capturedAt: s.capturedAt, vehicles: s.v.map(([id, tripId, lat, lon, t]) => ({ id, r: 'route', tripId, d: dirOf.get(tripId) ?? null, lat, lon, t })) }));
+  const now = routeNow({ snapshots, routeIds: ['route'], directions, nowSec });
+  return new Map(now.directions.map(d => {
+    const tooFar = d.gappedNow.length > 0;
+    const longest = tooFar ? Math.max(...d.gappedNow.map(x => x.minutes)) : d.longestWait?.minutes ?? null;
+    return [d.directionId, {
+      longest: longest != null ? { min: longest, tooFar } : null,
+      shortest: d.closestNow ? { min: d.closestNow.minutes, tooClose: d.bunchedNow.length > 0 } : null,
+    }];
+  }));
+}
+
 // ---- One route right now, for every reader (CIV-3173) ----
 
 /** One recorder snapshot as the core reads it (shared/liveNow.ts's NowSnapshot fits). */
@@ -557,6 +602,8 @@ export interface DirectionNow {
   vehicleIds: string[];
   /** The gaps between those cars, as the card reads them (gapExtremes); null when too few were measured. */
   gaps: ReturnType<typeof gapExtremes>;
+  /** CIV-3735: too far apart and bunched, judged where vehicles pass stops (stopVerdictsNow), as the card's Longest and Shortest gap. */
+  verdict: StopVerdictNow | null;
   /** The feed is behind or a car on the line couldn't be placed: no figures. */
   incomplete: boolean;
 }
@@ -569,13 +616,14 @@ export interface DirectionNow {
 export function routeDirectionsNow(data: SegmentDelayData & { tripDirections?: Record<string, string[]>; directionLabels?: Record<string, string> }, recent: RecentSnapshot[], nowSec: number, period: string | null, vehicles: readonly { tripId: string; directionId: number | null }[] = []): DirectionNow[] {
   const band: SegmentBand = liveBandFor(data, period) ?? 'all';
   const extra = liveTripDirections(vehicles, data.tripDirections);
+  const verdicts = stopVerdictsNow(data, recent, nowSec, band);
   return Object.entries(data.directionLabels ?? {}).flatMap(([id, label]) => {
     const directionId = Number(id);
     const line = lineModel(data, directionId);
     if (!line) return [];
     const live = liveGaps(data, line, withStats(line, band), band, recent, nowSec, { skipUnseenAdded: true, countFewCars: true, wholeLine: true, extraTrips: extra.get(directionId) });
-    if (!live) return [{ directionId, label, vehicles: 0, vehicleIds: [], gaps: null, incomplete: false }];
-    return [{ directionId, label, vehicles: live.cars, vehicleIds: live.carIds ?? [], gaps: live.incomplete ? null : gapExtremes(live), incomplete: !!live.incomplete }];
+    if (!live) return [{ directionId, label, vehicles: 0, vehicleIds: [], gaps: null, verdict: null, incomplete: false }];
+    return [{ directionId, label, vehicles: live.cars, vehicleIds: live.carIds ?? [], gaps: live.incomplete ? null : gapExtremes(live), verdict: live.incomplete ? null : verdicts.get(directionId) ?? null, incomplete: !!live.incomplete }];
   });
 }
 
