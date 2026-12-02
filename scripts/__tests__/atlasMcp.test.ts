@@ -136,6 +136,24 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(own).toMatchObject({ timesAt: 'E 57 ST/LEXINGTON AV' });
     expect(own.byHour.map(h => h.every)).toEqual(['every 13 min', 'every 15 min']);
   });
+  it('names every destination whose trips pass a shared main stretch stop, with the figures unchanged (CIV-3736: OC Transpo 40)', () => {
+    // Toward Greenboro, the card's main row is the short Elmvale pattern; the main stretch's stop (ST-LAURENT / BELFAST) reads
+    // every 15 over Elmvale and Greenboro trips together, so the column can't be called "towards Elmvale" alone.
+    const main = { refStop: '347', departuresByHour: { 6: 4, 7: 4, 8: 4 }, rows: { hourly: { 6: 15, 7: 15, 8: 15 } } };
+    const meta = { main, tails: [] };
+    const elmvale = { directionId: 1, headsign: 'Elmvale', stretchRole: 'main', stopOrder: ['SL', '347', 'EL'], departuresByHour: { '6': 1 }, headwayByHour: { '6': 15, '7': null, '8': null }, stretchMeta: meta };
+    const greenboro = { directionId: 1, headsign: 'Greenboro', stretchRole: 'tail', stopOrder: ['SL', '347', 'GB'], departuresByHour: { '6': 3, '7': 3, '8': 4 }, headwayByHour: { '6': 23, '7': 15, '8': 15 }, stretchMeta: { tails: [] } };
+    const r40 = { key: 'o', name: '40', shortName: '40', longName: null, mode: 'Bus', rows: [greenboro, elmvale] } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const names = (id: string) => ({ '347': 'ST-LAURENT / BELFAST' } as Record<string, string>)[id] ?? null;
+    const endOf = (row: { stopOrder: string[] }) => ({ EL: 'ELMVALE A', GB: 'GREENBORO C' } as Record<string, string>)[row.stopOrder.at(-1)!];
+    const cols = hourlyFrequency(r40, 360, 540, endOf as never, names);
+    const shared = cols.find(c => c.timesAt === 'ST-LAURENT / BELFAST')!;
+    expect(shared.towards).toBe('Elmvale or Greenboro');
+    expect(shared.byHour.map(h => h.every)).toEqual(['every 15 min', 'every 15 min', 'every 15 min']);
+    // The Greenboro column, read at its own end stop, keeps its own name and figures.
+    expect(cols.find(c => c.timesAt === 'GREENBORO C')).toMatchObject({ towards: 'Greenboro', byHour: [{ every: 'every 23 min' }, { every: 'every 15 min' }, { every: 'every 15 min' }] });
+    expect(HOURLY_NOTE).toMatch(/the column counts all their trips and its towards names each of them/);
+  });
   it('tells the model the stop each column is measured at, as hourlyFrequency reads it (CIV-3672)', () => {
     // The reading above: the map's stop first, the end stop only for a branch without one. The note must say the same.
     expect(HOURLY_NOTE).toMatch(/measured at the same stop as the map \(timesAt\)/);
