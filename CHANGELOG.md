@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **NJT 126 toward Hoboken reads every 8 min on weekday evenings and every 29 min late at night, not Irregular**: the route was measured at Hoboken Terminal, where riders only get off, so it counted two buses (#2112)
 - **A route picked in Studio or History stands out, with the rest of the network faded, as on the main map**: Studio kept its whole remembered agency at full strength behind the route, and History left the section colours unfaded (#2117)
 - **Live's light/dark switch is in the Settings menu, as on the main map**: Live had a sun button of its own, so the setting sat in a different place on each page (#2113)
 - **A route card says "No trips from 3–7 PM" for a direction that runs only at other times of day**: that direction's row was left blank (#2103)

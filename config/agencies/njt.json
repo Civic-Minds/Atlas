@@ -126,6 +126,14 @@
       "reason": "Main/Bergen County Line to Hoboken: the Main Line (Paterson 15:29, 16:00, 16:48, 17:37, 18:29) and the Bergen County Line (15:48, 17:05, 17:53) each run about hourly between Ridgewood and Secaucus; the route read the combined trunk."
     }
   ],
+  "mainStretchByVisits": [
+    {
+      "routeShortName": "126",
+      "directionId": 1,
+      "issue": "https://github.com/Civic-Minds/Atlas/issues/2112",
+      "reason": "126 toward Hoboken: the Hoboken-Path trips from Port Authority (via Washington St, every 7-10 min in the evening) and the morning local up Willow Ave share only Hoboken Terminal Lane 6, a drop-off-only stop, so the one-stop main stretch read two buses and the evening and late read Irregular."
+    }
+  ],
   "lastRawArchiveKey": "20270516-8537cef9584e7119",
   "lastFeedContentKey": "b95e656a1acbf8b3",
   "lastTimetableKey": "ba367b76a88f5337",
