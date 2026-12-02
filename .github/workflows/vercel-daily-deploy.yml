@@ -22,6 +22,13 @@ name: Vercel daily deploy
 # workers/daily-deploy-cron starts this workflow at 10:05 UTC through workflow_dispatch.
 on:
   workflow_dispatch:
+    # CIV-3832: a hand run with this ticked deploys nothing (no Deploy Hooks, Workers or recorder): it only checks the
+    # Cloudflare token can read the Live recorder's snapshots, which the recorder's after-deploy check needs.
+    inputs:
+      check_only:
+        description: 'Only check the Live recorder (deploys nothing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,6 +50,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Call the atlas Deploy Hook (production, main)
+        if: ${{ !inputs.check_only }}
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
@@ -53,6 +61,7 @@ jobs:
       # landing in the same few seconds is the only way they can differ).
       - name: Note main's commit the site builds
         id: site
+        if: ${{ !inputs.check_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,7 +70,7 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "The site builds main at $sha."
       - name: Call the atlas-beta Deploy Hook (production, main; never fails the run)
-        if: always()
+        if: ${{ always() && !inputs.check_only }}
         continue-on-error: true
         env:
           HOOK: ${{ secrets.VERCEL_BETA_DEPLOY_HOOK_URL }}
@@ -111,14 +120,17 @@ jobs:
           echo "CLOUDFLARE_API_TOKEN=$token" >> "$GITHUB_ENV"
           echo "CLOUDFLARE_ACCOUNT_ID=$account" >> "$GITHUB_ENV"
       - name: Type Check the MCP Worker
+        if: ${{ !inputs.check_only }}
         run: npm run typecheck:mcp-worker
       - name: Deploy the MCP Worker
+        if: ${{ !inputs.check_only }}
         working-directory: workers/atlas-mcp
         env:
           BUILD_SHA: ${{ steps.site.outputs.sha }}
         run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc --var "BUILD_SHA:$BUILD_SHA"
       # The new code is live (its BUILD_SHA answers) and the release still serves at least MIN_AGENCIES agencies.
       - name: Smoke check the live MCP
+        if: ${{ !inputs.check_only }}
         env:
           BUILD_SHA: ${{ steps.site.outputs.sha }}
         run: |
@@ -138,7 +150,7 @@ jobs:
       # deploy, so one Worker's failure never leaves the other on old code.
       - name: Type Check the atlas-live-read Worker
         id: liveread_types
-        if: ${{ !cancelled() && steps.cloudflare.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.check_only && steps.cloudflare.outcome == 'success' }}
         run: npx tsc --noEmit -p workers/atlas-live-read/tsconfig.json
       - name: Deploy the atlas-live-read Worker
         if: ${{ !cancelled() && steps.liveread_types.outcome == 'success' }}
@@ -148,7 +160,7 @@ jobs:
         run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc --var "BUILD_SHA:$BUILD_SHA"
 
       - name: Stay running while Vercel starts the build (the ignored build step checks for this run)
-        if: always()
+        if: ${{ always() && !inputs.check_only }}
         run: sleep 600
 
       # After the run: the hosted MCP and atlas-live-read still answer with the site's commit (a hand deploy or a failed
@@ -176,4 +188,4 @@ jobs:
       # loses no minute (a stateless cron Worker). Runs whenever the token check passed, like atlas-live-read.
       - name: Deploy the Live recorder when its files changed
         if: ${{ !cancelled() && steps.cloudflare.outcome == 'success' && steps.install.outcome == 'success' }}
-        run: npx tsx scripts/live/recorder-daily-deploy.ts
+        run: npx tsx scripts/live/recorder-daily-deploy.ts ${{ inputs.check_only && '--check' || '' }}

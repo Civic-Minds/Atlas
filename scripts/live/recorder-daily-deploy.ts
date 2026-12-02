@@ -115,7 +115,8 @@ async function main() {
   const changed = known ? changedRecorderFiles(run('git', ['diff', '--name-only', '--no-renames', sha!, 'HEAD']), files) : [];
   const decision = deployDecision(known ? sha : null, changed);
   console.log(`Live recorder (deployed ${createdOn ?? 'never'}): ${decision.deploy ? 'deploying' : 'not deploying'}: ${decision.reason}.`);
-  if (!decision.deploy) return;
+  // --check always tries the read, so a hand run can prove CI's token reads the snapshots (CIV-3832).
+  if (!decision.deploy && !checkOnly) return;
 
   // CIV-3832: the check below must be able to read the snapshots before anything is deployed.
   const { get, account } = await cloudflareClient();
