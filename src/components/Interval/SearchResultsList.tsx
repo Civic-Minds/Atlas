@@ -265,6 +265,9 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
       {hasMoreResults && onShowMoreResults && (
         <button
           type="button"
+          // #2098: pressing the button would take focus from the search box, whose blur timer then closes the results
+          // before the click lands; keeping focus in the box leaves them open to show more.
+          onMouseDown={e => e.preventDefault()}
           onClick={onShowMoreResults}
           className="mx-4 mt-2 rounded-lg bg-[var(--bg-btn-hover)] px-3 py-2 text-xs font-black text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
         >
