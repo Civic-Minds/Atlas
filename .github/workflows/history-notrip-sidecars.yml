@@ -1,4 +1,4 @@
-name: History no-trips sidecars
+name: History: add no-trips flags
 
 # CIV-1850: add the CIV-471 no-trips flag (noTripPeriods) to published History v2 sidecars, add-only, each period
 # read pinned at its own date (pipeline/history-v2-notrip-backfill.ts plans; history-v2-upload.ts

@@ -1,4 +1,4 @@
-name: Rebuild History v2 sidecars
+name: History: rebuild an agency's periods
 
 # CIV-1430: rebuild one agency's published History v2 sidecars with today's code, each period pinned to its
 # ORIGINAL reference date: every route field (weekday corrected, weekend p / t / tp added) comes from today's rules,
