@@ -3,7 +3,7 @@ import { nightServiceTierColorExpression, type ColorVisionMode } from '../../../
 import { getAtlasPmtilesUrl, getAtlasOverviewPmtilesUrl } from '../../../lib/mapStyle';
 import { tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
-import { ROUTE_LINE_WIDTH_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint } from './routeStyle';
+import { ROUTE_LINE_WIDTH_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint, focusedRouteLineWidth, routeKeyMatchExpression } from './routeStyle';
 import { ON_DEMAND_FOCUSED_PROP } from './onDemandFocus';
 import { stopDotPaint } from './stopStyle';
 import { MAP_HALO, ON_DEMAND_AREA_COLOR, ROUTE_LINE_PLACEHOLDER } from '../../../../shared/rules/colours';
@@ -125,6 +125,17 @@ function addOnDemandLayers(map: maplibregl.Map) {
 /** The context lines' opacity with no route picked; a picked route fades the others (useRouteStyling). */
 export const LIVE_CONTEXT_OPACITY = 0.85;
 const LIVE_CONTEXT_PAINT = contextLinePaint(LIVE_CONTEXT_OPACITY);
+/**
+ * The context lines' opacity and width with a route picked or not. Behind a pick they step back as the main map's routes
+ * do: the shared fade opacity and, CIV-3814 (Ryan, 2026-12-02: "should we bettr "dim" the non-selected routes too",
+ * picked 1), the faded width (focusedRouteLineWidth, CIV-3824). At the regular width the faint lines, drawn by two
+ * layers and several patterns deep, still read nearly as strong as the pick.
+ */
+export function liveContextFocusPaint(selectedRoute: string | null): { opacity: unknown; width: unknown } {
+  if (!selectedRoute) return { opacity: LIVE_CONTEXT_OPACITY, width: LIVE_CONTEXT_PAINT['line-width'] };
+  const match = routeKeyMatchExpression(selectedRoute);
+  return { opacity: buildFocusCase(match, LIVE_CONTEXT_OPACITY, FOCUS_DIM_OPACITY), width: focusedRouteLineWidth(match) };
+}
 export const LIVE_CONTEXT_LAYER_IDS = ['live-context-overview-layer', 'live-context-routes-layer', 'live-context-local-layer'] as const;
 function addLiveContextLayers(map: maplibregl.Map) {
   const paint = LIVE_CONTEXT_PAINT;

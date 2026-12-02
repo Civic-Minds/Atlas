@@ -13,6 +13,7 @@ import {
   SELECTED_ROUTE_WIDTH_PX,
 } from '../routeStyle';
 import { buildFocusedRoutePaint, FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../../utils/routeFocus';
+import { LIVE_CONTEXT_OPACITY, liveContextFocusPaint } from '../mapLayers';
 
 type Prop = 'line-opacity' | 'line-width' | 'line-color';
 
@@ -101,5 +102,25 @@ describe('a selected route stands out (CIV-3824)', () => {
   it('a layer drawn over the route lines shows only the selection, so the fade is not stacked twice', () => {
     expect(evaluate('line-opacity', selectionFadeOverlayOpacity(match), selected)).toBe(1);
     expect(evaluate('line-opacity', selectionFadeOverlayOpacity(match), other)).toBe(0);
+  });
+});
+
+// CIV-3814 (Ryan, 2026-12-02, Live map with TTC 7 picked: "should we bettr "dim" the non-selected routes too", picked 1):
+// Live's context lines step back behind a pick exactly as the main map's routes do, opacity and width, not at their own
+// regular width.
+describe("Live's context lines fade behind a picked route as the main map's do (CIV-3814)", () => {
+  it('draws the other routes at the faded width and opacity, the pick at the selected width', () => {
+    const focus = liveContextFocusPaint('ttc::501');
+    for (const zoom of [8, 11, 14, 17]) {
+      expect(evaluate('line-width', focus.width, other, zoom)).toBe(FADED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-width', focus.width, selected, zoom)).toBe(SELECTED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-opacity', focus.opacity, other, zoom)).toBe(FOCUS_DIM_OPACITY);
+    }
+  });
+
+  it('with nothing picked, every context line is drawn at its own regular width and opacity', () => {
+    const focus = liveContextFocusPaint(null);
+    expect(evaluate('line-width', focus.width, other, 14)).toBeGreaterThan(FADED_ROUTE_WIDTH_PX);
+    expect(evaluate('line-opacity', focus.opacity, other, 14)).toBe(LIVE_CONTEXT_OPACITY);
   });
 });

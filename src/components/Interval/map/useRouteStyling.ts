@@ -6,8 +6,8 @@ import type { TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats'
 import { historyOverlaySlugs, type HistoryMapOverlay } from '../../../context/HistoryMapOverlay';
 import { LIVE_ANALYSIS_ROUTES } from '../../../../shared/livePollingConfig';
 import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
-import { buildFocusCase, buildFocusedRoutePaint, FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
-import { LIVE_CONTEXT_LAYER_IDS, LIVE_CONTEXT_OPACITY } from './mapLayers';
+import { buildFocusCase, buildFocusedRoutePaint, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
+import { LIVE_CONTEXT_LAYER_IDS, liveContextFocusPaint } from './mapLayers';
 import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
 import { buildRouteSortKeyExpression } from '../../../utils/routeSort';
 import type { OnDemandFocusTarget } from './onDemandFocus';
@@ -248,9 +248,10 @@ export function useRouteStyling(
     for (const id of LIVE_CONTEXT_LAYER_IDS) {
       if (!map.getLayer(id)) continue;
       map.setPaintProperty(id, 'line-color', (id === LIVE_CONTEXT_LAYER_IDS[2] ? ['get', 'localHeadwayColor'] : buildEffectiveHeadwayColorExpression(period, colorMode)) as any);
-      map.setPaintProperty(id, 'line-opacity', (selectedRoute
-        ? buildFocusCase(routeKeyMatchExpression(selectedRoute), LIVE_CONTEXT_OPACITY, FOCUS_DIM_OPACITY)
-        : LIVE_CONTEXT_OPACITY) as any);
+      // CIV-3814: the shared fade, opacity and width (liveContextFocusPaint).
+      const focus = liveContextFocusPaint(selectedRoute);
+      map.setPaintProperty(id, 'line-opacity', focus.opacity as any);
+      map.setPaintProperty(id, 'line-width', focus.width as any);
     }
 
     if (hasOverviewRoutes) map.setFilter('overview-routes-layer', routeFilter as any);
