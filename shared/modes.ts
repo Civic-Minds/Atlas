@@ -3,7 +3,7 @@
  *
  * Modes come from the agency's GTFS route_type; known ambiguities are corrected by the per-route
  * `modeOverrides` listed in config/agencies/<slug>.json (collected into shared/data/mode-overrides.json by
- * `npm run build:agency-index`), never guessed. See docs/product/DECISIONS.md.
+ * `npm run build:agency-index`), never guessed. See docs/product/decisions/rules-build.md.
  */
 import modeOverrideData from './data/mode-overrides.json';
 import {
