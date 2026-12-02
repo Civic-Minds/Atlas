@@ -455,6 +455,10 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
   - Explainer layout (title plus three paragraphs, paragraph 2 in the "We…" voice) is now kept in [TEXT.md](../style/TEXT.md) (Card notices); Ryan confirmed the "We…" voice for X16 on 2026-11-20 (CIV-1978) and agreed the layout belongs in the style guide. Paragraph 3 is left out when the reader has nothing to do ([decision log](#decision-log), 2026-11-25, CIV-2222).
   - Why: the same situation should read the same everywhere, and a notice must match its explainer.
   - Source: Ryan, 2026-10-27 (Linear CIV-1045): "I think overall we don't use "Atlas..." to start notices", "one single page where the entire site pulls from", "the erros on the route cards/agency cards/etc need to match up to the "explainer""; times rule on N35; explainer paragraphs ("first the issue in plain english. then in second para what we are doing abt it. then third para what they can do abt it"); tense ("ended is past but ends is upcomming"); explainer length ("The trick is these explainers should contain enough information to explain the thing without containing too much info.").
+- **A card with nothing in the chosen time of day says so, as worded today**
+  - What: the route card reads "This route has no trips from 6–9 AM." and the stop card "No routes stop here from 6–9 AM.", with the period's own times; text in src/content/noticeCopy.ts.
+  - Why: Ryan kept both as worded over shorter or removed versions.
+  - Source: [decision log](#decision-log) (2026-12-02, CIV-3439, CIV-3329)
 
 - **Agency names: the agency's own short name, never a city or a made-up code**
   - What: lists and rows use a bracketed brand code from the official name ("Chicago Transit Authority (CTA)" → CTA), or a short name stored in the agency's config (TTC, Muni); a row name longer than 24 characters uses the stored short name if there is one, otherwise the full name. A city or bracketed place is never the short name ("Capital Metro", not "Austin"). The agency card always shows the full name. Short names are stored only for names riders actually use; no new codes are coined (the 18 proposed ones such as GPTC and SETD were dropped).
@@ -492,6 +496,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 ## Decision log
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
+
+### 2026-12-02 — Route card and stop card "no trips / no routes" lines kept as they are (CIV-3439, CIV-3329)
+Ryan, 2026-12-02 (Questions chat), on two small pre-October audit questions (CIV-3314) asked together as A and B, picked 1 (Keep as is) on both. His words: "A1, B1".
+- CIV-3439 (A): the route card, when the route doesn't run in the chosen time of day, keeps "This route has no trips from 6–9 AM." He was offered: 1. Keep as is (Recommended), 2. "No trips from 6–9 AM.", 3. Remove it.
+- CIV-3329 (B): the stop card, when no route stops there in the chosen time of day, keeps "No routes stop here from 6–9 AM." He was offered: 1. Keep as is (Recommended), 2. "No trips stop here from 6–9 AM.", 3. Remove it.
+- The rule: both lines are approved as worded. Their text lives in src/content/noticeCopy.ts (routeNoTripsText / periodServiceNotice for N8; stopNoRoutesNotice). The time range is the period's own. No code change.
 
 ### 2026-12-01 — The stop card's "Nearby routes" lists at most 5 routes, most frequent first (CIV-3338)
 Ryan, 2026-12-01, on "Should the Nearby routes list stop at a set number?" (1. at most 10, 2. at most 5, 3. no limit): "Feel like 10 is too many", then "5 I think" (picked 2).
