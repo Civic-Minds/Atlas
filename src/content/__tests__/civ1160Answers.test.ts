@@ -13,7 +13,7 @@ import { NETWORK_RUN_TIME_LABEL } from '../../utils/liveAgencyKpi';
 import { MEASURES } from '../../apps/live/components/routeMapModel';
 import { delayText } from '../../apps/live/components/routeStripModel';
 import { patternLabel } from '../../apps/live/components/sections/runTimeRows';
-import { schedText } from '../../apps/live/components/LiveRoutePerformance';
+import { frequencyText } from '../../../shared/frequencyDisplay';
 
 const plain = (s: string) => s.replace(/[  ⁠]/g, ' ').replace(/⁠/g, '');
 
@@ -25,7 +25,8 @@ describe('CIV-1160 wording answers', () => {
   });
 
   it('5: Live uses the map’s shared minutes format', () => {
-    expect(schedText({ scheduledMedianGapSec: 540, scheduledP10Sec: 480, scheduledP90Sec: 600 })).toBe('every 8–10 min');
+    // The map's shared format (CIV-3753: Live's own schedText, which no screen used, is gone; frequencyText is the one source).
+    expect(frequencyText(8, 15)).toBe('every 8–15 min');
     expect(minutesText(7.5)).toBe('7.5 min');
     expect(minutesText(3)).toBe('3 min');
     expect(minutesText(-0.4)).toBe('−0.4 min');
