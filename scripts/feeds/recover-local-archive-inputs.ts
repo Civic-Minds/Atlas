@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import type { AgencyIdPick } from '../../pipeline/filterGtfs.js';
-import { processGtfsBuffer, type GtfsPreprocess } from '../../pipeline/process-core.js';
+import { processGtfsBuffer, type GtfsPreprocessSetting } from '../../pipeline/process-core.js';
 import { buildFeedCandidates } from '../../pipeline/feedSourceCandidates.js';
 import { resolveFeedUrl } from '../../pipeline/feedUrl.js';
 
@@ -22,7 +22,7 @@ interface Agency {
   slug: string;
   agencyId?: AgencyIdPick;
   agencyName?: string;
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   routeTypes?: number[];
   excludeRouteShortNames?: string[];
   excludeTripHeadsigns?: string[];

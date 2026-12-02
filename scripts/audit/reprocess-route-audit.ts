@@ -47,7 +47,7 @@ function processOptions(slug: string): ProcessOptions {
     force: true,
     edgeTransitionAudit: true,
     agencyId: agencyIdPickFrom(source.agencyId),
-    preprocess: typeof source.preprocess === 'string' ? source.preprocess as ProcessOptions['preprocess'] : undefined,
+    preprocess: typeof source.preprocess === 'string' || Array.isArray(source.preprocess) ? source.preprocess as ProcessOptions['preprocess'] : undefined,
     excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
     excludeTripHeadsigns: Array.isArray(source.excludeTripHeadsigns) ? source.excludeTripHeadsigns as string[] : undefined,
     mergeEquivalentShapeVariants: source.mergeEquivalentShapeVariants === true,

@@ -21,7 +21,7 @@ import { directionSplitsOf, mergeDirectionSplitRoutes, type DirectionSplit } fro
 import { bookingRequiredRouteIds } from './bookedRoutes.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { MIN_SCHEDULE_DEPARTURES, TIER_MAXES } from '../shared/rules/frequency.js';
-import { normalizeGtfs, type GtfsPreprocess, type GtfsTransformOptions } from './preprocess/run.js';
+import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
 import { clearLoneOriginRows, labelConvergingOrigins, originLabelOf } from './convergingOrigins.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
@@ -74,7 +74,7 @@ import { runNow } from '../shared/runClock.js';
 import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
 import { totalDepartures } from '../shared/combinedService.js';
 
-export type { GtfsPreprocess };
+export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
 export type HeadwayByHour = Partial<Record<number, number | null>>;
 export type { GeoJsonFeature, StopEntry };

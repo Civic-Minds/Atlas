@@ -24,7 +24,7 @@ import type { StopCoordinateFix } from './transforms/stop-coordinate-fixes.js';
 import type { HeadsignRename } from './transforms/headsign-renames.js';
 import type { TripSplit } from './transforms/trip-splits.js';
 import type { RouteRename } from './transforms/route-renames.js';
-import { processGtfsBuffer, type GtfsPreprocess, type ProcessOptions, type ProcessResult } from './process-core.js';
+import { processGtfsBuffer, type GtfsPreprocessSetting, type ProcessOptions, type ProcessResult } from './process-core.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { extractAgencySections } from '../shared/agencySections.js';
 import { applyOnDemandRoutes } from './onDemandRoutes.js';
@@ -34,7 +34,7 @@ export interface AgencyFeedConfig {
   agencyId?: AgencyIdPick;
   agencyName?: string;
   routeTypes?: number[];
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   excludeRouteShortNames?: string[];
   /** #1119: routes (short names) that run on demand; nothing measured from their placeholder timetable is published. */
   onDemandRoutes?: string[];
