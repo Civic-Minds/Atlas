@@ -1643,12 +1643,21 @@ describe('CIV-1579 shadow: the trunk value (the main stretch alone, every direct
       expect(rows[0].properties.trunkStopMask).toBe('1*18,*6');
       expect(decodeStopRuns(rows[0].properties.trunkStopMask as string)).toEqual([...Array(18).fill(1), ...Array(6).fill(null)]);
       expect(rows[2].properties.trunkStopMask).toBe('1*18');
+      // CIV-3748: a route-day with its figure carries no reason.
+      for (const r of rows) expect(r.properties.routeNoFigureReason).toBeUndefined();
     });
     it('one direction without stretch data: no row of the route-day carries them, as for routeFilterHeadwayByPeriod', () => {
       const byKey = new Map([['901::0::Weekday', drt901('901::0')]]);
       const rows = [feature('0', [...trunk, ...branchA]), feature('1', trunk)];
       stamp(rows, byKey);
       for (const r of rows) for (const k of [...NEW, 'routeFilterHeadwayByPeriod']) expect(r.properties[k]).toBeUndefined();
+      // CIV-3748: every row says why: one direction has no stretch.
+      for (const r of rows) expect(r.properties.routeNoFigureReason).toBe('directionWithoutStretch');
+    });
+    it('no direction with stretch data: every row says no stretch (CIV-3748)', () => {
+      const rows = [feature('0', trunk), feature('1', trunk)];
+      stamp(rows, new Map());
+      for (const r of rows) expect(r.properties.routeNoFigureReason).toBe('noStretch');
     });
     it('a short trunk (under 5 stops) stamps tv = rv, so the route keeps its D1 reading; a period with no service has neither', () => {
       // Every 10 from 6:00 to 14:00 on a 4-stop line: no trunk value, rv 10 by day; no service from the PM peak on.

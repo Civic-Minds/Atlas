@@ -4357,6 +4357,8 @@ export async function processGtfsBuffer(
     for (const feature of features) {
       const slot = featureStopHeadwaySlots.get(feature);
       if (!slot || !partialRouteDays.has(`${slot.shortName}::${slot.day}`)) continue;
+      // CIV-3748 (shadow, no reader): this route-day has no stretch figure because it runs on some weekdays only.
+      feature.properties.routeNoFigureReason = 'partialWeekday';
       delete feature.properties.routeFilterHeadwayByPeriod;
       delete feature.properties.routeRunsByPeriod;
       delete feature.properties.directionFilterHeadwayByPeriod;
