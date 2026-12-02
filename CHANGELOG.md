@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A selected route stands out on the map again**: the other routes kept their full width behind it, so in dark mode it was hard to tell a route was picked
 - **A route line drawn across an on-demand zone opens the route when clicked**: near Grimsby the Niagara zone took the click on the GO line and opened the zone instead
 - **"This route" in Report a problem works on agency and on-demand cards**: clicking it closed the card, and the form with it
 - **Route cards no longer name a destination "Route" or "Line", for Orangeville Orange and Blue, Lindsay and Imperial Valley**: a trip headsign that was only the route's name, such as "Orange Route", read "to Route" once the route name was taken off
