@@ -470,6 +470,21 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       const seen = new Set(kept.map(r => r.label));
       finalRows = [...kept, ...unnamedRows.filter(r => { if (seen.has(r.label)) return false; seen.add(r.label); return true; })];
     }
+    // #2087: a direction whose rows all drop out of the period while its trunk still has a reading (OC Transpo 62 weekday AM westbound: its one
+    // drawn branch has no trips, the trunk runs every 29) read "No trips from 6–9 AM". It keeps the trunk line instead, as any direction with pieces does.
+    let trunkOnly = false;
+    if (finalRows.length === 0 && !shared && !pieces && branchReadings && stretchMode && !nightView) {
+      const t = directionPieceTreatments(group.directionFeatures, period)?.trunk;
+      if (t) {
+        shared = {
+          label: SHARED_STRETCH_LABEL,
+          headway: t.v,
+          ...(t.t === 'tail' ? { edgeText: tailText(t), edgeEvery: t.every } : {}),
+          hover: sharedRow?.hover ?? { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: t.v, isCore: true },
+        };
+        trunkOnly = true;
+      }
+    }
 
     const realHeadsignKeys = new Set(
       group.realTier.map(d => (d.headsign ?? '').trim().toLowerCase()).filter(Boolean),
@@ -499,7 +514,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       onlySharedPasses,
       rows: finalRows,
       spanRows,
-      hasVisibleRows: groupHasCoreSummary || pieces != null || group.realTier.length > 0 || exclusiveSpans.length > 0,
+      hasVisibleRows: groupHasCoreSummary || pieces != null || trunkOnly || group.realTier.length > 0 || exclusiveSpans.length > 0,
     };
   });
 
