@@ -1,4 +1,4 @@
-name: Weekly feed-accuracy list
+name: Feeds: weekly accuracy list
 
 # CIV-3312 (Ryan, 2026-11-29, picked 1 on CIV-3311): one weekly list of agencies whose feeds need a look, in one GitHub
 # issue. It runs the audits that ran only by hand (audit-agency-identity, audit-expired-sources, audit-current-gtfs),
@@ -83,8 +83,10 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           body="$RUNNER_TEMP/feed-accuracy.md"
-          npx tsx scripts/audit/weekly-feed-accuracy.ts --dir "$RUNNER_TEMP/accuracy" > "$body"
-          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+          # The full list goes on the run page; the issue gets it cut to GitHub's 65,536-character body limit, with a link
+          # here (run 46567846353 failed with "Body is too long", CIV-3821).
+          npx tsx scripts/audit/weekly-feed-accuracy.ts --dir "$RUNNER_TEMP/accuracy" >> "$GITHUB_STEP_SUMMARY"
+          npx tsx scripts/audit/weekly-feed-accuracy.ts --dir "$RUNNER_TEMP/accuracy" --issue-body > "$body"
           if [ "$DRY_RUN" = "true" ]; then cat "$body"; exit 0; fi
           title="Weekly feed-accuracy list"
           num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \

@@ -148,3 +148,14 @@ export function weeklyAccuracyMarkdown(input: WeeklyAccuracyInput): string {
     : 'Not run this week.');
   return out.join('\n') + '\n';
 }
+
+/** GitHub refuses an issue body over 65,536 characters (run 46567846353: "Body is too long"). */
+export const GITHUB_ISSUE_BODY_MAX = 65_536;
+
+/** The list cut at a line to fit one issue body, with a note pointing to the full list on the run page. */
+export function fitIssueBody(markdown: string, runUrl?: string, max = GITHUB_ISSUE_BODY_MAX): string {
+  if (markdown.length <= max) return markdown;
+  const note = `\n…\n\nThe list is longer than one GitHub issue holds; the full list is on ${runUrl ? `[this week's run page](${runUrl})` : "this week's run page"}.\n`;
+  const cut = markdown.lastIndexOf('\n', max - note.length);
+  return markdown.slice(0, Math.max(cut, 0)) + note;
+}

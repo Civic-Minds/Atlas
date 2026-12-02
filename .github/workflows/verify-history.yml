@@ -1,4 +1,4 @@
-name: Verify history archive
+name: History: verify the archive
 
 on:
   workflow_dispatch:

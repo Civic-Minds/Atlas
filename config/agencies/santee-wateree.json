@@ -38,20 +38,19 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 20,
-      "feedExpiry": "20281129",
+      "feedExpiry": "20281202",
       "routeCount": 14,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "noFeedEnd": true,
   "lastRawArchiveKey": "unknown-ca37091158649178",
   "lastFeedContentKey": "3bb7f581a7c6ff57",
-  "lastFeedExpiry": "20281129",
+  "lastFeedExpiry": "20281202",
   "lastPeekedExpiry": "20991231",
   "lastFeedStart": "20241201",
   "lastFeedVersion": "Rt. 71 Cherryvale Connector",

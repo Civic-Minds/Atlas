@@ -33,12 +33,12 @@
     "status": "review",
     "score": 62,
     "reasons": [
-      "3 minor schedule issues found while reading the feed.",
+      "4 minor schedule issues found while reading the feed.",
       "1 route shape needed adjustment before display."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 3,
+      "validationWarnings": 4,
       "shapeAnomalies": 1,
       "routeHeadwayMismatches": 0,
       "featureCount": 33,
@@ -49,8 +49,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-02"
   },
   "lastRawArchiveKey": "20270301-2e9608f988332870",
   "lastFeedContentKey": "a8e510633ffed70f",
