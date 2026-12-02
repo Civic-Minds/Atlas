@@ -16,6 +16,7 @@ import { MINUTES_PER_DAY, PERIOD_MINUTES, TIME_PERIODS } from '../shared/config.
 import { PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN } from '../shared/rules/periods.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
 import { isRailLikeRoute } from '../shared/modes.js';
+import { totalDepartures } from '../shared/combinedService.js';
 import { computeRawDepartures } from './transit-phase1';
 import { forCrossMidnightWindow } from './headway-utils';
 import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MAX_NEAR_MISSES, VIOLATION_PERCENT } from '../shared/rules/frequency.js';
@@ -866,7 +867,7 @@ export function applyAnalysisCriteria(
         const rollupStatsBase = rep.times;
         const stats = computeHeadwayStats(rollupStatsBase);
         const rollupTimes = noTimetable ? [] : rollupStatsBase;
-        const avgTrips = Math.round(entries.reduce((sum, e) => sum + e.result.tripCount, 0) / entries.length);
+        const avgTrips = Math.round(totalDepartures(entries.map(e => e.result.tripCount)) / entries.length);
         const allStarts = entries.map(e => e.result.serviceSpan?.start ?? 0);
         const allEnds = entries.map(e => e.result.serviceSpan?.end ?? 0);
         const allServiceIds = [...new Set(entries.flatMap(e => e.result.serviceIds || []))];

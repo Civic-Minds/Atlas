@@ -20,6 +20,7 @@ import { DAY_TYPES, WEEKDAYS, type DayName, type DayType } from '../shared/dayTy
 import type { GtfsData } from '../types/gtfs.js';
 import { gtfsTimeToMinutes } from '../shared/connections.js';
 import { ALL_DAYS, DAYS_SUNDAY_FIRST } from '../shared/rules/days.js';
+import { totalDepartures } from '../shared/combinedService.js';
 import { normalizeRouteFilterFeatures } from '../shared/routeHeadwayFilter.js';
 import { routeGroupKey } from '../shared/routeGroupKey.js';
 import type { RouteProperties } from '../shared/routeProperties.js';
@@ -398,7 +399,7 @@ export async function readFeedSide(buf: Buffer, date: string, options: ProcessOp
   for (const side of Object.values(routes)) {
     for (const dayType of DAY_TYPES) {
       const day = side.days[dayType];
-      if (day) day.trips = side.routeIds.reduce((n, id) => n + (tripsOn.get(dayType)!.get(id) ?? 0), 0);
+      if (day) day.trips = totalDepartures(side.routeIds.map(id => tripsOn.get(dayType)!.get(id)));
     }
   }
   return { date: ymd, dayName, countedDay, routes, listedTrips, readListedTrips, notRead };

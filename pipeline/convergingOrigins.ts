@@ -24,6 +24,7 @@ import { ALL_DAYS, WEEKDAYS } from '../shared/dayTypes.js';
 import { getActiveServiceIds } from './transit-calendar.js';
 import { readWeekOf } from './readWeek.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
+import { totalDepartures } from '../shared/combinedService.js';
 import { PIECE_PARAMS } from './pieceParams.js';
 
 /**
@@ -188,7 +189,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
   const runsOn = (tripId: string, active: Set<string> | null): boolean => active == null || active.has(tripById.get(tripId)!.service_id);
   let labelled = 0;
   for (const slot of slots.values()) {
-    const slotTrips = [...slot.values()].reduce((n, p) => n + p.trips.length, 0);
+    const slotTrips = totalDepartures([...slot.values()].map(p => p.trips.length));
     const longest = Math.max(...[...slot.values()].map(p => p.stops.size));
     const patterns = [...slot.values()].filter(p => p.trips.length >= MIN_TRIPS && p.trips.length >= slotTrips * MIN_TRIP_SHARE && p.stops.size >= longest * MIN_STOP_SHARE);
     if (patterns.length < 2) continue;
