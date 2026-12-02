@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **Light/dark is in the Settings menu on every page, never a button of its own**
+  - What: light/dark is a row in the main map's Settings menu (FilterPanel). Every page with a map shows that same menu with App's general settings (light/dark, map key, data saver): the main map, Studio (CIV-2006) and Live (CIV-3813). No page draws a light/dark button of its own.
+  - Why: Live had its own sun/moon button while the main map kept it in Settings; Ryan picked one place for it everywhere.
+  - Source: [decision log](2026-12.md#2026-12-02--lightdark-stays-in-settings-everywhere-live-uses-the-main-maps-settings-menu-civ-3813-2113) (2026-12-02, CIV-3813)
 - **Atlas Studio's hour-by-hour figures are measured at the same stop as the map; one shared source picks that stop**
   - What: a direction's hour-by-hour frequency in Atlas Studio and the MCP reads its main stretch's reference stop (the middle of the route, or the agency's chosen stop), the stop the map grades and the route card's hour chart counts at, not the times trips reach the branch's last stop. A row that doesn't serve that stop, or data without it, keeps its own reading. The stretch, and so the stop, comes only from shared/measuringStop.ts, read by the map's card code, the hour chart, notices and the MCP; a guard test fails if any of them picks its own.
   - Why: Studio timed express buses by their arrivals at drop-off-only terminals (QM20 read every 15 at 10–11 AM when one bus can be boarded), while the map measured mid-route. Ryan: "Should they not measure the same things".

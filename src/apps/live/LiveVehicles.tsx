@@ -6,7 +6,9 @@ import { sameLiveRowGap } from '../../utils/liveRowValue';
 import { useSidebarFrame } from '../../context/SidebarFrame';
 import { createPortal } from 'react-dom';
 import { CardBackLink } from '../../components/CardBack';
-import { Info, Moon, Sun, ChevronRight } from 'lucide-react';
+import { Info, ChevronRight } from 'lucide-react';
+import { FilterPanel } from '../../components/Interval/FilterPanel';
+import type { StudioGeneralSettings } from '../studio/StudioSettings';
 import { useLiveFeedsDown, useLiveVehiclesMapOverlay } from '../../context/LiveVehiclesMapOverlay';
 import { LiveStatusPanel } from './components/LiveStatusPill';
 import type { LiveVehicle } from '../../context/LiveVehiclesMapOverlay';
@@ -58,14 +60,17 @@ import { useLiveRouteRequest, useLiveViewUrl } from '../../hooks/useLiveView';
 import PanelEmpty from '../../components/ui/PanelEmpty';
 import AgencyName from '../../components/ui/AgencyName';
 import AgencyGroupHeader from '../../components/ui/AgencyGroupHeader';
-import { loadingText, liveReportFlagTitle, LIVE_COVERED_ROUTES_HEADING, LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, liveRouteEmptyNotice, ABOUT_ATLAS, TOGGLE_DARK_MODE_LABEL, LIVE_TAB_LABEL, liveListTitle } from '../../content/noticeCopy';
+import { loadingText, liveReportFlagTitle, LIVE_COVERED_ROUTES_HEADING, LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, liveRouteEmptyNotice, ABOUT_ATLAS, LIVE_TAB_LABEL, liveListTitle } from '../../content/noticeCopy';
 import { speedText } from '../../../shared/unitText';
 import { directionBranchFallback } from '../../../shared/headsignDisplay';
 
 interface Props {
   agencies: Agency[];
-  lightMode: boolean;
-  setLightMode: (v: boolean) => void;
+  /**
+   * CIV-3813 (Ryan, 2026-12-02, picked 1: "keep it in Settings everywhere, and Live matches"): App's general settings
+   * (light/dark, map key, data saver), shown in the main map's own Settings menu (FilterPanel), as Studio does (CIV-2006).
+   */
+  settings: StudioGeneralSettings;
   active: boolean;
   onInfoOpen?: OpenInfoFn;
   query: string;
@@ -109,7 +114,7 @@ const MIN_LIVE_ZOOM = 9;
 
 const NO_VEHICLES: LiveVehicle[] = [];
 
-export default function LiveVehicles({ agencies, lightMode, setLightMode, active, onInfoOpen, query, layers = {}, selectionActive = false, routeRequest = null, onAgencyClick, dismissKey }: Props) {
+export default function LiveVehicles({ agencies, settings, active, onInfoOpen, query, layers = {}, selectionActive = false, routeRequest = null, onAgencyClick, dismissKey }: Props) {
   const { colorVisionFriendly } = useColorVision();
   const colorMode = colorVisionFriendly ? 'friendly' : 'default';
   const { setOverlay } = useLiveVehiclesMapOverlay();
@@ -1138,9 +1143,8 @@ export default function LiveVehicles({ agencies, lightMode, setLightMode, active
 
       {/* Toolbar */}
       <div data-map-overlay="live-toolbar" className={`absolute top-6 right-6 ${Z_HEADER} flex items-center gap-1.5 pointer-events-auto`}>
-        <button onClick={() => setLightMode(!lightMode)} className={ICON_BTN} aria-label={TOGGLE_DARK_MODE_LABEL}>
-          {lightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-        </button>
+        {/* CIV-3813: light/dark sits in the main map's Settings menu, the same component, never a button of Live's own. */}
+        <FilterPanel {...settings} />
         {onInfoOpen && (
           <button onClick={() => onInfoOpen('about')} className={ICON_BTN} aria-label={ABOUT_ATLAS}>
             <Info className="w-4 h-4" />
