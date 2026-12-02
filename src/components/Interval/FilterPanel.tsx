@@ -125,6 +125,17 @@ const SETTINGS = [
   { id: 'span', ...HIDE_ONE_OFF_SETTING },
 ] as const;
 
+/**
+ * The phone Filters button's badge: how many filters the rider changed from their defaults. Day and Time are not
+ * counted: they default to today and the current period, so they are never "unset" (#2099: with no "All day" option
+ * since CIV-239, counting the period showed "1" with every filter at its default).
+ */
+export function filterBadgeCount(maxHeadway: number | undefined, selectedModes: ReadonlySet<unknown> | undefined, comparing: boolean): number {
+  return (maxHeadway !== undefined && maxHeadway !== DEFAULT_MAX_HEADWAY ? 1 : 0)
+    + (selectedModes && selectedModes.size > 0 ? 1 : 0)
+    + (comparing ? 1 : 0);
+}
+
 export const FilterPanel: React.FC<FilterPanelProps> = ({
   compare,
   extraSection,
@@ -317,11 +328,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   );
 
   const hasActiveCoreFilter = maxHeadway !== undefined && (maxHeadway !== Infinity || period !== 'all' || (selectedModes && selectedModes.size > 0));
-  // Day is not counted: it defaults to today, so it is never "unset".
-  const activeFilterCount = (maxHeadway !== undefined && maxHeadway !== DEFAULT_MAX_HEADWAY ? 1 : 0)
-    + (period !== undefined && period !== 'all' ? 1 : 0)
-    + (selectedModes && selectedModes.size > 0 ? 1 : 0)
-    + (compare?.side ? 1 : 0);
+  const activeFilterCount = filterBadgeCount(maxHeadway, selectedModes, !!compare?.side);
   const extraSections: readonly SettingsSection[] = !extraSection ? [] : Array.isArray(extraSection) ? extraSection : [extraSection as SettingsSection];
   const hasActiveFilters = hideSpan || hideLimitedService || livePollingOnly || hasActiveCoreFilter || hideLowQuality || extraSections.some(s => s.active);
   // Studio (CIV-2006) passes no routes-shown setters: its map has no Routes shown filters.
