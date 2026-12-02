@@ -244,6 +244,17 @@ function runsSteadily(trips: readonly DirectionTrip[], stop: string, periods: re
   return periods.some(period => steady[period] === true);
 }
 
+/**
+ * The stretch selector's pattern rule on trips' first departures: at least MIN_SCHEDULE_DEPARTURES, not all within
+ * BURST_MAX_SPAN_MINUTES, and a block inside one peak needs MIN_PEAK_BLOCK_DEPARTURES (CIV-3748: shared with rowSteadyByPeriod).
+ */
+export function tripsFormSchedule(starts: readonly number[]): boolean {
+  if (starts.length < MIN_SCHEDULE_DEPARTURES) return false;
+  if (Math.max(...starts) - Math.min(...starts) <= BURST_MAX_SPAN_MINUTES) return false;
+  const onePeak = PERIOD_WINDOWS.some(w => (w.key === 'amPeak' || w.key === 'pmPeak') && starts.every(t => t >= w.start && t < w.end));
+  return !onePeak || starts.length >= MIN_PEAK_BLOCK_DEPARTURES;
+}
+
 /** The daytime periods (06:00-23:00) that shape a route's stretches; late and overnight only shape a night route's. */
 const DAYTIME_PERIODS: readonly PeriodKey[] = DAYTIME_PERIOD_KEYS;
 const ALL_PERIODS: readonly PeriodKey[] = ['amPeak', 'midday', 'pmPeak', 'evening', 'late', 'overnight'];
@@ -298,14 +309,7 @@ export function directionStretches(
   // burst and never a branch; a pattern running only in one rush-hour period needs
   // MIN_PEAK_BLOCK_DEPARTURES there (TransLink 044's Dundarave Express: 15:06, 16:03, 17:07). Three
   // trips spread over the day are a schedule (GO 88C, Saturday 10:00-14:30).
-  const peakWindows = PERIOD_WINDOWS.filter(w => w.key === 'amPeak' || w.key === 'pmPeak');
-  const isEligible = (p: { trips: readonly DirectionTrip[] }) => {
-    if (p.trips.length < MIN_SCHEDULE_DEPARTURES) return false;
-    const starts = p.trips.map(t => t.visits[0].minutes);
-    if (Math.max(...starts) - Math.min(...starts) <= BURST_MAX_SPAN_MINUTES) return false;
-    const onePeak = peakWindows.some(w => starts.every(t => t >= w.start && t < w.end));
-    return !onePeak || p.trips.length >= MIN_PEAK_BLOCK_DEPARTURES;
-  };
+  const isEligible = (p: { trips: readonly DirectionTrip[] }) => tripsFormSchedule(p.trips.map(t => t.visits[0].minutes));
   let eligible = all.filter(isEligible);
   // Two stops are one terminal when they are the same stop or within SAME_TERMINAL_METERS.
   const sameTerminal = (a: string, b: string) => {
@@ -1017,6 +1021,25 @@ export function stretchRowPeriods(
     }
     if (any && all) out.push(key);
   }
+  return out;
+}
+
+/**
+ * CIV-3748 (shadow, no reader): whether a row's own trips run steadily in each period, by the stretch selector's own
+ * tests: the pattern rule (tripsFormSchedule) on the trips' first departures, then steady and on both sides of the
+ * period's midpoint (periodSustainedMid, start-up trips kept). Null for an unknown row, one with no trips, or one with a
+ * frequencies trip (its departures are not its trips).
+ */
+export function rowSteadyByPeriod(
+  row: { ids: readonly string[]; span: (id: string) => [number, number] | undefined; frequencyTrip: (id: string) => boolean } | null,
+): Partial<Record<PeriodKey, boolean>> | null {
+  if (!row || row.ids.length === 0 || row.ids.some(id => row.frequencyTrip(id))) return null;
+  const starts = row.ids.map(id => row.span(id)?.[0]).filter((t): t is number => t != null).sort((a, b) => a - b);
+  if (starts.length === 0) return null;
+  const eligible = tripsFormSchedule(starts);
+  const steady = keepingStartUpTrips(() => periodSustainedMid(starts));
+  const out: Partial<Record<PeriodKey, boolean>> = {};
+  for (const key of PERIOD_KEYS) if (steady[key] != null) out[key] = eligible && steady[key] === true;
   return out;
 }
 
@@ -2053,6 +2076,8 @@ export const STRETCH_SHADOW_KEYS = [
   'stretchResearchFrequentService',
   'stretchMeta',
   'stretchRowPeriods',
+  'rowSteadyByPeriod',
+  'routeNoFigureReason',
   'stretchMainConsistent',
   'stretchRole',
   'stretchIndex',
@@ -2267,6 +2292,10 @@ export function stampStretchShadow(
     const rowPeriods = ownSlot ? stretchRowPeriods(ownSlot, rowTripsOf(feature)) : [];
     if (rowPeriods.length > 0) p.stretchRowPeriods = rowPeriods;
     else delete p.stretchRowPeriods;
+    // CIV-3748 (shadow, no reader): the row's own trips judged by the selector's own tests, per period.
+    const rowSteady = rowSteadyByPeriod(rowTripsOf(feature));
+    if (rowSteady && Object.keys(rowSteady).length > 0) p.rowSteadyByPeriod = rowSteady;
+    else delete p.rowSteadyByPeriod;
     // CIV-1588 (#728 follow-up): a variant (short turn) whose own trips all run the main stretch in a period reads the
     // main stretch's steadiness there, not its own far-terminal flag. No new threshold: the main stretch's own verdict.
     const mainPeriods = p.stretchRole === 'variant' && stretches.main ? stretchRowPeriods(stretches.main, rowTripsOf(feature)) : [];
@@ -2306,15 +2335,21 @@ export function stampStretchShadow(
   }
   // The filter fields sit on every feature of a route-day or on none (no mixing with today's pools).
   const complete = new Map<string, boolean>();
+  const anyStretch = new Set<string>();
   for (const feature of features) {
     const slot = slotOf(feature);
     if (!slot) continue;
     const routeKey = `${slot.group}::${slot.day}`;
     complete.set(routeKey, (complete.get(routeKey) ?? true) && feature.properties.routeFilterHeadwayByPeriod !== undefined);
+    if (feature.properties.routeFilterHeadwayByPeriod !== undefined) anyStretch.add(routeKey);
   }
   for (const feature of features) {
     const slot = slotOf(feature);
-    if (slot && complete.get(`${slot.group}::${slot.day}`)) continue;
+    const routeKey = slot ? `${slot.group}::${slot.day}` : null;
+    // CIV-3748 (shadow, no reader): why a route-day has no stretch figure.
+    if (routeKey && !complete.get(routeKey)) feature.properties.routeNoFigureReason = anyStretch.has(routeKey) ? 'directionWithoutStretch' : 'noStretch';
+    else delete feature.properties.routeNoFigureReason;
+    if (routeKey && complete.get(routeKey)) continue;
     delete feature.properties.routeFilterHeadwayByPeriod;
     delete feature.properties.routeRunsByPeriod;
     delete feature.properties.directionFilterHeadwayByPeriod;

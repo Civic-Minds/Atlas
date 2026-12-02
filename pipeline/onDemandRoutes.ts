@@ -41,6 +41,9 @@ export function applyOnDemandRoutes(
     for (const entry of meta ? [meta.main, ...(meta.tails ?? [])] : []) {
       if (entry) { delete entry.period; delete entry.noRegular; delete entry.notCounted; delete entry.trips; }
     }
+    // CIV-3748 (shadow): the row's own steadiness reads the same placeholder timetable; the route-day says why it has no figure.
+    delete p.rowSteadyByPeriod;
+    p.routeNoFigureReason = 'onDemand';
     p.headway = null;
     p.tier = 'span';
     p.serviceClass = 'irregular';
