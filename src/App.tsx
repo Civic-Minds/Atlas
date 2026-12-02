@@ -385,6 +385,9 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     function handleMousedown(e: MouseEvent) {
       if (!searchFocused) return;
       if (searchBarRef.current?.contains(e.target as Node)) return;
+      // A control that keeps the search box's focus on press (#2098: "Show more results") prevents the mousedown's
+      // default; this listener runs after React's, so it must not blur the box anyway.
+      if (e.defaultPrevented) return;
       searchInputRef.current?.blur();
     }
     document.addEventListener('mousedown', handleMousedown);
