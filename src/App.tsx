@@ -407,9 +407,10 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // History with an agency open: the top search bar searches that agency's routes (#1015).
   // The History agency open, by its short name: the top search bar then searches its routes (#1015, CIV-402).
   const [historyOpenAgencyName, setHistoryOpenAgencyName] = useState<string | null>(null);
-  // Bumped when the user dismisses the map's selection (empty-map click, Escape): History closes its panel too (#1031).
-  const [historyDismissKey, setHistoryDismissKey] = useState(0);
-  const handleMapDismiss = useCallback(() => setHistoryDismissKey(k => k + 1), []);
+  // Bumped when the user dismisses the map's selection (empty-map click, Escape): History closes its panel too (#1031),
+  // and Live its route or vehicle card (CIV-3816).
+  const [mapDismissKey, setMapDismissKey] = useState(0);
+  const handleMapDismiss = useCallback(() => setMapDismissKey(k => k + 1), []);
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
   // History's own Frequency and Time (CIV-389, CIV-392), separate from the map's: All, and the current period
   // (CIV-1097). Read from the link's h/p (the map's params) when the app opens on History.
@@ -925,7 +926,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
               onViewportAgencySlugsChange={setViewportAgencySlugs}
               onCentreAgencySlugsChange={setCentreAgencySlugs}
               onUserMoveMap={handleUserMoveMap}
-              onMapDismiss={inHistory ? handleMapDismiss : undefined}
+              onMapDismiss={inHistory || inLive ? handleMapDismiss : undefined}
               historyView={inHistory ? historyViewControl : undefined}
               externalPanelOpen={inHistory && historyPanelOpen}
               onSelectedMapAgencyChange={setSelectedMapAgencySlug}
@@ -954,7 +955,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
             {historyOn && (historyOpened || inHistory) && (
               // The shared loading panel, where History's panels open (#1028 item 20, CIV-1925).
               <React.Suspense fallback={inHistory ? <ViewLoadingPanel what="history" /> : null}>
-                <History active={inHistory} view={historyViewShown} agencyCatalog={agencies} initialAgencySlug={historyAgencyForView} inViewAgencySlugs={viewportAgencySlugs} onOpenAgencyChange={setHistoryOpenAgencyName} onOpenAgencyWeekendChange={setHistoryOpenAgencyWeekend} dismissKey={historyDismissKey} onPanelOpenChange={setHistoryPanelOpen} onInfoOpen={openInfo} query={deferredQuery} searchFocused={searchFocused} setQuery={setQuery} pendingRouteClick={pendingHistoryRoute} onPendingRouteHandled={() => setPendingHistoryRoute(null)} />
+                <History active={inHistory} view={historyViewShown} agencyCatalog={agencies} initialAgencySlug={historyAgencyForView} inViewAgencySlugs={viewportAgencySlugs} onOpenAgencyChange={setHistoryOpenAgencyName} onOpenAgencyWeekendChange={setHistoryOpenAgencyWeekend} dismissKey={mapDismissKey} onPanelOpenChange={setHistoryPanelOpen} onInfoOpen={openInfo} query={deferredQuery} searchFocused={searchFocused} setQuery={setQuery} pendingRouteClick={pendingHistoryRoute} onPendingRouteHandled={() => setPendingHistoryRoute(null)} />
               </React.Suspense>
             )}
             {studioOn && (inStudio || studioLeaving) && (
@@ -991,6 +992,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
                     layers={layers}
                     selectionActive={intervalSelectionActive}
                     routeRequest={liveRouteRequest}
+                    dismissKey={mapDismissKey}
                     onAgencyClick={handleLiveAgencyClick}
                   />
                 </React.Suspense>

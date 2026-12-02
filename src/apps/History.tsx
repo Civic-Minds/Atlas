@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, useLayoutEffect, useId } from 'react';
+import { useMapDismiss } from '../hooks/useMapDismiss';
 import { groupAgencies } from '../../shared/agencyGroups';
 import { groupHistoryAgencies } from '../utils/historyGroups';
 import { MAP_SCRUBBER_SLOT, MAP_SCRUBBER_WIDTH } from '../mapOverlayLayout';
@@ -1026,15 +1027,11 @@ export default function History({ active, view = HISTORY_VIEW_ALL, initialAgency
   // Dismissed from the map (empty-map click, Escape), the panel closes and stays closed until the
   // user searches, picks something or reopens History, as the regular map's card does (#1031).
   const [dismissed, setDismissed] = useState(false);
-  const lastDismissKeyRef = useRef(dismissKey);
-  useEffect(() => {
-    if (lastDismissKeyRef.current === dismissKey) return;
-    lastDismissKeyRef.current = dismissKey;
-    if (!active) return;
+  useMapDismiss(dismissKey, active, () => {
     setSelectedRouteShortName(null);
     setSelectedSlug(null);
     setDismissed(true);
-  }, [dismissKey, active]);
+  });
   useEffect(() => { if (selectedSlug) setDismissed(false); }, [selectedSlug]);
   useEffect(() => { if (searchFocused) setDismissed(false); }, [searchFocused]);
   // New typing reopens it; the route search being cleared as the panel closes does not.

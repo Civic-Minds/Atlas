@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A Live route or vehicle card closes when you click the map outside it, or press Escape**: it stayed open, unlike the regular map's cards (#2115)
 - **Live route cards show the live gap range on every TTC route Live shows, "live 11–22 min" for TTC 7 Bathurst**: routes added to Live without their own polling showed only "schedule 10 min", because the card never asked for their recorded half hour (#2116)
 - **A route line drawn across an on-demand zone opens the route when clicked**: near Grimsby the Niagara zone took the click on the GO line and opened the zone instead
 - **"This route" in Report a problem works on agency and on-demand cards**: clicking it closed the card, and the form with it
