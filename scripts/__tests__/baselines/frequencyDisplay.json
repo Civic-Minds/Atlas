@@ -1,10 +1,9 @@
 {
   "about": "CIV-3746: per file, calls to headwayEveryRange, headwayAboutRange or headwayRangeShown, and hand-written `every ${…}` templates, outside shared/frequencyDisplay.ts and shared/headwayText.ts. Screens get one number or a range from frequencyText; P9-b..e move each site and lower its count.",
   "counts": {
-    "scripts/mcp/atlasData.ts": 7,
     "scripts/mcp/toolDefs.ts": 4,
-    "scripts/mcp/tools.ts": 5,
-    "scripts/mcp/tripData.ts": 3,
+    "scripts/mcp/tools.ts": 2,
+    "scripts/mcp/tripData.ts": 1,
     "shared/agencyPages.ts": 4,
     "src/apps/FrequentServiceStory.tsx": 1,
     "src/apps/History.tsx": 2,

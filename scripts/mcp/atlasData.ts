@@ -30,12 +30,13 @@ import { nearestPointKm, placePoints, thinPlacePoints } from '../../shared/agenc
 import { andOthers, joinList } from '../../shared/overflowText';
 import { placesNamed } from './places';
 import { snapshotsNewestFirst, usableSnapshots } from '../../src/utils/historySnapshots';
-import { historyDayPeriodValue } from '../../src/utils/historyYearMap';
+import { historyDayPeriodValue, historyDayTrunk } from '../../src/utils/historyYearMap';
 import { buildHistoryNetwork, passesHistoryLimit, valueOf as networkValue } from './historyNetwork';
 import type { HistoryNetwork } from '../../shared/historyNetwork';
 import { PEOPLE_MOVER_MODE, RAIL_LIKE_ROUTE_TYPES, ROUTE_TYPE } from '../../shared/rules/modes';
 import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
-import { headwayAboutRange, headwayEvery } from '../../shared/headwayText';
+import { headwayEvery } from '../../shared/headwayText';
+import { frequencyShown, frequencyWithLowText } from '../../shared/frequencyDisplay';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../src/utils/stopRoutes';
 import { pairChanges } from '../../shared/scheduleChangePairing';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
@@ -393,13 +394,16 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
   const trips = departuresInPeriod(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period);
-  const range = shown ? /every (\d+(?:\.\d+)?)–(\d+(?:\.\d+)?) min/.exec(shown) : null;
-  const rangeMeaning = range ? `every ${range[1]} min on the busiest part of the route, every ${range[2]} min on the quietest part` : null;
+  // CIV-3752: the range shown's words hold, read from the list's own figures (the same ones its words came from, through the
+  // one range decision), not parsed back out of the text.
+  const list = reading.list;
+  const range = shown != null && list.edgeText == null ? frequencyShown(list.sharedHeadway, list.headway, list.wideRange ? { maxRatio: Infinity } : {}) : null;
+  const rangeMeaning = range?.top != null ? `${headwayEvery(range.value)} on the busiest part of the route, ${headwayEvery(range.top)} on the quietest part` : null;
   const edge = edgeWait(shown, waitMinutes) || edgeBehindWait(shown, waitMinutes, filter.edgeText);
   // #1787: the reverse of waitBelowShown (RTD 31 weekday AM peak: waitMinutes 60 beside "every 10 min"). The answer names
   // the slower figure the map grades by, so a model neither drops it nor reads it as the whole route's service.
   const above = !edge && waitAboveShown(shown, waitMinutes)
-    ? `Atlas colours and filters this route by every ${waitMinutes} min, the typical wait on its least frequent part or direction, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
+    ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
     : null;
   const meaning = [rangeMeaning, above].filter(Boolean).join('. ');
   return {
@@ -410,8 +414,8 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
     ...(meaning ? { meaning } : {}),
     // #1711: a range in shown drops the card's edge words (TTC 501 Sunday Late "every 5–10 min" beside a 47 min wait), so
     // the edge the filter read is named here in the card's own words ("every 5 min until 1:13 AM").
-    ...(edge ? { meaning: `Atlas grades this part of the day as every ${waitMinutes} min, not by the trips that run: service starts or stops partway through it${!edgeWait(shown, waitMinutes) && filter.edgeText ? ` (${filter.edgeText})` : ''}, and Atlas counts the wait to the edge of the period (${formatPeriodRange(period)}). This is Atlas's rule, not a data error.` } : {}),
-    ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (every ${waitMinutes} min) is more frequent than anything this route's list shows (${shown}). Give both figures and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.` } : {}),
+    ...(edge ? { meaning: `Atlas grades this part of the day as ${headwayEvery(waitMinutes)}, not by the trips that run: service starts or stops partway through it${!edgeWait(shown, waitMinutes) && filter.edgeText ? ` (${filter.edgeText})` : ''}, and Atlas counts the wait to the edge of the period (${formatPeriodRange(period)}). This is Atlas's rule, not a data error.` } : {}),
+    ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (${headwayEvery(waitMinutes)}) is more frequent than anything this route's list shows (${shown}). Give both figures and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.` } : {}),
     filter: reading.filter,
   };
 }
@@ -1171,7 +1175,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
-        const text = b.periodText ?? (hw != null ? (low != null ? headwayAboutRange(low, hw) : headwayEvery(hw)) : null);
+        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : null);
         if (text) d.periods[label] = b.sharedEdge ? `${text}; ${b.sharedEdge.text}` : text;
       }
     }
@@ -1323,7 +1327,7 @@ export function networkYears(net: HistoryNetwork, day: DayType, key: PeriodKey, 
       year, routesMeeting: meeting.length, routesRunning: rows.filter(r => { const c = cell(r); return c != null && c !== 'none'; }).length,
       routes: meeting.map(r => name(r[0])).sort(compareRouteNumber),
       ...(carried.length ? { carriedFromOlderSchedule: carried.map(r => `${name(r[0])} (${r[1]})`) } : {}),
-      ...(doubtful.length ? { notCountedDoubtful: doubtful.map(r => `${name(r[0])}: every ${cell(r)} min`) } : {}),
+      ...(doubtful.length ? { notCountedDoubtful: doubtful.map(r => `${name(r[0])}: ${headwayEvery(cell(r) as number)}`) } : {}),
     };
   });
 }
@@ -1353,6 +1357,13 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   const snaps = [...snapshotsNewestFirst(usableSnapshots(route.snapshots))].reverse();
   const newest = snaps[snaps.length - 1];
   const valueOf = (s: typeof snaps[number] | undefined, k: PeriodKey) => { if (!s) return null; const v = historyDayPeriodValue(s as never, day, k); return v.kind === 'value' ? v.min : null; };
+  // CIV-3752: a schedule's figure in the History app's own words (History.tsx snapshotHeadwayLabel): "every 15–52 min" where
+  // the shared stretch runs more often than the period's value and the one range rule shows it, else the value alone.
+  const historyText = (s: typeof snaps[number], k: PeriodKey, min: number) => {
+    const snap = s as unknown as { trunkHeadwayByPeriod?: Partial<Record<PeriodKey, number | null>> };
+    const trunk = day === 'Saturday' || day === 'Sunday' ? historyDayTrunk(s as never, day, k) : snap.trunkHeadwayByPeriod?.[k] ?? undefined;
+    return frequencyWithLowText(min, trunk);
+  };
   // GitHub #1580: some old schedules hold impossible values (1-3 min on routes that now run every 30 or more), most
   // likely two copies of a service counted together. Until that is fixed, such a value is marked, not reported as real.
   // "Now" is the newest schedule's figure in the same part of the day, or, where it has none there, its best figure.
@@ -1383,8 +1394,8 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
     route: route.routeShortName, name: route.routeName ?? null,
     schedules: [...snaps.map(s => ({ schedule: s.label, ...Object.fromEntries(PERIOD_KEYS.map(k => {
       const v = historyDayPeriodValue(s as never, day, k);
-      if (v.kind === 'value' && suspect(s, k)) { flagged++; return [PERIOD_LABELS[k], `every ${v.min} min (doubtful: likely a data error, being checked)`]; }
-      return [PERIOD_LABELS[k], v.kind === 'value' ? headwayEvery(v.min) : v.kind === 'none' ? 'no service' : null];
+      if (v.kind === 'value' && suspect(s, k)) { flagged++; return [PERIOD_LABELS[k], `${historyText(s, k, v.min)} (doubtful: likely a data error, being checked)`]; }
+      return [PERIOD_LABELS[k], v.kind === 'value' ? historyText(s, k, v.min) : v.kind === 'none' ? 'no service' : null];
     }).filter(([, v]) => v != null)) })), ...(current ? [current] : [])],
     ...(flagged ? { warning: `${flagged} figure(s) marked doubtful: every 3 minutes or less in an old schedule, on a route that now runs every 30 minutes or more. These are most likely data errors, not real service; don't report them as fact.` } : {}),
   };
