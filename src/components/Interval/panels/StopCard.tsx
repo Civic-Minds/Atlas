@@ -23,7 +23,7 @@ import { stopRouteBestHeadway, type StopRoute } from '../../../utils/stopRoutes'
 import { compareHeadwayThenNumber } from '../../../utils/sortCompare';
 import { routeListHeadwayText } from '../../../utils/effectiveHeadway';
 import type { RouteLabel } from '../../../utils/routeFacts';
-import { BACK_TO_MAP_LABEL, stopNoRoutesNotice, NEARBY_ROUTES_LABEL } from '../../../content/noticeCopy';
+import { BACK_TO_MAP_LABEL, stopNoRoutesNotice, NEARBY_ROUTES_LABEL, IRREGULAR_PERIOD_SHORT_LABEL } from '../../../content/noticeCopy';
 import { formatPeriodRangeLong, TIME_PERIODS } from '../../../../shared/config';
 import { metresText } from '../../../../shared/unitText';
 import ModeFilterPillRow from '../../ui/ModeFilterPillRow';
@@ -236,7 +236,8 @@ export const StopCard: React.FC<StopCardProps> = ({
                 subLabelWeight="medium"
                 headway={headway ?? undefined}
                 colorHeadway={colorHeadway}
-                headwayLabel={headway != null ? edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, wideRange === true) : undefined}
+                // CIV-3338: a route that runs in the period with no number reads "Irregular", as every list does ("61, 68 and ONTC").
+                headwayLabel={headway != null ? edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, wideRange === true) : IRREGULAR_PERIOD_SHORT_LABEL}
                 onClick={() => openRoute(rKey)}
                 {...(setHoveredBranch ? {
                   onHoverStart: () => setHoveredBranch({ routeKey: rKey }),

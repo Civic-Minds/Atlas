@@ -34,6 +34,8 @@ import { SearchSuggestionsPanel } from './SearchSuggestionsPanel';
 import { SearchResultsList } from './SearchResultsList';
 import { buildRouteFacts, labelShortNameOf, type RouteLabel } from '../../utils/routeFacts';
 import { collectStopHubSiblings, nearbyRouteClosestStops, stopHubCandidates } from '../../utils/stopHub';
+import { applyNearbyRoutesRule } from '../../utils/nearbyRoutesRule';
+import { NEARBY_ROUTES_METERS } from '../../../shared/connections';
 import { splitRouteKey } from '../../utils/routeKey';
 import { trackEvent } from '../../lib/analytics';
 import type { CompareSide } from '../../utils/compareSides';
@@ -534,8 +536,6 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     const { lat, lon } = currentStop as any;
     if (lat == null || lon == null) return [];
 
-    const TRANSFER_MAX_M = 800;
-
     type TransferEntry = {
       rKey: string;
       routeShortName: string;
@@ -545,6 +545,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
       agencySlug: string;
       routeType?: number;
       headway: number | null;
+      limited?: boolean;
+      noRegular?: boolean;
       nearestStopName: string;
       distanceMeters: number;
     };
@@ -555,7 +557,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     for (const [slug, fc] of Object.entries(nonCorridorLayers)) {
       // Routes at stops within walking distance, other than the card's own stops and routes (CIV-1305, CIV-1345, #1117).
       const routeIdToClosest = nearbyRouteClosestStops(
-        fc.features, lat, lon, currentStop.cardSiblingIdsByAgency?.[slug], currentStop.cardRoutesByAgency?.[slug], TRANSFER_MAX_M,
+        fc.features, lat, lon, currentStop.cardSiblingIdsByAgency?.[slug], currentStop.cardRoutesByAgency?.[slug], NEARBY_ROUTES_METERS,
       );
       if (routeIdToClosest.size === 0) continue;
 
@@ -604,15 +606,11 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     // The same reading the other route lists use (CIV-1447: the route card's own range), not the best branch.
     for (const [mapKey, rows] of connectionRows) {
       const display = routeReading(rows, period).list;
-      Object.assign(seen.get(mapKey)!, { headway: display.headway, sharedHeadway: display.sharedHeadway, wideRange: display.wideRange, colorHeadway: display.colorHeadway, edgeText: display.edgeText });
+      Object.assign(seen.get(mapKey)!, { headway: display.headway, sharedHeadway: display.sharedHeadway, wideRange: display.wideRange, colorHeadway: display.colorHeadway, edgeText: display.edgeText, limited: display.limited, noRegular: display.noRegular });
     }
 
-    return Array.from(seen.values())
-      .filter(conn => !departingKeys.has(conn.rKey))
-      .sort((a, b) => compareHeadwayThenNumber(
-        { headway: a.headway, shortName: a.routeShortName, longName: a.routeLongName },
-        { headway: b.headway, shortName: b.routeShortName, longName: b.routeLongName },
-      ));
+    // CIV-3338 (Ryan's pick "1"): within the shared nearby distance, running in the picked period, most frequent first.
+    return applyNearbyRoutesRule(Array.from(seen.values()).filter(conn => !departingKeys.has(conn.rKey)));
   }, [currentStop, nonCorridorLayers, currentDay, period, stopRoutes]);
 
   const disambigDetails = useMemo(() => {
