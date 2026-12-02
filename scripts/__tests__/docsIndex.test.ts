@@ -36,6 +36,9 @@ describe('docs index (docs/README.md)', () => {
     const linked = new Set(indexLinks());
     const needsRow = markdownFiles().filter((file) => {
       if (file === 'docs/README.md') return false; // the index itself
+      // CIV-3790: the split decision files are indexed by the "Decision log" row (decisions/README.md) and DECISIONS.md,
+      // whose links decisionsSplit.test.ts checks; one row each here would only repeat them.
+      if (file.startsWith('docs/product/decisions/') && file !== 'docs/product/decisions/README.md') return false;
       if (!file.includes('/')) return true; // root .md
       return file.startsWith('docs/');
     });

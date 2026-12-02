@@ -10,7 +10,8 @@ Read first: [Decisions](product/DECISIONS.md) for what is settled, then the [Glo
 
 | Doc | Job |
 |---|---|
-| [Decisions](product/DECISIONS.md) | Open before asking Ryan anything, to see whether the rule is already settled (what, why, source) or in the dated log. |
+| [Decisions](product/DECISIONS.md) | Open before asking Ryan anything, to see whether the rule is already settled (what, why, source): an index of the settled rules, one file per topic. |
+| [Decision log](product/decisions/README.md) | Open for the reasoning behind a rule: Ryan's words, the options and the counts, one file per month. New decisions go at the top of the current month's file. |
 | [Glossary](GLOSSARY.md) | Open when an internal term is unclear, or when you need the matching UI word. |
 | [Data principles](data/DATA_PRINCIPLES.md) | Open when you decide how fresh data must be, or whether a number is static or live. |
 | [Display naming](data/DISPLAY_NAMING.md) | Open when an agency name renders oddly or you add a new name. |

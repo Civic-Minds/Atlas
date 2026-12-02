@@ -144,7 +144,7 @@ export const DATA_SOURCE_LINK_ENABLED = false;
 // Plain import.meta.env, as getAtlasMode reads it, so Vite and Vitest both resolve it; the guard covers tsx scripts.
 export const CONNECTIONS_BAR_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
 
-// Atlas Studio, the agency tools section (CIV-1693; DECISIONS.md 2026-11-15, Ryan: "Yes local only"): its pages and the
+// Atlas Studio, the agency tools section (CIV-1693; docs/product/decisions/2026-11.md, 2026-11-15, Ryan: "Yes local only"): its pages and the
 // header's Studio link. Local only until the demo is ready: on the Vite dev server, never on beta or public builds.
 export const STUDIO_ENABLED = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV;
 

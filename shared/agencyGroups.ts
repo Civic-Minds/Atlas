@@ -1,5 +1,5 @@
 /**
- * One entry per agency or region, everywhere (docs/product/DECISIONS.md). An agency split across feeds (MTA New York's
+ * One entry per agency or region, everywhere (docs/product/decisions/rules-map.md). An agency split across feeds (MTA New York's
  * subway, borough buses and railroads; exo's sectors) stays one agency per feed in the data; every screen and tool that
  * lists, counts, ranks or compares agencies groups them here first, so its members show as one entry under the parent.
  * The grouping itself is this one function: no screen builds its own (a guard test checks).

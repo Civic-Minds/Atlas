@@ -12,7 +12,7 @@ import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
 /**
  * "For Transit Planners" (CIV-1320). Local only (CIV-1704), so the beta cards 4-6 are too (CIV-1710: they stay local
- * only until their tools are built). Titles are title case (DECISIONS.md, 2026-11-15); the rest is sentence case. The
+ * only until their tools are built). Titles are title case (docs/product/decisions/2026-11.md, 2026-11-15); the rest is sentence case. The
  * words are Ryan's, word for word (CIV-1793), in noticeCopy: seven cards in a planner's workflow order (CIV-1710), two
  * sentences each. Layout follows the About page: the wide column, the hero beside the map picture, and pale
  * frequency-colour tints for the feature cards.
