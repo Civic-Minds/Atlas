@@ -8,13 +8,13 @@ import {
   RESEARCH_OVERLAY_LAYERS,
   frequentServiceColorExpression,
   researchOverlayPaint,
-  focusedRouteLineWidth,
+  selectedRouteFade,
+  liveContextPaint,
+  LIVE_CONTEXT_OPACITY,
   FADED_ROUTE_WIDTH_PX,
   SELECTED_ROUTE_WIDTH_PX,
 } from '../routeStyle';
-import { buildFocusedRoutePaint, FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../../utils/routeFocus';
-import { LIVE_CONTEXT_OPACITY, liveContextFocusOpacity } from '../mapLayers';
-import { contextLineWidth } from '../routeStyle';
+import { FOCUS_DIM_OPACITY, selectionFadeOverlayOpacity } from '../../../../utils/routeFocus';
 
 type Prop = 'line-opacity' | 'line-width' | 'line-color';
 
@@ -91,10 +91,10 @@ describe('a selected route stands out (CIV-3824)', () => {
   const match = ['==', ['get', 'routeId'], '501'];
 
   it('draws every other route at the faded width and opacity at every zoom, the same as the other focus states', () => {
-    const opacity = buildFocusedRoutePaint(match).opacity;
+    const { opacity, width } = selectedRouteFade(match);
     for (const zoom of [8, 11, 14, 17]) {
-      expect(evaluate('line-width', focusedRouteLineWidth(match), selected, zoom)).toBe(SELECTED_ROUTE_WIDTH_PX);
-      expect(evaluate('line-width', focusedRouteLineWidth(match), other, zoom)).toBe(FADED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-width', width, selected, zoom)).toBe(SELECTED_ROUTE_WIDTH_PX);
+      expect(evaluate('line-width', width, other, zoom)).toBe(FADED_ROUTE_WIDTH_PX);
       expect(evaluate('line-opacity', opacity, selected, zoom)).toBe(1);
       expect(evaluate('line-opacity', opacity, other, zoom)).toBe(FOCUS_DIM_OPACITY);
     }
@@ -111,7 +111,7 @@ describe('a selected route stands out (CIV-3824)', () => {
 // regular width.
 describe("Live's context lines fade behind a picked route as the main map's do (CIV-3814)", () => {
   it('draws the other routes at the faded width and opacity, the pick at the selected width', () => {
-    const focus = { width: contextLineWidth('ttc::501'), opacity: liveContextFocusOpacity('ttc::501') };
+    const focus = liveContextPaint('ttc::501');
     for (const zoom of [8, 11, 14, 17]) {
       expect(evaluate('line-width', focus.width, other, zoom)).toBe(FADED_ROUTE_WIDTH_PX);
       expect(evaluate('line-width', focus.width, selected, zoom)).toBe(SELECTED_ROUTE_WIDTH_PX);
@@ -120,7 +120,7 @@ describe("Live's context lines fade behind a picked route as the main map's do (
   });
 
   it('with nothing picked, every context line is drawn at its own regular width and opacity', () => {
-    const focus = { width: contextLineWidth(null), opacity: liveContextFocusOpacity(null) };
+    const focus = liveContextPaint(null);
     expect(evaluate('line-width', focus.width, other, 14)).toBeGreaterThan(FADED_ROUTE_WIDTH_PX);
     expect(evaluate('line-opacity', focus.opacity, other, 14)).toBe(LIVE_CONTEXT_OPACITY);
   });

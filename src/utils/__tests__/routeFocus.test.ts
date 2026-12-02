@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
 import { buildFocusedRouteLineOpacityExpression } from '../colors';
-import { buildFocusCase, buildFocusedRoutePaint, FOCUS_DIM_OPACITY, focusOpacity, liveHandoffSettled, mapFocusRoute } from '../routeFocus';
+import { buildFocusCase, FOCUS_DIM_OPACITY, focusOpacity, liveHandoffSettled, mapFocusRoute } from '../routeFocus';
 
 const routeMatch = ['==', ['get', 'routeId'], '201'];
 
@@ -43,10 +43,6 @@ describe('shared selection fade (routes and on-demand zones)', () => {
   it('keeps normal styling with no selection, and muted hours stay muted when selected', () => {
     expect(opacity(paint, {})).toBe(0.95);
     expect(opacity(paint, { onDemandFocused: true, hoursConfirmed: false })).toBe(0.4);
-  });
-
-  it('uses the same case builder as fixed-route focus', () => {
-    expect(buildFocusedRoutePaint(routeMatch).opacity).toEqual(buildFocusCase(routeMatch, 1, FOCUS_DIM_OPACITY));
   });
 
   it('fades every fixed route when an on-demand zone is selected, without revealing zoom-gated ones', () => {

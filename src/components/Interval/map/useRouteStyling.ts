@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { getNightServiceColor, buildFocusedRouteLineOpacityExpression, buildDefaultRouteLineOpacityExpression, buildZoomHeadwayGateExpression, type ColorVisionMode } from '../../../utils/colors';
+import { getNightServiceColor, buildDefaultRouteLineOpacityExpression, buildZoomHeadwayGateExpression, type ColorVisionMode } from '../../../utils/colors';
 import type { Agency } from '../../../App';
 import type { TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats';
 import { historyOverlaySlugs, type HistoryMapOverlay } from '../../../context/HistoryMapOverlay';
 import { LIVE_ANALYSIS_ROUTES } from '../../../../shared/livePollingConfig';
 import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
-import { buildFocusCase, buildFocusedRoutePaint, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
-import { LIVE_CONTEXT_LAYER_IDS, liveContextFocusOpacity } from './mapLayers';
+import { buildFocusCase, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
+import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
 import { buildRouteSortKeyExpression } from '../../../utils/routeSort';
 import type { OnDemandFocusTarget } from './onDemandFocus';
@@ -19,8 +19,9 @@ import {
   buildFriendlyRouteWidthExpression,
   ROUTE_LINE_WIDTH_BY_ZOOM,
   SELECTED_ROUTE_WIDTH_BY_ZOOM,
-  focusedRouteLineWidth,
-  contextLineWidth,
+  selectedRouteFade,
+  setRouteLayerFade,
+  liveContextPaint,
   hoveredBranchWidth,
   hoveredCoreRowWidth,
   stopServingWidth,
@@ -249,9 +250,10 @@ export function useRouteStyling(
     for (const id of LIVE_CONTEXT_LAYER_IDS) {
       if (!map.getLayer(id)) continue;
       map.setPaintProperty(id, 'line-color', (id === LIVE_CONTEXT_LAYER_IDS[2] ? ['get', 'localHeadwayColor'] : buildEffectiveHeadwayColorExpression(period, colorMode)) as any);
-      // CIV-3814: the shared fade, opacity and width.
-      map.setPaintProperty(id, 'line-opacity', liveContextFocusOpacity(selectedRoute) as any);
-      map.setPaintProperty(id, 'line-width', contextLineWidth(selectedRoute) as any);
+      // CIV-3814: the shared fade, opacity and width (CIV-3837: selectedRouteFade, through liveContextPaint).
+      const liveContext = liveContextPaint(selectedRoute);
+      map.setPaintProperty(id, 'line-opacity', liveContext.opacity as any);
+      map.setPaintProperty(id, 'line-width', liveContext.width as any);
     }
 
     if (hasOverviewRoutes) map.setFilter('overview-routes-layer', routeFilter as any);
@@ -316,21 +318,22 @@ export function useRouteStyling(
         for (const id of SELECTED_ROUTE_LAYERS) if (map.getLayer(id)) map.setPaintProperty(id, 'line-opacity', value as any);
       };
       setSelectedRouteOpacity(1);
-      // The focused route's width and the faded lines' width by zoom: one rule for a picked route,
-      // a search hover and History's route (CIV-1117), routeStyle's focusedRouteLineWidth.
+      // The focused route's width and opacity and the faded lines': one rule for a picked route,
+      // a search hover and History's route (CIV-1117), routeStyle's selectedRouteFade (CIV-3837).
+      const headway = { expr: headwayExpr, mode: colorMode };
       if (historyOverlay?.routeShortName) {
         // History uses its own route selection state; its route gets the Frequency map's fade.
         const historyRouteMatch: any = ['all',
           ['in', ['get', 'agencySlug'], ['literal', historyOverlaySlugs(historyOverlay)]],
           ['==', historyTileKeyExpression(), historyOverlay.routeShortName],
         ];
-        setRouteLayerPaint(map, 'line-opacity', buildFocusedRouteLineOpacityExpression(historyRouteMatch, headwayExpr, colorMode) as any);
-        setRouteLayerPaint(map, 'line-width', focusedRouteLineWidth(historyRouteMatch) as any);
+        setRouteLayerFade(map, historyRouteMatch, headway);
         if (map.getLayer('history-routes-layer')) {
           // The routes drawn on their own shape carry no frequency to hide by, so they keep the flat fade, at the same widths.
           const ownShapeMatch = ['==', ['get', 'routeShortName'], historyOverlay.routeShortName];
-          map.setPaintProperty('history-routes-layer', 'line-opacity', buildFocusedRoutePaint(ownShapeMatch, DIM_OPACITY).opacity as any);
-          map.setPaintProperty('history-routes-layer', 'line-width', focusedRouteLineWidth(ownShapeMatch) as any);
+          const ownShapeFade = selectedRouteFade(ownShapeMatch);
+          map.setPaintProperty('history-routes-layer', 'line-opacity', ownShapeFade.opacity as any);
+          map.setPaintProperty('history-routes-layer', 'line-width', ownShapeFade.width as any);
         }
       } else if (historyOverlay?.slug || focusAgencySlugs?.length) {
         // History agency selection keeps the whole agency visible while dimming
@@ -347,8 +350,7 @@ export function useRouteStyling(
       } else if (focusRoutes?.length) {
         // The selected route's own fade (below), for the set of routes at once.
         const routeMatch: any = ['any', ...focusRoutes.map(key => routeKeyMatchExpression(key))];
-        setRouteLayerPaint(map, 'line-opacity', buildFocusedRouteLineOpacityExpression(routeMatch, headwayExpr, colorMode) as any);
-        setRouteLayerPaint(map, 'line-width', focusedRouteLineWidth(routeMatch) as any);
+        setRouteLayerFade(map, routeMatch, headway);
       } else if (selectedRoute) {
         const selKey = selectedRoute;
         const routeMatch: any = routeKeyMatchExpression(selKey);
@@ -378,8 +380,7 @@ export function useRouteStyling(
         } else {
           // Same fade as History's route and search hover: the selected route stands out
           // and the rest of the network stays faintly visible and clickable.
-          setRouteLayerPaint(map, 'line-opacity', buildFocusedRouteLineOpacityExpression(routeMatch, headwayExpr, colorMode) as any);
-          setRouteLayerPaint(map, 'line-width', focusedRouteLineWidth(routeMatch) as any);
+          setRouteLayerFade(map, routeMatch, headway);
         }
       } else if (hoveredSearchRoute || onDemandFocus) {
         // Hovering a search result spotlights that route and fades the rest. A selected
@@ -387,8 +388,7 @@ export function useRouteStyling(
         const hoverMatch: any = hoveredSearchRoute
           ? routeKeyMatchExpression(hoveredSearchRoute)
           : ['==', ['get', 'routeId'], ''];
-        setRouteLayerPaint(map, 'line-opacity', buildFocusedRouteLineOpacityExpression(hoverMatch, headwayExpr, colorMode) as any);
-        setRouteLayerPaint(map, 'line-width', focusedRouteLineWidth(hoverMatch) as any);
+        setRouteLayerFade(map, hoverMatch, headway);
       } else if (selectedStop && routesForStop?.siblingIdsByAgency) {
         const servingMatch = buildServingStopMatchExpression(layers, routesForStop.siblingIdsByAgency);
         let stopFocusOpacity: any;

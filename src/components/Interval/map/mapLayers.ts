@@ -3,7 +3,7 @@ import { nightServiceTierColorExpression, type ColorVisionMode } from '../../../
 import { getAtlasPmtilesUrl, getAtlasOverviewPmtilesUrl } from '../../../lib/mapStyle';
 import { tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
-import { ROUTE_LINE_WIDTH_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint, routeKeyMatchExpression } from './routeStyle';
+import { ROUTE_LINE_WIDTH_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint, LIVE_CONTEXT_OPACITY } from './routeStyle';
 import { ON_DEMAND_FOCUSED_PROP } from './onDemandFocus';
 import { stopDotPaint } from './stopStyle';
 import { MAP_HALO, ON_DEMAND_AREA_COLOR, ROUTE_LINE_PLACEHOLDER } from '../../../../shared/rules/colours';
@@ -122,16 +122,8 @@ function addOnDemandLayers(map: maplibregl.Map) {
  * under all other route lines. Hidden and filtered to nothing until the Live hook fills it.
  */
 // Width matches the regular map's base route class (buildFriendlyRouteWidthExpression): one even weight.
-/** The context lines' opacity with no route picked; a picked route fades the others (useRouteStyling). */
-export const LIVE_CONTEXT_OPACITY = 0.85;
+export { LIVE_CONTEXT_OPACITY };
 const LIVE_CONTEXT_PAINT = contextLinePaint(LIVE_CONTEXT_OPACITY);
-/**
- * The context lines' opacity with a route picked or not: behind a pick, the shared fade (CIV-3814). Their width comes
- * from routeStyle's contextLineWidth, as every line width does (lineWidthGuard).
- */
-export function liveContextFocusOpacity(selectedRoute: string | null): unknown {
-  return selectedRoute ? buildFocusCase(routeKeyMatchExpression(selectedRoute), LIVE_CONTEXT_OPACITY, FOCUS_DIM_OPACITY) : LIVE_CONTEXT_OPACITY;
-}
 export const LIVE_CONTEXT_LAYER_IDS = ['live-context-overview-layer', 'live-context-routes-layer', 'live-context-local-layer'] as const;
 function addLiveContextLayers(map: maplibregl.Map) {
   const paint = LIVE_CONTEXT_PAINT;
