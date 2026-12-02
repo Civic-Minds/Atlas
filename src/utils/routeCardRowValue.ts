@@ -1,5 +1,5 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { featurePassesHeadwayFilter, routeFilterColourHeadway } from '../../shared/routeHeadwayFilter';
 import { routeCardDisplayLimited } from './effectiveHeadway';
 import { headwayAboutRange } from './headwayText';
 import { branchDisplayHourHeadway } from './routeFacts';
@@ -99,7 +99,8 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
   const { period, hoveredHour, stretchMode, allDay, contract, noRegularService, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
   // exactly as the map does; the row's own cadence stays display-only (#564).
-  const branchFilterHeadway = routeFilterHeadway(d, period);
+  // CIV-3685: the dot reads the line's colour headway, so it follows the filter (edge-wait mask included) as the line does.
+  const branchFilterHeadway = routeFilterColourHeadway(d, period);
   const dimmed = maxHeadway !== Infinity && !featurePassesHeadwayFilter(d, period, maxHeadway);
   const variantH = hoveredHour == null ? variantRowValue(d, period) : undefined;
   // A main-stretch row the card cannot read a cadence for (its own gaps are uneven) takes its direction's filter

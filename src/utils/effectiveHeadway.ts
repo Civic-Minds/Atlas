@@ -11,7 +11,7 @@ import { EVERY_HOUR_STEADY_RATIO, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO, 
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../../shared/periodEligibility';
 import { clockTime } from '../../shared/timeText';
 import { LIMITED_SERVICE_LABEL, IRREGULAR_PERIOD_SHORT_LABEL, ON_PART_OF_ROUTE } from '../content/noticeCopy';
-import { routeCardLowestHeadway, routeCardRange } from './routeListRange';
+import { routeCardLowestHeadway, routeCardRange, type RouteCardRange } from './routeListRange';
 import { withOneGap } from '../../shared/headwayText';
 import { tierOfHeadway } from './colors';
 import { copyPeriodEdge, type PeriodEdge as SharedPeriodEdge } from '../../shared/periodEdge';
@@ -587,11 +587,10 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
   if (!card && filter.headway != null && period !== 'all') return { headway: null, limited: false, noRegular: true };
   if (!card) return filter;
   // CIV-2954 (Ryan 2026-11-30, "1"): where the map grades the route past its last tier (grey) because one direction is too thin
-  // for a number, the list says so (the one no-number word) instead of the other direction's faster number alone. Only where
-  // the card reads that one plain number: a range, words naming a time or gap, and a period edge (a late start, an early end)
-  // keep their own readings (NYC B "every 9 min from 7:12 AM", Halifax 1 "until 12:42 AM", GO Lakeshore West's branch range).
-  if (followsMap && tierOfHeadway(filter.headway) === 'infrequent' && tierOfHeadway(card.high) !== 'infrequent'
-    && !filter.edge && !card.words && !(card.low < card.high && card.range)) return { headway: null, limited: false, noRegular: true };
+  // for a number, the list says so (the one no-number word) instead of the other direction's faster number alone. His pick
+  // covered the rows with words or a range too ("route 117 goes from 'every 30 min until 5:53 PM' to 'Irregular'"), so a
+  // range, words naming a time or gap, and a period edge read Irregular as well.
+  if (followsMap && tierOfHeadway(filter.headway) === 'infrequent' && tierOfHeadway(card.high) !== 'infrequent') return { headway: null, limited: false, noRegular: true };
   if (followsMap && !(card.low < card.high && card.range) && card.high > filter.headway! && tierOfHeadway(card.high) !== tierOfHeadway(filter.headway)) return filter;
   const display: RouteListDisplay = { headway: card.high, limited: filter.limited };
   if (filter.noRegular) display.noRegular = true;
@@ -618,7 +617,24 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
     display.edge = filter.edge;
     display.edgeText = filter.edgeText;
   }
+  // CIV-2967, CIV-2966 (Ryan 2026-12-01, "1" on both): where a slower part sets the route's colour, the plain number or range
+  // widens to that wait (Brampton 50 weekday midday "every 10–34 min", OC Transpo 40 AM "every 16–30 min"), so the dot takes
+  // the map's colour and the row sorts by it. The wait is the map's own number for the route (the filter's), not a slower
+  // branch row's colour, which the map keeps on that branch alone (rule 3, #1775). A row whose words already explain the
+  // slower part keeps them.
+  // Only where that wait is in another tier (it sets the colour); within one tier the faster number stands (CIV-3194).
+  // The card's words or the filter's edge (a late start, an early end, one gap) already name that slower part.
+  const explained = display.edgeText != null || card.words != null || filter.edge != null;
+  if (followsMap && filter.headway! > card.high && tierOfHeadway(filter.headway) !== tierOfHeadway(card.high) && !explained) {
+    return widenToMapWait(display, card, filter.headway!);
+  }
   return display;
+}
+
+/** CIV-2967: the list row's range from its lowest card number to the map's wait for the route, shown whatever the range rule says. */
+function widenToMapWait(display: RouteListDisplay, card: RouteCardRange, wait: number): RouteListDisplay {
+  const { colorHeadway, ...rest } = display;
+  return { ...rest, headway: wait, sharedHeadway: display.sharedHeadway ?? card.high, wideRange: true, ...(colorHeadway != null && colorHeadway > wait ? { colorHeadway } : {}) };
 }
 
 /**

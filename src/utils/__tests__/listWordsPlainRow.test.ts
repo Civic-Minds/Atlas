@@ -17,8 +17,8 @@ describe('a list reads the number where the direction already runs at it all per
   it('TTC 25 weekday evening: one branch ends at 9:54 PM, the direction runs every 10 on: "every 10 min"', () => {
     expect(routeReading(rows('ttc-25-Weekday'), 'evening').text()).toBe('every 10 min');
   });
-  it('legitimate: Halifax 1 weekday late keeps "until 12:42 AM", where that direction has no other reading', () => {
-    expect(routeReading(rows('halifax-1-Weekday'), 'late').text()).toBe('every 15 min until 12:42 AM');
+  it('CIV-2954 (Ryan 2026-11-30, "1", the wider rule): Halifax 1 weekday late reads Irregular beside its grey map, not "until 12:42 AM"', () => {
+    expect(routeReading(rows('halifax-1-Weekday'), 'late').text()).toBe('Irregular');
   });
   it('legitimate: TTC 927 AM peak and PM peak are unchanged', () => {
     expect(routeReading(rows('ttc-927-Weekday'), 'amPeak').text()).toBe('every 5–10 min');

@@ -17,7 +17,7 @@ import { tripHandlers } from './tripTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
-import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS } from './toolHelpers';
+import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { STUDIO_TARGETS, groupAtTarget } from '../../shared/studioVehicles';
@@ -403,7 +403,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (!h) return { agency: a.name, history: null, note: "Atlas's History has no data for this agency." };
     if (!h.route) return { agency: a.name, history: null, note: `Atlas's History has ${h.routes} routes for this agency, none matching "${route}".` };
     // #1951: the note gave a cause (the edge-of-period rule) that didn't hold for TTC 504 Late, which runs every 10 until 2 AM.
-    return { agency: a.name, day: dayType, figure: `Each figure is ${FIGURE_LABELS.grade}, not the typical wait route_frequency gives.`, ...h, scheduleValidThrough: validThrough(a), note: 'Each schedule is one Atlas kept from that time; a part of the day with no figure is left out. Older schedules may lack weekend figures. A History figure for the current schedule can differ from route_frequency\'s for the same part of the day: give both and say they disagree, with no cause.', source: "Atlas's History data." };
+    return { agency: a.name, day: dayType, figure: gradeFigure('Each figure is', 'route_frequency'), ...h, scheduleValidThrough: validThrough(a), note: 'Each schedule is one Atlas kept from that time; a part of the day with no figure is left out. Older schedules may lack weekend figures. A History figure for the current schedule can differ from route_frequency\'s for the same part of the day: give both and say they disagree, with no cause.', source: "Atlas's History data." };
   },
   // CIV-3206: the agency-wide History view, year by year, by History's own frequency limit.
   network_history: async ({ agency: q, period: p, every: n, day: d }) => {
@@ -420,7 +420,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (years.every(y => 'figures' in y)) return { agency: a.name, day: dayType, history: null, yearsWithHistory: net.years, note: `Atlas's History has no ${dayType} figures by part of the day for this agency${dayType === 'Weekday' ? '' : '; it has Weekday ones'}.` };
     return {
       agency: a.name, day: dayType, period: `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`, every: minutes,
-      figure: `Each route's figure is ${FIGURE_LABELS.grade}, not the typical wait routes_at_frequency gives.`,
+      figure: gradeFigure("Each route's figure is", 'routes_at_frequency'),
       yearsWithHistory: net.years, years,
       note: "Only the years listed: Atlas's History has no schedule for this agency in other years. routesRunning counts the routes with service in this part of the day that year. A route carried from an older schedule hadn't changed since. Route numbers can change between years, so a route that leaves one year and one that joins may be the same service. For today's schedule use routes_at_frequency; its figure can differ.",
       scheduleValidThrough: validThrough(a), source: "Atlas's History data.",
@@ -447,7 +447,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return {
       compares: `${file.day ?? 'one day'} service on ${date(file.before.date)} (before) with ${date(file.after.date)} (after)`,
       agency: a.name, scheduleValidThrough: validThrough(a),
-      figure: `before and after are each ${FIGURE_LABELS.grade}, not the typical wait route_frequency gives.`,
+      figure: gradeFigure('before and after are each', 'route_frequency'),
       routesAdded: paired.filter(c => !c.before).map(c => c.route), routesRemoved: paired.filter(c => !c.after).map(c => c.route),
       frequencyChanges: changes.slice(from, from + size).map(c => ({ route: c.route, name: c.name, period: `${c.period} (${c.hours})`, before: scheduleSideText(c.before, c.beforeRuns), after: scheduleSideText(c.after, c.afterRuns), better: c.better, ...(c.tripsBefore != null && c.tripsAfter != null ? { tripsPerDay: `${c.tripsBefore} → ${c.tripsAfter}` } : {}), ...(c.publicChange ? {} : { sameOnTheMap: true }) })),
       frequencyChangeCount: changes.length, shown: `${from + 1}–${Math.min(from + size, changes.length)}`,

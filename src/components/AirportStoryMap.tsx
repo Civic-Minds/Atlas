@@ -9,7 +9,7 @@ import { AIRPORTS, landableAt, landableCount, type AirportDay } from '../data/ai
 import { fetchAgencyGeo } from '../lib/agencyGeo';
 import { FADED_OPACITY } from './charts/useActivePart';
 import { getAgencyArtifactUrls } from '../../shared/config';
-import { routeFilterHeadway, type HeadwayFilterPeriod } from '../../shared/routeHeadwayFilter';
+import { routeFilterColourHeadway, type HeadwayFilterPeriod } from '../../shared/routeHeadwayFilter';
 import { headwayToTierColor, type ColorVisionMode } from '../utils/colors';
 import { AIRPORT_STORY_CASING_WIDTH_BY_ZOOM, AIRPORT_STORY_ROUTE_WIDTH_BY_ZOOM } from './Interval/map/routeStyle';
 
@@ -87,7 +87,7 @@ function zoomRouteCollection(rows: Array<{ slug: string; features: GeoJSON.Featu
         if (props.day !== 'Weekday') continue;
         if (f.geometry?.type !== 'LineString' && f.geometry?.type !== 'MultiLineString') continue;
         if (!picked.includes(String(props.routeShortName ?? props.routeId))) continue;
-        features.push({ type: 'Feature', geometry: (f as RouteFeature).geometry, properties: { zoom: zoom.code, color: headwayToTierColor(routeFilterHeadway(props, zoom.period), mode) } });
+        features.push({ type: 'Feature', geometry: (f as RouteFeature).geometry, properties: { zoom: zoom.code, color: headwayToTierColor(routeFilterColourHeadway(props, zoom.period), mode) } });
       }
     }
   }

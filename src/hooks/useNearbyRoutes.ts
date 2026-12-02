@@ -6,6 +6,7 @@ import { routeLabels } from '../utils/format';
 import { compareHeadwayThenNumber } from '../utils/sortCompare';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
+import { nearbyRouteGroupId } from '../utils/nearbyRouteGroups';
 
 
 export interface NearbyRoute {
@@ -73,9 +74,25 @@ export function useNearbyRoutes(
 
     nearbyStops.sort((a, b) => a.distanceMeters - b.distanceMeters);
 
-    // Build route map keyed by agencySlug::routeShortName. Include every active
-    // direction/branch so the summary matches the route card's best display metric.
+    // One row per route as the map keys it (agency + route_id), every active direction/branch included so the summary
+    // matches the route card's best display metric. Routes sharing a number stay apart (#2075); a route split into one
+    // route_id per direction stays one row (nearbyRouteGroupId).
     const routeMap = new Map<string, NearbyRoute>();
+    const idsByNumber = new Map<string, Map<string, Set<string>>>();
+    const sameNumberIds = (slug: string, shortName: string): Set<string> => {
+      let bySlug = idsByNumber.get(slug);
+      if (!bySlug) {
+        bySlug = new Map();
+        for (const f of layers[slug]?.features ?? []) {
+          const p = f.properties as unknown as ShapeProperties;
+          if ((p as any).stopId != null || !p.routeId) continue;
+          const n = p.routeShortName || p.routeId;
+          (bySlug.get(n) ?? bySlug.set(n, new Set()).get(n)!).add(p.routeId);
+        }
+        idsByNumber.set(slug, bySlug);
+      }
+      return bySlug.get(shortName) ?? new Set();
+    };
 
     for (const stop of nearbyStops) {
       const routeIds = new Set(stop.routeIds);
@@ -89,7 +106,7 @@ export function useNearbyRoutes(
         if (p.day !== undefined && p.day !== currentDay) continue;
 
         const shortName = p.routeShortName || p.routeId;
-        const mapKey = `${slug}::${shortName}`;
+        const mapKey = `${slug}::${shortName}::${nearbyRouteGroupId(p.routeId, sameNumberIds(slug, shortName))}`;
         const rk = routeKey({ ...p, agencySlug: slug } as any);
         const routeFeatures = (layers[slug]?.features ?? [])
           .filter(candidate => {

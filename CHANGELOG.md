@@ -7,6 +7,16 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio's trip times warn where the agency's own timetable looks wrong, as on Athens Line 6**: a stretch timed faster than a bus can travel was given as a real 1-minute trip; the warning goes once the agency fixes its feed
+- **A placeholder stop at map point 0,0 no longer shows as a hub or a destination, "buffer (not a stop)" for Brownsville Metro**: scheduling-only stops with no location were read as real ones, and ran some trips backwards
+
+- **A station's stop card is the same whichever platform you click, "Shared stretch every 15 min" for BART Yellow at SFIA from either one**: each route read the first platform listed, which was the one clicked
+- **Nearby routes lists two routes that share a number as two rows, Metro St. Louis 1 Gold and 1 Main Street - State Street**: it merged them into one row showing the faster route's frequency
+- **A route list shows the wait the map colours a route by, "every 10–34 min" for Brampton 50 weekday midday**: it said "every 10–19" beside a line coloured for its slower every-34 part, and sorted the route among faster ones
+
+- **A route card's Shared stretch row reads like the stops on it, "every 15–28 min" for TTC 97 midday on Yonge**: it said "every 15" over a 28-minute wait the stop cards on the same street counted
+- **A route list reads "Irregular" beside a grey map line even where its card names a time or a range, "every 29 min until 12:38 AM" for Calgary 58 late**: the earlier fix covered only plain numbers, so these rows still showed a frequency the map doesn't give the route
+- **A line's colour matches the frequency filter: the map never draws a line in a grade's colour while that grade's filter hides it**: lines whose first or last bus leaves a long wait in the period kept their faster colour, and a route card's dot did too
+- **A route card says when late or early service slows or stops, "every 10 min until 12:11 AM, then every 15 min" for OC Transpo Line 1, not a plain "every 8 min"**: its first or last bus left a long wait that the map counts but the card didn't mention
 - **An unchanged feed's end date follows today's rule when its calendar is a placeholder, "June 2023" for Simi Valley, not "June 2025"**: a date stored under an older rule was never corrected
 - **Atlas Studio finds an on-demand service by the city it serves, "Twin Falls" for Ride TFT**: it answered "no agency matches" unless asked by the service's own name
 - **Atlas Studio gives Atlas's full agency count, 651 as on the Agencies page, then how many it can answer for**: it gave only the 622 it serves, leaving out the 29 whose data terms bar other tools, so Atlas's size was quoted short
@@ -28,6 +38,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Studio Live titles a route by its name, "Viva Blue", when its address names it by number**: an address with "blue" found no route and the title read the bare code
 - **Atlas Studio asks which agency "Port Authority" means, PATH or Pittsburgh Regional Transit**: it answered for PATH, although Pittsburgh's agency went by Port Authority until 2022
 - **The Docs page and Atlas Studio's method answers say a slower steady branch can set a route's frequency**: they said a branch never does, but on the public map the slowest steadily running branch decides (King County Metro 7 midday reads 30, not its shared stretch's 10)
+- **Agency pages wrap a long note under a frequency inside its own column**: notes such as "then every 15 from 6:40 AM" ran into the next time of day
 ### Map and route behavior
 
 - **Route lists say "Irregular" where the map shows the route grey, instead of one direction's number**: a route whose other direction was too thin for a number read "every 30" in the list while the map called it infrequent

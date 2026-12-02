@@ -1,3 +1,4 @@
+import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
 /**
  * One place to turn an agency's GTFS inputs into published route artifacts.
@@ -29,7 +30,7 @@ import { applyOnDemandRoutes } from './onDemandRoutes.js';
 
 export interface AgencyFeedConfig {
   slug: string;
-  agencyId?: string;
+  agencyId?: AgencyIdPick;
   agencyName?: string;
   routeTypes?: number[];
   preprocess?: GtfsPreprocess;

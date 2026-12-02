@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { processAgencyFeeds } from '../agencyFeeds';
 import { addDaysYmd, calendarFromNextServiceDates, servicesRunningOn } from '../serviceDates';
+import { addDaysYmd as sharedAddDaysYmd } from '../../shared/ymdDates';
 import type { GtfsCalendar, GtfsCalendarDate } from '../../types/gtfs';
 
 // LA Metro Rail (release-mvf8jscd): a rolling two-week window where each day or few days has
@@ -233,5 +234,13 @@ describe('default behaviour is unchanged', () => {
     expect(lineFeatures(optedIn.geojson).slice(0, mainCount)).toEqual(lineFeatures(mainOnly.geojson));
     // The opted-in supplemental part has all three day types on both lines.
     expect(daysByRoute(lineFeatures(optedIn.geojson).slice(mainCount))).toEqual({ 's:A': ['Saturday', 'Sunday', 'Weekday'], 's:B': ['Saturday', 'Sunday', 'Weekday'] });
+  });
+});
+
+// CIV-3681: serviceDates re-exports the one shared addDaysYmd. Kept here, not in shared/__tests__/ymdDates.test.ts: a
+// shared test is type-checked by the Vercel build, and importing the pipeline from it pulled ignored files into the build.
+describe('addDaysYmd (CIV-3681)', () => {
+  it('is the one shared/ymdDates exports', () => {
+    expect(addDaysYmd).toBe(sharedAddDaysYmd);
   });
 });

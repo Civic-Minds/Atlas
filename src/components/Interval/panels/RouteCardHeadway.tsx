@@ -536,8 +536,10 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
             <>
               <CardDirectionRow
                 label={group.shared.label}
-                headway={group.shared.headway}
-                headwayLabel={group.shared.edgeText}
+                {...(group.shared.unevenTop != null
+                  // CIV-3491: the range like its stops ("every 15–28 min"); the dot keeps the row's number.
+                  ? { headway: group.shared.unevenTop, trunkHeadway: group.shared.headway, colorHeadway: group.shared.headway }
+                  : { headway: group.shared.headway, headwayLabel: group.shared.edgeText })}
                 {...(rowLive ? liveOrScheduleProps(sharedLive?.(group.dirId), { headway: group.shared.headway, headwayLabel: group.shared.edgeText }, { firstLine: true }) : {})}
                 branchHovered={coreHovered}
                 branchDimmed={!!hoveredBranch && !coreHovered}

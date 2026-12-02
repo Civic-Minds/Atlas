@@ -6,6 +6,7 @@ import JSZip from 'jszip';
 import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
 import type { FeedCandidate } from './feedSourceCandidates.js';
 import { feedZipProblem } from './feedZipCheck.js';
+import { agencyIdMatches, type AgencyIdPick } from './filterGtfs.js';
 import { parseCsv } from './parseGtfs.js';
 import { isFeedExpired, shouldReplaceExpiredFeed } from './refreshMeta.js';
 
@@ -85,7 +86,7 @@ export async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | 
 }
 
 /** agency_name values in a feed's agency.txt (only the configured agency_id's, when set), for the gate's name check (CIV-3282). */
-export async function peekAgencyNames(buf: Buffer, agencyId?: string | null): Promise<string[]> {
+export async function peekAgencyNames(buf: Buffer, agencyId?: AgencyIdPick | null): Promise<string[]> {
   try {
     const zip = await JSZip.loadAsync(buf);
     const entry = zip.file('agency.txt') ?? zip.file(
@@ -93,7 +94,7 @@ export async function peekAgencyNames(buf: Buffer, agencyId?: string | null): Pr
     );
     if (!entry) return [];
     const rows = parseCsv<Record<string, string>>(await entry.async('text'));
-    return [...new Set(rows.filter(row => !agencyId || row.agency_id === agencyId).map(row => row.agency_name?.trim()).filter((name): name is string => !!name))];
+    return [...new Set(rows.filter(row => !agencyId || agencyIdMatches(agencyId, row.agency_id ?? '')).map(row => row.agency_name?.trim()).filter((name): name is string => !!name))];
   } catch {
     return [];
   }

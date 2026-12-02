@@ -1,7 +1,7 @@
 import { TRUNK_FILTER_ENABLED, type PeriodKey } from './config.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE, periodHeadwayFlatKeys } from './pmtilesProps.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from './periodEligibility.js';
-import { edgeWaitBit } from './rules/frequency.js';
+import { PUBLIC_TIER_MAXES, edgeWaitBit } from './rules/frequency.js';
 import { buildEffectiveModeExpression } from './modes.js';
 import { tileNightServiceExpr } from './nightService.js';
 
@@ -198,13 +198,35 @@ export function buildTileHeadwayFilterClause(period: PeriodFilter | undefined, m
   }
   // CIV-238 (Ryan, 2026-11-19): a period also fails a grade its first or last wait breaks (ewf_, pipeline/edgeWaits.ts).
   // Night Service keeps its own rule. A tile without the mask behaves as before.
+  // CIV-3685 (Strategy, 2026-12-01): an edge wait that breaks a looser grade breaks every tighter one too ("counts like any
+  // gap between buses" at every grade), so the grade fails when its own bit or any looser grade's bit is set. The bits
+  // rise with the grade, so that is mask >= bit.
   const bit = period && period !== 'overnight' ? edgeWaitBit(maxHeadway) : null;
   if (bit != null) {
     const key = `ewf_${period}`;
-    const breaks = ['all', ['has', key], ['==', ['%', ['floor', ['/', ['get', key], bit]], 2], 1]];
+    const breaks = ['all', ['has', key], ['>=', ['get', key], bit]];
     return ['all', clause, ['!', breaks]];
   }
   return clause;
+}
+
+/**
+ * CIV-3685 (Strategy, 2026-12-01: the map colour follows the filter): the headway a line is coloured by, read through the
+ * filter's own clause at each public grade (buildTileHeadwayFilterClause, with the all-day midday cap and the CIV-238
+ * edge-wait mask), so a line is never drawn in a grade's colour while that grade's filter hides it. The value itself
+ * (tileEffectiveHeadwayExpr) where it already sits in the tightest grade the filter keeps; otherwise that grade's own
+ * number, or just past the last grade where the filter keeps it at none. Colour only: widths, opacity and numbers keep
+ * the value.
+ */
+export function tileFilterColourHeadwayExpr(period?: PeriodFilter, trunk: boolean = TRUNK_FILTER_ENABLED): unknown[] {
+  const value = tileEffectiveHeadwayExpr(period, trunk);
+  const out: unknown[] = ['case'];
+  PUBLIC_TIER_MAXES.forEach((grade, i) => {
+    out.push(buildTileHeadwayFilterClause(period, grade, trunk), i === 0 ? value : ['case', ['>', value, PUBLIC_TIER_MAXES[i - 1]], value, grade]);
+  });
+  const last = PUBLIC_TIER_MAXES[PUBLIC_TIER_MAXES.length - 1];
+  out.push(['case', ['>', value, last], value, last + 1]);
+  return out;
 }
 
 /** Flat per-mode matchers (avoids nested case expr that breaks filter compilation). */

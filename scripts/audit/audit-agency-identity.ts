@@ -11,6 +11,7 @@
  * Usage: npm run audit-agency-identity [-- --names] [--json tmp/agency-identity.json] [--slug <slug>]
  * Writes nothing to R2.
  */
+import { agencyIdMatches, agencyIdPickFrom } from '../../pipeline/filterGtfs.js';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
@@ -157,8 +158,8 @@ const rows = await mapWithConcurrency(configs, 8, async (config): Promise<Row> =
         if (text == null) row.nameUnchecked = 'server does not serve byte ranges';
         else {
           const agencies = parseCsv(text) as Array<Record<string, string>>;
-          const id = typeof config.agencyId === 'string' ? config.agencyId : null;
-          row.feedNames = [...new Set(agencies.filter(a => !id || a.agency_id === id).map(a => a.agency_name).filter(Boolean))];
+          const pick = agencyIdPickFrom(config.agencyId);
+          row.feedNames = [...new Set(agencies.filter(a => !pick || agencyIdMatches(pick, a.agency_id ?? '')).map(a => a.agency_name).filter(Boolean))];
           row.nameMismatch = feedNameMismatch(configNames(config), row.feedNames);
         }
       } catch (error) {

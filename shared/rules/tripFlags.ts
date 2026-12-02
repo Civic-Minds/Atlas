@@ -47,8 +47,13 @@ export const TRIP_FLAG_RULES = {
     spreadShare: 0.9,
     /** A stop is far beyond this many times that reach... */
     spreadMultiple: 4,
-    /** ...and at least this many km from the centre (a compact city's edge stops are never flagged). */
-    minKm: 50,
+    /**
+     * ...and at least this many km from the centre (a compact city's edge stops are never flagged). CIV-3532 tuning
+     * (2026-12-01, 572 local feeds): the longest real service sits 234 km out (RABA to Sacramento Valley Station); every
+     * feed error found sits over 10,000 km out (Brownsville's 0,0 placeholders and TL-822's lost minus sign). At 50 the
+     * check flagged 159 stops in 32 feeds, nearly all real commuter and intercity service; at 300 only the errors are left.
+     */
+    minKm: 300,
     /** Fewer stops in use than this and there is no usual area to judge a stop against. */
     minStops: 3,
   },
