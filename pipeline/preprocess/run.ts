@@ -313,6 +313,13 @@ export function normalizeGtfs(
   if (bays.mergedTrips > 0) onStatus?.(`Terminal bays: ${bays.mergedTrips} trips of ${bays.mergedPatterns} pattern(s) end at the other bay of their terminal (#754)`);
   gtfs = synthesizeTripHeadsigns(gtfs);
   {
+    // CIV-3799: again once the empty headsigns are filled from last stops: Dayton 1's unnamed trips read "DREXEL" beside the
+    // feed's "Drexel", PVTA's "the X" beside "The X". Before the paired-departure check, which groups trips by name.
+    const result = unifyHeadsignCase(gtfs);
+    gtfs = result.gtfs;
+    if (result.renamed > 0) onStatus?.(`Headsign case: ${result.renamed} filled headsign(s) in ${result.groups} route-direction(s) take the commoner spelling (CIV-3799)`);
+  }
+  {
     // CIV-1098: after the headsigns are filled, so a short turn leaving with a full-length
     // trip is another name and stays (see same-slot-subset-trips.ts).
     const pairs = dropSameSlotSubsetTrips(gtfs);
