@@ -782,8 +782,9 @@ export function periodsIn(start: number, end: number): string[] {
 /**
  * CIV-3672: what route_frequency tells the model about its hourly columns. It must say what hourlyFrequency does: each
  * column is measured at its stretch's stop, as the map is (CIV-3513), else at its end stop; atlasMcp.test.ts holds the two together.
+ * CIV-3736 (manager's pick 1): a column read at a stop several branches pass counts all their trips, and names them all.
  */
-export const HOURLY_NOTE = "Each column is one branch's own frequency by hour, measured at the same stop as the map (timesAt): the stop where the map and the route card's hour chart read that part of the route, or the branch's end stop where it has none. On a long route those hours can run later than departures from the first stop. Branches that end at the same stop share their trips, so the direction as a whole runs more often than any one column says. For departures at one stop, use stop_frequency.";
+export const HOURLY_NOTE = "Each column is one branch's own frequency by hour, measured at the same stop as the map (timesAt): the stop where the map and the route card's hour chart read that part of the route, or the branch's end stop where it has none. Where that stop is on a stretch several branches share, the column counts all their trips and its towards names each of them. On a long route those hours can run later than departures from the first stop. Branches that end at the same stop share their trips, so the direction as a whole runs more often than any one column says. For departures at one stop, use stop_frequency.";
 
 /**
  * A route's hour-by-hour frequency in a time window, per branch (each drawn pattern: direction and destination), from
@@ -862,8 +863,21 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     const last = stopsOf(row).at(-1);
     return last != null && columns.some(c => c.row !== row && dirOf(c.row) === dirOf(row) && runs(c.row) && stopsOf(c.row).includes(last));
   };
+  // CIV-3736 (manager's pick 1): a column read at the main stretch's stop counts every trip through that stop, so it names
+  // every destination whose trips pass it, its own first (OC Transpo 40 toward Greenboro: "Elmvale or Greenboro", not "Elmvale").
+  const sharedTowards = (row: ShapeProperties, own: string | null) => {
+    const slot = stretchOf(row);
+    if (!slot) return own;
+    const through = r.rows.filter(o => dirOf(o) === dirOf(row) && trips(o) > 0 && stopsOf(o).includes(slot.refStop))
+      .sort((a, b) => (a === row ? -1 : b === row ? 1 : trips(b) - trips(a)));
+    // One name per end stop (the busiest pattern's), so "via" variants that end at the same stop aren't listed twice.
+    const ends = new Map<string, string | null>();
+    for (const o of through) { const k = endOf?.(o) ?? towardsOf(o) ?? ''; if (!ends.has(k)) ends.set(k, o === row ? own : towardsOf(o)); }
+    const names = [...new Set([...ends.values()].filter((n): n is string => !!n))];
+    return names.length ? joinList(names, { conjunction: 'or' }) : own;
+  };
   return columns.filter(({ row }) => runs(row) || !servedByAnother(row)).map(({ row, towards }) => ({
-    towards,
+    towards: sharedTowards(row, towards),
     // #2025, CIV-3513: the MCP names the stop each column is measured at: the stretch's stop, as the map and the hour chart
     // read it, else the branch's end stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale). HOURLY_NOTE says so.
     ...(() => { const slot = stretchOf(row); const at = slot?.refStop != null ? nameOf?.(slot.refStop) : endOf?.(row); return at ? { timesAt: at } : {}; })(),
