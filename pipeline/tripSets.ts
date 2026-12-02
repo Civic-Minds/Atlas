@@ -721,6 +721,28 @@ export function sustainedWithMidpoint(times: readonly number[], sustained: boole
   return sustained && inWindow.length > 0 && inWindow[0] < midpoint && inWindow[inWindow.length - 1] > midpoint;
 }
 
+/**
+ * CIV-3745 (#2078): a row's own late start or early end per daytime period, from its own departures at one stop (its measuring
+ * stop), by rowPeriodEdge's rule: the period's filter value, steady only where D8's midpoint test agrees (#1715), and an edge
+ * only where that value is the edge wait (periodEdge). Empty where no period has one.
+ */
+export function ownEdgesAtStop(departures: readonly number[]): Partial<Record<PeriodKey, StretchPeriodEdge>> {
+  const times = [...new Set(departures)].sort((a, b) => a - b);
+  const out: Partial<Record<PeriodKey, StretchPeriodEdge>> = {};
+  if (times.length === 0) return out;
+  const hw = computePeriodHeadways(times);
+  const coverage = computePeriodCoverageHeadways(times);
+  const sustained = computePeriodSustained(times);
+  const sustainedMid = periodSustainedMid(times);
+  for (const { key, start, end } of PERIOD_WINDOWS) {
+    if (key === 'overnight' || hw[key] == null || coverage[key] == null) continue;
+    const value = periodFilterValue({ headway: hw[key]!, coverage: coverage[key]!, sustained: sustained[key] === true && sustainedMid[key] !== false }) as number;
+    const edge = periodEdge(times, start, end, value);
+    if (edge) out[key] = edge;
+  }
+  return out;
+}
+
 /** Feature-level D8 shadow on a feature's own period times (`headwayByPeriodSustainedMid`). */
 export function periodSustainedMid(times: readonly number[]): Partial<Record<PeriodKey, boolean>> {
   const sustained = computePeriodSustained([...times]);
@@ -2038,6 +2060,7 @@ export const STRETCH_SHADOW_KEYS = [
   'pieceReadings',
   'rowPeriodEdge',
   'rowPeriodGap',
+  'rowMeasuringStopEdge',
   'headwayByPeriodSustainedMid',
   'routeChartWindowHeadway',
   'routeChartWindowTrunkHeadway',

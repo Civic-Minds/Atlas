@@ -65,9 +65,10 @@ import { decideDedupe, runsInDay, type DedupePattern } from './featureDedupe.js'
 import { decideHeadline, decidePeriod, liftTierOnDestinationPool, OVERSTATED_HEADLINE_MARGIN, pooledDaytimeWindow, pooledMiddayWorstWait, pooledStepOneHeadway, settleTier, terminalReading, type PeriodValue } from './routeGrading.js';
 import type { SharedStretchPattern } from './sharedStretch.js';
 import { applyBranchReadCorrections, correctionsFor, type BranchReadCorrection } from './branchReadCorrections.js';
-import { periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { ownEdgesAtStop, periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
 import { periodFilterValue } from '../shared/periodEligibility.js';
+import { rowStretch } from '../shared/measuringStop.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv, patternPools, pieceReadingFromEnv, pieceReadingOverlay, readFeaturePieces } from './pieces.js';
 import { NIGHT_GRADES, type NightServiceFrequency } from '../shared/nightService.js';
 import { runNow } from '../shared/runClock.js';
@@ -4280,6 +4281,24 @@ export async function processGtfsBuffer(
     }, stopId => (gtfs.stops ?? []).find(s => s.stop_id === stopId)?.stop_name, process.env.ATLAS_PIECE_NAMING_LOG === '1'
       ? info => console.log('PIECENAME\t' + JSON.stringify({ agency: options?.slug, ...info }))
       : undefined);
+    // CIV-3745 (#2078): a main or tail row's own late start or early end read at its measuring stop (shared/measuringStop.ts),
+    // by the same rule as rowPeriodEdge (which reads the row's last stop), for the stop card and the MCP's stop_frequency. KCM 7
+    // toward Downtown, weekday PM peak: 9 of its 32 buses end before the last stop, which read "every 11 min until 5:51 PM, then
+    // every 19 min" while every 8 pass the measuring stop. An empty object means read, no edge (older data has no field).
+    if (branchReadingsFromEnv()) {
+      for (const feature of features) {
+        const p = feature.properties as Record<string, unknown>;
+        delete p.rowMeasuringStopEdge;
+        if (p.stretchRole !== 'main' && p.stretchRole !== 'tail') continue;
+        const refStop = rowStretch<{ refStop: string }, { refStop: string }>(p as Parameters<typeof rowStretch<{ refStop: string }, { refStop: string }>>[0])?.refStop;
+        const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
+        const headsign = featureMetricHeadsign(feature as GeoJsonFeature);
+        if (!refStop || !slot || !headsign) continue;
+        const own = stopDepsByHeadsignGroup.get(`${slot.shortName}::${slot.dirId}::${slot.day}::${headsign}`)?.get(refStop);
+        if (!own || own.length === 0) continue;
+        p.rowMeasuringStopEdge = ownEdgesAtStop(own);
+      }
+    }
     // #1514: the named route-periods take the branch-read value, only ever longer (applyBranchReadCorrections' guard).
     for (const change of applyBranchReadCorrections(features, options?.branchReadCorrections, feature => {
       const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);

@@ -30,6 +30,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's hour-by-hour figure for a shared stretch names every branch it counts, "towards Elmvale or Greenboro" for OC Transpo 40, not "towards Elmvale"**: the stretch's every 15 counts both branches' trips, but it was labelled with one short branch that runs once in the morning peak
 - **Atlas Studio lists the 501's late-night trips to Long Branch as their own branch, ending at Long Branch Loop**: they were counted under "Humber", because the stops past Humber Loop only see trips at night
 
+- **A stop card and Atlas Studio say when a route starts or stops where the map measures it, "every 8 min" for King County Metro 7 at Rainier Ave S & S Andover St in the evening rush**: they used the times at the end of the line, which some buses never reach, so the stop read "every 11 min until 5:51 PM, then every 19 min"
 - **A placeholder stop at map point 0,0 no longer shows as a hub or a destination, "buffer (not a stop)" for Brownsville Metro**: scheduling-only stops with no location were read as real ones, and ran some trips backwards
 
 - **A station's stop card is the same whichever platform you click, "Shared stretch every 15 min" for BART Yellow at SFIA from either one**: each route read the first platform listed, which was the one clicked

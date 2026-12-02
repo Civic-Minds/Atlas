@@ -167,6 +167,8 @@ export interface RouteProperties {
   stretchPeriodEdge?: Partial<Record<PeriodKey, PeriodEdge & { stretch?: 'main' | number }>>;
   /** CIV-1959 follow-up (ATLAS_BRANCH_READINGS=1): the row's own late start or early end, read from its own departures like stretchPeriodEdge (CIV-1241, CIV-1411, #934). Card wording only, behind the branch-readings switch. */
   rowPeriodEdge?: Partial<Record<PeriodKey, PeriodEdge>>;
+  /** CIV-3745 (#2078): a main or tail row's own late start or early end at its measuring stop (shared/measuringStop.ts), as rowPeriodEdge reads it at the last stop; empty where read and none. */
+  rowMeasuringStopEdge?: Partial<Record<PeriodKey, PeriodEdge>>;
   /** CIV-1959 follow-up (ATLAS_BRANCH_READINGS=1): the row's own steady service with one gap in it (D6, like stretchPeriodGap), read from its own departures. Card wording only, behind the branch-readings switch. */
   rowPeriodGap?: Partial<Record<PeriodKey, { every: number; gap: number }>>;
   /** Narrow D6: periods the main stretch runs through, steady but for one gap inside: the median gap and the longest. Card wording only. */

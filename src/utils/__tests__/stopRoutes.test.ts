@@ -67,6 +67,18 @@ describe('stopRouteLineHeadway', () => {
     expect(stopRouteLineHeadway([branch(5, 10), branch(5, 10, { headsign: 'Distillery' })], 'midday')).toBe(5);
     expect(stopRouteLineHeadway([branch(5, 10), branch(5, 5, { headsign: 'Distillery' })], 'midday')).toBeNull();
   });
+  // CIV-3745 (Ryan's CIV-3676 answer: a row that would go stays): a destination that gains words only at its measuring
+  // stop still counts toward the route's line (OC Transpo 6 at Elgin / Queen kept its "every 14" line).
+  it('keeps the line where a destination has words only from its measuring stop', () => {
+    const words = { headsign: 'Greenboro', periodText: 'every 38 min, then every 17 min from 4:46 PM' };
+    expect(stopRouteLineHeadway([branch(20, 20), branch(14, 17, words)], 'midday')).toBeNull();
+    expect(stopRouteLineHeadway([branch(20, 20), branch(14, 17, { ...words, poolsWithWords: true })], 'midday')).toBe(14);
+  });
+  it('keeps it where every destination has words, one of them only from its measuring stop', () => {
+    const billings = branch(20, 20, { headsign: 'Billings Bridge', periodText: 'every 20 min from 4:46 PM' });
+    const greenboro = branch(14, 15, { headsign: 'Greenboro', periodText: 'every 38 min, then every 17 min from 4:46 PM', poolsWithWords: true });
+    expect(stopRouteLineHeadway([billings, greenboro], 'midday')).toBe(14);
+  });
 });
 
 describe('stopRouteBestHeadway', () => {
