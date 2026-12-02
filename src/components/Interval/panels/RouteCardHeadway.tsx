@@ -375,8 +375,13 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
         // A selected branch's direction can have no hourly data in the active period. Falling back to
         // the route chart keeps the chart mounted, so its layout does not shift under the pointer (#550).
         const selected = !!selectionByHour && HOURS.some(h => selectionByHour[h] != null);
-        const merged = selected ? selectionByHour! : defaultMerged;
-        const stackedByHour = selected ? selectionStacked! : defaultStackedByHour;
+        // CIV-3827 (#1063 again, Ryan on TTC 510: "all 3 of these charts look like they have entirely different axis"): hovering a
+        // row never changes how tall a bar is. The bars stay the card's own series; a hovered branch shows as its share of each bar
+        // (its direction's branches split in their own proportions), so the three rows read on one chart.
+        const merged = defaultMerged;
+        const stackedByHour = selected
+          ? Object.fromEntries(HOURS.map(h => [h, defaultMerged[h] != null ? selectionStacked![h] : []])) as NonNullable<typeof selectionStacked>
+          : defaultStackedByHour;
         // Full-day view: one pill per direction, opening on the slower one.
         // Single-direction routes get no pills.
         const pillLabels = directionPillLabels(

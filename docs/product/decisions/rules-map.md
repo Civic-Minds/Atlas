@@ -10,6 +10,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: for a direction with two or more branches, each hour's bar and hover number in the card's hour chart and full-day chart read the card's "Shared stretch" number for that hour's period (with its "until" or "from" wording), not the branches' waits added together. Where the card shows no shared number, the chart keeps adding them.
   - Why: what a screen shows must match the card (CIV-1447); OC Transpo 40 drew 4 trips an hour beside the card's "every 30".
   - Source: [decision log](2026-11.md#2026-11-30--a-route-cards-hour-chart-shows-the-cards-own-number-for-a-direction-with-branches-civ-3515) (2026-11-30, CIV-3515)
+- **Hovering a route card row never changes the hour chart's bar heights**
+  - What: hover never changes bar height; the hovered branch shows as its share of each bar, the rest faded. One fixed scale per route whichever row is hovered; a guard test (routeCardFixedScale.test.tsx) fails if hovering changes any bar's height.
+  - Why: Ryan, on TTC 510: "all 3 of these charts look like they have entirely different axis" (raised before in #1063).
+  - Source: [decision log](2026-12.md#2026-12-02--hovering-a-route-card-row-never-changes-the-hour-charts-bar-heights-civ-3827-1063) (2026-12-02, CIV-3827; supersedes CIV-3615's hovered bars)
 - **Five audited UI elements are kept (pre-October audit)**
   - What: the stop card's agency names at the top (click to filter), the stop card's "Nearby routes" (local/dev build only for now), the route chooser for overlapping routes, the attribution corner (badge, "Feedback", "What's New") and the "Runs only from 3–6 PM" line on route and stop cards.
   - Why: Ryan approved each when the audit asked; "no approval found" only meant not recorded.

@@ -42,22 +42,30 @@ const bars = (container: HTMLElement) => [...container.querySelectorAll('.relati
   return { height, segments };
 });
 
-describe('route card hour chart: one fixed scale, a selected branch shows its share (CIV-512)', () => {
-  it('keeps the same y axis when a branch is selected, and shows that direction\'s trips split by branch', () => {
+describe('route card hour chart: one fixed scale, a selected branch shows its share (CIV-512, CIV-3827)', () => {
+  // CIV-3827 guard (#1063 again, Ryan on TTC 510: "all 3 of these charts look like they have entirely different axis"):
+  // hovering any row leaves every bar exactly as tall as it was; only the colours split.
+  it('hovering any row never changes a bar\'s height', () => {
+    const plain = renderCard(null);
+    const before = bars(plain.container).map(b => b.height);
+    plain.unmount();
+    for (const hovered of [{ directionId: 0, headsign: 'S DeKalb' }, { directionId: 0, headsign: 'Snapfinger' }, { directionId: 1, headsign: 'Five Points' }]) {
+      const view = renderCard(hovered);
+      expect(bars(view.container).map(b => Math.round(b.height * 10) / 10)).toEqual(before.map(h => Math.round(h * 10) / 10));
+      view.unmount();
+    }
+  });
+
+  it('keeps the route\'s y axis and shows the hovered branch as its share of each bar', () => {
     const plain = renderCard(null);
     const before = bars(plain.container);
     plain.unmount();
     const picked = renderCard({ directionId: 0, headsign: 'S DeKalb' });
     const after = bars(picked.container);
     const i7 = 1, i12 = 6; // chart hours start at 6 a.m.
-    // The axis top is the route's busiest hour (every 15, the other direction), not the shown
-    // series' own: with nothing selected the every-30 bars are half height, not full.
+    // The axis top is the route's busiest hour (every 15, the other direction): the every-30 bars are half height.
     expect(before[i7].height).toBe(SPARKLINE_CARD_HEIGHT / 2);
-    // Selecting the part-day branch keeps that axis: at noon both branches run, 4 trips an hour at the main stretch,
-    // drawn at full height; at 7 a.m. only the main branch runs (2 an hour), still half height.
-    expect(after[i12].height).toBe(SPARKLINE_CARD_HEIGHT);
-    expect(after[i7].height).toBe(SPARKLINE_CARD_HEIGHT / 2);
-    // The part-day branch is a segment: the selected one in full colour, the other faded.
+    // At noon both branches run: two segments, the selected one in full colour, the other faded.
     expect(after[i12].segments).toHaveLength(2);
     expect(after[i12].segments.map(s => s.className.includes('opacity-40'))).toEqual([true, false]);
   });
