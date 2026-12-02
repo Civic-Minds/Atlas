@@ -37,12 +37,23 @@ import { poolSingleTripShapes } from './pool-single-trip-shapes.js';
 // Keep this agency-specific transform opt-in rather than changing shared shape handling.
 export type GtfsPreprocess = 'nrt-day-night' | 'nrt-cleanup' | 'london-route-names' | 'metrolink-shapes' | 'wvu-prt-shapes' | 'wvu-prt-line' | 'brantford-route-labels' | 'st-george-labels' | 'interpolate-untimed-stops' | 'mountain-line-frequency-fix' | 'santafe-pickup-schedule' | 'mnr-bus-pairs' | 'cta-loop-directions' | 'eugene-emx-patterns' | 'siskiyou-route5-pm-trip';
 
+/**
+ * CIV-3747: an agency's preprocess setting is one step or a list of them (Eugene LTD: "eugene-emx-patterns" and
+ * "interpolate-untimed-stops"). The steps run in normalizeGtfs's own order, whatever order the list gives.
+ */
+export type GtfsPreprocessSetting = GtfsPreprocess | GtfsPreprocess[];
+
+/** The preprocess steps a setting names. */
+export function preprocessSteps(setting: GtfsPreprocessSetting | undefined): ReadonlySet<GtfsPreprocess> {
+  return new Set(setting == null ? [] : Array.isArray(setting) ? setting : [setting]);
+}
+
 export interface GtfsTransformOptions {
   /** One agency_id, a list to keep, or `{ exclude: [...] }` (filterGtfs.ts AgencyIdPick, CIV-3712). */
   agencyId?: AgencyIdPick;
   routeTypes?: number[];
   agencyName?: string;
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   excludeRouteShortNames?: string[];
   /** CIV-1551: take a leading route number out of route_long_name when route_short_name is blank (Manchester NH). */
   routeNumberFromLongName?: boolean;
@@ -180,6 +191,7 @@ export function normalizeGtfs(
     gtfs = sameName.gtfs;
     for (const s of sameName.splits) onStatus?.(`Same-name lines: "${s.shortName}" -> ${s.routes.map(r => `"${r.newShortName}"`).join(', ')}`);
   }
+  const steps = preprocessSteps(options?.preprocess);
   if (!options?.skipLetterSuffixMerge) {
     const { gtfs: merged, result } = mergeLetterSuffixBranches(gtfs);
     gtfs = merged;
@@ -189,7 +201,7 @@ export function normalizeGtfs(
       );
     }
   }
-  if (options?.preprocess === 'nrt-day-night') {
+  if (steps.has('nrt-day-night')) {
     const { gtfs: merged, result } = mergeNrtDayNightRoutes(gtfs);
     gtfs = merged;
     onStatus?.(
@@ -202,74 +214,74 @@ export function normalizeGtfs(
       onStatus?.(`NRT shape audit: ${warning}`);
     }
   }
-  if (options?.preprocess === 'nrt-cleanup') {
+  if (steps.has('nrt-cleanup')) {
     const { gtfs: cleaned, result } = sanitizeNrtFeed(gtfs);
     gtfs = cleaned;
     onStatus?.(
       `NRT cleanup: ${result.shortTurnTripsDropped} malformed short-turn artifacts removed; day/night route numbers preserved`,
     );
   }
-  if (options?.preprocess === 'london-route-names') {
+  if (steps.has('london-route-names')) {
     gtfs = synthesizeLondonRouteNames(gtfs);
     onStatus?.('Synthesized descriptive route long names from trip headsigns');
   }
-  if (options?.preprocess === 'metrolink-shapes') {
+  if (steps.has('metrolink-shapes')) {
     const before = gtfs.trips?.filter(trip => trip.shape_id).length ?? 0;
     gtfs = linkMetrolinkShapes(gtfs);
     const after = gtfs.trips?.filter(trip => trip.shape_id).length ?? 0;
     onStatus?.(`Metrolink shape linkage: ${after - before} trips linked`);
   }
-  if (options?.preprocess === 'wvu-prt-shapes') {
+  if (steps.has('wvu-prt-shapes')) {
     const before = gtfs.trips?.filter(trip => trip.shape_id).length ?? 0;
     gtfs = linkWvuPrtShapes(gtfs);
     const after = gtfs.trips?.filter(trip => trip.shape_id).length ?? 0;
     onStatus?.(`WVU PRT shape linkage: ${after - before} trips linked`);
   }
-  if (options?.preprocess === 'wvu-prt-line') {
+  if (steps.has('wvu-prt-line')) {
     const result = mergeWvuPrtLine(gtfs);
     gtfs = result.gtfs;
     onStatus?.(result.merged
       ? `WVU PRT: ${result.gtfs.trips.length} end-to-end trips folded into one line through five stations (#1119)`
       : `WVU PRT: feed left as published (${result.reason})`);
   }
-  if (options?.preprocess === 'brantford-route-labels') {
+  if (steps.has('brantford-route-labels')) {
     gtfs = normalizeBrantfordRouteLabels(gtfs);
     onStatus?.('Brantford route labels: removed feed-supplied leading separators');
   }
-  if (options?.preprocess === 'st-george-labels') {
+  if (steps.has('st-george-labels')) {
     const result = normalizeStGeorgeLabels(gtfs);
     gtfs = result.gtfs;
     const mapped = Object.entries(result.mappedStops).map(([from, to]) => `${from}->${to}`).join(', ');
     onStatus?.(`St. George labels: ${result.renamedRoutes} route names, ${result.renamedStops} stop names, "Transfer Announcement" stops ${mapped || 'none'} (CIV-1334)`);
     if (result.unmappedStops.length) onStatus?.(`St. George labels: no terminal near "Transfer Announcement" stop(s) ${result.unmappedStops.join(', ')}; left as published`);
   }
-  if (options?.preprocess === 'mountain-line-frequency-fix') {
+  if (steps.has('mountain-line-frequency-fix')) {
     const result = fixMountainLineFrequencyWindow(gtfs);
     gtfs = result.gtfs;
     if (result.fixed) onStatus?.('Mountain Line RT 46: afternoon frequency window starts at 14:15 like its trip (#727)');
   }
-  if (options?.preprocess === 'siskiyou-route5-pm-trip') {
+  if (steps.has('siskiyou-route5-pm-trip')) {
     const result = fixSiskiyouRoute5PmTrip(gtfs);
     gtfs = result.gtfs;
     if (result.fixed) onStatus?.('Siskiyou Route 5: the 02:42 trip moved to 14:42, as the agency timetable runs it (CIV-3279)');
   }
-  if (options?.preprocess === 'santafe-pickup-schedule') {
+  if (steps.has('santafe-pickup-schedule')) {
     const result = addSantaFePickUpWeekendFrequency(gtfs);
     gtfs = result.gtfs;
     if (result.added > 0) onStatus?.(`Santa Fe Pick-Up: added ${result.added} Saturday-Sunday trips for its published every-15 daytime service (#1076)`);
   }
-  if (options?.preprocess === 'mnr-bus-pairs') {
+  if (steps.has('mnr-bus-pairs')) {
     const result = dropMnrExpressBusPairs(gtfs);
     gtfs = result.gtfs;
     onStatus?.(`MNR buses: ${result.dropped} express trips left out beside the local that leaves with them (CIV-1086)`);
   }
-  if (options?.preprocess === 'cta-loop-directions') {
+  if (steps.has('cta-loop-directions')) {
     const result = relabelCtaSameWayLoops(gtfs);
     gtfs = result.gtfs;
     const moved = Object.entries(result.relabelled);
     if (moved.length) onStatus?.(`CTA loops: ${moved.map(([r, n]) => `${r} ${n}`).join(', ')} trip(s) marked the other direction run the same way round as that direction's loops (#1525)`);
   }
-  if (options?.preprocess === 'eugene-emx-patterns') {
+  if (steps.has('eugene-emx-patterns')) {
     const result = nameEugeneEmxPatterns(gtfs);
     gtfs = result.gtfs;
     const named = Object.entries(result.renamed);
@@ -277,7 +289,7 @@ export function normalizeGtfs(
       ? `EmX: two patterns of one headsign that end at different stops each have their own, ${named.map(([h, n]) => `"${h}" (${n} trips)`).join(', ')} (CIV-2012)`
       : `EmX: feed left as published (${result.reason})`);
   }
-  if (options?.preprocess === 'interpolate-untimed-stops') {
+  if (steps.has('interpolate-untimed-stops')) {
     const result = interpolateUntimedStops(gtfs);
     gtfs = result.gtfs;
     onStatus?.(`Untimed stops: interpolated ${result.filled} stop times between timepoints`);

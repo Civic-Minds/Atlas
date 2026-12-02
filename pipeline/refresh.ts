@@ -29,7 +29,7 @@ import { canRebuildPmtilesAfterRefresh, clearDataRefreshHandoff, writeDataRefres
 // loadEnv first so shared/config sees staging R2_PUBLIC_URL
 import { LOADED_ENV_FILE, isProductionPublicR2Bucket } from './loadEnv.js';
 import { r2Put, r2Get, r2PutArchive, r2PutArchiveJson, r2GetArchive, r2GetArchiveBuffer, r2ListArchiveObjects, rawFeedArchiveKey, rawFeedDigest } from './r2.js';
-import { GtfsValidationError, type GtfsPreprocess } from './process-core.js';
+import { GtfsValidationError, type GtfsPreprocessSetting } from './process-core.js';
 import { validationErrorLines } from './validation.js';
 import { loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem, type SupplementalFeed } from './agencyFeeds.js';
 import { serviceWeekKey } from './serviceWeekKey.js';
@@ -315,7 +315,7 @@ interface AgencyEntry {
   agencyId?: AgencyIdPick;
   routeTypes?: number[];
   agencyName?: string;
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   excludeRouteShortNames?: string[];
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;

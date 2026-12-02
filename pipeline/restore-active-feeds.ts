@@ -16,7 +16,7 @@ import type { AgencyIdPick } from './filterGtfs.js';
 import JSZip from 'jszip';
 import { parseCsv } from './parseGtfs.js';
 import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
-import { type GtfsPreprocess } from './process-core.js';
+import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
 import {
@@ -49,7 +49,7 @@ interface Agency extends FeedAvailabilityEntry {
   supplementalFeedUrls?: string[];
   agencyId?: AgencyIdPick;
   routeTypes?: number[];
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   excludeRouteShortNames?: string[];
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;

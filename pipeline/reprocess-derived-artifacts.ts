@@ -59,7 +59,7 @@ import { futureFeedHoldUntil, startedArchiveInstead } from './futureFeedHold.js'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import './loadEnv.js';
-import { type GtfsPreprocess } from './process-core.js';
+import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem } from './agencyFeeds.js';
 import { loadFareOverrides, manualBaseFareFor, type FareOverrides } from './fareOverrides.js';
 import { r2Get, r2GetArchiveBuffer, r2ListArchiveObjects, r2Put } from './r2.js';
@@ -123,7 +123,7 @@ interface Agency {
   supplementalFeedUrls?: string[];
   lastSupplementalFeeds?: Array<{ rawArchiveKey: string | null }>;
   routeTypes?: number[];
-  preprocess?: GtfsPreprocess;
+  preprocess?: GtfsPreprocessSetting;
   excludeRouteShortNames?: string[];
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;
