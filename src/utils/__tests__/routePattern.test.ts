@@ -43,6 +43,28 @@ describe('routePatternLabel (#720)', () => {
     expect(routePatternLabel([dir({ serviceClass: 'irregular', tier: 'span' })])).toBe('A few trips a day');
   });
 
+  describe('CIV-3748: the route figures also decide a few trips a day', () => {
+    const routeFigures = { ...none, midday: 60 };
+    it('a route-day with route figures where no direction has a figure is a few trips a day (CTA 169)', () => {
+      expect(routePatternLabel([
+        dir({ tier: '60', routeFilterHeadwayByPeriod: routeFigures, directionFilterHeadwayByPeriod: { ...none } }),
+        dir({ directionId: 1, tier: '60', routeFilterHeadwayByPeriod: routeFigures }),
+      ])).toBe('A few trips a day');
+    });
+    it('a direction with a figure in any period keeps the route unnamed', () => {
+      expect(routePatternLabel([
+        dir({ tier: '60', routeFilterHeadwayByPeriod: routeFigures, directionFilterHeadwayByPeriod: { ...none, midday: 60 } }),
+        dir({ directionId: 1, tier: '60', routeFilterHeadwayByPeriod: routeFigures, directionFilterHeadwayByPeriod: { ...none } }),
+      ])).toBeNull();
+    });
+    it('an irregular class keeps the label even when a direction has a figure (TTC 400)', () => {
+      expect(routePatternLabel([dir({ serviceClass: 'irregular', tier: 'span', routeFilterHeadwayByPeriod: { ...none, midday: 120 }, directionFilterHeadwayByPeriod: { ...none, midday: 120 } })])).toBe('A few trips a day');
+    });
+    it('a route-day without route figures reads its class only', () => {
+      expect(routePatternLabel([dir({ tier: '60' })])).toBeNull();
+    });
+  });
+
   it('a limited route with service across the day gets no pattern name', () => {
     expect(routePatternLabel([dir({ serviceClass: 'time-limited', headwayByPeriod: { ...none, amPeak: 20, midday: 60, evening: 30 } })])).toBeNull();
   });
