@@ -2,7 +2,7 @@ import { cleanHeadsign } from '../../shared/cleanHeadsign';
 import { getRouteLabel } from '../../shared/routeDisplay';
 import { routeDisplay, shouldHideNumericRouteShortName } from '../../shared/routeDisplay';
 import { directionBranchFallback, isRedundantWithRouteName } from '../../shared/headsignDisplay';
-import { headwayAbout, headwayAboutRange, headwayAmount } from './headwayText';
+import { headwayAbout, headwayAmount } from './headwayText';
 import { countOf } from '../../shared/overflowText';
 import { feedPlaceName, nameCase } from './nameCase';
 import { ROUTE_TYPE, VIRTUAL_LRT_MODE } from '../../shared/rules/modes';
@@ -37,15 +37,11 @@ export function comparePanelTop(compareActive: boolean, searchFocused: boolean, 
 
 
 /**
- * Headway wording lives in headwayText.ts. These two keep the older names working:
+ * Headway wording lives in headwayText.ts. This keeps the older name working:
  * fmtHeadway is "every N min" (or the bare "N min" with style 'compact').
  */
 export function fmtHeadway(minutes: number | null | undefined, style: 'narrative' | 'compact' = 'narrative'): string {
   return style === 'compact' ? headwayAmount(minutes) : headwayAbout(minutes);
-}
-
-export function fmtHeadwayRange(low: number, high: number): string {
-  return headwayAboutRange(low, high);
 }
 
 
