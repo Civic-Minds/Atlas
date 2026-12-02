@@ -250,12 +250,21 @@ export interface FleetProps {
 export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, agencyMenu, headerPortal, frameStyle }: FleetProps) {
   const file = useDevFile<StudioBeforeAfterFile>(studioBeforeAfterDevUrl(slug));
   const vehicles = useDevFile<StudioVehiclesFile>(studioVehiclesDevUrl(slug));
-  const [period, setPeriod] = useState<PeriodKey>(DEFAULT_PERIOD);
+  // CIV-3767 (#2084): Fleet opens on the agency's current time of day, as Studio Live does (the map's own clock), not always
+  // midday; where that time of day has no figure here (or the clock is outside every time of day), midday, then the first it has.
+  const { agencies } = useAgencies();
+  const [period, setPeriod] = useState<PeriodKey>(() => {
+    const now = getNowPeriodForTimezone(agencies.find(a => a.slug === slug)?.timezone);
+    return now === 'all' ? DEFAULT_PERIOD : now as PeriodKey;
+  });
   // CIV-1868: a route written differently in the two schedules is one changed route (the MCP's pairing).
   const ready = useMemo(() => (file && file !== 'missing' ? pairedStudioFile(file) : null), [file]);
   // The times of day either file has figures for.
   const periods = PERIOD_KEYS.filter(k => (vehicles && vehicles !== 'missing' && vehicles.periods[k]?.length)
     || (ready && ready.changes.some(c => c.before?.headway[k] != null || c.after?.headway[k] != null)));
+  useEffect(() => {
+    if (periods.length && !periods.includes(period)) setPeriod(periods.includes(DEFAULT_PERIOD) ? DEFAULT_PERIOD : periods[0]);
+  }, [periods.join(), period]); // eslint-disable-line react-hooks/exhaustive-deps
   const menus: (StudioMenu | null)[] = [
     agencyMenu,
     // CIV-2001 (Ryan chose 1): no Route chip; the top bar's search box finds a route (StudioSearch.tsx).
