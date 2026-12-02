@@ -45,6 +45,8 @@ export const MIN_VOTE_WEEKS = 3;
 export const MIN_CYCLE_WEEKS_EACH = 2;
 /** Weeks looked at on each side of a possible period change. */
 const PERIOD_LOOK_WEEKS = 4;
+/** #2093: the fewest weeks of the anchor's own calendar.txt rows that narrow a period's vote to them (anchorBlockWeeks). */
+export const MIN_BLOCK_WEEKS = 2;
 
 
 // Date math in UTC epoch days, so the result does not depend on the machine's time zone.
@@ -169,6 +171,11 @@ export interface ServiceDayTable {
    * around the anchor only (source 'anchor'). Read only by pickServiceWeek's one-off check.
    */
   history?: ServiceDay[];
+  /**
+   * #2093: the calendar.txt rows that carry trips and run on some weekday, as day-number ranges. pickServiceWeek keeps
+   * its vote to the weeks whose rows are the anchor week's own (anchorBlockWeeks).
+   */
+  ranges?: Array<{ id: string; start: number; end: number; flags: boolean[] }>;
 }
 
 export interface ServiceDayTableInput {
@@ -308,7 +315,28 @@ export function buildServiceDayTable(input: ServiceDayTableInput): ServiceDayTab
   for (let n = start; n <= end; n++) days.push(row(n));
   const history: ServiceDay[] = [];
   if (source === 'anchor') for (let n = Math.max(lo, anchorDay - HISTORY_DAYS_BEFORE); n < start; n++) history.push(row(n));
-  return { anchor, span, window: { start: ymdOf(start), end: ymdOf(end) }, source, days, history };
+  const ranges = rows.filter(r => bearing(r.id) && r.flags.some(Boolean) && r.start <= r.end).map(r => ({ id: r.id, start: r.start, end: r.end, flags: r.flags }));
+  return { anchor, span, window: { start: ymdOf(start), end: ymdOf(end) }, source, days, history, ranges };
+}
+
+/**
+ * #2093: the weeks of a period whose calendar.txt rows (those overlapping the week) are exactly the anchor week's, when
+ * there are at least MIN_BLOCK_WEEKS of them; otherwise the period's weeks unchanged. A feed that lists each short
+ * timetable as its own rows (Unitrans: fall service to Dec 4, finals week, winter break, each in its own rows, none
+ * long enough to be a period of its own) then votes among the anchor's own timetable's weeks, not the break's.
+ */
+function anchorBlockWeeks(table: ServiceDayTable, grid: WeekGrid, weeks: number[], anchorWeek: number): number[] {
+  if (!table.ranges?.length || !weeks.includes(anchorWeek)) return weeks;
+  const rowsOf = (w: number) => {
+    const mon = grid.mondays[w];
+    // A row counts for the week only where it runs on one of its days: HSR's Saturday rows that change on Sunday Nov 8
+    // leave the week of Nov 2 the same timetable as the week before.
+    const runs = (r: { start: number; end: number; flags: boolean[] }) => [0, 1, 2, 3, 4, 5, 6].some(i => mon + i >= r.start && mon + i <= r.end && r.flags[dayIndex(mon + i)]);
+    return table.ranges!.filter(runs).map(r => r.id).sort().join('|');
+  };
+  const own = rowsOf(anchorWeek);
+  const block = weeks.filter(w => rowsOf(w) === own);
+  return block.length >= MIN_BLOCK_WEEKS && block.length < weeks.length ? block : weeks;
 }
 
 /** Weeks of the table as a grid: one row per Monday-Sunday week, a day's cell null when the table has no row for it. */
@@ -548,7 +576,9 @@ export function pickServiceWeek(table: ServiceDayTable): ServiceWeek {
     const earlier = mode(periods[k - 1].map(w => grid.cells[w][d]?.signature).filter((s): s is string => s != null));
     if (own == null || own === earlier?.value) k--;
   }
-  const weeks = periods[k];
+  // #2093: within the period, the weeks that run the anchor week's own calendar.txt rows (when there are 2 or more).
+  const weeks = anchorBlockWeeks(table, grid, periods[k], anchorWeek);
+  const narrowed = weeks !== periods[k];
   const distance = (n: number) => Math.abs(n - anchorDay);
   /** Nearer the anchor first; on a tie, the later one. */
   const nearer = (a: number, b: number) => distance(a) - distance(b) || b - a;
@@ -574,7 +604,7 @@ export function pickServiceWeek(table: ServiceDayTable): ServiceWeek {
       // timetable and do not count: VTA's archived zip has six different Thursdays in its last
       // period, and a bus bridge on Sep 10 (the period before) and Sep 17 must not win as a repeat.
       const inWindow = new Map<string, number>();
-      for (const week of grid.cells.slice(weeks[0])) {
+      for (const week of narrowed ? weeks.map(w => grid.cells[w]) : grid.cells.slice(weeks[0])) {
         const c = week[d];
         if (c) inWindow.set(c.signature, (inWindow.get(c.signature) ?? 0) + 1);
       }
@@ -649,7 +679,9 @@ export function pickServiceWeek(table: ServiceDayTable): ServiceWeek {
   });
 
   const skipped: SkippedDate[] = [];
-  for (const w of weeks) {
+  // Every week of the period, the ones the vote was narrowed past too (#2093): their dates still lost it (Humboldt's
+  // Thanksgiving week runs extra calendar.txt rows, so it was left out of the vote, and it is still reported).
+  for (const w of periods[k]) {
     DAY_NAMES.forEach((day, d) => {
       const c = grid.cells[w][d];
       const vote = votes[day];
@@ -657,8 +689,8 @@ export function pickServiceWeek(table: ServiceDayTable): ServiceWeek {
       skipped.push({ date: c.date, day, reason: 'lost-vote', detail: `differs from the usual ${day} (seen on ${vote.weeks} of ${vote.of} weeks)` });
     });
   }
-  const first = weeks[0];
-  const last = weeks[weeks.length - 1];
+  const first = periods[k][0];
+  const last = periods[k][periods[k].length - 1];
   for (const w of straddling) {
     if (w !== first - 1 && w !== last + 1) continue;
     DAY_NAMES.forEach((day, d) => {

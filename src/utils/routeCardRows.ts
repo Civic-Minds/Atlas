@@ -316,7 +316,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     };
   };
 
-  const buildGroup = (group: RouteCardDirectionGroup, gi: number): CardGroup => {
+  const groups: CardGroup[] = displayGroups.map((group, gi) => {
     const { groupShared, sharedEdge, hasCoreSummary: groupHasCoreSummary, coreHeadway: groupCoreHeadway } =
       directionSharedStretchParts(group, period, { agencyFeatures, maxHeadway, stretchMode, nightView });
     const onlySharedPasses = groupShared != null && maxHeadway !== Infinity
@@ -416,14 +416,11 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
           const shown = row.display(hoveredHour);
           const today = shown.value.isLimited || shown.value.rowNoRegular ? null : shown.value.shownHeadway ?? shown.value.headway ?? null;
           if (t.t !== 'limited') {
-            // #2088: a row the card had hidden for the period (#1115) and gets back here has no value of its own (TTC 304 Sunday AM "to Dundas West"
-            // showed no figure), so it reads its piece, as a row the piece stands for does.
-            if (!stands && (shown.value.headway != null || shown.value.isLimited)) return shown;
+            if (!stands) return shown;
             // Atlas Issue Response (CIV-1251, CIV-1411): a branch row keeps the wording and value rule the card's rows always had (its typical spacing,
             // the range, the gap form, its own from / until words); a piece's reading is its stretch's longest wait and never replaces them. Only the
             // source of the trips changes (the branch's own departures), not the words.
-            // #2088 again (Centro Sy 20 weekday evening "to 20 James - Lamson"): a row with no value of its own reads its piece's reading.
-            if (t.t === 'reading' && (shown.value.headway != null || shown.value.isLimited)) return shown;
+            if (t.t === 'reading') return shown;
             if (t.t === 'tail' && today != null && t.v < today) return shown;
           }
           // CIV-1959 (Ryan: any 3 or more evenly spaced trips get a number; Atlas Issue Response: a branch's own trips decide it, not the
@@ -470,21 +467,6 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       const seen = new Set(kept.map(r => r.label));
       finalRows = [...kept, ...unnamedRows.filter(r => { if (seen.has(r.label)) return false; seen.add(r.label); return true; })];
     }
-    // #2087: a direction whose rows all drop out of the period while its trunk still has a reading (OC Transpo 62 weekday AM westbound: its one
-    // drawn branch has no trips, the trunk runs every 29) read "No trips from 6–9 AM". It keeps the trunk line instead, as any direction with pieces does.
-    let trunkOnly = false;
-    if (finalRows.length === 0 && !shared && !pieces && branchReadings && stretchMode && !nightView) {
-      const t = directionPieceTreatments(group.directionFeatures, period)?.trunk;
-      if (t) {
-        shared = {
-          label: SHARED_STRETCH_LABEL,
-          headway: t.v,
-          ...(t.t === 'tail' ? { edgeText: tailText(t), edgeEvery: t.every } : {}),
-          hover: sharedRow?.hover ?? { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: t.v, isCore: true },
-        };
-        trunkOnly = true;
-      }
-    }
 
     const realHeadsignKeys = new Set(
       group.realTier.map(d => (d.headsign ?? '').trim().toLowerCase()).filter(Boolean),
@@ -514,16 +496,8 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       onlySharedPasses,
       rows: finalRows,
       spanRows,
-      hasVisibleRows: groupHasCoreSummary || pieces != null || trunkOnly || group.realTier.length > 0 || exclusiveSpans.length > 0,
+      hasVisibleRows: groupHasCoreSummary || pieces != null || group.realTier.length > 0 || exclusiveSpans.length > 0,
     };
-  };
-  // A direction whose stretch features have no row in the period reads its piece readings only where it would otherwise
-  // say "No trips" (TTC 304 Sunday AM eastbound read "No trips from 6–9 AM" while its pieces run every 6).
-  const groups: CardGroup[] = displayGroups.map((group, gi) => {
-    const built = buildGroup(group, gi);
-    if (built.hasVisibleRows || !group.idleStretchFeatures) return built;
-    const read = buildGroup({ ...group, directionFeatures: group.idleStretchFeatures }, gi);
-    return read.hasVisibleRows ? { ...read, source: group } : built;
   });
 
   // #1230: the issue report states what the card shows, row by row, read from the same groups and rows (it used to

@@ -426,6 +426,19 @@ describe('pickServiceWeek: issues in the plan (section 4)', () => {
     expect(week.weekStart).toBe('20261026');
   });
 
+  it("#2093 Unitrans: short timetables in their own calendar.txt rows vote apart; early December reads fall service, not winter break", () => {
+    // Fall to Dec 4, finals week, then three weeks of winter break: too short to split into periods, so the break's
+    // weekdays outvoted fall's. The vote keeps to the weeks that run the anchor week's own rows.
+    const calendar = [
+      cal('FALL', 'mo,tu,we,th,fr', '20261123', '20261204'), cal('FIN', 'mo,tu,we,th,fr', '20261207', '20261211'),
+      cal('BRK', 'mo,tu,we,th,fr', '20261214', '20270101'), cal('WE', 'sa,su', '20261122', '20270103'),
+    ];
+    const trips = [...tripsOf('FALL', 'R', 20), ...tripsOf('FIN', 'R', 12), ...tripsOf('BRK', 'R', 6), ...tripsOf('WE', 'R', 4)];
+    const week = pick({ calendar, calendarDates: [], trips, anchor: '20261203' });
+    expect(week.weekStart).toBe('20261130');
+    for (const day of ['Monday', 'Wednesday', 'Friday'] as const) expect(week.services[day]).toEqual(['FALL']);
+  });
+
   it('a tied vote in a short period goes to the signature that recurs across the window (HSR 41, stage 4)', () => {
     // The Saturday timetable changes on Nov 14, so the period read holds only two Mondays: Oct 26
     // (a one-off: the weekday service swapped for a 7-trip one) and Nov 2. The 1:1 tie used to go

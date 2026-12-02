@@ -1,5 +1,5 @@
 /**
- * The only place that decides an agency's names (CIV-1023; rules in docs/product/decisions/rules-wording.md, "Agency names"):
+ * The only place that decides an agency's names (CIV-1023; rules in docs/product/DECISIONS.md, "Agency names"):
  * its short name for lists, rows and back links, its full name for the agency card, and the place beside them.
  * Surfaces call agencyNames(...) and pick a form; fitAgencyName applies the one length rule.
  */
@@ -364,7 +364,7 @@ function shortenedName(name: string): string {
 }
 
 /**
- * The one length rule (docs/product/decisions/rules-wording.md "Agency names"): a name longer than this shows the agency's short name
+ * The one length rule (DECISIONS.md "Agency names"): a name longer than this shows the agency's short name
  * when it has one ("CDTA"), with the full name on hover. Lists, rows and the agency index read it; a surface
  * passes its own width only where its layout needs one (the area table's narrow names column).
  */

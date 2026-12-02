@@ -23,12 +23,6 @@
   "lastFeedExpiry": "20270108",
   "lastFeedVersion": "20261019044646",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3190/latest.zip",
-  "directionRoutePairs": {
-    "suffixes": [
-      ["E", "O"],
-      ["N", "S"]
-    ]
-  },
   "lastRefreshedAt": "2026-10-19",
   "cities": [
     "Laval, Quebec",

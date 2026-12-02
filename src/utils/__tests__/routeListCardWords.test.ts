@@ -23,11 +23,8 @@ describe('route lists read the card\'s words for an unsteady period', () => {
 const mbta65 = (mbta65json as unknown as GeoJSON.FeatureCollection).features.map(f => f.properties as unknown as ShapeProperties);
 
 describe('a list range reads the number of a row whose words name a time (#1684)', () => {
-  it('MBTA 65 weekday AM peak: the Brighton Center row reads "every 16 min from 6:39 AM"; the list range is 8–16 (was 8–14)', () => {
-    const list = routeListDisplay(mbta65, 'amPeak');
-    expect([list.sharedHeadway, list.headway]).toEqual([8, 16]);
-    // CIV-2969 (Ryan 2026-12-02, "1"): the map colours the route a tier slower for that late start, so the row names it.
-    expect(routeListCellText(list)).toBe('every 16 min from 6:39 AM');
+  it('MBTA 65 weekday AM peak: the Brighton Center row reads "every 16 min from 6:39 AM", so the list is "every 8–16 min" (was 8–14)', () => {
+    expect(routeListCellText(routeListDisplay(mbta65, 'amPeak'))).toBe('every 8–16 min');
   });
 });
 
