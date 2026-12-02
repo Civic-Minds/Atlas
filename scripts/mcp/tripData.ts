@@ -6,7 +6,8 @@
  */
 import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
-import { headwayAmount, headwayEvery, headwayEveryRange, headwayRangeShown } from '../../shared/headwayText';
+import { headwayAmount, headwayEvery } from '../../shared/headwayText';
+import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
 import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, shardFor, type TimetableIndex } from '../../shared/timetable';
 import { formatPeriodRange } from '../../shared/config';
@@ -39,7 +40,7 @@ export function combinedReading(starts: number[], start: number, end: number) {
   const { trips, departures: n } = departureMerge(starts, start, end);
   const low = r.typical != null ? Math.round(r.typical) : null;
   const uneven = r.worstWait == null ? null
-    : headwayRangeShown(low, r.worstWait) ? headwayEveryRange(low, r.worstWait)
+    : frequencyShown(low, r.worstWait)?.top != null ? frequencyText(low, r.worstWait)
     : `uneven: waits up to ${headwayAmount(r.worstWait)}`;
   return { trips, departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips') };
 }

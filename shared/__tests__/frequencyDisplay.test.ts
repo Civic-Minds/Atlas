@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { frequencyShown, frequencyText } from '../frequencyDisplay';
+import { frequencyShown, frequencyText, frequencyWithLowText } from '../frequencyDisplay';
 import { headwayAboutRange, headwayEvery, headwayEveryRange } from '../headwayText';
 import { expectOnlyShrinks, stripComments } from './onlyShrinks';
 
@@ -20,6 +20,14 @@ describe('frequencyShown / frequencyText', () => {
     expect(frequencyText(15, 28, 'about')).toBe(headwayAboutRange(15, 28));
     expect(frequencyText(15, 28, 'everyCompact')).toBe(headwayEveryRange(15, 28, true));
     expect(frequencyText(15, null, 'everyCompact')).toBe(headwayEveryRange(15, 15, true));
+  });
+
+  it('reads a number with a faster low end: the range when shown, else the number itself (CIV-3752: History, stop rows)', () => {
+    expect(frequencyWithLowText(52, 15)).toBe(headwayEveryRange(15, 52));
+    expect(frequencyWithLowText(12, 4)).toBe(headwayEvery(12)); // low end under 5: the number, not the low end
+    expect(frequencyWithLowText(30, 7)).toBe(headwayEvery(30)); // over the ratio cap
+    expect(frequencyWithLowText(20, null)).toBe(headwayEvery(20));
+    expect(frequencyWithLowText(28, 15, 'about')).toBe(headwayAboutRange(15, 28));
   });
 
   it('lets a list lift the ratio cap, and a settled rule show any slower end', () => {

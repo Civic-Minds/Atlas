@@ -31,6 +31,19 @@ export function frequencyShown(value: number | null | undefined, slowEnd?: numbe
   return { value, top: shown ? slowEnd : null };
 }
 
+/**
+ * The text for a number with a faster low end beside it (a route list's shared stretch, History's trunk, a stop row's sparse
+ * low end): "every 15–52 min" when frequencyShown shows the range, else the number alone, "every 52 min". frequencyText
+ * reads the other way round (the number first, a slower end after it), so with no range it shows the faster number.
+ */
+export function frequencyWithLowText(value: number | null | undefined, low?: number | null, wording: FrequencyWording = 'every', options: FrequencyShownOptions = {}): string {
+  const f = frequencyShown(low, value, options);
+  if (f?.top != null) return frequencyText(low, value, wording, options);
+  if (wording === 'about') return headwayAbout(value);
+  if (wording === 'everyCompact') return headwayEveryRange(value, value, true);
+  return headwayEvery(value);
+}
+
 /** The text for a frequency: "every 8 min", or "every 8–15 min" when frequencyShown shows the slow end. */
 export function frequencyText(value: number | null | undefined, slowEnd?: number | null, wording: FrequencyWording = 'every', options: FrequencyShownOptions = {}): string {
   const f = frequencyShown(value, slowEnd, options);
