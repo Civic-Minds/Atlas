@@ -1,0 +1,14 @@
+{
+  "slug": "connect-douglas",
+  "officialName": "Connect Douglas",
+  "region": "Georgia",
+  "center": [
+    33.7502,
+    -84.6836
+  ],
+  "feedUrl": "https://passio3.com/douglas/passioTransit/gtfs/google_transit.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-5551/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/New_York",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40082). Dry run: 6 routes, schedule to 20271231."
+}

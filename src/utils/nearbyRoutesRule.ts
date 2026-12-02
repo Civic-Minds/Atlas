@@ -1,0 +1,43 @@
+/**
+ * The stop card's "Nearby routes" rule (CIV-3338, Ryan 2026-11-30: "Should it be within 400 metres *and* currently
+ * operating?", then picked "1"): only routes at a stop within NEARBY_ROUTES_METERS (200 m: "from Union Station I wouldn't say
+ * the 504 or 501 are nearby"), only routes that run in the period picked on the map, most frequent first, all of them
+ * ("And no need for a "show more" button"), at most NEARBY_ROUTES_MAX (5: "Feel like 10 is too many", then "5 I think").
+ */
+import { NEARBY_ROUTES_MAX, NEARBY_ROUTES_METERS } from '../../shared/connections';
+import { compareHeadwayThenNumber, compareNullableAscending } from './sortCompare';
+
+export interface NearbyRuleEntry {
+  routeShortName: string;
+  routeLongName: string;
+  headway: number | null;
+  /** The low end of the range the row shows ("every 5–10 min"), set only when the row shows a range (routeListDisplay). */
+  sharedHeadway?: number;
+  /** Runs in the period but with no regular number (the list's "limited" or "irregular" words). */
+  limited?: boolean;
+  noRegular?: boolean;
+  distanceMeters: number;
+}
+
+/** A route runs in the period when its list reading has a number, or its "limited" / "irregular" words. */
+export function runsInPeriod(entry: Pick<NearbyRuleEntry, 'headway' | 'limited' | 'noRegular'>): boolean {
+  return entry.headway != null || entry.limited === true || entry.noRegular === true;
+}
+
+/**
+ * The rule: within NEARBY_ROUTES_METERS, running in the period, most frequent first. Rows rank by the map's grade (the row's
+ * number, the filter's reading). Where two grades tie, a row showing a range ranks by its faster end, so "every 5–10 min"
+ * sits above "every 10 min" (CIV-3338: TTC 504 below 114 read wrong); then route number, as every route list. The first
+ * NEARBY_ROUTES_MAX are kept.
+ */
+export function applyNearbyRoutesRule<T extends NearbyRuleEntry>(entries: readonly T[]): T[] {
+  return entries
+    .filter(e => e.distanceMeters <= NEARBY_ROUTES_METERS && runsInPeriod(e))
+    .sort((a, b) => compareNullableAscending(a.headway, b.headway)
+      || compareNullableAscending(a.sharedHeadway ?? a.headway, b.sharedHeadway ?? b.headway)
+      || compareHeadwayThenNumber(
+        { headway: a.headway, shortName: a.routeShortName, longName: a.routeLongName },
+        { headway: b.headway, shortName: b.routeShortName, longName: b.routeLongName },
+      ))
+    .slice(0, NEARBY_ROUTES_MAX);
+}

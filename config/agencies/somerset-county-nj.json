@@ -1,0 +1,14 @@
+{
+  "slug": "somerset-county-nj",
+  "officialName": "Somerset County Transportation",
+  "region": "New Jersey",
+  "center": [
+    40.5596,
+    -74.5891
+  ],
+  "feedUrl": "https://www.njtransit.com/SomersetCounty_bus_data.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20209/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/New_York",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20209). Dry run: 8 routes, schedule to 20281202."
+}

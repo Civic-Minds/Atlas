@@ -493,6 +493,12 @@ Each rule gives what it does, why, and where it came from. "Linear CIV-nnn, comm
 
 Dated, newest first. The rules above are the short form; this is the reasoning.
 
+### 2026-12-01 — The stop card's "Nearby routes" lists at most 5 routes, most frequent first (CIV-3338)
+Ryan, 2026-12-01, on "Should the Nearby routes list stop at a set number?" (1. at most 10, 2. at most 5, 3. no limit): "Feel like 10 is too many", then "5 I think" (picked 2).
+- The list keeps its rule (every route within 200 m that runs in the picked period, most frequent first, no "Show more") and shows the first 5. The limit is NEARBY_ROUTES_MAX in shared/connections.ts.
+- Counts behind it (weekday, current release): at random stops in Toronto, New York, Chicago, Vancouver and Ottawa, 99% of lists have 6 or fewer routes. The longest lists are New York 38 (3 Av/E 55 St), Ottawa 35, Chicago 26, Vancouver 21 and Toronto 15. Ottawa Parliament A, AM peak: 29 → 5.
+- The list is still on the local build only (2026-11-30 pick).
+
 ### 2026-12-01 — Atlas Studio's trip_time warns on a stretch timed faster than a vehicle can travel, in Ryan's words (CIV-3557, #2041)
 Ryan, 2026-12-01: picked 4 (no card notice; Atlas Studio's trip-time answer says so), then, after "bad and blame-y wording" (round 1) and "Might be too long" (round 2), on round 3 (Questions chat, review page civ-3557-studio) chose none of the three and wrote his own: "This timetable allows 1 minute to travel 4.2 km, so it may be incorrect."
 - The rule: when a trip in a trip_time answer passes a stretch the weekly feed watch lists as an impossible speed (shared/data/reported-problems.json, read through flagSpeedOnRoutes), the answer's warning is his sentence word for word, one per such stretch, with that stretch's scheduled minutes ("minute"/"minutes" by count) and its distance in km to one decimal (straight lines stop to stop, as the watch measures it). The warning clears on the rebuild after the agency fixes its feed. No map or card notice.

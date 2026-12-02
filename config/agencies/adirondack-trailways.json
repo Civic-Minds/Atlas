@@ -1,0 +1,20 @@
+{
+  "slug": "adirondack-trailways",
+  "officialName": "Adirondack Trailways",
+  "region": "New York",
+  "center": [
+    42.2198,
+    -74.9403
+  ],
+  "bbox": [
+    40.7247,
+    -79.834,
+    45.5324,
+    -73.4272
+  ],
+  "feedUrl": "https://cmscdn.trailways.com/gtfs/trailways_gtfs.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20177/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/New_York",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20177). Dry run: 77 routes, schedule to 20270701."
+}

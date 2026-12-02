@@ -1,0 +1,15 @@
+{
+  "slug": "max-holland",
+  "officialName": "Macatawa Area Express Transportation Authority",
+  "nameQualifier": "Holland",
+  "region": "Michigan",
+  "center": [
+    42.7971,
+    -86.0936
+  ],
+  "feedUrl": "https://catchamax.org/wp-content/maxgtfs/MAXGTFS.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-5873/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/Detroit",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50184). Dry run: 8 routes, schedule to 20261231."
+}
