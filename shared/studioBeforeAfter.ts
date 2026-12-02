@@ -24,6 +24,8 @@ export interface StudioRouteDay {
   ends?: [string, string];
   /** A period's late start or early end, as the route card reads it (CIV-1806); missing in older files. */
   edge?: Partial<Record<PeriodKey, PeriodEdge>>;
+  /** CIV-3846: the route card's hour chart for the day, by hour (hours with a bar only); missing in older files. */
+  byHour?: Record<string, number>;
 }
 
 /**
@@ -83,7 +85,7 @@ export const studioBeforeAfterDevUrl = (slug: string) => `/dev-studio/${slug}-be
 
 // ---- Building the file from a comparison ----
 
-interface InputDay { headway: Partial<Record<PeriodKey, number | null>>; trips: number; first: number | null; last: number | null; runMinutes: Record<string, number>; edge?: Partial<Record<PeriodKey, PeriodEdge>>; stops?: [number, number]; ends?: [string, string] }
+interface InputDay { headway: Partial<Record<PeriodKey, number | null>>; trips: number; first: number | null; last: number | null; runMinutes: Record<string, number>; edge?: Partial<Record<PeriodKey, PeriodEdge>>; stops?: [number, number]; ends?: [string, string]; byHour?: Record<string, number> }
 interface InputRoute { route: string; longName: string | null; days: Partial<Record<DayType, InputDay>> }
 /** The parts of pipeline/feedCompare.ts's FeedComparison this file reads. */
 export interface StudioComparisonInput {
@@ -110,6 +112,7 @@ const slim = (d: InputDay | null | undefined): StudioRouteDay | null => d ? {
   ...(d.edge && Object.keys(d.edge).length ? { edge: d.edge } : {}),
   ...(d.stops ? { stops: d.stops } : {}),
   ...(d.ends ? { ends: d.ends } : {}),
+  ...(d.byHour && Object.keys(d.byHour).length ? { byHour: d.byHour } : {}),
 } : null;
 
 const movedBy = (a: number | null | undefined, b: number | null | undefined, step: number) =>

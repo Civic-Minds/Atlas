@@ -61,12 +61,20 @@ const T = STUDIO_MAP_TEXT;
 const C = STUDIO_CHANGES_TEXT;
 
 /**
+ * CIV-3846: a schedule's hour chart, the route card's own bars (routeCardHourSeries, carried in the file as byHour). A file
+ * from before CIV-3846 has no byHour and keeps each hour at its time of day's figure.
+ */
+export function studioDayByHour(d: StudioRouteChange['before']): HeadwayByHour {
+  if (!d?.byHour) return periodValuesByHour(d?.headway ?? {});
+  return Object.fromEntries(SPARKLINE_HOURS.map(h => [h, d.byHour![String(h)] ?? null]));
+}
+
+/**
  * CIV-2182 (summary first, Ryan picked 1), the route card: the route card's frequency chart (HeadwaySparkline) for each schedule, one
- * above the other on one scale, the top bar's time of day lit. Mock-up: each hour takes its time of day's figure (the files
- * carry one figure per time of day); a built version would carry each hour's.
+ * above the other on one scale, the top bar's time of day lit. Each hour reads the route card's bar for it (studioDayByHour).
  */
 function ScheduleSparklines({ change, period, beforeDate, afterDate }: { change: StudioRouteChange; period: PeriodKey; beforeDate: string; afterDate: string }) {
-  const byHour = (d: StudioRouteChange['before']): HeadwayByHour => periodValuesByHour(d?.headway ?? {});
+  const byHour = (d: StudioRouteChange['before']): HeadwayByHour => studioDayByHour(d);
   const sides = [{ date: beforeDate, hours: byHour(change.before) }, { date: afterDate, hours: byHour(change.after) }];
   const scaleMaxFreq = hourChartMaxFreq(sides.map(x => x.hours), SPARKLINE_HOURS) || undefined;
   return (
