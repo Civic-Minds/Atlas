@@ -14,6 +14,11 @@ export const LIVE_NETWORK_COUNT_PATH = '/live/network-count';
 /** Its URL for an agency. */
 export const liveCloudNetworkCountUrl = (slug: string) => `${LIVE_CLOUD_ORIGIN}${LIVE_NETWORK_COUNT_PATH}?agency=${encodeURIComponent(slug)}`;
 
+/** CIV-3763: the path for an agency's whole-network counts through its last complete service day of today's day type (Fleet's chart). */
+export const LIVE_NETWORK_BY_HOUR_PATH = '/live/network-count-by-hour';
+/** Its URL for an agency. */
+export const liveCloudNetworkByHourUrl = (slug: string) => `${LIVE_CLOUD_ORIGIN}${LIVE_NETWORK_BY_HOUR_PATH}?agency=${encodeURIComponent(slug)}`;
+
 /** The cloud reader's URL for an agency's vehicles. */
 export const liveCloudVehiclesUrl = (slug: string) => `${LIVE_CLOUD_ORIGIN}/live/vehicles?agency=${encodeURIComponent(slug)}`;
 

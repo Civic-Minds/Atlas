@@ -9,8 +9,16 @@ import { SidebarCardSection } from '../../../components/Interval/cardUi';
  */
 const PanelSections = createContext<false | { headings: boolean }>(false);
 
-export function PanelSectionsProvider({ headings = true, children }: { headings?: boolean; children: ReactNode }) {
-  return <PanelSections.Provider value={{ headings }}>{children}</PanelSections.Provider>;
+/**
+ * `atTop`: nothing sits above the first section in the panel, so it starts at the panel's top with no rule or gap over its
+ * heading (Studio's agency panels: Live's summary; CIV-3319, Ryan 2026-12-01 on Fleet: "why is it below the line here").
+ */
+export function PanelSectionsProvider({ headings = true, atTop = false, children }: { headings?: boolean; atTop?: boolean; children: ReactNode }) {
+  return (
+    <PanelSections.Provider value={{ headings }}>
+      {atTop ? <div className="[&>section:first-child>div]:mt-0 [&>section:first-child>div]:border-t-0 [&>section:first-child>div]:pt-0">{children}</div> : children}
+    </PanelSections.Provider>
+  );
 }
 
 export const usePanelSections = (): boolean => useContext(PanelSections) !== false;

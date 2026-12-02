@@ -12,7 +12,7 @@ import liveAgency from '../../../local-api/live-agency';
 import liveGaps from '../../../local-api/live-gaps';
 import liveStop from '../../../local-api/live-stop';
 import { cloudLiveFiles, setLiveFilesSource } from '../../../local-api/liveFiles';
-import { LIVE_NETWORK_COUNT_PATH, liveCloudServes, liveVehiclesCorsOrigin } from '../../../shared/liveCloud';
+import { LIVE_NETWORK_BY_HOUR_PATH, LIVE_NETWORK_COUNT_PATH, liveCloudServes, liveVehiclesCorsOrigin } from '../../../shared/liveCloud';
 import { liveAgencyCoverage } from '../../../shared/liveCore';
 import { bucketNowSource, useNowSource } from '../../../scripts/mcp/liveNowData';
 import { setAgencyNameLookup } from '../../../local-api/agencyName';
@@ -21,6 +21,8 @@ import { splitStore, urlReader } from '../../../shared/mcpSplitStore';
 import { R2_PUBLIC_URL } from '../../../shared/config';
 import { RECORDER_SLUGS } from '../../../shared/liveArchiveFeeds';
 import { networkCountAnswer } from '../../../shared/liveNetworkCount';
+import { networkByHourAnswer, networkHourPlan } from '../../../shared/liveNetworkByHour';
+import { LIVE_AGENCY_TIMEZONES } from '../../../shared/livePollingConfig';
 import { latestSnapshot } from '../../../shared/liveSource';
 import { liveRecorderFeed } from '../../../shared/liveRecorderFeeds';
 
@@ -70,6 +72,24 @@ async function networkCount(bucket: R2Bucket, agency: string, cors: Record<strin
   return answer ? json(answer, 200, cache) : json({ error: 'The recorder has no recent count for this agency.' }, 404, cache);
 }
 
+/**
+ * CIV-3763: the agency's whole-network counts each hour of its last complete service day of today's day type, from the
+ * recorder's own snapshots (one at half past each hour, read through latestSnapshot): Studio Fleet's chart when a row is
+ * hovered. Read only, the same agencies as NETWORK_COUNT_PATH. The day changes once a day, so it is cached at the edge.
+ */
+export const NETWORK_BY_HOUR_PATH = LIVE_NETWORK_BY_HOUR_PATH;
+async function networkByHour(bucket: R2Bucket, agency: string, cors: Record<string, string>, nowSec = Math.floor(Date.now() / 1000)): Promise<Response> {
+  const feed = RECORDER_SLUGS.includes(agency) && liveAgencyCoverage(agency).hasVehicles ? liveRecorderFeed(agency) : null;
+  const timeZone = LIVE_AGENCY_TIMEZONES[agency];
+  if (!feed || !timeZone) return json({ error: 'Atlas does not record this agency.' }, 404, cors);
+  const store = async (key: string) => { const obj = await bucket.get(key); return obj ? new Uint8Array(await obj.arrayBuffer()) : null; };
+  const plan = networkHourPlan(nowSec, timeZone);
+  const snaps = await Promise.all(plan.slots.map(s => latestSnapshot(store, agency, s.atSec, feed.paceSec)));
+  const body = networkByHourAnswer(agency, plan, snaps);
+  const cache = { ...cors, 'Cache-Control': 'public, max-age=300, s-maxage=900' };
+  return Object.keys(body.hours).length ? json(body, 200, cache) : json({ error: 'The recorder has no counts for that day.' }, 404, cache);
+}
+
 let bound: R2Bucket | undefined;
 const json = (body: unknown, status: number, headers: Record<string, string>) => Response.json(body, { status, headers });
 
@@ -81,11 +101,13 @@ export default {
     if (url.pathname === HEALTH_PATH) return json({ ok: true, build: env.BUILD_SHA ?? null }, 200, { 'Cache-Control': 'no-store' });
     const handler = ROUTE_HANDLERS[url.pathname];
     const counting = url.pathname === NETWORK_COUNT_PATH;
-    if (url.pathname !== '/live/vehicles' && !handler && !counting) return json({ error: 'Not found' }, 404, cors);
+    const byHour = url.pathname === NETWORK_BY_HOUR_PATH;
+    if (url.pathname !== '/live/vehicles' && !handler && !counting && !byHour) return json({ error: 'Not found' }, 404, cors);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400' } });
     if (request.method !== 'GET') return json({ error: 'Not found' }, 404, cors);
     const agency = url.searchParams.get('agency') ?? '';
     if (counting) return networkCount(env.LIVE_ARCHIVE, agency, cors);
+    if (byHour) return networkByHour(env.LIVE_ARCHIVE, agency, cors);
     // CIV-2914 (CIV-1716): only agencies Live shows; an analysis-only agency (Kingston) is never served, whatever the files hold.
     if (!(handler ? liveCloudServes(agency) : liveAgencyCoverage(agency).hasVehicles)) return json({ error: 'Live has no cloud recording for this agency.' }, 404, cors);
     if (env.LIVE_ARCHIVE !== bound) { bound = env.LIVE_ARCHIVE; useNowSource(bucketNowSource(bound)); }
