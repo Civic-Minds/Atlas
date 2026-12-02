@@ -1,7 +1,7 @@
 // Accessibility checks with axe-core on a running Atlas (CIV-3835): the main map, a route card, a stop card and Live.
 // Reports missing labels, colour contrast (the frequency colours included) and keyboard traps; it fixes nothing.
 //
-//   node scripts/audit/check-a11y.mjs [--base http://localhost:5182] [--json out.json] [--strict]
+//   node scripts/audit/check-a11y.mjs [--base http://localhost:5182] [--width 390] [--json out.json] [--strict]
 //
 // --strict exits 1 when anything is found (for a later CI step); without it the run only reports.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -12,6 +12,9 @@ const args = process.argv.slice(2);
 const arg = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const BASE = arg('--base') ?? process.env.ATLAS_BASE ?? 'http://localhost:5182';
 const JSON_OUT = arg('--json');
+/** Page width for the axe and keyboard checks (CIV-3838): 1440 is the desktop bar; --width 390 checks the phone bar. */
+const WIDTH = Number(arg('--width') ?? 1440);
+const HEIGHT = WIDTH < 640 ? 844 : 1000;
 const STRICT = args.includes('--strict');
 const SETTLE_MS = Number(process.env.A11Y_SETTLE_MS ?? 20000);
 
@@ -129,7 +132,7 @@ for (const theme of ['light', 'dark']) {
   }
 }
 for (const spec of PAGES) {
-  const { page } = await openPage(browser, { width: 1440, height: 1000, dpr: 1 });
+  const { page } = await openPage(browser, { width: WIDTH, height: HEIGHT, dpr: 1 });
   await page.goto(spec.url, { waitUntil: 'load' });
   await page.waitForTimeout(SETTLE_MS);
   const openProblem = spec.open ? await spec.open(page) : null;

@@ -12,13 +12,13 @@ const OLD_MORE_BUTTON = (active: boolean) => `flex h-8 max-sm:h-[32px] px-3 item
 describe('ModeTab menu-trigger', () => {
   it.each([true, false])('keeps the phone More button classes (active %s)', active => {
     render(<ModeTab variant="menu-trigger" label="More" ariaLabel="More Atlas views" expanded={false} active={active} onClick={() => {}} trailing={<span data-testid="chev" />} />);
-    const button = screen.getByRole('button', { name: 'More Atlas views' });
+    const button = screen.getByRole('button', { name: /More Atlas views$/ });
     expect(tokens(button.className)).toEqual(tokens(OLD_MORE_BUTTON(active)));
   });
 
   it('is a disclosure button, not a toggle, with the chevron after the label', () => {
     render(<ModeTab variant="menu-trigger" label="History" ariaLabel="More Atlas views" expanded active onClick={() => {}} trailing={<span data-testid="chev" />} />);
-    const button = screen.getByRole('button', { name: 'More Atlas views' });
+    const button = screen.getByRole('button', { name: /More Atlas views$/ });
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(button.hasAttribute('aria-pressed')).toBe(false);
     expect(button.textContent).toBe('History');

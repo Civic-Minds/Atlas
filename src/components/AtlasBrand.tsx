@@ -1,8 +1,17 @@
 import { ATLAS_MODE } from '../../shared/config';
 import ModeTag from './ModeTag';
 import { siteModeLabel } from '../../shared/siteMode';
+import { ATLAS_BYLINE } from '../content/noticeCopy';
 
 const MODE_TAG = siteModeLabel(ATLAS_MODE);
+
+/**
+ * The wordmark's words as a screen reader should say them: "Atlas Internal by Civic Minds" (CIV-3838). A logo's spoken
+ * name starts with these, so it says what's on screen (axe label-content-name-mismatch).
+ */
+export function atlasBrandText(): string {
+  return MODE_TAG ? ATLAS_BYLINE.replace(/^Atlas/, `Atlas ${MODE_TAG}`) : ATLAS_BYLINE;
+}
 
 /** Wordmark only; use AtlasLogo for the logo. Same look at every width. page: the larger wordmark used in the content-page header, sized against its nav links. */
 export default function AtlasBrand({ size = 'compact', hideByline = false }: { size?: 'compact' | 'page'; hideByline?: boolean }) {
@@ -17,6 +26,8 @@ export default function AtlasBrand({ size = 'compact', hideByline = false }: { s
           {/* CIV-1692 (Ryan, option 1): the word on the wordmark's line, same font and size, lighter weight and muted. */}
           {MODE_TAG && <ModeTag word={MODE_TAG} />}
         </span>
+        {/* CIV-3838: a space between the lines (not drawn in a flex column), so the text reads "… by Civic Minds", not "…by". */}
+        {' '}
         <span className={`${page ? 'text-[13px] leading-none text-[var(--text-muted)]' : 'text-2xs leading-none text-[var(--text-dim)]'} ${hideByline ? 'hidden sm:block' : ''}`}>by Civic Minds</span>
       </span>
     </span>

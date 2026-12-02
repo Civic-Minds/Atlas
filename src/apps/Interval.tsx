@@ -1626,6 +1626,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
                       className="flex items-center gap-1.5 cursor-pointer hover:text-[var(--accent)] transition-colors"
                     >
                       <span className={MAP_BADGE_COUNT}>{countText(mapContextRouteCount ?? 0)}</span>
+                      {' '}
                       <span className={MAP_BADGE_LABEL}>{plural(mapContextRouteCount ?? 0, 'route')}</span>
                     </button>
                   ) : (
@@ -1645,6 +1646,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
                     className={`${MAP_BADGE} h-8 max-sm:h-[32px] cursor-pointer hover:text-[var(--accent)] transition-colors`}
                   >
                     <span className={MAP_BADGE_COUNT}>{countText(mapContextAgencyCount ?? 0)}</span>
+                    {' '}
                     <span className={MAP_BADGE_LABEL}>{plural(mapContextAgencyCount ?? 0, 'agency', 'agencies')}</span>
                   </button>
                 )}

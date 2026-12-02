@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AboutDocsPage from '../pages/AboutDocsPage';
+import { atlasBrandText } from '../components/AtlasBrand';
 
 describe('Docs page Notices section (CIV-1236)', () => {
   it('sends its logos to the About home page; "Go to Atlas" is the way to the map (#1509)', () => {
     render(<AboutDocsPage />);
-    for (const logo of screen.getAllByRole('link', { name: 'Atlas by Civic Minds' })) expect(logo).toHaveAttribute('href', '/about');
+    for (const logo of screen.getAllByRole('link', { name: atlasBrandText() })) expect(logo).toHaveAttribute('href', '/about');
     expect(screen.getByRole('link', { name: /Go to Atlas/ })).toHaveAttribute('href', '/');
   });
 

@@ -1123,6 +1123,8 @@ export const ROUTES_IN_VIEW_LABEL = 'Routes in view';
 export const AGENCIES_IN_VIEW_LABEL = 'Agencies in view';
 /** The top bar's logo and apps menu. */
 export const ATLAS_HOME_LABEL = 'Atlas home';
+/** What the map's logo does, said after its words: "Atlas Internal by Civic Minds, home" (CIV-3838). */
+export const ATLAS_HOME_PURPOSE = 'home';
 export const MORE_APPS_LABEL = 'More Atlas apps';
 /** The phone apps menu's name when no named app is on. */
 export const MORE_LABEL = 'More';

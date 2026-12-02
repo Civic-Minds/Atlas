@@ -59,9 +59,9 @@ describe('switching modes (#888)', () => {
   it('switches Live, History and Compare in place, both ways, on one map', async () => {
     render(<BrowserRouter><App /></BrowserRouter>);
     await screen.findByTestId('map', undefined, { timeout: 5000 });
-    const live = await screen.findByRole('button', { name: 'Live' });
+    const live = await screen.findByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ });
     agencyLists.clear(); // count lists from here, once the catalog has loaded
-    const historyTab = () => screen.getByRole('button', { name: /^History$|Back to frequency map/ });
+    const historyTab = () => screen.getByRole('button', { name: /^History\b(?!.*More Atlas apps)|Back to frequency map/ });
     await waitFor(() => historyTab());
 
     // No mode tab is a link, so none can trigger a full page load.
@@ -70,10 +70,10 @@ describe('switching modes (#888)', () => {
 
     const steps: [() => HTMLElement, string][] = [
       [() => live, '/apps/live'],
-      [() => screen.getByRole('button', { name: 'Live' }), '/'],
+      [() => screen.getByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ }), '/'],
       [historyTab, '/apps/history'],
       [historyTab, '/'],
-      [() => screen.getByRole('button', { name: 'Live' }), '/apps/live'],
+      [() => screen.getByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ }), '/apps/live'],
       [historyTab, '/apps/history'],
       [historyTab, '/'],
     ];
@@ -84,7 +84,7 @@ describe('switching modes (#888)', () => {
       expect(screen.queryByText('Loading map…')).toBeNull();
     }
     // Compare from Live opens Compare's own address in one step, still on the same map.
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Live' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ })); });
     await waitFor(() => expect(window.location.pathname).toBe('/apps/live'));
     const entries = window.history.length;
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'Compare two maps' })[0]); });
@@ -99,20 +99,20 @@ describe('switching modes (#888)', () => {
     const onGoHome = vi.fn();
     render(<BrowserRouter><App onGoHome={onGoHome} /></BrowserRouter>);
     await screen.findByTestId('map', undefined, { timeout: 5000 });
-    const historyTab = () => screen.getByRole('button', { name: /^History$|Back to frequency map/ });
+    const historyTab = () => screen.getByRole('button', { name: /^History\b(?!.*More Atlas apps)|Back to frequency map/ });
     await waitFor(() => historyTab());
 
-    for (const open of [() => screen.getByRole('button', { name: 'Live' }), historyTab]) {
+    for (const open of [() => screen.getByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ }), historyTab]) {
       await act(async () => { fireEvent.click(open()); });
       await waitFor(() => expect(window.location.pathname).not.toBe('/'));
-      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Atlas home' })); });
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: /, home$/ })); });
       await waitFor(() => expect(window.location.pathname).toBe('/'));
     }
     expect(onGoHome).not.toHaveBeenCalled();
     expect(mapMounts).toBe(1);
 
     // On the plain map the logo still resets everything, as before.
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Atlas home' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /, home$/ })); });
     expect(onGoHome).toHaveBeenCalledTimes(1);
   });
 

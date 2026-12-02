@@ -65,8 +65,8 @@ describe('Live and History tabs where a city has no data (CIV-1861)', () => {
   it('keeps both tabs, dimmed, and tapping one opens the list of cities instead of switching', async () => {
     render(<BrowserRouter><App /></BrowserRouter>);
     await screen.findByTestId('map', undefined, { timeout: 5000 });
-    const live = await screen.findByRole('button', { name: 'Live' });
-    const history = await screen.findByRole('button', { name: 'History' });
+    const live = await screen.findByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ });
+    const history = await screen.findByRole('button', { name: /^History\b(?!.*More Atlas apps)/ });
     expect(live.className).toContain('opacity-50');
     expect(history.className).toContain('opacity-50');
     fireEvent.click(history);
@@ -78,8 +78,8 @@ describe('Live and History tabs where a city has no data (CIV-1861)', () => {
 
   it('dims and undims as the map moves between a city with Live and History data and one without', async () => {
     render(<BrowserRouter><App /></BrowserRouter>);
-    const live = await screen.findByRole('button', { name: 'Live' });
-    const history = await screen.findByRole('button', { name: 'History' });
+    const live = await screen.findByRole('button', { name: /^Live\b(?!.*More Atlas apps)/ });
+    const history = await screen.findByRole('button', { name: /^History\b(?!.*More Atlas apps)/ });
     expect(live.className).toContain('opacity-50');
     // Into a city that has both.
     act(() => moveMapTo(['toronto-x', LIVE_AGENCY_SLUGS[0]]));
