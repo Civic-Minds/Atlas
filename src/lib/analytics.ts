@@ -1,5 +1,5 @@
 import { ATLAS_MODE, FEATURES } from '../../shared/config';
-import { isInternalTestSession } from './internalTest';
+import { INTERNAL_TEST_PARAM, isInternalTestSession } from './internalTest';
 
 const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
 const CONSENT_KEY = 'atlas.analytics-consent';
@@ -117,7 +117,7 @@ export function withShareTags(url: string, medium?: ShareMedium, enabled: boolea
   const u = new URL(url);
   // Always (on public too): a copied link must not carry the internal-session marker, which stays
   // in the address bar and would exclude whoever opens the link from analytics, nor old utm tags.
-  u.searchParams.delete('atlas_internal');
+  u.searchParams.delete(INTERNAL_TEST_PARAM);
   for (const key of Array.from(u.searchParams.keys())) {
     if (key.startsWith('utm_')) u.searchParams.delete(key);
   }

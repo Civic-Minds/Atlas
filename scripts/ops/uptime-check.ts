@@ -13,15 +13,26 @@ import { pathToFileURL } from 'node:url';
 import { LIVE_CLOUD_ORIGIN } from '../../shared/liveCloud.ts';
 import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters.ts';
 import { DEFAULT_R2_PUBLIC_URL, RELEASE_POINTER_KEY, SITE_URL } from '../../shared/rules/paths.ts';
+import { INTERNAL_TEST_PARAM } from '../../src/lib/internalTest.ts';
 
 export interface UptimeTarget { name: string; url: string; }
+
+/**
+ * Every request carries Atlas's own-visit marker (?atlas_internal=1, the app's existing flag), so no analytics counts
+ * the check (Ryan, 2026-12-02: "it needs to have the flag to not add that visits to analytics").
+ */
+export function withInternalFlag(url: string): string {
+  const u = new URL(url);
+  u.searchParams.set(INTERNAL_TEST_PARAM, '1');
+  return u.toString();
+}
 
 export const UPTIME_TARGETS: readonly UptimeTarget[] = [
   { name: 'Site', url: `${SITE_URL}/` },
   { name: 'Data (release pointer)', url: `${DEFAULT_R2_PUBLIC_URL}/${RELEASE_POINTER_KEY}` },
   { name: 'Hosted MCP', url: `${MCP_PILOT_ORIGIN}/health` },
   { name: 'Live read server (atlas-live-read)', url: `${LIVE_CLOUD_ORIGIN}/health` },
-];
+].map(t => ({ ...t, url: withInternalFlag(t.url) }));
 
 export const UPTIME_ISSUE_TITLE = 'Uptime check: part of Atlas is not answering';
 const FETCH_TIMEOUT_MS = 20_000;
