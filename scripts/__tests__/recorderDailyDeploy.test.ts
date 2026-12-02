@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedRecorderFiles, deployDecision, latestBuild, packMinutes, recordedSince, waitOutPackMinutes, type RecorderDeployment } from '../live/recorder-daily-deploy';
+import { changedRecorderFiles, deployDecision, latestBuild, packMinutes, recordedSince, snapshotReads, waitOutPackMinutes, type RecorderDeployment } from '../live/recorder-daily-deploy';
 import { PACK_FIRST_MINUTE } from '../../workers/gtfs-rt-archiver/src/v2';
 import { RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
 
@@ -36,9 +36,15 @@ describe('the recorder\'s changed files', () => {
 describe('the deployed build', () => {
   const dep = (id: string, created: string, message?: string): RecorderDeployment =>
     ({ id, created_on: created, annotations: message ? { 'workers/message': message } : {}, versions: [{ version_id: `v-${id}` }] });
-  it('reads the latest deployment\'s "build <sha>" stamp and the version before it', () => {
+  it('reads the latest deployment\'s "build <sha>" stamp and its own version, the one running', () => {
     const list = [dep('new', '2026-12-01T15:18:00Z', `build ${SHA}`), dep('old', '2026-11-29T02:23:54Z')];
-    expect(latestBuild(list)).toEqual({ sha: SHA, createdOn: '2026-12-01T15:18:00Z', previousVersion: 'v-old' });
+    expect(latestBuild(list)).toEqual({ sha: SHA, createdOn: '2026-12-01T15:18:00Z', runningVersion: 'v-new' });
+  });
+  // CIV-3832: 2026-12-02's list. The 17:14 deploy rolled back to a3063062 (the 10:17 build), skipping the 10:22 version
+  // that was running; a rollback must go to the version running when the deploy started.
+  it('rolls back to the version running before the deploy, not the one before that', () => {
+    const list = [dep('c622f59e', '2026-12-01T15:18:10Z', `build ${SHA}`), dep('a3063062', '2026-12-02T10:17:54Z', `build ${SHA}`), dep('3d3b2e0a', '2026-12-02T10:22:03Z', 'CIV-3671: no snapshot after the daily deploy')];
+    expect(latestBuild(list).runningVersion).toBe('v-3d3b2e0a');
   });
   it('has no stamp for a hand deploy without one', () => {
     expect(latestBuild([dep('old', '2026-11-29T02:23:54Z')]).sha).toBeNull();
@@ -65,5 +71,18 @@ describe('the snapshot check', () => {
   });
   it('fails while every snapshot predates it', () => {
     expect(recordedSince([null, '2026-12-01T15:17:30Z'], at)).toBe(false);
+  });
+});
+
+// CIV-3832: run 46929338687 read nothing (every read failed and was taken as "no snapshot") and rolled back a recording build.
+describe('the snapshot reads', () => {
+  const ok = (v: string | null): PromiseSettledResult<string | null> => ({ status: 'fulfilled', value: v });
+  const bad = (m: string): PromiseSettledResult<string | null> => ({ status: 'rejected', reason: new Error(m) });
+  it('keeps each read time and names each failed read with its reason', () => {
+    expect(snapshotReads([ok('2026-12-02T17:15:00Z'), bad('HTTP 403 Authentication error'), ok(null)], ['ttc', 'mbta', 'yrt']))
+      .toEqual({ newest: ['2026-12-02T17:15:00Z', null, null], errors: ['mbta: HTTP 403 Authentication error'] });
+  });
+  it('has no errors when every read worked', () => {
+    expect(snapshotReads([ok(null), ok('2026-12-02T17:15:00Z')], ['ttc', 'mbta']).errors).toEqual([]);
   });
 });
