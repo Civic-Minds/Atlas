@@ -237,7 +237,6 @@ export interface RouteFacts {
   routeType?: number;
   headway: number | null;
   headwayByPeriod?: ShapeProperties['headwayByPeriod'];
-  headwayByHour?: HeadwayByHour;
   tier: string | null;
   service: RouteServiceSummary;
 }
@@ -274,7 +273,6 @@ function computeRouteFacts(p: ShapeProperties, agencySlug?: string): RouteFacts 
     routeType: (p as ShapeProperties & { routeType?: number }).routeType,
     headway: p.headway ?? null,
     headwayByPeriod: p.headwayByPeriod,
-    headwayByHour: hourlyHeadways(p),
     tier: p.tier ?? null,
     service: buildRouteServiceSummary(p),
   };

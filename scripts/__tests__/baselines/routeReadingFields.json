@@ -1,6 +1,4 @@
 {
   "about": "CIV-3616: mentions of headwayByHour, stretchMeta and routeFilterHeadway outside src/utils/routeReading.ts, per file (pipeline writers not counted). Phase 2 (CIV-3534) moves each display reader onto routeReading.ts; a new reader fails.",
-  "counts": {
-    "src/utils/routeFacts.ts": 2
-  }
+  "counts": {}
 }
