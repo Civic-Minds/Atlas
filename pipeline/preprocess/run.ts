@@ -15,6 +15,7 @@ import { normalizeStGeorgeLabels } from '../transforms/st-george-labels.js';
 import { renameStops, type StopRename } from '../transforms/stop-renames.js';
 import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-renames.js';
 import { renameRoutes, type RouteRename } from '../transforms/route-renames.js';
+import { pairDirectionRoutes, type DirectionRoutePairs } from '../transforms/direction-route-pairs.js';
 import { fixMountainLineFrequencyWindow } from '../transforms/mountain-line-frequency-fix.js';
 import { addSantaFePickUpWeekendFrequency } from '../transforms/santafe-pickup-schedule.js';
 import { splitTrips, type TripSplit } from '../transforms/trip-splits.js';
@@ -71,6 +72,8 @@ export interface GtfsTransformOptions {
   routeRenames?: RouteRename[];
   /** CIV-3549: the agency's hand-checked splits of trips listed under one trip_id (transforms/trip-splits.ts). */
   tripSplits?: TripSplit[];
+  /** CIV-3788: route_id suffix pairs that are one route's two directions (STL; transforms/direction-route-pairs.ts). */
+  directionRoutePairs?: DirectionRoutePairs;
   excludeTripHeadsigns?: string[];
   skipLetterSuffixMerge?: boolean;
   mergeEquivalentShapeVariants?: boolean;
@@ -164,6 +167,13 @@ export function normalizeGtfs(
     gtfs = result.gtfs;
     onStatus?.(`Route renames: ${result.renamed} of ${options.routeRenames.length} applied, ${result.merged} folded into a route with the same names (CIV-2237)`);
     if (result.stale.length) onStatus?.(`Route renames: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(r => r.routeId).join(', ')}`);
+  }
+  if (options?.directionRoutePairs?.suffixes.length) {
+    // CIV-3788: after the agency filters and renames, before anything groups routes or reads directions.
+    const result = pairDirectionRoutes(gtfs, options.directionRoutePairs);
+    gtfs = result.gtfs;
+    onStatus?.(`Direction route pairs: ${result.paired} routes joined from two route_ids (CIV-3788)`);
+    if (result.unpaired.length) onStatus?.(`Direction route pairs: ${result.unpaired.length} route_ids with no partner, left as published: ${result.unpaired.join(', ')}`);
   }
   if (options?.routeNumberFromLongName) {
     // Before the short-name exclusions, so a config can exclude a route by the number it now has.
