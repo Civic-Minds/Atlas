@@ -16,7 +16,8 @@ import { hasStretchRoles, routeFilterAllDayContract, routeFilterContract, rowStr
 import { branchRowValue, directionPieceTreatments, tailText } from './branchReadings';
 import { BRANCH_READINGS_ENABLED } from '../../shared/rules/flags';
 import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
-import { headwayAbout, headwayAboutRange, headwayRangeShown } from './headwayText';
+import { headwayAbout } from './headwayText';
+import { frequencyShown, frequencyText, frequencyWithLowText } from '../../shared/frequencyDisplay';
 import { LIMITED_SERVICE_LABEL, noNumberRowLabel, SHARED_STRETCH_LABEL } from '../content/noticeCopy';
 import { buildDirectionGroups, type RouteCardDirectionGroup } from './routeCardDirectionGroups';
 import { copyPeriodEdge } from '../../shared/periodEdge';
@@ -185,8 +186,10 @@ export function cardGroupLines(group: CardGroup, gi: number, limitedWord: string
     .map(({ value }) => (value && !value.isLimited ? value.headway : undefined))
     .filter((h): h is number => h != null))].sort((a, b) => a - b);
   const sharedLines = group.shared
-    ? [{ label: group.shared.label, value: `${group.shared.edgeText ?? (group.shared.unevenTop != null ? headwayAboutRange(group.shared.headway, group.shared.unevenTop) : headwayAbout(group.shared.headway))}${!branchSpread || branchHeadways.length === 0 ? ''
-      : `; each branch ${branchHeadways.length === 1 ? headwayAbout(branchHeadways[0]) : headwayAboutRange(branchHeadways[0], branchHeadways[branchHeadways.length - 1])}`}`, shared: true as const }]
+    ? [{ label: group.shared.label, value: `${group.shared.edgeText ?? frequencyText(group.shared.headway, group.shared.unevenTop, 'about')}${!branchSpread || branchHeadways.length === 0 ? ''
+      // CIV-3750: the spread under the one range rule (CIV-1143 B): ends under 5 min apart read as the slowest branch. No
+      // ratio cap: every branch's own row follows with its number, as a list's slow line does (CIV-2909).
+      : `; each branch ${frequencyWithLowText(branchHeadways[branchHeadways.length - 1], branchHeadways[0], 'about', { maxRatio: Infinity })}`}`, shared: true as const }]
     : [];
   // The report's whole job is completeness: a row whose label is empty (redundant with its section) still gets one (#300).
   const branchLines = shown.map(({ row }) => ({ label: row.label || row.feature.headsign?.trim() || directionBranchFallback(row.feature.directionId ?? gi), value: reportRowValueText(row) }));
@@ -198,14 +201,24 @@ export function cardGroupLines(group: CardGroup, gi: number, limitedWord: string
  * The words a row's value shows on the card (RouteDirectionRow): its limited words, the trunk-to-branch range, its own
  * words or its number. Null data reads "no data for this period", never a claim that nothing runs (#297).
  */
+/**
+ * CIV-3750: the Shared stretch row's figure, one reading for the card and its Live schedule line: CIV-3491's range like its
+ * stops (the number, then the slowest stop, which sharedStretchStopsTop already checked), else the number with its own words.
+ * The Live map card had dropped the range and read one number beside the same row's range off Live.
+ */
+export function sharedRowFigure(shared: Pick<CardSharedRow, 'headway' | 'edgeText' | 'unevenTop'>): { headway: number; trunkHeadway?: number; headwayLabel?: string } {
+  return shared.unevenTop != null
+    ? { headway: shared.unevenTop, trunkHeadway: shared.headway }
+    : { headway: shared.headway, headwayLabel: shared.edgeText };
+}
+
 export function reportRowValueText(row: CardRow): string {
   if (row.night) return row.night.grade != null ? headwayAbout(row.night.grade) : noNumberRowLabel({ nightView: true });
   const { value, limitedLabel } = row.display(null);
   if (value.isLimited) return limitedLabel ?? LIMITED_SERVICE_LABEL;
   if (value.headway == null) return 'no data for this period';
-  if (value.trunkHeadway != null && headwayRangeShown(value.trunkHeadway, value.headway)) {
-    return headwayAboutRange(value.trunkHeadway, value.headway);
-  }
+  const range = frequencyShown(value.trunkHeadway, value.headway);
+  if (range?.top != null) return frequencyText(range.value, range.top, 'about');
   return value.headwayLabel ?? headwayAbout(value.headway);
 }
 

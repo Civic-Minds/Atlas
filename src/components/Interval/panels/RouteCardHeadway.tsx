@@ -29,7 +29,7 @@ import {
 } from '../cardUi';
 import { CARD_NOTE, CARD_NOTICE, CARD_NOTICE_FOOTER } from '../../../styles';
 import { FEATURES, SPARKLINE_HOURS, TIME_PERIODS, formatPeriodRangeLong } from '../../../../shared/config';
-import { buildRouteCardModel, matchesHoveredBranch, rowIsHovered, sharedIsHovered, sharedStretchByPeriod } from '../../../utils/routeCardRows';
+import { buildRouteCardModel, matchesHoveredBranch, sharedRowFigure, rowIsHovered, sharedIsHovered, sharedStretchByPeriod } from '../../../utils/routeCardRows';
 import { routeCardNotices, type CardFooterNotice } from '../../../utils/routeCardNotices';
 import { dirIdNum } from '../../../utils/routeCardTrunk';
 import { buildDirectionGroups } from '../../../utils/routeCardDirectionGroups';
@@ -536,11 +536,10 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
             <>
               <CardDirectionRow
                 label={group.shared.label}
-                {...(group.shared.unevenTop != null
-                  // CIV-3491: the range like its stops ("every 15–28 min"); the dot keeps the row's number.
-                  ? { headway: group.shared.unevenTop, trunkHeadway: group.shared.headway, colorHeadway: group.shared.headway }
-                  : { headway: group.shared.headway, headwayLabel: group.shared.edgeText })}
-                {...(rowLive ? liveOrScheduleProps(sharedLive?.(group.dirId), { headway: group.shared.headway, headwayLabel: group.shared.edgeText }, { firstLine: true }) : {})}
+                {...sharedRowFigure(group.shared)}
+                /* CIV-3491: the range like its stops ("every 15–28 min"); the dot keeps the row's number. */
+                colorHeadway={group.shared.unevenTop != null ? group.shared.headway : undefined}
+                {...(rowLive ? liveOrScheduleProps(sharedLive?.(group.dirId), sharedRowFigure(group.shared), { firstLine: true }) : {})}
                 branchHovered={coreHovered}
                 branchDimmed={!!hoveredBranch && !coreHovered}
                 onHoverStart={() => setHoveredBranch(group.shared!.hover)}

@@ -1,6 +1,6 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { buildStopRoutes, stopRouteLineHeadway } from './stopRoutes';
-import { headwayRangeShown } from './headwayText';
+import { frequencyShown } from '../../shared/frequencyDisplay';
 
 /**
  * CIV-3491 (Ryan, 2026-12-01, "1", DECISIONS 2026-12-01): on a shared stretch the stops' pooled evenness test (CIV-3057/
@@ -44,5 +44,5 @@ export function sharedStretchStopsTop(
   }
   if (values.length === 0 || Math.min(...values) <= value) return null;
   const top = Math.max(...values);
-  return headwayRangeShown(value, top) ? top : null;
+  return frequencyShown(value, top)?.top ?? null;
 }
