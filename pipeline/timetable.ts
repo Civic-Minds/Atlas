@@ -10,25 +10,26 @@ import { DAY_BIT, TIMETABLE_VERSION, type Timetable } from '../shared/timetable.
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
 import { placeOf, serviceDays } from './stopToStop.js';
+import type { WatchedLeg } from './watchedTripFlags.js';
 import { expandTripFrequencyWindows, parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
 
 /**
  * `week` is the read week processing used (its reference date and each calendar day's active services), so an agency's
  * timetable is read on the same days as its map, an expired feed's own week included. Without it, stopToStop's own read.
  */
-export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; byDay: ReadonlyMap<DayName, ReadonlySet<string>> } = serviceDays(gtfs)): Timetable {
+export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; byDay: ReadonlyMap<DayName, ReadonlySet<string>> } = serviceDays(gtfs), flaggedLegs: readonly WatchedLeg[] = []): Timetable {
   const { referenceDate, byDay } = week;
   const place = placeOf(gtfs);
   const duplicates = nearDuplicateTripIds(gtfs, byDay);
   const anyDay = new Set<string>();
   for (const ids of byDay.values()) for (const id of ids) anyDay.add(id);
   const trips = (gtfs.trips ?? []).filter(t => anyDay.has(t.service_id) && !duplicates.has(t.trip_id));
-  const byTrip = new Map(trips.map(t => [t.trip_id, [] as Array<{ seq: number; place: string; dep: number | null; arr: number | null }>]));
+  const byTrip = new Map(trips.map(t => [t.trip_id, [] as Array<{ seq: number; stop: string; place: string; dep: number | null; arr: number | null }>]));
   for (const st of gtfs.stopTimes ?? []) {
     const list = byTrip.get(st.trip_id);
     const seq = parseInt(st.stop_sequence);
     if (!list || Number.isNaN(seq)) continue;
-    list.push({ seq, place: place(st.stop_id), dep: t2m(st.departure_time) ?? t2m(st.arrival_time), arr: t2m(st.arrival_time) ?? t2m(st.departure_time) });
+    list.push({ seq, stop: st.stop_id, place: place(st.stop_id), dep: t2m(st.departure_time) ?? t2m(st.arrival_time), arr: t2m(st.arrival_time) ?? t2m(st.departure_time) });
   }
   const windows = new Map<string, FrequencyWindow[]>();
   for (const f of gtfs.frequencies ?? []) {
@@ -49,6 +50,10 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
   const idx = <K>(map: Map<K, number>, key: K, add: () => void) => { let i = map.get(key); if (i == null) { i = map.size; map.set(key, i); add(); } return i; };
   const routeName = new Map((gtfs.routes ?? []).map(r => [r.route_id, (r.route_short_name || r.route_long_name || r.route_id).trim()]));
   const out: Timetable['trips'] = [];
+  // CIV-3557: legs a reported feed problem names (watchedTripFlags.ts), as [trip, from position, to position, minutes, km].
+  const legsByTrip = new Map<string, WatchedLeg[]>();
+  for (const l of flaggedLegs) (legsByTrip.get(l.tripId) ?? legsByTrip.set(l.tripId, []).get(l.tripId)!).push(l);
+  const flagged: NonNullable<Timetable['flagged']> = [];
   for (const t of trips) {
     let mask = 0;
     for (const k of ['Weekday', 'Saturday', 'Sunday'] as const) if (days[k] && byDay.get(days[k]!)?.has(t.service_id)) mask |= DAY_BIT[k];
@@ -66,7 +71,12 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
       const flat: number[] = [];
       for (const v of visits) flat.push(idx(placeIdx, v.place, () => places.push(v.place)), v.dep! + shift, v.arr! + shift);
       out.push([r, h, mask, flat]);
+      for (const l of legsByTrip.get(t.trip_id) ?? []) {
+        const a = visits.findIndex(v => v.stop === l.fromStopId);
+        const b = a < 0 ? -1 : visits.findIndex((v, i) => i > a && v.stop === l.toStopId);
+        if (b > a) flagged.push([out.length - 1, a, b, Math.round(l.minutes), Math.round(l.km * 10) / 10]);
+      }
     }
   }
-  return { v: TIMETABLE_VERSION, referenceDate, days, places, routes, headsigns, trips: out };
+  return { v: TIMETABLE_VERSION, referenceDate, days, places, routes, headsigns, trips: out, ...(flagged.length ? { flagged } : {}) };
 }
