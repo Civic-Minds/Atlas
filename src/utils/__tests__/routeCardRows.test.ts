@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
+import { formatPeriodRangeLong, TIME_PERIODS } from '../../../shared/config';
+import { noServiceInPeriodText } from '../../content/noticeCopy';
 import { buildRouteCardModel, matchesHoveredBranch, reportRowValueText, rowIsHovered, sharedIsHovered } from '../routeCardRows';
 
 const row = (directionId: number, headsign: string, midday: number, routeVariant?: string) => ({
@@ -156,5 +158,33 @@ describe('plain route number beside a lettered row (CIV-3036)', () => {
 
   it('leaves a direction with no lettered row as it was', () => {
     expect(card([king(0, 'Broadview', 10), king(0, 'Distillery', 8)])[0]).toEqual(['to Broadview', 'to Distillery']);
+  });
+});
+
+describe('a direction with no trips of its own in the period (#2103, CIV-3800)', () => {
+  // STM 480 style: every Sud trip runs in the morning, Nord runs in the PM peak.
+  const dir = (directionId: number, headsign: string, headwayByPeriod: Record<string, number>, departuresByHour: Record<string, number>) => ({
+    routeId: '480', routeShortName: '480', directionId, headsign, tier: '30', headway: null,
+    headwayByPeriod, departuresByHour, departuresInDay: Object.values(departuresByHour).reduce((a, b) => a + b, 0),
+  }) as unknown as ShapeProperties;
+  const directions = [dir(0, 'Nord', { pmPeak: 22 }, { 15: 3, 16: 3, 17: 3 }), dir(1, 'Sud', { amPeak: 20 }, { 7: 3, 8: 3 })];
+  const card = (period: 'pmPeak' | 'amPeak') => buildRouteCardModel({
+    directions, routeShortName: '480', routeLongName: null,
+    directionGroups: [0, 1].map(dirId => ({ dirId, realTier: directions.filter(d => d.directionId === dirId), span: [] })),
+    period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false,
+  });
+
+  it('keeps the row and says there are no trips in the period, instead of a blank row', () => {
+    const sud = card('pmPeak').groups[1];
+    expect(sud.hasVisibleRows).toBe(true);
+    const shown = sud.rows[0].display(null);
+    expect(shown.value.isLimited).toBe(true);
+    const pm = TIME_PERIODS.find(p => p.key === 'pmPeak')!;
+    expect(shown.limitedLabel).toBe(noServiceInPeriodText(formatPeriodRangeLong(pm.startHour, pm.endHour)));
+    expect(card('pmPeak').reportServiceLines).toContain('- to Sud: ' + shown.limitedLabel);
+  });
+
+  it('leaves the row alone in a period it runs', () => {
+    expect(card('amPeak').groups[1].rows[0].display(null).limitedLabel).toBeUndefined();
   });
 });

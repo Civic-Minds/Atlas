@@ -18,9 +18,11 @@ import { BRANCH_READINGS_ENABLED } from '../../shared/rules/flags';
 import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { headwayAbout } from './headwayText';
 import { frequencyShown, frequencyText, frequencyWithLowText } from '../../shared/frequencyDisplay';
-import { LIMITED_SERVICE_LABEL, noNumberRowLabel, SHARED_STRETCH_LABEL } from '../content/noticeCopy';
+import { LIMITED_SERVICE_LABEL, noNumberRowLabel, noServiceInPeriodText, SHARED_STRETCH_LABEL } from '../content/noticeCopy';
+import { formatPeriodRangeLong, TIME_PERIODS } from '../../shared/config';
 import { buildDirectionGroups, type RouteCardDirectionGroup } from './routeCardDirectionGroups';
 import { copyPeriodEdge } from '../../shared/periodEdge';
+import { ownDeparturesInPeriod } from '../../shared/ownDepartures';
 import type { SharedStretchReading } from './hourChartModel';
 import { rowNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 
@@ -519,12 +521,13 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
   };
   // A direction whose stretch features have no row in the period reads its piece readings only where it would otherwise
   // say "No trips" (TTC 304 Sunday AM eastbound read "No trips from 6–9 AM" while its pieces run every 6).
-  const groups: CardGroup[] = displayGroups.map((group, gi) => {
+  const builtGroups: CardGroup[] = displayGroups.map((group, gi) => {
     const built = buildGroup(group, gi);
     if (built.hasVisibleRows || !group.idleStretchFeatures) return built;
     const read = buildGroup({ ...group, directionFeatures: group.idleStretchFeatures }, gi);
     return read.hasVisibleRows ? { ...read, source: group } : built;
   });
+  const groups = hasPeriodService ? noTripsInPeriodGroups(builtGroups, period) : builtGroups;
 
   // #1230: the issue report states what the card shows, row by row, read from the same groups and rows (it used to
   // recompute its own values: TTC 100 AM read "every 32" beside the card's "Shared stretch every 5").
@@ -662,4 +665,30 @@ export function routeCardSharedStretchEdge(features: readonly ShapeProperties[],
   if (period === 'all' || !hasStretchRoles(features)) return undefined;
   const group = buildDirectionGroups({ directions: [...features] }, period).find(g => g.dirId === directionId);
   return group ? sharedStretchEdge(group, period, true) : undefined;
+}
+
+/**
+ * #2103 (CIV-3800): a direction whose every row runs that day but has none of its own trips in the period, and shows no
+ * figure, keeps its rows, each reading the period's no-trips words ("to Sud: No trips from 3–7 PM", STM 480 weekday PM
+ * peak, whose Sud trips all run 6:45–10:17 AM), as the direction notice and the stop card say it (CIV-1251), instead of a
+ * blank row. Rows stay visible (Ryan, CIV-3676). Only on a card that runs in the period; a direction with no trips all
+ * day is left as it is (a separate question).
+ */
+function noTripsInPeriodGroups(groups: CardGroup[], period: TimePeriod): CardGroup[] {
+  const window = TIME_PERIODS.find(p => p.key === period);
+  if (period === 'all' || !window) return groups;
+  const shows = (r: CardRow) => { const v = r.display(null).value; return !r.night && (v.headway != null || v.isLimited || v.rowNoRegular); };
+  const idle = (g: CardGroup) => g.hasVisibleRows && g.rows.length > 0 && g.spanRows.length === 0 && g.shared?.headway == null && g.rows.every(r => {
+    const f = r.feature;
+    if (r.night || !f.departuresByHour || !(f.departuresInDay ?? 0)) return false;
+    return ownDeparturesInPeriod(f.departuresByHour as Record<string, number>, period as PeriodKey) === 0 && !shows(r);
+  });
+  const text = noServiceInPeriodText(formatPeriodRangeLong(window.startHour, window.endHour));
+  return groups.map(g => {
+    if (!idle(g) || !groups.some(o => o !== g && (o.shared?.headway != null || o.rows.some(shows)))) return g;
+    return { ...g, rows: g.rows.map(r => ({ ...r, display: (hour: number | null) => {
+      const d = r.display(hour);
+      return { ...d, value: { ...d.value, isLimited: true }, limitedLabel: text, singleLine: true };
+    } })) };
+  });
 }
