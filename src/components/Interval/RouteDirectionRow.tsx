@@ -1,8 +1,7 @@
 import React from 'react';
 import { heldRowStyles, type HeldSize } from '../../utils/heldLayout';
 import { ChevronRight } from 'lucide-react';
-import { fmtHeadwayRange } from '../../utils/format';
-import { headwayRangeShown } from '../../utils/headwayText';
+import { frequencyShown, frequencyText } from '../../../shared/frequencyDisplay';
 import { FLAG_LABEL_PART, HeadwayBadge, LimitedBadge, twoPart } from './cardUi';
 import RouteRowName from '../RouteRowName';
 import { keepLastWord } from '../../utils/keepLastWord';
@@ -100,10 +99,9 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
   const interactive = !!(onHoverStart && onHoverEnd);
   const clickable = !!onClick;
   const faded = dimmed || branchDimmed;
-  const showRange = headwayRangeShown(trunkHeadway, headway);
-  const rangeText = showRange && headway != null && trunkHeadway != null
-    ? fmtHeadwayRange(trunkHeadway, headway)
-    : null;
+  const range = frequencyShown(trunkHeadway, headway);
+  const showRange = range?.top != null;
+  const rangeText = range?.top != null ? frequencyText(range.value, range.top, 'about') : null;
   const hasValueCell = limited || (headway != null && !showRange) || !!rangeText || value != null;
   const valueWords = limited ? limitedLabel : rangeText ?? (headway != null ? headwayLabel : undefined);
   const rowRef = React.useRef<HTMLDivElement>(null);

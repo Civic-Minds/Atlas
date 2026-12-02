@@ -1,7 +1,7 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { featurePassesHeadwayFilter, routeFilterColourHeadway } from '../../shared/routeHeadwayFilter';
 import { routeCardDisplayLimited } from './effectiveHeadway';
-import { headwayAboutRange } from './headwayText';
+import { frequencyText } from '../../shared/frequencyDisplay';
 import { branchDisplayHourHeadway } from './routeFacts';
 import { rowStretchHourValue, rowTrips, unsteadyDirectionFallback } from './rowTrips';
 import { hasRegularServiceInPeriod, isOneGapRow, variantRowHeadway, type RouteContract } from './stretchCard';
@@ -95,6 +95,14 @@ export function variantRowValue(d: ShapeProperties, period: TimePeriod): number 
   return edgeWait ? undefined : value;
 }
 
+/**
+ * CIV-3750: the main stretch's row in an uneven period reads typical to worst wait whenever typical is the faster, with no
+ * 5-minute or ratio check (#1142, Ryan 2026-10-27, CIV-1018; DECISIONS 2026-11-27 low end and 2026-12-01 CIV-3491 name it).
+ */
+const UNEVEN_PERIOD_RULE = '#1142 (CIV-1018): an uneven period reads typical to worst on the main stretch';
+/** CIV-3750: rule D's evenly spaced trips over an hour apart read shortest to longest gap, however wide (CIV-2232, DECISIONS 2026-11-24). */
+const EVEN_TRIPS_PAST_HOUR_RULE = 'CIV-2232 rule D: evenly spaced trips over an hour apart';
+
 export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
   const { period, hoveredHour, stretchMode, allDay, contract, noRegularService, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
@@ -185,9 +193,9 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
     rowNoRegular,
     edgeText,
     headwayLabel: !nightRow && hoveredHour == null && variantH === undefined
-      ? (edgeText ?? (uneven ? headwayAboutRange(uneven.typical, uneven.worst)
+      ? (edgeText ?? (uneven ? frequencyText(uneven.typical, uneven.worst, 'about', { settledRule: UNEVEN_PERIOD_RULE })
         // CIV-2232: evenly spaced trips over an hour apart read shortest to longest gap ("every 58–71 min").
-        : trips.range && displayH === trips.value && !rowNoRegular ? headwayAboutRange(trips.range.low, trips.range.high) : undefined))
+        : trips.range && displayH === trips.value && !rowNoRegular ? frequencyText(trips.range.low, trips.range.high, 'about', { settledRule: EVEN_TRIPS_PAST_HOUR_RULE }) : undefined))
       : undefined,
     colorHeadway: hoveredHour == null && !rowNoRegular ? dotHeadway : undefined,
     trunkHeadway: rangeLow,

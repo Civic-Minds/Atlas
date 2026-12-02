@@ -1,4 +1,5 @@
-import { headwayEvery, headwayEveryRange, headwayExactAmount, headwayRangeShown } from '../../shared/headwayText';
+import { headwayEvery, headwayExactAmount } from '../../shared/headwayText';
+import { frequencyWithLowText } from '../../shared/frequencyDisplay';
 import { liveLineText, scheduleLineText, type LiveRowGap } from '../../shared/liveWording';
 import { LIVE_ROW_DOT_GAP } from '../../shared/rules/live';
 
@@ -19,8 +20,7 @@ export function scheduleLine(s: RowSchedule): string | undefined {
   // The row's settled words stay whole ("until 5:05 PM", "from 4:37 PM", "with one 32 min gap"; CIV-3121, CIV-3135):
   // only the lead word changes, "every 10 min until 5:05 PM" -> "schedule 10 min until 5:05 PM".
   if (s.headwayLabel?.startsWith(EVERY_PREFIX)) return scheduleLineText(s.headwayLabel.slice(EVERY_PREFIX.length));
-  const amount = headwayRangeShown(s.trunkHeadway, s.headway) ? headwayEveryRange(s.trunkHeadway, s.headway, true) : headwayExactAmount(s.headway);
-  return scheduleLineText(amount);
+  return scheduleLineText(frequencyWithLowText(s.headway, s.trunkHeadway, 'everyCompact'));
 }
 
 /**

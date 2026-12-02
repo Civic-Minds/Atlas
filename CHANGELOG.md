@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Live map card's Shared stretch schedule gives the same range as the route card, "schedule 15–28 min" for TTC 97 midday, not "schedule 15 min"**: it showed only the stretch's number where the card shows the range its stops read (CIV-3491)
 - **Compare's route list says "A every 3 min", not "A every 3"**: each side's number left out the unit
 - **The agency card and Near You badges read like the route list, "every 21 min" for TTC 131 late, not "every 20–21 min"**: they showed a range the route list's one range rule hides, where the two ends are under 5 minutes apart
 - **Atlas Studio's route history gives the same range as the History page, "every 13–18 min" for TTC 11 weekday AM peak, not "every 18 min"**: it gave only the period's slower number where the History page also showed the faster shared stretch
