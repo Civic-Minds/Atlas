@@ -9,7 +9,7 @@ import { agencyNames } from '../../utils/agencyName';
 import { splitRouteKey } from '../../utils/routeKey';
 import type { RouteLabel } from '../../utils/routeFacts';
 import RouteListRow from '../RouteListRow';
-import { compareSideListText, IRREGULAR_PERIOD_SHORT_LABEL, routeListHeadwayText, type RouteListDisplay } from '../../utils/effectiveHeadway';
+import { compareSideListText, IRREGULAR_PERIOD_SHORT_LABEL, routeListHeadwayText, type ListRangeFlags, type RouteListDisplay } from '../../utils/effectiveHeadway';
 import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import { CardDivider, HeadwayBadge, LimitedBadge } from './cardUi';
@@ -72,7 +72,7 @@ function recentRouteLabel(r: RecentRoute & { labelShortName?: string }): RouteLa
 /** The dot between an agency and its frequency in a suggestion's second line. */
 const SEP = <span className="text-[var(--text-dim)] font-normal"> · </span>;
 
-export function routeRowRight(agencyName: string, headway?: number | null, stacked = false, limited = false, sharedHeadway?: number | null, noRegular = false, compare?: RouteListDisplay['compare'], edgeText?: string, colorHeadway?: number, /** CIV-2909 */ wideRange = false) {
+export function routeRowRight(agencyName: string, headway?: number | null, stacked = false, limited = false, sharedHeadway?: number | null, noRegular = false, compare?: RouteListDisplay['compare'], edgeText?: string, colorHeadway?: number, /** CIV-2909, CIV-2967: how the range is read */ range: ListRangeFlags = {}) {
   const agency = agencyNames(agencyName).name;
   // #1292: on its own line (stacked) a long value wraps to a second line instead of being cut off: "every 9 min from…"
   // hid the time that explains it. Beside the name (not stacked) the row keeps its one-line truncation.
@@ -103,7 +103,7 @@ export function routeRowRight(agencyName: string, headway?: number | null, stack
       <span className={`${LIST_ROW_DIM} ${layout}`}>
         {agency}
         {SEP}
-        <HeadwayBadge secondLine headway={headway} colorHeadway={colorHeadway} label={edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, wideRange)} />
+        <HeadwayBadge secondLine headway={headway} colorHeadway={colorHeadway} label={edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, range)} />
       </span>
     );
   }
@@ -178,7 +178,7 @@ export const SearchSuggestionsPanel: React.FC<SearchSuggestionsPanelProps> = ({
                       name={labels.name}
                       right={(() => {
                         const display = displayForRouteKey(r.key);
-                        return routeRowRight(r.agencyName, display.headway, true, display.limited, display.sharedHeadway, display.noRegular, display.compare, display.edgeText, display.colorHeadway, display.wideRange === true);
+                        return routeRowRight(r.agencyName, display.headway, true, display.limited, display.sharedHeadway, display.noRegular, display.compare, display.edgeText, display.colorHeadway, display);
                       })()}
                       stacked
                       onClick={() => pickRoute(r.key)}
@@ -202,7 +202,7 @@ export const SearchSuggestionsPanel: React.FC<SearchSuggestionsPanelProps> = ({
                       key={r.key}
                       shortName={labels.shortName}
                       name={labels.name}
-                      right={routeRowRight(r.agencyName, r.headway, true, r.limited, r.sharedHeadway, r.noRegular, displayForRouteKey(r.key).compare, r.edgeText, r.colorHeadway, r.wideRange === true)}
+                      right={routeRowRight(r.agencyName, r.headway, true, r.limited, r.sharedHeadway, r.noRegular, displayForRouteKey(r.key).compare, r.edgeText, r.colorHeadway, r)}
                       stacked
                       onClick={() => pickRoute(r.key)}
                     />

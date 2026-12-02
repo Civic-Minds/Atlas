@@ -308,8 +308,8 @@ describe('route filter headway and card display', () => {
 
 describe('compareSideListText (CIV-844)', () => {
   it('reads each side in Ryan\'s format, "A every 3 · B every 4"', () => {
-    expect(compareSideListText('A', { headway: 3, limited: false })).toBe('A every 3');
-    expect(compareSideListText('B', { headway: 4, limited: false, sharedHeadway: 2 })).toBe('B every 4');
+    expect(compareSideListText('A', { headway: 3, limited: false })).toBe('A every 3 min');
+    expect(compareSideListText('B', { headway: 4, limited: false, sharedHeadway: 2 })).toBe('B every 4 min');
   });
   it('uses the existing words for a side without a number, and nothing for a side without the route', () => {
     expect(compareSideListText('A', { headway: null, limited: false, noRegular: true })).toBe('A Irregular');

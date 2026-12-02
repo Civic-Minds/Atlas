@@ -24,6 +24,8 @@ export interface NearbyRoute {
   noRegular?: boolean;
   /** Lower end of a shared-stretch range (display only). */
   sharedHeadway?: number;
+  /** CIV-2909 / CIV-2967: how the range is read (routeListDisplay's flags, routeListBadgeLabel). */
+  wideRange?: true;
   /** #1292: the card's late-start or early-end words when they explain the value (routeReading's list). */
   edgeText?: string;
   /** CIV-1447: the number the dot is coloured by, where slower than `headway`. */
@@ -116,7 +118,7 @@ export function useNearbyRoutes(
               (candidateProps.day === undefined || candidateProps.day === currentDay);
           })
           .map(candidate => candidate.properties as unknown as ShapeProperties);
-        const { headway, limited, sharedHeadway, noRegular, edgeText, colorHeadway } = routeReading(routeFeatures, period).list;
+        const { headway, limited, sharedHeadway, wideRange, noRegular, edgeText, colorHeadway } = routeReading(routeFeatures, period).list;
 
         if (!routeMap.has(mapKey)) {
           const label = routeLabels({ shortName: p.routeShortName, longName: p.routeLongName as string | null, routeType: p.routeType, agencySlug: slug, agencyName: p.agencyName });
@@ -132,6 +134,7 @@ export function useNearbyRoutes(
             limited,
             noRegular,
             sharedHeadway,
+            ...(wideRange ? { wideRange } : {}),
             edgeText,
             colorHeadway,
             tier: (p.tier as string | null) ?? null,
@@ -143,6 +146,7 @@ export function useNearbyRoutes(
           if (headway != null && (existing.headway === null || headway < existing.headway)) {
             existing.headway = headway;
             existing.sharedHeadway = sharedHeadway;
+            existing.wideRange = wideRange;
             existing.edgeText = edgeText;
             existing.colorHeadway = colorHeadway;
           }

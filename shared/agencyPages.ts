@@ -8,7 +8,7 @@ import { groupAgencies } from './agencyGroups';
 import { agencyTodayYmd, isExpiredFeedExpiry } from './feedAvailability';
 import { shortDate } from './dateText';
 import { isTimetableStale, monthYear } from './timetableAge';
-import { headwayEvery, headwayEveryRange, headwayOrBetter } from './headwayText';
+import { headwayBandEvery, headwayEvery, headwayOrBetter } from './headwayText';
 import { modeLabel, sortModes } from './modes';
 import { compareAgencyName, compareNullableAscending } from './sortCompare';
 import { areaRegionName, areaRegionTitle } from './areaRegions';
@@ -458,10 +458,10 @@ export function agencyPageH1(a: Pick<AgencyPageSummary, 'name'>): string {
 /** Weekday-midday frequency bands, best first; the last one is routes with no regular midday service. */
 export const FREQUENCY_BANDS = [
   { key: 'b10', phrase: headwayOrBetter(10), short: '≤10', test: (m: number) => m <= 10 },
-  { key: 'b15', phrase: headwayEveryRange(11, 15), short: '11–15', test: (m: number) => m <= 15 },
-  { key: 'b20', phrase: headwayEveryRange(16, 20), short: '16–20', test: (m: number) => m <= 20 },
-  { key: 'b30', phrase: headwayEveryRange(21, 30), short: '21–30', test: (m: number) => m <= 30 },
-  { key: 'b60', phrase: headwayEveryRange(31, 60), short: '31–60', test: (m: number) => m <= 60 },
+  { key: 'b15', phrase: headwayBandEvery(11, 15), short: '11–15', test: (m: number) => m <= 15 },
+  { key: 'b20', phrase: headwayBandEvery(16, 20), short: '16–20', test: (m: number) => m <= 20 },
+  { key: 'b30', phrase: headwayBandEvery(21, 30), short: '21–30', test: (m: number) => m <= 30 },
+  { key: 'b60', phrase: headwayBandEvery(31, 60), short: '31–60', test: (m: number) => m <= 60 },
   { key: 'b60plus', phrase: `less often than ${headwayEvery(60)}`, short: '60+', test: () => true },
 ] as const;
 /** The agency intro's sentence when no route has a regular midday cadence (CIV-965; Ryan's words, CIV-1613). */

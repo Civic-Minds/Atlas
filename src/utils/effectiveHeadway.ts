@@ -5,7 +5,8 @@ import { hasNoPeriodService } from '../../shared/periodEligibility';
 import { filterHeadway, hourlyHeadways } from '../../shared/routeReadingFields';
 import { buildRouteServiceSummary, metricValueForPeriod } from './routeFacts';
 import { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
-import { headwayEvery, headwayEveryRange, headwayPeriodShape, headwayRangeShown } from './headwayText';
+import { headwayEvery, headwayPeriodShape } from './headwayText';
+import { frequencyShown, frequencyWithLowText, type FrequencyShownOptions } from '../../shared/frequencyDisplay';
 import { hasRegularServiceInPeriod, isOneGapRow, routeFilterAllDayContract, routeFilterContract, routeValueIsOneGap, tailNotThroughPeriod } from './stretchCard';
 import { EVERY_HOUR_STEADY_RATIO, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO, SLOW_START_STEADY_RATIO } from '../../shared/rules/frequency';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../../shared/periodEligibility';
@@ -527,11 +528,12 @@ export interface RouteListDisplay {
 }
 
 /**
- * One compare side in a list row (CIV-844, Ryan's format "A every 3 · B every 4"): the side's letter and its number,
- * or its existing limited / irregular-period word. Null when the route has nothing on that side.
+ * One compare side in a list row (CIV-844, Ryan's format "A every 3 · B every 4"): the side's letter and its number in the
+ * shared words ("A every 3 min", CIV-3751 adds the unit), or its existing limited / irregular-period word. Null when the
+ * route has nothing on that side.
  */
 export function compareSideListText(label: 'A' | 'B', display: RouteListDisplay): string | null {
-  if (display.headway != null && display.headway < HEADWAY_NO_SERVICE_FROM) return `${label} every ${display.headway}`;
+  if (display.headway != null && display.headway < HEADWAY_NO_SERVICE_FROM) return `${label} ${headwayEvery(display.headway)}`;
   if (display.noRegular) return `${label} ${IRREGULAR_PERIOD_SHORT_LABEL}`;
   if (display.limited) return `${label} ${LIMITED_SERVICE_LABEL}`;
   return null;
@@ -557,7 +559,7 @@ export function routeListFilterDisplay(features: readonly ShapeProperties[], per
   if (routeListNoRegularService(features, period) || (period !== 'all' && display.limited)) display.noRegular = true;
   // CIV-1227: a range only where the one range rule shows it, as the cards and History do.
   const low = lowEndBelow(features, period, headway, shared);
-  if (low != null && headwayRangeShown(low, headway)) display.sharedHeadway = low;
+  if (low != null && frequencyShown(low, headway)?.top != null) display.sharedHeadway = low;
   const edge = headway != null ? routeValueEdge(features, period, headway) : undefined;
   if (edge) {
     display.edge = { ...copyPeriodEdge(edge), ...(edge.partOfRoute ? { partOfRoute: true } : {}) };
@@ -679,14 +681,38 @@ function routeValueEdge(features: readonly ShapeProperties[], period: TimePeriod
  * range, or "Irregular" where it has no number. Null where the row shows nothing. Agency pages store these (`text`).
  */
 export function routeListCellText(display: RouteListDisplay, compact = false): string | null {
-  if (display.headway != null && display.headway < HEADWAY_NO_SERVICE_FROM) return display.edgeText ?? routeListHeadwayText(display.headway, display.sharedHeadway, compact, display.wideRange);
+  if (display.headway != null && display.headway < HEADWAY_NO_SERVICE_FROM) return display.edgeText ?? routeListHeadwayText(display.headway, display.sharedHeadway, compact, display);
   return display.noRegular ? IRREGULAR_PERIOD_SHORT_LABEL : null;
 }
 
 /**
- * List text for a route's cadence: "every 30–60 min" with a shared-stretch range, else "every N
- * min". Compact drops "every" from the range so it fits a narrow table cell ("30–60 min").
+ * The badge words on the agency card's and Near You's route rows (CIV-3751): the card's words, else the list's range where
+ * the row has one. Undefined leaves the badge its own number.
  */
-export function routeListHeadwayText(headway: number, sharedHeadway?: number | null, compact = false, wide = false): string {
-  return headwayRangeShown(sharedHeadway, headway, wide ? Infinity : undefined) ? headwayEveryRange(sharedHeadway!, headway, compact) : headwayEvery(headway);
+export function routeListBadgeLabel(display: Pick<RouteListDisplay, 'headway' | 'sharedHeadway' | 'edgeText' | 'wideRange'>): string | undefined {
+  if (display.headway == null) return undefined;
+  return display.edgeText ?? (display.sharedHeadway != null ? routeListHeadwayText(display.headway, display.sharedHeadway, false, display) : undefined);
+}
+
+/** The flag a list row's range is read with (routeListDisplay): CIV-2909's wide range (CIV-2967's widening sets it too). */
+export type ListRangeFlags = Pick<RouteListDisplay, 'wideRange'>;
+
+/**
+ * CIV-3751: how frequencyDisplay reads a list row's range. A wide range (CIV-2909, and CIV-2967's widening to the map's wait)
+ * lifts only the ratio cap; the 5-minute checks still apply, as before. Any other range is the one range rule.
+ */
+export function listRangeOptions(flags: ListRangeFlags | boolean = false): FrequencyShownOptions {
+  const f: ListRangeFlags = typeof flags === 'boolean' ? (flags ? { wideRange: true } : {}) : flags;
+  return f.wideRange ? { maxRatio: Infinity } : {};
+}
+
+/**
+ * List text for a route's cadence: "every 30–60 min" with a shared-stretch range, else "every N
+ * min". Compact drops "every" from the range so it fits a narrow table cell ("30–60 min"); a single number keeps it.
+ * The range decision and the words are frequencyDisplay's (CIV-3751); `range` is the row's flags (or CIV-2909's wide flag).
+ */
+export function routeListHeadwayText(headway: number, sharedHeadway?: number | null, compact = false, range: ListRangeFlags | boolean = false): string {
+  const options = listRangeOptions(range);
+  const shown = frequencyShown(sharedHeadway, headway, options)?.top != null;
+  return frequencyWithLowText(headway, sharedHeadway, compact && shown ? 'everyCompact' : 'every', options);
 }

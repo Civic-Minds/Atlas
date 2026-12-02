@@ -237,7 +237,7 @@ export const StopCard: React.FC<StopCardProps> = ({
                 headway={headway ?? undefined}
                 colorHeadway={colorHeadway}
                 // CIV-3338: a route that runs in the period with no number reads "Irregular", as every list does ("61, 68 and ONTC").
-                headwayLabel={headway != null ? edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, wideRange === true) : IRREGULAR_PERIOD_SHORT_LABEL}
+                headwayLabel={headway != null ? edgeText ?? routeListHeadwayText(headway, sharedHeadway, false, { wideRange }) : IRREGULAR_PERIOD_SHORT_LABEL}
                 onClick={() => openRoute(rKey)}
                 {...(setHoveredBranch ? {
                   onHoverStart: () => setHoveredBranch({ routeKey: rKey }),
