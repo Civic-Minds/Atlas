@@ -648,7 +648,7 @@ export function routeListDisplay(features: readonly ShapeProperties[], period: T
 function mapWaitIsOneGap(features: readonly ShapeProperties[], period: TimePeriod, wait: number): boolean {
   if (period === 'all') return false;
   return features.some(f => f.directionFilterHeadwayByPeriod?.[period] === wait
-    && (f.stretchMeta?.main?.maxGap?.[period] ?? f.maxGapByPeriod?.[period]) === wait);
+    && (directionStretch(f)?.maxGap?.[period as PeriodKey] ?? f.maxGapByPeriod?.[period]) === wait);
 }
 
 /** CIV-2967: the list row's range from its lowest card number to the map's wait for the route, shown whatever the range rule says. */
