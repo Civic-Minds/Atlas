@@ -47,10 +47,21 @@ function periodsWithService(directions: readonly ShapeProperties[]): Set<PeriodK
 
 const within = <T,>(values: Set<T>, allowed: (v: T) => boolean) => values.size > 0 && [...values].every(allowed);
 
+/**
+ * CIV-3748 (Strategy, CIV-3842): a direction reads as a few trips a day when its class says irregular, or when its
+ * route-day carries the route's own filter figures but this direction has a figure in no period (CTA 169, NJT 313).
+ * The class alone stays enough, so no route loses the label; a route-day without the route figures reads as before.
+ */
+function runsAFewTrips(d: ShapeProperties): boolean {
+  if (isIrregularService(d)) return true;
+  if (d.routeFilterHeadwayByPeriod == null) return false;
+  return !Object.values(d.directionFilterHeadwayByPeriod ?? {}).some(v => typeof v === 'number');
+}
+
 export function routePatternLabel(directions: readonly ShapeProperties[]): RoutePatternLabel | null {
   if (directions.length === 0) return null;
   const limited = directions.some(d => isLimitedService(d));
-  const irregular = directions.every(d => isIrregularService(d));
+  const irregular = directions.every(runsAFewTrips);
   if (!limited && !irregular) return null;
   if (directions.some(d => d.partialWeekdayServiceByPeriod != null)) return 'Some days only';
   const hours = hoursWithService(directions);

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route cards say "A few trips a day" for routes like CTA 169 that run a handful of trips with no regular frequency in any period**: the note went only by the route's class, which missed them; no route loses it
 - **A stop card lists every route that stops there in the period, with "Irregular" where it has no set times, AC Transit 696 at Broadway & College Av**: the card said "No routes stop here" when a route ran there but had no number at that stop, about 34,000 stops in all
 - **Screen readers say the map's logo, Live and History tabs and in-view counts as they appear on screen**: their spoken names left out the words shown, so saying what you see ("Live 9") couldn't reach them
 - **NJT 126 toward Hoboken reads every 8 min on weekday evenings and every 29 min late at night, not Irregular**: the route was measured at Hoboken Terminal, where riders only get off, so it counted two buses (#2112)
