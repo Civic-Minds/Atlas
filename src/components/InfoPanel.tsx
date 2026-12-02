@@ -49,6 +49,7 @@ export type Tab = 'about' | 'agencies' | 'history' | 'live' | 'sources';
 export type InfoFeatureFilter = 'all' | 'live' | 'history';
 type AgencyListFilter = InfoFeatureFilter | 'outdated';
 import { LIVE_DIVERSIONS } from '../../shared/liveDashboard';
+import { isInCardLayer } from '../utils/cardLayer';
 export type { HelpTopic };
 /** What the help and agency views read about the agency they were opened from (HelpContext and OpenInfoOptions share it). */
 type HelpDetails = {
@@ -183,7 +184,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
   useEffect(() => {
     if (!open) return;
     const handleOutside = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node) && !isInCardLayer(e.target)) {
         onClose();
       }
     };

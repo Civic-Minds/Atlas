@@ -92,6 +92,7 @@ export interface ConnectionsBarState {
 import type { StopCardExtraInput } from '../components/Interval/SidebarControls';
 import { countText, percentText } from '../../shared/numberText';
 import { DEFAULT_MAX_HEADWAY } from '../../shared/rules/limits';
+import { isInCardLayer } from '../utils/cardLayer';
 
 // The saved frequency filter. Every value was saved, so returning viewers held the old every-60 default; a new key
 // lets the All default (CIV-2898) reach them once, and any filter they pick from then on is kept.
@@ -401,7 +402,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
       const open = openSelectionRef.current;
       stopBackSnapshotRef.current = { route: open.route, agencySlug: open.agencySlug, onDemand: open.onDemand, searchFocused: open.searchFocused };
       if ((!open.agencySlug && !open.onDemand) || open.route || open.stop) return;
-      if (agencyCardRef.current?.contains(e.target as Node)) return;
+      if (agencyCardRef.current?.contains(e.target as Node) || isInCardLayer(e.target)) return;
       setOnDemandStopAgencySlug(null);
       onAgencyCardCloseRef.current?.();
     };
@@ -756,7 +757,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
     if (!listedMapErrors) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node;
-      if (mapErrorsPanelRef.current?.contains(target)) return;
+      if (mapErrorsPanelRef.current?.contains(target) || isInCardLayer(target)) return;
       if ((target as Element).closest?.('[data-map-errors-pill]')) return;
       setListedMapErrors(null);
     }
@@ -809,7 +810,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
     if (!nearYouShown) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node;
-      if (nearbyPanelRef.current?.contains(target)) return;
+      if (nearbyPanelRef.current?.contains(target) || isInCardLayer(target)) return;
       if ((target as Element).closest?.(`[aria-label="${LOCATE_ME_LABEL}"]`)) return;
       clearUserLocation();
     }

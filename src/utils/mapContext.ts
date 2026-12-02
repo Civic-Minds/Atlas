@@ -7,6 +7,7 @@ import { routeLabels } from './format';
 import { agencyNames } from './agencyName';
 import { agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { labelShortNameOf, type RouteLabel } from './routeFacts';
+import { isInCardLayer } from './cardLayer';
 
 export interface MapContextRoute {
   key: string;
@@ -34,6 +35,7 @@ export interface MapContextAgency {
 }
 
 export function isMapContextOutsideClick(panel: Node | null, target: EventTarget | null): boolean {
+  if (isInCardLayer(target)) return false;
   return !(panel && target instanceof Node && panel.contains(target));
 }
 

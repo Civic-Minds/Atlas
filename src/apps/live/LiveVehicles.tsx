@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
+import { isInCardLayer } from '../../utils/cardLayer';
 import { LIVE_SHARED_GAP_KEY, type LiveRowGap } from '../../../shared/liveWording';
 import { sameLiveRowGap } from '../../utils/liveRowValue';
 import { useSidebarFrame } from '../../context/SidebarFrame';
@@ -683,7 +684,7 @@ export default function LiveVehicles({ agencies, lightMode, setLightMode, active
     if (!liveListOpen) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node;
-      if (liveListRef.current?.contains(target)) return;
+      if (liveListRef.current?.contains(target) || isInCardLayer(target)) return;
       if ((target as Element).closest?.('[data-live-status-pill]')) return;
       setLiveListOpen(false);
     }

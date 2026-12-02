@@ -1,6 +1,7 @@
 import React from 'react';
 import { keepLastWord } from '../../utils/keepLastWord';
 import { createPortal } from 'react-dom';
+import { CARD_LAYER_ATTR } from '../../utils/cardLayer';
 import { Flag } from 'lucide-react';
 import { LiveIcon } from '../../apps/live/components/LiveIcon';
 import { fmtHeadway } from '../../utils/format';
@@ -318,6 +319,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
 
       {isOpen && createPortal(
         <div
+          {...{ [CARD_LAYER_ATTR]: '' }}
           className="fixed inset-0 z-[1600] pointer-events-none"
           onMouseDown={event => { if (event.target === event.currentTarget) reset(); }}
         >
