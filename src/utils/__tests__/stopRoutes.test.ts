@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildStopRoutes, headlineStandIn, stopCardAgencies, stopRouteBestHeadway, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../stopRoutes';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 import ttc102json from './fixtures/ttc-102-weekday-dir1.json';
+import bartYellowJson from './fixtures/bart-yellow-weekday.json';
 import { stopRoutePeriodBit } from '../../../shared/stopRoutePeriods';
 
 // Properties only (no geometry): the stop card reads none.
@@ -297,5 +298,29 @@ describe('buildStopRoutes: a main row whose own trips do not run in the period (
     expect(dynamic.periodText).toMatch(/^every 12 min until 10:20\sAM$/);
     expect(stopRowHeadway(dynamic, 'midday')).toBeNull();
     expect(rows.find(b => b.headsign === 'Steeles')!.periodText).toMatch(/^every 14 min from 10:31\sAM$/);
+  });
+});
+
+// CIV-3734 (#2076, Ryan picked "1"): a station's card is the same whichever platform was clicked. BART Yellow at SFIA,
+// weekday evening: Y10-2 has Antioch every 15, Y10-1 every 20; from either platform the card reads the station's rows,
+// with "Shared stretch every 15 min" above the Antioch and Pittsburg/Bay Point rows.
+describe('buildStopRoutes: the same station card from every platform (CIV-3734)', () => {
+  const yellow = bartYellowJson as unknown as GeoJSON.FeatureCollection;
+  const card = (clickedFirst: string[]) => buildStopRoutes({
+    siblingIdsByAgency: { bart: new Set(clickedFirst) },
+    routesByAgency: { bart: new Set(['2']) },
+    layers: { bart: yellow },
+    day: 'Weekday',
+    period: 'evening',
+  });
+
+  it('gives the same rows from Y10-1 and Y10-2', () => {
+    expect(card(['Y10-1', 'Y10-2'])).toEqual(card(['Y10-2', 'Y10-1']));
+  });
+
+  it('keeps the Shared stretch row (every 15) the Y10-2 card showed', () => {
+    const southbound = card(['Y10-1', 'Y10-2'])[0].branches.filter(b => b.directionId === 0);
+    expect(southbound.length).toBeGreaterThan(1);
+    expect(stopRouteLineHeadway(southbound, 'evening')).toBe(15);
   });
 });

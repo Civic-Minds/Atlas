@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A station's stop card is the same whichever platform you click, "Shared stretch every 15 min" for BART Yellow at SFIA from either one**: each route read the first platform listed, which was the one clicked
 - **Nearby routes lists two routes that share a number as two rows, Metro St. Louis 1 Gold and 1 Main Street - State Street**: it merged them into one row showing the faster route's frequency
 - **A route card's Shared stretch row reads like the stops on it, "every 15–28 min" for TTC 97 midday on Yonge**: it said "every 15" over a 28-minute wait the stop cards on the same street counted
 - **A route list reads "Irregular" beside a grey map line even where its card names a time or a range, "every 29 min until 12:38 AM" for Calgary 58 late**: the earlier fix covered only plain numbers, so these rows still showed a frequency the map doesn't give the route
