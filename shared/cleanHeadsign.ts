@@ -170,5 +170,10 @@ export function cleanHeadsign(
   };
   if (h in knownHeadsignAliases) h = knownHeadsignAliases[h];
 
+  // #2092: a headsign that is the route's name plus "Route" or "Line" names no place: Orangeville "Orange Route" left
+  // "Route" once the route name went ("to Route"), Lindsay and Imperial Valley "Blue Line" left "Line". Nothing is left,
+  // so the row reads as a route whose headsign repeats its name. "Loop" says something and stays.
+  if (/^(?:route|line)$/i.test(h.trim())) return '';
+
   return h.trim();
 }
