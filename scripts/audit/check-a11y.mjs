@@ -96,11 +96,6 @@ const luminance = hex => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const toHex = css => {
-  const m = css.match(/rgba?\(([^)]+)\)/);
-  if (!m) return css.length === 4 ? `#${[...css.slice(1)].map(c => c + c).join('')}` : css;
-  return `#${m[1].split(',').slice(0, 3).map(v => Math.round(Number(v.trim())).toString(16).padStart(2, '0')).join('')}`;
-};
 /** WCAG 1.4.11: lines and bars need 3:1 against what is behind them. */
 const NON_TEXT_MIN = 3;
 
@@ -121,12 +116,12 @@ for (const theme of ['light', 'dark']) {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
     const px = ctx.getImageData(0, 0, c.width, c.height).data; const counts = new Map();
-    for (let i = 0; i < px.length; i += 4) { const k = `rgb(${px[i]}, ${px[i + 1]}, ${px[i + 2]})`; counts.set(k, (counts.get(k) ?? 0) + 1); }
+    for (let i = 0; i < px.length; i += 4) { const k = `#${[px[i], px[i + 1], px[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')}`; counts.set(k, (counts.get(k) ?? 0) + 1); }
     return [...counts].sort((a, b) => b[1] - a[1])[0][0];
   }, shot);
   await page.close();
   if (!bg || bg.startsWith('[')) { lineContrast.push({ theme, background: null, note: bg }); continue; }
-  const background = toHex(bg);
+  const background = bg;
   for (const [set, colours] of Object.entries(TIER_SETS)) {
     lineContrast.push({ theme, background, set, colours: colours.map(c => ({ colour: c, ratio: Math.round(contrast(c, background) * 100) / 100 })) });
   }
