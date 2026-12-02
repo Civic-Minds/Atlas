@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { isInCardLayer } from '../../utils/cardLayer';
+import { useMapDismiss } from '../../hooks/useMapDismiss';
 import { LIVE_SHARED_GAP_KEY, type LiveRowGap } from '../../../shared/liveWording';
 import { sameLiveRowGap } from '../../utils/liveRowValue';
 import { useSidebarFrame } from '../../context/SidebarFrame';
@@ -74,6 +75,8 @@ interface Props {
   routeRequest?: { slug: string; routeShortName: string; ts: number } | null;
   /** Opens the agency's page (the route card's agency name links there, like the regular card). */
   onAgencyClick?: (slug: string) => void;
+  /** Bumped by an empty-map click or Escape: the open route or vehicle card closes, as the regular map's does (CIV-3816). */
+  dismissKey?: number;
 }
 
 interface RouteGroup {
@@ -106,7 +109,7 @@ const MIN_LIVE_ZOOM = 9;
 
 const NO_VEHICLES: LiveVehicle[] = [];
 
-export default function LiveVehicles({ agencies, lightMode, setLightMode, active, onInfoOpen, query, layers = {}, selectionActive = false, routeRequest = null, onAgencyClick }: Props) {
+export default function LiveVehicles({ agencies, lightMode, setLightMode, active, onInfoOpen, query, layers = {}, selectionActive = false, routeRequest = null, onAgencyClick, dismissKey }: Props) {
   const { colorVisionFriendly } = useColorVision();
   const colorMode = colorVisionFriendly ? 'friendly' : 'default';
   const { setOverlay } = useLiveVehiclesMapOverlay();
@@ -508,6 +511,14 @@ export default function LiveVehicles({ agencies, lightMode, setLightMode, active
 
   // Direction drill-down within a route
   const [selectedDirection, setSelectedDirection] = useState<string | null>(null);
+  // CIV-3816 (#2115): an empty-map click or Escape closes the open card, as on the regular map (useMapDismiss).
+  useMapDismiss(dismissKey, active, () => {
+    setVehicleCard(null);
+    setVehiclePick(null);
+    setSelectedDirection(null);
+    setSelectedRoute(null);
+    setFocusedVehicle(null);
+  });
   useEffect(() => { setSelectedDirection(null); }, [selectedRoute]);
   useLiveViewUrl({
     active, selectedRoute, cardVehicleId: cardVehicle?.id ?? null, selectedDirection, selectedGroup, pendingRouteRef,
