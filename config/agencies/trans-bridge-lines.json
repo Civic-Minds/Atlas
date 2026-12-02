@@ -1,0 +1,20 @@
+{
+  "slug": "trans-bridge-lines",
+  "officialName": "Trans-Bridge Lines",
+  "region": "Pennsylvania",
+  "center": [
+    40.6623,
+    -74.744
+  ],
+  "bbox": [
+    40.2918,
+    -75.5467,
+    40.7809,
+    -73.9904
+  ],
+  "feedUrl": "https://www.njtransit.com/Trans-Bridge_bus_data.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20169/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/New_York",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20169). Dry run: 76 routes, schedule to 20261231."
+}

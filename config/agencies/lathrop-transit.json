@@ -1,0 +1,14 @@
+{
+  "slug": "lathrop-transit",
+  "officialName": "Lathrop Transit",
+  "region": "California",
+  "center": [
+    37.8215,
+    -121.294
+  ],
+  "feedUrl": "https://gtfs.remix.com/cityoflathrop.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3700/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/Los_Angeles",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 99479). Dry run: 4 routes, schedule to 20261231."
+}
