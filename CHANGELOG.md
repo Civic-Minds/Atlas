@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **A direction whose route patterns carry no figure for a period, but whose stretches do, shows those stretches, "Shared stretch every 6 min until 8:36 AM" for TTC 304 eastbound, Sunday AM peak**: the card said "No trips from 6–9 AM" while streetcars ran every 6 minutes
 - **A direction whose buses run only its shared stretch in a period shows that stretch's figure, "Shared stretch every 29 min" for OC Transpo 62 westbound, weekday AM peak**: the card said "No trips from 6–9 AM" while buses ran every 29 minutes
 - **Every branch row on a route card shows its figure, "304 · to Dundas West: every 14 min until 7:59 AM" for TTC 304 Sunday AM peak**: a branch that stops partway through the period showed its name with nothing beside it
+- **Laval's STL buses read as one route each, with both directions, and the slower direction sets the route's colour**: STL lists each direction as its own route, so the map graded each direction alone (CIV-3788)
 - **A long route name made of places joined by slashes wraps at a slash, not mid-word**: TransLink 250 "Horseshoe Bay/Dundarave/Vancouver" broke as "Vanco" / "uver" in a narrow row
 - **The Live map card's Shared stretch schedule gives the same range as the route card, "schedule 15–28 min" for TTC 97 midday, not "schedule 15 min"**: it showed only the stretch's number where the card shows the range its stops read (CIV-3491)
 - **Compare's route list says "A every 3 min", not "A every 3"**: each side's number left out the unit
