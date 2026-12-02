@@ -1,0 +1,20 @@
+{
+  "slug": "academy-bus",
+  "officialName": "Academy Bus",
+  "region": "New Jersey",
+  "center": [
+    40.4554,
+    -74.189
+  ],
+  "bbox": [
+    39.9504,
+    -74.8936,
+    40.7809,
+    -73.9737
+  ],
+  "feedUrl": "https://www.njtransit.com/Academy_bus_data.zip",
+  "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20122/latest.zip",
+  "hiddenInProduction": true,
+  "timezone": "America/New_York",
+  "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20122). Dry run: 23 routes, schedule to 20261231."
+}
