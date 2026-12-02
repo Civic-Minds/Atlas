@@ -1,6 +1,7 @@
 import type { BranchEndOverride } from './branchEnds.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
+import type { EndTailRow } from './endTailRows.js';
 /**
  * One place to turn an agency's GTFS inputs into published route artifacts.
  *
@@ -57,6 +58,8 @@ export interface AgencyFeedConfig {
   refStopOverrides?: Array<{ routeShortName: string; directionId: number; stopId: string }>;
   /** #1514: route-periods whose slower branch is read by branch pooling (pipeline/branchReadCorrections.ts). */
   branchReadCorrections?: BranchReadCorrection[];
+  /** CIV-3804: route-direction-days whose rows stand for the tail they end on (pipeline/endTailRows.ts). */
+  endTailRows?: EndTailRow[];
   /** #1289: names for separate lines that share a short name (preprocess/same-name-routes.ts). */
   sameNameRoutes?: SameNameRoute[];
   keepLongShapeJumps?: boolean;
@@ -172,6 +175,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     routeSplits: agency.routeSplits,
     refStopOverrides: agency.refStopOverrides,
     branchReadCorrections: agency.branchReadCorrections,
+    endTailRows: agency.endTailRows,
     sameNameRoutes: agency.sameNameRoutes,
     keepLongShapeJumps: agency.keepLongShapeJumps,
     skipClusteredJumpRepair: agency.skipClusteredJumpRepair,

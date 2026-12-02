@@ -33,6 +33,15 @@
       "name": "Rockaway Shuttle"
     }
   ],
+  "endTailRows": [
+    {
+      "routeShortName": "A",
+      "directionId": 1,
+      "day": "Weekday",
+      "issue": "CIV-3804",
+      "reason": "Lefferts trains also run the Manhattan local tail at night, so the Lefferts row stood for that tail and the weekday AM card dropped Ozone Park-Lefferts Blvd (every 14-17 min)."
+    }
+  ],
   "refStopOverrides": [
     {
       "routeShortName": "J",
