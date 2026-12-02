@@ -428,7 +428,13 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
  */
 export function periodForAnswer(f: PeriodFigure): Omit<PeriodFigure, 'filter'> & { filter?: { wait: number | null; keptAt: number | null } } {
   const { filter, ...rest } = f;
-  return { ...rest, ...(filter ? { filter: { wait: filter.wait, keptAt: readingKeptAt(filter) } } : {}) };
+  const keptAt = filter ? readingKeptAt(filter) : null;
+  // CIV-3847 (#2120): the map's filter can keep a route at a tier where the route has no wait of its own (Wichita 13
+  // Saturday AM peak: kept at 60, shown "Irregular"); the answer says the two disagree, as the waitMinutes warning does.
+  const keptWarning = keptAt != null && f.waitMinutes == null && !rest.warning
+    ? `The map's frequency filter keeps this route at ≤${keptAt} min in this part of the day, but waitMinutes has no figure and "shown" gives ${rest.shown}. Give both and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.`
+    : null;
+  return { ...rest, ...(keptWarning ? { warning: keptWarning } : {}), ...(filter ? { filter: { wait: filter.wait, keptAt } } : {}) };
 }
 
 /** A wait longer than every figure shown, where the shown text says service starts or stops in the period: the wait to the period's edge counted (settled rule 3). */
