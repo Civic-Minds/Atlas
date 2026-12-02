@@ -1,0 +1,85 @@
+/**
+ * #2109 (CIV-3852 option 2): at each stop, per period, the pooled value of the departures that go to a row's destination, for
+ * the stop card's destination rows. A row's destination is its headsign; its departures are the headsign's own trips (undrawn
+ * patterns included) and any trip of another headsign that ENDS at the same stop as the headsign's trips (the same destination
+ * under another name: RIPTA 60 "via E Main Rd" and "via W Main Rd"). A trip that only passes that stop on its way elsewhere is
+ * never pooled (LA Metro 78: Terminal 28 trips pass Grand / Venice, but they are not Grand / Venice trips), and a short turn that
+ * ends before it is out.
+ */
+import { PERIOD_MINUTES as PERIODS, type PeriodKey } from '../shared/config.js';
+import { periodHeadwayInWindow } from './headway-utils.js';
+import type { TripVisit } from './tripSets.js';
+
+type Visit = TripVisit & { seq: number };
+type TowardEntry = { minutes: number; headsign: string | null; endStop: string | null };
+type TowardIndex = { terminal: Map<string, string>; byStop: Map<string, TowardEntry[]> };
+
+export function createStopDeparturesToward(
+  stretchVisitsByGroup: ReadonlyMap<string, ReadonlyMap<string, readonly Visit[]>>,
+  stretchTripHeadsign: ReadonlyMap<string, ReadonlyMap<string, string | null>>,
+  /** How many drawn patterns (features) the row's headsign has in its route direction day: more than one splits its trips. */
+  patternsOf: (gKey: string, headsign: string) => number,
+) {
+  const indexByGroup = new Map<string, TowardIndex>();
+  // Per route-direction-day group, each stop's boarding departures with the trip's headsign and where the trip ends, from the same
+  // visits as stopDepsByGroup (undrawn patterns included). Built once per group, on first read.
+  const towardIndex = (gKey: string): TowardIndex => {
+    let index = indexByGroup.get(gKey);
+    if (index) return index;
+    const byStop = new Map<string, TowardEntry[]>();
+    const endCounts = new Map<string, Map<string, number>>();
+    const heads = stretchTripHeadsign.get(gKey);
+    for (const [tripKey, visits] of stretchVisitsByGroup.get(gKey) ?? []) {
+      const ordered = [...visits].sort((a, b) => a.seq - b.seq);
+      const headsign = heads?.get(tripKey) ?? null;
+      const positions = new Map<string, number>();
+      ordered.forEach((v, i) => { if (!positions.has(v.stopId)) positions.set(v.stopId, i); });
+      const last = ordered[ordered.length - 1];
+      const endStop = last?.stopId ?? null;
+      if (headsign && endStop) {
+        const counts = endCounts.get(headsign) ?? new Map<string, number>();
+        counts.set(endStop, (counts.get(endStop) ?? 0) + 1);
+        endCounts.set(headsign, counts);
+      }
+      ordered.forEach((v, i) => {
+        if (v.counted === false || v.final === true || positions.get(v.stopId) !== i) return;
+        let list = byStop.get(v.stopId);
+        if (!list) { list = []; byStop.set(v.stopId, list); }
+        list.push({ minutes: v.minutes, headsign, endStop });
+      });
+    }
+    // A destination's end stop: where most of its trips end.
+    const terminal = new Map<string, string>();
+    for (const [headsign, counts] of endCounts) terminal.set(headsign, [...counts].sort((a, b) => b[1] - a[1])[0][0]);
+    index = { terminal, byStop };
+    indexByGroup.set(gKey, index);
+    return index;
+  };
+  /**
+   * Written where the row's departures are fewer than every departure at the stop in the period and the value differs from the
+   * stop's published one; and, for a headsign split over several drawn patterns (each pattern's own value counts only part of its
+   * trips, so the card cannot read it), wherever the row has departures. Most stops carry nothing.
+   */
+  return (gKey: string, headsign: string | null, stopIds: readonly string[], published: Record<string, Partial<Record<PeriodKey, number>>>) => {
+    if (!headsign) return null;
+    const { terminal, byStop } = towardIndex(gKey);
+    const end = terminal.get(headsign);
+    const split = patternsOf(gKey, headsign) > 1;
+    const out: Record<string, Partial<Record<PeriodKey, number>>> = {};
+    for (const stopId of stopIds) {
+      const entries = byStop.get(stopId);
+      if (!entries) continue;
+      for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
+        const { start, end: periodEnd } = PERIODS[pk];
+        const all = entries.filter(e => e.minutes >= start && e.minutes <= periodEnd);
+        const toward = all.filter(e => e.headsign === headsign || (end != null && e.endStop === end));
+        if (toward.length === 0) continue;
+        if (!split && toward.length === all.length) continue;
+        const value = periodHeadwayInWindow(toward.map(e => e.minutes).sort((a, b) => a - b), pk);
+        if (value == null || (!split && value === published[stopId]?.[pk])) continue;
+        (out[stopId] ??= {})[pk] = value;
+      }
+    }
+    return Object.keys(out).length > 0 ? out : null;
+  };
+}

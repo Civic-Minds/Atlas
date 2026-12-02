@@ -50,6 +50,8 @@ export interface StopDataPublishContext {
   stopDepsBySharedMember: Map<string, Map<string, number[]>>;
   drawnPatternStops: () => Array<{ stopId: string; t: number }>;
   stopGrade: (stopId: string) => string | null;
+  /** #2109 (CIV-3852): the departures that go to this row's destination, per stop and period (stopDeparturesToward.ts). */
+  stopDeparturesToward: (stopIds: readonly string[], published: PeriodHw) => PeriodHw | null;
   readStop: (stopId: string) => ReturnType<typeof stopReading>;
   /** Receives the drawn stops' every-gap grades (CIV-152) once built. */
   setPublishedStopTiers: (stopTiers: Record<string, string>) => void;
@@ -122,6 +124,9 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
     feature.properties.stopPeriodHeadways = stopPeriodHeadways;
   }
   if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
+  // #2109 (CIV-3852): the stop card's sole destination row reads the departures that go to its destination.
+  const towardStops = ctx.stopDeparturesToward(onShape.map(p => p.stopId), stopPeriodHeadways);
+  if (towardStops) feature.properties.stopPeriodDeparturesToward = towardStops;
   // CIV-1959 B2 (ATLAS_PIECE_READING=1, off by default): each piece's one reading, for the map's stretch colour. A parallel
   // field: no stop's own published value above changes. Stops that break off, or already read the piece value, have no entry.
   if (pieceReading && departurePooled && ownMember) {

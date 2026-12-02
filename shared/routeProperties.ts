@@ -100,6 +100,8 @@ export interface RouteProperties {
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
+  /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */
+  stopPeriodDeparturesToward?: Record<string, HeadwayByPeriod>;
   /**
    * CIV-1959 B2 (pipeline ATLAS_PIECE_READING=1, agency JSON only): per stop and period, the reading of the piece the stop
    * belongs to, only where the stop takes the piece's reading and its own value in stopPeriodHeadways differs. The map's
