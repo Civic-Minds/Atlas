@@ -19,7 +19,7 @@
  */
 import { TRUNK_FILTER_ENABLED, type PeriodKey } from './config.js';
 import { flattenPeriodHeadwayProps, NO_PERIOD_SERVICE_TILE_VALUE } from './pmtilesProps.js';
-import { buildTileHeadwayFilterClause, tileEffectiveHeadwayExpr } from './tileFilterExprs.js';
+import { buildTileHeadwayFilterClause, tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr } from './tileFilterExprs.js';
 import { stampWorstDirectionHeadways } from './worstDirection.js';
 import { edgeWaitBit, PUBLIC_TIER_MAXES } from './rules/frequency.js';
 
@@ -110,11 +110,13 @@ function evaluate(expr: unknown, props: Props): unknown {
       return Array.isArray(haystack) && haystack.includes(evaluate(args[0], props));
     }
     case '<':
-    case '<=': {
+    case '<=':
+    case '>':
+    case '>=': {
       const a = evaluate(args[0], props);
       const b = evaluate(args[1], props);
       if (typeof a !== 'number' || typeof b !== 'number') throw new ExpressionTypeError(`${op} expects numbers`);
-      return op === '<' ? a < b : a <= b;
+      return op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b;
     }
     // CIV-238: the edge-wait mask reads one bit, floor(mask / bit) % 2, as MapLibre evaluates it.
     case '/':
@@ -165,6 +167,26 @@ export function routeFilterHeadway(props: object, period: HeadwayFilterPeriod, t
     const cacheKey = `${period}:${trunk}`;
     let expr = effectiveHeadwayExprCache.get(cacheKey);
     if (!expr) { expr = tileEffectiveHeadwayExpr(period, trunk); effectiveHeadwayExprCache.set(cacheKey, expr); }
+    const value = evaluate(expr, routeFilterTileProps(props));
+    return typeof value === 'number' && value < NO_PERIOD_SERVICE_TILE_VALUE ? value : null;
+  } catch (err) {
+    if (err instanceof ExpressionTypeError) return null;
+    throw err;
+  }
+}
+
+const colourHeadwayExprCache = new Map<string, unknown[]>();
+
+/**
+ * CIV-3685: the headway a route's line, dot or badge is coloured by: the map's colour expression
+ * (tileFilterColourHeadwayExpr), so the colour follows the filter, edge-wait mask and midday cap included. Null where the
+ * route has no qualifying service in the period. Colour only; numbers keep routeFilterHeadway.
+ */
+export function routeFilterColourHeadway(props: object, period: HeadwayFilterPeriod, trunk: boolean = TRUNK_FILTER_ENABLED): number | null {
+  try {
+    const cacheKey = `${period}:${trunk}`;
+    let expr = colourHeadwayExprCache.get(cacheKey);
+    if (!expr) { expr = tileFilterColourHeadwayExpr(period, trunk); colourHeadwayExprCache.set(cacheKey, expr); }
     const value = evaluate(expr, routeFilterTileProps(props));
     return typeof value === 'number' && value < NO_PERIOD_SERVICE_TILE_VALUE ? value : null;
   } catch (err) {

@@ -1,7 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, type ColorVisionMode } from '../../../utils/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
-import { tileEffectiveHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
+import { tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { splitRouteKey } from '../../../utils/routeKey';
 import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
 import { buildFocusCase, buildFocusedRoutePaint } from '../../../utils/routeFocus';
@@ -201,9 +201,9 @@ export function buildServingStopMatchExpression(
   return ['in', routeKeyExpr, ['literal', [...keys]]];
 }
 
-/** Color route lines from the same effective headway metric used by filtering. */
+/** Color route lines by the filter itself (CIV-3685): a line never takes a grade's colour while that grade's filter hides it. */
 export function buildEffectiveHeadwayColorExpression(period: TimePeriod, mode: ColorVisionMode): any {
-  const headway = tileEffectiveHeadwayExpr(period);
+  const headway = tileFilterColourHeadwayExpr(period);
   const expression: any[] = ['case'];
   const tiers = getHeadwayTiers(mode);
   for (const tier of tiers) {
