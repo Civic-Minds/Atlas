@@ -23,6 +23,18 @@ describe('liveVehicleDelay', () => {
     expect(explicitTripDelaySec(tu)).toBe(120);
   });
 
+  // CIV-3817 (#2114): Burlington and Kingston send delay 0 at the timetable's own whole-minute time for stops they don't
+  // predict. That is no measurement: the card must never say "On time" from it.
+  it('skips a zero delay that only repeats the timetable, and takes the next real one', () => {
+    expect(explicitTripDelaySec({ stopTimeUpdate: [{ arrival: { delay: 0, time: 1_796_230_200 } }, { arrival: { delay: 95, time: 1_796_230_475 } }] })).toBe(95);
+  });
+  it('a trip whose only delays repeat the timetable has no delay (unknown, not on time)', () => {
+    expect(explicitTripDelaySec({ stopTimeUpdate: [{ arrival: { delay: 0, time: 1_796_230_200 } }, { departure: { delay: 0 } }] })).toBeNull();
+  });
+  it('keeps a zero delay at a time off the whole minute, a real prediction', () => {
+    expect(explicitTripDelaySec({ stopTimeUpdate: [{ arrival: { delay: 0, time: 1_796_230_217 } }] })).toBe(0);
+  });
+
   it('infers delay from predicted vs scheduled time', () => {
     const serviceDayStart = 1_700_000_000;
     const stopSec = gtfsTimeToSec('08:30:00');
