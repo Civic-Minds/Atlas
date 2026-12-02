@@ -24,7 +24,9 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetHeading, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows } from '../../../shared/studioWording';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetHeading, fleetHourCountText, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows } from '../../../shared/studioWording';
+import { useNetworkByHour } from './useNetworkByHour';
+import type { NetworkByHourBody } from '../../../shared/liveNetworkByHour';
 import Widget from '../live/components/tool/Widget';
 import { PanelSectionsProvider } from '../live/components/panelSections';
 import { CARD_NOTE, MAP_APP_PAGE, MAP_APP_PAGE_COLUMN } from '../../styles';
@@ -116,6 +118,31 @@ export function FleetNowTable({ modes, runningNow, scheduledNow, onRowHover }: {
  * Hovering a row switches it to that row's count through the day, where `rowCountsByHour` has one (CIV-3763 adds the
  * recorder's hourly counts); a row with none, or no hover, shows the schedule.
  */
+/**
+ * CIV-3763: each Fleet row's hourly series for the chart (rows keyed as FleetNowTable keys them), from the recorder's counts
+ * through a past service day; its line under the chart reads "230 not on a trip at 2 PM" (fleetHourCountText).
+ */
+function rowCountsByHour(body: NetworkByHourBody | null, modes: readonly number[] | undefined) {
+  if (!body) return undefined;
+  const series = (pick: (c: NetworkByHourBody['hours'][number]) => number | undefined) =>
+    Object.fromEntries(Object.entries(body.hours).flatMap(([h, c]) => { const n = pick(c); return n == null ? [] : [[Number(h), n]]; })) as Record<number, number>;
+  const date = shortDate(body.date);
+  const row = (label: string, byHour: Record<number, number>) =>
+    ({ byHour, hourTitle: (h: number) => (byHour[h] == null ? undefined : fleetHourCountText(byHour[h], label, h, date)) });
+  const [noTrip, atGarage] = notOnTripRows(0, 1);
+  return {
+    live: row(fleetNetworkText(modes).inServiceNow, series(c => c.onTrip)),
+    noTrip: row(noTrip.label, series(c => c.noTrip)),
+    atGarage: row(atGarage.label, series(c => c.atGarage)),
+  };
+}
+
+/** A hovered row's line with no hour under the pointer: its first reading in the picked time of day. */
+const rowPeriodLine = (row: { byHour: Record<number, number>; hourTitle: (h: number) => string | undefined }, period: PeriodKey) => {
+  const h = Object.keys(HOUR_TO_PERIOD).map(Number).find(x => HOUR_TO_PERIOD[x] === period && row.byHour[x] != null);
+  return h == null ? undefined : row.hourTitle(h);
+};
+
 function FleetNowPanel({ vehicles, period, setPeriod, modes, runningNow, scheduledNow, rowCountsByHour }: { vehicles: StudioVehiclesFile; period: PeriodKey; setPeriod: (p: PeriodKey) => void; modes: readonly number[] | undefined; runningNow: NetworkCount | null; scheduledNow: number | null; rowCountsByHour?: Partial<Record<string, { byHour: Record<number, number>; hourTitle: (h: number) => string | undefined }>> }) {
   const word = vehiclesWord(modes);
   // The vehicles the schedule runs (as the MCP's scheduledNow), not those its own frequencies would need (implied).
@@ -130,7 +157,7 @@ function FleetNowPanel({ vehicles, period, setPeriod, modes, runningNow, schedul
       {/* Ryan: "Sparkline doesnt have the hover function tho": the route card's hover (onPeriodChange makes it interactive), the
           hovered time of day's count read out under it, and a click picks that time of day in the top bar. */}
       <CountSparkline countByHour={rowSeries?.byHour ?? periodValuesByHour(counts)} color={CHANGE_COLOR.same} label={word} period={period} title={STUDIO_REDESIGN_TEXT.scheduledByPeriod} hourTitle={hourTitle} onPeriodChange={p => setPeriod(p as PeriodKey)} onHourHover={setHoverHour} />
-      <p className={`m-0 mb-2 ${CARD_NOTE}`} aria-live="polite">{(hoverHour != null ? hourTitle(hoverHour) : rowSeries ? undefined : periodLine(period)) ?? '\u00a0'}</p>
+      <p className={`m-0 mb-2 ${CARD_NOTE}`} aria-live="polite">{(hoverHour != null ? hourTitle(hoverHour) : rowSeries ? rowPeriodLine(rowSeries, period) : periodLine(period)) ?? '\u00a0'}</p>
       <FleetNowTable modes={modes} runningNow={runningNow} scheduledNow={scheduledNow} onRowHover={setHoveredRow} />
     </>
   );
@@ -268,6 +295,8 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
   const nowFleet = useMemo(() => (now?.day === 'Weekday' && vehicles && vehicles !== 'missing' && (PERIOD_KEYS as readonly string[]).includes(nowPeriod) ? agencyFleet(vehicles, nowPeriod) : null), [now, vehicles, nowPeriod]);
   // CIV-2939: every vehicle on the road now, the recorder's whole-network count; read only while Fleet's agency panel shows.
   const runningNow = useNetworkInService(slug, view === 'fleet');
+  // CIV-3763: the counts through the agency's last complete service day of today's day type, for the chart's row hover.
+  const networkByHour = useNetworkByHour(slug, view === 'fleet');
   // The words follow the modes even at a time of day with no service (CIV-2002).
   const agencyModes = fleet?.modes ?? (vehicles && vehicles !== 'missing' ? modesFor(vehicles, null) : undefined);
   // Fleet's map has no change story: the newer schedule's lines in one colour (its route list is Schedules').
@@ -346,7 +375,7 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
                       in place of the route-count caption (CIV-2182, no date), "Vehicles needed" and the chart's heading. */}
                   <PanelSectionsProvider atTop>
                     <Widget title={fleetHeading(agencyModes, agencyRouteCount(vehicles, period))}>
-                      <FleetNowPanel vehicles={vehicles} period={period} setPeriod={setPeriod} modes={agencyModes} runningNow={runningNow} scheduledNow={nowFleet?.scheduled ?? null} />
+                      <FleetNowPanel vehicles={vehicles} period={period} setPeriod={setPeriod} modes={agencyModes} runningNow={runningNow} scheduledNow={nowFleet?.scheduled ?? null} rowCountsByHour={rowCountsByHour(networkByHour, agencyModes)} />
                     </Widget>
                   </PanelSectionsProvider>
                 </>

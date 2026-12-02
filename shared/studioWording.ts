@@ -3,6 +3,7 @@
  * schedule changes (STUDIO_CHANGES_TEXT) and Fleet's network view. Every string is Ryan's
  * word-for-word OK or waiting on it; the CIV-1774 style guard keeps labels out of the components.
  */
+import { clockTime } from './timeText';
 import { noDataText } from './noDataText';
 import { plural } from './overflowText';
 import { countText } from './numberText';
@@ -75,6 +76,15 @@ export const STUDIO_CHANGES_TEXT = {
  */
 export const notOnTripRows = (noTrip: number, atGarage?: number): { key: string; label: string; n: number }[] =>
   [{ key: 'noTrip', label: 'not on a trip', n: noTrip }, ...(atGarage ? [{ key: 'atGarage', label: 'at garages', n: atGarage }] : [])];
+
+/**
+ * CIV-3763: Fleet's chart line for one hour of a hovered row, number first, as in the mock Ryan approved (round 4):
+ * "230 not on a trip at 2 PM". With FLEET_HOUR_READOUT_DATE, the day it was read on follows ("… on Dec 1, 2026"); that is
+ * new wording, with Ryan (2026-12-02).
+ */
+export const FLEET_HOUR_READOUT_DATE = true;
+export const fleetHourCountText = (count: number, rowLabel: string, hour: number, date?: string | null) =>
+  `${countText(count)} ${rowLabel.replace(/ now$/, '').toLowerCase()} at ${clockTime((hour % 24) * 60)}${FLEET_HOUR_READOUT_DATE && date ? ` on ${date}` : ''}`;
 
 /** Fleet's chart line for a time of day, number first: "1,790 buses at midday" (CIV-2182; CIV-3185, Ryan's pick A1, his example). */
 export const fleetPeriodCountText = (period: PeriodKey, count: number, word: string) => `${countText(count)} ${word} ${PERIOD_IN_SENTENCE[period]}`;
