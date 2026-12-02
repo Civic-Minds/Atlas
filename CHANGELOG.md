@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route line drawn across an on-demand zone opens the route when clicked**: near Grimsby the Niagara zone took the click on the GO line and opened the zone instead
+- **"This route" in Report a problem works on agency and on-demand cards**: clicking it closed the card, and the form with it
 - **Route cards no longer name a destination "Route" or "Line", for Orangeville Orange and Blue, Lindsay and Imperial Valley**: a trip headsign that was only the route's name, such as "Orange Route", read "to Route" once the route name was taken off
 - **A route list row says why the map colours the route slower than its number, "every 15 min until 8 PM, then every 30 min, with one 60 min gap" for King County Metro 545 weekday evening**: it read "every 19–30 min" beside a line coloured for a 60-minute wait
 - **A direction whose route patterns carry no figure for a period, but whose stretches do, shows those stretches, "Shared stretch every 6 min until 8:36 AM" for TTC 304 eastbound, Sunday AM peak**: the card said "No trips from 6–9 AM" while streetcars ran every 6 minutes

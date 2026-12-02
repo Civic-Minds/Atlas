@@ -18,8 +18,8 @@ function fakeMap(hits: Record<string, string[]>, missing: string[] = []) {
 const P = { x: 100, y: 100 };
 
 describe('map click priority (CIV-1011 #13)', () => {
-  it('orders stop, on-demand zone, route', () => {
-    expect(MAP_HIT_PRIORITY.map(p => p.kind)).toEqual(['stop', 'serviceArea', 'route']);
+  it('orders stop, on-demand stop point, route, on-demand zone', () => {
+    expect(MAP_HIT_PRIORITY.map(p => [p.kind, p.layers[0]])).toEqual([['stop', 'stops-layer'], ['serviceArea', 'on-demand-stop-points'], ['route', 'overview-routes-hit-layer'], ['serviceArea', 'on-demand-service-area-fill']]);
   });
 
   it("Live's context lines open their route (#1878: Burlington 1 and HSR 2 drew only there and took no click)", () => {
@@ -31,9 +31,14 @@ describe('map click priority (CIV-1011 #13)', () => {
     expect(hit?.kind).toBe('stop');
   });
 
-  it('a route crossing a zone: a click inside the zone opens the zone (#1073)', () => {
-    const hit = topMapHit(fakeMap({ 'on-demand-service-area-fill': ['zone'], 'routes-hit-layer': ['r1'] }), P);
-    expect(hit?.kind).toBe('serviceArea');
+  // CIV-3807 guard (#2107, Ryan near Grimsby: "It won't let me click on the route here"): zones never take a route's click.
+  it('a route crossing a zone: a click on the route opens the route; away from any route the zone opens (CIV-3807)', () => {
+    for (const zoneLayer of ['on-demand-service-area-fill', 'on-demand-service-area-line']) {
+      for (const routeLayer of MAP_HIT_PRIORITY.find(r => r.kind === 'route')!.layers) {
+        expect(topMapHit(fakeMap({ [zoneLayer]: ['zone'], [routeLayer]: ['r1'] }), P)?.kind).toBe('route');
+      }
+      expect(topMapHit(fakeMap({ [zoneLayer]: ['zone'] }), P)?.kind).toBe('serviceArea');
+    }
   });
 
   it('a stop on a route opens the stop', () => {
@@ -58,6 +63,9 @@ describe('map click priority (CIV-1011 #13)', () => {
     const map = fakeMap({ 'routes-hit-layer': ['r1'] });
     topMapHit(map, P);
     expect(map.queries.map(q => q.where)).toEqual([[100, 100], [100, 100], [[88, 88], [112, 112]]]);
+    const zoneOnly = fakeMap({ 'on-demand-service-area-fill': ['zone'] });
+    topMapHit(zoneOnly, P);
+    expect(zoneOnly.queries.at(-1)!.where).toEqual([100, 100]);
   });
 
   it('skips layers that are not on the map, and is null over empty map', () => {

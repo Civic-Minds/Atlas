@@ -2,15 +2,16 @@ import type { MapGeoJSONFeature, Map as MaplibreMap, PointLike } from 'maplibre-
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 
 /**
- * What a click on the map picks, in order (CIV-1011 #13): a stop, then an on-demand zone or its stop
- * point, then a route line. The first kind with a feature under the pointer wins, so a zone never takes
- * a click meant for a stop (#1071) and a route crossing a zone never takes a click inside the zone (#1073).
+ * What a click on the map picks, in order (CIV-1011 #13): a stop, then an on-demand stop point, then a route line,
+ * then an on-demand zone. The first kind with a feature under the pointer wins, so a zone never takes a click meant
+ * for a stop (#1071) or a route: CIV-3807 (#2107, Ryan near Grimsby: "It won't let me click on the route here") found the
+ * Niagara zone taking clicks on the GO line drawn across it. A click inside a zone away from any line still opens the zone.
  * The click handler and the pointer cursor both read this list, so the cursor shows exactly where a
  * click does something. (Live's vehicles are picked on their own deck.gl layer before any of these.)
  */
 export const MAP_HIT_PRIORITY = [
   { kind: 'stop', layers: ['stops-layer'], tolerancePx: 0 },
-  { kind: 'serviceArea', layers: ['on-demand-service-area-fill', 'on-demand-service-area-line', 'on-demand-stop-points'], tolerancePx: 0 },
+  { kind: 'serviceArea', layers: ['on-demand-stop-points'], tolerancePx: 0 },
   {
     kind: 'route',
     layers: [
@@ -22,6 +23,7 @@ export const MAP_HIT_PRIORITY = [
     // Route lines are thin, so they answer within 12 px of the pointer.
     tolerancePx: 12,
   },
+  { kind: 'serviceArea', layers: ['on-demand-service-area-fill', 'on-demand-service-area-line'], tolerancePx: 0 },
 ] as const;
 
 export type MapHitKind = typeof MAP_HIT_PRIORITY[number]['kind'];
