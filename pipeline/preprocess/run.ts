@@ -11,6 +11,7 @@ import { mergeWvuPrtLine } from '../transforms/wvu-prt-line.js';
 import { normalizeBrantfordRouteLabels } from '../transforms/brantford-route-labels.js';
 import { splitLeadingRouteNumber } from '../transforms/leading-route-number.js';
 import { headsignsFromLastStop } from '../transforms/last-stop-destinations.js';
+import { unifyHeadsignCase } from '../transforms/headsign-case.js';
 import { normalizeStGeorgeLabels } from '../transforms/st-george-labels.js';
 import { renameStops, type StopRename } from '../transforms/stop-renames.js';
 import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-renames.js';
@@ -299,6 +300,12 @@ export function normalizeGtfs(
     const result = headsignsFromLastStop(gtfs);
     gtfs = result.gtfs;
     if (result.renamed > 0) onStatus?.(`Destinations: ${result.renamed} trip(s) whose headsign is a street and direction word read their last stop (CIV-2999)`);
+  }
+  {
+    // CIV-3799 (#2102): after the renames, before anything groups trips by headsign, so "GYPSUM" and "Gypsum" are one pattern.
+    const result = unifyHeadsignCase(gtfs);
+    gtfs = result.gtfs;
+    if (result.renamed > 0) onStatus?.(`Headsign case: ${result.renamed} trip(s) in ${result.groups} route-direction(s) take their headsign's commoner spelling (CIV-3799)`);
   }
   // Before the headsigns are filled from last stops, so both bays of one terminal share one.
   const bays = mergeTerminalBays(gtfs);
