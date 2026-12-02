@@ -7,8 +7,6 @@
     "scripts/catalog-scan/routeValues.ts": 2,
     "shared/routeHeadwayFilter.ts": 2,
     "shared/routeProperties.ts": 2,
-    "shared/shareImage.ts": 2,
-    "src/components/FrequentServiceStoryMap.tsx": 2,
     "src/utils/routeFacts.ts": 2
   }
 }
