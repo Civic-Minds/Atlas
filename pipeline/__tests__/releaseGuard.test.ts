@@ -150,10 +150,13 @@ describe('tile rules fingerprint', () => {
   // content: hash only.
   // CIV-3695 adds readingKeptAt to routeHeadwayFilter.ts, a new export only the MCP calls; no existing function or tile
   // value changes: hash only.
+  // CIV-3685 adds routeFilterColourHeadway (the colour reading for the app's lines and dots) and teaches the in-memory
+  // evaluator > and >=; build-pmtiles calls neither, so no tile value changes: hash only. The filter's monotonic edge-wait
+  // check lives in tileFilterExprs.ts, read by the app at load, and reads the same baked ewf_ values.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 5,
-      fingerprint: '951c8cc6bc4220a49680641183999cf809d38b29657b5df92b0ed02581bfa1b9',
+      fingerprint: 'b8cdd05a44e76c4a5e17a386f62e77b6c9df898710eb855ffc5661321d784fd7',
     });
   });
 });
