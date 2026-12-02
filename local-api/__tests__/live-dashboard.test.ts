@@ -66,7 +66,9 @@ describe('live-dashboard API: always a status and a reason, never a bare 404 or 
     expect((held.body.v3 as { adherence: { timepoints: { all: { overall: { n: number } } } } }).adherence.timepoints.all.overall.n).toBe(0);
     // Its line is judged on the full file, not on the gaps-only copy (which would read as having no stop times).
     expect(String(held.body.line)).toMatch(/^Its delays are hidden because about 20% of its trips/);
-    expect((await get('agency=ttc&route=36')).body.status).toBe('unknown_route');
+    // CIV-3825: a route Live follows (TTC 36, an analysed route) with no file yet has no analysis; one it doesn't is unknown.
+    expect((await get('agency=ttc&route=36')).body.status).toBe('no_analysis');
+    expect((await get('agency=ttc&route=9999')).body.status).toBe('unknown_route');
   });
   it('finds a route the build keyed by route_id when asked by its number (CIV-3296, #1993)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'live-dash-'));

@@ -4,7 +4,7 @@
  * Always answers with a status; `reason` is a plain sentence saying what is missing (no Mac commands: CIV-2914).
  */
 import { liveFiles } from './liveFiles.js';
-import { LIVE_POLLING_ROUTES, getPolledRoute, hasLiveAnalysis } from '../shared/livePollingConfig.js';
+import { LIVE_POLLING_ROUTES, hasLiveAnalysis, liveFollowsRoute } from '../shared/livePollingConfig.js';
 import { LIVE_ARCHIVE_SLUGS } from '../shared/liveCoverage.js';
 import { liveAgencyName } from './agencyName.js';
 import { listedSegmentsFile } from './liveSegmentsFile.js';
@@ -20,20 +20,21 @@ async function handler(req: Request): Promise<Response> {
   const agency = params.get('agency')?.trim();
   const route = params.get('route')?.trim();
   if (!agency || !route) return json({ status: 'unknown_route', reason: 'Give an agency and a route, for example ?agency=ttc&route=505.' }, 400);
-  const cfg = getPolledRoute(agency, route);
+  // CIV-3825: whether Live follows the route is the one list's answer (liveFollowsRoute: polled and analysed routes).
+  const slugLower = agency.toLowerCase();
+  const followed = liveFollowsRoute(slugLower, route);
   const unknown = async () => json({ status: 'unknown_route', reason: `Live has no analysis for ${await liveAgencyName(agency)} route ${route}.` }, 404);
   // An agency Live doesn't record, or a route name no file can have, is unknown without asking the files (CIV-2914: the
   // cloud source needs the read-only keys, so CI and a request for nonsense never reach it).
-  const slugLower = agency.toLowerCase();
-  if (!cfg && (!/^[A-Za-z0-9-]+$/.test(route) || !(LIVE_ARCHIVE_SLUGS.includes(slugLower) || LIVE_POLLING_ROUTES.some(r => r.slug === slugLower)))) return unknown();
+  if (!followed && (!/^[A-Za-z0-9-]+$/.test(route) || !(LIVE_ARCHIVE_SLUGS.includes(slugLower) || LIVE_POLLING_ROUTES.some(r => r.slug === slugLower)))) return unknown();
   // The cloud's published files, or LIVE_SEGMENTS_DIR when set (CIV-2186).
   const files = liveFiles();
   // Whitelist: a configured live route, or a route whose analysis file is in the folder listing, by its route_id or by the
   // number riders know (CIV-3296, #1993: liveSegmentsFile). Only a name found in the listing reaches the filesystem.
   const listed = await listedSegmentsFile(files, slugLower, route, () => routeNames(slugLower));
-  if (!cfg && !listed) return unknown();
-  const slug = cfg?.slug ?? agency.toLowerCase();
-  const name = cfg?.displayRouteShortName ?? route;
+  if (!followed && !listed) return unknown();
+  const slug = slugLower;
+  const name = route;
   const unavailable = dashboardUnavailable(slug, name, !!listed || hasLiveAnalysis(slug, name));
   if (unavailable) return json(unavailable);
   const file = listed ?? `${slug}-${name}-segments.json`;
