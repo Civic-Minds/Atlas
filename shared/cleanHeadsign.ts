@@ -174,6 +174,12 @@ export function cleanHeadsign(
   // "Route" once the route name went ("to Route"), Lindsay and Imperial Valley "Blue Line" left "Line". Nothing is left,
   // so the row reads as a route whose headsign repeats its name. "Loop" says something and stays.
   if (/^(?:route|line)$/i.test(h.trim())) return '';
+  // #2101: a headsign that is only the route's own name, in any case or after "Route"/"Line", names no place either:
+  // Calgary 809 "ROUTE 809", MATBUS 5 "Route 5", Valley Express "SANTA PAULA A". A direction word with it was kept above.
+  if (shortName?.trim()) {
+    const own = shortName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`^(?:(?:route|rt\\.?|line)\\s*)?${own}$`, 'i').test(h.trim())) return '';
+  }
 
   return h.trim();
 }

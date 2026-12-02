@@ -194,4 +194,14 @@ describe('direction codes and words', () => {
     expect(cleanHeadsign('Route', 'Orange', 'South West')).toBe('');
     expect(cleanHeadsign('Blue Line', 'Blue')).toBe('');
     expect(cleanHeadsign('Loop', '10')).toBe('Loop');  });
+
+  it("#2101: a headsign that is only the route's own name, in any case or after Route/Line, names no place", () => {
+    expect(cleanHeadsign('ROUTE 809', '809', 'St. Francis/NolanHill/ Edgemont')).toBe('');
+    expect(cleanHeadsign('Route 5', '5', 'Route 05')).toBe('');
+    expect(cleanHeadsign('Route 41', '41', 'Route 41 - Guadalupe Local')).toBe('');
+    expect(cleanHeadsign('SANTA PAULA A', 'Santa Paula A', 'Santa Paula A Route (Las Piedras Park)')).toBe('');
+    // Another route's number, or the number with a direction, still says something.
+    expect(cleanHeadsign('Route 6', '5')).toBe('Route 6');
+    expect(cleanHeadsign('Rt 3 Southbound', '3')).toBe('Rt 3 Southbound');
+  });
 });
