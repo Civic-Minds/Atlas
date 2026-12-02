@@ -316,7 +316,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     };
   };
 
-  const groups: CardGroup[] = displayGroups.map((group, gi) => {
+  const buildGroup = (group: RouteCardDirectionGroup, gi: number): CardGroup => {
     const { groupShared, sharedEdge, hasCoreSummary: groupHasCoreSummary, coreHeadway: groupCoreHeadway } =
       directionSharedStretchParts(group, period, { agencyFeatures, maxHeadway, stretchMode, nightView });
     const onlySharedPasses = groupShared != null && maxHeadway !== Infinity
@@ -516,6 +516,14 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       spanRows,
       hasVisibleRows: groupHasCoreSummary || pieces != null || trunkOnly || group.realTier.length > 0 || exclusiveSpans.length > 0,
     };
+  };
+  // A direction whose stretch features have no row in the period reads its piece readings only where it would otherwise
+  // say "No trips" (TTC 304 Sunday AM eastbound read "No trips from 6–9 AM" while its pieces run every 6).
+  const groups: CardGroup[] = displayGroups.map((group, gi) => {
+    const built = buildGroup(group, gi);
+    if (built.hasVisibleRows || !group.idleStretchFeatures) return built;
+    const read = buildGroup({ ...group, directionFeatures: group.idleStretchFeatures }, gi);
+    return read.hasVisibleRows ? { ...read, source: group } : built;
   });
 
   // #1230: the issue report states what the card shows, row by row, read from the same groups and rows (it used to
