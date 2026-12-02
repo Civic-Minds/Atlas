@@ -42,8 +42,9 @@ describe('atlas-live-read deploys with the site (CIV-3490)', () => {
 
   it('still deploys after a failed MCP deploy, but only once the token check passed', () => {
     expect(at('Deploy the atlas-live-read Worker')).toBeGreaterThan(at('Say the MCP deploy failed'));
-    // CIV-3658: its own type check gates the deploy, and that check runs only once the token check passed.
-    expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && steps\.cloudflare\.outcome == 'success' \}\}/);
+    // CIV-3658: its own type check gates the deploy, and that check runs only once the token check passed (and not on a
+    // check_only hand run, CIV-3832, which deploys nothing).
+    expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && !inputs\.check_only && steps\.cloudflare\.outcome == 'success' \}\}/);
     expect(wf).toMatch(/if: \$\{\{ !cancelled\(\) && steps\.liveread_types\.outcome == 'success' \}\}/);
   });
 
