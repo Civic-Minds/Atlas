@@ -122,7 +122,7 @@ On the site:
 - Adding one source line under each chart would fit standard 3. (Editorial strategy, 2026-10-30; written as a proposal there)
 - A caveat sits next to the chart it affects, such as "Not found yet", not only at the end. (Editorial strategy, 2026-10-30)
 
-Research chart defaults (Ryan, 2026-11-18, CIV-1173, picks 1A to 5A on the chart kit review page; decision in [DECISIONS.md](../product/DECISIONS.md)):
+Research chart defaults (Ryan, 2026-11-18, CIV-1173, picks 1A to 5A on the chart kit review page; decision in the [decision log](../product/decisions/2026-11.md)):
 
 - Ranked bars for rankings.
 - Columns for spreads along a scale.

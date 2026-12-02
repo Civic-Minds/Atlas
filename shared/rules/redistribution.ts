@@ -1,7 +1,7 @@
 /**
  * #1693 (CIV-2121): agencies whose data terms don't allow Atlas to serve their data to other tools. Every Atlas Studio
  * MCP tool (local and hosted) leaves them out, and any data download Atlas adds must read this list too. The map and
- * History show their data inside Atlas and keep them. Why, with Ryan's words: docs/product/DECISIONS.md, 2026-11-22.
+ * History show their data inside Atlas and keep them. Why, with Ryan's words: docs/product/decisions/2026-11.md, 2026-11-22.
  * `reason` is shown on the Status page beside the agency's "Removed" tag.
  */
 export interface RedistributionExclusion { slug: string; reason: string }
