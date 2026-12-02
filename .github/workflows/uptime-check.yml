@@ -1,0 +1,44 @@
+name: "Ops: uptime check"
+
+# CIV-3834 (from CIV-3833, Ryan: "Is there more free tools we should be using for Atlas?"): every 15 minutes, one
+# read-only GET each to the site, the public data bucket, the hosted MCP and atlas-live-read. A check that fails twice
+# running opens one GitHub issue (or updates the open one when what's down changes) and closes it on recovery.
+# No secrets beyond the run's own GITHUB_TOKEN; posts only to that one issue. GitHub can run schedules late (CIV-3277),
+# so this catches outages that last, not blips.
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the checks and what it would post; post nothing.'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Check each part answers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then npx tsx scripts/ops/uptime-check.ts --dry-run; else npx tsx scripts/ops/uptime-check.ts; fi
