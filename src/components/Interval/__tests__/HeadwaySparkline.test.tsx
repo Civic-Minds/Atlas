@@ -572,3 +572,19 @@ describe('CountSparkline', () => {
     expect(screen.queryByRole('button', { name: /expand/i })).toBeNull();
   });
 });
+
+// CIV-3803 (Ryan, 2026-12-02, "1": "times right under the bars, branch names below"): on every route card chart with a
+// branch legend, the clock times sit directly under the bars and the branch names come after them.
+describe('route card chart: times under the bars, branch names below (CIV-3803)', () => {
+  it('draws the clock times before the branch legend', () => {
+    const stacked = { 8: [{ label: 'Union', headway: 20, color: '#00f' }, { label: 'Queens Quay', headway: 20, color: '#f0f' }] };
+    const { container } = render(<HeadwaySparkline byHour={{ 8: 10 }} stackedByHour={stacked} />);
+    const legend = screen.getByTestId('sparkline-branch-legend');
+    const times = screen.getByText('6 AM');
+    const bars = container.querySelector('.relative.z-10.flex')!;
+    // Document order: bars, then times, then the legend.
+    expect(bars.compareDocumentPosition(times) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(times.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(legend).getByText('Union')).toBeTruthy();
+  });
+});
