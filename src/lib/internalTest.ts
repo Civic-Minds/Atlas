@@ -1,4 +1,5 @@
-const INTERNAL_TEST_PARAM = 'atlas_internal';
+/** `?atlas_internal=1` marks a visit as Atlas's own: no analytics (GA, Umami, Vercel Analytics, Speed Insights) counts it. */
+export const INTERNAL_TEST_PARAM = 'atlas_internal';
 const INTERNAL_TEST_KEY = 'atlas.internal-test';
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
