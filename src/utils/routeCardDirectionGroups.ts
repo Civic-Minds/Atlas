@@ -18,6 +18,9 @@ export interface RouteCardDirectionGroup {
   boundLabel?: string;
   /** Every feature of the direction, when its rows come from the stretches. */
   directionFeatures?: ShapeProperties[];
+  /** The direction's stretch features when none of them has a row in the period: the card reads its piece readings from
+   *  them only where it would otherwise say "No trips" (TTC 304 Sunday AM eastbound runs every 6 by its pieces). */
+  idleStretchFeatures?: ShapeProperties[];
   /** #1185: the one row of a main stretch several patterns to one destination share, and the pooled value it reads. */
   pooledMain?: { feature: ShapeProperties; headway: number };
 }
@@ -97,6 +100,7 @@ export function buildDirectionGroups(
     const rows = missingRow ? [missingRow] : parts.flatMap(p => p.rows);
     if (parts.length === 1 && parts[0].pooledMain) g.pooledMain = parts[0].pooledMain;
     if (rows.length > 0 || notThroughCount > 0) { g.realTier = rows; g.span = []; g.directionFeatures = directionFeatures; }
+    else if (g.realTier.length === 0) g.idleStretchFeatures = directionFeatures;
   }
   // Deduplicate realTier entries with the same headsign — keep the one with the best (lowest) headway.
   // Multiple shape variants can share the same headsign (e.g. different mid-route detours), producing
