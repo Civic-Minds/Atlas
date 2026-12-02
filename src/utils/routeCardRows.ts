@@ -416,7 +416,9 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
           const shown = row.display(hoveredHour);
           const today = shown.value.isLimited || shown.value.rowNoRegular ? null : shown.value.shownHeadway ?? shown.value.headway ?? null;
           if (t.t !== 'limited') {
-            if (!stands) return shown;
+            // #2088: a row the card had hidden for the period (#1115) and gets back here has no value of its own (TTC 304 Sunday AM "to Dundas West"
+            // showed no figure), so it reads its piece, as a row the piece stands for does.
+            if (!stands && (shown.value.headway != null || shown.value.isLimited)) return shown;
             // Atlas Issue Response (CIV-1251, CIV-1411): a branch row keeps the wording and value rule the card's rows always had (its typical spacing,
             // the range, the gap form, its own from / until words); a piece's reading is its stretch's longest wait and never replaces them. Only the
             // source of the trips changes (the branch's own departures), not the words.

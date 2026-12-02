@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Every branch row on a route card shows its figure, "304 · to Dundas West: every 14 min until 7:59 AM" for TTC 304 Sunday AM peak**: a branch that stops partway through the period showed its name with nothing beside it
 - **A long route name made of places joined by slashes wraps at a slash, not mid-word**: TransLink 250 "Horseshoe Bay/Dundarave/Vancouver" broke as "Vanco" / "uver" in a narrow row
 - **The Live map card's Shared stretch schedule gives the same range as the route card, "schedule 15–28 min" for TTC 97 midday, not "schedule 15 min"**: it showed only the stretch's number where the card shows the range its stops read (CIV-3491)
 - **Compare's route list says "A every 3 min", not "A every 3"**: each side's number left out the unit
