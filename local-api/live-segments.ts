@@ -4,7 +4,7 @@
  * the cloud's published files, or LIVE_SEGMENTS_DIR when set (local-api/liveFiles.ts, CIV-2186).
  */
 import { liveFiles } from './liveFiles.js';
-import { getPolledRoute, hasLiveAnalysis } from '../shared/livePollingConfig.js';
+import { hasLiveAnalysis, liveFollowsRoute } from '../shared/livePollingConfig.js';
 import { listedSegmentsFile } from './liveSegmentsFile.js';
 import { routeNames } from './routeNames.js';
 
@@ -20,11 +20,11 @@ async function handler(req: Request): Promise<Response> {
   const agency = params.get('agency')?.trim();
   const route = params.get('route')?.trim();
   if (!agency || !route) return json({ error: 'agency and route are required' }, 400);
-  // Whitelist: a configured live route, or a route whose analysis file is in the folder listing (CIV-1828: Studio's
-  // agencies). Only a name found in the listing reaches the filesystem, never the request's text.
+  // Whitelist: a route Live follows (liveFollowsRoute, the one list, CIV-3825) with a built analysis, or a route whose
+  // analysis file is in the folder listing (CIV-1828: Studio's agencies). Only those names reach the filesystem.
   const files = liveFiles();
-  const cfg = getPolledRoute(agency, route);
-  const configured = cfg && hasLiveAnalysis(cfg.slug, cfg.displayRouteShortName) ? `${cfg.slug}-${cfg.displayRouteShortName}-segments.json` : null;
+  const slug = agency.toLowerCase();
+  const configured = liveFollowsRoute(slug, route) && hasLiveAnalysis(slug, route) ? `${slug}-${route}-segments.json` : null;
   const file = configured ?? await listedSegmentsFile(files, agency, route, () => routeNames(agency.toLowerCase()));
   if (!file) return json({ noData: true });
   try {

@@ -7,7 +7,7 @@
  */
 import { nowSource, nowSec } from '../scripts/mcp/liveNowData.js';
 import { NOW_WINDOW_MIN } from '../shared/liveNow.js';
-import { getPolledRoute, liveFollowsRoute, matchesLiveRouteId } from '../shared/livePollingConfig.js';
+import { liveFollowsRoute, liveRouteIdNames } from '../shared/livePollingConfig.js';
 import { recentFromSnapshots } from '../shared/liveCore.js';
 import { routeNames } from './routeNames.js';
 
@@ -30,9 +30,8 @@ async function handler(req: Request): Promise<Response> {
   // route. CIV-3815 (#2116): only the polled ones were answered, so TTC 7's card had no recorded half hour, measured no gap
   // and showed "schedule 10 min" with no live range while route_now had one.
   const slug = agency.toLowerCase();
-  const cfg = getPolledRoute(slug, route);
   const source = nowSource();
-  if ((!cfg && !liveFollowsRoute(slug, route)) || !source) return json({ noData: true });
+  if (!liveFollowsRoute(slug, route) || !source) return json({ noData: true });
   const key = `${slug}::${route}`;
   // The server's clock goes with every reply, so the card measures staleness against it, not the browser's.
   const withNow = (body: string) => `{"now":${nowSec()},${body.slice(1)}`;
@@ -40,12 +39,13 @@ async function handler(req: Request): Promise<Response> {
   if (hit && Date.now() - hit.at < CACHE_MS) return json(withNow(hit.body));
   try {
     const now = nowSec();
-    // A route with no polled config is matched by the route_ids the agency's route file gives its short name, as the
-    // vehicles read names them (liveRouteIdNames).
-    const ids = cfg ? null : new Set([...await routeNames(slug)].filter(([, n]) => n.shortName === route).map(([id]) => id));
+    // The route's route_ids, as the vehicles read names them (liveRouteIdNames: a polled route's own ids, an analysed route's
+    // from the agency's route file), plus any the route file gives its short name (an agency whose whole feed Live shows).
+    const names = await routeNames(slug);
+    const ids = new Set([...liveRouteIdNames(slug, names), ...names].filter(([, n]) => n.shortName === route).map(([id]) => id));
     const snaps = await source.snapshots(slug, now - NOW_WINDOW_MIN * 60, now);
     // Compact rows, as the card keeps its polls: [vehicleId, tripId, lat, lon, reportedAt].
-    const snapshots = recentFromSnapshots(snaps, r => (cfg ? matchesLiveRouteId(cfg, r) : !!r && ids!.has(r)));
+    const snapshots = recentFromSnapshots(snaps, r => !!r && ids.has(r));
     const body = JSON.stringify({ agency: slug, route, windowMin: NOW_WINDOW_MIN, snapshots });
     cache.set(key, { at: Date.now(), body });
     return json(withNow(body));
