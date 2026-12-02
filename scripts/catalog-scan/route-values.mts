@@ -10,7 +10,13 @@ import { extractRouteValues, type FilterRules } from './routeValues.ts';
 const [tree, derivedDir, outDir, ...only] = process.argv.slice(2);
 if (!tree || !derivedDir || !outDir) { console.error('usage: npx tsx route-values.mts <tree> <derivedDir> <outDir> [slug ...]'); process.exit(2); }
 mkdirSync(outDir, { recursive: true });
-const rules = await import(pathToFileURL(`${tree}/shared/routeHeadwayFilter.ts`).href) as FilterRules;
+// The filter's number comes through the tree's route-reading accessor (CIV-3742); a tree from before it (CIV-3641) needs an
+// older copy of this script.
+const readingFields = `${tree}/shared/routeReadingFields.ts`;
+if (!existsSync(readingFields)) { console.error(`${tree} has no shared/routeReadingFields.ts (before CIV-3641): use this script from that tree`); process.exit(2); }
+const { filterHeadway } = await import(pathToFileURL(readingFields).href) as Pick<FilterRules, 'filterHeadway'>;
+const { featurePassesHeadwayFilter } = await import(pathToFileURL(`${tree}/shared/routeHeadwayFilter.ts`).href) as Pick<FilterRules, 'featurePassesHeadwayFilter'>;
+const rules: FilterRules = { filterHeadway, featurePassesHeadwayFilter };
 const slugs = only.length ? only : readdirSync(derivedDir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
 for (const slug of slugs) {
   const outPath = `${outDir}/${slug}.json`;

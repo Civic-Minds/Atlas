@@ -14,7 +14,8 @@ export const PERIODS: readonly ('all' | PeriodKey)[] = ['all', ...PERIOD_KEYS];
 export type RoutePeriod = (typeof PERIODS)[number];
 
 export interface FilterRules {
-  routeFilterHeadway(props: object, period: RoutePeriod): number | null;
+  /** The filter's number for a row (shared/routeReadingFields.ts filterHeadway). */
+  filterHeadway(props: object, period: RoutePeriod): number | null;
   featurePassesHeadwayFilter(props: object, period: RoutePeriod | undefined, maxHeadway: number): boolean;
 }
 
@@ -56,7 +57,7 @@ export function extractRouteValues(features: ReadonlyArray<{ geometry?: { type?:
   for (const [key, props] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     const periods: Record<string, PeriodValue> = {};
     for (const period of PERIODS) {
-      const values = props.map(p => rules.routeFilterHeadway(p, period)).filter((v): v is number => v != null);
+      const values = props.map(p => rules.filterHeadway(p, period)).filter((v): v is number => v != null);
       const wdph = period === 'all'
         ? props.map(p => num(p.worstDirectionHeadway)).find(v => v != null) ?? null
         : props.map(p => num(p.worstDirectionHeadwayByPeriod?.[period])).find(v => v != null) ?? null;

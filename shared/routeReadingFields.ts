@@ -11,6 +11,9 @@
 import type { HeadwayByHour } from './routeProperties.js';
 import { directionStretch } from './measuringStop.js';
 
+/** The property name of a row's published hourly waits, for a script that copies the field whole (build-headway-filter-fixture.ts). */
+export const HOURLY_FIELD = 'headwayByHour' as const;
+
 /** A row that may carry published hourly waits (for readers' own parameter types). */
 export type WithHours = { headwayByHour?: HeadwayByHour | null };
 

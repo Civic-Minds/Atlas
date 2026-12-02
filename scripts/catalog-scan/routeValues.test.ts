@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { featurePassesHeadwayFilter, routeFilterHeadway } from '../../shared/routeHeadwayFilter';
+import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
+import { filterHeadway } from '../../shared/routeReadingFields';
 import { extractRouteValues, THRESHOLDS } from './routeValues';
 
-const rules = { routeFilterHeadway, featurePassesHeadwayFilter };
+const rules = { filterHeadway, featurePassesHeadwayFilter };
 const line = (p: Record<string, unknown>) => ({ geometry: { type: 'LineString' }, properties: { routeId: 'R', routeShortName: '9', day: 'Weekday', tier: '10', ...p } });
 
 // A route whose worst direction is 12 at midday, stamped on both features the way processing does.

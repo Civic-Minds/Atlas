@@ -10,6 +10,9 @@ import { expectOnlyShrinks, stripComments } from '../../../shared/__tests__/only
 const READING_FIELDS = /\b(headwayByHour|stretchMeta|routeFilterHeadway)\b/g;
 // shared/measuringStop.ts is the one stretchMeta reader (CIV-3513, its own guard: measuringStopGuard).
 const ACCESSORS = ['src/utils/routeReading.ts', 'shared/routeReadingFields.ts', 'shared/measuringStop.ts'];
+// CIV-3742: where the fields are defined, not read. routeProperties.ts declares the row's type (headwayByHour, stretchMeta);
+// routeHeadwayFilter.ts defines routeFilterHeadway, which routeReadingFields.ts re-exports as filterHeadway.
+const DEFINITIONS = ['shared/routeProperties.ts', 'shared/routeHeadwayFilter.ts'];
 
 const files = execSync('git ls-files src shared scripts local-api workers api', { encoding: 'utf8' })
   .split('\n').filter(f => /\.(ts|tsx|mts)$/.test(f) && !/__tests__\/|\.test\.|\.spec\.|\.d\.ts$/.test(f));
@@ -23,7 +26,7 @@ describe('route readings go through routeReading.ts (CIV-3616)', () => {
   it('direct reads of headwayByHour, stretchMeta and routeFilterHeadway outside the accessor only shrink', () => {
     const found: Record<string, number> = {};
     for (const f of files) {
-      if (ACCESSORS.includes(f)) continue;
+      if (ACCESSORS.includes(f) || DEFINITIONS.includes(f)) continue;
       const n = stripComments(readFileSync(f, 'utf8')).match(READING_FIELDS)?.length ?? 0;
       if (n) found[f] = n;
     }

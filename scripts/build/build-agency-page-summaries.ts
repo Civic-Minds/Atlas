@@ -33,6 +33,7 @@ import { effectiveMode } from '../../shared/modes';
 import { routeGroupKey } from '../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
 import { routeReading } from '../../src/utils/routeReading';
+import { hourlyHeadways, type WithHours } from '../../shared/routeReadingFields';
 import type { ShapeProperties } from '../../src/hooks/useAgencyData';
 import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../../shared/agencyPages';
 import { agencyShortLabel, trimRedundantCity } from '../../shared/agencyPages';
@@ -161,7 +162,7 @@ export function summarize(
       midday: null, am: null, pm: null, evening: null, overnight: null,
     });
     (rows.get(key) ?? rows.set(key, []).get(key)!).push(p as unknown as ShapeProperties);
-    const hours = p.headwayByHour as Record<string, number | null> | undefined;
+    const hours = hourlyHeadways(p as WithHours) as Record<string, number | null> | undefined;
     for (const [h, v] of Object.entries(hours ?? {})) {
       if (v == null) continue;
       first = Math.min(first, Number(h));
@@ -212,7 +213,7 @@ export function summarize(
     }
   }
   const hasDay = (day: string) => features.some(f => f.geometry?.type === 'LineString' && f.properties.day === day
-    && Object.values((f.properties.headwayByHour as Record<string, number | null> | undefined) ?? {}).some(v => v != null));
+    && Object.values((hourlyHeadways(f.properties as WithHours) as Record<string, number | null> | undefined) ?? {}).some(v => v != null));
   const list = [...routes.values()].sort((a, b) => compareRouteNumber(a.name, b.name, a.longName, b.longName));
   return {
     routeCount: list.length,
