@@ -51,7 +51,11 @@ export const MIN_PEAK_BLOCK_DEPARTURES = 4;
 /** #720: service spanning less than this share of the grading window is limited (time-limited), not all-day. */
 export const ALL_DAY_MIN_COVERAGE = 0.4;
 // #720: three repeated departures are the minimum evidence for a schedule (shared with the card, #773).
+
 import { MIN_SCHEDULE_DEPARTURES } from '../shared/rules/frequency.js';
+
+/** A gap this many times the average counts as an outlier in the regularity score (its own rule, CIV-3743; transit-corridors reads it too). */
+export const OUTLIER_GAP_RATIO = 1.5;
 export { MIN_SCHEDULE_DEPARTURES };
 /** ...and this many minutes from first to last departure, at least. */
 export const MIN_PEAK_BLOCK_SPAN_MINUTES = 60;
@@ -268,7 +272,7 @@ export function computeHeadwayStats(times: number[]) {
     const bunchedGaps = gaps.filter(g => g < avg * 0.25).length;
     const bunching = bunchedGaps / (gaps.length || 1);
     const bunchingPenalty = bunching * 60;
-    const significantGaps = gaps.filter(g => g > avg * 1.5).length;
+    const significantGaps = gaps.filter(g => g > avg * OUTLIER_GAP_RATIO).length;
     const outlierPenalty = gaps.length ? (significantGaps / gaps.length) * 40 : 0;
     const consistencyScore = avg > 0 ? Math.max(0, 100 - (stdDev / avg) * 50) : 0;
     const reliability = Math.max(0, consistencyScore - outlierPenalty - bunchingPenalty);

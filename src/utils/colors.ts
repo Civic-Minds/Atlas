@@ -1,7 +1,7 @@
 import { delayStatus } from '../../shared/liveDelayStatus';
 import { publicTierIndex } from '../../shared/publicTierIndex';
 import { HEADWAY_TIERS, MAP_ZOOM_HEADWAY_STEPS, MAP_ZOOM_DEFAULT_MAX_HEADWAY, type HeadwayTier } from '../../shared/config';
-import type { NightServiceFrequency } from '../../shared/nightService';
+import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency } from '../../shared/nightService';
 import {
   BRANCH_STACK_COLORS, COLOR_VISION_NIGHT_SERVICE_COLOR, COLOR_VISION_STATUS_COLORS, COLOR_VISION_TIER_COLOURS, FALLBACK_GREY,
   NIGHT_SERVICE_COLOR, NIGHT_SERVICE_TIER_COLORS as NIGHT_SERVICE_TIER_COLORS_SOURCE, STATUS_COLORS, TEXT_ON_DARK, TEXT_ON_LIGHT,
@@ -112,9 +112,9 @@ export function getNightServiceTierColor(grade: NightServiceFrequency, mode: Col
 /** MapLibre colour for the Night Service overlay, by each feature's nightGrade (selectNightServiceFeatures). */
 export function nightServiceTierColorExpression(mode: ColorVisionMode = 'default'): unknown[] {
   return ['match', ['get', 'nightGrade'],
-    30, getNightServiceTierColor(30, mode),
-    90, getNightServiceTierColor(90, mode),
-    getNightServiceTierColor(60, mode)];
+    NIGHT_GRADE_STRICTEST, getNightServiceTierColor(NIGHT_GRADE_STRICTEST, mode),
+    NIGHT_GRADE_WIDEST, getNightServiceTierColor(NIGHT_GRADE_WIDEST, mode),
+    getNightServiceTierColor(OVERNIGHT_NIGHT_GRADE, mode)];
 }
 
 /** MapLibre step expression for runtime zoom headway gate. */

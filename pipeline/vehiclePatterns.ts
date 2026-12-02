@@ -573,9 +573,12 @@ export function needVehicles(p: Pattern, rule: Recovery): number {
 }
 
 /** Legs that run at different frequencies (more than 25% apart). */
+/** A leg slower than this share of the fastest leg's rate makes the pattern uneven (its own rule, CIV-3743). */
+const UNEVEN_LEG_RATE_SHARE = 0.75;
+
 export function unevenLegs(p: Pattern): boolean {
   const rates = p.legs.map(l => l.ratePerMin);
-  return rates.length > 1 && Math.min(...rates) < 0.75 * Math.max(...rates);
+  return rates.length > 1 && Math.min(...rates) < UNEVEN_LEG_RATE_SHARE * Math.max(...rates);
 }
 
 export interface TargetOptions {

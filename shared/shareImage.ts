@@ -5,7 +5,11 @@ import { PbfReader } from 'pbf';
 import { PAGE_BACKGROUND } from './rules/colours.js';
 import { featurePassesHeadwayFilter, routeFilterColourHeadway } from './routeHeadwayFilter.js';
 import { filterHeadway } from './routeReadingFields.js';
+
 import { headwayToTierColor } from '../src/utils/colors.js';
+
+/** In a flat [x0, y0, x1, y1, …] list, the offset of the next point's y from a point's x (CIV-3743: an index, not a frequency). */
+const NEXT_POINT_Y = 3;
 
 /**
  * A link-preview picture drawn for the exact spot in a shared map link (CIV-1393): Atlas's own frequency lines
@@ -122,7 +126,7 @@ export function renderLinesPng(lines: readonly DrawnLine[], width = SHARE_IMAGE_
     const [r, g, b] = hexToRgb(line.colour);
     const half = line.width / 2;
     const p = line.points;
-    for (let s = 0; s + 3 < p.length; s += 2) {
+    for (let s = 0; s + NEXT_POINT_Y < p.length; s += 2) {
       const x0 = p[s], y0 = p[s + 1], x1 = p[s + 2], y1 = p[s + 3];
       const minX = Math.max(0, Math.floor(Math.min(x0, x1) - half - 1)), maxX = Math.min(width - 1, Math.ceil(Math.max(x0, x1) + half + 1));
       const minY = Math.max(0, Math.floor(Math.min(y0, y1) - half - 1)), maxY = Math.min(height - 1, Math.ceil(Math.max(y0, y1) + half + 1));

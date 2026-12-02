@@ -7,7 +7,7 @@ import { getNightServiceTierColor } from '../utils/colors';
 import { R2_PUBLIC_URL } from '../../shared/config';
 import { countOf } from '../../shared/overflowText';
 import type { NightServiceFrequency } from '../../shared/nightService';
-import { routeNightGrade, rowPassesNightGrade, NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { routeNightGrade, rowPassesNightGrade, NIGHT_GRADE_WIDEST, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import Panel, { PanelBody, PanelTitleBar } from '../components/ui/Panel';
 import CardRouteList from '../components/Interval/CardRouteList';
 import { CardReportButton, REPORT_REASON } from '../components/Interval/cardUi';
@@ -112,7 +112,7 @@ export default function NightService({ active, layers, query = '', frequency, on
     for (const [agencySlug, collection] of Object.entries(layers)) {
       for (const feature of collection.features) {
         const properties = feature.properties as NightServiceFeatureProperties | null;
-        if (!properties || !rowPassesNightGrade(properties, 90)) continue;
+        if (!properties || !rowPassesNightGrade(properties, NIGHT_GRADE_WIDEST)) continue;
         const key = nightRouteKey(agencySlug, properties);
         rows.set(key, [...(rows.get(key) ?? []), properties]);
       }

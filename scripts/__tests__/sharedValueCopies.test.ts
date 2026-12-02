@@ -39,6 +39,9 @@ const FREQUENCY_FILE = /headway|departure/i;
 const QUOTED_TEXT = /(["'])(?:\\.|(?!\1)[^\\\n])*\1/g;
 const TEMPLATE_TEXT = /`(?:\\.|[^`\\])*`/g;
 const DEFINITION = /\bconst\s+[A-Z][A-Z0-9_]*\s*(?::\s*\w+\s*)?=\s*[\d.]+\s*;?\s*$/;
+// CIV-3743: lines that hold one of these numbers but aren't about frequency: line and stroke widths, dash patterns, a
+// rotation or tilt, bit shifts, latitude/longitude bounds and chart tick lists. A frequency rule never reads like these.
+const NOT_FREQUENCY = /stroke|[wW]idth|WIDTH|dasharray|rotate|TILT|>>|\blat\b|\b180\b|Ticks\b/;
 const MINIMUM_CONTEXT = /length|departure|trips?\b|count|gaps|times|\bn\b|MinDepartures|minDepartures/;
 const FREQUENCY_VALUES: Array<{ value: string; pattern: RegExp; slip: string }> = [
   { value: '0.75', pattern: /(?<![\w.])0\.75(?![\d])/g, slip: 'if (share >= 0.75) {' },
@@ -60,13 +63,17 @@ describe('hand-typed frequency numbers only shrink (CIV-3616)', () => {
     // CIV-3616: a log line's first three examples is not a minimum (pipeline/validation.ts, CIV-3620).
     expect('className="gap-1.5 mb-1.5"'.replace(QUOTED_TEXT, '""').match(FREQUENCY_VALUES.find(v => v.value === '1.5')!.pattern)).toBeNull();
     expect('i.examples.slice()'.match(FREQUENCY_VALUES.find(v => v.value === '3')!.pattern)).toBeNull();
+    // CIV-3743: a line width or a latitude bound isn't a frequency; a gap rule still counts.
+    expect(NOT_FREQUENCY.test("'line-dasharray': [2, 1.5],")).toBe(true);
+    expect(NOT_FREQUENCY.test('let w = 180, s = 90, e = -180, n = -90;')).toBe(true);
+    expect(NOT_FREQUENCY.test('gap > typical * 1.5')).toBe(false);
   });
 
   it('counts per value and file stay at or under the baseline', () => {
     const found: Record<string, number> = {};
     for (const [f, text] of frequencyFiles) {
       for (const raw of text.split('\n')) {
-        if (DEFINITION.test(raw)) continue;
+        if (DEFINITION.test(raw) || NOT_FREQUENCY.test(raw)) continue;
         // A list cut to its first few items (`.slice(0, 3)`, examples in a log line) is not a departure minimum.
         const line = raw.replace(/\.slice\([^)]*\)/g, '.slice()')
           // Text in quotes is not a number in code (class names such as "gap-1.5", CIV-3636).

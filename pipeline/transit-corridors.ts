@@ -2,7 +2,9 @@ import { GtfsData, CorridorResult, DayName } from '../types/gtfs';
 import { t2m } from './transit-utils';
 import { getActiveServiceIds } from './transit-calendar';
 import { readWeekOf } from './readWeek';
+
 import { WEEKDAYS } from '../shared/rules/days';
+import { OUTLIER_GAP_RATIO } from './transit-phase2';
 
 /**
  * Identifies shared road segments (links) between consecutive stops and
@@ -103,7 +105,7 @@ export const calculateCorridors = (
             : 0;
         const corrStdDev = Math.sqrt(corrVariance);
         const corrConsistency = avg > 0 ? Math.max(0, 100 - (corrStdDev / avg) * 50) : 0;
-        const corrOutlierPenalty = (gaps.filter(g => g > avg * 1.5).length / gaps.length) * 40;
+        const corrOutlierPenalty = (gaps.filter(g => g > avg * OUTLIER_GAP_RATIO).length / gaps.length) * 40;
         const corrBunchingFactor = gaps.filter(g => g < avg * 0.25).length / (gaps.length || 1);
         const corrBunchingPenalty = corrBunchingFactor * 60;
         const corrReliability = Math.max(0, corrConsistency - corrOutlierPenalty - corrBunchingPenalty);

@@ -3,7 +3,7 @@ import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
 import type { DayType, TimePeriod } from '../hooks/useIntervalStats';
 import { DAY_TYPES } from '../../shared/dayTypes';
 import type { DashboardBand } from '../../shared/liveDashboard';
-import type { NightServiceFrequency } from '../../shared/nightService';
+import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, type NightServiceFrequency } from '../../shared/nightService';
 import { parseFrequentServiceDays, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
 import type { MapMeasure } from '../apps/live/components/routeMapModel';
 import { currentAgencyKey } from './formerSlugs';
@@ -143,7 +143,7 @@ export const APP_URL = {
 export const NIGHT_URL = {
   frequency: {
     key: 'nightFrequency', presence: 'nonEmpty',
-    parse: (raw): NightServiceFrequency | undefined => (raw === '30' ? 30 : raw === '90' ? 90 : undefined),
+    parse: (raw): NightServiceFrequency | undefined => (raw === String(NIGHT_GRADE_STRICTEST) ? NIGHT_GRADE_STRICTEST : raw === String(NIGHT_GRADE_WIDEST) ? NIGHT_GRADE_WIDEST : undefined),
     serialize: value => (value === 60 ? null : String(value)),
   } satisfies UrlParam<NightServiceFrequency>,
 } as const;
