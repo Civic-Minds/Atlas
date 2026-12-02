@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route names in an agency's route list wrap only between words, TTC 100 Flemingdon Park among them**: a long frequency beside a name could split a word across two lines (#2124)
 - **Atlas Studio's route frequency answer flags when the map keeps a route at a frequency its figures don't give, Wichita 13 on Saturday mornings**: the map kept it at every 60 while the answer said Irregular, with no warning that the two disagree (#2120)
 - **Route cards say "A few trips a day" for routes like CTA 169 that run a handful of trips with no regular frequency in any period**: the note went only by the route's class, which missed them; no route loses it
 - **A stop card lists every route that stops there in the period, with "Irregular" where it has no set times, AC Transit 696 at Broadway & College Av**: the card said "No routes stop here" when a route ran there but had no number at that stop, about 34,000 stops in all
