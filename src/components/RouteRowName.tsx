@@ -1,4 +1,15 @@
+import { Fragment } from 'react';
 import { keepLastWord } from '../utils/keepLastWord';
+
+/**
+ * #2083: a name of places joined by slashes ("Horseshoe Bay/Dundarave/Vancouver") has no space to wrap at, so a narrow
+ * row broke it mid-word ("Vanco" / "uver"). A line may now break after each slash instead; the text itself is unchanged.
+ */
+export function wrapAfterSlashes(text: string) {
+  const parts = text.split('/');
+  if (parts.length === 1) return text;
+  return parts.map((part, i) => <Fragment key={i}>{part}{i < parts.length - 1 && <>/<wbr /></>}</Fragment>);
+}
 
 /** The name part's look: light weight, muted colour. Exported for a list that lays the two parts out itself (Near You). */
 export const ROUTE_ROW_NAME = 'font-normal text-[var(--text-muted)]';
@@ -17,7 +28,7 @@ export default function RouteRowName({ shortName, name, nameClassName = '' }: {
   return (
     <>
       <span className="font-black">{shortName}</span>
-      {name && name !== shortName && <span className={`${ROUTE_ROW_NAME} ml-1.5 ${nameClassName}`.trim()}>{keepLastWord(name)}</span>}
+      {name && name !== shortName && <span className={`${ROUTE_ROW_NAME} ml-1.5 ${nameClassName}`.trim()}>{wrapAfterSlashes(keepLastWord(name))}</span>}
     </>
   );
 }
