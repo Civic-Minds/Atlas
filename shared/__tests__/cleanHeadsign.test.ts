@@ -189,4 +189,9 @@ describe('direction codes and words', () => {
     expect(cleanHeadsign('Rt 3 Southbound', '3')).toBe('Rt 3 Southbound');
     expect(cleanHeadsign('Mesa / Downtown SB', '5')).toBe('Mesa / Downtown SB');
   });
+  it('#2092: a headsign that is the route name plus "Route" or "Line" names no place, and "Loop" stays', () => {
+    expect(cleanHeadsign('Orange Route', 'Orange', 'South West')).toBe('');
+    expect(cleanHeadsign('Route', 'Orange', 'South West')).toBe('');
+    expect(cleanHeadsign('Blue Line', 'Blue')).toBe('');
+    expect(cleanHeadsign('Loop', '10')).toBe('Loop');  });
 });

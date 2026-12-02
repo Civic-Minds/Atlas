@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route cards no longer name a destination "Route" or "Line", for Orangeville Orange and Blue, Lindsay and Imperial Valley**: a trip headsign that was only the route's name, such as "Orange Route", read "to Route" once the route name was taken off
 - **A route list row says why the map colours the route slower than its number, "every 15 min until 8 PM, then every 30 min, with one 60 min gap" for King County Metro 545 weekday evening**: it read "every 19–30 min" beside a line coloured for a 60-minute wait
 - **A direction whose route patterns carry no figure for a period, but whose stretches do, shows those stretches, "Shared stretch every 6 min until 8:36 AM" for TTC 304 eastbound, Sunday AM peak**: the card said "No trips from 6–9 AM" while streetcars ran every 6 minutes
 - **A direction whose buses run only its shared stretch in a period shows that stretch's figure, "Shared stretch every 29 min" for OC Transpo 62 westbound, weekday AM peak**: the card said "No trips from 6–9 AM" while buses ran every 29 minutes
