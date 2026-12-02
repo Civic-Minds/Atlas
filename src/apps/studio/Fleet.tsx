@@ -1,5 +1,5 @@
 import { RouteListColumns, RouteListHeader } from '../../components/RouteListRow';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { MAP_COLOURS_LABEL, TIME_LABEL } from '../../content/noticeCopy';
 import { vehiclesWord } from '../../../shared/modeVehicles';
 import { RouteTitleName } from '../../components/RouteRowName';
@@ -24,9 +24,9 @@ import { dayInSentence, dayPlural } from '../../../shared/dayTypes';
 import { joinList } from '../../../shared/overflowText';
 import { pairedStudioFile, studioBeforeAfterDevUrl, studioSeason, type StudioBeforeAfterFile, type StudioRouteChange } from '../../../shared/studioBeforeAfter';
 import { studioVehiclesDevUrl, type StudioVehiclesFile } from '../../../shared/studioVehicles';
-import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows } from '../../../shared/studioWording';
+import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, STUDIO_REDESIGN_TEXT, fleetHeading, fleetNetworkText, fleetNetworkTitle, fleetPeriodCountText, notOnTripRows } from '../../../shared/studioWording';
 import Widget from '../live/components/tool/Widget';
-import { PanelSection, PanelSectionsProvider } from '../live/components/panelSections';
+import { PanelSectionsProvider } from '../live/components/panelSections';
 import { CARD_NOTE, MAP_APP_PAGE, MAP_APP_PAGE_COLUMN } from '../../styles';
 import { PageTitle } from '../../components/ui/PageTitle';
 import SplitBar from '../../components/charts/SplitBar';
@@ -78,7 +78,7 @@ function ScheduleSparklines({ change, period, beforeDate, afterDate }: { change:
  * CIV-2182 "now" design, Fleet's agency card: Live's vehicles on the road now, the vehicles the schedule needs now, and the
  * vehicles it needs at the top bar's time of day, in the shared table. A dash where Live doesn't follow the agency.
  */
-export function FleetNowTable({ modes, runningNow, scheduledNow }: { modes: readonly number[] | undefined; runningNow: NetworkCount | null; scheduledNow: number | null }) {
+export function FleetNowTable({ modes, runningNow, scheduledNow, onRowHover }: { modes: readonly number[] | undefined; runningNow: NetworkCount | null; scheduledNow: number | null; /** CIV-3319: the hovered row's key (null when none), for the chart above to follow. */ onRowHover?: (key: string | null) => void }) {
   const N = fleetNetworkText(modes);
   const R = STUDIO_REDESIGN_TEXT;
   // A row with no figure is left out, never a dash (CIV-2182: no placeholder reaches Ryan).
@@ -92,33 +92,47 @@ export function FleetNowTable({ modes, runningNow, scheduledNow }: { modes: read
     { key: 'now', label: R.scheduledNow, n: scheduledNow },
   ].flatMap(r => (r.n == null ? [] : [{ key: r.key, label: r.label, value: countText(r.n) }]));
   if (!rows.length) return null;
-  return (
+  const table = (
     <DataTable caption={fleetNetworkTitle(modes)} layout="fill" rows={rows} rowKey={r => r.key} rowMuted={r => quiet.has(r.key)} columns={[
       { key: 'label', header: TIME_LABEL, rowHeader: true, width: 9, className: 'font-normal', cell: r => r.label },
       { key: 'value', header: <span className="block text-right">{N.count}</span>, className: 'text-right', cell: r => r.value },
     ]} />
   );
+  if (!onRowHover) return table;
+  // The body rows are `rows` in order, so a hovered row's place gives its key.
+  const over = (e: MouseEvent) => {
+    const tr = (e.target as HTMLElement).closest('tbody tr');
+    onRowHover(tr?.parentElement ? rows[[...tr.parentElement.children].indexOf(tr)]?.key ?? null : null);
+  };
+  return <div onMouseOver={over} onMouseLeave={() => onRowHover(null)}>{table}</div>;
 }
 
 /**
  * CIV-2182 "now" design (Ryan: a sparkline of the vehicles the schedule needs in each period, like the frequency
  * sparkline): the route card's frequency chart, each hour's bar the whole agency's vehicles for its time of day, the top
  * bar's time of day lit. Bar heights scale with the count (the chart's height is trips per hour, so 60 / count).
+ * CIV-3319 (Ryan, 2026-12-01, round 4 "1", round 5 "1"): one chart, at the top of the panel above the rows, where the
+ * route card's chart sits, with the time of day at its top right; no heading of its own (the panel's one heading line).
+ * Hovering a row switches it to that row's count through the day, where `rowCountsByHour` has one (CIV-3763 adds the
+ * recorder's hourly counts); a row with none, or no hover, shows the schedule.
  */
-function FleetPeriodSparkline({ vehicles, period, setPeriod, modes }: { vehicles: StudioVehiclesFile; period: PeriodKey; setPeriod: (p: PeriodKey) => void; modes: readonly number[] | undefined }) {
+function FleetNowPanel({ vehicles, period, setPeriod, modes, runningNow, scheduledNow, rowCountsByHour }: { vehicles: StudioVehiclesFile; period: PeriodKey; setPeriod: (p: PeriodKey) => void; modes: readonly number[] | undefined; runningNow: NetworkCount | null; scheduledNow: number | null; rowCountsByHour?: Partial<Record<string, { byHour: Record<number, number>; hourTitle: (h: number) => string | undefined }>> }) {
   const word = vehiclesWord(modes);
   // The vehicles the schedule runs (as the MCP's scheduledNow), not those its own frequencies would need (implied).
   const counts = Object.fromEntries(PERIOD_KEYS.map(p => [p, agencyFleet(vehicles, p)?.scheduled ?? null])) as Record<PeriodKey, number | null>;
   const [hoverHour, setHoverHour] = useState<number | null>(null);
+  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const periodLine = (p: PeriodKey) => (counts[p] == null ? undefined : fleetPeriodCountText(p, counts[p]!, word));
-  const hourTitle = (h: number) => periodLine(HOUR_TO_PERIOD[h] as PeriodKey);
+  const rowSeries = hoveredRow ? rowCountsByHour?.[hoveredRow] : undefined;
+  const hourTitle = rowSeries?.hourTitle ?? ((h: number) => periodLine(HOUR_TO_PERIOD[h] as PeriodKey));
   return (
-    <PanelSection label={STUDIO_REDESIGN_TEXT.scheduledByPeriod}>
+    <>
       {/* Ryan: "Sparkline doesnt have the hover function tho": the route card's hover (onPeriodChange makes it interactive), the
           hovered time of day's count read out under it, and a click picks that time of day in the top bar. */}
-      <CountSparkline countByHour={periodValuesByHour(counts)} color={CHANGE_COLOR.same} label={word} period={period} title={STUDIO_REDESIGN_TEXT.scheduledByPeriod} hourTitle={hourTitle} onPeriodChange={p => setPeriod(p as PeriodKey)} onHourHover={setHoverHour} />
-      <p className={`m-0 ${CARD_NOTE}`} aria-live="polite">{(hoverHour != null ? hourTitle(hoverHour) : periodLine(period)) ?? '\u00a0'}</p>
-    </PanelSection>
+      <CountSparkline countByHour={rowSeries?.byHour ?? periodValuesByHour(counts)} color={CHANGE_COLOR.same} label={word} period={period} title={STUDIO_REDESIGN_TEXT.scheduledByPeriod} hourTitle={hourTitle} onPeriodChange={p => setPeriod(p as PeriodKey)} onHourHover={setHoverHour} />
+      <p className={`m-0 mb-2 ${CARD_NOTE}`} aria-live="polite">{(hoverHour != null ? hourTitle(hoverHour) : rowSeries ? undefined : periodLine(period)) ?? '\u00a0'}</p>
+      <FleetNowTable modes={modes} runningNow={runningNow} scheduledNow={scheduledNow} onRowHover={setHoveredRow} />
+    </>
   );
 }
 
@@ -327,15 +341,13 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
             {vehicles === 'missing' ? <PanelEmpty>{C.noData}</PanelEmpty>
               : vehicles ? (
                 <>
-                  {/* CIV-2182 (Ryan: the intro shorter and maybe moved): a short grey caption, the route count. No date (Ryan,
-                      2026-11-25: "the question was why the fuck is this date here at all"). */}
-                  {fleet && <p className={`m-0 mb-1 ${CARD_NOTE}`}>{STUDIO_REDESIGN_TEXT.fleetCaption(agencyRouteCount(vehicles, period))}</p>}
-                  {/* CIV-2182 (Ryan: the card inside a card looks odd): sections of the panel, as Studio's Live route panel (CIV-2021). */}
-                  <PanelSectionsProvider>
-                    <Widget title={fleetNetworkTitle(agencyModes)}>
-                      <FleetNowTable modes={agencyModes} runningNow={runningNow} scheduledNow={nowFleet?.scheduled ?? null} />
+                  {/* CIV-2182 (Ryan: the card inside a card looks odd): sections of the panel, as Studio's Live route panel (CIV-2021).
+                      CIV-3319 (Ryan, 2026-12-01: "Vehicles - 134 routes maybe", then "1"): one heading line, "Vehicles — 194 routes",
+                      in place of the route-count caption (CIV-2182, no date), "Vehicles needed" and the chart's heading. */}
+                  <PanelSectionsProvider atTop>
+                    <Widget title={fleetHeading(agencyModes, agencyRouteCount(vehicles, period))}>
+                      <FleetNowPanel vehicles={vehicles} period={period} setPeriod={setPeriod} modes={agencyModes} runningNow={runningNow} scheduledNow={nowFleet?.scheduled ?? null} />
                     </Widget>
-                    <FleetPeriodSparkline vehicles={vehicles} period={period} setPeriod={setPeriod} modes={agencyModes} />
                   </PanelSectionsProvider>
                 </>
               ) : null}

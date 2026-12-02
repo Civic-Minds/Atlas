@@ -97,6 +97,13 @@ export const STUDIO_REDESIGN_TEXT = {
   allChanges: 'All changes',
 } as const;
 
+/**
+ * Fleet's one heading line (CIV-3319: Ryan, 2026-12-01, picked 1, "Vehicles — 194 routes"): the mode word, then the live
+ * route count. It replaces the route-count caption, "Vehicles needed" and the chart's own heading.
+ */
+export const fleetHeading = (modes: readonly number[] | undefined, routes: number) =>
+  `${vehiclesWord(modes).replace(/^\p{Ll}/u, c => c.toUpperCase())} — ${STUDIO_REDESIGN_TEXT.fleetCaption(routes)}`;
+
 /** Fleet's network view heading in sentence case: "Vehicles needed" (CIV-3056: Ryan, 2026-11-26, picked 1 on #1745). */
 export const fleetNetworkTitle = (modes: readonly number[] | undefined) => `${vehiclesWord(modes).replace(/^\p{Ll}/u, c => c.toUpperCase())} needed`;
 
