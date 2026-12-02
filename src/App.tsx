@@ -342,7 +342,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
       return localStorage.getItem('atlas_pref_data_saver') === 'true';
     })()
   ));
-  // CIV-2006: the same general settings in Studio's Settings menu.
+  // CIV-2006: the same general settings in Studio's Settings menu, and Live's (CIV-3813).
   const studioSettings = useMemo(() => ({ lightMode, setLightMode, showMapLegend, setShowMapLegend, dataSaver, setDataSaver }), [lightMode, showMapLegend, dataSaver]);
 
   useEffect(() => {
@@ -984,8 +984,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
                 <React.Suspense fallback={null}>
                   <LiveVehicles
                   agencies={visibleAgencies}
-                    lightMode={lightMode}
-                    setLightMode={setLightMode}
+                    settings={studioSettings}
                     active={liveShown}
                     onInfoOpen={openInfo}
                     query={deferredQuery}

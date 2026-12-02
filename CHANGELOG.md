@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live's light/dark switch is in the Settings menu, as on the main map**: Live had a sun button of its own, so the setting sat in a different place on each page (#2113)
 - **"Show more results" in search shows more results**: pressing it closed the results list instead, on the map and in Studio (#2098)
 - **Live no longer calls a Burlington or Kingston bus "On time" when its feed only repeats the timetable**: those feeds send a delay of 0 for stops they don't predict, which read as a measured on-time bus (#2114)
 - **The phone Filters button shows no count until you change a filter**: it showed "1" with every filter at its default, which read as if a filter were on (#2099)
