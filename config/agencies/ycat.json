@@ -15,8 +15,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-17/latest.zip",
   "region": "Arizona",
-  "hiddenInProduction": true,
-  "internalNote": "CIV-3238: kept hidden until Ryan reviews a release-gate override. The current feed (mdb-17) passes processing (68 stops, weekday and Saturday, no Sunday route lines), but against the old hidden data (174 stops, Sunday 12) the gate refuses it as drop and day-lost (dry run 46192150480).",
   "lastRefreshedAt": "2026-08-10",
   "lastFeedExpiry": "20270101",
   "lastFeedVersion": null,
