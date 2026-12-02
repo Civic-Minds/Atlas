@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyFeedUrl, normalizeProviderName } from '../audit-feed-urls.js';
+import { classifyFeedUrl, normalizeProviderName } from '../../scripts/audit/audit-feed-urls.js';
 
 describe('classifyFeedUrl', () => {
   it('flags the retired Google-hosted MDB mirror', () => {

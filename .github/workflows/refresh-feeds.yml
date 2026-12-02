@@ -312,6 +312,31 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh pr merge "${{ steps.agency-pages-pr.outputs.pull-request-number }}" --auto --squash
 
+      # CIV-3786 (Ryan picked "1", 2026-12-02): one report of what the data checks find (route card text such as
+      # "to Route", raw IDs, blank rows), by check, agency and route, read from the release just published. Keeps one
+      # open "Data check report" issue up to date. Read-only; never blocks the release.
+      - name: Update the data check report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          body="$RUNNER_TEMP/data-check.md"
+          nice -n 10 npx tsx scripts/audit/data-check-report.ts --json "$RUNNER_TEMP/data-check.json" > "$body"
+          count=$(node -e "console.log(require(process.argv[1]).reduce((n, c) => n + c.findings.length, 0))" "$RUNNER_TEMP/data-check.json")
+          # An issue body holds at most 65,536 characters.
+          if [ "$(wc -c < "$body")" -gt 64000 ]; then head -c 63000 "$body" > "$body.cut" && printf '\n\n…cut to fit; the run log has the full report.\n' >> "$body.cut" && mv "$body.cut" "$body"; fi
+          title="Data check report"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$body"
+          elif [ "$count" != "0" ]; then
+            gh issue create --title "$title" --body-file "$body" --label data-quality
+          fi
+          echo "$count data check findings"
+
       # CIV-3027 (Ryan: "how do we avoid this in the future"): every feed version the index records
       # (each agency's main and supplemental zip) must have its copy in the private archive bucket.
       # Read-only. It runs last so a gap turns the run red without holding back the release.
