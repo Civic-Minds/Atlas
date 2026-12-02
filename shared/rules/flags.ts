@@ -287,3 +287,11 @@ export function branchReadingsEnabled(envValue: string | undefined): boolean {
 export function piecesByTripsEnabled(envValue: string | undefined): boolean {
   return envValue === '1';
 }
+
+/**
+ * CIV-3747 step 3 (review only, not approved): the stop card lists a route that has trips at the stop in the period but no
+ * number and no words of its own, with the card's no-number label ("Irregular"), instead of leaving it off. Off everywhere
+ * except the Vite dev server with `?stopIrregularRows=1` in the address, so the review page can show before and after.
+ */
+export const STOP_IRREGULAR_ROWS_PREVIEW = typeof import.meta !== 'undefined' && !!import.meta.env && !!import.meta.env.DEV
+  && typeof window !== 'undefined' && new URLSearchParams(window.location?.search ?? '').has('stopIrregularRows');

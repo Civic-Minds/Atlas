@@ -3,7 +3,8 @@ import { branchDisplayPeriodHeadway, buildRouteFacts, buildRouteStopMetric, metr
 import { buildSharedStopIndex } from '../../shared/sharedStops';
 import { partPeriodText, periodEdgeText } from './effectiveHeadway';
 import { stopBranchReading } from './branchReadings';
-import { BRANCH_READINGS_ENABLED } from '../../shared/rules/flags';
+import { BRANCH_READINGS_ENABLED, STOP_IRREGULAR_ROWS_PREVIEW } from '../../shared/rules/flags';
+import { noNumberRowLabel } from '../content/noticeCopy';
 import { routeCardSharedStretchEdge } from './routeCardRows';
 import { hasRegularServiceInPeriod, hasStretchRoles, routeContract } from './stretchCard';
 import { overnightRowNumber } from './routeCardRowValue';
@@ -131,7 +132,7 @@ export function stopRouteBestHeadway(branches: readonly StopBranch[], period: Ti
 }
 
 /** Every route that serves the stop (or its siblings) in the day and period, with one branch per direction and destination. */
-export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePeriodBitsByAgency, layers, day, period, branchReadings = BRANCH_READINGS_ENABLED }: {
+export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePeriodBitsByAgency, layers, day, period, branchReadings = BRANCH_READINGS_ENABLED, irregularRows = STOP_IRREGULAR_ROWS_PREVIEW }: {
   siblingIdsByAgency: Record<string, Set<string>>;
   routesByAgency: Record<string, Set<string>>;
   /** CIV-1052: each route's routePeriodBits at the stop and its siblings (undefined where a stop has no field). */
@@ -141,6 +142,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   period: TimePeriod;
   /** CIV-1959 B3: a stop on a branch shows its piece's reading, tail words or the no-number words. */
   branchReadings?: boolean;
+  /** CIV-3747 step 3 (dev-only review switch): a route with trips here in the period but no words reads the no-number label. */
+  irregularRows?: boolean;
 }): StopRoute[] {
   type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; overnightCard?: true; rangeLow?: number; poolsWithWords?: true };
 
@@ -322,7 +325,9 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
         if (features.length === 0) continue;
         const facts = buildRouteFacts(features[0], slug);
         if (routeMap.has(facts.shortName) || noNumber.has(facts.shortName)) continue;
-        const text = routeCardNoNumberWords(features, period);
+        // CIV-3747 step 3 (review switch): where the route card has no words for it (another stop or direction has a number),
+        // the route still runs here in the period, so it is listed with the card's no-number label rather than left off.
+        const text = routeCardNoNumberWords(features, period) ?? (irregularRows ? noNumberRowLabel({ nightView: false }) : null);
         if (!text) continue;
         noNumber.set(facts.shortName, {
           shortName: facts.shortName,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { noNumberRowLabel } from '../../content/noticeCopy';
 import { buildStopRoutes, headlineStandIn, stopCardAgencies, stopRouteBestHeadway, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../stopRoutes';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 import ttc102json from './fixtures/ttc-102-weekday-dir1.json';
@@ -217,6 +218,24 @@ describe('buildStopRoutes: a stop\'s own route with no trips in the period is le
   it('never lists a route that runs here as idle', () => {
     const rows = build('midday', [0], ['29']);
     expect(rows.map(r => r.shortName)).toEqual(['29']);
+  });
+
+  // CIV-3747 step 3 (dev-only review switch, off by default): a route with a trip here in the period but no row and no words
+  // of the route card's own reads the card's no-number label, instead of the card saying no routes stop here.
+  const withSwitch = (period: 'amPeak' | 'midday' | 'all', bits: Array<number | undefined>) => buildStopRoutes({
+    siblingIdsByAgency: { ttc: new Set(['2108']) },
+    routesByAgency: { ttc: new Set(['314']) },
+    routePeriodBitsByAgency: { ttc: new Map([['314', bits]]) },
+    layers: { ttc: layer }, day: 'Weekday', period, irregularRows: true,
+  });
+  it('with the review switch, lists it with the no-number label where it has a trip in the period', () => {
+    const rows = withSwitch('amPeak', [amPeakWeekday]);
+    expect(rows.map(r => [r.shortName, r.branches.length, r.noNumber?.text])).toEqual([['314', 0, noNumberRowLabel({ nightView: false })]]);
+  });
+  it('with the review switch, still leaves it off where it has no trip in the period, no field, or All day', () => {
+    expect(withSwitch('midday', [amPeakWeekday])).toEqual([]);
+    expect(withSwitch('midday', [undefined])).toEqual([]);
+    expect(withSwitch('all', [0])).toEqual([]);
   });
 });
 
