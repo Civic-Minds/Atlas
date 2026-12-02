@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Studio's Schedules charts show each hour's own frequency, the same bars as the route card's hour chart**: every hour showed its time of day's single figure, so the two charts disagreed for the same route
 - **Screen readers say the map's logo, Live and History tabs and in-view counts as they appear on screen**: their spoken names left out the words shown, so saying what you see ("Live 9") couldn't reach them
 - **NJT 126 toward Hoboken reads every 8 min on weekday evenings and every 29 min late at night, not Irregular**: the route was measured at Hoboken Terminal, where riders only get off, so it counted two buses (#2112)
 - **A route picked in Studio or History stands out, with the rest of the network faded, as on the main map**: Studio kept its whole remembered agency at full strength behind the route, and History left the section colours unfaded (#2117)

@@ -25,6 +25,7 @@ import { routeGroupKey } from '../shared/routeGroupKey.js';
 import type { RouteProperties } from '../shared/routeProperties.js';
 import { copyPeriodEdge, type PeriodEdge } from '../shared/periodEdge.js';
 import { routeReading } from '../src/utils/routeReading.js';
+import { routeCardHourSeries } from '../src/utils/routeCardHourSeries.js';
 import type { ShapeProperties } from '../src/hooks/useIntervalStats.js';
 
 export type PeriodFigures = Partial<Record<PeriodKey, number | null>>;
@@ -71,6 +72,11 @@ export interface RouteDay {
    */
   stops?: [min: number, max: number];
   ends?: [first: string, last: string];
+  /**
+   * CIV-3846: the route card's hour chart for the day (routeCardHourSeries, each hour the slower direction's bar), hours with
+   * a bar only. Display only, not compared. A second route with the same name keeps the shorter, as the period figures do.
+   */
+  byHour?: Record<string, number>;
   /** Headsigns drawn, by direction id (labels only). */
   headsigns: Record<string, string[]>;
   /** The route's drawn lines that day, one per distinct pattern shape (for the Studio map; not compared). */
@@ -380,7 +386,16 @@ export async function readFeedSide(buf: Buffer, date: string, options: ProcessOp
     if (run != null && day.runMinutes[dir] == null) day.runMinutes[dir] = run;
   }
   // #1674: each period's figure, as route_frequency gives it. A second route with the same name keeps the shorter.
-  for (const [day, groups] of rowsOfRoute) day.headway = periodFigures(groups.values());
+  for (const [day, groups] of rowsOfRoute) {
+    day.headway = periodFigures(groups.values());
+    const byHour: Record<string, number> = {};
+    for (const g of groups.values()) {
+      for (const [h, v] of Object.entries(routeCardHourSeries(g as unknown as ShapeProperties[], routeFeatures as GeoJSON.Feature[]))) {
+        if (v != null && (byHour[h] == null || v < byHour[h])) byHour[h] = v;
+      }
+    }
+    if (Object.keys(byHour).length) day.byHour = byHour;
+  }
   // The route's length (CIV-1827): where it has branches, their full patterns (the tails; the main row is the shared
   // stretch alone), else its patterns; short turns left out. The fewest and most stops, and the ends of the longest
   // pattern in the lowest direction id, so both sides of a comparison read the same way round.
