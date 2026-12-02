@@ -72,7 +72,8 @@ describe('steady infrequent-tier rows in route lists (#821)', () => {
   // list reads such a row as it does a steady one; past the hour the row reads "Irregular" (#962).
   it('lists a row whose one gap the card names, and stays limited past an hour', () => {
     expect(routeListDisplay([other, steady(31)], 'midday')).toEqual(routeListDisplay([other, steady(30)], 'midday'));
-    expect(routeListDisplay([other, steady(20, false)], 'midday')).toEqual(routeListDisplay([other, steady(30)], 'midday'));
+    // CIV-2967 (Ryan 2026-12-01, "1"): an uneven every 20 with no words sets the map's tier, so the range reaches it.
+    expect(routeListDisplay([other, steady(20, false)], 'midday')).toEqual({ headway: 20, limited: false, sharedHeadway: 8, wideRange: true });
     expect(routeListDisplay([other, steady(61)], 'midday')).toEqual({ headway: null, limited: true, noRegular: true });
     expect(routeListDisplay([other, steady(61, false)], 'midday')).toEqual({ headway: null, limited: true, noRegular: true });
   });

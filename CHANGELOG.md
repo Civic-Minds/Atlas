@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route list shows the wait the map colours a route by, "every 10–34 min" for Brampton 50 weekday midday**: it said "every 10–19" beside a line coloured for its slower every-34 part, and sorted the route among faster ones
+
 - **A route card's Shared stretch row reads like the stops on it, "every 15–28 min" for TTC 97 midday on Yonge**: it said "every 15" over a 28-minute wait the stop cards on the same street counted
 - **A route list reads "Irregular" beside a grey map line even where its card names a time or a range, "every 29 min until 12:38 AM" for Calgary 58 late**: the earlier fix covered only plain numbers, so these rows still showed a frequency the map doesn't give the route
 - **An unchanged feed's end date follows today's rule when its calendar is a placeholder, "June 2023" for Simi Valley, not "June 2025"**: a date stored under an older rule was never corrected
