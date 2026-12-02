@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedAgencies, exampleTrip, recentHolds, tripWarningsBesidesValidator, validatorFindings, weeklyAccuracyMarkdown, withinDays, type WeeklyAccuracyInput } from '../feedAccuracy';
+import { changedAgencies, exampleTrip, fitIssueBody, GITHUB_ISSUE_BODY_MAX, recentHolds, tripWarningsBesidesValidator, validatorFindings, weeklyAccuracyMarkdown, withinDays, type WeeklyAccuracyInput } from '../feedAccuracy';
 import { readFileSync } from 'node:fs';
 import { GTFS_VALIDATOR_VERSION, VALIDATOR_LIST_CODES } from '../../shared/rules/feedAccuracy';
 import type { ValidationIssue } from '../validation';
@@ -81,5 +81,19 @@ describe('weekly feed-accuracy list (CIV-3312)', () => {
 
   it('the weekly workflow downloads the validator version whose checksum is pinned (no second copy to drift)', () => {
     expect(readFileSync('.github/workflows/feed-accuracy-weekly.yml', 'utf8')).toContain(`GTFS_VALIDATOR_VERSION: '${GTFS_VALIDATOR_VERSION}'`);
+  });
+
+  it('cuts a list longer than one GitHub issue at a line, with a link to the run page (run 46567846353)', () => {
+    const long = Array.from({ length: 5000 }, (_, i) => `- line ${i} ${'x'.repeat(20)}`).join('\n') + '\n';
+    const body = fitIssueBody(long, 'https://github.com/o/r/actions/runs/1');
+    expect(body.length).toBeLessThanOrEqual(GITHUB_ISSUE_BODY_MAX);
+    expect(body).toContain('(https://github.com/o/r/actions/runs/1)');
+    expect(long.startsWith(body.slice(0, body.indexOf('\n…')))).toBe(true);
+    expect(fitIssueBody('short\n')).toBe('short\n');
+  });
+
+  it('the weekly workflow posts the cut list to the issue and the full list to the run page', () => {
+    const yml = readFileSync('.github/workflows/feed-accuracy-weekly.yml', 'utf8');
+    expect(yml).toContain('--issue-body');
   });
 });

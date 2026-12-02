@@ -3,7 +3,7 @@
  * CIV-3312: the weekly feed-accuracy list (pipeline/feedAccuracy.ts), from the outputs of the checks that already run.
  * Read-only: reads the files named below and prints Markdown; the weekly workflow puts it in one GitHub issue.
  *
- *   npx tsx scripts/audit/weekly-feed-accuracy.ts --dir <folder> [--today YYYY-MM-DD]
+ *   npx tsx scripts/audit/weekly-feed-accuracy.ts --dir <folder> [--today YYYY-MM-DD] [--issue-body]
  *
  * In <folder>, each optional (a missing or broken file is reported as "Not run this week"):
  *   current-gtfs.json      npm run audit-current-gtfs's stdout (W090–W093 per agency)
@@ -15,13 +15,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readHoldLog } from '../../pipeline/gateHoldLog.js';
-import { weeklyAccuracyMarkdown, type ValidatorFinding, type WeeklyAccuracyInput } from '../../pipeline/feedAccuracy.js';
+import { fitIssueBody, weeklyAccuracyMarkdown, type ValidatorFinding, type WeeklyAccuracyInput } from '../../pipeline/feedAccuracy.js';
 import type { ValidationIssue } from '../../pipeline/validation.js';
 import { staleFeedRows, type StaleFeedAgency } from './report-stale-feeds.js';
 import { assertKnownFlags } from '../../pipeline/cliFlags.js';
 
 const args = process.argv.slice(2);
-assertKnownFlags(args, { '--dir': 'value', '--today': 'value' });
+assertKnownFlags(args, { '--dir': 'value', '--today': 'value', '--issue-body': 'flag' });
 const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const dir = opt('--dir');
 if (!dir) throw new Error('Usage: weekly-feed-accuracy.ts --dir <folder> [--today YYYY-MM-DD]');
@@ -61,4 +61,6 @@ let markdown = weeklyAccuracyMarkdown({
 });
 const failed = Object.entries(validator?.failed ?? {});
 if (failed.length) markdown += `\nThe validator couldn't run on: ${failed.map(([slug, why]) => `\`${slug}\` (${why})`).join(', ')}.\n`;
-process.stdout.write(markdown);
+// --issue-body: cut to fit one GitHub issue, pointing to the run page (which gets the full list).
+const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run } = process.env;
+process.stdout.write(args.includes('--issue-body') ? fitIssueBody(markdown, server && repo && run ? `${server}/${repo}/actions/runs/${run}` : undefined) : markdown);
