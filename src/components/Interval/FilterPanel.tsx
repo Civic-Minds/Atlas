@@ -667,7 +667,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 <div className="block sm:hidden pb-4">
                   <PickerSection title={FREQUENCY_LABEL} className="px-5 pt-4 pb-3"><FrequencyPicker value={maxHeadway} onChange={max => setMaxHeadway?.(max)} /></PickerSection>
                   <PickerSection title={DAY_LABEL} className="px-5 pt-2 pb-3"><DayPicker fill value={day as DayType} onChange={d => setDay?.(d)} /></PickerSection>
-                  <PickerSection title={TIME_LABEL} className="px-5 pt-2 pb-3"><PeriodPicker value={period as TimePeriod} onChange={p => setPeriod?.(p)} /></PickerSection>
+                  <PickerSection title={TIME_LABEL} className="px-5 pt-2 pb-3"><PeriodPicker withHours value={period as TimePeriod} onChange={p => setPeriod?.(p)} /></PickerSection>
 
                   {compare?.side && (
                     <div className="px-5 pt-2 pb-3">
