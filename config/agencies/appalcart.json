@@ -18,11 +18,11 @@
   "feedUrl": "https://s3.amazonaws.com/etatransit.gtfs/appalcart.etaspot.net/gtfs.zip",
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
-  "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-7056/latest.zip",
-  "lastFeedCheckAt": "20261130",
-  "expiredFeedCheckCount": 3,
-  "expiredFeedCheckSince": "20260622",
-  "expiredFeedCheckExpiry": "20220821",
+  "lastFeedSourceUrl": "https://s3.amazonaws.com/etatransit.gtfs/appalcart.etaspot.net/gtfs.zip",
+  "lastFeedCheckAt": "20261202",
+  "expiredFeedCheckCount": 0,
+  "expiredFeedCheckSince": null,
+  "expiredFeedCheckExpiry": "20400229",
   "feedRefreshStatus": "stale",
   "feedRefreshError": "all available feeds expired (latest 20220821)",
   "feedRefreshErrorAt": "20261130",
@@ -48,7 +48,7 @@
       "resumesOn": null
     },
     "checkedAt": "2026-11-29",
-    "scoredAt": "2026-11-30"
+    "scoredAt": "2026-12-02"
   },
   "lastRawArchiveKey": "20220821-610eee790e21609e",
   "lastFeedContentKey": "a78d56cd6f16f39d",
@@ -60,5 +60,6 @@
   "lastServiceWeek": "b7ddabb348e59b42",
   "feedObtainedAt": "20261128",
   "lastTimetableKey": "25a36ace8ebcd9c9",
-  "timetableChangedAt": "20261128"
+  "timetableChangedAt": "20261128",
+  "refusedFeedSha256": "3ca513114b5894069269a0d6f8442304b5ed4c37384ece737b61b5705e326c31"
 }
