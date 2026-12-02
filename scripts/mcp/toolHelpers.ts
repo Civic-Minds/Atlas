@@ -185,3 +185,10 @@ export const FIGURE_LABELS = {
   typical: 'the typical wait',
   grade: 'the slowest regular wait in this part of the day (the map\'s grade)',
 } as const;
+
+/**
+ * CIV-3731: the one sentence History and Changes answers use to say their figure is the map's grade, and which tool gives
+ * the typical wait instead ("Each figure is ..., not the typical wait route_frequency gives.").
+ */
+export const gradeFigure = (subject: string, typicalTool: string): string =>
+  `${subject} ${FIGURE_LABELS.grade}, not ${FIGURE_LABELS.typical} ${typicalTool} gives.`;
