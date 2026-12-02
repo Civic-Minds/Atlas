@@ -28,6 +28,7 @@ import { pathToFileURL } from 'node:url';
 import { MINUTES_PER_DAY } from '../../shared/rules/periods';
 import { HEADWAY_TIERS, PERIOD_KEYS } from '../../shared/config.js';
 import type { PeriodEdge } from '../../shared/periodEdge.js';
+import { branchStretches, mainStretch, type WithStretches } from '../../shared/routeReadingFields.js';
 import { pipelineRunDateYmd } from '../../pipeline/pipelineTimeZone.js';
 
 type Figures = Record<string, number | null | undefined>;
@@ -59,7 +60,7 @@ export function summarizeFeatures(features: ReadonlyArray<{ properties?: Record<
       steady: (p.headwayByPeriodSustained ?? {}) as Flags,
       longestGap: (p.maxGapByPeriod ?? {}) as Figures,
       edge: edgeTexts(p.stretchPeriodEdge as EdgeMap | undefined),
-      stretchEdges: stretchEdgeTexts(p.stretchMeta as StretchMeta | undefined),
+      stretchEdges: stretchEdgeTexts({ main: mainStretch(p as Stretches), tails: branchStretches(p as Stretches) }),
       // The row's headline, the "every N min" its route card leads with (CIV-209): the all-day value and each period's.
       headline: { allDay: (p.headway ?? null) as number | null, ...((p.headwayByPeriod ?? {}) as Figures) },
       ...(p.routeTrunkHeadwayByPeriod ? { trunkFigure: p.routeTrunkHeadwayByPeriod as Figures } : {}),
@@ -73,6 +74,7 @@ export function summarizeFeatures(features: ReadonlyArray<{ properties?: Record<
 type Edge = PeriodEdge & { stretch?: 'main' | number };
 type EdgeMap = Partial<Record<string, Edge>>;
 type StretchMeta = { main?: { edge?: EdgeMap } | null; tails?: Array<{ edge?: EdgeMap }> };
+type Stretches = WithStretches<{ edge?: EdgeMap }>;
 const clock = (m: number) => { const t = Math.round(m) % MINUTES_PER_DAY; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 /** The card's period edge as words ("every 4 from 7:28"), so a change in its time or spacing is one line. */
 export const edgeText = (e: Edge) => `every ${e.every} ${e.from != null ? `from ${clock(e.from)}` : `until ${clock(e.until ?? 0)}`}${e.then != null ? `, then every ${e.then}` : ''}${e.thenGap != null ? `, with one ${e.thenGap} gap` : ''}${e.stretch != null ? ` (${e.stretch === 'main' ? 'main' : `branch ${e.stretch}`})` : ''}`;

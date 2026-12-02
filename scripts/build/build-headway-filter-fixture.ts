@@ -16,6 +16,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { HOURLY_FIELD } from '../../shared/routeReadingFields';
 
 const ROUTES: Record<string, string[]> = {
   miway: ['109', '110', '13', '2', '28', '3', '38', '6', '8'],
@@ -28,7 +29,7 @@ const SATURDAY: Record<string, string[]> = { miway: ['3'] };
 
 const KEEP = [
   'baseFare', 'busSubType', 'day', 'directionId', 'frequentService', 'headsign', 'headsignMinStopHeadwayByPeriod',
-  'headway', 'headwayByHour', 'headwayByPeriod', 'headwayByPeriodSustained', 'headwayRangeByPeriod', 'maxGapByPeriod',
+  'headway', HOURLY_FIELD, 'headwayByPeriod', 'headwayByPeriodSustained', 'headwayRangeByPeriod', 'maxGapByPeriod',
   'minStopHeadway', 'minStopHeadwayByPeriod', 'nightService', 'nightService30', 'nightService60', 'periodCoverageHeadway',
   'researchFrequentService', 'routeBranch', 'routeColor', 'routeHasLimitedDirection', 'routeId', 'routeLongName',
   'routeShortName', 'routeType', 'routeVariant', 'serviceClass', 'tier', 'worstDirectionHeadway',
