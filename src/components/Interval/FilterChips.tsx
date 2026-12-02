@@ -27,7 +27,7 @@ import { SideBadge } from '../ui/SideBadge';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
 import { capitalizeFirst, headwayAmount, headwayOrBetter } from '../../utils/headwayText';
-import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../content/noticeCopy';
+import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, MORE_FILTERS_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../content/noticeCopy';
 import { metresText } from '../../../shared/unitText';
 import SearchBox from '../ui/SearchBox';
 import { topBarChipClass } from '../ui/topBarChip';
@@ -512,7 +512,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           <div className="relative lg:hidden pr-2">
             {/* Compact "More filters" panel — only below lg */}
             <button onClick={() => toggle('compact')} className={chipClass(hasActiveCoreFilter)}>
-              More filters
+              {MORE_FILTERS_LABEL}
               <Dot show={hasActiveCoreFilter} />
             </button>
             {openChip === 'compact' && compactFiltersPanel}
@@ -559,7 +559,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
       {/* Compact "More filters" panel — only below lg */}
       <div className="relative lg:hidden">
         <button onClick={() => toggle('compact')} className={chipClass(hasActiveCoreFilter)}>
-          More filters
+          {MORE_FILTERS_LABEL}
           <Dot show={hasActiveCoreFilter} />
         </button>
         {openChip === 'compact' && compactFiltersPanel}
