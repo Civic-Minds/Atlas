@@ -32,7 +32,7 @@ export interface CardTextFinding {
 }
 
 const PERIODS = TIME_PERIODS.map(p => p.key as TimePeriod);
-const PLACEHOLDER = /^(route|trip|destination|unknown|none|n\/?a|tbd|-+|\.+|\?+)$/i;
+const PLACEHOLDER = /^(route|line|trip|destination|unknown|none|n\/?a|tbd|-+|\.+|\?+)$/i;
 const LEAKED = /\b(undefined|null|NaN)\b|\[object /;
 
 /** The place names a row label carries: "304C · to Distillery" -> ["Distillery"]; "from A to B" -> ["A", "B"]. */
