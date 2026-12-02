@@ -49,12 +49,16 @@ export default function ModeTab({
   const state = active ? APP_TAB_ACTIVE : variant === 'menu' ? APP_TAB_INACTIVE : TOP_BAR_TAB_INACTIVE;
   const dim = dimmed && !active ? ' opacity-50' : '';
   const extraEl = extra != null && extra !== '' ? <span className={PILL_COUNT}>{extra}</span> : null;
+  // CIV-3838: the spoken name starts with the tab's own words and count ("Live 9"), so a screen reader says what's on
+  // screen (axe label-content-name-mismatch); a different ariaLabel (History's "Back to …") follows them.
+  const shown = extraEl ? `${label} ${extra}` : label;
+  const name = ariaLabel && ariaLabel !== label ? `${shown}, ${ariaLabel}` : shown;
   if (variant === 'menu-trigger') {
     return (
       <button
         type="button"
         onClick={onClick}
-        aria-label={ariaLabel}
+        aria-label={name}
         aria-expanded={expanded}
         className={`${PHONE_PILL} max-sm:h-[32px] shrink-0 transition-colors ${FOCUS} ${state}`}
       >
@@ -74,11 +78,12 @@ export default function ModeTab({
         onTouchStart={onWarm}
         aria-pressed={active}
         data-mode-tab
-        aria-label={ariaLabel}
+        aria-label={name}
         className={`sm:hidden ${PHONE_PILL} ${FOCUS} ${state}${dim}`}
       >
         {icon}
         <span>{label}</span>
+        {extraEl && ' '}
         {extraEl}
       </button>
     );
@@ -91,7 +96,7 @@ export default function ModeTab({
       onFocus={onWarm}
       onTouchStart={onWarm}
       aria-pressed={active}
-      aria-label={ariaLabel}
+      aria-label={name}
       data-mode-tab
       title={collapsed ? label : undefined}
       className={`group/tab hidden sm:flex h-8 ${modeTabSpacing(collapsed)} items-center rounded-full shrink-0 transition-[color,background-color,border-color,padding,gap] duration-200 ease-out motion-reduce:transition-none ${FEATURES.modeTransitions && collapsed ? 'delay-100' : ''} text-xs font-bold border ${FOCUS} ${state} ${collapsed ? MODE_TAB_PEEK : ''}${dim}`}
@@ -99,6 +104,7 @@ export default function ModeTab({
       {icon}
       <ModeTabLabel collapsed={collapsed}>
         <span>{label}</span>
+        {extraEl && ' '}
         {extraEl}
       </ModeTabLabel>
     </button>

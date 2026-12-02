@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Screen readers say the map's logo, Live and History tabs and in-view counts as they appear on screen**: their spoken names left out the words shown, so saying what you see ("Live 9") couldn't reach them
 - **A route picked in Studio or History stands out, with the rest of the network faded, as on the main map**: Studio kept its whole remembered agency at full strength behind the route, and History left the section colours unfaded (#2117)
 - **Live's light/dark switch is in the Settings menu, as on the main map**: Live had a sun button of its own, so the setting sat in a different place on each page (#2113)
 - **A route card says "No trips from 3–7 PM" for a direction that runs only at other times of day**: that direction's row was left blank (#2103)

@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { FEATURES } from '../../shared/config';
 import AboutPage from '../pages/AboutPage';
 import { newestResearch, RESEARCH } from '../data/research';
+import { atlasBrandText } from '../components/AtlasBrand';
 
 describe('About page (CIV-1206 D)', () => {
   it('keeps the header and footer logos on the About page (CIV-1312)', () => {
     render(<AboutPage />);
-    const logos = screen.getAllByRole('link', { name: 'Atlas by Civic Minds' });
+    const logos = screen.getAllByRole('link', { name: atlasBrandText() });
     expect(logos.length).toBeGreaterThanOrEqual(2);
     for (const logo of logos) expect(logo).toHaveAttribute('href', '/about');
   });

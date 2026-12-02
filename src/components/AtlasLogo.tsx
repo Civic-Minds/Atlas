@@ -1,6 +1,6 @@
 import { Map as MapIcon } from 'lucide-react';
 import AppLink from './ui/AppLink';
-import AtlasBrand from './AtlasBrand';
+import AtlasBrand, { atlasBrandText } from './AtlasBrand';
 import { TOP_BAR_SURFACE } from '../styles';
 
 // The one Atlas logo: pale disc with an accent icon, plus the "Atlas / by Civic Minds" wordmark.
@@ -13,7 +13,10 @@ const LINK_CLASS = `group inline-flex items-center gap-2 shrink-0 ${RING}`;
 const WORD_LINK_CLASS = `group ${RING}`;
 
 type Props = {
+  /** The spoken name while the wordmark is hidden (the icon alone). */
   ariaLabel: string;
+  /** What the logo does, said after the wordmark's own words ("Atlas Internal by Civic Minds, home"). */
+  purpose?: string;
   /** Renders a link. Without it the logo is a button and needs onClick. */
   href?: string;
   onClick?: () => void;
@@ -24,7 +27,7 @@ type Props = {
   hideWordmark?: boolean;
 };
 
-export default function AtlasLogo({ ariaLabel, href, onClick, showMark = true, size = 'compact', hideByline = false, hideWordmark = false }: Props) {
+export default function AtlasLogo({ ariaLabel, purpose, href, onClick, showMark = true, size = 'compact', hideByline = false, hideWordmark = false }: Props) {
   const content = (
     <>
       {showMark && (
@@ -36,6 +39,8 @@ export default function AtlasLogo({ ariaLabel, href, onClick, showMark = true, s
     </>
   );
   const cls = showMark ? LINK_CLASS : WORD_LINK_CLASS;
-  if (href) return <AppLink to={href} aria-label={ariaLabel} className={cls}>{content}</AppLink>;
-  return <button type="button" onClick={onClick} aria-label={ariaLabel} className={cls}>{content}</button>;
+  // CIV-3838: with the wordmark showing, the spoken name starts with its words, so a screen reader says what's on screen.
+  const name = hideWordmark ? ariaLabel : [atlasBrandText(), purpose].filter(Boolean).join(', ');
+  if (href) return <AppLink to={href} aria-label={name} className={cls}>{content}</AppLink>;
+  return <button type="button" onClick={onClick} aria-label={name} className={cls}>{content}</button>;
 }
