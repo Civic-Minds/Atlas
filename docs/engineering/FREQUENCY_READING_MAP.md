@@ -36,7 +36,7 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 | Place | What it works out | Uses / copies |
 |---|---|---|
 | `src/utils/effectiveHeadway.ts` `routeListFilterDisplay` | The filter's number plus range low end and edge words: agency pages, the MCP's `waitMinutes`, `schedule_changes` | `routeFilterContract`; row fallbacks; **`directionSharedHeadway` hand-rolls a lower median** |
-| `effectiveHeadway.ts` `routeListDisplay`, `routeListCellText` | The card's lowest and highest numbers, and the card's words (CIV-1447 "lists must match the card") | `routeCardRange`, which builds the whole card model |
+| `effectiveHeadway.ts` `routeListDisplay`, `routeListCellText` | The card's lowest and highest numbers, and the card's words (CIV-1447 "lists must match the card"); with no words, the top reaches the filter's number where that is slower (CIV-2967) | `routeCardRange`, which builds the whole card model |
 
 ### 4. Route card rows
 
