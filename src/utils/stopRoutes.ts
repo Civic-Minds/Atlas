@@ -192,15 +192,18 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       if (!periodText && (!hasRegularServiceInPeriod(p, period) || trips.noOwnService || ownless || unsteadyDirectionFallback(p, period, trips))) continue;
 
       // Only include features whose shape actually covers any of the sibling stops.
+      // CIV-3734 (#2076, Ryan picked "1"): a station's card is the same whichever platform was clicked. Among the station's
+      // stops the row serves, it reads the one with the most frequent value (the order the stops are listed in, which starts
+      // at the clicked one, no longer decides): BART Yellow at SFIA evening reads Y10-2's "Shared stretch every 15 min" from
+      // either platform.
       let stopHw: number | undefined = undefined;
       let matchingStopId: string | undefined = undefined;
-      for (const sId of siblingIds) {
+      for (const sId of [...siblingIds].sort()) {
         const service = buildRouteStopMetric(p, sId, sharedIndexBySlug.get(slug));
         const hw = metricValueForPeriod(service, period);
-        if (hw != null || (periodText && p.stopHeadways?.[sId] != null)) {
+        if (hw != null ? stopHw == null || hw < stopHw : !matchingStopId && periodText && p.stopHeadways?.[sId] != null) {
           stopHw = hw ?? undefined;
           matchingStopId = sId;
-          break; // Use the first matching sibling stop ID that this route serves
         }
       }
       if ((stopHw == null && !periodText) || !matchingStopId) continue;
