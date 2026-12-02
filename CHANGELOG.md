@@ -14,6 +14,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The phone Filters button shows no count until you change a filter**: it showed "1" with every filter at its default, which read as if a filter were on (#2099)
 - **A route picked on the Live map stands out: the other lines fade behind it as on the regular map**: they kept their full width, so the pick was hard to tell apart
 - **The A train's card shows the Ozone Park-Lefferts Blvd branch in the weekday morning peak, every 17 min**: the branch was missing because its trains also run a Manhattan section at night, and the card filed them there
+- **A route card lists each destination once when the feed spells it two ways, Eco-Transit VAL "to Gypsum"**: trips headed for "GYPSUM" and "Gypsum" made two rows with the same words; 30 route-days in 10 agencies had a split like this
 - **A Live route or vehicle card closes when you click the map outside it, or press Escape**: it stayed open, unlike the regular map's cards (#2115)
 - **The full analysis of every TTC route Live shows has its gaps-through-the-day chart, TTC 7 included**: routes added to Live without their own polling got no gaps chart, the same gap as their missing live range
 - **Hovering a row on a route card no longer makes the hour chart's bars jump in height**: on TTC 510 the bars doubled when "to Union" was hovered, so the three rows read like three different scales

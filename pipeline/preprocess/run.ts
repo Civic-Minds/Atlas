@@ -11,6 +11,7 @@ import { mergeWvuPrtLine } from '../transforms/wvu-prt-line.js';
 import { normalizeBrantfordRouteLabels } from '../transforms/brantford-route-labels.js';
 import { splitLeadingRouteNumber } from '../transforms/leading-route-number.js';
 import { headsignsFromLastStop } from '../transforms/last-stop-destinations.js';
+import { unifyHeadsignCase } from '../transforms/headsign-case.js';
 import { normalizeStGeorgeLabels } from '../transforms/st-george-labels.js';
 import { renameStops, type StopRename } from '../transforms/stop-renames.js';
 import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-renames.js';
@@ -310,11 +311,24 @@ export function normalizeGtfs(
     gtfs = result.gtfs;
     if (result.renamed > 0) onStatus?.(`Destinations: ${result.renamed} trip(s) whose headsign is a street and direction word read their last stop (CIV-2999)`);
   }
+  {
+    // CIV-3799 (#2102): after the renames, before anything groups trips by headsign, so "GYPSUM" and "Gypsum" are one pattern.
+    const result = unifyHeadsignCase(gtfs);
+    gtfs = result.gtfs;
+    if (result.renamed > 0) onStatus?.(`Headsign case: ${result.renamed} trip(s) in ${result.groups} route-direction(s) take their headsign's commoner spelling (CIV-3799)`);
+  }
   // Before the headsigns are filled from last stops, so both bays of one terminal share one.
   const bays = mergeTerminalBays(gtfs);
   gtfs = bays.gtfs;
   if (bays.mergedTrips > 0) onStatus?.(`Terminal bays: ${bays.mergedTrips} trips of ${bays.mergedPatterns} pattern(s) end at the other bay of their terminal (#754)`);
   gtfs = synthesizeTripHeadsigns(gtfs);
+  {
+    // CIV-3799: again once the empty headsigns are filled from last stops: Dayton 1's unnamed trips read "DREXEL" beside the
+    // feed's "Drexel", PVTA's "the X" beside "The X". Before the paired-departure check, which groups trips by name.
+    const result = unifyHeadsignCase(gtfs);
+    gtfs = result.gtfs;
+    if (result.renamed > 0) onStatus?.(`Headsign case: ${result.renamed} filled headsign(s) in ${result.groups} route-direction(s) take the commoner spelling (CIV-3799)`);
+  }
   {
     // CIV-1098: after the headsigns are filled, so a short turn leaving with a full-length
     // trip is another name and stays (see same-slot-subset-trips.ts).
