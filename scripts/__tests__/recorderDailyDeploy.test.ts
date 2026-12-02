@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deployDecision, latestBuild, packMinutes, recordedSince, waitOutPackMinutes, type RecorderDeployment } from '../live/recorder-daily-deploy';
+import { changedRecorderFiles, deployDecision, latestBuild, packMinutes, recordedSince, waitOutPackMinutes, type RecorderDeployment } from '../live/recorder-daily-deploy';
 import { PACK_FIRST_MINUTE } from '../../workers/gtfs-rt-archiver/src/v2';
 import { RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
 
@@ -17,6 +17,19 @@ describe('the recorder\'s changed-files gate', () => {
   });
   it('deploys when its build is unstamped or unknown, since nothing can be compared', () => {
     expect(deployDecision(null, [])).toMatchObject({ deploy: true });
+  });
+});
+
+// CIV-3778 (code scanning alert 60): git lists every changed name; the recorder's files are picked out here.
+describe('the recorder\'s changed files', () => {
+  const files = ['shared/liveJoin.ts', 'workers/gtfs-rt-archiver/src/index.ts', 'workers/gtfs-rt-archiver/wrangler.recorder.toml'];
+  it('keeps only the files the recorder bundles, once each, sorted', () => {
+    const diff = 'src/App.tsx\nworkers/gtfs-rt-archiver/src/index.ts\nshared/liveJoin.ts\nshared/liveJoin.ts\n';
+    expect(changedRecorderFiles(diff, files)).toEqual(['shared/liveJoin.ts', 'workers/gtfs-rt-archiver/src/index.ts']);
+  });
+  it('finds none in an empty diff or one outside the recorder', () => {
+    expect(changedRecorderFiles('', files)).toEqual([]);
+    expect(changedRecorderFiles('docs/README.md\n', files)).toEqual([]);
   });
 });
 

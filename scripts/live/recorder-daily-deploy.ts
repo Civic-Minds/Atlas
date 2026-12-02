@@ -69,6 +69,16 @@ export function deployDecision(stamp: string | null, changed: readonly string[])
   return { deploy: true, reason: `${changed.length} of its file(s) changed since ${stamp.slice(0, 9)}: ${changed.join(', ')}` };
 }
 
+/**
+ * Rule 1's file list: the recorder's files among `git diff --name-only` output. CIV-3778 (code scanning alert 60): git is
+ * asked for every changed name and the list is filtered here, so no path built from this script's location reaches the
+ * command line.
+ */
+export function changedRecorderFiles(diffNames: string, files: readonly string[]): string[] {
+  const recorder = new Set(files);
+  return [...new Set(diffNames.split('\n').filter(name => recorder.has(name)))].sort();
+}
+
 /** True when any snapshot is newer than the deploy: the new build is recording. */
 export function recordedSince(newest: readonly (string | null)[], deployedAtMs: number): boolean {
   return newest.some(t => t != null && Date.parse(t) > deployedAtMs);
@@ -86,7 +96,7 @@ async function main() {
   const { sha, createdOn, previousVersion } = latestBuild(JSON.parse(run('npx', [...WRANGLER, 'deployments', 'list', '--name', RECORDER_WORKER, '--json'], WORKER_DIR)));
   const known = sha != null && (() => { try { run('git', ['cat-file', '-e', `${sha}^{commit}`]); return true; } catch { return false; } })();
   const files: string[] = [...recorderSources(), RECORDER_TOML];
-  const changed = known ? run('git', ['diff', '--name-only', sha!, 'HEAD', '--', ...files]).split('\n').filter(Boolean) : [];
+  const changed = known ? changedRecorderFiles(run('git', ['diff', '--name-only', '--no-renames', sha!, 'HEAD']), files) : [];
   const decision = deployDecision(known ? sha : null, changed);
   console.log(`Live recorder (deployed ${createdOn ?? 'never'}): ${decision.deploy ? 'deploying' : 'not deploying'}: ${decision.reason}.`);
   if (!decision.deploy || checkOnly) return;
