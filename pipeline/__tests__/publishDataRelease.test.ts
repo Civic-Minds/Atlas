@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION } from '../../shared/artifactSchema';
+import { ACCEPTED_RELEASE_VERSIONS, ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION } from '../../shared/artifactSchema';
 import { R2_PUBLIC_URL } from '../../shared/config';
+import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters';
 
 // CIV-43: publish-data-release.ts is a top-level script, so these tests run it for real
 // (dynamic import) against an in-memory bucket behind a fake fetch. Nothing touches R2:
@@ -50,10 +51,13 @@ let dir: string;
 let cwd: string;
 let bucket: Map<string, string>;
 let writtenManifest: string;
+/** The hosted MCP's /health answer (CIV-3988); null answers 503. */
+let mcpHealth: unknown;
 
 function stockBucket(overrides: { stamp?: string; skip?: string[]; agencySnapshot?: (slug: string) => string } = {}) {
   bucket = new Map();
   bucket.set(`${prefix}/manifest.json`, JSON.stringify(manifest));
+  bucket.set(`${prefix}/mcp/manifest.json`, JSON.stringify({ releaseId: RELEASE, agencies: ['alpha', 'beta'] }));
   for (const slug of ['alpha', 'beta']) {
     if (overrides.skip?.includes(slug)) continue;
     bucket.set(`${manifest.agencyPrefix}/${slug}.json`, overrides.agencySnapshot?.(slug) ?? routeFile(overrides.stamp ?? RELEASE, `${slug}-1`));
@@ -81,10 +85,12 @@ beforeEach(() => {
   spawnSync.mockClear();
   pmtilesNames.clear();
   stockBucket();
+  mcpHealth = { ok: true, build: 'abc1234', accepts: ACCEPTED_RELEASE_VERSIONS };
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: { method?: string }) => {
+    if (String(input).startsWith(`${MCP_PILOT_ORIGIN}/health`)) return mcpHealth === null ? new Response(null, { status: 503 }) : new Response(JSON.stringify(mcpHealth), { status: 200 });
     const key = String(input).replace(`${base}/`, '').split('?')[0];
     const body = bucket.get(key);
     if (body === undefined) return new Response(null, { status: 404 });
@@ -149,6 +155,28 @@ describe('publish-data-release', () => {
   it('refuses to roll back to a release as old as the public one', async () => {
     bucket.set('atlas/release.json', JSON.stringify({ ...manifest, releaseId: 'release-live1', generatedAt: '2026-10-14T12:00:00.000Z' }));
     await expect(runScript()).rejects.toThrow(/same age or newer/);
+    expect(r2Put).not.toHaveBeenCalled();
+  });
+
+  // CIV-3988 (#2163): a tile-rules-6 release went live while the deployed map and MCP read only 4 and 5.
+  it('refuses a release the live code does not read, and says to deploy first', async () => {
+    mcpHealth = { ok: true, build: 'old1234', accepts: { routeArtifactSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, tileRulesVersions: [TILE_RULES_VERSION - 1] } };
+    await expect(runScript()).rejects.toThrow(/live code \(old1234\) reads .* tile rules .*Run the daily deploy/);
+    expect(r2Put).not.toHaveBeenCalled();
+    expect(fs.existsSync(writtenManifest)).toBe(true);
+  });
+
+  it('refuses when the hosted MCP does not say what it reads (older code) or does not answer', async () => {
+    mcpHealth = { ok: true };
+    await expect(runScript()).rejects.toThrow(/did not say which releases it reads/);
+    mcpHealth = null;
+    await expect(runScript()).rejects.toThrow(/did not say which releases it reads/);
+    expect(r2Put).not.toHaveBeenCalled();
+  });
+
+  it('refuses when the release has no Atlas Studio MCP files', async () => {
+    bucket.delete(`${prefix}/mcp/manifest.json`);
+    await expect(runScript()).rejects.toThrow(/MCP files for release-new1 are not up \(mcp\/manifest.json is missing\)/);
     expect(r2Put).not.toHaveBeenCalled();
   });
 

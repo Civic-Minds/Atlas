@@ -829,8 +829,8 @@ jobs:
           MCP_LIVE_BUCKET: atlas-mcp-live
 
       # Atlas Studio MCP files (CIV-1855): built from this release's agency files and History, uploaded to
-      # atlas/releases/<id>/mcp/ before the pointer moves. The hosted MCP keeps answering from the release it has until a
-      # release's mcp/manifest.json exists, so a failure here is a warning and never holds back the map's release.
+      # atlas/releases/<id>/mcp/ before the pointer moves. CIV-3988 (#2163): publish-data-release refuses a release whose
+      # mcp/manifest.json is missing, so a failure here holds the release (the step stays non-fatal so the summary runs).
       - name: Build and upload the Atlas Studio MCP files
         if: inputs.start_at != 'promote'
         continue-on-error: true

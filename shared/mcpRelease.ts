@@ -29,3 +29,13 @@ export async function checkMcpRelease(origin: string, init?: RequestInit, get: t
   const ready = await get(`${base}/manifest.json`, init);
   return ready.ok ? { kind: 'ready', releaseId, base } : { kind: 'notReady', releaseId };
 }
+
+/**
+ * What the MCP says when it has no release to answer from (#2163, CIV-3988): files not up yet, or a release this code
+ * can't read (published before the code that reads it was deployed), so the second no longer reads as missing files.
+ */
+export function noReleaseMessage(check: Exclude<McpReleaseCheck, { kind: 'ready' }>): string {
+  return check.kind === 'incompatible'
+    ? 'Atlas Studio can\'t read the current release yet: it was published for newer code than this server runs. Try again later.'
+    : 'Atlas Studio has no schedule files for the current release yet. Try again later.';
+}

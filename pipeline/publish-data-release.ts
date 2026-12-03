@@ -7,6 +7,11 @@
  * release already public. Showing the previous consistent release beats
  * showing a mismatched one.
  *
+ * It also holds a release the live code can't serve (CIV-3988, #2163): its
+ * Atlas Studio MCP files must be up, and the hosted MCP's /health must say the
+ * deployed code reads its route schema and tile rules. A new tile rules version
+ * goes live only after the daily deploy ships code that reads it.
+ *
  * Before the pointer moves, the release diff gate (releaseDiff.ts) compares
  * every agency snapshot in the new release with the public release and refuses
  * on any red flag (drops, lost modes, identical agencies, emptied agencies,
@@ -26,6 +31,7 @@ import { RELEASE_HISTORY_KEY, appendReleaseHistory } from '../shared/releaseHist
 import { bumpPublicDataVersion } from './dataVersion.js';
 import { isBuiltIntoTiles, type TileInclusionAgency } from './pmtilesCoverage.js';
 import { R2_PUBLIC_URL } from '../shared/config.js';
+import { MCP_PILOT_ORIGIN } from '../shared/mcpTesters.js';
 import { runWithConcurrency } from './utils.js';
 import { agencyTodayYmd } from '../shared/feedAvailability.js';
 import {
@@ -45,6 +51,7 @@ import {
 } from './releaseDiff.js';
 import {
   currentCodeVersion,
+  liveCodePublishError,
   manifestShapeError,
   publicAgenciesMissingFromRelease,
   releaseFileExists,
@@ -119,6 +126,19 @@ const error = releasePublishError({
   codeVersion: currentCodeVersion(),
 });
 if (error) throw new Error(`Refusing to publish data release: ${error}`);
+
+// CIV-3988 (#2163): the live code must read this release and its MCP files must be up, or the map and the hosted MCP
+// go dark the moment the pointer moves (a tile-rules-6 release went live while the deployed code read only 4 and 5).
+async function mcpHealth(): Promise<unknown> {
+  try {
+    const response = await fetch(`${MCP_PILOT_ORIGIN}/health?${bust}`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+const liveCodeError = liveCodePublishError(manifest, await mcpHealth(), await fetchJson(`${releasePrefixOf(manifest)}/mcp/manifest.json`));
+if (liveCodeError) throw new Error(`Refusing to publish data release: ${liveCodeError}`);
 
 // Every agency in the public catalog must have a route file in this release,
 // or production shows "Couldn't load" for it (#757, #759). Existence only: an

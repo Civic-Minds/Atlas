@@ -67,6 +67,16 @@ export function isAcceptedTileRulesVersion(release: { tileRulesVersion?: unknown
   return version !== null && ACCEPTED_TILE_RULES_VERSIONS.includes(version);
 }
 
+/**
+ * CIV-3988 (#2163): which releases this code reads. The hosted MCP reports it on /health, so publish-data-release can
+ * refuse a release the live code (the MCP, and the site deployed from the same commit) would refuse.
+ */
+export interface AcceptedReleaseVersions { routeArtifactSchemaVersion: number; tileRulesVersions: readonly number[] }
+export const ACCEPTED_RELEASE_VERSIONS: AcceptedReleaseVersions = {
+  routeArtifactSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION,
+  tileRulesVersions: ACCEPTED_TILE_RULES_VERSIONS,
+};
+
 /** The fields of a release pointer (`atlas/release.json`) that decide whether this code can read that release. */
 export interface ReleasePointerFields {
   releaseId?: unknown;
