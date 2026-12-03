@@ -1,0 +1,71 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { compareSides, diffAgencyRows, diffGate, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
+
+const row = (over: Record<string, unknown> = {}) => ({ properties: {
+  routeId: '20', routeShortName: '20', day: 'Weekday', directionId: 0, headsign: 'Kennedy Plaza',
+  tier: '15', departuresInDay: 57, nightService: false, nightService30: false, nightService60: false, nightService90: false,
+  stopHeadways: { a: 15, b: 15 }, stopTiers: { a: '15', b: '15' }, ...over,
+} });
+
+describe('compare-dry-runs (CIV-3951)', () => {
+  it('reads each kind off a route row', () => {
+    const diffs = diffAgencyRows('ripta', [row()], [row({ tier: '30', departuresInDay: 24, nightService30: true, stopHeadways: { a: 15, b: 30 } })]);
+    expect(diffs.map(d => [d.kind, d.what, d.base, d.change])).toEqual([
+      ['map colours', 'tier', '15', '30'],
+      ['trip counts', 'departures in the day', '57', '24'],
+      ['night values', 'nightService30', 'false', 'true'],
+      ['stop figures', 'stop figure', '15', '30'],
+    ]);
+  });
+
+  it('counts a row gained or lost as a map change, and an unchanged row as nothing', () => {
+    expect(diffAgencyRows('x', [row()], [row()])).toEqual([]);
+    const lost = diffAgencyRows('x', [row(), row({ routeId: '21', routeShortName: '21' })], [row()]);
+    expect(lost).toEqual([expect.objectContaining({ kind: 'map colours', what: 'row', change: 'none' })]);
+  });
+
+  it('reads gate verdicts and flag levels', () => {
+    const diffs = diffGate(
+      { report: { agencies: [{ slug: 'stl', status: 'processed' }] }, flags: [{ slug: 'ttc', flag: 'drop', level: 'yellow' }] },
+      { report: { agencies: [{ slug: 'stl', status: 'refused', reason: 'drop' }] }, flags: [{ slug: 'ttc', flag: 'drop', level: 'red', message: '30% fewer routes' }] },
+    );
+    expect(diffs.map(d => [d.slug, d.where, d.base, d.change])).toEqual([
+      ['stl', 'dry-run verdict', 'processed', 'refused: drop'],
+      ['ttc', 'gate flag drop', 'yellow:', 'red: 30% fewer routes'],
+    ]);
+  });
+
+  it('leads with the agencies changed outside the target and keeps 20 examples per kind', () => {
+    const diffs: Diff[] = [
+      ...Array.from({ length: 25 }, (_, i) => ({ kind: 'map colours' as const, slug: 'ripta', where: `r${i}`, what: 'tier', base: '15', change: '30' })),
+      { kind: 'map colours', slug: 'ttc', where: 'r', what: 'tier', base: '15', change: '30' },
+    ];
+    const md = renderSummary(diffs, { target: ['ripta'], compared: 2 });
+    expect(md.split('\n')[2]).toBe('**1 agency changed outside the target** (ripta); 1 of 1 target agency changed. 2 agencies compared.');
+    expect(md).toContain('| map colours | 2 | 26 |');
+    const examples = md.split('### Map colours')[1].split('\n').filter(l => l.startsWith('| ttc') || l.startsWith('| ripta'));
+    expect(examples).toHaveLength(EXAMPLES_PER_KIND);
+    expect(examples[0]).toMatch(/^\| ttc \|/);
+  });
+
+  it('reads two downloaded sides from disk', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cmp-dry-'));
+    const side = (name: string, tier: string) => {
+      const dir = join(root, name);
+      mkdirSync(join(dir, 'agencies'), { recursive: true });
+      mkdirSync(join(dir, 'report', 'derived-reprocess'), { recursive: true });
+      mkdirSync(join(dir, 'report', 'release-diff'), { recursive: true });
+      writeFileSync(join(dir, 'agencies', 'ripta.json'), JSON.stringify({ features: [row({ tier })] }));
+      writeFileSync(join(dir, 'report', 'derived-reprocess', 'report.json'), JSON.stringify({ agencies: [{ slug: 'ripta', status: 'processed' }] }));
+      writeFileSync(join(dir, 'report', 'release-diff', 'ripta.json'), JSON.stringify({ flags: [] }));
+      return dir;
+    };
+    const { diffs, compared, notes } = compareSides(readSide(side('base', '15')), readSide(side('change', '30')));
+    expect(compared).toBe(1);
+    expect(diffs.map(d => d.kind)).toEqual(['map colours']);
+    expect(notes[0]).toMatch(/no period-figures\.json/);
+  });
+});
