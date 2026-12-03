@@ -33,6 +33,7 @@ import { GtfsValidationError, type GtfsPreprocessSetting } from './process-core.
 import { validationErrorLines } from './validation.js';
 import { loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem, type SupplementalFeed } from './agencyFeeds.js';
 import { serviceWeekKey } from './serviceWeekKey.js';
+import { watchKeyForSlug } from './watchedTripFlags.js';
 import { buildAgencyIndex } from './agencyIndex.js';
 import { extractNightServiceRoutes, mergeNightServiceIndex, type NightServiceIndexFile, type NightServiceRouteEntry } from './nightServiceIndex.js';
 import type { HeadwayByPeriod } from '../shared/config.js';
@@ -530,7 +531,10 @@ async function refreshAgency(
   });
   // CIV-1011 stage 4: the week the map reads moves with the run date, so an unchanged zip whose
   // picked week moved is reprocessed.
-  const serviceWeek = await serviceWeekKey(buf);
+  // #2127: an agency named in a watched-speed entry also reprocesses when its entries changed, so the warning marks reach it.
+  const baseWeek = await serviceWeekKey(buf);
+  const watchKey = watchKeyForSlug(agency.slug);
+  const serviceWeek = baseWeek && watchKey ? `${baseWeek}+w${watchKey}` : baseWeek;
   const skipDecision = decideRefreshSkipUnchanged({
     forceRefresh,
     hasSupplementals,

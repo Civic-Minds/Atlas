@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GtfsData } from '../../types/gtfs';
 import { buildTimetable } from '../timetable';
-import { watchedSpeedLegs } from '../watchedTripFlags';
+import { watchedSpeedLegs, watchKeyForSlug } from '../watchedTripFlags';
+import { decideRefreshSkipUnchanged } from '../refreshMeta';
 import { mergeTimetables, shardFor, splitTimetable, tripsBetween, type Timetable } from '../../shared/timetable';
 import { flaggedLegSentence, flaggedTripsWarning } from '../../scripts/mcp/tripTools';
 
@@ -79,5 +80,36 @@ describe('trips over a leg the feed watch names (CIV-3557)', () => {
     const r = runs(t, 'A', 'D');
     expect(r[0].flaggedLegs).toEqual([{ minutes: 1, km: 4.4 }]);
     expect(flaggedTripsWarning([...r, ...r])).toEqual({ warning: 'This timetable allows 1 minute to travel 4.4 km, so it may be incorrect.' });
+  });
+});
+
+// #2127: a changed watch entry marks its agency for a rebuild on the next release, with the feed unchanged.
+describe('watchKeyForSlug and the refresh skip (#2127)', () => {
+  const entry = (over: Record<string, unknown> = {}, slug = 'athens-oh') => ({ id: `${slug}-speed`, check: { type: 'trip-flags', slug, rule: 'speed-too-fast', routes: ['7833'], maxKmh: 110, ...over } });
+  const decide = (week: string | null, last: string | null) => decideRefreshSkipUnchanged({
+    forceRefresh: false, hasSupplementals: false, feedExpired: false, peekedExpiry: '20271231', peekedVersion: null,
+    lastFeedExpiry: '20271231', lastPeekedExpiry: '20271231', lastFeedVersion: null, serviceWeek: week, lastServiceWeek: last,
+  }).skip;
+  const week = (slug: string, entries: ReturnType<typeof entry>[]) => { const k = watchKeyForSlug(slug, entries); return k ? `base+w${k}` : 'base'; };
+
+  it('is null for an agency with no speed entry, and for other check types', () => {
+    expect(watchKeyForSlug('ttc', [entry()])).toBeNull();
+    expect(watchKeyForSlug('athens-oh', [{ id: 'x', check: { type: 'feed-end-date', slug: 'athens-oh' } }])).toBeNull();
+  });
+  it('a new entry rebuilds its agency, then the next run skips again', () => {
+    const recorded = week('athens-oh', []);
+    expect(decide(week('athens-oh', [entry()]), recorded)).toBe(false);
+    expect(decide(week('athens-oh', [entry()]), week('athens-oh', [entry()]))).toBe(true);
+  });
+  it('an edited or removed entry rebuilds its agency', () => {
+    const recorded = week('athens-oh', [entry()]);
+    expect(decide(week('athens-oh', [entry({ maxKmh: 90 })]), recorded)).toBe(false);
+    expect(decide(week('athens-oh', [entry({ routes: ['7833', '1'] })]), recorded)).toBe(false);
+    expect(decide(week('athens-oh', []), recorded)).toBe(false);
+  });
+  it('an entry for another agency leaves this one skipped', () => {
+    const recorded = week('athens-oh', [entry()]);
+    expect(decide(week('athens-oh', [entry(), entry({}, 'ttc')]), recorded)).toBe(true);
+    expect(decide(week('ttc', [entry()]), 'base')).toBe(true);
   });
 });
