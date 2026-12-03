@@ -276,12 +276,13 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
   colorOf?: BranchColorOf;
   /**
    * CIV-3890: each direction's reading (directionReading, routeCardRows), whose hour series reads the card's headline for each
-   * hour's period (CIV-3515), not the branches added up. Without it, each direction's series has no headline to read.
+   * hour's period (CIV-3515), not the branches added up. Required (CIV-3893): the chart reads a direction's number only
+   * through its reading (the stamped directionReading or the function), never from the rows itself.
    */
-  readingOf?: (group: G) => { byHour: Record<number, number | null> };
+  readingOf: (group: G) => { byHour: Record<number, number | null> };
 }) {
   const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
-  const perDirection = groups.map(group => ({ group, byHour: readingOf ? readingOf(group).byHour : directionHourSeries(group, period, hours) }));
+  const perDirection = groups.map(group => ({ group, byHour: readingOf(group).byHour }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));
   const defaultMerged = directionsWithHours.length > 0
     ? worstDirectionByHour(directionsWithHours.map(entry => entry.byHour), hours)
