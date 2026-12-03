@@ -132,6 +132,12 @@ export function hasWholeWords(text: string, query: string): boolean {
   return !!q && new RegExp(`(^|[^a-z0-9])${escapeRegExp(q)}($|[^a-z0-9])`).test(text.toLowerCase());
 }
 
+/** True when every word asked starts a word in the text, in any order ("CityBus Lafayette" in "CityBus of Greater Lafayette", #2135). */
+export function hasEveryWord(text: string, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.every(w => hasWordsAt(text, w));
+}
+
 /**
  * #1681: an operator whose services Atlas lists as agencies of their own, not under one parent agency. Asked by the
  * operator's name, the tools point to those agencies (Metrolinx runs GO Transit and UP Express).
@@ -197,9 +203,23 @@ export async function excludedAgencyNote(query: string, exact = false): Promise<
     const x = redistributionExclusion(a.slug);
     if (!x) continue;
     const names = [a.slug, a.name, meta.get(a.slug)?.shortName ?? ''].filter(Boolean);
-    if (exact ? names.some(n => n.toLowerCase() === q) : names.some(n => hasWordsAt(n, q))) return `Atlas can't serve ${a.name} here: ${x.reason} The Atlas map still shows it.`;
+    if (exact ? names.some(n => n.toLowerCase() === q) : heldNames(a, meta).some(n => hasEveryWord(n, q))) return `Atlas can't serve ${a.name} here: ${x.reason} The Atlas map still shows it.`;
   }
   return null;
+}
+/** The names and places a left-out agency answers to when asked loosely: slug, name, short name and cities. */
+function heldNames(a: CatalogAgency, meta: Awaited<ReturnType<typeof store.meta>>): string[] {
+  return [a.slug, a.name, meta.get(a.slug)?.shortName ?? '', ...(a.cities ?? [])].filter(Boolean);
+}
+/**
+ * #2135: the agencies left out by their data terms whose names or places have every word asked, so a looser match never
+ * answers for another agency silently ("CityBus" was Santa Rosa CityBus while CityBus of Greater Lafayette is held).
+ */
+export async function heldNamed(query: string): Promise<CatalogAgency[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const meta = await store.meta();
+  return (await excludedCatalog()).filter(a => heldNames(a, meta).some(n => hasEveryWord(n, q)));
 }
 /** The catalog's agencies left out by their data terms (shared/rules/redistribution.ts). */
 export const excludedCatalog = async (): Promise<CatalogAgency[]> => (await store.catalog()).filter(a => !mayRedistribute(a.slug));
@@ -248,8 +268,11 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
     if (hits.length === 1) return hits[0];
     throw several(hits);
   }
+  // #2135: an agency left out by its data terms that the words asked also name is asked about, never passed over silently.
+  const held = await heldNamed(q);
   for (const tier of [(a: CatalogAgency) => named(a).startsWith(q), (a: CatalogAgency) => hasWordsAt(a.name, q), (a: CatalogAgency) => named(a).includes(q)]) {
     const hits = list.filter(tier);
+    if (hits.length && held.length) throw new Error(`"${query}" matches several agencies: ${[...hits.slice(0, 6).map(a => a.name), ...held.map(a => `${a.name} (Atlas can't serve it here: ${redistributionExclusion(a.slug)?.reason ?? ''} The Atlas map still shows it.)`)].join('; ')}. Call again with the full name.`);
     if (hits.length === 1) return hits[0];
     if (hits.length > 1) throw several(hits);
   }
