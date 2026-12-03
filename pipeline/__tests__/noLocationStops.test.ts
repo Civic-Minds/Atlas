@@ -44,9 +44,58 @@ describe('stops placed at 0,0 (CIV-3558)', () => {
     const out = dropNoLocationStopTimes(gtfs);
     expect(out.oneTripWindows).toBe(1);
     expect(out.gtfs.frequencies).toEqual([
-      { trip_id: 'TL-5449', start_time: '06:00:00', end_time: '07:20:00', headway_secs: '4800' },
+      // #2140: and moved with its first real stop time, 06:05, so the generated trip keeps the feed's times.
+      { trip_id: 'TL-5449', start_time: '06:05:00', end_time: '07:25:00', headway_secs: '4800' },
       { trip_id: 'other', start_time: '06:00:00', end_time: '07:20:00', headway_secs: '600' },
     ]);
+  });
+
+  it("moves a template's window with its first real stop, so its buses keep the feed's times (#2140, CIV-3922)", () => {
+    // TL-5472 (Route 2 evening): 19:00 at the buffer and the out-of-service stop, 19:03 at Washington & 9th, 20:20 at TL-501.
+    // Timed from 19:03 against a 19:00 start, every stop read 3 min early: "every 30 min until 8:17 PM".
+    const gtfs = {
+      stops: [
+        { stop_id: 'TL-840', stop_name: 'Out of service', stop_lat: '0.0000000000', stop_lon: '0.0000000000' },
+        { stop_id: 'TL-780', stop_name: 'buffer (not a stop)', stop_lat: '0.0000000000', stop_lon: '0.0000000000' },
+        { stop_id: 'TL-792', stop_lat: '25.90', stop_lon: '-97.50' },
+        { stop_id: 'TL-501', stop_lat: '25.91', stop_lon: '-97.49' },
+      ],
+      stopTimes: [st('TL-5472', '19:00:00', 'TL-840', 0), st('TL-5472', '19:00:00', 'TL-780', 1), st('TL-5472', '19:03:00', 'TL-792', 20), st('TL-5472', '20:20:00', 'TL-501', 290), st('TL-5472', '20:30:00', 'TL-780', 300)],
+      frequencies: [{ trip_id: 'TL-5472', start_time: '19:00:00', end_time: '20:30:00', headway_secs: '2376' }],
+    } as unknown as Pick<GtfsData, 'stops' | 'stopTimes' | 'frequencies'>;
+    const out = dropNoLocationStopTimes(gtfs);
+    expect(out.movedWindows).toBe(1);
+    const [row] = out.gtfs.frequencies!;
+    expect([row.start_time, row.end_time]).toEqual(['19:03:00', '20:33:00']);
+  });
+
+  it("reads the windows on the agency's own stop time fixes, so a 12-hour typo doesn't set one template's window apart from its twin's (#2140)", () => {
+    // TL-5509 (Route 60): 12:30-14:00 every 1349 s, its real stops written 00:40 and 00:49 for 12:40 and 12:49 (CIV-3544 fixes).
+    const gtfs = {
+      stops: [
+        { stop_id: 'TL-780', stop_name: 'buffer (not a stop)', stop_lat: '0.0000000000', stop_lon: '0.0000000000' },
+        { stop_id: 'a', stop_lat: '25.90', stop_lon: '-97.49' },
+        { stop_id: 'b', stop_lat: '25.95', stop_lon: '-97.52' },
+      ],
+      stopTimes: [st('TL-5509', '12:30:00', 'TL-780', 0), st('TL-5509', '00:40:00', 'a', 35), st('TL-5509', '00:49:00', 'b', 80), st('TL-5509', '14:00:00', 'TL-780', 1000)],
+      frequencies: [{ trip_id: 'TL-5509', start_time: '12:30:00', end_time: '14:00:00', headway_secs: '1349' }],
+    } as unknown as Pick<GtfsData, 'stops' | 'stopTimes' | 'frequencies'>;
+    const fixes = [{ tripId: 'TL-5509', stopSequence: '35', from: '00:40:00', to: '12:40:00' }, { tripId: 'TL-5509', stopSequence: '80', from: '00:49:00', to: '12:49:00' }];
+    const out = dropNoLocationStopTimes(gtfs, fixes);
+    expect(out.gtfs.frequencies).toEqual([{ trip_id: 'TL-5509', start_time: '12:40:00', end_time: '14:10:00', headway_secs: '1349' }]);
+    // The stop times themselves are left for normalizeGtfs to fix, as before.
+    expect(out.gtfs.stopTimes.map(r => r.departure_time)).toEqual(['00:40:00', '00:49:00']);
+  });
+
+  it('leaves a window alone when the left-out stop times were not the first', () => {
+    const gtfs = {
+      stops: [{ stop_id: 'z', stop_lat: '0', stop_lon: '0' }, { stop_id: 'a', stop_lat: '25.9', stop_lon: '-97.5' }, { stop_id: 'b', stop_lat: '25.95', stop_lon: '-97.5' }],
+      stopTimes: [st('t', '08:00:00', 'a', 1), st('t', '08:20:00', 'b', 2), st('t', '08:25:00', 'z', 3)],
+      frequencies: [{ trip_id: 't', start_time: '08:00:00', end_time: '12:00:00', headway_secs: '1800' }],
+    } as unknown as Pick<GtfsData, 'stops' | 'stopTimes' | 'frequencies'>;
+    const out = dropNoLocationStopTimes(gtfs);
+    expect(out.movedWindows).toBe(0);
+    expect(out.gtfs.frequencies).toBe(gtfs.frequencies);
   });
 
   it('changes nothing in a feed with no stop at 0,0', () => {

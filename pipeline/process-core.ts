@@ -871,9 +871,9 @@ export async function processGtfsBuffer(
   // A supplemental feed whose ids would collide with the main feed's (NJ Transit rail): see supplementalIds.ts.
   if (options?.idPrefix) gtfs = prefixGtfsIds(gtfs, options.idPrefix);
   // CIV-3558: stop times at a stop placed at 0,0 are left out before anything reads them (headsigns from the last stop, directions, shapes, counts) (noLocationStops.ts).
-  const noLocation = dropNoLocationStopTimes(gtfs);
+  const noLocation = dropNoLocationStopTimes(gtfs, options?.stopTimeFixes);
   if (noLocation.dropped > 0) {
-    onStatus?.(`Left out ${noLocation.dropped} stop time(s) at ${noLocation.stopIds.length} stop(s) placed at 0,0; ${noLocation.oneTripWindows} frequency window(s) kept at one trip (CIV-3558).`);
+    onStatus?.(`Left out ${noLocation.dropped} stop time(s) at ${noLocation.stopIds.length} stop(s) placed at 0,0; ${noLocation.oneTripWindows} frequency window(s) kept at one trip (CIV-3558), ${noLocation.movedWindows} moved to the first stop left (#2140).`);
     gtfs = noLocation.gtfs;
   }
   gtfs = normalizeGtfs(gtfs, options, onStatus);

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Brownsville Metro's buses show the times the schedule gives them, so Route 2's evening reads "every 30 min until 8:20 PM"**: when Atlas left out the agency's placeholder stops, every bus ran a few minutes early (8:17 PM) (#2140)
 - **The map's frequency filter no longer passes a route in a period where one direction runs fewer than three trips, Wichita 13 on Saturday mornings among them**: the route card already reads those periods as irregular, but the map still graded them from a fallback figure
 - **Stop cards and Atlas Studio's stop answer show a night route's Overnight frequency where two patterns go to the same destination, SFMTA 38 to Transit Center every 31 among them**: the Overnight row was left blank at those stops, though the route card gave the number (#2138)
 - **Atlas Studio's route frequency answer lists a "via" pattern as its own branch where its trips run differently, TTC 25 toward Steeles among them**: the branch list merged every pattern ending at the same stop into one row while the hour-by-hour figures split them, so the two lists disagreed
