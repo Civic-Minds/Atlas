@@ -15,6 +15,7 @@
     -74.0057
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-526/latest.zip",
+  "headsignFromLastStop": true,
   "timezone": "America/New_York",
   "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",

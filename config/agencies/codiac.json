@@ -50,6 +50,7 @@
     },
     "checkedAt": "2026-12-03"
   },
+  "headsignFromLastStop": true,
   "timezone": "America/Halifax",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www7.moncton.ca/opendata/google_transit.zip",

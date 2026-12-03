@@ -310,7 +310,7 @@ export function normalizeGtfs(
     const result = headsignsFromLastStop(gtfs);
     gtfs = result.gtfs;
     if (result.renamed > 0) onStatus?.(`Destinations: ${result.renamed} trip(s) whose headsign is a street and direction word, or a code, read their last stop (CIV-2999, CIV-3797)`);
-    if (result.keptCode > 0) onStatus?.(`Destinations: ${result.keptCode} trip(s) with a code headsign kept it: their last stop is a code too, or missing (CIV-3797)`);
+    if (result.keptCode > 0) onStatus?.(`Destinations: ${result.keptCode} trip(s) with a code headsign kept it: their last stop is a code too, missing, or another row's name in that direction (CIV-3797)`);
   }
   {
     // CIV-3799 (#2102): after the renames, before anything groups trips by headsign, so "GYPSUM" and "Gypsum" are one pattern.
