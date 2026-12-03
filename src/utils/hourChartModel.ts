@@ -130,7 +130,7 @@ function maxGapByHour(directions: ShapeProperties[], hours: readonly number[]): 
   }));
 }
 
-/** A direction's "Shared stretch" value in a period, as the route card's row reads it (sharedStretchByPeriod); null where the card has none. */
+/** A direction's "Shared stretch" value in a period, as the route card's row reads it (directionReading's headline, routeCardRows); null where the card has none. */
 export interface SharedStretchReading {
   /** The line's number (a part-period line's full-window wait). */
   headway: number;
@@ -241,7 +241,7 @@ export function stackBranches(group: HourChartGroup): ShapeProperties[] {
  * never one direction silently), its gap colours, the primary multi-branch direction's branch stack, and one y-axis
  * top for everything the card or its full-day view can draw.
  */
-export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ groups, directions, primaryMultiBranch, period, hours, colorOf, sharedIn }: {
+export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ groups, directions, primaryMultiBranch, period, hours, colorOf, readingOf }: {
   /** The direction groups the card shows. */
   groups: G[];
   /** The route's directions, for the fallback series when no group has hours. */
@@ -252,11 +252,14 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
   hours: readonly number[];
   /** Branch colours by name instead of stack place (Compare, CIV-844). */
   colorOf?: BranchColorOf;
-  /** CIV-3515: the card's Shared stretch value per direction and period; a multi-branch direction's bars read it, not the branches added up. */
-  sharedIn?: SharedStretchIn;
+  /**
+   * CIV-3890: each direction's reading (directionReading, routeCardRows), whose hour series reads the card's headline for each
+   * hour's period (CIV-3515), not the branches added up. Without it, each direction's series has no headline to read.
+   */
+  readingOf?: (group: G) => { byHour: Record<number, number | null> };
 }) {
   const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
-  const perDirection = groups.map(group => ({ group, byHour: directionHourSeries(group, period, hours, sharedIn) }));
+  const perDirection = groups.map(group => ({ group, byHour: readingOf ? readingOf(group).byHour : directionHourSeries(group, period, hours) }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));
   const defaultMerged = directionsWithHours.length > 0
     ? worstDirectionByHour(directionsWithHours.map(entry => entry.byHour), hours)

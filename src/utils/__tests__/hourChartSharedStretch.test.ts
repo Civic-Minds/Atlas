@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
 import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../../shared/config';
 import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, sharedStretchByPeriod } from '../routeCardRows';
+import { buildRouteCardModel, directionReadings } from '../routeCardRows';
 import { directionHourSeries } from '../hourChartModel';
 import { groupTrunkHeadway } from '../routeCardTrunk';
 
@@ -32,7 +32,7 @@ const directions = [
 const periods = TIME_PERIODS.map(p => p.key as TimePeriod);
 const route = { routeShortName: '40', routeLongName: 'Elmvale', directions };
 const groupsFor = (p: TimePeriod) => buildDirectionGroups(route, p);
-const sharedIn = sharedStretchByPeriod({ directions, maxHeadway: Infinity, nightView: false, groupsFor });
+const sharedIn = directionReadings({ directions, maxHeadway: Infinity, nightView: false, groupsFor }).headlineIn;
 // What the card shows for the shared stretch: its "Shared stretch" line, or, when the main row already reads that number (CIV-995 Q2:
 // never twice), the main row's own.
 const cardShared = (p: TimePeriod) => {
@@ -114,7 +114,7 @@ describe('hour chart vs the card\'s Shared stretch (CIV-3515)', () => {
   it('a one-branch direction is left as it was: no shared value is read for it', () => {
     const one = [directions[1]];
     const g = buildDirectionGroups({ directions: one }, 'evening');
-    const series = directionHourSeries(g[0], 'evening', [19], sharedStretchByPeriod({ directions: one, maxHeadway: Infinity, nightView: false, groupsFor: p => buildDirectionGroups({ directions: one }, p) }));
+    const series = directionHourSeries(g[0], 'evening', [19], directionReadings({ directions: one, maxHeadway: Infinity, nightView: false, groupsFor: p => buildDirectionGroups({ directions: one }, p) }).headlineIn);
     expect(series[19]).toBe(directionHourSeries(g[0], 'evening', [19])[19]);
   });
 });

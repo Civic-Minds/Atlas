@@ -8,11 +8,11 @@
  * `tsx scripts/audit/reading-parity.mts <agency json>...` over a whole release.
  */
 import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
-import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour, type PeriodKey } from '../../shared/config';
+import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../shared/config';
 import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups';
-import { buildRouteCardModel, sharedStretchByPeriod } from '../../src/utils/routeCardRows';
+import { buildRouteCardModel, directionReadings } from '../../src/utils/routeCardRows';
 import { routeCardDirectionOrder } from '../../src/utils/routeCardRoute';
-import { directionHourSeries, type SharedStretchReading } from '../../src/utils/hourChartModel';
+import type { SharedStretchReading } from '../../src/utils/hourChartModel';
 import { shouldShowTrunkSummary, thinHourHeadway } from '../../src/utils/routeCardTrunk';
 
 export interface ReadingDisagreement {
@@ -57,7 +57,7 @@ export function cardChartDisagreements(slug: string, features: readonly ShapePro
     const directionsFor = (p: TimePeriod) => routeCardDirectionOrder(feats, p);
     const routeFor = (p: TimePeriod) => { const directions = directionsFor(p); return { routeShortName: directions[0]?.routeShortName ?? null, routeLongName: directions[0]?.routeLongName ?? null, directions }; };
     const groupsFor = (p: TimePeriod) => buildDirectionGroups(routeFor(p), p);
-    const sharedIn = sharedStretchByPeriod({ directions: feats, maxHeadway: Infinity, nightView: false, groupsFor });
+    const readings = directionReadings({ directions: feats, maxHeadway: Infinity, nightView: false, groupsFor, hours: SPARKLINE_HOURS });
     for (const period of PERIODS) {
       if (period === 'all') continue;
       let model;
@@ -73,8 +73,9 @@ export function cardChartDisagreements(slug: string, features: readonly ShapePro
           ? shown.shared.edgeEvery ?? shown.shared.headway
           : mainValue && !mainValue.isLimited ? mainValue.trunkHeadway ?? mainValue.headway ?? null : null;
         if (card == null) continue;
-        const series = directionHourSeries(group, period, SPARKLINE_HOURS, sharedIn);
-        const shared = sharedIn(group.dirId, period as PeriodKey);
+        const reading = readings.of(group, period);
+        const series = reading.byHour;
+        const shared = reading.headline;
         const hours: Record<number, number> = {};
         for (const h of SPARKLINE_HOURS) {
           if (periodKeyForHour(h) !== period) continue;
