@@ -43,6 +43,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: on the route card, a row for service starting partway along the line reads "from A" (not "from A to B") when the row directly above reads "to B". It keeps "from A to B" where both rows name an origin or the row has a "via". About 540 rows on 149 routes at 70 agencies (GO Lakeshore West eastbound "from West Harbour GO").
   - Why: the destination was read twice, and the long name pushed the row's frequency onto a second line.
   - Source: [decision log](2026-12.md#2026-12-03--a-route-card-row-that-starts-partway-names-only-its-origin-when-the-row-above-already-names-where-it-goes-civ-3805-2106) (2026-12-03, CIV-3805, #2106)
+- **A branch row never repeats the Shared stretch line's words**
+  - What: on the route card, a row on the shared part that other destinations' buses also run, which would show the very same words as the card's Shared stretch line, reads its own buses instead (OC Transpo 40 to Elmvale, weekday PM peak: "every 31 min, with one 59 min gap", not "every 15 min, with one 32 min gap" twice). Elsewhere rows keep their words. About 36 rows at 21 agencies; one reads "Irregular".
+  - Why: Ryan: "The card says "every 15" twice"; Elmvale's own buses come every 31.
+  - Source: [decision log](2026-12.md#2026-12-03--a-branch-row-never-repeats-the-shared-stretch-lines-words-it-shows-its-own-buses-civ-3911) (2026-12-03, CIV-3911)
 
 - **Agency names: the agency's own short name, never a city or a made-up code**
   - What: lists and rows use a bracketed brand code from the official name ("Chicago Transit Authority (CTA)" → CTA), or a short name stored in the agency's config (TTC, Muni); a row name longer than 24 characters uses the stored short name if there is one, otherwise the full name. A city or bracketed place is never the short name ("Capital Metro", not "Austin"). The agency card always shows the full name. Short names are stored only for names riders actually use; no new codes are coined (the 18 proposed ones such as GPTC and SETD were dropped).

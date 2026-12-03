@@ -326,7 +326,9 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     const origin = originOnlyLabel(destination, direction, group.realTier);
     return origin ? { label: withBranchCode(origin, rowLeadCode(group, direction)), destination } : undefined;
   };
-  const rowContext = { period, hoveredHour: null, stretchMode, allDay, contract, noRegularService, maxHeadway, stretchValues, sectionColours: input.sectionColours, branchReadings, stretchRunByOthers };
+  // CIV-3911: filled only while a row under a Shared stretch line with its words is read again (below).
+  const ownWordsUnderShared = new Set<ShapeProperties>();
+  const rowContext = { period, hoveredHour: null, stretchMode, allDay, contract, noRegularService, maxHeadway, stretchValues, sectionColours: input.sectionColours, branchReadings, stretchRunByOthers, ownWordsUnderShared };
   const rowDisplay = (d: ShapeProperties, pooledMainH?: number, sharedRowShown?: boolean, oneRowMainH?: number) => (hoveredHour: number | null): CardRowDisplay => {
     const value = routeCardRowValue(d, { ...rowContext, hoveredHour, pooledMainH, sharedRowShown, oneRowMainH });
     return {
@@ -525,6 +527,17 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         };
         trunkOnly = true;
       }
+    }
+    // CIV-3911 (Ryan, 2026-12-03, "1"): a main row never repeats the Shared stretch line's words. Where it shows the very same words, it is
+    // read again from its own buses (OC Transpo 40 to Elmvale, weekday PM: "every 31 min, with one 59 min gap", not the line's every 15).
+    if (shared?.edgeText && stretchValues) {
+      const lineWords = shared.edgeText;
+      finalRows = finalRows.map(row => (row.night || row.feature.stretchRole !== 'main' ? row : { ...row, display: (hoveredHour: number | null): CardRowDisplay => {
+        const shown = row.display(hoveredHour);
+        if (shown.value.edgeText !== lineWords) return shown;
+        ownWordsUnderShared.add(row.feature);
+        try { return row.display(hoveredHour); } finally { ownWordsUnderShared.delete(row.feature); }
+      } }));
     }
 
     const realHeadsignKeys = new Set(

@@ -118,11 +118,14 @@ export function rowStretchHourValue(d: ShapeProperties, hour: number): number | 
  *   faster or slower than its stretch (NYCT R late; Phoenix 35's branch rows), keeps its own trips' gap.
  * - Otherwise the row's own value and its own longest gap (maxGapByPeriod follows the value's source, #281).
  */
-export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrips?: boolean; stretch?: boolean; branchReadings?: boolean; /** #1823: another destination's row runs this row's stretch (rowStretchRunByOthers): the row reads its own trips only. */ stretchRunByOthers?: boolean } = {}): RowTrips {
+export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrips?: boolean; stretch?: boolean; branchReadings?: boolean; /** #1823: another destination's row runs this row's stretch (rowStretchRunByOthers): the row reads its own trips only. */ stretchRunByOthers?: boolean; /** CIV-3911: the row is run by others and the card's Shared stretch line already shows the stretch's words: the row leaves them out and reads its own buses. */ ownWordsUnderShared?: boolean } = {}): RowTrips {
   if (period === 'all') return { ...NONE, value: routeCardDisplayHeadway(d, period) };
   const key = period as PeriodKey;
   if (d.noOwnServiceByPeriod?.includes(key)) return { ...NONE, noOwnService: true };
-  const readsShape = (d.stretchRole === 'main' || rowReadsPeriodEdge(d, period)) && !isOneGapRow(d, period);
+  // CIV-3911 (Ryan, 2026-12-03, "1"): a main row other destinations' buses also run, under a Shared stretch line with the same words,
+  // leaves the stretch's words to that line and reads its own buses (OC Transpo 40 to Elmvale, weekday PM: every 31, not the line's every 15).
+  const wordsLeftToShared = opts.ownWordsUnderShared === true && opts.stretchRunByOthers === true && d.stretchRole === 'main' && !rowReadsPeriodEdge(d, period);
+  const readsShape = (d.stretchRole === 'main' || rowReadsPeriodEdge(d, period)) && !isOneGapRow(d, period) && !wordsLeftToShared;
   let partPeriod = readsShape ? routeCardPeriodShapeText(d, period) : undefined;
   let partPeriodEvery = partPeriod != null ? routeCardPeriodShapeEvery(d, period) : undefined;
   let partPeriodThen = partPeriod != null ? routeCardPeriodShapeThen(d, period) : undefined;
