@@ -280,7 +280,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       runsAllNight: allNight,
       service: allNight ? data.allNightService(found, data.isNightRoute(found) ? [] : await data.daysRunningEveryHour(a, found)) : await (async () => { const f = await trips.routeFirstDeparture(a.slug, found.routeIds, dayType); return data.withTimetableFirst(found.span, f.first, f.mayBeNightTail); })(),
       branches: await data.branchesOf(a, dayType, r),
-      branchesNote: 'Branches that end at the same stop are one row, with their trips counted once; startsAt names where its trips begin.',
+      branchesNote: 'Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a "via" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin.',
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
       ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: mapLabel(a, o.name, o.longName), mode: o.mode })), alsoNamedNote: `"${args.route}" also names ${also.map(o => `${o.name} (${o.mode.toLowerCase()})`).join(', ')}. This answer is ${found.name} (${found.mode.toLowerCase()}); say so, name the other, and offer it.` } : {}),
       ...(() => { const same = sameRoutes; return same.length ? { sameNameRoutes: same, sameNameNote: `Other ${a.name} routes with the same name, often a night or express version on the same street. A rider on this street can use them too; combined_frequency between two stops counts them together.` } : {}; })(),
