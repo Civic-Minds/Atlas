@@ -198,6 +198,13 @@ export interface RouteProperties {
     main: { stops: number; refStop: string; trips: number; /** #1343: departures per clock hour at refStop. */ departuresByHour?: Record<number, number>; /** CIV-1611: first and last departure at refStop (minutes). */ span?: RouteDepartureSpan; period?: Partial<Record<PeriodKey, number | null>>; maxGap?: Partial<Record<PeriodKey, number | null>>; noRegular?: PeriodKey[]; /** CIV-1251: this stretch's own late start or early end per period ({from|until, every}). */ edge?: Partial<Record<PeriodKey, PeriodEdge>>; rows?: StretchRowValues; /** CIV-3513: on every row but the main one, a copy of the main stretch's rows.hourly (shared/measuringStop.ts directionHourly). */ hourly?: StretchRowValues['hourly'] } | null;
     tails: Array<{ refStop: string; stops: number; km: number; trips: number; /** #1343: departures per clock hour at refStop. */ departuresByHour?: Record<number, number>; /** CIV-1611: first and last departure at refStop (minutes). */ span?: RouteDepartureSpan; period?: Partial<Record<PeriodKey, number | null>>; maxGap?: Partial<Record<PeriodKey, number | null>>; noRegular?: PeriodKey[]; /** CIV-1251: this stretch's own late start or early end per period ({from|until, every}). */ edge?: Partial<Record<PeriodKey, PeriodEdge>>; notThrough?: PeriodKey[]; /** #1710: a tail that exists only because of ATLAS_PIECES_BY_TRIPS (a piece under the legacy size, not a branch). */ byTrips?: true; rows?: StretchRowValues }>;
   };
+  /**
+   * CIV-3885 (refactor P4-b): the direction's route card headline per period, stamped by the pipeline from directionReading
+   * (src/utils/routeCardRows.ts) under the card's default view (no frequency filter, no night view): the Shared stretch
+   * figure and its late start or early end, or null where the card has none. On every feature of the direction for the day,
+   * or only its first; absent on older releases. The card reads it through stampedHeadline (CIV-3886).
+   */
+  directionReading?: Partial<Record<PeriodKey | 'all', { headway: number; edge?: PeriodEdge } | null>>;
   /** The row's night grade (pipeline/process-core.ts): it passes the 2am to 5am check at 30, 60 or 90 minutes; nightService is the older 60. 90 is for the Night Service page only (CIV-1329); the Overnight mode counts 30 and 60. */
   nightService30?: boolean;
   nightService60?: boolean;
