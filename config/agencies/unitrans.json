@@ -43,16 +43,15 @@
       "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 70,
+      "featureCount": 62,
       "feedExpiry": "20270103",
-      "routeCount": 23,
+      "routeCount": 22,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-11-22",
-    "scoredAt": "2026-11-30"
+    "checkedAt": "2026-12-03"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -66,5 +65,7 @@
   "lastFeedStart": "20261023",
   "lastRawArchiveKey": "20270103-1d73120ea8a66d00",
   "lastFeedContentKey": "ff706a1c1501378a",
-  "refusedFeedSha256": "4673e95a28e024918272a4f8ff28983801932afd63bbd197672df7a80d832321"
+  "refusedFeedSha256": "4673e95a28e024918272a4f8ff28983801932afd63bbd197672df7a80d832321",
+  "lastTimetableKey": "47e23a3a7e9f0e02",
+  "timetableChangedAt": "20261102"
 }
