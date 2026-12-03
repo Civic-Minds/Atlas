@@ -18,6 +18,7 @@ import {
   splitStopResults,
   prepareRouteResultsForDisplay,
   SEARCH_ROUTE_DISPLAY_LIMIT,
+  SEARCH_STOP_DISPLAY_LIMIT,
   resolveSearchEnterAction,
   routesBeforeAgencies,
   type RouteSearchResult,
@@ -679,7 +680,6 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     () => splitRouteResults(displayRouteResults),
     [displayRouteResults],
   );
-  const SEARCH_STOP_DISPLAY_LIMIT = 10;
   const stopSearchDisplay = useMemo(() => {
     const list = searchStopMatchResults ?? [];
     // Truncated only while some stops are hidden, as for agencies and routes (CIV-3874).

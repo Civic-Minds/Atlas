@@ -135,6 +135,8 @@ export function filterRouteResultsForDisplay(
 
 /** Max route rows in the search dropdown — list stays scannable; map still highlights all matches. */
 export const SEARCH_ROUTE_DISPLAY_LIMIT = 10;
+/** Max stop rows in the search dropdown, beside the route and agency caps (CIV-3878: was declared inside SidebarControls). */
+export const SEARCH_STOP_DISPLAY_LIMIT = 10;
 
 export interface RouteSearchDisplay {
   routes: RouteSearchResult[];
