@@ -13,7 +13,8 @@
     42.6129,
     -71.3054
   ],
-  "feedUrl": "http://data.trilliumtransit.com/gtfs/lowell-ma-us/lowell-ma-us.zip",
+  "feedUrl": "https://gtfs.lrta.cadavl.com/LRTA/GTFS/GTFS_LRTA.zip",
+  "internalNote": "CIV-3945 (2026-12-03): reads LRTA's own feed (gtfs.lrta.cadavl.com). The Trillium feed and its Mobility Database copy (mdb-444) stopped at the version ending 2026-11-14; LRTA's feed runs 2026-12-03 to 2027-01-02 with the same 22 routes and route and stop IDs.",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-444/latest.zip",
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
