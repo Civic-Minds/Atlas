@@ -8,6 +8,7 @@ import {
   sparklineSourceDirections,
   sharedStopIdsForBranches,
   stretchSharedHeadway,
+  thinHourHeadway,
 } from '../routeCardTrunk';
 import { headwayRangeShown } from '../headwayText';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
@@ -138,6 +139,24 @@ describe('routeCardTrunk', () => {
     expect(byHour[27]).toBe(30);
     expect(byHour[26]).toBe(trunk);
     expect(byHour[25]).toBe(10);
+  });
+
+  // CIV-3853: TTC 123 westbound, weekday midday. Its Long Branch row is a feature with no midday trips of its own while
+  // the stretch runs every 10 (6 trips an hour at the main stretch); the rows' own counts (3 + 0) made every midday hour
+  // look thin and the chart read 20 beside the card's 10.
+  it("doesn't call an hour thin when the main stretch runs more than a few trips in it", () => {
+    const thinRows = hsrWestBranches.slice(0, 2).map((b, i) => ({
+      ...b,
+      headwayByPeriod: { ...b.headwayByPeriod, overnight: 20 },
+      headwayByHour: { 27: i === 0 ? 20 : null },
+      departuresByHour: { 27: i === 0 ? 3 : 0 },
+    })) as ShapeProperties[];
+    expect(thinHourHeadway(thinRows, 27, 10)).toBe(20);
+    const withStretch = thinRows.map(b => ({ ...b, stretchMeta: { main: { stops: 20, refStop: 's', trips: 60, departuresByHour: { 27: 6 } }, tails: [] } })) as ShapeProperties[];
+    expect(thinHourHeadway(withStretch, 27, 10)).toBeNull();
+    // A stretch that really is thin in the hour keeps CIV-1106's own wait.
+    const thinStretch = thinRows.map(b => ({ ...b, stretchMeta: { main: { stops: 20, refStop: 's', trips: 60, departuresByHour: { 27: 2 } }, tails: [] } })) as ShapeProperties[];
+    expect(thinHourHeadway(thinStretch, 27, 10)).toBe(20);
   });
 
   it('keeps the period value in a thin hour on data without departure counts', () => {

@@ -8,12 +8,12 @@
  * `tsx scripts/audit/reading-parity.mts <agency json>...` over a whole release.
  */
 import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
-import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../shared/config';
+import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups';
 import { buildRouteCardModel, sharedStretchByPeriod } from '../../src/utils/routeCardRows';
 import { routeCardDirectionOrder } from '../../src/utils/routeCardRoute';
-import { directionHourSeries } from '../../src/utils/hourChartModel';
-import { shouldShowTrunkSummary } from '../../src/utils/routeCardTrunk';
+import { directionHourSeries, type SharedStretchReading } from '../../src/utils/hourChartModel';
+import { shouldShowTrunkSummary, thinHourHeadway } from '../../src/utils/routeCardTrunk';
 
 export interface ReadingDisagreement {
   /** `<agency> <route> dir <n> <period>` */
@@ -25,6 +25,23 @@ export interface ReadingDisagreement {
 }
 
 const PERIODS = TIME_PERIODS.map(p => p.key as TimePeriod);
+
+/**
+ * CIV-3853: an hour whose bar differs from the card's number by a settled rule is not a disagreement.
+ * - CIV-3515: the card's line has an edge ("every 3 min until 7:27 PM, then every 6"); an hour wholly after `until` shows
+ *   the line's "then" wait and one wholly before `from` its "before" wait, both words the card shows.
+ * - CIV-1106: a thin hour (a few trips, its own wait at least twice the line's) shows its own wait, e.g. 1 AM's last two
+ *   buses read every 30 beside the period's every 13.
+ */
+function agreesByRule(branches: ShapeProperties[], hour: number, value: number, card: number, shared: SharedStretchReading | null): boolean {
+  const hourStart = (hour < 6 ? hour + 24 : hour) * 60;
+  const edge = shared?.edge;
+  const line = edge?.until != null && hourStart >= edge.until ? edge.then ?? null
+    : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null
+      : card;
+  if (line != null && value === line) return true;
+  return line != null && thinHourHeadway(branches, hour, line) === value;
+}
 
 /** One agency's weekday route features (a release agency file's `properties`, already normalized). */
 export function cardChartDisagreements(slug: string, features: readonly ShapeProperties[]): ReadingDisagreement[] {
@@ -57,11 +74,12 @@ export function cardChartDisagreements(slug: string, features: readonly ShapePro
           : mainValue && !mainValue.isLimited ? mainValue.trunkHeadway ?? mainValue.headway ?? null : null;
         if (card == null) continue;
         const series = directionHourSeries(group, period, SPARKLINE_HOURS, sharedIn);
+        const shared = sharedIn(group.dirId, period as PeriodKey);
         const hours: Record<number, number> = {};
         for (const h of SPARKLINE_HOURS) {
           if (periodKeyForHour(h) !== period) continue;
           const v = series[h];
-          if (v != null && v !== card) hours[h] = v;
+          if (v != null && v !== card && !agreesByRule(group.realTier, h, v, card, shared)) hours[h] = v;
         }
         if (Object.keys(hours).length) out.push({ key: `${slug} ${name} dir ${group.dirId} ${period}`, routeId, card, hours });
       }

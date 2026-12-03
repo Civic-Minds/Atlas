@@ -12,6 +12,7 @@ import { combinedWait, totalDepartures } from '../../shared/combinedService';
 import type { SharedStretchReading } from './hourChartModel';
 import { headwayInHour, hourlyHeadways, mainStretch } from '../../shared/routeReadingFields';
 import { THIN_HOUR_MAX_DEPARTURES } from '../../shared/rules/frequency';
+import { mainStretchTripsInHour } from './routeReading';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
 export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
@@ -276,9 +277,13 @@ export function trunkSparklineByHour(
  * the period's, so a busy hour, or one a few minutes off its period, keeps the period's value. Null otherwise, and on
  * data without the departure counts (CIV-1010).
  */
-function thinHourHeadway(branches: ShapeProperties[], hour: number, trunk: number): number | null {
+export function thinHourHeadway(branches: ShapeProperties[], hour: number, trunk: number): number | null {
   const counted = branches.filter(b => !isLimitedBranch(b));
   if (counted.length === 0 || !counted.every(b => b.departuresByHour)) return null;
+  // CIV-3853: an hour isn't thin when the direction's main stretch runs more than a few trips in it. A row's own count can
+  // miss trips its stretch carries: TTC 123's Long Branch row is a feature with no midday trips while its stretch runs
+  // every 10, so the tails alone read 3 an hour and the chart said 20 all midday.
+  if (mainStretchTripsInHour(counted, hour) > THIN_HOUR_MAX_DEPARTURES) return null;
   if (!counted.every(b => headwayInHour(b, hour) == null || (b.departuresByHour?.[hour] ?? Infinity) <= THIN_HOUR_MAX_DEPARTURES)) return null;
   const departures = totalDepartures(counted.map(b => b.departuresByHour?.[hour]));
   if (departures === 0) return null;

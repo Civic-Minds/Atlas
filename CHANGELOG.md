@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card's hour chart reads the same as the card in hours its shared stretch is busy, TTC 123 every 10 at midday**: the chart counted only some rows' own trips, so it called those hours nearly empty and showed every 20; 10 route-periods in the six largest agencies
 - **Atlas Studio's route frequency answer flags when the map keeps a route at a frequency its figures don't give, Wichita 13 on Saturday mornings**: the map kept it at every 60 while the answer said Irregular, with no warning that the two disagree (#2120)
 - **Route cards say "A few trips a day" for routes like CTA 169 that run a handful of trips with no regular frequency in any period**: the note went only by the route's class, which missed them; no route loses it
 - **A stop card lists every route that stops there in the period, with "Irregular" where it has no set times, AC Transit 696 at Broadway & College Av**: the card said "No routes stop here" when a route ran there but had no number at that stop, about 34,000 stops in all
