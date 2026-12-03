@@ -100,3 +100,37 @@ describe('route card reads the stamped headline (CIV-3886)', () => {
     expect(stampedHeadline(group, shownPeriod, { maxHeadway: Infinity, nightView: false, agencyFeatures: asFeatures(directions) })).toBeNull();
   });
 });
+
+// CIV-3887 (refactor P4-d): the hour chart reads every hour's period through directionReadings, which reads the stamp too.
+describe('hour chart reads the stamped headline (CIV-3887)', () => {
+  const readingsFor = (directions: ShapeProperties[], view: { maxHeadway?: number; agency?: boolean } = {}) => {
+    const route = { routeShortName: '40', routeLongName: 'Elmvale', directions };
+    return directionReadings({
+      directions, agencyFeatures: view.agency === false ? undefined : asFeatures(directions),
+      maxHeadway: view.maxHeadway ?? Infinity, nightView: false, groupsFor: p => buildDirectionGroups(route, p),
+    });
+  };
+  const chart = (directions: ShapeProperties[], period: TimePeriod, view: { maxHeadway?: number; agency?: boolean } = {}) => {
+    const route = { routeShortName: '40', routeLongName: 'Elmvale', directions };
+    const group = buildDirectionGroups(route, period).find(g => g.dirId === 1)!;
+    return readingsFor(directions, view).of(group, period).byHour;
+  };
+
+  it('a stamp equal to the reading leaves every hour of every period exactly as it was', () => {
+    for (const p of periods) {
+      const { directions } = stampedWith(p, own => own);
+      expect(chart(directions, p)).toEqual(chart(fresh(), p));
+    }
+  });
+
+  it('the hours of a stamped period read the stamped number, and fall back without the agency file or with a filter', () => {
+    const { own, directions } = stampedWith(shownPeriod, o => ({ headway: o!.headway + 7 }));
+    expect(readingsFor(directions).headlineIn(1, shownPeriod as never)!.headway).toBe(own!.headway + 7);
+    const before = chart(fresh(), shownPeriod);
+    const after = chart(directions, shownPeriod);
+    const changed = Object.keys(after).filter(h => after[Number(h)] !== before[Number(h)]);
+    expect(changed.length).toBeGreaterThan(0);
+    expect(chart(directions, shownPeriod, { agency: false })).toEqual(chart(fresh(), shownPeriod, { agency: false }));
+    expect(readingsFor(directions, { maxHeadway: 15 }).headlineIn(1, shownPeriod as never)).toEqual(readingsFor(fresh(), { maxHeadway: 15 }).headlineIn(1, shownPeriod as never));
+  });
+});
