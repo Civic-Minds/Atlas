@@ -6,6 +6,7 @@
  */
 import type { DayName, GtfsData } from '../types/gtfs.js';
 import { WEEKDAYS, type DayType } from '../shared/rules/days.js';
+import { totalDepartures } from '../shared/combinedService.js';
 import { DAY_BIT, TIMETABLE_VERSION, type Timetable } from '../shared/timetable.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
@@ -38,7 +39,7 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
   }
 
   // Weekday is read on the representative weekday, picked from the whole schedule's trip counts.
-  const countOn = (d: DayName) => trips.reduce((n, t) => n + (byDay.get(d)?.has(t.service_id) ? Math.max(1, windows.has(t.trip_id) ? expandTripFrequencyWindows(windows.get(t.trip_id)!).length : 1) : 0), 0);
+  const countOn = (d: DayName) => totalDepartures(trips.map(t => byDay.get(d)?.has(t.service_id) ? Math.max(1, windows.has(t.trip_id) ? expandTripFrequencyWindows(windows.get(t.trip_id)!).length : 1) : 0));
   const counts = WEEKDAYS.map(countOn);
   const wi = pickRepresentativeWeekday(counts, counts.filter(c => c > 0).length >= ROUTE_FULL_WEEK_MIN_WEEKDAYS);
   const days: Record<DayType, DayName | null> = { Weekday: wi == null ? null : WEEKDAYS[wi], Saturday: 'Saturday', Sunday: 'Sunday' };
