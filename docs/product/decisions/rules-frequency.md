@@ -70,6 +70,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.
   - Source: [decision log](2026-11.md#2026-11-27--hide-irregular-routes-also-hides-lines-whose-card-reads-irregular-civ-2925-follow-up-to-civ-2232) (2026-11-27, CIV-2925)
+- **A stop on an irregular route counts the extra buses going to the same place as the row**
+  - What: at every agency, a stop on a route row that runs irregularly (or only part of the day) also counts the route's buses that start at the stop or join partway, when they go to the same place as the row (CIV-918's destination rule). Buses to other places are not counted. Only the stop's own values change (stop card, stop answers); the row's own figures, trip counts and the map's colours stay as they are.
+  - Why: those buses board at the stop, but the stop counted only the trips that ran the whole route (AC Transit 646 at 81st Av & B St read "Irregular" with a bus every 24 min).
+  - Source: [decision log](2026-12.md#2026-12-03--a-stop-on-an-irregular-route-counts-the-extra-buses-going-to-the-same-place-civ-3928) (2026-12-03, CIV-3928)
 - **A direction running every 60 min or better always has a card row**
   - What: when every line of a direction is a branch that stops partway through the period (hidden by #1115) and no branch reading gives one back, a direction whose main stretch runs every 60 min or better (the last public grade, `PUBLIC_TIER_MAXES`) keeps one row, read as its main stretch. The row needs a destination name and a number of its own.
   - Why: a card that shows one direction only reads as a one-way route (Winnipeg 31 weekday PM showed only "to Riverbend" while The Forks runs every 28).

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Stop cards and Atlas Studio's stop answer count the buses that start or join partway on a route that runs irregularly, when they go to the same place, AC Transit 646 at 81st Av & B St among them (every 24 min, not Irregular)**: those buses board at the stop, but it counted only the trips that ran the whole route
 - **Wichita's routes show their name once, "Route22: E. Harry" instead of "Route22: E. Harr Route22: E. Harry"**: the feed's short name is the long name cut off, and Atlas showed both; 30 routes at 6 agencies read the same way (#2148)
 - **Atlas Studio gives the CTA Brown Line's first weekday train as 4 AM, not 12 AM**: the night before's last trains, which the schedule lists at the start of the day, were read as the day's first (#2145)
 - **A route card's hour chart and last trip run on into the night where the early-morning trips are written on the next day's schedule, MTA B82 among them (last trip 4:53 AM, not 1:34 AM)**: the chart stopped after the evening while Atlas's night reading already counted those trips (#2147)

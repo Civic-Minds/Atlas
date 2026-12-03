@@ -156,6 +156,27 @@ export function isPoolablePattern(feature: GeoJsonFeature): boolean {
   return !DROP_OFF_ONLY.test((p.headsign as string | null) ?? '');
 }
 
+/**
+ * CIV-3928: an irregular or span pattern (not poolable) that still reads the pool at its own stops, read only: its trips
+ * never join what another pattern reads. A drop-off-only pattern never reads it.
+ */
+/**
+ * CIV-3928: the stop values a read-only row takes from its pooled pass; every other field keeps the row's own trips. Not
+ * its stopOrder or stopPositions: the whole-day trip count (addOffEndTripsToDayCounts), piece names and corridors read
+ * the drawn stop list, so a pooled list moved 294 rows' trip counts and 16 rows' piece readings. The stop card finds a
+ * row's stops by its stop values (stopHeadways), not by stopOrder.
+ */
+export const READ_ONLY_POOL_STOP_FIELDS = [
+  'stopHeadways', 'stopTiers', 'stopPeriodHeadways', 'stopPeriodCoverageHeadways', 'stopPeriodRangeLows',
+] as const;
+
+export function readsPoolReadOnly(feature: GeoJsonFeature): boolean {
+  const p = feature.properties;
+  if (feature.geometry.type !== 'LineString' || isPoolablePattern(feature)) return false;
+  if (p.serviceClass !== 'irregular' && p.tier !== 'span') return false;
+  return !DROP_OFF_ONLY.test((p.headsign as string | null) ?? '');
+}
+
 function eligible(feature: GeoJsonFeature, ctx: SharedStretchContext): boolean {
   const p = feature.properties;
   if (!isPoolablePattern(feature) || ctx.excluded.has(feature)) return false;
