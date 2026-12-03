@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card's hour chart and last trip run on into the night where the early-morning trips are written on the next day's schedule, MTA B82 among them (last trip 4:53 AM, not 1:34 AM)**: the chart stopped after the evening while Atlas's night reading already counted those trips (#2147)
 - **An agency whose newer timetable has ended now shows its older one as outdated, Sonoma County Transit among them**: Atlas kept showing the timetable that the newer one replaced, and called it valid through 2031 (#2143)
 - **Brownsville Metro's buses show the times the schedule gives them, so Route 2's evening reads "every 30 min until 8:20 PM"**: when Atlas left out the agency's placeholder stops, every bus ran a few minutes early (8:17 PM) (#2140)
 - **The map's frequency filter no longer passes a route in a period where one direction runs fewer than three trips, Wichita 13 on Saturday mornings among them**: the route card already reads those periods as irregular, but the map still graded them from a fallback figure

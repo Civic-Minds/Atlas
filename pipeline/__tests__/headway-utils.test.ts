@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { adaptiveMedianHeadwayInWindow, departuresInWindow, computeHourDepartureCounts, hasDepartureInClockHour, computeHourMaxGaps, computePeriodCoverageHeadways, computePeriodHeadways, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, hasGenuineBranchPattern, hasSustainedFrequentService, headsignOverlapMinHeadway, isSustainedHeadway, medianHeadwayInWindow, nightServiceDepartureTimes, resolveTerminalHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK } from '../headway-utils';
-import { TIME_PERIODS } from '../../shared/config';
+import { withNextMorning, runsBeforeNightMidpoint, computeDepartureSpan, countDayDepartures, adaptiveMedianHeadwayInWindow, departuresInWindow, computeHourDepartureCounts, hasDepartureInClockHour, computeHourMaxGaps, computePeriodCoverageHeadways, computePeriodHeadways, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, hasGenuineBranchPattern, hasSustainedFrequentService, headsignOverlapMinHeadway, isSustainedHeadway, medianHeadwayInWindow, nightServiceDepartureTimes, resolveTerminalHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK } from '../headway-utils';
+import { SPARKLINE_HOURS, TIME_PERIODS } from '../../shared/config';
 
 describe('computePeriodCoverageHeadways', () => {
   it('counts the missing early morning service in a Calgary-style late-start pattern', () => {
@@ -671,5 +671,39 @@ describe('CIV-1764: start-up trips and the pattern pick', () => {
     expect(keepingStartUpTrips(() => withoutStartUpTrips(startUp, start, end))).toEqual(startUp);
     // Outside keepingStartUpTrips the rule applies again.
     expect(withoutStartUpTrips(startUp, start, end)).toEqual([]);
+  });
+});
+
+describe('withNextMorning (CIV-3934, #2147)', () => {
+  const hm = (h: number, m: number) => h * 60 + m;
+  // MTA B82 weekday toward Starrett City: the evening runs to 1:40 (25:40); the 1:10-4:40 trips are written on the
+  // next day's service, at 1:10, 2:20, 3:30 and 4:40.
+  const b82 = [hm(1, 10), hm(2, 20), hm(3, 30), hm(4, 40), hm(5, 50), hm(12, 0), hm(23, 45), hm(24, 5), hm(25, 40)];
+
+  it('adds the next morning before 5 AM after the evening, so the bars and the last trip run to 4:40', () => {
+    const list = withNextMorning(b82, b82);
+    const counts = computeHourDepartureCounts(list, SPARKLINE_HOURS);
+    expect(counts).toMatchObject({ 24: 1, 25: 2, 26: 1, 27: 1, 28: 1 });
+    expect(computeDepartureSpan(list, SPARKLINE_HOURS)?.last).toBe(hm(28, 40));
+    // The day total and the first trip stay the day's own.
+    expect(countDayDepartures(b82)).toBe(9);
+    expect(computeDepartureSpan(list, SPARKLINE_HOURS)?.first).toBe(computeDepartureSpan(b82, SPARKLINE_HOURS)?.first);
+  });
+
+  it('leaves out the next morning\'s start-up trips when nothing runs before 3:30 (CIV-1764)', () => {
+    const day = [hm(4, 30), hm(4, 50), hm(6, 0), hm(22, 0)];
+    expect(withNextMorning(day, day)).toEqual(day);
+  });
+
+  it('changes nothing for a day with no trips before 5 AM next morning', () => {
+    const day = [hm(6, 0), hm(12, 0), hm(23, 0)];
+    expect(withNextMorning(day, [hm(5, 10), hm(6, 0)])).toEqual(day);
+  });
+
+  it('reads another day\'s morning only for a row with a night trip of its own before 3:30', () => {
+    expect(runsBeforeNightMidpoint([hm(3, 20), hm(12, 0)])).toBe(true);
+    // A day short-turn (MTA B82 Saturday to 25 Av, 12:04-18:14) and a start-up morning do not run at night.
+    expect(runsBeforeNightMidpoint([hm(12, 4), hm(18, 14)])).toBe(false);
+    expect(runsBeforeNightMidpoint([hm(4, 30), hm(23, 50)])).toBe(false);
   });
 });
