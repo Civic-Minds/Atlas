@@ -17,7 +17,10 @@ describe('routes listed as running on demand (#1119)', () => {
   it('publish no timetable values: limited, irregular, flagged, and no running times', () => {
     const prt = feature('PRT');
     const runningTimes: Record<string, unknown> = { 'PRT::0::Weekday': { h: { 9: 15 } }, 'X::0::Weekday': { h: { 9: 12 } } };
-    expect(applyOnDemandRoutes([prt], runningTimes, ['PRT'])).toBe(1);
+    const patterns: Record<string, unknown> = { 'PRT::0::Weekday': { p: [] }, 'X::0::Weekday': { p: [] } };
+    expect(applyOnDemandRoutes([prt], runningTimes, ['PRT'], patterns)).toBe(1);
+    // CIV-3754: its service patterns come from the same placeholder trips.
+    expect(Object.keys(patterns)).toEqual(['X::0::Weekday']);
     const p = prt.properties;
     expect(JSON.stringify(p)).not.toMatch(/\b30\b/);
     expect(p).toMatchObject({ headway: null, tier: 'span', serviceClass: 'irregular', onDemand: true, stopOrder: ['s1', 's2'], routeType: 0 });
