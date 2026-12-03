@@ -25,3 +25,17 @@ describe('credit formatting a licence requires (CIV-3905)', () => {
     });
   }
 });
+
+// CIV-3913: licences that set the notice word for word ("shall bear the following notice"). The credit is the whole notice,
+// not its first sentence; quotes are typographic, the words are the licence's own.
+const REQUIRED_NOTICE: Record<string, string> = {
+  sfmta: "Reproduced with permission granted by the City and County of San Francisco. The information has been provided by means of a nonexclusive, limited, and revocable license granted by the City and County of San Francisco. The City and County of San Francisco does not guarantee the accuracy, adequacy, completeness or usefulness of any information. The City and County of San Francisco provides this information “as is,” without warranty of any kind, express or implied, including but not limited to warranties of merchantability or fitness for a particular purpose, and assumes no responsibility for anyone’s use of the information.",
+  cherriots: "Reproduced with permission granted by the Salem Area Mass Transit District. The information has been provided by means of a nonexclusive, limited, and revocable license granted by the Salem Area Mass Transit District. The Salem Area Mass Transit District does not guarantee the accuracy, adequacy, completeness or usefulness of any information. The Salem Area Mass Transit District provides this information “AS IS,” WITHOUT WARRANTY of any kind, express or implied, including but not limited to warranties of MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, and assumes no responsibility for anyone’s use of the information.",
+  ctran: "Reproduced with permission granted by C-TRAN. The information has been provided by means of a nonexclusive, limited, and revocable license granted by C-TRAN. C-TRAN does not guarantee the accuracy, adequacy, completeness or usefulness of any information. C-TRAN provides this information “as is,” without warranty of any kind, express or implied, including but not limited to warranties of merchantability, non-infringement or fitness for a particular purpose, and assumes no responsibility for anyone’s use of the information.",
+};
+
+describe('credit sentence is the whole notice the licence requires (CIV-3913)', () => {
+  for (const [slug, notice] of Object.entries(REQUIRED_NOTICE)) {
+    it(slug, () => expect(licence(slug).credit).toBe(notice));
+  }
+});
