@@ -8,6 +8,7 @@
     "attribution": "required",
     "name": "LADOT GTFS Feed & Developer License Agreement",
     "credit": "LADOT Transit information provided on this site is subject to change without notice. For the most current information, go to ladottransit.com",
+    "creditBold": true,
     "checkedOn": "2026-11-26"
   },
   "center": [
