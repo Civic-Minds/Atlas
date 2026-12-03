@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FALLBACK_GREY } from '../../shared/rules/colours';
-import { OTHER_PATTERNS_LABEL, patternChartsFor } from './servicePatterns';
+import { BRANCH_STACK_COLORS } from '../../shared/rules/colours';
+import { patternChartsFor } from './servicePatterns';
 
 // CIV-3754: a GO KI-like line. Westbound (dir 0) every pattern leaves Union; eastbound (dir 1) every pattern ends there.
 const west = {
@@ -26,18 +26,17 @@ describe('pattern charts for the full-day view (CIV-3754)', () => {
     expect(c.stackedByHour[8].map(s => s.label)).toEqual(['to Bramalea', 'to Georgetown', 'to Kitchener']);
     expect(c.freqLegend.map(l => l.label)).toEqual(['to Bramalea', 'to Georgetown', 'to Kitchener']);
     expect(c.byHour[8]).toBe(15);
-    expect(c.tripStack[8].map(p => [p.label, p.minutes])).toEqual([
-      ['Between Union and Bramalea', 35], ['Between Bramalea and Georgetown', 25], ['Between Georgetown and Kitchener', 60],
-    ]);
+    expect(c.tripStack[8].map(p => [p.label, p.minutes])).toEqual([['to Bramalea', 35], ['to Georgetown', 25], ['to Kitchener', 60]]);
     expect(c.tripTime.byHour[8]).toBe(120);
-    expect(c.tripLegend.map(l => l.label)).toEqual(['Between Union and Bramalea', 'Between Bramalea and Georgetown', 'Between Georgetown and Kitchener']);
+    // The trip time key uses the frequency key's names and colours, never "Between" (Ryan, CIV-3754).
+    expect(c.tripLegend).toEqual(c.freqLegend);
   });
 
   it('reads "from" toward the shared terminal and still runs outward from the first station', () => {
     const c = patternChartsFor(published, ['ki'], 1, 'Weekday')!;
     expect(c.freqLegend.map(l => l.label)).toEqual(['from Kitchener', 'from Bramalea']);
     expect(c.stackedByHour[8].map(s => s.label)).toEqual(['from Kitchener', 'from Bramalea']);
-    expect(c.tripStack[8].map(p => p.label)).toEqual(['Between Kitchener and Bramalea', 'Between Bramalea and Union']);
+    expect(c.tripStack[8].map(p => p.label)).toEqual(['from Kitchener', 'from Bramalea']);
   });
 
   it('cases stop names the feed sent in capitals, as the card does (OC Transpo 40)', () => {
@@ -50,18 +49,19 @@ describe('pattern charts for the full-day view (CIV-3754)', () => {
     };
     const c = patternChartsFor({ 'oc::0::Weekday': oc }, ['oc'], 0, 'Weekday')!;
     expect(c.freqLegend.map(l => l.label)).toEqual(['to Elmvale', 'to Greenboro']);
-    expect(c.tripLegend.map(l => l.label)).toEqual(['Between St-Laurent and Elmvale', 'Between Elmvale and Greenboro']);
+    expect(c.tripLegend.map(l => l.label)).toEqual(['to Elmvale', 'to Greenboro']);
   });
 
-  it('greys every pattern past the fourth under one label, and gives nothing for one pattern', () => {
+  it('gives every pattern its own part and key entry, none lumped together, and nothing for one pattern', () => {
     const many = {
       p: [0, 1, 2, 3, 4, 5].map(r => ({ f: 'A', t: `T${r}`, r, n: { 8: 1 }, m: { 8: 10 + r } })),
-      s: {},
+      s: { 8: [0, 1, 2, 3, 4, 5].map(r => [r, 2] as [number, number]) },
     };
     const c = patternChartsFor({ 'x::0::Weekday': many }, ['x'], 0, 'Weekday')!;
-    const other = c.freqLegend.filter(l => l.label === OTHER_PATTERNS_LABEL);
-    expect(other).toEqual([{ label: OTHER_PATTERNS_LABEL, color: FALLBACK_GREY }]);
-    expect(c.freqLegend).toHaveLength(5);
+    expect(c.freqLegend.map(l => l.label)).toEqual(['to T0', 'to T1', 'to T2', 'to T3', 'to T4', 'to T5']);
+    expect(c.freqLegend.map(l => l.color)).toEqual(BRANCH_STACK_COLORS.slice(0, 6));
+    expect(c.stackedByHour[8]).toHaveLength(6);
+    expect(c.tripLegend).toHaveLength(6);
     expect(patternChartsFor({ 'x::0::Weekday': { p: [west.p[0]], s: {} } }, ['x'], 0, 'Weekday')).toBeNull();
     expect(patternChartsFor(undefined, ['x'], 0, 'Weekday')).toBeNull();
   });

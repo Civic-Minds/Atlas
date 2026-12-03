@@ -3,7 +3,7 @@ import { RouteTitleName } from '../RouteRowName';
 import { headwayToTierColor } from '../../utils/colors';
 import { useColorMode } from '../../hooks/useColorMode';
 export { headwayToTierColor };
-import { CARD_NOTE, CHART_HEADING, HEADING_GAP } from '../../styles';
+import { CARD_NOTE, CHART_HEADING, EXPAND_DIALOG_WIDE_WIDTH, HEADING_GAP } from '../../styles';
 import { SPARKLINE_HOURS, SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { clockTime } from '../../../shared/timeText';
 import type { PeriodKey } from '../../hooks/useIntervalStats';
@@ -55,6 +55,9 @@ const formatClock = clockTime;
 /** One row of clock labels under a chart column, every third hour so the 12px labels don't collide. The last column, the
  *  5 AM hour placed after the night (#100), is always labelled, so its bar reads as the next morning, not a late run; a
  *  label within two columns of it (3 AM) gives way (CIV-3754). */
+/** Room right of a full-day chart for half its last clock label, which sits centred under the last column (CIV-3754). */
+const LAST_LABEL_ROOM = 'pr-4';
+
 function ClockLabels({ className = '' }: { className?: string }) {
   const last = HOURS.length - 1;
   return (
@@ -424,6 +427,7 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
           ariaLabel={`${title} full-day schedule`}
           closeLabel={closeLabel(CLOSE_PLACES.schedule)}
           onClose={closeExpanded}
+          width={EXPAND_DIALOG_WIDE_WIDTH}
         >
             {directionOptions && directionOptions.length > 1 && !bothDirections && (
               <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={SCHEDULE_DIRECTION_LABEL}>
@@ -457,7 +461,7 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
                   const frequencyCell = (option: typeof gridBlocks[number]) => {
                     const hw = modalHour != null ? option.byHour[modalHour] : null;
                     return (
-                      <div className="relative pl-11" data-testid="full-day-frequency-cell">
+                      <div className={`relative pl-11 ${LAST_LABEL_ROOM}`} data-testid="full-day-frequency-cell">
                         {titleRow(FREQUENCY_LABEL, hw != null && modalHour != null ? formatHourTitle(modalHour, hw) : '', 'full-day-frequency-heading')}
                         {pairFreqTicks.length > 0 && <div className={`mb-2 ${UNIT_LINE}`} data-testid="full-day-frequency-unit">{TRIPS_PER_HOUR_LABEL}</div>}
                         <HeadwaySparkline
@@ -485,7 +489,7 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
                     if (!HOURS.some(h => option.tripTime?.byHour[h] != null)) return null;
                     const tt = modalHour != null ? option.tripTime?.byHour[modalHour] : null;
                     return (
-                      <div className="relative pl-11" data-testid="full-day-trip-time-cell">
+                      <div className={`relative pl-11 ${LAST_LABEL_ROOM}`} data-testid="full-day-trip-time-cell">
                         <TripTimeStrip
                           above={<>
                             {titleRow(tripTimeHeading(loop), tt != null && modalHour != null ? formatTripTimeTitle(modalHour, tt) : '', 'full-day-trip-time-heading')}

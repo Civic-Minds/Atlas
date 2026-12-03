@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2 } from 'lucide-react';
-import { CARD_NOTE } from '../../styles';
+import { CARD_NOTE, EXPAND_DIALOG_WIDTH } from '../../styles';
 import { PanelCloseButton } from './PanelHeader';
 
 /**
@@ -28,12 +28,14 @@ export function ExpandButton({ label, onClick }: { label: string; onClick: () =>
  * A chart's wide view over the page: a title, an optional grey note, a close button, then the chart. Escape, the close
  * button or a click outside closes it, and the page behind does not scroll while it is open. Render it only while open.
  */
-export default function ExpandDialog({ title, note, ariaLabel, closeLabel, onClose, children }: {
+export default function ExpandDialog({ title, note, ariaLabel, closeLabel, onClose, width = EXPAND_DIALOG_WIDTH, children }: {
   title: ReactNode;
   note?: ReactNode;
   ariaLabel: string;
   closeLabel: string;
   onClose: () => void;
+  /** Its widest size, from styles.ts (EXPAND_DIALOG_WIDTH or EXPAND_DIALOG_WIDE_WIDTH). */
+  width?: string;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function ExpandDialog({ title, note, ariaLabel, closeLabel, onClo
       onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}
     >
       {/* Solid: the panel colour is see-through, so it is laid over the page colour and nothing behind shows (CIV-1094). */}
-      <div className="w-full max-w-[900px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-app)] [background-image:linear-gradient(var(--bg-panel),var(--bg-panel))] p-5">
+      <div className={`w-full ${width} max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-app)] [background-image:linear-gradient(var(--bg-panel),var(--bg-panel))] p-5`}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-base font-black text-[var(--text-primary)]">{title}</h2>

@@ -284,8 +284,8 @@ describe('HeadwaySparkline', () => {
             key: 'west', label: 'Westbound', byHour: { 8: 20 }, tripTime: { byHour: { 8: 120 } },
             stackedByHour: { 8: [{ label: 'to Bramalea', headway: 30, color: '#111111' }, { label: 'to Kitchener', headway: 60, color: '#222222' }] },
             stackedLegend: [{ label: 'to Bramalea', color: '#111111' }, { label: 'to Kitchener', color: '#222222' }],
-            tripStack: { 8: [{ label: 'Between Union and Bramalea', color: '#111111', minutes: 35 }, { label: 'Between Bramalea and Kitchener', color: '#222222', minutes: 85 }] },
-            tripLegend: [{ label: 'Between Union and Bramalea', color: '#111111' }, { label: 'Between Bramalea and Kitchener', color: '#222222' }],
+            tripStack: { 8: [{ label: 'to Bramalea', color: '#111111', minutes: 35 }, { label: 'to Kitchener', color: '#222222', minutes: 85 }] },
+            tripLegend: [{ label: 'to Bramalea', color: '#111111' }, { label: 'to Kitchener', color: '#222222' }],
           },
           { key: 'east', label: 'Eastbound', byHour: { 8: 30 }, tripTime: { byHour: { 8: 110 } } },
         ]}
@@ -296,7 +296,7 @@ describe('HeadwaySparkline', () => {
     const freqKey = within(dialog).getByTestId('full-day-frequency-legend');
     const tripKey = within(dialog).getByTestId('full-day-trip-time-legend');
     expect(freqKey).toHaveTextContent('to Bramalea' + 'to Kitchener');
-    expect(tripKey).toHaveTextContent('Between Union and Bramalea' + 'Between Bramalea and Kitchener');
+    expect(tripKey).toHaveTextContent('to Bramalea' + 'to Kitchener');
     for (const key of [freqKey, tripKey]) expect(key.previousElementSibling).toHaveAttribute('data-testid', 'full-day-clock-labels');
     expect(within(dialog).getAllByTestId('trip-time-piece')).toHaveLength(2);
     // The 5 AM column after the night is always labelled, so its bar reads as the next morning.

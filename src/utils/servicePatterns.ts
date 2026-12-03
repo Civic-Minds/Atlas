@@ -8,7 +8,6 @@
  * legends run outward from the direction's first station (Ryan: "Well outward from the first station").
  */
 import { SPARKLINE_HOURS } from '../../shared/config';
-import { FALLBACK_GREY } from '../../shared/rules/colours';
 import { branchStackColor } from './colors';
 import { nameCase } from './nameCase';
 import type { TripTimeSeries } from './tripTime';
@@ -21,11 +20,6 @@ interface PublishedPatterns {
 
 export type PublishedRunningTimePatterns = Record<string, PublishedPatterns> | undefined;
 
-/** The most patterns a chart names in colour; the rest share one grey part. */
-export const MAX_NAMED_PATTERNS = 4;
-export const OTHER_PATTERNS_LABEL = 'Other patterns';
-/** A trip time key's stretch of line, first station side first (CIV-3754). */
-export const stretchLabel = (from: string, to: string) => `Between ${from} and ${to}`;
 
 export type LegendEntry = { label: string; color: string };
 
@@ -61,15 +55,14 @@ export function patternChartsFor(
   const outbound = patterns.every(p => p.f === patterns[0].f);
   // Stop names as the card shows them: cased only when the feed sent capitals (OC Transpo's "ELMVALE").
   const outer = (i: number) => nameCase(outbound ? patterns[i].t : patterns[i].f, 'stop');
-  const terminal = nameCase(outbound ? patterns[0].f : patterns[0].t, 'stop');
   // How far a pattern reaches: its typical trip time. The line order runs from the first station outward.
   const reach = patterns.map(p => median(Object.values(p.m ?? {})));
   const fromTerminal = patterns.map((_, i) => i).sort((a, b) => reach[a] - reach[b]);
   const lineOrder = outbound ? fromTerminal : [...fromTerminal].reverse();
-  const named = (i: number) => patterns[i].r < MAX_NAMED_PATTERNS;
-  const colorOf = (i: number) => (named(i) ? branchStackColor(patterns[i].r) : FALLBACK_GREY);
+  // Every pattern its own part and colour; none are lumped together (Ryan: "I never asked for \"other patterns\"").
+  const colorOf = (i: number) => branchStackColor(patterns[i].r);
   // The card's own row wording: "to Kitchener GO" outward, "from Kitchener GO" toward the shared terminal.
-  const freqLabel = (i: number) => (named(i) ? `${outbound ? 'to' : 'from'} ${outer(i)}` : OTHER_PATTERNS_LABEL);
+  const freqLabel = (i: number) => `${outbound ? 'to' : 'from'} ${outer(i)}`;
 
   const byHour: PatternCharts['byHour'] = {};
   const stackedByHour: PatternCharts['stackedByHour'] = {};
@@ -88,28 +81,21 @@ export function patternChartsFor(
   }
   const freqLegend = dedupe(lineOrder.filter(i => Object.values(patterns[i].n ?? {}).some(Boolean)).map(i => ({ label: freqLabel(i), color: colorOf(i) })));
 
-  // Trip time: the published pieces run from the shared terminal outward; each is the stretch between the end before it
-  // and its own pattern's end, named as a stretch of line, not a service ("Between Union Station GO and Bramalea GO"; Ryan
-  // on "Bramalea GO to Mount Pleasant GO": "there is a 'bramlea to mount pleasant' service??? what").
+  // Trip time: the published pieces run from the shared terminal outward; each is the time a pattern's trip adds past the
+  // end before it, in that pattern's colour and named as in the frequency key. Ryan turned down naming the stretch by its
+  // two ends, as "Bramalea GO to Mount Pleasant GO" ("there is a 'bramlea to mount pleasant' service??? what") and as
+  // "Between X and Y" ("nor did I ask for the word \"between\" to be used here").
   const tripStack: PatternCharts['tripStack'] = {};
   const tripHours: Record<number, number> = {};
-  const legend = new Map<string, LegendEntry & { at: number; pieces: number }>();
+  const legend = new Map<number, LegendEntry & { at: number }>();
   for (const h of SPARKLINE_HOURS) {
     const raw = entry.s?.[String(h)];
     if (!raw?.length) continue;
-    const pieces = raw.map(([i, minutes], k) => {
-      const nearer = k === 0 ? terminal : outer(raw[k - 1][0]);
-      const label = outbound ? stretchLabel(nearer, outer(i)) : stretchLabel(outer(i), nearer);
-      return { label, color: colorOf(i), minutes, at: lineOrder.indexOf(i) };
-    });
+    const pieces = raw.map(([i, minutes]) => ({ i, label: freqLabel(i), color: colorOf(i), minutes, at: lineOrder.indexOf(i) }));
     const ordered = outbound ? pieces : [...pieces].reverse();
     tripStack[h] = ordered.map(({ label, color, minutes }) => ({ label, color, minutes }));
     tripHours[h] = pieces.reduce((n, piece) => n + piece.minutes, 0);
-    // One legend entry per colour, named as in the hour split into the most stretches.
-    for (const piece of ordered) {
-      const seen = legend.get(piece.color);
-      if (!seen || seen.pieces < pieces.length) legend.set(piece.color, { label: piece.label, color: piece.color, at: piece.at, pieces: pieces.length });
-    }
+    for (const piece of ordered) legend.set(piece.i, { label: piece.label, color: piece.color, at: piece.at });
   }
   const tripLegend = [...legend.values()].sort((a, b) => a.at - b.at).map(({ label, color }) => ({ label, color }));
   return { byHour, stackedByHour, freqLegend, tripStack, tripTime: { byHour: tripHours }, tripLegend };
