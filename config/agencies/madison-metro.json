@@ -15,10 +15,10 @@
   "cities": [
     "Madison, Wisconsin"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261203",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20261205",
+  "expiredFeedCheckExpiry": "20270306",
   "feedQuality": {
     "status": "review",
     "score": 97,
@@ -38,7 +38,8 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-03"
+    "checkedAt": "2026-12-03",
+    "scoredAt": "2026-12-03"
   },
   "timezone": "US/Central",
   "lastFeedSourceKind": "configured",
@@ -52,5 +53,6 @@
   "feedObtainedAt": "20260824",
   "lastFeedStart": "20260816",
   "lastTimetableKey": "10e2845a4cae9149",
-  "timetableChangedAt": "20260824"
+  "timetableChangedAt": "20260824",
+  "heldFeedStart": "20261206"
 }

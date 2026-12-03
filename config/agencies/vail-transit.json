@@ -8,9 +8,9 @@
     -106.3742
   ],
   "feedUrl": "https://ride.vail.gov/gtfs",
-  "lastFeedExpiry": "20261206",
-  "lastFeedVersion": "10/24/2026 (Summer 10/24/2026-12/6/2026)",
-  "lastRefreshedAt": "2026-11-16",
+  "lastFeedExpiry": "20270418",
+  "lastFeedVersion": "10/24/2026 (Summer 10/24/2026-12/6/2026),12/3/2026 Winter (12/7/2026-4/18/2027)",
+  "lastRefreshedAt": "2026-12-03",
   "cities": [
     "Vail, Colorado"
   ],
@@ -25,7 +25,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 27,
-      "feedExpiry": "20261206",
+      "feedExpiry": "20270418",
       "routeCount": 8,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
@@ -34,22 +34,22 @@
     },
     "checkedAt": "2026-12-03"
   },
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261203",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20261206",
+  "expiredFeedCheckExpiry": "20270418",
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://ride.vail.gov/gtfs",
-  "lastPeekedExpiry": "20261206",
-  "lastServiceWeek": "e2a4955055b12a57",
-  "feedObtainedAt": "20261102",
+  "lastPeekedExpiry": "20270418",
+  "lastServiceWeek": "7a9913d8996e8d7e",
+  "feedObtainedAt": "20261203",
   "lastFeedStart": "20261023",
-  "lastRawArchiveKey": "20261206-7a93afeff528ae87",
-  "lastFeedContentKey": "05c8dfe6014f57d0",
-  "lastTimetableKey": "94de35500284aeb5",
-  "timetableChangedAt": "20261102"
+  "lastRawArchiveKey": "20270418-f5272602667cbd54",
+  "lastFeedContentKey": "14a306104b359ceb",
+  "lastTimetableKey": "8fcf73e37805bd59",
+  "timetableChangedAt": "20261203"
 }
