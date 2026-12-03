@@ -706,7 +706,11 @@ export function directionReadings(input: {
   const headlineIn: SharedStretchIn = (dirId, period) => {
     if (!groups.has(period)) groups.set(period, input.groupsFor(period));
     const group = groups.get(period)!.find(g => dirIdNum(g.dirId) === dirIdNum(dirId));
-    return group ? directionReading(group, period, ctx).headline : null;
+    if (!group) return null;
+    // CIV-3923: a direction with no row in the period reads its stretch features' pieces, as the card does (buildRouteCardModel).
+    return directionReading(group, period, ctx).headline
+      ?? (group.realTier.length === 0 && group.idleStretchFeatures
+        ? directionReading({ ...group, directionFeatures: group.idleStretchFeatures }, period, ctx).headline : null);
   };
   return { headlineIn, of: (group, period) => directionReading(group, period, { ...ctx, headlineIn }) };
 }

@@ -118,3 +118,34 @@ describe('hour chart vs the card\'s Shared stretch (CIV-3515)', () => {
     expect(series[19]).toBe(directionHourSeries(g[0], 'evening', [19])[19]);
   });
 });
+
+// CIV-3923 (#2142, TTC 131 Northbound, weekday): on PM peak the direction has no row; the card reads its line from the stretch
+// ("Shared stretch every 13") and the chart drew no bars. Each hour the main stretch has trips in reads the card's line for its period.
+describe('hour chart of a direction with no row in the period (CIV-3923)', () => {
+  const departuresByHour = Object.fromEntries([...Array(20)].map((_, i) => [6 + i, 4]));
+  const main = {
+    routeId: '131', directionId: 0, tier: '15', headway: 13, routeShortName: '131', headsign: 'Old Finch', stretchRole: 'main', stretchIndex: 0,
+    headwayByPeriod: { amPeak: 13, midday: 17 },
+    headwayByHour: Object.fromEntries([6, 7, 8, 9, 10, 11, 12, 13, 14].map(h => [h, 15])),
+    stretchMeta: { main: { stops: 35, refStop: 's', trips: 75, period: { amPeak: 13, midday: 17, pmPeak: 13, evening: 17, late: 21 }, noRegular: [], departuresByHour }, tails: [] },
+  } as unknown as ShapeProperties;
+  const byPeriod: Record<string, number> = { amPeak: 13, midday: 17, pmPeak: 13, evening: 17, late: 21 };
+  const headlineIn = (_dir: number, p: string) => (byPeriod[p] ? { headway: byPeriod[p] } : null);
+
+  it('PM peak, no row: the chart reads the card\'s 13 at 5 PM instead of drawing nothing', () => {
+    const series = directionHourSeries({ dirId: 0, realTier: [], span: [], idleStretchFeatures: [main] }, 'pmPeak', SPARKLINE_HOURS, headlineIn);
+    expect(series[17]).toBe(13);
+    expect(series[20]).toBe(17);
+  });
+
+  it('a direction with a row keeps the row\'s own bars', () => {
+    const series = directionHourSeries({ dirId: 0, realTier: [main], span: [], idleStretchFeatures: [main] }, 'midday', SPARKLINE_HOURS, headlineIn);
+    expect(series[10]).toBe(15);
+    expect(series[17]).toBeNull();
+  });
+
+  it('an hour the main stretch has no trips in stays empty', () => {
+    const series = directionHourSeries({ dirId: 0, realTier: [], span: [], idleStretchFeatures: [main] }, 'pmPeak', [5], headlineIn);
+    expect(series[5]).toBeNull();
+  });
+});

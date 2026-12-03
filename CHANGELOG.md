@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card's hour chart shows bars for a direction whose trips all run a branch with no row of its own, TTC 131 Northbound in the afternoon and evening among them**: the card gave the direction's "Shared stretch every 13" while the chart beside it was empty (#2142)
 - **Stop cards and Atlas Studio's stop answer show a night route's Overnight frequency where two patterns go to the same destination, SFMTA 38 to Transit Center every 31 among them**: the Overnight row was left blank at those stops, though the route card gave the number (#2138)
 - **Atlas Studio's route frequency answer lists a "via" pattern as its own branch where its trips run differently, TTC 25 toward Steeles among them**: the branch list merged every pattern ending at the same stop into one row while the hour-by-hour figures split them, so the two lists disagreed
 - **Atlas Studio's route frequency answer no longer calls a figure the slower direction when the schedule gives the route one direction, STL 12 among them**: STL's out and back trips both come as one direction, so there was no second direction to compare (#2095)
