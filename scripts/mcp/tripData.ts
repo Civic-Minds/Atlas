@@ -18,7 +18,7 @@ import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
 import { runningTimeSummary, runsRange } from '../../pipeline/runningTime';
 import { agencyNames } from '../../src/utils/agencyName';
-import { currentStore, routeLongNames } from './atlasData';
+import { currentStore, routeLongNames, findRoute } from './atlasData';
 import { routeLabels } from '../../src/utils/format';
 
 export { runningTimeSummary, runsRange };
@@ -124,6 +124,28 @@ function byFeed(stops: McpStop[], index: TimetableIndex): McpStop[][] {
   return [...groups.values()];
 }
 
+/**
+ * #2128: the route ids a `routes` filter names. A timetable route is named by its short name, else its long name, so "6" never
+ * equals Athens' "Line 6 Chauncey". Every name that equals a query exactly counts as before; a query with no exact name is
+ * resolved by findRoute, the rule route_frequency uses (short name, long name, route id, "Line 6", the map's search).
+ */
+export function routeIdsNamed(routes: ReadonlyArray<[string, string]>, longNames: ReadonlyMap<string, string | null>, want: ReadonlySet<string>): Set<string> {
+  const ids = new Set<string>();
+  const byName = new Map<string, { shortName: string; name: string; longName: string | null; mode: string; routeIds: string[] }>();
+  for (const [id, name] of routes) {
+    if (want.has(name.toLowerCase())) ids.add(id);
+    const r = byName.get(name) ?? byName.set(name, { shortName: name, name, longName: longNames.get(name) ?? null, mode: '', routeIds: [] }).get(name)!;
+    r.routeIds.push(id);
+  }
+  const list = [...byName.values()];
+  for (const q of want) {
+    if (routes.some(([, n]) => n.toLowerCase() === q)) continue;
+    const hit = findRoute(list, q);
+    if (hit) hit.routeIds.forEach(id => ids.add(id));
+  }
+  return ids;
+}
+
 export interface TripAgency { slug: string; name: string; label: string; scheduleEnds: string | null }
 
 /**
@@ -161,7 +183,7 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
     if (reads > MAX_SHARD_READS) throw new Error(`"${fromQuery}" or "${toQuery}" matches too many stops in ${a.label}. Name a station or a stop as the agency writes it.`);
     const loadedShards = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(a.slug, n)) ?? {}] as const)));
     const visitsAt = (p: string) => loadedShards.get(shardFor(index, p))?.[p];
-    const routeIds = want.size ? new Set(index.routes.filter(([, n]) => want.has(n.toLowerCase())).map(([id]) => id)) : undefined;
+    const routeIds = want.size ? routeIdsNamed(index.routes, longNames, want) : undefined;
     if (routeIds && !routeIds.size) continue;
     const runs = tripsBetween(index as TimetableIndex, visitsAt, fromPlaces, toPlaces, day, routeIds);
     if (!runs.length) continue;
