@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getRouteLabel, routeDisplay, shouldHideNumericRouteShortName, splitDesignator } from '../routeDisplay';
+import { getRouteLabel, isCutOffLongName, routeDisplay, shouldHideNumericRouteShortName, splitDesignator } from '../routeDisplay';
 
 const d = (shortName: string | null, longName: string | null, routeType?: number, agencyName?: string) => routeDisplay({ shortName, longName, routeType, agencyName });
 
@@ -68,6 +68,18 @@ describe('routeDisplay', () => {
   it('keeps a letter code as the bold part (GO: LE, Milton) and a streetcar number', () => {
     expect(d('LE', 'Lakeshore East', 2)).toMatchObject({ primary: 'LE', secondary: 'Lakeshore East' });
     expect(d('501', 'Queen', 0)).toMatchObject({ primary: '501', secondary: 'Queen' });
+  });
+  it('shows the long name alone where the short name is only the long name cut off (Wichita, #2148)', () => {
+    expect(d('Route22: E. Harr', 'Route22: E. Harry', 3).text).toBe('Route22: E. Harry');
+    expect(d('North High Schoo', 'North High School', 3).text).toBe('North High School');
+    expect(d('12: New Ma', 'Route 12: New Market', 3)).toMatchObject({ primary: 'Route 12', secondary: 'New Market' });
+    expect(d('Hearne / East K', 'Hearne / East Kings Hwy', 3).text).toBe('Hearne / East Kings Hwy');
+    // Unchanged: a one-word code that starts the name, and a whole-word short name the name goes on from.
+    expect(d('ST', 'Stouffville', 2)).toMatchObject({ primary: 'ST', secondary: 'Stouffville' });
+    expect(d('28', '28th Street', 3)).toMatchObject({ primary: '28', secondary: '28th Street' });
+    expect(isCutOffLongName('Red Line', 'Red Line Express')).toBe(false);
+    expect(isCutOffLongName('Route22: E. Harr', 'Route22: E. Harry')).toBe(true);
+    expect(d('Blue', 'Bluewater Express', 3)).toMatchObject({ primary: 'Blue', secondary: 'Bluewater Express' });
   });
   it('shows a name that ends with the short name once (YRT "Viva Blue" on route "blue", #1990)', () => {
     expect(d('blue', 'VIVA BLUE', 3)).toMatchObject({ primary: 'VIVA BLUE', text: 'VIVA BLUE' });
