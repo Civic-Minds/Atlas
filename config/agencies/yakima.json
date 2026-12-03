@@ -7,7 +7,7 @@
     -120.51
   ],
   "feedUrl": "https://yakimatransit.org/gtfs/yakima_gtfs.zip",
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-02",
   "region": "Washington",
@@ -40,7 +40,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 39,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 23,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
