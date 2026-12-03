@@ -53,7 +53,7 @@ export function sharedRun(ids: readonly string[], others: ReadonlyArray<readonly
  * The trunk and forks of one direction, from its regular patterns (main first). `stopFor` gives the figures for a stop.
  * Null when there is nothing to fork: one pattern, no shared run, or every pattern's lead-ins and lead-outs are empty.
  */
-export function branchesOf(
+export function branchStripForks(
   patterns: ReadonlyArray<{ stops: ReadonlyArray<{ stopId: string; name: string }> }>,
   stopFor: (s: { stopId: string; name: string }) => RouteStripStop,
 ): Pick<BranchModel, 'trunk' | 'starts' | 'ends' | 'endLabels' | 'lines'> | null {
@@ -144,7 +144,7 @@ export function branchStripFromV3(v3: LiveV3, directionId: number, band: Dashboa
       timepoint: st?.timepoint,
     };
   };
-  const found = branchesOf(patterns, stopFor);
+  const found = branchStripForks(patterns, stopFor);
   if (!found) return null;
   return { directionId, label: straight.label, ...found, delaysStart: straight.delaysStart, bunchingForms: straight.bunchingForms };
 }

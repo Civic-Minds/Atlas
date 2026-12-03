@@ -32,7 +32,7 @@ import { useColorVision } from '../../context/ColorVisionContext';
 import { effectiveMode, knownModeLabel, type EffectiveModeInput } from '../../../shared/modes';
 import { cleanRouteShortName, cleanRouteDisplayName, routeListCompanionName, vehicleModeWord, vehicleModeCount, nameCase, routeShortLabel, GENERIC_VEHICLE, formatBranchLabel } from '../../utils/format';
 import { agencyShortNameBySlug } from '../../utils/agencyName';
-import { agencyNow, liveCardModelNow, liveCardRowKeys, liveScheduledHeadway, liveScheduledRowsNow } from '../../utils/liveScheduledHeadway';
+import { liveAgencyDayHour, liveCardModelNow, liveCardRowKeys, liveScheduledHeadway, liveScheduledRowsNow } from '../../utils/liveScheduledHeadway';
 import { routeDirectionOverrides } from '../../utils/routeCardDirectionGroups';
 import { periodKeyForHour } from '../../../shared/config';
 import { andOthers, countOf } from '../../../shared/overflowText';
@@ -239,7 +239,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     if (!selectedRoute) return null;
     const { agencySlug: slug, routeId: rsn } = splitRouteKey(selectedRoute);
     const fc = slug ? routeLayer(slug) : undefined;
-    return fc && rsn ? routeKeyForShortName(slug, fc.features, rsn, agencyNow(slug).day) : null;
+    return fc && rsn ? routeKeyForShortName(slug, fc.features, rsn, liveAgencyDayHour(slug).day) : null;
   }, [routeLayer, selectedRoute]);
 
   // A vehicle's card, from a dot click, the overlapping-dots pick list, or a shared link.
@@ -543,7 +543,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     if (!selectedGroup) return [];
     const slug = selectedGroup.agencySlug;
     const fc = routeLayer(slug);
-    const { day } = agencyNow(slug);
+    const { day } = liveAgencyDayHour(slug);
     const key = fc ? routeKeyForShortName(slug, fc.features, selectedGroup.routeShortName, day) : null;
     // Only the rows the card draws now (the same model Studio draws). The whole day's shapes also name "Broadview Ave"
     // (505's short trips), a row the card doesn't draw, so a group by that name matched it and stayed a row of its own.
@@ -616,7 +616,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
 
     // The route card's own number for the picked direction (#1234): pooled branches read as the card does.
     const fc = routeLayer(selectedGroup.agencySlug);
-    const now = agencyNow(selectedGroup.agencySlug);
+    const now = liveAgencyDayHour(selectedGroup.agencySlug);
     const routeKey = fc ? routeKeyForShortName(selectedGroup.agencySlug, fc.features, selectedGroup.routeShortName, now.day) : null;
     const scheduled = fc && routeKey
       ? liveScheduledHeadway(
@@ -728,7 +728,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     if (!selectedGroup) return null;
     const slug = selectedGroup.agencySlug;
     const fc = routeLayer(slug);
-    const { day } = agencyNow(slug);
+    const { day } = liveAgencyDayHour(slug);
     const key = fc ? routeKeyForShortName(slug, fc.features, selectedGroup.routeShortName, day) : null;
     if (!fc || !key) return null;
     const layer = { [slug]: fc };
