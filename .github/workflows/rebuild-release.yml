@@ -1,7 +1,8 @@
 name: Rebuild data release
 
 # Heavy full rebuild of every agency's derived data (a shared process-core change), run on a
-# GitHub runner instead of a laptop. Manual only; see docs/operations/DATA_REPROCESSING.md.
+# GitHub runner instead of a laptop. Manual, or a dry run called by dryrun-tag.yml (a pushed dryrun/ tag, CIV-3949);
+# see docs/operations/DATA_REPROCESSING.md.
 #
 #   gh workflow run rebuild-release.yml -f ref=<branch or SHA> -f mode=dry-run
 #   gh workflow run rebuild-release.yml -f ref=main -f mode=publish -f allow="communitytransit:drop"
@@ -79,6 +80,40 @@ on:
       resume_run_id:
         description: 'Publish only. The run id of the earlier run to resume (its saved stamps and release manifest are downloaded, and its staged agency files under atlas/runs/<id>/ are used). Required for every start_at after reprocess.'
         required: false
+        type: string
+  # CIV-3949: dryrun-tag.yml calls the dry-run job twice in one run (the tagged change and its base on main). A call can
+  # never publish: the publish job also needs workflow_dispatch. Call inputs mirror the dry-run ones above.
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      mode:
+        description: 'dry-run only: the publish job refuses a call.'
+        required: true
+        type: string
+      concurrency:
+        required: false
+        default: '1'
+        type: string
+      shards:
+        required: false
+        default: '3'
+        type: string
+      agencies:
+        required: false
+        type: string
+      run_at:
+        required: false
+        type: string
+      flags:
+        required: false
+        default: ''
+        type: string
+      artifact_suffix:
+        description: 'Appended to the dry run''s artifact names, so two calls in one run (change, base) keep both.'
+        required: false
+        default: ''
         type: string
 
 # Processing output depends on the machine's timezone, and the runners are UTC: pin the zone
@@ -365,7 +400,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-report-dry-run-${{ github.run_id }}
+          name: rebuild-report-dry-run-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: |
             tmp/derived-reprocess/report.json
             tmp/derived-reprocess/period-figures.json
@@ -401,7 +436,7 @@ jobs:
         if: always() && inputs.agencies != '' && steps.agency-files.outputs.paths != ''
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-agencies-dry-run-${{ github.run_id }}
+          name: rebuild-agencies-dry-run-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: ${{ steps.agency-files.outputs.paths }}
           if-no-files-found: warn
           retention-days: 30
@@ -422,7 +457,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-all-agency-json-${{ github.run_id }}
+          name: rebuild-all-agency-json-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: tmp/agency-json/*.json
           if-no-files-found: warn
           retention-days: 2
@@ -441,7 +476,8 @@ jobs:
   # Publish. Only ever builds the tip of main, with the write-capable keys.
   # ---------------------------------------------------------------------------------------
   publish:
-    if: inputs.mode == 'publish'
+    # A workflow_call (dryrun-tag.yml) can never publish, whatever mode it passes.
+    if: inputs.mode == 'publish' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Same group as the weekly refresh (refresh-feeds.yml) and the History rebuilds: they can never run at once,
     # because overlapping runs could publish tiles and agency data from different builds. Queue, never cancel, so a

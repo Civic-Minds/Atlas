@@ -1,0 +1,116 @@
+name: Dry run on a dryrun/ tag
+
+# CIV-3949 (CIV-3948 a): push a dryrun/<name> tag and this builds, in one run, the tagged commit and its merge-base
+# with main, each through rebuild-release.yml's own dry-run job (read-only R2 keys, read-only token), with one pinned
+# run date so both sides read the same service day. Then it deletes its own tag. No gh workflow run needed.
+#
+#   git tag dryrun/civ-1234 <branch> && git push origin dryrun/civ-1234
+#
+# Artifacts (kept as rebuild-release.yml keeps them; the route JSON for 2 days):
+#   rebuild-report-dry-run-<run id>-change / -base, rebuild-all-agency-json-<run id>-change / -base
+# A tag on main itself (no change against main) builds one side only, named -change.
+on:
+  push:
+    tags:
+      - 'dryrun/**'
+
+permissions:
+  contents: read
+
+# Pushing the same tag again replaces the earlier run.
+concurrency:
+  group: dryrun-tag-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: America/Toronto
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      change: ${{ steps.refs.outputs.change }}
+      base: ${{ steps.refs.outputs.base }}
+      run_at: ${{ steps.refs.outputs.run_at }}
+      sides: ${{ steps.refs.outputs.sides }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find the change, its base on main, and one run date
+        id: refs
+        run: |
+          change="$(git rev-parse HEAD)"
+          base="$(git merge-base HEAD origin/main)" || { echo "No merge-base with main for $GITHUB_REF_NAME"; exit 1; }
+          run_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if [ "$change" = "$base" ]; then
+            sides='["change"]'
+            note="The tag is on main itself: one build, no base."
+          else
+            sides='["change","base"]'
+            note="Change and base build side by side."
+          fi
+          {
+            echo "change=$change"
+            echo "base=$base"
+            echo "run_at=$run_at"
+            echo "sides=$sides"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## Dry run for \`$GITHUB_REF_NAME\`"
+            echo ""
+            echo "- Change: \`$change\`"
+            echo "- Base on main: \`$base\`"
+            echo "- Run date for both: \`$run_at\`"
+            echo "- $note"
+            echo ""
+            echo "Artifacts: \`rebuild-report-dry-run-$GITHUB_RUN_ID-<side>\` and \`rebuild-all-agency-json-$GITHUB_RUN_ID-<side>\`, side = change or base."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        side: ${{ fromJSON(needs.plan.outputs.sides) }}
+    uses: ./.github/workflows/rebuild-release.yml
+    with:
+      ref: ${{ matrix.side == 'base' && needs.plan.outputs.base || needs.plan.outputs.change }}
+      mode: dry-run
+      run_at: ${{ needs.plan.outputs.run_at }}
+      artifact_suffix: ${{ matrix.side }}
+    secrets: inherit
+    # GitHub checks a called workflow's every job against these, the skipped publish job included, so they must
+    # cover its permissions. The dry-run job still sets its own token to contents: read, and the publish job
+    # refuses anything but a workflow_dispatch.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+
+  delete-tag:
+    needs: [plan, build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete this run's dryrun/ tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in dryrun/*) ;; *) echo "Not a dryrun/ tag: $TAG"; exit 1 ;; esac
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" 2>err.txt; then
+            echo "Deleted tag $TAG"
+          elif grep -q "Reference does not exist" err.txt; then
+            echo "Tag $TAG was already gone"
+          else
+            cat err.txt; exit 1
+          fi
+          echo "- Tag \`$TAG\` deleted; delete your local copy with \`git tag -d $TAG\`." >> "$GITHUB_STEP_SUMMARY"
