@@ -5,7 +5,7 @@
  */
 import * as data from './atlasData';
 import { splitStore, urlReader } from '../../shared/mcpSplitStore';
-import { checkMcpRelease } from '../../shared/mcpRelease';
+import { checkMcpRelease, noReleaseMessage } from '../../shared/mcpRelease';
 import { R2_PUBLIC_URL } from '../../shared/config';
 import { MCP_POINTER_RECHECK_MS } from '../../shared/rules/limits';
 
@@ -23,5 +23,5 @@ export async function useCurrentRelease(): Promise<void> {
   } else if (loaded) {
     // The pointer moved before the new release's MCP files were up: the release loaded keeps answering (as the hosted server does).
     loaded = { ...loaded, checkedAt: now };
-  } else throw new Error('Atlas Studio has no schedule files for the current release yet. Try again later.');
+  } else throw new Error(noReleaseMessage(check));
 }

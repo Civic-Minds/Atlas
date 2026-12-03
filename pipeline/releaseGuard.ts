@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION } from '../shared/artifactSchema.js';
+import { ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION, type AcceptedReleaseVersions } from '../shared/artifactSchema.js';
 import { buildAgencyCatalog } from '../shared/agencyCatalog.js';
 import { isBuiltIntoTiles, type TileInclusionAgency } from './pmtilesCoverage.js';
 
@@ -111,6 +111,32 @@ export function releasePublishError(evidence: PublishEvidence): string | null {
   const mismatched = sampled.filter(([, stamp]) => stamp !== manifest.releaseId);
   if (mismatched.length > 0) {
     return `Agency snapshots not stamped with ${manifest.releaseId}: ${mismatched.map(([slug, stamp]) => `${slug}=${String(stamp)}`).join(', ')}.`;
+  }
+  return null;
+}
+
+/**
+ * CIV-3988 (#2163): why the live code can't serve a release yet, or null. `health` is the hosted MCP's `/health` answer
+ * (its `accepts` field: the releases that code reads; the site deploys from the same commit in the daily deploy).
+ * `mcpManifest` is the release's `mcp/manifest.json` as read back, null when missing. Fails closed: an unreadable
+ * answer, or an MCP too old to say what it reads, holds the release until the daily deploy brings code that reads it.
+ */
+export function liveCodePublishError(manifest: ReleaseManifest, health: unknown, mcpManifest: unknown): string | null {
+  const mcpReleaseId = (mcpManifest as { releaseId?: unknown } | null)?.releaseId;
+  if (mcpReleaseId !== manifest.releaseId) {
+    return `The Atlas Studio MCP files for ${manifest.releaseId} are not up (mcp/manifest.json ${mcpManifest ? `names ${String(mcpReleaseId)}` : 'is missing'}); `
+      + 'the hosted MCP would have nothing to answer from. Rerun the MCP files step (scripts/mcp/releaseMcpFiles.ts), then publish.';
+  }
+  const accepts = (health as { accepts?: Partial<AcceptedReleaseVersions> } | null)?.accepts;
+  const build = String((health as { build?: unknown } | null)?.build ?? 'an unknown build');
+  if (!accepts || typeof accepts.routeArtifactSchemaVersion !== 'number' || !Array.isArray(accepts.tileRulesVersions)) {
+    return `The hosted MCP (${build}) did not say which releases it reads, so the live code may refuse ${manifest.releaseId}. `
+      + 'Run the daily deploy (vercel-daily-deploy.yml), then publish.';
+  }
+  if (accepts.routeArtifactSchemaVersion !== manifest.routeArtifactSchemaVersion || !accepts.tileRulesVersions.includes(manifest.tileRulesVersion)) {
+    return `The live code (${build}) reads route schema ${accepts.routeArtifactSchemaVersion} and tile rules ${accepts.tileRulesVersions.join(', ')}, `
+      + `but ${manifest.releaseId} is route schema ${manifest.routeArtifactSchemaVersion}, tile rules ${manifest.tileRulesVersion}: the map and the MCP would refuse it. `
+      + 'Run the daily deploy (vercel-daily-deploy.yml) so code that reads it is live, then publish.';
   }
   return null;
 }

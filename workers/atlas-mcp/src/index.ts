@@ -22,7 +22,8 @@ import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
 import { dailyCapFor } from './dailyCap';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
-import { checkMcpRelease } from '../../../shared/mcpRelease';
+import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
+import { ACCEPTED_RELEASE_VERSIONS } from '../../../shared/artifactSchema';
 import { MCP_POINTER_RECHECK_MS } from '../../../shared/rules/limits';
 import { initializeResult, runTool, toolCallResult } from '../../../scripts/mcp/rpc';
 import { splitLiveReader, useLiveReader } from '../../../scripts/mcp/liveData';
@@ -123,7 +124,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
     // can't read (CIV-3019) is never loaded, as the map never loads it.
     if (check.kind !== 'ready') {
       if (activeRelease) { activeRelease = { ...activeRelease, checkedAt: now }; return activeRelease.id; }
-      throw new Error('Atlas Studio has no schedule files for the current release yet. Try again later.');
+      throw new Error(noReleaseMessage(check));
     }
     // Files of one release never change, so they cache for a long time at the edge.
     data.useStore(splitStore(urlReader(check.base, { cf: { cacheTtl: 86_400, cacheEverything: true } }, get)));
@@ -266,7 +267,9 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/health') {
-        if (!url.searchParams.has('check')) return json({ ok: true });
+        // CIV-3988: which releases this code reads, without loading one, so publish-data-release can hold a release the
+        // live code would refuse (#2163).
+        if (!url.searchParams.has('check')) return json({ ok: true, build: env.BUILD_SHA ?? null, accepts: ACCEPTED_RELEASE_VERSIONS });
         // CIV-3111: the deploy workflow's smoke check. The commit it deployed (BUILD_SHA, set with --var) and how many
         // agencies the current release serves, so CI can tell the new code is live and still answering.
         const release = await useCurrentRelease(env);
