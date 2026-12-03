@@ -77,14 +77,18 @@ export function PeriodChoice({ period }: { period: PeriodKey }) {
 /** A Time dropdown's choices for a top-bar menu (StudioMenu options): each period's row and its plain name. */
 export const periodMenuOptions = (keys: readonly PeriodKey[]) => keys.map(k => [k, <PeriodChoice key={k} period={k} />, PERIOD_LABELS[k]] as const);
 
-/** The time periods. There is no All day (CIV-239). */
-export function PeriodPicker({ value, onChange }: { value: TimePeriod; onChange: (period: TimePeriod) => void }) {
+/**
+ * The time periods. There is no All day (CIV-239). `withHours` adds each period's hours after its name, as the desktop
+ * Time menu shows them (CIV-3796: the phone showed "Late" with no hours).
+ */
+export function PeriodPicker({ value, onChange, withHours = false }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean }) {
   const options: PeriodKey[] = [...PERIOD_KEYS];
   return (
     <div className="flex flex-wrap gap-1">
       {options.map(p => (
         <Pill size="segment" key={p} onClick={() => onChange(p)} selected={value === p}>
           {PERIOD_LABELS[p]}
+          {withHours && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{formatPeriodRange(p)}</span>}
         </Pill>
       ))}
     </div>
