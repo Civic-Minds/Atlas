@@ -1,0 +1,121 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+// CIV-3950 (CIV-3948 d): the manager's one merge command. Each test builds a throwaway repo.
+const SCRIPT = resolve('scripts/ops/merge-ready.sh');
+const ENV = {
+  ...process.env,
+  GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com',
+  GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
+};
+
+let dir: string;
+let repo: string;
+let tools: string;
+const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, env: ENV, encoding: 'utf8' }).trim();
+const write = (file: string, text: string) => {
+  mkdirSync(join(repo, file, '..'), { recursive: true });
+  writeFileSync(join(repo, file), text);
+};
+const commit = (msg: string) => { git('add', '-A'); git('commit', '-q', '-m', msg); };
+const merge = (...args: string[]) => spawnSync('bash', [SCRIPT, ...args], {
+  cwd: repo, env: { ...ENV, ATLAS_TOOLS_DIR: tools }, encoding: 'utf8',
+});
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'merge-ready-'));
+  repo = join(dir, 'repo');
+  tools = join(dir, 'tools');
+  mkdirSync(repo);
+  mkdirSync(tools);
+  // Stand-in check runners: log what they were asked to run, pass unless the command names "fail-me".
+  for (const name of ['run-checks.sh', 'run-heavy.sh']) {
+    const p = join(tools, name);
+    writeFileSync(p, `#!/bin/bash\necho "$*" >> "${join(dir, 'ran.log')}"\ncase "$*" in *fail-me*) exit 1;; esac\nexit 0\n`);
+    chmodSync(p, 0o755);
+  }
+  git('init', '-q', '-b', 'main');
+  write('docs/a.md', 'v1\n');
+  write('src/x.ts', 'export const x = 1;\n');
+  commit('one');
+  write('docs/a.md', 'v2\n');
+  commit('two');
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('merge-ready.sh (CIV-3950)', () => {
+  it('merges a clean branch, runs the checks, deletes the branch and prints the Linear line', () => {
+    git('switch', '-q', '-c', 'admin/clean');
+    write('src/x.ts', 'export const x = 2;\n');
+    commit('change x');
+    git('switch', '-q', 'main');
+    const r = merge('admin/clean', 'CIV-1', '--summary', 'x is 2');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(git('log', '-1', '--format=%s')).toBe('Merge admin/clean (CIV-1: x is 2)');
+    expect(git('branch', '--list', 'admin/clean')).toBe('');
+    expect(r.stdout).toMatch(/Linear \(CIV-1\): Ready to Ship, merged [0-9a-f]{7}\./);
+    const ran = execFileSync('cat', [join(dir, 'ran.log')], { encoding: 'utf8' });
+    for (const c of ['npm run -s typecheck', 'npm run typecheck:workers', 'npm run check:unused', 'npm run check:agency-index', 'check-duplicates.mjs', 'src/components/ui/__tests__', 'vitest related src/x.ts --run']) {
+      expect(ran).toContain(c);
+    }
+  });
+
+  it('stops before merging when the branch deletes a file, and goes ahead with --yes', () => {
+    git('switch', '-q', '-c', 'admin/deletes');
+    git('rm', '-q', 'docs/a.md');
+    commit('drop a');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/deletes', 'CIV-2');
+    expect(r.status).toBe(3);
+    expect(r.stdout).toContain('deleted: docs/a.md');
+    expect(git('rev-parse', 'HEAD')).toBe(head);
+    expect(merge('admin/deletes', 'CIV-2', '--yes').status).toBe(0);
+  });
+
+  it('flags a stale-file revert: a file put back to an older version from main (CIV-3783)', () => {
+    git('switch', '-q', '-c', 'admin/stale', 'HEAD');
+    write('docs/a.md', 'v1\n');
+    commit('stale copy');
+    git('switch', '-q', 'main');
+    const r = merge('admin/stale', 'CIV-3', '--check-only');
+    expect(r.status).toBe(3);
+    expect(r.stdout).toMatch(/restored an older version: docs\/a\.md/);
+  });
+
+  it('flags files outside --area', () => {
+    git('switch', '-q', '-c', 'admin/area');
+    write('src/x.ts', 'export const x = 3;\n');
+    write('docs/b.md', 'new\n');
+    commit('two places');
+    git('switch', '-q', 'main');
+    const r = merge('admin/area', 'CIV-4', '--area', 'src/', '--check-only');
+    expect(r.status).toBe(3);
+    expect(r.stdout).toContain('outside --area: docs/b.md');
+    expect(r.stdout).not.toContain('outside --area: src/x.ts');
+  });
+
+  it('undoes the merge when a check fails', () => {
+    git('switch', '-q', '-c', 'admin/fails');
+    write('src/fail-me.ts', 'export const y = 1;\n');
+    commit('add a file the stand-in tests fail on');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/fails', 'CIV-5');
+    expect(r.status).toBe(5);
+    expect(git('rev-parse', 'HEAD')).toBe(head);
+    expect(git('branch', '--list', 'admin/fails')).not.toBe('');
+  });
+
+  it('carries a Validated line when the branch commits have one', () => {
+    git('switch', '-q', '-c', 'admin/validated');
+    write('src/x.ts', 'export const x = 4;\n');
+    commit('change x\n\nValidated: TTC, Rennes');
+    git('switch', '-q', 'main');
+    expect(merge('admin/validated', 'CIV-6').status).toBe(0);
+    expect(git('log', '-1', '--format=%B')).toContain('Validated: n/a - merge of admin/validated; its commits carry the validation');
+  });
+});
