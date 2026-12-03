@@ -1,9 +1,7 @@
 {
   "about": "CIV-3616: lines outside shared/combinedService.ts that add up departures, trips or hourly counts by hand (a summing reduce or +=), per file. Moving a site onto a named combinedService function lowers its count; a new site fails.",
   "counts": {
-    "pipeline/process-core.ts": 3,
-    "scripts/live/live-segment-delay.ts": 1,
-    "scripts/live/rt-direction-check.ts": 1
+    "pipeline/process-core.ts": 3
   },
   "notes": {
     "pipeline/process-core.ts": "CIV-3864: three sites (windows sum, counts[index] += departuresByTrip, counts[index] += departures) are held until Phase 4: processGtfsBuffer is on the refactor plan's \"Do not touch\" list."
