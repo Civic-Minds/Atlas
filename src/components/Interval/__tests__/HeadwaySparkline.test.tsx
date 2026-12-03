@@ -587,4 +587,12 @@ describe('route card chart: times under the bars, branch names below (CIV-3803)'
     expect(times.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(legend).getByText('Union')).toBeTruthy();
   });
+
+  it('keeps the same order in the full-day view, where one row of times sits under both charts', () => {
+    const stacked = { 8: [{ label: 'Union', headway: 20, color: '#00f' }, { label: 'Queens Quay', headway: 20, color: '#f0f' }] };
+    render(<HeadwaySparkline byHour={{ 8: 10 }} stackedByHour={stacked} expanded tripTime={{ byHour: { 8: 38 } }} />);
+    const legend = screen.getByTestId('sparkline-branch-legend');
+    const times = screen.getAllByText('6 AM').at(-1)!;
+    expect(times.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
