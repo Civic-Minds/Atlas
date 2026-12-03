@@ -1,4 +1,12 @@
-import type { PeriodKey } from './rules/periods';
+import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from './rules/periods';
+
+/**
+ * A time of day's bare name inside a sentence ("Saturday midday", "Weekday AM peak"): its label with every word but AM/PM
+ * lower-cased, built from PERIOD_LABELS so it can't drift (CIV-3947).
+ */
+export const PERIOD_WORD: Record<PeriodKey, string> = Object.fromEntries(PERIOD_KEYS.map(k => [k,
+  PERIOD_LABELS[k].split(' ').map(word => (/^[AP]M$/.test(word) ? word : word.toLowerCase())).join(' '),
+])) as Record<PeriodKey, string>;
 
 /**
  * A time of day inside a sentence ("1,790 buses at midday", "too few trips in the AM peak"): the one list, so a count can
