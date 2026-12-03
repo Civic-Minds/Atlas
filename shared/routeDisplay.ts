@@ -186,6 +186,18 @@ const GENERIC_NAME = /^(?:route|routes|line|bus|shuttle|service|local)$/i;
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
+ * A short name that is the long name cut off mid-word, not a code of its own: "Route22: E. Harr" for "Route22: E. Harry", "12:
+ * New Ma" for "Route 12: New Market" (Wichita, #2148), "Hearne / East K" (SporTran). Only a short name of two or more words
+ * counts, so a code that starts the name ("ST" for Stouffville, "28" for 28th Street) stays.
+ */
+export function isCutOffLongName(shortName: string | null | undefined, longName: string | null | undefined): boolean {
+  const short = shortName?.trim(), long = longName?.trim();
+  if (!short || !long || !/\s/.test(short) || !/[\p{L}\p{N}]$/u.test(short)) return false;
+  return [long, long.replace(new RegExp(`^${DESIGNATOR_WORD}`, 'i'), '')].some(name =>
+    name.length > short.length && name.toLowerCase().startsWith(short.toLowerCase()) && /[\p{L}\p{N}]/u.test(name[short.length]));
+}
+
+/**
  * Never show the short name twice. A long name that starts with it as a designator ("1-North Lamar", "Rt 1 Blue - Walton Way",
  * "Line 5 Eglinton" on route 5) keeps only what follows; one that ends with it ("Green Line E" on route E) already is the name and
  * stands alone; and a remainder that says nothing ("Route", "Shuttle") is dropped, leaving the short name alone.
@@ -274,7 +286,8 @@ export function routeDisplay(input: {
   const agencyName = input.agencyName ?? input.agencySlug ?? null;
   const mode = input.mode ?? (input.routeType == null || input.routeType === '' ? undefined
     : effectiveMode({ routeType: input.routeType, routeShortName: shortName, routeLongName: longName, agencySlug: input.agencySlug }));
-  const blankShort = !shortName || !shortName.trim();
+  // A short name that is only the long name cut off (#2148) reads as no short name: the long name alone, not both.
+  const blankShort = !shortName || !shortName.trim() || isCutOffLongName(shortName, longName);
   // "1" with "Line 1 (Yonge-University)": the long name already names the line, so the number is not shown twice (any mode).
   const lineNamedByLongName = !!longName && !!shortName && /^\d+$/.test(shortName.trim()) && (() => {
     const d = splitDesignator(longName);
