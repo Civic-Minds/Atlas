@@ -20,7 +20,7 @@
 import { TRUNK_FILTER_ENABLED, type PeriodKey } from './config.js';
 import { flattenPeriodHeadwayProps, NO_PERIOD_SERVICE_TILE_VALUE } from './pmtilesProps.js';
 import { buildTileHeadwayFilterClause, tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr } from './tileFilterExprs.js';
-import { stampWorstDirectionHeadways } from './worstDirection.js';
+import { clearTooFewNoStretchPeriods, stampWorstDirectionHeadways } from './worstDirection.js';
 import { edgeWaitBit, PUBLIC_TIER_MAXES } from './rules/frequency.js';
 
 export type HeadwayFilterPeriod = PeriodKey | 'all';
@@ -40,6 +40,7 @@ export function normalizeRouteFilterFeatures(features: Array<{ properties?: Prop
     }
   }
   stampWorstDirectionHeadways(features as Parameters<typeof stampWorstDirectionHeadways>[0]);
+  clearTooFewNoStretchPeriods(features as Parameters<typeof clearTooFewNoStretchPeriods>[0]);
 }
 
 const tileViewCache = new WeakMap<object, Props>();

@@ -1,6 +1,8 @@
 import { PERIOD_KEYS, type HeadwayByPeriod, type HeadwayByPeriodSustained, type PeriodKey } from './config.js';
 import { DAYTIME_PERIOD_KEYS } from './rules/periods.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from './pmtilesProps.js';
+import { MIN_SCHEDULE_DEPARTURES } from './rules/frequency.js';
+import { ownDeparturesInPeriod } from './ownDepartures.js';
 
 /** #899: the longest midday wait at which a direction still runs at midday (the longest all-day threshold). */
 export const ALL_DAY_MIDDAY_MAX_WAIT = 120;
@@ -357,5 +359,46 @@ export function stampWorstDirectionHeadways(features: WorstDirectionFeature[]): 
     const worstByPeriod = routeWorstHwByPeriod.get(key);
     if (worstByPeriod) f.properties.worstDirectionHeadwayByPeriod = worstByPeriod;
     else delete f.properties.worstDirectionHeadwayByPeriod;
+  }
+}
+
+/**
+ * CIV-3892: on a route with no stretch values (no routeFilterHeadwayByPeriod, so the map's filter reads the worst-direction
+ * stamps), a direction whose rows that run in a period all have fewer of their own trips there than a schedule needs (#720:
+ * MIN_SCHEDULE_DEPARTURES) has no regular cadence in it, as the route card reads it ("Irregular", rowTooFewInPeriod). The
+ * route then has no worst-direction value and no coverage there, so the map keeps it at no tier (Wichita 13 Saturday AM
+ * peak: two trips an hour apart, kept at 60 beside the card's "Irregular"). Runs after stampWorstDirectionHeadways where the
+ * stretch values are already on the features (normalizeRouteFilterFeatures: the tile build and the app), never in
+ * process-core before the stretches are stamped, where every route would look stretch-less.
+ */
+export function clearTooFewNoStretchPeriods(features: WorstDirectionFeature[]): void {
+  const groups = new Map<string, WorstDirectionFeature[]>();
+  for (const f of features) {
+    const name = f.properties ? routeGroupName(f.properties) : undefined;
+    if (!name || f.properties.directionId == null) continue;
+    const key = routeDayKey(name, f.properties.routeBranch, f.properties.day);
+    const group = groups.get(key) ?? [];
+    group.push(f);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    if (group.some(f => f.properties.routeFilterHeadwayByPeriod != null)) continue;
+    const directions = new Set(group.map(f => f.properties.directionId as number));
+    const cleared = PERIOD_KEYS.filter(period => [...directions].some(direction => {
+      const counts = group
+        .filter(f => f.properties.directionId === direction && f.properties.departuresByHour != null)
+        .map(f => ownDeparturesInPeriod(f.properties.departuresByHour as Record<string, number>, period))
+        .filter(n => n > 0);
+      return counts.length > 0 && counts.every(n => n < MIN_SCHEDULE_DEPARTURES);
+    }));
+    if (cleared.length === 0) continue;
+    // The stamps are shared objects across the group; give the group fresh copies before clearing.
+    const worst: HeadwayByPeriod = { ...(group[0].properties.worstDirectionHeadwayByPeriod ?? {}) };
+    const coverage: HeadwayByPeriod = { ...(group[0].properties.worstDirectionPeriodCoverageHeadway ?? {}) };
+    for (const period of cleared) { worst[period] = null; coverage[period] = null; }
+    for (const f of group) {
+      f.properties.worstDirectionHeadwayByPeriod = worst;
+      f.properties.worstDirectionPeriodCoverageHeadway = coverage;
+    }
   }
 }
