@@ -3,7 +3,7 @@
  * and the instructions every assistant gets. Both servers list these; the handlers are in tools.ts, tripTools.ts and liveTools.ts.
  */
 import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
-import { ALL_DAY_LABEL } from '../live/allDayLabel';
+import { ALL_DAY_LABEL } from './allDayLabel';
 import { DAY_TYPES } from '../../shared/rules/days';
 import { RELIABILITY_BANDS } from '../../shared/liveReliability';
 import { CUTOFF_LIMITS, DEFAULT_CUTOFFS } from '../../shared/liveCutoffs';

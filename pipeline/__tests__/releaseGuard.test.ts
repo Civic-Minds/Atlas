@@ -153,10 +153,13 @@ describe('tile rules fingerprint', () => {
   // CIV-3685 adds routeFilterColourHeadway (the colour reading for the app's lines and dots) and teaches the in-memory
   // evaluator > and >=; build-pmtiles calls neither, so no tile value changes: hash only. The filter's monotonic edge-wait
   // check lives in tileFilterExprs.ts, read by the app at load, and reads the same baked ewf_ values.
+  // CIV-3892 adds clearTooFewNoStretchPeriods to normalizeRouteFilterFeatures (run by build-pmtiles): a no-stretch route
+  // direction with under 3 own trips in a period gets a null worst-direction value and coverage, a tile property: version 6,
+  // with 5 still accepted until the first version-6 release is published (the CIV-3213 rebuild batch).
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
-      version: 5,
-      fingerprint: 'b8cdd05a44e76c4a5e17a386f62e77b6c9df898710eb855ffc5661321d784fd7',
+      version: 6,
+      fingerprint: '563b1d83a2fc37e1973a883144215e70f3cc348c13c78191b2e43a24366c4832',
     });
   });
 });

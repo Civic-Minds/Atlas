@@ -17,16 +17,17 @@ describe('accepted tile-rules versions', () => {
   };
 
   const accepted: Array<[string, unknown]> = [
-    ['version 4', 4],
     ['version 5', 5],
+    ['version 6', 6],
   ];
   const rejected: Array<[string, unknown]> = [
     ['version 0', 0],
     ['version 1', 1],
     ['version 2', 2],
     ['version 3', 3],
+    ['version 4', 4],
     ['no stamp (counts as 1)', undefined],
-    ['version 6', 6],
+    ['version 7', 7],
     ['a string', '2'],
     ['garbage text', 'garbage'],
     ['null', null],
@@ -39,8 +40,8 @@ describe('accepted tile-rules versions', () => {
     expect(ACCEPTED_TILE_RULES_VERSIONS).toContain(TILE_RULES_VERSION);
   });
 
-  it('accepts exactly versions 4 and 5 during the frequency focus rollout (CIV-252)', () => {
-    expect([...ACCEPTED_TILE_RULES_VERSIONS].sort()).toEqual([4, 5]);
+  it('accepts exactly versions 5 and 6 during the CIV-3892 rollout', () => {
+    expect([...ACCEPTED_TILE_RULES_VERSIONS].sort()).toEqual([5, 6]);
   });
 
   it.each(accepted)('accepts %s', (_label, tileRulesVersion) => {
