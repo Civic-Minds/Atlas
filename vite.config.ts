@@ -9,6 +9,7 @@ import { STUDIO_COVERAGE_DEV_URL, STUDIO_MANIFEST_DEV_URL, studioAgenciesFromFil
 import { studioFiles } from './local-api/studioFiles.ts';
 import { featuresForEnv, pickSwitches, type FlagsFile } from './scripts/featureFlags.ts';
 import { writeAgencyIndexAndCatalogs } from './scripts/agencyIndexGeneration.ts';
+import { reviewIndexAction } from './scripts/reviewIndexPath.ts';
 
 /**
  * CIV-2975: public/data/index.json and the catalogs aren't committed. The dev server (every `dev:*` script) writes them
@@ -182,6 +183,24 @@ export default defineConfig(({ mode, command, isPreview }) => {
     },
   };
 
+  // Dev-only (configureServer never runs in a build): a review folder's link without /index.html opens its page,
+  // not Atlas's 404 page (CIV-3882).
+  const REVIEW_DIR = resolve('public/_review');
+  const reviewIndex: Plugin = {
+    name: 'review-index',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const action = reviewIndexAction(req.url ?? '', name => existsSync(resolve(REVIEW_DIR, name, 'index.html')));
+        if (!action) return next();
+        if ('rewrite' in action) { req.url = action.rewrite; return next(); }
+        res.statusCode = 301;
+        res.setHeader('Location', action.redirect);
+        res.end();
+      });
+    },
+  };
+
   // Dev-only (configureServer never runs in a build): serve tmp/dev-history-v2 at /dev-history-v2 for the
   // History v2 fixtures (`npm run history-v2:fixtures`). The UI reads it only when VITE_HISTORY_V2_BASE is set.
   const HISTORY_V2_FIXTURES = resolve('tmp/dev-history-v2');
@@ -329,6 +348,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
       earlyDataUrl,
       flagsJson,
       agencyData,
+      reviewIndex,
       historyV2Fixtures,
       studioFixtures,
       contextLayerFixture,
