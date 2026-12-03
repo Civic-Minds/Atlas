@@ -35,6 +35,11 @@ describe('stop card Overnight reads the night verdict, as the route card does (C
     const rows = stopCard([feature('Long Branch', { nightService: false, nightService30: false, nightService60: false })]);
     for (const row of rows) expect(stopRowHeadway(row, 'overnight')).toBeNull();
   });
+  it('CIV-3910 (#2138): two patterns to the direction\'s only destination keep the Night Service number (SFMTA 38 to Transit Center)', () => {
+    const rows = stopCard([feature('Transit Center'), feature('Transit Center', { stretchRole: 'branch', stretchIndex: 1 })]);
+    expect(rows).toHaveLength(1);
+    expect(stopRowHeadway(rows[0], 'overnight')).toBe(30);
+  });
   it('other periods are unchanged', () => {
     const [row] = stopCard([feature('Long Branch', { headwayByPeriod: { midday: 10 }, stopPeriodHeadways: { s1: { midday: 10 } }, routeRunsByPeriod: { midday: true } })], 'midday');
     expect(row?.overnightCard).toBeUndefined();
