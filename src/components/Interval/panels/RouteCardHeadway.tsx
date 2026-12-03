@@ -395,10 +395,17 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
         const runningTimes = FEATURES.runningTimes && routeSlug
           ? (getCachedAgencyGeo(routeSlug) as { runningTimes?: PublishedRunningTimes } | undefined)?.runningTimes
           : undefined;
+        // A direction with no rows in the period (GO Kitchener eastbound at PM peak) still has its full day: read its route,
+        // direction and day from its own features (CIV-3754).
+        const featuresOf = (group: DirectionGroup) => {
+          const rows = [...group.realTier, ...group.span];
+          return rows.length ? rows : currentRoute.directions.filter(d => (d.directionId ?? 0) === group.dirId);
+        };
         const tripTimeFor = (group: DirectionGroup) => {
-          const dir = group.realTier[0] ?? group.span[0];
+          const features = featuresOf(group);
+          const dir = features[0];
           if (!runningTimes || !dir) return null;
-          const routeIds = [...new Set([...group.realTier, ...group.span].map(d => d.routeId))];
+          const routeIds = [...new Set(features.map(d => d.routeId))];
           return tripTimeSeriesFor(runningTimes, routeIds, dir.directionId, dir.day as string);
         };
         // CIV-3754 (Ryan, 2026-12-02, Option 1): a direction with several service patterns splits its full-day charts by pattern.
@@ -406,8 +413,9 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           ? (getCachedAgencyGeo(routeSlug) as { runningTimePatterns?: PublishedRunningTimePatterns } | undefined)?.runningTimePatterns
           : undefined;
         const directionOptions = perDirection.map(({ group, byHour }, index) => {
-          const dir = group.realTier[0] ?? group.span[0];
-          const routeIds = [...new Set([...group.realTier, ...group.span].map(d => d.routeId))];
+          const features = featuresOf(group);
+          const dir = features[0];
+          const routeIds = [...new Set(features.map(d => d.routeId))];
           const patterns = dir ? patternChartsFor(runningTimePatterns, routeIds, dir.directionId, dir.day as string) : null;
           return {
             key: `direction-${group.dirId}-${index}`,
