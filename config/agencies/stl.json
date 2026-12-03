@@ -21,15 +21,21 @@
   ],
   "feedUrl": "https://www.stlaval.ca/datas/opendata/GTF_STL.zip",
   "lastFeedExpiry": "20270108",
-  "lastFeedVersion": "20261019044646",
+  "lastFeedVersion": "20261203044710",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3190/latest.zip",
   "directionRoutePairs": {
     "suffixes": [
-      ["E", "O"],
-      ["N", "S"]
+      [
+        "E",
+        "O"
+      ],
+      [
+        "N",
+        "S"
+      ]
     ]
   },
-  "lastRefreshedAt": "2026-10-19",
+  "lastRefreshedAt": "2026-12-03",
   "cities": [
     "Laval, Quebec",
     "Chomedey, Quebec",
@@ -42,30 +48,31 @@
     "Saint-Léonard, Quebec",
     "Saint-Laurent, Quebec"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261203",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270108",
   "feedQuality": {
     "status": "review",
-    "score": 90,
+    "score": 86,
     "reasons": [
-      "1 minor schedule issue found while reading the feed."
+      "1 minor schedule issue found while reading the feed.",
+      "2 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
       "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
-      "featureCount": 252,
+      "featureCount": 260,
       "feedExpiry": "20270108",
-      "routeCount": 102,
+      "routeCount": 52,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
-      "mismatchRoutes": 0,
+      "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-02"
+    "checkedAt": "2026-12-03"
   },
   "timezone": "America/Montreal",
   "feedRefreshStatus": "current",
@@ -75,8 +82,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.stlaval.ca/datas/opendata/GTF_STL.zip",
   "lastPeekedExpiry": "20270108",
-  "refusedFeedSha256": "ada3f0b40fd125dc38116b020aeabb626a769158838ce102c8e9ed67ba0847e1",
-  "lastFeedStart": "20260822",
-  "lastTimetableKey": "ae0e877bf0b42522",
-  "timetableChangedAt": "20261128"
+  "lastFeedStart": "20261031",
+  "lastTimetableKey": "3fe1d6b3307b9c59",
+  "timetableChangedAt": "20261203",
+  "lastRawArchiveKey": "20270108-d8f31717c1c3a7ac",
+  "lastFeedContentKey": "25b0b4f80366c7e1",
+  "lastServiceWeek": "5a1ef89eb16b6f9d",
+  "feedObtainedAt": "20261203"
 }
