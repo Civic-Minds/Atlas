@@ -54,7 +54,7 @@ import { configNames } from './agencyIdentity.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import { readFeedReviewHistory, reviewStatusForNewFeed } from './feedReview.js';
 import { compareStopSnapshots, formatStopAuditLog, type AuditedStop } from './stopAudit.js';
-import { feedContentsChanged, feedFileDate, feedPeriodStart, isNewFeedFile, lowerStoredFeedExpiry, candidateIsOlderThanActive, shouldClearStaged, decideRefreshSkipUnchanged, rawArchiveKeyDigest, isFeedExpired, markFeedStale, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, refreshedFeedExpiry, routeLineCount, stampSupplementalFeedMeta, isPlaceholderFeedEnd, stampNoFeedEnd, stampTimetableChange } from './refreshMeta.js';
+import { feedContentsChanged, feedFileDate, feedPeriodStart, isNewFeedFile, lowerStoredFeedExpiry, candidateIsOlderThanActive, shouldClearStaged, decideRefreshSkipUnchanged, rawArchiveKeyDigest, isFeedExpired, markFeedStale, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, refreshedFeedExpiry, routeLineCount, stampSupplementalFeedMeta, isPlaceholderFeedEnd, stampNoFeedEnd, stampTimetableChange, stampReplacedTimetable } from './refreshMeta.js';
 import {
   COUNTRY_LAUNCH_FLAG,
   isCountryLaunchBlocked,
@@ -497,6 +497,10 @@ async function refreshAgency(
   )) {
     const reason = `all available feeds expired (latest ${peekedExpiry ?? 'unknown'})`;
     markFeedStale(agency, { reason, todayYmd: today });
+    // CIV-3926: an ended feed newer than the timetable on show ends that timetable too.
+    if (!hasSupplementals && stampReplacedTimetable(agency, { candidateExpiry: peekedExpiry, candidateStart: peekedPeriodStart })) {
+      writeLog(`\n  [warn] the timetable on show was replaced by one that ended ${peekedExpiry}; recorded as ended\n`);
+    }
     writeLog(`\n  [warn] ${reason} — retaining the last good artifact\n`);
     return { summary: `stale (${reason})`, stale: true };
   }

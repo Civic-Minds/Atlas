@@ -37,6 +37,9 @@ export interface FeedMetaFields {
   lastTimetableKey?: string | null;
   /** CIV-3115: when the agency's timetable last changed (YYYYMMDD, timetableChangedDate). */
   timetableChangedAt?: string | null;
+  /** CIV-3926: a newer timetable replaced the one on show and has itself ended; its end (YYYYMMDD) caps lastFeedExpiry until
+   *  a feed is processed again (stampReplacedTimetable). Absent otherwise. */
+  replacedTimetableEnd?: string | null;
 }
 
 /**
@@ -252,6 +255,8 @@ export function stampFeedMeta(
   },
 ): void {
   stampNoFeedEnd(agency, isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry !== undefined ? opts.calendarExpiry : opts.peekedExpiry, opts.todayYmd, opts.calendarOnlyEnd));
+  // CIV-3926: a processed feed is the timetable on show now.
+  delete agency.replacedTimetableEnd;
   if (opts.rawArchiveKey !== undefined) agency.lastRawArchiveKey = opts.rawArchiveKey;
   if (opts.contentKey) agency.lastFeedContentKey = opts.contentKey;
   else if (opts.contentKey === null) delete agency.lastFeedContentKey;
@@ -291,18 +296,21 @@ export function stampListingEnd(agency: Pick<FeedMetaFields, 'listingEndedOn'>, 
  * changed, so unchanged agencies leave their files alone.
  */
 export function stampReprocessedFeedExpiry(
-  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastPeekedExpiry' | 'lastFeedStart' | 'listingEndedOn' | 'noFeedEnd' | 'lastTimetableKey' | 'timetableChangedAt' | 'feedObtainedAt'>,
+  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastPeekedExpiry' | 'lastFeedStart' | 'listingEndedOn' | 'noFeedEnd' | 'lastTimetableKey' | 'timetableChangedAt' | 'feedObtainedAt' | 'replacedTimetableEnd'>,
   opts: {
     feedExpiry: string | null; calendarExpiry: string | null; todayYmd: string; calendarOnlyEnd?: string | null; listingEnd?: string | null; feedStart?: string | null;
     /** CIV-3115: the processed zip's timetableContentKey and the run date, for timetableChangedAt. */
     timetableKey?: string | null; runDate?: string;
   },
 ): boolean {
-  const lastFeedExpiry = recordedFeedExpiry(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd);
-  if (lastFeedExpiry == null) return false;
+  const ownExpiry = recordedFeedExpiry(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd);
+  if (ownExpiry == null) return false;
+  // CIV-3926: a timetable a newer, ended one replaced keeps that one's end.
+  const replacedEnd = isYmd(agency.replacedTimetableEnd) && isYmd(ownExpiry) && agency.replacedTimetableEnd < ownExpiry ? agency.replacedTimetableEnd : null;
+  const lastFeedExpiry = replacedEnd ?? ownExpiry;
   let listingChanged = opts.listingEnd !== undefined && stampListingEnd(agency, opts.listingEnd);
   // CIV-3115: the no-end-date flag and the timetable's last change travel with the expiry.
-  if (stampNoFeedEnd(agency, isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd))) listingChanged = true;
+  if (stampNoFeedEnd(agency, !replacedEnd && isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd))) listingChanged = true;
   if (opts.timetableKey !== undefined && opts.runDate) {
     const before = `${agency.lastTimetableKey ?? ''}|${agency.timetableChangedAt ?? ''}`;
     stampTimetableChange(agency, opts.timetableKey, opts.runDate);
@@ -377,21 +385,46 @@ export function candidateIsOlderThanActive(opts: {
     if (isYmd(ownEnd) && ownEnd > addYearsYmd(recordedAt, PLACEHOLDER_EXPIRY_YEARS)) return false;
   }
   if (!opts.candidateExpiry) return true;
-  // #1359: a new timetable period usually ends sooner than the long calendar it replaces (tulsa's
-  // September feed to 20261205 against the April feed to 20261231), so a later period start is a newer
-  // feed whatever its end. Without a stored start, a period that began after Atlas obtained the live
-  // feed is newer too. A candidate starting the same day or earlier (qline's earlier edition, a transient
-  // older download) is judged by its end date as before.
-  if (isYmd(opts.candidateStart)) {
-    const liveStart = opts.existingStart ?? null;
-    if (isYmd(liveStart)) {
-      if (opts.candidateStart > liveStart) return false;
-    } else {
-      const obtained = (opts.existingObtainedAt ?? recordedAt ?? '').replace(/-/g, '');
-      if (isYmd(obtained) && opts.candidateStart > obtained) return false;
-    }
-  }
+  if (candidateStartsLater({ ...opts, recordedAt })) return false;
   return opts.candidateExpiry < opts.existingExpiry;
+}
+
+/**
+ * #1359: a new timetable period usually ends sooner than the long calendar it replaces (tulsa's
+ * September feed to 20261205 against the April feed to 20261231), so a later period start is a newer
+ * feed whatever its end. Without a stored start, a period that began after Atlas obtained the live
+ * feed is newer too. A candidate starting the same day or earlier (qline's earlier edition, a transient
+ * older download) is not.
+ */
+export function candidateStartsLater(opts: {
+  candidateStart?: string | null; existingStart?: string | null; existingObtainedAt?: string | null; recordedAt?: string | null;
+}): boolean {
+  if (!isYmd(opts.candidateStart)) return false;
+  const liveStart = opts.existingStart ?? null;
+  if (isYmd(liveStart)) return opts.candidateStart > liveStart;
+  const obtained = (opts.existingObtainedAt ?? opts.recordedAt ?? '').replace(/-/g, '');
+  return isYmd(obtained) && opts.candidateStart > obtained;
+}
+
+/**
+ * CIV-3926 (#2143): every feed the refresh found has ended, and the newest of them started after the timetable on show, so it
+ * replaced that timetable. The timetable on show is then over too, whatever end it claims: its expiry becomes the newer feed's
+ * end, so it reads as ended (Sonoma County Transit showed its May timetable "valid through 2031-06-08", though the July
+ * timetable that replaced it ended 2026-10-31). Only ever lowers the expiry. Returns whether anything changed.
+ */
+export function stampReplacedTimetable(
+  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastFeedStart' | 'feedObtainedAt' | 'lastRefreshedAt' | 'noFeedEnd' | 'replacedTimetableEnd'>,
+  opts: { candidateExpiry: string | null; candidateStart: string | null },
+): boolean {
+  const end = opts.candidateExpiry;
+  if (!isYmd(end) || !isYmd(agency.lastFeedExpiry) || end >= agency.lastFeedExpiry) return false;
+  if (!candidateStartsLater({
+    candidateStart: opts.candidateStart, existingStart: agency.lastFeedStart, existingObtainedAt: agency.feedObtainedAt, recordedAt: agency.lastRefreshedAt,
+  })) return false;
+  agency.replacedTimetableEnd = end;
+  agency.lastFeedExpiry = end;
+  stampNoFeedEnd(agency, false);
+  return true;
 }
 
 /** A feed's period start: feed_info's start date, else the earliest calendar start (#1359). */
