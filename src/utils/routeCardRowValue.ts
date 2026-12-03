@@ -43,6 +43,8 @@ export interface RouteCardRowContext {
   branchReadings?: boolean;
   /** #1823: rows whose stretch another destination's row runs too (rowStretchRunByOthers): they read their own trips. */
   stretchRunByOthers?: ReadonlySet<ShapeProperties>;
+  /** CIV-3911: rows whose Shared stretch line already shows their stretch's words: they read their own buses (rowTrips ownWordsUnderShared). */
+  ownWordsUnderShared?: ReadonlySet<ShapeProperties>;
 }
 
 /** What one route card row shows: its number, its words and its colour (CIV-992; moved out of RouteCardHeadway). */
@@ -148,7 +150,7 @@ function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowV
   // value. A tail never does: that value is the trunk's (#1115, Ryan 2026-10-26).
   // CIV-1069: the row's value, gap and part-period words come from the same trips.
   const runByOthers = ctx.stretchRunByOthers?.has(d) === true;
-  const trips = rowTrips(d, period, { stretch: ctx.stretchValues !== false, branchReadings: ctx.branchReadings, stretchRunByOthers: runByOthers });
+  const trips = rowTrips(d, period, { stretch: ctx.stretchValues !== false, branchReadings: ctx.branchReadings, stretchRunByOthers: runByOthers, ownWordsUnderShared: ctx.ownWordsUnderShared?.has(d) === true });
   // CIV-995 (b): the hovered hour reads the row's stretch where the row's value does, under the same checks.
   const stretchHour = hoveredHour != null && ctx.stretchValues !== false && !runByOthers ? rowStretchHourValue(d, hoveredHour) : undefined;
   const ownH = hoveredHour != null
