@@ -74,6 +74,13 @@ describe('combined service guard (CIV-1092)', () => {
   // CIV-3849: a for loop's step (`k += 3`) and a one-at-a-time counter (`+= 1`) add nothing up.
   const notASum = (line: string) => line.replace(/\bfor\s*\([^;]*;[^;]*;[^)]*\)/g, 'for ()').replace(/\+=\s*1\s*;/g, ';');
   const isDepartureSum = (line: string) => SUM.test(notASum(line)) && ABOUT_DEPARTURES.test(line);
+  // CIV-3864: tallies that add up counts but combine no branches into a service figure, so they are not departure sums.
+  // Each is named by file and the exact line, with the reason.
+  const TALLIES: Array<{ file: string; line: string; why: string }> = [
+    { file: 'pipeline/backfill-history-v2.ts', line: 'trips.total += st.total; trips.emptyShapeId += st.emptyShapeId; trips.unknownShapeId += st.unknownShapeId;', why: 'feed-quality counters (trips with no or unknown shape id) merged across a supplemental feed; no service is combined' },
+    { file: 'pipeline/shape-selection.ts', line: 'cluster.trips += e.trips;', why: 'trips per cluster of near-equal-length shapes, used only to decide which shapes are short turns; the clusters are one route direction, not branches sharing a stretch' },
+  ];
+  const isTally = (rel: string, line: string) => TALLIES.some(t => t.file === rel && line.trim() === t.line);
   it('catches a hand-written departure sum', () => {
     for (const line of ['const total = branches.reduce((s, q) => s + q.departures, 0);', 'trips += row.departuresInDay;', 'const n = Object.values(row.departuresByHour).reduce((a, b) => a + b, 0);']) {
       expect(isDepartureSum(line), line).toBe(true);
@@ -83,11 +90,15 @@ describe('combined service guard (CIV-1092)', () => {
     }
   });
 
+  it('every named tally still exists (a stale name would hide a new sum)', () => {
+    for (const t of TALLIES) expect(files.find(f => f.rel === t.file)!.text.split('\n').some(l => l.trim() === t.line), t.file).toBe(true);
+  });
+
   it(`hand-written departure sums outside ${MODULE} only shrink`, () => {
     const found: Record<string, number> = {};
     for (const f of files) {
       if (f.rel === MODULE) continue;
-      const n = f.text.split('\n').filter(line => !/^\s*(\/\/|\*|\/\*)/.test(line) && isDepartureSum(line)).length;
+      const n = f.text.split('\n').filter(line => !/^\s*(\/\/|\*|\/\*)/.test(line) && isDepartureSum(line) && !isTally(f.rel, line)).length;
       if (n) found[f.rel] = n;
     }
     expectOnlyShrinks('departureSums', found, { about: 'CIV-3616: lines outside shared/combinedService.ts that add up departures, trips or hourly counts by hand (a summing reduce or +=), per file. Moving a site onto a named combinedService function lowers its count; a new site fails.' });
