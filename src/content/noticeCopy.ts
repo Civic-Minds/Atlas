@@ -1103,6 +1103,15 @@ export const TOGGLE_DARK_MODE_LABEL = 'Toggle light/dark mode';
 export const TOGGLE_HIGH_CONTRAST_LABEL = 'Toggle high contrast mode';
 export const TOGGLE_LEGEND_LABEL = 'Toggle persistent legend';
 export const TOGGLE_DATA_SAVER_LABEL = 'Toggle data saver';
+/** The settings panel's section names, and each switch's title and line (CIV-3877: were typed in FilterPanel). */
+export const SETTINGS_SECTION_APPEARANCE = 'Appearance';
+export const SETTINGS_SECTION_MAP = 'Map';
+export const SETTINGS_SECTION_DATA = 'Data & performance';
+export const SETTINGS_SECTION_ROUTES_SHOWN = 'Routes shown';
+export const SETTINGS_DARK_MODE = { title: 'Dark mode', line: 'Uses a dark colour theme across Atlas.' } as const;
+export const SETTINGS_HIGH_CONTRAST = { title: 'High contrast mode', line: 'Uses stronger colours and thicker lines for easier route distinction.' } as const;
+export const SETTINGS_PERSISTENT_LEGEND = { title: 'Persistent legend', line: 'Keeps the map legend visible while you explore.' } as const;
+export const SETTINGS_DATA_SAVER = { title: 'Data saver', line: 'Loads fewer networks at once to reduce data use on slower connections.' } as const;
 /** The connections bar's controls (CIV-1353). */
 export const WAIT_LABEL = 'Wait';
 export const WALK_LABEL = 'Walk';
