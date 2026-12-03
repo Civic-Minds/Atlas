@@ -862,6 +862,22 @@ export function hasMiddayReading(times: readonly number[] | undefined): boolean 
   return midday.length >= MIN_ALL_DAY_TERMINAL_DEPARTURES && midday[midday.length - 1] - midday[0] > BURST_MAX_SPAN_MINUTES;
 }
 
+/**
+ * CIV-3920: a line whose stops' departures are all at night: none from 9 AM to 11 PM (the overnight floor's test), and at
+ * least one from the Late period's start or before the AM peak. A peak-only express (AC Transit NX3) also has none from
+ * 9 AM to 11 PM, but no night departure, so it isn't one.
+ */
+export function runsNightOnly(stopTimes: Iterable<readonly number[]>): boolean {
+  let night = false;
+  for (const times of stopTimes) {
+    for (const t of times) {
+      if (t >= PERIODS.midday.start && t < PERIODS.late.start) return false;
+      if (t >= PERIODS.late.start || t < PERIODS.amPeak.start) night = true;
+    }
+  }
+  return night;
+}
+
 export async function processGtfsBuffer(
   buf: Buffer,
   onStatus?: (msg: string) => void,
@@ -3451,12 +3467,19 @@ export async function processGtfsBuffer(
         tiers: TIER_MAXES,
       });
     };
+    // CIV-3920 (#2138): a night-only line (no departure 9 AM to 11 PM, the overnight floor's test) has no all-day stop value,
+    // so it published no stop list and no stop period values, and stop cards and the MCP left it out (TTC 305 at Broadview
+    // Ave at Langley Ave). Its stops are the ones with a period value; its route-level values are unchanged. It must run at
+    // night too (a departure from the Late period's start, or before the AM peak): a peak-only express also has none from
+    // 9 AM to 11 PM (AC Transit NX3), and its stop data stays as it was.
+    const nightOnlyLine = Object.keys(allStopHw).length === 0 && runsNightOnly(stopMap.values());
+    const stopListHw: Record<string, unknown> = nightOnlyLine ? allStopPeriodHw : allStopHw;
     const publishStopData = (): { onShape: typeof coverageStops; stopHeadways: Record<string, number> } | null => {
       // Step 2: project all stops onto this feature's specific shape, then filter to stops
       // within MAX_STOP_DEV_DEG of the shape (excludes stops from other headsign branches).
       const allProjected = isMapless
-        ? maplessStopProjection.filter(p => allStopHw[p.stopId] != null)
-        : projectStopsOntoShape(Object.keys(allStopHw), stopsById, shapePts);
+        ? maplessStopProjection.filter(p => stopListHw[p.stopId] != null)
+        : projectStopsOntoShape(Object.keys(stopListHw), stopsById, shapePts);
       const onShape = isMapless ? allProjected : allProjected.filter(p => p.dev2 <= MAX_STOP_DEV2);
 
       if (onShape.length > 1) {
@@ -3472,14 +3495,16 @@ export async function processGtfsBuffer(
       for (const { stopId } of onShape) {
         if (allStopHw[stopId] != null) stopHeadways[stopId] = allStopHw[stopId];
       }
-      if (Object.keys(stopHeadways).length === 0) return null;
+      // A night-only line with fewer than two stops on its shape has no stop list, so it publishes nothing more (Long Beach
+      // 174's two early trips got only drop-off marks).
+      if (Object.keys(stopHeadways).length === 0 && !(nightOnlyLine && onShape.length > 1)) return null;
       // CIV-1071: the published stop values read the departure twins; stopHeadways above (returned to
       // the route-level steps) reads the served lists.
       const publishedStopHeadways: Record<string, number> = {};
       for (const { stopId } of onShape) {
         if (departureValues.allStopHw[stopId] != null) publishedStopHeadways[stopId] = departureValues.allStopHw[stopId];
       }
-      feature.properties.stopHeadways = publishedStopHeadways;
+      if (!nightOnlyLine || Object.keys(publishedStopHeadways).length > 0) feature.properties.stopHeadways = publishedStopHeadways;
 
       // Per-stop period headways for on-shape stops — used by Corridors to show
       // frequency at the user's chosen TO stop, not just the route terminal.
@@ -3533,7 +3558,7 @@ export async function processGtfsBuffer(
         const dropOffOnlyDrawn = drawnPatternStops().map(p => p.stopId).filter(stopId => !readStop(stopId).boards);
         if (dropOffOnlyDrawn.length > 0) feature.properties.dropOffOnlyStops = dropOffOnlyDrawn;
       }
-      return { onShape, stopHeadways };
+      return Object.keys(stopHeadways).length > 0 ? { onShape, stopHeadways } : null;
     };
 
     if (Object.keys(ownStopHw).length === 0) {

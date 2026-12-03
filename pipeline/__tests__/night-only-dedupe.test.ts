@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { processGtfsBuffer } from '../process-core';
+import { processGtfsBuffer, runsNightOnly } from '../process-core';
 
 // YRT Viva Blue (real feed 2026.09.06, route 601, weekday service 155.0.1 only, shapes
 // thinned to every 25th point). Northbound "Newmarket Terminal - NB" runs on two shapes:
@@ -51,5 +51,40 @@ describe('feature dedupe between a daytime and a night-only pattern', () => {
       .map((feature: any) => feature.properties)
       .find((p: any) => p.routeId === '320' && p.day === 'Sunday' && p.directionId === 0 && p.stopId == null);
     expect([queensQuay.headway, queensQuay.tier]).toEqual([5, '5']);
+  });
+
+  it("publishes a night-only route's stop list and overnight stop values (TTC 320 night trips, CIV-3920)", async () => {
+    // A night-only line has no all-day stop value, so it published no stop list and no stop period values, and stop cards
+    // left it out (TTC 305 at Broadview Ave at Langley Ave, #2138). Its stops are the ones with a period value. Fixture: the
+    // 320 Sunday fixture above with only its trips that run between midnight and 6 AM (75 of 172).
+    const result = await processGtfsBuffer(await fixtureZip('ttc-320-night-only'), undefined, { slug: 'ttc' });
+    const queensQuay = JSON.parse(result.geojson).features
+      .map((feature: any) => feature.properties)
+      .find((p: any) => p.routeId === '320' && p.day === 'Sunday' && p.directionId === 0 && p.stopId == null);
+    expect(queensQuay.stopOrder?.length).toBeGreaterThan(1);
+    const overnight = queensQuay.stopOrder.filter((id: string) => queensQuay.stopPeriodHeadways?.[id]?.overnight != null);
+    expect(overnight.length).toBeGreaterThan(1);
+    expect(queensQuay.stopHeadways).toBeUndefined();
+  });
+
+  it('a daytime line keeps its all-day stop values (YRT Viva Blue)', async () => {
+    const result = await processGtfsBuffer(await fixtureZip(), undefined, { slug: 'yrt' });
+    const finch = JSON.parse(result.geojson).features
+      .map((feature: any) => feature.properties)
+      .find((p: any) => p.routeId === '601' && p.day === 'Weekday' && p.directionId === 1 && p.stopId == null);
+    expect(Object.keys(finch.stopHeadways ?? {}).length).toBeGreaterThan(1);
+  });
+});
+
+describe('runsNightOnly (CIV-3920)', () => {
+  it('is a night line only with night departures and none from 9 AM to 11 PM', () => {
+    // TTC 305-style night trips (1:30 AM to 5:30 AM, written as 25:30 to 29:30), and a 6:18 AM last trip (TTC 320).
+    expect(runsNightOnly([[1530, 1620, 1770], [378]])).toBe(true);
+    expect(runsNightOnly([[90, 200, 330]])).toBe(true);
+    // A peak-only express (AC Transit NX3): 6 to 8:30 AM only, no night departure.
+    expect(runsNightOnly([[370, 420, 500]])).toBe(false);
+    // A daytime line.
+    expect(runsNightOnly([[600, 1380]])).toBe(false);
+    expect(runsNightOnly([])).toBe(false);
   });
 });
