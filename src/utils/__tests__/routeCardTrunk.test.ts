@@ -7,6 +7,7 @@ import {
   headsignTrunkHeadway,
   sparklineSourceDirections,
   sharedStopIdsForBranches,
+  stretchSharedGap,
   stretchSharedHeadway,
   thinHourHeadway,
 } from '../routeCardTrunk';
@@ -321,5 +322,39 @@ describe('stretchSharedHeadway (CIV-937)', () => {
   it('shows nothing when the shared stretch has no regular cadence in the period', () => {
     const noReg = branches.map(b => ({ ...b, stretchMeta: { main: { ...meta.main, noRegular: ['midday' as const] }, tails: [] } }));
     expect(stretchSharedHeadway({ realTier: noReg, directionFeatures: noReg }, 'midday')).toBeNull();
+  });
+});
+
+// CIV-3865 (Ryan, 2026-12-02, "1": the card adds a Shared stretch line; "hwy does it not already"): two things kept the line
+// off where the hour chart already showed the branches together.
+describe('stretchSharedHeadway: the Shared stretch line where the chart shows it (CIV-3865)', () => {
+  const row = (headsign: string, stretchRole: 'main' | 'tail', pm: number | undefined, meta: object, extra: Partial<ShapeProperties> = {}): ShapeProperties => ({
+    routeId: '40', directionId: 1, tier: '60', headway: 30, routeShortName: '40', routeLongName: 'St-Laurent - Greenboro', headsign,
+    headwayByPeriod: { pmPeak: pm }, stretchRole, stretchIndex: 0, stretchMeta: meta, ...extra,
+  } as ShapeProperties);
+
+  it('reads an uneven stretch by its usual wait, not its one long gap (OC Transpo 40 weekday PM peak)', () => {
+    // Every 15 at St-Laurent/Belfast but for one 32 min gap; each branch about every 30.
+    const meta = { main: { stops: 7, refStop: '347', trips: 63, period: { pmPeak: 32 }, noRegular: [] }, tails: [{ refStop: '6932', period: { pmPeak: 30 }, noRegular: [] }] };
+    const gap = { pmPeak: { every: 15, gap: 32 } };
+    const rows = [row('Greenboro', 'tail', 30, meta), row('Elmvale', 'main', 31, meta, { stretchPeriodGap: gap })];
+    const group = { realTier: rows, directionFeatures: rows };
+    expect(stretchSharedHeadway(group, 'pmPeak')).toBe(15);
+    // The line keeps the gap in its words, so it never reads steadier than the stretch runs.
+    expect(stretchSharedGap(group, 'pmPeak', 15)).toEqual({ every: 15, gap: 32 });
+    expect(stretchSharedGap(group, 'pmPeak', 32)).toBeUndefined();
+  });
+
+  it('leaves a row with no number of its own out of the comparison (TTC 927 weekday AM peak)', () => {
+    // Two rows every 10 and a third pattern with too few trips for a number, on a stretch every 5.
+    const meta = { main: { stops: 20, refStop: 's', trips: 120, period: { pmPeak: 5 }, noRegular: [] }, tails: [] };
+    const rows = [row('Steeles', 'main', 10, meta), row('Humber College', 'tail', 10, meta), row('Steeles via Humber', 'tail', undefined, meta)];
+    expect(stretchSharedHeadway({ realTier: rows, directionFeatures: rows }, 'pmPeak')).toBe(5);
+  });
+
+  it('still shows nothing when the stretch is no better than the rows', () => {
+    const meta = { main: { stops: 20, refStop: 's', trips: 40, period: { pmPeak: 30 }, noRegular: [] }, tails: [] };
+    const rows = [row('A', 'main', 30, meta), row('B', 'tail', 30, meta, { stretchPeriodGap: { pmPeak: { every: 28, gap: 32 } } })];
+    expect(stretchSharedHeadway({ realTier: rows, directionFeatures: rows }, 'pmPeak')).toBeNull();
   });
 });

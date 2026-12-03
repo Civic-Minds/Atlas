@@ -118,11 +118,12 @@ describe('representative value', () => {
   };
   // #773 (gap words): the Warden branch now reads "every 15 min, with one 40 min gap" at midday and "every 8 min, with one
   // 20 min gap" in the evening, so the list's low end follows it.
-  it('TTC 102: the low end is the list\'s in every period (midday 15–30, not 11–30; AM 6, not 9)', () => {
+  // CIV-3865: northbound midday and evening now show their Shared stretch line (midday every 14 above rows of 20 and 30), the list's low end.
+  it('TTC 102: the low end is the list\'s in every period (midday 14–30, not 11–30; AM 6, not 9; evening 6 from its Shared stretch line)', () => {
     const features = fixture('ttc-102');
     const { rep } = representativeRep(features);
     expect(rep.h).toBe(30);
-    expect(rep.tp).toEqual({ amPeak: 6, midday: 15, pmPeak: 7, evening: 8 });
+    expect(rep.tp).toEqual({ amPeak: 6, midday: 14, pmPeak: 7, evening: 6 });
     for (const k of Object.keys(rep.p ?? {}) as PeriodKey[]) expect(rep.tp?.[k]).toBe(listLow(features, k));
     // The list shows no all-day range for 102, so neither does History.
     expect(rep.t).toBeUndefined();
@@ -214,7 +215,7 @@ describe('buildV2Routes', () => {
       const sat = out['102'].sat as { h: number; p?: Record<string, number | null>; t?: number; tp?: Record<string, number | null> };
       expect(sat.h).toBe(out['102'].rep.h);
       expect(sat.p).toEqual(out['102'].rep.p);
-      expect(sat.tp).toEqual({ amPeak: 6, midday: 15, pmPeak: 7, evening: 8 });
+      expect(sat.tp).toEqual({ amPeak: 6, midday: 14, pmPeak: 7, evening: 6 });
       expect(sat.tp).toEqual(out['102'].rep.tp);
       expect(sat.t).toBe(out['102'].rep.t);
       expect(Object.keys(sat)).toEqual(Object.keys(out['102'].rep).filter(k => k !== 'lim'));
