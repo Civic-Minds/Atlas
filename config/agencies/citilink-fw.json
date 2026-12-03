@@ -25,6 +25,7 @@
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261231",
+  "headsignFromLastStop": true,
   "timezone": "America/Indiana/Indianapolis",
   "feedQuality": {
     "status": "healthy",

@@ -63,3 +63,37 @@ describe('headsignsFromLastStop (CIV-2999, RTC Red Line)', () => {
     });
   });
 });
+
+describe('headsignsFromLastStop (CIV-3797, code headsigns)', () => {
+  const trip = (id: string, route: string, dir: string, headsign: string) => ({ trip_id: id, route_id: route, service_id: 'wk', direction_id: dir, trip_headsign: headsign });
+  const stopTime = (id: string, stop: string) => ({ trip_id: id, stop_id: stop, stop_sequence: '9', arrival_time: '08:00:00', departure_time: '08:00:00' });
+  const gtfs = {
+    routes: [
+      { route_id: '2TC', route_short_name: '2TC', route_long_name: '', route_type: '3' },
+      { route_id: 'GA', route_short_name: 'Green A', route_long_name: '', route_type: '3' },
+    ],
+    trips: [
+      trip('a', '2TC', '0', '22'), trip('b', '2TC', '0', '22'), trip('c', '2TC', '1', '21'),
+      trip('d', '2TC', '1', 'Downtown'),
+      trip('e', 'GA', '0', '121'), trip('f', 'GA', '1', '120'),
+    ],
+    stops: [
+      { stop_id: 'cs', stop_name: 'Central Station - Bay N', stop_lat: '0', stop_lon: '0' },
+      { stop_id: 'mg', stop_name: 'Meijer Getz Rd', stop_lat: '0', stop_lon: '0' },
+      { stop_id: 'dm', stop_name: 'Downtown Mall', stop_lat: '0', stop_lon: '0' },
+      { stop_id: 'c19', stop_name: '119', stop_lat: '0', stop_lon: '0' },
+    ],
+    stopTimes: [stopTime('a', 'cs'), stopTime('b', 'cs'), stopTime('c', 'mg'), stopTime('d', 'cs'), stopTime('e', 'dm'), stopTime('f', 'c19')],
+  } as unknown as GtfsData;
+
+  it('names a code headsign by its last stop, keeps a real one, and keeps the code when the last stop is a code too', () => {
+    const { gtfs: out, renamed, keptCode } = headsignsFromLastStop(gtfs);
+    const byTrip = Object.fromEntries((out.trips ?? []).map(t => [t.trip_id, t.trip_headsign]));
+    expect(byTrip).toEqual({
+      a: 'Central Station - Bay N', b: 'Central Station - Bay N', c: 'Meijer Getz Rd', d: 'Downtown',
+      e: 'Downtown Mall', f: '120',
+    });
+    expect(renamed).toBe(4);
+    expect(keptCode).toBe(1);
+  });
+});

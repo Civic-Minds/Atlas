@@ -21,6 +21,7 @@
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261223",
+  "headsignFromLastStop": true,
   "timezone": "America/Toronto",
   "feedQuality": {
     "status": "healthy",
