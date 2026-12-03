@@ -25,6 +25,11 @@ export function hourlyHeadways(row: WithHours): HeadwayByHour | undefined {
   return row.headwayByHour ?? undefined;
 }
 
+/** A copy of the row with its hourly waits replaced (the route card's map-stop reading, src/utils/routeCardMapStop.ts). */
+export function withHourlyHeadways<T extends WithHours>(row: T, hourly: HeadwayByHour): T {
+  return { ...row, headwayByHour: hourly };
+}
+
 /** The row's typical wait in one clock hour (undefined when not published for that hour). */
 export function headwayInHour(row: WithHours, hour: number): number | null | undefined {
   return row.headwayByHour?.[hour];

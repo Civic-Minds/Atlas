@@ -34,6 +34,7 @@ import { routeCardNotices, type CardFooterNotice } from '../../../utils/routeCar
 import { dirIdNum } from '../../../utils/routeCardTrunk';
 import { buildDirectionGroups } from '../../../utils/routeCardDirectionGroups';
 import { patternChartsFor, type PublishedRunningTimePatterns } from '../../../utils/servicePatterns';
+import { keepRowsThatWouldGo } from '../../../utils/routeCardKeptRows';
 import type { VariantFamily } from '../../../utils/routeVariants';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../../utils/reportIssue';
 import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, listingEndHasPassed, MAP_KEY_NIGHT, OVERNIGHT_PART_OF_ROUTE } from '../../../content/noticeCopy';
@@ -181,19 +182,32 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
     : undefined)
     ?? correctionNoteForRoute(routeAgency?.correctionNotices, currentRoute.routeShortName, currentRoute.directions.map(d => d.routeId));
   // The card's rows, built once (CIV-987): every part below reads this model.
-  const model = React.useMemo(() => buildRouteCardModel({
-    directions: currentRoute.directions,
-    routeShortName: currentRoute.routeShortName,
-    routeLongName: currentRoute.routeLongName,
-    directionGroups,
-    agencyFeatures,
-    period,
-    maxHeadway,
-    nightView,
-    stableColors,
-    hideSpan,
-    sectionColours: FEATURES.segmentColours,
-  }), [currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan]);
+  const model = React.useMemo(() => {
+    const input = {
+      directions: currentRoute.directions,
+      routeShortName: currentRoute.routeShortName,
+      routeLongName: currentRoute.routeLongName,
+      directionGroups,
+      agencyFeatures,
+      period,
+      maxHeadway,
+      nightView,
+      stableColors,
+      hideSpan,
+      sectionColours: FEATURES.segmentColours,
+    };
+    const atMapStop = buildRouteCardModel(input);
+    // CIV-3676: a row today's card shows (read at its last stop) stays when the map-stop reading would drop it.
+    const lastStop = (currentRoute as { lastStopDirections?: ShapeProperties[] }).lastStopDirections;
+    if (!lastStop || nightView) return atMapStop;
+    // Today's groups take the card's own direction names (its overrides live with the card's groups).
+    const todayGroups = buildDirectionGroups({ ...currentRoute, directions: lastStop }, period).map(g => {
+      const named = directionGroups.find(d => dirIdNum(d.dirId) === dirIdNum(g.dirId));
+      return named?.boundLabel ? { ...g, boundLabel: named.boundLabel } : g;
+    });
+    const today = buildRouteCardModel({ ...input, directions: lastStop, directionGroups: todayGroups });
+    return keepRowsThatWouldGo(atMapStop, today, period);
+  }, [currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan]);
   const { displayGroups, primaryMultiBranch } = model;
   // The destinations whose live vehicles a row carries (rowLive, #1877), known before the rows draw so `extra` lists only the rest.
   const claimedLive = new Set<string>(rowLive ? model.groups.flatMap(g => [...g.rows.map(r => r.feature), ...g.spanRows.map(s => s.feature)]).flatMap(f => { const k = f ? rowLive(f)?.key : null; return k ? [k] : []; }) : []);
