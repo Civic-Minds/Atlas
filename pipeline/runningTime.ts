@@ -35,6 +35,7 @@ const MIN_TRIPS = 2;
 const MAX_TRIP_MINUTES = 600;
 
 interface TripRun {
+  tripId: string;
   /** Direction as route features carry it (blank becomes '0', as in phase 1). */
   dirId: string;
   /** Route and direction as shape selection keys its analysis shapes (blank stays blank). */
@@ -128,6 +129,8 @@ export function computeRunningTimes(
   routeById: ReadonlyMap<string, GtfsRoute>,
   activeServiceIdsByCalendarDay: ReadonlyMap<DayName, ReadonlySet<string>>,
   analysisShapes: ReadonlyMap<string, ReadonlySet<string>>,
+  /** CIV-3754: when given, filled with each direction's service patterns (runningTimePatterns). */
+  patternsOut?: Map<string, RunningTimePatterns>,
 ): Map<string, RunningTimeSummary> {
   const activeAnyDay = new Set<string>();
   for (const ids of activeServiceIdsByCalendarDay.values()) for (const id of ids) activeAnyDay.add(id);
@@ -174,6 +177,7 @@ export function computeRunningTimes(
     if (!(minutes > 0) || minutes > MAX_TRIP_MINUTES) continue;
     const stops = stopCount.get(tripId) ?? 0;
     const base = {
+      tripId,
       routeId: trip.route_id,
       dirId: trip.direction_id?.trim() || '0',
       shapeDirKey: `${trip.route_id}::${trip.direction_id ?? '0'}`,
@@ -202,6 +206,7 @@ export function computeRunningTimes(
   }
 
   const out = new Map<string, RunningTimeSummary>();
+  const pendingPatterns: PendingPatterns[] = [];
   for (const [key, list] of byRouteDir) {
     // Main pattern: the analysis shapes (looked up with shape selection's own direction key, which
     // keeps a blank direction blank), or, without a filter, the busiest shape.
@@ -258,8 +263,163 @@ export function computeRunningTimes(
       const summary = summarize(dayRuns, loop);
       if (summary) out.set(`${key}::${dayType}`, summary);
     }
+    if (patternsOut) {
+      const dayList: [RunningTimeDayType, (run: TripRun) => boolean][] = [
+        ['Saturday', run => servicesOn('Saturday').has(run.serviceId)],
+        ['Sunday', run => servicesOn('Sunday').has(run.serviceId)],
+      ];
+      if (weekdayIndex !== null) dayList.unshift(['Weekday', run => servicesOn(WEEKDAYS[weekdayIndex]).has(run.serviceId)]);
+      // Short turns count as patterns here (OC Transpo 40's 9-stop Elmvale trips); only two-stop runs beside longer ones drop.
+      const real = list.filter(run => !hasLonger || run.stops >= 3);
+      const found = directionPatterns(real, dayList);
+      for (const [dayType, patterns] of found) pendingPatterns.push({ key: `${key}::${dayType}`, patterns });
+    }
+  }
+  if (patternsOut && pendingPatterns.length) fillPatterns(gtfs, pendingPatterns, place, patternsOut);
+  return out;
+}
+
+/**
+ * CIV-3754 (Ryan, 2026-12-02, Option 1: "we should do option 1 for now", charts stacked by service pattern): a direction's
+ * service patterns, each run between its own two terminals (GO KI westbound: Union to Bramalea, Mount Pleasant, Georgetown,
+ * Kitchener, Stratford). Only directions with two or more patterns that share one terminal, so each pattern is a longer or
+ * shorter run of the same line. Card data in the agency JSON beside `runningTimes`; never in map tiles.
+ */
+export interface RunningTimePattern {
+  /** Terminals, as stop or station names. */
+  from: string;
+  to: string;
+  /** Rank by trips on the direction's weekday (0 = busiest), else by its own day's trips; keeps a pattern's colour on every day. */
+  rank: number;
+  /** Departures by sparkline hour. */
+  departuresByHour: Record<string, number>;
+  /** Median scheduled minutes by sparkline hour, one trip enough (an hourly pattern still draws). */
+  minutesByHour: Record<string, number>;
+}
+
+export interface RunningTimePatterns {
+  patterns: RunningTimePattern[];
+  /**
+   * Each hour's longest trip split where the shorter patterns end, nearest the shared terminal first: [pattern index,
+   * minutes] per piece. The pieces add up to that trip's minutes.
+   */
+  stackByHour: Record<string, [number, number][]>;
+}
+
+interface PendingPatterns {
+  key: string;
+  patterns: { from: string; to: string; rank: number; runs: TripRun[] }[];
+}
+
+/** A pattern needs this many trips on the day to count; fewer are odd runs, not a pattern riders can use. */
+const MIN_PATTERN_TRIPS = 2;
+
+function directionPatterns(real: readonly TripRun[], dayList: [RunningTimeDayType, (run: TripRun) => boolean][]): [RunningTimeDayType, PendingPatterns['patterns']][] {
+  const out: [RunningTimeDayType, PendingPatterns['patterns']][] = [];
+  const pairOf = (run: TripRun) => `${run.from}>${run.to}`;
+  let weekdayRank: Map<string, number> | null = null;
+  for (const [dayType, onDay] of dayList) {
+    const dayRuns = real.filter(onDay);
+    const byPair = new Map<string, TripRun[]>();
+    for (const run of dayRuns) (byPair.get(pairOf(run)) ?? byPair.set(pairOf(run), []).get(pairOf(run))!).push(run);
+    // One run per departure minute per pair (overlapping service_ids repeat a trip).
+    const pairs = [...byPair.entries()].map(([pair, runs]) => {
+      const seen = new Set<number>();
+      return { pair, runs: runs.filter(r => (seen.has(r.start) ? false : (seen.add(r.start), true))) };
+    }).filter(p => p.runs.length >= MIN_PATTERN_TRIPS);
+    if (pairs.length < 2) continue;
+    // The shared terminal: the start (or end) most of the trips have; patterns that don't share it are left out.
+    const fromCount = new Map<string, number>(), toCount = new Map<string, number>();
+    for (const p of pairs) { fromCount.set(p.runs[0].from, (fromCount.get(p.runs[0].from) ?? 0) + p.runs.length); toCount.set(p.runs[0].to, (toCount.get(p.runs[0].to) ?? 0) + p.runs.length); }
+    const topFrom = [...fromCount.entries()].sort((a, b) => b[1] - a[1])[0];
+    const topTo = [...toCount.entries()].sort((a, b) => b[1] - a[1])[0];
+    const shared = topFrom[1] >= topTo[1] ? (p: { runs: TripRun[] }) => p.runs[0].from === topFrom[0] : (p: { runs: TripRun[] }) => p.runs[0].to === topTo[0];
+    const kept = pairs.filter(shared);
+    if (kept.length < 2 || kept.some(p => p.runs[0].from === p.runs[0].to)) continue;
+    const ranked = [...kept].sort((a, b) => b.runs.length - a.runs.length || a.pair.localeCompare(b.pair));
+    if (dayType === 'Weekday') weekdayRank = new Map(ranked.map((p, i) => [p.pair, i]));
+    const rankOf = (pair: string, i: number) => weekdayRank?.get(pair) ?? (weekdayRank ? weekdayRank.size + i : i);
+    out.push([dayType, ranked.map((p, i) => ({ from: p.runs[0].from, to: p.runs[0].to, rank: rankOf(p.pair, i), runs: p.runs }))]);
   }
   return out;
+}
+
+function fillPatterns(gtfs: GtfsData, pending: readonly PendingPatterns[], place: (stopId: string) => string, out: Map<string, RunningTimePatterns>): void {
+  const stopName = new Map((gtfs.stops ?? []).map(st => [st.stop_id, st.stop_name?.trim() || st.stop_id]));
+  // Each hour's longest trip: the run of the farthest-reaching pattern nearest its hour's median minutes.
+  // A trip can be the chosen one on several day types (a Monday-to-Sunday service), so each trip keeps a list of jobs.
+  const stackTrips = new Map<string, { key: string; hour: number; ends: Map<string, number> }[]>();
+  const built: { key: string; result: RunningTimePatterns; sharedFrom: boolean }[] = [];
+  for (const { key, patterns } of pending) {
+    const reach = patterns.map(p => median(p.runs.map(r => r.minutes).sort((a, b) => a - b)));
+    const sharedFrom = patterns.every(p => p.from === patterns[0].from);
+    const result: RunningTimePatterns = {
+      patterns: patterns.map(p => {
+        const departuresByHour: Record<string, number> = {};
+        const minutesByHour: Record<string, number> = {};
+        for (const hour of SPARKLINE_HOURS) {
+          const mins = p.runs.filter(r => Math.floor(r.start / 60) === hour).map(r => r.minutes).sort((a, b) => a - b);
+          if (mins.length === 0) continue;
+          departuresByHour[String(hour)] = mins.length;
+          minutesByHour[String(hour)] = wholeMinutes(median(mins));
+        }
+        return { from: stopName.get(p.from) ?? p.from, to: stopName.get(p.to) ?? p.to, rank: p.rank, departuresByHour, minutesByHour };
+      }),
+      stackByHour: {},
+    };
+    // The outer ends (the terminal each pattern doesn't share), where a longer trip is split.
+    const ends = new Map(patterns.map((p, i) => [sharedFrom ? p.to : p.from, i]));
+    for (const hour of SPARKLINE_HOURS) {
+      const inHour = patterns.map((p, i) => ({ i, runs: p.runs.filter(r => Math.floor(r.start / 60) === hour) })).filter(x => x.runs.length);
+      if (inHour.length === 0) continue;
+      const far = inHour.sort((a, b) => reach[b.i] - reach[a.i])[0];
+      const mins = far.runs.map(r => r.minutes).sort((a, b) => a - b);
+      const mid = median(mins);
+      const trip = [...far.runs].sort((a, b) => Math.abs(a.minutes - mid) - Math.abs(b.minutes - mid))[0];
+      (stackTrips.get(trip.tripId) ?? stackTrips.set(trip.tripId, []).get(trip.tripId)!).push({ key, hour, ends });
+    }
+    built.push({ key, result, sharedFrom });
+  }
+  // Times at every outer end the chosen trips pass, and each trip's first and last time, from one more pass over stop_times.
+  const timesAt = new Map<string, { firstSeq: number; first: number; lastSeq: number; last: number; at: Map<string, number> }>();
+  for (const st of gtfs.stopTimes ?? []) {
+    const jobs = stackTrips.get(st.trip_id);
+    if (!jobs) continue;
+    const seq = parseInt(st.stop_sequence);
+    const arr = t2m(st.arrival_time) ?? t2m(st.departure_time);
+    const dep = t2m(st.departure_time) ?? arr;
+    if (Number.isNaN(seq) || arr === null || dep === null) continue;
+    let rec = timesAt.get(st.trip_id);
+    if (!rec) { rec = { firstSeq: seq, first: dep, lastSeq: seq, last: arr, at: new Map() }; timesAt.set(st.trip_id, rec); }
+    if (seq < rec.firstSeq) { rec.firstSeq = seq; rec.first = dep; }
+    if (seq > rec.lastSeq) { rec.lastSeq = seq; rec.last = arr; }
+    const at = place(st.stop_id);
+    for (const [j, job] of jobs.entries()) {
+      const idx = job.ends.get(at);
+      if (idx !== undefined) rec.at.set(`${j}:${idx}`, seq === rec.firstSeq ? dep : arr);
+    }
+  }
+  const byKey = new Map(built.map(b => [b.key, b]));
+  for (const [tripId, jobs] of stackTrips) for (const [j, job] of jobs.entries()) {
+    const rec = timesAt.get(tripId);
+    const b = byKey.get(job.key);
+    if (!rec || !b) continue;
+    // Minutes from the shared terminal to each outer end the trip passes: outward trips count from their first stop,
+    // inward trips back from their last; nearest first, each piece the stretch to the next end.
+    const fromTerminal = [...rec.at.entries()]
+      .filter(([k]) => k.startsWith(`${j}:`))
+      .map(([k, t]) => [Number(k.slice(k.indexOf(':') + 1)), b.sharedFrom ? t - rec.first : rec.last - t] as const)
+      .filter(([, m]) => m > 0)
+      .sort((x, y) => x[1] - y[1]);
+    const pieces: [number, number][] = [];
+    let prev = 0;
+    for (const [i, m] of fromTerminal) {
+      const piece = wholeMinutes(m - prev);
+      if (piece > 0) { pieces.push([i, piece]); prev = m; }
+    }
+    if (pieces.length) b.result.stackByHour[String(job.hour)] = pieces;
+  }
+  for (const b of built) out.set(b.key, b.result);
 }
 
 /**
@@ -274,6 +434,23 @@ export function runningTimesJson(runningTimes: ReadonlyMap<string, RunningTimeSu
       h: summary.byHour,
       p: Object.fromEntries(Object.entries(summary.byPeriod).map(([period, r]) => [period, [r!.median, r!.min, r!.max]])),
       ...(summary.loop ? { loop: true } : {}),
+    };
+  }
+  return out;
+}
+
+/**
+ * CIV-3754: the agency JSON's `runningTimePatterns` block, keyed like `runningTimes`:
+ * `{ p: [{ f, t, r, n, m }], s }` with f/t the terminals' names, r the rank, n departures by hour, m median minutes by
+ * hour, and s each hour's longest trip split by pattern end ([pattern index, minutes] pieces, nearest the shared
+ * terminal first).
+ */
+export function runningTimePatternsJson(patterns: ReadonlyMap<string, RunningTimePatterns>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of [...patterns].sort(([a], [b]) => a.localeCompare(b))) {
+    out[key] = {
+      p: value.patterns.map(p => ({ f: p.from, t: p.to, r: p.rank, n: p.departuresByHour, m: p.minutesByHour })),
+      s: value.stackByHour,
     };
   }
   return out;

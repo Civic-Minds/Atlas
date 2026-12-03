@@ -28,6 +28,8 @@ export function applyOnDemandRoutes(
   features: ReadonlyArray<{ properties?: Props | null }>,
   runningTimes: Record<string, unknown>,
   onDemandRoutes: readonly string[] | undefined,
+  /** The service patterns (CIV-3754), keyed as runningTimes and built from the same trips. */
+  runningTimePatterns: Record<string, unknown> = {},
 ): number {
   const listed = new Set(onDemandRoutes ?? []);
   const routeIds = new Set<string>();
@@ -52,8 +54,10 @@ export function applyOnDemandRoutes(
     changed++;
   }
   // Running times are keyed route::direction::day; the route's are measured from the same placeholder trips.
-  for (const key of Object.keys(runningTimes)) {
-    if (routeIds.has(key.split('::')[0])) delete runningTimes[key];
+  for (const block of [runningTimes, runningTimePatterns]) {
+    for (const key of Object.keys(block)) {
+      if (routeIds.has(key.split('::')[0])) delete block[key];
+    }
   }
   return changed;
 }

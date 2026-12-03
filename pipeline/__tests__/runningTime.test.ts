@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayName, GtfsData, GtfsRoute } from '../../types/gtfs.js';
-import { computeRunningTimes, runningTimesJson, runsRange, wholeMinutes } from '../runningTime.js';
+import { computeRunningTimes, runningTimePatternsJson, runningTimesJson, runsRange, wholeMinutes, type RunningTimePatterns } from '../runningTime.js';
 
 const ALL: DayName[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`;
@@ -189,5 +189,38 @@ describe("trip_time's figures between two stops come in whole minutes (CIV-3632,
     // The typical run is the upper of the two middle runs, as trip_time has always given it.
     expect(runsRange([45, 40])).toEqual({ typicalMinutes: 45, shortest: 40, longest: 45 });
     expect(runsRange([])).toEqual({ typicalMinutes: null, shortest: null, longest: null });
+  });
+});
+
+describe('service patterns for the full-day charts (CIV-3754)', () => {
+  const patternsOf = (trips: Trip[]) => {
+    const gtfs = feed(trips);
+    const out = new Map<string, RunningTimePatterns>();
+    computeRunningTimes(gtfs, new Map(gtfs.routes.map(r => [r.route_id, r])), new Map(ALL.map(d => [d, new Set(['wk'])])), new Map(), out);
+    return out;
+  };
+
+  it('publishes each pattern from the shared terminal, busiest first, and splits the longest trip where the short one ends', () => {
+    const trips: Trip[] = [
+      ...[480, 495, 510, 525].map((s, i) => ({ id: `full${i}`, start: s, stops: line, minutes: 50 })),
+      ...[488, 503, 518].map((s, i) => ({ id: `short${i}`, start: s, stops: line.slice(0, 3), minutes: 20 })),
+    ];
+    const pat = patternsOf(trips).get('r1::0::Weekday')!;
+    expect(pat.patterns.map(p => [p.from, p.to, p.rank])).toEqual([['a', 'f', 0], ['a', 'c', 1]]);
+    expect(pat.patterns[0].departuresByHour['8']).toBe(4);
+    expect(pat.patterns[1].departuresByHour['8']).toBe(3);
+    // 50 minutes over five stretches: the short pattern's end (c) comes 20 minutes out, then 30 more to f.
+    expect(pat.stackByHour['8']).toEqual([[1, 20], [0, 30]]);
+    const json = runningTimePatternsJson(patternsOf(trips)) as Record<string, { p: { f: string; t: string }[]; s: unknown }>;
+    expect(json['r1::0::Weekday'].p[1]).toMatchObject({ f: 'a', t: 'c' });
+  });
+
+  it('publishes nothing for a direction with one pattern, and leaves out one-trip runs', () => {
+    expect(patternsOf([480, 495, 510].map((s, i) => ({ id: `t${i}`, start: s, stops: line, minutes: 50 }))).size).toBe(0);
+    const trips: Trip[] = [
+      ...[480, 495, 510].map((s, i) => ({ id: `t${i}`, start: s, stops: line, minutes: 50 })),
+      { id: 'odd', start: 500, stops: line.slice(0, 4), minutes: 30 },
+    ];
+    expect(patternsOf(trips).size).toBe(0);
   });
 });

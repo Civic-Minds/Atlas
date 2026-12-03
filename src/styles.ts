@@ -64,6 +64,11 @@ export const COMPARE_SIDE_GROUP = `flex items-center gap-x-2 gap-y-0.5 rounded-2
 /** Shared responsive width used by the top search bar */
 export const SEARCH_BAR_WIDTH = 'w-full sm:w-72 xl:w-80';
 
+/** A chart's wide view (ExpandDialog): its widest size. The route card's full-day view, two charts side by side, takes the
+ *  wider one so every clock label fits, the last column's "5 AM" included (CIV-3754). */
+export const EXPAND_DIALOG_WIDTH = 'max-w-[900px]';
+export const EXPAND_DIALOG_WIDE_WIDTH = 'max-w-6xl';
+
 /** Width constant for panels and cards; matches the responsive search bar on desktop. */
 export const SIDEBAR_PANEL_WIDTH = 'w-[calc(100vw-3rem)] sm:w-72 lg:w-72 xl:w-80 max-w-sm';
 

@@ -238,7 +238,7 @@ export async function loadSupplementalFeeds(
   return feeds;
 }
 
-type FeatureCollection = { type: string; features: unknown[]; runningTimes?: Record<string, unknown>; resumingRoutes?: Record<string, string> };
+type FeatureCollection = { type: string; features: unknown[]; runningTimes?: Record<string, unknown>; runningTimePatterns?: Record<string, unknown>; resumingRoutes?: Record<string, string> };
 type StopsMeta = { generatedAt: string; stopCount: number; stops: unknown[] };
 
 /**
@@ -275,6 +275,8 @@ export async function processAgencyFeeds(
   const featureSources: AgencyFeedResult['featureSources'] = [{ url: null, count: features.length }];
   // Running time (CIV-84) per feed; the main feed wins any key a supplemental feed repeats.
   const runningTimes: Record<string, unknown> = {};
+  // CIV-3754: each direction's service patterns, keyed as runningTimes and merged the same way.
+  const runningTimePatterns: Record<string, unknown> = {};
   // CIV-1076: routes paused in the read week, and when each runs again; a supplemental feed's add to the main feed's.
   const resumingRoutes: Record<string, string> = { ...(primaryCollection.resumingRoutes ?? {}) };
   // CIV-1275: direction-split merges (#1285) of every feed, so History can fold the halves' old keys.
@@ -310,6 +312,7 @@ export async function processAgencyFeeds(
     features.push(...suppCollection.features);
     featureSources.push({ url, count: suppCollection.features.length });
     Object.assign(runningTimes, suppCollection.runningTimes ?? {});
+    Object.assign(runningTimePatterns, suppCollection.runningTimePatterns ?? {});
     for (const [id, date] of Object.entries(suppCollection.resumingRoutes ?? {})) resumingRoutes[id] ??= date;
     directionSplits.push(...(supp.directionSplits ?? []));
     corridorFeatures.push(...(JSON.parse(supp.corridorsGeojson) as FeatureCollection).features);
@@ -327,14 +330,15 @@ export async function processAgencyFeeds(
   }
   stopsMeta.stopCount = stopsMeta.stops.length;
   Object.assign(runningTimes, primaryCollection.runningTimes ?? {});
-  const onDemandChanged = applyOnDemandRoutes(features as Array<{ properties?: Record<string, unknown> | null }>, runningTimes, agency.onDemandRoutes);
+  Object.assign(runningTimePatterns, primaryCollection.runningTimePatterns ?? {});
+  const onDemandChanged = applyOnDemandRoutes(features as Array<{ properties?: Record<string, unknown> | null }>, runningTimes, agency.onDemandRoutes, runningTimePatterns);
   if (onDemandChanged > 0) onProgress?.(`On-demand routes: ${onDemandChanged} features carry no timetable values (#1119, booked routes #1828)`);
   // CIV-321: one pass over the merged list, so supplemental features' keys number on from the main feed's.
   const sections = extractAgencySections(features as Array<{ geometry?: { type?: string } | null; properties?: Record<string, unknown> | null }>);
 
   return {
     ...primary,
-    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features, runningTimes, ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(directionSplits.length ? { directionSplits } : {}) }),
+    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features, runningTimes, ...(Object.keys(runningTimePatterns).length ? { runningTimePatterns } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(directionSplits.length ? { directionSplits } : {}) }),
     corridorsGeojson: JSON.stringify({ type: 'FeatureCollection', features: corridorFeatures }),
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsIndex),

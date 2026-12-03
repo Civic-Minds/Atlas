@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card's full-day charts show every service pattern, GO Kitchener among them: each hour's frequency and trip time bars stack by where trips go, so the full Kitchener run shows, not only the Bramalea short trips**: the trip time chart read only the busiest pattern, and the westbound frequency chart only the Kitchener trains (#2080, #2089)
 - **Route cards for Citilink (Fort Wayne), Mont-Tremblant and Crawford name where each trip goes, Citilink 2TC "to Central Station - Bay N" instead of "to 22"**: these feeds give a number where the destination should be, so Atlas now reads the last stop instead (#2100)
 - **Stop cards and Atlas Studio's stop answer count the buses that start or join partway on a route that runs irregularly, when they go to the same place, AC Transit 646 at 81st Av & B St among them (every 24 min, not Irregular)**: those buses board at the stop, but it counted only the trips that ran the whole route
 - **Wichita's routes show their name once, "Route22: E. Harry" instead of "Route22: E. Harr Route22: E. Harry"**: the feed's short name is the long name cut off, and Atlas showed both; 30 routes at 6 agencies read the same way (#2148)
