@@ -300,10 +300,12 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   // Two patterns to one destination (TTC 29's two northbound trips to Wilson, from either loop) are one row, and
   // each pattern's own value counts only half its trips (CIV-1080). Where the direction has no other destination at
   // the stop, every trip of the direction there goes to it, so the row is the stop's own pooled value.
+  // CIV-3910 (#2138): never the Overnight row, whose number is the route's Night Service number (CIV-1764), not a pattern's
+  // own trips; nulling it dropped Overnight from SFMTA 38 to Transit Center at Geary & St Joseph's.
   for (const entry of routeMap.values()) {
     for (const b of entry.branches.values()) {
       const only = headsignsAtStop.get(b.dirKey);
-      if (b.patterns > 1 && !b.periodText && only?.size === 1 && only.has(b.headsign ?? '')) b.rowHeadway = null;
+      if (b.patterns > 1 && !b.periodText && !b.overnightCard && only?.size === 1 && only.has(b.headsign ?? '')) b.rowHeadway = null;
     }
   }
   // A route that serves the stop but has no trips here in the whole period is left off the card (Ryan, 2026-11-03,
