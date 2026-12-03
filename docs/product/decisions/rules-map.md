@@ -2,6 +2,11 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **"Near you" and the stop card's "Nearby routes" use one rule: within 200 m, running at the time picked, at most 5**
+  - What: both lists keep only routes at a stop within 200 m that run in the period picked on the map, most frequent first, at most 5 (applyNearbyRoutesRule, shared/connections.ts). Atlas Studio's routes_near keeps its own 500 m default.
+  - Why: Near you listed 8 routes out to 500 m at King & Bay at midday, including night buses that weren't running; the stop card's list already followed this rule.
+  - Source: [decision log](2026-12.md) (2026-12-01, CIV-3338; 2026-12-03, CIV-3356)
+
 - **A stop card lists a route only in periods it stops there, and never gives a figure from the all-day one**
   - What: on the stop card and in the MCP's stop answer, a destination row none of whose patterns has trips at the stop in the picked period is left off; if no route stops there, the card says "No routes stop here from …". The Shared stretch line and Atlas Studio's combined stop figure read the stop's own figure for the period only, never the all-day figure. Rows that stay keep their number. A row stays where leaving it off would change or drop a real Shared stretch line. About 47,000 rows removed at 269 agencies; about 1,800 Shared stretch lines at 55 agencies change or go, all of them built from the all-day figure.
   - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.

@@ -90,3 +90,17 @@ describe('Nearby routes rule (CIV-3338)', () => {
     expect(card).toContain(': IRREGULAR_PERIOD_SHORT_LABEL}');
   });
 });
+
+// CIV-3356 (Ryan 2026-12-03, picked "1"): Near you uses the same rule, from the same source, so the two can't drift.
+describe('Near you reads the stop card rule (CIV-3356)', () => {
+  const src = readFileSync(resolve(__dirname, '../../hooks/useNearbyRoutes.ts'), 'utf8');
+  it('useNearbyRoutes returns applyNearbyRoutesRule\'s list', () => {
+    expect(src).toMatch(/import \{ applyNearbyRoutesRule \} from '\.\.\/utils\/nearbyRoutesRule'/);
+    expect(src).toMatch(/return applyNearbyRoutesRule\(/);
+  });
+  it('and types no distance or count of its own', () => {
+    const code = src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(code).not.toMatch(new RegExp(`\\b(${NEARBY_ROUTES_METERS}|${NEARBY_ROUTES_MAX})\\b`));
+    expect(code).not.toMatch(/NEARBY_ROUTES_(METERS|MAX)/);
+  });
+});

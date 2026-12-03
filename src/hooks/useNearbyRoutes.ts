@@ -7,6 +7,7 @@ import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { nearbyRouteGroupId } from '../utils/nearbyRouteGroups';
 import { mergeNearbyRouteReading, sortNearbyRoutes } from '../utils/nearbyRouteMerge';
+import { applyNearbyRoutesRule } from '../utils/nearbyRoutesRule';
 
 
 export interface NearbyRoute {
@@ -148,6 +149,10 @@ export function useNearbyRoutes(
       }
     }
 
-    return sortNearbyRoutes(Array.from(routeMap.values()));
+    // CIV-3356 (Ryan picked 1, 2026-12-03): Near you follows the stop card's Nearby routes rule, from its one source
+    // (applyNearbyRoutesRule: within NEARBY_ROUTES_METERS, running in the period picked, at most NEARBY_ROUTES_MAX).
+    // Its order too (most frequent first), as the stop card lists them.
+    const sorted = sortNearbyRoutes(Array.from(routeMap.values()));
+    return applyNearbyRoutesRule(sorted.map(r => ({ ...r, routeLongName: r.routeLongName ?? '', ref: r }))).map(e => e.ref);
   }, [userLocation, layers, currentDay, period]);
 }
