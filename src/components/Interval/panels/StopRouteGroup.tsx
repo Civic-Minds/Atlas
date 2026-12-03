@@ -9,7 +9,7 @@ import {
 } from '../cardUi';
 import { stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../../../../shared/stopRoutes';
 import type { RouteLabel } from '../../../../shared/routeFacts';
-import { SHARED_STRETCH_LABEL } from '../../../../shared/noticeCopy';
+import { noNumberRowLabel, SHARED_STRETCH_LABEL } from '../../../../shared/noticeCopy';
 
 interface Props {
   shortName: string;
@@ -123,8 +123,10 @@ export default function StopRouteGroup({
               singleLine
               headway={item.hw ?? undefined}
               trunkHeadway={item.shownLow}
-              limited={item.periodText != null}
-              limitedLabel={item.periodText}
+              // CIV-3966: a row with no number for the period (the stop has no figure of its own then) reads the card's "Irregular"
+              // (CIV-3136), never a blank. Overnight rows keep the route card's Overnight reading.
+              limited={item.periodText != null || (item.hw == null && !item.overnightCard && period !== 'all')}
+              limitedLabel={item.periodText ?? noNumberRowLabel({ nightView: false })}
               live={live}
               onClick={() => onOpenRoute(item.rKey)}
               {...(setHoveredBranch && item.headsign ? {

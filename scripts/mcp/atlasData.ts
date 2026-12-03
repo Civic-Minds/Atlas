@@ -39,6 +39,7 @@ import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
 import { headwayEvery } from '../../shared/headwayText';
 import { frequencyShown, frequencyWithLowText } from '../../shared/frequencyDisplay';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../shared/stopRoutes';
+import { noNumberRowLabel } from '../../shared/noticeCopy';
 import { pairChanges } from '../../shared/scheduleChangePairing';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { DAYTIME_PERIOD_KEYS, MINUTES_PER_DAY, SPARKLINE_START_HOUR, TIME_PERIODS } from '../../shared/rules/periods';
@@ -1251,7 +1252,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
-        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : null);
+        // CIV-3966: a row with no number for the period reads the card's "Irregular", as the stop card shows it.
+        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : b.overnightCard ? null : noNumberRowLabel({ nightView: false }));
         if (text) d.periods[label] = b.sharedEdge ? `${text}; ${b.sharedEdge.text}` : text;
       }
     }

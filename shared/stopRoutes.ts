@@ -119,6 +119,9 @@ export function noTripsAtStopInPeriod(p: ShapeProperties, stopId: string, period
 export function stopRowHeadway(branch: StopBranch, period: TimePeriod): number | null {
   if (branch.periodText) return null;
   if (branch.overnightCard) return branch.rowHeadway ?? null;
+  // Nor the route card's value in its place: the stop's figure is withheld where too few of the branch's trips stop there, so
+  // the card's "every 12" would overstate the stop (NJT 165 at stop 1273, AM peak). The row has no number.
+  if (stopBranchHeadway(branch, period) != null && stopPeriodFigure(branch, period) == null) return null;
   const own = branch.rowHeadway ?? null;
   const atStop = stopPeriodFigure(branch, period);
   if (own == null) return atStop;
