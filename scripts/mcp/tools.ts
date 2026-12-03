@@ -266,9 +266,15 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const sameRoutes = await data.sameNameRoutes(a, dayType, r);
     // #1867: a route that runs all night says so, with its Overnight figure, in place of a first or last time.
     const allNight = data.runsThroughNight(found.night);
+    // #2095: a feed that gives every trip of a route one direction (STL's 12: both ways as direction 0) has no slower
+    // direction to read, so the answer says what it read instead.
+    const oneWay = data.runsOneDirection(r);
     return {
       // CIV-3508: name is the route as the map labels it ("Viva Blue", not the feed's "VIVA BLUE"); route stays the code other tools take.
-      agency: a.name, route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, periodsRead: 'The whole route, not one stop: its slower direction\'s main stretch plus its steady branches. stop_frequency gives one stop\'s departures, so the two can differ (#2025).',
+      agency: a.name, route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
+      periodsRead: oneWay
+        ? 'The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don\'t call this the slower direction. stop_frequency gives one stop\'s departures, so the two can differ (#2025).'
+        : 'The whole route, not one stop: its slower direction\'s main stretch plus its steady branches. stop_frequency gives one stop\'s departures, so the two can differ (#2025).',
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: PERIOD_KEYS.map(p => data.periodForAnswer(found.figures[p])),
       runsAllNight: allNight,

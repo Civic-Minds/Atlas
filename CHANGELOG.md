@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's route frequency answer no longer calls a figure the slower direction when the schedule gives the route one direction, STL 12 among them**: STL's out and back trips both come as one direction, so there was no second direction to compare (#2095)
 - **CATA's credit page shows its required sentence in bold, with "click here" linked to cata.org**: CATA's data licence asks for exactly that, and the page showed the sentence as plain, unlinked text (#2133)
 - **Atlas Studio no longer answers for Santa Rosa CityBus when asked about "CityBus"; it names CityBus of Greater Lafayette too and says why it can't serve it**: an agency left out by its data terms was skipped silently, so a looser name match won, and "CityBus Lafayette" found nothing (#2135)
 - **Search group headers read the same way once expanded: "Stops · 900 matches", like "Routes · 143 matches"**: Stops said "900 of 900 matches", and "Show more results" stayed after everything was shown
