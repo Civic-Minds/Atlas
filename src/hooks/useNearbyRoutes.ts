@@ -3,10 +3,10 @@ import { routeKey } from './useIntervalStats';
 import type { ShapeProperties, DayType, TimePeriod } from './useIntervalStats';
 import { routeReading } from '../utils/routeReading';
 import { routeLabels } from '../utils/format';
-import { compareHeadwayThenNumber } from '../utils/sortCompare';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { nearbyRouteGroupId } from '../utils/nearbyRouteGroups';
+import { mergeNearbyRouteReading, sortNearbyRoutes } from '../utils/nearbyRouteMerge';
 
 
 export interface NearbyRoute {
@@ -118,7 +118,8 @@ export function useNearbyRoutes(
               (candidateProps.day === undefined || candidateProps.day === currentDay);
           })
           .map(candidate => candidate.properties as unknown as ShapeProperties);
-        const { headway, limited, sharedHeadway, wideRange, noRegular, edgeText, colorHeadway } = routeReading(routeFeatures, period).list;
+        const reading = routeReading(routeFeatures, period).list;
+        const { headway, limited, sharedHeadway, wideRange, noRegular, edgeText, colorHeadway } = reading;
 
         if (!routeMap.has(mapKey)) {
           const label = routeLabels({ shortName: p.routeShortName, longName: p.routeLongName as string | null, routeType: p.routeType, agencySlug: slug, agencyName: p.agencyName });
@@ -142,27 +143,11 @@ export function useNearbyRoutes(
             distanceMeters: stop.distanceMeters,
           });
         } else {
-          const existing = routeMap.get(mapKey)!;
-          if (headway != null && (existing.headway === null || headway < existing.headway)) {
-            existing.headway = headway;
-            existing.sharedHeadway = sharedHeadway;
-            existing.wideRange = wideRange;
-            existing.edgeText = edgeText;
-            existing.colorHeadway = colorHeadway;
-          }
-          existing.limited = existing.headway == null && (existing.limited || limited);
-          existing.noRegular = existing.headway == null && (existing.noRegular === true || noRegular === true);
-          if (stop.distanceMeters < existing.distanceMeters) {
-            existing.distanceMeters = stop.distanceMeters;
-            existing.nearestStopName = stop.stopName;
-          }
+          routeMap.set(mapKey, mergeNearbyRouteReading(routeMap.get(mapKey)!, reading, stop));
         }
       }
     }
 
-    return Array.from(routeMap.values()).sort((a, b) => compareHeadwayThenNumber(
-      { headway: a.headway, shortName: a.routeShortName, longName: a.routeLongName },
-      { headway: b.headway, shortName: b.routeShortName, longName: b.routeLongName },
-    ));
+    return sortNearbyRoutes(Array.from(routeMap.values()));
   }, [userLocation, layers, currentDay, period]);
 }
