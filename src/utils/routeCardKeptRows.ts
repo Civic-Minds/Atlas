@@ -7,6 +7,7 @@
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { isHourInPeriod, TIME_PERIODS } from '../../shared/rules/periods';
 import { joinList } from '../../shared/overflowText';
+import { totalDepartures } from '../../shared/combinedService';
 import { formatPeriodRangeLong } from '../../shared/config';
 import { stopRunsOnlyText } from '../content/noticeCopy';
 import { periodTripRanges } from './periodActiveRanges';
@@ -34,7 +35,7 @@ export function tripsAtMapStop(feature: ShapeProperties, period: TimePeriod): nu
   if (period === 'all') return null;
   const byHour = byHourAtMapStop(feature);
   if (!byHour) return null;
-  return Object.entries(byHour).reduce((n, [hour, trips]) => n + (isHourInPeriod(Number(hour), period) ? Number(trips) || 0 : 0), 0);
+  return totalDepartures(Object.entries(byHour).map(([hour, trips]) => (isHourInPeriod(Number(hour), period) ? Number(trips) || 0 : 0)));
 }
 
 /**
