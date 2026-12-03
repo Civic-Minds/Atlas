@@ -33,7 +33,7 @@ const TODAY = '20261010';
 
 /** A summary carrying only counts, for the drop cases where only counts matter. */
 function countsOnly(stops: number, stopPoints: number, routes: number): ArtifactSummary {
-  return { counts: { stops, stopPoints, routes }, modes: ['Bus'], contentHash: `counts-${stops}-${stopPoints}-${routes}`, routeSignatures: [], weekdayHeadways: {}, weekdayTiers: {}, weekdayDirectionHeadway: {}, centroid: null };
+  return { counts: { stops, stopPoints, routes, lines: routes }, modes: ['Bus'], contentHash: `counts-${stops}-${stopPoints}-${routes}`, routeSignatures: [], weekdayHeadways: {}, weekdayTiers: {}, weekdayDirectionHeadway: {}, centroid: null };
 }
 
 const names = (flags: GateFlag[]) => flags.map(f => `${f.slug}:${f.flag}:${f.level}`).sort();
@@ -101,7 +101,7 @@ describe('release diff gate: red flags', () => {
   it('flags sct 25 -> 10 routes and amarillo 344 -> 41 stops with the shared drop guard (#655)', () => {
     const sct = evaluateAgency({ slug: 'sct', live: countsOnly(2283, 2283, 25), next: countsOnly(1010, 1010, 10), allowMissingLive: true }, [], TODAY);
     expect(names(sct)).toEqual(['sct:drop:red']);
-    expect(sct[0].message).toMatch(/routes 25 -> 10/);
+    expect(sct[0].message).toMatch(/lines 25 -> 10/);
     const amarillo = evaluateAgency({ slug: 'amarillo', live: countsOnly(344, 344, 12), next: countsOnly(41, 41, 12), allowMissingLive: true }, [], TODAY);
     expect(names(amarillo)).toEqual(['amarillo:drop:red']);
     expect(amarillo[0].message).toMatch(/stops 344 -> 41/);
@@ -297,7 +297,7 @@ describe('release diff gate: yellow and clean cases', () => {
   it('passes a clean agency (barrie) against its live data and a different agency nearby', async () => {
     const live = summarizeArtifact(fixture('barrie-live.json'), fixture('barrie-live-stops.json'));
     const next = summarizeArtifact(fixture('barrie-new.json'), fixture('barrie-new-stops.json'));
-    expect(next.counts).toEqual({ stops: 555, stopPoints: 557, routes: 15 });
+    expect(next.counts).toMatchObject({ stops: 555, stopPoints: 557, routes: 15 });
     const slorta = summarizeArtifact(fixture('slorta.json'), null);
     const flags = await evaluateRun({
       candidates: [{ slug: 'barrie', next, service: { start: '20260920', end: '20261226' } }],

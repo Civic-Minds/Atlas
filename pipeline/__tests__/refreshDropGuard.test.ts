@@ -11,13 +11,13 @@ const refreshSource = readFileSync(resolve('pipeline/refresh.ts'), 'utf8');
 const reprocessSource = readFileSync(resolve('pipeline/reprocess-derived-artifacts.ts'), 'utf8');
 
 // sct in the 2026-10-10 release dry run: 25 routes / 2283 stops live, 10 / 1010 refreshed.
-const sctLive: ArtifactCounts = { stops: 2283, stopPoints: 2283, routes: 25 };
-const sctRefreshed: ArtifactCounts = { stops: 1010, stopPoints: 1010, routes: 10 };
+const sctLive: ArtifactCounts = { stops: 2283, stopPoints: 2283, routes: 25, lines: 25 };
+const sctRefreshed: ArtifactCounts = { stops: 1010, stopPoints: 1010, routes: 10, lines: 10 };
 
 describe('refresh drop guard', () => {
   it('refuses a drop of more than 20% without --allow-drop', () => {
     expect(dropGuardRefusal(sctLive, sctRefreshed, { allowDrop: false, allowMissingLive: true }))
-      .toMatch(/stops 2283 -> 1010.*routes 25 -> 10.*--allow-drop/);
+      .toMatch(/stops 2283 -> 1010.*lines 25 -> 10.*--allow-drop/);
   });
 
   it('allows the same drop with --allow-drop', () => {
@@ -25,7 +25,7 @@ describe('refresh drop guard', () => {
   });
 
   it('allows small changes', () => {
-    expect(dropGuardRefusal(sctLive, { stops: 2000, stopPoints: 2000, routes: 24 }, { allowDrop: false, allowMissingLive: true })).toBeNull();
+    expect(dropGuardRefusal(sctLive, { stops: 2000, stopPoints: 2000, routes: 24, lines: 24 }, { allowDrop: false, allowMissingLive: true })).toBeNull();
   });
 
   it('lets refresh publish an agency with no live artifact, but reprocess refuses it', () => {
@@ -42,7 +42,7 @@ describe('refresh drop guard', () => {
       ] }),
       'atlas/sct-stops.json': JSON.stringify({ a: {}, b: {} }),
     };
-    expect(countArtifacts(files['atlas/sct.json'], files['atlas/sct-stops.json'])).toEqual({ stops: 2, stopPoints: 1, routes: 1 });
+    expect(countArtifacts(files['atlas/sct.json'], files['atlas/sct-stops.json'])).toEqual({ stops: 2, stopPoints: 1, routes: 1, lines: 1, departures: 0 });
   });
 
   it('refresh checks the release diff gate before writing any artifact, archive, metadata or history', () => {
