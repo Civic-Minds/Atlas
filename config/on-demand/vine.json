@@ -1,0 +1,123 @@
+{
+  "slug": "vine",
+  "area": {
+    "serviceName": "Yountville Bee",
+    "sourceUrl": "https://vinetransit.com/",
+    "sourceLabel": "NVTA Yountville Bee service-area GeoJSON (agency-supplied)",
+    "sourceRetrievedAt": "2026-12-02",
+    "zoneMetadata": {
+      "Yountville Bee": {
+        "serviceName": "Yountville Bee"
+      }
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "agencySlug": "vine",
+        "serviceType": "on-demand",
+        "sourceUrl": "https://vinetransit.com/",
+        "sourceLabel": "NVTA Yountville Bee zone GeoJSON, two files (agency-supplied)",
+        "sourceRetrievedAt": "2026-12-02",
+        "areaName": "Yountville Bee"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.35418672075126,
+              38.39287855424871
+            ],
+            [
+              -122.36907834520194,
+              38.3861847227365
+            ],
+            [
+              -122.37161021001914,
+              38.390254748651266
+            ],
+            [
+              -122.3727582405795,
+              38.39286160814197
+            ],
+            [
+              -122.37356299867484,
+              38.39474531635612
+            ],
+            [
+              -122.36909980287406,
+              38.399739929315295
+            ],
+            [
+              -122.36541981210563,
+              38.39522461236456
+            ],
+            [
+              -122.36067463987119,
+              38.39765655046817
+            ],
+            [
+              -122.36077149644952,
+              38.397742246745125
+            ],
+            [
+              -122.36596661263196,
+              38.402892829699326
+            ],
+            [
+              -122.36935702618945,
+              38.40598263587577
+            ],
+            [
+              -122.36852030285735,
+              38.40663633853466
+            ],
+            [
+              -122.36955566270383,
+              38.407518589368856
+            ],
+            [
+              -122.3693035679798,
+              38.407644184310776
+            ],
+            [
+              -122.37038726320121,
+              38.40836617530821
+            ],
+            [
+              -122.36693257799003,
+              38.410282979049256
+            ],
+            [
+              -122.3676835965142,
+              38.411459938607784
+            ],
+            [
+              -122.36734027376029,
+              38.41181302273727
+            ],
+            [
+              -122.36478681077811,
+              38.414032369187964
+            ],
+            [
+              -122.3497449826226,
+              38.400059438266396
+            ],
+            [
+              -122.3559451131701,
+              38.395213713552266
+            ],
+            [
+              -122.35418672075126,
+              38.39287855424871
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "notes": "Zone from the two GeoJSON files NVTA (Arcie Alvarado) sent Atlas Outreach on 2026-12-02 (CIV-1979, Gmail thread 1a1f672ca86938a1, message 1a2388985a22aa53): '20261202115822_Yountville_ZoneAreaExport.geojson' (name 'Yountville') and '20261202115860_Yountville- Veterans Home_ZoneAreaExport.geojson' (name 'Yountville - Veterans Home'), each one Polygon in WGS84, merged into one Polygon zone (union), since NVTA said the two files together make the service area and they overlap by about 3% of the smaller one. Vertices are the files' own; the overlap is dissolved. Hours and trip rules were not in the email and are not stated here; fill them from the VINE Transit Yountville Bee page when checked. NVTA also said VINE bus stops are before the parking lot at Domaine Chandon and the vehicles do not go through the property. The Spare Labs GTFS URL NVTA sent earlier (api.us2.sparelabs.com, public fixedRoute gtfs.zip) had only headers when checked on 2026-11-26."
+}
