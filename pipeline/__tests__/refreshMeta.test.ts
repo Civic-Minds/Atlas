@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import { zipContentKey } from '../feedPeek.js';
 import { rawFeedArchiveKey, rawFeedDigest } from '../r2.js';
 import { clearOverrideUserFacingOnFeedChange, upstreamFeedChanged } from '../overrideAudit.js';
-import { candidateIsOlderThanActive, decideRefreshSkipUnchanged, feedContentsChanged, feedFileDate, isNewFeedFile, lowerStoredFeedExpiry, isFeedExpired, markFeedStale, rawArchiveKeyDigest, recordedFeedExpiry, routeLineCount, shouldReplaceExpiredFeed, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, stampReprocessedFeedExpiry, stampSupplementalFeedMeta } from '../refreshMeta.js';
+import { candidateIsOlderThanActive, decideRefreshSkipUnchanged, feedContentsChanged, feedFileDate, isNewFeedFile, lowerStoredFeedExpiry, isFeedExpired, markFeedStale, rawArchiveKeyDigest, recordedFeedExpiry, routeLineCount, shouldReplaceExpiredFeed, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, stampReplacedTimetable, stampReprocessedFeedExpiry, stampSupplementalFeedMeta } from '../refreshMeta.js';
 import { isCurrentProductionFeed, isStaleProductionFeed } from '../../shared/feedAvailability.js';
 
 describe('feed expiry checks', () => {
@@ -655,5 +655,45 @@ describe('refresh bookkeeping reads "changed" from the feed contents (#1429)', (
   it('the obtained date moves to the run date only for a changed feed', () => {
     expect(feedFileDate({ newFile: spots(withContents, corrected)[0], runDate: '20261116', feedObtainedAt: '20260901', zipDate: null })).toBe('20261116');
     expect(feedFileDate({ newFile: spots(withContents, rezipped)[0], runDate: '20261116', feedObtainedAt: '20260901', zipDate: null })).toBe('20260901');
+  });
+});
+
+describe('a timetable a newer, ended feed replaced (CIV-3926, #2143)', () => {
+  // Sonoma County Transit, 2026-12-03: the May 29 timetable on show (recorded to 20310608 on 2026-08-10, no stored start)
+  // was replaced by a feed starting 20260820 (feed_info) that ended 20261031.
+  const sonoma = () => ({ lastFeedExpiry: '20310608', lastRefreshedAt: '2026-08-10' } as Record<string, unknown>);
+
+  it('records the newer feed\'s end as the expiry, and the reprocess keeps it', () => {
+    const agency = sonoma();
+    expect(stampReplacedTimetable(agency, { candidateExpiry: '20261031', candidateStart: '20260820' })).toBe(true);
+    expect(agency.lastFeedExpiry).toBe('20261031');
+    expect(agency.replacedTimetableEnd).toBe('20261031');
+    // The reprocess of the same old zip doesn't raise it back to 2031.
+    stampReprocessedFeedExpiry(agency, { feedExpiry: '20310608', calendarExpiry: '20310608', todayYmd: '20261203' });
+    expect(agency.lastFeedExpiry).toBe('20261031');
+    expect(agency.noFeedEnd).toBeUndefined();
+  });
+
+  it('a processed feed clears it', () => {
+    const agency = sonoma();
+    stampReplacedTimetable(agency, { candidateExpiry: '20261031', candidateStart: '20260820' });
+    stampFeedMeta(agency, { feedExpiry: '20270630', feedVersion: 'v2', peekedExpiry: '20270630', peekedVersion: 'v2', todayYmd: '20261210' });
+    expect(agency.replacedTimetableEnd).toBeUndefined();
+    expect(agency.lastFeedExpiry).toBe('20270630');
+  });
+
+  it('an older ended feed changes nothing (fred-transit: served from 20260115, the expired candidate ended 20250331)', () => {
+    const agency = { lastFeedExpiry: '20261231', lastFeedStart: '20260115', lastRefreshedAt: '2026-06-20' } as Record<string, unknown>;
+    expect(stampReplacedTimetable(agency, { candidateExpiry: '20250331', candidateStart: '20240901' })).toBe(false);
+    expect(agency.lastFeedExpiry).toBe('20261231');
+    expect(agency.replacedTimetableEnd).toBeUndefined();
+  });
+
+  it('a candidate with no start date, or one ending after the timetable on show, changes nothing', () => {
+    const a = sonoma();
+    expect(stampReplacedTimetable(a, { candidateExpiry: '20261031', candidateStart: null })).toBe(false);
+    const b = { lastFeedExpiry: '20260901', lastRefreshedAt: '2026-08-10' } as Record<string, unknown>;
+    expect(stampReplacedTimetable(b, { candidateExpiry: '20261031', candidateStart: '20260820' })).toBe(false);
+    expect([a.lastFeedExpiry, b.lastFeedExpiry]).toEqual(['20310608', '20260901']);
   });
 });
