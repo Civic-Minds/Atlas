@@ -42,7 +42,7 @@ describe('refresh drop guard', () => {
       ] }),
       'atlas/sct-stops.json': JSON.stringify({ a: {}, b: {} }),
     };
-    expect(countArtifacts(files['atlas/sct.json'], files['atlas/sct-stops.json'])).toEqual({ stops: 2, stopPoints: 1, routes: 1, lines: 1, departures: 0 });
+    expect(countArtifacts(files['atlas/sct.json'], files['atlas/sct-stops.json'])).toEqual({ stops: 2, stopPoints: 1, routes: 1, lines: 1, stopsServed: {}, departures: {} });
   });
 
   it('refresh checks the release diff gate before writing any artifact, archive, metadata or history', () => {

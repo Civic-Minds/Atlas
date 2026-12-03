@@ -56,7 +56,7 @@ describe('release diff gate: seasonal pause (CIV-1076)', () => {
     const next = summary(['town'], ['Bus'], { goose: '20261122', gondola: '20261120', galloping: '20261122' });
     const flags = evaluateAgency({ slug: 'telluride', live, next, service: CURRENT, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['drop:yellow', 'mode-lost:yellow']);
-    expect(flags[0].message).toMatch(/seasonal pause: 3 routes run again later in this feed, first on 20261120/);
+    expect(flags[0].message).toMatch(/seasonal pause: 3 lines run again later in this feed, first on 20261120/);
   });
 
   it('passes an empty output when the whole agency is paused', () => {

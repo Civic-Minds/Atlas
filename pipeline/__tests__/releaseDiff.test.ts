@@ -124,7 +124,7 @@ describe('release diff gate: red flags', () => {
     const flags = evaluateAgency({ slug: 'rtl', live, next, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['rtl:headway-shift:red']);
     // Read with the map filter's rule since CIV-117 item 2: 6 routes' filter value halves (the weekday medians moved on 7).
-    expect(flags[0].message).toMatch(/6 of 12 routes/);
+    expect(flags[0].message).toMatch(/6 of 12 lines/);
   });
 
   it('flags a weekend-only shift that weekday medians never saw (CIV-117 item 2)', () => {
@@ -141,7 +141,7 @@ describe('release diff gate: red flags', () => {
     expect(live.weekdayHeadways).toEqual(next.weekdayHeadways);
     const flags = evaluateAgency({ slug: 'x', live, next, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['x:headway-shift:red']);
-    expect(flags[0].message).toMatch(/6 of 6 routes.*Saturday all 15->30 min/);
+    expect(flags[0].message).toMatch(/6 of 6 lines.*Saturday all 15->30 min/);
   });
 
   it('flags the TTC Oct 12 holiday case: weekday headways halve on most routes, 506 included (#658)', () => {
@@ -149,7 +149,7 @@ describe('release diff gate: red flags', () => {
     const next = summarizeArtifact(fixture('ttc-holiday.json'), null);
     const flags = evaluateAgency({ slug: 'ttc', live, next, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['ttc:headway-shift:red']);
-    expect(flags[0].message).toMatch(/9 of 12 routes/);
+    expect(flags[0].message).toMatch(/9 of 12 lines/);
     const route506 = Object.keys(live.weekdayHeadways).find(id => live.weekdayHeadways[id] === 10 && next.weekdayHeadways[id] === 5);
     expect(route506).toBeDefined();
   });
@@ -172,7 +172,7 @@ describe('release diff gate: red flags', () => {
     const next = summarizeArtifact(fixture('waco-new.json'), null);
     const flags = evaluateAgency({ slug: 'waco', live, next, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['waco:route-shift:yellow']);
-    expect(flags[0].message).toMatch(/^1 route .*\(TL-32 60->25 min\)$/);
+    expect(flags[0].message).toMatch(/^1 line .*\(TL-32 60->25 min\)$/);
   });
 
   it('flags tier jumps of 2+ steps: clemson-cat TL-24 and TL-69 from infrequent (#707)', () => {
@@ -188,10 +188,10 @@ describe('release diff gate: red flags', () => {
   it('flags uga M Milledge 15 -> 4 with its tier unchanged (#707)', () => {
     const live = summarizeArtifact(fixture('uga-live.json'), null);
     const next = summarizeArtifact(fixture('uga-new.json'), null);
-    expect([live.weekdayTiers['5738'], next.weekdayTiers['5738']]).toEqual(['20', '20']);
+    expect([live.weekdayTiers.M, next.weekdayTiers.M]).toEqual(['20', '20']);
     const flags = evaluateAgency({ slug: 'uga', live, next, allowMissingLive: true }, [], TODAY);
     expect(names(flags)).toEqual(['uga:route-shift:yellow']);
-    expect(flags[0].message).toContain('5738 15->4 min');
+    expect(flags[0].message).toContain('M 15->4 min');
   });
 
   it('takes the most frequent tier across a route\'s directions and ignores span', () => {

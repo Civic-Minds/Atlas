@@ -46,7 +46,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findModeOverride, getGtfsModeName, VIRTUAL_LRT_MODE } from '../shared/modes.js';
-import { countArtifacts, dropGuardRefusal, type ArtifactCounts } from './archiveSelection.js';
+import { countArtifacts, dropGuardRefusal, lineKeyOf, routeIdDropNote, type ArtifactCounts } from './archiveSelection.js';
 import { TIER_RANK } from './headway-utils.js';
 import { PERIOD_KEYS } from '../shared/config.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
@@ -146,8 +146,14 @@ export interface ArtifactSummary {
   modes: string[];
   /** sha256 of the route line features, ignoring top-level stamps. */
   contentHash: string;
-  /** One `routeId|start|end` signature per distinct route line shape. */
+  /**
+   * One `line|start|end` signature per distinct route line shape. CIV-3961: every per-route check below keys by line
+   * (lineKeyOf: the short name, or the id without one), so a feed that pairs or splits its route ids is still compared
+   * line by line (STL, #2094).
+   */
   routeSignatures: string[];
+  /** CIV-3961: each line's route ids, so a seasonal pause (resumingRoutes, keyed by route id) can be read per line. */
+  lineRouteIds?: Record<string, string[]>;
   /**
    * Routes with trips in the feed but none in the read week, and the first later date each runs (CIV-1076).
    * A route live has that is missing here but listed is a seasonal pause, not a loss.
@@ -262,13 +268,16 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   const filterHeadways: Record<string, number> = {};
   const routeDayRows = new Map<string, Record<string, unknown>[]>();
   const spans: Record<string, [number, number]> = {};
+  const lineRouteIds: Record<string, Set<string>> = {};
   let lonSum = 0;
   let latSum = 0;
   let points = 0;
   for (const feature of features) {
     const p = feature.properties ?? {};
     if (p.routeId == null) continue;
-    const routeId = String(p.routeId);
+    // CIV-3961: keyed by line, not route id (the name stays: every map below is per line now).
+    const routeId = lineKeyOf(p);
+    (lineRouteIds[routeId] ??= new Set()).add(String(p.routeId));
     if (typeof p.day === 'string' && p.day in dayFeatures) dayFeatures[p.day]++;
     modes.add(gateModeName(p, slug));
     const ends = lineEndpoints(feature.geometry);
@@ -320,6 +329,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     modes: [...modes].sort(),
     contentHash: createHash('sha256').update(JSON.stringify(features)).digest('hex'),
     routeSignatures: [...signatures].sort(),
+    lineRouteIds: Object.fromEntries(Object.entries(lineRouteIds).map(([line, ids]) => [line, [...ids].sort()])),
     ...(parsed.resumingRoutes && Object.keys(parsed.resumingRoutes).length ? { resumingRoutes: parsed.resumingRoutes } : {}),
     weekdayHeadways: Object.fromEntries(Object.entries(headways).map(([id, values]) => [id, median(values)])),
     weekdayTiers: tiers,
@@ -585,13 +595,19 @@ const flag = (slug: string, name: GateFlagName, level: GateLevel, message: strin
  */
 export function seasonalPause(live: ArtifactSummary, next: ArtifactSummary, serviceEnd: string | null, todayYmd: string): string | null {
   if (serviceEnd && /^\d{8}$/.test(serviceEnd) && serviceEnd < todayYmd) return null;
-  const resuming = next.resumingRoutes ?? {};
+  // CIV-3961: lines live has that the new output lacks; a line resumes on the first date any of its live route ids does.
+  const resumingIds = next.resumingRoutes ?? {};
   const nextRoutes = new Set(next.routeSignatures.map(routeIdOfSignature));
   const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(id => !nextRoutes.has(id)).sort();
+  const resuming: Record<string, string> = {};
+  for (const line of missing) {
+    const dates = (live.lineRouteIds?.[line] ?? [line]).map(id => resumingIds[id]).filter((d): d is string => !!d).sort();
+    if (dates.length) resuming[line] = dates[0];
+  }
   if (missing.length === 0 || missing.some(id => !resuming[id])) return null;
   const restart = missing.map(id => resuming[id]).sort()[0];
   const listed = missing.slice(0, ROUTE_SHIFT_MAX_LISTED).map(id => `${id} ${resuming[id]}`).join(', ');
-  return `seasonal pause: ${missing.length} route${missing.length === 1 ? '' : 's'} run again later in this feed, first on ${restart} (${listed}${missing.length > ROUTE_SHIFT_MAX_LISTED ? ', ...' : ''})`;
+  return `seasonal pause: ${missing.length} line${missing.length === 1 ? '' : 's'} run again later in this feed, first on ${restart} (${listed}${missing.length > ROUTE_SHIFT_MAX_LISTED ? ', ...' : ''})`;
 }
 
 export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayYmd: string): GateFlag[] {
@@ -615,6 +631,9 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
   // (Telluride's Goose between seasons). The drop is reviewed, not blocked; an expired feed stays red below.
   const pause = live ? seasonalPause(live, next, input.service?.end ?? null, todayYmd) : null;
   if (drop) flags.push(pause ? flag(slug, 'drop', 'yellow', `${drop}; ${pause}`) : flag(slug, 'drop', 'red', drop));
+  // CIV-3961: route ids are not a drop measure; a sharp fall in them with lines, stops and departures holding is a note.
+  const idNote = live && !drop ? routeIdDropNote(live.counts, next.counts) : null;
+  if (idNote) flags.push(flag(slug, 'drop', 'yellow', idNote));
 
   if (live && live.counts.routes > 0 && next.counts.routes === 0) {
     const message = `live has ${live.counts.routes} routes, the new output has none`;
@@ -637,7 +656,7 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
         agencyShift = true;
         const examples = shift.shifted.slice(0, 6).map(id => `${id} ${shift.examples[id]}`).join(', ');
         flags.push(flag(slug, 'headway-shift', level,
-          `${shift.shifted.length} of ${shift.compared} routes' filter headway halves or doubles in some day and period (${Math.round(share * 100)}%; ${examples}${shift.shifted.length > 6 ? ', ...' : ''})`));
+          `${shift.shifted.length} of ${shift.compared} lines' filter headway halves or doubles in some day and period (${Math.round(share * 100)}%; ${examples}${shift.shifted.length > 6 ? ', ...' : ''})`));
       }
     }
 
@@ -649,7 +668,7 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
     const routes = agencyShift ? [] : shifted;
     if (routes.length) {
       flags.push(flag(slug, 'route-shift', 'yellow',
-        `${routes.length} route${routes.length === 1 ? '' : 's'} with a weekday tier change of ${ROUTE_SHIFT_TIER_STEPS}+ steps or a halved/doubled headway (${routes.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${routes.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+        `${routes.length} line${routes.length === 1 ? '' : 's'} with a weekday tier change of ${ROUTE_SHIFT_TIER_STEPS}+ steps or a halved/doubled headway (${routes.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${routes.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
     }
 
     // CIV-3657: a route's weekday first or last trip moving by an hour or more. Report only (yellow), every agency.
@@ -700,7 +719,7 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
     if (small < DUPLICATE_MIN_ROUTES || small / large < DUPLICATE_SIMILARITY) continue;
     const similarity = routeSimilarity(next, peer.summary);
     if (similarity >= DUPLICATE_SIMILARITY) {
-      flags.push(flag(slug, 'duplicate', level, `route output is ${Math.round(similarity * 100)}% the same as ${peer.slug} (route IDs and shape endpoints)${note}`));
+      flags.push(flag(slug, 'duplicate', level, `route output is ${Math.round(similarity * 100)}% the same as ${peer.slug} (lines and shape endpoints)${note}`));
     }
   }
 
