@@ -33,7 +33,7 @@ import { DAY_TYPES, WEEKDAYS, type DayName, type DayType } from '../types/gtfs.j
 import { ALL_DAYS } from '../shared/dayTypes.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
 import { expandFrequencyWindow, expandTripFrequencyWindows, isSingleTripFrequencyWindow, parseFrequencyWindow, SINGLE_TRIP_WINDOW_MAX_DEPARTURES, SINGLE_TRIP_WINDOW_SPAN_TOLERANCE_MIN, t2m, type FrequencyWindow } from './transit-utils.js';
-import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, countDayDepartures, computeDepartureSpan, computeTripStartFirst, computeTripStartLast, departureBoundsInHour, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodHeadwayRanges, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, headsignOverlapMinHeadway, headwayToTier, headwayToTierOn, isSparseOvernightWindow, isThinAllDayTerminalSample, isUnevenTwoGapMiddayTerminalSample, medianHeadwayInWindow, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK, keepingStartUpTrips } from './headway-utils.js';
+import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, withNextMorning, runsBeforeNightMidpoint, countDayDepartures, computeDepartureSpan, computeTripStartFirst, computeTripStartLast, departureBoundsInHour, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodHeadwayRanges, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, headsignOverlapMinHeadway, headwayToTier, headwayToTierOn, isSparseOvernightWindow, isThinAllDayTerminalSample, isUnevenTwoGapMiddayTerminalSample, medianHeadwayInWindow, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK, keepingStartUpTrips } from './headway-utils.js';
 import { computeRouteBaseFares, detectBusSubType } from './route-metadata.js';
 import { buildStopsMeta } from './stopsMeta.js';
 import { buildTimetable } from './timetable.js';
@@ -2627,6 +2627,26 @@ export async function processGtfsBuffer(
       handover: nightHandoverAt(next, stopId, route),
     }))];
   };
+  /**
+   * CIV-3934 (#2147): the morning after this day's evening at a stop, for the hour bars and the last trip
+   * (withNextMorning): the first of NEXT_SERVICE_DAYS, so a Weekday's own morning (the row's own list, `own`),
+   * Saturday's Sunday and Sunday's Monday. A next day the feed has no service on stands in with the day's own morning.
+   * Another day's morning is read only for a row that runs at night itself (a trip of its own before 3:30, CIV-1764's
+   * test), and, for a row read by headsign, only that headsign's trips on the next day: a weekend short-turn or day
+   * variant (MTA B82 Saturday to 25 Av, Q54 Saturday; CTA's weekend variants) would otherwise be handed the main route's
+   * night trips through their shared end stop. Monday's morning has no headsign list of its own, so a Sunday row keeps
+   * Monday's times its headsign also runs on a weekday.
+   */
+  const nextMorningAt = (route: string, dirId: string | number, day: string, stopId: string, own: readonly number[], headsign?: string | null): readonly number[] => {
+    feedDayTypes ??= new Set([...stopDepsByGroup.keys()].map(key => key.slice(key.lastIndexOf('::') + 2)));
+    const next = (NEXT_SERVICE_DAYS[day] ?? [day])[0];
+    if (next === day || !feedDayTypes.has(next)) return own;
+    if (!runsBeforeNightMidpoint(own)) return [];
+    const nextAtStop = (day === 'Sunday' && next === 'Weekday' ? mondayMorningByGroup : stopDepsByGroup).get(`${route}::${dirId}::${next}`)?.get(stopId) ?? [];
+    if (!headsign) return nextAtStop;
+    const ownPattern = new Set(stopDepsByHeadsignGroup.get(`${route}::${dirId}::${next}::${headsign}`)?.get(stopId) ?? []);
+    return nextAtStop.filter(t => ownPattern.has(t));
+  };
 
   const rowRunsAtNight = new Map<GeoJsonFeature, boolean>();
   const rowNightStops = new Map<GeoJsonFeature, string[]>();
@@ -3712,9 +3732,11 @@ export async function processGtfsBuffer(
         // own shape makes at its end stop are someone else's.
         const ownAtEnd = shapeMap?.get(terminalId)?.length;
         if (endStopList && endStopList.length > 0 && (ownAtEnd == null || endStopList.length <= ownAtEnd)) {
-          feature.properties.departuresByHour = computeHourDepartureCounts(endStopList, SPARKLINE_HOURS);
+          // CIV-3934: the bars and the last trip run on into the next morning's night trips; the day total stays the day's own.
+          const withNight = withNextMorning(endStopList, nextMorningAt(shortName, dirId, day, terminalId, endStopList, featureHeadsign));
+          feature.properties.departuresByHour = computeHourDepartureCounts(withNight, SPARKLINE_HOURS);
           feature.properties.departuresInDay = countDayDepartures(endStopList);
-          feature.properties.departureSpan = computeDepartureSpan(endStopList, SPARKLINE_HOURS);
+          feature.properties.departureSpan = computeDepartureSpan(withNight, SPARKLINE_HOURS);
         }
       }
       continue;
@@ -4170,11 +4192,14 @@ export async function processGtfsBuffer(
       ? computeHourMaxGaps(terminalScopedTimes, SPARKLINE_HOURS)
       : undefined;
     // CIV-1010: departures per hour from the same list as the hour's gap, so the two always agree on the source.
-    const terminalHourDepartures = terminalScopedTimes
-      ? computeHourDepartureCounts(terminalScopedTimes, SPARKLINE_HOURS)
-      : terminalStopId ? computeHourDepartureCounts(terminalReadTimes(terminalStopId) ?? [], SPARKLINE_HOURS) : undefined;
     // CIV-1611: the list the terminal counts read, so the span's ends come from the same departures as the counts.
     const terminalDepartureList = terminalScopedTimes ?? (terminalStopId ? terminalReadTimes(terminalStopId) ?? [] : undefined);
+    // CIV-3934 (#2147): the counts and the span run on into the next morning's night trips (withNextMorning); the day
+    // total (departuresInDay) stays the day's own list.
+    const terminalNightList = terminalDepartureList && terminalStopId
+      ? withNextMorning(terminalDepartureList, nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList, featureHeadsign))
+      : terminalDepartureList;
+    const terminalHourDepartures = terminalNightList ? computeHourDepartureCounts(terminalNightList, SPARKLINE_HOURS) : undefined;
     const terminalHourIsBranchScoped = !!headsignTerminalHourHw;
     const branchHourHw = feature.properties.headwayByHour as HeadwayByHour | undefined;
     if (branchHourHw) {
@@ -4209,7 +4234,7 @@ export async function processGtfsBuffer(
         // trips each way against the feed's 33): the end-stop list and the row's own list read it about 30 min apart.
         feature.properties.departuresByHour = terminalHourDepartures;
         feature.properties.departuresInDay = countDayDepartures(terminalDepartureList);
-        feature.properties.departureSpan = computeDepartureSpan(terminalDepartureList, SPARKLINE_HOURS);
+        feature.properties.departureSpan = computeDepartureSpan(terminalNightList!, SPARKLINE_HOURS);
       } else {
         // #1873: the merged hours, plus the row's own trips outside them (a night trip written before 5 AM).
         const hourTotal = (byHour: Record<number, number> | undefined) => totalDepartures(Object.values(byHour ?? {}));
@@ -4224,7 +4249,7 @@ export async function processGtfsBuffer(
       if (terminalHourDepartures) {
         feature.properties.departuresByHour = terminalHourDepartures;
         feature.properties.departuresInDay = terminalDepartureList ? countDayDepartures(terminalDepartureList) : undefined;
-        feature.properties.departureSpan = terminalDepartureList ? computeDepartureSpan(terminalDepartureList, SPARKLINE_HOURS) : undefined;
+        feature.properties.departureSpan = terminalNightList ? computeDepartureSpan(terminalNightList, SPARKLINE_HOURS) : undefined;
       }
     }
   }

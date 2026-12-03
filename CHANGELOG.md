@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Wichita's routes show their name once, "Route22: E. Harry" instead of "Route22: E. Harr Route22: E. Harry"**: the feed's short name is the long name cut off, and Atlas showed both; 30 routes at 6 agencies read the same way (#2148)
 - **Atlas Studio gives the CTA Brown Line's first weekday train as 4 AM, not 12 AM**: the night before's last trains, which the schedule lists at the start of the day, were read as the day's first (#2145)
+- **A route card's hour chart and last trip run on into the night where the early-morning trips are written on the next day's schedule, MTA B82 among them (last trip 4:53 AM, not 1:34 AM)**: the chart stopped after the evening while Atlas's night reading already counted those trips (#2147)
 - **An agency whose newer timetable has ended now shows its older one as outdated, Sonoma County Transit among them**: Atlas kept showing the timetable that the newer one replaced, and called it valid through 2031 (#2143)
 - **Brownsville Metro's buses show the times the schedule gives them, so Route 2's evening reads "every 30 min until 8:20 PM"**: when Atlas left out the agency's placeholder stops, every bus ran a few minutes early (8:17 PM) (#2140)
 - **Stop cards and Atlas Studio's stop answer list night-only routes at the stops they serve, TTC 305 at Broadview Ave at Langley Ave among them**: a route with no daytime trips published no stop list, so it was missing from every stop it serves (#2138)

@@ -1,7 +1,7 @@
 import { MIN_UNSUSTAINED_EXCESS_MINUTES, MIN_UNSUSTAINED_RATIO } from '../shared/unevenGap.js';
 import { BUNCHED_DEPARTURE_MINUTES } from '../shared/combinedService.js';
 import type { HeadwayByHour, RouteDepartureSpan } from '../shared/routeProperties.js';
-import { asNextNight, MINUTES_PER_DAY, PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../shared/config.js';
+import { asNextNight, MINUTES_PER_DAY, PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, SPARKLINE_START_HOUR, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../shared/config.js';
 import { headwayGradeOn, MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO, TIER_MAXES } from '../shared/rules/frequency.js';
 import {
   FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN, HEADLINE_WINDOWS,
@@ -168,6 +168,28 @@ export function keepingStartUpTrips<T>(read: () => T): T {
 export function withoutStartUpTrips(sorted: number[], start: number, end: number): number[] {
   if (keepStartUpTrips || start !== PERIODS.overnight.start || end !== PERIODS.overnight.end) return sorted;
   return sorted.length > 0 && sorted[0] < NIGHT_MIDPOINT_MIN ? sorted : [];
+}
+
+/** CIV-3934: whether a day's own list has a trip of its own before the night midpoint (3:30), CIV-1764's test for running at night. */
+export function runsBeforeNightMidpoint(own: readonly number[]): boolean {
+  return own.some(t => t < NIGHT_MIDPOINT_MIN - MINUTES_PER_DAY);
+}
+
+/**
+ * CIV-3934 (#2147; CIV-1384, Ryan 2026-11-10: a night belongs to the service day it starts on): a day's end-stop list
+ * for the hour bars and the last trip, with the next morning's departures before 5 AM (the hour bars' first hour,
+ * SPARKLINE_START_HOUR) added after the evening as 24:00-28:59, where the bars draw a night. MTA B82 writes its
+ * 1:10-4:40 trips on the next day's service, so the weekday bars stopped at 1:40 while Night counted them. The next
+ * morning's start-up trips stay out as Overnight leaves them out (CIV-1764, withoutStartUpTrips). The day's own times
+ * are kept as they are: its own early trips still count in its day total and still leave its first trip unstated.
+ */
+export function withNextMorning(own: readonly number[], nextMorning: readonly number[]): number[] {
+  const night = [...new Set(nextMorning)]
+    .filter(t => t < SPARKLINE_START_HOUR * 60)
+    .sort((a, b) => a - b)
+    .map(t => t + MINUTES_PER_DAY);
+  if (night.length === 0 || night[0] >= NIGHT_MIDPOINT_MIN) return [...own];
+  return [...own, ...night];
 }
 
 /**
