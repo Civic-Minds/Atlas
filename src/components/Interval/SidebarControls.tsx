@@ -48,7 +48,7 @@ import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useFadePresence } from '../../hooks/useFadePresence';
 import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../ui/BottomSheet';
 import { chooserRouteRow } from '../../utils/chooserRoutes';
-import { countOf } from '../../../shared/overflowText';
+import { searchGroupHeadLabel } from '../../content/noticeCopy';
 import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
 
 interface SidebarControlsProps {
@@ -682,17 +682,12 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   const SEARCH_STOP_DISPLAY_LIMIT = 10;
   const stopSearchDisplay = useMemo(() => {
     const list = searchStopMatchResults ?? [];
-    const truncated = list.length > SEARCH_STOP_DISPLAY_LIMIT;
-    return {
-      stops: list.slice(0, showAllSearchResults ? list.length : SEARCH_STOP_DISPLAY_LIMIT),
-      totalMatches: list.length,
-      truncated,
-    };
+    // Truncated only while some stops are hidden, as for agencies and routes (CIV-3874).
+    const stops = list.slice(0, showAllSearchResults ? list.length : SEARCH_STOP_DISPLAY_LIMIT);
+    return { stops, totalMatches: list.length, truncated: stops.length < list.length };
   }, [searchStopMatchResults, showAllSearchResults]);
 
-  const stopResultsHeadLabel = stopSearchDisplay.truncated
-    ? `Stops · ${stopSearchDisplay.stops.length} of ${countOf(stopSearchDisplay.totalMatches, 'match', 'matches')}`
-    : `Stops · ${countOf(stopSearchDisplay.totalMatches, 'match', 'matches')}`;
+  const stopResultsHeadLabel = searchGroupHeadLabel('stops', stopSearchDisplay.totalMatches, stopSearchDisplay.stops.length);
 
   const stopSections = useMemo(
     () => splitStopResults(stopSearchDisplay.stops),
@@ -744,10 +739,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     () => routesBeforeAgencies(query, displayRouteResults, matchedAgencyGroups),
     [query, displayRouteResults, matchedAgencyGroups],
   );
-  const routeResultsHeadLabel = routeSearchDisplay.truncated
-    ? `Routes · ${routeSearchDisplay.routes.length} of ${countOf(routeSearchDisplay.totalMatches, 'match', 'matches')}`
-    : `Routes · ${countOf(routeSearchDisplay.totalMatches, 'match', 'matches')}`;
-  const agencyResultsHeadLabel = `Agencies · ${countOf(agencySearchDisplay.totalMatches, 'match', 'matches')}`;
+  const routeResultsHeadLabel = searchGroupHeadLabel('routes', routeSearchDisplay.totalMatches, routeSearchDisplay.routes.length);
+  const agencyResultsHeadLabel = searchGroupHeadLabel('agencies', agencySearchDisplay.totalMatches);
   const hasMoreSearchResults = agencySearchDisplay.truncated
     || routeSearchDisplay.truncated
     || stopSearchDisplay.truncated;

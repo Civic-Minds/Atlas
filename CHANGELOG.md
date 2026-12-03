@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Search group headers read the same way once expanded: "Stops · 900 matches", like "Routes · 143 matches"**: Stops said "900 of 900 matches", and "Show more results" stayed after everything was shown
 - **Atlas Studio's trip time answer takes a route by its number when the feed names it "Line 6 Chauncey", Athens Line 6 among them**: asking for route "6" said there was no direct trip, though the unfiltered answer listed it (#2128)
 - **The preview site's header and footer read "Atlas", with no Beta word**: preview runs the Beta build, so it showed the Beta label meant for the beta site (#2123)
 - **Search's Suggested routes come only from networks on the map, so Toronto no longer lists New York subway lines**: the list read every network loaded earlier in the visit (#2129)

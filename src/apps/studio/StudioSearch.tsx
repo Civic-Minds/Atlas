@@ -3,8 +3,7 @@ import StudioPanel from '../../components/ui/WidePanel';
 import { PanelBody } from '../../components/ui/Panel';
 import { SearchResultsList } from '../../components/Interval/SearchResultsList';
 import { routeListResults } from '../../utils/searchResults';
-import { NO_MATCHING_ROUTES } from '../../content/noticeCopy';
-import { countOf } from '../../../shared/overflowText';
+import { NO_MATCHING_ROUTES, searchGroupHeadLabel } from '../../content/noticeCopy';
 
 /**
  * CIV-2001 (Ryan: "In Studio should we have the search bar too"; option 1): the main map's search box, in Studio's top bar.
@@ -51,7 +50,7 @@ export function StudioRouteSearch({ agencySlug, agencyName, routes, onPick, fram
           routeSections={{ inView: results, elsewhere: [] }}
           routesFirst
           agencyResultsHeadLabel=""
-          routeResultsHeadLabel={`Routes · ${countOf(results.length, 'match', 'matches')}`}
+          routeResultsHeadLabel={searchGroupHeadLabel('routes', results.length)}
           matchedAgencyGroups={[]}
           selectedRoute={null}
           setSelectedRoute={key => { const r = key && routeOf.get(key); if (r) onPick(r); }}
