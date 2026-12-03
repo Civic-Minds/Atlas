@@ -1,5 +1,5 @@
 /**
- * The history backfill scripts' shared snapshot steps (CIV-3683, refactor P6-g): writeSnapshot, which the CDTA and GCRTA
+ * The history backfill scripts' shared snapshot steps (CIV-3683, refactor P6-g): writeBackfillSnapshot, which the CDTA and GCRTA
  * backfills used to copy (it writes each changed route's snapshot and the agency's latest.json to atlas-archive), and
  * snapshotRoutes, which the MBTA and NORTA dry-run backfills used to copy (each route's Weekday headline and the
  * snapshots that differ from the previous feed's).
@@ -10,7 +10,7 @@ import { historyNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods
 import { r2GetArchive, r2PutArchiveJson } from './r2.js';
 import type { HeadwayByPeriod } from '../shared/config.js';
 
-export async function writeSnapshot(slug: string, geojson: string, periodKey: string) {
+export async function writeBackfillSnapshot(slug: string, geojson: string, periodKey: string) {
   const fc = JSON.parse(geojson) as { features: Array<{ properties: Record<string, unknown> }> };
   const current: Record<string, { headway: number; tier: string | null; routeLongName?: string }> = {};
   for (const f of fc.features) {

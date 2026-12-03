@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256 } from './historyPublishLib.js';
 import { type FeedCandidate } from './feedSourceCandidates.js';
 
 export { buildFeedCandidates, mobilityDatabaseLatestUrl } from './feedSourceCandidates.js';
@@ -39,6 +39,4 @@ export function classifyExpiredCandidates(
   return 'needs-manual-source-review';
 }
 
-export function sha256(buffer: Buffer): string {
-  return createHash('sha256').update(buffer).digest('hex');
-}
+export { sha256 };

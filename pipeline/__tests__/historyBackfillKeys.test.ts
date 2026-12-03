@@ -29,7 +29,7 @@ describe('history route keys', () => {
     for (const slug of ['mdb', 'gcrta', 'cdta', 'mbta', 'norta']) {
       const src = readFileSync(resolve(__dirname, '..', `backfill-${slug}-history.ts`), 'utf8');
       expect(src, slug).not.toMatch(/historyRouteKey\(/);
-      expect(src, slug).toMatch(slug === 'mdb' ? /backfillRouteKey\(/ : /writeSnapshot\(|snapshotRoutes\(/);
+      expect(src, slug).toMatch(slug === 'mdb' ? /backfillRouteKey\(/ : /writeSnapshot\(|writeBackfillSnapshot\(|snapshotRoutes\(/);
     }
   });
 });

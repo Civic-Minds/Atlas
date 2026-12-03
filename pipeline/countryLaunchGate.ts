@@ -108,7 +108,7 @@ export class CountryLaunchBlockedError extends Error {
  * Production public bucket is `atlas`. Writes to any other bucket (e.g.
  * `atlas-staging`) are dress-rehearsal — country-launch gate does not apply.
  */
-export function isProductionPublicR2Bucket(): boolean {
+export function bucketNameIsProduction(): boolean {
   const bucket = (process.env.R2_BUCKET_NAME ?? 'atlas').replace(/^["']|["']$/g, '');
   return bucket === 'atlas';
 }
@@ -130,7 +130,7 @@ export function assertCountryMayWriteToR2(opts: {
   action: string;
 }): void {
   if (opts.forceLaunch) return;
-  if (!isProductionPublicR2Bucket()) return;
+  if (!bucketNameIsProduction()) return;
   if (!opts.country) return;
   if (countryHasLiveAgencies(opts.country, opts.agencies)) return;
   throw new CountryLaunchBlockedError(opts.country, opts.slug, opts.action);
@@ -141,7 +141,7 @@ export function isCountryLaunchBlocked(
   country: string | null,
   agencies: AgencyCountrySource[],
 ): boolean {
-  if (!isProductionPublicR2Bucket()) return false;
+  if (!bucketNameIsProduction()) return false;
   if (!country) return false;
   return !countryHasLiveAgencies(country, agencies);
 }
