@@ -2614,16 +2614,21 @@ export async function processGtfsBuffer(
    * CIV-3934 (#2147): the morning after this day's evening at a stop, for the hour bars and the last trip
    * (withNextMorning): the first of NEXT_SERVICE_DAYS, so a Weekday's own morning (the row's own list, `own`),
    * Saturday's Sunday and Sunday's Monday. A next day the feed has no service on stands in with the day's own morning.
-   * Another day's morning is that day's whole list at the stop, not the row's own pattern, so it is read only for a row
-   * that runs at night itself (a trip of its own before 3:30, CIV-1764's test): a weekend short-turn or day variant
-   * (MTA B82 Saturday to 25 Av, Q54 Saturday) would otherwise be handed the main route's night trips.
+   * Another day's morning is read only for a row that runs at night itself (a trip of its own before 3:30, CIV-1764's
+   * test), and, for a row read by headsign, only that headsign's trips on the next day: a weekend short-turn or day
+   * variant (MTA B82 Saturday to 25 Av, Q54 Saturday; CTA's weekend variants) would otherwise be handed the main route's
+   * night trips through their shared end stop. Monday's morning has no headsign list of its own, so a Sunday row keeps
+   * Monday's times its headsign also runs on a weekday.
    */
-  const nextMorningAt = (route: string, dirId: string | number, day: string, stopId: string, own: readonly number[]): readonly number[] => {
+  const nextMorningAt = (route: string, dirId: string | number, day: string, stopId: string, own: readonly number[], headsign?: string | null): readonly number[] => {
     feedDayTypes ??= new Set([...stopDepsByGroup.keys()].map(key => key.slice(key.lastIndexOf('::') + 2)));
     const next = (NEXT_SERVICE_DAYS[day] ?? [day])[0];
     if (next === day || !feedDayTypes.has(next)) return own;
     if (!runsBeforeNightMidpoint(own)) return [];
-    return (day === 'Sunday' && next === 'Weekday' ? mondayMorningByGroup : stopDepsByGroup).get(`${route}::${dirId}::${next}`)?.get(stopId) ?? [];
+    const nextAtStop = (day === 'Sunday' && next === 'Weekday' ? mondayMorningByGroup : stopDepsByGroup).get(`${route}::${dirId}::${next}`)?.get(stopId) ?? [];
+    if (!headsign) return nextAtStop;
+    const ownPattern = new Set(stopDepsByHeadsignGroup.get(`${route}::${dirId}::${next}::${headsign}`)?.get(stopId) ?? []);
+    return nextAtStop.filter(t => ownPattern.has(t));
   };
 
   const rowRunsAtNight = new Map<GeoJsonFeature, boolean>();
@@ -3702,7 +3707,7 @@ export async function processGtfsBuffer(
         const ownAtEnd = shapeMap?.get(terminalId)?.length;
         if (endStopList && endStopList.length > 0 && (ownAtEnd == null || endStopList.length <= ownAtEnd)) {
           // CIV-3934: the bars and the last trip run on into the next morning's night trips; the day total stays the day's own.
-          const withNight = withNextMorning(endStopList, nextMorningAt(shortName, dirId, day, terminalId, endStopList));
+          const withNight = withNextMorning(endStopList, nextMorningAt(shortName, dirId, day, terminalId, endStopList, featureHeadsign));
           feature.properties.departuresByHour = computeHourDepartureCounts(withNight, SPARKLINE_HOURS);
           feature.properties.departuresInDay = countDayDepartures(endStopList);
           feature.properties.departureSpan = computeDepartureSpan(withNight, SPARKLINE_HOURS);
@@ -4153,7 +4158,7 @@ export async function processGtfsBuffer(
     // CIV-3934 (#2147): the counts and the span run on into the next morning's night trips (withNextMorning); the day
     // total (departuresInDay) stays the day's own list.
     const terminalNightList = terminalDepartureList && terminalStopId
-      ? withNextMorning(terminalDepartureList, nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList))
+      ? withNextMorning(terminalDepartureList, nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList, featureHeadsign))
       : terminalDepartureList;
     const terminalHourDepartures = terminalNightList ? computeHourDepartureCounts(terminalNightList, SPARKLINE_HOURS) : undefined;
     const terminalHourIsBranchScoped = !!headsignTerminalHourHw;
