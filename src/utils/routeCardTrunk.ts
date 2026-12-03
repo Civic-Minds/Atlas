@@ -188,6 +188,25 @@ function sameDestination(a: ShapeProperties, b: ShapeProperties): boolean {
   return !!a.stopOrder?.length && a.stopOrder.join('|') === b.stopOrder?.join('|');
 }
 
+// Every feature of the direction carries the same stretchMeta; a direction of tails alone (MARTA 20) has no main feature.
+function stretchMetaFeature(features: readonly ShapeProperties[]): ShapeProperties | undefined {
+  return features.find(d => d.stretchRole === 'main') ?? features.find(d => mainStretch(d));
+}
+
+/**
+ * CIV-3865: the one-gap words ("every 15 min, with one 32 min gap") the Shared stretch line carries when it reads a stretch
+ * that runs unevenly in the period (stretchSharedHeadway's usual wait), so the line never hides the gap. Undefined elsewhere.
+ */
+export function stretchSharedGap(
+  group: { directionFeatures?: ShapeProperties[] },
+  period: TimePeriod,
+  headway: number | null,
+): { every: number; gap: number } | undefined {
+  if (period === 'all' || headway == null || !group.directionFeatures) return undefined;
+  const gap = stretchMetaFeature(group.directionFeatures)?.stretchPeriodGap?.[period];
+  return gap && gap.every === headway && gap.gap > gap.every ? gap : undefined;
+}
+
 /**
  * CIV-937: the "Shared stretch every N" row of a direction whose rows come from the stretches: the main stretch's own
  * value (stretchMeta.main) above its branch rows, each branch keeping its own wait. Only when the direction shows two
@@ -204,19 +223,25 @@ export function stretchSharedHeadway(
   // #1185: two or more destinations on one main stretch (pooledMainStretch) get the row too.
   if (rows.length < 2 || !(rows.some(d => d.stretchRole === 'tail') || rows.filter(d => d.stretchRole === 'main').length >= 2)) return null;
   // Every feature of the direction carries the same stretchMeta; a direction of tails alone (MARTA 20) has no main feature.
-  const meta = group.directionFeatures.find(d => d.stretchRole === 'main') ?? group.directionFeatures.find(d => mainStretch(d));
+  const meta = stretchMetaFeature(group.directionFeatures);
   const shared = meta ? stretchRowsFromMeta(meta, period).find(r => r.role === 'main') : undefined;
   if (shared?.value == null || shared.noRegular) return null;
+  const key = period as Exclude<TimePeriod, 'all'>;
+  // CIV-3865 (Ryan, 2026-12-02, "1": the card adds a Shared stretch line): a period the stretch runs unevenly in reads its
+  // longest gap, which kept the line off where buses come every 15 with one 32 min gap (OC Transpo 40 weekday PM peak). The
+  // stretch's usual wait, the one its words name ("every 15 min, with one 32 min gap"), stands for it here.
+  const sharedValue = meta?.stretchPeriodGap?.[key]?.every ?? shared.value;
   // CIV-2232 (Ryan, 2026-11-24, "1": keep the shared-stretch row when a branch turns Irregular): a row that reads Runs
   // irregularly only under CIV-2232 (uneven or too few trips past an hour) is no reason to drop the row.
   const trips = rows.map(d => rowTrips(d, period, { ownTrips: true }));
   // Its full-period wait stands in for its number in the comparison (King County 7 Saturday AM: Prentice St, gaps up to 62).
-  const key = period as Exclude<TimePeriod, 'all'>;
-  const rowValues = trips.map((t, i) => (t.irregularPastHour ? rows[i].periodCoverageHeadway?.[key] ?? t.longestGap : t.value));
-  if (rowValues.length === 0 || rowValues.some(v => v == null)) return null;
+  // CIV-3865: a row with no number of its own (a pattern with a few trips in the period) is left out of the comparison
+  // rather than keeping the line off (TTC 927 weekday AM peak: two rows every 10 on a stretch every 5).
+  const rowValues = trips.map((t, i) => (t.irregularPastHour ? rows[i].periodCoverageHeadway?.[key] ?? t.longestGap : t.value)).filter((v): v is number => v != null);
+  if (rowValues.length === 0) return null;
   // CIV-1143: no 4x limit here. This row names the shared stretch itself and the rows keep their own waits, so a slow
   // branch never makes it read faster than it is (TTC 52, SEPTA 63).
-  return shared.value <= medianHeadway(rowValues as number[]) * SHARED_STRETCH_RATIO ? shared.value : null;
+  return sharedValue <= medianHeadway(rowValues) * SHARED_STRETCH_RATIO ? sharedValue : null;
 }
 
 /**

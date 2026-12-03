@@ -3,11 +3,12 @@ import type { PeriodKey } from '../../shared/config';
 import { resolveBranchLabel } from './format';
 import { directionBranchFallback } from '../../shared/headsignDisplay';
 import { hasDirectionPeriodService, mainStretchEdge, periodEdgeText, rowIrregularInPeriod } from './effectiveHeadway';
+import { headwayPeriodShape } from '../../shared/headwayText';
 import { buildRouteServiceSummary } from './routeFacts';
 import { unevenPeriodMaxGap } from './routeCardUneven';
 import { rowOwnTreatment, rowOwnTripsEven, rowTrips } from './rowTrips';
 import { routeCardRowValue, type RouteCardRowValue } from './routeCardRowValue';
-import { dirIdNum, groupTrunkHeadway, oneRowMainStretchHeadway, sharedStopIdsForBranches, sharedStretchHeadway, shouldShowTrunkSummary, sparklineSourceDirections, stretchSharedHeadway } from './routeCardTrunk';
+import { dirIdNum, groupTrunkHeadway, oneRowMainStretchHeadway, sharedStopIdsForBranches, sharedStretchHeadway, shouldShowTrunkSummary, sparklineSourceDirections, stretchSharedGap, stretchSharedHeadway } from './routeCardTrunk';
 import { sharedStretchStopsTop } from './sharedStretchStops';
 import { shouldShowDirectionSections } from './routeCardDirectionLayout';
 import { rowLabelWithOrigin } from './rowOriginLabel';
@@ -332,13 +333,15 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     // evenness test refused the merged departures), the row reads as a range like its stops ("every 15–28 min").
     const unevenTop = groupHasCoreSummary && groupCoreHeadway != null && !sharedEdge && !nightView && period !== 'all'
       ? sharedStretchStopsTop(agencyFeatures, group, period, groupCoreHeadway) : null;
+    // CIV-3865: a line read from a stretch that runs unevenly in the period says so ("every 15 min, with one 32 min gap").
+    const sharedGap = stretchMode && !nightView && !sharedEdge && groupShared == null ? stretchSharedGap(group, period, groupCoreHeadway) : undefined;
     const sharedRow: CardSharedRow | null = groupHasCoreSummary && groupCoreHeadway != null
       ? {
         // CIV-1251: one name for the shared part of a route; how its number was worked out belongs in the glossary.
         label: SHARED_STRETCH_LABEL,
         headway: groupCoreHeadway,
-        ...(sharedEdge ? { edgeText: periodEdgeText(sharedEdge) } : {}),
-        ...(unevenTop != null ? { unevenTop } : {}),
+        ...(sharedEdge ? { edgeText: periodEdgeText(sharedEdge) } : sharedGap ? { edgeText: headwayPeriodShape(sharedGap) } : {}),
+        ...(unevenTop != null && !sharedGap ? { unevenTop } : {}),
         hover: { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: groupCoreHeadway, isCore: true },
       }
       : null;
