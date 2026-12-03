@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clearTooFewNoStretchPeriods,
   selectDirectionCoveragePool,
   selectDirectionPeriodPool,
   stampWorstDirectionHeadways,
@@ -498,5 +499,29 @@ describe('#899: the all-day midday cap from each direction\'s midday wait', () =
     one[0].properties.directionMiddayWait = null;
     stampWorstDirectionHeadways(one);
     expect(one[0].properties.worstDirectionMiddayCap).toBeUndefined();
+  });
+});
+
+describe('clearTooFewNoStretchPeriods (CIV-3892)', () => {
+  const row = (directionId: number, departuresByHour: Record<string, number>, extra: Record<string, unknown> = {}) => ({
+    properties: {
+      routeShortName: '13', day: 'Saturday', directionId, departuresByHour,
+      worstDirectionHeadwayByPeriod: { amPeak: 60, midday: 30 }, worstDirectionPeriodCoverageHeadway: { amPeak: 60, midday: 30 }, ...extra,
+    },
+  });
+
+  it('clears a period where one direction runs fewer than 3 own trips, on a route with no stretch values', () => {
+    const rows = [row(0, { 7: 1, 8: 1, 10: 2, 11: 2 }), row(1, { 6: 2, 7: 2, 8: 2, 10: 2, 11: 2 })];
+    clearTooFewNoStretchPeriods(rows);
+    for (const r of rows) {
+      expect(r.properties.worstDirectionHeadwayByPeriod).toEqual({ amPeak: null, midday: 30 });
+      expect(r.properties.worstDirectionPeriodCoverageHeadway).toEqual({ amPeak: null, midday: 30 });
+    }
+  });
+
+  it('leaves a route with stretch values alone: the map reads those instead', () => {
+    const rows = [row(0, { 7: 1, 8: 1 }, { routeFilterHeadwayByPeriod: { amPeak: 60 } }), row(1, { 7: 2, 8: 2 })];
+    clearTooFewNoStretchPeriods(rows);
+    expect(rows[0].properties.worstDirectionHeadwayByPeriod.amPeak).toBe(60);
   });
 });
