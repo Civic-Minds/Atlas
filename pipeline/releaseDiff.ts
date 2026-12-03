@@ -51,6 +51,8 @@ import { TIER_RANK } from './headway-utils.js';
 import { PERIOD_KEYS } from '../shared/config.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
 import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
+import { routeReading } from '../src/utils/routeReading.js';
+import type { ShapeProperties } from '../src/hooks/useIntervalStats.js';
 
 /**
  * The weekday tiers the gate reads: the one grading scale, 5 and 8 included. A route shift is
@@ -258,6 +260,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   const directionHeadway: Record<string, boolean> = {};
   const dayFeatures: Record<string, number> = Object.fromEntries(GATE_DAYS.map(day => [day, 0]));
   const filterHeadways: Record<string, number> = {};
+  const routeDayRows = new Map<string, Record<string, unknown>[]>();
   const spans: Record<string, [number, number]> = {};
   let lonSum = 0;
   let latSum = 0;
@@ -288,16 +291,27 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
       }
     }
     if (typeof p.day === 'string' && p.day in dayFeatures) {
-      for (const period of GATE_PERIODS) {
-        const value = routeFilterHeadway(p, period);
-        if (value == null) continue;
-        const key = `${p.day}|${period}|${routeId}`;
-        filterHeadways[key] = Math.max(filterHeadways[key] ?? 0, value);
+      (routeDayRows.get(`${p.day}|${routeId}`) ?? routeDayRows.set(`${p.day}|${routeId}`, []).get(`${p.day}|${routeId}`)!).push(p);
+      // Kept on purpose (CIV-3944): the whole-day figure stays the largest over rows, because routeReading gives no
+      // all-day figure for some routes (30 of 132,807 figures) and route-shift needs one to compare.
+      const allDayMax = routeFilterHeadway(p, 'all');
+      if (allDayMax != null) {
+        const key = `${p.day}|all|${routeId}`;
+        filterHeadways[key] = Math.max(filterHeadways[key] ?? 0, allDayMax);
       }
     }
     const tier = p.tier == null ? '' : String(p.tier);
     if (p.day === 'Weekday' && GATE_TIERS.has(tier) && (tiers[routeId] == null || TIER_RANK[tier] < TIER_RANK[tiers[routeId]])) {
       tiers[routeId] = tier;
+    }
+  }
+  // CIV-3944: each period's figure is the route's own reading (src/utils/routeReading.ts), as the MCP and the map read it.
+  for (const [dayRoute, rows] of routeDayRows) {
+    const [day, ...rest] = dayRoute.split('|');
+    const routeId = rest.join('|');
+    for (const period of PERIOD_KEYS) {
+      const value = routeReading(rows as unknown as ShapeProperties[], period).filter.wait;
+      if (value != null) filterHeadways[`${day}|${period}|${routeId}`] = value;
     }
   }
   return {
