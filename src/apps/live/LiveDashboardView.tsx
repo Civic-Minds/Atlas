@@ -1,6 +1,8 @@
 import DataTable from '../../components/ui/DataTable';
 import { MISSING_VALUE } from '../../../shared/missingValue';
 import { useMemo, useState, type ReactNode } from 'react';
+import { DAYTIME_PERIOD_KEYS } from '../../../shared/rules/periods';
+import { PERIOD_WORD } from '../../../shared/periodWords';
 import { weekDailyValues, type DashboardBand, type DashboardBandData, type LiveV3, type UncertainStart } from '../../../shared/liveDashboard';
 import { usePanelSectionHeadings } from './components/panelSections';
 import { bunchingIsSplit, kpiTiles, weekNotComparableLine, type Kpi, type KpiTone } from '../../utils/liveKpi';
@@ -162,7 +164,8 @@ export function KpiTiles({ tiles, caption }: { tiles: Kpi[]; caption?: string | 
 
 /** Run time against the schedule by the hour a trip starts, one chart per direction on one scale. */
 /** Each direction as a line of stops coloured by typical delay or by bunching, with where it starts marked. */
-const PERIODS: [DashboardBand, string][] = [['amPeak', 'AM peak'], ['midday', 'midday'], ['pmPeak', 'PM peak'], ['evening', 'evening']];
+/** The four daytime periods with their names in a sentence ("AM peak near King", "midday near Bay"), from the one list (CIV-3947). */
+const PERIODS: [DashboardBand, string][] = DAYTIME_PERIOD_KEYS.map(k => [k, PERIOD_WORD[k]]);
 /** A period's marked stretch counts as "elsewhere" when it ends this many stops or more from the all-day one. */
 const ELSEWHERE_STOPS = 3;
 

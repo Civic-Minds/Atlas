@@ -1,11 +1,4 @@
 {
   "about": "CIV-3947: a period key paired with a hand-typed period name, per file, outside shared/rules/periods.ts and shared/periodWords.ts (tests and the MCP's typed test questions excluded). Import PERIOD_LABELS, PERIOD_WORD or PERIOD_IN_SENTENCE instead; a new copy fails.",
-  "counts": {
-    "scripts/live/live-time-loss-report.ts": 4,
-    "src/apps/live/LiveDashboardView.tsx": 2
-  },
-  "notes": {
-    "scripts/live/live-time-loss-report.ts": "BAND_NAMES: Live's own report headings (title case, 'All day'); moves onto the shared list in a later Live item (CIV-3947).",
-    "src/apps/live/LiveDashboardView.tsx": "PERIODS: the Live dashboard's band names; moves onto PERIOD_WORD in a later Live item (CIV-3947)."
-  }
+  "counts": {}
 }
