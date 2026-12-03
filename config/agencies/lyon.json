@@ -21,6 +21,7 @@
     "attribution": "required",
     "name": "Mobility Data Licence",
     "credit": "Contains information from the TCL theoretical timetables database (Métropole de Lyon / SYTRAL Mobilités), made available under the Mobility Data Licence",
+    "creditLink": { "text": "TCL theoretical timetables database", "href": "https://data.grandlyon.com/portail/fr/jeux-de-donnees/horaires-theoriques-reseau-transports-commun-lyonnais/info" },
     "checkedOn": "2026-11-26"
   }
 }
