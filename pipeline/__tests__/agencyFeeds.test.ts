@@ -62,10 +62,13 @@ describe('processAgencyFeeds (main feed + supplementals)', () => {
     expect(JSON.stringify(stopsMeta.stops)).toContain('buss1');
 
     // The main feed's own features are exactly what processing it alone produces, once the CIV-321
-    // sections file (the beta section colours' fields) is put back on them.
+    // sections file (the beta section colours' fields) is put back on them, apart from the card headline stamp
+    // (CIV-3885), which processAgencyFeeds adds last over the merged rows.
     const busOnly = JSON.parse((await processGtfsBuffer(bus, undefined, { slug: 'fixture-metro', force: false })).geojson);
     const withSections = applyAgencySections(artifact.features, JSON.parse(result.sectionsJson));
-    expect(withSections.slice(0, busOnly.features.length)).toEqual(busOnly.features);
+    expect(withSections.some((f: any) => f.properties.directionReading)).toBe(true);
+    const unstamped = withSections.map((f: any) => { const { directionReading: _stamp, ...properties } = f.properties; return { ...f, properties }; });
+    expect(unstamped.slice(0, busOnly.features.length)).toEqual(busOnly.features);
     // Running time (CIV-84) from every feed survives the merge, beside the features.
     expect(Object.keys(artifact.runningTimes)).toEqual(expect.arrayContaining(Object.keys(busOnly.runningTimes)));
     expect(Object.keys(artifact.runningTimes).length).toBeGreaterThan(Object.keys(busOnly.runningTimes).length);

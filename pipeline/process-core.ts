@@ -2,7 +2,6 @@
  * Shared processing core: GTFS zip buffer → GeoJSON string + computed center.
  * Used by process-gtfs.ts (local zip) and refresh.ts (downloaded feeds).
  */
-import { stampDirectionReadings } from './directionReadingStamp.js';
 import { branchEndOverride, type BranchEndOverride } from './branchEnds.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { boardableDrawnStops, drawnStopsBeforeTerminal, stopReading } from './drawnStops.js';
@@ -576,9 +575,6 @@ export interface ProcessOptions extends GtfsTransformOptions {
   idPrefix?: string;
   /** CIV-1006: force a route's booking-required status by short name, over the pickup_type share rule. */
   bookingRequiredRoutes?: Record<string, boolean>;
-  /** CIV-3885: the agency's per-route direction labels and destinations (config `directionLabels`, `directionHeadsigns`), which the card's direction groups read, so the stamped headline is worked out under them. */
-  directionLabels?: Record<string, Record<string, string>>;
-  directionHeadsigns?: Record<string, Record<string, string>>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds (parseGtfs.ts dropFeedSeconds). */
   secondsRoutes?: string[];
   /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (branchEnds.ts). */
@@ -4714,12 +4710,6 @@ export async function processGtfsBuffer(
       if (f.properties.stopId == null && bookedRouteIds.has(String(f.properties.routeId))) f.properties.bookingRequired = true;
     }
     onStatus?.(`Booking required: ${bookedRouteIds.size} route(s)`);
-  }
-
-  // CIV-3885 (refactor P4-b): each direction's card headline per period, in the agency JSON only (pipeline/directionReadingStamp.ts).
-  if (options?.slug) {
-    const { stamped, skippedRoutes } = stampDirectionReadings(mainFeatures as never, options.slug, { directionLabels: options.directionLabels, directionHeadsigns: options.directionHeadsigns });
-    onStatus?.(`Direction readings stamped on ${stamped} feature(s)${skippedRoutes ? `; ${skippedRoutes} route(s) left to the card` : ''}`);
   }
 
   // Build trips lookup for live vehicle enrichment (agencies whose GTFS-RT omits directionId/headsign). `e`: the trip's
