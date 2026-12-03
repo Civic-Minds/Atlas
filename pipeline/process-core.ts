@@ -1442,6 +1442,7 @@ export async function processGtfsBuffer(
   const readsRushPool = (feature: GeoJsonFeature): boolean => readsSharedPool(feature) && rushHourOnlyFeatures.has(feature);
   // #961: rows whose own overnight value #897 withheld as a sparse window.
   const withheldOvernightFeatures = new Set<GeoJsonFeature>();
+  const rowOwnLists = new Map<GeoJsonFeature, string>();
   const featureBranchTripCount = new Map<GeoJsonFeature, number>();
   // CIV-321 S4: per slot, the shapes of its rated patterns (not span, irregular or partial-weekday;
   // rush-hour-only counts, as GO KI's Kitchener trains do) with their stop sequences, to give the kept
@@ -3952,6 +3953,10 @@ export async function processGtfsBuffer(
     // compares against it, so only the period value itself changes.
     let sparseOvernightDecided: number | null = null;
     const noOwnService: PeriodKey[] = [];
+    // #2103 (CIV-3800 B): the row's own arrivals at its reading stop, counted on its headsign-scoped list only; a row whose
+    // list is the stop's all-headsign list (a loop with no direction or headsign in the feed, Yakima 2) has none of its own.
+    const rowOwnArrivals: Partial<Record<PeriodKey, number>> = {};
+    const rowHasOwnList = terminalScopedTimes != null;
     for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
       // #897: a sparse overnight window's withheld value still picks the source (decidePeriod).
       const hsSparseH = pk === 'overnight' && headsignTerminalPeriodHw ? sparseOvernightHeadway(terminalScopedTimes ?? []) : null;
@@ -4009,6 +4014,11 @@ export async function processGtfsBuffer(
         const own = departuresInWindow(terminalScopedTimes ?? [], start, end, true).length;
         if (own < 3) noOwnService.push(pk);
       }
+      if (rowHasOwnList) {
+        const { start, end } = PERIODS[pk];
+        const own = departuresInWindow(terminalScopedTimes!, start, end, true).length;
+        if (own > 0) rowOwnArrivals[pk] = own;
+      }
       if (period.withheld != null) sparseOvernightDecided = period.withheld;
       if (pk === 'overnight' && period.withheld != null && period.headway == null) withheldOvernightFeatures.add(feature);
       periodMedians[pk] = period.headway;
@@ -4044,6 +4054,10 @@ export async function processGtfsBuffer(
     feature.properties.headwayByPeriodSustained = periodSustained;
     feature.properties.minStopHeadwayByPeriod = periodMins;
     if (noOwnService.length > 0) feature.properties.noOwnServiceByPeriod = noOwnService;
+    if (Object.keys(rowOwnArrivals).length > 0 && terminalScopedTimes) {
+      feature.properties.rowOwnArrivalsByPeriod = rowOwnArrivals;
+      rowOwnLists.set(feature, `${feature.properties.routeId}|${day}|${terminalScopedTimes.join(',')}`);
+    }
 
 
     // Headsign-scoped trunk minimums for route-card range display. minStopHeadwayByPeriod
@@ -4362,6 +4376,13 @@ export async function processGtfsBuffer(
     // check in tripSets reads the reference stop, where the window can look different from the
     // row's own (MBTA 23 Sunday to Ashmont: 86 trips through stop 412, own value withheld, the
     // direction value 196).
+    // #2103 (CIV-3800 B): two directions of one route-day that read the very same list are reading the stop's list, not each their own
+    // (Yakima 2: both directions carry the same 12 midday arrivals); neither has arrivals of its own, so neither keeps the field.
+    const rowsBySignature = new Map<string, GeoJsonFeature[]>();
+    for (const [feature, signature] of rowOwnLists) (rowsBySignature.get(signature) ?? rowsBySignature.set(signature, []).get(signature)!).push(feature);
+    for (const sharing of rowsBySignature.values()) {
+      if (new Set(sharing.map(f => f.properties.directionId)).size > 1) for (const feature of sharing) delete feature.properties.rowOwnArrivalsByPeriod;
+    }
     for (const feature of withheldOvernightFeatures) {
       const byDirection = feature.properties.directionFilterHeadwayByPeriod as Partial<Record<PeriodKey, number | null>> | undefined;
       if (byDirection && byDirection.overnight != null) byDirection.overnight = null;
