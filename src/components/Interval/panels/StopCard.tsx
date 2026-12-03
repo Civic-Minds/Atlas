@@ -146,6 +146,8 @@ export const StopCard: React.FC<StopCardProps> = ({
 
   return (
     <SidebarCardShell>
+      {/* CIV-3326 (Ryan picked 1, 2026-12-03: "the route has the direction not the stop"): the header is the stop name and agency
+          only; each route row says where its buses go. The report still names the direction. */}
       <SidebarCardHeaderBlock>
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
@@ -154,7 +156,7 @@ export const StopCard: React.FC<StopCardProps> = ({
               <FlaggableValue reason={REPORT_REASON.stop} reportRef={reportRef} className="block w-full text-left">
                 <SidebarCardHeader
                   eyebrow={back?.namesAgency || back?.to === stopAgencies[0] ? null : stopAgencies[0]}
-                  title={`${nameCase(currentStop.stopName, 'stop')}${currentStop.direction ? ` — ${currentStop.direction}` : ''}`}
+                  title={nameCase(currentStop.stopName, 'stop')}
                   titleClamp
                 />
               </FlaggableValue>
@@ -162,7 +164,7 @@ export const StopCard: React.FC<StopCardProps> = ({
               <>
                 <FlaggableValue reason={REPORT_REASON.stop} reportRef={reportRef} className="block w-full text-left">
                   <SidebarCardHeader
-                    title={`${nameCase(currentStop.stopName, 'stop')}${currentStop.direction ? ` — ${currentStop.direction}` : ''}`}
+                    title={nameCase(currentStop.stopName, 'stop')}
                     titleClamp
                   />
                 </FlaggableValue>
