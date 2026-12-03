@@ -87,6 +87,8 @@ export interface RouteProperties {
   minStopHeadwayByPeriod?: Partial<Record<string, number>>;
   /** CIV-1069: periods whose value is read from other headsigns' trips at the stop (this headsign runs under three times); a card row reads Irregular there. */
   noOwnServiceByPeriod?: string[];
+  /** #2103 (CIV-3800 B): the row's own arrivals at its reading stop per period, on its headsign-scoped list; absent where the row reads the stop's all-headsign list. */
+  rowOwnArrivalsByPeriod?: Partial<Record<string, number>>;
   /** CIV-1204: the rider wait failed the run-shape gate, so the headline's window has no regular cadence; no fallback shows the headline as "every N". */
   headlineNoRegular?: boolean;
   headsignMinStopHeadwayByPeriod?: Partial<Record<string, number>>;
