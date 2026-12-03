@@ -51,6 +51,8 @@ import { TIER_RANK } from './headway-utils.js';
 import { PERIOD_KEYS } from '../shared/config.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
 import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
+import { routeReading } from '../src/utils/routeReading.js';
+import type { ShapeProperties } from '../src/hooks/useIntervalStats.js';
 
 /**
  * The weekday tiers the gate reads: the one grading scale, 5 and 8 included. A route shift is
@@ -78,6 +80,9 @@ export interface GateFlag {
 
 /** A route is "shifted" when its weekday headway at least doubles or halves. */
 export const HEADWAY_SHIFT_RATIO = 2;
+/** CIV-3944: the one "halves or doubles" test the gate's headway-shift, same-season and route-shift checks share. */
+export const halvesOrDoubles = (before: number, after: number): boolean =>
+  after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
 /** Red when at least this share of comparable routes shift. */
 export const HEADWAY_SHIFT_RED_SHARE = 0.3;
 /** Yellow when at least this share (and at least HEADWAY_SHIFT_MIN_SHIFTED routes) shift. */
@@ -255,6 +260,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   const directionHeadway: Record<string, boolean> = {};
   const dayFeatures: Record<string, number> = Object.fromEntries(GATE_DAYS.map(day => [day, 0]));
   const filterHeadways: Record<string, number> = {};
+  const routeDayRows = new Map<string, Record<string, unknown>[]>();
   const spans: Record<string, [number, number]> = {};
   let lonSum = 0;
   let latSum = 0;
@@ -285,16 +291,27 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
       }
     }
     if (typeof p.day === 'string' && p.day in dayFeatures) {
-      for (const period of GATE_PERIODS) {
-        const value = routeFilterHeadway(p, period);
-        if (value == null) continue;
-        const key = `${p.day}|${period}|${routeId}`;
-        filterHeadways[key] = Math.max(filterHeadways[key] ?? 0, value);
+      (routeDayRows.get(`${p.day}|${routeId}`) ?? routeDayRows.set(`${p.day}|${routeId}`, []).get(`${p.day}|${routeId}`)!).push(p);
+      // Kept on purpose (CIV-3944): the whole-day figure stays the largest over rows, because routeReading gives no
+      // all-day figure for some routes (30 of 132,807 figures) and route-shift needs one to compare.
+      const allDayMax = routeFilterHeadway(p, 'all');
+      if (allDayMax != null) {
+        const key = `${p.day}|all|${routeId}`;
+        filterHeadways[key] = Math.max(filterHeadways[key] ?? 0, allDayMax);
       }
     }
     const tier = p.tier == null ? '' : String(p.tier);
     if (p.day === 'Weekday' && GATE_TIERS.has(tier) && (tiers[routeId] == null || TIER_RANK[tier] < TIER_RANK[tiers[routeId]])) {
       tiers[routeId] = tier;
+    }
+  }
+  // CIV-3944: each period's figure is the route's own reading (src/utils/routeReading.ts), as the MCP and the map read it.
+  for (const [dayRoute, rows] of routeDayRows) {
+    const [day, ...rest] = dayRoute.split('|');
+    const routeId = rest.join('|');
+    for (const period of PERIOD_KEYS) {
+      const value = routeReading(rows as unknown as ShapeProperties[], period).filter.wait;
+      if (value != null) filterHeadways[`${day}|${period}|${routeId}`] = value;
     }
   }
   return {
@@ -340,7 +357,6 @@ export interface HeadwayShift {
  * filterHeadways (older reports) compare the weekday medians as before.
  */
 export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): HeadwayShift {
-  const changed = (before: number, after: number) => after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
   if (!live.filterHeadways || !next.filterHeadways) {
     const shifted: string[] = [];
     const examples: Record<string, string> = {};
@@ -349,7 +365,7 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
       const after = next.weekdayHeadways[routeId];
       if (after == null) continue;
       compared++;
-      if (changed(before, after)) { shifted.push(routeId); examples[routeId] = `${before}->${after} min`; }
+      if (halvesOrDoubles(before, after)) { shifted.push(routeId); examples[routeId] = `${before}->${after} min`; }
     }
     return { compared, shifted: shifted.sort(), examples };
   }
@@ -361,7 +377,7 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
     const [day, period, ...rest] = key.split('|');
     const routeId = rest.join('|');
     comparedRoutes.add(routeId);
-    if (examples[routeId] == null && changed(before, after)) examples[routeId] = `${day} ${period} ${before}->${after} min`;
+    if (examples[routeId] == null && halvesOrDoubles(before, after)) examples[routeId] = `${day} ${period} ${before}->${after} min`;
   }
   return { compared: comparedRoutes.size, shifted: Object.keys(examples).sort(), examples };
 }
@@ -374,7 +390,6 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
  * headwayShift, so no new threshold. Summaries without filterHeadways compare weekday medians.
  */
 export function sameSeasonMatch(live: ArtifactSummary, lastYear: ArtifactSummary, next: ArtifactSummary): { matched: boolean; checked: number; unmatched: string[] } {
-  const changed = (before: number, after: number) => after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
   const useCells = !!(live.filterHeadways && next.filterHeadways && lastYear.filterHeadways);
   const [liveCells, nextCells, lastCells] = useCells
     ? [live.filterHeadways!, next.filterHeadways!, lastYear.filterHeadways!]
@@ -383,11 +398,11 @@ export function sameSeasonMatch(live: ArtifactSummary, lastYear: ArtifactSummary
   const unmatched: string[] = [];
   for (const [key, before] of Object.entries(liveCells)) {
     const after = nextCells[key];
-    if (after == null || !changed(before, after)) continue;
+    if (after == null || !halvesOrDoubles(before, after)) continue;
     checked++;
     const then = lastCells[key];
     if (then == null) unmatched.push(`${key.replace(/\|/g, ' ')} not in last year's feed`);
-    else if (changed(then, after)) unmatched.push(`${key.replace(/\|/g, ' ')} ${then}->${after} min against last year`);
+    else if (halvesOrDoubles(then, after)) unmatched.push(`${key.replace(/\|/g, ' ')} ${then}->${after} min against last year`);
   }
   return { matched: checked > 0 && unmatched.length === 0, checked, unmatched };
 }
@@ -464,7 +479,7 @@ export function routeShifts(live: ArtifactSummary, next: ArtifactSummary): { shi
     // Weekday reads as before ("60->25 min"); a weekend day is named ("Saturday 30->60 min").
     const label = (day: string) => (day === 'Weekday' ? '' : `${day} `);
     const moved = before.map(([day, b], i) => [day, b, after[i][1]] as const)
-      .filter(([, b, a]) => b != null && a != null && (a >= b * HEADWAY_SHIFT_RATIO || a * HEADWAY_SHIFT_RATIO <= b));
+      .filter(([, b, a]) => b != null && a != null && halvesOrDoubles(b, a));
     if (moved.length) parts.push(...moved.map(([day, b, a]) => `${label(day)}${b}->${a} min`));
     else if (tierMoved) {
       const [day, b] = before[0]; const a = after[0][1];
