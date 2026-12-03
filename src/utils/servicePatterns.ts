@@ -24,6 +24,8 @@ export type PublishedRunningTimePatterns = Record<string, PublishedPatterns> | u
 /** The most patterns a chart names in colour; the rest share one grey part. */
 export const MAX_NAMED_PATTERNS = 4;
 export const OTHER_PATTERNS_LABEL = 'Other patterns';
+/** A trip time key's stretch of line, first station side first (CIV-3754). */
+export const stretchLabel = (from: string, to: string) => `Between ${from} and ${to}`;
 
 export type LegendEntry = { label: string; color: string };
 
@@ -87,7 +89,8 @@ export function patternChartsFor(
   const freqLegend = dedupe(lineOrder.filter(i => Object.values(patterns[i].n ?? {}).some(Boolean)).map(i => ({ label: freqLabel(i), color: colorOf(i) })));
 
   // Trip time: the published pieces run from the shared terminal outward; each is the stretch between the end before it
-  // and its own pattern's end ("Union Station GO to Bramalea GO", "Bramalea GO to Mount Pleasant GO").
+  // and its own pattern's end, named as a stretch of line, not a service ("Between Union Station GO and Bramalea GO"; Ryan
+  // on "Bramalea GO to Mount Pleasant GO": "there is a 'bramlea to mount pleasant' service??? what").
   const tripStack: PatternCharts['tripStack'] = {};
   const tripHours: Record<number, number> = {};
   const legend = new Map<string, LegendEntry & { at: number; pieces: number }>();
@@ -96,7 +99,7 @@ export function patternChartsFor(
     if (!raw?.length) continue;
     const pieces = raw.map(([i, minutes], k) => {
       const nearer = k === 0 ? terminal : outer(raw[k - 1][0]);
-      const label = outbound ? `${nearer} to ${outer(i)}` : `${outer(i)} to ${nearer}`;
+      const label = outbound ? stretchLabel(nearer, outer(i)) : stretchLabel(outer(i), nearer);
       return { label, color: colorOf(i), minutes, at: lineOrder.indexOf(i) };
     });
     const ordered = outbound ? pieces : [...pieces].reverse();

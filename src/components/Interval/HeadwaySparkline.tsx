@@ -52,13 +52,16 @@ const HOUR_LABELS = SPARKLINE_HOUR_LABELS;
 /** The app's one time format (CIV-1095): "7 AM". */
 const formatClock = clockTime;
 
-/** One row of clock labels under a chart column, every third hour so the 12px labels don't collide. */
+/** One row of clock labels under a chart column, every third hour so the 12px labels don't collide. The last column, the
+ *  5 AM hour placed after the night (#100), is always labelled, so its bar reads as the next morning, not a late run; a
+ *  label within two columns of it (3 AM) gives way (CIV-3754). */
 function ClockLabels({ className = '' }: { className?: string }) {
+  const last = HOURS.length - 1;
   return (
     <div className={`flex gap-px mt-1 ${className}`} data-testid="full-day-clock-labels">
-      {HOURS.map(h => (
+      {HOURS.map((h, i) => (
         <div key={h} className="flex-1 min-w-0 text-center">
-          <span className={`${AXIS_LABEL} whitespace-nowrap ${(h - HOURS[0]) % 6 === 0 ? '' : (h - HOURS[0]) % 3 === 0 ? 'hidden sm:inline' : 'hidden'}`}>
+          <span className={`${AXIS_LABEL} whitespace-nowrap ${i === last ? '' : i > last - 3 ? 'hidden' : i % 6 === 0 ? '' : i % 3 === 0 ? 'hidden sm:inline' : 'hidden'}`}>
             {formatClock(h * 60)}
           </span>
         </div>

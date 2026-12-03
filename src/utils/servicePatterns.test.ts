@@ -27,17 +27,17 @@ describe('pattern charts for the full-day view (CIV-3754)', () => {
     expect(c.freqLegend.map(l => l.label)).toEqual(['to Bramalea', 'to Georgetown', 'to Kitchener']);
     expect(c.byHour[8]).toBe(15);
     expect(c.tripStack[8].map(p => [p.label, p.minutes])).toEqual([
-      ['Union to Bramalea', 35], ['Bramalea to Georgetown', 25], ['Georgetown to Kitchener', 60],
+      ['Between Union and Bramalea', 35], ['Between Bramalea and Georgetown', 25], ['Between Georgetown and Kitchener', 60],
     ]);
     expect(c.tripTime.byHour[8]).toBe(120);
-    expect(c.tripLegend.map(l => l.label)).toEqual(['Union to Bramalea', 'Bramalea to Georgetown', 'Georgetown to Kitchener']);
+    expect(c.tripLegend.map(l => l.label)).toEqual(['Between Union and Bramalea', 'Between Bramalea and Georgetown', 'Between Georgetown and Kitchener']);
   });
 
   it('reads "from" toward the shared terminal and still runs outward from the first station', () => {
     const c = patternChartsFor(published, ['ki'], 1, 'Weekday')!;
     expect(c.freqLegend.map(l => l.label)).toEqual(['from Kitchener', 'from Bramalea']);
     expect(c.stackedByHour[8].map(s => s.label)).toEqual(['from Kitchener', 'from Bramalea']);
-    expect(c.tripStack[8].map(p => p.label)).toEqual(['Kitchener to Bramalea', 'Bramalea to Union']);
+    expect(c.tripStack[8].map(p => p.label)).toEqual(['Between Kitchener and Bramalea', 'Between Bramalea and Union']);
   });
 
   it('cases stop names the feed sent in capitals, as the card does (OC Transpo 40)', () => {
@@ -50,7 +50,7 @@ describe('pattern charts for the full-day view (CIV-3754)', () => {
     };
     const c = patternChartsFor({ 'oc::0::Weekday': oc }, ['oc'], 0, 'Weekday')!;
     expect(c.freqLegend.map(l => l.label)).toEqual(['to Elmvale', 'to Greenboro']);
-    expect(c.tripLegend.map(l => l.label)).toEqual(['St-Laurent to Elmvale', 'Elmvale to Greenboro']);
+    expect(c.tripLegend.map(l => l.label)).toEqual(['Between St-Laurent and Elmvale', 'Between Elmvale and Greenboro']);
   });
 
   it('greys every pattern past the fourth under one label, and gives nothing for one pattern', () => {
