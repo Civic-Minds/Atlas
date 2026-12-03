@@ -43,6 +43,9 @@ export interface AgencyFeedConfig {
   onDemandRoutes?: string[];
   /** CIV-1006: force a route's booking-required status by short name (see bookedRoutes.ts). */
   bookingRequiredRoutes?: Record<string, boolean>;
+  /** CIV-3885: per route short name, the card's direction labels and destinations (read when the card's headline is stamped). */
+  directionLabels?: Record<string, Record<string, string>>;
+  directionHeadsigns?: Record<string, Record<string, string>>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds. */
   secondsRoutes?: string[];
   /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (pipeline/branchEnds.ts). */
@@ -168,6 +171,8 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     tripSplits: agency.tripSplits,
     directionRoutePairs: agency.directionRoutePairs,
     bookingRequiredRoutes: agency.bookingRequiredRoutes,
+    directionLabels: agency.directionLabels,
+    directionHeadsigns: agency.directionHeadsigns,
     secondsRoutes: agency.secondsRoutes,
     branchEnds: agency.branchEnds,
     excludeTripHeadsigns: agency.excludeTripHeadsigns,
