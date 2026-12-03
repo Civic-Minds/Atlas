@@ -3,7 +3,7 @@
  * shared/liveReliability.ts. Each answer states what Live has recorded for the agency (shared/liveCoverage.ts).
  */
 import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
-import { ALL_DAY_LABEL } from '../live/allDayLabel';
+import { ALL_DAY_LABEL } from './allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
 import { LIVE_ARCHIVE_SLUGS, coverageLimits } from '../../shared/liveCoverage';
