@@ -22,7 +22,7 @@ import { countText, countWord } from '../../shared/numberText';
 import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE, updatedAgoText } from '../../shared/liveWording';
 import { agencyNames } from '../utils/agencyName';
 import { agencyPossessive, agencyPossessiveSentenceStart, agencySentenceStart } from '../../shared/agencyArticle';
-import { delayAmount, headwayAbout, headwayOrBetter } from '../utils/headwayText';
+import { delayAmount, headwayAbout, headwayEveryList, headwayOrBetter } from '../utils/headwayText';
 import { onDemandStopZoneNames, resolveOnDemandZone, type OnDemandPickupStop, type OnDemandServiceDetails } from '../../shared/onDemandAvailability';
 import { DAY_TYPES, dayInSentence, dayPlural, isDayType, type DayType } from '../../shared/dayTypes';
 import { LIVE_PATH } from '../../shared/pagePaths';
@@ -261,7 +261,7 @@ export const dataSourceText = (agencies: string, countries: string) =>
 export const PLANNERS_COPY = {
   intro: 'See how often every route runs, at every hour, across every agency in the region. It’s built for agency planners, consultants and city and regional staff.',
   cards: {
-    frequency: { title: 'See Frequency, Not Just Routes', text: `Every route is coloured by its headway: every ${joinList(PUBLIC_TIER_MAXES.map(String), { conjunction: 'or' })} min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.` },
+    frequency: { title: 'See Frequency, Not Just Routes', text: `Every route is coloured by its headway: ${headwayEveryList(PUBLIC_TIER_MAXES)} min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.` },
     // Ryan: "Probably need to be edited later ngl"; the text is unchanged for now.
     dayTime: { title: 'Service by Day, Time and Span', text: `Switch between ${joinList(DAY_TYPES.map(dayInSentence))}, then pick a time of day from AM peak to overnight, so peak, off-peak and owl service each get their own map. Compare puts two of them side by side on desktop, and any route opens an hourly chart of its headways and span of service.` },
     agencies: { title: 'Every Agency on One Map', text: 'Transit doesn’t stop at an agency’s border, and neither does the map. See every agency’s routes together, or filter to just one.' },
