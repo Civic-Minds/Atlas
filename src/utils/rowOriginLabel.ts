@@ -20,12 +20,33 @@ export function rowsShareOrigin(rows: RowLike[]): boolean {
  * row without one keeps its plain label. Other route variants keep the earlier
  * "variant · label" form when two rows share a destination.
  */
+const destinationKey = (row: RowLike) => (row.headsign ?? '').trim().toLowerCase();
+
+/** True when another row of the direction goes to the same place with no origin of its own, so it reads "to B". */
+function destinationSaidElsewhere(label: string, row: RowLike, directionRows: RowLike[]): boolean {
+  if (/\svia\s/i.test(label) || !destinationKey(row)) return false;
+  return directionRows.some(other => other !== row && destinationKey(other) === destinationKey(row)
+    && !(other.routeVariant?.trim() && FROM_VARIANT_RE.test(originVariantText(other.routeVariant))));
+}
+
+/**
+ * CIV-3805 (#2106, GO Lakeshore West eastbound): the origin alone ("from West Harbour GO") for a row that would read
+ * "from A to B" where another row of the direction reads "to B". The card uses it only where the row directly above
+ * names B (shortenUnderSameDestination), so the destination isn't said twice and the reading fits beside it. Null otherwise.
+ */
+export function originOnlyLabel(label: string, row: RowLike, directionRows: RowLike[]): string | null {
+  const variant = row.routeVariant?.trim() ? originVariantText(row.routeVariant) : undefined;
+  if (!variant || !FROM_VARIANT_RE.test(variant) || !label || !/^to\s/i.test(label) || rowsShareOrigin(directionRows)) return null;
+  return destinationSaidElsewhere(label, row, directionRows) ? variant : null;
+}
+
 export function rowLabelWithOrigin(label: string, row: RowLike, directionRows: RowLike[]): string {
   const variant = row.routeVariant?.trim() ? originVariantText(row.routeVariant) : undefined;
   if (variant && FROM_VARIANT_RE.test(variant)) {
     if (rowsShareOrigin(directionRows)) return label || variant;
     if (!label) return variant;
-    return /^to\s/i.test(label) ? `${variant} ${label}` : `${variant} · ${label}`;
+    if (!/^to\s/i.test(label)) return `${variant} · ${label}`;
+    return `${variant} ${label}`;
   }
   const headsignKey = (row.headsign ?? '').trim().toLowerCase();
   const sameDestinationCount = directionRows.filter(d => (d.headsign ?? '').trim().toLowerCase() === headsignKey).length;

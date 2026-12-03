@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { rowLabelWithOrigin, rowsShareOrigin } from '../rowOriginLabel';
+import { originOnlyLabel, rowLabelWithOrigin, rowsShareOrigin } from '../rowOriginLabel';
+import { shortenUnderSameDestination } from '../routeCardRows';
 
 const row = (headsign: string, firstStop: string, routeVariant: string | null = null) =>
   ({ headsign, routeVariant, stopOrder: [firstStop, 'x', 'y'] }) as unknown as ShapeProperties;
@@ -59,5 +60,43 @@ describe('direction row origins', () => {
     const rows = [row('Downtown', 'A', 'Express'), row('Downtown', 'B')];
     expect(labels(rows, toLabel)).toEqual(['Express · to Downtown', 'to Downtown']);
     expect(labels([row('Downtown', 'A', 'Express'), row('Airport', 'B')], toLabel)).toEqual(['to Downtown', 'to Airport']);
+  });
+
+  // CIV-3805 (#2106): GO LW eastbound's West Harbour leg goes where the main row already goes.
+  it('a row from elsewhere to a place another row reads "to B" can name only its origin', () => {
+    const rows = [row('Union Station GO', 'AL'), row('Union Station GO', 'WR', 'from West Harbour GO')];
+    expect(labels(rows, toLabel)).toEqual(['to Union Station GO', 'from West Harbour GO to Union Station GO']);
+    expect(originOnlyLabel('to Union Station GO', rows[1], rows)).toBe('from West Harbour GO');
+    expect(originOnlyLabel('to Union Station GO', rows[0], rows)).toBeNull();
+  });
+
+  it('keeps "from A to B" when the other row to B names its own origin, or the label has a via', () => {
+    const both = [row('Donlands', 'A', 'from Leslie Station'), row('Donlands', 'B', 'from The Donway East')];
+    expect(labels(both, toLabel)).toEqual(['from Leslie Station to Donlands', 'from The Donway East to Donlands']);
+    expect(both.map(r => originOnlyLabel('to Donlands', r, both))).toEqual([null, null]);
+    const via = [row('Donlands via Laird', 'A'), row('Donlands via Laird', 'B', 'from The Donway East')];
+    expect(labels(via, toLabel)).toEqual(['to Donlands via Laird', 'from The Donway East to Donlands via Laird']);
+    expect(originOnlyLabel('to Donlands via Laird', via[1], via)).toBeNull();
+  });
+});
+
+
+// CIV-3805, Option 1's own words: "when the row above already names where it goes". Only the row directly above counts.
+describe('shortenUnderSameDestination (CIV-3805)', () => {
+  const card = (label: string, originOnly?: { label: string; destination: string }) => ({ id: label, dirId: 0, feature: {} as never, label, hover: null, originOnly, display: () => ({}) as never });
+  const fromA = card('from A to B', { label: 'from A', destination: 'to B' });
+  const fromC = card('from C to B', { label: 'from C', destination: 'to B' });
+
+  it('names only the origin under a row that ends with the same destination', () => {
+    expect(shortenUnderSameDestination([card('to B'), fromA]).map(r => r.label)).toEqual(['to B', 'from A']);
+  });
+
+  it('keeps "from A to B" under a row going somewhere else, or at the top', () => {
+    expect(shortenUnderSameDestination([card('to D'), fromA]).map(r => r.label)).toEqual(['to D', 'from A to B']);
+    expect(shortenUnderSameDestination([fromA, card('to B')]).map(r => r.label)).toEqual(['from A to B', 'to B']);
+  });
+
+  it('a shortened row no longer names the destination, so the next row keeps it', () => {
+    expect(shortenUnderSameDestination([card('to B'), fromA, fromC]).map(r => r.label)).toEqual(['to B', 'from A', 'from C to B']);
   });
 });
