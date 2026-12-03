@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's trip time answer takes a route by its number when the feed names it "Line 6 Chauncey", Athens Line 6 among them**: asking for route "6" said there was no direct trip, though the unfiltered answer listed it (#2128)
 - **The preview site's header and footer read "Atlas", with no Beta word**: preview runs the Beta build, so it showed the Beta label meant for the beta site (#2123)
 - **Search's Suggested routes come only from networks on the map, so Toronto no longer lists New York subway lines**: the list read every network loaded earlier in the visit (#2129)
 - **Route names in an agency's route list wrap only between words, TTC 100 Flemingdon Park among them**: a long frequency beside a name could split a word across two lines (#2124)
