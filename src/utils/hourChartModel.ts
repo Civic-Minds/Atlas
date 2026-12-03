@@ -155,9 +155,17 @@ export function directionHourSeries(
   hours: readonly number[],
   sharedIn?: SharedStretchIn,
 ): Record<number, number | null> {
-  return group.realTier.length >= 2 && shouldShowTrunkSummary(group.realTier, period)
-    ? trunkSparklineByHour(group.realTier, hours, sharedIn && group.dirId != null ? p => sharedIn(group.dirId!, p) : undefined)
-    : sparklineHeadwayByHour(group.realTier, hours);
+  const sharedFor = sharedIn && group.dirId != null ? (p: PeriodKey) => sharedIn(group.dirId!, p) : undefined;
+  if (group.realTier.length >= 2 && shouldShowTrunkSummary(group.realTier, period)) return trunkSparklineByHour(group.realTier, hours, sharedFor);
+  const merged = sparklineHeadwayByHour(group.realTier, hours);
+  if (group.realTier.length < 2 || !sharedFor) return merged;
+  // #2131: where the card shows a Shared stretch line for an hour's period, that hour's bar reads it, even when the
+  // branches don't pass the trunk test above (TTC 123 Southbound evening: card "Shared stretch every 13", bars read 25-27).
+  const trunk = trunkSparklineByHour(group.realTier, hours, sharedFor);
+  return Object.fromEntries(hours.map(h => {
+    const pk = periodKeyForHour(h);
+    return [h, pk && sharedFor(pk) && merged[h] != null ? trunk[h] : merged[h]];
+  })) as Record<number, number | null>;
 }
 
 export interface HourStackSegment {
