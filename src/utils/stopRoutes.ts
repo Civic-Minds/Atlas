@@ -87,6 +87,27 @@ export function stopBranchHeadway(branch: StopBranch, period: TimePeriod): numbe
 }
 
 /**
+ * #2125: the stop's figure for the period only where it has one of its own. A thin period (under MIN_SCHEDULE_DEPARTURES
+ * departures) has none, the pipeline withholds it, and metricValueForPeriod then falls back to the stop's all-day value,
+ * which is not what runs in that period (VTA 23 late: 2 trips, the line read "every 15"). The route line reads this.
+ */
+export function stopPeriodFigure(branch: StopBranch, period: TimePeriod): number | null {
+  if (period !== 'all' && typeof branch.service.byPeriod?.[period as keyof NonNullable<StopBranch['service']['byPeriod']>] !== 'number') return null;
+  return stopBranchHeadway(branch, period);
+}
+
+/**
+ * CIV-3861: the pattern has no trips at the stop in the period: the stop's published wait for the period is empty (null)
+ * and it has no figure there. Older data (Sonoma County 20 at Santa Rosa Transit Mall, late and overnight) passes the
+ * route's own service check, so the row read the stop's all-day "every 60" in periods it doesn't run at all.
+ */
+export function noTripsAtStopInPeriod(p: ShapeProperties, stopId: string, period: TimePeriod): boolean {
+  if (period === 'all') return false;
+  const wait = p.stopPeriodCoverageHeadways?.[stopId];
+  return wait != null && period in wait && wait[period as PeriodKey] == null && typeof p.stopPeriodHeadways?.[stopId]?.[period as PeriodKey] !== 'number';
+}
+
+/**
  * The value a destination row shows: the less frequent of the branch's own value and the stop's value. The
  * stop's value counts every trip of the direction (504A and 504B together at King and Bay) and the branch's
  * route-wide value can count trips that don't reach this stop, so taking the larger never overstates.
@@ -120,7 +141,7 @@ export function stopRouteLineHeadway(branches: readonly StopBranch[], period: Ti
   const plain = numbers(branches);
   const rows = plain.length > 0 ? plain : numbers(branches.filter(b => b.poolsWithWords).map(b => ({ ...b, periodText: undefined })));
   // CIV-1764: Overnight has no Shared stretch number of the stop's own (the route card's Overnight is one number).
-  const pooledValues = branches.map(b => ((b.periodText && !b.poolsWithWords) || b.overnightCard ? null : stopBranchHeadway(b, period))).filter((hw): hw is number => hw != null);
+  const pooledValues = branches.map(b => ((b.periodText && !b.poolsWithWords) || b.overnightCard ? null : stopPeriodFigure(b, period))).filter((hw): hw is number => hw != null);
   const pooled = pooledValues.length > 0 ? Math.min(...pooledValues) : null;
   return pooled != null && rows.length > 0 && pooled < Math.min(...rows) ? pooled : null;
 }
@@ -143,7 +164,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   /** CIV-1959 B3: a stop on a branch shows its piece's reading, tail words or the no-number words. */
   branchReadings?: boolean;
 }): StopRoute[] {
-  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; overnightCard?: true; rangeLow?: number; poolsWithWords?: true };
+  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; served: number; overnightCard?: true; rangeLow?: number; poolsWithWords?: true };
 
   const routeMap = new Map<string, { shortName: string; label: RouteLabel; longName: string; agencyName: string; agencySlug: string; routeType?: number; branches: Map<string, Branch> }>();
   // Pooled values at shared stops (CIV-82), so the stop card agrees with the map and route card.
@@ -219,6 +240,9 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
         }
       }
       if ((stopHw == null && !periodText && !keepLine) || !matchingStopId) continue;
+      // CIV-3861: whether this pattern has trips at the stop in the period; a row none of whose patterns do is left off below.
+      // Overnight on night-verdict data reads the route card's row instead (CIV-1764).
+      const served = periodText || keepLine || (period === 'overnight' && p.directionFilterHeadwayByPeriod !== undefined) || !noTripsAtStopInPeriod(p, matchingStopId, period) ? 1 : 0;
 
       const dirId = (p as any).directionId ?? 0;
       const facts = buildRouteFacts(p, slug);
@@ -247,7 +271,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       const newHeadway = service.value ?? standIn;
       const existing = entry.branches.get(branchKey);
       const patterns = (existing?.patterns ?? 0) + 1;
-      if (existing) existing.patterns = patterns;
+      const servedPatterns = (existing?.served ?? 0) + served;
+      if (existing) { existing.patterns = patterns; existing.served = servedPatterns; }
       if (!existing || (newHeadway != null && (existing.service.value == null || newHeadway < existing.service.value))) {
         entry.branches.set(branchKey, {
           rKey: facts.key,
@@ -267,6 +292,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           stopId: matchingStopId,
           dirKey,
           patterns,
+          served: servedPatterns,
           ...(rangeLow != null ? { rangeLow } : {}),
         });
       }
@@ -307,6 +333,26 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       const only = headsignsAtStop.get(b.dirKey);
       if (b.patterns > 1 && !b.periodText && !b.overnightCard && only?.size === 1 && only.has(b.headsign ?? '')) b.rowHeadway = null;
     }
+  }
+  // CIV-3861: a destination none of whose patterns has trips at the stop in the period gets no row (Ryan, 2026-11-03: a route
+  // with no trips here in the period is left off the card). Older data passes the route's own service check: Sonoma County 20
+  // at Santa Rosa Transit Mall read "every 60" late and overnight with no buses. The other rows read exactly as before, and so
+  // does every Shared stretch line: where leaving a row off would change or drop a direction's line (the card's, with its two-row
+  // test, or the route's), the rows stay as they are (CTA 146 toward Solidarity Dr at Roosevelt, midday, keeps "every 10").
+  const directionLine = (list: Branch[]) => (list.length > 1 ? stopRouteLineHeadway(list as StopBranch[], period) : null);
+  const routeLine = (list: Branch[]) => (list.length > 0 ? stopRouteLineHeadway(list as StopBranch[], period) : null);
+  for (const [name, entry] of routeMap) {
+    const all = [...entry.branches.values()];
+    if (!all.some(b => b.served === 0)) continue;
+    const kept = all.filter(b => {
+      if (b.served > 0) return true;
+      const dir = all.filter(x => x.directionId === b.directionId);
+      const dirServed = dir.filter(x => x.served > 0);
+      return directionLine(dir) !== directionLine(dirServed) || routeLine(dir) !== routeLine(dirServed);
+    });
+    const final = kept.length < all.length && routeLine(kept) !== routeLine(all) ? all : kept;
+    for (const [key, b] of entry.branches) if (!final.includes(b)) entry.branches.delete(key);
+    if (entry.branches.size === 0) routeMap.delete(name);
   }
   // A route that serves the stop but has no trips here in the whole period is left off the card (Ryan, 2026-11-03,
   // reversing CIV-1052's "No trips from" row); if none of the stop's routes run, the card shows N35.
