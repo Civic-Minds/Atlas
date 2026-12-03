@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countTrips, summarize } from '../feeds/trips-file-summary';
+import { countTrips, tripsFileTotals } from '../feeds/trips-file-summary';
 
 describe('trips-file summary (CIV-3130)', () => {
   it('counts trips and those carrying their last stop id', () => {
@@ -9,8 +9,8 @@ describe('trips-file summary (CIV-3130)', () => {
   it('totals the agencies, with a live total only when every live size is known', () => {
     const a = { slug: 'ttc', trips: 10, withLastStop: 9, bytes: 900, liveBytes: 800 };
     const b = { slug: 'go', trips: 4, withLastStop: 4, bytes: 300, liveBytes: null };
-    expect(summarize([a])).toMatchObject({ agencies: 1, trips: 10, withLastStop: 9, bytes: 900, liveBytes: 800 });
-    const both = summarize([a, b]);
+    expect(tripsFileTotals([a])).toMatchObject({ agencies: 1, trips: 10, withLastStop: 9, bytes: 900, liveBytes: 800 });
+    const both = tripsFileTotals([a, b]);
     expect(both).toMatchObject({ agencies: 2, trips: 14, withLastStop: 13, bytes: 1200, liveBytes: null });
     expect(both.rows.map(r => r.slug)).toEqual(['go', 'ttc']);
   });

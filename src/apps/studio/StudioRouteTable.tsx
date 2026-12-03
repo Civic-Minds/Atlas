@@ -35,7 +35,7 @@ const runText = (d: StudioRouteDay | null) => (d?.runMinutes.length ? runTimeRan
  * A time of day's figure: the route card's own words where the period starts late or ends early ("every 15 min from 10:12
  * AM", periodEdgeText; CIV-1806), else the map's frequency.
  */
-export function periodFigure(d: StudioRouteDay | null, k: PeriodKey): string {
+export function periodFigureText(d: StudioRouteDay | null, k: PeriodKey): string {
   if (!d) return MISSING_VALUE;
   const edge = d.edge?.[k];
   return edge ? periodEdgeText(edge) : headwayAmount(d.headway[k]);
@@ -46,8 +46,8 @@ export function periodFigure(d: StudioRouteDay | null, k: PeriodKey): string {
  * frequency.
  */
 export function pairFigures(b: StudioRouteDay | null, a: StudioRouteDay | null, k: PeriodKey): { before: string; after: string } {
-  if (!b?.edge?.[k] && !a?.edge?.[k]) return { before: periodFigure(b, k), after: periodFigure(a, k) };
-  const side = (d: StudioRouteDay | null) => (!d ? MISSING_VALUE : d.edge?.[k] ? periodFigure(d, k) : d.headway[k] != null ? headwayEvery(d.headway[k]) : MISSING_VALUE);
+  if (!b?.edge?.[k] && !a?.edge?.[k]) return { before: periodFigureText(b, k), after: periodFigureText(a, k) };
+  const side = (d: StudioRouteDay | null) => (!d ? MISSING_VALUE : d.edge?.[k] ? periodFigureText(d, k) : d.headway[k] != null ? headwayEvery(d.headway[k]) : MISSING_VALUE);
   return { before: side(b), after: side(a) };
 }
 /**

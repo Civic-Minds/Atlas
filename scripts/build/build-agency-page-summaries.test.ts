@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { displayNameFor, getReleaseAgency, primaryCity, pruneReleaseCache, summarize } from './build-agency-page-summaries';
+import { displayNameFor, getReleaseAgency, primaryCity, pruneReleaseCache, agencyPageSummary } from './build-agency-page-summaries';
 import { bandCounts, FREQUENCY_BANDS } from '../../shared/agencyPages';
 import oc6json from '../../src/utils/__tests__/fixtures/octranspo-6-weekday.json';
 
@@ -21,9 +21,9 @@ function line(name: string, directionId: number, midday: number | null, extra: R
   };
 }
 
-describe('summarize', () => {
+describe('agencyPageSummary', () => {
   it('records a route by the route card rule, judged by its slower direction (#821)', () => {
-    const s = summarize([line('A', 0, 10), line('A', 1, 10), line('B', 0, 8), line('B', 1, 25), line('C', 0, 60), line('C', 1, 60)], 'x', '2026-10-01');
+    const s = agencyPageSummary([line('A', 0, 10), line('A', 1, 10), line('B', 0, 8), line('B', 1, 25), line('C', 0, 60), line('C', 1, 60)], 'x', '2026-10-01');
     expect(s.routeCount).toBe(3);
     expect(s.routes.map(r => [r.name, r.midday, r.am, r.pm])).toEqual([['A', 10, 10, 10], ['B', 25, 25, 25], ['C', 60, 60, 60]]);
     expect(s.routes[0].mode).toBe(3);
@@ -31,7 +31,7 @@ describe('summarize', () => {
   });
 
   it('ignores other days and stops, and keeps routes with no midday service', () => {
-    const s = summarize([line('A', 0, 10), line('A', 1, 10), line('N', 0, null), line('S', 0, 5, { day: 'Saturday' }), { geometry: { type: 'Point' }, properties: { day: 'Weekday' } }], 'x', null);
+    const s = agencyPageSummary([line('A', 0, 10), line('A', 1, 10), line('N', 0, null), line('S', 0, 5, { day: 'Saturday' }), { geometry: { type: 'Point' }, properties: { day: 'Weekday' } }], 'x', null);
     expect(s.routeCount).toBe(2);
     expect(s.routes.find(r => r.name === 'N')?.midday).toBeNull();
     expect(s.lastRefreshedAt).toBeNull();
@@ -52,25 +52,25 @@ describe('night routes and weekend service', () => {
   });
 
   it('records overnight and evening cadence from the route card rule', () => {
-    const s = summarize([night('301'), line('A', 0, 10), line('A', 1, 10)], 'x', null);
+    const s = agencyPageSummary([night('301'), line('A', 0, 10), line('A', 1, 10)], 'x', null);
     expect(s.routes.find(r => r.name === '301')).toMatchObject({ midday: null, am: null, pm: null, evening: null, overnight: 30 });
   });
 
   it('shows the map\'s number for unsustained daytime periods (CIV-237), and also records the overnight cadence', () => {
     const l = line('46', 0, 19, { headwayByPeriodSustained: { midday: false, amPeak: false, pmPeak: false }, headwayByPeriod: { midday: 19, amPeak: 13, pmPeak: 13, overnight: 17 } });
-    const r = summarize([l], 'x', null).routes[0];
+    const r = agencyPageSummary([l], 'x', null).routes[0];
     expect([r.midday, r.am, r.pm, r.overnight]).toEqual([19, 19, 19, 17]);
   });
 
   it('leaves every period empty for a route with no service at all', () => {
-    const s = summarize([line('N', 0, null)], 'x', null);
+    const s = agencyPageSummary([line('N', 0, null)], 'x', null);
     expect([s.routes[0].evening, s.routes[0].overnight]).toEqual([null, null]);
   });
 
   it('records whether the release has Saturday and Sunday service', () => {
-    const s = summarize([line('A', 0, 10), line('A', 1, 10), line('A', 0, 12, { day: 'Saturday' })], 'x', null);
+    const s = agencyPageSummary([line('A', 0, 10), line('A', 1, 10), line('A', 0, 12, { day: 'Saturday' })], 'x', null);
     expect([s.sat, s.sun]).toEqual([true, false]);
-    expect([summarize([line('A', 0, 10)], 'x', null).sat, summarize([line('A', 0, 10)], 'x', null).sun]).toEqual([false, false]);
+    expect([agencyPageSummary([line('A', 0, 10)], 'x', null).sat, agencyPageSummary([line('A', 0, 10)], 'x', null).sun]).toEqual([false, false]);
   });
 });
 
@@ -110,7 +110,7 @@ describe('stretch filter fields (frequency focus step 7)', () => {
   it('a route with a slower branch (TTC 507-style: main every 8, branch every 25) records the filter value with the range, in the 21-30 band', () => {
     const f = { amPeak: 25, midday: 25, pmPeak: 25, evening: null, late: null, overnight: null };
     const rg = { amPeak: [8, 25] as [number, number], midday: [8, 25] as [number, number], pmPeak: [8, 25] as [number, number] };
-    const r = summarize([stretch('507', 0, 8, f, rg), stretch('507', 1, 8, f, rg)], 'x', null).routes[0];
+    const r = agencyPageSummary([stretch('507', 0, 8, f, rg), stretch('507', 1, 8, f, rg)], 'x', null).routes[0];
     expect([r.midday, r.am, r.pm]).toEqual([25, 25, 25]);
     expect(r.shared?.midday).toBe(8);
     expect(bandCounts([r])[FREQUENCY_BANDS.findIndex(b => b.key === 'b30')]).toBe(1);
@@ -118,7 +118,7 @@ describe('stretch filter fields (frequency focus step 7)', () => {
 
   it('a route whose own rows read slower than its filter value (TTC 134-style) records the filter value 15', () => {
     const f = { amPeak: 15, midday: 15, pmPeak: 15, evening: null, late: null, overnight: null };
-    const r = summarize([stretch('134', 0, 40, f, {}), stretch('134', 1, 40, f, {})], 'x', null).routes[0];
+    const r = agencyPageSummary([stretch('134', 0, 40, f, {}), stretch('134', 1, 40, f, {})], 'x', null).routes[0];
     expect(r.midday).toBe(15);
     expect(r.shared?.midday).toBeUndefined();
     expect(bandCounts([r])[FREQUENCY_BANDS.findIndex(b => b.key === 'b15')]).toBe(1);
@@ -126,7 +126,7 @@ describe('stretch filter fields (frequency focus step 7)', () => {
 
   it('a period the filter calls irregular records no number and is not limited', () => {
     const f = { amPeak: 20, midday: null, pmPeak: 20, evening: null, late: null, overnight: null };
-    const r = summarize([stretch('X', 0, 20, f, {}), stretch('X', 1, 20, f, {})], 'x', null).routes[0];
+    const r = agencyPageSummary([stretch('X', 0, 20, f, {}), stretch('X', 1, 20, f, {})], 'x', null).routes[0];
     expect(r.midday).toBeNull();
     expect(r.limited ?? []).not.toContain('midday');
     // #1249: kept, so the page says "Irregular" as the map list does, not a blank.
@@ -137,29 +137,29 @@ describe('stretch filter fields (frequency focus step 7)', () => {
   it('a period the route does not run in is not irregular (#1249)', () => {
     const f = { amPeak: 20, midday: null, pmPeak: 20, evening: null, late: null, overnight: null };
     const runs = { amPeak: true, midday: false, pmPeak: true, evening: false, late: false, overnight: false };
-    const r = summarize([stretch('X', 0, 20, f, {}, { routeRunsByPeriod: runs }), stretch('X', 1, 20, f, {}, { routeRunsByPeriod: runs })], 'x', null).routes[0];
+    const r = agencyPageSummary([stretch('X', 0, 20, f, {}, { routeRunsByPeriod: runs }), stretch('X', 1, 20, f, {}, { routeRunsByPeriod: runs })], 'x', null).routes[0];
     expect(r.midday).toBeNull();
     expect(r.noRegular).toBeUndefined();
   });
 });
 
-describe('summarize: areas per route (CIV-274)', () => {
+describe('agencyPageSummary: areas per route (CIV-274)', () => {
   const sq: Array<[number, number]> = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
   const boundaries = { metro: { bbox: [0, 0, 10, 10] as [number, number, number, number], polygons: [[sq]] } };
   const stop = (id: string, lon: number, lat: number, routeIds: string[]) => ({ geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { stopId: id, routeIds } });
   it('tags a route with the areas holding 2+ of its stops, from every direction', () => {
-    const s = summarize([
+    const s = agencyPageSummary([
       line('66', 0, 30), line('66', 1, 30), line('21', 0, 30),
       stop('a', 1, 1, ['66']), stop('b', 2, 2, ['66']), stop('c', 20, 5, ['66', '21']), stop('d', 9, 9, ['21']),
     ] as any, 'x', null, boundaries);
     expect(Object.fromEntries(s.routes.map(r => [r.name, r.areas]))).toEqual({ '21': [], '66': ['metro'] });
   });
   it('leaves areas out without boundaries', () => {
-    expect(summarize([line('66', 0, 30)] as any, 'x', null).routes[0].areas).toBeUndefined();
+    expect(agencyPageSummary([line('66', 0, 30)] as any, 'x', null).routes[0].areas).toBeUndefined();
   });
   it('tags states and provinces by the same rule (#1283)', () => {
     const states = { Ohio: boundaries.metro, Indiana: { bbox: [0, 10, 10, 20] as [number, number, number, number], polygons: [[[[10, 0], [20, 0], [20, 10], [10, 10], [10, 0]] as Array<[number, number]>]] } };
-    const s = summarize([
+    const s = agencyPageSummary([
       line('66', 0, 30), stop('a', 1, 1, ['66']), stop('b', 2, 2, ['66']), stop('c', 12, 5, ['66']), stop('d', 15, 5, ['66']),
     ] as any, 'x', null, undefined, states);
     expect(s.routes[0].regions).toEqual(['Indiana', 'Ohio']);
@@ -289,7 +289,7 @@ describe('agency page cells read the route card', () => {
   const oc6Features = (oc6json as unknown as GeoJSON.FeatureCollection).features;
   it('the agency page stores the same words for that period, and keeps the filter\'s 32 for its bands', () => {
     const lines = oc6Features.map(f => ({ ...f, geometry: { type: 'LineString' } }));
-    const r = summarize(lines as never, 'octranspo', null).routes.find(x => x.midday != null)!;
+    const r = agencyPageSummary(lines as never, 'octranspo', null).routes.find(x => x.midday != null)!;
     expect(r.midday).toBe(32);
     expect(r.text?.midday).toBe('every 15 min, with one 32 min gap');
   });
