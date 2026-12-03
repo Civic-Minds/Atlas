@@ -83,6 +83,8 @@ jobs:
       mode: dry-run
       run_at: ${{ needs.plan.outputs.run_at }}
       artifact_suffix: ${{ matrix.side }}
+      # CIV-3952: feedUrls compare with the base, so a feed switch in the change reads its new feed (the base side matches itself).
+      feed_base: ${{ needs.plan.outputs.base }}
     secrets: inherit
     # GitHub checks a called workflow's every job against these, the skipped publish job included, so they must
     # cover its permissions. The dry-run job still sets its own token to contents: read, and the publish job
