@@ -5,7 +5,7 @@
  * Pure functions over per-run stop delays; scripts/live/live-segment-delay.ts builds the runs.
  */
 import { delayStatus } from './liveDelayStatus.js';
-import { median, percentile } from './segmentDelay.js';
+import { median, percentile, projectRun, stopPassages, SEGMENT_DEFAULTS, type Pattern, type PositionSample, type StopPassage } from './segmentDelay.js';
 import { DEFAULT_ON_TIME_WINDOW, LIVE_MIN_SAMPLE, type OnTimeWindow } from './rules/live.js';
 import { latenessCounter, latenessStep, type Steps } from './liveCutoffs.js';
 
@@ -250,4 +250,70 @@ export function delayBuildup(runs: readonly RunDelays[], order: ReadonlyMap<numb
     });
   }
   return out;
+}
+
+/**
+ * CIV-2033: History's lateness method, shared so Live's vehicle card and History measure the same way. Delay at a stop =
+ * when the vehicle LEFT it (DEPARTURE_OFFSET_M past it, interpolated from its positions) minus its trip's timetable
+ * departure there. scripts/live/live-segment-delay.ts (History) and Live both call these.
+ */
+/** The departure moment: the vehicle is this far past the stop. */
+export const DEPARTURE_OFFSET_M = 25;
+/** A stop passage more than this far from the timetable is a wrong trip match or a bad fix, not a delay. */
+export const MAX_STOP_DELAY_SEC = 3600;
+
+export interface ScheduledStopTime {
+  stopId: string;
+  /** Timetable departure, seconds after the service day's start (GTFS time, may pass 24:00). */
+  dep: number;
+  /** The timetable marks the stop a timepoint. */
+  tp?: boolean;
+}
+
+export interface MeasuredStopDelay {
+  p: StopPassage;
+  /** Actual minus timetable, seconds (positive = late). */
+  delaySec: number;
+  timepoint: boolean;
+  /** The trip's first stop. */
+  tripStart: boolean;
+}
+
+/** Each stop's first departure only, in the order passed (a loop that passes a stop twice keeps the first). */
+export function firstDepartures(deps: readonly StopPassage[]): StopPassage[] {
+  const seen = new Set<string>();
+  return deps.filter(p => !seen.has(p.stopId) && !!seen.add(p.stopId));
+}
+
+/** Delay at each observed departure the trip's timetable lists (its first listing of a stop). */
+export function stopDepartureDelays(observed: readonly StopPassage[], times: readonly ScheduledStopTime[], serviceDayStartSec: number): MeasuredStopDelay[] {
+  const depByStop = new Map<string, number>();
+  const tpByStop = new Map<string, boolean>();
+  for (const st of times) if (!depByStop.has(st.stopId)) { depByStop.set(st.stopId, st.dep); tpByStop.set(st.stopId, st.tp === true); }
+  const firstStop = times[0]?.stopId;
+  return observed.filter(p => depByStop.has(p.stopId)).map(p => ({
+    p, delaySec: p.t - (serviceDayStartSec + depByStop.get(p.stopId)!), timepoint: tpByStop.get(p.stopId) === true, tripStart: p.stopId === firstStop,
+  }));
+}
+
+export interface LastStopDelay {
+  stopId: string;
+  /** Epoch seconds the vehicle left the stop. */
+  t: number;
+  delaySec: number;
+}
+
+/**
+ * Live's vehicle card (CIV-2033, Ryan picked 1: "measure it like History does, at the last stop passed"): the delay at
+ * the last stop the vehicle left, from its recent positions on its own trip. Null when no stop of the trip's timetable
+ * was left within the positions, or the only ones are further off than MAX_STOP_DELAY_SEC (a wrong trip match).
+ */
+export function lastStopDelay(samples: readonly PositionSample[], pattern: Pattern, times: readonly ScheduledStopTime[], serviceDayStartSec: number): LastStopDelay | null {
+  if (samples.length < 2 || !times.length) return null;
+  const sorted = [...samples].sort((a, b) => a.t - b.t);
+  const deps = stopPassages(projectRun(sorted, pattern), pattern, SEGMENT_DEFAULTS, DEPARTURE_OFFSET_M).flat();
+  const rows = stopDepartureDelays(firstDepartures(deps), times, serviceDayStartSec).filter(r => Math.abs(r.delaySec) <= MAX_STOP_DELAY_SEC);
+  if (!rows.length) return null;
+  const last = rows.reduce((a, b) => (b.p.t > a.p.t ? b : a));
+  return { stopId: last.p.stopId, t: last.p.t, delaySec: last.delaySec };
 }

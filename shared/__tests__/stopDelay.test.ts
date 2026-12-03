@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { adherenceReport, delayBuildup, MIN_SAMPLES, stopDelayStats, type RunDelays } from '../stopDelay';
+import { adherenceReport, delayBuildup, firstDepartures, lastStopDelay, MAX_STOP_DELAY_SEC, MIN_SAMPLES, stopDelayStats, stopDepartureDelays, type RunDelays, type ScheduledStopTime } from '../stopDelay';
+import { buildShape } from '../shapeProjection';
+import type { Pattern } from '../segmentDelay';
 import { delayStatus, EARLY_AT_OR_BELOW_MIN, LATE_ABOVE_MIN } from '../liveDelayStatus';
 import { onTimeWindow } from '../rules/live';
 import { onTimeWindowText } from '../liveWording';
@@ -121,5 +123,46 @@ describe('adherenceReport timepoints', () => {
     const runs = [mk([[-3, false], [0, true], [-3, false], [6, true]])];
     expect(adherenceReport(runs).overall).toMatchObject({ n: 4, early: 2, late: 1 });
     expect(adherenceReport(runs, { timepointsOnly: true }).overall).toMatchObject({ n: 2, early: 0, onTime: 1, late: 1 });
+  });
+});
+
+describe('last-stop lateness (shared by History and Live, CIV-2033)', () => {
+  // A straight east-west line along latitude 43.65, ~0.0124 deg lon per km; stops every 1 km.
+  const LAT = 43.65;
+  const lonAt = (m: number) => -79.4 + m / 80_500;
+  const pattern: Pattern = {
+    id: 's', directionId: 0, shape: buildShape([[lonAt(0), LAT], [lonAt(3000), LAT]]),
+    stops: [{ stopId: 'A', along: 0 }, { stopId: 'B', along: 1000 }, { stopId: 'C', along: 2000 }, { stopId: 'D', along: 3000 }],
+  };
+  const base = 1_000_000;
+  // Timetable: leaves A at 0, B at 120 s, C at 240 s, D at 360 s; B and D are timepoints.
+  const times: ScheduledStopTime[] = [
+    { stopId: 'A', dep: 0 }, { stopId: 'B', dep: 120, tp: true }, { stopId: 'C', dep: 240 }, { stopId: 'D', dep: 360, tp: true },
+  ];
+
+  it('keeps only the first departure from each stop', () => {
+    const deps = [{ stopId: 'A', t: 1 }, { stopId: 'B', t: 2 }, { stopId: 'A', t: 3 }];
+    expect(firstDepartures(deps).map(p => p.t)).toEqual([1, 2]);
+  });
+
+  it('measures each stop as departure time minus the timetable, marking trip start and timepoints', () => {
+    const rows = stopDepartureDelays([{ stopId: 'A', t: base + 30 }, { stopId: 'B', t: base + 60 }, { stopId: 'X', t: base + 90 }], times, base);
+    expect(rows.map(r => [r.p.stopId, r.delaySec, r.tripStart, r.timepoint])).toEqual([['A', 30, true, false], ['B', -60, false, true]]);
+  });
+
+  it('gives the lateness at the last stop the vehicle left', () => {
+    // 10 m/s from A at base + 60: leaves C (2025 m) at base + 262.5, against 240 in the timetable.
+    const samples = Array.from({ length: 6 }, (_, i) => ({ t: base + 60 + i * 50, lat: LAT, lon: lonAt(i * 500) }));
+    const last = lastStopDelay(samples, pattern, times, base);
+    expect(last?.stopId).toBe('C');
+    expect(last!.delaySec).toBeCloseTo(22.5, 0);
+  });
+
+  it('gives nothing with under two positions, no timetable, or only implausible delays', () => {
+    const one = [{ t: base, lat: LAT, lon: lonAt(0) }];
+    expect(lastStopDelay(one, pattern, times, base)).toBeNull();
+    const two = [{ t: base, lat: LAT, lon: lonAt(0) }, { t: base + 100, lat: LAT, lon: lonAt(1100) }];
+    expect(lastStopDelay(two, pattern, [], base)).toBeNull();
+    expect(lastStopDelay(two, pattern, times, base - 2 * MAX_STOP_DELAY_SEC)).toBeNull();
   });
 });

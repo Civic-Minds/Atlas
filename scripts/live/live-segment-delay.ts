@@ -25,7 +25,7 @@ import {
   segmentObservations, stopPassages,
   type HoldEvent, type Pattern, type TripPing, type TripStopStatus, type PositionSample, type ScheduledRunTimes, type SegmentObservation, type TimeBand,
 } from '../../shared/segmentDelay.js';
-import { adherenceReport, delayBuildup, stopDelayStats, tripStartLateness, type RunDelays, type RunStopDelay } from '../../shared/stopDelay.js';
+import { adherenceReport, delayBuildup, stopDelayStats, tripStartLateness, DEPARTURE_OFFSET_M, MAX_STOP_DELAY_SEC, firstDepartures, stopDepartureDelays, type RunDelays, type RunStopDelay } from '../../shared/stopDelay.js';
 import { gapCounter, gapRatioCounter } from '../../shared/liveCutoffs.js';
 import { addGapCounts, BUNCHED_GAP_SEC, bunchingLinks, bunchingProfile, stopBunching, stopGapsRow, type GapWindow, type StopGapsRow } from '../../shared/bunching.js';
 import { delayStatus } from '../../shared/liveDelayStatus.js';
@@ -74,10 +74,8 @@ const EXCLUDE_HEADSIGN = args['exclude-headsign'] ? String(args['exclude-headsig
 // A separate service that shares the route number (the 507M shuttle): its own trips carry the name in the headsign; its
 // return trips do not, so they are known by starting, in the other direction, where its named trips end.
 const SEPARATE_SERVICE = args['separate-service'] ? String(args['separate-service']).toLowerCase() : null;
-/** A stop passage more than this far from the timetable is a wrong trip match or a bad fix, not a delay. */
-const MAX_DELAY_SEC = 3600;
-/** The departure moment: the car is this far past the stop. */
-const DEPARTURE_OFFSET_M = 25;
+// CIV-2033: the departure offset and the delay cap are History's and Live's alike (shared/stopDelay.ts).
+const MAX_DELAY_SEC = MAX_STOP_DELAY_SEC;
 /** A run whose median delay is this far off its own trip may be on a swapped trip number... */
 const SWAP_OFF_SEC = 900;
 /** ...when another scheduled trip on the same pattern fits within this many seconds at this share of stops. */
@@ -488,16 +486,9 @@ for (const [key, samples] of runs) {
     if (firstDeparture && times.length) {
       const svcDate = runDate;
       const base = serviceDayStart(svcDate);
-      const seenStop = new Set<string>();
-      const observed = deps.filter(p => !seenStop.has(p.stopId) && !!seenStop.add(p.stopId));
-      const delaysFor = (tid: string) => {
-        const tt = timesByTrip.get(tid) ?? [];
-        const depByStop = new Map<string, number>();
-        const tpByStop = new Map<string, boolean>();
-        for (const st of tt) if (!depByStop.has(st.stopId)) { depByStop.set(st.stopId, st.dep); tpByStop.set(st.stopId, st.tp); }
-        const firstStop = tt[0]?.stopId;
-        return observed.filter(p => depByStop.has(p.stopId)).map(p => ({ p, delaySec: p.t - (base + depByStop.get(p.stopId)!), timepoint: tpByStop.get(p.stopId) === true, tripStart: p.stopId === firstStop }));
-      };
+      const observed = firstDepartures(deps);
+      // CIV-2033: the same delay-at-a-stop the Live vehicle card uses (shared/stopDelay.ts).
+      const delaysFor = (tid: string) => stopDepartureDelays(observed, timesByTrip.get(tid) ?? [], base);
       let assigned = tripId;
       let rows = delaysFor(tripId);
       const startedPartway = rows.length > 0 && !rows.some(r => r.tripStart);
