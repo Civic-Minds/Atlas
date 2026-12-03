@@ -119,17 +119,6 @@ exports[`card rows read their value, gap and words from the same trips (CIV-1069
 }
 `;
 
-exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 4 of 4 > ttc-191-weekday: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
-{
-  "borrowed": [
-    "ttc-191-weekday 191 Sunday d1 "York Mills" pmPeak: every 25 from 0 own",
-    "ttc-191-weekday 191 Sunday d1 "York Mills" evening: every 20 from 0 own",
-    "ttc-191-weekday 191 Sunday d1 "York Mills" late: every 20 from 0 own",
-  ],
-  "holes": [],
-}
-`;
-
 exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 4 of 4 > ttc-300-night: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],
@@ -152,6 +141,13 @@ exports[`card rows read their value, gap and words from the same trips (CIV-1069
 `;
 
 exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 4 of 4 > ttc-304-saturday-night: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
+{
+  "borrowed": [],
+  "holes": [],
+}
+`;
+
+exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 4 of 4 > ttc-320-night-only: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],
   "holes": [],
