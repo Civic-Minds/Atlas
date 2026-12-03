@@ -160,6 +160,22 @@ describe('routeCardTrunk', () => {
     expect(thinHourHeadway(thinStretch, 27, 10)).toBe(20);
   });
 
+  // CIV-3909 (#2137): SFMTA 38 toward Transit Center, weekday overnight. Two rows every 30 with no Shared stretch line; the
+  // main stretch runs 2 trips an hour, so the chart reads 30, not the two rows' waits added up to 15.
+  it("reads the main stretch's own trips in the hour where the card has no Shared stretch line", () => {
+    const rows = hsrWestBranches.slice(0, 2).map(b => ({
+      ...b,
+      headwayByPeriod: { ...b.headwayByPeriod, overnight: 30 },
+      stretchMeta: { main: { stops: 20, refStop: 's', trips: 8, departuresByHour: { 26: 2, 27: 2 } }, tails: [] },
+    })) as ShapeProperties[];
+    expect(groupTrunkHeadway(rows, 'overnight')).toBe(15);
+    const byHour = trunkSparklineByHour(rows, [26, 27, 28]);
+    expect(byHour[26]).toBe(30);
+    expect(byHour[27]).toBe(30);
+    // An hour the stretch has no count for keeps the branches' added waits.
+    expect(byHour[28]).toBe(15);
+  });
+
   it('keeps the period value in a thin hour on data without departure counts', () => {
     const branches = hsrWestBranches.slice(0, 2).map(b => ({
       ...b,
