@@ -661,14 +661,14 @@ async function refreshAgency(
   const next = summarizeArtifact(geojson, stopsJson, agency.slug);
   // Dates of the routes Atlas keeps (excluded routes' services left out, #1140), for the gate and the
   // recorded expiry. lastPeekedExpiry stays the raw zip's, which the next refresh compares against.
-  const { feedStart, feedExpiry: keptCalendarExpiry, calendarOnlyEnd } = await peekFeedDates(buf, agency.excludeRouteShortNames);
+  const { feedStart, feedExpiry: keptCalendarExpiry, calendarOnlyEnd, feedContact } = await peekFeedDates(buf, agency.excludeRouteShortNames);
   // The end this refresh records (#1304): an expired feed is refused here and keeps its live file.
   const serviceEnd = refreshedFeedExpiry({ feedExpiry, peekedExpiry, todayYmd: todayUtcIsoDate(), calendarExpiry: keptCalendarExpiry, calendarOnlyEnd });
   let agencyFlags = await evaluateRun({
     candidates: [{
       slug: agency.slug,
       next,
-      service: { start: feedStart, end: serviceEnd, calendarEnd: keptCalendarExpiry, liveFeedExpiry: agencyBeforeRebuild.lastFeedExpiry },
+      service: { start: feedStart, end: serviceEnd, calendarEnd: keptCalendarExpiry, liveFeedExpiry: agencyBeforeRebuild.lastFeedExpiry, contact: feedContact },
       // CIV-3282: the feed must be this agency's (its stops around the configured center, its agency_name one of ours).
       home: { center: agency.center, names: configNames(agency as unknown as Record<string, unknown>), feedAgencyNames: await peekAgencyNames(buf, agency.agencyId) },
     }],

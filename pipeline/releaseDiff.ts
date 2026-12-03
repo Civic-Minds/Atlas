@@ -75,7 +75,19 @@ export interface GateFlag {
   message: string;
   /** True when a red flag was accepted with --allow / --allow-drop. */
   allowed?: boolean;
+  /**
+   * CIV-3979: who a red flag goes to. 'publisher': the feed contradicts itself, so live data stays and the publisher is
+   * emailed (a publisher-email issue); 'ryan': nothing the checks can prove, so Ryan decides from the proof. A flag that
+   * passes on its own (an ID-only change, a seasonal pause, a same-season match) is never red, so it has no sort.
+   */
+  sort?: HoldSort;
+  /** CIV-3979: the gate's own cause for the hold log, "<kind>: <detail>" (kinds as in gateHoldLog.ts). */
+  cause?: string;
+  /** CIV-3979: the feed's contact (feed_info feed_contact_email or _url), for a publisher hold's email. */
+  contact?: string | null;
 }
+
+export type HoldSort = 'publisher' | 'ryan';
 
 /** A route is "shifted" when its weekday headway at least doubles or halves. */
 export const HEADWAY_SHIFT_RATIO = 2;
@@ -213,6 +225,8 @@ export interface ServiceWindow {
    * agency whose service ended on that date is yellow, so code changes can reach its pinned timetable.
    */
   pinnedExpiry?: string | null;
+  /** CIV-3979: the new feed's feed_info contact (email or url), for a publisher hold's email. */
+  contact?: string | null;
 }
 
 interface LineFeature {
@@ -434,7 +448,7 @@ export interface SameSeasonSource {
  */
 export function acceptSameSeason(flags: GateFlag[], slug: string, source: SameSeasonSource): GateFlag[] {
   return flags.map(f => (f.slug === slug && f.flag === 'headway-shift' && f.level === 'red'
-    ? { ...f, level: 'yellow', message: `${f.message}; matches the same season last year (${source.feed}, read at ${source.readAt}), let through as seasonal` }
+    ? (({ sort: _sort, cause: _cause, ...rest }) => ({ ...rest, level: 'yellow' as const, message: `${f.message}; matches the same season last year (${source.feed}, read at ${source.readAt}), let through as seasonal` }))(f)
     : f));
 }
 
@@ -619,19 +633,22 @@ export function seasonalPause(live: ArtifactSummary, next: ArtifactSummary, serv
  * calendar whose name says it runs past its own end ("Nov - May" ending Dec 1) is called out. Listed whatever the share,
  * so 3 lost lines of 150 are seen as well as 3 of 12 (Advance Transit, #2074; Dutchess County, #1313).
  */
-export function lostLines(live: ArtifactSummary, next: ArtifactSummary): string[] {
+export interface LostLine { line: string; text: string; contradiction?: string }
+
+export function lostLines(live: ArtifactSummary, next: ArtifactSummary): LostLine[] {
   const resumingIds = next.resumingRoutes ?? {};
   const ended = next.endedRoutes ?? {};
   const nextLines = new Set(next.routeSignatures.map(routeIdOfSignature));
   const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(line => !nextLines.has(line)).sort();
-  const out: string[] = [];
+  const out: LostLine[] = [];
   for (const line of missing) {
     const ids = live.lineRouteIds?.[line] ?? [line];
     if (ids.some(id => resumingIds[id])) continue;
     const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
-    if (!last) { out.push(`${line} not in the feed`); continue; }
-    const outlives = calendarNameOutlivesEnd(last.service, last.end);
-    out.push(`${line} calendar "${last.service}" ended ${last.end}${outlives ? `, though its name runs to ${outlives}` : ''}`);
+    if (!last) { out.push({ line, text: `${line} not in the feed` }); continue; }
+    const outlives = calendarNameOutlivesEnd(last.name ?? last.service, last.end);
+    const text = `${line} calendar "${last.name ?? last.service}" ended ${last.end}`;
+    out.push(outlives ? { line, text: `${text}, though its name runs to ${outlives}`, contradiction: `${text}, though its name runs to ${outlives}` } : { line, text });
   }
   return out;
 }
@@ -663,10 +680,11 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
 
   // CIV-3974: every lost line that doesn't run again later is listed, below the drop's 20% too (red vs yellow for one
   // lost line is a later decision; yellow lists it for review).
+  // CIV-3979: a lost line is red: held for the publisher when its calendar contradicts its own name, else for Ryan.
   const gone = live && !pause ? lostLines(live, next) : [];
   if (gone.length) {
-    flags.push(flag(slug, 'line-lost', 'yellow',
-      `${gone.length} line${gone.length === 1 ? '' : 's'} live has ${gone.length === 1 ? 'is' : 'are'} gone, with no later service in this feed (${gone.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${gone.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+    flags.push(flag(slug, 'line-lost', 'red',
+      `${gone.length} line${gone.length === 1 ? '' : 's'} live has ${gone.length === 1 ? 'is' : 'are'} gone, with no later service in this feed (${gone.slice(0, ROUTE_SHIFT_MAX_LISTED).map(g => g.text).join('; ')}${gone.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
   }
 
   if (live && live.counts.routes > 0 && next.counts.routes === 0) {
@@ -796,7 +814,34 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
     flags.push(flag(slug, 'placeholder-expiry', 'yellow',
       `calendar runs to ${calendarEnd}, more than ${PLACEHOLDER_EXPIRY_YEARS} years out; likely a placeholder, recorded expiry is capped`));
   }
-  return flags;
+  return sortHolds(flags, gone, input.service?.contact ?? null);
+}
+
+/** The red flags a lost line explains: the losses themselves. */
+const LOSS_FLAGS = new Set<GateFlagName>(['drop', 'empty', 'line-lost']);
+
+/**
+ * CIV-3979 (Ryan picked "1" on CIV-3975): every red flag gets who it goes to and the gate's own cause. A lost line whose
+ * calendar contradicts its own name ("Nov - May" ending Dec 1) holds for the publisher, and so do the losses it explains
+ * (drop, empty, line-lost); everything else red goes to Ryan with its message as proof. Passes need nothing here: an
+ * ID-only change, a seasonal pause and a same-season match are already yellow.
+ */
+export function sortHolds(flags: GateFlag[], gone: readonly LostLine[], contact: string | null): GateFlag[] {
+  const contradictions = gone.filter(g => g.contradiction);
+  return flags.map(f => {
+    if (f.level !== 'red') return f;
+    if (contradictions.length && LOSS_FLAGS.has(f.flag)) {
+      return { ...f, sort: 'publisher' as const, cause: `broken feed: ${contradictions.map(g => g.contradiction).join('; ')}`, contact };
+    }
+    return { ...f, sort: 'ryan' as const, cause: `needs Ryan: ${f.flag}: ${f.message}` };
+  });
+}
+
+/** CIV-3979: an agency's outcome from its red flags: 'publisher' when every one is a publisher hold, else 'ryan'; null when none. */
+export function agencySort(flags: readonly GateFlag[], slug: string): HoldSort | null {
+  const reds = flags.filter(f => f.slug === slug && f.level === 'red' && !f.allowed);
+  if (!reds.length) return null;
+  return reds.every(f => f.sort === 'publisher') ? 'publisher' : 'ryan';
 }
 
 /** "H:MM" from minutes after the service day's midnight; past 24:00 stays past (25:10), as GTFS writes it. */
@@ -1059,7 +1104,9 @@ export function overrideArgs(overrides: GateOverrides): string[] {
 }
 
 export function isAllowed(f: GateFlag, overrides: GateOverrides): boolean {
-  return overrides.allow.includes(`${f.slug}:${f.flag}`) || (f.flag === 'drop' && overrides.allowDrop);
+  // CIV-3979: a reviewed drop covers the lines it loses (line-lost is that drop, line by line).
+  const asDrop = f.flag === 'drop' || f.flag === 'line-lost';
+  return overrides.allow.includes(`${f.slug}:${f.flag}`) || (asDrop && (overrides.allowDrop || overrides.allow.includes(`${f.slug}:drop`)));
 }
 
 export interface GateResult {
@@ -1106,11 +1153,15 @@ export function buildGateReport(runId: string, command: string, checked: string[
 }
 
 export function formatGateMarkdown(report: GateReport): string {
-  const row = (f: GateFlag) => `| ${f.slug} | ${f.level}${f.allowed ? ' (allowed)' : ''} | ${f.flag} | ${f.message.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |`;
+  const row = (f: GateFlag) => `| ${f.slug} | ${f.level}${f.allowed ? ' (allowed)' : ''}${f.sort && !f.allowed ? `, ${f.sort}` : ''} | ${f.flag} | ${f.message.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |`;
   const section = (title: string, flags: GateFlag[]) => (flags.length
     ? [`## ${title}`, '', '| agency | level | flag | detail |', '|---|---|---|---|', ...flags.map(row), '']
     : [`## ${title}`, '', 'None.', '']);
   const reds = report.flags.filter(f => f.level === 'red');
+  // CIV-3979: each held agency's outcome, so the report reads as the gate's own sorting.
+  const held = [...new Set(reds.filter(f => !f.allowed).map(f => f.slug))].sort();
+  const bySort = (sort: HoldSort) => held.filter(slug => agencySort(report.flags, slug) === sort);
+  const publisher = bySort('publisher'), ryan = bySort('ryan');
   return [
     `# Release diff: ${report.runId}`,
     '',
@@ -1121,6 +1172,12 @@ export function formatGateMarkdown(report: GateReport): string {
       ? `**Blocked (${report.blocked.length}):** ${report.blocked.join(', ')}. Nothing is published for these agencies until each red flag is fixed or accepted with \`${ALLOW_FLAG} <slug>:<flag>\` after review.`
       : '**No agency is blocked.**',
     '',
+    ...(held.length ? [
+      `Sorted by the gate (CIV-3979): ${report.checked.length - held.length} pass, ${publisher.length} held for the publisher (live data stays, an email issue is filed), ${ryan.length} for Ryan.`,
+      ...(publisher.length ? [`- Publisher: ${publisher.join(', ')}`] : []),
+      ...(ryan.length ? [`- Ryan: ${ryan.join(', ')}`] : []),
+      '',
+    ] : []),
     ...section('Red', reds),
     ...section('Yellow (informational)', report.flags.filter(f => f.level === 'yellow')),
   ].join('\n');

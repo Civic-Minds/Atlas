@@ -179,6 +179,8 @@ export interface FeedDates {
   feedInfoEnd: string | null;
   /** Latest service date from calendar.txt and added calendar_dates alone, for recordedFeedExpiry (#1039). */
   calendarOnlyEnd?: string | null;
+  /** CIV-3979: feed_info.txt feed_contact_email (or feed_contact_url), who a held feed's email goes to. */
+  feedContact?: string | null;
 }
 
 /**
@@ -254,6 +256,7 @@ export async function peekFeedDates(buf: Buffer, excludeRouteShortNames?: readon
         calendarEnds: calendar.map(row => row.end_date),
         calendarDates,
       }),
+      feedContact: feedInfo.feed_contact_email?.trim() || feedInfo.feed_contact_url?.trim() || null,
     };
   } catch {
     return { feedStart: null, feedExpiry: null, feedVersion: null, feedInfoEnd: null };
