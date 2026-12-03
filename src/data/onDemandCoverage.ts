@@ -77,8 +77,6 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
   // Confirmed 2026-10-27 (CIV-1063): https://www.sonomamarintrain.org/shuttleFAQs
   'smart-ca': { serviceName: 'SMART Connect', url: 'https://www.sonomamarintrain.org/shuttleFAQs' },
   'torrance-transit': { serviceName: 'Connect Torrance' },
-  // Confirmed 2026-10-27 (CIV-1063): https://vinetransit.com/?p=1180
-  'vine': { serviceName: 'On-demand service', url: 'https://vinetransit.com/?p=1180' },
   // CIV-1063 (checked 2026-10-27), general public and running, with no zone source:
   // https://www.dartfirststate.com/Programs/dartconnect/ (zone maps are PDFs only)
   'dart-first-state': { serviceName: 'DART Connect', url: 'https://www.dartfirststate.com/Programs/dartconnect/' },
@@ -87,7 +85,7 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
   // https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/ (zone map is a JPG only)
   'kelowna': { serviceName: 'OnDemand', url: 'https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/' },
 };
-// Mapped in CIV-1452 (agency-supplied zones): metrohouston (yolobus and dart too, both hidden again until every zone has a file). Mapped in CIV-1547: trinitymetro. Mapped in CIV-1750: portlandme. Mapped in CIV-1982 (agency-supplied zones): green-bay.
+// Mapped in CIV-1452 (agency-supplied zones): metrohouston (yolobus and dart too, both hidden again until every zone has a file). Mapped in CIV-1547: trinitymetro. Mapped in CIV-1750: portlandme. Mapped in CIV-1982 (agency-supplied zones): green-bay. Partly mapped in CIV-1979: vine (Yountville only).
 // Removed in CIV-1063: rts (RTS Gainesville; Rochester's RTS On Demand is rgrta, not confirmed yet), dutchess (Flex
 // needs a registration), cornwall (an on-request stop on a fixed route), sjsr (Taxibus picks up at fixed points on a schedule);
 // then codiac (run by the City of Dieppe), mcts (FlexRide is run by MobiliSE), trimet (SPOT is run by Washington County) and
@@ -95,8 +93,11 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
 // riders certified for paratransit; it can come back once confirmed open to the public).
 
 /** Mapped agencies whose drawn zones leave out part of the service, and what's missing. */
-// Empty: every mapped agency's source covers all the zones it runs today (Ryan, 2026-10-11).
-export const ON_DEMAND_PARTLY_MAPPED: Readonly<Record<string, string>> = {};
+export const ON_DEMAND_PARTLY_MAPPED: Readonly<Record<string, string>> = {
+  // CIV-1979: NVTA sent only the Yountville zone; American Canyon Transit's on-demand area
+  // (https://vinetransit.com/?p=1180, checked 2026-12-02) has no zone source yet.
+  'vine': 'American Canyon zone',
+};
 
 /**
  * On-demand services whose stops come only from the agency's official data, with no other source to check them against
