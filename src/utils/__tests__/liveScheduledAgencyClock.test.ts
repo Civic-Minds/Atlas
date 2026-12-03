@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { localDow, localHour } from '../../../shared/liveAgencyConfig';
-import { agencyNow, liveCardModelNow, liveScheduledRows, liveScheduledRowsNow } from '../liveScheduledHeadway';
+import { liveAgencyDayHour, liveCardModelNow, liveScheduledRows, liveScheduledRowsNow } from '../liveScheduledHeadway';
 import { periodKeyForHour } from '../../../shared/config';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 
@@ -20,8 +20,8 @@ describe('Live scheduled gap on the agency\'s clock (#2055)', () => {
     it('reads Toronto\'s hour and day, not the viewer\'s', () => {
       const viewerHour = localHour(at.getTime(), 'America/Vancouver');
       expect(viewerHour).toBe(7);
-      expect(agencyNow('ttc', at)).toEqual({ day: 'Weekday', hour: 9 });
-      expect(periodKeyForHour(agencyNow('ttc', at).hour)).not.toBe(periodKeyForHour(viewerHour));
+      expect(liveAgencyDayHour('ttc', at)).toEqual({ day: 'Weekday', hour: 9 });
+      expect(periodKeyForHour(liveAgencyDayHour('ttc', at).hour)).not.toBe(periodKeyForHour(viewerHour));
     });
 
     it('shows the Midday rows, as a rider in Toronto sees them', () => {
@@ -40,18 +40,18 @@ describe('Live scheduled gap on the agency\'s clock (#2055)', () => {
 
     it('keeps Toronto\'s day type', () => {
       expect(localDow(at.getTime(), 'Asia/Tokyo')).toBe(0);
-      expect(agencyNow('ttc', at)).toEqual({ day: 'Saturday', hour: 23 });
+      expect(liveAgencyDayHour('ttc', at)).toEqual({ day: 'Saturday', hour: 23 });
     });
   });
 
   it('reads before 6 AM as the previous day\'s service, as the MCP does (#2061)', () => {
     // 1:30 AM Saturday 5 December in Toronto is Friday night's (Weekday) late service.
-    expect(agencyNow('ttc', new Date('2026-12-05T06:30:00Z'))).toEqual({ day: 'Weekday', hour: 1 });
+    expect(liveAgencyDayHour('ttc', new Date('2026-12-05T06:30:00Z'))).toEqual({ day: 'Weekday', hour: 1 });
     // 1:30 AM Monday is Sunday's; 5:59 AM Sunday is still Saturday's.
-    expect(agencyNow('ttc', new Date('2026-12-07T06:30:00Z')).day).toBe('Sunday');
-    expect(agencyNow('ttc', new Date('2026-12-06T10:59:00Z')).day).toBe('Saturday');
+    expect(liveAgencyDayHour('ttc', new Date('2026-12-07T06:30:00Z')).day).toBe('Sunday');
+    expect(liveAgencyDayHour('ttc', new Date('2026-12-06T10:59:00Z')).day).toBe('Saturday');
     // 6 AM starts the new day.
-    expect(agencyNow('ttc', new Date('2026-12-05T11:00:00Z'))).toEqual({ day: 'Saturday', hour: 6 });
+    expect(liveAgencyDayHour('ttc', new Date('2026-12-05T11:00:00Z'))).toEqual({ day: 'Saturday', hour: 6 });
     const late = periodKeyForHour(1)!;
     expect(liveScheduledRowsNow(ttc29, [], 'ttc', '29', { directionId: 1, label: '' }, new Date('2026-12-05T06:30:00Z')))
       .toEqual(liveScheduledRows(ttc29, 'ttc::29', 'Weekday', late, 1));
@@ -65,7 +65,7 @@ describe('Live scheduled gap on the agency\'s clock (#2055)', () => {
 
   it('reads each agency\'s own zone (SFMTA, Halifax)', () => {
     const at = new Date('2026-12-01T13:30:00Z');
-    expect(agencyNow('sfmta', at).hour).toBe(5);
-    expect(agencyNow('halifax', at).hour).toBe(9);
+    expect(liveAgencyDayHour('sfmta', at).hour).toBe(5);
+    expect(liveAgencyDayHour('halifax', at).hour).toBe(9);
   });
 });

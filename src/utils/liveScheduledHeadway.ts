@@ -136,9 +136,10 @@ export function liveScheduledHeadway(
  * The agency's own clock (#2055): its service day type and hour in its time zone, not the viewer's, so a rider in
  * Vancouver looking at TTC at 8:30 AM Toronto time gets the AM peak. Before 6 AM is the previous day's service, as the
  * MCP reads it (serviceDayOf, #2061): 1 AM Saturday is Friday's Weekday late period. An agency with no Live zone reads
- * the runtime's clock.
+ * the runtime's clock. Not the MCP's agencyNow (scripts/mcp/nowClock.ts), which needs a zone, throws without one and
+ * returns the period too (CIV-3937).
  */
-export function agencyNow(slug: string, d: Date = new Date()): { day: DayType; hour: number } {
+export function liveAgencyDayHour(slug: string, d: Date = new Date()): { day: DayType; hour: number } {
   const timeZone = LIVE_AGENCY_TIMEZONES[slug];
   const hour = localHour(d.getTime(), timeZone);
   return { day: serviceDayOf(localDow(d.getTime(), timeZone), hour).day, hour };
@@ -157,7 +158,7 @@ export function liveScheduledRowsNow(
   counted: { directionId: number; label: string } | null,
   now: Date = new Date(),
 ): LiveScheduledRow[] | null {
-  const { day, hour } = agencyNow(slug, now);
+  const { day, hour } = liveAgencyDayHour(slug, now);
   const routeKey = fc ? routeKeyForShortName(slug, fc.features, routeShortName, day) : null;
   if (!fc || !routeKey) return null;
   const period = periodKeyForHour(hour);
@@ -173,7 +174,7 @@ export function liveCardModelNow(
   routeShortName: string,
   now: Date = new Date(),
 ): RouteCardModel | null {
-  const { day, hour } = agencyNow(slug, now);
+  const { day, hour } = liveAgencyDayHour(slug, now);
   const period = periodKeyForHour(hour);
   return period ? liveCardModelAt(fc, agencies, slug, routeShortName, day, period) : null;
 }

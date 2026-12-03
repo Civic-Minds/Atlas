@@ -12,7 +12,7 @@ import { LIVE_VEHICLE_ARROW_EDGE_PX, LIVE_VEHICLE_ARROW_PX, LIVE_VEHICLE_LAYER_I
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { focusOpacity } from '../../../utils/routeFocus';
 import { buildRouteKey, splitRouteKey } from '../../../utils/routeKey';
-import { agencyNow } from '../../../utils/liveScheduledHeadway';
+import { liveAgencyDayHour } from '../../../utils/liveScheduledHeadway';
 import { metresPerPixel } from '../../../../shared/geoDistance';
 import { MAP_HALO } from '../../../../shared/rules/colours';
 
@@ -38,7 +38,7 @@ export function liveContextFilter(keys: string[], now: Date = new Date()): mapli
   if (keys.length === 0) return ['==', ['get', 'agencySlug'], ''] as maplibregl.FilterSpecification;
   return ['any', ...keys.map(k => {
     const { agencySlug, routeId: routeShortName } = splitRouteKey(k);
-    const { day } = agencyNow(agencySlug, now);
+    const { day } = liveAgencyDayHour(agencySlug, now);
     return ['all', ['==', ['get', 'agencySlug'], agencySlug], ['==', ['get', 'routeShortName'], routeShortName], ['==', ['coalesce', ['get', 'day'], day], day]];
   })] as maplibregl.FilterSpecification;
 }
