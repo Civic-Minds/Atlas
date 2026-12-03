@@ -3,6 +3,7 @@
  * shared/liveReliability.ts. Each answer states what Live has recorded for the agency (shared/liveCoverage.ts).
  */
 import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { ALL_DAY_LABEL } from '../live/allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
 import { LIVE_ARCHIVE_SLUGS, coverageLimits } from '../../shared/liveCoverage';
@@ -16,11 +17,11 @@ const liveDefinitions = (slug: string) => ({
   ...reliabilityDefinitionText(slug),
   shares: 'Shares are fractions: 0.093 means 9.3% of departures. Give them as percentages, never as "1 in N" or "4 in 10".',
 });
-const bandLabel = (k: string) => (k === 'all' ? 'All day' : `${PERIOD_LABELS[k as keyof typeof PERIOD_LABELS]} (${formatPeriodRange(k as Parameters<typeof formatPeriodRange>[0])})`);
+const bandLabel = (k: string) => (k === 'all' ? ALL_DAY_LABEL : `${PERIOD_LABELS[k as keyof typeof PERIOD_LABELS]} (${formatPeriodRange(k as Parameters<typeof formatPeriodRange>[0])})`);
 function liveBand(p: unknown): string | null {
   if (p == null || p === '' || /^all/i.test(String(p))) return null;
   const k = RELIABILITY_BANDS.find(b => b !== 'all' && PERIOD_LABELS[b as keyof typeof PERIOD_LABELS].toLowerCase() === String(p).toLowerCase());
-  if (!k) throw new Error(`Part of the day must be one of: All day, ${RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b as keyof typeof PERIOD_LABELS]).join(', ')}.`);
+  if (!k) throw new Error(`Part of the day must be one of: ${ALL_DAY_LABEL}, ${RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b as keyof typeof PERIOD_LABELS]).join(', ')}.`);
   return k;
 }
 const liveWeeks = (m: { thisWeek: { from: string; to: string } | null; lastWeek: { from: string; to: string } | null }) => ({ thisWeek: m.thisWeek, lastWeek: m.lastWeek });
