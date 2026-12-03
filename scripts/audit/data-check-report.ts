@@ -12,6 +12,8 @@ import { writeFileSync } from 'node:fs';
 import { CARD_TEXT_KINDS } from './cardTextCheck';
 import { runCardTextAudit } from './audit-card-text';
 import { markdownCell } from './markdownCell';
+import { PERIOD_WORD } from '../../shared/periodWords';
+import type { PeriodKey } from '../../shared/rules/periods';
 
 interface ReportFinding { agency: string; route?: string; where?: string; text: string }
 interface CheckResult { findings: ReportFinding[]; notRead?: string[] }
@@ -25,8 +27,6 @@ const KIND_TITLES: Record<typeof CARD_TEXT_KINDS[number], string> = {
   'duplicate-row': 'Two rows in one direction with the same words',
 };
 
-const PERIOD_WORDS: Record<string, string> = { amPeak: 'AM peak', midday: 'midday', pmPeak: 'PM peak', evening: 'evening', late: 'late', overnight: 'overnight' };
-
 /** One Check per card-text kind, from one sweep of the route cards. */
 function cardTextChecks(): Check[] {
   let sweep: ReturnType<typeof runCardTextAudit> | null = null;
@@ -39,7 +39,7 @@ function cardTextChecks(): Check[] {
       const { findings, failed } = await sweep;
       return {
         findings: findings.filter(f => f.kind === kind).map(f => ({
-          agency: f.agency, route: f.route, where: `${f.day} ${PERIOD_WORDS[f.period] ?? f.period}, direction ${f.direction}`, text: f.text,
+          agency: f.agency, route: f.route, where: `${f.day} ${PERIOD_WORD[f.period as PeriodKey] ?? f.period}, direction ${f.direction}`, text: f.text,
         })),
         notRead: failed.map(f => `${f.slug} (${f.reason})`),
       };

@@ -3,7 +3,7 @@ import { agencyGroupName, groupAgencies } from '../../shared/agencyGroups';
 import { shortDate } from '../../shared/dateText';
 import { DEFAULT_EXPORT_TITLE, ZOOMED_OUT_NOTICE, MAP_KEY_NIGHT } from '../content/noticeCopy';
 import type { DayType } from '../../shared/dayTypes';
-import type { PeriodKey, TimePeriod } from '../hooks/useIntervalStats';
+import type { TimePeriod } from '../hooks/useIntervalStats';
 import { PERIOD_LABELS } from '../hooks/useIntervalStats';
 import { FILTER_MODES } from '../../shared/modes';
 import { joinList } from '../../shared/overflowText';
@@ -16,6 +16,7 @@ import { agencyInSentence } from '../../shared/agencyArticle';
 import { getHeadwayTiers, getNightServiceTierColor, getTierColor, headwayThresholdForZoom, type ColorVisionMode } from './colors';
 import { headwayBandLabel, headwayFilterLabel, headwayOrBetter, headwayTierLabel } from './headwayText';
 import { NO_HEADWAY_LIMIT } from '../../shared/rules/limits';
+import { PERIOD_WORD } from '../../shared/periodWords';
 
 /** One entry in the exported image's colour key. */
 export interface MapExportKeyItem {
@@ -86,17 +87,9 @@ export function describeHeadwayFilter(maxHeadway: number): string {
   return headwayFilterLabel(maxHeadway);
 }
 
-function periodPhrase(period: PeriodKey): string {
-  // "AM peak" stays, "Midday" -> "midday".
-  return PERIOD_LABELS[period]
-    .split(' ')
-    .map(word => (/^[AP]M$/.test(word) ? word : word.toLowerCase()))
-    .join(' ');
-}
-
 /** "Saturday midday", "Weekday AM peak", "Sunday, across the day". */
 export function describeDayAndPeriod(day: DayType, period: TimePeriod): string {
-  return period === 'all' ? `${day}, across the day` : `${day} ${periodPhrase(period)}`;
+  return period === 'all' ? `${day}, across the day` : `${day} ${PERIOD_WORD[period]}`;
 }
 
 /** The highest headway tier the map draws at this zoom (the app hides less frequent routes when zoomed out). */
