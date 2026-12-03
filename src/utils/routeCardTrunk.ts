@@ -281,7 +281,12 @@ export function trunkSparklineByHour(
     const pk = periodKeyForHour(h);
     const inService = pk && (!hourly || branches.some(b => hourHasService(b, h)));
     const shared = inService ? sharedIn?.(pk) : null;
-    const trunk = !inService ? null : !shared ? groupTrunkHeadway(branches, pk!) : sharedReadingInHour(shared, h);
+    // CIV-3909 (#2137): where the card has no Shared stretch line, the hour reads the main stretch's own departures in it, the
+    // trips that really pass the shared part, before falling back to adding the branches' waits: SFMTA 38 toward Transit Center
+    // overnight runs 2 an hour there, where 30 and 30 added made 15. An hour the branches give no number keeps no bar.
+    const added = !inService || shared ? null : groupTrunkHeadway(branches, pk!);
+    const stretchTrips = added == null ? 0 : mainStretchTripsInHour(branches, h);
+    const trunk = !inService ? null : !shared ? (stretchTrips > 0 ? Math.round(60 / stretchTrips) : added) : sharedReadingInHour(shared, h);
     out[h] = trunk == null ? null : thinHourHeadway(branches, h, trunk) ?? trunk;
   }
   return out;
