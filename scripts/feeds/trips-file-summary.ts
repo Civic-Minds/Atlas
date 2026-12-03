@@ -43,7 +43,7 @@ export function countTrips(json: string): { trips: number; withLastStop: number 
 }
 
 /** Totals over the rows; the live total only when every agency's live size is known. */
-export function summarize(rows: TripsFileRow[]): TripsFileSummary {
+export function tripsFileTotals(rows: TripsFileRow[]): TripsFileSummary {
   const sum = (pick: (r: TripsFileRow) => number) => rows.reduce((n, r) => n + pick(r), 0);
   const liveKnown = rows.length > 0 && rows.every(r => r.liveBytes != null);
   return {
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
       return { slug, ...counts, bytes: statSync(file).size, liveBytes: live ? await liveSize(getAgencyDataUrl(slug, '-trips')) : null };
     })));
   }
-  const summary = summarize(rows);
+  const summary = tripsFileTotals(rows);
   writeFileSync(out, `${JSON.stringify(summary, null, 2)}\n`);
   const change = summary.liveBytes != null ? ` (live ${summary.liveBytes} bytes)` : '';
   console.log(`Trips files: ${summary.agencies} agencies, ${summary.trips} trips, ${summary.withLastStop} with a last stop id, ${summary.bytes} bytes${change}.`);
