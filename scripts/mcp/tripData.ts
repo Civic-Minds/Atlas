@@ -6,7 +6,7 @@
  */
 import type { DayType } from '../../shared/rules/days';
 import { stopMatchText } from '../../shared/stopNameText';
-import { headwayAmount, headwayEvery } from '../../shared/headwayText';
+import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
 import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, shardFor, type TimetableIndex } from '../../shared/timetable';
@@ -50,7 +50,7 @@ export function leaveTogether(window: string, starts: number[], start: number, e
   const m = departureMerge(starts, start, end);
   return { window, tripsListed: m.trips, sameMinute: m.sameMinute, withinAMinute: m.withinAMinute, departuresCountedAsOne: m.sameMinute + m.withinAMinute, departures: m.departures };
 }
-export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), are one bus to a rider (except where the window's trips already come every ${STEADY_STREAM_MAX_MINUTES} minutes or more often, where each different minute counts), which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
+export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), are one bus to a rider (except where the window's trips already come ${headwayEveryList([STEADY_STREAM_MAX_MINUTES])} minutes or more often, where each different minute counts), which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
 
 /** A short label for an agency in a list of several. */
 export const agencyLabel = (name: string) => agencyNames(name).short;

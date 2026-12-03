@@ -33,6 +33,7 @@
 
 import { MISSING_VALUE } from './missingValue.ts';
 import { RANGE_MAX_RATIO } from './rules/frequency.js';
+import { joinList } from './overflowText.ts';
 
 const MISSING = MISSING_VALUE;
 
@@ -91,6 +92,16 @@ export function headwayAboutMinutes(minutes: number): number {
 /** "every 16 min", "every 63 min": a measured or typical spacing. */
 export function headwayAbout(minutes: number | null | undefined): string {
   return headwayEvery(minutes);
+}
+
+/**
+ * "every 10, 15, 20, 30 or 60": grades or targets named in prose (MCP tool text, planners copy, Studio's targets), never
+ * one route's figure, which goes through frequencyText. `comma` keeps a plain comma list ("every 10, 15, 20, 30, 60");
+ * one item reads "every 5" (CIV-3862).
+ */
+export function headwayEveryList(minutes: readonly number[], join: 'or' | 'comma' = 'or'): string {
+  const items = minutes.map(String);
+  return `every ${join === 'or' ? joinList(items, { conjunction: 'or' }) : items.join(', ')}`;
 }
 
 /** "every 30–60 min": a list cadence, combined on a shared stretch up to each branch's own. */
