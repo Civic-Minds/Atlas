@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **An agency whose newer timetable has ended now shows its older one as outdated, Sonoma County Transit among them**: Atlas kept showing the timetable that the newer one replaced, and called it valid through 2031 (#2143)
+- **Brownsville Metro's buses show the times the schedule gives them, so Route 2's evening reads "every 30 min until 8:20 PM"**: when Atlas left out the agency's placeholder stops, every bus ran a few minutes early (8:17 PM) (#2140)
 - **The map's frequency filter no longer passes a route in a period where one direction runs fewer than three trips, Wichita 13 on Saturday mornings among them**: the route card already reads those periods as irregular, but the map still graded them from a fallback figure
 - **A route card's hour chart shows bars for a direction whose trips all run a branch with no row of its own, TTC 131 Northbound in the afternoon and evening among them**: the card gave the direction's "Shared stretch every 13" while the chart beside it was empty (#2142)
 - **Stop cards and Atlas Studio's stop answer show a night route's Overnight frequency where two patterns go to the same destination, SFMTA 38 to Transit Center every 31 among them**: the Overnight row was left blank at those stops, though the route card gave the number (#2138)
