@@ -111,7 +111,7 @@ describe('real bus + rail supplemental feed (MDOT MTA)', () => {
     const next = countArtifacts(busOnly.geojson, busOnly.stopsJson);
     expect(live.routes).toBe(2);
     expect(next.routes).toBe(1);
-    expect(outputDropRefusal(live, next)).toMatch(/routes 2 -> 1/);
+    expect(outputDropRefusal(live, next)).toMatch(/lines 2 -> 1/);
     expect(outputDropRefusal(live, live)).toBeNull();
   });
 });
