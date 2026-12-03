@@ -182,6 +182,13 @@ exports[`card rows read their value, gap and words from the same trips (CIV-1069
 }
 `;
 
+exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 2 of 4 > njt-40-irregular-pool: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
+{
+  "borrowed": [],
+  "holes": [],
+}
+`;
+
 exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 2 of 4 > nyct-b-subway: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],
@@ -255,13 +262,6 @@ exports[`card rows read their value, gap and words from the same trips (CIV-1069
 `;
 
 exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 2 of 4 > rtd-denver-first-trips-weekday: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
-{
-  "borrowed": [],
-  "holes": [],
-}
-`;
-
-exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 2 of 4 > rtd-denver-first-trips-weekend: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],
   "holes": [],

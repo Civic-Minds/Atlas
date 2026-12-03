@@ -54,7 +54,7 @@ import { isRailRoute } from './routeMode.js';
 import { computePeriodCoverageHeadways, departuresInWindow, periodMedianHeadway } from './headway-utils.js';
 import { isNightRouteDirection, nextServiceDay, nightStartsBeforeWindow, overnightPeriodValues, overnightWindowTimes } from './overnightTerminal.js';
 import { makeShapeCoverChecker } from './shapeCoverage.js';
-import { annotateSharedStretches, contiguousSharedRuns, isPoolablePattern } from './sharedStretch.js';
+import { annotateSharedStretches, contiguousSharedRuns, isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { boardsAt, isThinPool } from './stopEligibility.js';
 import { platformsAsStation, remapWith } from './platformAsStation.js';
 import { noOwnServicePeriods } from './noOwnService.js';
@@ -1262,6 +1262,9 @@ export async function processGtfsBuffer(
   // CIV-850: the same lists for rush-hour-only bus patterns (rushEligibleHeadsigns), which never
   // join stopDepsBySharedMember. Read only by rushPeriodOverlay, for the pattern's own stop values.
   const stopDepsByRushMember = new Map<string, Map<string, number[]>>();
+  // CIV-3928: the same lists for irregular and span patterns whose headsign is in no shared pool (readOnlyEligibleHeadsigns).
+  // Read only by those patterns' own stop values (readOnlySharersFor); never by another pattern.
+  const stopDepsByReadOnlyMember = new Map<string, Map<string, number[]>>();
   // The patterns of each route direction and day with a midday reading at some stop, built
   // once from stopDepsBySharedMember after the stop_times pass. A pattern whose own terminal
   // has no midday reading while a sibling here has one is a variant (short turn, peak branch)
@@ -1344,6 +1347,14 @@ export async function processGtfsBuffer(
   const rushEligibleHeadsigns = new Set<string>();
   const rushMemberKey = (grp: { routeId: string; shortName: string; dirId: string; dayType: string; headsign: string | null; shapeId: string | null }): string | null => {
     if (!rushEligibleHeadsigns.has(`${grp.shortName}::${grp.dirId}::${grp.dayType}::${grp.routeId}::${grp.headsign ?? ''}`)) return null;
+    const member = sharedPatternKey(grp.routeId, grp.headsign, grp.shapeId);
+    return member ? `${grp.shortName}::${grp.dirId}::${grp.dayType}::${member}` : null;
+  };
+
+  // CIV-3928: headsigns of irregular and span features that read the pool read-only, keyed like sharedEligibleHeadsigns.
+  const readOnlyEligibleHeadsigns = new Set<string>();
+  const readOnlyMemberKey = (grp: { routeId: string; shortName: string; dirId: string; dayType: string; headsign: string | null; shapeId: string | null }): string | null => {
+    if (!readOnlyEligibleHeadsigns.has(`${grp.shortName}::${grp.dirId}::${grp.dayType}::${grp.routeId}::${grp.headsign ?? ''}`)) return null;
     const member = sharedPatternKey(grp.routeId, grp.headsign, grp.shapeId);
     return member ? `${grp.shortName}::${grp.dirId}::${grp.dayType}::${member}` : null;
   };
@@ -1736,9 +1747,12 @@ export async function processGtfsBuffer(
   for (const [feature, slot] of featureStopHeadwaySlots) {
     const headsignKey = `${slot.shortName}::${slot.dirId}::${slot.day}::${feature.properties.routeId}::${featureMetricHeadsign(feature) ?? ''}`;
     if (readsRushPool(feature)) rushEligibleHeadsigns.add(headsignKey);
+    if (!partialWeekdayFeatures.has(feature) && !rushHourOnlyFeatures.has(feature) && readsPoolReadOnly(feature)) readOnlyEligibleHeadsigns.add(headsignKey);
     if (!addsToSharedPool(feature)) continue;
     sharedEligibleHeadsigns.add(headsignKey);
   }
+  // A headsign another feature already adds to the shared pool reads it there (its trips are pool members).
+  for (const key of sharedEligibleHeadsigns) readOnlyEligibleHeadsigns.delete(key);
 
   // Extract stops for clickable stations
   onStatus?.('Deriving per-stop metadata (routes, direction)...');
@@ -1807,6 +1821,7 @@ export async function processGtfsBuffer(
           const shKey = grp.shapeId ? `${grp.shapeId}::${grp.dayType}` : null;
           const smKey = sharedMemberKey(grp);
           const rushKey = rushMemberKey(grp);
+          const roKey = readOnlyMemberKey(grp);
           const recordPattern = (key: string | null) => {
             if (!key) return;
             let byStop = stopPatternsByKey.get(key);
@@ -1840,6 +1855,7 @@ export async function processGtfsBuffer(
             // Drop-off-only stop times (pickup_type 1) are not departures a rider can take.
             if (smKey && grp.inGroup && pooledOk && boardsAt(st)) pushDep(stopDepsBySharedMember, smKey, stopId, mins);
             if (rushKey && grp.inGroup && pooledOk && boardsAt(st)) pushDep(stopDepsByRushMember, rushKey, stopId, mins);
+            if (roKey && grp.inGroup && pooledOk && boardsAt(st)) pushDep(stopDepsByReadOnlyMember, roKey, stopId, mins);
             // Night-service-only shift (#297) -- see stopDepsByGroupNight declaration above.
             if (night) {
               if (grp.inGroup && pooledOk) pushDep(stopDepsByGroupNight, gKey, stopId, mins + MINUTES_PER_DAY);
@@ -2138,6 +2154,8 @@ export async function processGtfsBuffer(
     if (smKey && grp.inGroup && pickupAllowed) pushUnique(stopDepsBySharedMember, smKey, stopId, mins);
     const rushKey = rushMemberKey(grp);
     if (rushKey && grp.inGroup && pickupAllowed) pushUnique(stopDepsByRushMember, rushKey, stopId, mins);
+    const roKey = readOnlyMemberKey(grp);
+    if (roKey && grp.inGroup && pickupAllowed) pushUnique(stopDepsByReadOnlyMember, roKey, stopId, mins);
     if (mins < SERVICE_DAY_CUTOFF_MIN && (serviceIdMaxMinute.get(grp.serviceId) ?? Infinity) < SERVICE_DAY_CUTOFF_MIN) {
       const shifted = mins + MINUTES_PER_DAY;
       if (grp.inGroup) pushUnique(stopDepsByGroupNight, groupKey, stopId, shifted);
@@ -2425,6 +2443,63 @@ export async function processGtfsBuffer(
     }
     return out.size > 0 ? out : undefined;
   };
+  // CIV-3928: each read-only pattern's stop sequence (its longest trip on the day, as sharedPatternTrip), and who pools
+  // into it at each station: the shared pool's patterns and the other read-only patterns of the route direction, by the
+  // same rule (computeStopSharers). Read-only members are prefixed so they never collide with a shared member's key, and
+  // only the read-only owner's own entry is read: no shared pattern ever reads a read-only one.
+  const READ_ONLY = 'ro|';
+  const readOnlyPatternTrip = new Map<string, { poolKey: string; routeId: string; headsigns: Set<string>; tripId: string; stops: number }>();
+  for (const trip of gtfs.trips ?? []) {
+    const stops = stopTimesByTripId.get(trip.trip_id)?.length ?? 0;
+    if (stops < 2) continue;
+    for (const grp of tripGroupByTripId.get(trip.trip_id) ?? []) {
+      if (!grp.inGroup || !readOnlyMemberKey(grp)) continue;
+      const member = sharedPatternKey(grp.routeId, grp.headsign, grp.shapeId);
+      if (!member) continue;
+      const poolKey = `${grp.shortName}::${grp.dirId}::${grp.dayType}`;
+      const key = `${poolKey}::${member}`;
+      const prev = readOnlyPatternTrip.get(key);
+      if (!prev) readOnlyPatternTrip.set(key, { poolKey, routeId: grp.routeId, headsigns: new Set([grp.displayHeadsign ?? '']), tripId: trip.trip_id, stops });
+      else {
+        prev.headsigns.add(grp.displayHeadsign ?? '');
+        if (stops > prev.stops) { prev.tripId = trip.trip_id; prev.stops = stops; }
+      }
+    }
+  }
+  const readOnlySharersByPool = new Map<string, ReadonlyMap<string, StopSharers>>();
+  const readOnlySharersFor = (poolKey: string, member: string): StopSharers | undefined => {
+    let hit = readOnlySharersByPool.get(poolKey);
+    if (!hit) {
+      const readOnlyPatterns: SharedStretchPattern[] = [];
+      for (const [key, entry] of readOnlyPatternTrip) {
+        if (entry.poolKey !== poolKey) continue;
+        readOnlyPatterns.push({
+          memberKey: READ_ONLY + key.slice(poolKey.length + 2), routeId: entry.routeId, headsigns: [...entry.headsigns].sort(),
+          stopOrder: firstVisitStopTimes(stopTimesByTripId.get(entry.tripId) ?? []).map(st => st.stop_id),
+        });
+      }
+      const patterns = [...sharedPatternsOf(poolKey), ...readOnlyPatterns];
+      const pools = readOnlyPatterns.length > 0 ? patternPools(patterns, stopsById, childToParent) : new Map<string, StopSharers>();
+      // CIV-918's rule for a destination row: it reads only its own destination's buses. A read-only row keeps, at each
+      // stop, only the sharers that run under one of its own destinations (NJT 1 to Jersey City Journal Square read every
+      // 22 at Eastbound Market St Under Bridge from the route's buses to Penn Station and Kearny; its own are every 40).
+      const headsignsOf = new Map(patterns.map(pattern => [pattern.memberKey, new Set(pattern.headsigns)]));
+      hit = new Map([...pools].filter(([key]) => key.startsWith(READ_ONLY)).map(([key, sharers]) => {
+        const own = headsignsOf.get(key) ?? new Set<string>();
+        const kept = new Map<string, ReadonlySet<string>>();
+        for (const [stopId, others] of sharers) {
+          const same = new Set([...others].filter(other => [...(headsignsOf.get(other) ?? [])].some(h => own.has(h))));
+          if (same.size > 0) kept.set(stopId, same);
+        }
+        return [key, kept as StopSharers];
+      }));
+      readOnlySharersByPool.set(poolKey, hit);
+    }
+    return hit.get(READ_ONLY + member);
+  };
+  const readOnlyDepsOf = (poolKey: string) => (key: string) => key.startsWith(READ_ONLY)
+    ? stopDepsByReadOnlyMember.get(`${poolKey}::${key.slice(READ_ONLY.length)}`)
+    : stopDepsBySharedMember.get(`${poolKey}::${key}`);
 
   // #896: each trip's first departure, per route direction, day and headsign (frequency templates
   // excluded), built once when a night route needs it.
@@ -2650,7 +2725,9 @@ export async function processGtfsBuffer(
 
   const rowRunsAtNight = new Map<GeoJsonFeature, boolean>();
   const rowNightStops = new Map<GeoJsonFeature, string[]>();
-  for (const [feature, { shortName, dirId, day }] of featureStopHeadwaySlots) {
+  // CIV-3928: one row's stop values and row figures. readOnlyPool lets an irregular or span row read the per-stop pool at
+  // its own stops (the driver below keeps only that pass's stop values).
+  const processStopRow = (feature: GeoJsonFeature, shortName: string, dirId: string, day: string, readOnlyPool: boolean): void => {
     feature.properties.researchFrequentService = { daytime15: false, daytime30: false, extended15: false, extended30: false };
     feature.properties.nightService30 = false;
     feature.properties.nightService60 = false;
@@ -2665,7 +2742,7 @@ export async function processGtfsBuffer(
     const stopMap = stopDepsByGroup.get(gKey);
     if (!stopMap || partialWeekdayFeatures.has(feature)) {
       feature.properties.nightService = false;
-      continue;
+      return;
     }
     const featureHeadsign = featureMetricHeadsign(feature);
     const featureRoute = routeById.get(feature.properties.routeId as string);
@@ -2765,10 +2842,18 @@ export async function processGtfsBuffer(
       ? sharedPatternKey(feature.properties.routeId as string, featureHeadsign, featureShape)
       : null;
     const ownIsPattern = railFeature ? (headsignMap != null && ownMetricStopMap === headsignMap) : (shapeMap != null && ownMetricStopMap === shapeMap);
+    // CIV-3928: an irregular or span row whose headsign is in no shared pool reads the pool read-only at its own stops.
+    const readOnlyMember = readOnlyPool && !ownMember && ownIsPattern && !partialWeekdayFeatures.has(feature) && !rushHourOnlyFeatures.has(feature) && readsPoolReadOnly(feature)
+      ? sharedPatternKey(feature.properties.routeId as string, featureHeadsign, featureShape)
+      : null;
+    const readOnlyOwnDeps = readOnlyMember ? stopDepsByReadOnlyMember.get(`${poolKey}::${readOnlyMember}`) : undefined;
+    const readOnlySharers = readOnlyMember && readOnlyOwnDeps ? readOnlySharersFor(poolKey, readOnlyMember) : undefined;
     const poolFor = (map: Map<string, number[]>) => ownMember && ownIsPattern && stopDepsBySharedMember.has(`${poolKey}::${ownMember}`)
       ? buildPooledStopMap(map, stopSharersFor(poolKey).get(ownMember), key => stopDepsBySharedMember.get(`${poolKey}::${key}`), childToParent,
         stopDepsBySharedMember.get(`${poolKey}::${ownMember}`))
-      : null;
+      : readOnlySharers
+        ? buildPooledStopMap(map, readOnlySharers, readOnlyDepsOf(poolKey), childToParent, readOnlyOwnDeps)
+        : null;
     let pooled = poolFor(metricStopMap);
     let stopMetricMap: Map<string, number[]> = pooled?.map ?? metricStopMap;
     // Drop-off-only stops of the drawn shape (#879): own stop times all pickup_type 1. Only
@@ -3087,7 +3172,9 @@ export async function processGtfsBuffer(
     const departurePooled = pooled && ownMember
       ? buildPooledStopMap(departureMetricMap, stopSharersFor(poolKey).get(ownMember), key => stopDepsBySharedMember.get(`${poolKey}::${key}`), childToParent,
         stopDepsBySharedMember.get(`${poolKey}::${ownMember}`))
-      : null;
+      : pooled && readOnlySharers
+        ? buildPooledStopMap(departureMetricMap, readOnlySharers, readOnlyDepsOf(poolKey), childToParent, readOnlyOwnDeps)
+        : null;
     const departureValues = departureMetricMap === metricStopMap
       ? { allStopHw, allStopPeriodHw, allStopPeriodCoverageHw, worstWaitPeriodHw, rangePeriodHw }
       : computeStopValues(departurePooled?.map ?? departureMetricMap, departureMetricMap, departurePooled);
@@ -3739,11 +3826,11 @@ export async function processGtfsBuffer(
           feature.properties.departureSpan = computeDepartureSpan(withNight, SPARKLINE_HOURS);
         }
       }
-      continue;
+      return;
     }
 
     const published = publishStopData();
-    if (!published) continue;
+    if (!published) return;
     const { onShape, stopHeadways } = published;
 
 
@@ -4251,6 +4338,23 @@ export async function processGtfsBuffer(
         feature.properties.departuresInDay = terminalDepartureList ? countDayDepartures(terminalDepartureList) : undefined;
         feature.properties.departureSpan = terminalNightList ? computeDepartureSpan(terminalNightList, SPARKLINE_HOURS) : undefined;
       }
+    }
+  };
+  // CIV-3928: an irregular or span row in no shared pool runs twice. The pass reading the pool keeps only its stop values
+  // (READ_ONLY_POOL_STOP_FIELDS); every other figure (trip counts, row headways, coverage, night, filter values) and every
+  // side table comes from the pass on the row's own trips, which runs last. Bee-Line 40 to WCC: 2 own weekday trips, not
+  // the 12 its stops' merged lists hold.
+  for (const [feature, { shortName, dirId, day }] of featureStopHeadwaySlots) {
+    if (!readsPoolReadOnly(feature) || readsSharedPool(feature)) { processStopRow(feature, shortName, dirId, day, false); continue; }
+    const props = feature.properties as Record<string, unknown>;
+    const before = structuredClone(props);
+    processStopRow(feature, shortName, dirId, day, true);
+    const pooledStopValues = Object.fromEntries(READ_ONLY_POOL_STOP_FIELDS.filter(k => k in props).map(k => [k, props[k]]));
+    for (const k of Object.keys(props)) delete props[k];
+    Object.assign(props, before);
+    processStopRow(feature, shortName, dirId, day, false);
+    for (const k of READ_ONLY_POOL_STOP_FIELDS) {
+      if (k in pooledStopValues) props[k] = pooledStopValues[k];
     }
   }
 

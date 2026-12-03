@@ -1,5 +1,12 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 3 of 4 > rtd-denver-first-trips-weekend: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
+{
+  "borrowed": [],
+  "holes": [],
+}
+`;
+
 exports[`card rows read their value, gap and words from the same trips (CIV-1069), part 3 of 4 > saint-john-12-mirrored: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],
