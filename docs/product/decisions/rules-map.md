@@ -2,6 +2,11 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **A stop card lists a route only in periods it stops there, and never gives a figure from the all-day one**
+  - What: on the stop card and in the MCP's stop answer, a destination row none of whose patterns has trips at the stop in the picked period is left off; if no route stops there, the card says "No routes stop here from …". The Shared stretch line and Atlas Studio's combined stop figure read the stop's own figure for the period only, never the all-day figure. Rows that stay keep their number. A row stays where leaving it off would change or drop a real Shared stretch line. About 47,000 rows removed at 269 agencies; about 1,800 Shared stretch lines at 55 agencies change or go, all of them built from the all-day figure.
+  - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.
+  - Source: [decision log](2026-12.md#2026-12-03--a-stop-card-lists-a-route-only-in-periods-it-stops-there-no-shared-stretch-line-from-the-all-day-figure-civ-3861-2125) (2026-12-03, CIV-3861, #2125)
+
 - **Light/dark is in the Settings menu on every page, never a button of its own**
   - What: light/dark is a row in the main map's Settings menu (FilterPanel). Every page with a map shows that same menu with App's general settings (light/dark, map key, data saver): the main map, Studio (CIV-2006) and Live (CIV-3813). No page draws a light/dark button of its own.
   - Why: Live had its own sun/moon button while the main map kept it in Settings; Ryan picked one place for it everywhere.
