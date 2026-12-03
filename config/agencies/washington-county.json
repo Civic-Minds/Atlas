@@ -8,10 +8,10 @@
     -82.37
   ],
   "bbox": [
-    36.2806636858382,
-    -82.429003,
-    36.3891228371336,
-    -82.320102889544
+    36.28,
+    -82.44,
+    36.39,
+    -82.32
   ],
   "feedUrl": "https://www.johnsoncitytransit.org/google_transit.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-40054/latest.zip",

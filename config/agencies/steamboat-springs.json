@@ -11,10 +11,10 @@
   "region": "Colorado",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-5757/latest.zip",
   "bbox": [
-    40.4421,
-    -107.596,
-    40.5379,
-    -106.7994
+    40.44,
+    -107.6,
+    40.54,
+    -106.79
   ],
   "cities": [
     "Hayden, Colorado",

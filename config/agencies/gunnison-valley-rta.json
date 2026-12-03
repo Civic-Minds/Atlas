@@ -11,10 +11,10 @@
   "region": "Colorado",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-163/latest.zip",
   "bbox": [
-    38.5442,
-    -106.9813,
-    38.9009,
-    -106.8454
+    38.54,
+    -106.99,
+    38.91,
+    -106.84
   ],
   "cities": [
     "Gunnison, Colorado",

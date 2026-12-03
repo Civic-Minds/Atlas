@@ -7,10 +7,10 @@
     -76.65
   ],
   "bbox": [
-    41.980677,
-    -77.07267,
-    42.447267,
-    -76.227525
+    41.98,
+    -77.08,
+    42.45,
+    -76.22
   ],
   "feedUrl": "https://s3.amazonaws.com/datatools-511ny/public/Chemung_C_TRAN.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20005/latest.zip",

@@ -8,10 +8,10 @@
     -70.77
   ],
   "bbox": [
-    42.539489238339485,
-    -70.94377590441808,
-    42.68663764127053,
-    -70.5986306
+    42.53,
+    -70.96,
+    42.69,
+    -70.59
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/capeann-ma-us/capeann-ma-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-447/latest.zip",

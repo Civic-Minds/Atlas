@@ -7,10 +7,10 @@
     -156.5
   ],
   "bbox": [
-    20.686865,
-    -156.693993,
-    20.997756,
-    -156.31062
+    20.68,
+    -156.7,
+    21.01,
+    -156.31
   ],
   "feedUrl": "https://mauibus.org/gtfs",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-90241/latest.zip",

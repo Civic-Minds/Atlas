@@ -7,10 +7,10 @@
     -93.2
   ],
   "bbox": [
-    43.12978090160232,
-    -93.267866896241,
-    43.169472329595,
-    -93.130789378269
+    43.12,
+    -93.27,
+    43.17,
+    -93.12
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/masoncity-ia-us/masoncity-ia-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-204/latest.zip",

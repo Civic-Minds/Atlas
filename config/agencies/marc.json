@@ -11,10 +11,10 @@
     -77
   ],
   "bbox": [
-    38.899,
-    -77.9617,
-    39.5582,
-    -76.0733
+    38.89,
+    -77.97,
+    39.56,
+    -76.07
   ],
   "feedUrl": "https://feeds.mta.maryland.gov/gtfs/marc",
   "sameNameRoutes": [

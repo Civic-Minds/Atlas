@@ -7,10 +7,10 @@
     -110.68
   ],
   "bbox": [
-    49.9940059090001,
-    -110.728568386335,
-    50.0637504895139,
-    -110.625130933593
+    49.99,
+    -110.75,
+    50.08,
+    -110.62
   ],
   "feedUrl": "https://medicinehat.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2591/latest.zip",

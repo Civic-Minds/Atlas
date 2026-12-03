@@ -7,10 +7,10 @@
     -88.95
   ],
   "bbox": [
-    39.808034,
-    -89.028715,
-    39.92168,
-    -88.876906
+    39.8,
+    -89.03,
+    39.93,
+    -88.87
   ],
   "feedUrl": "https://gtfs.remix.com/dpts_decatur_il_us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-7036/latest.zip",

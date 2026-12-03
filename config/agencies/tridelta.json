@@ -15,10 +15,10 @@
   ],
   "region": "California",
   "bbox": [
-    37.92,
+    37.91,
     -122.14,
-    38.04,
-    -121.69
+    38.05,
+    -121.62
   ],
   "feedUrl": "https://api.511.org/transit/datafeeds?operator_id=3D",
   "feedApiKeyEnvVar": "MUNI_511_API_KEY",

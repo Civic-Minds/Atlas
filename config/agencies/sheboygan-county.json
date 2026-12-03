@@ -7,10 +7,10 @@
     -87.76
   ],
   "bbox": [
-    43.70197264543341,
-    -87.82449695,
-    43.7830422,
-    -87.70109301564207
+    43.7,
+    -87.83,
+    43.79,
+    -87.7
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/sheboygan-wi-us/sheboygan-wi-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-399/latest.zip",
