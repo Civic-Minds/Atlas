@@ -6,7 +6,7 @@ import { branchEndOverride, type BranchEndOverride } from './branchEnds.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { boardableDrawnStops, drawnStopsBeforeTerminal, stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
-import { computeRunningTimes, runningTimesJson } from './runningTime.js';
+import { computeRunningTimes, runningTimePatternsJson, runningTimesJson, type RunningTimePatterns } from './runningTime.js';
 import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';
 import { weekdayNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
@@ -4787,7 +4787,9 @@ export async function processGtfsBuffer(
   const timezone = gtfs.agencies?.[0]?.agency_timezone?.trim() || null;
   // Scheduled running time (CIV-84): card data in its own top-level block of the agency JSON,
   // beside the features, so route features and map tiles are untouched.
-  const runningTimes = computeRunningTimes(gtfs, routeById, activeServiceIdsByCalendarDay, shapeFilterForPhase1);
+  // CIV-3754: each direction's service patterns beside it (runningTimePatterns), for the route card's charts.
+  const runningTimePatterns = new Map<string, RunningTimePatterns>();
+  const runningTimes = computeRunningTimes(gtfs, routeById, activeServiceIdsByCalendarDay, shapeFilterForPhase1, runningTimePatterns);
 
   const mainFeatures = [...features, ...stopFeatures];
   const routeFeatures = features.filter(feature =>
@@ -4877,7 +4879,7 @@ export async function processGtfsBuffer(
   }
 
   return {
-    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features: mainFeatures, runningTimes: runningTimesJson(runningTimes), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}) }),
+    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features: mainFeatures, runningTimes: runningTimesJson(runningTimes), ...(runningTimePatterns.size ? { runningTimePatterns: runningTimePatternsJson(runningTimePatterns) } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}) }),
     corridorsGeojson: JSON.stringify({ type: 'FeatureCollection', features: corridorFeatures }),
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsLookup),

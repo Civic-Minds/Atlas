@@ -13,7 +13,7 @@ import Pill from '../ui/Pill';
 import ExpandDialog, { ExpandButton } from '../ui/ExpandDialog';
 import LegendItem from '../ui/LegendItem';
 import { headwayEvery, runTimeAmount } from '../../utils/headwayText';
-import { TripTimeStrip, AxisOverlay, tripTimeAxisTicks, type AxisTick, tripTimeHeading, FULL_DAY_BAR_SHAPE, FULL_DAY_COLUMN_ROW } from './TripTimeStrip';
+import { TripTimeStrip, AxisOverlay, tripTimeAxisTicks, type AxisTick, tripTimeHeading, FULL_DAY_BAR_SHAPE, FULL_DAY_COLUMN_ROW, type TripTimeStack } from './TripTimeStrip';
 import { type TripTimeSeries } from '../../utils/tripTime';
 import { syncUrlParams } from '../../utils/syncUrlParams';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
@@ -107,6 +107,28 @@ export function slowerDirectionKey(options: { key: string; byHour: HeadwayByHour
   return best?.key ?? options?.[0]?.key ?? null;
 }
 
+type HourStack = Record<number, { label: string; headway: number; color: string; faded?: boolean }[]>;
+type LegendEntry = { label: string; color: string };
+/**
+ * One direction of the full-day view. CIV-3754 (Ryan, 2026-12-02, Option 1): where the route has several service patterns,
+ * its frequency bars stack by pattern and its trip time bars by the stretches of line each pattern adds, each with its legend.
+ */
+type DirectionOption = { key: string; label: string; byHour: HeadwayByHour; tripTime?: TripTimeSeries | null; stackedByHour?: HourStack; stackedLegend?: LegendEntry[]; tripStack?: TripTimeStack; tripLegend?: LegendEntry[] };
+
+/**
+ * A chart's colour key, under its clock times (CIV-3803, Ryan, 2026-12-02, "1": "times right under the bars, branch names
+ * below"). Branches side by side while they fit, wrapping to the next line when they don't (CIV-936).
+ */
+export function ChartLegend({ items, invisible = false, testId = 'sparkline-branch-legend' }: { items: LegendEntry[]; invisible?: boolean; testId?: string }) {
+  return (
+    <div data-testid={testId} className={`flex min-h-[10px] flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 ${CARD_NOTE} leading-tight ${invisible ? 'invisible' : ''}`}>
+      {items.map((segment, i) => (
+        <LegendItem key={`${segment.label}-${i}`} color={segment.color}>{segment.label}</LegendItem>
+      ))}
+    </div>
+  );
+}
+
 interface HourlySparklineProps {
   byHour: HeadwayByHour;
   maxGapByHour?: HeadwayByHourMaxGap;
@@ -121,7 +143,7 @@ interface HourlySparklineProps {
    * branch), so selecting a branch or a full-day direction never rescales the bars (CIV-512).
    */
   scaleMaxFreq?: number;
-  directionOptions?: { key: string; label: string; byHour: HeadwayByHour; tripTime?: TripTimeSeries | null }[];
+  directionOptions?: DirectionOption[];
   period?: string;
   onPeriodChange?: (period: string) => void;
   onPeriodHover?: (period: string | null) => void;
@@ -264,9 +286,9 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
   // shares one frequency scale and one trip time scale across the route's directions, so bars and axes compare.
   const pairH = phone ? SPARKLINE_PAIRED_HEIGHT_PHONE : SPARKLINE_PAIRED_HEIGHT;
   const pickedOption = directionOptions?.find(option => option.key === expandedDirection);
-  const gridBlocks: { key: string; label: string; byHour: HeadwayByHour; tripTime?: TripTimeSeries | null }[] = bothDirections
+  const gridBlocks: DirectionOption[] = bothDirections
     ? directionOptions!
-    : [{ key: expandedDirection ?? 'all', label: '', byHour: modalByHour, tripTime: pickedOption ? pickedOption.tripTime : tripTime }];
+    : [{ ...(pickedOption ?? {}), key: expandedDirection ?? 'all', label: '', byHour: modalByHour, tripTime: pickedOption ? pickedOption.tripTime : tripTime }];
   const scaleSources = directionOptions && directionOptions.length > 0 ? directionOptions : gridBlocks;
   const pairMaxFreq = hourChartMaxFreq(scaleSources.map(option => option.byHour), HOURS, scaleMaxFreq);
   const pairTripMax = Math.max(0, ...scaleSources.flatMap(option => HOURS.map(h => option.tripTime?.byHour[h]).filter((v): v is number => v != null)));
@@ -377,14 +399,8 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
         ))}
       </div>}
       {(stackedLegend.length > 0 || reserveStackedLegendSpace) && (
-        // CIV-3803 (Ryan, 2026-12-02, "1": "times right under the bars, branch names below"): the clock times label the bars,
-        // so they sit directly under them and the branch names follow as a key.
-        // Branches side by side while they fit, wrapping to the next line when they don't (CIV-936).
-        <div data-testid="sparkline-branch-legend" className={`flex min-h-[10px] flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 ${CARD_NOTE} leading-tight ${legendInvisible ? 'invisible' : ''}`}>
-          {stackedLegend.map((segment, i) => (
-            <LegendItem key={`${segment.label}-${i}`} color={segment.color}>{segment.label}</LegendItem>
-          ))}
-        </div>
+        // CIV-3803: the clock times label the bars, so they sit directly under them and the branch names follow as a key.
+        <ChartLegend items={stackedLegend} invisible={legendInvisible} />
       )}
       {expanded && !sharedMode && (
         // Screen-reader text only (no visible readout, no browser tooltip in the full-day view): the
@@ -443,6 +459,9 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
                         {pairFreqTicks.length > 0 && <div className={`mb-2 ${UNIT_LINE}`} data-testid="full-day-frequency-unit">{TRIPS_PER_HOUR_LABEL}</div>}
                         <HeadwaySparkline
                           byHour={option.byHour}
+                          // CIV-3754: a direction's bars stack by service pattern; the key goes under the clock times below.
+                          stackedByHour={option.stackedByHour}
+                          legendStackedByHour={{}}
                           period="all"
                           onPeriodChange={() => {}}
                           onPeriodHover={onPeriodHover}
@@ -455,6 +474,7 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
                           yAxis={pairFreqTicks}
                         />
                         <ClockLabels />
+                        {option.stackedLegend && option.stackedLegend.length > 0 && <ChartLegend items={option.stackedLegend} testId="full-day-frequency-legend" />}
                       </div>
                     );
                   };
@@ -479,8 +499,10 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
                           scaleMax={pairTripMax}
                           axis={pairTripTicks}
                           bands
+                          stackByHour={option.tripStack}
                         />
                         <ClockLabels />
+                        {option.tripLegend && option.tripLegend.length > 0 && <ChartLegend items={option.tripLegend} testId="full-day-trip-time-legend" />}
                       </div>
                     );
                   };

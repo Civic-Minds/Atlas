@@ -20,6 +20,9 @@ export function tripTimeHeading(loop?: boolean, label: string = TRIP_TIME_LABEL)
 export const FULL_DAY_COLUMN_ROW = 'flex gap-px';
 export const FULL_DAY_BAR_SHAPE = 'w-[40%] min-w-[7px] max-w-[24px] rounded-full';
 
+/** CIV-3754: each hour's trip time bar split into coloured pieces, bottom first (the stretches of line a pattern adds). */
+export type TripTimeStack = Record<number, { label: string; color: string; minutes: number }[]>;
+
 export interface AxisTick { label: string; /** 0-1 of the chart height, measured up from zero. */ fraction: number }
 
 /**
@@ -78,7 +81,7 @@ export function AxisOverlay({ ticks, height, className = '' }: { ticks: AxisTick
  * reports that hour through the chart's hover line; the hours with the longest trip time are drawn
  * darker. Renders nothing without data.
  */
-export function TripTimeStrip({ series, label = TRIP_TIME_LABEL, height, hoveredHour, onHourHover, className = 'mt-3', labelClassName = '', barsClassName = 'mt-1', scaleMax, axis, above, bands }: {
+export function TripTimeStrip({ series, label = TRIP_TIME_LABEL, height, hoveredHour, onHourHover, className = 'mt-3', labelClassName = '', barsClassName = 'mt-1', scaleMax, axis, above, bands, stackByHour }: {
   series: TripTimeSeries | null | undefined;
   label?: string;
   /** The bar area height: the frequency chart's own, so the two charts match. */
@@ -97,6 +100,8 @@ export function TripTimeStrip({ series, label = TRIP_TIME_LABEL, height, hovered
   above?: React.ReactNode;
   /** The full-day view's period bands behind the bars, as on the frequency chart beside it (CIV-1094). */
   bands?: boolean;
+  /** CIV-3754: each hour's bar split into coloured pieces, bottom first; an hour without pieces keeps the plain bar. */
+  stackByHour?: TripTimeStack;
 }) {
   const values = series ? SPARKLINE_HOURS.map(h => series.byHour[h]).filter((v): v is number => v != null) : [];
   if (!series || values.length === 0) return null;
@@ -127,7 +132,17 @@ export function TripTimeStrip({ series, label = TRIP_TIME_LABEL, height, hovered
                 onClick={() => onHourHover?.(minutes != null ? h : null)}
               >
                 {hovered && <div className="absolute inset-0 rounded-sm bg-[var(--bg-btn-hover)] pointer-events-none" />}
-                {minutes != null ? (
+                {minutes != null && stackByHour?.[h]?.length ? (
+                  <div
+                    data-testid="trip-time-bar"
+                    className={`relative ${FULL_DAY_BAR_SHAPE} flex flex-col-reverse overflow-hidden ${hovered ? 'opacity-100' : 'opacity-90'}`}
+                    style={{ height: tripTimeBarHeight(minutes, top, height) }}
+                  >
+                    {stackByHour[h].map((piece, i) => (
+                      <div key={`${piece.label}-${i}`} data-testid="trip-time-piece" style={{ height: `${(piece.minutes / minutes) * 100}%`, background: piece.color }} />
+                    ))}
+                  </div>
+                ) : minutes != null ? (
                   <div
                     data-testid="trip-time-bar"
                     className={`relative ${FULL_DAY_BAR_SHAPE} bg-[var(--text-dim)] ${slowest ? 'opacity-100' : hovered ? 'opacity-75' : 'opacity-50'}`}

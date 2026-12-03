@@ -272,6 +272,37 @@ describe('HeadwaySparkline', () => {
     });
   });
 
+  it('stacks both full-day charts by pattern, each key under its clock times (CIV-3754)', () => {
+    render(
+      <HeadwaySparkline
+        byHour={{ 8: 15 }}
+        onPeriodChange={() => {}}
+        allowExpand
+        title="KI"
+        directionOptions={[
+          {
+            key: 'west', label: 'Westbound', byHour: { 8: 20 }, tripTime: { byHour: { 8: 120 } },
+            stackedByHour: { 8: [{ label: 'to Bramalea', headway: 30, color: '#111111' }, { label: 'to Kitchener', headway: 60, color: '#222222' }] },
+            stackedLegend: [{ label: 'to Bramalea', color: '#111111' }, { label: 'to Kitchener', color: '#222222' }],
+            tripStack: { 8: [{ label: 'Union to Bramalea', color: '#111111', minutes: 35 }, { label: 'Bramalea to Kitchener', color: '#222222', minutes: 85 }] },
+            tripLegend: [{ label: 'Union to Bramalea', color: '#111111' }, { label: 'Bramalea to Kitchener', color: '#222222' }],
+          },
+          { key: 'east', label: 'Eastbound', byHour: { 8: 30 }, tripTime: { byHour: { 8: 110 } } },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Expand schedule' }));
+    const dialog = screen.getByRole('dialog');
+    const freqKey = within(dialog).getByTestId('full-day-frequency-legend');
+    const tripKey = within(dialog).getByTestId('full-day-trip-time-legend');
+    expect(freqKey).toHaveTextContent('to Bramalea' + 'to Kitchener');
+    expect(tripKey).toHaveTextContent('Union to Bramalea' + 'Bramalea to Kitchener');
+    for (const key of [freqKey, tripKey]) expect(key.previousElementSibling).toHaveAttribute('data-testid', 'full-day-clock-labels');
+    expect(within(dialog).getAllByTestId('trip-time-piece')).toHaveLength(2);
+    // A direction without patterns keeps its plain bars and no key.
+    expect(within(dialog).getAllByTestId('full-day-frequency-legend')).toHaveLength(1);
+  });
+
   it('shows both directions at once: 2x2 grid, one shared hour, a screen-reader-only readout (CIV-704)', () => {
     render(
       <HeadwaySparkline
