@@ -5,6 +5,7 @@
  * zip ends later than the recorded one. It reads and downloads only: no R2 writes, no dispatch.
  */
 import { agencyTodayYmd, type SupplementalFeedMeta } from '../shared/feedAvailability.js';
+import { addDaysYmd } from '../shared/ymdDates.js';
 import { isZipBuffer } from './agencyFeeds.js';
 import { isCountryLaunchBlocked, resolveAgencyCountry, type AgencyCountrySource } from './countryLaunchGate.js';
 import { feedSetSha256, peekFeedInfo, pickFeedSource } from './feedPeek.js';
@@ -52,11 +53,8 @@ export interface ExpiryCandidate {
 const later = (a: string | null | undefined, b: string | null | undefined): string | null =>
   a && b ? (a > b ? a : b) : a ?? b ?? null;
 
-/** YYYYMMDD plus whole days. */
-export function addDaysYmd(ymd: string, days: number): string {
-  const d = new Date(Date.UTC(Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8)) + days));
-  return d.toISOString().slice(0, 10).replace(/-/g, '');
-}
+// CIV-3939: YYYYMMDD plus whole days, the one shared copy (CIV-3681); re-exported for this file's callers.
+export { addDaysYmd };
 
 /**
  * The agencies to peek today. `pending` holds recorded values not yet on main (the open weekly refresh pull request),

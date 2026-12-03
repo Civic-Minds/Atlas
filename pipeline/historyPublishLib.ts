@@ -23,8 +23,9 @@ export interface BucketIO {
 
 export type Env = Record<string, string | undefined>;
 
-export function sha256(body: string): string {
-  return createHash('sha256').update(body, 'utf8').digest('hex');
+/** Hex sha256 of a text (as UTF-8) or of raw bytes (CIV-3939: the one copy; expiredSourceAudit re-exports it). */
+export function sha256(body: string | Buffer): string {
+  return (typeof body === 'string' ? createHash('sha256').update(body, 'utf8') : createHash('sha256').update(body)).digest('hex');
 }
 
 export function byteLength(body: string): number {
