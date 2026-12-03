@@ -133,9 +133,9 @@ function analyseTtc(): { outDir: string; routes: Map<string, { file: string; v3?
 const previous = JSON.parse(await getText(STUDIO_LIVE_POINTER).catch(e => { if (dryRun) return null; throw e; }) ?? 'null') as StudioLivePointer | null;
 const built: Record<string, { files: string[]; thisWeek: number; lastWeek: number }> = {};
 let failed = 0, thin = 0;
-// CIV-3866: each agency's good days, for the public log with no names (#1811): sorted by route count, so a kept agency's
-// reason can be read from a run without the private log, which the job does not keep.
-const weekRows: { routes: number; thisWeek: number; lastWeek: number; outcome: string }[] = [];
+// CIV-3866: why agencies kept their last files, as counts only (#1811: no names or per-agency figures in the public log),
+// so a run shows which side of the good-days rule held them back without the private log, which the job does not keep.
+let keptNoRoutes = 0, keptThisWeek = 0, keptLastWeek = 0;
 // CIV-2910: why each agency was rebuilt or not goes to the private log, with the minutes it took (#1811: agency names
 // never reach the public log). The public log shows only how many agencies are done, so a slow run still shows progress.
 let agencyStart = Date.now(), agenciesDone = 0;
@@ -151,11 +151,12 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
     const had = !!previous?.agencies[slug];
     if (!a.routes.size || !acceptStudioLiveBuild(weeks, had)) {
       thin++;
-      weekRows.push({ routes: a.routes.size, ...weeks, outcome: 'kept its last files' });
+      if (!a.routes.size) keptNoRoutes++;
+      else if (!acceptStudioLiveBuild(weeks, false)) keptThisWeek++;
+      else keptLastWeek++;
       reasons.push(`${slug}: kept its last files: ${a.routes.size ? `too few good days (this week ${weeks.thisWeek}, last week ${weeks.lastWeek})` : 'no route analysed'}${had ? '' : ' (none before)'}`);
       continue;
     }
-    weekRows.push({ routes: a.routes.size, ...weeks, outcome: 'rebuilt' });
     reasons.push(`${slug}: rebuilt (${a.routes.size} routes; good days this week ${weeks.thisWeek}, last week ${weeks.lastWeek})`);
     const agencyFile = join(a.outDir, `${slug}-agency.json`);
     // Each route's analysis and, where written, its gaps file (the gaps chart; CIV-2186), then the agency summary.
@@ -174,9 +175,7 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
 const pointer = nextStudioLivePointer(previous, runId, new Date().toISOString(),
   Object.fromEntries(Object.entries(built).map(([slug, b]) => [slug, { files: b.files.map(f => basename(f)), thisWeekGoodDays: b.thisWeek, lastWeekGoodDays: b.lastWeek }])));
 const fileCount = Object.values(built).reduce((n, b) => n + b.files.length, 0);
-for (const r of [...weekRows].sort((x, y) => y.routes - x.routes || x.outcome.localeCompare(y.outcome))) {
-  console.log(`  an agency with ${r.routes} routes: ${r.outcome} (good days this week ${r.thisWeek}, last week ${r.lastWeek})`);
-}
+console.log(`Studio Live: of those kept, ${keptNoRoutes} had no route analysed, ${keptThisWeek} too few good days this week, ${keptLastWeek} too few last week.`);
 console.log(`Studio Live: ${Object.keys(built).length} agencies rebuilt (${fileCount} files), ${thin} kept their last files (thin week or no routes), ${failed} could not be built (see the private log); ${Object.keys(pointer.agencies).length} agencies in the new pointer.`);
 
 // #1811: agency names stay in the private log; the public log gets only the totals.

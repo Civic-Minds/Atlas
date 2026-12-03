@@ -57,7 +57,9 @@ describe('the cloud script (public repository)', () => {
   const COUNTS = new Set(['++agenciesDone', 'minutes()', 'fileCount', 'thin', 'failed', 'stale.length',
     'Object.keys(built).length', 'Object.keys(pointer.agencies).length',
     // #1789 (CIV-2907): the partway-start totals; the per-agency lines go to the private log.
-    'partwayTotal.runs', 'partwayTotal.starts', 'partway.size']);
+    'partwayTotal.runs', 'partwayTotal.starts', 'partway.size',
+    // CIV-3866: how many kept agencies each side of the good-days rule held back (totals, not per agency).
+    'keptNoRoutes', 'keptThisWeek', 'keptLastWeek']);
   const callArgs = (from: number) => {
     let depth = 0;
     for (let i = from; i < src.length; i++) {
