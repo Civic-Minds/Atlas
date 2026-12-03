@@ -281,18 +281,23 @@ export function trunkSparklineByHour(
     const pk = periodKeyForHour(h);
     const inService = pk && (!hourly || branches.some(b => hourHasService(b, h)));
     const shared = inService ? sharedIn?.(pk) : null;
-    // CIV-3515: the card's own line. Its edge ("every 30 min until 12:11 AM") sets which hours it speaks for: an hour that starts
-    // after the line ends has the line's "then" wait or no bar, one that ends before it starts has its "before" wait or none.
-    const hourStart = (h < 6 ? h + 24 : h) * 60;
-    const edge = shared?.edge;
-    const trunk = !inService ? null
-      : !shared ? groupTrunkHeadway(branches, pk!)
-        : edge?.until != null && hourStart >= edge.until ? edge.then ?? null
-          : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null
-            : edge?.every ?? shared.headway;
+    const trunk = !inService ? null : !shared ? groupTrunkHeadway(branches, pk!) : sharedReadingInHour(shared, h);
     out[h] = trunk == null ? null : thinHourHeadway(branches, h, trunk) ?? trunk;
   }
   return out;
+}
+
+/**
+ * CIV-3515: the wait the card's own Shared stretch line gives one hour of its period. Its edge ("every 30 min until 12:11 AM")
+ * sets which hours it speaks for: an hour that starts after the line ends has the line's "then" wait or no bar, one that ends
+ * before it starts has its "before" wait or none.
+ */
+export function sharedReadingInHour(shared: SharedStretchReading, h: number): number | null {
+  const hourStart = (h < 6 ? h + 24 : h) * 60;
+  const edge = shared.edge;
+  return edge?.until != null && hourStart >= edge.until ? edge.then ?? null
+    : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null
+      : edge?.every ?? shared.headway;
 }
 
 /**

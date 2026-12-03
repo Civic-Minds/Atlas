@@ -18,7 +18,7 @@ const PAD_RIGHT = 8;
 const MIN_HOUR_GAPS = 10;
 
 /** The strip's three bunching steps, per gap: bunched (under 2 min), near the timetable, or over twice the scheduled gap. */
-export function gapStep(gapSec: number, scheduledSec: number): 0 | 1 | 2 {
+export function gapBunchingStep(gapSec: number, scheduledSec: number): 0 | 1 | 2 {
   if (isBunchedGap(gapSec)) return 2;
   if (scheduledSec > 0 && isLongGap(gapSec, scheduledSec)) return 1;
   return 0;
@@ -53,7 +53,7 @@ export default function GapsChart({ gaps, ariaLabel, height: H = 180 }: { gaps: 
     return { h, min: s.length ? median(s) / 60 : null };
   });
   const schedPath = sched.filter(p => p.min != null).map((p, k) => `${k ? 'L' : 'M'}${x(p.h * 60)},${y(p.min!)}H${x((p.h + 1) * 60)}`).join('');
-  const dots = gaps.m.map((m, i) => ({ m, min: gaps.g[i] / 60, step: gapStep(gaps.g[i], gaps.s[i]) })).filter(d => d.m >= x0 && d.m < x1);
+  const dots = gaps.m.map((m, i) => ({ m, min: gaps.g[i] / 60, step: gapBunchingStep(gaps.g[i], gaps.s[i]) })).filter(d => d.m >= x0 && d.m < x1);
   return (
     <figure className="m-0" onMouseLeave={pick.clear}>
       <div ref={ref} role="img" aria-label={ariaLabel}>

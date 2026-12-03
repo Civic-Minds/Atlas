@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveV3 } from '../../../../../shared/liveDashboard';
 import RouteStrip, { ROW_DOT } from '../RouteStrip';
 import BranchStrip from '../BranchStrip';
-import { branchesOf, type BranchModel } from '../branchStripModel';
+import { branchStripForks, type BranchModel } from '../branchStripModel';
 import { keyStops, pickLabels, routeStripFromV3, stepFor, stretchSpan, stripSummary, type RouteStripStop } from '../routeStripModel';
 import { shortStopName } from '../../../../utils/stopLabel';
 
@@ -163,7 +163,7 @@ describe('RouteStrip', () => {
     const straightRows = rowHeights(straight.container);
     expect(straightRows).toContain(`${ROW_DOT}px`);
     straight.unmount();
-    const parts = branchesOf([{ stops: STOPS.slice(0, 9) }, { stops: [...STOPS.slice(2, 9), ...STOPS.slice(9)] }], s => STOPS.find(x => x.stopId === s.stopId)!)!;
+    const parts = branchStripForks([{ stops: STOPS.slice(0, 9) }, { stops: [...STOPS.slice(2, 9), ...STOPS.slice(9)] }], s => STOPS.find(x => x.stopId === s.stopId)!)!;
     const model = { directionId: 0, label: 'Southbound', ...parts } as BranchModel;
     const branch = render(<BranchStrip model={model} modes={['delay']} />);
     const branchRows = rowHeights(branch.container);
@@ -175,7 +175,7 @@ describe('RouteStrip', () => {
   it('on phones, a branching strip brackets the marked stretch with its name, names each terminal once, and keeps less exact dots full size (CIV-502)', () => {
     setWidth(300);
     const stops = STOPS.map((x, i) => (i === 5 ? { ...x, uncertain: true } : x));
-    const parts = branchesOf([{ stops: stops.slice(0, 9) }, { stops: [...stops.slice(2, 9), ...stops.slice(9)] }], s => stops.find(x => x.stopId === s.stopId)!)!;
+    const parts = branchStripForks([{ stops: stops.slice(0, 9) }, { stops: [...stops.slice(2, 9), ...stops.slice(9)] }], s => stops.find(x => x.stopId === s.stopId)!)!;
     const model = { directionId: 0, label: 'Southbound', ...parts, delaysStart: { fromStopId: 'S3', toStopId: 'S4' } } as BranchModel;
     const { container } = render(<BranchStrip model={model} modes={['delay']} />);
     const drawn = container.querySelector<HTMLElement>('[aria-hidden="true"]')!;

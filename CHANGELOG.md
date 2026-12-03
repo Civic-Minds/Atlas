@@ -6,8 +6,14 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio gives the CTA Brown Line's first weekday train as 4 AM, not 12 AM**: the night before's last trains, which the schedule lists at the start of the day, were read as the day's first (#2145)
+- **An agency whose newer timetable has ended now shows its older one as outdated, Sonoma County Transit among them**: Atlas kept showing the timetable that the newer one replaced, and called it valid through 2031 (#2143)
+- **Brownsville Metro's buses show the times the schedule gives them, so Route 2's evening reads "every 30 min until 8:20 PM"**: when Atlas left out the agency's placeholder stops, every bus ran a few minutes early (8:17 PM) (#2140)
+- **The map's frequency filter no longer passes a route in a period where one direction runs fewer than three trips, Wichita 13 on Saturday mornings among them**: the route card already reads those periods as irregular, but the map still graded them from a fallback figure
+- **A route card's hour chart shows bars for a direction whose trips all run a branch with no row of its own, TTC 131 Northbound in the afternoon and evening among them**: the card gave the direction's "Shared stretch every 13" while the chart beside it was empty (#2142)
 - **Stop cards and Atlas Studio's stop answer show a night route's Overnight frequency where two patterns go to the same destination, SFMTA 38 to Transit Center every 31 among them**: the Overnight row was left blank at those stops, though the route card gave the number (#2138)
 - **Atlas Studio's route frequency answer lists a "via" pattern as its own branch where its trips run differently, TTC 25 toward Steeles among them**: the branch list merged every pattern ending at the same stop into one row while the hour-by-hour figures split them, so the two lists disagreed
+- **A route card row that read "no data for this period" now shows that direction's own spacing, such as Cat-Savannah 25 "every 25 min until 8:58 PM"**: it counts only that direction's own buses, shows no number where they have no steady spacing, and never borrows the other direction's (#2103)
 - **Atlas Studio's route frequency answer no longer calls a figure the slower direction when the schedule gives the route one direction, STL 12 among them**: STL's out and back trips both come as one direction, so there was no second direction to compare (#2095)
 - **CATA's credit page shows its required sentence in bold, with "click here" linked to cata.org**: CATA's data licence asks for exactly that, and the page showed the sentence as plain, unlinked text (#2133)
 - **Atlas Studio no longer answers for Santa Rosa CityBus when asked about "CityBus"; it names CityBus of Greater Lafayette too and says why it can't serve it**: an agency left out by its data terms was skipped silently, so a looser name match won, and "CityBus Lafayette" found nothing (#2135)

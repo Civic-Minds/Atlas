@@ -8,7 +8,7 @@ import { LIVE_AGENCY_TIMEZONES } from '../../../../shared/livePollingConfig';
 import { clockTime } from '../../../../shared/timeText';
 import { type SegmentBand, type SegmentDelayData } from '../../../utils/segmentDelayView';
 import { headwayEvery } from '../../../../shared/headwayText';
-import { agencyNow, type LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
+import { liveAgencyDayHour, type LiveScheduledRow } from '../../../utils/liveScheduledHeadway';
 import { ownStopsByRow, vehiclesByPattern } from '../../../../shared/livePatterns';
 import { gapText } from '../../../../shared/liveFormat';
 import { useRouteAnalysis } from '../../../hooks/useRouteAnalysisPatterns';
@@ -24,9 +24,9 @@ import { LIVE_RECENT_REFRESH_SEC, LIVE_STALE_SEC, RIGHT_NOW_STALE_SEC } from '..
 
 const AMBER = 'var(--status-caution-text)';
 
-/** The agency's hour (agencyNow, LIVE_AGENCY_TIMEZONES); the browser's clock when the agency has no zone listed. */
+/** The agency's hour (liveAgencyDayHour, LIVE_AGENCY_TIMEZONES); the browser's clock when the agency has no zone listed. */
 export function agencyHour(slug: string, d = new Date()): number {
-  return agencyNow(slug, d).hour;
+  return liveAgencyDayHour(slug, d).hour;
 }
 
 /** "Right now" names a time only once the vehicles' newest report is older than this: "Right now · last updated 2:04 PM" (CIV-1034). */

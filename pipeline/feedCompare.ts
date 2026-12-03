@@ -494,7 +494,8 @@ export function compareFeedSides(slug: string, before: FeedSide & { file: string
 
 const SHOWN_PERIODS: PeriodKey[] = [...DAYTIME_PERIOD_KEYS];
 const dash = '–';
-export const clockText = (m: number | null) => (m == null ? dash : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`);
+/** "HH:MM" from minutes after midnight, unwrapped (25:10 stays 25:10), or a dash for no time (CIV-3939: tripFlags' clockText wraps). */
+export const clockOrDash = (m: number | null) => (m == null ? dash : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`);
 
 /** "30/60/60/60" over AM peak, midday, PM peak, evening; late and overnight added when either has a value. */
 export function headwayText(h: PeriodFigures | undefined): string {
@@ -512,7 +513,7 @@ function runText(d: RouteDay | null): string {
 
 function dayRows(day: RouteDay | null): [string, string, string, string] {
   if (!day) return ['no service', '0', dash, dash];
-  const span = day.first == null && day.last == null ? dash : `${day.first == null ? '?' : clockText(day.first)}–${day.last == null ? '?' : clockText(day.last)}`;
+  const span = day.first == null && day.last == null ? dash : `${day.first == null ? '?' : clockOrDash(day.first)}–${day.last == null ? '?' : clockOrDash(day.last)}`;
   return [headwayText(day.headway), String(day.trips), span, runText(day)];
 }
 

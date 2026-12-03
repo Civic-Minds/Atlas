@@ -4,20 +4,6 @@ import { DEFAULT_LIVE_ARCHIVE_BUCKET, FEED_AGE_LIMITS_SEC } from '../shared/rule
 
 export const LIVE_BUCKET = process.env.R2_LIVE_BUCKET_NAME ?? DEFAULT_LIVE_ARCHIVE_BUCKET;
 
-export function getR2Client(): S3Client {
-  if (!process.env.R2_ACCOUNT_ID || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
-    throw new Error('Live snapshot storage is not configured');
-  }
-  return new S3Client({
-    region: 'auto',
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-    },
-  });
-}
-
 export function dateString(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

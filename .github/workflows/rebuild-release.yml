@@ -406,6 +406,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      # Every reprocessed agency's route-feature file (<slug>.json only, not the stops, trips or
+      # timetable files), kept 2 days, so a release-wide check can read card data from a dry run.
+      - name: Collect every agency's route JSON
+        if: always()
+        run: |
+          mkdir -p tmp/agency-json
+          for dir in tmp/derived-reprocess/*/; do
+            slug="$(basename "$dir")"
+            [ -f "$dir$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
+          done
+          du -sh tmp/agency-json
+
+      - name: Upload every agency's route JSON
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rebuild-all-agency-json-${{ github.run_id }}
+          path: tmp/agency-json/*.json
+          if-no-files-found: warn
+          retention-days: 2
+          compression-level: 9
+
       # Last, so the tile build and the report upload always happen first.
       - name: Fail on real errors
         if: always() && steps.summary.outputs.fatal != ''

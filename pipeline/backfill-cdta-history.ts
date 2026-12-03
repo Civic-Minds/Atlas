@@ -12,7 +12,7 @@ config({ path: resolve('.env.local') });
 import JSZip from 'jszip';
 import { processGtfsBuffer } from './process-core.js';
 import { r2PutArchive } from './r2.js';
-import { writeSnapshot } from './historyBackfillSnapshot.js';
+import { writeBackfillSnapshot } from './historyBackfillSnapshot.js';
 import { assertKnownFlags } from './cliFlags.js';
 
 const FEEDS = [
@@ -68,7 +68,7 @@ async function main() {
       console.log(`  [warn] No feed_end_date — zip not archived`);
     }
 
-    const { changed, total } = await writeSnapshot(SLUG, result.geojson, periodKey);
+    const { changed, total } = await writeBackfillSnapshot(SLUG, result.geojson, periodKey);
     console.log(`  History: ${changed.length}/${total} routes changed (${changed.slice(0, 6).join(', ')}${changed.length > 6 ? '…' : ''})`);
   }
 

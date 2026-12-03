@@ -981,7 +981,7 @@ export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, numb
     departuresByHour: computeHourDepartureCounts([...s.times], SPARKLINE_HOURS),
     // CIV-1611: the first and last departure at the same reference stop, from the same times as the edges and the hour
     // counts above (one calculation per fact), so the agency page's hours bar ends on exact times.
-    ...stretchSpan(s.times),
+    ...stretchDepartureSpan(s.times),
   };
 }
 
@@ -989,7 +989,7 @@ export function stretchMetaPeriods(s: Stretch): { period: Record<PeriodKey, numb
  * CIV-1611: a stretch's first and last departure at its reference stop, in whole minutes after midnight, among the same
  * hours its departuresByHour counts (computeDepartureSpan), so the span never ends in an hour the counts leave out.
  */
-export function stretchSpan(times: readonly number[]): { span?: DepartureSpan } {
+export function stretchDepartureSpan(times: readonly number[]): { span?: DepartureSpan } {
   const span = computeDepartureSpan([...times], SPARKLINE_HOURS);
   return span ? { span } : {};
 }

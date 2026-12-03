@@ -5,7 +5,7 @@ import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { isHourInPeriod, periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { branchStackColor } from './colors';
 import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
-import { medianHeadway, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
+import { medianHeadway, sharedReadingInHour, shouldShowTrunkSummary, sparklineSourceDirections, trunkSparklineByHour, worstDirectionByHour } from './routeCardTrunk';
 import { isRiderMeaningfulGap } from './routeCardUneven';
 import { HOUR_TO_PERIOD } from './sparklinePeriods';
 import { mainStretchTripsInHour } from './routeReading';
@@ -143,6 +143,8 @@ export type SharedStretchIn = (dirId: number, period: PeriodKey) => SharedStretc
 export interface HourChartGroup {
   realTier: ShapeProperties[];
   span: ShapeProperties[];
+  /** The direction's stretch features when none of them has a row in the period (the card reads its line from them). */
+  idleStretchFeatures?: ShapeProperties[];
 }
 
 /**
@@ -156,6 +158,26 @@ export function directionHourSeries(
   sharedIn?: SharedStretchIn,
 ): Record<number, number | null> {
   const sharedFor = sharedIn && group.dirId != null ? (p: PeriodKey) => sharedIn(group.dirId!, p) : undefined;
+  const series = rowsHourSeries(group, period, hours, sharedFor);
+  const idle = group.realTier.length === 0 ? group.idleStretchFeatures : undefined;
+  if (!sharedFor || !idle) return series;
+  // CIV-3923 (#2142): a direction with no row in the period, whose card line is read from its stretch features (TTC 131
+  // Northbound on PM peak: "Shared stretch every 13"), drew no bars at all. Each hour its main stretch runs reads the card's
+  // line for the hour's period.
+  return Object.fromEntries(hours.map(h => {
+    const pk = periodKeyForHour(h);
+    const shared = pk && mainStretchTripsInHour(idle, h) > 0 ? sharedFor(pk) : null;
+    return [h, shared ? sharedReadingInHour(shared, h) : null];
+  })) as Record<number, number | null>;
+}
+
+/** directionHourSeries from the card's rows alone. */
+function rowsHourSeries(
+  group: HourChartGroup,
+  period: TimePeriod,
+  hours: readonly number[],
+  sharedFor: ((p: PeriodKey) => SharedStretchReading | null) | undefined,
+): Record<number, number | null> {
   if (group.realTier.length >= 2 && shouldShowTrunkSummary(group.realTier, period)) return trunkSparklineByHour(group.realTier, hours, sharedFor);
   const merged = sparklineHeadwayByHour(group.realTier, hours);
   if (group.realTier.length < 2 || !sharedFor) return merged;
@@ -254,12 +276,13 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
   colorOf?: BranchColorOf;
   /**
    * CIV-3890: each direction's reading (directionReading, routeCardRows), whose hour series reads the card's headline for each
-   * hour's period (CIV-3515), not the branches added up. Without it, each direction's series has no headline to read.
+   * hour's period (CIV-3515), not the branches added up. Required (CIV-3893): the chart reads a direction's number only
+   * through its reading (the stamped directionReading or the function), never from the rows itself.
    */
-  readingOf?: (group: G) => { byHour: Record<number, number | null> };
+  readingOf: (group: G) => { byHour: Record<number, number | null> };
 }) {
   const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
-  const perDirection = groups.map(group => ({ group, byHour: readingOf ? readingOf(group).byHour : directionHourSeries(group, period, hours) }));
+  const perDirection = groups.map(group => ({ group, byHour: readingOf(group).byHour }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));
   const defaultMerged = directionsWithHours.length > 0
     ? worstDirectionByHour(directionsWithHours.map(entry => entry.byHour), hours)

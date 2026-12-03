@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allBranchStops, branchStripFromV3, branchesOf, columnsOf, phoneSections, phoneStretchRows, sharedRun } from '../branchStripModel';
+import { allBranchStops, branchStripFromV3, branchStripForks, columnsOf, phoneSections, phoneStretchRows, sharedRun } from '../branchStripModel';
 import type { LiveV3 } from '../../../../../shared/liveDashboard';
 import type { RouteStripStop } from '../routeStripModel';
 
@@ -19,30 +19,30 @@ describe('sharedRun', () => {
   });
 });
 
-describe('branchesOf', () => {
+describe('branchStripForks', () => {
   it('forks at both ends when two services share a trunk (504)', () => {
     // A runs a-b, trunk, then y-z; B runs c-d-e, trunk, then w.
-    const m = branchesOf([pat([...'abTRUNKyz'.replace('TRUNK', '12345')]), pat([...'cde12345w'])], s => stop(s.stopId))!;
+    const m = branchStripForks([pat([...'abTRUNKyz'.replace('TRUNK', '12345')]), pat([...'cde12345w'])], s => stop(s.stopId))!;
     expect(idsOf(m.trunk)).toBe('12345');
     expect(m.starts.map(idsOf)).toEqual(['ab', 'cde']);
     expect(m.ends.map(idsOf)).toEqual(['yz', 'w']);
     expect(m.endLabels.map(e => `${e.side}:${e.stop.stopId}:${e.row}`).sort()).toEqual(['end:w:1', 'end:z:0', 'start:a:0', 'start:c:1']);
   });
   it('names the trunk end where a short pattern stops (510)', () => {
-    const m = branchesOf([pat([...'12345UV']), pat([...'12345'])], s => stop(s.stopId))!;
+    const m = branchStripForks([pat([...'12345UV']), pat([...'12345'])], s => stop(s.stopId))!;
     expect(m.starts).toEqual([]);
     expect(m.ends.map(idsOf)).toEqual(['UV']);
     expect(m.endLabels.map(e => `${e.side}:${e.stop.stopId}:${e.row}`).sort()).toEqual(['end:5:0', 'end:V:0', 'start:1:0']);
   });
   it('has no branches for one pattern or identical patterns', () => {
-    expect(branchesOf([pat([...'123'])], s => stop(s.stopId))).toBeNull();
-    expect(branchesOf([pat([...'123']), pat([...'123'])], s => stop(s.stopId))).toBeNull();
+    expect(branchStripForks([pat([...'123'])], s => stop(s.stopId))).toBeNull();
+    expect(branchStripForks([pat([...'123']), pat([...'123'])], s => stop(s.stopId))).toBeNull();
   });
 });
 
 describe('columnsOf', () => {
   it('gives every stop one column, shared stops in the same column on every line', () => {
-    const m = branchesOf([pat([...'ab12345yz']), pat([...'cde12345w'])], s => stop(s.stopId))!;
+    const m = branchStripForks([pat([...'ab12345yz']), pat([...'cde12345w'])], s => stop(s.stopId))!;
     expect(m.lines.map(idsOf)).toEqual(['ab12345yz', 'cde12345w']);
     const cols = columnsOf(m.lines);
     expect(cols.length).toBe(new Set(cols).size);
@@ -89,7 +89,7 @@ describe('phone strip sections and stretch rows (CIV-506)', () => {
   const mk = (ids: string[]) => ids.map(id => ({ stopId: id, name: id }));
   const stopFor = (s: { stopId: string; name: string }) => ({ stopId: s.stopId, name: s.name, delayMin: 0, lateShare: 0, bunchingShare: 0, bunchedShare: 0, gappedShare: 0, n: 50, bunchingN: 50 }) as never;
   // 504 eastbound shape: the main pattern starts on the Dufferin Gate branch (G1, G2), the Dundas West branch (D1..D5) is the other lead-in.
-  const parts = branchesOf([{ stops: mk(['G1', 'G2', 'T1', 'T2', 'T3']) }, { stops: mk(['D1', 'D2', 'D3', 'D4', 'D5', 'T1', 'T2', 'T3']) }], stopFor)!;
+  const parts = branchStripForks([{ stops: mk(['G1', 'G2', 'T1', 'T2', 'T3']) }, { stops: mk(['D1', 'D2', 'D3', 'D4', 'D5', 'T1', 'T2', 'T3']) }], stopFor)!;
   const model = { directionId: 0, label: 'Eastbound', ...parts, delaysStart: null, bunchingForms: null } as never as Parameters<typeof phoneSections>[0];
 
   it('puts the main pattern lead-in next to the trunk, so the main line is unbroken', () => {
