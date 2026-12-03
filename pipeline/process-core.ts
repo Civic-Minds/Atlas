@@ -862,6 +862,22 @@ export function hasMiddayReading(times: readonly number[] | undefined): boolean 
   return midday.length >= MIN_ALL_DAY_TERMINAL_DEPARTURES && midday[midday.length - 1] - midday[0] > BURST_MAX_SPAN_MINUTES;
 }
 
+/**
+ * CIV-3920: a line whose stops' departures are all at night: none from 9 AM to 11 PM (the overnight floor's test), and at
+ * least one from the Late period's start or before the AM peak. A peak-only express (AC Transit NX3) also has none from
+ * 9 AM to 11 PM, but no night departure, so it isn't one.
+ */
+export function runsNightOnly(stopTimes: Iterable<readonly number[]>): boolean {
+  let night = false;
+  for (const times of stopTimes) {
+    for (const t of times) {
+      if (t >= PERIODS.midday.start && t < PERIODS.late.start) return false;
+      if (t >= PERIODS.late.start || t < PERIODS.amPeak.start) night = true;
+    }
+  }
+  return night;
+}
+
 export async function processGtfsBuffer(
   buf: Buffer,
   onStatus?: (msg: string) => void,
@@ -3452,9 +3468,10 @@ export async function processGtfsBuffer(
     };
     // CIV-3920 (#2138): a night-only line (no departure 9 AM to 11 PM, the overnight floor's test) has no all-day stop value,
     // so it published no stop list and no stop period values, and stop cards and the MCP left it out (TTC 305 at Broadview
-    // Ave at Langley Ave). Its stops are the ones with a period value; its route-level values are unchanged.
-    const nightOnlyLine = Object.keys(allStopHw).length === 0
-      && ![...stopMap.values()].some(times => times.some(t => t >= PERIODS.midday.start && t < PERIODS.late.start));
+    // Ave at Langley Ave). Its stops are the ones with a period value; its route-level values are unchanged. It must run at
+    // night too (a departure from the Late period's start, or before the AM peak): a peak-only express also has none from
+    // 9 AM to 11 PM (AC Transit NX3), and its stop data stays as it was.
+    const nightOnlyLine = Object.keys(allStopHw).length === 0 && runsNightOnly(stopMap.values());
     const stopListHw: Record<string, unknown> = nightOnlyLine ? allStopPeriodHw : allStopHw;
     const publishStopData = (): { onShape: typeof coverageStops; stopHeadways: Record<string, number> } | null => {
       // Step 2: project all stops onto this feature's specific shape, then filter to stops
