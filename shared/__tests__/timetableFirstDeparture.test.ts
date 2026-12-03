@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstDepartureOf, firstStartMayBeNightTail, splitTimetable, timetableTripStarts, TIMETABLE_VERSION, type Timetable } from '../timetable';
+import { dayFirstStartOf, firstDepartureOf, firstStartMayBeNightTail, splitTimetable, timetableTripStarts, TIMETABLE_VERSION, type Timetable } from '../timetable';
 import { serviceClockMinutes, withTimetableFirst } from '../../scripts/mcp/atlasData';
 import { clockTime } from '../timeText';
 
@@ -56,5 +56,23 @@ describe('first departure from the published timetable (CIV-3571)', () => {
     // A night written 0:xx on the same day type: 23:50 then 0:20.
     expect(firstStartMayBeNightTail(idx([330, 1430, 20]), ['21'], 'Weekday')).toBe(true);
     expect(withTimetableFirst({ first: '5:30 AM', last: '11:50 PM', breaks: [] }, 20, true)?.first).toBe('5:30 AM');
+  });
+
+  it('skips the night before\'s tail to the day\'s own first start (CIV-3935, #2145)', () => {
+    const idx = (starts: number[]) => ({ routes: [['Brn', '']] as Array<[string, string]>, trips: starts.map(st => [0, 0, 1, 2, st] as [number, number, number, number, number]) });
+    // CTA Brown weekday: 0:00 to 1:30 every 15 (the night before), then 4:00 AM on, the last start 23:45.
+    const brown = idx([0, 15, 30, 45, 60, 75, 90, 240, 255, 270, 300, 1410, 1425]);
+    expect(firstDepartureOf(brown, ['Brn'], 'Weekday')).toBe(0);
+    expect(dayFirstStartOf(brown, ['Brn'], 'Weekday')).toBe(240);
+    const span = { first: 'during the 5 AM hour', last: '1:30 AM (after midnight)', breaks: [] };
+    expect(withTimetableFirst(span, 0, true, 240)?.first).toBe('4 AM');
+    // A day start after the hour the figures start in doesn't replace it (no clear break before the day).
+    expect(withTimetableFirst(span, 0, true, 14 * 60)?.first).toBe('12 AM');
+    // A night route: the figures start "during the 12 AM hour after midnight", its own start 12:40 AM.
+    expect(withTimetableFirst({ ...span, first: 'during the 12 AM hour after midnight' }, 248, true, 1480)?.first).toBe('12:40 AM (after midnight)');
+    // Starts that never break for more than the tail gap: the tail can't be told from the day, so nothing stands in.
+    expect(dayFirstStartOf(idx(Array.from({ length: 21 }, (_, i) => i * 70)), ['Brn'], 'Weekday')).toBeNull();
+    // Not a tail (Mason Transit 21): nothing.
+    expect(dayFirstStartOf(idx([960, 205]), ['Brn'], 'Weekday')).toBeNull();
   });
 });

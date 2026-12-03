@@ -9,7 +9,7 @@ import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, shardFor, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, shardFor, type TimetableIndex } from '../../shared/timetable';
 import { formatPeriodRange } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../src/utils/nameCase';
@@ -75,10 +75,12 @@ export function mostCommon(names: Iterable<string>, n = 4): string[] {
   return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, n);
 }
 
-/** CIV-3571 (#2044): a route's first departure on a day type from the published timetable, or null (see firstDepartureOf), and whether it may be the night before's tail (CIV-3629). */
-export async function routeFirstDeparture(slug: string, routeIds: readonly string[], day: DayType): Promise<{ first: number | null; mayBeNightTail: boolean }> {
+/** CIV-3571 (#2044): a route's first departure on a day type from the published timetable, or null (see firstDepartureOf), whether it may be the night before's tail (CIV-3629), and the day's first start after that tail (CIV-3935). */
+export async function routeFirstDeparture(slug: string, routeIds: readonly string[], day: DayType): Promise<{ first: number | null; mayBeNightTail: boolean; dayFirst: number | null }> {
   const index = (await currentStore().timetableIndex?.(slug)) ?? null;
-  return index ? { first: firstDepartureOf(index, routeIds, day), mayBeNightTail: firstStartMayBeNightTail(index, routeIds, day) } : { first: null, mayBeNightTail: false };
+  return index
+    ? { first: firstDepartureOf(index, routeIds, day), mayBeNightTail: firstStartMayBeNightTail(index, routeIds, day), dayFirst: dayFirstStartOf(index, routeIds, day) }
+    : { first: null, mayBeNightTail: false, dayFirst: null };
 }
 
 /**

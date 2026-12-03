@@ -170,6 +170,20 @@ export function firstStartMayBeNightTail(t: Pick<TimetableIndex, 'routes' | 'tri
   return first < PERIOD_MINUTES.amPeak.start && gap >= 0 && gap <= PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN;
 }
 
+/**
+ * CIV-3935 (#2145): the day's first start after the night before's after-midnight tail, where the first start may be that
+ * tail (firstStartMayBeNightTail): the first start more than PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN after the one before it.
+ * CTA Brown weekday: 0:00 … 1:30 (the night before), then 4:00 AM. Null when the first start isn't a tail, or the starts
+ * never break that long (the tail and the day can't be told apart).
+ */
+export function dayFirstStartOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number | null {
+  const ids = [...routeIds];
+  if (!firstStartMayBeNightTail(t, ids, day)) return null;
+  const starts = dayStartsOf(t, ids, day).sort((a, b) => a - b);
+  for (let i = 1; i < starts.length; i++) if (starts[i] - starts[i - 1] > PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN) return starts[i];
+  return null;
+}
+
 /** CIV-3557: a leg a reported feed problem names: [trip, from position, to position, minutes allowed, km]. */
 export type FlaggedLeg = [trip: number, from: number, to: number, minutes?: number, km?: number];
 
