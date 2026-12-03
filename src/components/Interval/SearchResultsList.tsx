@@ -12,7 +12,7 @@ import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import type { AreaSearchResult } from '../../../shared/areaSearch';
 import { countOf } from '../../../shared/overflowText';
-import { NO_SEARCH_MATCHES_NEAR_MAP, SHOW_MORE_RESULTS_LABEL } from '../../content/noticeCopy';
+import { NO_SEARCH_MATCHES_NEAR_MAP, SHOW_MORE_RESULTS_LABEL, searchGroupHeadLabel } from '../../content/noticeCopy';
 
 interface SearchSplitListProps<T> {
   headLabel: string;
@@ -106,7 +106,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
 }) => {
   const areaBlock = areaResults.length > 0 && onSelectArea ? (
     <SearchSplitList
-      headLabel={`Areas · ${countOf(areaResults.length, 'match', 'matches')}`}
+      headLabel={searchGroupHeadLabel('areas', areaResults.length)}
       inView={areaResults}
       elsewhere={[]}
       itemKey={(a: AreaSearchResult) => a.slug}

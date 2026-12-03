@@ -1161,6 +1161,16 @@ export const TOGGLE_ANALYTICS_LABEL = 'Toggle Google Analytics';
 export const ANALYTICS_CONSENT_LABEL = 'Analytics consent';
 export const READ_PRIVACY_POLICY_LABEL = 'Read the Privacy Policy';
 export const SHOW_MORE_RESULTS_LABEL = 'Show more results';
+/** The search results' group names (the map's search and Studio's), one place for both (CIV-3874). */
+export const SEARCH_GROUP_NAMES = { areas: 'Areas', agencies: 'Agencies', routes: 'Routes', stops: 'Stops' } as const;
+/**
+ * A search group's header: "Routes · 10 of 143 matches" while the list shows part of the group, "Routes · 143 matches"
+ * once it shows all of it. Every group reads the same way (CIV-3874: Stops said "900 of 900 matches" once expanded).
+ */
+export function searchGroupHeadLabel(group: keyof typeof SEARCH_GROUP_NAMES, total: number, shown: number = total): string {
+  const count = countOf(total, 'match', 'matches');
+  return `${SEARCH_GROUP_NAMES[group]} · ${shown < total ? `${shown} of ${count}` : count}`;
+}
 /** The recent searches list. */
 export const CLEAR_LABEL = 'Clear';
 /** A card's link to more about it: the agency card's link to its agency page (CIV-1780, Ryan: "Details", as the stop card's; was "About") and an on-demand service's source. */
