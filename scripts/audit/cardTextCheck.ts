@@ -13,6 +13,7 @@
  */
 import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
 import { TIME_PERIODS } from '../../shared/config';
+import { isCodeDestination } from '../../shared/cleanHeadsign';
 import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups';
 import { buildRouteCardModel } from '../../src/utils/routeCardRows';
 import { routeCardDirectionOrder } from '../../src/utils/routeCardRoute';
@@ -45,7 +46,7 @@ export function rowPlaceNames(label: string): string[] {
 
 function nameKind(name: string, route: ShapeProperties): CardTextKind | null {
   if (name === '' || PLACEHOLDER.test(name) || LEAKED.test(name)) return 'placeholder-name';
-  if (!/\p{L}/u.test(name) || /^[\p{L}]*_\w*\d/u.test(name)) return 'raw-id';
+  if (isCodeDestination(name)) return 'raw-id';
   const own = [route.routeShortName, route.routeLongName].filter(Boolean).map(s => String(s).toLowerCase());
   if (own.includes(name.toLowerCase()) || own.some(s => name.toLowerCase() === `route ${s}`)) return 'route-as-place';
   return null;

@@ -15,6 +15,7 @@
     -80.1431
   ],
   "feedUrl": "https://catabus.rideralerts.com/InfoPoint/gtfs-zip.ashx",
+  "headsignFromLastStop": true,
   "timezone": "America/New_York",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://catabus.rideralerts.com/InfoPoint/gtfs-zip.ashx",

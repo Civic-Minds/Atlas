@@ -1,5 +1,5 @@
 import type { GtfsData } from '../../types/gtfs.js';
-import { cleanHeadsign } from '../../shared/cleanHeadsign.js';
+import { cleanHeadsign, isCodeDestination } from '../../shared/cleanHeadsign.js';
 
 /**
  * CIV-2999 (#1846, Ryan 2026-11-26 picked 1: "show each direction's last stop as the destination", RTC first): some feeds
@@ -11,6 +11,11 @@ import { cleanHeadsign } from '../../shared/cleanHeadsign.js';
  * as published. Opt-in per agency: Atlas can't tell a street from a
  * destination by itself (both directions sharing a name matched 617 routes at 176 agencies, most of them loops and real
  * terminals).
+ *
+ * CIV-3797 (#2100, Ryan 2026-12-03 picked 1: "1 for now"): the same setting also renames a headsign that is a code, not a
+ * place ("22", "121": Citilink, Mont-Tremblant, Crawford), by the same last-stop rule (isCodeDestination, the card-text
+ * check's own test). When the last stop most of a headsign's trips end at is a code too, or missing, the headsign is kept
+ * as published.
  */
 const DIRECTION_WORD = /\b(north|south|east|west)bound\b/i;
 
@@ -27,7 +32,7 @@ export function lastStopDestination(stopName: string): string {
   return name.trim() || stopName.trim();
 }
 
-export function headsignsFromLastStop(gtfs: GtfsData): { gtfs: GtfsData; renamed: number } {
+export function headsignsFromLastStop(gtfs: GtfsData): { gtfs: GtfsData; renamed: number; keptCode: number } {
   const lastStopByTrip = new Map<string, { seq: number; stopId: string }>();
   for (const st of gtfs.stopTimes ?? []) {
     const seq = parseInt(st.stop_sequence);
@@ -41,15 +46,18 @@ export function headsignsFromLastStop(gtfs: GtfsData): { gtfs: GtfsData; renamed
   // The group is the headsign as Atlas reads it (cleanHeadsign, direction words kept as the pipeline keeps them), so
   // "103 Decatur Northbound" and "103A Decatur Northbound", one row before, stay one row.
   const routeById = new Map((gtfs.routes ?? []).map(r => [r.route_id, r]));
-  const groupKey = (t: { route_id: string; direction_id?: string; trip_headsign?: string }) => {
+  type TripRef = { route_id: string; direction_id?: string; trip_headsign?: string };
+  const readOf = (t: TripRef) => {
     const route = routeById.get(t.route_id);
-    const read = cleanHeadsign(t.trip_headsign ?? '', route?.route_short_name ?? null, route?.route_long_name ?? null, { keepDirection: true });
-    return `${t.route_id}|${t.direction_id ?? ''}|${(read || t.trip_headsign || '').trim().toLowerCase()}`;
+    return cleanHeadsign(t.trip_headsign ?? '', route?.route_short_name ?? null, route?.route_long_name ?? null, { keepDirection: true });
   };
+  const groupKey = (t: TripRef) => `${t.route_id}|${t.direction_id ?? ''}|${(readOf(t) || t.trip_headsign || '').trim().toLowerCase()}`;
+  // A headsign this setting renames: a street and a direction word (CIV-2999), or a code (CIV-3797).
+  const isTarget = (t: TripRef) => DIRECTION_WORD.test(t.trip_headsign ?? '') || isCodeDestination(readOf(t));
   const endings = new Map<string, Map<string, number>>();
   const tripCount = new Map<string, number>();
   for (const trip of gtfs.trips ?? []) {
-    if (!DIRECTION_WORD.test(trip.trip_headsign ?? '')) continue;
+    if (!isTarget(trip)) continue;
     const stopName = stopNameById.get(lastStopByTrip.get(trip.trip_id)?.stopId ?? '')?.trim();
     if (!stopName) continue;
     const key = groupKey(trip);
@@ -62,24 +70,31 @@ export function headsignsFromLastStop(gtfs: GtfsData): { gtfs: GtfsData; renamed
   // Two headsigns of one route and direction whose trips mostly end at the same stop would merge under one name; the
   // headsign with more trips takes the name and the other keeps the feed's, so no two groups join.
   const nameFor = new Map<string, string>();
-  const taken = new Set((gtfs.trips ?? []).filter(t => !DIRECTION_WORD.test(t.trip_headsign ?? ''))
+  const taken = new Set((gtfs.trips ?? []).filter(t => !isTarget(t))
     .map(t => `${t.route_id}|${t.direction_id ?? ''}|${(t.trip_headsign ?? '').trim().toLowerCase()}`));
   for (const [key, counts] of [...endings].sort((a, b) => (tripCount.get(b[0]) ?? 0) - (tripCount.get(a[0]) ?? 0) || a[0].localeCompare(b[0]))) {
     const name = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+    // CIV-3797: a last stop that is itself a code ("Green A" to stop "121") is no better than the headsign; keep it.
+    if (isCodeDestination(name)) continue;
     const slot = `${key.split('|').slice(0, 2).join('|')}|${name.toLowerCase()}`;
     if (taken.has(slot)) continue;
     taken.add(slot);
     nameFor.set(key, name);
   }
   let renamed = 0;
+  let keptCode = 0;
   const trips = (gtfs.trips ?? []).map(trip => {
-    const name = DIRECTION_WORD.test(trip.trip_headsign ?? '') ? nameFor.get(groupKey(trip)) : undefined;
-    if (!name) return trip;
+    const target = isTarget(trip);
+    const name = target ? nameFor.get(groupKey(trip)) : undefined;
+    if (!name) {
+      if (target && isCodeDestination(readOf(trip))) keptCode++;
+      return trip;
+    }
     renamed++;
     // The leading route or branch number stays ("106A Centennial Hills / Rancho Southbound" -> "106A Bonneville Transit
     // Center"): the branch steps read it, and the card drops it as it did before.
     const lead = /^(\d+[A-Z]{0,2})\s+/.exec(trip.trip_headsign ?? '')?.[1];
     return { ...trip, trip_headsign: lead ? `${lead} ${name}` : name };
   });
-  return { gtfs: { ...gtfs, trips }, renamed };
+  return { gtfs: { ...gtfs, trips }, renamed, keptCode };
 }

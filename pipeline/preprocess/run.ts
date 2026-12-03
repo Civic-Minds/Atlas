@@ -59,7 +59,7 @@ export interface GtfsTransformOptions {
   excludeRouteShortNames?: string[];
   /** CIV-1551: take a leading route number out of route_long_name when route_short_name is blank (Manchester NH). */
   routeNumberFromLongName?: boolean;
-  /** CIV-2999: a trip headsign that is a street and a direction word ("101 Rainbow Northbound") reads its last stop instead (RTC). */
+  /** CIV-2999: a trip headsign that is a street and a direction word ("101 Rainbow Northbound") reads its last stop instead (RTC); CIV-3797: so does a code headsign ("22"). */
   headsignFromLastStop?: boolean;
   /** CIV-3021: the agency's hand-checked stop renames (transforms/stop-renames.ts). */
   stopRenames?: StopRename[];
@@ -309,7 +309,8 @@ export function normalizeGtfs(
     // CIV-2999: before the bay merge and the headsign fill, which group trips by the names set here.
     const result = headsignsFromLastStop(gtfs);
     gtfs = result.gtfs;
-    if (result.renamed > 0) onStatus?.(`Destinations: ${result.renamed} trip(s) whose headsign is a street and direction word read their last stop (CIV-2999)`);
+    if (result.renamed > 0) onStatus?.(`Destinations: ${result.renamed} trip(s) whose headsign is a street and direction word, or a code, read their last stop (CIV-2999, CIV-3797)`);
+    if (result.keptCode > 0) onStatus?.(`Destinations: ${result.keptCode} trip(s) with a code headsign kept it: their last stop is a code too, or missing (CIV-3797)`);
   }
   {
     // CIV-3799 (#2102): after the renames, before anything groups trips by headsign, so "GYPSUM" and "Gypsum" are one pattern.
