@@ -212,19 +212,21 @@
       "slug": "ycat",
       "check": "day-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-30",
-      "runs": 6,
+      "lastHeld": "2026-12-03",
+      "runs": 7,
       "message": "no route lines on Sunday now (Sunday 12 -> 0)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "ycat",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-11-30",
-      "runs": 6,
+      "lastHeld": "2026-12-03",
+      "runs": 7,
       "message": "output would drop sharply against live data (stops 174 -> 68) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "carta",
@@ -359,7 +361,8 @@
       "lastHeld": "2026-12-02",
       "runs": 10,
       "message": "output would drop sharply against live data (stops 71 -> 49) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "unitrans",
@@ -368,7 +371,8 @@
       "lastHeld": "2026-12-02",
       "runs": 10,
       "message": "28 of 34 weekday route/directions with a headway live have none now (82%; A d0, A d1, B d0, B d1, C d0, C d1, D d0, D d1, E d0, E d1, ...)",
-      "outcome": "held"
+      "outcome": "cleared",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "unitrans",
@@ -377,8 +381,9 @@
       "lastHeld": "2026-12-02",
       "runs": 10,
       "message": "4 of 7 routes' filter headway halves or doubles in some day and period (57%; K Weekday all 30->60 min, M Weekday pmPeak 25->60 min, P Weekday all 30->60 min, Q Weekday all 30->60 min)",
-      "outcome": "held",
-      "cause": "seasonal: likely Thanksgiving break service"
+      "outcome": "cleared",
+      "cause": "seasonal: likely Thanksgiving break service",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "whitman-county",
@@ -553,10 +558,11 @@
       "slug": "advance-transit",
       "check": "drop",
       "firstHeld": "2026-12-02",
-      "lastHeld": "2026-12-02",
-      "runs": 1,
+      "lastHeld": "2026-12-03",
+      "runs": 2,
       "message": "output would drop sharply against live data (stops 189 -> 129, routes 12 -> 9) (pass --allow-drop after review)",
-      "outcome": "held"
+      "outcome": "let-through",
+      "outcomeOn": "2026-12-03"
     },
     {
       "slug": "appalcart",

@@ -28,5 +28,31 @@
   "timezone": "America/Phoenix",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-17/latest.zip",
-  "refusedFeedSha256": "4bc24809205fb08cc5814ebb927503b4b86e866db9def2ceea5baa7b1116b3c2"
+  "refusedFeedSha256": "4bc24809205fb08cc5814ebb927503b4b86e866db9def2ceea5baa7b1116b3c2",
+  "lastTimetableKey": "050181baa7111f22",
+  "timetableChangedAt": "20261202",
+  "lastPeekedExpiry": "20270101",
+  "lastFeedStart": "20170101",
+  "feedQuality": {
+    "status": "review",
+    "score": 79,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed.",
+      "1 route has stops whose frequency differs from the overall route schedule."
+    ],
+    "metrics": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "shapeAnomalies": 0,
+      "routeHeadwayMismatches": 1,
+      "featureCount": 25,
+      "feedExpiry": "20270101",
+      "routeCount": 9,
+      "problemShapes": 0,
+      "problemShapeRoutes": 0,
+      "mismatchRoutes": 1,
+      "resumesOn": null
+    },
+    "checkedAt": "2026-12-03"
+  }
 }
