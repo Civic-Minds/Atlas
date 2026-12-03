@@ -55,6 +55,8 @@
     "attribution": "required",
     "name": "CATA GTFS License Agreement",
     "credit": "CATA information provided on this site is subject to change without notice. For most current information, please click here.",
+    "creditLink": { "text": "click here", "href": "https://www.cata.org" },
+    "creditBold": true,
     "checkedOn": "2026-11-26"
   },
   "lastTimetableKey": "7350a00f7337c1fe",
