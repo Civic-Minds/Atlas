@@ -39,4 +39,26 @@ describe('agencies the MCP may not serve', () => {
     expect(listed.matches).toBe(0);
     expect(listed.note).toMatch(/can't serve WMATA/);
   });
+
+  // #2135: "CityBus" answered with Santa Rosa CityBus, and "CityBus Lafayette" found nothing, while CityBus of Greater
+  // Lafayette is left out by its terms.
+  it('never passes over a held agency that the words asked also name', async () => {
+    const cat = [
+      { slug: 'citybus-lafayette', name: 'CityBus of Greater Lafayette', region: 'Indiana' },
+      { slug: 'santarosa', name: 'Santa Rosa CityBus', region: 'California' },
+      { slug: 'lafayette', name: 'Lafayette Transit System', region: 'Louisiana' },
+    ];
+    data.useStore({
+      catalog: async () => cat, available: async () => new Set(cat.map(a => a.slug)), meta: async () => new Map(),
+      index: async () => cat.map(a => ({ ...a, country: 'US', railRoutes: 0, days: {} })),
+    } as unknown as AtlasStore);
+    await expect(data.findAgency('CityBus Lafayette')).rejects.toThrow(/Atlas can't serve CityBus of Greater Lafayette here: CityBus’s data terms/);
+    await expect(data.findAgency('CityBus')).rejects.toThrow(/"CityBus" matches several agencies: Santa Rosa CityBus; CityBus of Greater Lafayette \(Atlas can't serve it here/);
+    expect((await data.findAgency('Santa Rosa CityBus'))?.slug).toBe('santarosa');
+    expect((await data.findAgency('Santa Rosa'))?.slug).toBe('santarosa');
+    const listed = await handlers.list_agencies({ query: 'Lafayette' }) as { matches: number; leftOutAgencies?: string };
+    expect(listed.matches).toBe(1);
+    expect(listed.leftOutAgencies).toMatch(/CityBus of Greater Lafayette \(CityBus’s data terms/);
+    expect((await handlers.list_agencies({ query: 'Santa Rosa' }) as { leftOutAgencies?: string }).leftOutAgencies).toBeUndefined();
+  });
 });

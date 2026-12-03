@@ -20,6 +20,7 @@ import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
+import { redistributionExclusion } from '../../shared/rules/redistribution';
 import { STUDIO_TARGETS, groupAtTarget } from '../../shared/studioVehicles';
 import { routeName } from './routeName';
 
@@ -164,7 +165,11 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const haveAll = new Set(all.map(a => a.slug));
     const others = hits.length ? groupAgencies((await data.publicAgencies()).filter(a => !haveAll.has(a.slug))).filter(matches).length : 0;
     const othersNote = others ? { notOnThisServer: await data.notOnThisServerNote([`The ${others} other ${others === 1 ? 'agency' : 'agencies'} this filter finds`]) } : {};
-    return { matches: hits.length, ...othersNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: `${operator.name} runs ${operator.members.map(a => a.name).join(' and ')}; Atlas lists each as its own agency.` } : {}), ...(hits.length > 40 ? { note: 'First 40 shown; narrow the filter for the rest.' } : {}) };
+    // #2135: a name search also says which agencies it finds that are left out by their data terms ("Lafayette" listed only
+    // Lafayette Transit System, not CityBus of Greater Lafayette).
+    const held = q && hits.length ? (await data.heldNamed(q)).filter(a => (!reg || sameRegion(a.region, reg)) && (!ctry || data.sameCountry(countryForRegion(a.region), ctry))) : [];
+    const heldNote = held.length ? { leftOutAgencies: `Also matching, but left out by their data terms, though the Atlas map shows them: ${held.slice(0, 8).map(a => `${a.name} (${redistributionExclusion(a.slug)?.reason ?? ''})`).join('; ')}.` } : {};
+    return { matches: hits.length, ...othersNote, ...heldNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: `${operator.name} runs ${operator.members.map(a => a.name).join(' and ')}; Atlas lists each as its own agency.` } : {}), ...(hits.length > 40 ? { note: 'First 40 shown; narrow the filter for the rest.' } : {}) };
   },
   rank_agencies: async (args) => {
     const feeds = await data.rankAgencies();
