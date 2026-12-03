@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Agency } from '../../../App';
 import { HAMILTON_MY_RIDE_SERVICE_AREA } from '../../../../shared/onDemand/onDemandServiceAreas';
+import { AGENCY_DETAILS_LABEL } from '../../../../shared/noticeCopy';
 
 const flags = vi.hoisted(() => ({ on: true }));
 vi.mock('../../../../shared/config', async (importOriginal) => {
@@ -63,7 +64,7 @@ describe('Source link', () => {
     it('has no link to the service or booking website (CIV-1784): Atlas is for planners, not trip planning', () => {
       demandCard(withSite);
       for (const link of screen.queryAllByRole('link')) expect(link.getAttribute('href')).not.toBe(HAMILTON_MY_RIDE_SERVICE_AREA.sourceUrl);
-      expect(screen.queryAllByRole('link', { name: 'Details' }).length).toBeLessThanOrEqual(1);
+      expect(screen.queryAllByRole('link', { name: AGENCY_DETAILS_LABEL }).length).toBeLessThanOrEqual(1);
     });
 
     it('is absent in public mode', () => {
@@ -81,10 +82,10 @@ describe('Source link', () => {
   describe('header links (CIV-841)', () => {
     const ttc = { ...base, slug: 'ttc', name: 'Toronto Transit Commission', websiteUrl: 'https://www.ttc.ca' } as unknown as Agency;
 
-    it('the area link and Source on one line under the name, Details on the route count line, each opening in a new tab (CIV-929, CIV-1785)', () => {
+    it('the area link and Source on one line under the name, Agency details on the route count line, each opening in a new tab (CIV-929, CIV-1785)', () => {
       card(ttc);
       const area = screen.getByRole('link', { name: 'Greater Toronto and Hamilton' });
-      const about = screen.getByRole('link', { name: 'Details' });
+      const about = screen.getByRole('link', { name: AGENCY_DETAILS_LABEL });
       const source = screen.getByRole('link', { name: /^Source/ });
       expect(about).toHaveAttribute('href', '/agency/ttc');
       expect(area).toHaveAttribute('href', '/area/toronto');
@@ -95,10 +96,10 @@ describe('Source link', () => {
       expect(source.closest('p')).toBe(line);
       expect(line.className).toContain('whitespace-nowrap');
       expect(area.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      // "0 routes · Details →": the count, then the agency page's link, under the links line; no "match filters".
+      // "0 routes · Agency details →": the count, then the agency page's link, under the links line; no "match filters".
       const facts = about.closest('p')!;
       expect(facts).not.toBe(line);
-      expect(facts.textContent).toMatch(/^\d+ routes?·Details/);
+      expect(facts.textContent).toMatch(new RegExp(`^\\d+ routes?·${AGENCY_DETAILS_LABEL}`));
       expect(line.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(screen.queryByText(/match(es)? filters/)).toBeNull();
       expect(screen.queryByText(/agencies$/)).toBeNull();
@@ -107,7 +108,7 @@ describe('Source link', () => {
     it('public mode: Details and the region link, no Source', () => {
       flags.on = false;
       card(ttc);
-      expect(screen.getByRole('link', { name: 'Details' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: AGENCY_DETAILS_LABEL })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Greater Toronto and Hamilton' })).toBeInTheDocument();
       expect(screen.queryByText('Source')).toBeNull();
     });

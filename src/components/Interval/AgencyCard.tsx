@@ -27,7 +27,7 @@ import CardRouteList from './CardRouteList';
 import { buildRouteFacts, type RouteLabel } from '../../../shared/routeFacts';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../utils/reportIssue';
 import { isoDate } from '../../../shared/dateText';
-import { AGENCY_ROUTES_FAILED, BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, NO_ROUTES_LOADED, noRoutesMatchText, noServiceOnDayNotice, notOnMapYetNotice, officialDataOnlyNotice, ON_DEMAND_NOT_MAPPED_NOTE,onDemandPickupSentence, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, DETAILS_LABEL } from '../../../shared/noticeCopy';
+import { AGENCY_ROUTES_FAILED, BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, NO_ROUTES_LOADED, noRoutesMatchText, noServiceOnDayNotice, notOnMapYetNotice, officialDataOnlyNotice, ON_DEMAND_NOT_MAPPED_NOTE,onDemandPickupSentence, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, AGENCY_DETAILS_LABEL } from '../../../shared/noticeCopy';
 import { namedOnDemandService, onDemandCardName, resolveOnDemandLinkTarget } from '../../utils/onDemandSelection';
 import { ON_DEMAND_OFFICIAL_DATA_ONLY, onDemandCoverageNote } from '../../data/onDemandCoverage';
 import {
@@ -692,7 +692,7 @@ export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard(
             {/* CIV-1785 (Ryan): the agency page's link on the route count line, "15 routes · Details →". */}
             {hasAboutPage && <>
               <span className="mx-1 text-[var(--text-dim)] select-none" aria-hidden="true">·</span>
-              <ArrowLink size="xs" tone="inline" href={agencyPagePath(agency.slug)} target="_blank" rel="noopener noreferrer">{DETAILS_LABEL}</ArrowLink>
+              <ArrowLink size="xs" tone="inline" href={agencyPagePath(agency.slug)} target="_blank" rel="noopener noreferrer">{AGENCY_DETAILS_LABEL}</ArrowLink>
             </>}
           </>}
           report={reportButton}
