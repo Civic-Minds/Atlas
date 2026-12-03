@@ -3494,7 +3494,9 @@ export async function processGtfsBuffer(
       for (const { stopId } of onShape) {
         if (allStopHw[stopId] != null) stopHeadways[stopId] = allStopHw[stopId];
       }
-      if (Object.keys(stopHeadways).length === 0 && !nightOnlyLine) return null;
+      // A night-only line with fewer than two stops on its shape has no stop list, so it publishes nothing more (Long Beach
+      // 174's two early trips got only drop-off marks).
+      if (Object.keys(stopHeadways).length === 0 && !(nightOnlyLine && onShape.length > 1)) return null;
       // CIV-1071: the published stop values read the departure twins; stopHeadways above (returned to
       // the route-level steps) reads the served lists.
       const publishedStopHeadways: Record<string, number> = {};
