@@ -124,6 +124,9 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
   const valueEnd = valueEndProp || longValue;
   // CIV-1300: a route list row (number and name) keeps its value in the right-hand column, a long value on two lines.
   const listRow = !!routeName;
+  // A list row's name never splits mid-word beside a long value ("100 Flemingd" / "on Park" beside "every 5 min until
+  // 9:45 AM, then every 8 min"): it is never narrower than its longest word, and the value column gives way instead.
+  const labelMinWidth = listRow ? 'min-w-[max(6rem,min-content)]' : 'min-w-[6rem]';
   // Measured only while not held, so the held size is always the pre-hover layout.
   const heldSize = React.useRef<HeldSize | null>(null);
   React.useLayoutEffect(() => {
@@ -150,7 +153,7 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
     >
       <div className={`flex ${singleLine || listRow || wrapName ? '' : 'flex-wrap'} items-start justify-between gap-2 ${fitOrBelow ? 'gap-y-0.5' : ''}`}>
         <span
-          className={`${labelWeight === 'regular' ? 'font-normal' : 'font-bold'} ${labelEnd && fitOrBelow ? 'flex-1 basis-0' : fitOrBelow ? 'flex-auto' : 'flex-1'} min-w-[6rem] ${longValue ? 'basis-full' : ''} ${singleLine ? 'truncate' : 'break-words'} leading-snug ${clickable ? '' : 'text-[var(--text-primary)]'}`}
+          className={`${labelWeight === 'regular' ? 'font-normal' : 'font-bold'} ${labelEnd && fitOrBelow ? 'flex-1 basis-0' : fitOrBelow ? 'flex-auto' : 'flex-1'} ${labelMinWidth} ${longValue ? 'basis-full' : ''} ${singleLine ? 'truncate' : 'break-words'} leading-snug ${clickable ? '' : 'text-[var(--text-primary)]'}`}
           title={singleLine ? label : undefined}
           {...{ [FLAG_LABEL_PART]: '' }}
         >
