@@ -8,7 +8,7 @@
     -105.753
   ],
   "feedUrl": "https://www.citypa.ca/media/gnsfaref/2025-01-20-google-transit-gtfs.zip",
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-02",
   "lastFeedCheckAt": "20261130",
@@ -29,7 +29,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 15,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 7,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
