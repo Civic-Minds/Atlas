@@ -42,6 +42,7 @@
  * reviewed flag for one agency; `--allow-drop` keeps its old meaning (accept a
  * reviewed drop for every agency in the run).
  */
+import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -63,7 +64,7 @@ import { configCenter, feedNameMismatch, homeCheck, stopsJsonPoints, wrongPlace,
 import { placePoints as agencyPlacePoints } from '../shared/agencyPlace.js';
 import { DAY_TYPES } from '../shared/rules/days.js';
 
-export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'span-shift', 'headway-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
+export const GATE_FLAGS = ['drop', 'empty', 'mode-lost', 'duplicate', 'headway-shift', 'route-shift', 'span-shift', 'headway-lost', 'line-lost', 'day-lost', 'day-shrunk', 'expired', 'future-start', 'placeholder-expiry', 'added', 'wrong-place', 'name-mismatch'] as const;
 export type GateFlagName = typeof GATE_FLAGS[number];
 export type GateLevel = 'red' | 'yellow';
 
@@ -157,6 +158,8 @@ export interface ArtifactSummary {
    * A route live has that is missing here but listed is a seasonal pause, not a loss.
    */
   resumingRoutes?: Record<string, string>;
+  /** CIV-3974: routes with trips in the feed but none in the read week or later, and the calendar that served each last. */
+  endedRoutes?: Record<string, EndedRoute>;
   /** Median weekday headway per route, from the route lines' `headway`. Names a route-shift's minutes. */
   weekdayHeadways: Record<string, number>;
   /**
@@ -254,7 +257,7 @@ function gateModeName(p: Record<string, unknown>, slug: string | undefined): str
 /** Summarize a route artifact (and its stops index) for the gate. Pass the slug to apply its mode overrides. */
 export function summarizeArtifact(geojson: string, stopsJson: string | null, slug?: string): ArtifactSummary {
   const counts = countArtifacts(geojson, stopsJson);
-  const parsed = JSON.parse(geojson) as { features?: LineFeature[]; atlasSchemaVersion?: unknown; resumingRoutes?: Record<string, string> };
+  const parsed = JSON.parse(geojson) as { features?: LineFeature[]; atlasSchemaVersion?: unknown; resumingRoutes?: Record<string, string>; endedRoutes?: Record<string, EndedRoute> };
   const features = (parsed.features ?? [])
     .filter(f => f.geometry?.type === 'LineString' || f.geometry?.type === 'MultiLineString');
   const modes = new Set<string>();
@@ -330,6 +333,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     routeSignatures: [...signatures].sort(),
     lineRouteIds: Object.fromEntries(Object.entries(lineRouteIds).map(([line, ids]) => [line, [...ids].sort()])),
     ...(parsed.resumingRoutes && Object.keys(parsed.resumingRoutes).length ? { resumingRoutes: parsed.resumingRoutes } : {}),
+    ...(parsed.endedRoutes && Object.keys(parsed.endedRoutes).length ? { endedRoutes: parsed.endedRoutes } : {}),
     weekdayHeadways: Object.fromEntries(Object.entries(headways).map(([id, values]) => [id, median(values)])),
     weekdayTiers: tiers,
     weekdayDirectionHeadway: directionHeadway,
@@ -609,6 +613,29 @@ export function seasonalPause(live: ArtifactSummary, next: ArtifactSummary, serv
   return `seasonal pause: ${missing.length} line${missing.length === 1 ? '' : 's'} run again later in this feed, first on ${restart} (${listed}${missing.length > ROUTE_SHIFT_MAX_LISTED ? ', ...' : ''})`;
 }
 
+/**
+ * CIV-3974: lines live has that the new output lacks and that don't run again later in the feed (no resumingRoutes date
+ * for any of their live route ids), each with the end of the calendar that served it last, or "not in the feed". A
+ * calendar whose name says it runs past its own end ("Nov - May" ending Dec 1) is called out. Listed whatever the share,
+ * so 3 lost lines of 150 are seen as well as 3 of 12 (Advance Transit, #2074; Dutchess County, #1313).
+ */
+export function lostLines(live: ArtifactSummary, next: ArtifactSummary): string[] {
+  const resumingIds = next.resumingRoutes ?? {};
+  const ended = next.endedRoutes ?? {};
+  const nextLines = new Set(next.routeSignatures.map(routeIdOfSignature));
+  const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(line => !nextLines.has(line)).sort();
+  const out: string[] = [];
+  for (const line of missing) {
+    const ids = live.lineRouteIds?.[line] ?? [line];
+    if (ids.some(id => resumingIds[id])) continue;
+    const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
+    if (!last) { out.push(`${line} not in the feed`); continue; }
+    const outlives = calendarNameOutlivesEnd(last.service, last.end);
+    out.push(`${line} calendar "${last.service}" ended ${last.end}${outlives ? `, though its name runs to ${outlives}` : ''}`);
+  }
+  return out;
+}
+
 export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayYmd: string): GateFlag[] {
   const { slug, next } = input;
   const flags: GateFlag[] = [];
@@ -633,6 +660,14 @@ export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayY
   // CIV-3961: route ids are not a drop measure; a sharp fall in them with lines, stops and departures holding is a note.
   const idNote = live && !drop ? routeIdDropNote(live.counts, next.counts) : null;
   if (idNote) flags.push(flag(slug, 'drop', 'yellow', idNote));
+
+  // CIV-3974: every lost line that doesn't run again later is listed, below the drop's 20% too (red vs yellow for one
+  // lost line is a later decision; yellow lists it for review).
+  const gone = live && !pause ? lostLines(live, next) : [];
+  if (gone.length) {
+    flags.push(flag(slug, 'line-lost', 'yellow',
+      `${gone.length} line${gone.length === 1 ? '' : 's'} live has ${gone.length === 1 ? 'is' : 'are'} gone, with no later service in this feed (${gone.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${gone.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+  }
 
   if (live && live.counts.routes > 0 && next.counts.routes === 0) {
     const message = `live has ${live.counts.routes} routes, the new output has none`;

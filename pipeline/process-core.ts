@@ -58,7 +58,7 @@ import { annotateSharedStretches, contiguousSharedRuns, isPoolablePattern, READ_
 import { boardsAt, isThinPool } from './stopEligibility.js';
 import { platformsAsStation, remapWith } from './platformAsStation.js';
 import { noOwnServicePeriods } from './noOwnService.js';
-import { laterServiceByRoute } from './seasonalPause.js';
+import { endedServiceByRoute, laterServiceByRoute } from './seasonalPause.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
 import { decideDedupe, runsInDay, type DedupePattern } from './featureDedupe.js';
@@ -962,6 +962,16 @@ export async function processGtfsBuffer(
       trips: gtfs.trips ?? [],
       // A week with no service at all has no dates; its reference date stands in.
       weekDates: (d => d.length ? d : [riderWeek.referenceDate])(Object.values(riderWeek.week.dates).filter((d): d is string => !!d)),
+    })
+    : {};
+  // CIV-3974: routes with trips in the file but none this week or later, and the calendar that served each last.
+  const endedRoutes = riderWeek
+    ? endedServiceByRoute({
+      calendar: gtfs.calendarSynthesized ? [] : gtfs.calendar ?? [],
+      calendarDates: gtfs.calendarDates ?? [],
+      trips: gtfs.trips ?? [],
+      weekDates: (d => d.length ? d : [riderWeek.referenceDate])(Object.values(riderWeek.week.dates).filter((d): d is string => !!d)),
+      resuming: resumingRoutes,
     })
     : {};
   if (riderWeek) {
@@ -4879,7 +4889,7 @@ export async function processGtfsBuffer(
   }
 
   return {
-    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features: mainFeatures, runningTimes: runningTimesJson(runningTimes), ...(runningTimePatterns.size ? { runningTimePatterns: runningTimePatternsJson(runningTimePatterns) } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}) }),
+    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features: mainFeatures, runningTimes: runningTimesJson(runningTimes), ...(runningTimePatterns.size ? { runningTimePatterns: runningTimePatternsJson(runningTimePatterns) } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(Object.keys(endedRoutes).length ? { endedRoutes } : {}) }),
     corridorsGeojson: JSON.stringify({ type: 'FeatureCollection', features: corridorFeatures }),
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsLookup),
