@@ -4,14 +4,20 @@
  * Read-only: reads the live release, never writes to R2.
  *
  *   npx tsx scripts/audit/data-check-report.ts [--dir <folder of <slug>.json>] [--json out.json] [--count]
+ *     [--previous <last report.md>] [--new <out.txt>]
+ *
+ * CIV-3971: the report carries a hidden list of the agencies each check found. With --previous (the open issue's body)
+ * it lists the agencies new since that report, and --new writes them, one "check: agencies" line each, so the workflow
+ * can comment on the issue only when an agency appears that wasn't already there.
  *
  * Prints the report as Markdown (the refresh workflow keeps one open "Data check report" issue with it), or with --count
  * only the number of findings. A new check joins by adding one entry to CHECKS.
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARD_TEXT_KINDS } from './cardTextCheck';
 import { runCardTextAudit } from './audit-card-text';
 import { markdownCell } from './markdownCell';
+import { agencyMarker, newAgencies, reportAgencies } from './dataCheckAgencies';
 import { PERIOD_WORD } from '../../shared/periodWords';
 import type { PeriodKey } from '../../shared/rules/periods';
 
@@ -73,24 +79,37 @@ function checkSection(check: Check, result: CheckResult): string[] {
 
 
 const args = process.argv.slice(2);
-const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : undefined;
+const opt = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const jsonOut = opt('--json');
+const previous = opt('--previous');
+const newOut = opt('--new');
 const results: Array<{ check: Check; result: CheckResult }> = [];
 for (const check of CHECKS) results.push({ check, result: await check.run() });
 const total = results.reduce((n, r) => n + r.result.findings.length, 0);
+const agenciesNow = Object.fromEntries(results.map(({ check, result }) => [check.id, [...new Set(result.findings.map(f => f.agency))].sort()]));
+// No previous report (first run, or no open issue) counts nothing as new: the report itself lists every agency.
+const before = previous && existsSync(previous) ? reportAgencies(readFileSync(previous, 'utf8')) : agenciesNow;
+const fresh = newAgencies(agenciesNow, before);
+const titleOf = new Map(CHECKS.map(c => [c.id, c.title]));
+const freshLines = Object.entries(fresh).map(([id, agencies]) => `${titleOf.get(id) ?? id}: ${agencies.join(', ')}`);
 
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results.map(({ check, result }) => ({ id: check.id, title: check.title, ...result })), null, 1));
+if (newOut) writeFileSync(newOut, freshLines.join('\n'));
 if (args.includes('--count')) {
   console.log(total);
 } else {
   const notRead = [...new Set(results.flatMap(r => r.result.notRead ?? []))];
   const out = [
     '# Data check report',
+    // First, so the 64,000-character cut in the workflow never drops it.
+    agencyMarker(agenciesNow),
     '',
     `${total} findings from ${CHECKS.length} checks, read from the live release. Updated on every data refresh (CIV-3786).`,
     '',
     '| Check | Found |', '| --- | --- |',
     ...results.map(({ check, result }) => `| ${check.title} | ${result.findings.length} |`),
     '',
+    ...(freshLines.length ? ['### New since the last report', '', ...freshLines.map(l => `- ${markdownCell(l)}`), ''] : []),
     ...results.flatMap(({ check, result }) => checkSection(check, result)),
     ...(notRead.length ? ['### Agencies not read', '', notRead.join(', '), ''] : []),
   ];

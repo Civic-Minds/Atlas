@@ -4,11 +4,13 @@
  *
  *   npx tsx scripts/audit/audit-card-text.ts [--out findings.json] [--dir <folder of <slug>.json>] [--slugs a,b]
  *
- * With no --dir it reads the live release (atlas/release.json) for every agency in public/data/index.json.
+ * With no --dir it reads the live release (atlas/release.json) for every agency in public/data/index.json: through the R2
+ * API when R2 keys are set (CI: GitHub runners get HTTP 403 from the public URL, CIV-3971), otherwise the public URL.
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { R2_PUBLIC_URL } from '../../shared/config.js';
+import { r2Get } from '../../pipeline/r2.js';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
 import { cardTextFindings, type CardTextFinding } from './cardTextCheck';
@@ -19,11 +21,18 @@ const out = opt('--out');
 const dir = opt('--dir');
 const only = new Set((opt('--slugs') ?? '').split(',').filter(Boolean));
 
-async function getJson(url: string): Promise<{ features?: GeoJSON.Feature[]; releaseId?: string } | null> {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
-    return res.ok ? await res.json() : null;
-  } catch { return null; }
+type Json = { features?: GeoJSON.Feature[]; releaseId?: string } | null;
+
+/** CIV-3971: read a bucket key through the R2 API (read-only GET) when keys are set, else the public URL. */
+async function getKey(key: string): Promise<Json> {
+  if (process.env.R2_ACCESS_KEY_ID && process.env.R2_BUCKET_NAME) {
+    const text = await r2Get(key);
+    return text ? JSON.parse(text) : null;
+  }
+  const res = await fetch(`${R2_PUBLIC_URL}/${key}?v=${Date.now().toString(36)}`, { signal: AbortSignal.timeout(60000) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status} reading ${key}`);
+  return await res.json();
 }
 
 /** Each agency's slug and a loader for its release file. */
@@ -33,14 +42,14 @@ async function sources(): Promise<Array<{ slug: string; load: () => Promise<{ fe
       .filter(slug => only.size === 0 || only.has(slug))
       .map(slug => ({ slug, load: async () => JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')) }));
   }
-  const pointer = await getJson(`${R2_PUBLIC_URL}/atlas/release.json?v=${Date.now().toString(36)}`);
+  const pointer = await getKey('atlas/release.json');
   if (!pointer?.releaseId) throw new Error('No release id in atlas/release.json');
   const indexPath = resolve('public/data/index.json');
   if (!existsSync(indexPath)) throw new Error('public/data/index.json is missing (run npm run build:agency-index)');
   const index = JSON.parse(readFileSync(indexPath, 'utf8'));
   const slugs: string[] = (Array.isArray(index) ? index : index.agencies).map((a: { slug: string }) => a.slug);
   return slugs.filter(slug => only.size === 0 || only.has(slug))
-    .map(slug => ({ slug, load: () => getJson(`${R2_PUBLIC_URL}/atlas/releases/${pointer.releaseId}/agencies/${slug}.json`) }));
+    .map(slug => ({ slug, load: () => getKey(`atlas/releases/${pointer.releaseId}/agencies/${slug}.json`) }));
 }
 
 export async function runCardTextAudit(): Promise<{ findings: CardTextFinding[]; agencies: number; failed: Array<{ slug: string; reason: string }> }> {
@@ -48,7 +57,8 @@ export async function runCardTextAudit(): Promise<{ findings: CardTextFinding[];
   const failed: Array<{ slug: string; reason: string }> = [];
   let agencies = 0;
   for (const { slug, load } of await sources()) {
-    const j = await load();
+    let j: Json;
+    try { j = await load(); } catch (error) { failed.push({ slug, reason: error instanceof Error ? error.message : String(error) }); continue; }
     if (!j?.features) { failed.push({ slug, reason: 'no agency file' }); continue; }
     agencies++;
     try {
@@ -57,6 +67,10 @@ export async function runCardTextAudit(): Promise<{ findings: CardTextFinding[];
     } catch (error) {
       failed.push({ slug, reason: error instanceof Error ? error.message : String(error) });
     }
+  }
+  // CIV-3971: a sweep that read almost nothing is a broken check, not a clean report.
+  if (failed.length > 0 && agencies < failed.length) {
+    throw new Error(`Read ${agencies} agency files and failed ${failed.length} (first: ${failed[0].slug}, ${failed[0].reason})`);
   }
   return { findings, agencies, failed };
 }

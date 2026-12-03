@@ -315,23 +315,48 @@ jobs:
       # CIV-3786 (Ryan picked "1", 2026-12-02): one report of what the data checks find (route card text such as
       # "to Route", raw IDs, blank rows), by check, agency and route, read from the release just published. Keeps one
       # open "Data check report" issue up to date. Read-only; never blocks the release.
+      # CIV-3971: it reads the release through the R2 API (GitHub runners get HTTP 403 from the public URL, so it had
+      # failed on every run without anyone seeing). An agency new to a check gets a comment on the issue, and a run that
+      # can't make the report says so on the issue and as an error on the run, instead of failing quietly.
       - name: Update the data check report
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 45
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           body="$RUNNER_TEMP/data-check.md"
-          nice -n 10 npx tsx scripts/audit/data-check-report.ts --json "$RUNNER_TEMP/data-check.json" > "$body"
-          count=$(node -e "console.log(require(process.argv[1]).reduce((n, c) => n + c.findings.length, 0))" "$RUNNER_TEMP/data-check.json")
-          # An issue body holds at most 65,536 characters.
-          if [ "$(wc -c < "$body")" -gt 64000 ]; then head -c 63000 "$body" > "$body.cut" && printf '\n\n…cut to fit; the run log has the full report.\n' >> "$body.cut" && mv "$body.cut" "$body"; fi
+          prev="$RUNNER_TEMP/data-check-prev.md"
+          fresh="$RUNNER_TEMP/data-check-new.txt"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           title="Data check report"
           num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          prev_arg=()
+          if [ -n "$num" ]; then gh issue view "$num" --json body --jq .body > "$prev" && prev_arg=(--previous "$prev"); fi
+          if ! nice -n 10 npx tsx scripts/audit/data-check-report.ts --json "$RUNNER_TEMP/data-check.json" "${prev_arg[@]}" --new "$fresh" > "$body" 2> "$RUNNER_TEMP/data-check.err"; then
+            cat "$RUNNER_TEMP/data-check.err"
+            reason=$(grep -m1 -E 'Error' "$RUNNER_TEMP/data-check.err" | cut -c1-300)
+            echo "::error title=Data check report not updated::${reason:-the report script failed}"
+            note="The data check report could not be made on this refresh (${reason:-the report script failed}): $run_url"
+            if [ -n "$num" ]; then gh issue comment "$num" --body "$note"
+            else gh issue create --title "$title" --body "$note" --label data-quality; fi
+            exit 1
+          fi
+          count=$(node -e "console.log(require(process.argv[1]).reduce((n, c) => n + c.findings.length, 0))" "$RUNNER_TEMP/data-check.json")
+          # An issue body holds at most 65,536 characters.
+          if [ "$(wc -c < "$body")" -gt 64000 ]; then head -c 63000 "$body" > "$body.cut" && printf '\n\n…cut to fit; the run log has the full report.\n' >> "$body.cut" && mv "$body.cut" "$body"; fi
           if [ -n "$num" ]; then
             gh issue edit "$num" --body-file "$body"
+            if [ -s "$fresh" ]; then
+              { echo "New since the last report ($run_url):"; echo; sed 's/^/- /' "$fresh"; } > "$fresh.md"
+              gh issue comment "$num" --body-file "$fresh.md"
+            fi
           elif [ "$count" != "0" ]; then
             gh issue create --title "$title" --body-file "$body" --label data-quality
           fi
