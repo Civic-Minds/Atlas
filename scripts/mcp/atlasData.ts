@@ -609,6 +609,10 @@ export async function sameNameRoutes(agency: CatalogAgency, day: DayType, r: Pic
     .map(o => ({ route: o.name, mode: o.mode, service: o.span }));
 }
 
+/** #2095: true when every row of the route has the same direction, so there is no slower direction to read (STL's 12 gives both ways as direction 0). */
+export function runsOneDirection(r: Pick<RouteRows, 'rows'>): boolean {
+  return r.rows.length > 0 && new Set(r.rows.map(row => String(row.directionId ?? '0'))).size === 1;
+}
 /**
  * Routes by their hours on a day: those whose last trip leaves before `endsBefore`, or whose first leaves after
  * `startsAfter` (minutes; the last trip of the night after midnight counts as 24:00 and later). Each with its first and last trips.
