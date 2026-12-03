@@ -1,4 +1,4 @@
 {
-  "about": "CIV-3947: a period key paired with a hand-typed period name, per file, outside shared/rules/periods.ts and shared/periodWords.ts (tests and the MCP's typed test questions excluded). Import PERIOD_LABELS, PERIOD_WORD or PERIOD_IN_SENTENCE instead; a new copy fails.",
+  "about": "CIV-3947: a period key paired with a hand-typed period name, per file, outside shared/rules/periods.ts and shared/periodWords.ts (tests and the MCP's typed test questions excluded). Import PERIOD_LABELS, PERIOD_WORD, PERIOD_IN_SENTENCE or ALL_DAY_LABEL instead; a new copy fails.",
   "counts": {}
 }

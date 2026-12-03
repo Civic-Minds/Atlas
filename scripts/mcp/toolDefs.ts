@@ -3,6 +3,7 @@
  * and the instructions every assistant gets. Both servers list these; the handlers are in tools.ts, tripTools.ts and liveTools.ts.
  */
 import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { ALL_DAY_LABEL } from '../live/allDayLabel';
 import { DAY_TYPES } from '../../shared/rules/days';
 import { RELIABILITY_BANDS } from '../../shared/liveReliability';
 import { CUTOFF_LIMITS, DEFAULT_CUTOFFS } from '../../shared/liveCutoffs';
@@ -21,7 +22,7 @@ const period = { type: 'string', enum: PERIODS, description: `Part of the day: $
 /** A period that may be "now" (#1627): the server reads the agency's local time, day type and part of the day. */
 const NOW_HINT = 'For "right now" questions pass "now": the server works out the agency\'s local time, day type and part of the day, and the answer says what it used. Never guess the time yourself.';
 const periodOrNow = { type: 'string', enum: [...PERIODS, 'now'], description: `Part of the day: ${PERIOD_KEYS.map(k => `${PERIOD_LABELS[k]} ${formatPeriodRange(k)}`).join(', ')}, or "now". ${NOW_HINT}` };
-const livePeriod = { type: 'string', enum: ['All day', ...RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b])], description: 'Optional part of the day; every part when left out.' };
+const livePeriod = { type: 'string', enum: [ALL_DAY_LABEL, ...RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b])], description: 'Optional part of the day; every part when left out.' };
 /** A planner's own cut-offs (CIV-1869): the standard figures stay, and the answer adds each figure at the cut-off asked for. */
 const cutoffArg = (k: keyof typeof CUTOFF_LIMITS, what: string) => ({ type: 'number',
   description: `Optional, only when the person sets their own cut-off: ${what} (standard ${DEFAULT_CUTOFFS[k]}; ${CUTOFF_LIMITS[k].min} to ${CUTOFF_LIMITS[k].max} in steps of ${CUTOFF_LIMITS[k].step}).` });
