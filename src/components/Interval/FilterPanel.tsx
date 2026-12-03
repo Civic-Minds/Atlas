@@ -22,7 +22,7 @@ import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
-import { SEARCH_FEEDS_PLACEHOLDER, SEARCH_HIDDEN_ROUTES_PLACEHOLDER, CLOSE_PLACES, closeLabel, COMPARE_B_PICKER_NOTE, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL, DATA_QUALITY_AGENCIES_TITLE, HIDE_DEGRADED_FEEDS_SETTING, HIDE_ONE_OFF_SETTING, HIDE_PART_TIME_SETTING, HIDDEN_ROUTES_UNAVAILABLE, loadingText, ON_DEMAND_PARTIAL_COVERAGE, NO_DEGRADED_FEEDS, NO_FEED_MATCHES, NO_LIMITED_ROUTES_IN_VIEW, noSearchMatchText, OTHER_REGION_LABEL, PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH, PART_TIME_ROUTES_TITLE, SETTINGS_APPLY_TO_FREQUENCY_MAP, FILTERS_LABEL, TOGGLE_DARK_MODE_LABEL, TOGGLE_DATA_SAVER_LABEL, TOGGLE_HIGH_CONTRAST_LABEL, TOGGLE_LEGEND_LABEL } from '../../content/noticeCopy';
+import { SEARCH_FEEDS_PLACEHOLDER, SEARCH_HIDDEN_ROUTES_PLACEHOLDER, CLOSE_PLACES, closeLabel, COMPARE_B_PICKER_NOTE, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL, DATA_QUALITY_AGENCIES_TITLE, HIDE_DEGRADED_FEEDS_SETTING, HIDE_ONE_OFF_SETTING, HIDE_PART_TIME_SETTING, HIDDEN_ROUTES_UNAVAILABLE, loadingText, ON_DEMAND_PARTIAL_COVERAGE, NO_DEGRADED_FEEDS, NO_FEED_MATCHES, NO_LIMITED_ROUTES_IN_VIEW, noSearchMatchText, OTHER_REGION_LABEL, PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH, PART_TIME_ROUTES_TITLE, SETTINGS_APPLY_TO_FREQUENCY_MAP, FILTERS_LABEL, TOGGLE_DARK_MODE_LABEL, TOGGLE_DATA_SAVER_LABEL, TOGGLE_HIGH_CONTRAST_LABEL, TOGGLE_LEGEND_LABEL, SETTINGS_SECTION_APPEARANCE, SETTINGS_SECTION_MAP, SETTINGS_SECTION_DATA, SETTINGS_SECTION_ROUTES_SHOWN, SETTINGS_DARK_MODE, SETTINGS_HIGH_CONTRAST, SETTINGS_PERSISTENT_LEGEND, SETTINGS_DATA_SAVER } from '../../content/noticeCopy';
 import { compareAgencyName, compareRegion, compareRouteNumber } from '../../utils/sortCompare';
 import PanelHeader from '../ui/PanelHeader';
 import { ON_DEMAND_MODE } from '../../../shared/modes';
@@ -526,14 +526,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               <>
               {/* Appearance. Sections use spacing only, no divider lines (guarded by settingsNoDividers.test.ts). */}
               <div className="px-5 pt-4 pb-1">
-                <p className={CARD_NOTE}>Appearance</p>
+                <p className={CARD_NOTE}>{SETTINGS_SECTION_APPEARANCE}</p>
               </div>
               <div className="px-5 pb-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center min-w-0">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">Dark mode</p>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">Uses a dark colour theme across Atlas.</p>
+                      <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{SETTINGS_DARK_MODE.title}</p>
+                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{SETTINGS_DARK_MODE.line}</p>
                     </div>
                   </div>
                   <Toggle on={!lightMode} onToggle={() => setLightMode(v => !v)} label={TOGGLE_DARK_MODE_LABEL} />
@@ -541,8 +541,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 <div className="flex items-center justify-between mt-2 pt-2">
                   <div className="flex items-center min-w-0">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">High contrast mode</p>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">Uses stronger colours and thicker lines for easier route distinction.</p>
+                      <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{SETTINGS_HIGH_CONTRAST.title}</p>
+                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{SETTINGS_HIGH_CONTRAST.line}</p>
                     </div>
                   </div>
                   <Toggle on={colorVisionFriendly} onToggle={() => setColorVisionFriendly(v => !v)} label={TOGGLE_HIGH_CONTRAST_LABEL} />
@@ -552,14 +552,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               {FEATURES.persistedSettings && (
                 <>
                   <div className="px-5 pt-4 pb-1">
-                    <p className={CARD_NOTE}>Map</p>
+                    <p className={CARD_NOTE}>{SETTINGS_SECTION_MAP}</p>
                   </div>
                   <div className="px-5 pb-3">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start min-w-0">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">Persistent legend</p>
-                          <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">Keeps the map legend visible while you explore.</p>
+                          <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{SETTINGS_PERSISTENT_LEGEND.title}</p>
+                          <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{SETTINGS_PERSISTENT_LEGEND.line}</p>
                         </div>
                       </div>
                       <Toggle on={showMapLegend} onToggle={() => setShowMapLegend(v => !v)} label={TOGGLE_LEGEND_LABEL} className="mt-0.5 shrink-0" />
@@ -591,14 +591,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               {FEATURES.persistedSettings && (
                 <>
                   <div className="px-5 pt-4 pb-1">
-                    <p className={CARD_NOTE}>Data &amp; performance</p>
+                    <p className={CARD_NOTE}>{SETTINGS_SECTION_DATA}</p>
                   </div>
                   <div className="px-5 pb-3">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start min-w-0">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">Data saver</p>
-                          <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">Loads fewer networks at once to reduce data use on slower connections.</p>
+                          <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{SETTINGS_DATA_SAVER.title}</p>
+                          <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{SETTINGS_DATA_SAVER.line}</p>
                         </div>
                       </div>
                       <Toggle on={dataSaver} onToggle={() => setDataSaver(v => !v)} label={TOGGLE_DATA_SAVER_LABEL} className="mt-0.5 shrink-0" />
@@ -610,7 +610,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               {/* Filters */}
               {routesShown && (<>
               <div className="px-5 pt-4 pb-1">
-                <p className={CARD_NOTE}>Routes shown</p>
+                <p className={CARD_NOTE}>{SETTINGS_SECTION_ROUTES_SHOWN}</p>
                 {!inFrequency && (
                   <p className="text-xs text-[var(--text-muted)] mt-1">{SETTINGS_APPLY_TO_FREQUENCY_MAP}</p>
                 )}
