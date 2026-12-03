@@ -16,10 +16,10 @@
   ],
   "region": "Oregon",
   "bbox": [
-    44.75,
+    44.74,
     -123.32,
-    45.31,
-    -122.42
+    45.32,
+    -122.41
   ],
   "feedUrl": "https://cherriots.rideralerts.com/InfoPoint/gtfs-zip.ashx",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-128/latest.zip",

@@ -8,10 +8,10 @@
     -81.3304
   ],
   "bbox": [
-    48.45057,
-    -81.40569,
-    48.5024,
-    -81.15702
+    48.44,
+    -81.41,
+    48.51,
+    -81.15
   ],
   "feedUrl": "https://metrolinx.tmix.se/gtfs/gtfs-timmins.zip",
   "excludeTripHeadsigns": [

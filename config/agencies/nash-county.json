@@ -7,10 +7,10 @@
     -77.82
   ],
   "bbox": [
-    35.91651113417029,
-    -77.89909933899753,
-    36.06269963548954,
-    -77.745024054245
+    35.91,
+    -77.9,
+    36.07,
+    -77.74
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/tarriver-nc-us/tarriver-nc-us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-472/latest.zip",

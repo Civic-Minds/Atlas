@@ -7,10 +7,10 @@
     -111.41
   ],
   "bbox": [
-    56.65388779,
-    -111.4841937,
-    56.788512,
-    -111.3264264
+    56.65,
+    -111.49,
+    56.79,
+    -111.32
   ],
   "feedUrl": "https://rmwb-gtfsrt.civilia.ca/gtfs",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4690/latest.zip",

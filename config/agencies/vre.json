@@ -10,10 +10,10 @@
     -77.25
   ],
   "bbox": [
-    38.2208,
-    -77.5265,
-    38.8995,
-    -77.0047
+    38.22,
+    -77.53,
+    38.9,
+    -77
   ],
   "feedUrl": "https://gtfs.vre.org/containercdngtfsupload/google_transit.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-61/latest.zip",

@@ -13,10 +13,10 @@
   "region": "Kansas",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2063/latest.zip",
   "bbox": [
-    38.9044,
-    -95.3526,
-    39.0234,
-    -95.1615
+    38.9,
+    -95.36,
+    39.04,
+    -95.16
   ],
   "cities": [
     "Lawrence, Kansas"
