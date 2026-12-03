@@ -78,6 +78,9 @@ export interface GateFlag {
 
 /** A route is "shifted" when its weekday headway at least doubles or halves. */
 export const HEADWAY_SHIFT_RATIO = 2;
+/** CIV-3944: the one "halves or doubles" test the gate's headway-shift, same-season and route-shift checks share. */
+export const halvesOrDoubles = (before: number, after: number): boolean =>
+  after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
 /** Red when at least this share of comparable routes shift. */
 export const HEADWAY_SHIFT_RED_SHARE = 0.3;
 /** Yellow when at least this share (and at least HEADWAY_SHIFT_MIN_SHIFTED routes) shift. */
@@ -340,7 +343,6 @@ export interface HeadwayShift {
  * filterHeadways (older reports) compare the weekday medians as before.
  */
 export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): HeadwayShift {
-  const changed = (before: number, after: number) => after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
   if (!live.filterHeadways || !next.filterHeadways) {
     const shifted: string[] = [];
     const examples: Record<string, string> = {};
@@ -349,7 +351,7 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
       const after = next.weekdayHeadways[routeId];
       if (after == null) continue;
       compared++;
-      if (changed(before, after)) { shifted.push(routeId); examples[routeId] = `${before}->${after} min`; }
+      if (halvesOrDoubles(before, after)) { shifted.push(routeId); examples[routeId] = `${before}->${after} min`; }
     }
     return { compared, shifted: shifted.sort(), examples };
   }
@@ -361,7 +363,7 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
     const [day, period, ...rest] = key.split('|');
     const routeId = rest.join('|');
     comparedRoutes.add(routeId);
-    if (examples[routeId] == null && changed(before, after)) examples[routeId] = `${day} ${period} ${before}->${after} min`;
+    if (examples[routeId] == null && halvesOrDoubles(before, after)) examples[routeId] = `${day} ${period} ${before}->${after} min`;
   }
   return { compared: comparedRoutes.size, shifted: Object.keys(examples).sort(), examples };
 }
@@ -374,7 +376,6 @@ export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): Head
  * headwayShift, so no new threshold. Summaries without filterHeadways compare weekday medians.
  */
 export function sameSeasonMatch(live: ArtifactSummary, lastYear: ArtifactSummary, next: ArtifactSummary): { matched: boolean; checked: number; unmatched: string[] } {
-  const changed = (before: number, after: number) => after >= before * HEADWAY_SHIFT_RATIO || after * HEADWAY_SHIFT_RATIO <= before;
   const useCells = !!(live.filterHeadways && next.filterHeadways && lastYear.filterHeadways);
   const [liveCells, nextCells, lastCells] = useCells
     ? [live.filterHeadways!, next.filterHeadways!, lastYear.filterHeadways!]
@@ -383,11 +384,11 @@ export function sameSeasonMatch(live: ArtifactSummary, lastYear: ArtifactSummary
   const unmatched: string[] = [];
   for (const [key, before] of Object.entries(liveCells)) {
     const after = nextCells[key];
-    if (after == null || !changed(before, after)) continue;
+    if (after == null || !halvesOrDoubles(before, after)) continue;
     checked++;
     const then = lastCells[key];
     if (then == null) unmatched.push(`${key.replace(/\|/g, ' ')} not in last year's feed`);
-    else if (changed(then, after)) unmatched.push(`${key.replace(/\|/g, ' ')} ${then}->${after} min against last year`);
+    else if (halvesOrDoubles(then, after)) unmatched.push(`${key.replace(/\|/g, ' ')} ${then}->${after} min against last year`);
   }
   return { matched: checked > 0 && unmatched.length === 0, checked, unmatched };
 }
@@ -464,7 +465,7 @@ export function routeShifts(live: ArtifactSummary, next: ArtifactSummary): { shi
     // Weekday reads as before ("60->25 min"); a weekend day is named ("Saturday 30->60 min").
     const label = (day: string) => (day === 'Weekday' ? '' : `${day} `);
     const moved = before.map(([day, b], i) => [day, b, after[i][1]] as const)
-      .filter(([, b, a]) => b != null && a != null && (a >= b * HEADWAY_SHIFT_RATIO || a * HEADWAY_SHIFT_RATIO <= b));
+      .filter(([, b, a]) => b != null && a != null && halvesOrDoubles(b, a));
     if (moved.length) parts.push(...moved.map(([day, b, a]) => `${label(day)}${b}->${a} min`));
     else if (tierMoved) {
       const [day, b] = before[0]; const a = after[0][1];
