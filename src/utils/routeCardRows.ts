@@ -319,10 +319,18 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     };
   };
 
-  const buildGroup = (group: RouteCardDirectionGroup, gi: number): CardGroup => {
+  const buildGroup = (group: RouteCardDirectionGroup, gi: number, readStamp = true): CardGroup => {
     // CIV-3890: the card's headline comes from the direction's reading (directionReading), as the hour chart's bars do.
     const work = directionHeadlineWork(group, period, { agencyFeatures, maxHeadway, stretchMode, nightView, branchReadings });
     const { groupShared, sharedEdge, hasCoreSummary: groupHasCoreSummary, coreHeadway: groupCoreHeadway } = work.parts;
+    // CIV-3886: the headline is the one the release stamped (CIV-3885) where it has one for this view, else the reading's own.
+    const stamped = readStamp ? stampedHeadline(group, period, { maxHeadway, nightView, agencyFeatures, branchReadings }) : undefined;
+    const headline = stamped !== undefined ? stamped : work.headline;
+    // Without branch pieces the headline is the Shared stretch row's own figure; with them it is the trunk line's (below),
+    // and the row's figure stays the parts' (its hover still reads it).
+    const rowHeadline: SharedStretchReading | null = work.branch?.pieces
+      ? (groupHasCoreSummary && groupCoreHeadway != null ? { headway: groupCoreHeadway, ...(sharedEdge ? { edge: sharedEdge } : {}) } : null)
+      : headline;
     const onlySharedPasses = groupShared != null && maxHeadway !== Infinity
       && group.realTier.some(d => !featurePassesHeadwayFilter(d, period, maxHeadway));
     const groupSharedStopIds = groupShared?.stopIds ?? (groupHasCoreSummary ? sharedStopIdsForBranches(group.realTier) : []);
@@ -336,14 +344,14 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       ? sharedStretchStopsTop(agencyFeatures, group, period, groupCoreHeadway) : null;
     // CIV-3865: a line read from a stretch that runs unevenly in the period says so ("every 15 min, with one 32 min gap").
     const sharedGap = stretchMode && !nightView && !sharedEdge && groupShared == null ? stretchSharedGap(group, period, groupCoreHeadway) : undefined;
-    const sharedRow: CardSharedRow | null = groupHasCoreSummary && groupCoreHeadway != null
+    const sharedRow: CardSharedRow | null = rowHeadline
       ? {
         // CIV-1251: one name for the shared part of a route; how its number was worked out belongs in the glossary.
         label: SHARED_STRETCH_LABEL,
-        headway: groupCoreHeadway,
-        ...(sharedEdge ? { edgeText: periodEdgeText(sharedEdge) } : sharedGap ? { edgeText: headwayPeriodShape(sharedGap) } : {}),
+        headway: rowHeadline.headway,
+        ...(rowHeadline.edge ? { edgeText: periodEdgeText(rowHeadline.edge) } : sharedGap ? { edgeText: headwayPeriodShape(sharedGap) } : {}),
         ...(unevenTop != null && !sharedGap ? { unevenTop } : {}),
-        hover: { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: groupCoreHeadway, isCore: true },
+        hover: { directionId: group.dirId, headsigns: coreHeadsigns, sharedStopIds: groupSharedStopIds, sharedHeadway: rowHeadline.headway, isCore: true },
       }
       : null;
     // CIV-1447: a direction whose only row is a branch reads the range from the main stretch to that branch.
@@ -384,7 +392,8 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     const { slotFeatures, hasSlot, pieces } = work.branch
       ?? { slotFeatures: [] as ShapeProperties[], hasSlot: (_index: number) => false, pieces: null };
     if (pieces) {
-      const trunkValue = work.headline!.headway;
+      // Branch pieces always give a trunk reading; a stamp that says none (a release that disagrees) never blanks the line.
+      const trunkValue = (headline ?? work.headline)!.headway;
       // The trunk is one line, always shown, unless a main row already reads exactly that number (Ryan, CIV-995 Q2: not twice).
       const mainRowIsTrunk = pieces.trunk.t === 'reading' && rows.some(row => {
         if (row.feature.stretchRole !== 'main' || row.night) return false;
@@ -527,7 +536,9 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
   const builtGroups: CardGroup[] = displayGroups.map((group, gi) => {
     const built = buildGroup(group, gi);
     if (built.hasVisibleRows || !group.idleStretchFeatures) return built;
-    const read = buildGroup({ ...group, directionFeatures: group.idleStretchFeatures }, gi);
+    // CIV-3886: this reading is the card's own; the stamped headline (directionReadings) is for the direction's groups as
+    // built, where it has no rows in the period, so it is not read here (MBTA 33, TTC 304 Sunday AM).
+    const read = buildGroup({ ...group, directionFeatures: group.idleStretchFeatures }, gi, false);
     return read.hasVisibleRows ? { ...read, source: group } : built;
   });
   const groups = hasPeriodService ? noTripsInPeriodGroups(builtGroups, period) : builtGroups;
@@ -642,6 +653,25 @@ function directionHeadlineWork(group: RouteCardDirectionGroup, period: TimePerio
       ? { headway: parts.coreHeadway, ...(parts.sharedEdge ? { edge: copyPeriodEdge(parts.sharedEdge) } : {}) }
       : null;
   return { parts, branch, headline };
+}
+
+/**
+ * CIV-3886 (refactor P4-c): a direction's headline for a period as the pipeline stamped it (directionReading, CIV-3885), or
+ * undefined where the card works it out itself: a release without the stamp or without that period, or a view other than
+ * the one it was stamped for (a frequency filter, the night view, no agency file, branch readings other than the default).
+ * The stamp may sit on every feature of the direction or only its first, so any of the group's features can carry it.
+ */
+export function stampedHeadline(
+  group: RouteCardDirectionGroup,
+  period: TimePeriod,
+  view: { maxHeadway: number; nightView: boolean; agencyFeatures?: readonly GeoJSON.Feature[]; branchReadings?: boolean },
+): SharedStretchReading | null | undefined {
+  if (view.maxHeadway !== Infinity || view.nightView || !view.agencyFeatures) return undefined;
+  if ((view.branchReadings ?? BRANCH_READINGS_ENABLED) !== BRANCH_READINGS_ENABLED) return undefined;
+  const stamped = [...(group.directionFeatures ?? []), ...group.realTier, ...group.span].find(f => f.directionReading)?.directionReading;
+  if (!stamped || !(period in stamped)) return undefined;
+  const s = stamped[period as PeriodKey | 'all'];
+  return s ? { headway: s.headway, ...(s.edge ? { edge: copyPeriodEdge(s.edge) } : {}) } : null;
 }
 
 /** A direction's reading for a period (see DirectionReading). Each part is worked out when first read. */
