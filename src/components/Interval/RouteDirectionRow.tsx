@@ -28,6 +28,9 @@ interface Props {
   /** A long value (words such as "every 60 min until 5:05 PM") goes on a line of its own at the right, under the
    *  whole destination name, as Compare's irregular-period rows do (CIV-1143, Ryan 2026-10-30), never "to Centrepoi…". */
   wrapLongValue?: boolean;
+  /** CIV-3973: with wrapLongValue, a figure that doesn't fit beside the name goes on a line of its own at the left
+   *  ('start') instead of the right ('end', the default; CIV-3040). Set only by CardFigureRow, for every card row at once. */
+  wrappedValueSide?: 'start' | 'end';
   // Regular service
   headway?: number | null;
   colorHeadway?: number | null;
@@ -95,7 +98,7 @@ export function keyboardFocusHover(onHoverStart?: () => void, onHoverEnd?: () =>
 /** Longer than this, a value counts as long: a plain value or range ("every 60–120 min", 16) stays beside the name. */
 export const LONG_VALUE_CHARS = 16;
 
-export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, wrapLongValue = false, headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
+export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, wrapLongValue = false, wrappedValueSide = 'end', headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
   const interactive = !!(onHoverStart && onHoverEnd);
   const clickable = !!onClick;
   const faded = dimmed || branchDimmed;
@@ -122,6 +125,8 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
   const wrapName = wrapLongValue && !longValue && !fitOrBelow;
   const singleLine = singleLineProp && !longValue && !wrapName && !fitOrBelow;
   const valueEnd = valueEndProp || longValue;
+  // CIV-3973: a figure wrapped onto line 2 keeps to the left; beside the name it still sits at the right (the name grows).
+  const wrappedRight = fitOrBelow && wrappedValueSide === 'end';
   // CIV-1300: a route list row (number and name) keeps its value in the right-hand column, a long value on two lines.
   const listRow = !!routeName;
   // A list row's name never splits mid-word beside a long value ("100 Flemingd" / "on Park" beside "every 5 min until
@@ -163,7 +168,7 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
         {/* A row whose value sits on lines of its own keeps its chevron on the first line, after the vehicles ("3 vehicles ›"),
             never alone under the value (CIV-3158 follow-up). */}
         {chevron && valueBelow && <ChevronRight aria-hidden="true" data-testid="row-chevron" className="w-3 h-3 self-center text-[var(--text-dim)] shrink-0" />}
-        {hasValueCell && <span ref={valueRef} style={held.value} className={`inline-flex items-center justify-end gap-2 min-w-0 ${valueEnd || fitOrBelow ? 'ml-auto' : ''} ${valueBelow ? 'basis-full' : ''}`}>
+        {hasValueCell && <span ref={valueRef} style={held.value} className={`inline-flex items-center justify-end gap-2 min-w-0 ${valueEnd || wrappedRight ? 'ml-auto' : ''} ${valueBelow ? 'basis-full' : ''}`}>
           {limited && <LimitedBadge label={limitedLabel} />}
           {!limited && headway != null && !showRange && (
             <HeadwayBadge headway={headway} colorHeadway={colorHeadway} dotColor={dotColor} live={live} suffix={headwaySuffix} suffixTone={headwaySuffixTone} label={headwayLabel} stacked={listRow || twoLineValue} />

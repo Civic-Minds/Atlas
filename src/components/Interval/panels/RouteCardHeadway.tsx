@@ -29,6 +29,7 @@ import {
 } from '../cardUi';
 import { CARD_NOTE, CARD_NOTICE, CARD_NOTICE_FOOTER } from '../../../styles';
 import { FEATURES, SPARKLINE_HOURS, TIME_PERIODS, formatPeriodRangeLong } from '../../../../shared/config';
+import CardFigureRow from '../CardFigureRow';
 import { buildRouteCardModel, matchesHoveredBranch, sharedRowFigure, rowIsHovered, sharedIsHovered, directionReadings } from '../../../../shared/routeCardRows';
 import { routeCardNotices, type CardFooterNotice } from '../../../../shared/routeCardNotices';
 import { dirIdNum } from '../../../../shared/routeCardTrunk';
@@ -574,7 +575,7 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
               over the same vehicles, so it would repeat that row's figure. */}
           {group.shared && !(rowLive && soleDestinationRow([...group.rows, ...group.spanRows])) && (
             <>
-              <CardDirectionRow
+              <CardFigureRow
                 label={group.shared.label}
                 {...sharedRowFigure(group.shared)}
                 /* CIV-3491: the range like its stops ("every 15–28 min"); the dot keeps the row's number. */
@@ -593,10 +594,8 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
                 const { grade } = row.night;
                 return (
                   <FlaggableValue key={`r${i}`} reason={REPORT_REASON.frequency} labelReason={REPORT_REASON.name} reportRef={reportRef} className="block w-full text-left">
-                    <CardDirectionRow
+                    <CardFigureRow
                       labelWeight="regular"
-                      singleLine
-                      wrapLongValue
                       label={row.label}
                       headway={grade ?? undefined}
                       limited={grade == null}
@@ -613,11 +612,9 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
               return (
                 <React.Fragment key={`r${i}`}>
                 <FlaggableValue reason={REPORT_REASON.frequency} labelReason={REPORT_REASON.name} reportRef={reportRef} className="block w-full text-left">
-                  <CardDirectionRow
+                  <CardFigureRow
                     labelWeight="regular"
-                    singleLine={shown.singleLine}
                     valueEnd={shown.valueEnd}
-                    wrapLongValue
                     label={row.label}
                     headway={shown.value.headway}
                     limitedLabel={shown.limitedLabel}
@@ -639,10 +636,8 @@ export function RouteCardRows({ model, directionNotices = [], hoveredBranch = nu
                 filter is on: the filter hides them from the map, not from the route's own card. */}
             {group.spanRows.map((span, si) => { const live = liveProps(span.feature, { limited: true, limitedLabel: model.limitedWord }); return (
               <React.Fragment key={span.feature ? `s${si}` : 'smulti'}>
-              <CardDirectionRow
+              <CardFigureRow
                 labelWeight="regular"
-                singleLine
-                wrapLongValue
                 label={span.label}
                 limited
                 limitedLabel={model.limitedWord}
