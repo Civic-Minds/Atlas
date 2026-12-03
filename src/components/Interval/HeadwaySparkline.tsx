@@ -349,14 +349,6 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
         </div>
 
       </div>
-      {(stackedLegend.length > 0 || reserveStackedLegendSpace) && (
-        // Branches side by side while they fit, wrapping to the next line when they don't (CIV-936).
-        <div className={`flex min-h-[10px] flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 ${CARD_NOTE} leading-tight ${legendInvisible ? 'invisible' : ''}`}>
-          {stackedLegend.map((segment, i) => (
-            <LegendItem key={`${segment.label}-${i}`} color={segment.color}>{segment.label}</LegendItem>
-          ))}
-        </div>
-      )}
       {expanded && !sharedMode && (
         // Directly under the frequency chart, the same height, on the same hour columns; one row of
         // clock labels under both (CIV-510).
@@ -384,6 +376,16 @@ export function HeadwaySparkline({ byHour, maxGapByHour, stackedByHour, directio
           </div>
         ))}
       </div>}
+      {(stackedLegend.length > 0 || reserveStackedLegendSpace) && (
+        // CIV-3803 (Ryan, 2026-12-02, "1": "times right under the bars, branch names below"): the clock times label the bars,
+        // so they sit directly under them and the branch names follow as a key.
+        // Branches side by side while they fit, wrapping to the next line when they don't (CIV-936).
+        <div data-testid="sparkline-branch-legend" className={`flex min-h-[10px] flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 ${CARD_NOTE} leading-tight ${legendInvisible ? 'invisible' : ''}`}>
+          {stackedLegend.map((segment, i) => (
+            <LegendItem key={`${segment.label}-${i}`} color={segment.color}>{segment.label}</LegendItem>
+          ))}
+        </div>
+      )}
       {expanded && !sharedMode && (
         // Screen-reader text only (no visible readout, no browser tooltip in the full-day view): the
         // hovered hour's frequency and trip time, each in its existing wording.
