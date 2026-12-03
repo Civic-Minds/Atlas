@@ -8,7 +8,7 @@ import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { SPARKLINE_HOURS } from '../../shared/config';
 import { buildDirectionGroups } from './routeCardDirectionGroups';
 import { routeCardDirectionOrder } from './routeCardRoute';
-import { buildRouteCardModel, sharedStretchByPeriod } from './routeCardRows';
+import { buildRouteCardModel, directionReadings } from './routeCardRows';
 import { routeHourModel } from './hourChartModel';
 
 export function routeCardHourSeries(
@@ -22,9 +22,9 @@ export function routeCardHourSeries(
   const card = { routeShortName: directions[0].routeShortName ?? null, routeLongName: directions[0].routeLongName ?? null, directions };
   const directionGroups = buildDirectionGroups(card, period);
   const model = buildRouteCardModel({ ...card, directionGroups, agencyFeatures, period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false });
-  const sharedIn = sharedStretchByPeriod({
-    directions, agencyFeatures, maxHeadway: Infinity, nightView: false,
+  const readings = directionReadings({
+    directions, agencyFeatures, maxHeadway: Infinity, nightView: false, hours,
     groupsFor: p => (p === period ? directionGroups : buildDirectionGroups(card, p)),
   });
-  return routeHourModel({ groups: model.displayGroups, directions, primaryMultiBranch: model.primaryMultiBranch, period, hours, sharedIn }).defaultMerged;
+  return routeHourModel({ groups: model.displayGroups, directions, primaryMultiBranch: model.primaryMultiBranch, period, hours, readingOf: g => readings.of(g, period) }).defaultMerged;
 }
