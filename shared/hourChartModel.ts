@@ -348,15 +348,10 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
       ? branchHourStack(primaryMultiBranch!.realTier, h, undefined, colorOf)
       : []])) as Record<number, HourStackSegment[]>
     : undefined;
-  // One y-axis top for the route: the busiest hour of anything the card or the full-day view can
-  // draw (the default chart, each direction, each direction's branches together).
-  const scaleMaxFreq = hourChartMaxFreq([
-    defaultMerged,
-    ...perDirection.map(entry => entry.byHour),
-    // Only directions that can draw a branch stack (two or more branches): a one-branch direction's raw
-    // hourly reading is never drawn, so it must not set the top (Milton 4: a 6 a.m. reading of 18 vs 30 shown).
-    ...groups.filter(group => stackBranches(group).length >= 2)
-      .map(group => Object.fromEntries(hours.map(h => [h, stackHeadway(stackBranches(group), branchHourStack(stackBranches(group), h), h)]))),
-  ], hours);
+  // One y-axis top for the route: the busiest hour of any bar the card or the full-day view draws (the default chart and
+  // each direction). CIV-3529: a branch stack never sets a bar's height since CIV-3827 (a hovered branch shows as its share
+  // of the card's bar), so the stack's own count no longer lifts the top above every bar drawn (MBTA 93: room for 3 an hour
+  // over bars of 1.5).
+  const scaleMaxFreq = hourChartMaxFreq([defaultMerged, ...perDirection.map(entry => entry.byHour)], hours);
   return { defaultSparklineDirs, perDirection, directionsWithHours, defaultMerged, hasTrunkSparkline, mergedMaxGaps, defaultStackedByHour, scaleMaxFreq };
 }
