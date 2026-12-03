@@ -531,8 +531,15 @@ export function serviceClockMinutes(text: string): number | null {
  * trip, read as "first 4 PM"). `first` is the timetable's first departure (firstDepartureOf); it replaces an hour-only
  * first, or an exact one when it is earlier and before the 5 AM day start. Null leaves the span as it is.
  */
-export function withTimetableFirst<S extends { first: string | null }>(span: S | null, first: number | null, mayBeNightTail = false): S | null {
+export function withTimetableFirst<S extends { first: string | null }>(span: S | null, first: number | null, mayBeNightTail = false, dayFirst: number | null = null): S | null {
   if (!span || first == null) return span;
+  // CIV-3935 (#2145): where the first start is the night before's tail (CTA Brown's 0:00, read as "12 AM"), the day's own
+  // first start after it (dayFirstStartOf) stands in, when it comes no later than the hour the route figures start in.
+  if (mayBeNightTail && dayFirst != null && span.first?.startsWith(DURING_HOUR)) {
+    const hour = serviceClockMinutes(span.first.slice(DURING_HOUR.length).replace(/ hour( after midnight)?$/, ''));
+    const hourStart = hour == null ? null : hour + (span.first.endsWith(' after midnight') ? MINUTES_PER_DAY : 0);
+    if (hourStart != null && dayFirst < hourStart + 60) return { ...span, first: serviceClock(dayFirst) };
+  }
   const given = span.first == null || span.first.startsWith(DURING_HOUR) ? null : serviceClockMinutes(span.first);
   // An exact first is replaced only by a trip before Atlas's day start, the part of the day the route figures can't see,
   // and not by the night before's after-midnight trips written as 0:xx (firstStartMayBeNightTail).
