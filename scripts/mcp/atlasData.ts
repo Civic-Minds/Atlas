@@ -887,7 +887,17 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     const names = [...new Set([...ends.values()].filter((n): n is string => !!n))];
     return names.length ? joinList(names, { conjunction: 'or' }) : own;
   };
-  return columns.filter(({ row }) => runs(row) || !servedByAnother(row)).map(({ row, towards }) => ({
+  // #2126: two branches read at the same shared stop give the same column (GO Barrie north: "Allandale or Aurora" and
+  // "Aurora or Allandale", both at Maple GO with the same figures). Only the first is kept.
+  const sharedSeen = new Set<string>();
+  return columns.filter(({ row }) => runs(row) || !servedByAnother(row)).filter(({ row }) => {
+    const slot = stretchOf(row);
+    if (slot?.refStop == null) return true;
+    const key = `${dirOf(row)}|${slot.refStop}|${JSON.stringify(hours(row))}|${JSON.stringify(countsOf(row))}`;
+    if (sharedSeen.has(key)) return false;
+    sharedSeen.add(key);
+    return true;
+  }).map(({ row, towards }) => ({
     towards: sharedTowards(row, towards),
     // #2025, CIV-3513: the MCP names the stop each column is measured at: the stretch's stop, as the map and the hour chart
     // read it, else the branch's end stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale). HOURLY_NOTE says so.

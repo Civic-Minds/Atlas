@@ -154,6 +154,18 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(cols.find(c => c.timesAt === 'GREENBORO C')).toMatchObject({ towards: 'Greenboro', byHour: [{ every: 'every 23 min' }, { every: 'every 15 min' }, { every: 'every 15 min' }] });
     expect(HOURLY_NOTE).toMatch(/the column counts all their trips and its towards names each of them/);
   });
+  it("lists a shared stop's column once when two branches are read there (#2126: GO Barrie north at Maple GO)", () => {
+    const main = { refStop: 'MP', departuresByHour: { 17: 4 }, rows: { hourly: { 17: 15 } } };
+    const meta = { main, tails: [] };
+    const allandale = { directionId: 0, headsign: 'Allandale', stretchRole: 'main', stopOrder: ['UN', 'MP', 'AL'], departuresByHour: { '17': 4 }, headwayByHour: { '17': 15 }, stretchMeta: meta };
+    const aurora = { directionId: 0, headsign: 'Aurora', stretchRole: 'main', stopOrder: ['UN', 'MP', 'AU'], departuresByHour: { '17': 4 }, headwayByHour: { '17': 15 }, stretchMeta: meta };
+    const br = { key: 'g', name: 'BR', shortName: 'BR', longName: null, mode: 'Rail', rows: [allandale, aurora] } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const names = (id: string) => ({ MP: 'Maple GO' } as Record<string, string>)[id] ?? null;
+    const endOf = (row: { stopOrder: string[] }) => ({ AL: 'Allandale Waterfront GO', AU: 'Aurora GO' } as Record<string, string>)[row.stopOrder.at(-1)!];
+    const cols = hourlyFrequency(br, 1020, 1080, endOf as never, names);
+    expect(cols.filter(c => c.timesAt === 'Maple GO')).toHaveLength(1);
+    expect(cols[0].towards).toMatch(/Allandale.* or .*Aurora|Aurora.* or .*Allandale/);
+  });
   it('tells the model the stop each column is measured at, as hourlyFrequency reads it (CIV-3672)', () => {
     // The reading above: the map's stop first, the end stop only for a branch without one. The note must say the same.
     expect(HOURLY_NOTE).toMatch(/measured at the same stop as the map \(timesAt\)/);
