@@ -40,7 +40,7 @@ export function assertRouteArtifactSchema(
  * fingerprint test in pipeline/__tests__/releaseGuard.test.ts forces the
  * decision whenever the underlying files change.
  */
-export const TILE_RULES_VERSION = 5;
+export const TILE_RULES_VERSION = 6;
 
 /** Releases published before the stamp existed count as the baseline rules. */
 export function releaseTileRulesVersion(release: { tileRulesVersion?: unknown }): number | null {
@@ -57,10 +57,10 @@ export function releaseTileRulesVersion(release: { tileRulesVersion?: unknown })
  * silently drop the outgoing version the moment the constant is bumped.
  * Anything else fails closed.
  */
-// Frequency focus rollout (CIV-252): this build makes version-5 tiles, and 4 stays accepted so the
-// app keeps drawing the live version-4 release until the first version-5 release is published.
-// Drop 4 once that release is live. 3 is no longer live and is dropped.
-export const ACCEPTED_TILE_RULES_VERSIONS: readonly number[] = [4, 5];
+// CIV-3892 rollout: this build makes version-6 tiles (a route direction with under 3 own trips in a period keeps no
+// tier), and 5 stays accepted so the app keeps drawing the live version-5 release until the first version-6 release
+// is published (the CIV-3213 rebuild batch). Drop 5 once that release is live. 4 is no longer live and is dropped.
+export const ACCEPTED_TILE_RULES_VERSIONS: readonly number[] = [5, 6];
 
 export function isAcceptedTileRulesVersion(release: { tileRulesVersion?: unknown }): boolean {
   const version = releaseTileRulesVersion(release);
