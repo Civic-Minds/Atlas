@@ -8,7 +8,7 @@ import Toggle from './ui/Toggle';
 import { usePromptFlag } from '../hooks/usePromptFlag';
 import ArrowLink from './ui/ArrowLink';
 import PanelHeader from './ui/PanelHeader';
-import { CLOSE_PLACES, closeLabel, ANALYTICS_CONSENT_PROMPT, ANALYTICS_SETTING_NOTE, PRIVACY_SETTINGS_TITLE, ANALYTICS_CONSENT_LABEL, READ_PRIVACY_POLICY_LABEL, TOGGLE_ANALYTICS_LABEL, UMAMI_NOTE } from '../content/noticeCopy';
+import { CLOSE_PLACES, closeLabel, ANALYTICS_CONSENT_PROMPT, ANALYTICS_SETTING_NOTE, PRIVACY_SETTINGS_TITLE, ANALYTICS_CONSENT_LABEL, READ_PRIVACY_POLICY_LABEL, TOGGLE_ANALYTICS_LABEL, UMAMI_NOTE, ANALYTICS_SETTINGS_INTRO, GOOGLE_ANALYTICS_NAME, ANALYTICS_CONSENT_ALLOW, ANALYTICS_CONSENT_DECLINE } from '../content/noticeCopy';
 import { PRIVACY_PATH } from '../../shared/pagePaths';
 
 declare global { interface Navigator { globalPrivacyControl?: boolean } }
@@ -22,12 +22,12 @@ function Controls({ onClose }: { onClose: () => void }) {
     <div className={`${DROPDOWN_PANEL} ${dropdownAnim(true)}`} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="privacy-settings-title">
       <PanelHeader titleId="privacy-settings-title" title={PRIVACY_SETTINGS_TITLE} onBack={onClose} backLabel={backLinkLabel(BACK_PLACES.aboutAtlas)} onClose={onClose} closeLabel={closeLabel(CLOSE_PLACES.privacySettings)} />
       <div className="overflow-y-auto px-5 py-4 space-y-5 text-xs">
-        <p className="leading-relaxed text-[var(--text-dim)]">When enabled, Atlas sends page views and basic usage information to Google Analytics. Atlas does not use this information for advertising or account profiling.</p>
+        <p className="leading-relaxed text-[var(--text-dim)]">{ANALYTICS_SETTINGS_INTRO}</p>
         <p className="leading-relaxed text-[var(--text-dim)]">{UMAMI_NOTE}</p>
         <div className="space-y-2">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">Google Analytics</p>
+              <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{GOOGLE_ANALYTICS_NAME}</p>
               <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{ANALYTICS_SETTING_NOTE}</p>
             </div>
             <Toggle on={consent === 'granted'} onToggle={() => choose(consent === 'granted' ? 'denied' : 'granted')} label={TOGGLE_ANALYTICS_LABEL} />
@@ -70,5 +70,5 @@ export function MapPromptPill({ className = '', label, message, actions, role = 
 
 /** The analytics prompt's pill. */
 function ConsentPill({ className = '', choose }: { className?: string; choose: (consent: AnalyticsConsent) => void }) {
-  return <MapPromptPill className={className} label={ANALYTICS_CONSENT_LABEL} message={ANALYTICS_CONSENT_PROMPT} actions={[{ label: 'Allow', onClick: () => choose('granted') }, { label: 'Decline', onClick: () => choose('denied') }]} />;
+  return <MapPromptPill className={className} label={ANALYTICS_CONSENT_LABEL} message={ANALYTICS_CONSENT_PROMPT} actions={[{ label: ANALYTICS_CONSENT_ALLOW, onClick: () => choose('granted') }, { label: ANALYTICS_CONSENT_DECLINE, onClick: () => choose('denied') }]} />;
 }
