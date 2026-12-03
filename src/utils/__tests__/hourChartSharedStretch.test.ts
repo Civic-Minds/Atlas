@@ -87,6 +87,30 @@ describe('hour chart vs the card\'s Shared stretch (CIV-3515)', () => {
     expect(directionHourSeries(group, 'evening', [19])[19]).toBe(15);
   });
 
+  it('#2131: two branches that fail the trunk test still read the card\'s Shared stretch in hours that have a bar (TTC 123 evening: 13, not 25–27)', () => {
+    // One branch is span-tier (limited), so the trunk test fails and the chart merges the branches; the card still has a line.
+    const hourly = { headwayByHour: { 9: 20, 19: 26 }, departuresByHour: { 9: 5, 19: 5 } };
+    const limited = { ...directions[0], ...hourly, tier: 'span' } as ShapeProperties;
+    const group = { ...groupsFor('evening').find(g => g.dirId === 1)!, realTier: [limited, { ...directions[1], ...hourly } as ShapeProperties] };
+    const stub = (_dir: number, p: string) => (p === 'evening' ? { headway: 13 } : null);
+    const merged = directionHourSeries(group, 'evening', [19, 9]);
+    expect(merged[19]).not.toBe(13);
+    const series = directionHourSeries(group, 'evening', [19, 9], stub);
+    expect(series[19]).toBe(13);
+    // An hour whose period has no Shared stretch reading keeps the merged bar.
+    expect(series[9]).toBe(merged[9]);
+  });
+
+  it('#2131: an hour the merged branches draw no bar for stays empty; the Shared stretch never adds one', () => {
+    const hourly = { headwayByHour: { 9: 20, 19: 26 }, departuresByHour: { 9: 5, 19: 5 } };
+    const limited = { ...directions[0], ...hourly, tier: 'span' } as ShapeProperties;
+    const group = { ...groupsFor('evening').find(g => g.dirId === 1)!, realTier: [limited, { ...directions[1], ...hourly } as ShapeProperties] };
+    const stub = () => ({ headway: 13 });
+    const merged = directionHourSeries(group, 'evening', SPARKLINE_HOURS);
+    const series = directionHourSeries(group, 'evening', SPARKLINE_HOURS, stub);
+    for (const h of SPARKLINE_HOURS) if (merged[h] == null) expect(series[h], `hour ${h}`).toBeNull();
+  });
+
   it('a one-branch direction is left as it was: no shared value is read for it', () => {
     const one = [directions[1]];
     const g = buildDirectionGroups({ directions: one }, 'evening');
