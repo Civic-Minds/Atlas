@@ -12,6 +12,7 @@ import {
   liveExpiryToCompare,
   pinnedFeedExpiry,
   outputDropRefusal,
+  routeIdDropNote,
   peekFeedDates,
   zipFileDate,
   reprocessCountryLaunchSkip,
@@ -399,13 +400,13 @@ describe('output drop guard', () => {
   const stops = (n: number) => JSON.stringify(Object.fromEntries(Array.from({ length: n }, (_, i) => [`s${i}`, {}])));
 
   it('counts distinct routes, stop points and stops.json entries', () => {
-    expect(countArtifacts(geojson(3, 5), stops(4))).toEqual({ stops: 4, stopPoints: 5, routes: 3 });
-    expect(countArtifacts(geojson(1, 0), null)).toEqual({ stops: 0, stopPoints: 0, routes: 1 });
+    expect(countArtifacts(geojson(3, 5), stops(4))).toEqual({ stops: 4, stopPoints: 5, routes: 3, lines: 3, stopsServed: {}, departures: {} });
+    expect(countArtifacts(geojson(1, 0), null)).toEqual({ stops: 0, stopPoints: 0, routes: 1, lines: 1, stopsServed: {}, departures: {} });
   });
 
   it('refuses sun-tran-style and communitytransit-style drops', () => {
-    expect(outputDropRefusal({ stops: 2151, stopPoints: 2151, routes: 40 }, { stops: 344, stopPoints: 344, routes: 18 }))
-      .toMatch(/stops 2151 -> 344.*routes 40 -> 18/);
+    expect(outputDropRefusal({ stops: 2151, stopPoints: 2151, routes: 40, lines: 40 }, { stops: 344, stopPoints: 344, routes: 18, lines: 18 }))
+      .toMatch(/stops 2151 -> 344.*lines 40 -> 18/);
     expect(outputDropRefusal({ stops: 1652, stopPoints: 1652, routes: 30 }, { stops: 213, stopPoints: 213, routes: 30 }))
       .toMatch(/stops 1652 -> 213/);
   });
@@ -413,6 +414,72 @@ describe('output drop guard', () => {
   it('allows small changes, growth, and a live count of zero', () => {
     expect(outputDropRefusal({ stops: 100, stopPoints: 100, routes: 10 }, { stops: 81, stopPoints: 95, routes: 8 })).toBeNull();
     expect(outputDropRefusal({ stops: 0, stopPoints: 240, routes: 4 }, { stops: 230, stopPoints: 240, routes: 4 })).toBeNull();
+  });
+
+  // CIV-3961: lines, stops and departures decide, never raw route ids.
+  const line = (routeId: string, routeShortName: string, day: string, departuresInDay: number, stopOrder?: string[]) =>
+    ({ type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: { routeId, routeShortName, day, departuresInDay, ...(stopOrder ? { stopOrder } : {}) } });
+  const network = (features: unknown[], points: number) => JSON.stringify({ type: 'FeatureCollection', features: [
+    ...features, ...Array.from({ length: points }, () => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} })),
+  ] });
+
+  it('passes a feed whose per-direction route ids are paired into one (STL, #2094)', () => {
+    // Before: each of 51 lines had one route id per direction (102 ids). After: one id per line.
+    const before = Array.from({ length: 51 }, (_, i) => [line(`${i}E`, `${i}`, 'Weekday', 40), line(`${i}O`, `${i}`, 'Weekday', 40)]).flat();
+    const after = Array.from({ length: 51 }, (_, i) => [line(`${i}E`, `${i}`, 'Weekday', 40), line(`${i}E`, `${i}`, 'Weekday', 40)]).flat();
+    // Stop points are one per stop per route id, so they halve with the ids (5689 -> 2845 in the real feed).
+    const live = countArtifacts(network(before, 1800), stops(900));
+    const next = countArtifacts(network(after, 900), stops(900));
+    expect([live.routes, next.routes, live.stopPoints, next.stopPoints]).toEqual([102, 51, 1800, 900]);
+    expect([live.lines, next.lines, live.departures, next.departures]).toEqual([51, 51, { Weekday: 4080 }, { Weekday: 4080 }]);
+    expect(outputDropRefusal(live, next)).toBeNull();
+  });
+
+  it('still refuses a real loss of lines and stops (Advance Transit: 3 of 12 routes, 60 of 189 stops)', () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => line(`r${i}`, `${i}`, 'Weekday', 20));
+    expect(outputDropRefusal(countArtifacts(network(lines(12), 189), stops(189)), countArtifacts(network(lines(9), 129), stops(129))))
+      .toMatch(/stops 189 -> 129.*lines 12 -> 9/);
+  });
+
+  it('refuses a sharp drop in departures with every line still there', () => {
+    const day = (n: number) => Array.from({ length: 10 }, (_, i) => line(`r${i}`, `${i}`, 'Weekday', n));
+    expect(outputDropRefusal(countArtifacts(network(day(50), 100), stops(100)), countArtifacts(network(day(30), 100), stops(100))))
+      .toMatch(/Weekday departures 500 -> 300/);
+  });
+
+  it('checks each day type on its own: a Saturday that loses its departures or stops is refused while weekdays hold', () => {
+    const week = (satDepartures: number, satStops: number) => [
+      ...Array.from({ length: 10 }, (_, i) => line(`r${i}`, `${i}`, 'Weekday', 50, [`s${i}`, `t${i}`])),
+      ...Array.from({ length: 10 }, (_, i) => line(`r${i}`, `${i}`, 'Saturday', satDepartures, i < satStops ? [`s${i}`, `t${i}`] : [`s${i}`])),
+    ];
+    const live = countArtifacts(network(week(20, 10), 0), stops(20));
+    expect(live.stopsServed).toEqual({ Weekday: 20, Saturday: 20 });
+    expect(outputDropRefusal(live, countArtifacts(network(week(10, 10), 0), stops(20)))).toMatch(/Saturday departures 200 -> 100/);
+    expect(outputDropRefusal(live, countArtifacts(network(week(20, 5), 0), stops(20)))).toMatch(/Saturday stopsServed 20 -> 15/);
+    expect(outputDropRefusal(live, countArtifacts(network(week(20, 10), 0), stops(20)))).toBeNull();
+  });
+
+  it('passes a real loss of lines under 20% (12 -> 10 lines, its stops and departures with them)', () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => line(`r${i}`, `${i}`, 'Weekday', 20, [`s${i}`, `t${i}`]));
+    const [live, next] = [countArtifacts(network(lines(12), 0), stops(24)), countArtifacts(network(lines(10), 0), stops(20))];
+    expect([live.lines, next.lines, live.stopsServed, next.stopsServed]).toEqual([12, 10, { Weekday: 24 }, { Weekday: 20 }]);
+    expect(outputDropRefusal(live, next)).toBeNull();
+  });
+
+  it('notes a sharp fall in route ids, without refusing it', () => {
+    expect(routeIdDropNote({ stops: 900, stopPoints: 1800, routes: 102, lines: 51 }, { stops: 900, stopPoints: 900, routes: 51, lines: 51 }))
+      .toMatch(/route ids 102 -> 51.*lines 51 -> 51/);
+    expect(routeIdDropNote({ stops: 9, stopPoints: 9, routes: 10, lines: 10 }, { stops: 9, stopPoints: 9, routes: 9, lines: 9 })).toBeNull();
+  });
+
+  it('reads stop points only where the live data has no stops index', () => {
+    expect(outputDropRefusal({ stops: 0, stopPoints: 240, routes: 4, lines: 4 }, { stops: 0, stopPoints: 100, routes: 4, lines: 4 })).toMatch(/stopPoints 240 -> 100/);
+    expect(outputDropRefusal({ stops: 240, stopPoints: 480, routes: 4, lines: 4 }, { stops: 240, stopPoints: 240, routes: 4, lines: 4 })).toBeNull();
+  });
+
+  it('counts a line with no short name by its route id', () => {
+    expect(countArtifacts(network([line('a', '', 'Weekday', 1), line('b', ' ', 'Weekday', 1), line('c', 'X', 'Weekday', 1), line('d', 'X', 'Sunday', 5)], 0), null))
+      .toEqual({ stops: 0, stopPoints: 0, routes: 4, lines: 3, stopsServed: {}, departures: { Weekday: 3, Sunday: 5 } });
   });
 
   it('refuses a drop just past 20%', () => {
