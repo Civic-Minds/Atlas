@@ -9,7 +9,7 @@
     -85.6206
   ],
   "feedUrl": "https://batabustracker.com/gtfs",
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "lastFeedVersion": "9/7/2026",
   "lastRefreshedAt": "2026-11-30",
   "cities": [
@@ -31,7 +31,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 43,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 13,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

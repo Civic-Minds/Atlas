@@ -213,7 +213,7 @@
       "check": "day-lost",
       "firstHeld": "2026-11-02",
       "lastHeld": "2026-12-03",
-      "runs": 7,
+      "runs": 8,
       "message": "no route lines on Sunday now (Sunday 12 -> 0)",
       "outcome": "let-through",
       "outcomeOn": "2026-12-03"
@@ -223,7 +223,7 @@
       "check": "drop",
       "firstHeld": "2026-11-02",
       "lastHeld": "2026-12-03",
-      "runs": 7,
+      "runs": 8,
       "message": "output would drop sharply against live data (stops 174 -> 68) (pass --allow-drop after review)",
       "outcome": "let-through",
       "outcomeOn": "2026-12-03"
@@ -559,7 +559,7 @@
       "check": "drop",
       "firstHeld": "2026-12-02",
       "lastHeld": "2026-12-03",
-      "runs": 2,
+      "runs": 3,
       "message": "output would drop sharply against live data (stops 189 -> 129, routes 12 -> 9) (pass --allow-drop after review)",
       "outcome": "let-through",
       "outcomeOn": "2026-12-03"
@@ -571,6 +571,15 @@
       "lastHeld": "2026-12-02",
       "runs": 1,
       "message": "3 of 5 routes' filter headway halves or doubles in some day and period (60%; 11 Weekday all 30->10 min, 3 Weekday pmPeak 105->20 min, 8 Weekday pmPeak 72->28 min)",
+      "outcome": "held"
+    },
+    {
+      "slug": "stl",
+      "check": "drop",
+      "firstHeld": "2026-12-03",
+      "lastHeld": "2026-12-03",
+      "runs": 1,
+      "message": "output would drop sharply against live data (routes 102 -> 51) (pass --allow-drop after review)",
       "outcome": "held"
     }
   ]

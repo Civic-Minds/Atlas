@@ -7,7 +7,7 @@
     -118.31
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2149/latest.zip",
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "lastFeedVersion": "7/8/2026",
   "region": "California",
   "lastRefreshedAt": "2026-11-16",
@@ -33,7 +33,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 2,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 2,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

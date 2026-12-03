@@ -9,7 +9,7 @@
     -82.8532
   ],
   "feedUrl": "https://catbus.ridesystems.net/Secure/Admin/Reports/GTFSDownload.aspx",
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "skipBlockTripHeadways": true,
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-16",
@@ -42,7 +42,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 18,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 11,
       "problemShapes": 0,
       "problemShapeRoutes": 0,

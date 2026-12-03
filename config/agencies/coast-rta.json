@@ -30,7 +30,7 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 120,
-      "feedExpiry": "20281202",
+      "feedExpiry": "20281203",
       "routeCount": 40,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
@@ -39,7 +39,7 @@
     },
     "checkedAt": "2026-12-03"
   },
-  "lastFeedExpiry": "20281202",
+  "lastFeedExpiry": "20281203",
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-16",
   "lastFeedCheckAt": "20261130",
