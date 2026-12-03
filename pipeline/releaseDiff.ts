@@ -50,9 +50,7 @@ import { countArtifacts, dropGuardRefusal, type ArtifactCounts } from './archive
 import { TIER_RANK } from './headway-utils.js';
 import { PERIOD_KEYS } from '../shared/config.js';
 import { publicTierOf, TIER_MAXES } from '../shared/rules/frequency.js';
-import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
-import { routeReading } from '../src/utils/routeReading.js';
-import type { ShapeProperties } from '../src/hooks/useIntervalStats.js';
+import { routeFilterHeadway, routeFilterReading } from '../shared/routeHeadwayFilter.js';
 
 /**
  * The weekday tiers the gate reads: the one grading scale, 5 and 8 included. A route shift is
@@ -305,12 +303,13 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
       tiers[routeId] = tier;
     }
   }
-  // CIV-3944: each period's figure is the route's own reading (src/utils/routeReading.ts), as the MCP and the map read it.
+  // CIV-3944: each period's figure is the route's own reading, as the MCP and the map read it: routeReading's filter (src/utils/routeReading.ts)
+  // for a period is routeFilterReading itself, read here from shared/ since the pipeline never imports src/ (CIV-3184).
   for (const [dayRoute, rows] of routeDayRows) {
     const [day, ...rest] = dayRoute.split('|');
     const routeId = rest.join('|');
     for (const period of PERIOD_KEYS) {
-      const value = routeReading(rows as unknown as ShapeProperties[], period).filter.wait;
+      const value = routeFilterReading(rows, period).wait;
       if (value != null) filterHeadways[`${day}|${period}|${routeId}`] = value;
     }
   }
