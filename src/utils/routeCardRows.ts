@@ -11,7 +11,7 @@ import { routeCardRowValue, type RouteCardRowValue } from './routeCardRowValue';
 import { dirIdNum, groupTrunkHeadway, oneRowMainStretchHeadway, sharedStopIdsForBranches, sharedStretchHeadway, shouldShowTrunkSummary, sparklineSourceDirections, stretchSharedGap, stretchSharedHeadway } from './routeCardTrunk';
 import { sharedStretchStopsTop } from './sharedStretchStops';
 import { shouldShowDirectionSections } from './routeCardDirectionLayout';
-import { rowLabelWithOrigin } from './rowOriginLabel';
+import { originOnlyLabel, rowLabelWithOrigin } from './rowOriginLabel';
 import { branchBase, branchCodeOf } from '../../shared/branchCode';
 import { hasStretchRoles, routeFilterAllDayContract, routeFilterContract, rowStretchRunByOthers, stretchRowFeatures, type RouteContract } from './stretchCard';
 import { branchRowValue, directionPieceTreatments, tailText } from './branchReadings';
@@ -48,6 +48,8 @@ export interface CardRow {
   label: string;
   /** What hovering the row sends (none for a row without a destination). */
   hover: HoveredBranch | null;
+  /** CIV-3805: the label naming only the origin, and the destination words it leaves out; used only under a row naming that destination. */
+  originOnly?: { label: string; destination: string };
   /** The Night mode's grade (CIV-934): 30, 60, or none. */
   night?: { grade: NightServiceFrequency | null; partOfRoute: boolean };
   /** The daytime row's number, words, colour and layout, for the chart hour under the pointer (null: none). */
@@ -225,6 +227,21 @@ export function reportRowValueText(row: CardRow): string {
   return value.headwayLabel ?? headwayAbout(value.headway);
 }
 
+/**
+ * CIV-3805 (#2106; manager 2026-12-02, Option 1's own words "when the row above already names where it goes"): a row
+ * that would read "from A to B" names only "from A" when the row directly above it, as shown, ends with "to B". A row
+ * shortened this way no longer names B, so the next row keeps its destination.
+ */
+export function shortenUnderSameDestination(rows: CardRow[]): CardRow[] {
+  const out: CardRow[] = [];
+  for (const row of rows) {
+    const above = out[out.length - 1];
+    const short = row.originOnly && above && above.label.endsWith(row.originOnly.destination) ? row.originOnly.label : null;
+    out.push(short ? { ...row, label: short } : row);
+  }
+  return out;
+}
+
 export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel {
   const { directions, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors } = input;
   const stretchValues = input.stretchValues !== false;
@@ -304,6 +321,11 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     rowCode(group, d) ?? ([...group.realTier, ...group.span].some(x => x !== d && rowCode(group, x) != null) ? base : null);
   const branchLabel = (group: RouteCardDirectionGroup, direction: ShapeProperties, gi: number) =>
     withBranchCode(rowLabelWithOrigin(destinationLabel(group, direction, gi), direction, group.realTier), rowLeadCode(group, direction));
+  const branchOriginOnly = (group: RouteCardDirectionGroup, direction: ShapeProperties, gi: number): CardRow['originOnly'] => {
+    const destination = destinationLabel(group, direction, gi);
+    const origin = originOnlyLabel(destination, direction, group.realTier);
+    return origin ? { label: withBranchCode(origin, rowLeadCode(group, direction)), destination } : undefined;
+  };
   const rowContext = { period, hoveredHour: null, stretchMode, allDay, contract, noRegularService, maxHeadway, stretchValues, sectionColours: input.sectionColours, branchReadings, stretchRunByOthers };
   const rowDisplay = (d: ShapeProperties, pooledMainH?: number, sharedRowShown?: boolean, oneRowMainH?: number) => (hoveredHour: number | null): CardRowDisplay => {
     const value = routeCardRowValue(d, { ...rowContext, hoveredHour, pooledMainH, sharedRowShown, oneRowMainH });
@@ -363,6 +385,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         dirId: group.dirId,
         feature: d,
         label: branchLabel(group, d, gi),
+        originOnly: branchOriginOnly(group, d, gi),
         hover: rowHover(group.dirId, d.headsign, d.routeVariant),
       };
       if (nightView) {
@@ -414,7 +437,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         const base = rows.find(r => r.feature === d);
         return base ?? {
           id: `${group.dirId}:piece${d.stretchIndex ?? i}:${(d.headsign ?? '').trim().toLowerCase()}`,
-          dirId: group.dirId, feature: d, label: branchLabel(group, d, gi), hover: rowHover(group.dirId, d.headsign, d.routeVariant), display: rowDisplay(d),
+          dirId: group.dirId, feature: d, label: branchLabel(group, d, gi), originOnly: branchOriginOnly(group, d, gi), hover: rowHover(group.dirId, d.headsign, d.routeVariant), display: rowDisplay(d),
         };
       };
       const tailRows = slotFeatures.flatMap((d, i) => {
@@ -463,9 +486,13 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         if (name.from && [...pieces.branches].some(([other]) => hasSlot(other))) return [];
         const d: ShapeProperties = { ...mainFeature, headsign: name.to ?? mainFeature.headsign, routeVariant: name.from ? `from ${name.from}` : undefined, stopOrder: [`piece${index}`], stretchRole: 'tail', stretchIndex: index };
         const base = rowOf(d, index);
-        // The existing origin form needs a row that starts elsewhere to count as a different origin.
-        const label = name.from ? rowLabelWithOrigin(destinationLabel(group, d, gi), d, [d, { ...d, stopOrder: ['other'] }]) : base.label;
-        return [{ ...base, label, id: `${group.dirId}:piece${index}:${(d.headsign ?? '').trim().toLowerCase()}`, display: (hoveredHour: number | null): CardRowDisplay => {
+        // The existing origin form needs a row that starts elsewhere to count as a different origin: the direction's own rows,
+        // which also let a leg to the same place as a row already there name only its origin (CIV-3805: GO LW "from West Harbour GO").
+        const others = group.realTier.length > 0 ? group.realTier : [{ ...d, stopOrder: ['other'] }];
+        const destination = destinationLabel(group, d, gi);
+        const label = name.from ? rowLabelWithOrigin(destination, d, [d, ...others]) : base.label;
+        const origin = name.from ? originOnlyLabel(destination, d, [d, ...others]) : null;
+        return [{ ...base, label, originOnly: origin ? { label: origin, destination } : undefined, id: `${group.dirId}:piece${index}:${(d.headsign ?? '').trim().toLowerCase()}`, display: (hoveredHour: number | null): CardRowDisplay => {
           const shown = base.display(hoveredHour);
           const own = branchRowValue(shown.value, t, stableColors ? keepLastWordsTogether(noRegularLabel) : noRegularLabel);
           const noNumber = t.t === 'limited';
@@ -479,7 +506,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       // The labels are made again against the rows the card now shows.
       const restored = tailRows.map(r => r.feature).filter(d => !group.realTier.includes(d));
       const shownTier = restored.length > 0 ? { ...group, realTier: [...group.realTier, ...restored] } : null;
-      const relabel = (r: CardRow): CardRow => (shownTier ? { ...r, label: branchLabel(shownTier, r.feature, gi) } : r);
+      const relabel = (r: CardRow): CardRow => (shownTier ? { ...r, label: branchLabel(shownTier, r.feature, gi), originOnly: branchOriginOnly(shownTier, r.feature, gi) } : r);
       const kept = [...rows.filter(r => r.feature.stretchRole !== 'tail'), ...tailRows].map(relabel);
       const seen = new Set(kept.map(r => r.label));
       finalRows = [...kept, ...unnamedRows.filter(r => { if (seen.has(r.label)) return false; seen.add(r.label); return true; })];
@@ -526,7 +553,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       boundLabel: group.boundLabel,
       shared,
       onlySharedPasses,
-      rows: finalRows,
+      rows: shortenUnderSameDestination(finalRows),
       spanRows,
       hasVisibleRows: groupHasCoreSummary || pieces != null || trunkOnly || group.realTier.length > 0 || exclusiveSpans.length > 0,
     };

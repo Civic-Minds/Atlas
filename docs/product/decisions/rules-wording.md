@@ -39,6 +39,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the route card reads "This route has no trips from 6–9 AM." and the stop card "No routes stop here from 6–9 AM.", with the period's own times; text in src/content/noticeCopy.ts.
   - Why: Ryan kept both as worded over shorter or removed versions.
   - Source: [decision log](2026-12.md#2026-12-02--route-card-and-stop-card-no-trips--no-routes-lines-kept-as-they-are-civ-3439-civ-3329) (2026-12-02, CIV-3439, CIV-3329)
+- **A row that starts partway names only its origin when the row above already names where it goes**
+  - What: on the route card, a row for service starting partway along the line reads "from A" (not "from A to B") when the row directly above reads "to B". It keeps "from A to B" where both rows name an origin or the row has a "via". About 540 rows on 149 routes at 70 agencies (GO Lakeshore West eastbound "from West Harbour GO").
+  - Why: the destination was read twice, and the long name pushed the row's frequency onto a second line.
+  - Source: [decision log](2026-12.md#2026-12-03--a-route-card-row-that-starts-partway-names-only-its-origin-when-the-row-above-already-names-where-it-goes-civ-3805-2106) (2026-12-03, CIV-3805, #2106)
 
 - **Agency names: the agency's own short name, never a city or a made-up code**
   - What: lists and rows use a bracketed brand code from the official name ("Chicago Transit Authority (CTA)" → CTA), or a short name stored in the agency's config (TTC, Muni); a row name longer than 24 characters uses the stored short name if there is one, otherwise the full name. A city or bracketed place is never the short name ("Capital Metro", not "Austin"). The agency card always shows the full name. Short names are stored only for names riders actually use; no new codes are coined (the 18 proposed ones such as GPTC and SETD were dropped).
