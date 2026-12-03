@@ -17,6 +17,9 @@ export interface AgencyCredit {
   licenceName: string | null;
   /** Wording the licence requires word for word (its own sentence, then the last-updated date it asks for), shown when the pill opens; null where it gives none. */
   words: string | null;
+  /** CIV-3898: the words inside `words` the licence requires as a link, and whether it requires them in bold. */
+  wordsLink?: { text: string; href: string } | null;
+  wordsBold?: boolean;
   /** #1692: a credit the feed's publisher requires ("Data provided by 511.org"), linked, shown when the pill opens. */
   feedLink?: { href: string; text: string } | null;
   /** #1692: false where only the feed's publisher requires credit; the map line then shows the publisher's line (viewFeedCredits), not the agency's name. */
@@ -45,6 +48,7 @@ export function agencyCredit(a: Credited): AgencyCredit | null {
   return {
     slug: a.slug, name: a.name, shortName: l.creditName ?? agencyNames(a.name).short, url: l.url, text: `${text}${updated}`,
     label: names.list, licenceName: l.name ?? null, words: l.credit ? `${l.credit}${updated}` : null, feedLink, byLicence: true,
+    wordsLink: l.credit && l.creditLink && l.credit.includes(l.creditLink.text) ? l.creditLink : null, wordsBold: !!l.creditBold,
   };
 }
 

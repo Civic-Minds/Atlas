@@ -12,13 +12,13 @@ import { MASSDOT_CREDITED_SLUGS } from '../../shared/liveArchiveFeeds';
 type Agency = Parameters<typeof agencyCredits>[0][number];
 
 /** One credit in Schedule sources: the agency's name, and what its page shows (the licence, linked, then any words it requires). */
-export interface SourceCredit { slug: string; label: { primary: string; secondary?: string }; link: { href: string; text: string } | null; words: string | null; feedLink?: { href: string; text: string } | null }
+export interface SourceCredit { slug: string; label: { primary: string; secondary?: string }; link: { href: string; text: string } | null; words: string | null; feedLink?: { href: string; text: string } | null; wordsLink?: { href: string; text: string } | null; wordsBold?: boolean }
 
 /** The credits Schedule sources lists, sorted by name. MBTA's MassDOT credit is MBTA's row (`massDot`, where Live is on). */
 export function useSourceCredits(agencies: readonly Agency[], massDot: boolean): SourceCredit[] {
   return useMemo<SourceCredit[]>(() => {
     const list: SourceCredit[] = agencyCredits(agencies).map(c => ({
-      slug: c.slug, label: c.label, words: c.words, feedLink: c.feedLink,
+      slug: c.slug, label: c.label, words: c.words, feedLink: c.feedLink, wordsLink: c.wordsLink, wordsBold: c.wordsBold,
       link: c.licenceName ? { href: c.url, text: c.licenceName } : null,
     }));
     if (massDot) {
@@ -56,7 +56,20 @@ export function SourceCreditPage({ credit }: { credit: SourceCredit }) {
     <div className="space-y-2">
       {credit.link && <ArrowLink as={OutboundLink} href={credit.link.href} kind="attribution" tone="inline" size="xs" external wrap>{credit.link.text}</ArrowLink>}
       {credit.feedLink && <ArrowLink as={OutboundLink} href={credit.feedLink.href} kind="attribution" tone="inline" size="xs" external wrap>{credit.feedLink.text}</ArrowLink>}
-      {credit.words && <p className="text-xs leading-relaxed text-[var(--text-dim)]">{credit.words}</p>}
+      {credit.words && <p className={`text-xs leading-relaxed text-[var(--text-dim)]${credit.wordsBold ? ' font-bold' : ''}`}><CreditWords words={credit.words} link={credit.wordsLink} /></p>}
     </div>
+  );
+}
+
+/** The licence's sentence, with the words it requires as a link linked (CIV-3898, CATA: "click here" to cata.org). */
+function CreditWords({ words, link }: { words: string; link?: { href: string; text: string } | null }) {
+  const at = link ? words.indexOf(link.text) : -1;
+  if (!link || at < 0) return <>{words}</>;
+  return (
+    <>
+      {words.slice(0, at)}
+      <OutboundLink href={link.href} kind="attribution" className="underline">{link.text}</OutboundLink>
+      {words.slice(at + link.text.length)}
+    </>
   );
 }

@@ -31,6 +31,17 @@ describe('Schedule sources credits (CIV-461, CIV-3119)', () => {
     expect(screen.getByText('Le présent service intègre les données.')).toBeTruthy();
   });
 
+  it('shows a licence sentence in bold with the words it requires linked (CIV-3898, CATA clause 6)', () => {
+    const sentence = 'CATA information provided on this site is subject to change without notice. For most current information, please click here.';
+    const cata = { slug: 'cata-lansing', name: 'CATA', dataLicense: { ...lic('CATA GTFS License Agreement', sentence), creditLink: { text: 'click here', href: 'https://www.cata.org' }, creditBold: true } };
+    const { result } = renderHook(() => useSourceCredits([cata], false));
+    render(<SourceCreditPage credit={result.current[0]} />);
+    expect(screen.getByRole('link', { name: 'click here' })).toHaveAttribute('href', 'https://www.cata.org');
+    const p = screen.getByRole('link', { name: 'click here' }).closest('p')!;
+    expect(p.textContent).toBe(sentence);
+    expect(p.className).toContain('font-bold');
+  });
+
   it("puts MassDOT's credit on MBTA's own row where Live is on", () => {
     expect(MASSDOT_CREDITED_SLUGS.has('mbta')).toBe(true);
     const { result } = renderHook(() => useSourceCredits(agencies, true));

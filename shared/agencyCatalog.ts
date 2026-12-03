@@ -20,6 +20,10 @@ export interface AgencyDataLicense {
   /** CIV-3483: the name the licence credits, where it isn't the agency (Metrolinx for GO and UP Express); the map's credit pill
    *  shows it once for every agency under that licence. */
   creditName?: string;
+  /** CIV-3898: words inside `credit` the licence requires to be a link (CATA clause 6: "click here" to cata.org). */
+  creditLink?: { text: string; href: string };
+  /** CIV-3898: the licence requires the credit in bold (CATA clause 6: "legible bold print"). */
+  creditBold?: boolean;
   checkedOn: string;
 }
 
