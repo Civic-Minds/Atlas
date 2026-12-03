@@ -7,6 +7,7 @@ import { rowStretchHourValue, rowTrips, unsteadyDirectionFallback } from './rowT
 import { hasRegularServiceInPeriod, isOneGapRow, variantRowHeadway, type RouteContract } from './stretchCard';
 import { rowRunsThroughNight } from '../../shared/nightService';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../../shared/periodEligibility';
+import { MIN_SCHEDULE_DEPARTURES } from '../../shared/rules/frequency';
 import type { PeriodKey } from '../../shared/config';
 
 /** The card-level facts every row of the route card reads (CIV-992). */
@@ -103,7 +104,39 @@ const UNEVEN_PERIOD_RULE = '#1142 (CIV-1018): an uneven period reads typical to 
 /** CIV-3750: rule D's evenly spaced trips over an hour apart read shortest to longest gap, however wide (CIV-2232, DECISIONS 2026-11-24). */
 const EVEN_TRIPS_PAST_HOUR_RULE = 'CIV-2232 rule D: evenly spaced trips over an hour apart';
 
+/**
+ * #2103 (CIV-3800 B, Ryan's pick 1, 2026-12-02): a direction's only row (variant) whose direction filter value is null read
+ * "no data for this period" even where its direction runs. It now reads like any row on its own arrivals at the stop the card
+ * reads for it: rowTrips' reading with the branch readings on (the card's usual words for service that starts late or stops early,
+ * "every 25 min until 8:58 PM", and its steady-spacing rule), shown only where that reading is a spacing of the row's own (a
+ * sustained period, or the words' own spacing) and it is no wait to the period's end (Cat-Savannah 25 evening read "122").
+ *
+ * The row's own arrivals are rowOwnArrivalsByPeriod (the pipeline counts them on the row's headsign-scoped list only): at least
+ * MIN_SCHEDULE_DEPARTURES in the period. It never falls back to departuresByHour, which for a row with no list of its own is the
+ * stop's all-headsign list: Yakima 2 "to City Hall" (one loop, no direction or headsign in the feed) carries the other direction's
+ * 12 midday arrivals, while its own trips are 6:00 and 6:45 AM. No field, no number.
+ */
+export function ownDirectionReading(d: ShapeProperties, period: TimePeriod): { every: number; words?: string } | null {
+  if (period === 'all' || period === 'overnight') return null;
+  const key = period as PeriodKey;
+  if ((d.rowOwnArrivalsByPeriod?.[key] ?? 0) < MIN_SCHEDULE_DEPARTURES) return null;
+  const t = rowTrips(d, period, { stretch: false, branchReadings: true });
+  if (t.noOwnService || t.waitNotCadence || t.irregularPastHour) return null;
+  const words = t.partPeriod != null && t.partPeriodEvery != null ? t.partPeriod : undefined;
+  const every = words != null ? t.partPeriodEvery : t.value != null && d.headwayByPeriodSustained?.[key] === true && t.value <= PERIOD_COVERAGE_MAX_HEADWAY ? t.value : null;
+  return every == null ? null : { every, ...(words != null ? { words } : {}) };
+}
+
 export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
+  const value = rowValueOf(d, ctx);
+  // The row is blank only when it reads no number, no Irregular or Limited words and no no-trips words, on a direction whose
+  // filter value is null (variantRowValue null).
+  if (value.headway != null || value.isLimited || value.rowNoRegular || ctx.hoveredHour != null || ctx.period === 'all' || variantRowValue(d, ctx.period) !== null) return value;
+  const own = ownDirectionReading(d, ctx.period);
+  return own ? { ...value, displayH: own.every, headway: own.every, shownHeadway: own.every, edgeText: own.words, headwayLabel: own.words } : value;
+}
+
+function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
   const { period, hoveredHour, stretchMode, allDay, contract, noRegularService, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
   // exactly as the map does; the row's own cadence stays display-only (#564).
