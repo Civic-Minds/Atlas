@@ -73,6 +73,8 @@ export interface AgencyFeedConfig {
   routeNumberFromLongName?: boolean;
   /** CIV-2999: see GtfsTransformOptions.headsignFromLastStop. */
   headsignFromLastStop?: boolean;
+  /** CIV-3976: see GtfsTransformOptions.stopIdsFromCodes. */
+  stopIdsFromCodes?: boolean;
   /** CIV-3021: see GtfsTransformOptions.stopRenames. */
   stopRenames?: StopRename[];
   /** CIV-3544: see GtfsTransformOptions.stopTimeFixes. */
@@ -160,6 +162,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     excludeRouteShortNames: agency.excludeRouteShortNames,
     routeNumberFromLongName: agency.routeNumberFromLongName,
     headsignFromLastStop: agency.headsignFromLastStop,
+    stopIdsFromCodes: agency.stopIdsFromCodes,
     stopRenames: agency.stopRenames,
     stopTimeFixes: agency.stopTimeFixes,
     stopCoordinateFixes: agency.stopCoordinateFixes,

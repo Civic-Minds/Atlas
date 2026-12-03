@@ -14,6 +14,7 @@ import { headsignsFromLastStop } from '../transforms/last-stop-destinations.js';
 import { unifyHeadsignCase } from '../transforms/headsign-case.js';
 import { normalizeStGeorgeLabels } from '../transforms/st-george-labels.js';
 import { renameStops, type StopRename } from '../transforms/stop-renames.js';
+import { stopIdsFromCodes } from '../transforms/stop-ids-from-codes.js';
 import { renameHeadsigns, type HeadsignRename } from '../transforms/headsign-renames.js';
 import { renameRoutes, type RouteRename } from '../transforms/route-renames.js';
 import { pairDirectionRoutes, type DirectionRoutePairs } from '../transforms/direction-route-pairs.js';
@@ -61,6 +62,8 @@ export interface GtfsTransformOptions {
   routeNumberFromLongName?: boolean;
   /** CIV-2999: a trip headsign that is a street and a direction word ("101 Rainbow Northbound") reads its last stop instead (RTC); CIV-3797: so does a code headsign ("22"). */
   headsignFromLastStop?: boolean;
+  /** CIV-3976: read stops by stop_code, for an agency switching its stop_ids to its codes (WMATA; transforms/stop-ids-from-codes.ts). */
+  stopIdsFromCodes?: boolean;
   /** CIV-3021: the agency's hand-checked stop renames (transforms/stop-renames.ts). */
   stopRenames?: StopRename[];
   /** CIV-3544: the agency's hand-checked stop time fixes (transforms/stop-time-fixes.ts). */
@@ -122,6 +125,12 @@ export function normalizeGtfs(
     gtfs = result.gtfs;
     onStatus?.(`Trip splits: ${result.split} of ${options.tripSplits.length} applied (CIV-3549)`);
     if (result.stale.length) onStatus?.(`Trip splits: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(t => t.tripId).join(', ')}`);
+  }
+  if (options?.stopIdsFromCodes) {
+    // CIV-3976: before every step keyed by stop_id, so the agency's per-stop settings and all output use the code.
+    const result = stopIdsFromCodes(gtfs);
+    gtfs = result.gtfs;
+    onStatus?.(`Stop ids from codes: ${result.rekeyed} stops keyed on stop_code, ${result.kept} kept their feed id (CIV-3976)`);
   }
   if (options?.stopRenames?.length) {
     // CIV-3021: first, so every step after it (last-stop headsigns, bay merges, stop lists) reads the checked name.

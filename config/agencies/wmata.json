@@ -18,6 +18,7 @@
   "supplementalFeedUrls": [
     "https://files.mobilitydatabase.org/mdb-1847/latest.zip"
   ],
+  "stopIdsFromCodes": true,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-1846/latest.zip",
   "lastFeedExpiry": "20270327",
   "lastFeedVersion": "S1000251",
