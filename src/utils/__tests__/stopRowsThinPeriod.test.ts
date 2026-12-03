@@ -48,6 +48,41 @@ describe('a period the stop has no figure for never reads the all-day value (#21
   });
 });
 
+// CIV-3966 (#2153): NJT 113 "to New York Parkway Exp" at Watchung Ave at E 4th St has an AM peak figure only (17) and read
+// "every 17" at midday from its all-day figure. A stop row never shows the all-day figure for a period it has no figure in.
+describe('a stop row never reads the all-day figure for a period with none (CIV-3966)', () => {
+  const branch = (byPeriod: Record<string, number | null>, rowHeadway: number | null = null): StopBranch => ({
+    rKey: 'x', headsign: 'New York Parkway Exp', directionId: 0, rowHeadway,
+    service: { value: 17, byPeriod, provenance: 'stop-specific' } as StopBranch['service'],
+  });
+
+  it('AM-only branch: no figure at midday, its AM figure in the AM peak, the all-day figure for all day', () => {
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'midday')).toBeNull();
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'amPeak')).toBe(17);
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'all')).toBe(17);
+  });
+
+  it('the row keeps its own route card value where it has one, never the stop all-day figure', () => {
+    expect(stopRowHeadway(branch({ amPeak: 17 }, 30), 'midday')).toBe(30);
+  });
+
+  it('guard: across every period of the TTC 29 fixture with period figures removed, no row shows the stop all-day value', () => {
+    for (const period of ['amPeak', 'midday', 'pmPeak', 'evening', 'late'] as const) {
+      const fc = structuredClone(ttc29);
+      for (const f of fc.features) {
+        const figures = (f.properties!.stopPeriodHeadways as Record<string, Record<string, number>> | undefined)?.['2108'];
+        if (figures) delete figures[period];
+      }
+      for (const route of buildStopRoutes({ siblingIdsByAgency: { ttc: new Set(['2108']) }, routesByAgency: { ttc: new Set(['29']) }, layers: { ttc: fc }, day: 'Weekday', period })) {
+        for (const b of route.branches) {
+          const hw = stopRowHeadway(b, period);
+          if (hw != null) expect(hw).toBe(b.rowHeadway);
+        }
+      }
+    }
+  });
+});
+
 // CIV-3861: Sonoma County 20 at Santa Rosa Transit Mall read "every 60" late and overnight, when it has no trips there then.
 describe('a pattern with no trips at the stop in the period gets no row (CIV-3861)', () => {
   const p = (wait: Record<string, number | null> | undefined, figures: Record<string, number> = {}) =>

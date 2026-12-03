@@ -112,12 +112,15 @@ export function noTripsAtStopInPeriod(p: ShapeProperties, stopId: string, period
  * stop's value counts every trip of the direction (504A and 504B together at King and Bay) and the branch's
  * route-wide value can count trips that don't reach this stop, so taking the larger never overstates.
  * A part-period row shows words instead (null).
+ * CIV-3966 (#2153): the stop's value is its figure for the period only (stopPeriodFigure), never the all-day figure standing
+ * in for a period with none: NJT 113 "to New York Parkway Exp" runs only in the AM peak at Watchung Ave at E 4th St and read
+ * "every 17" at midday from its all-day figure.
  */
 export function stopRowHeadway(branch: StopBranch, period: TimePeriod): number | null {
   if (branch.periodText) return null;
   if (branch.overnightCard) return branch.rowHeadway ?? null;
   const own = branch.rowHeadway ?? null;
-  const atStop = stopBranchHeadway(branch, period);
+  const atStop = stopPeriodFigure(branch, period);
   if (own == null) return atStop;
   if (atStop == null) return own;
   return Math.max(own, atStop);
@@ -126,7 +129,7 @@ export function stopRowHeadway(branch: StopBranch, period: TimePeriod): number |
 /** #1667: the low end of the row's range, where the row shows the stop's value and frequencyShown shows a range (CIV-3746). */
 export function stopRowRangeLow(branch: StopBranch, period: TimePeriod): number | null {
   const hw = stopRowHeadway(branch, period);
-  if (branch.rangeLow == null || hw == null || branch.overnightCard || hw !== stopBranchHeadway(branch, period)) return null;
+  if (branch.rangeLow == null || hw == null || branch.overnightCard || hw !== stopPeriodFigure(branch, period)) return null;
   return frequencyShown(branch.rangeLow, hw)?.top != null ? branch.rangeLow : null;
 }
 
