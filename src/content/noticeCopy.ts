@@ -625,6 +625,8 @@ export const SLOW_CONNECTION_DECLINE = 'Not now';
 export const ANALYTICS_CONSENT_PROMPT = 'Optional analytics help improve Atlas.';
 // N64 analytics-setting
 export const ANALYTICS_SETTING_NOTE = 'Optional analytics help us understand which parts of Atlas people use.';
+// N134 analytics-settings-intro (moved here unchanged from the Privacy & analytics panel, CIV-3405)
+export const ANALYTICS_SETTINGS_INTRO = 'When enabled, Atlas sends page views and basic usage information to Google Analytics. Atlas does not use this information for advertising or account profiling.';
 // N132 umami-note (CIV-2023: Umami runs for everyone, Google Analytics only after accepting)
 export const UMAMI_NOTE = 'Atlas also counts page views with Umami, which sets no cookies and runs for every visitor.';
 // N68 view-error
@@ -1168,6 +1170,9 @@ export const notWithinLead = (window: string) => `Not within ${window}: `;
 /** The analytics prompt. */
 export const TOGGLE_ANALYTICS_LABEL = 'Toggle Google Analytics';
 export const ANALYTICS_CONSENT_LABEL = 'Analytics consent';
+export const ANALYTICS_CONSENT_ALLOW = 'Allow';
+export const ANALYTICS_CONSENT_DECLINE = 'Decline';
+export const GOOGLE_ANALYTICS_NAME = 'Google Analytics';
 export const READ_PRIVACY_POLICY_LABEL = 'Read the Privacy Policy';
 export const SHOW_MORE_RESULTS_LABEL = 'Show more results';
 /** The search results' group names (the map's search and Studio's), one place for both (CIV-3874). */
