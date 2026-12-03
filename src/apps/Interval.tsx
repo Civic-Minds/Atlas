@@ -723,8 +723,9 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
   // CIV-3120 (Ryan, 2026-11-27: "Credit an agency in the pill only while at least one of its routes is drawn on the map"):
   // the agencies with a route drawn, from the same drawn routes the route count reads (MapCanvas → drawnAgencySlugs).
   const [drawnSlugKey, setDrawnSlugKey] = useState('');
-  const viewCredits = useMemo(() => agencyCredits(agencies, drawnSlugKey ? drawnSlugKey.split('|') : []).filter(c => c.byLicence !== false), [agencies, drawnSlugKey]);
-  const viewFeeds = useMemo(() => viewFeedCredits(agencies, drawnSlugKey ? drawnSlugKey.split('|') : []), [agencies, drawnSlugKey]);
+  const drawnAgencySlugs = useMemo(() => (drawnSlugKey ? drawnSlugKey.split('|') : []), [drawnSlugKey]);
+  const viewCredits = useMemo(() => agencyCredits(agencies, drawnAgencySlugs).filter(c => c.byLicence !== false), [agencies, drawnAgencySlugs]);
+  const viewFeeds = useMemo(() => viewFeedCredits(agencies, drawnAgencySlugs), [agencies, drawnAgencySlugs]);
   useEffect(() => {
     onViewportAgencySlugsChange?.(viewportSlugKey ? viewportSlugKey.split('|') : []);
   }, [viewportSlugKey, onViewportAgencySlugsChange]);
@@ -1892,6 +1893,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
         routeBack={routeCardBack}
         routeCardExtra={routeCardExtra}
         stopCardExtra={stopCardExtra}
+        drawnAgencySlugs={drawnAgencySlugs}
       />
       </div>
     </div>

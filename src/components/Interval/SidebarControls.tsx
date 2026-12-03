@@ -104,6 +104,11 @@ interface SidebarControlsProps {
   routeCardExtra?: (routeKey: string) => React.ReactNode;
   /** A research mode's own section on the stop card (Bustang connections, CIV-101); none on the regular map. */
   stopCardExtra?: (stop: StopCardExtraInput) => React.ReactNode;
+  /**
+   * The agencies with a route drawn on the map now (the attribution pill's list). Suggested routes come only from these,
+   * so a network loaded earlier but off screen (NYC subway while looking at Toronto) isn't suggested. Unset: every layer.
+   */
+  drawnAgencySlugs?: readonly string[];
 }
 
 /** What a research mode reads to find a picked stop: the stop, its agency and the stops grouped with it. */
@@ -164,6 +169,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   analyticsApp = 'frequency',
   routeCardExtra,
   stopCardExtra,
+  drawnAgencySlugs,
 }) => {
   const colorMode = useColorMode();
   const nonCorridorLayers = useMemo(() => {
@@ -292,8 +298,9 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   const notableRoutes = useMemo(() => {
     if (!searchFocused) return [];
     const routes = new Map<string, { key: string; shortName: string; labelShortName: string; agencySlug: string; longNames: string[]; agencyName: string; routeType?: number; headway: number; limited: boolean; noRegular?: boolean; sharedHeadway?: number; wideRange?: true; edgeText?: string; colorHeadway?: number }>();
+    const drawn = drawnAgencySlugs ? new Set(drawnAgencySlugs) : null;
     for (const [slug, fc] of Object.entries(nonCorridorLayers)) {
-      if (!fc?.features) continue;
+      if (!fc?.features || (drawn && !drawn.has(slug))) continue;
       for (const f of fc.features) {
         const p = f.properties as ShapeProperties;
         if (!p.routeId || p.stopId || (p.day !== undefined && p.day !== currentDay)) continue;
@@ -343,7 +350,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
       })
       .sort(compareHeadwayThenNumber)
       .slice(0, 5);
-  }, [nonCorridorLayers, period, currentDay, searchFocused]);
+  }, [nonCorridorLayers, period, currentDay, searchFocused, drawnAgencySlugs]);
 
   const suggestedRoutes = useMemo(() => {
     const viewedKeys = new Set(recentlyViewed.map(r => r.key));
