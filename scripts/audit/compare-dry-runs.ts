@@ -1,0 +1,275 @@
+#!/usr/bin/env npx tsx
+/**
+ * CIV-3951 (CIV-3948 b): compares a cloud dry run of a change with the dry run of its base on main (dryrun-tag.yml
+ * builds both in one run) and writes one summary: how many agencies changed outside the target first (Strategy,
+ * CIV-3955), then counts by kind, each with up to 20 example rows. Read-only: it reads the two sides' downloaded
+ * artifacts and writes only --out and --json.
+ *
+ * A side is a folder holding that side's two dry-run artifacts, downloaded as they were uploaded:
+ *   report/   rebuild-report-dry-run-<run>-<side>: derived-reprocess/{report,period-figures,trips-summary,build-settings}.json
+ *             and release-diff/*.json
+ *   agencies/ rebuild-all-agency-json-<run>-<side>: <slug>.json for every processed agency
+ * Files are found by name anywhere under the side, so a flatter download works too.
+ *
+ * Kinds:
+ * - Headways: the map and filter figures, direction figures and card headlines, as diff-period-figures.ts reads them.
+ * - Map colours: each route row's tier.
+ * - Trip counts: each route row's departures in the day, and each agency's trips file.
+ * - Night values: each route row's night flags (all night, every 30, 60, 90).
+ * - Stop figures: each stop's all-day figure, tier and period figures on each route row.
+ * - Release gate: each agency's dry-run verdict (processed, refused, failed) and its red and yellow flags.
+ *
+ * Run:
+ *   npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]
+ */
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { diffSummaries, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
+
+export const EXAMPLES_PER_KIND = 20;
+
+export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'release gate'];
+
+export interface Diff {
+  kind: Kind;
+  slug: string;
+  /** Route, day and direction, or the agency's gate check. */
+  where: string;
+  what: string;
+  base: string;
+  change: string;
+}
+
+type Props = Record<string, unknown>;
+type Feature = { properties?: Props | null };
+
+/** The same row key diff-period-figures.ts uses, so both read rows alike. */
+export function featureRows(features: readonly Feature[]): Map<string, Props> {
+  const rows = new Map<string, Props>();
+  for (const { properties: p } of features) {
+    if (!p || p.routeId == null || p.stopId != null) continue;
+    const base = [p.routeId, p.day ?? '', p.directionId ?? '', p.headsign ?? ''].join(' | ');
+    let key = base;
+    for (let n = 2; rows.has(key); n++) key = `${base} #${n}`;
+    rows.set(key, p);
+  }
+  return rows;
+}
+
+const show = (v: unknown): string => (v == null || v === '' ? 'none' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+const rowName = (p: Props) => `${p.routeShortName || p.routeLongName || p.routeId} ${p.day ?? ''} dir ${p.directionId ?? ''} to ${p.headsign ?? ''}`.trim();
+
+const NIGHT_FIELDS = ['nightService', 'nightService30', 'nightService60', 'nightService90'] as const;
+const STOP_FIELDS = [['stopHeadways', 'stop figure'], ['stopTiers', 'stop tier'], ['stopPeriodHeadways', 'stop period figures']] as const;
+
+/** One agency's route rows, base against change: map colours, trip counts, night values and stop figures. */
+export function diffAgencyRows(slug: string, base: readonly Feature[], change: readonly Feature[]): Diff[] {
+  const out: Diff[] = [];
+  const b = featureRows(base);
+  const c = featureRows(change);
+  for (const [key, cp] of c) {
+    const bp = b.get(key);
+    if (!bp) { out.push({ kind: 'map colours', slug, where: rowName(cp), what: 'row', base: 'none', change: `tier ${show(cp.tier)}` }); continue; }
+    const where = rowName(cp);
+    if (bp.tier !== cp.tier) out.push({ kind: 'map colours', slug, where, what: 'tier', base: show(bp.tier), change: show(cp.tier) });
+    if (bp.departuresInDay !== cp.departuresInDay) out.push({ kind: 'trip counts', slug, where, what: 'departures in the day', base: show(bp.departuresInDay), change: show(cp.departuresInDay) });
+    for (const f of NIGHT_FIELDS) if (bp[f] !== cp[f]) out.push({ kind: 'night values', slug, where, what: f, base: show(bp[f]), change: show(cp[f]) });
+    for (const [field, what] of STOP_FIELDS) {
+      const bs = (bp[field] ?? {}) as Record<string, unknown>;
+      const cs = (cp[field] ?? {}) as Record<string, unknown>;
+      for (const stop of new Set([...Object.keys(bs), ...Object.keys(cs)])) {
+        if (JSON.stringify(bs[stop] ?? null) !== JSON.stringify(cs[stop] ?? null)) {
+          out.push({ kind: 'stop figures', slug, where: `${where}, stop ${stop}`, what, base: show(bs[stop]), change: show(cs[stop]) });
+        }
+      }
+    }
+  }
+  for (const [key, bp] of b) if (!c.has(key)) out.push({ kind: 'map colours', slug, where: rowName(bp), what: 'row', base: `tier ${show(bp.tier)}`, change: 'none' });
+  return out;
+}
+
+export interface GateReport { agencies?: Array<{ slug: string; status?: string; reason?: string }> }
+export interface GateFlagRow { slug: string; flag: string; level: string; message?: string }
+
+/** Each agency's dry-run verdict and its gate flags, base against change. */
+export function diffGate(base: { report: GateReport | null; flags: GateFlagRow[] }, change: { report: GateReport | null; flags: GateFlagRow[] }): Diff[] {
+  const out: Diff[] = [];
+  const verdicts = (r: GateReport | null) => new Map((r?.agencies ?? []).map(a => [a.slug, a]));
+  const bv = verdicts(base.report);
+  const cv = verdicts(change.report);
+  for (const slug of new Set([...bv.keys(), ...cv.keys()])) {
+    const x = bv.get(slug);
+    const y = cv.get(slug);
+    if ((x?.status ?? null) !== (y?.status ?? null)) {
+      out.push({ kind: 'release gate', slug, where: 'dry-run verdict', what: 'status', base: x ? `${x.status}${x.reason ? `: ${x.reason}` : ''}` : 'none', change: y ? `${y.status}${y.reason ? `: ${y.reason}` : ''}` : 'none' });
+    }
+  }
+  const flags = (list: GateFlagRow[]) => new Map(list.map(f => [`${f.slug}\u0000${f.flag}`, f]));
+  const bf = flags(base.flags);
+  const cf = flags(change.flags);
+  for (const key of new Set([...bf.keys(), ...cf.keys()])) {
+    const x = bf.get(key);
+    const y = cf.get(key);
+    if ((x?.level ?? null) === (y?.level ?? null)) continue;
+    const f = (y ?? x)!;
+    out.push({ kind: 'release gate', slug: f.slug, where: `gate flag ${f.flag}`, what: 'level', base: x ? `${x.level}: ${x.message ?? ''}`.trim() : 'none', change: y ? `${y.level}: ${y.message ?? ''}`.trim() : 'none' });
+  }
+  return out;
+}
+
+export interface TripsSummaryLike { rows?: Array<{ slug: string; trips: number }> }
+
+/** Each agency's trips file, base against change. */
+export function diffTripsFiles(base: TripsSummaryLike | null, change: TripsSummaryLike | null): Diff[] {
+  const b = new Map((base?.rows ?? []).map(r => [r.slug, r.trips]));
+  const c = new Map((change?.rows ?? []).map(r => [r.slug, r.trips]));
+  const out: Diff[] = [];
+  for (const slug of new Set([...b.keys(), ...c.keys()])) {
+    if (b.get(slug) !== c.get(slug)) out.push({ kind: 'trip counts', slug, where: 'trips file', what: 'trips', base: show(b.get(slug)), change: show(c.get(slug)) });
+  }
+  return out;
+}
+
+const cell = (s: string) => s.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 160);
+
+const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+/**
+ * The examples for one kind: agencies outside the target first (the changes nobody asked for), taking one row from
+ * each agency in turn, so a single agency with thousands of changes doesn't fill all 20.
+ */
+function examples(sel: readonly Diff[], target: ReadonlySet<string>): Diff[] {
+  const bySlug = new Map<string, Diff[]>();
+  for (const d of sel) (bySlug.get(d.slug) ?? bySlug.set(d.slug, []).get(d.slug)!).push(d);
+  const slugs = [...bySlug.keys()].sort((x, y) => Number(target.has(x)) - Number(target.has(y)) || x.localeCompare(y));
+  const out: Diff[] = [];
+  for (const group of [slugs.filter(s => !target.has(s)), slugs.filter(s => target.has(s))]) {
+    for (let i = 0; out.length < EXAMPLES_PER_KIND && group.some(s => bySlug.get(s)!.length > i); i++) {
+      for (const s of group) {
+        const d = bySlug.get(s)![i];
+        if (d && out.length < EXAMPLES_PER_KIND) out.push(d);
+      }
+    }
+  }
+  return out;
+}
+
+/** The summary: agencies changed outside the target first, then counts by kind, then up to 20 examples of each. */
+export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly string[]; compared: number; notes?: readonly string[] }): string {
+  const target = new Set(opts.target ?? []);
+  const agencies = [...new Set(diffs.map(d => d.slug))].sort();
+  const outside = agencies.filter(s => !target.has(s));
+  const inside = agencies.filter(s => target.has(s));
+  const lines: string[] = ['## Change against its base on main', ''];
+  lines.push(target.size
+    ? `**${n(outside.length, 'agency', 'agencies')} changed outside the target** (${[...target].sort().join(', ')}); ${inside.length} of ${target.size} target ${target.size === 1 ? 'agency' : 'agencies'} changed. ${n(opts.compared, 'agency', 'agencies')} compared.`
+    : `**${n(agencies.length, 'agency', 'agencies')} changed** (no target named). ${n(opts.compared, 'agency', 'agencies')} compared.`);
+  if (target.size && outside.length) lines.push('', `Outside the target: ${outside.join(', ')}`);
+  for (const note of opts.notes ?? []) lines.push('', note);
+  lines.push('', '| Kind | Agencies | Changes |', '|---|---|---|');
+  for (const kind of KINDS) {
+    const sel = diffs.filter(d => d.kind === kind);
+    lines.push(`| ${kind} | ${new Set(sel.map(d => d.slug)).size} | ${sel.length} |`);
+  }
+  for (const kind of KINDS) {
+    const sel = diffs.filter(d => d.kind === kind);
+    if (!sel.length) continue;
+    const ordered = examples(sel, target);
+    lines.push('', `### ${kind[0].toUpperCase()}${kind.slice(1)}: ${n(sel.length, 'change', 'changes')} in ${n(new Set(sel.map(d => d.slug)).size, 'agency', 'agencies')}${sel.length > EXAMPLES_PER_KIND ? ` (${EXAMPLES_PER_KIND} examples)` : ''}`, '');
+    lines.push('| Agency | Where | What | Base | Change |', '|---|---|---|---|---|');
+    for (const d of ordered.slice(0, EXAMPLES_PER_KIND)) lines.push(`| ${d.slug}${target.has(d.slug) ? ' (target)' : ''} | ${cell(d.where)} | ${cell(d.what)} | ${cell(d.base)} | ${cell(d.change)} |`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/** Every file under dir (artifact downloads nest by the uploaded paths). */
+function walk(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap(name => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+const readJson = <T>(path: string | undefined): T | null => (path ? JSON.parse(readFileSync(path, 'utf8')) as T : null);
+const NOT_AGENCY = new Set(['report.json', 'period-figures.json', 'trips-summary.json', 'build-settings.json']);
+
+export interface Side {
+  dir: string;
+  agencies: Map<string, string>;
+  periodFigures: Summary | null;
+  tripsSummary: TripsSummaryLike | null;
+  report: GateReport | null;
+  flags: GateFlagRow[];
+  settingsDir: string | null;
+}
+
+export function readSide(dir: string): Side {
+  const files = walk(dir);
+  const named = (name: string) => files.find(f => basename(f) === name);
+  const agencies = new Map<string, string>();
+  for (const f of files) {
+    const name = basename(f);
+    // The agency JSON artifact holds <slug>.json only; gate files sit in a release-diff folder.
+    if (!name.endsWith('.json') || NOT_AGENCY.has(name) || f.includes('/release-diff/')) continue;
+    agencies.set(name.slice(0, -'.json'.length), f);
+  }
+  const settings = named('build-settings.json');
+  return {
+    dir,
+    agencies,
+    periodFigures: readJson<Summary>(named('period-figures.json')),
+    tripsSummary: readJson<TripsSummaryLike>(named('trips-summary.json')),
+    report: readJson<GateReport>(named('report.json')),
+    flags: files.filter(f => f.includes('/release-diff/') && f.endsWith('.json')).flatMap(f => readJson<{ flags?: GateFlagRow[] }>(f)?.flags ?? []),
+    settingsDir: settings ? resolve(settings, '..') : null,
+  };
+}
+
+/** Push without spreading: one agency can have hundreds of thousands of stop changes, past the call stack's argument limit. */
+function append<T>(to: T[], list: readonly T[]): void {
+  for (const x of list) to.push(x);
+}
+
+export function compareSides(base: Side, change: Side): { diffs: Diff[]; compared: number; notes: string[] } {
+  const notes: string[] = [];
+  const diffs: Diff[] = [];
+  if (base.periodFigures && change.periodFigures) {
+    for (const c of diffSummaries(base.periodFigures, change.periodFigures).changes) {
+      diffs.push({ kind: 'headways', slug: c.slug, where: `${c.route} ${c.day} ${c.direction}`, what: `${c.what}, ${c.period}`, base: show(c.before), change: show(c.after) });
+    }
+  } else notes.push('Headways: one side has no period-figures.json, so headways were not compared.');
+  const both = [...change.agencies.keys()].filter(slug => base.agencies.has(slug)).sort();
+  const oneSide = [...new Set([...base.agencies.keys(), ...change.agencies.keys()])].filter(s => !base.agencies.has(s) || !change.agencies.has(s)).sort();
+  if (oneSide.length) notes.push(`Agency files on one side only (not compared): ${oneSide.join(', ')}.`);
+  for (const slug of both) {
+    const read = (path: string) => (JSON.parse(readFileSync(path, 'utf8')) as { features?: Feature[] }).features ?? [];
+    append(diffs, diffAgencyRows(slug, read(base.agencies.get(slug)!), read(change.agencies.get(slug)!)));
+  }
+  append(diffs, diffTripsFiles(base.tripsSummary, change.tripsSummary));
+  append(diffs, diffGate(base, change));
+  if (base.settingsDir && change.settingsDir) {
+    const check = runDateCheck(sideRunDate(base.settingsDir), sideRunDate(change.settingsDir));
+    if (check.error) notes.push(`**Warning:** ${check.error}`);
+  }
+  return { diffs, compared: both.length, notes };
+}
+
+function main(): void {
+  const arg = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  const baseDir = arg('base');
+  const changeDir = arg('change');
+  if (!baseDir || !changeDir) throw new Error('Usage: npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]');
+  const target = (arg('target') ?? '').split(/[\s,]+/).filter(Boolean);
+  const { diffs, compared, notes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)));
+  const summary = renderSummary(diffs, { target, compared, notes });
+  const out = arg('out');
+  const json = arg('json');
+  if (out) writeFileSync(resolve(out), summary);
+  if (json) writeFileSync(resolve(json), JSON.stringify({ target, compared, notes, diffs }));
+  console.log(summary);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
