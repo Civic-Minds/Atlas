@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, statSync } from 'node:fs';
-import { siteModeLabel, BETA_TAG, HEADER_TAG_INTERNAL } from '../../shared/siteMode';
+import { siteModeLabel, siteModeOnHost, BETA_TAG, HEADER_TAG_INTERNAL } from '../../shared/siteMode';
+import { BETA_SITE_URL, PREVIEW_SITE_URL } from '../../shared/rules/paths';
 import { seoTitlePrefix } from '../../shared/seo';
 
 // CIV-1692: the wordmark's tag says which Atlas this is; the public site has none.
@@ -12,6 +13,15 @@ describe('siteModeLabel', () => {
     expect(siteModeLabel('dev')).toBe(HEADER_TAG_INTERNAL);
     expect(siteModeLabel('public')).toBeNull();
     expect(siteModeLabel('preview')).toBeNull();
+  });
+
+  // #2123 (CIV-3859): the preview site runs the Beta build; there the wordmark reads just "Atlas".
+  it('treats the beta build served from the preview domain as preview', () => {
+    expect(siteModeOnHost('beta', new URL(PREVIEW_SITE_URL).hostname, PREVIEW_SITE_URL)).toBe('preview');
+    expect(siteModeLabel(siteModeOnHost('beta', new URL(PREVIEW_SITE_URL).hostname, PREVIEW_SITE_URL))).toBeNull();
+    expect(siteModeOnHost('beta', new URL(BETA_SITE_URL).hostname, PREVIEW_SITE_URL)).toBe('beta');
+    expect(siteModeOnHost('dev', 'localhost', PREVIEW_SITE_URL)).toBe('dev');
+    expect(siteModeOnHost('public', new URL(PREVIEW_SITE_URL).hostname, PREVIEW_SITE_URL)).toBe('public');
   });
 
   // Ryan, 2026-11-16: "I just wanted plain text not a pill". The tag uses the byline's own text style.

@@ -1,9 +1,11 @@
 import { ATLAS_MODE } from '../../shared/config';
 import ModeTag from './ModeTag';
-import { siteModeLabel } from '../../shared/siteMode';
+import { siteModeLabel, siteModeOnHost } from '../../shared/siteMode';
+import { PREVIEW_SITE_URL } from '../../shared/rules/paths';
 import { ATLAS_BYLINE } from '../content/noticeCopy';
 
-const MODE_TAG = siteModeLabel(ATLAS_MODE);
+// #2123: the preview site runs the Beta build, so the word comes from where the page is served, not the build alone.
+const MODE_TAG = siteModeLabel(siteModeOnHost(ATLAS_MODE, typeof window === 'undefined' ? '' : window.location.hostname, PREVIEW_SITE_URL));
 
 /**
  * The wordmark's words as a screen reader should say them: "Atlas Internal by Civic Minds" (CIV-3838). A logo's spoken
