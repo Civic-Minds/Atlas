@@ -8,7 +8,10 @@
  *   where it starts: Metro St Louis 4 "19th & Central"), so none is one direction of a line the feed
  *   split per direction (STL publishes "12 Pont-Viau" and "12 Métro Cartier");
  * - they share little of their stops: under MAX_STOP_OVERLAP of the smaller route's stops for every
- *   pair, so none is a variant of another (MTD "Lavender" and "Lavender Alternate").
+ *   pair, so none is a variant of another (MTD "Lavender" and "Lavender Alternate");
+ * A group with no distinct configured names fails the build, unless no two of its routes ever run on
+ * the same date: then they are older and newer timetables of one line, and keep the shared name (a
+ * feed holding STL's August and October timetables: 244 to Montréal, then 244 to the REM).
  * Routes with no trips are left out of the test and keep their name.
  *
  * The names come from the agency config's `sameNameRoutes` (Ryan approves each, #1289): no pattern
@@ -19,6 +22,8 @@
  * routes that need an entry.
  */
 import type { GtfsData, GtfsRoute } from '../../types/gtfs.js';
+import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../shared/rules/days.js';
+import { addDaysYmd, ymdToDate } from '../../shared/ymdDates.js';
 
 export const MAX_STOP_OVERLAP = 0.3;
 
@@ -37,6 +42,47 @@ export interface SameNameRoute {
 }
 
 const norm = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * The dates (YYYYMMDD) each of `routeIds` runs on: its services' calendar.txt days, less calendar_dates
+ * removals, plus additions. A route whose services have no dated row is left out (unknown), so the
+ * same-date test treats it as running alongside everything.
+ */
+function serviceDates(gtfs: GtfsData, routeIds: ReadonlySet<string>): Map<string, Set<string>> {
+  const servicesOf = new Map<string, Set<string>>();
+  for (const t of gtfs.trips) {
+    if (!routeIds.has(t.route_id)) continue;
+    const s = servicesOf.get(t.route_id) ?? new Set<string>();
+    s.add(t.service_id);
+    servicesOf.set(t.route_id, s);
+  }
+  const wanted = new Set([...servicesOf.values()].flatMap(s => [...s]));
+  const dates = new Map<string, Set<string>>();
+  const of = (id: string) => dates.get(id) ?? dates.set(id, new Set<string>()).get(id)!;
+  const ymd = /^\d{8}$/;
+  for (const c of gtfs.calendar ?? []) {
+    if (!wanted.has(c.service_id) || !ymd.test(c.start_date) || !ymd.test(c.end_date)) continue;
+    const set = of(c.service_id);
+    for (let d = c.start_date; d <= c.end_date; d = addDaysYmd(d, 1)) {
+      if (c[CALENDAR_DAY_FIELDS_SUNDAY_FIRST[ymdToDate(d).getDay()]] === '1') set.add(d);
+    }
+  }
+  for (const cd of gtfs.calendarDates ?? []) {
+    if (!wanted.has(cd.service_id) || !ymd.test(cd.date)) continue;
+    if (cd.exception_type === '2') dates.get(cd.service_id)?.delete(cd.date);
+  }
+  for (const cd of gtfs.calendarDates ?? []) {
+    if (wanted.has(cd.service_id) && ymd.test(cd.date) && cd.exception_type === '1') of(cd.service_id).add(cd.date);
+  }
+  const out = new Map<string, Set<string>>();
+  for (const [route, services] of servicesOf) {
+    if (![...services].some(s => dates.has(s))) continue;
+    const set = new Set<string>();
+    for (const s of services) for (const d of dates.get(s) ?? []) set.add(d);
+    out.set(route, set);
+  }
+  return out;
+}
 
 export function separateSameNameRoutes(gtfs: GtfsData, names: readonly SameNameRoute[] = []): { gtfs: GtfsData; splits: SameNameSplit[] } {
   const nameFor = new Map(names.map(n => [`${norm(n.shortName)}\u0000${norm(n.longName)}`, n]));
@@ -84,6 +130,22 @@ export function separateSameNameRoutes(gtfs: GtfsData, names: readonly SameNameR
   if (candidates.length === 0) return { gtfs, splits: [] };
 
   const ids = new Set(candidates.flatMap(([, rs]) => rs.map(r => r.route_id)));
+  // Versions, not lines: a feed holding two timetables (STL's August and October 244, after the
+  // direction pairs are joined) has routes under one name that never run on the same date. A group
+  // without distinct configured names whose routes never share a date is one line whose route changed, so it
+  // keeps its name instead of failing the build. Configured names still apply (MBTA's and Sound
+  // Transit's shuttles run on different dates but are named lines).
+  let datesOf: Map<string, Set<string>> | null = null;
+  const shareADate = (a: Set<string> | undefined, b: Set<string> | undefined) => {
+    if (!a || !b) return true;
+    for (const d of a) if (b.has(d)) return true;
+    return false;
+  };
+  const versionsOfOneLine = (rs: readonly GtfsRoute[]) => {
+    datesOf ??= serviceDates(gtfs, ids);
+    const d = datesOf;
+    return rs.every((a, i) => rs.every((b, j) => j <= i || !shareADate(d.get(a.route_id), d.get(b.route_id))));
+  };
   const stops = new Map<string, Set<string>>();
   for (const st of gtfs.stopTimes) {
     const r = tripRoute.get(st.trip_id);
@@ -110,6 +172,7 @@ export function separateSameNameRoutes(gtfs: GtfsData, names: readonly SameNameR
     });
     const taken = new Set(gtfs.routes.filter(r => !rs.includes(r)).map(r => (r.route_short_name ?? '').trim()));
     if (named.some(n => !n.newShortName || (n.newShortName !== sn && taken.has(n.newShortName))) || new Set(named.map(n => n.newShortName)).size !== named.length) {
+      if (versionsOfOneLine(rs)) continue;
       throw new Error(`same-name routes: the "${sn}" routes are separate lines but have no distinct names; add sameNameRoutes entries to the agency config for: ${named.map(n => `"${n.longName}" (${n.routeId})`).join(', ')}`);
     }
     for (const n of named) if (n.newShortName !== sn) rename.set(n.routeId, { short: n.newShortName, keepLong: n.keepLong });
