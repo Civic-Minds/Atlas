@@ -142,6 +142,8 @@ export class LinearClient {
     project?: string;
     labels?: string[];
     state?: string;
+    /** Parent issue identifier (e.g. CIV-1817); the new issue is filed as its sub-issue (CIV-4028). */
+    parent?: string;
   }): Promise<{ id: string; identifier: string; url: string }> {
     type TeamRaw = {
       teams: {
@@ -177,6 +179,7 @@ export class LinearClient {
     if (input.state && !stateId) throw new Error(`Linear state "${input.state}" not found`);
     const projectId = input.project ? d.projects.nodes[0]?.id : undefined;
     if (input.project && !projectId) throw new Error(`Linear project "${input.project}" not found`);
+    const parentId = input.parent ? (await this.getIssue(input.parent)).id : undefined;
 
     type CreateRaw = { issueCreate: { success: boolean; issue: { id: string; identifier: string; url: string } } };
     const c = await this.query<CreateRaw>(
@@ -189,6 +192,7 @@ export class LinearClient {
           ...(labelIds.length ? { labelIds } : {}),
           ...(stateId ? { stateId } : {}),
           ...(projectId ? { projectId } : {}),
+          ...(parentId ? { parentId } : {}),
         },
       },
     );
