@@ -1,4 +1,4 @@
-import type { HoveredBranch, ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { HoveredBranch, ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import type { PeriodKey } from '../../shared/config';
 import { resolveBranchLabel } from './format';
 import { directionBranchFallback } from '../../shared/headsignDisplay';

@@ -10,7 +10,7 @@
  * - `list`: the route list's reading, the card's own lowest and highest numbers and words (routeListDisplay); `text` is
  *   its words (routeListCellText).
  */
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import type { PeriodKey } from '../../shared/config';
 import { routeFilterReading, type RouteFilterReading } from '../../shared/routeHeadwayFilter';
 import { routeListCellText, routeListDisplay, routeListFilterDisplay, routeWaitMinutes, type RouteListDisplay } from './effectiveHeadway';

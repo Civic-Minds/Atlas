@@ -7,7 +7,7 @@
  * Only the route card's route (buildCurrentRoute) goes through here; the lists, stop cards, filters, agency pages and
  * prerender keep reading the published row. The stretch, and so its stop, comes from rowStretch only.
  */
-import type { ShapeProperties } from '../hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 import { TIME_PERIODS, type PeriodKey } from '../../shared/config';
 import { rowStretch } from '../../shared/measuringStop';
 import { withHourlyHeadways } from '../../shared/routeReadingFields';

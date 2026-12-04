@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { branchDisplayPeriodHeadway, buildRouteFacts, buildRouteStopMetric, metricValueForPeriod, type HeadwayMetric, type RouteLabel } from './routeFacts';
 import { buildSharedStopIndex } from '../../shared/sharedStops';
 import { partPeriodText, periodEdgeText } from './effectiveHeadway';

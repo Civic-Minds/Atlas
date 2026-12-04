@@ -1,7 +1,6 @@
 import { feedPlaceName } from './nameCase';
-import type { AxisTick } from '../components/Interval/TripTimeStrip';
-import type { HeadwayByPeriod } from '../hooks/useAgencyData';
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { HeadwayByPeriod } from '../../shared/config';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { isHourInPeriod, periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { branchStackColor } from './colors';
 import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
@@ -42,6 +41,8 @@ export function sparklineBarHeight(headway: number | null | undefined, maxFreq: 
   const floor = Math.min(3, chartHeight);
   return Math.max(floor, Math.round((1 / headway) / maxFreq * chartHeight));
 }
+
+export interface AxisTick { label: string; /** 0-1 of the chart height, measured up from zero. */ fraction: number }
 
 /**
  * Axis for the full-day frequency charts, in trips per hour (CIV-1311, Ryan picked 2026-11-03): bars are as tall as

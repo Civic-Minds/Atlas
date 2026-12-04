@@ -1,4 +1,4 @@
-import type { ShapeProperties } from '../hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 import { lineCoordinates } from '../../shared/routeGeometry';
 
 export type DirectionBranchGroup = {

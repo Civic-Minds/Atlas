@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 
 /**
  * Paired trips (two buses minutes apart, then a long wait) give an unsustained period a median

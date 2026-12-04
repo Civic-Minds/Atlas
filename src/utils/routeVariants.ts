@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { filterHeadway } from '../../shared/routeReadingFields';
 import { hasSharedTrunk } from './routeBranchGeometry';
 

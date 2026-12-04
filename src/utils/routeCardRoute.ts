@@ -1,4 +1,4 @@
-import type { DayType, ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { DayType, ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { findVariantFamily } from './routeVariants';
 import { branchDisplayPeriodHeadway, buildRouteFacts } from './routeFacts';
 import { earliestFeedExpiry, isAgencyFeedExpired } from '../../shared/feedAvailability';

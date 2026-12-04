@@ -1,4 +1,4 @@
-import type { ShapeProperties } from '../hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 
 function dirIdNum(dirId: number | string | undefined | null): number {
   const n = Number(dirId);
