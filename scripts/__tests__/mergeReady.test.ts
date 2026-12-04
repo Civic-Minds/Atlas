@@ -46,7 +46,8 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-describe('merge-ready.sh (CIV-3950)', () => {
+// Each test runs real git merges and the script in a temp repo: past vitest's 5 s default on a busy Mac.
+describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
   it('merges a clean branch, runs the checks, deletes the branch and prints the Linear line', () => {
     git('switch', '-q', '-c', 'admin/clean');
     write('src/x.ts', 'export const x = 2;\n');
