@@ -9,6 +9,7 @@ import { agencyTodayYmd, isExpiredFeedExpiry } from './feedAvailability';
 import { shortDate } from './dateText';
 import { isTimetableStale, monthYear } from './timetableAge';
 import { headwayBandEvery, headwayEvery, headwayOrBetter } from './headwayText';
+import { PUBLIC_TIER_MAXES } from './rules/frequency';
 import { modeLabel, sortModes } from './modes';
 import { compareAgencyName, compareNullableAscending } from './sortCompare';
 import { areaRegionName, areaRegionTitle } from './areaRegions';
@@ -456,14 +457,14 @@ export function agencyPageH1(a: Pick<AgencyPageSummary, 'name'>): string {
 
 
 /** Weekday-midday frequency bands, best first; the last one is routes with no regular midday service. */
-export const FREQUENCY_BANDS = [
-  { key: 'b10', phrase: headwayOrBetter(10), short: '≤10', test: (m: number) => m <= 10 },
-  { key: 'b15', phrase: headwayBandEvery(11, 15), short: '11–15', test: (m: number) => m <= 15 },
-  { key: 'b20', phrase: headwayBandEvery(16, 20), short: '16–20', test: (m: number) => m <= 20 },
-  { key: 'b30', phrase: headwayBandEvery(21, 30), short: '21–30', test: (m: number) => m <= 30 },
-  { key: 'b60', phrase: headwayBandEvery(31, 60), short: '31–60', test: (m: number) => m <= 60 },
-  { key: 'b60plus', phrase: `less often than ${headwayEvery(60)}`, short: '60+', test: () => true },
-] as const;
+/** CIV-4006: one band per map tier (PUBLIC_TIER_MAXES), so the bands can't drift from the map's tiers. */
+const LOOSEST_PUBLIC_TIER = PUBLIC_TIER_MAXES[PUBLIC_TIER_MAXES.length - 1];
+export const FREQUENCY_BANDS: ReadonlyArray<{ key: string; phrase: string; short: string; test: (m: number) => boolean }> = [
+  ...PUBLIC_TIER_MAXES.map((max, i) => i === 0
+    ? { key: `b${max}`, phrase: headwayOrBetter(max), short: `≤${max}`, test: (m: number) => m <= max }
+    : { key: `b${max}`, phrase: headwayBandEvery(PUBLIC_TIER_MAXES[i - 1] + 1, max), short: `${PUBLIC_TIER_MAXES[i - 1] + 1}–${max}`, test: (m: number) => m <= max }),
+  { key: `b${LOOSEST_PUBLIC_TIER}plus`, phrase: `less often than ${headwayEvery(LOOSEST_PUBLIC_TIER)}`, short: `${LOOSEST_PUBLIC_TIER}+`, test: () => true },
+];
 /** The agency intro's sentence when no route has a regular midday cadence (CIV-965; Ryan's words, CIV-1613). */
 export const noMiddayIntroSentence = (routes: number) => (routes === 1 ? 'Its route runs irregularly at midday.' : 'Its routes run irregularly at midday.');
 /** CIV-1251 (Ryan, 2026-11-01): the bar's last group counts routes with no midday number, which includes routes with no midday trips. */

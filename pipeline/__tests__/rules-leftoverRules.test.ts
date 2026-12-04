@@ -30,7 +30,7 @@ describe('leftover copies read from shared/rules (CIV-1835)', () => {
   });
 
   it('keeps the night service criteria text', () => {
-    expect(NIGHT_SERVICE_CRITERIA).toBe('At least one departure every 30, 60 or 90 minutes, 2am-5am local time, with no gap at the start or end of the core overnight window.');
+    expect(NIGHT_SERVICE_CRITERIA).toBe('At least one departure every 30, 60 or 90 minutes, 2–5 AM local time, with no gap at the start or end of the core overnight window.');
   });
 
   it('keeps the airport story count at 157 (the text now reads AIRPORTS.length)', () => {

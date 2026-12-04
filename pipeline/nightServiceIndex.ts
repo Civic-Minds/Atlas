@@ -12,12 +12,7 @@
  */
 
 import type { RouteIndexProperties } from '../shared/routeIndexProperties.js';
-import { NIGHT_GRADES, rowPassesNightGrade } from '../shared/nightService.js';
-
-import { STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../shared/rules/periods.js';
-
-/** CIV-1329: the Night Service page's loosest grade (90), the last of NIGHT_GRADES. */
-const PAGE_LOOSEST_GRADE = NIGHT_GRADES[NIGHT_GRADES.length - 1];
+import { NIGHT_GRADES, NIGHT_GRADE_WIDEST as PAGE_LOOSEST_GRADE, NIGHT_HOURS_LABEL, rowPassesNightGrade } from '../shared/nightService.js';
 
 type RouteFeatureProperties = RouteIndexProperties;
 
@@ -49,14 +44,9 @@ export interface NightServiceIndexFile {
   routes: NightServiceRouteEntry[];
 }
 
-/** A GTFS minute-of-day as the criteria text says it: 1560 -> "2am". */
-const clockWord = (min: number): string => {
-  const h = (min / 60) % 24;
-  return `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
-};
-
+/** CIV-4006: the night hours come from NIGHT_HOURS_LABEL ("2–5 AM"), the app's one wording of the window. */
 export const NIGHT_SERVICE_CRITERIA =
-  `At least one departure every ${NIGHT_GRADES.slice(0, -1).join(', ')} or ${PAGE_LOOSEST_GRADE} minutes, ${clockWord(STRETCH_NIGHT_START_MIN)}-${clockWord(STRETCH_NIGHT_END_MIN)} local time, with no gap at the start or end of the core overnight window.`;
+  `At least one departure every ${NIGHT_GRADES.slice(0, -1).join(', ')} or ${PAGE_LOOSEST_GRADE} minutes, ${NIGHT_HOURS_LABEL} local time, with no gap at the start or end of the core overnight window.`;
 
 /**
  * Pure: pull the qualifying routes out of one agency's already-processed feature
