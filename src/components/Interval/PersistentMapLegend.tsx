@@ -21,7 +21,7 @@ export function PersistentMapLegend({ contextMetric = null }: { /** The populati
             {tiers.map(tier => <span key={tier.label} aria-hidden="true" className="flex-1" style={{ background: tier.color }} />)}
           </div>
           <div className="mt-1 flex">
-            {tiers.map(tier => <span key={tier.label} className="flex-1 text-center text-[11px] leading-tight text-[var(--text-primary)]">{tier.label}</span>)}
+            {tiers.map(tier => <span key={tier.label} className="flex-1 text-center text-xs leading-tight text-[var(--text-primary)]">{tier.label}</span>)}
           </div>
         </div>
         {contextMetric && <div className="border-t border-[var(--border-primary)] mt-1.5 pt-1.5"><ContextKey metric={contextMetric} /></div>}
