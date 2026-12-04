@@ -7,6 +7,7 @@ import { basename, join } from 'node:path';
 import JSZip from 'jszip';
 import Papa from 'papaparse';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
+import { nearMissGrace } from '../../shared/rules/frequency';
 import { DAY_TO_TYPE, type GtfsData, type RawRouteDepartures } from '../../types/gtfs';
 
 /** A GTFS text file's rows, every value trimmed. */
@@ -62,7 +63,7 @@ export const EDGE_GAP_AMOUNT_RULES: Record<string, (tier: number) => number> = {
   '+20%': tier => tier * 1.20,
   '+25%': tier => tier * 1.25,
   '+50%': tier => tier * 1.50,
-  'current max(5, 15%)': tier => tier + Math.max(5, Math.round(tier * 0.15)),
+  'current max(5, 15%)': tier => tier + nearMissGrace(tier),
 };
 
 /**
