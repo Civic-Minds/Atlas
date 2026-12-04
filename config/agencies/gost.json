@@ -1,0 +1,31 @@
+{
+  "slug": "gost",
+  "officialName": "Guelph Owen Sound Transportation",
+  "commonName": "GOST",
+  "websiteUrl": "https://www.owensound.ca/roads-transportation/guelph-owen-sound-transportation/",
+  "dataLicense": {
+    "url": "https://www.owensound.ca/roads-transportation/guelph-owen-sound-transportation/",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-12-04"
+  },
+  "region": "Ontario",
+  "center": [
+    44.06,
+    -80.6
+  ],
+  "bbox": [
+    43.5,
+    -81,
+    44.6,
+    -80.2
+  ],
+  "cities": [
+    "Guelph, Ontario",
+    "Owen Sound, Ontario"
+  ],
+  "feedUrl": "https://www.owensound.ca/media/cvddnxpn/gost-static-2026-03-03.zip",
+  "timezone": "America/Toronto",
+  "hiddenInProduction": true,
+  "keepLongShapeJumps": true
+}
