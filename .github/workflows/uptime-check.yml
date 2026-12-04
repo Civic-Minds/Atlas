@@ -5,10 +5,10 @@ name: "Ops: uptime check"
 # running opens one GitHub issue (or updates the open one when what's down changes) and closes it on recovery.
 # No secrets beyond the run's own GITHUB_TOKEN; posts only to that one issue. GitHub can run schedules late (CIV-3277),
 # so this catches outages that last, not blips.
+# CIV-4015: no `schedule:` here. GitHub fired 2 of ~190 scheduled runs in two days, so the Cloudflare Worker
+# workers/daily-deploy-cron starts this every 15 minutes through workflow_dispatch with dry_run false.
 
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
