@@ -17,6 +17,8 @@
  * - Trip counts: each route row's departures in the day, and each agency's trips file.
  * - Night values: each route row's night flags (all night, every 30, 60, 90).
  * - Stop figures: each stop's all-day figure, tier and period figures on each route row.
+ * - Card rows (CIV-4009): every other field of a route row that changed (stretch roles and pieces, named rows, the measuring
+ *   stop...), one line per row naming the fields, so a change to how the card builds its rows never reads as "0 changed".
  * - Release gate: each agency's dry-run verdict (processed, refused, failed) and its red and yellow flags.
  *
  * Run:
@@ -29,8 +31,8 @@ import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } f
 
 export const EXAMPLES_PER_KIND = 20;
 
-export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'release gate';
-export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'release gate'];
+export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'card rows', 'release gate'];
 
 export interface Diff {
   kind: Kind;
@@ -63,6 +65,8 @@ const rowName = (p: Props) => `${p.routeShortName || p.routeLongName || p.routeI
 
 const NIGHT_FIELDS = ['nightService', 'nightService30', 'nightService60', 'nightService90'] as const;
 const STOP_FIELDS = [['stopHeadways', 'stop figure'], ['stopTiers', 'stop tier'], ['stopPeriodHeadways', 'stop period figures']] as const;
+/** The fields the kinds above read off a row; card rows names every other field that changed. */
+const ROW_KIND_FIELDS = new Set<string>(['tier', 'departuresInDay', ...NIGHT_FIELDS, ...STOP_FIELDS.map(([f]) => f)]);
 
 /** One agency's route rows, base against change: map colours, trip counts, night values and stop figures. */
 export function diffAgencyRows(slug: string, base: readonly Feature[], change: readonly Feature[]): Diff[] {
@@ -84,6 +88,14 @@ export function diffAgencyRows(slug: string, base: readonly Feature[], change: r
           out.push({ kind: 'stop figures', slug, where: `${where}, stop ${stop}`, what, base: show(bs[stop]), change: show(cs[stop]) });
         }
       }
+    }
+    const fields = [...new Set([...Object.keys(bp), ...Object.keys(cp)])]
+      .filter(f => !ROW_KIND_FIELDS.has(f) && JSON.stringify(bp[f] ?? null) !== JSON.stringify(cp[f] ?? null)).sort();
+    if (fields.length) {
+      // Short values in full (stretchRole main → tail); a long one (pieceReadings, stretchMeta) only says it changed, as
+      // its first 160 characters often read the same on both sides.
+      const pick = (p: Props) => fields.map(f => { const v = show(p[f]); return v.length <= 40 ? `${f} ${v}` : `${f} (changed)`; }).join('; ');
+      out.push({ kind: 'card rows', slug, where, what: fields.join(', '), base: pick(bp), change: pick(cp) });
     }
   }
   for (const [key, bp] of b) if (!c.has(key)) out.push({ kind: 'map colours', slug, where: rowName(bp), what: 'row', base: `tier ${show(bp.tier)}`, change: 'none' });
