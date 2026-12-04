@@ -98,7 +98,7 @@ describe('TTC 300 westbound overnight: a stop down the line gets its first night
 
   it('reads West Mall every 15 overnight with a longest gap of 15 on weeknights', async () => {
     expect((await values()).Weekday).toEqual({ headway: 15, maxGap: 15 });
-  });
+  }, 30_000); // a real TTC feed run: 5.1 s on the GitHub runner, past the 5 s default
 });
 
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`;
