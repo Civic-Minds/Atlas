@@ -181,7 +181,7 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
       place: 3,
       text: periodServiceNotice(periodRange!, runsInPeriod, activeRange),
       ...(runsInPeriod ? { activeRange: activeRange || periodRange! } : {}),
-      ...(runsInPeriod ? tripsField(periodRangeDirections, periodRanges) : {}),
+      ...(runsInPeriod ? periodTrips(periodRangeDirections, refDirections, model.activeRangeDirections, periodRanges) : {}),
     };
   } else if (!input.hideFilterNotices && selectedPeriod && model.hasPeriodService) {
     // Only primary patterns per direction drive the uneven notice (#381); the model reads them.
@@ -353,6 +353,23 @@ function tripsField(directions: readonly { departuresByHour?: Record<number, num
   const each = directions.map(d => totalDepartures(hours.map(h => d.departuresByHour![h])));
   const trips = Math.max(...each);
   return trips > 0 ? { trips } : {};
+}
+
+/**
+ * CIV-4088 (#2180): the trips for "N trips from X", counted on the directions the hours came from (CIV-4063), else at the
+ * reference stop. An hour can be named from a wait alone (hourHasService: the wait before the next trip), with no trip of
+ * the row's own in it: AC Transit 655 weekday AM peak names 8–9 AM from the wait before its 9 AM end-of-line trips, and
+ * read "Runs only from 8–9 AM" although the reference stop sees 2 trips at 8. There the reference stop's count is used.
+ */
+function periodTrips(
+  directions: readonly { departuresByHour?: Record<number, number> }[],
+  refDirections: readonly unknown[] | null,
+  rowDirections: readonly ShapeProperties[],
+  ranges: readonly (readonly [number, number])[],
+): { trips?: number } {
+  const own = tripsField(directions, ranges);
+  if (own.trips != null || refDirections) return own;
+  return tripsField(refStopHourDirections(rowDirections) ?? [], ranges);
 }
 
 export function routeCardNoNumberWords(features: readonly ShapeProperties[], period: TimePeriod): string | null {
