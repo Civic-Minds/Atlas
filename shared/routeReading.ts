@@ -14,7 +14,7 @@ import type { ShapeProperties, TimePeriod } from './cardTypes';
 import type { PeriodKey } from './config';
 import { routeFilterReading, type RouteFilterReading } from './routeHeadwayFilter';
 import { routeListCellText, routeListDisplay, routeListFilterDisplay, routeWaitMinutes, type RouteListDisplay } from './effectiveHeadway';
-import { directionStretch } from './measuringStop';
+import { directionStretch, type MainStretch } from './measuringStop';
 
 export interface RouteReading {
   filter: RouteFilterReading;
@@ -52,4 +52,12 @@ export function routeReading(rows: readonly ShapeProperties[], period: TimePerio
  */
 export function mainStretchTripsInHour(branches: readonly ShapeProperties[], hour: number): number {
   return directionStretch(branches.find(branch => directionStretch(branch)?.departuresByHour))?.departuresByHour?.[hour] ?? 0;
+}
+
+/**
+ * CIV-3777 (#2175): the row with its main stretch swapped for `main` (a named direction's main stretch), so the hour chart can
+ * read a named row at the main stretch's stop as the card read it before the split. Unchanged without `main` or stretch data.
+ */
+export function withMainStretch(d: ShapeProperties, main: MainStretch | undefined): ShapeProperties {
+  return main && d.stretchMeta ? { ...d, stretchMeta: { ...d.stretchMeta, main } } : d;
 }
