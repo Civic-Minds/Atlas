@@ -21,8 +21,8 @@ import { liveAgencyPath } from '../hooks/useLiveDashboard';
 import { studioPath } from '../../shared/studioAgencies';
 import { coverageRows, MCP_COVERAGE_API_URL, type CoverageRow } from '../../shared/coverageRows';
 import historyAgencyList from '../../shared/data/history-agencies.json';
-import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../content/noticeCopy';
-import { agencyNames } from '../utils/agencyName';
+import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../../shared/noticeCopy';
+import { agencyNames } from '../../shared/agencyName';
 
 /** Days recorded per agency and the minimum to be listed on Studio's Live page (local-api/live-studio-agencies.ts). */
 export interface LiveDays { minDays: number; days: Record<string, number> }

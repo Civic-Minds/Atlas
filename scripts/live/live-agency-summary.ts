@@ -15,7 +15,7 @@ import { LIVE_ANALYSIS_ROUTES } from '../../shared/livePollingConfig';
 import { LIVE_DASHBOARD_HOLD, LIVE_DASHBOARD_UNCERTAIN_START, liveRouteKey, qualityHold, type LiveV3 } from '../../shared/liveDashboard';
 import { agencySummary, type AgencyHeldRoute, type AgencyRouteInput } from '../../shared/liveAgency';
 import { getRouteLabel, routeLabelParts } from '../../shared/routeDisplay';
-import { nameCase } from '../../src/utils/format';
+import { nameCase } from '../../shared/format';
 
 /** Quote-aware CSV (stop and route names hold commas). */
 export function readCsv(text: string): Record<string, string>[] {

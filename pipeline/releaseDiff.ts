@@ -329,7 +329,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
       tiers[routeId] = tier;
     }
   }
-  // CIV-3944: each period's figure is the route's own reading, as the MCP and the map read it: routeReading's filter (src/utils/routeReading.ts)
+  // CIV-3944: each period's figure is the route's own reading, as the MCP and the map read it: routeReading's filter (shared/routeReading.ts)
   // for a period is routeFilterReading itself, read here from shared/ since the pipeline never imports src/ (CIV-3184).
   for (const [dayRoute, rows] of routeDayRows) {
     const [day, ...rest] = dayRoute.split('|');

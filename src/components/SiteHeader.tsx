@@ -2,7 +2,7 @@ import ArrowLink from './ui/ArrowLink';
 import AppLink from './ui/AppLink';
 import { FEATURE_ROUTES, FEATURES } from '../../shared/config';
 import AtlasLogo from './AtlasLogo';
-import { ATLAS_BYLINE, DOCS_PAGE_TITLE, GO_TO_ATLAS_LABEL, INTERNAL_NAV_LABEL, SITE_NAV_LABEL } from '../content/noticeCopy';
+import { ATLAS_BYLINE, DOCS_PAGE_TITLE, GO_TO_ATLAS_LABEL, INTERNAL_NAV_LABEL, SITE_NAV_LABEL } from '../../shared/noticeCopy';
 import { ABOUT_PATH, DOCS_PATH } from '../../shared/pagePaths';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { HEADER_TAG_INTERNAL } from '../../shared/siteMode';

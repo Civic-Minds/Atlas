@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { agencyEmptyMessage } from '../AgencyCard';
-import { AGENCY_ROUTES_FAILED, NO_ROUTES_LOADED } from '../../../content/noticeCopy';
+import { AGENCY_ROUTES_FAILED, NO_ROUTES_LOADED } from '../../../../shared/noticeCopy';
 import { hiddenAgencyNoteFor } from '../../../../shared/hiddenAgencyNote';
 
 const base = { activeFilterLabel: undefined, loadFailed: true, noServiceToday: false, day: 'weekday' };

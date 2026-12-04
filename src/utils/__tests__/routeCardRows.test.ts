@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { formatPeriodRangeLong, TIME_PERIODS } from '../../../shared/config';
-import { noServiceInPeriodText } from '../../content/noticeCopy';
-import { buildRouteCardModel, matchesHoveredBranch, reportRowValueText, rowIsHovered, sharedIsHovered } from '../routeCardRows';
+import { noServiceInPeriodText } from '../../../shared/noticeCopy';
+import { buildRouteCardModel, matchesHoveredBranch, reportRowValueText, rowIsHovered, sharedIsHovered } from '../../../shared/routeCardRows';
 
 const row = (directionId: number, headsign: string, midday: number, routeVariant?: string) => ({
   routeId: '52', routeShortName: '52', directionId, headsign, tier: '15', headway: midday,

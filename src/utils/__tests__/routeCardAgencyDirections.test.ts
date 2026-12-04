@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 // RFTA HC Hunter Creek (CIV-974): both directions carry the trip headsign "Hunter Creek Loop"; direction 0 leaves Rubey

@@ -2,7 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import { MAP_BADGE, MAP_PROMPT_SLOT, Z_HEADER } from '../styles';
 import { useAppUpdate } from '../utils/appUpdate';
 import { usePromptFlag } from '../hooks/usePromptFlag';
-import { UPDATE_AVAILABLE_NOTICE, UPDATE_RELOAD_ACTION } from '../content/noticeCopy';
+import { UPDATE_AVAILABLE_NOTICE, UPDATE_RELOAD_ACTION } from '../../shared/noticeCopy';
 
 export default function AppUpdateBanner() {
   const updateAvailable = useAppUpdate(true);

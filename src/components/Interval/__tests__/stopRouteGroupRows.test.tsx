@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import StopRouteGroup from '../panels/StopRouteGroup';
 import type { StopBranch } from '../panels/StopCard';
-import { routeLabels } from '../../../utils/format';
+import { routeLabels } from '../../../../shared/format';
 import { keyboardFocusHover } from '../RouteDirectionRow';
 
 // CIV-918: every destination is a route card row with its own frequency, ordered by direction, no

@@ -9,7 +9,7 @@ import { branchNamesWrap } from '../BranchStrip';
 import { branchStripFromV3 } from '../branchStripModel';
 import PerPeriod, { PERIOD_BANDS_ONLY } from './PerPeriod';
 import Section from './Section';
-import { LIVE_BUILDUP_INTRO, MINUTES_LATE_AXIS, LIVE_BUILDUP_CHART_CAPTION } from '../../../../content/noticeCopy';
+import { LIVE_BUILDUP_INTRO, MINUTES_LATE_AXIS, LIVE_BUILDUP_CHART_CAPTION } from '../../../../../shared/noticeCopy';
 import { ADDS_MOST_TITLE, BY_TIME_OF_DAY_TITLE, DELAY_LEGEND_TITLE, DELAY_STARTS_TITLE, GROWS_LABEL, ON_TIME_LABEL, TYPICAL_ADDED } from '../../../../../shared/liveWording';
 import { mins } from './figures';
 import { countText, percentText } from '../../../../../shared/numberText';

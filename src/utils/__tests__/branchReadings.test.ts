@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import type { PieceReadings } from '../../../shared/pieceReadings';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
-import { directionPieceTreatments, stopBranchReading } from '../branchReadings';
-import { buildStopRoutes } from '../stopRoutes';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
+import { directionPieceTreatments, stopBranchReading } from '../../../shared/branchReadings';
+import { buildStopRoutes } from '../../../shared/stopRoutes';
 import { HEADWAY_TIERS } from '../../../shared/config';
 
 // CIV-1959 B3 (#1620, #1086): the route card's trunk line and branch lines, and the stop card's branch words. Every fixture is

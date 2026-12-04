@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { MISSING_VALUE } from '../../../../../shared/missingValue';
 import { liveRouteNumber, type AgencySummary } from '../../../../../shared/liveAgency';
 import type { DashboardBand, LiveV3 } from '../../../../../shared/liveDashboard';
-import { routeLabels } from '../../../../utils/format';
+import { routeLabels } from '../../../../../shared/format';
 import { measureLabel, type MapMeasure } from '../routeMapModel';
 import { rankRoutes, routeBars } from '../overviewListModel';
-import { ROUTES_HEADING } from '../../../../content/noticeCopy';
+import { ROUTES_HEADING } from '../../../../../shared/noticeCopy';
 
 /**
  * The agency overview: every route with its figure for the chosen measure, worst first; a click selects the route. The

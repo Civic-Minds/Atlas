@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStopRoutes, noTripsAtStopInPeriod, stopPeriodFigure, stopRouteLineHeadway, stopRowHeadway, type StopBranch } from '../stopRoutes';
+import { buildStopRoutes, noTripsAtStopInPeriod, stopPeriodFigure, stopRouteLineHeadway, stopRowHeadway, type StopBranch } from '../../../shared/stopRoutes';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 

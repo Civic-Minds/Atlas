@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyNames, distinctAgencyNames, fitAgencyName } from '../agencyName';
+import { agencyNames, distinctAgencyNames, fitAgencyName } from '../../../shared/agencyName';
 
 // CIV-998 step 1: every form of an agency's name from one place, with the same output as before.
 describe('agencyNames', () => {

@@ -1,4 +1,4 @@
-import { BACK_PLACES } from '../content/backLinks';
+import { BACK_PLACES } from '../../shared/backLinks';
 import type { ReactNode } from 'react';
 import Panel from './ui/Panel';
 import { CARD_HEADER_ONLY, CARD_SUMMARY, CARD_TITLE } from './Interval/cardUi';
@@ -8,7 +8,7 @@ import { useSidebarFrame } from '../context/SidebarFrame';
 import { useViewport } from '../context/ViewportContext';
 import { shouldLoadAgencyDetails } from '../hooks/useAgencyData';
 import PanelEmpty from './ui/PanelEmpty';
-import { ZOOM_IN_TO_SEE_ROUTES } from '../content/noticeCopy';
+import { ZOOM_IN_TO_SEE_ROUTES } from '../../shared/noticeCopy';
 
 /**
  * #1817: below the detail zoom a research mode loads no route data, so it draws no route at all (not just the less

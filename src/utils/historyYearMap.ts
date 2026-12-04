@@ -3,7 +3,7 @@ import type { HeadwayByPeriod, PeriodKey } from '../../shared/config';
 import type { TimePeriod } from '../hooks/useIntervalStats';
 import { isDrawableLineCoordinates } from '../../shared/routeGeometry';
 import { localRouteHeadwayColor } from '../components/Interval/map/routeStyle';
-import type { ColorVisionMode } from './colors';
+import type { ColorVisionMode } from '../../shared/colors';
 import type { DayType } from '../../shared/dayTypes';
 import { headwayFilterApplies } from '../../shared/routeHeadwayFilter';
 

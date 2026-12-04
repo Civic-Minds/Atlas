@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Agency } from '../../../App';
 import { routeKey } from '../../../hooks/useIntervalStats';
 import { getAgencyBounds, type getRegionalView } from '../../../utils/regionView';
-import { splitRouteKey } from '../../../utils/routeKey';
+import { splitRouteKey } from '../../../../shared/routeKey';
 import { fitTargetForPoints, routeFitTarget } from '../../../utils/routeFitTarget';
 import { lineCoordinates } from '../../../../shared/routeGeometry';
 import { ROUTE_CARD_FRAME_ATTR, cardBesideMap, paddedCenter, routeFitStep, selectionFramePadding } from './routeFraming';

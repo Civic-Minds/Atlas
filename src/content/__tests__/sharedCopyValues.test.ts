@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMPARE_LABEL, DEFAULT_EXPORT_TITLE, FEEDBACK_LABEL, FREQUENCY_LABEL, FILTERS_BOTH_MAPS_LABEL, FILTERS_LABEL, HISTORY_BUTTON_LABEL, HISTORY_TAG, LIVE_TAB_LABEL, LOCAL_STOP_WITHIN_LABEL, MORE_LABEL, NO_ROUTES_NEARBY, noLocalRouteWithinText, notWithinLead, SCHEDULED_COLUMN, USUALLY_COLUMN } from '../noticeCopy';
+import { COMPARE_LABEL, DEFAULT_EXPORT_TITLE, FEEDBACK_LABEL, FREQUENCY_LABEL, FILTERS_BOTH_MAPS_LABEL, FILTERS_LABEL, HISTORY_BUTTON_LABEL, HISTORY_TAG, LIVE_TAB_LABEL, LOCAL_STOP_WITHIN_LABEL, MORE_LABEL, NO_ROUTES_NEARBY, noLocalRouteWithinText, notWithinLead, SCHEDULED_COLUMN, USUALLY_COLUMN } from '../../../shared/noticeCopy';
 import { REPORT_DETAIL_LABELS } from '../../utils/reportIssue';
 import { headwayAmount } from '../../../shared/headwayText';
 import { MAX_CONNECTION_WINDOW } from '../../../shared/connections';

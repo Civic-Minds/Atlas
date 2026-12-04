@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clipToStopIds } from '../lineClip';
+import { clipToStopIds } from '../../../shared/lineClip';
 
 const coords = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]];
 const order = ['a', 'b', 'c', 'd', 'e'];

@@ -4,7 +4,7 @@ import { devOnly } from '../lib/liveReportData';
 import { fetchLiveDashboard } from '../lib/liveDashboardFetch';
 import { LIVE_PATH } from '../../shared/pagePaths';
 import { studioPath } from '../../shared/studioAgencies';
-import { LIVE_API_NO_ANSWER } from '../content/noticeCopy';
+import { LIVE_API_NO_ANSWER } from '../../shared/noticeCopy';
 
 export type LiveDashboardState =
   | { kind: 'loading' }

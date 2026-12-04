@@ -1,5 +1,5 @@
 import { isLivePollingRoute } from '../../../utils/livePolling';
-import { resolveBranchLabel } from '../../../utils/format';
+import { resolveBranchLabel } from '../../../../shared/format';
 import RouteRowName from '../../RouteRowName';
 import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
 import {
@@ -7,9 +7,9 @@ import {
   CardSummaryRow,
   SidebarCardListRows,
 } from '../cardUi';
-import { stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../../../utils/stopRoutes';
-import type { RouteLabel } from '../../../utils/routeFacts';
-import { SHARED_STRETCH_LABEL } from '../../../content/noticeCopy';
+import { stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../../../../shared/stopRoutes';
+import type { RouteLabel } from '../../../../shared/routeFacts';
+import { SHARED_STRETCH_LABEL } from '../../../../shared/noticeCopy';
 
 interface Props {
   shortName: string;

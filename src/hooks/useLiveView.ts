@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { LiveVehicle } from '../context/LiveVehiclesMapOverlay';
 import { syncUrlParams } from '../utils/syncUrlParams';
 import { LIVE_MAP_URL, currentSearch, linkUpdate, readLink } from '../utils/urlSchema';
-import { buildRouteKey, splitRouteKey } from '../utils/routeKey';
+import { buildRouteKey, splitRouteKey } from '../../shared/routeKey';
 
 /**
  * Live's view state in the URL so a shared link reopens it: the route, the vehicle whose card is

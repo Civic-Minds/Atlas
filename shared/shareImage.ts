@@ -6,7 +6,7 @@ import { PAGE_BACKGROUND } from './rules/colours.js';
 import { featurePassesHeadwayFilter, routeFilterColourHeadway } from './routeHeadwayFilter.js';
 import { filterHeadway } from './routeReadingFields.js';
 
-import { headwayToTierColor } from '../src/utils/colors.js';
+import { headwayToTierColor } from './colors.js';
 
 /** In a flat [x0, y0, x1, y1, …] list, the offset of the next point's y from a point's x (CIV-3743: an index, not a frequency). */
 const NEXT_POINT_Y = 3;

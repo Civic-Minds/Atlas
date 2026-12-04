@@ -8,7 +8,7 @@ import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import { RESEARCH } from '../data/research';
 import { RESEARCH_DRAFTS } from './researchDrafts';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { DRAFT_TAG } from '../content/noticeCopy';
+import { DRAFT_TAG } from '../../shared/noticeCopy';
 
 /** Published research, then stories still being built where they will go once published (dev server only; CIV-1550). */
 const DRAFT_CARDS: ReadonlyArray<{ href: string; Icon: (typeof RESEARCH)[number]['Icon']; kind: string; title: string; body?: string; linkText?: string; draft?: boolean }> =

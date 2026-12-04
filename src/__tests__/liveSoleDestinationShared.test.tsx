@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { RouteCardRows } from '../components/Interval/panels/RouteCardHeadway';
-import { SHARED_STRETCH_LABEL } from '../content/noticeCopy';
+import { SHARED_STRETCH_LABEL } from '../../shared/noticeCopy';
 
 /**
  * CIV-3524 (#2027): YRT Viva Blue southbound has one destination row (to Finch GO) under a "Shared stretch" row. On a live

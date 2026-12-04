@@ -3,7 +3,7 @@ import StudioPanel from '../../components/ui/WidePanel';
 import { PanelBody } from '../../components/ui/Panel';
 import { SearchResultsList } from '../../components/Interval/SearchResultsList';
 import { routeListResults } from '../../utils/searchResults';
-import { NO_MATCHING_ROUTES, searchGroupHeadLabel } from '../../content/noticeCopy';
+import { NO_MATCHING_ROUTES, searchGroupHeadLabel } from '../../../shared/noticeCopy';
 
 /**
  * CIV-2001 (Ryan: "In Studio should we have the search bar too"; option 1): the main map's search box, in Studio's top bar.

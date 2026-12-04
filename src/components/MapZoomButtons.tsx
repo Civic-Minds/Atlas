@@ -1,5 +1,5 @@
 import { Plus, Minus } from 'lucide-react';
-import { ZOOM_IN_LABEL, ZOOM_OUT_LABEL } from '../content/noticeCopy';
+import { ZOOM_IN_LABEL, ZOOM_OUT_LABEL } from '../../shared/noticeCopy';
 
 /** The zoom in / zoom out pair the maps share, so every map's controls look and sit the same. */
 export default function MapZoomButtons({ onZoomIn, onZoomOut, className = '' }: { onZoomIn: () => void; onZoomOut: () => void; className?: string }) {

@@ -1,7 +1,7 @@
 import LegendItem from '../ui/LegendItem';
 import {
   CONTEXT_LEGEND_TITLE_DENSITY, CONTEXT_LEGEND_TITLE_INCOME, CONTEXT_NO_DATA_LABEL,
-} from '../../content/noticeCopy';
+} from '../../../shared/noticeCopy';
 import { CONTEXT_COLOURS, CONTEXT_NO_DATA_COLOUR, contextClassLabels, type ContextMetric } from '../../utils/contextLayer';
 
 /**

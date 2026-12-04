@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '../lib/maplibreWorker';
 import { basemapStyle, showBasemapTheme } from '../lib/basemap';
 import { BasemapCredit } from './BasemapCredit';
-import { storyMapFailedText, storyMapLoadingText } from '../content/noticeCopy';
+import { storyMapFailedText, storyMapLoadingText } from '../../shared/noticeCopy';
 import { fetchAgencyGeo } from '../lib/agencyGeo';
 import type { Agency } from '../App';
 import { headwayOrBetter } from '../utils/headwayText';

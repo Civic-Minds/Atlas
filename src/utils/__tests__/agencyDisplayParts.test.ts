@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyNames } from '../agencyName';
+import { agencyNames } from '../../../shared/agencyName';
 
 const agencyDisplayParts = (name: string, cities?: string[], displayArea?: string) => agencyNames({ name, cities, displayArea }).card;
 

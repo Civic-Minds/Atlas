@@ -4,7 +4,7 @@ import {
   sharedStopIds,
   sharesOrderedTrunk,
   hasSharedTrunk,
-} from '../routeBranchGeometry';
+} from '../../../shared/routeBranchGeometry';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 function shape(overrides: Partial<ShapeProperties>): ShapeProperties {

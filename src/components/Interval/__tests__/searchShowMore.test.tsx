@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { SHOW_MORE_RESULTS_LABEL } from '../../../content/noticeCopy';
+import { SHOW_MORE_RESULTS_LABEL } from '../../../../shared/noticeCopy';
 import { SearchResultsList } from '../SearchResultsList';
 
 // #2098 (CIV-3794): "Show more results" closed the results: pressing it took focus from the search box, and the box's

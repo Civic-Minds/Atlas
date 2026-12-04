@@ -1,7 +1,7 @@
 import type { WhatsNewItem } from '../data/whatsNew';
 
 import Tag from './ui/Tag';
-import { NEW_TAG } from '../content/noticeCopy';
+import { NEW_TAG } from '../../shared/noticeCopy';
 import { BETA_TAG } from '../../shared/siteMode';
 
 /** One what's-new bullet: bold lead, colon, short clause, then "New" / "Beta" tags with a real space before them. */

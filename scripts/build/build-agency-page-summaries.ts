@@ -32,14 +32,14 @@ import { earliestFeedExpiry, type SupplementalFeedExpiryEntry } from '../../shar
 import { effectiveMode } from '../../shared/modes';
 import { routeGroupKey } from '../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
-import { routeReading } from '../../src/utils/routeReading';
+import { routeReading } from '../../shared/routeReading';
 import { hourlyHeadways, type WithHours } from '../../shared/routeReadingFields';
 import type { ShapeProperties } from '../../src/hooks/useAgencyData';
 import type { AgencyPageIdentity, AgencyPageRoute, AgencyPageSummary, AgencyPageSummaries } from '../../shared/agencyPages';
 import { agencyShortLabel, trimRedundantCity } from '../../shared/agencyPages';
 import { computeConnections, extractStops, type AgencyStops } from './agency-connections';
 import { countryForRegion } from '../../shared/regionCountry';
-import { agencyNames } from '../../src/utils/agencyName';
+import { agencyNames } from '../../shared/agencyName';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { areasForStops, type AreaBoundaries } from '../../shared/areaBoundaries';
 import { writeAreaPageList } from '../build-area-page-list';
@@ -179,7 +179,7 @@ export function agencyPageSummary(
     const text: NonNullable<AgencyPageRoute['text']> = {};
     for (const [col, period] of cols) {
       // The agency pages' bands and summaries read the filter's number (CIV-1447 left them on it; the lists read the card).
-      // CIV-2953: the route's one reading (src/utils/routeReading.ts).
+      // CIV-2953: the route's one reading (shared/routeReading.ts).
       const reading = routeReading(ps, period);
       const d = reading.filterDisplay;
       r[col] = d.headway;

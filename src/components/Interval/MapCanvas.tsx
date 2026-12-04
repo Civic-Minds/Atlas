@@ -41,15 +41,15 @@ import { routeFilterColourHeadway } from '../../../shared/routeHeadwayFilter';
 import { resolveOnDemandLinkTarget } from '../../utils/onDemandSelection';
 import { isOnDemandStopFocused, isOnDemandZoneFocused, ON_DEMAND_FOCUSED_PROP, type OnDemandFocusTarget } from './map/onDemandFocus';
 import { TRANSFER_POINT_SERVICE_TYPE, transferPointStop } from './map/transferPointStop';
-import { dedupeRouteKeysByDisplay } from '../../utils/routeKey';
-import { buildPartialMatchFilterExpression, cardIrregularFeatures, cardIrregularRouteKeys, computeFrequencySegmentOverlay } from '../../utils/frequencySegments';
+import { dedupeRouteKeysByDisplay } from '../../../shared/routeKey';
+import { buildPartialMatchFilterExpression, cardIrregularFeatures, cardIrregularRouteKeys, computeFrequencySegmentOverlay } from '../../../shared/frequencySegments';
 import { buildSharedHoverSegments } from '../../utils/sharedHoverSegments';
 import { dedupeMapContextByDisplay, drawnAgencySlugs, getMapContextAgenciesFromFeatures, isMapContextOutsideClick, type MapContextAgency } from '../../utils/mapContext';
 import { MapContextPanel } from './MapContextPanel';
 import MapExportDialog from '../MapExportDialog';
 import { waitForMapExportReady } from '../../utils/mapExport';
 import { describeMapExport, type MapExportBox, type MapExportDetails, type MapExportView, type RenderedRouteSample } from '../../utils/mapExportDetails';
-import { routeLabels } from '../../utils/format';
+import { routeLabels } from '../../../shared/format';
 import { canCountRenderedRoutes } from '../../utils/compareSides';
 import type { FrequentServiceFrequency, FrequentServiceWindow } from '../../../shared/frequentService';
 import { mapDrawsOnDemand, mapViewKind } from '../../../shared/viewLayers';
@@ -63,7 +63,7 @@ import Panel from '../ui/Panel';
 import { pickLiveVehicles } from './map/liveVehiclePick';
 import ListRow from '../ui/ListRow';
 import { drawnRouteLayers, queryDrawnRouteFeatures } from './map/drawnRoutes';
-import { REPORT_A_PROBLEM, approximateLocationHint, CLIPBOARD_DENIED, DEFAULT_EXPORT_TITLE, LOCATION_DENIED, LOCATION_TIMED_OUT, LOCATION_UNAVAILABLE, LOCATION_URL_COPIED, ON_DEMAND_AREAS_FAILED, MAP_EXPORT_TITLES, EXPORT_MAP_TITLE, LOCATE_ME_LABEL } from '../../content/noticeCopy';
+import { REPORT_A_PROBLEM, approximateLocationHint, CLIPBOARD_DENIED, DEFAULT_EXPORT_TITLE, LOCATION_DENIED, LOCATION_TIMED_OUT, LOCATION_UNAVAILABLE, LOCATION_URL_COPIED, ON_DEMAND_AREAS_FAILED, MAP_EXPORT_TITLES, EXPORT_MAP_TITLE, LOCATE_ME_LABEL } from '../../../shared/noticeCopy';
 import { FOOTER_NOTICE_MEDIA_QUERY, PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
 // Keep the Live/Deck.gl graph out of public builds entirely when Live is disabled.

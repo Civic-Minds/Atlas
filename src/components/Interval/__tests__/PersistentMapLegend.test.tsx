@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { getHeadwayTiers } from '../../../utils/colors';
+import { getHeadwayTiers } from '../../../../shared/colors';
 
 let friendly = false;
 vi.mock('../../../context/ColorVisionContext', () => ({ useColorVision: () => ({ colorVisionFriendly: friendly, setColorVisionFriendly: () => {} }) }));

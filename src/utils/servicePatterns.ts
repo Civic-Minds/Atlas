@@ -8,8 +8,8 @@
  * legends run outward from the direction's first station (Ryan: "Well outward from the first station").
  */
 import { SPARKLINE_HOURS } from '../../shared/config';
-import { branchStackColor } from './colors';
-import { nameCase } from './nameCase';
+import { branchStackColor } from '../../shared/colors';
+import { nameCase } from '../../shared/nameCase';
 import type { TripTimeSeries } from './tripTime';
 
 /** One direction and day as published: `p` the patterns, `s` each hour's longest trip as [pattern index, minutes] pieces. */

@@ -1,11 +1,11 @@
 import type { ShapeProperties } from '../hooks/useIntervalStats';
 import type { AgencyLayers } from '../hooks/useAgencyData';
 import { pairOppositeStop } from '../../shared/sharedStops';
-import { clipLinestring } from './lineClip';
-import { getTierColor, headwayToTierColor, tierOfHeadway, type ColorVisionMode } from './colors';
+import { clipLinestring } from '../../shared/lineClip';
+import { getTierColor, headwayToTierColor, tierOfHeadway, type ColorVisionMode } from '../../shared/colors';
 import { decodeStopRuns } from '../../shared/stopRuns';
 import type { PeriodKey } from '../../shared/config';
-import { routeCardDisplayHeadway } from './effectiveHeadway';
+import { routeCardDisplayHeadway } from '../../shared/effectiveHeadway';
 
 /**
  * Route lines coloured section by section (CIV-152, beta only: FEATURES.segmentColours).

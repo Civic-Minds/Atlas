@@ -30,7 +30,7 @@ import { AGENCY_INDEX_PATH } from '../../shared/agencyIndex';
 import { areaPagePath } from '../../shared/areas';
 import { andOthers } from '../../shared/overflowText';
 import { agencyArticle } from '../../shared/agencyArticle';
-import { periodEdgeText, routeListHeadwayText } from '../utils/effectiveHeadway';
+import { periodEdgeText, routeListHeadwayText } from '../../shared/effectiveHeadway';
 import { ATLAS_MODE, PERIOD_LABELS } from '../../shared/config';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { AgencyModeTable } from './AgencyGroupSection';
@@ -45,7 +45,7 @@ import { applySeoToDocument, seoOrigin } from '../lib/seoDom';
 import { readEmbeddedJson } from '../lib/embeddedData';
 import { LINK, UNDERLINED_LINK } from './pageStyles';
 import { FrequencyBar, RouteNameCell } from './pageParts';
-import { AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../content/noticeCopy';
+import { AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../../shared/noticeCopy';
 import { periodShapeParts } from '../utils/headwayText';
 
 /** Read this page's numbers from the JSON the prerender embedded next to the app root. */

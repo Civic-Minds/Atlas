@@ -1,13 +1,13 @@
 import { useId, useState } from 'react';
 import { SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { hourTime as clock } from '../../../shared/timeText';
-import { HOUR_TO_PERIOD, hoverOfHour, liveChartHours, type HourHover } from '../../utils/sparklinePeriods';
+import { HOUR_TO_PERIOD, hoverOfHour, liveChartHours, type HourHover } from '../../../shared/sparklinePeriods';
 import PeriodBand from './PeriodBand';
 import { AXIS_W, SPARK_BAR, SparkTicks } from './sparkParts';
 import DataTable from '../ui/DataTable';
 import { countText } from '../../../shared/numberText';
 import { CARD_NOTE } from '../../styles';
-import { HOUR_COLUMN } from '../../content/noticeCopy';
+import { HOUR_COLUMN } from '../../../shared/noticeCopy';
 
 export interface HourValue {
   /** Hour of day, 0-23. */

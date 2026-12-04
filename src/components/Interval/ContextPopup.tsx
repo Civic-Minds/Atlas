@@ -4,7 +4,7 @@ import { Z_PANEL } from '../../styles';
 import {
   closeLabel, CONTEXT_INCOME_TOP, CONTEXT_LEGEND_TITLE_DENSITY, CONTEXT_LEGEND_TITLE_INCOME, CONTEXT_NO_DENSITY,
   CONTEXT_NO_INCOME, contextDensityLine, contextIncomeLine, contextMarginLine, contextUncertainLine,
-} from '../../content/noticeCopy';
+} from '../../../shared/noticeCopy';
 import { formatIncome, formatMarginPct, readContext, type ContextMetric, type ContextProps } from '../../utils/contextLayer';
 import { densityText } from '../../../shared/unitText';
 

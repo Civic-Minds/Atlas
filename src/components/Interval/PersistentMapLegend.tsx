@@ -1,7 +1,7 @@
 import { MapLegendCard } from '../ui/MapLegendCard';
 import { useHeadwayTiers } from '../../hooks/useHeadwayTiers';
 import MapKey from '../ui/MapKey';
-import { MAP_KEY_FREQUENCY, MAP_KEY_OTHER, MAP_KEY_SELECTED, ON_DEMAND_PARTIAL_COVERAGE, MAP_LEGEND_LABEL } from '../../content/noticeCopy';
+import { MAP_KEY_FREQUENCY, MAP_KEY_OTHER, MAP_KEY_SELECTED, ON_DEMAND_PARTIAL_COVERAGE, MAP_LEGEND_LABEL } from '../../../shared/noticeCopy';
 import { FEATURES } from '../../../shared/config';
 import { ContextKey } from './ContextLegend';
 import type { ContextMetric } from '../../utils/contextLayer';

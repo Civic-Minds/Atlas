@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { COMPARE_PANEL_TOP, comparePanelTop, fmtHeadway, getRouteLabel, ROUTE_NAME_ACRONYMS, routeLabels, shouldHideNumericRouteShortName, nameCase, vehicleModeCount, vehicleModeWord } from '../format';
+import { COMPARE_PANEL_TOP, comparePanelTop, fmtHeadway, getRouteLabel, ROUTE_NAME_ACRONYMS, routeLabels, shouldHideNumericRouteShortName, nameCase, vehicleModeCount, vehicleModeWord } from '../../../shared/format';
 
-import { agencyNames } from '../agencyName';
+import { agencyNames } from '../../../shared/agencyName';
 
 const shortenAgencyName = (name: string) => agencyNames(name).short;
 // The bracket-aware short name is the row name for every name below (none is past the length rule).

@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import AtlasLogo from '../AtlasLogo';
 import ModeTab from '../ModeTab';
-import { ATLAS_HOME_LABEL, ATLAS_HOME_PURPOSE, HISTORY_BUTTON_ACTIVE_LABEL, MORE_APPS_LABEL } from '../../content/noticeCopy';
+import { ATLAS_HOME_LABEL, ATLAS_HOME_PURPOSE, HISTORY_BUTTON_ACTIVE_LABEL, MORE_APPS_LABEL } from '../../../shared/noticeCopy';
 
 /**
  * CIV-3838 (axe label-content-name-mismatch, "serious", on every page): the map logo, the Live and History tabs and the

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { routeListDisplay, routeListHeadwayText, routeListLowEnd } from '../effectiveHeadway';
+import { routeListDisplay, routeListHeadwayText, routeListLowEnd } from '../../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import ttc102json from './fixtures/ttc-102-weekday.json';
 import brampton1json from './fixtures/brampton-1-weekday.json';
 import ttc63json from './fixtures/ttc-63-weekday.json';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
 
 // TTC 102 Markham Rd, weekday (properties only).
 const ttc102 = (ttc102json as unknown as GeoJSON.FeatureCollection).features.map(f => f.properties as unknown as ShapeProperties);

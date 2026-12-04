@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveStatusPill, LiveStatusPanel, liveStatusRows } from '../LiveStatusPill';
-import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE } from '../../../../content/noticeCopy';
+import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE } from '../../../../../shared/noticeCopy';
 
 describe('LiveStatusPill (CIV-2084)', () => {
   const now = Date.UTC(2026, 10, 21, 22, 0, 0);

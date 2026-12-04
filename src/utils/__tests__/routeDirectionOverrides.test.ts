@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeDirectionOverrides } from '../routeCardDirectionGroups';
+import { routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
 
 const agencies = [
   { slug: 'rfta', directionLabels: { HC: { '0': 'Downvalley' } }, directionHeadsigns: { HC: { '1': 'Aspen' } } },

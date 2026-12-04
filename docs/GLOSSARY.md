@@ -148,7 +148,7 @@ Each scheduled stop of each trip gets one `TripStopStatus` from `classifyTripSto
 
 These measures are different things. Never combine them, convert one into another, or reuse one's words for another.
 
-1. **"late / early / on time"** is only for one vehicle against its own scheduled time at one point. That is main's live adherence (`getVehicleStatus` in `src/utils/colors.ts` and `LiveAdherenceCard`, main). Main writes it as "on time" or "+N min" / "−N min".
+1. **"late / early / on time"** is only for one vehicle against its own scheduled time at one point. That is main's live adherence (`getVehicleStatus` in `shared/colors.ts` and `LiveAdherenceCard`, main). Main writes it as "on time" or "+N min" / "−N min".
 2. **"takes N min longer than scheduled"** is only for running time between two stops. Never call it "late": a stop pair can lose time while the vehicle is still early.
 3. **"riders waited N min longer than the schedule implies"** (label "Extra wait") is only for spacing. Never call it "late" or "delay". Always keep the caveat that it is a lower bound.
 4. **"the schedule allows N more than vehicles need"** is only for the looser-than-needed case. Never call it "early".

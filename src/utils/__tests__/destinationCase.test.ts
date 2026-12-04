@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { feedPlaceName } from '../nameCase';
+import { feedPlaceName } from '../../../shared/nameCase';
 import { riderHeadsign, routeDirectionLabels } from '../liveGrouping';
 import { clearLiveDashboardCache, fetchLiveDashboard } from '../../lib/liveDashboardFetch';
 

@@ -22,7 +22,7 @@ import type { AreaPageData } from '../shared/areaPages';
 import RegionPage from './pages/RegionPage';
 import type { RegionPageData } from '../shared/regionPages';
 import AgenciesIndexPage from './pages/AgenciesIndexPage';
-import { agencyNames } from './utils/agencyName';
+import { agencyNames } from '../shared/agencyName';
 import type { AgencyIndexData } from '../shared/agencyIndex';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, agencyPagePath, areaPagePath, DOCS_PATH, PLANNERS_PATH, PRIVACY_PATH, regionPagePath, RESEARCHERS_PATH, TERMS_PATH } from '../shared/pagePaths';
 import HomeStatic from './HomeStatic';

@@ -23,7 +23,7 @@ import { agencyInSentence, agencySentenceStart } from './agencyArticle';
 import { parentMembers, parentRoutes, parentSummary } from './parentSummary';
 import { zoomForSpan } from './mapZoom';
 import { andOthers, joinList, plural, countOf } from './overflowText';
-import { agencyNames } from '../src/utils/agencyName';
+import { agencyNames } from './agencyName';
 import { splitRegistryName } from './agencyRegistryName';
 import { countText } from './numberText';
 import { metresBetween } from './geoDistance';

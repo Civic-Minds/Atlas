@@ -9,7 +9,7 @@ vi.mock('../../../../shared/config', async importOriginal => {
 vi.mock('../../../context/ColorVisionContext', () => ({ useColorVision: () => ({ colorVisionFriendly: false, setColorVisionFriendly: () => {} }) }));
 
 import { PersistentMapLegend } from '../PersistentMapLegend';
-import { ON_DEMAND_PARTIAL_COVERAGE } from '../../../content/noticeCopy';
+import { ON_DEMAND_PARTIAL_COVERAGE } from '../../../../shared/noticeCopy';
 
 describe('on-demand partial coverage', () => {
   it("keeps Ryan's approved wording", () => {

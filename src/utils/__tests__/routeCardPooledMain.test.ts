@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel } from '../routeCardRows';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel } from '../../../shared/routeCardRows';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import it9x from './fixtures/intercitytransit-9x-weekday.json';
 import rtd15 from './fixtures/rtd-15-weekday.json';

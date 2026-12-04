@@ -9,8 +9,8 @@ import { effectiveMode } from '../../shared/modes';
 import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { collectStopHubSiblings, stopHubCandidates } from '../utils/stopHub';
 import { isHiddenByIrregularFilter, isLimitedService } from '../../shared/irregularRoutes';
-import { buildRouteKey } from '../utils/routeKey';
-import { cardIrregularFeatures } from '../utils/frequencySegments';
+import { buildRouteKey } from '../../shared/routeKey';
+import { cardIrregularFeatures } from '../../shared/frequencySegments';
 import { type DayType } from '../../shared/rules/days';
 
 export type { DayType };

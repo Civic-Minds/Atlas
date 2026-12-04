@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
 import { PERIOD_KEYS } from '../../../shared/rules/periods';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
-import { rowReadsPeriodEdge } from '../effectiveHeadway';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
+import { rowReadsPeriodEdge } from '../../../shared/effectiveHeadway';
 import oc40json from './fixtures/octranspo-40-weekday-civ3911.json';
 
 /**

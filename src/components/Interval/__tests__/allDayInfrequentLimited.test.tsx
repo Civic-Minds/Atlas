@@ -7,7 +7,7 @@ import {
   routeCardDisplayLimited,
   routeListDisplay,
   routeListDisplayHeadway,
-} from '../../../utils/effectiveHeadway';
+} from '../../../../shared/effectiveHeadway';
 import { AgencyCard, getRoutes } from '../AgencyCard';
 import { NearbyRoutesPanel } from '../NearbyRoutesPanel';
 import { routeRowRight } from '../SearchSuggestionsPanel';

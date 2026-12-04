@@ -6,10 +6,10 @@
  */
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
 import { SPARKLINE_HOURS } from '../../shared/config';
-import { buildDirectionGroups } from './routeCardDirectionGroups';
-import { routeCardDirectionOrder } from './routeCardRoute';
-import { buildRouteCardModel, directionReadings } from './routeCardRows';
-import { routeHourModel } from './hourChartModel';
+import { buildDirectionGroups } from '../../shared/routeCardDirectionGroups';
+import { routeCardDirectionOrder } from '../../shared/routeCardRoute';
+import { buildRouteCardModel, directionReadings } from '../../shared/routeCardRows';
+import { routeHourModel } from '../../shared/hourChartModel';
 
 export function routeCardHourSeries(
   rows: readonly ShapeProperties[],

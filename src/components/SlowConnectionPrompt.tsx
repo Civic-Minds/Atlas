@@ -1,7 +1,7 @@
 import { Z_HEADER, MAP_PROMPT_SLOT } from '../styles';
 import { MapPromptPill } from './AnalyticsConsent';
 import { usePromptFlag } from '../hooks/usePromptFlag';
-import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../content/noticeCopy';
+import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../../shared/noticeCopy';
 
 const ANSWERED_KEY = 'atlas_slow_connection_answered';
 

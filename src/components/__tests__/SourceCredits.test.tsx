@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import SourceCredits, { SourceCreditPage, useSourceCredits } from '../SourceCredits';
 import { MASSDOT_CREDITED_SLUGS } from '../../../shared/liveArchiveFeeds';
-import { MBTA_VEHICLES_CREDIT } from '../../content/noticeCopy';
+import { MBTA_VEHICLES_CREDIT } from '../../../shared/noticeCopy';
 
 const lic = (name: string, credit?: string) => ({ url: `https://example.org/${name}`, attribution: 'required' as const, checkedOn: '2026-11-21', name, ...(credit ? { credit } : {}) });
 const agencies = [

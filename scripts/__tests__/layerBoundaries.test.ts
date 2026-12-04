@@ -17,13 +17,9 @@ const PIPELINE_READS_SRC: Record<string, string> = {
 };
 
 /**
- * The shared/ files that read src/ (CIV-3227, 2026-11-28). Each needs a large, widely imported src/ module (agencyName: 481 lines,
- * 32 importers; colors: 155 lines, 28 importers), so moving it is its own job. Never add to this list.
+ * The shared/ files that read src/. None since CIV-3990 moved agencyName and colors into shared/ (2026-12-04). Never add to this list.
  */
 const SHARED_READS_SRC: Record<string, string> = {
-  'shared/agencyPages.ts': 'src/utils/agencyName: agency pages use the app\'s own agency names',
-  'shared/areaPages.ts': 'src/utils/agencyName: area pages use the app\'s own agency names',
-  'shared/shareImage.ts': 'src/utils/colors: share images draw the map\'s own tier colours',
 };
 
 describe('layer boundaries (CIV-3184)', () => {

@@ -9,7 +9,7 @@ import { clockTime } from '../../shared/timeText';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
-import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../src/content/noticeCopy';
+import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';

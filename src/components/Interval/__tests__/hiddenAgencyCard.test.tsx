@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Agency } from '../../../App';
 import { AgencyCard } from '../AgencyCard';
-import { AGENCY_ROUTES_FAILED } from '../../../content/noticeCopy';
+import { AGENCY_ROUTES_FAILED } from '../../../../shared/noticeCopy';
 import { HIDDEN_AGENCY_NOTE } from '../../../../shared/hiddenAgencyNote';
 
 // CIV-1060: a hidden agency's card shows its one note and no "couldn't load" error, with or without an info panel.

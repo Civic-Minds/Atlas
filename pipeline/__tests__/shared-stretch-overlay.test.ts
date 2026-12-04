@@ -4,9 +4,9 @@ import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { normalizeRouteFilterFeatures, routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
-import { computeFrequencySegmentOverlay, failingRouteSharedRanges } from '../../src/utils/frequencySegments';
-import { buildRouteStopMetric } from '../../src/utils/routeFacts';
-import { sharedStretchHeadway } from '../../src/utils/routeCardTrunk';
+import { computeFrequencySegmentOverlay, failingRouteSharedRanges } from '../../shared/frequencySegments';
+import { buildRouteStopMetric } from '../../shared/routeFacts';
+import { sharedStretchHeadway } from '../../shared/routeCardTrunk';
 import { buildSharedStopIndex } from '../../shared/sharedStops';
 
 // CIV-82 phase 2: a route that fails the active filter may draw only the shared stretches whose

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { ColorVisionMode } from '../../../utils/colors';
+import type { ColorVisionMode } from '../../../../shared/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
 import type { DayType } from '../../../../shared/dayTypes';
 import { FEATURES } from '../../../../shared/config';

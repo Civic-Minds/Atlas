@@ -4,10 +4,10 @@ import { createPortal } from 'react-dom';
 import { CARD_LAYER_ATTR } from '../../utils/cardLayer';
 import { Flag } from 'lucide-react';
 import { LiveIcon } from '../../apps/live/components/LiveIcon';
-import { fmtHeadway } from '../../utils/format';
-import { placeAlreadyInName } from '../../utils/agencyName';
+import { fmtHeadway } from '../../../shared/format';
+import { placeAlreadyInName } from '../../../shared/agencyName';
 import { headwayToTierColor } from './HeadwaySparkline';
-import { getTierColor } from '../../utils/colors';
+import { getTierColor } from '../../../shared/colors';
 import { CARD_NOTE, CARD_NOTICE, FLOATING_CARD, PANEL_ENTER_LEFT, SIDEBAR_CARD_SURFACE, SIDEBAR_PANEL_WIDTH } from '../../styles';
 import { openAtlasProblemEmail } from '../../utils/reportIssue';
 import { trackEvent } from '../../lib/analytics';
@@ -30,7 +30,7 @@ export const CARD_LIST_ROUTE = 'text-xs font-bold text-[var(--text-primary)] lea
 // The section label lives in styles.ts with the other shared text styles (CIV-395), so non-card panels use it too.
 import { CARD_SECTION } from '../../styles';
 import { PanelCloseButton } from '../ui/PanelHeader';
-import { CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, CORRECTED_DATA_NOTICE, explainerFor, NEW_SCHEDULE_DATA_NOTICE, reportFormHint, REPORT_NEEDS_FREQUENCY_DETAIL, REPORT_NEEDS_REASON, CHANGE_LABEL, LIVE_DATA_AVAILABLE_LABEL, OPENS_IN_NEW_TAB_HINT, SOURCE_LINK_ARIA_LABEL, SOURCE_LINK_LABEL, LEARN_MORE_LABEL } from '../../content/noticeCopy';
+import { CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, CORRECTED_DATA_NOTICE, explainerFor, NEW_SCHEDULE_DATA_NOTICE, reportFormHint, REPORT_NEEDS_FREQUENCY_DETAIL, REPORT_NEEDS_REASON, CHANGE_LABEL, LIVE_DATA_AVAILABLE_LABEL, OPENS_IN_NEW_TAB_HINT, SOURCE_LINK_ARIA_LABEL, SOURCE_LINK_LABEL, LEARN_MORE_LABEL } from '../../../shared/noticeCopy';
 /** A list card's header block (agency card, History's agency view): one divider under it. */
 export const CARD_HEADER_BLOCK = 'shrink-0 px-4 pt-4 pb-3 border-b border-[var(--border-primary)]';
 /** The same header spacing for a card that is only a header (no divider sitting on the card's own edge). */

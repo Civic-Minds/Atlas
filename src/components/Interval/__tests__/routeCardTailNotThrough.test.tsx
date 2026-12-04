@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../../hooks/useIntervalStats';
 import { RouteCardHeadway } from '../panels/RouteCardHeadway';
-import { buildDirectionGroups } from '../../../utils/routeCardDirectionGroups';
+import { buildDirectionGroups } from '../../../../shared/routeCardDirectionGroups';
 
 // #1115: TTC 84 weekday direction 1, fields as published (2026-10-26) for the trunk tail and the peak-only
 // Pioneer Village tail, plus the periods the pipeline now lists that the branch does not run through (notThrough).

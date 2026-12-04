@@ -6,7 +6,7 @@ import { NOT_MEASURED_LABEL, lateKeyLimit, type OnTimeWords } from '../../../../
 import { percentText } from '../../../../shared/numberText';
 import { minutesText } from '../../../../shared/liveFormat';
 import { headwayBandLabel } from '../../../../shared/headwayText';
-import { MAP_COLOURS_LABEL } from '../../../content/noticeCopy';
+import { MAP_COLOURS_LABEL } from '../../../../shared/noticeCopy';
 
 /** The three step labels of a measure's key: the bunching key the strips already use, and the same shape for the others. */
 function stepLabels(measure: MapMeasure): [string, string, string] {

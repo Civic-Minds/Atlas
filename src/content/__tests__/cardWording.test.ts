@@ -5,9 +5,9 @@ import {
   PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH, PART_TIME_ROUTES_TITLE, noSearchMatchText,
   noNumberRowLabel, noServiceInPeriodText, noServiceOnDayNotice, periodServiceNotice, selectedRouteFilterNotice,
   selectedRouteOutsideFilterNotice, selectedRoutePartMeetsFilterNotice, stopRunsOnlyText,
-} from '../noticeCopy';
+} from '../../../shared/noticeCopy';
 import { headwayPeriodShape } from '../../../shared/headwayText';
-import { periodEdgeText } from '../../utils/effectiveHeadway';
+import { periodEdgeText } from '../../../shared/effectiveHeadway';
 import { NO_MIDDAY_SHORT, noMiddayBarSentence } from '../../../shared/agencyPages';
 
 // CIV-1251: Ryan approved _review/card-wording word for word on 2026-11-01. Each builder's text against the page's own words,
@@ -53,7 +53,7 @@ describe('card wording (CIV-1251), word for word', () => {
 
 describe('no All day row on the route card (CIV-1279)', () => {
   it('has no All day words: the map has no All day, so a row with no number always reads Irregular, or overnight on Night', async () => {
-    const copy = await import('../noticeCopy');
+    const copy = await import('../../../shared/noticeCopy');
     expect('PART_TIME_LABEL' in copy).toBe(false);
     expect(noNumberRowLabel({})).toBe(IRREGULAR_PERIOD_SHORT_LABEL);
     expect(noNumberRowLabel({ nightView: false })).toBe(IRREGULAR_PERIOD_SHORT_LABEL);

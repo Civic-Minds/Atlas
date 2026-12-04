@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { CARD_SECTION } from '../../styles';
 import Pill from '../ui/Pill';
 import LegendItem from '../ui/LegendItem';
-import { HEADWAY_TIERS, getTierColor } from '../../utils/colors';
+import { HEADWAY_TIERS, getTierColor } from '../../../shared/colors';
 import { headwayFilterLabel } from '../../utils/headwayText';
 import { useColorMode } from '../../hooks/useColorMode';
 import { DAY_TYPES, type DayType } from '../../../shared/dayTypes';

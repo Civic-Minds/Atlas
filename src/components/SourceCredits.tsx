@@ -4,9 +4,9 @@ import AgencyName from './ui/AgencyName';
 import ArrowLink from './ui/ArrowLink';
 import { OutboundLink } from './OutboundLink';
 import { agencyCredits } from '../utils/agencyCredits';
-import { agencyNames, type AgencyNameInput } from '../utils/agencyName';
+import { agencyNames, type AgencyNameInput } from '../../shared/agencyName';
 import { sourceCreditId } from '../utils/sourcesFocus';
-import { MASSDOT_CREDIT_SHORT, MASSDOT_CREDIT_URL, MBTA_VEHICLES_CREDIT } from '../content/noticeCopy';
+import { MASSDOT_CREDIT_SHORT, MASSDOT_CREDIT_URL, MBTA_VEHICLES_CREDIT } from '../../shared/noticeCopy';
 import { MASSDOT_CREDITED_SLUGS } from '../../shared/liveArchiveFeeds';
 
 type Agency = Parameters<typeof agencyCredits>[0][number];

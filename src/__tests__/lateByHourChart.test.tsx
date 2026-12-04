@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react';
 import PeriodBand, { bandLabelFits } from '../components/charts/PeriodBand';
 import HourSpark from '../components/charts/HourSpark';
 import { LATE_SHARE_LIMITS, lateShareColor } from '../apps/live/components/lateShare';
-import { liveChartHours, periodBandsFor } from '../utils/sparklinePeriods';
+import { liveChartHours, periodBandsFor } from '../../shared/sparklinePeriods';
 
 describe('lateShareColor', () => {
   it('steps from on time to a little late to late at the strip limits', () => {

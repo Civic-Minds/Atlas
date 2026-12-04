@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 // #1818: GRTC 1A, 1B and 1C, weekday PM peak. The card folds the family into one card ("Includes variants 1A, 1B, 1C");

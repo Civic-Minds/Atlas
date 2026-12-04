@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import RouteDirectionRow from '../RouteDirectionRow';
-import { headwayToTierColor } from '../../../utils/colors';
+import { headwayToTierColor } from '../../../../shared/colors';
 
 // CIV-1000: the trunk-to-branch range is the shared HeadwayBadge. CIV-1447: coloured by its slower number.
 describe('route row range badge', () => {

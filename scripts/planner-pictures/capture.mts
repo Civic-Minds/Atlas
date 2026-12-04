@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { handleCartoTiles } from '../../local-api/carto-tiles';
-import { getTierColor } from '../../src/utils/colors';
+import { getTierColor } from '../../shared/colors';
 
 const BASE = process.env.ATLAS_URL ?? 'http://localhost:5300';
 const WORK = resolve(process.argv[2] ?? 'tmp-planner-pictures');

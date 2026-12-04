@@ -10,7 +10,7 @@ import {
   HISTORY_TITLE,
   HISTORY_YEAR_HINT,
   HISTORY_YEAR_LABEL,
-} from '../noticeCopy';
+} from '../../../shared/noticeCopy';
 
 // CIV-451: History's labels moved from History.tsx and App.tsx into noticeCopy with the same words.
 // The one approved change: the History button's screen-reader name is "History" (was "Historical service").

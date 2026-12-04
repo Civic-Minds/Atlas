@@ -5,7 +5,7 @@ import { frequencyShown, frequencyText } from '../../../shared/frequencyDisplay'
 import { FLAG_LABEL_PART, HeadwayBadge, LimitedBadge, twoPart } from './cardUi';
 import RouteRowName from '../RouteRowName';
 import { keepLastWord } from '../../utils/keepLastWord';
-import { LIMITED_SERVICE_LABEL } from '../../content/noticeCopy';
+import { LIMITED_SERVICE_LABEL } from '../../../shared/noticeCopy';
 import { CARD_NOTICE, LIST_ROW_DIM } from '../../styles';
 
 interface Props {

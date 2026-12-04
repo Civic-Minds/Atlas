@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STUDIO_DEFAULT_AGENCY, parseStudioPath, studioAgenciesFromFiles, studioAgencyFrom, studioLegacyLocation, studioPageFor, studioPageFrom, studioPath } from '../../shared/studioAgencies';
-import { INTERNAL_NAV_LABEL, SITE_NAV_LABEL } from '../content/noticeCopy';
+import { INTERNAL_NAV_LABEL, SITE_NAV_LABEL } from '../../shared/noticeCopy';
 
 const flags = vi.hoisted(() => ({ studio: true }));
 vi.mock('../../shared/config', async (importOriginal) => {

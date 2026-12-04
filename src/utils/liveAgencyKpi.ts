@@ -10,7 +10,7 @@ import { kpiDelta, kpiTiles, type Kpi } from './liveKpi';
 
 import { onTimeWindowWords, runTimeShareText, TRIP_TIME_LABEL, weekScopeText } from '../../shared/liveWording';
 import { PERIOD_LABELS } from '../../shared/config';
-import { ALL_ROUTES_LABEL } from '../content/noticeCopy';
+import { ALL_ROUTES_LABEL } from '../../shared/noticeCopy';
 export { runTimeShareText };
 /** The row's name on All routes, so the share reads against the timetable (wording to confirm, CIV-945). */
 export const NETWORK_RUN_TIME_LABEL = `${TRIP_TIME_LABEL} vs schedule`;

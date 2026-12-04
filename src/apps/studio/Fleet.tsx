@@ -1,6 +1,6 @@
 import { RouteListColumns, RouteListHeader } from '../../components/RouteListRow';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { MAP_COLOURS_LABEL, TIME_LABEL } from '../../content/noticeCopy';
+import { MAP_COLOURS_LABEL, TIME_LABEL } from '../../../shared/noticeCopy';
 import { vehiclesWord } from '../../../shared/modeVehicles';
 import { RouteTitleName } from '../../components/RouteRowName';
 import MapKey from '../../components/ui/MapKey';
@@ -37,8 +37,8 @@ import { countText } from '../../../shared/numberText';
 import { useAgencies } from '../../hooks/useAgencies';
 import { getNowPeriodForTimezone } from '../../components/Interval/FilterChips';
 import { CountSparkline, HeadwaySparkline } from '../../components/Interval/HeadwaySparkline';
-import { HOUR_TO_PERIOD, periodValuesByHour } from '../../utils/sparklinePeriods';
-import { hourChartMaxFreq } from '../../utils/hourChartModel';
+import { HOUR_TO_PERIOD, periodValuesByHour } from '../../../shared/sparklinePeriods';
+import { hourChartMaxFreq } from '../../../shared/hourChartModel';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import type { HeadwayByHour } from '../../../shared/routeProperties';
 import { StudioRouteTable, periodCell, routeTitle } from './StudioRouteTable';

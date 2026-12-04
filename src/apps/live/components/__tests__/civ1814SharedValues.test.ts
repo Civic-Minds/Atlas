@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_LABELS, STRIP_COLUMNS } from '../routeStripModel';
-import { liveLateStopsTopCaption } from '../../../../content/noticeCopy';
+import { liveLateStopsTopCaption } from '../../../../../shared/noticeCopy';
 import { countWord } from '../../../../../shared/numberText';
 
 // CIV-1814: values the route strip and the late-stops caption once typed by hand now come from their one home; the

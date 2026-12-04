@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SidebarControls } from '../SidebarControls';
 import { ColorVisionProvider, useColorVision } from '../../../context/ColorVisionContext';
-import { getTierColor } from '../../../utils/colors';
+import { getTierColor } from '../../../../shared/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
 
 const noop = () => {};

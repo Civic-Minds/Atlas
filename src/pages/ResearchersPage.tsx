@@ -1,7 +1,7 @@
 import PageShell from '../components/ui/PageShell';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { ATLAS_INTRO_TEXT, RESEARCHERS_COPY } from '../content/noticeCopy';
+import { ATLAS_INTRO_TEXT, RESEARCHERS_COPY } from '../../shared/noticeCopy';
 import FeatureCard, { featureCardAsset, featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dedupeCrossDirectionHeadsigns } from '../crossDirectionDedup';
+import { dedupeCrossDirectionHeadsigns } from '../../../shared/crossDirectionDedup';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 const kiplingLong: ShapeProperties = {

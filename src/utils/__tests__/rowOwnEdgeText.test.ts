@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { rowOwnEdgeText } from '../stopRoutes';
+import { rowOwnEdgeText } from '../../../shared/stopRoutes';
 
 // CIV-3745 (#2078): KCM 7 toward Downtown Seattle, weekday PM peak. At the row's last stop its own trips end early (9 of 32
 // short-turn), so rowPeriodEdge reads "every 11 min until 5:51 PM, then every 19 min"; at its measuring stop (Rainier Ave S &

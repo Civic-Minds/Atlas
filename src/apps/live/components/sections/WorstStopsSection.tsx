@@ -12,12 +12,12 @@ import Section from './Section';
 import { mins } from './figures';
 import { lateShareColor } from '../lateShare';
 import LegendItem from '../../../../components/ui/LegendItem';
-import { LIVE_NO_STOP_TO_RANK, DEPARTURES_COLUMN, STOPS_MOST_OFTEN_LATE_LABEL, STOP_COLUMN, LIVE_LATE_STOPS_CAPTION, liveLateStopsTopCaption } from '../../../../content/noticeCopy';
+import { LIVE_NO_STOP_TO_RANK, DEPARTURES_COLUMN, STOPS_MOST_OFTEN_LATE_LABEL, STOP_COLUMN, LIVE_LATE_STOPS_CAPTION, liveLateStopsTopCaption } from '../../../../../shared/noticeCopy';
 import LateStopsMap from '../LateStopsMapLazy';
 import { LATE_MAP_HINT, lateStopSpots } from '../lateStopsMapModel';
 import { countOf } from '../../../../../shared/overflowText';
 import { percentText, countText } from '../../../../../shared/numberText';
-import { routeShortLabel } from '../../../../utils/format';
+import { routeShortLabel } from '../../../../../shared/format';
 
 /** The one derivation of the worst-stops list (the stops ranked by share of late departures), so every surface lists the same stops. */
 export function worstStopsModel(v3: LiveV3, data: DashboardBandData, dir: number | null, uncertain: readonly UncertainStart[], limit: number) {

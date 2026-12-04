@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { LIVE_AGENCY_BBOXES, LIVE_AGENCY_PLACES, LIVE_AGENCY_SLUGS } from '../../../../shared/livePollingConfig';
 import type { Agency } from '../../../App';
-import { agencyNames } from '../../../utils/agencyName';
+import { agencyNames } from '../../../../shared/agencyName';
 import type { OpenInfoFn } from '../../../components/InfoPanel';
 import ArrowLink from '../../../components/ui/ArrowLink';
 import { AgencyList, AgencyListRow } from '../../../components/ui/AgencyList';
-import { BROWSE_LIVE_AGENCIES_LINK } from '../../../content/noticeCopy';
+import { BROWSE_LIVE_AGENCIES_LINK } from '../../../../shared/noticeCopy';
 import { trimRedundantCity } from '../../../../shared/agencyPages';
 
 /**

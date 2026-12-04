@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LiveStaleClock, { staleReportSec } from '../LiveStaleClock';
 import { RIGHT_NOW_STALE_SEC, agencyTime } from '../LiveRoutePerformance';
-import { liveLocationsUpdatedAt } from '../../../../content/noticeCopy';
+import { liveLocationsUpdatedAt } from '../../../../../shared/noticeCopy';
 
 // 1:15 PM ET, Friday 2026-11-27.
 const NOW_MS = Date.UTC(2026, 10, 27, 18, 15, 0);

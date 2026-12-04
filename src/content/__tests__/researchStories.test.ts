@@ -25,7 +25,7 @@ function files(dir: string): string[] {
  * Frequent service map and its key name the view "Frequent service" (shared/frequentService.ts, which the registry reads).
  */
 const SAME_WORDS_ELSEWHERE: Record<string, string[]> = {
-  'Overnight service': ['src/content/noticeCopy.ts', 'src/content/backLinks.ts'],
+  'Overnight service': ['shared/noticeCopy.ts', 'shared/backLinks.ts'],
   'Frequent service': ['shared/frequentService.ts'],
   // The draft map's console warning, for developers.
   'Airport story': ['src/components/AirportStoryMap.tsx'],

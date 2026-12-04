@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import indexData from '../../../public/data/index.json';
-import { agencyNames } from '../agencyName';
+import { agencyNames } from '../../../shared/agencyName';
 
 const agencies = (indexData as { agencies: unknown[] }).agencies as Array<{ slug: string; name: string; cities?: string[]; displayArea?: string }>;
 const bySlug = new Map(agencies.map(a => [a.slug, a]));

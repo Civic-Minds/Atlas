@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { buildCurrentRoute } from '../routeCardRoute';
-import { readCardAtMapStop } from '../routeCardMapStop';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
+import { buildCurrentRoute } from '../../../shared/routeCardRoute';
+import { readCardAtMapStop } from '../../../shared/routeCardMapStop';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
 import { routeCardHourSeries } from '../routeCardHourSeries';
 import { directionHourly, rowStretch } from '../../../shared/measuringStop';
 
@@ -62,12 +62,12 @@ describe('the route card reads the map\'s stop (CIV-3676)', () => {
   });
 
   it('is applied by the route card\'s route only, from rowStretch, never by reading stretchMeta itself', () => {
-    expect(readFileSync(`${__dirname}/../routeCardRoute.ts`, 'utf8')).toMatch(/readCardAtMapStop/);
-    const src = readFileSync(`${__dirname}/../routeCardMapStop.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    expect(readFileSync(`${__dirname}/../../../shared/routeCardRoute.ts`, 'utf8')).toMatch(/readCardAtMapStop/);
+    const src = readFileSync(`${__dirname}/../../../shared/routeCardMapStop.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
     expect(src).toMatch(/rowStretch\(/);
     expect(src).not.toMatch(/stretchMeta/);
     for (const other of ['effectiveHeadway.ts', 'routeListRange.ts', 'stopRoutes.ts']) {
-      expect(readFileSync(`${__dirname}/../${other}`, 'utf8')).not.toMatch(/readCardAtMapStop/);
+      expect(readFileSync(`${__dirname}/../../../shared/${other}`, 'utf8')).not.toMatch(/readCardAtMapStop/);
     }
   });
 });

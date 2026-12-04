@@ -6,7 +6,7 @@ vi.mock('../useAgencies', () => ({
 }));
 
 import { useLiveAgencyName, useLiveAgencyNames } from '../useLiveAgencyName';
-import { agencyNames } from '../../utils/agencyName';
+import { agencyNames } from '../../../shared/agencyName';
 
 // CIV-1117: Live titles and back links name the agency as the map's cards do, never an upper-cased slug.
 describe('useLiveAgencyName', () => {

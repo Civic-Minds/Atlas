@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dedupeMapContextByDisplay, drawnAgencySlugs, getMapContextAgencies, getMapContextAgenciesFromFeatures, isMapContextOutsideClick } from '../mapContext';
 import { agencyCredits } from '../agencyCredits';
-import { routeLabels } from '../format';
+import { routeLabels } from '../../../shared/format';
 
 const agencies = [
   { slug: 'near', name: 'Near Transit', center: [43, -79] as [number, number], url: '' },

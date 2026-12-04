@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeShortLabel, routesShortLabel, withRouteWord } from './format';
+import { routeShortLabel, routesShortLabel, withRouteWord } from '../../shared/format';
 
 // CIV-1569: "Route " + a route's number comes from one place, built on routeLabels().primary.
 // The check that nothing builds this by hand is in src/content/__tests__/styleGuard.test.ts (CIV-1578).

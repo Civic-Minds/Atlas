@@ -14,9 +14,9 @@
 import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
 import { TIME_PERIODS } from '../../shared/config';
 import { isCodeDestination } from '../../shared/cleanHeadsign';
-import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups';
-import { buildRouteCardModel } from '../../src/utils/routeCardRows';
-import { routeCardDirectionOrder } from '../../src/utils/routeCardRoute';
+import { buildDirectionGroups } from '../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel } from '../../shared/routeCardRows';
+import { routeCardDirectionOrder } from '../../shared/routeCardRoute';
 
 export const CARD_TEXT_KINDS = ['placeholder-name', 'raw-id', 'route-as-place', 'blank-figure', 'duplicate-row'] as const;
 export type CardTextKind = typeof CARD_TEXT_KINDS[number];

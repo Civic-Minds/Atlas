@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import SlowConnectionPrompt, { readSlowPromptAnswered, rememberSlowPromptAnswered } from '../SlowConnectionPrompt';
 import { isSlowConnection, useSlowConnection } from '../../utils/slowConnection';
 import { MAP_PROMPT_SLOT } from '../../styles';
-import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../../content/noticeCopy';
+import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../../../shared/noticeCopy';
 
 describe('isSlowConnection', () => {
   it('is slow for save-data and for 2G or 3G links only', () => {

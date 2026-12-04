@@ -2,7 +2,7 @@ import type { LiveVehicle } from '../context/LiveVehiclesMapOverlay';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { projectOntoSegment } from '../../shared/geoDistance';
 import { directionBranchFallback } from '../../shared/headsignDisplay';
-import { feedPlaceName } from './nameCase';
+import { feedPlaceName } from '../../shared/nameCase';
 import { streetJoin } from './stopLabel';
 import { metresBetween } from '../../shared/geoDistance';
 import { SAME_STOP_M } from '../../shared/rules/live';

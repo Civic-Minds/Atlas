@@ -5,9 +5,9 @@ import {
   buildPartialMatchFilterExpression,
   broadenFilterForPartialMatches,
   selectedSharedStretchRoutes,
-} from '../frequencySegments';
-import { routePartMeetsFilter } from '../routeCardTrunk';
-import { selectedRoutePartMeetsFilterNotice } from '../../content/noticeCopy';
+} from '../../../shared/frequencySegments';
+import { routePartMeetsFilter } from '../../../shared/routeCardTrunk';
+import { selectedRoutePartMeetsFilterNotice } from '../../../shared/noticeCopy';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import type { AgencyLayers } from '../../hooks/useAgencyData';
 

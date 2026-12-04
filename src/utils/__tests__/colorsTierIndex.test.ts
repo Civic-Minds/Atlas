@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getTierColor, headwayToTierColor, getHeadwayTiers, type ColorVisionMode } from '../colors';
+import { getTierColor, headwayToTierColor, getHeadwayTiers, type ColorVisionMode } from '../../../shared/colors';
 import { PUBLIC_TIER_MAXES } from '../../../shared/config';
 import { FALLBACK_GREY } from '../../../shared/rules/colours';
 

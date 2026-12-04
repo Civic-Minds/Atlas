@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { StopCard } from '../StopCard';
-import type { StopRoute } from '../../../../utils/stopRoutes';
+import type { StopRoute } from '../../../../../shared/stopRoutes';
 import { PILL_COUNT } from '../../../../styles';
 
 // CIV-3320 (Ryan picked 4b, 2026-11-30: "similar to the live pill should the number in the agency pill be not bolded then

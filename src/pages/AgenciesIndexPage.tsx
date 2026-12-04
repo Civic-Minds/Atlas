@@ -8,7 +8,7 @@ import {
   type AgencyIndexData,
 } from '../../shared/agencyIndex';
 import { agencyPagePath, parentAgencyPagePath, regionPagePath } from '../../shared/pagePaths';
-import { fitAgencyName } from '../utils/agencyName';
+import { fitAgencyName } from '../../shared/agencyName';
 import { areaPagePath } from '../../shared/areas';
 import { ATLAS_MODE, FEATURES } from '../../shared/config';
 import { plural } from '../../shared/overflowText';
@@ -24,7 +24,7 @@ import PageShell from '../components/ui/PageShell';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { countText } from '../../shared/numberText';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { AREAS_HEADING, HISTORY_TAG, LIVE_TAG } from '../content/noticeCopy';
+import { AREAS_HEADING, HISTORY_TAG, LIVE_TAG } from '../../shared/noticeCopy';
 import { SCROLL_BELOW_HEADER } from '../styles';
 
 /** Shared multi-column layout for the Areas list and every country's agency list. */

@@ -39,7 +39,7 @@ describe('route tile properties', () => {
       'shared/tileFilterExprs.ts',
       'src/hooks/useIntervalStats.ts',
       'src/components/Interval/MapCanvas.tsx',
-      'src/utils/frequencySegments.ts',
+      'shared/frequencySegments.ts',
     ];
     const missing = new Set<string>();
     for (const file of files) {

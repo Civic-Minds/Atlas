@@ -66,7 +66,7 @@ describe('cards and top-bar notes share the card slot (#1792 guard)', () => {
   });
   it("in Compare every card frame takes the shared compare placement, below map A's filter pill", async () => {
     const { sidebarFrameStyle } = await import('../../styles');
-    const { COMPARE_PANEL_TOP } = await import('../../utils/format');
+    const { COMPARE_PANEL_TOP } = await import('../../../shared/format');
     // Below map A's pill row, at the same search-bar edge as everywhere else.
     expect(sidebarFrameStyle(149, 252, { top: COMPARE_PANEL_TOP })).toMatchObject({ top: `${COMPARE_PANEL_TOP}px`, '--sidebar-left': '149px' });
     // The route card frame passes it; every other sidebar card is a Panel, which reads the main map's compare top.

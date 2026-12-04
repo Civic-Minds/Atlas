@@ -1,4 +1,4 @@
-import { nameCase } from './format';
+import { nameCase } from '../../shared/format';
 
 // "Station" as a stop's name, not part of a street name ("Village Station Rd", "Station Av").
 const STATION = /\bStation\b(?!\s+(?:Rd|Road|Av|Ave|Avenue|St|Street|Dr|Drive|Blvd|Ln|Lane|Way|Sq|Square|Pl|Place)\b)/i;

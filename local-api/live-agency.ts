@@ -6,7 +6,7 @@ import { liveFiles } from './liveFiles.js';
 import { agencyHasLiveAnalysis } from '../shared/livePollingConfig.js';
 import type { AgencySummary } from '../shared/liveAgency.js';
 import { liveAgencyName } from './agencyName.js';
-import { liveNoAgencyAnalysis } from '../src/content/noticeCopy';
+import { liveNoAgencyAnalysis } from '../shared/noticeCopy';
 
 export type LiveAgencyResponse =
   | { status: 'ready'; summary: AgencySummary }

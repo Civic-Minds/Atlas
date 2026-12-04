@@ -3,12 +3,12 @@ import { useElementWidth } from '../../hooks/useElementWidth';
 import { SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { fadedNoteText } from '../../../shared/liveWording';
 import { hourTime as clock } from '../../../shared/timeText';
-import { liveChartHours } from '../../utils/sparklinePeriods';
+import { liveChartHours } from '../../../shared/sparklinePeriods';
 import DataTable from '../ui/DataTable';
 import { minuteTicks, runTimeAxis } from '../../utils/chartAxis';
 import { runTimeAmount } from '../../utils/headwayText';
 import { countText } from '../../../shared/numberText';
-import { SCHEDULED_COLUMN, STARTS_AT_COLUMN, TRIPS_COLUMN, USUALLY_COLUMN } from '../../content/noticeCopy';
+import { SCHEDULED_COLUMN, STARTS_AT_COLUMN, TRIPS_COLUMN, USUALLY_COLUMN } from '../../../shared/noticeCopy';
 
 export interface RunTimeHour {
   /** Hour of day the trips start, 0-23. */

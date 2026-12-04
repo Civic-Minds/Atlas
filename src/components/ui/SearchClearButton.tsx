@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { CLEAR_SEARCH_LABEL } from '../../content/noticeCopy';
+import { CLEAR_SEARCH_LABEL } from '../../../shared/noticeCopy';
 
 /**
  * The clear (X) inside a search box, one component for every search box (CIV-1569). It clears on pointer-down so the

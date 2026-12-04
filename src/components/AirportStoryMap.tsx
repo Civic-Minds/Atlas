@@ -10,7 +10,7 @@ import { fetchAgencyGeo } from '../lib/agencyGeo';
 import { FADED_OPACITY } from './charts/useActivePart';
 import { getAgencyArtifactUrls } from '../../shared/config';
 import { routeFilterColourHeadway, type HeadwayFilterPeriod } from '../../shared/routeHeadwayFilter';
-import { headwayToTierColor, type ColorVisionMode } from '../utils/colors';
+import { headwayToTierColor, type ColorVisionMode } from '../../shared/colors';
 import { AIRPORT_STORY_CASING_WIDTH_BY_ZOOM, AIRPORT_STORY_ROUTE_WIDTH_BY_ZOOM } from './Interval/map/routeStyle';
 
 /**

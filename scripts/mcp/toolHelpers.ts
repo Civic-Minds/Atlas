@@ -11,7 +11,7 @@ import { PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
 import { SITE_URL } from '../../shared/rules/paths';
 import { MAP_URL } from '../../src/utils/urlSchema';
 import { AGENCIES_PARAM } from '../../src/utils/shareUrlState';
-import { buildRouteKey } from '../../src/utils/routeKey';
+import { buildRouteKey } from '../../shared/routeKey';
 import { isoDate } from '../../shared/dateText';
 import { noEndDateValidThrough } from '../../shared/agencyPages';
 import { FEED_EXPIRING_DAYS } from '../../shared/rules/limits';

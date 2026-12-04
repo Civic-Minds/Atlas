@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeCardPeriodShapeText } from '../effectiveHeadway';
+import { routeCardPeriodShapeText } from '../../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 const row = (edge: ShapeProperties['stretchPeriodEdge'], gap?: ShapeProperties['stretchPeriodGap']) => ({ stretchPeriodEdge: edge, stretchPeriodGap: gap }) as ShapeProperties;

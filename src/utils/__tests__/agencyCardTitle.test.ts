@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { agencyCardTitle } from '../agencyName';
+import { agencyCardTitle } from '../../../shared/agencyName';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../../', p), 'utf8');
 const catalog = JSON.parse(readFileSync(resolve(__dirname, '../../../public/data/index.json'), 'utf8')) as

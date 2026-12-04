@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { FilterChips } from '../FilterChips';
-import { AGENCIES_FILTER_LABEL, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL } from '../../../content/noticeCopy';
+import { AGENCIES_FILTER_LABEL, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL } from '../../../../shared/noticeCopy';
 
 // CIV-2940 (#1814): Studio's map with no page open colours its lines by frequency, so it gets the map's own Frequency,
 // Day, Time and Mode chips and no Agencies toggle (Ryan picked 5). The main map's full row keeps its Agencies chip.

@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { ON_THIS_PAGE_LABEL } from '../content/noticeCopy';
+import { ON_THIS_PAGE_LABEL } from '../../shared/noticeCopy';
 import { STICK_BELOW_HEADER } from '../styles';
 
 type PageContentsItem = { id: string; label: string };

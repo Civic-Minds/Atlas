@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooserRouteRow } from '../chooserRoutes';
-import { buildRouteKey } from '../routeKey';
-import { headwayToTierColor } from '../colors';
+import { buildRouteKey } from '../../../shared/routeKey';
+import { headwayToTierColor } from '../../../shared/colors';
 
 const line = (props: Record<string, unknown>): GeoJSON.Feature => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] }, properties: props });
 const layers = {

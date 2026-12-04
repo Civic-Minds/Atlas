@@ -6,7 +6,7 @@ import { clockTime } from '../../../shared/timeText';
 import { shortDate } from '../../../shared/dateText';
 import { bestWindow, CONNECTION_WINDOWS, MAX_CONNECTION_WINDOW, windowOf, type NearbyChoice, type RouteConnection } from '../../../shared/connections';
 import type { DayType } from '../../../shared/dayTypes';
-import { EXPLAINERS, NO_BUSTANG_TRIPS, noLocalRouteWithinText, notWithinLead } from '../../content/noticeCopy';
+import { EXPLAINERS, NO_BUSTANG_TRIPS, noLocalRouteWithinText, notWithinLead } from '../../../shared/noticeCopy';
 import { headwayAmount } from '../../../shared/headwayText';
 import { compareRouteNumber } from '../../utils/sortCompare';
 import { metresText } from '../../../shared/unitText';

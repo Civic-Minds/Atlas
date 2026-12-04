@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { ownDirectionReading } from '../routeCardRowValue';
+import { ownDirectionReading } from '../../../shared/routeCardRowValue';
 
 // #2103 (CIV-3800 B): rows whose direction filter value is null. Each fixture is a real row's fields for the period (release
 // mx63dz93), with the schedule's own arrivals at the row's reading stop beside it (GTFS check, CIV-3800).
@@ -105,7 +105,7 @@ describe('a row with no list of its own never reads the stop\'s hours (#2103)', 
   });
 
   it('guard: the reader never falls back to departuresByHour for a row that has no own-arrivals field', () => {
-    const source = readFileSync(new URL('../routeCardRowValue.ts', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../../shared/routeCardRowValue.ts', import.meta.url), 'utf8');
     const body = source.slice(source.indexOf('export function ownDirectionReading'), source.indexOf('export function routeCardRowValue'))
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     expect(body).toContain('rowOwnArrivalsByPeriod');

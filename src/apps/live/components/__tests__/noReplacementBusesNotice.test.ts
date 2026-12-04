@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import * as copy from '../../../../content/noticeCopy';
+import * as copy from '../../../../../shared/noticeCopy';
 
 // #1803 (Ryan, 2026-11-24): "Why the fuck does it say 'Replacement buses: all figures describe the buses running this
 // route' i didnt approve this notice here". Neither the Live route card nor its Details says it.

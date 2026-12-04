@@ -9,12 +9,12 @@ import { isHourInPeriod, TIME_PERIODS } from '../../shared/rules/periods';
 import { joinList } from '../../shared/overflowText';
 import { totalDepartures } from '../../shared/combinedService';
 import { formatPeriodRangeLong } from '../../shared/config';
-import { stopRunsOnlyText } from '../content/noticeCopy';
-import { periodTripRanges } from './periodActiveRanges';
-import { readCardAtMapStop } from './routeCardMapStop';
-import type { CardRow, RouteCardModel } from './routeCardRows';
-import { dirIdNum } from './routeCardTrunk';
-import { shouldShowDirectionSections } from './routeCardDirectionLayout';
+import { stopRunsOnlyText } from '../../shared/noticeCopy';
+import { periodTripRanges } from '../../shared/periodActiveRanges';
+import { readCardAtMapStop } from '../../shared/routeCardMapStop';
+import type { CardRow, RouteCardModel } from '../../shared/routeCardRows';
+import { dirIdNum } from '../../shared/routeCardTrunk';
+import { shouldShowDirectionSections } from '../../shared/routeCardDirectionLayout';
 
 type CardGroup = RouteCardModel['groups'][number];
 

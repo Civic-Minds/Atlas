@@ -42,7 +42,7 @@ import { liveBandNow } from './components/liveBandNow';
 import { useAgencies } from '../../hooks/useAgencies';
 import { BOUNDARY, FullAnalysisSections, type FullAnalysisPart, RouteReportHeader, withNiceNames } from './LiveRoutePage';
 import { ALONG_ROUTE_TITLE, BOTH_DIRECTIONS_LABEL, BUNCHING_FORMS_TITLE, DELAY_LEGEND_TITLE, DELAY_STARTS_TITLE, DIRECTION_LABEL, EXTRA_WAIT_LABEL, GAPS_OFF_SCHEDULE_LABEL, GROWS_LABEL, LATE_BY_HOUR_TITLE, LATE_LABEL, LATE_STOPS_TITLE, LINKED_LABEL, LINKED_TO_TITLE, NOT_LINKED_LABEL, NOT_MEASURED_LABEL, NOT_MEASURED_VALUE, OPEN_LIVE_LABEL, SERVICE_DELIVERED_TITLE, TIME_OF_DAY_LABEL, TOO_CLOSE_LABEL, TOO_FAR_LABEL, TRIP_TIME_LABEL, TYPICAL_ADDED, METHOD_TITLE } from '../../../shared/liveWording';
-import { LIVE_LESS_EXACT_HERE, LIVE_METHOD_DRAW_ERROR, LIVE_NOTHING_LINKED, loadingText, DAY_LABEL, FILTERS_LABEL } from '../../content/noticeCopy';
+import { LIVE_LESS_EXACT_HERE, LIVE_METHOD_DRAW_ERROR, LIVE_NOTHING_LINKED, loadingText, DAY_LABEL, FILTERS_LABEL } from '../../../shared/noticeCopy';
 import { percentText, countText } from '../../../shared/numberText';
 import { LIVE_PATH } from '../../../shared/pagePaths';
 import ReportTopicTabs, { type ReportTopic } from './components/ReportTopicTabs';

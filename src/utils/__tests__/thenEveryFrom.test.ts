@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { headwayPeriodShape, periodShapeParts } from '../../../shared/headwayText';
 import { clockTime } from '../../../shared/timeText';
-import { periodEdgeText } from '../effectiveHeadway';
+import { periodEdgeText } from '../../../shared/effectiveHeadway';
 import { copyPeriodEdge, type PeriodEdge } from '../../../shared/periodEdge';
 
 // CIV-3135 (Ryan, 2026-11-28, "1"): service that comes more often partway through a period names the slower part first,

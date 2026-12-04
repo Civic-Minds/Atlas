@@ -6,7 +6,7 @@
  * few trips and the less exact first stops are left out, as everywhere else in Live.
  */
 import { LIVE_DASHBOARD_UNCERTAIN_START, type DashboardBand, type LiveV3, type UncertainStart } from '../../../../shared/liveDashboard';
-import { nameCase } from '../../../utils/format';
+import { nameCase } from '../../../../shared/format';
 import { HOLDS_STOPS } from '../../../../shared/stopDelay';
 
 /** The analysis's own minimum: a stretch with fewer runs is listed but never ranked (shared/stopDelay.ts MIN_SAMPLES). */

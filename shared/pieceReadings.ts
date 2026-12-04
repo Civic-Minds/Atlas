@@ -1,6 +1,6 @@
 /**
  * CIV-1959 B3 (#1620, #1086): the shape of `pieceReadings`, the one field the pipeline writes (ATLAS_BRANCH_READINGS=1) and the
- * cards read (BRANCH_READINGS_ENABLED). Types and the stop lookup only; the words are in src/content/noticeCopy.ts.
+ * cards read (BRANCH_READINGS_ENABLED). Types and the stop lookup only; the words are in shared/noticeCopy.ts.
  *
  * A direction's pieces are its trunk (the main stretch) and one piece per branch (a tail), today's boundaries (B4 changes them).
  * Each piece has one treatment per period:

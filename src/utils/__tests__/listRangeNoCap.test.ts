@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { routeListCellText, routeListDisplay } from '../effectiveHeadway';
+import { routeListCellText, routeListDisplay } from '../../../shared/effectiveHeadway';
 import { headwayEvery, headwayEveryRange, headwayRangeShown } from '../headwayText';
 import { RANGE_MAX_RATIO } from '../../../shared/rules/frequency';
 import { normalizeRouteFilterFeatures } from '../../../shared/routeHeadwayFilter';

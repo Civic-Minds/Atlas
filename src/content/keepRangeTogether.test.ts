@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepRangeTogether, periodServiceNotice, selectedRouteFilterNotice } from './noticeCopy';
+import { keepRangeTogether, periodServiceNotice, selectedRouteFilterNotice } from '../../shared/noticeCopy';
 
 // #1133: a time range in a notice never breaks at its dash or before its AM/PM.
 describe('keepRangeTogether', () => {

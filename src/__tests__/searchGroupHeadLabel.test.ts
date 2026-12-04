@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchGroupHeadLabel, SEARCH_GROUP_NAMES } from '../content/noticeCopy';
+import { searchGroupHeadLabel, SEARCH_GROUP_NAMES } from '../../shared/noticeCopy';
 
 // CIV-3874: every search group's header reads the same way, from one place.
 describe('searchGroupHeadLabel', () => {

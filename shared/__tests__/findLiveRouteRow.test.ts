@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findLiveRouteRow, liveRouteNumber } from '../liveAgency';
-import { routeLabels } from '../../src/utils/format';
+import { routeLabels } from '../format';
 
 /**
  * Studio Live's route title read "blue", not "Viva Blue" (CIV-3292's label), when the address named the route by the number

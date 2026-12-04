@@ -12,7 +12,7 @@ import {
   RETRY_LABEL,
   SETTINGS_APPLY_TO_FREQUENCY_MAP,
   SHARED_STRETCH_LABEL,
-} from '../noticeCopy';
+} from '../../../shared/noticeCopy';
 import { FREQUENCY_LABEL as SPARKLINE_FREQUENCY_LABEL } from '../../components/Interval/HeadwaySparkline';
 import { capitalizeFirst } from '../../utils/headwayText';
 

@@ -2,7 +2,7 @@ import { FEATURES } from '../../shared/config';
 import { BASEMAP_ATTRIBUTION } from '../lib/basemap';
 import { withShareTags, SHARE_UTM_MEDIUM_IMAGE } from '../lib/analytics';
 import { slugifyForFilename } from './mapExportDetails';
-import { DEFAULT_EXPORT_TITLE, MAP_EXPORT_BLOCKED_MESSAGES, ATLAS_BYLINE } from '../content/noticeCopy';
+import { DEFAULT_EXPORT_TITLE, MAP_EXPORT_BLOCKED_MESSAGES, ATLAS_BYLINE } from '../../shared/noticeCopy';
 
 export const MAP_EXPORT_SIZES = [
   { id: 'social', label: 'Social', width: 1200, height: 630 },

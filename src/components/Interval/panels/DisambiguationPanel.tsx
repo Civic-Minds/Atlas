@@ -1,4 +1,4 @@
-import { BACK_PLACES } from '../../../content/backLinks';
+import { BACK_PLACES } from '../../../../shared/backLinks';
 import React from 'react';
 import Panel, { PanelBody } from '../../ui/Panel';
 import AgencyGroupHeader from '../../ui/AgencyGroupHeader';
@@ -7,8 +7,8 @@ import { CardBackLink } from '../../CardBack';
 import RouteListRow from '../../RouteListRow';
 import { CardReportButton, REPORT_REASON } from '../cardUi';
 import { reportDetails } from '../../../utils/reportIssue';
-import type { RouteLabel } from '../../../utils/routeFacts';
-import { ROUTE_CHOOSER_LABEL } from '../../../content/noticeCopy';
+import type { RouteLabel } from '../../../../shared/routeFacts';
+import { ROUTE_CHOOSER_LABEL } from '../../../../shared/noticeCopy';
 
 export interface DisambigRoute {
   key: string;

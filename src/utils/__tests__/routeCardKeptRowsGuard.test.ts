@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { buildCurrentRoute } from '../routeCardRoute';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
+import { buildCurrentRoute } from '../../../shared/routeCardRoute';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
 import { keepRowsThatWouldGo, keptRowWords } from '../routeCardKeptRows';
-import { stopRunsOnlyText } from '../../content/noticeCopy';
+import { stopRunsOnlyText } from '../../../shared/noticeCopy';
 
 // CIV-3676 (Ryan, 2026-12-03, picked 1): a row the map-stop reading would drop stays, reading "2 trips from 7–9 PM", his
 // CIV-3421 wording through the stop card's own copy ("2 trips from 7-9 but bolded same style as every 29 until 804 etc").

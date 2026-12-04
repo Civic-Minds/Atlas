@@ -9,7 +9,7 @@ import type { DayType } from '../../shared/dayTypes';
 import { BAR_DISTANCE_CHOICES, type ConnectionSide, type NearbyChoice, type RouteConnection } from '../../shared/connections';
 import { agencyTodayYmd, isExpiredFeedExpiry } from '../../shared/feedAvailability';
 import { metresBetween } from '../../shared/geoDistance';
-import { MAP_EXPORT_TITLES } from '../content/noticeCopy';
+import { MAP_EXPORT_TITLES } from '../../shared/noticeCopy';
 
 /** Keyed by distance; a file built before a distance was added has no entry for it. */
 type ByChoice<T> = Partial<Record<`${NearbyChoice}`, T>>;

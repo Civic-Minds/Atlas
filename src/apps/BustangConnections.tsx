@@ -7,7 +7,7 @@ import CardRouteList from '../components/Interval/CardRouteList';
 import { CARD_SUMMARY, CardSectionLabel } from '../components/Interval/cardUi';
 import ResearchInfo from '../components/ResearchInfo';
 import { outdatedLabel } from '../components/research/BustangCardSections';
-import { loadingText, NO_BUSTANG_TRIPS, DAY_LABEL, LOCAL_STOP_WITHIN_LABEL } from '../content/noticeCopy';
+import { loadingText, NO_BUSTANG_TRIPS, DAY_LABEL, LOCAL_STOP_WITHIN_LABEL } from '../../shared/noticeCopy';
 import { shortDate } from '../../shared/dateText';
 import { countOf } from '../../shared/overflowText';
 import { DAY_TYPES, type DayType } from '../../shared/dayTypes';

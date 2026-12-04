@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStopRoutes, stopRouteBestHeadway, stopRouteLineHeadway, stopRowHeadway } from '../stopRoutes';
+import { buildStopRoutes, stopRouteBestHeadway, stopRouteLineHeadway, stopRowHeadway } from '../../../shared/stopRoutes';
 
 // CIV-1764 (DECISIONS 2026-10-31, #1267): the stop card's Overnight reads the route card's Overnight row, the Night Service
 // verdict, never the stop's own 2-6 AM departures. TTC 301 Queen: Night Service every 30; the 2-6 AM window took in the gap

@@ -1,13 +1,13 @@
 import { SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { isBunchedGap, isLongGap } from '../../../shared/bunching';
-import { liveChartHours } from '../../utils/sparklinePeriods';
+import { liveChartHours } from '../../../shared/sparklinePeriods';
 import type { StopGaps } from '../../hooks/useLiveGaps';
 import LegendItem from '../ui/LegendItem';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { TOO_CLOSE_LABEL, TOO_FAR_LABEL } from '../../../shared/liveWording';
 import { ACTIVE_BG, FADED_OPACITY, useActivePart } from './useActivePart';
 import { countOf } from '../../../shared/overflowText';
-import { SCHEDULED_COLUMN } from '../../content/noticeCopy';
+import { SCHEDULED_COLUMN } from '../../../shared/noticeCopy';
 import { minuteTicks } from '../../utils/chartAxis';
 
 const PAD_TOP = 22;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
 import mt10json from './fixtures/metro-transit-10-saturday.json';
 
 // Metro Transit 10 Saturday (Oct 30 local copy of the published route file, geometry left out).

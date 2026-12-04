@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Agency } from '../../App';
-import { MAP_EXPORT_TITLES } from '../../content/noticeCopy';
-import { COLOR_VISION_HEADWAY_TIERS, HEADWAY_TIERS, getNightServiceColor, getNightServiceTierColor } from '../colors';
+import { MAP_EXPORT_TITLES } from '../../../shared/noticeCopy';
+import { COLOR_VISION_HEADWAY_TIERS, HEADWAY_TIERS, getNightServiceColor, getNightServiceTierColor } from '../../../shared/colors';
 import {
   buildExportKey,
   buildExportSourceLine,

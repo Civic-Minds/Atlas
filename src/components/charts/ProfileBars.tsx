@@ -4,7 +4,7 @@ import { LESS_EXACT_LABEL, fadedNoteText } from '../../../shared/liveWording';
 import { pickAxisLabels } from '../../utils/stopLabel';
 import { countText } from '../../../shared/numberText';
 import { LIVE_MIN_SAMPLE } from '../../../shared/rules/live';
-import { RANGE_COLUMN } from '../../content/noticeCopy';
+import { RANGE_COLUMN } from '../../../shared/noticeCopy';
 
 export interface ProfilePoint {
   /** Stop or stretch name: shown in the tooltip and the table. */

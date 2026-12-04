@@ -10,7 +10,7 @@ import {
   stretchSharedGap,
   stretchSharedHeadway,
   thinHourHeadway,
-} from '../routeCardTrunk';
+} from '../../../shared/routeCardTrunk';
 import { headwayRangeShown } from '../headwayText';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 

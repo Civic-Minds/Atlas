@@ -1,8 +1,8 @@
 import { withMainPatternTrip, type LiveDashboardResponse } from '../../shared/liveDashboard';
 import { liveDashboardDataUrl, liveDataMissing } from './liveReportData';
 import { liveRead } from './liveCloudFetch';
-import { liveNoRoute } from '../content/noticeCopy';
-import { feedPlaceName } from '../utils/nameCase';
+import { liveNoRoute } from '../../shared/noticeCopy';
+import { feedPlaceName } from '../../shared/nameCase';
 
 /** How long a route's file is reused without asking again (the files change when an analysis is rebuilt, not by the minute). */
 const KEEP_MS = 2 * 60 * 1000;

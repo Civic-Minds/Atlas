@@ -12,14 +12,14 @@ import { metresBetween } from '../../shared/geoDistance';
 import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, shardFor, type TimetableIndex } from '../../shared/timetable';
 import { formatPeriodRange } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
-import { feedPlaceName } from '../../src/utils/nameCase';
+import { feedPlaceName } from '../../shared/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
 import { runningTimeSummary, runsRange } from '../../pipeline/runningTime';
-import { agencyNames } from '../../src/utils/agencyName';
+import { agencyNames } from '../../shared/agencyName';
 import { currentStore, routeLongNames, findRoute } from './atlasData';
-import { routeLabels } from '../../src/utils/format';
+import { routeLabels } from '../../shared/format';
 
 export { runningTimeSummary, runsRange };
 export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;

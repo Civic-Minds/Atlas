@@ -3,7 +3,7 @@ import { groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { Moon } from 'lucide-react';
 import { useViewport } from '../context/ViewportContext';
 import { useColorMode } from '../hooks/useColorMode';
-import { getNightServiceTierColor } from '../utils/colors';
+import { getNightServiceTierColor } from '../../shared/colors';
 import { R2_PUBLIC_URL } from '../../shared/config';
 import { countOf } from '../../shared/overflowText';
 import type { NightServiceFrequency } from '../../shared/nightService';
@@ -12,8 +12,8 @@ import Panel, { PanelBody, PanelTitleBar } from '../components/ui/Panel';
 import CardRouteList from '../components/Interval/CardRouteList';
 import { CardReportButton, REPORT_REASON } from '../components/Interval/cardUi';
 import { reportDetails } from '../utils/reportIssue';
-import { routeLabels } from '../utils/format';
-import { agencyNames } from '../utils/agencyName';
+import { routeLabels } from '../../shared/format';
+import { agencyNames } from '../../shared/agencyName';
 import { headwayEvery, headwayOrBetter } from '../utils/headwayText';
 import ResearchInfo, { useResearchZoomedOut } from '../components/ResearchInfo';
 import { NIGHT_INFO_HEADING, NIGHT_LIST_TITLE, nightReportTitle, nightRuleText } from '../content/researchRules';
@@ -22,7 +22,7 @@ import PanelEmpty from '../components/ui/PanelEmpty';
 import { CARD_SUMMARY } from '../components/Interval/cardUi';
 import AgencyGroupHeader from '../components/ui/AgencyGroupHeader';
 import AgencyName from '../components/ui/AgencyName';
-import { loadingText, NIGHT_LOAD_FAILED, nightNoRoutesNotice, NO_AGENCIES_MATCH_SEARCH, ZOOM_IN_TO_SEE_ROUTES, OVERNIGHT_PART_OF_ROUTE } from '../content/noticeCopy';
+import { loadingText, NIGHT_LOAD_FAILED, nightNoRoutesNotice, NO_AGENCIES_MATCH_SEARCH, ZOOM_IN_TO_SEE_ROUTES, OVERNIGHT_PART_OF_ROUTE } from '../../shared/noticeCopy';
 import { nightRouteKey, nightRoutesInView, type NightServiceFeatureProperties } from '../utils/nightRoutesInView';
 
 interface NightServiceRoute {

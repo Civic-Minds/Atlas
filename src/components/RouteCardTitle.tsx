@@ -1,5 +1,5 @@
-import { routeLabels } from '../utils/format';
-import { agencyNames } from '../utils/agencyName';
+import { routeLabels } from '../../shared/format';
+import { agencyNames } from '../../shared/agencyName';
 import { SidebarCardHeader } from './Interval/cardUi';
 import { RouteTitleName } from './RouteRowName';
 

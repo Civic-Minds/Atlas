@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
-import { HEADWAY_TIERS } from '../../../../utils/colors';
+import { HEADWAY_TIERS } from '../../../../../shared/colors';
 import {
   FREQUENT_SERVICE_WIDTH_BY_ZOOM,
   NIGHT_SERVICE_WIDTH_BY_ZOOM,

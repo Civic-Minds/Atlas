@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { shouldShowDirectionSections } from '../routeCardDirectionLayout';
-import { rowLabelWithOrigin } from '../rowOriginLabel';
-import { resolveBranchLabel } from '../format';
+import { shouldShowDirectionSections } from '../../../shared/routeCardDirectionLayout';
+import { rowLabelWithOrigin } from '../../../shared/rowOriginLabel';
+import { resolveBranchLabel } from '../../../shared/format';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 describe('shouldShowDirectionSections', () => {

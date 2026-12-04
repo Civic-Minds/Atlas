@@ -4,7 +4,7 @@ Part of the [Atlas style guide](../STYLE.md). Read the two rules at the top of t
 
 Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the test named) when broken.
 
-- Every back control says "Back to " + the place it returns to, from one source (`src/content/backLinks.ts`). CIV-1462. (checked: `backLinks.test.ts`)
+- Every back control says "Back to " + the place it returns to, from one source (`shared/backLinks.ts`). CIV-1462. (checked: `backLinks.test.ts`)
   - A text link shows it after the arrow ("← Back to map", "← Back to TTC", "← Back to agencies").
   - An arrow-only control or the logo says the same words to screen readers ("Back to About Atlas").
   - Common places are lower case after "Back to"; agency, route and page names keep theirs (Ryan, 2026-11-14: History's link reads "Back to agencies").
@@ -92,8 +92,8 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
 - One name each: "Report a problem", "Part-time routes", "Day / Time / Mode", "Trip time", "On-demand". CIV-1160.
 - Counts with a noun ("1 route", "3 agencies", "its routes have") come from `plural` / `countOf` (`shared/overflowText.ts`), never a hand-built "=== 1 ?". CIV-1593. (checked)
 - Every link that sends people to the map reads "Try Atlas" (`MAP_LINK`): page heroes, empty and not-found pages. Never "Open the map" or "Open the Atlas map". The shared header keeps "Go to Atlas" (#1509). (Ryan, 2026-11-15: "'Open the map' needs to be fixed too we need to refactor this bc this isnt good term", then "Try Atlas"). CIV-1594, CIV-1703. (checked)
-- A label used in more than one place is one constant in `src/content/noticeCopy.ts` ("View on map", "See all agencies", "What’s New", "About Atlas", map export titles). CIV-1599. (checked)
-- Every button, link, tag, heading, control label and table column is written in `src/content/noticeCopy.ts` (or `PAGE_NAMES`), never typed into its component, even when it is used once; Live's labels too (CIV-1781). Live's own terms ("Lateness", "Live" as the map's name) stay in `shared/liveWording.ts`; story and Docs headings are prose and stay with their page. CIV-1774. (checked)
+- A label used in more than one place is one constant in `shared/noticeCopy.ts` ("View on map", "See all agencies", "What’s New", "About Atlas", map export titles). CIV-1599. (checked)
+- Every button, link, tag, heading, control label and table column is written in `shared/noticeCopy.ts` (or `PAGE_NAMES`), never typed into its component, even when it is used once; Live's labels too (CIV-1781). Live's own terms ("Lateness", "Live" as the map's name) stay in `shared/liveWording.ts`; story and Docs headings are prose and stay with their page. CIV-1774. (checked)
 - Small fixes, written exactly so: "consistent main pattern"; correct singulars ("1 match", "1 stop", "1 day"); "Zoomed out. Some less frequent routes are hidden."; "Find routes…" (it was "Search routes…"; see the next line). CIV-1160.
 - Search box hints start with "Find": "Find routes…", "Find an agency…" (Ryan, 2026-11-14; `searchPlaceholder`). CIV-1569. (checked)
 - A period with no service of one mode reads "No {period} buses / trains / ferries / streetcars / trolleybuses / monorail trains / people movers / cable cars / gondolas / funiculars", e.g. "No midday streetcars". CIV-471.
@@ -109,7 +109,7 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
   - No ":00" on the hour.
   - AM/PM once when both times share it.
 - Route numbers keep the agency's own form ("1X", "SU 43", "99 B-Line", "SSSF").
-- Route labels come from `routeLabels` in `src/utils/format.ts`, built on `shared/routeDisplay.ts`, so a route reads the same way on every surface.
+- Route labels come from `routeLabels` in `shared/format.ts`, built on `shared/routeDisplay.ts`, so a route reads the same way on every surface.
 - A route named by its number reads "Route 52A" (`routeShortLabel`), never built by hand. CIV-1569. (checked)
 - A direction with no name reads "Direction 1" / "Direction 2" (`directionBranchFallback`). CIV-1569. (checked)
 - "The" before agency names (CIV-1103):
@@ -165,7 +165,7 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
      - The data warnings end with "Learn more", which is why they sit here (CIV-1142, #1838).
 - Each fact once: a notice shows only when it says something the rows don't.
   - When a row already names the gap, the hours or a longer wait, the notice that repeats it is left out.
-  - `routeCardNotices` (src/utils/routeCardNotices.ts) decides every notice and its place.
+  - `routeCardNotices` (shared/routeCardNotices.ts) decides every notice and its place.
   - The card decides nothing, and the stop card reads the same decision (`routeCardNoNumberWords`).
 - "Each fact once: a notice shows only when it tells the rider something the rows don't" (Ryan, 2026-11-14, CIV-1199, #1221). Per notice:
   - Uneven gaps shows only when no row already names that gap (or a range reaching it), the gap is longer than every row's stated wait, and no row says "until" or "from".

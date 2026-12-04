@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { PERIOD_BAND_LABELS, periodBandsFor, type HourHover } from '../../utils/sparklinePeriods';
+import { PERIOD_BAND_LABELS, periodBandsFor, type HourHover } from '../../../shared/sparklinePeriods';
 
 /** Width in px a band needs to name its period (12px text) at rest. */
 export const bandLabelFits = (label: string, bandPx: number): boolean => bandPx >= label.length * 6.4 + 8;

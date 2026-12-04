@@ -7,7 +7,7 @@
 import { DELAY_NOT_MEASURED, EXTRA_WAIT_LABEL, USUALLY_ON_TIME, lateKeyLimit, usuallyOffBy, type OnTimeWords } from '../../../../shared/liveWording';
 import { tenth } from '../../../../shared/liveFormat';
 import { bunchParts, type RouteStripStop } from './routeStripModel';
-import { LIVE_LESS_EXACT_HERE } from '../../../content/noticeCopy';
+import { LIVE_LESS_EXACT_HERE } from '../../../../shared/noticeCopy';
 import { percentText } from '../../../../shared/numberText';
 
 export interface CardGroup { heading: string | null; lines: string[] }
