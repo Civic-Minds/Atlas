@@ -1,5 +1,5 @@
-import { getAgencyDataUrl } from '../shared/config.js';
 import { agencyFileCache } from './agencyFileCache.js';
+import { publishedJson } from './publishedFiles.js';
 
 /**
  * Route names by GTFS route_id for an agency, from its published route file (the one the map draws), for an agency the
@@ -9,9 +9,7 @@ import { agencyFileCache } from './agencyFileCache.js';
 export type RouteName = { shortName: string; displayName: string };
 
 async function load(slug: string): Promise<Map<string, RouteName>> {
-  const res = await fetch(getAgencyDataUrl(slug));
-  if (!res.ok) throw new Error(`route file ${res.status}`);
-  const data = await res.json() as { features?: Array<{ properties?: { routeId?: string; routeShortName?: string; routeLongName?: string } }> };
+  const data = await publishedJson<{ features?: Array<{ properties?: { routeId?: string; routeShortName?: string; routeLongName?: string } }> }>(slug, '');
   const names = new Map<string, RouteName>();
   for (const f of data.features ?? []) {
     const p = f.properties;

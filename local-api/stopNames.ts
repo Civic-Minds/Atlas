@@ -1,5 +1,5 @@
-import { getAgencyDataUrl } from '../shared/config.js';
 import { agencyFileCache } from './agencyFileCache.js';
+import { publishedJson } from './publishedFiles.js';
 
 /**
  * Stop names and places by stop id for an agency, from its published stops file (the one the map's stops come from), for the Live
@@ -10,9 +10,7 @@ import { agencyFileCache } from './agencyFileCache.js';
 export interface StopPlace { name: string; lonLat: [number, number] | null }
 
 async function load(slug: string): Promise<Map<string, StopPlace>> {
-  const res = await fetch(getAgencyDataUrl(slug, '-stops'));
-  if (!res.ok) throw new Error(`stops file ${res.status}`);
-  const stops = await res.json() as Record<string, { name?: string; lat?: number; lon?: number } | undefined>;
+  const stops = await publishedJson<Record<string, { name?: string; lat?: number; lon?: number } | undefined>>(slug, '-stops');
   const places = new Map<string, StopPlace>();
   for (const [id, s] of Object.entries(stops)) {
     if (s?.name) places.set(id, { name: s.name, lonLat: Number.isFinite(s.lat) && Number.isFinite(s.lon) ? [s.lon!, s.lat!] : null });

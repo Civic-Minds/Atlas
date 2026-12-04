@@ -12,6 +12,7 @@ import liveAgency from '../../../local-api/live-agency';
 import liveGaps from '../../../local-api/live-gaps';
 import liveStop from '../../../local-api/live-stop';
 import { cloudLiveFiles, setLiveFilesSource } from '../../../local-api/liveFiles';
+import { setPublishedFileSource } from '../../../local-api/publishedFiles';
 import { LIVE_NETWORK_BY_HOUR_PATH, LIVE_NETWORK_COUNT_PATH, liveCloudServes, liveVehiclesCorsOrigin } from '../../../shared/liveCloud';
 import { liveAgencyCoverage } from '../../../shared/liveCore';
 import { bucketNowSource, useNowSource } from '../../../scripts/mcp/liveNowData';
@@ -40,7 +41,8 @@ setAgencyNameLookup(async slug => {
 
 /** LIVE_ARCHIVE: the recorder (atlas-live). MCP_LIVE: the daily Live analysis files (atlas-mcp-live, studio-live/). Both read only. */
 /** BUILD_SHA: the commit the daily deploy shipped (wrangler --var), read back by its parity check (CIV-3658). */
-interface Env { LIVE_ARCHIVE: R2Bucket; MCP_LIVE: R2Bucket; BUILD_SHA?: string }
+/** ATLAS_DATA (CIV-4013): the public data bucket, read only, for the published route, stops and trips files. */
+interface Env { LIVE_ARCHIVE: R2Bucket; MCP_LIVE: R2Bucket; ATLAS_DATA?: R2Bucket; BUILD_SHA?: string }
 
 /** CIV-3658: the deploy workflow checks this Worker runs the site's commit, as it checks the hosted MCP's /health. */
 export const HEALTH_PATH = '/health';
@@ -56,6 +58,7 @@ const ROUTE_HANDLERS: Record<string, { fetch: (req: Request) => Promise<Response
   '/live/stop': liveStop,
 };
 let boundFiles: R2Bucket | undefined;
+let boundData: R2Bucket | undefined;
 
 /**
  * CIV-2939: the latest whole-network vehicle count the recorder saved for an agency (Fleet's "In service now"), from its
@@ -111,6 +114,7 @@ export default {
     // CIV-2914 (CIV-1716): only agencies Live shows; an analysis-only agency (Kingston) is never served, whatever the files hold.
     if (!(handler ? liveCloudServes(agency) : liveAgencyCoverage(agency).hasVehicles)) return json({ error: 'Live has no cloud recording for this agency.' }, 404, cors);
     if (env.LIVE_ARCHIVE !== bound) { bound = env.LIVE_ARCHIVE; useNowSource(bucketNowSource(bound)); }
+    if (env.ATLAS_DATA !== boundData) { boundData = env.ATLAS_DATA; const data = boundData; setPublishedFileSource(data ? async key => (await data.get(key))?.text() ?? null : null); }
     if (handler) {
       if (env.MCP_LIVE !== boundFiles) { boundFiles = env.MCP_LIVE; setLiveFilesSource(cloudLiveFiles(async key => (await boundFiles!.get(key))?.text() ?? null)); }
       // The visitor's address, so the handlers' per-visitor rate limit counts each visitor, not the Worker.
