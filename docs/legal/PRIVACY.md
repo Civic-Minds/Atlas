@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated November 22, 2026.
+Last updated December 3, 2026.
 
 Atlas is a free public transit map and analysis service operated by Civic Minds. You do not need an account or need to provide personal information to browse the map.
 
@@ -19,6 +19,8 @@ If you contact us, we receive the email address, message, and any attachments yo
 Production Atlas uses Vercel Web Analytics and Vercel Speed Insights to understand usage and measure site performance. These services may receive page views, device and browser information, approximate location, referrer information, and performance measurements.
 
 The public Atlas site also uses Umami, a cookie-free analytics service, for every visitor. Umami receives page views, device and browser information, approximate location, and referrer information, with map coordinates removed from page addresses. It does not set cookies, so it runs without the consent prompt.
+
+When Atlas breaks in your browser, Sentry receives an error report: the error, the page address without its query string, and the browser and device type, with personal data and session recording off.
 
 Google Analytics 4 may load only when it is configured for the production build and you allow it, or where the current regional consent flow permits it. Google Analytics can receive page views, basic usage events, device and browser information, approximate location, and referrer information. Atlas does not use these analytics services for advertising or account profiling.
 

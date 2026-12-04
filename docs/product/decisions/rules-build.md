@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **Browser errors go to Sentry's free plan, errors only**
+  - What: in the production build with VITE_SENTRY_DSN set, Sentry receives each browser error (window errors, unhandled rejections and what the shared ErrorBoundary catches): the error, the page address without its query string, and the browser type. Personal data, cookies, breadcrumbs, session replay and performance tracing stay off. Without the DSN (dev, previews) Sentry never loads. The privacy policy names Sentry in one line.
+  - Why: nothing told us when a visitor's browser hit an error. Ryan: "I don't care about a privacy policy change", then "I see - then sure, Sentry".
+  - Source: [decision log](2026-12.md#2026-12-03--browser-errors-go-to-sentrys-free-plan-errors-only-civ-3836) (2026-12-03, CIV-3836)
 - **The MCP leaves out agencies whose terms bar an API**
   - What: an agency on the exclusion list (`shared/rules/redistribution.ts`: WMATA; DART, NYC Ferry and Bee-Line, whose terms bar sharing; and 16 agencies that need written permission first) is answered for by no Atlas Studio MCP tool, local or hosted, and any data download Atlas adds reads the same list. It stays on the map and in History. Asked about it, the MCP says Atlas can't serve that agency here; the Status page's MCP cell shows "Removed", with the reason on hover.
   - Why: WMATA's Transit Data Terms of Use bar "creating an application programming interface that enables access to Transit Data". Ryan: "Then remove it from MCP and note this somewhere internally".

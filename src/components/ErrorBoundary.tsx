@@ -2,6 +2,7 @@ import { devHintsOn } from '../lib/devHints';
 import React from 'react';
 import { ANALYZE_DEV_HINT } from '../lib/liveReportData';
 import { RETRY_LABEL, VIEW_ERROR_TEXT } from '../content/noticeCopy';
+import { reportError } from '../lib/errorReports';
 
 interface Props {
   children: React.ReactNode;
@@ -23,6 +24,8 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[ErrorBoundary]', this.props.label ?? 'view', error, info.componentStack);
+    // CIV-3836: the same error goes to Sentry where error reports are on (production with a DSN).
+    reportError(error, this.props.label ?? 'view');
     // Developers get the rebuild command here; the page text never carries it.
     if (devHintsOn() && this.props.label?.includes('older version')) console.info(`[Live] Rebuild the analysis with ${ANALYZE_DEV_HINT}`);
   }

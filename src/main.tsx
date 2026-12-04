@@ -17,6 +17,7 @@ import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import AnalyticsConsent from './components/AnalyticsConsent';
 import { loadUmami } from './lib/umami';
+import { loadErrorReports } from './lib/errorReports';
 import { ColorVisionProvider } from './context/ColorVisionContext';
 import { RETIRED_APP_PATHS } from './utils/appGate';
 import RouteTracker from './components/RouteTracker';
@@ -98,6 +99,8 @@ if (import.meta.env.PROD && !isInternalTestSession()) {
 }
 // CIV-2023: Umami for every visitor on the public site (its own checks), beside Google Analytics.
 loadUmami();
+// CIV-3836: browser error reports to Sentry, only in production with VITE_SENTRY_DSN set.
+loadErrorReports();
 
 trackKeyboardFocus();
 // CIV-3192: MCP answer links carry utm tags; the address bar drops them once the page view is sent.

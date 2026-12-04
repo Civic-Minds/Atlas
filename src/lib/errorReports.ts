@@ -1,0 +1,89 @@
+/**
+ * CIV-3836 (Ryan, 2026-12-03: "I see - then sure, Sentry"): when a visitor's browser hits an error, Sentry's free plan
+ * tells us. Errors only: no personal data, no session replay, no performance tracing, no breadcrumbs, and every
+ * address goes without its query string. The DSN comes from VITE_SENTRY_DSN; without it (dev, preview, tests) the SDK
+ * is never fetched. Sentry's own global handlers catch window errors and unhandled rejections; ErrorBoundary reports
+ * what it catches through reportError, so there is one catcher per kind of error.
+ */
+import type { ErrorEvent as SentryEvent } from '@sentry/browser';
+
+type Sentry = typeof import('./sentryClient');
+
+/** At most this many errors wait for the SDK to arrive; the rest are dropped rather than held in memory. */
+const QUEUE_LIMIT = 10;
+
+export function errorReportsDsn(): string | undefined {
+  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+  return dsn && dsn.trim() ? dsn.trim() : undefined;
+}
+
+export function shouldLoadErrorReports(prod: boolean = import.meta.env.PROD, dsn: string | undefined = errorReportsDsn()): boolean {
+  return prod && !!dsn;
+}
+
+/** The address without its query string or hash: the map writes positions and filters there. */
+export function withoutQuery(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${u.origin}${u.pathname}`;
+  } catch {
+    return url.split(/[?#]/)[0];
+  }
+}
+
+/** Sentry's beforeSend: strip query strings from the page address and the referring page, and drop anything personal. */
+export function scrubEvent(event: SentryEvent): SentryEvent {
+  if (event.request) {
+    const { url, headers } = event.request;
+    event.request = {
+      ...(url ? { url: withoutQuery(url) } : {}),
+      ...(headers?.['User-Agent'] ? { headers: { 'User-Agent': headers['User-Agent'] } } : {}),
+    };
+  }
+  delete event.user;
+  delete event.breadcrumbs;
+  return event;
+}
+
+let sentry: Sentry | null = null;
+let loading = false;
+const queue: { error: unknown; view?: string }[] = [];
+
+export function loadErrorReports(): void {
+  const dsn = errorReportsDsn();
+  if (loading || sentry || typeof window === 'undefined' || !shouldLoadErrorReports(import.meta.env.PROD, dsn)) return;
+  loading = true;
+  import('./sentryClient')
+    .then(mod => {
+      mod.init({
+        dsn,
+        // No personal data: no user fields, cookies, bodies or query strings; of the headers, only the browser type.
+        dataCollection: { userInfo: false, cookies: false, httpHeaders: { allow: ['User-Agent'] }, httpBodies: [], urlQueryParams: false },
+        // Errors only: the default set minus breadcrumbs (clicks, console and fetch addresses); no tracing or replay integrations.
+        integrations: defaults => defaults.filter(i => i.name !== 'Breadcrumbs'),
+        maxBreadcrumbs: 0,
+        beforeSend: scrubEvent,
+      });
+      sentry = mod;
+      for (const item of queue.splice(0)) send(item.error, item.view);
+    })
+    .catch(() => { loading = false; });
+}
+
+function send(error: unknown, view?: string) {
+  sentry?.captureException(error, view ? { tags: { view } } : undefined);
+}
+
+/** ErrorBoundary's report: what broke and which view it was in. A no-op where error reports are off. */
+export function reportError(error: unknown, view?: string): void {
+  if (sentry) { send(error, view); return; }
+  if (!loading) return;
+  if (queue.length < QUEUE_LIMIT) queue.push({ error, view });
+}
+
+/** Tests only. */
+export function resetErrorReports(): void {
+  sentry = null;
+  loading = false;
+  queue.length = 0;
+}
