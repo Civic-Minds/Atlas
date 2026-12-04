@@ -5,6 +5,7 @@
  */
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
 import { SPEED_MINIMUMS } from './rules/live.js';
+import { metresText } from './unitText.js';
 import type { SpeedStretchSummary } from './liveSpeed.js';
 
 /** A Speed file's stretch as the ranking reads it: the summary plus the stop names Live's run adds. */
@@ -26,7 +27,7 @@ export interface SlowStretch {
 
 /** Why a stretch, or one part of the day on it, has no figure: the plain words, from the one set of minimums. */
 export const SPEED_NOT_MEASURED_TEXT = {
-  length: `shorter than ${SPEED_MINIMUMS.stretchM} m`,
+  length: `shorter than ${metresText(SPEED_MINIMUMS.stretchM)}`,
   weekdays: `recorded on fewer than ${SPEED_MINIMUMS.weekdays} weekdays`,
   trips: `fewer than ${SPEED_MINIMUMS.trips} recorded weekday trips`,
   slot: `fewer than ${SPEED_MINIMUMS.tripsPerSlot} recorded trips in this part of the day`,
