@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useElementWidth } from '../../../../hooks/useElementWidth';
 import { periodKeyForHour } from '../../../../../shared/config';
 import { runTimeStretchLabel, runTimeTakeaway, runningTimeSentence, type DashboardBand, type LiveV3 } from '../../../../../shared/liveDashboard';
 import { liveStopName } from '../../../../utils/stopLabel';
@@ -29,23 +30,6 @@ export const runTimeStretchOf = (v3: LiveV3, d: number) => runTimeStretchLabel(v
 const INSET = 6; // px each end, so a dot on the first or last minute is not clipped
 /** Room on the right of the rows for "min" at the end of the scale. */
 const GUTTER = 'pr-7';
-
-/** The width of a box in px, kept up to date (0 until it is measured, and where there is no ResizeObserver). */
-function useBoxWidth<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setWidth(Math.round(el.getBoundingClientRect().width));
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 /** What the marks mean, in the words the section already uses. */
 export function RowLegend({ dense = false, inline = false }: { dense?: boolean; /** No top margin: the legend sits in a header row. */ inline?: boolean }) {
@@ -98,7 +82,7 @@ function RowAxis({ scale }: { scale: { min: number; max: number } }) {
 
 /** A direction's pattern rows on one shared scale, with a faint line at each number so equal minutes line up across rows. `hideMainLabel` leaves the main row unlabelled (a line above already says what it covers). */
 export function PatternRows({ rows, scale, dense = false, hideMainLabel = false, unitOnNumbers = false }: { rows: RunTimeRow[]; scale: { min: number; max: number }; dense?: boolean; hideMainLabel?: boolean; /** No minutes axis: each number carries its own "min" (the planner's card, which is short of height). */ unitOnNumbers?: boolean }) {
-  const [ref, width] = useBoxWidth<HTMLUListElement>();
+  const [ref, width] = useElementWidth<HTMLUListElement>({ round: true, beforePaint: true });
   const shown = rows.filter(r => !r.thin || !r.main);
   if (!shown.length) return null;
   return (

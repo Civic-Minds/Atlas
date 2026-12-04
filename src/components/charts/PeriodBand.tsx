@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { useElementWidth } from '../../hooks/useElementWidth';
 import { PERIOD_BAND_LABELS, periodBandsFor, type HourHover } from '../../../shared/sparklinePeriods';
 
 /** Width in px a band needs to name its period (12px text) at rest. */
@@ -10,18 +11,7 @@ export const bandLabelFits = (label: string, bandPx: number): boolean => bandPx 
  * Hovering a period highlights it in every chart that shares `hover`; the hovered period is shaded darker.
  */
 export default function PeriodBand({ axis, period, onHover, style }: { axis: readonly number[]; period: string | null; onHover: (h: HourHover | null) => void; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setWidth(el.getBoundingClientRect().width);
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const [ref, width] = useElementWidth();
   const bands = periodBandsFor(axis);
   return (
     <div ref={ref} aria-hidden="true" data-period-band className="relative mt-1 h-4 select-none" style={style} onPointerLeave={() => onHover(null)}>
