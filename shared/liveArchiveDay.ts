@@ -148,22 +148,29 @@ export async function mapArchiveDay<T>(
 }
 
 /**
- * Snapshots per UTC day from key listings of both layouts: the v2 keys, plus the v1 keys before that day's first v2 key
- * (as mapArchiveDay reads them).
+ * Minutes covered per UTC day from key listings of both layouts: the v2 keys, plus the v1 keys before that day's first v2
+ * key (as mapArchiveDay reads them). Counted as distinct clock minutes holding a snapshot (CIV-3866), so a once-a-minute
+ * day and an every-30-seconds day both read about 1,440 and the health rule (dayHealth) compares like with like.
  */
 export function snapshotsPerDay(v2Keys: readonly string[], v1Keys: readonly string[]): Map<string, number> {
   const dayOf = (k: string) => k.split('/').at(-2) ?? '';
+  const isDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
   const firstV2 = new Map<string, number>();
-  const out = new Map<string, number>();
+  const minutes = new Map<string, Set<number>>();
+  const add = (d: string, sec: number) => {
+    let set = minutes.get(d);
+    if (!set) minutes.set(d, set = new Set());
+    set.add(Math.floor(sec / 60));
+  };
   for (const k of v2Keys) {
     const d = dayOf(k);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    if (!isDay(d)) continue;
     firstV2.set(d, Math.min(firstV2.get(d) ?? Infinity, keySec(k)));
-    out.set(d, (out.get(d) ?? 0) + 1);
+    add(d, keySec(k));
   }
   for (const k of v1Keys) {
     const d = dayOf(k);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && keySec(k) < (firstV2.get(d) ?? Infinity)) out.set(d, (out.get(d) ?? 0) + 1);
+    if (isDay(d) && keySec(k) < (firstV2.get(d) ?? Infinity)) add(d, keySec(k));
   }
-  return out;
+  return new Map([...minutes].map(([d, set]) => [d, set.size]));
 }

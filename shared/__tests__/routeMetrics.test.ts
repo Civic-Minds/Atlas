@@ -170,6 +170,17 @@ describe('good days: one count, one yardstick (CIV-318 follow-up)', () => {
     const dup = [{ ts: ts(2, 0), vehicles: 2 }, { ts: ts(2, 0), vehicles: 2 }, { ts: ts(3, 0), vehicles: 1 }];
     expect(snapshotsPerDate(dup, t => (dateOf(t) === '2026-10-03' ? null : dateOf(t)))).toEqual(new Map([['2026-10-02', 1]]));
   });
+  it('CIV-3866: counts minutes covered, so once-a-minute days stay good beside every-30-seconds days', () => {
+    const halfMinute = (d: number, n: number) => Array.from({ length: n }, (_, i) => ({ ts: ts(d, 0) + i * 30, vehicles: 3 }));
+    // Oct 2-4 recorded once a minute (1,440), Oct 5-9 every 30 s (2,880 snapshots, the same 1,440 minutes).
+    const snaps = [...day(2, 1440, 0), ...day(3, 1440, 0), ...day(4, 1440, 0), ...[5, 6, 7, 8, 9].flatMap(d => halfMinute(d, 2880))];
+    const counts = snapshotsPerDate(snaps, dateOf);
+    expect([...counts.values()].every(n => n === 1440)).toBe(true);
+    expect(dayHealth(counts).every(h => h.healthy)).toBe(true);
+    // A 30-second day with a 4-hour hole still fails: 1,200 of 1,440 minutes is under 90%.
+    const holed = [...snaps.filter(s => dateOf(s.ts) !== '2026-10-07'), ...halfMinute(7, 2880).filter((_, i) => i >= 480)];
+    expect(dayHealth(snapshotsPerDate(holed, dateOf)).find(h => h.date === '2026-10-07')!.healthy).toBe(false);
+  });
   it('gives a day list that mixes the two formats the same verdict as the same list in one format', () => {
     // Oct 2-3 written with empty lines (1300 real + 140 empty), Oct 9-10 without: the real counts are equal.
     const mixed = [...day(2, 1440, 140), ...day(3, 1440, 140), ...day(9, 1300, 0), ...day(10, 1300, 0)];

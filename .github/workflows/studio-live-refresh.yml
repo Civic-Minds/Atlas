@@ -87,6 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: write  # CIV-3866: the daily watch opens or updates one issue (counts only, #1811)
     timeout-minutes: 150
     env:
       MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
@@ -124,4 +125,26 @@ jobs:
             npx tsx scripts/studio/studio-live-cloud.ts --days 15 --work "$RUNNER_TEMP/studio-live"
           else
             npx tsx scripts/studio/studio-live-cloud.ts --dry-run --days 15 --work "$RUNNER_TEMP/studio-live"
+          fi
+
+      # CIV-3866: one open issue while any agency's build is 2+ days old or a recorder had a thin day yesterday, closed when
+      # all is clear, so a stuck Live build shows within a day (the one-week bar, CIV-3490). Counts only (#1811). Runs even
+      # when the build step failed part-way, if it got as far as writing the watch.
+      - name: Report stale builds and thin recorder days
+        if: always() && env.MODE == 'publish'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$RUNNER_TEMP/studio-live/watch.md"
+          [ -f "$body" ] || { echo "No watch written (the build stopped before it)."; exit 0; }
+          problem="$(cat "$RUNNER_TEMP/studio-live/watch-problem")"
+          title="Studio Live: stale builds or thin recorder days"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$body"
+            if [ "$problem" = "0" ]; then gh issue close "$num" --comment "All clear: no stale build and no thin recorder day."; fi
+          elif [ "$problem" = "1" ]; then
+            gh issue create --title "$title" --body-file "$body" --label data-quality
           fi

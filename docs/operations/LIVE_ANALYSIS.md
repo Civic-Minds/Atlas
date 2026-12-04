@@ -51,6 +51,9 @@ studio:sync` fills such a folder from the cloud.
 - **No thin weeks**: an agency's new files replace its old ones only when each of its two weeks has at least
   `LIVE_MIN_HEALTHY_DAYS_PER_WEEK` good days on any route. Its first build needs only this week. Otherwise it keeps its
   last files.
+- **Daily watch (CIV-3866)**: each publish run keeps one GitHub issue ("Studio Live: stale builds or thin recorder days",
+  counts only, #1811) open while any recorded agency's build is `STUDIO_LIVE_STALE_DAYS` (2) or more days old, or a recorder
+  covered under 90% of its usual minutes yesterday, and closes it when all is clear (`scripts/studioLiveWatch.ts`).
 - The daily run (09:47 UTC, with backups at 14:47 and 19:47 that run only when the day's hasn't succeeded) is off until the repository variable `STUDIO_LIVE_DAILY` is `1`. The first scheduled publish
   needs a go.
 

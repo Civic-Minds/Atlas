@@ -55,7 +55,7 @@ export function routeIsRecorded(slug: string, routeIds: readonly string[]): bool
 const addDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** A UTC date folder's day type, for comparing each day with typical days of its own kind. */
-const dayTypeOfDate = (ymd: string) => dayTypeOfDow(new Date(`${ymd}T12:00:00Z`).getUTCDay());
+export const dayTypeOfDate = (ymd: string) => dayTypeOfDow(new Date(`${ymd}T12:00:00Z`).getUTCDay());
 
 /**
  * One agency's coverage from the snapshots its archive holds per date (YYYY-MM-DD → count), or null when they could not

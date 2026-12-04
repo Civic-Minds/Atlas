@@ -73,10 +73,17 @@ describe('one day of recorded positions (CIV-2217)', () => {
     expect(got).toEqual({ results: ['a'], failed: 2, fromV2: 0, fromV1: 1 });
   });
 
-  it('counts snapshots per day as they are read: v2, plus v1 before that day’s first v2', () => {
-    const pace = livePaceSec(ON);
-    const v2Keys = [liveSlotKey(ON, DAY_START + 100 * pace), liveSlotKey(ON, DAY_START + 101 * pace)];
-    const v1Keys = [`positions/${ON}/${DAY}/${DAY_START + 60}.json`, `positions/${ON}/${DAY}/${DAY_START + 101 * pace}.json`, `positions/${ON}/2026-11-19/${DAY_START - 60}.json`];
+  it('counts minutes per day as they are read: v2, plus v1 before that day’s first v2', () => {
+    const v2Keys = [liveSlotKey(ON, DAY_START + 100 * 60), liveSlotKey(ON, DAY_START + 101 * 60)];
+    const v1Keys = [`positions/${ON}/${DAY}/${DAY_START + 60}.json`, `positions/${ON}/${DAY}/${DAY_START + 101 * 60}.json`, `positions/${ON}/2026-11-19/${DAY_START - 60}.json`];
     expect(Object.fromEntries(snapshotsPerDay(v2Keys, v1Keys))).toEqual({ [DAY]: 3, '2026-11-19': 1 });
+  });
+
+  it('CIV-3866: a full day every 30 seconds and a full day once a minute both cover 1,440 minutes', () => {
+    const every = (day: string, step: number) => Array.from({ length: 86_400 / step }, (_, i) => Date.parse(`${day}T00:00:00Z`) / 1000 + i * step);
+    const v2Keys = every(DAY, 30).map(s => liveSlotKey(ON, s));
+    const v1Keys = every('2026-11-19', 60).map(s => `positions/${ON}/2026-11-19/${s}.json`);
+    expect(v2Keys).toHaveLength(2880);
+    expect(Object.fromEntries(snapshotsPerDay(v2Keys, v1Keys))).toEqual({ [DAY]: 1440, '2026-11-19': 1440 });
   });
 });
