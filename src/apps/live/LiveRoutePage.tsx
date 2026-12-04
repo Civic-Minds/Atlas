@@ -3,18 +3,17 @@ import { MAP_BADGE, MAP_BADGE_LABEL } from '../../styles';
 import { dateRange } from '../../../shared/dateText';
 import { useParams } from 'react-router';
 import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
-import { ATLAS_MODE, FEATURES } from '../../../shared/config';
+import { FEATURES } from '../../../shared/config';
 import {
   freshness, goodDayCounts,
   type DashboardBand, type DashboardBandData, type LiveDashboardResponse, type LiveV3, type UncertainStart,
 } from '../../../shared/liveDashboard';
+import { useLiveRouteSeo } from '../../hooks/useLiveRouteSeo';
 import { useLiveDashboard, liveAgencyPath, studioLivePath } from '../../hooks/useLiveDashboard';
 import { useLiveGaps } from '../../hooks/useLiveGaps';
-import { devOnly, liveReportTitle, liveRouteTitleLabel } from '../../lib/liveReportData';
+import { devOnly, liveRouteTitleLabel } from '../../lib/liveReportData';
 import { RouteTitleName } from '../../components/RouteRowName';
 import DevHint from './components/DevHint';
-import { applySeoToDocument } from '../../lib/seoDom';
-import { SITE_URL } from '../../../shared/seo';
 import { syncUrlParams } from '../../utils/syncUrlParams';
 import { LIVE_ROUTE_URL, currentSearch, linkUpdate, readUrlParam } from '../../utils/urlSchema';
 import { nameCase } from '../../../shared/format';
@@ -178,11 +177,7 @@ function SummaryPage({ onFull }: { onFull: (hash: string) => void }) {
   // The whole day, both directions; a direction in the address is kept for the Full report it links to.
   const [dir] = useState<number | null>(() => readUrlParam(currentSearch(), LIVE_ROUTE_URL.dir) ?? null);
   useEffect(() => { syncUrlParams(linkUpdate(LIVE_ROUTE_URL, { band: null, day: null, dir, view: 'lite' })); }, [dir]);
-  const routeTitle = state.kind === 'done' && state.data.status === 'ready' ? state.data.routeTitle : null;
-  useEffect(() => {
-    if (!agency || !route) return;
-    applySeoToDocument(document, { title: liveReportTitle(routeTitle || `${agencyName} ${route}`, true), description: '', canonicalUrl: `${ATLAS_MODE === 'public' ? SITE_URL : window.location.origin}${window.location.pathname}`, noindex: true, matchedPath: window.location.pathname });
-  }, [agencyName, route, routeTitle]);
+  useLiveRouteSeo(agency, route, agencyName, state);
   if (!FEATURES.liveReports) return <LiveOffNotice report />;
   const title = `${agencyName} ${route}`;
   const back = FEATURES.live ? <ArrowLink href={LIVE_PATH}>{OPEN_LIVE_LABEL}</ArrowLink> : null;

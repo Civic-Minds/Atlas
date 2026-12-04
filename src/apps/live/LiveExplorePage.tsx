@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
-import { ATLAS_MODE, FEATURES } from '../../../shared/config';
+import { FEATURES } from '../../../shared/config';
 import {
   LINK_LABELS, linkValueText,
   type DashboardBand, type DashboardBandData, type LiveV3, type UncertainStart,
 } from '../../../shared/liveDashboard';
 import { scheduledEveryText } from '../../../shared/headwayText';
 import { minutesText } from '../../../shared/liveFormat';
-import { SITE_URL } from '../../../shared/seo';
+import { useLiveRouteSeo } from '../../hooks/useLiveRouteSeo';
 import { useLiveDashboard, liveAgencyPath } from '../../hooks/useLiveDashboard';
-import { devOnly, liveReportTitle } from '../../lib/liveReportData';
-import { applySeoToDocument } from '../../lib/seoDom';
+import { devOnly } from '../../lib/liveReportData';
 import { syncUrlParams } from '../../utils/syncUrlParams';
 import { LIVE_ROUTE_URL, currentSearch, linkUpdate, readLink } from '../../utils/urlSchema';
 import { stretchLabel } from '../../utils/stopLabel';
@@ -227,11 +226,7 @@ export default function LiveExplorePage() {
     if (state.kind !== 'done' || !window.location.hash) return;
     jumpTo(window.location.hash.slice(1), false);
   }, [state.kind]);
-  const routeTitle = state.kind === 'done' && state.data.status === 'ready' ? state.data.routeTitle : null;
-  useEffect(() => {
-    if (!agency || !route) return;
-    applySeoToDocument(document, { title: liveReportTitle(routeTitle || `${agencyName} ${route}`, true), description: '', canonicalUrl: `${ATLAS_MODE === 'public' ? SITE_URL : window.location.origin}${window.location.pathname}`, noindex: true, matchedPath: window.location.pathname });
-  }, [agencyName, route, routeTitle]);
+  const routeTitle = useLiveRouteSeo(agency, route, agencyName, state);
   if (!FEATURES.liveReports) return <LiveOffNotice report />;
   const title = `${agencyName} ${route}`;
   const back = FEATURES.live ? <ArrowLink href={LIVE_PATH}>{OPEN_LIVE_LABEL}</ArrowLink> : null;
