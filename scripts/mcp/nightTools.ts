@@ -6,7 +6,7 @@
  */
 import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import { routeName } from './routeName';
-import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { periodWithHours } from '../../shared/config';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { nightRuleText } from '../../src/content/researchRules';
 import { headwayOrBetter } from '../../shared/headwayText';
@@ -33,7 +33,7 @@ export const nightHandlers: Record<string, (args: Args) => unknown | Promise<unk
       }));
     return {
       agency: a.name, day, rule: nightRuleText(every),
-      periods: Object.fromEntries(LATE_PERIODS.map(k => [k, `${PERIOD_LABELS[k]} (${formatPeriodRange(k)})`])),
+      periods: Object.fromEntries(LATE_PERIODS.map(k => [k, periodWithHours(k)])),
       routesRunningThroughNight: routes.length, routesOnDay: list.length, routes,
       ...(routes.length ? {} : { note: `No ${a.name} route runs ${headwayOrBetter(every)} from ${NIGHT_HOURS_LABEL} on a ${day.toLowerCase()}.` }),
       scheduleValidThrough: validThrough(a), source: SOURCE,

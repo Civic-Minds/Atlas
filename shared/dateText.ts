@@ -7,6 +7,7 @@
  * - longDate: "November 3, 2026". The month in full. A research page's method box and its "Date updated" lines.
  * - dateRange: "Oct 8–14", or "Sep 30–Oct 14" across months, with an en dash and no year; one day reads "Oct 8".
  *   Live's weeks, days and "data up to" lines.
+ * - weekdayDate: "Thu, Dec 4". The weekday, month and day, no year. The MCP's "as of" readings, with clockTime after it.
  * - isoDate: "2026-10-12". A machine value, for report emails only (TEXT.md, Numbers).
  * - dateTimeText: "Nov 22, 2026, 1:20 AM". A moment in this computer's time zone (internal pages' logs).
  * Each takes an ISO date ("2026-10-12", a timestamp's date part counts) or a feed's yyyymmdd ("20261012"), and
@@ -36,6 +37,14 @@ export function shortDate(value: string | null | undefined): string | null {
 export function longDate(value: string | null | undefined): string | null {
   const p = dateParts(value);
   return p ? `${LONG_MONTHS[p.month - 1]} ${p.day}, ${p.year}` : null;
+}
+
+const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Thu, Dec 4"; null when the value isn't a date. */
+export function weekdayDate(value: string | null | undefined): string | null {
+  const p = dateParts(value);
+  return p ? `${SHORT_WEEKDAYS[new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()]}, ${SHORT_MONTHS[p.month - 1]} ${p.day}` : null;
 }
 
 /** "2026-10-12" from an ISO or yyyymmdd date; null when the value isn't a date. */

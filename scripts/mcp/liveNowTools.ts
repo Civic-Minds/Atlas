@@ -4,9 +4,10 @@
  * calculation, so route_now says what the map's card says; the stop-by-stop extras (bunched and gapped stretches, longest
  * wait) come from shared/liveNow.ts. Served by the local MCP and the hosted Worker (workers/atlas-mcp).
  */
-import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { periodWithHours } from '../../shared/config';
 import { routeName } from './routeName';
 import { clockTime } from '../../shared/timeText';
+import { weekdayDate } from '../../shared/dateText';
 import { serviceDayOf } from './nowClock';
 import { periodKeyForHour } from '../../shared/rules/periods';
 import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
@@ -54,9 +55,15 @@ const NOW_MEANING = {
 
 /** The agency's local clock: day of the week, hour and minutes after midnight. */
 function localClock(sec: number, timeZone: string) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(sec * 1000)).map(p => [p.type, p.value]));
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(sec * 1000)).map(p => [p.type, p.value]));
   const hour = Number(parts.hour) % 24, minute = Number(parts.minute);
-  return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday), hour, minutes: hour * 60 + minute };
+  return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday), hour, minutes: hour * 60 + minute, date: `${parts.year}-${parts.month}-${parts.day}` };
+}
+
+/** A reading's local day and time, from the shared date and time words (CIV-4001): "Thu, Dec 4, 5:40 PM". */
+function localStamp(sec: number, timeZone: string) {
+  const c = localClock(sec, timeZone);
+  return `${weekdayDate(c.date)}, ${clockTime(c.minutes)}`;
 }
 
 /** The route's Live analysis (its line, timetable and trips), the file the Live card reads; null where Live has none. */
@@ -138,8 +145,8 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     });
     if (!sidesOut.length) return { agency: a.name, stop: m.matched, asOf: clockAt(now), live: null, note: `The agency's live predictions show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.` };
     return {
-      agency: a.name, stop: m.matched, asOf: `${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(now * 1000))}, ${clockAt(now)}`, timeZone,
-      scheduleUsed: period ? `${day}, ${PERIOD_LABELS[period]} (${formatPeriodRange(period)})` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
+      agency: a.name, stop: m.matched, asOf: localStamp(now, timeZone), timeZone,
+      scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
       sides: sidesOut,
       definitions: {
         arrivals: "The agency's own live predictions for when each vehicle reaches this stop in the next hour, as Atlas Live's stop card shows them (inMin from now, at the agency's local time). Predictions, not guarantees.",
@@ -167,7 +174,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const now = nowSec();
     const answer = networkCountAnswer(await latestSnapshot(source.store, a.slug, now, feed.paceSec), now);
     const count = networkCountFrom(answer);
-    const asOf = answer ? `${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(answer.at * 1000))}, ${clockTime(localClock(answer.at, timeZone).minutes)}` : null;
+    const asOf = answer ? localStamp(answer.at, timeZone) : null;
     if (!count) return { agency: a.name, live: null, ...(asOf ? { latestReading: asOf } : {}), note: `Atlas has no current count of ${a.name}'s vehicles${asOf ? ` (the latest is from ${asOf}, too old to call current)` : ''}, so it has no figure for right now.` };
     const words = fleetNetworkText(undefined);
     return {
@@ -264,7 +271,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         ...(x.moving ? {} : { standing: true }),
       };
     });
-    const asOf = r.asOf != null ?`${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(r.asOf * 1000))}, ${clockTime(localClock(r.asOf, timeZone).minutes)}` : null;
+    const asOf = r.asOf != null ?localStamp(r.asOf, timeZone) : null;
     const base = { agency: a.name, route: routeName(a, s.name, s.longName), source: NOW_SOURCE };
     if (r.stale) {
       return { ...base, live: null, ...(asOf ? { latestReading: asOf } : {}), note: `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).` };
@@ -272,7 +279,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     return {
       ...base,
       asOf, dataAgeMin: Math.round((r.ageSec ?? 0) / 6) / 10, timeZone,
-      scheduleUsed: period ? `${day}, ${PERIOD_LABELS[period]} (${formatPeriodRange(period)})` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
+      scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
       directions: r.directions.map(d => { const c = pairedCore(core, d.vehicleIdsNow); const own = directions.find(x => x.directionId === d.directionId); return { direction: d.direction, ...(own ? { stopsInOrder: own.patterns[0].map(s => s.name), ...(own.patterns.length > 1 ? { otherPatterns: own.patterns.length - 1 } : {}) } : {}), scheduled: scheduledFor(d.directionId, d.direction), vehiclesNow: c && !c.incomplete ? c.vehicles : d.vehiclesNow, standingNow: d.standingNow, vehiclesWhere: vehiclesWhere(d),...(c?.gaps ? { gapsNow: liveLineText({ from: c.gaps.rangeFrom, longest: c.gaps.longest.min } as Pick<LiveRowGap, 'from' | 'longest'> as LiveRowGap) } : {}), bunchedNow: d.bunchedNow, gappedNow: d.gappedNow, noneSeen: d.noneSeen, longestWait: d.longestWait, lastHalfHour: d.lastHalfHour }; }),
       definitions: {
         bunched: bunchedText(cutoffs.bunchedWithinMin),
