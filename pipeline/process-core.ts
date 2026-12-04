@@ -22,7 +22,7 @@ import { bookingRequiredRouteIds } from './bookedRoutes.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { MIN_SCHEDULE_DEPARTURES, TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
-import { clearLoneOriginRows, labelConvergingOrigins, originLabelOf } from './convergingOrigins.js';
+import { clearLoneOriginRows, convergingOriginKeys, convergingOriginShapeKeys, stampOriginRowOwnTrips, labelConvergingOrigins, originLabelOf, type ConvergingOriginRow } from './convergingOrigins.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { routeGroupKey } from '../shared/routeGroupKey.js';
@@ -569,6 +569,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   branchReadCorrections?: BranchReadCorrection[];
   /** CIV-3804: route-direction-days whose rows stand for the tail they end on (pipeline/endTailRows.ts). */
   endTailRows?: EndTailRow[];
+  /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
+  convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
   mainStretchByVisits?: MainStretchByVisits[];
   /** Prefix for this feed's route, trip and shape ids (a supplemental feed's `supplementalIdPrefixes` entry). */
@@ -1005,7 +1007,7 @@ export async function processGtfsBuffer(
   }
   // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
   // row, judged on the same active service sets the rest of the pipeline draws.
-  labelConvergingOrigins(gtfs, activeServiceIdsByCalendarDay);
+  labelConvergingOrigins(gtfs, activeServiceIdsByCalendarDay, { waiveStopShare: convergingOriginKeys(options?.convergingOriginRows) });
   options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
   // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
   const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
@@ -1021,7 +1023,7 @@ export async function processGtfsBuffer(
     );
   }
   const activeForShapes = new Set<string>(ALL_DAYS.flatMap(day => [...activeServiceIdsByCalendarDay.get(day)!]));
-  const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug);
+  const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows));
   const {
     shapeById,
     headsignDisplayShape,
@@ -1084,12 +1086,14 @@ export async function processGtfsBuffer(
   // origins of a rail direction that converge under one headsign (CTA Green's Harlem-bound trips from Ashland/63rd and
   // from Cottage Grove) each key their stop data by headsign and origin. Every other route reads its shape first.
   const railRouteIds = new Set((gtfs.routes ?? []).filter(route => isRailRoute(route, options?.slug)).map(route => route.route_id));
-  const metricHeadsign = (routeId: string, headsign: string | null, variant: unknown): string | null => {
+  // CIV-3808: a bus direction the agency names in convergingOriginRows reads each origin's own trips, as a rail line does.
+  const originOwnTripDirections = convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows);
+  const metricHeadsign = (routeId: string, headsign: string | null, variant: unknown, dirId?: unknown): string | null => {
     const origin = originLabelOf(variant);
-    return headsign && origin && railRouteIds.has(routeId) ? `${headsign} ${origin}` : headsign;
+    return headsign && origin && (railRouteIds.has(routeId) || originOwnTripDirections.has(`${routeId}::${String(dirId ?? '0').trim() || '0'}`)) ? `${headsign} ${origin}` : headsign;
   };
   const featureMetricHeadsign = (feature: GeoJsonFeature): string | null =>
-    metricHeadsign(feature.properties.routeId as string, feature.properties.headsign as string | null, feature.properties.routeVariant);
+    metricHeadsign(feature.properties.routeId as string, feature.properties.headsign as string | null, feature.properties.routeVariant, feature.properties.directionId);
   const stopTripMeta = new Map<string, { shortName: string; dirId: string; headsign: string | null; displayHeadsign: string | null; shapeId: string | null }>();
   for (const trip of gtfs.trips ?? []) {
     if (!serviceIdToDayTypes.has(trip.service_id)) continue;
@@ -1106,7 +1110,7 @@ export async function processGtfsBuffer(
       if (lastStopId) rawHeadsign = stopNameById.get(lastStopId) ?? null;
     }
     const displayHeadsign = resolveDisplayHeadsign(rawHeadsign, shortName, longName);
-    const headsign = metricHeadsign(trip.route_id, displayHeadsign, trip.route_variant);
+    const headsign = metricHeadsign(trip.route_id, displayHeadsign, trip.route_variant, trip.direction_id);
     stopTripMeta.set(trip.trip_id, { shortName: groupName, dirId: String(trip.direction_id ?? '0'), headsign, displayHeadsign, shapeId: trip.shape_id || null });
   }
   const frequencyDepartureCount = frequencyDepartureCounts(gtfs.frequencies, gtfs.stopTimes);
@@ -1580,7 +1584,7 @@ export async function processGtfsBuffer(
     // The slot's representative weekday (#716) and how much of the slot this pattern carries
     // on it: the dedupe rules themselves are in featureDedupe.ts.
     const repWeekday = result.day === 'Weekday'
-      ? (cleanedForDedup ? representativeWeekday.headsign.get(`${groupName}::${result.dir}::${metricHeadsign(result.route, cleanedForDedup, result.routeVariant)}`) : undefined)
+      ? (cleanedForDedup ? representativeWeekday.headsign.get(`${groupName}::${result.dir}::${metricHeadsign(result.route, cleanedForDedup, result.routeVariant, result.dir)}`) : undefined)
         ?? representativeWeekday.group.get(`${groupName}::${result.dir}`)
       : undefined;
     // A pattern "carries" the representative weekday when it has at least half of the slot's
@@ -1588,7 +1592,7 @@ export async function processGtfsBuffer(
     // never preferred over a more frequent pattern just for running on that day.
     const repIndex = repWeekday != null ? WEEKDAYS.indexOf(repWeekday) : -1;
     const slotCounts = repWeekday == null ? undefined
-      : (cleanedForDedup ? weekdayCounts.headsign.get(`${groupName}::${result.dir}::${metricHeadsign(result.route, cleanedForDedup, result.routeVariant)}`) : undefined)
+      : (cleanedForDedup ? weekdayCounts.headsign.get(`${groupName}::${result.dir}::${metricHeadsign(result.route, cleanedForDedup, result.routeVariant, result.dir)}`) : undefined)
         ?? weekdayCounts.group.get(`${groupName}::${result.dir}`);
     const shapeCounts = result.shapeId ? weekdayCounts.shape.get(result.shapeId) : undefined;
     const newRunsOnRepDay = repWeekday != null && (result.daysIncluded?.includes(repWeekday) ?? false);
@@ -4370,6 +4374,7 @@ export async function processGtfsBuffer(
 
   // A day where one origin of a slot is drawn alone gets its plain row back (CIV-221).
   clearLoneOriginRows(features as Array<{ properties: Record<string, unknown> }>);
+  stampOriginRowOwnTrips(features as Array<{ properties: Record<string, unknown> }>, convergingOriginKeys(options?.convergingOriginRows));
   annotateShortTurnVariants(features, shapes);
   addOffEndTripsToDayCounts();
   stampWorstDirectionHeadways(features);

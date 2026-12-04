@@ -185,6 +185,8 @@ export interface RouteProperties {
   stretchRole?: 'main' | 'tail' | 'variant';
   /** CIV-995 (b): the periods in which every one of the row's own trips is counted at its stretch's reference stop (trip ids); only there does the card read the stretch's values. */
   stretchRowPeriods?: PeriodKey[];
+  /** CIV-3808 (agency setting convergingOriginRows only): this row is one origin of a direction whose origins each read their own trips, so a stretch another origin's row runs does not stand in for it (rowStretchRunByOthers). */
+  originRowOwnTrips?: true;
   /** CIV-3748 (shadow; nothing reads it): per period, whether the row's own trips pass the stretch selector's tests (enough trips in a schedule, steady through the period's midpoint). */
   rowSteadyByPeriod?: Partial<Record<PeriodKey, boolean>>;
   /** CIV-3748 (shadow; nothing reads it): why the route-day has no stretch figure: it runs on some weekdays only, one direction has no stretch, no direction has one, or it runs on demand or by booking (its timetable is a placeholder). */
