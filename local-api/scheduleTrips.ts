@@ -1,4 +1,5 @@
 import { getAgencyDataUrl } from '../shared/config.js';
+import { agencyFileCache } from './agencyFileCache.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 
 /**
@@ -6,12 +7,9 @@ import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
  * the agency's published trips file (the pipeline's trip id → direction and headsign, after it fills missing directions).
  * Read once per agency and kept; a failed read is retried after a few minutes and gives an empty map.
  */
-const KEEP_MS = 6 * 60 * 60 * 1000;
-const RETRY_MS = 5 * 60 * 1000;
 /** `e`: the trip's last stop id (#1877), where the trips file has it. */
 export interface ScheduleTrip { d: number | null; h: string | null; e?: string }
 export type ScheduleTrips = ReadonlyMap<string, ScheduleTrip>;
-const cache = new Map<string, { at: number; ok: boolean; trips: Promise<Map<string, ScheduleTrip>> }>();
 
 async function load(slug: string): Promise<Map<string, ScheduleTrip>> {
   const res = await fetch(getAgencyDataUrl(slug, '-trips'));
@@ -26,13 +24,7 @@ async function load(slug: string): Promise<Map<string, ScheduleTrip>> {
   return trips;
 }
 
-export function scheduleTrips(slug: string, now = Date.now()): Promise<Map<string, ScheduleTrip>> {
-  const hit = cache.get(slug);
-  if (hit && now - hit.at < (hit.ok ? KEEP_MS : RETRY_MS)) return hit.trips;
-  const entry = { at: now, ok: true, trips: load(slug).catch(() => { entry.ok = false; return new Map<string, ScheduleTrip>(); }) };
-  cache.set(slug, entry);
-  return entry.trips;
-}
+export const scheduleTrips: (slug: string, now?: number) => Promise<Map<string, ScheduleTrip>> = agencyFileCache(load, () => new Map<string, ScheduleTrip>());
 
 /**
  * The direction and destination Live gives a vehicle (CIV-3044, Ryan's pick): the timetable's, found by the vehicle's

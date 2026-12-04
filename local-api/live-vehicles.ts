@@ -18,18 +18,13 @@ import { stopPlaces, type StopPlace } from './stopNames.js';
 import type { UpcomingStop } from '../shared/livePatterns.js';
 import { routeNames } from './routeNames.js';
 import { scheduleTrips, scheduledDirection, type ScheduleTrips } from './scheduleTrips.js';
+import { fetchRtFeed, type FeedFailure } from './rtFeedFetch.js';
 
-const FEED_TIMEOUT_MS = 15_000;
 /** Without trip updates (a failed trip feed, or a positions-only agency read from the recorder). */
 const DEGRADED_REASON = 'Arrival time and delay information is unavailable right now.';
 /** CIV-1770: speeds from movement between polls, across requests. */
 const movementSpeeds = new MovementSpeeds();
-const USER_AGENT = 'atlas-local-live/1.0 (https://transitatlas.fyi)';
 
-type FeedResult =
-  | { ok: true; data: any }
-  | { ok: false; reason: 'timeout' | 'http-error' | 'decode-error'; detail: string };
-type FeedFailure = 'timeout' | 'http-error' | 'decode-error';
 
 // Vehicles are shared across viewers for ~15 s at the edge, so repeat calls
 // don't each hit the agency's API (and spend its key).
@@ -45,50 +40,6 @@ function json(body: unknown, status = 200, cacheControl = 'no-store'): Response 
       'Cache-Control': cacheControl,
     },
   });
-}
-
-async function fetchFeed(
-  url: string,
-  options: { apiKeyParam?: string; apiKeyParamName?: string; apiKeyHeader?: string },
-): Promise<FeedResult> {
-  let finalUrl = url;
-  const headers: Record<string, string> = { 'User-Agent': USER_AGENT };
-
-  if (options.apiKeyParam) {
-    const name = options.apiKeyParamName ?? 'apikey';
-    finalUrl += `${finalUrl.includes('?') ? '&' : '?'}${name}=${encodeURIComponent(options.apiKeyParam)}`;
-  }
-  if (options.apiKeyHeader) headers.apikey = options.apiKeyHeader;
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
-  try {
-    const response = await fetch(finalUrl, { headers, signal: controller.signal });
-    if (!response.ok) {
-      return { ok: false, reason: 'http-error', detail: `upstream returned HTTP ${response.status}` };
-    }
-
-    try {
-      const feed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(
-        new Uint8Array(await response.arrayBuffer()),
-      );
-      return {
-        ok: true,
-        data: GtfsRealtimeBindings.transit_realtime.FeedMessage.toObject(feed, FEED_DECODE_OPTIONS),
-      };
-    } catch {
-      return { ok: false, reason: 'decode-error', detail: 'upstream returned unreadable data' };
-    }
-  } catch (error) {
-    const timedOut = error instanceof Error && error.name === 'AbortError';
-    return {
-      ok: false,
-      reason: timedOut ? 'timeout' : 'http-error',
-      detail: timedOut ? 'upstream timed out' : 'could not reach upstream',
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
 }
 
 // Only a single slug-shaped `agency` param is accepted: extra params would vary the edge cache key.
@@ -114,8 +65,8 @@ function statusForDelay(delayMin: number | null, agency: string): 'no_data' | 'e
   return delayStatus(delayMin, onTimeWindow(agency));
 }
 
-/** How a live feed is decoded: enums come out as their names ("STOPPED_AT"), not numbers. */
-export const FEED_DECODE_OPTIONS = { longs: Number, enums: String, bytes: String } as const;
+/** How a live feed is decoded (shared/rtFeed.ts); exported here too for the tests that decode as this endpoint does. */
+export { FEED_DECODE_OPTIONS } from '../shared/rtFeed.js';
 
 const VehicleStopStatus = GtfsRealtimeBindings.transit_realtime.VehiclePosition.VehicleStopStatus;
 const STOPPED_AT = VehicleStopStatus.STOPPED_AT;
@@ -336,8 +287,8 @@ async function fetchHandler(request: Request): Promise<Response> {
   if (!positionsUrl) return json({ error: 'Unknown, inactive, or unconfigured agency' }, 404);
 
   const [positions, updates, places, archiveRoutes, schedule] = await Promise.all([
-    fetchFeed(positionsUrl, fetchOptions),
-    tripsUrl ? fetchFeed(tripsUrl, fetchOptions) : Promise.resolve({ ok: false as const, reason: 'http-error' as const, detail: 'no trip feed' }),
+    fetchRtFeed(positionsUrl, fetchOptions),
+    tripsUrl ? fetchRtFeed(tripsUrl, fetchOptions) : Promise.resolve({ ok: false as const, reason: 'http-error' as const, detail: 'no trip feed' }),
     stopPlaces(agency),
     // The agency's route file: the archive's route names, and the ids each Live route has now (#1696).
     routeNames(agency),

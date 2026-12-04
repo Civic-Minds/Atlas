@@ -3,6 +3,7 @@
  * the archive feeds (shared/liveArchiveFeeds.ts) where an agency is archived, else its Live polling config
  * (shared/livePollingConfig.ts). Its pace is shared/rules/live.ts's. No URL, filter or pace is typed here.
  */
+import { DEFAULT_API_KEY_PARAM } from './rtFeed.js';
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS, LIVE_RECORDER_ONLY_FEEDS } from './liveArchiveFeeds.js';
 import { LIVE_POLLING_ROUTES } from './livePollingConfig.js';
 import { LIVE_POSITIONS_ONLY_SLUGS, LIVE_RECORDER_ALL_ROUTES, LIVE_RECORDER_ROUTE_IDS, livePaceSec } from './rules/live.js';
@@ -50,7 +51,7 @@ export function liveRecorderFeed(slug: string): LiveRecorderFeed | null {
     tripsUrl: positionsOnly ? null : cfg.tripUpdatesUrl,
     routeFilterSource: LIVE_RECORDER_ALL_ROUTES.includes(slug) ? ALL_ROUTES_FILTER : idsFilter(LIVE_RECORDER_ROUTE_IDS[slug] ?? ids),
     paceSec: livePaceSec(slug),
-    ...(cfg.apiKeyParamEnvVar ? { apiKey: { env: cfg.apiKeyParamEnvVar, param: cfg.apiKeyParamName ?? 'apikey' } }
+    ...(cfg.apiKeyParamEnvVar ? { apiKey: { env: cfg.apiKeyParamEnvVar, param: cfg.apiKeyParamName ?? DEFAULT_API_KEY_PARAM } }
       : cfg.apiKeyHeaderEnvVar ? { apiKey: { env: cfg.apiKeyHeaderEnvVar, header: true as const } } : {}),
   };
 }
