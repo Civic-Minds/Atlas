@@ -47,6 +47,9 @@ export function onTimeWindow(slug: string | null | undefined): OnTimeWindow & { 
 
 /** A stop, stretch, hour or route needs at least this many departures, gaps or trips before Live states a figure for it. */
 export const LIVE_MIN_SAMPLE = 30;
+
+/** A stop drawn on Live's Bunching and Buildup charts needs at least this many trips through it (CIV-4004: was typed by hand). */
+export const LIVE_CHART_MIN_TRIPS = 10;
 /**
  * Late departures by hour draws only when at least this share of the chart's hours each have LIVE_MIN_SAMPLE departures
  * (CIV-3159, Ryan: "If there's few measurements then should we hide the chart"); with fewer, the section is hidden.

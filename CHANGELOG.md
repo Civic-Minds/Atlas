@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live and Atlas Studio's Live answers name a stop the same way ("Kennedy Rd", "Billy Bishop Airport")**: Studio's Live lines dropped the street type ("Kennedy"), and three TTC stops read as "Bathurst St East Side Billy Bishop Airport" and the like
 - **Opened after midnight, the map and History show the night's service, so 1 AM Saturday opens on Weekday · Late, as Atlas Studio and Live read it**: they opened on the new calendar day, Saturday · Late, which mixed Friday night's hour with Saturday's schedule (#2168)
 - **GO Lakeshore West trains leaving Union show a row each for Aldershot, West Harbour and Confederation, each with its own wait**: the card said "to Confederation GO: every 30" though only 3 trains a day go to Confederation (#2104)
 - **Live and Atlas Studio count every fully recorded day again, the TTC's 504 among them (last week read 2 good days of 7)**: days recorded once a minute were judged against the newer every-30-seconds days and looked half-empty

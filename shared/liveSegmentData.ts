@@ -2,6 +2,7 @@
  * Types and small helpers for the Live route analysis (local proof of concept):
  * the analysis output's shape, time bands, sample minimums, rounding and stop names.
  */
+import { shortStopName, tidyStopName } from './liveStopName.js';
 import { LIVE_MIN_EVIDENCE_DAYS, LIVE_MIN_SAMPLE } from './rules/live.js';
 import type { DaytimePeriodKey } from './rules/periods.js';
 
@@ -113,27 +114,18 @@ export function halfMinutesDown(sec: number): number {
   return Math.sign(sec) * Math.floor(Math.abs(sec) / 30) / 2;
 }
 
-/** TTC writes some stop names in capitals; show them in title case. */
-export function tidyStopName(name: string): string {
-  if (name !== name.toUpperCase()) return name;
-  return name.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAt\b/g, 'at');
-}
-
-// "... East Side", and anything TTC appends after it ("East Side Billy Bishop Airpo").
-const SIDE = /\s+(East|West|North|South) Side\b.*$/i;
-const SUFFIX = /\s+(St|Ave|Rd|Blvd|Cres|Way)(\s+(East|West|North|South))?$/i;
+/** The one Live stop-name tidy (CIV-4004): shared/liveStopName.ts. */
+export { tidyStopName } from './liveStopName.js';
 
 /**
- * The one place stop names are shortened for the Live card. "King St West at Spadina Ave
- * West Side" gives street "King St", cross "Spadina", short "King & Spadina".
+ * A Live line's stop: the street it runs along ("King St", what the shared stretch is named by) and its label, the
+ * same short name the Live page's charts use (shortStopName, CIV-4004): "King St West at Spadina Ave West Side" gives
+ * street "King St", cross "Spadina Ave".
  */
-export function stopNameParts(name: string): { street: string; cross: string; short: string } {
-  const [rawStreet, rawCross] = tidyStopName(name).split(' at ');
-  const street = rawStreet.replace(/\s+(East|West|North|South)$/i, '').trim();
-  // Drop a trailing " - Station name" first, then a joined place ("Langley Ave-Bridgepoint ..."), then the side and street type.
-  const clean = (x: string) => x.replace(/\s+-\s.*$/, '').replace(/-[A-Z].*$/, '').trim().replace(SIDE, '').replace(SUFFIX, '').trim();
-  const cross = clean(rawCross ?? rawStreet);
-  return { street, cross, short: rawCross ? `${clean(rawStreet)} & ${cross}` : cross };
+export function stopNameParts(name: string): { street: string; cross: string } {
+  const tidy = tidyStopName(name);
+  const street = tidy.split(' at ')[0].replace(/\s+(East|West|North|South)$/i, '').trim();
+  return { street, cross: shortStopName(tidy) };
 }
 
 /**

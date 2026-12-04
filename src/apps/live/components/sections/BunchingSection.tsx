@@ -15,11 +15,11 @@ import { percentText } from '../../../../../shared/numberText';
 
 import { BUNCHING_FORMS_TITLE, BY_TIME_OF_DAY_TITLE, GAPS_OFF_SCHEDULE_LABEL, LINKED_LABEL, LINKED_TO_TITLE, NOT_LINKED_LABEL, NOT_MEASURED_LABEL, TOO_CLOSE_LABEL, TOO_FAR_LABEL } from '../../../../../shared/liveWording';
 import { SubsectionTitle } from '../../../../components/ui/PageTitle';
-import { LIVE_MIN_SAMPLE } from '../../../../../shared/rules/live';
+import { LIVE_CHART_MIN_TRIPS, LIVE_MIN_SAMPLE } from '../../../../../shared/rules/live';
 /** The one derivation of where bunching forms, so every surface draws the same numbers. */
 export function bunchingModel(v3: LiveV3, dir: number | null, band: DashboardBand) {
   const rows = v3.bunching.filter(b => dir == null || b.directionId === dir).sort((a, b) => a.directionId - b.directionId);
-  const pointsOf = (data: DashboardBunchingBand): ProfilePoint[] => data.stops.filter(s => s.n >= 10).map(s => ({ label: s.name, short: shortStopName(s.name), major: isMajorStop(s.name), y: s.bunchedShare, y2: s.gappedShare, n: s.n }));
+  const pointsOf = (data: DashboardBunchingBand): ProfilePoint[] => data.stops.filter(s => s.n >= LIVE_CHART_MIN_TRIPS).map(s => ({ label: s.name, short: shortStopName(s.name), major: isMajorStop(s.name), y: s.bunchedShare, y2: s.gappedShare, n: s.n }));
   const scale = sharedScale(rows.flatMap(b => (b.bands[band] ? [pointsOf(b.bands[band])] : [])));
   return { rows, pointsOf, scale };
 }
@@ -65,9 +65,9 @@ export default function BunchingSection({ v3, dir, band, gaps, detail, boundary,
   // The bar chart (Explore) draws the SAME stops as the strip, in its column order: the main pattern plus the stops only a branch serves.
   const chartOf = (directionId: number, data: DashboardBunchingBand): { points: ProfilePoint[]; ids: string[] } => {
     const model = branchStripFromV3(v3, directionId, band, uncertain);
-    if (!model) return { points: pointsOf(data), ids: data.stops.filter(x => x.n >= 10).map(x => x.stopId) };
+    if (!model) return { points: pointsOf(data), ids: data.stops.filter(x => x.n >= LIVE_CHART_MIN_TRIPS).map(x => x.stopId) };
     const byId = new Map(allBranchStops(model).map(x => [x.stopId, x]));
-    const shown = columnsOf(model.lines).flatMap(id => { const x = byId.get(id); return x && x.bunchingShare != null && (x.bunchingN ?? x.n) >= 10 ? [x] : []; });
+    const shown = columnsOf(model.lines).flatMap(id => { const x = byId.get(id); return x && x.bunchingShare != null && (x.bunchingN ?? x.n) >= LIVE_CHART_MIN_TRIPS ? [x] : []; });
     return {
       ids: shown.map(x => x.stopId),
       points: shown.map(x => ({ label: x.name, short: shortStopName(x.name), major: isMajorStop(x.name), y: x.bunchedShare ?? x.bunchingShare!, y2: x.bunchedShare != null ? x.gappedShare ?? 0 : undefined, n: x.bunchingN ?? x.n })),
