@@ -12,14 +12,16 @@ describe('segmentDelayView', () => {
 
 
   it('shortens stop names one way everywhere', () => {
-    expect(stopNameParts('King St West at Spadina Ave West Side')).toEqual({ street: 'King St', cross: 'Spadina', short: 'King & Spadina' });
-    expect(stopNameParts('RONCESVALLES AVE AT QUEEN ST WEST')).toEqual({ street: 'Roncesvalles Ave', cross: 'Queen', short: 'Roncesvalles & Queen' });
-    expect(stopNameParts('King St West at Simcoe St - St. Andrew Stn').cross).toBe('Simcoe');
-    expect(stopNameParts('Distillery Loop').short).toBe('Distillery Loop');
-    expect(stopNameParts('Bathurst St at Dundas St West  - Toronto Western Hospital').cross).toBe('Dundas');
-    expect(stopNameParts('Queens Quay West at Bathurst St East Side Billy Bishop Airpo').cross).toBe('Bathurst');
-    expect(stopNameParts('Broadview Ave at Langley Ave-Bridgepoint Health Ctr').cross).toBe('Langley');
-    expect(stopNameParts('King St West at University Ave East Side - St Andrew Stn').cross).toBe('University');
+    expect(stopNameParts('King St West at Spadina Ave West Side')).toEqual({ street: 'King St', cross: 'Spadina Ave' });
+    expect(stopNameParts('RONCESVALLES AVE AT QUEEN ST WEST')).toEqual({ street: 'Roncesvalles Ave', cross: 'Queen St West' });
+    expect(stopNameParts('King St West at Simcoe St - St. Andrew Stn').cross).toBe('St. Andrew Stn');
+    expect(stopNameParts('Distillery Loop').cross).toBe('Distillery Loop');
+    expect(stopNameParts('Bathurst St at Dundas St West  - Toronto Western Hospital').cross).toBe('Toronto Western Hospital');
+    expect(stopNameParts('Queens Quay West at Bathurst St East Side Billy Bishop Airpo').cross).toBe('Billy Bishop Airpo');
+    // CIV-4004: the Live charts' shortener and the line labels are one function now.
+    expect(stopNameParts('Eastern Ave at Minto St East Side (Post Office)').cross).toBe('Post Office');
+    expect(stopNameParts('Broadview Ave at Langley Ave-Bridgepoint Health Ctr').cross).toBe('Langley Ave-Bridgepoint Health Ctr');
+    expect(stopNameParts('King St West at University Ave East Side - St Andrew Stn').cross).toBe('St Andrew Stn');
   });
 
   it('title-cases all-caps stop names', () => {

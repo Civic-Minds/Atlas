@@ -1,3 +1,4 @@
+import { LIVE_CHART_MIN_TRIPS } from '../../../../../shared/rules/live';
 import type { ReactNode } from 'react';
 import { buildupTakeaway, type DashboardBand, type DashboardBandData, type LiveV3, type UncertainStart } from '../../../../../shared/liveDashboard';
 import { isMajorStop, shortStopName, stretchLabel } from '../../../../utils/stopLabel';
@@ -21,7 +22,7 @@ export function buildupModel(data: DashboardBandData, dir: number | null, uncert
   const rows = data.buildup.filter(b => dir == null || b.directionId === dir).sort((a, b) => a.directionId - b.directionId);
   // Stops at the start of a direction that are measured poorly (510 northbound under Union Station) are drawn as less exact.
   const lessExactStops = (d: number) => uncertain.find(u => u.directionId === d)?.stops ?? 0;
-  const pointsOf = (b: (typeof rows)[number]): ProfilePoint[] => b.stretches.filter(s => s.n >= 10).map((s, i) => ({
+  const pointsOf = (b: (typeof rows)[number]): ProfilePoint[] => b.stretches.filter(s => s.n >= LIVE_CHART_MIN_TRIPS).map((s, i) => ({
     label: s.toName, short: shortStopName(s.toName), major: isMajorStop(s.toName), lessExact: i < lessExactStops(b.directionId) - 1,
     y: s.medianDelayMin, lo: s.p10DelayMin, hi: s.p90DelayMin, n: s.n,
   }));

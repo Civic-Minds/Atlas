@@ -102,3 +102,12 @@ describe('streetJoin (CIV-1043)', () => {
     }
   });
 });
+
+describe('the place after "<Dir> Side" wins, as after " - " (CIV-4004)', () => {
+  it('reads the place, and leaves two-street names alone', () => {
+    expect(shortStopName('Queens Quay West at Bathurst St East Side Billy Bishop Airport')).toBe('Billy Bishop Airport');
+    expect(shortStopName('Eastern Ave at Minto St East Side (Post Office)')).toBe('Post Office');
+    expect(shortStopName('Gateway Blvd South Side at Sunny Glenway East Side')).toBe('Sunny Glenway');
+    expect(shortStopName('Mortimer Ave at Coxwell Ave West Side - Michael Garron Hospital')).toBe('Michael Garron Hospital');
+  });
+});
