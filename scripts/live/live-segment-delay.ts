@@ -1498,18 +1498,44 @@ if (SPEED_OUT || SPEED_SUMMARY_OUT) {
 }
 if (STUCK_OPTIONS_OUT) {
   const nameOf = (id: string) => stopsById.get(id)?.stop_name ?? id;
+  // A stop counts as a line end when it is a terminal or turn-back stop, a station or loop stop, near a carhouse, or
+  // shares its name with, or is within LINE_END_M of, a terminal or turn-back stop: a short-turn's own stop often
+  // isn't the main pattern's (501 at Kingston Rd has two stops of that name). Kept tight: a 300 m radius took in
+  // downtown Queen St, whose nearby stops on York, Richmond and Adelaide end other 501 patterns.
+  const LINE_END_M = 75;
+  const latLon = (id: string): [number, number] | null => {
+    const s = stopsById.get(id);
+    return s ? [Number(s.stop_lat), Number(s.stop_lon)] : null;
+  };
+  const endPoints = [...terminalStops, ...turnbackStops].map(latLon).filter((p): p is [number, number] => !!p);
+  const endNames = new Set([...terminalStops, ...turnbackStops].map(id => nameOf(id).toLowerCase()));
+  const metres = ([a, b]: [number, number], [c, d]: [number, number]) => {
+    const x = (d - b) * Math.cos(((a + c) / 2) * Math.PI / 180), y = c - a;
+    return Math.sqrt(x * x + y * y) * 111_320;
+  };
+  const lineEndMemo = new Map<string, boolean>();
+  const atLineEnd = (id: string): boolean => {
+    let v = lineEndMemo.get(id);
+    if (v === undefined) {
+      const p = latLon(id);
+      v = terminalStops.has(id) || turnbackStops.has(id) || !!stationOrLoop(nameOf(id)) || endNames.has(nameOf(id).toLowerCase())
+        || (!!p && (nearCarhouse(p[0], p[1]) || endPoints.some(e => metres(p, e) <= LINE_END_M)));
+      lineEndMemo.set(id, v);
+    }
+    return v;
+  };
   const gaps = [...sampleGaps].sort((a, b) => a - b);
   writeFileSync(STUCK_OPTIONS_OUT, JSON.stringify({
     options: STUCK_DRAFT_OPTIONS, medianSampleGapSec: gaps[Math.floor(gaps.length / 2)] ?? null,
+    lineEnds: { terminal: [...terminalStops].map(nameOf), turnback: [...turnbackStops].map(nameOf) },
     runs: stuckRuns.filter(r => inGoodDays.has(r.date) && !feedDown(r.t)).map(r => ({
       date: r.date, weekday: ![0, 6].includes(new Date(`${r.date}T12:00:00Z`).getUTCDay()), band: bandForHour(hourOf(r.t)), dir: r.dir,
-      // End-of-line layovers are left out: a spell before the first stop, past the last, or next to a terminal or
-      // turn-back stop (the same sets the delay figures leave out) is a planned wait, not a holdup.
+      // End-of-line layovers are left out: a spell before the first stop, past the last, or next to a line end
+      // (atLineEnd above) is a planned wait, not a holdup.
       byOption: r.byOption.map(spells => spells.flatMap(s => {
         const before = [...r.stops].reverse().find(x => x.along <= s.along), after = r.stops.find(x => x.along > s.along);
         if (!before || !after) return [];
-        const atEnd = (id: string) => terminalStops.has(id) || turnbackStops.has(id);
-        if (atEnd(before.stopId) || atEnd(after.stopId)) return [];
+        if (atLineEnd(before.stopId) || atLineEnd(after.stopId)) return [];
         return [{ ...s, between: `${nameOf(before.stopId)} → ${nameOf(after.stopId)}` }];
       })),
     })),
