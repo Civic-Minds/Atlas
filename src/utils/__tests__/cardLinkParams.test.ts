@@ -9,7 +9,7 @@ import {
   ROUTE_CHOOSER_PARAM,
 } from '../shareUrlState';
 import { encodeStopBackTarget, parseStopBackTarget, STOP_BACK_PARAM, type StopBackTarget } from '../stopBack';
-import { buildRouteKey } from '../routeKey';
+import { buildRouteKey } from '../../../shared/routeKey';
 import { mergeUrlSearchParams } from '../syncUrlParams';
 
 // CIV-919: the agency card, the route chooser and the stop card's back target open from a link.

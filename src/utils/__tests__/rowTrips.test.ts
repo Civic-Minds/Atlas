@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rowTrips } from '../rowTrips';
-import { routeCardRowValue } from '../routeCardRowValue';
+import { rowTrips } from '../../../shared/rowTrips';
+import { routeCardRowValue } from '../../../shared/routeCardRowValue';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 const row = (over: Partial<ShapeProperties>): ShapeProperties => ({
@@ -251,13 +251,13 @@ describe('a row that starts or stops inside the period says when (CIV-1959 follo
 describe('rowOwnTreatment (Ryan: 3 or more evenly spaced trips get a number; a branch\'s own trips decide it)', () => {
   const even = row({ headsign: 'Forest Hills', stretchRole: 'tail', stretchIndex: 0, headwayByPeriod: { evening: 27 }, headwayByPeriodSustained: { evening: true }, periodCoverageHeadway: { evening: 42 }, maxGapByPeriod: { evening: 42 }, departuresByHour: { 19: 2, 20: 2, 21: 2, 22: 2 } } as Partial<ShapeProperties>);
   it('even own trips read their spacing (steady, within an hour), or their wait when unsteady, with from / until when they start or stop inside', async () => {
-    const { rowOwnTreatment } = await import('../rowTrips');
+    const { rowOwnTreatment } = await import('../../../shared/rowTrips');
     expect(rowOwnTreatment(even, 'evening')).toEqual({ t: 'reading', v: 27 });
     expect(rowOwnTreatment({ ...even, headwayByPeriodSustained: { evening: false } } as ShapeProperties, 'evening')).toEqual({ t: 'reading', v: 42 });
     expect(rowOwnTreatment({ ...even, rowPeriodEdge: { evening: { until: 1300, every: 27 } } } as ShapeProperties, 'evening')).toEqual({ t: 'tail', v: 27, every: 27, until: 1300 });
   });
   it('under 3 trips, an uneven list or no service of its own give nothing', async () => {
-    const { rowOwnTreatment } = await import('../rowTrips');
+    const { rowOwnTreatment } = await import('../../../shared/rowTrips');
     expect(rowOwnTreatment({ ...even, departuresByHour: { 19: 1, 20: 1 } } as ShapeProperties, 'evening')).toBeNull();
     expect(rowOwnTreatment({ ...even, maxGapByPeriod: { evening: 120 } } as ShapeProperties, 'evening')).toBeNull();
     expect(rowOwnTreatment({ ...even, noOwnServiceByPeriod: ['evening'] } as ShapeProperties, 'evening')).toBeNull();

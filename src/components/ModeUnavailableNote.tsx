@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { FLOATING_CARD, Z_MODAL_TOP, CARD_NOTE, SIDEBAR_CARD_TOP, SIDEBAR_LEFT_EDGE, SIDEBAR_PANEL_WIDTH, sidebarFrameStyle } from '../styles';
-import { agencyNames } from '../utils/agencyName';
-import { loadingText } from '../content/noticeCopy';
+import { agencyNames } from '../../shared/agencyName';
+import { loadingText } from '../../shared/noticeCopy';
 
 type NamedAgency = { slug: string; name: string; cities?: string[]; displayArea?: string };
 

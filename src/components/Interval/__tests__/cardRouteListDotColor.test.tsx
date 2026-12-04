@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import CardRouteList from '../CardRouteList';
-import { getNightServiceTierColor, NIGHT_SERVICE_TIER_COLORS } from '../../../utils/colors';
+import { getNightServiceTierColor, NIGHT_SERVICE_TIER_COLORS } from '../../../../shared/colors';
 
 // CIV-1329: the Night list's dots take the night shade of each route's grade, from the same colours as the map and key.
 describe('CardRouteList dot colour', () => {

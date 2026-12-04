@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../../hooks/useIntervalStats';
-import { partPeriodText, routeListDisplay } from '../../../utils/effectiveHeadway';
+import { partPeriodText, routeListDisplay } from '../../../../shared/effectiveHeadway';
 import StopRouteGroup from '../panels/StopRouteGroup';
-import { hasRegularServiceInPeriod } from '../../../utils/stretchCard';
+import { hasRegularServiceInPeriod } from '../../../../shared/stretchCard';
 import { RouteCardHeadway } from '../panels/RouteCardHeadway';
-import { routeLabels } from '../../../utils/format';
+import { routeLabels } from '../../../../shared/format';
 
 const renderRows = (directions: ShapeProperties[], period: 'midday' | 'pmPeak' | 'all', slug = 'ttc') => render(
   <RouteCardHeadway

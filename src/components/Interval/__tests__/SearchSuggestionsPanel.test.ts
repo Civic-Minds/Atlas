@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeRowLabels } from '../../../utils/format';
+import { routeRowLabels } from '../../../../shared/format';
 
 describe('routeRowLabels', () => {
   it('uses the public name as the primary label for numeric rail IDs', () => {

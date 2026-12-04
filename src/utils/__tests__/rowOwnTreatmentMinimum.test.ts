@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { rowOwnTreatment } from '../rowTrips';
+import { rowOwnTreatment } from '../../../shared/rowTrips';
 
 // #1827: CIV-2232's 4-trip minimum (Ryan, 2026-11-24) holds on branch rows too. SEPTA 20 Sunday evening to Frankford Transit
 // Center: 3 evenly spaced trips, a 171-minute wait, no "from"/"until" words, read "every 171 min".

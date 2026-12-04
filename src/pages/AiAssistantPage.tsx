@@ -1,7 +1,7 @@
 import PageShell from '../components/ui/PageShell';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { AI_ASSISTANT_COPY } from '../content/noticeCopy';
+import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { NO_REDISTRIBUTION } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';

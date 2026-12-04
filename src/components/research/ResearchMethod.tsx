@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { SectionTitle } from '../ui/PageTitle';
-import { METHOD_HEADING } from '../../content/noticeCopy';
+import { METHOD_HEADING } from '../../../shared/noticeCopy';
 
 /**
  * "Method" at the bottom of every research page (CIV-1167). Each part is a paragraph that opens with its

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { MEASURE_LABEL, TIME_LABEL } from '../../content/noticeCopy';
+import { MEASURE_LABEL, TIME_LABEL } from '../../../shared/noticeCopy';
 import ViewLoadingPanel from '../../components/ViewLoadingPanel';
 import { RouteTitleName } from '../../components/RouteRowName';
 import { PanelBody } from '../../components/ui/Panel';
@@ -20,7 +20,7 @@ import { useAgencies } from '../../hooks/useAgencies';
 import { useLiveAgencyName } from '../../hooks/useLiveAgencyName';
 import type { LiveAgencyState } from '../live/LiveAgencyPage';
 import { DataUpTo } from '../live/LiveRoutePage';
-import { routeLabels } from '../../utils/format';
+import { routeLabels } from '../../../shared/format';
 import type { DashboardBand } from '../../../shared/liveDashboard';
 import { DIRECTION_LABEL } from '../../../shared/liveWording';
 import { GAP_MEASURES } from '../../../shared/liveDashboard';

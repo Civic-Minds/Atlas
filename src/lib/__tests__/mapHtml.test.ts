@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { vehicleTooltipHtml } from '../mapHtml';
-import { getVehicleColors } from '../../utils/colors';
+import { getVehicleColors } from '../../../shared/colors';
 import type { LiveVehicle } from '../../context/LiveVehiclesMapOverlay';
 
 const vehicle = (partial: Partial<LiveVehicle>): LiveVehicle => ({

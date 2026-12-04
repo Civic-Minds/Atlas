@@ -6,7 +6,7 @@
  */
 import type { DashboardBand, LiveV3, UncertainStart } from '../../../../shared/liveDashboard';
 import { routeStripFromV3, type RouteStripDirection, type RouteStripStop, type RouteStripStretch } from './routeStripModel';
-import { nameCase } from '../../../utils/format';
+import { nameCase } from '../../../../shared/format';
 
 /** A stop that ends a pattern, to be named where it ends. `row` is the fork's row (0 is the trunk's own line). */
 export interface BranchEnd {

@@ -1,7 +1,7 @@
 import PanelEmpty from '../../ui/PanelEmpty';
 import React, { useMemo } from 'react';
 import { CardBackLink } from '../../CardBack';
-import { nameCase } from '../../../utils/format';
+import { nameCase } from '../../../../shared/format';
 import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
 import {
   CardSummaryRow,
@@ -19,17 +19,17 @@ import {
 import { reportDetails } from '../../../utils/reportIssue';
 import StopRouteGroup from './StopRouteGroup';
 import RouteRowName from '../../RouteRowName';
-import { stopRouteBestHeadway, type StopRoute } from '../../../utils/stopRoutes';
+import { stopRouteBestHeadway, type StopRoute } from '../../../../shared/stopRoutes';
 import { compareHeadwayThenNumber } from '../../../utils/sortCompare';
-import { routeListHeadwayText } from '../../../utils/effectiveHeadway';
-import type { RouteLabel } from '../../../utils/routeFacts';
-import { BACK_TO_MAP_LABEL, stopNoRoutesNotice, NEARBY_ROUTES_LABEL, IRREGULAR_PERIOD_SHORT_LABEL } from '../../../content/noticeCopy';
+import { routeListHeadwayText } from '../../../../shared/effectiveHeadway';
+import type { RouteLabel } from '../../../../shared/routeFacts';
+import { BACK_TO_MAP_LABEL, stopNoRoutesNotice, NEARBY_ROUTES_LABEL, IRREGULAR_PERIOD_SHORT_LABEL } from '../../../../shared/noticeCopy';
 import { formatPeriodRangeLong, TIME_PERIODS } from '../../../../shared/config';
 import { metresText } from '../../../../shared/unitText';
 import ModeFilterPillRow from '../../ui/ModeFilterPillRow';
 
 // The stop card's route and branch shapes live with the code that builds them (CIV-997).
-export type { StopBranch, StopRoute } from '../../../utils/stopRoutes';
+export type { StopBranch, StopRoute } from '../../../../shared/stopRoutes';
 
 export interface NearbyConnection {
   rKey: string;

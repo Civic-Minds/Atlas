@@ -6,7 +6,7 @@
  * analysis has them (street lines), else straight between stops.
  */
 import type { DashboardBand, LiveV3, UncertainStart } from '../../../../shared/liveDashboard';
-import { nameCase } from '../../../utils/format';
+import { nameCase } from '../../../../shared/format';
 import { stretchLabel } from '../../../utils/stopLabel';
 import { delayHeatPoints } from './delayHeatModel';
 import { BUNCHING_STEP_LIMITS } from './routeStripModel';

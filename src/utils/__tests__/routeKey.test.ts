@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRouteKey, dedupeRouteKeysByDisplay, routeFeatureForShortName, routeKeyForShortName, splitRouteKey } from '../routeKey';
+import { buildRouteKey, dedupeRouteKeysByDisplay, routeFeatureForShortName, routeKeyForShortName, splitRouteKey } from '../../../shared/routeKey';
 
 describe('route keys', () => {
   it("turns a Live link's short name into the map's key when the route_id differs (#1882: burlington::1)", () => {

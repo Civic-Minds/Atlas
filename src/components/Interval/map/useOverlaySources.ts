@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { DayType } from '../../../../shared/dayTypes';
 import { frequentServiceBand, frequentServiceFeatureKey, frequentServiceQueryKey, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../../../shared/frequentService';
 import { effectiveMode } from '../../../../shared/modes';
-import { clipToStopIds } from '../../../utils/lineClip';
+import { clipToStopIds } from '../../../../shared/lineClip';
 import { rowNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../../../shared/nightService';
 
 type MapRef = React.RefObject<maplibregl.Map | null>;

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { branchSplitPieces, computeFrequencySegmentOverlay, failingRouteSharedRanges } from '../frequencySegments';
-import { headwayToTierColor } from '../colors';
+import { branchSplitPieces, computeFrequencySegmentOverlay, failingRouteSharedRanges } from '../../../shared/frequencySegments';
+import { headwayToTierColor } from '../../../shared/colors';
 import type { AgencyLayers } from '../../hooks/useAgencyData';
 
 // CIV-1565 (replaces #1093 V0): the colour of a drawn stretch changes only where the route's branches split or a short

@@ -21,8 +21,8 @@ import { frequencyChange } from '../../shared/frequencyChange';
 import { clockTime, hourRange } from '../../shared/timeText';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { modeLabel, effectiveMode } from '../../shared/modes';
-import { routeReading } from '../../src/utils/routeReading';
-import { listRangeOptions } from '../../src/utils/effectiveHeadway';
+import { routeReading } from '../../shared/routeReading';
+import { listRangeOptions } from '../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
 import { departuresInPeriod, routeRuns, runsEveryHour } from '../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../shared/routeMatch';
@@ -38,14 +38,14 @@ import { PEOPLE_MOVER_MODE, RAIL_LIKE_ROUTE_TYPES, ROUTE_TYPE } from '../../shar
 import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
 import { headwayEvery } from '../../shared/headwayText';
 import { frequencyShown, frequencyWithLowText } from '../../shared/frequencyDisplay';
-import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../src/utils/stopRoutes';
+import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../shared/stopRoutes';
 import { pairChanges } from '../../shared/scheduleChangePairing';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { DAYTIME_PERIOD_KEYS, MINUTES_PER_DAY, SPARKLINE_START_HOUR, TIME_PERIODS } from '../../shared/rules/periods';
 import { placeParts, stopMatchText } from '../../shared/stopNameText';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { mayRedistribute, redistributionExclusion } from '../../shared/rules/redistribution';
-import { feedPlaceName } from '../../src/utils/nameCase';
+import { feedPlaceName } from '../../shared/nameCase';
 import { agencyCredit } from '../../src/utils/agencyCredits';
 import { OVERNIGHT_NIGHT_GRADE, routeNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 import type { StudioVehicleGroup } from '../../shared/studioVehicles';
@@ -412,7 +412,7 @@ export const someTripsText = (trips: number) => `some trips (${trips}), but no r
  * quietest) and name a long gap where the route card does.
  */
 export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
-  // CIV-2953: the route's one reading (src/utils/routeReading.ts).
+  // CIV-2953: the route's one reading (shared/routeReading.ts).
   const reading = routeReading(r.rows, period);
   const filter = reading.filterDisplay;
   const shown = reading.text(false);

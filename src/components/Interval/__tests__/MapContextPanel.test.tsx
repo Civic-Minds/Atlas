@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MapContextPanel } from '../MapContextPanel';
 import type { MapContextAgency } from '../../../utils/mapContext';
-import { routeLabels } from '../../../utils/format';
+import { routeLabels } from '../../../../shared/format';
 
 function agency(slug: string, name: string, shortNames: string[]): MapContextAgency {
   return {

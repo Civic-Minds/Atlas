@@ -1,7 +1,7 @@
 import ScrollX from '../../components/ui/ScrollX';
 import { DAYTIME_PERIOD_KEYS } from '../../../shared/rules/periods';
 import DataTable from '../../components/ui/DataTable';
-import { routeLabels } from '../../utils/format';
+import { routeLabels } from '../../../shared/format';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
 import { headwayAmount, headwayEvery, periodShapeParts, runTimeRange } from '../../../shared/headwayText';
 import { clockTime } from '../../../shared/timeText';
@@ -9,7 +9,7 @@ import { countText } from '../../../shared/numberText';
 import { MISSING_VALUE } from '../../../shared/missingValue';
 import { dateRange } from '../../../shared/dateText';
 import { STOPS_TERM } from '../../../shared/liveGlossary';
-import { periodEdgeText } from '../../utils/effectiveHeadway';
+import { periodEdgeText } from '../../../shared/effectiveHeadway';
 import { tidyStopName } from '../../utils/segmentDelayView';
 import type { StudioRouteChange, StudioRouteDay } from '../../../shared/studioBeforeAfter';
 import { STUDIO_CHANGES_TEXT, STUDIO_MAP_TEXT, routeEndsText } from '../../../shared/studioWording';

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
-import { rowStretchRunByOthers } from '../stretchCard';
-import { rowTrips } from '../rowTrips';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
+import { rowStretchRunByOthers } from '../../../shared/stretchCard';
+import { rowTrips } from '../../../shared/rowTrips';
 import translink9json from './fixtures/translink-9-weekday.json';
 
 // TransLink 9 Broadway, weekday, release-mwvbser2 (per-stop fields left out). Westbound, every branch starts at Boundary Loop:

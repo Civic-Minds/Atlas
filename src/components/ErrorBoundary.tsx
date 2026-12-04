@@ -1,7 +1,7 @@
 import { devHintsOn } from '../lib/devHints';
 import React from 'react';
 import { ANALYZE_DEV_HINT } from '../lib/liveReportData';
-import { RETRY_LABEL, VIEW_ERROR_TEXT } from '../content/noticeCopy';
+import { RETRY_LABEL, VIEW_ERROR_TEXT } from '../../shared/noticeCopy';
 import { reportError } from '../lib/errorReports';
 
 interface Props {

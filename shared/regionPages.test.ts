@@ -1,4 +1,4 @@
-import { partOfAgencyRoutesNote } from '../src/content/noticeCopy';
+import { partOfAgencyRoutesNote } from './noticeCopy';
 import { describe, expect, it } from 'vitest';
 import { areaPagePath } from './pagePaths';
 import { agencyPageSummaries } from './agencyPagesData';

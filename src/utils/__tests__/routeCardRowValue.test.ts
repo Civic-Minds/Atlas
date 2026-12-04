@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { routeCardRowValue } from '../routeCardRowValue';
+import { routeCardRowValue } from '../../../shared/routeCardRowValue';
 import { buildSectionColourFeatures, tierOfHeadway } from '../sectionColours';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findVariantFamily } from '../routeVariants';
+import { findVariantFamily } from '../../../shared/routeVariants';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 function feature(routeId: string, routeShortName: string, headway: number): ShapeProperties {

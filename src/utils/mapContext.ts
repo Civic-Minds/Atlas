@@ -1,12 +1,12 @@
 import type { Agency } from '../App';
 import type { DayType } from '../../shared/dayTypes';
 import type { ViewportBounds } from '../hooks/useIntervalStats';
-import { buildRouteKey, dedupeRouteKeysByDisplay, splitRouteKey } from './routeKey';
+import { buildRouteKey, dedupeRouteKeysByDisplay, splitRouteKey } from '../../shared/routeKey';
 import { compareAgencyName, compareRouteNumber } from './sortCompare';
-import { routeLabels } from './format';
-import { agencyNames } from './agencyName';
+import { routeLabels } from '../../shared/format';
+import { agencyNames } from '../../shared/agencyName';
 import { agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
-import { labelShortNameOf, type RouteLabel } from './routeFacts';
+import { labelShortNameOf, type RouteLabel } from '../../shared/routeFacts';
 import { isInCardLayer } from './cardLayer';
 
 export interface MapContextRoute {

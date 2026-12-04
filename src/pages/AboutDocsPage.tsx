@@ -39,7 +39,7 @@ import {
   selectedRouteOutsideFilterNotice,
   selectedRoutePartMeetsFilterNotice,
   unevenServiceNotice,
-} from '../content/noticeCopy';
+} from '../../shared/noticeCopy';
 
 /** Each period's hours ("6–9 AM"), from TIME_PERIODS so the page can't drift from the app (CIV-1610). */
 const PERIOD_TIMES = Object.fromEntries(TIME_PERIODS.map(p => [p.key, hourRange(p.startHour, p.endHour)])) as Record<(typeof TIME_PERIODS)[number]['key'], string>;

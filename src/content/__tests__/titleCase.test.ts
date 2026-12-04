@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { isTitleCase, titleCase } from '../../../shared/titleCase';
 import { PAGE_NAMES, SITE_NAME, TAB_TITLE_MAX, tabTitle } from '../../../shared/pageNames';
 import { HOME_TITLE, SEO_ROUTES } from '../../../shared/seo';
-import { DOCS_PAGE_TITLE, WHATS_NEW_TITLE } from '../noticeCopy';
-import { BACK_PLACES } from '../backLinks';
+import { DOCS_PAGE_TITLE, WHATS_NEW_TITLE } from '../../../shared/noticeCopy';
+import { BACK_PLACES } from '../../../shared/backLinks';
 
 // Ryan, 2026-11-15 (docs/style/VISUAL.md, "Case"): titles are title case (page and section headings, header and footer
 // links, footer column names, browser tabs); everything else stays sentence case. Both halves are checked here.

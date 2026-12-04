@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBranchLabel, resolveBranchLabel } from '../format';
+import { formatBranchLabel, resolveBranchLabel } from '../../../shared/format';
 
 describe('formatBranchLabel', () => {
   it('uses fallback when destination matches route long name', () => {

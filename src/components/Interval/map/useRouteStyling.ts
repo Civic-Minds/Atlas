@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { getNightServiceColor, buildDefaultRouteLineOpacityExpression, buildZoomHeadwayGateExpression, type ColorVisionMode } from '../../../utils/colors';
+import { getNightServiceColor, buildDefaultRouteLineOpacityExpression, buildZoomHeadwayGateExpression, type ColorVisionMode } from '../../../../shared/colors';
 import type { Agency } from '../../../App';
 import type { TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats';
 import { historyOverlaySlugs, type HistoryMapOverlay } from '../../../context/HistoryMapOverlay';
@@ -9,7 +9,7 @@ import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { selectedRouteFadeMatch, studioAgencyFocus } from './selectedRouteFadeMatch';
-import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
+import { buildPartialMatchFilterExpression, broadenFilterForPartialMatches, selectedSharedStretchRoutes, type computeFrequencySegmentOverlay } from '../../../../shared/frequencySegments';
 import { buildRouteSortKeyExpression } from '../../../utils/routeSort';
 import type { OnDemandFocusTarget } from './onDemandFocus';
 import {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { BACK_ARROW, backLinkLabel } from '../content/backLinks';
+import { BACK_ARROW, backLinkLabel } from '../../shared/backLinks';
 
 // Every card's back control lives here, so cards can't drift apart (CIV-832, CIV-837).
-// The rule: "← Back to " + where it goes, medium weight, above the card title. The words: src/content/backLinks.ts (CIV-1462).
+// The rule: "← Back to " + where it goes, medium weight, above the card title. The words: shared/backLinks.ts (CIV-1462).
 
 /** Text link above a card title that goes back one level: "← " + where it goes (CIV-832, CIV-837). */
 export function CardBackLink({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {

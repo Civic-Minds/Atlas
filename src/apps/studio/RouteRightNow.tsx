@@ -12,7 +12,7 @@ import { sameLiveRowGap } from '../../utils/liveRowValue';
 import { liveCardModelNow, liveCardRowKeys, liveScheduledRowsNow } from '../../utils/liveScheduledHeadway';
 import { groupVehiclesByDirection, rowlessGroupShown, mergeIntoCardRows, routeDirectionLabels, rowDirectionKey } from '../../utils/liveGrouping';
 import { streetJoin } from '../../utils/stopLabel';
-import { formatBranchLabel, vehicleModeWord } from '../../utils/format';
+import { formatBranchLabel, vehicleModeWord } from '../../../shared/format';
 import { effectiveMode, type EffectiveModeInput } from '../../../shared/modes';
 import { directionSummary } from '../live/LiveVehicles';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';

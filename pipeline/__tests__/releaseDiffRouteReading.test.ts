@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { summarizeArtifact } from '../releaseDiff.js';
 import { PERIOD_KEYS } from '../../shared/config.js';
 import { routeFilterHeadway } from '../../shared/routeHeadwayFilter.js';
-import { routeReading } from '../../src/utils/routeReading.js';
+import { routeReading } from '../../shared/routeReading.js';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats.js';
 
 // CIV-3944: the gate's per-period route figure is the route's own reading (routeReading), as the MCP and map read it;

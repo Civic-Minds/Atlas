@@ -113,7 +113,7 @@ const RULES: Rule[] = [
   // The report form's text box is not a search box; the top bar's input shows its hint in a span and has an empty placeholder.
   { name: 'a search hint typed in place (use searchPlaceholder in noticeCopy.ts)', doc: 'TEXT.md',
     pattern: /placeholder=["'](?!Describe what you saw and what you expected\.["']|["'])[^"']*["']|['"`>](Search|Find)( [^'"`<]*)?…/,
-    slip: '<input placeholder="Search stops" />', allowed: ['src/content/noticeCopy.ts'] },
+    slip: '<input placeholder="Search stops" />', allowed: ['shared/noticeCopy.ts'] },
   // CIV-1613: also "November 2026" and "October 30" with no year.
   { name: 'a "Month D, YYYY" date typed into the code (use shared/dateText.ts)', doc: 'TEXT.md', pattern: new RegExp(`\\b${MONTH} \\d{1,2}, 20\\d\\d\\b|\\b${MONTH} 20\\d\\d\\b|\\b${MONTH} \\d{1,2}\\b(?=,? |\\.| and)`), slip: "month: 'November 2026'" },
   { name: 'a date formatted outside shared/dateText.ts (toLocaleDateString or a month list)', doc: 'TEXT.md', pattern: /toLocaleDateString|\['Jan', 'Feb'/, slip: 'd.toLocaleDateString()',
@@ -125,7 +125,7 @@ const RULES: Rule[] = [
   // format.ts holds the builders; cleanRouteDisplayName rewrites "Route 01" inside a feed's own name.
   { name: 'a "Route " + number built by hand (use routeShortLabel / withRouteWord)', doc: 'TEXT.md', pattern: /[Rr]outes? \$\{(?!(ended|count|plural|headway))|['"][Rr]outes? ['"] *\+|>[Rr]outes? \$\{/, slip: '`Live has no route ${route}`',
     // CIV-1613: lowercase "route ${…}" too. A long-name comparison and a file-name slug aren't text.
-    skipLine: /lowerLong ===|parts\.push\(`route/, allowed: ['src/utils/format.ts'] },
+    skipLine: /lowerLong ===|parts\.push\(`route/, allowed: ['shared/format.ts'] },
   // "One way" / "Other way" / "Pattern N" were the schedule pills' own unnamed-direction names (fixed with Live's made-up
   // "Outbound"/"Inbound"); an agency's real "Outbound" label is a name, so only the made-up pill words are flagged.
   { name: 'a "Direction N" or other unnamed-direction name built by hand (use directionBranchFallback)', doc: 'TEXT.md', pattern: /Direction \$\{|['"]Direction ['"] *\+|['"](One way|Other way)['"]|`Pattern \$\{/, slip: '`Direction ${id + 1}`',
@@ -146,12 +146,12 @@ const RULES: Rule[] = [
   // CIV-1594, CIV-1703: every in-page link to the map reads MAP_LINK ("Try Atlas") from noticeCopy.ts; the old wordings are caught too.
   // The shared header keeps Ryan's own "Go to Atlas" (#1509).
   { name: 'a map link typed in place (use MAP_LINK)', doc: 'TEXT.md', pattern: /Try Atlas|Open the (Atlas )?map/, slip: '<ArrowLink href="/">Open the map</ArrowLink>',
-    allowed: ['src/content/noticeCopy.ts'] },
+    allowed: ['shared/noticeCopy.ts'] },
   // CIV-1599: labels used in more than one place come from noticeCopy.ts (and report detail labels from reportIssue.ts).
   // CIV-1803: the Live week table's two columns too.
   { name: 'a shared label typed in place (use its noticeCopy.ts constant)', doc: 'TEXT.md',
     pattern: /['"`>](View on map|See all agencies|What’s [Nn]ew|Documentation|Atlas by Civic Minds|Export map image|Go to my location|Overnight service on part of the route|About Atlas|Transit frequency|Frequent service|Service history|Live transit|Agency slug|Schedule added|Schedule covers service until|This week|Last week)['"`<]/,
-    slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['src/content/noticeCopy.ts', 'src/content/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
+    slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['shared/noticeCopy.ts', 'shared/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
 
   // CIV-1790 (Ryan: "Did we refactor our contact info"): one address, one mailto builder.
   { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro/, slip: "href=\"mailto:hey@ryanisnota.pro\"",
@@ -250,7 +250,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
   'shared/onDemand/onDemandServiceAreas.ts': ['within 3 miles of Sandy'],
   // Live's notices, word for word (CIV-1045; item 40, Ryan 2026-11-17: "Live doesn’t cover TTC 512.").
-  'src/content/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.',
+  'shared/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.',
     // CIV-3254: the AI assistant page's example quotes Atlas's own answer word for word (Ryan approved the page's words).
     'each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route'],
   // The no-end-date warning, approved word for word by Ryan (CIV-3115, DECISIONS 2026-11-27): "The agency hasn't changed its timetable since February 2022, so it may be out of date."

@@ -1,6 +1,6 @@
 import EmptyPage from './ui/EmptyPage';
 import ArrowLink from './ui/ArrowLink';
-import { LIVE_OFF_BODY, LIVE_OFF_TITLE, MAP_LINK } from '../content/noticeCopy';
+import { LIVE_OFF_BODY, LIVE_OFF_TITLE, MAP_LINK } from '../../shared/noticeCopy';
 import { LIVE_REPORT_UNAVAILABLE } from '../lib/liveReportData';
 
 /**

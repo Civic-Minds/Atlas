@@ -3,7 +3,7 @@ import Panel from './ui/Panel';
 import PanelEmpty from './ui/PanelEmpty';
 import { ModeFadeInOnMount } from './ModeTransition';
 import { useSidebarFrame } from '../context/SidebarFrame';
-import { loadingText } from '../content/noticeCopy';
+import { loadingText } from '../../shared/noticeCopy';
 import { FEATURES } from '../../shared/config';
 import { usePageMapOverlay } from '../context/PageMapOverlay';
 

@@ -8,7 +8,7 @@ import LeftOutDays from '../LeftOutDays';
 import { percentTenthText, countText } from '../../../../../shared/numberText';
 
 import { SERVICE_DELIVERED_TITLE } from '../../../../../shared/liveWording';
-import { DELIVERED_BY_DAY_LABEL, RAN_COLUMN, DAY_LABEL, LIVE_DELIVERED_CAPTION } from '../../../../content/noticeCopy';
+import { DELIVERED_BY_DAY_LABEL, RAN_COLUMN, DAY_LABEL, LIVE_DELIVERED_CAPTION } from '../../../../../shared/noticeCopy';
 /** The one derivation of the service-delivered figures (healthy days only), so every surface draws the same numbers. */
 export function deliveredModel(v3: LiveV3, dir: number | null) {
   const sd = v3.serviceDelivered;

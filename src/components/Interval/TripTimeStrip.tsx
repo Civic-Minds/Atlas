@@ -1,7 +1,7 @@
 import type React from 'react';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import { tripTimeBarHeight, type TripTimeSeries } from '../../utils/tripTime';
-import type { AxisTick } from '../../utils/hourChartModel';
+import type { AxisTick } from '../../../shared/hourChartModel';
 import { CHART_HEADING } from '../../styles';
 import { runTimeAmount } from '../../utils/headwayText';
 import { TRIP_TIME_LABEL } from '../../../shared/liveWording';

@@ -5,13 +5,13 @@ import { useLiveVehiclesMapOverlay } from '../../../context/LiveVehiclesMapOverl
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
 import { liveVehiclesFingerprint } from '../../../utils/liveVehiclesFingerprint';
 import { useColorVision } from '../../../context/ColorVisionContext';
-import { getVehicleRgb } from '../../../utils/colors';
+import { getVehicleRgb } from '../../../../shared/colors';
 import { vehicleTooltipHtml } from '../../../lib/mapHtml';
 import { cardFramePadding, frameRoute } from './routeFraming';
 import { LIVE_VEHICLE_ARROW_EDGE_PX, LIVE_VEHICLE_ARROW_PX, LIVE_VEHICLE_LAYER_IDS, LIVE_VEHICLE_PICK_RADIUS_PX, pickLiveVehicles } from './liveVehiclePick';
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { focusOpacity } from '../../../utils/routeFocus';
-import { buildRouteKey, splitRouteKey } from '../../../utils/routeKey';
+import { buildRouteKey, splitRouteKey } from '../../../../shared/routeKey';
 import { liveAgencyDayHour } from '../../../utils/liveScheduledHeadway';
 import { metresPerPixel } from '../../../../shared/geoDistance';
 import { MAP_HALO } from '../../../../shared/rules/colours';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import RouteRowName from '../RouteRowName';
-import { routeLabels } from '../../utils/format';
+import { routeLabels } from '../../../shared/format';
 
 // CIV-928: lists show the number in bold and the name in a light weight, with no dash.
 function rowFor(input: Parameters<typeof routeLabels>[0]) {

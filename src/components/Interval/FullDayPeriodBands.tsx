@@ -1,7 +1,7 @@
 import { CARD_NOTE } from '../../styles';
 import { type PeriodKey } from '../../hooks/useIntervalStats';
-import { periodWithHourText } from '../../content/noticeCopy';
-import { PERIOD_OVERVIEW_BANDS } from '../../utils/sparklinePeriods';
+import { periodWithHourText } from '../../../shared/noticeCopy';
+import { PERIOD_OVERVIEW_BANDS } from '../../../shared/sparklinePeriods';
 
 /**
  * The hovered (or selected) period's name: above the route card's chart, and on each full-day chart's title line

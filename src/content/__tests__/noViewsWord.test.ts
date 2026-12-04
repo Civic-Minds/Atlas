@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as copy from '../noticeCopy';
+import * as copy from '../../../shared/noticeCopy';
 
 // CIV-3163 (Ryan, 2026-11-27): "There's "apps" and "modes" but not "views"". No shared label calls an app or a mode a view.
 // What stays: "View" as a verb ("View on map"), what the map shows now ("in view", "this view", "same view") and

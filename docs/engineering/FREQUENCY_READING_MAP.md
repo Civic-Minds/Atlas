@@ -29,20 +29,20 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 |---|---|---|
 | `shared/tileFilterExprs.ts` `tileEffectiveHeadwayExpr` | The map's number for a row: tv_ (trunk rule) or rv_, only on a row that runs in the period and isn't span; older fallbacks without rv_ | **The source of truth for the grade** |
 | `shared/routeHeadwayFilter.ts` `routeFilterHeadway`, `routeFilterReading` | That expression evaluated per row; the route's lowest = the grade | Calls the above |
-| `src/utils/stretchCard.ts` `routeContract` / `routeFilterContract` | The stored rv_ / the stored value as the filter reads it (#1247) | `routeFilterHeadway` |
+| `shared/stretchCard.ts` `routeContract` / `routeFilterContract` | The stored rv_ / the stored value as the filter reads it (#1247) | `routeFilterHeadway` |
 
 ### 3. Route list rows (sidebar lists, agency card, search, the MCP's `shown`)
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `src/utils/effectiveHeadway.ts` `routeListFilterDisplay` | The filter's number plus range low end and edge words: agency pages, the MCP's `waitMinutes`, `schedule_changes` | `routeFilterContract`; row fallbacks; **`directionSharedHeadway` hand-rolls a lower median** |
+| `shared/effectiveHeadway.ts` `routeListFilterDisplay` | The filter's number plus range low end and edge words: agency pages, the MCP's `waitMinutes`, `schedule_changes` | `routeFilterContract`; row fallbacks; **`directionSharedHeadway` hand-rolls a lower median** |
 | `effectiveHeadway.ts` `routeListDisplay`, `routeListCellText` | The card's lowest and highest numbers, and the card's words (CIV-1447 "lists must match the card"); with no words, the top reaches the filter's number where that is slower (CIV-2967) | `routeCardRange`, which builds the whole card model |
 
 ### 4. Route card rows
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `src/utils/routeCardRows.ts` `buildRouteCardModel` | The rows, the shared-stretch line, branch lines | `routeFilterContract`, `routeCardRowValue`, `groupTrunkHeadway`, branch readings |
+| `shared/routeCardRows.ts` `buildRouteCardModel` | The rows, the shared-stretch line, branch lines | `routeFilterContract`, `routeCardRowValue`, `groupTrunkHeadway`, branch readings |
 | `routeCardRowValue.ts` `routeCardRowValue` | One row's value: variant, pooled, uneven worst wait or fallback | `directionFilterHeadwayByPeriod`, `stretchPeriodHeadway`, `rowTrips` |
 | `rowTrips.ts` `rowTrips`, `rowOwnTripsEven`, `rowOwnTreatment` | A row's own trips, edge and gap words | **`rowOwnTripsEven` hard-codes 1.75× / +5 (a copy of the pooled-gap test); `rowOwnTreatment` copies `stretchFilterValue`** |
 | `stretchCard.ts` `stretchRowFeatures` | Which feature stands for each stretch slot | — |
@@ -52,13 +52,13 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `src/utils/hourChartModel.ts` `routeHourModel` | Each hour's bar from `headwayByHour`. Branches are merged by a local median, and an hour under 0.75× is raised to the period value. The slowest direction wins each hour. | `medianHeadway`, `stackHeadway`, `thinHourHeadway` (computes 60 / departures itself) |
+| `shared/hourChartModel.ts` `routeHourModel` | Each hour's bar from `headwayByHour`. Branches are merged by a local median, and an hour under 0.75× is raised to the period value. The slowest direction wins each hour. | `medianHeadway`, `stackHeadway`, `thinHourHeadway` (computes 60 / departures itself) |
 | The full-day chart's title line | The hovered hour's figure next to its period's name | #1820 (Studio 2): CapMetro 801 reads "Overnight every 15" from one 5:57 trip; 1,854 routes |
-| `src/utils/routeFacts.ts` `periodHeadwayFromByHour` | A period fallback from the lowest hour | Its own rule |
+| `shared/routeFacts.ts` `periodHeadwayFromByHour` | A period fallback from the lowest hour | Its own rule |
 
 ### 6. Stop card
 
-`src/utils/stopRoutes.ts` `buildStopRoutes`, `stopRowHeadway`: `rowTrips` (stretch off), stop values from `stopPeriodHeadways`, and the larger of the row's and the stop's value. `branchReadings.stopBranchReading` for pieces.
+`shared/stopRoutes.ts` `buildStopRoutes`, `stopRowHeadway`: `rowTrips` (stretch off), stop values from `stopPeriodHeadways`, and the larger of the row's and the stop's value. `branchReadings.stopBranchReading` for pieces.
 
 ### 7. MCP (`scripts/mcp/`; the hosted Worker imports these with no logic of its own)
 

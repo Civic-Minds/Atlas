@@ -1,12 +1,12 @@
 import { delayAmount } from '../../../utils/headwayText';
-import { GENERIC_VEHICLE, liveVehicleRowLabel } from '../../../utils/format';
-import { vehicleStatus } from '../../../utils/colors';
+import { GENERIC_VEHICLE, liveVehicleRowLabel } from '../../../../shared/format';
+import { vehicleStatus } from '../../../../shared/colors';
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
 import type { RouteAnalysisPatterns } from '../../../hooks/useRouteAnalysisPatterns';
 import { destinationKind } from '../../../utils/liveGrouping';
 import { AT_STOP_LABEL, DIRECTION_LABEL, NEXT_STOP_LABEL, ON_TIME_LABEL, SHORT_TURN_LABEL, UPDATED_LABEL, VEHICLE_LABEL, updatedAgoText } from '../../../../shared/liveWording';
 import { speedText } from '../../../../shared/unitText';
-import { LIVE_STATUS_LABEL } from '../../../content/noticeCopy';
+import { LIVE_STATUS_LABEL } from '../../../../shared/noticeCopy';
 
 /** Schedule status for a vehicle, or '' when the feed gives none (never a "No data" placeholder). */
 export function delayLabel(v: Pick<LiveVehicle, 'statusLabel' | 'delayMin'> & { status?: LiveVehicle['status'] }): string {

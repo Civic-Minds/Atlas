@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BACK_PLACES, backLinkLabel, backLinkText, NIGHT_LIST_PLACE } from '../backLinks';
-import { BACK_TO_MAP_LABEL, HISTORY_BACK_TO_AGENCIES, HISTORY_BUTTON_ACTIVE_LABEL, MAP_KEY_NIGHT } from '../noticeCopy';
+import { BACK_PLACES, backLinkLabel, backLinkText, NIGHT_LIST_PLACE } from '../../../shared/backLinks';
+import { BACK_TO_MAP_LABEL, HISTORY_BACK_TO_AGENCIES, HISTORY_BUTTON_ACTIVE_LABEL, MAP_KEY_NIGHT } from '../../../shared/noticeCopy';
 
 // CIV-1462 (Ryan: History's link reads "Back to agencies"): every back control says "Back to " + where it goes.
 describe('back links (CIV-1462)', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveStopBack, stopBackTarget, type StopBackAgency, type StopBackRoute, type StopBackSnapshot } from '../stopBack';
-import { agencyNames } from '../agencyName';
+import { agencyNames } from '../../../shared/agencyName';
 
 const snap = (over: Partial<StopBackSnapshot> = {}): StopBackSnapshot => ({
   route: null, agencySlug: null, onDemand: null, searchFocused: false, ...over,

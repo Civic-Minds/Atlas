@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noTripsInPeriodText } from '../noticeCopy';
+import { noTripsInPeriodText } from '../../../shared/noticeCopy';
 import { PERIOD_KEYS } from '../../../shared/config';
 import { ROUTE_TYPE, VIRTUAL_LRT_MODE, PEOPLE_MOVER_MODE, ON_DEMAND_MODE } from '../../../shared/rules/modes';
 

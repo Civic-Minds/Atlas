@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chooserReportDetails } from '../panels/DisambiguationPanel';
-import { routeLabels } from '../../../utils/format';
+import { routeLabels } from '../../../../shared/format';
 
 describe('route chooser report (CIV-932)', () => {
   it('lists every route the chooser shows, with its key, then the link', () => {

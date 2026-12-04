@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { BRANCH_READINGS_ENABLED } from '../../../shared/rules/flags';
 import { normalizeRouteFilterFeatures } from '../../../shared/routeHeadwayFilter';
-import { routeReading } from '../routeReading';
+import { routeReading } from '../../../shared/routeReading';
 import b35json from './fixtures/nyct-b35-sunday.json';
 import ac40json from './fixtures/actransit-40-weekday.json';
 import ttc52json from './fixtures/ttc-52-saturday.json';

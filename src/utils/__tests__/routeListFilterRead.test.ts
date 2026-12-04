@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { routeListDisplay } from '../effectiveHeadway';
-import { routeFilterContract } from '../stretchCard';
+import { routeListDisplay } from '../../../shared/effectiveHeadway';
+import { routeFilterContract } from '../../../shared/stretchCard';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 // #1247: the list reads the stored filter value only where the map's filter does: a row that is not span and runs in the period.

@@ -202,7 +202,7 @@ export interface RouteProperties {
   };
   /**
    * CIV-3885 (refactor P4-b): the direction's route card headline per period, stamped by the pipeline from directionReading
-   * (src/utils/routeCardRows.ts) under the card's default view (no frequency filter, no night view): the Shared stretch
+   * (shared/routeCardRows.ts) under the card's default view (no frequency filter, no night view): the Shared stretch
    * figure and its late start or early end, or null where the card has none. On every feature of the direction for the day,
    * or only its first; absent on older releases. The card reads it through stampedHeadline (CIV-3886).
    */

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import AppLink from '../../../components/ui/AppLink';
-import { BACK_ARROW, backLinkLabel } from '../../../content/backLinks';
+import { BACK_ARROW, backLinkLabel } from '../../../../shared/backLinks';
 
 const BACK = 'text-sm font-bold text-[var(--text-primary)] hover:underline';
 

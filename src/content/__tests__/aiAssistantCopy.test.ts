@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_ASSISTANT_COPY } from '../noticeCopy';
+import { AI_ASSISTANT_COPY } from '../../../shared/noticeCopy';
 
 // CIV-3254: the example is a dated quote of Atlas's answer, approved word for word. Its date is built by shared/dateText
 // and its "every 10 minutes" is the answer's own wording (the style guard's one exemption for it, APPROVED_TEXT).

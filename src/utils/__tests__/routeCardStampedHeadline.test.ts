@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
 import { TIME_PERIODS } from '../../../shared/config';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, directionReadings, stampedHeadline } from '../routeCardRows';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, directionReadings, stampedHeadline } from '../../../shared/routeCardRows';
 
 // CIV-3886 (refactor P4-c): the route card's headline reads the stamped directionReading (CIV-3885) where the release has
 // it for the card's default view, and works it out itself (directionReading) otherwise. Fixture: OC Transpo 40 southbound,

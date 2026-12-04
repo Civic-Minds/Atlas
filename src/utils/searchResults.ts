@@ -1,7 +1,7 @@
 import type { ShapeProperties } from '../hooks/useAgencyData';
 import type { ViewportBounds } from '../hooks/useIntervalStats';
 import type { AgencySearchGroup } from './agencySearch';
-import { buildRouteFacts, labelShortNameOf, type RouteLabel } from './routeFacts';
+import { buildRouteFacts, labelShortNameOf, type RouteLabel } from '../../shared/routeFacts';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank, stripLeadingZeros } from '../../shared/routeMatch';
 import { compareRouteNumber, compareSearchRelevance, compareText } from './sortCompare';
 import { searchFold } from '../../shared/areaSearch';

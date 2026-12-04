@@ -1,6 +1,6 @@
 import React from 'react';
 import Pill from './ui/Pill';
-import { CLEAR_REGION_FILTERS_LABEL } from '../content/noticeCopy';
+import { CLEAR_REGION_FILTERS_LABEL } from '../../shared/noticeCopy';
 
 interface RegionFilterPillsProps {
   regions: string[];

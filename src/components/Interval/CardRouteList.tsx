@@ -1,7 +1,7 @@
 import type React from 'react';
 import { CardDirectionRow } from './cardUi';
 import { CARD_ROUTE_ROW_INSET } from '../../styles';
-import type { routeLabels } from '../../utils/format';
+import type { routeLabels } from '../../../shared/format';
 
 export interface CardRouteListRow {
   key: string;

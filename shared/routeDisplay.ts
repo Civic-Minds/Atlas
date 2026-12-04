@@ -4,7 +4,7 @@
  * and last terminus only, "via ..." stripped, leading zeros, brands) and adds the two list rules: a numeric id with a better
  * public name is hidden, and "Line 1 (Yonge-University)" splits into "Line 1" and "Yonge-University".
  * The card title, list rows, search, Nearby and agency pages all show this: bold `primary`, lighter `secondary`, or `text` on one line.
- * Returns plain strings; the caller applies title case (`routeLabels` in src/utils/format.ts does).
+ * Returns plain strings; the caller applies title case (`routeLabels` in shared/format.ts does).
  */
 import { effectiveMode } from './modes.js';
 

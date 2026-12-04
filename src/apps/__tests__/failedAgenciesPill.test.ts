@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { networksFailedHint, networksFailedText } from '../../content/noticeCopy';
+import { networksFailedHint, networksFailedText } from '../../../shared/noticeCopy';
 
 // CIV-2947 (Ryan, 2026-11-25: "1"): "1 agency couldn't load" stays short; a tap lists which, in the existing words, in the
 // map errors card (no hover title on phones).

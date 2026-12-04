@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { routeKey } from './useIntervalStats';
 import type { ShapeProperties, DayType, TimePeriod } from './useIntervalStats';
-import { routeReading } from '../utils/routeReading';
-import { routeLabels } from '../utils/format';
+import { routeReading } from '../../shared/routeReading';
+import { routeLabels } from '../../shared/format';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { nearbyRouteGroupId } from '../utils/nearbyRouteGroups';

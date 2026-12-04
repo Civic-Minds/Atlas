@@ -3,7 +3,7 @@ import { MAP_BADGE, MAP_BADGE_LABEL } from '../../../styles';
 import LegendItem from '../../../components/ui/LegendItem';
 import { AgencyList, AgencyListRow } from '../../../components/ui/AgencyList';
 import Panel, { PanelTitleBar } from '../../../components/ui/Panel';
-import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE, liveAgencyUpdatedText } from '../../../content/noticeCopy';
+import { LIVE_FEED_STATE_LABEL, LIVE_STATUS_LIST_TITLE, liveAgencyUpdatedText } from '../../../../shared/noticeCopy';
 import { liveAgencyStatus, worstLiveStatus, type LiveAgencyFeed, type LiveStatus } from '../../../../shared/liveStatus';
 
 /** The colour by state, the status tokens: the dot's, and the pill's word where it is coloured too. */

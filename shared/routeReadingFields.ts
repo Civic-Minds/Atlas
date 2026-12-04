@@ -5,7 +5,7 @@
  * what its readers read from the field today, with no rule of its own: moving a reader here changes no value. Picking
  * one rule where readers differ (direction, irregular, the "all" period) is a later, separate step that goes to Ryan.
  *
- * Every reader imports from here (src/utils/routeReading.ts holds the app's period readings built on top).
+ * Every reader imports from here (shared/routeReading.ts holds the app's period readings built on top).
  * The route-reading guard (src/utils/__tests__/routeReadingGuard.test.ts) allows only these two files to name the fields.
  */
 import type { HeadwayByHour } from './routeProperties.js';
@@ -25,7 +25,7 @@ export function hourlyHeadways(row: WithHours): HeadwayByHour | undefined {
   return row.headwayByHour ?? undefined;
 }
 
-/** A copy of the row with its hourly waits replaced (the route card's map-stop reading, src/utils/routeCardMapStop.ts). */
+/** A copy of the row with its hourly waits replaced (the route card's map-stop reading, shared/routeCardMapStop.ts). */
 export function withHourlyHeadways<T extends WithHours>(row: T, hourly: HeadwayByHour): T {
   return { ...row, headwayByHour: hourly };
 }

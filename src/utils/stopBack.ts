@@ -1,9 +1,9 @@
-import { BACK_PLACES } from '../content/backLinks';
+import { BACK_PLACES } from '../../shared/backLinks';
 import type { OnDemandServiceDetails } from '../../shared/onDemandAvailability';
-import { routeLabels, routeShortLabel } from './format';
-import { agencyNames } from './agencyName';
+import { routeLabels, routeShortLabel } from '../../shared/format';
+import { agencyNames } from '../../shared/agencyName';
 import { onDemandCardName, onDemandSelectionZoneId, resolveSelectedOnDemandSlug } from './onDemandSelection';
-import { splitRouteKey } from './routeKey';
+import { splitRouteKey } from '../../shared/routeKey';
 
 // The stop card's back link goes to the previous screen and names it: "← TTC", "← Route 504",
 // "← Map" (CIV-832). The map snapshots what was open on every pointerdown; when a stop opens,

@@ -10,7 +10,7 @@ import { allBranchStops, branchStripFromV3, columnsOf } from '../branchStripMode
 import PerPeriod, { PERIOD_BANDS_ONLY } from './PerPeriod';
 import Section from './Section';
 import Tag from '../../../../components/ui/Tag';
-import { LIVE_NOTHING_LINKED, GAPS_THROUGH_DAY_HEADING, STOP_COLUMN, LIVE_BUNCHING_INTRO, LIVE_BUNCHING_CHART_CAPTION, SHARE_OF_GAPS_AXIS, FORMS_HERE_MARK, BIGGEST_RISE_MARK } from '../../../../content/noticeCopy';
+import { LIVE_NOTHING_LINKED, GAPS_THROUGH_DAY_HEADING, STOP_COLUMN, LIVE_BUNCHING_INTRO, LIVE_BUNCHING_CHART_CAPTION, SHARE_OF_GAPS_AXIS, FORMS_HERE_MARK, BIGGEST_RISE_MARK } from '../../../../../shared/noticeCopy';
 import { percentText } from '../../../../../shared/numberText';
 
 import { BUNCHING_FORMS_TITLE, BY_TIME_OF_DAY_TITLE, GAPS_OFF_SCHEDULE_LABEL, LINKED_LABEL, LINKED_TO_TITLE, NOT_LINKED_LABEL, NOT_MEASURED_LABEL, TOO_CLOSE_LABEL, TOO_FAR_LABEL } from '../../../../../shared/liveWording';

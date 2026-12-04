@@ -5,14 +5,14 @@ import type { RouteSearchResult, StopSearchResult } from '../../utils/searchResu
 import RouteListRow from '../RouteListRow';
 import AgencyName from '../ui/AgencyName';
 import { routeRowRight } from './SearchSuggestionsPanel';
-import { nameCase, routesShortLabel } from '../../utils/format';
-import { agencyNames } from '../../utils/agencyName';
-import type { RouteListDisplay } from '../../utils/effectiveHeadway';
+import { nameCase, routesShortLabel } from '../../../shared/format';
+import { agencyNames } from '../../../shared/agencyName';
+import type { RouteListDisplay } from '../../../shared/effectiveHeadway';
 import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import type { AreaSearchResult } from '../../../shared/areaSearch';
 import { countOf } from '../../../shared/overflowText';
-import { NO_SEARCH_MATCHES_NEAR_MAP, SHOW_MORE_RESULTS_LABEL, searchGroupHeadLabel } from '../../content/noticeCopy';
+import { NO_SEARCH_MATCHES_NEAR_MAP, SHOW_MORE_RESULTS_LABEL, searchGroupHeadLabel } from '../../../shared/noticeCopy';
 
 interface SearchSplitListProps<T> {
   headLabel: string;

@@ -28,7 +28,7 @@ import { compareAgencyName } from './sortCompare';
 import { DESCRIPTION_MAX, TITLE_MAX, firstThatFits, truncateAtWord } from './seoText';
 import { agencyInSentence } from './agencyArticle';
 import { titleCase } from './titleCase';
-import { agencyNames } from '../src/utils/agencyName';
+import { agencyNames } from './agencyName';
 import { SITE_NAME } from './pageNames';
 
 export { areaPagePath, areaAgencySummaries };

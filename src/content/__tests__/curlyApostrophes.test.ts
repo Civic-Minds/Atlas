@@ -12,7 +12,7 @@ const ROOT = resolve(__dirname, '../../..');
 // place names as the agency writes them ("D'Arcy St", "Côte d'Azur"), a developer check's message, and the card's
 // internal reasons for dropping a notice.
 const NAMES_OR_CODE = new Set([
-  'src/utils/nameCase.ts',
+  'shared/nameCase.ts',
   'src/lib/mapHtml.ts',
   'shared/onDemand/cobourgOnDemandStops.ts',
   'shared/onDemand/ctranCurrentFlexStops.ts',
@@ -21,7 +21,7 @@ const NAMES_OR_CODE = new Set([
   'shared/onDemand/leamingtonLtGoStops.ts',
   'shared/onDemand/mvtaConnectData.ts',
   'shared/onDemand/onDemandSources.ts',
-  'src/utils/routeCardNotices.ts',
+  'shared/routeCardNotices.ts',
   'shared/regionCountry.ts',
   'shared/areas.ts',
 ]);

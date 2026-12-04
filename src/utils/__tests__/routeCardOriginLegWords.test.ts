@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups, routeDirectionOverrides } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, cardGroupLines } from '../routeCardRows';
-import { buildCurrentRoute } from '../routeCardRoute';
-import { buildRouteFacts } from '../routeFacts';
+import { buildDirectionGroups, routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, cardGroupLines } from '../../../shared/routeCardRows';
+import { buildCurrentRoute } from '../../../shared/routeCardRoute';
+import { buildRouteFacts } from '../../../shared/routeFacts';
 import { normalizeRouteFilterFeatures } from '../../../shared/routeHeadwayFilter';
 
 // CIV-3805 (#2106, Ryan on GO Lakeshore West eastbound: "This also looks a little weird"): a leg that starts partway along the

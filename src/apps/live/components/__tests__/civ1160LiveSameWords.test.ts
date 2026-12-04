@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { minutesText, tenth } from '../../../../../shared/liveFormat';
 import { METHOD_TITLE } from '../../../../../shared/liveWording';
 import { headwayAmount, runTimeAmount, scheduledEveryText } from '../../../../../shared/headwayText';
-import { LIVE_METHOD_DRAW_ERROR } from '../../../../content/noticeCopy';
+import { LIVE_METHOD_DRAW_ERROR } from '../../../../../shared/noticeCopy';
 import {
   LESS_EXACT, NOT_MEASURED_CELL, NOT_MEASURED_KEY, SHOW_KEY_STOPS, STRIP_COLUMNS, STRIP_ROLE, TRACK_NAME,
   fewerThanText, gapsOffText, showAllStopsText, stripTableCaption,

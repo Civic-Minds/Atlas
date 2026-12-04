@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PERIOD_KEYS } from '../../../shared/rules/periods';
-import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../content/noticeCopy';
-import { tierOfHeadway } from '../colors';
-import { routeReading } from '../routeReading';
+import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../../shared/noticeCopy';
+import { tierOfHeadway } from '../../../shared/colors';
+import { routeReading } from '../../../shared/routeReading';
 import fixture from './fixtures/listIrregular-2954.json';
 import follows3210 from './fixtures/listFollowsMap-3210.json';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';

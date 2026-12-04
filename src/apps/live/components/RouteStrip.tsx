@@ -5,7 +5,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { LEGEND_LAST_STEP_TAIL, LEGEND_TITLE, LESS_EXACT, MIN_N, NOT_MEASURED_CELL, NOT_MEASURED_KEY, SHOW_KEY_STOPS, STRIP_COLUMNS, STRIP_ROLE, TRACK_NAME, fewerThanText, gapsOffText, showAllStopsText, stripTableCaption, bunchParts, delayText, legendSteps, shownDelayMin, stepLabel, keyStops, labelLines, labelWidth, pickLabels, stepColor, stopDetail, stopStep, stopN, stopValue, stretchSpan, stripSummary, type RouteStripMode, type RouteStripStop, type RouteStripStretch, type Step, type StretchSpan, stripLegendFlags } from './routeStripModel';
 import { shortStopName, stretchLabel, stripStopName } from '../../../utils/stopLabel';
 import { percentText, countText } from '../../../../shared/numberText';
-import { NOTE_COLUMN } from '../../../content/noticeCopy';
+import { NOTE_COLUMN } from '../../../../shared/noticeCopy';
 
 export type { RouteStripMode, RouteStripStop, RouteStripStretch } from './routeStripModel';
 

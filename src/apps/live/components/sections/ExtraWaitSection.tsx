@@ -8,7 +8,7 @@ import { PageTable } from '../../../../components/ui/PageSection';
 import Section from './Section';
 import { headwayExactAmount } from '../../../../utils/headwayText';
 import { dirsOf, mins } from './figures';
-import { LIVE_EXTRA_WAIT_INTRO, LIVE_NO_FREQUENT_STOP, GAPS_COLUMN, SCHEDULED_EVERY_COLUMN, STOP_COLUMN, LIVE_EXTRA_WAIT_CHART_CAPTION, EXTRA_MINUTES_AXIS, LIVE_EXTRA_WAIT_STOPS_CAPTION } from '../../../../content/noticeCopy';
+import { LIVE_EXTRA_WAIT_INTRO, LIVE_NO_FREQUENT_STOP, GAPS_COLUMN, SCHEDULED_EVERY_COLUMN, STOP_COLUMN, LIVE_EXTRA_WAIT_CHART_CAPTION, EXTRA_MINUTES_AXIS, LIVE_EXTRA_WAIT_STOPS_CAPTION } from '../../../../../shared/noticeCopy';
 import { countText } from '../../../../../shared/numberText';
 import { SubsectionTitle } from '../../../../components/ui/PageTitle';
 

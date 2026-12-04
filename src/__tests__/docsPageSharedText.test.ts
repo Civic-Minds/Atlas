@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import * as copy from '../content/noticeCopy';
+import * as copy from '../../shared/noticeCopy';
 
 /**
  * CIV-1610 (Ryan): the Docs page takes its wording from the app's shared text, so it can't drift from what the app says.

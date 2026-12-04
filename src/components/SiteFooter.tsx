@@ -2,7 +2,7 @@ import { ATLAS_MODE, FEATURE_ROUTES, FEATURES } from '../../shared/config';
 import AppLink from './ui/AppLink';
 import { BETA_SITE_URL } from '../../shared/seo';
 import AtlasLogo from './AtlasLogo';
-import { ATLAS_BYLINE, FOOTER_LINKS_LABEL, LEGAL_LINKS_LABEL, SITE_FOOTER_LABEL } from '../content/noticeCopy';
+import { ATLAS_BYLINE, FOOTER_LINKS_LABEL, LEGAL_LINKS_LABEL, SITE_FOOTER_LABEL } from '../../shared/noticeCopy';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../shared/pageNames';
 import { ABOUT_HOME_PATH } from './SiteHeader';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH, PLANNERS_PATH, PRIVACY_PATH, RESEARCHERS_PATH, TERMS_PATH } from '../../shared/pagePaths';

@@ -4,11 +4,11 @@
  * from the Live analysis file (v3).
  */
 import { directionLabel, type DashboardBand, type LiveV3, type UncertainStart } from '../../../../shared/liveDashboard';
-import { nameCase } from '../../../utils/format';
+import { nameCase } from '../../../../shared/format';
 import { minutesText, tenth } from '../../../../shared/liveFormat';
 import { BUNCHING_LABEL, DELAY_LEGEND_TITLE, DELAY_STARTS_LABEL, DELAY_NOT_MEASURED, DELAY_STEP_LABELS, EARLY_STEP_LABEL, LATE_LABEL, LESS_EXACT_LABEL, NOT_MEASURED_LABEL, NOT_MEASURED_VALUE, USUALLY_ON_TIME, bunchedAndLong, bunchTotalParts, lateShareText, usuallyOffBy, BUNCHING_FORMS_LABEL } from '../../../../shared/liveWording';
 import { countOf } from '../../../../shared/overflowText';
-import { DEPARTURES_COLUMN, LIVE_LESS_EXACT_HERE, STOP_COLUMN } from '../../../content/noticeCopy';
+import { DEPARTURES_COLUMN, LIVE_LESS_EXACT_HERE, STOP_COLUMN } from '../../../../shared/noticeCopy';
 import { percentText } from '../../../../shared/numberText';
 import { LIVE_MIN_SAMPLE } from '../../../../shared/rules/live';
 

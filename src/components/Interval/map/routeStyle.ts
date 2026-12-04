@@ -1,9 +1,9 @@
 import * as maplibregl from 'maplibre-gl';
-import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../utils/colors';
+import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../../shared/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
 import { tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
-import { splitRouteKey } from '../../../utils/routeKey';
-import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../utils/frequencySegments';
+import { splitRouteKey } from '../../../../shared/routeKey';
+import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../../shared/frequencySegments';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { CONTEXT_LINE_COLOUR } from '../../../../shared/rules/colours';
 

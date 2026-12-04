@@ -1,5 +1,5 @@
 import * as maplibregl from 'maplibre-gl';
-import { nightServiceTierColorExpression, type ColorVisionMode } from '../../../utils/colors';
+import { nightServiceTierColorExpression, type ColorVisionMode } from '../../../../shared/colors';
 import { getAtlasPmtilesUrl, getAtlasOverviewPmtilesUrl } from '../../../lib/mapStyle';
 import { tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';

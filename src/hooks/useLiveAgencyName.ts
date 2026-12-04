@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useAgencies } from './useAgencies';
-import { agencyNames } from '../utils/agencyName';
+import { agencyNames } from '../../shared/agencyName';
 import { agencyPageH1 } from '../../shared/agencyPages';
-import { AGENCY_NOT_FOUND, LOADING_LABEL } from '../content/noticeCopy';
+import { AGENCY_NOT_FOUND, LOADING_LABEL } from '../../shared/noticeCopy';
 
 /**
  * The agency's names for Live pages, from the agency registry: `name` is the short name for back links, subtitles and

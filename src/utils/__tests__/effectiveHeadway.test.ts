@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { routeFilterHeadway } from '../../../shared/routeHeadwayFilter';
-import { compareSideListText, hasDirectionPeriodService, routeCardDisplayHeadway, routeListDisplayHeadway } from '../effectiveHeadway';
+import { compareSideListText, hasDirectionPeriodService, routeCardDisplayHeadway, routeListDisplayHeadway } from '../../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 describe('route filter headway and card display', () => {

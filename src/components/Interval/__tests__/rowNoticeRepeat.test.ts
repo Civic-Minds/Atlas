@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import * as copy from '../../../content/noticeCopy';
+import * as copy from '../../../../shared/noticeCopy';
 
 /**
  * CIV-1916 (Ryan: "why would we show the same info twice"): a route-card row is plain; a reason lives only in the

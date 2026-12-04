@@ -1,4 +1,4 @@
-import { buildRouteKey } from './routeKey';
+import { buildRouteKey } from '../../shared/routeKey';
 
 /** Opacity for map context faded behind a selection (routes, on-demand zones and stops). */
 export const FOCUS_DIM_OPACITY = 0.18;

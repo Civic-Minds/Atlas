@@ -5,7 +5,7 @@ import Pill from '../../components/ui/Pill';
 import { PickerSection } from '../../components/Interval/pickers';
 import ArrowLink from '../../components/ui/ArrowLink';
 import { PAGE_NAMES } from '../../../shared/pageNames';
-import { LAST_WEEK_COLUMN, THIS_WEEK_COLUMN } from '../../content/noticeCopy';
+import { LAST_WEEK_COLUMN, THIS_WEEK_COLUMN } from '../../../shared/noticeCopy';
 import { MISSING_VALUE } from '../../../shared/missingValue';
 import { percentText } from '../../../shared/numberText';
 import { weekForBand, type DashboardBand, type LiveV3 } from '../../../shared/liveDashboard';

@@ -13,9 +13,9 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { describe, it } from 'vitest';
 import type { HoveredBranch, ShapeProperties, TimePeriod } from '../../../hooks/useIntervalStats';
 import { RouteCardHeadway } from '../panels/RouteCardHeadway';
-import { buildCurrentRoute, routeVariantFamily } from '../../../utils/routeCardRoute';
-import { buildDirectionGroups, routeDirectionOverrides } from '../../../utils/routeCardDirectionGroups';
-import { buildRouteFacts } from '../../../utils/routeFacts';
+import { buildCurrentRoute, routeVariantFamily } from '../../../../shared/routeCardRoute';
+import { buildDirectionGroups, routeDirectionOverrides } from '../../../../shared/routeCardDirectionGroups';
+import { buildRouteFacts } from '../../../../shared/routeFacts';
 import { TIME_PERIODS } from '../../../../shared/config';
 import { featurePassesHeadwayFilter } from '../../../../shared/routeHeadwayFilter';
 

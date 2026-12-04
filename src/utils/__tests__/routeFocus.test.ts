@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createPropertyExpression, latest, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
-import { buildFocusedRouteLineOpacityExpression } from '../colors';
+import { buildFocusedRouteLineOpacityExpression } from '../../../shared/colors';
 import { buildFocusCase, FOCUS_DIM_OPACITY, focusOpacity, liveHandoffSettled, mapFocusRoute } from '../routeFocus';
 
 const routeMatch = ['==', ['get', 'routeId'], '201'];

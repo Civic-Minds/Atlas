@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { variantRowValue } from '../routeCardRowValue';
+import { variantRowValue } from '../../../shared/routeCardRowValue';
 
 // RTD 31 Saturday PM "to Evans" (release-mwvbser2): the direction's filter value 114 is the full-period wait of the far-north
 // piece that stops at 5:06 PM; the direction itself runs steadily every 15.

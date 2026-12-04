@@ -3,12 +3,12 @@ import type { AgencyLayers } from '../hooks/useAgencyData';
 import type { TimePeriod } from '../hooks/useIntervalStats';
 import { routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { filterHeadway } from '../../shared/routeReadingFields';
-import { headwayToTierColor, type ColorVisionMode } from './colors';
-import { routeLabels } from './format';
-import { agencyNames, placeAlreadyInName } from './agencyName';
-import { buildRouteFacts } from './routeFacts';
+import { headwayToTierColor, type ColorVisionMode } from '../../shared/colors';
+import { routeLabels } from '../../shared/format';
+import { agencyNames, placeAlreadyInName } from '../../shared/agencyName';
+import { buildRouteFacts } from '../../shared/routeFacts';
 import { agencyEntryName } from '../../shared/agencyGroups';
-import { buildRouteKey, splitRouteKey } from './routeKey';
+import { buildRouteKey, splitRouteKey } from '../../shared/routeKey';
 
 /**
  * One row of the route chooser (the list shown when a map click hits several routes): the route's label, agency and

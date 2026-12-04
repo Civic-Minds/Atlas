@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { delayLabel, placedRows, vehicleCardName, vehicleCardRows, vehicleRowName } from '../vehicleCardModel';
-import { vehicleModeWord } from '../../../../utils/format';
+import { vehicleModeWord } from '../../../../../shared/format';
 
 const base = { headsign: 'Humber Loop', directionId: 0, speedKmh: 23, delayMin: 7.2, statusLabel: null, status: 'late' as const };
 

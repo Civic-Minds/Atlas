@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel } from '../routeCardRows';
-import { routeCardRowValue } from '../routeCardRowValue';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel } from '../../../shared/routeCardRows';
+import { routeCardRowValue } from '../../../shared/routeCardRowValue';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import ttc102json from './fixtures/ttc-102-weekday.json';
 

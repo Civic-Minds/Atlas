@@ -1,4 +1,4 @@
-/** Uneven-gap thresholds, shared by the pipeline (pipeline/headway-utils.ts) and the route card (src/utils/routeCardUneven.ts). */
+/** Uneven-gap thresholds, shared by the pipeline (pipeline/headway-utils.ts) and the route card (shared/routeCardUneven.ts). */
 
 // How many minutes a wait has to exceed the reported headway by before it's worth telling a
 // rider about. Excess alone isn't enough: a route with a 40-min typical wait hitting 60 min once

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
 import ttc169json from './fixtures/ttc-169-weekday.json';
 import sherbrooke4json from './fixtures/sherbrooke-4-weekday.json';
 

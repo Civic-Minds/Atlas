@@ -5,7 +5,7 @@
  */
 import { readFile, readdir } from 'fs/promises';
 import { resolve } from 'path';
-import { agencyNames } from '../src/utils/agencyName';
+import { agencyNames } from '../shared/agencyName';
 import { configAgencyName } from '../shared/agencyRegistryName';
 
 /** CIV-2914: where a server without the registry on disk (the cloud reader, atlas-live-read) finds an agency's full name. */

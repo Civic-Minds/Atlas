@@ -59,7 +59,7 @@ describe('every route line layer takes the one selected-route fade (CIV-3837)', 
     });
     const ALLOWED: Record<string, string> = {
       'src/components/Interval/map/routeStyle.ts': 'selectedRouteFade itself',
-      'src/utils/colors.ts': "defines the main route layers' zoom-gated opacity",
+      'shared/colors.ts': "defines the main route layers' zoom-gated opacity",
     };
     const offenders = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'shared'))]
       .filter(f => !(f in ALLOWED) && /\b(buildFocusedRouteLineOpacityExpression|focusedRouteLineWidth)\b/.test(read(f)));

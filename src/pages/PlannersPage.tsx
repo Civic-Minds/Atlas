@@ -5,7 +5,7 @@ import { PAGE_NAMES } from '../../shared/pageNames';
 import { FEATURES } from '../../shared/config';
 import { OPEN_LIVE_LABEL } from '../../shared/liveWording';
 import { LIVE_PATH } from '../../shared/pagePaths';
-import { PLANNERS_COPY } from '../content/noticeCopy';
+import { PLANNERS_COPY } from '../../shared/noticeCopy';
 import FeatureCard, { featureCardAsset, featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';

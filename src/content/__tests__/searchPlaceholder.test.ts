@@ -3,7 +3,7 @@ import {
   HISTORY_AGENCY_SEARCH_PLACEHOLDER, PART_TIME_ROUTES_SEARCH, SEARCH_AGENCIES_PLACEHOLDER, SEARCH_ANY_PLACEHOLDER,
   SEARCH_FEEDS_PLACEHOLDER, SEARCH_HIDDEN_ROUTES_PLACEHOLDER, SEARCH_NIGHT_PLACEHOLDER, SEARCH_ROUTES_PLACEHOLDER,
   SEARCH_SHORT_PLACEHOLDER, SEARCH_VEHICLES_PLACEHOLDER, searchPlaceholder,
-} from '../noticeCopy';
+} from '../../../shared/noticeCopy';
 import { historyRouteSearchPlaceholder } from '../../utils/historyOpen';
 
 // CIV-1569 part 7: search box hints start with "Find" (Ryan, 2026-11-14), from one searchPlaceholder.

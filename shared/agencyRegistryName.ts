@@ -3,7 +3,7 @@
  * its common name ("Edmonton Transit Service" → "ETS") or the qualifier that tells same-named agencies apart
  * ("BC Transit" → "Kelowna", "exo" → "Trains"). The registry `name` in index.json and the catalogs is built
  * from them, "Official (common or qualifier)", and keeps its old form exactly: search, sorting, the short-name
- * table and the published files are keyed on it. Display forms come from agencyNames() (src/utils/agencyName.ts).
+ * table and the published files are keyed on it. Display forms come from agencyNames() (shared/agencyName.ts).
  */
 export interface AgencyNameFields {
   officialName: string;

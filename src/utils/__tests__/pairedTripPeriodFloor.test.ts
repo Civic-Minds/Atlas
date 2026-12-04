@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { pairedTripPeriodFloor, pairedTripSafeHeadway, routeCardDisplayHeadway, routeListDisplayHeadway } from '../effectiveHeadway';
-import { groupTrunkHeadway, medianTerminalHeadway } from '../routeCardTrunk';
-import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteStopMetric, metricValueForPeriod } from '../routeFacts';
-import { sparklineHeadwayByHour } from '../hourChartModel';
+import { pairedTripPeriodFloor, pairedTripSafeHeadway, routeCardDisplayHeadway, routeListDisplayHeadway } from '../../../shared/effectiveHeadway';
+import { groupTrunkHeadway, medianTerminalHeadway } from '../../../shared/routeCardTrunk';
+import { branchDisplayHourHeadway, branchDisplayPeriodHeadway, buildRouteStopMetric, metricValueForPeriod } from '../../../shared/routeFacts';
+import { sparklineHeadwayByHour } from '../../../shared/hourChartModel';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { buildSharedStopIndex } from '../../../shared/sharedStops';
 

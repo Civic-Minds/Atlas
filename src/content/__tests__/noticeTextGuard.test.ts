@@ -2,10 +2,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Every notice, empty-state and error text comes from src/content/noticeCopy.ts (CIV-1045, Ryan: "one single page where
+// Every notice, empty-state and error text comes from shared/noticeCopy.ts (CIV-1045, Ryan: "one single page where
 // the entire site pulls from"). This fails when one is written inline in a component again: add it to noticeCopy.ts
 // and call it from there.
 const SRC = resolve(__dirname, '../..');
+// CIV-3990: the route card engine moved to shared/, so shared/ is read too (noticeCopy.ts is where the texts live).
+const SHARED = resolve(SRC, '../shared');
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
@@ -31,14 +33,15 @@ const RULES: Array<{ name: string; pattern: RegExp }> = [
 
 // Live is Atlas Live's own app and lane; its texts move here when that work is scheduled. The Diagnostics pages are
 // internal tools, not rider-facing.
-const ALLOWED = [/^(pages\/)?Diagnostics[A-Za-z]*\.tsx$/, /^apps\/live\//, /^components\/LiveOffNotice\.tsx$/];
+// CIV-3990: shared/'s two other copy pages (analytics consent, the MCP docs page) hold their own texts, as content/ does.
+const ALLOWED = [/^(pages\/)?Diagnostics[A-Za-z]*\.tsx$/, /^apps\/live\//, /^components\/LiveOffNotice\.tsx$/, /^\.\.\/shared\/(analytics|mcpDocsCopy)\.ts$/];
 
 describe('notice text lives in noticeCopy.ts', () => {
   for (const rule of RULES) {
     it(`no ${rule.name} outside src/content`, () => {
-      const offenders = files(SRC)
+      const offenders = [...files(SRC), ...files(SHARED)]
         .map(f => relative(SRC, f))
-        .filter(f => !f.startsWith('content/') && !ALLOWED.some(a => a.test(f)))
+        .filter(f => !f.startsWith('content/') && f !== '../shared/noticeCopy.ts' && !ALLOWED.some(a => a.test(f)))
         // Comments may quote a text ("the ring beside \"Loading...\""); only code counts.
         .filter(f => rule.pattern.test(readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')));
       expect(offenders).toEqual([]);
@@ -70,7 +73,7 @@ describe('Learn more notices name their explainer', () => {
   });
 
   it('every code a component pairs is in the map, and every mapped panel exists', async () => {
-    const { NOTICE_EXPLAINERS, EXPLAINERS } = await import('../noticeCopy');
+    const { NOTICE_EXPLAINERS, EXPLAINERS } = await import('../../../shared/noticeCopy');
     const used = sources.flatMap(([, src]) => [...src.matchAll(/explainerFor\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'(N\d+)'/g)].map(c => c[1])));
     expect(used.length).toBeGreaterThan(0);
     for (const code of used) expect(Object.keys(NOTICE_EXPLAINERS)).toContain(code);

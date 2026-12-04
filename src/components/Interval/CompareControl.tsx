@@ -8,7 +8,7 @@ import { SideBadge } from '../ui/SideBadge';
 import { DayPicker, FrequencyPicker, PeriodPicker, PickerSection } from './pickers';
 import { compareSideHeading, type CompareSide } from '../../utils/compareSides';
 import { countOf } from '../../../shared/overflowText';
-import { DAY_LABEL, FREQUENCY_LABEL, TIME_LABEL, COMPARE_ARIA_LABEL, COMPARE_LABEL } from '../../content/noticeCopy';
+import { DAY_LABEL, FREQUENCY_LABEL, TIME_LABEL, COMPARE_ARIA_LABEL, COMPARE_LABEL } from '../../../shared/noticeCopy';
 
 export { SideBadge } from '../ui/SideBadge';
 export { defaultCompareSide, type CompareSide } from '../../utils/compareSides';

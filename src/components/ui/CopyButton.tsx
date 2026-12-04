@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { COPY_BUTTON } from '../../content/noticeCopy';
+import { COPY_BUTTON } from '../../../shared/noticeCopy';
 
 /** How long the button reads "Copied" (or the failure) after a click. */
 export const COPY_FEEDBACK_MS = 2000;

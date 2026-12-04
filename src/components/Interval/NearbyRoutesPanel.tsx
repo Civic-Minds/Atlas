@@ -1,17 +1,17 @@
 import { forwardRef } from 'react';
-import { nameCase } from '../../utils/format';
+import { nameCase } from '../../../shared/format';
 import { CardReportButton, HeadwayBadge, LimitedBadge, REPORT_REASON } from './cardUi';
 import { reportDetails } from '../../utils/reportIssue';
 import { headwayEvery } from '../../utils/headwayText';
-import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../utils/effectiveHeadway';
-import { LIMITED_SERVICE_LABEL } from '../../content/noticeCopy';
+import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../../shared/effectiveHeadway';
+import { LIMITED_SERVICE_LABEL } from '../../../shared/noticeCopy';
 import type { NearbyRoute } from '../../hooks/useNearbyRoutes';
 import { sidebarFrameStyle } from '../../styles';
 import Panel, { PanelBody, PanelTitleBar } from '../ui/Panel';
 import ListRow from '../ui/ListRow';
 import { ROUTE_ROW_NAME } from '../RouteRowName';
 import PanelEmpty from '../ui/PanelEmpty';
-import { loadingText, NEAR_YOU_TITLE, NO_ROUTES_NEARBY } from '../../content/noticeCopy';
+import { loadingText, NEAR_YOU_TITLE, NO_ROUTES_NEARBY } from '../../../shared/noticeCopy';
 import { metresText } from '../../../shared/unitText';
 
 interface NearbyRoutesPanelProps {

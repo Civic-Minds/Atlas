@@ -471,7 +471,7 @@ export function resolveTerminalPeriodHeadway(
   return Math.max(branchHeadway, terminalHeadway);
 }
 
-// Matches src/utils/routeBranchGeometry.ts's MIN_SHARED_STOPS_FOR_TRUNK, raised from 2 to 3
+// Matches shared/routeBranchGeometry.ts's MIN_SHARED_STOPS_FOR_TRUNK, raised from 2 to 3
 // after #448 found 2 let Halifax 7A/7B and GoRaleigh 11/11L misclassify on one coincidental
 // shared stop. Duplicated rather than imported: pipeline/ never depends on src/ (separate
 // runtime graphs), and both need the same "at least 3 stops before trusting an overlap" bar.

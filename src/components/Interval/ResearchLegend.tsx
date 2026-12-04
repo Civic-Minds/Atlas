@@ -1,11 +1,11 @@
-import { getNightServiceTierColor, getTierColor } from '../../utils/colors';
+import { getNightServiceTierColor, getTierColor } from '../../../shared/colors';
 import { useColorMode } from '../../hooks/useColorMode';
 import { headwayBandLabel, headwayTierLabel } from '../../utils/headwayText';
 import { MAP_BADGE, MAP_BADGE_LABEL } from '../../styles';
 import MapKey from '../ui/MapKey';
 import type { FrequentServiceFrequency } from '../../../shared/frequentService';
 import { NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
-import { MAP_COLOURS_LABEL } from '../../content/noticeCopy';
+import { MAP_COLOURS_LABEL } from '../../../shared/noticeCopy';
 
 /**
  * The colour key for a research mode, drawn as a stat-pill beside the route and agency pills

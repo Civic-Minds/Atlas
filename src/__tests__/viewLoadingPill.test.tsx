@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PageMapOverlayProvider, usePageMapOverlay } from '../context/PageMapOverlay';
 import { ViewLoadingPill } from '../components/ViewLoadingPanel';
-import { loadingText } from '../content/noticeCopy';
+import { loadingText } from '../../shared/noticeCopy';
 import { PAGE_NAMES } from '../../shared/pageNames';
 
 // CIV-3216: Studio's cold open hands its loading words to the map's loading pill instead of showing a card.

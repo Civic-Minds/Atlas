@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPARKLINE_HOURS } from '../../../shared/config';
-import { hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, stableBranchColors, stackHeadway } from '../hourChartModel';
+import { hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, stableBranchColors, stackHeadway } from '../../../shared/hourChartModel';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 // CIV-1011 #10: one model for the route card's chart and every chart of its full-day view.

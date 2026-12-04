@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ResearchersPage from '../pages/ResearchersPage';
-import { ATLAS_INTRO_TEXT } from '../content/noticeCopy';
+import { ATLAS_INTRO_TEXT } from '../../shared/noticeCopy';
 import coverage from '../../shared/data/atlas-coverage.json';
 
 describe('For Researchers page (CIV-1709)', () => {

@@ -17,10 +17,10 @@ import { vi } from 'vitest';
 import { processAgencyFeeds } from '../agencyFeeds.js';
 import { applyAgencySections, type AgencySections } from '../../shared/agencySections.js';
 import { PERIOD_KEYS, PERIOD_MINUTES } from '../../shared/config.js';
-import { rowTrips } from '../../src/utils/rowTrips.js';
-import { hasStretchRoles, routeContract } from '../../src/utils/stretchCard.js';
-import { routeCardRowValue } from '../../src/utils/routeCardRowValue.js';
-import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups.js';
+import { rowTrips } from '../../shared/rowTrips.js';
+import { hasStretchRoles, routeContract } from '../../shared/stretchCard.js';
+import { routeCardRowValue } from '../../shared/routeCardRowValue.js';
+import { buildDirectionGroups } from '../../shared/routeCardDirectionGroups.js';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');

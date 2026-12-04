@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CARD_LINE_DRAFTS, CARD_LINE_PENDING, NOTICE_EXPLAINERS, NOTICE_PARTS, type NoticeSample } from './noticeCopy';
+import { CARD_LINE_DRAFTS, CARD_LINE_PENDING, NOTICE_EXPLAINERS, NOTICE_PARTS, type NoticeSample } from '../../shared/noticeCopy';
 
 // CIV-2896 (Ryan, 2026-11-24): "Why do thesel iterally say the exact same thing", then "1": a card notice with Learn more
 // gets a short line, and its Learn more page keeps the full sentence and adds what's new. The page never repeats the card.

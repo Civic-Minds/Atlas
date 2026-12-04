@@ -25,7 +25,7 @@ import { normalizeRouteFilterFeatures } from '../shared/routeHeadwayFilter.js';
 import { routeGroupKey } from '../shared/routeGroupKey.js';
 import type { RouteProperties } from '../shared/routeProperties.js';
 import { copyPeriodEdge, type PeriodEdge } from '../shared/periodEdge.js';
-import { routeReading } from '../src/utils/routeReading.js';
+import { routeReading } from '../shared/routeReading.js';
 import { routeCardHourSeries } from '../src/utils/routeCardHourSeries.js';
 import type { ShapeProperties } from '../src/hooks/useIntervalStats.js';
 
@@ -44,7 +44,7 @@ export function periodFigures(groups: Iterable<readonly Props[]>): PeriodFigures
   const lists = [...groups];
   const out: PeriodFigures = {};
   for (const k of PERIOD_KEYS) {
-    // CIV-2953: the route's one reading (src/utils/routeReading.ts), its waitMinutes.
+    // CIV-2953: the route's one reading (shared/routeReading.ts), its waitMinutes.
     const waits = lists.map(g => routeReading(g as unknown as ShapeProperties[], k).wait).filter((v): v is number => v != null);
     out[k] = waits.length ? Math.min(...waits) : null;
   }

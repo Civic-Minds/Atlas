@@ -7,7 +7,7 @@ import { ATTACHED_ON_DEMAND_SERVICES, STANDALONE_ON_DEMAND_AGENCIES } from '../.
 import { loadOnDemandSources } from '../../../shared/onDemand/onDemandSources';
 import { applyOnDemand, loadOnDemandGeometry, loadOnDemandIndex } from '../onDemandLoader';
 import type { OnDemandGeometry } from '../../../shared/onDemandData';
-import { BETA_SERVICE_ROLLOUT_NOTICE } from '../../content/noticeCopy';
+import { BETA_SERVICE_ROLLOUT_NOTICE } from '../../../shared/noticeCopy';
 
 const catalog = Object.keys(ATTACHED_ON_DEMAND_SERVICES).map(slug => ({ slug, name: slug, region: 'Test', center: [0, 0], url: `https://x/${slug}.json` }) as unknown as Agency);
 

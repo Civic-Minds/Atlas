@@ -4,13 +4,13 @@ import React, { useMemo, useRef, useEffect, useCallback, useState } from 'react'
 import { useColorMode } from '../../hooks/useColorMode';
 import type { ShapeProperties, TimePeriod, DayType, HoveredBranch, ViewportBounds } from '../../hooks/useIntervalStats';
 import type { Agency } from '../../App';
-import { buildCurrentRoute, routeCardFeedDates, routeVariantFamily } from '../../utils/routeCardRoute';
-import { routeLabels, searchOverlayHidesPanel, comparePanelTop, COMPARE_PANEL_LEFT } from '../../utils/format';
-import { agencyNames } from '../../utils/agencyName';
-import { type RouteListDisplay } from '../../utils/effectiveHeadway';
-import { routeReading } from '../../utils/routeReading';
+import { buildCurrentRoute, routeCardFeedDates, routeVariantFamily } from '../../../shared/routeCardRoute';
+import { routeLabels, searchOverlayHidesPanel, comparePanelTop, COMPARE_PANEL_LEFT } from '../../../shared/format';
+import { agencyNames } from '../../../shared/agencyName';
+import { type RouteListDisplay } from '../../../shared/effectiveHeadway';
+import { routeReading } from '../../../shared/routeReading';
 import { combineSuggestedRouteNames, suggestedRouteGroupKey } from '../../utils/routeSuggestion';
-import { buildDirectionGroups, routeDirectionOverrides } from '../../utils/routeCardDirectionGroups';
+import { buildDirectionGroups, routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
 import { searchAgencyGroups, prepareAgencyGroupsForDisplay, SEARCH_AGENCY_DISPLAY_LIMIT } from '../../utils/agencySearch';
 import {
   splitAgencyGroups,
@@ -33,23 +33,23 @@ import { RouteCardHeadway } from './panels/RouteCardHeadway';
 import type { OpenInfoFn } from '../InfoPanel';
 import { SearchSuggestionsPanel } from './SearchSuggestionsPanel';
 import { SearchResultsList } from './SearchResultsList';
-import { buildRouteFacts, labelShortNameOf, type RouteLabel } from '../../utils/routeFacts';
+import { buildRouteFacts, labelShortNameOf, type RouteLabel } from '../../../shared/routeFacts';
 import { collectStopHubSiblings, nearbyRouteClosestStops, stopHubCandidates } from '../../utils/stopHub';
 import { applyNearbyRoutesRule } from '../../utils/nearbyRoutesRule';
 import { NEARBY_ROUTES_METERS } from '../../../shared/connections';
-import { splitRouteKey } from '../../utils/routeKey';
+import { splitRouteKey } from '../../../shared/routeKey';
 import { trackEvent } from '../../lib/analytics';
 import type { CompareSide } from '../../utils/compareSides';
 import { FEATURES } from '../../../shared/config';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { buildStopRoutes, stopCardAgencies } from '../../utils/stopRoutes';
+import { buildStopRoutes, stopCardAgencies } from '../../../shared/stopRoutes';
 import { compareAgencyName, compareHeadwayThenNumber, compareRouteNumber } from '../../utils/sortCompare';
 import { SIDEBAR_CARD_BODY } from './cardUi';
 import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useFadePresence } from '../../hooks/useFadePresence';
 import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../ui/BottomSheet';
 import { chooserRouteRow } from '../../utils/chooserRoutes';
-import { searchGroupHeadLabel } from '../../content/noticeCopy';
+import { searchGroupHeadLabel } from '../../../shared/noticeCopy';
 import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
 
 interface SidebarControlsProps {

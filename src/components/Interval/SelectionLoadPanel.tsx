@@ -4,7 +4,7 @@ import Panel from '../ui/Panel';
 import { useDelayedFlag } from '../../hooks/useDelayedFlag';
 import PanelEmpty from '../ui/PanelEmpty';
 import { CardBackLink } from '../CardBack';
-import { BACK_TO_MAP_LABEL, loadingText, loadErrorText } from '../../content/noticeCopy';
+import { BACK_TO_MAP_LABEL, loadingText, loadErrorText } from '../../../shared/noticeCopy';
 
 interface SelectionLoadPanelProps {
   /** What is being opened, for the message ("route" or "stop"). */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { unevenPeriodMaxGap } from '../routeCardUneven';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
+import { unevenPeriodMaxGap } from '../../../shared/routeCardUneven';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
 const stops = Array.from({ length: 13 }, (_, i) => `s${i}`);

@@ -4,7 +4,7 @@ import { PageTitle } from './ui/PageTitle';
 import ThemedPicture from './ui/ThemedPicture';
 import { DOCS_PATH } from '../../shared/pagePaths';
 import { coverageAgenciesText, coverageCountriesText } from '../../shared/atlasCoverage';
-import { DATA_SOURCE_TITLE, MAP_LINK, READ_HOW_ATLAS_WORKS, dataSourceText } from '../content/noticeCopy';
+import { DATA_SOURCE_TITLE, MAP_LINK, READ_HOW_ATLAS_WORKS, dataSourceText } from '../../shared/noticeCopy';
 
 /**
  * The sections the About, For Transit Planners and For Researchers pages share (CIV-1793), so each is built once: the

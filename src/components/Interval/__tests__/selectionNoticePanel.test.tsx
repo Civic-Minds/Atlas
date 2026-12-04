@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import SelectionLoadPanel, { SelectionNoticePanel } from '../SelectionLoadPanel';
-import { STOP_NOT_FOUND } from '../../../content/noticeCopy';
+import { STOP_NOT_FOUND } from '../../../../shared/noticeCopy';
 
 describe('not-found and load-error notes close like a card (CIV-1145)', () => {
   it('a not-found note has the cards\' "← Map", not a "Close →" link', () => {

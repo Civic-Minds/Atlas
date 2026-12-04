@@ -1,5 +1,5 @@
 import { agencyEntryCount } from '../../shared/agencyGroups';
-import { LOADING_LABEL } from '../content/noticeCopy';
+import { LOADING_LABEL } from '../../shared/noticeCopy';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAgencies } from '../hooks/useAgencies';
 import { ATLAS_MODE } from '../../shared/config';

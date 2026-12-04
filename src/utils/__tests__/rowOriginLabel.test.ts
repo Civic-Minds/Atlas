@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { originOnlyLabel, rowLabelWithOrigin, rowsShareOrigin } from '../rowOriginLabel';
-import { shortenUnderSameDestination } from '../routeCardRows';
+import { originOnlyLabel, rowLabelWithOrigin, rowsShareOrigin } from '../../../shared/rowOriginLabel';
+import { shortenUnderSameDestination } from '../../../shared/routeCardRows';
 
 const row = (headsign: string, firstStop: string, routeVariant: string | null = null) =>
   ({ headsign, routeVariant, stopOrder: [firstStop, 'x', 'y'] }) as unknown as ShapeProperties;

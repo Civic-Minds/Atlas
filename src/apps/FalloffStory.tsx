@@ -14,7 +14,7 @@ import { longDate } from '../../shared/dateText';
 import { headwayOrBetter } from '../../shared/headwayText';
 import { countText, decimalText, percentText } from '../../shared/numberText';
 import { FALLOFF_STORY } from '../../shared/researchStories';
-import { AGENCY_COLUMN, FALLOFF_TABLE_COLUMNS } from '../content/noticeCopy';
+import { AGENCY_COLUMN, FALLOFF_TABLE_COLUMNS } from '../../shared/noticeCopy';
 
 /**
  * #1074 (CIV-770): how much frequent service is left on Sunday evening, against a weekday morning. On the Frequent service

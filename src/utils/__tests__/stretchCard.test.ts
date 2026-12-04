@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { routeListDisplay, routeListDisplayLimited, routeListNoRegularService } from '../effectiveHeadway';
-import { selectedRouteFilterNotice } from '../../content/noticeCopy';
+import { routeListDisplay, routeListDisplayLimited, routeListNoRegularService } from '../../../shared/effectiveHeadway';
+import { selectedRouteFilterNotice } from '../../../shared/noticeCopy';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { hasStretchRoles, routeContract, rowStretchReading, stretchRow, stretchRowFeatures, stretchRowsFromMeta, stretchSlotKey, variantOnlyRow, variantRowHeadway, hasRegularServiceInPeriod } from '../stretchCard';
+import { hasStretchRoles, routeContract, rowStretchReading, stretchRow, stretchRowFeatures, stretchRowsFromMeta, stretchSlotKey, variantOnlyRow, variantRowHeadway, hasRegularServiceInPeriod } from '../../../shared/stretchCard';
 
 const f = (over: Record<string, unknown>) => ({ routeId: 'r', directionId: 0, tier: 'frequent', headway: 6, routeShortName: '1', routeLongName: null, ...over }) as unknown as ShapeProperties;
 

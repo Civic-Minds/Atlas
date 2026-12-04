@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { secondsUntil, useRetrySeconds } from '../useRetrySeconds';
-import { liveRetryCountdown, liveUnableToLoadPill, LIVE_UNABLE_TO_LOAD } from '../../content/noticeCopy';
+import { liveRetryCountdown, liveUnableToLoadPill, LIVE_UNABLE_TO_LOAD } from '../../../shared/noticeCopy';
 
 afterEach(() => vi.useRealTimers());
 

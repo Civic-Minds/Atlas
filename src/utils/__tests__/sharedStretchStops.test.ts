@@ -6,12 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // stop card's own reader, mocked here so the test pins only the card's rule: a range from the row's number to the slowest
 // stop, only where every stop on the stretch reads slower.
 const stopValues: Array<number | null> = [];
-vi.mock('../stopRoutes', () => ({
+vi.mock('../../../shared/stopRoutes', () => ({
   buildStopRoutes: () => [{ noNumber: false, branches: [{ directionId: 0 }] }],
   stopRouteLineHeadway: () => stopValues.shift() ?? null,
 }));
 
-const { sharedStretchStopsTop } = await import('../sharedStretchStops');
+const { sharedStretchStopsTop } = await import('../../../shared/sharedStretchStops');
 
 const feature = (routeId: string) => ({ type: 'Feature', geometry: null, properties: { routeId, day: 'Weekday' } }) as unknown as GeoJSON.Feature;
 const group = {
@@ -44,7 +44,7 @@ describe('sharedStretchStopsTop (CIV-3491)', () => {
 });
 
 describe('one source for the Shared stretch range (CIV-3491 guard)', () => {
-  const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
+  const src = (p: string) => readFileSync(resolve(__dirname, '../../../shared', p), 'utf8');
   it('reads the stops through the stop card reader, never a copy of the evenness test', () => {
     const text = src('sharedStretchStops.ts');
     expect(text).toMatch(/from '\.\/stopRoutes'/);

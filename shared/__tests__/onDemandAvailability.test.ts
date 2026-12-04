@@ -15,7 +15,7 @@ import {
   resolveOnDemandZone,
   type OnDemandServiceDetails,
 } from '../onDemandAvailability.js';
-import { onDemandPickupSentence } from '../../src/content/noticeCopy';
+import { onDemandPickupSentence } from '../noticeCopy';
 
 describe('isOnDemandActive', () => {
   const availability = {

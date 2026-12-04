@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, reportRowValueText } from '../routeCardRows';
-import { oneRowMainStretchHeadway } from '../routeCardTrunk';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, reportRowValueText } from '../../../shared/routeCardRows';
+import { oneRowMainStretchHeadway } from '../../../shared/routeCardTrunk';
 import njt27json from './fixtures/njt-27-sunday.json';
 
 // NJ Transit 27 Sunday, with the identical-shape join on (CIV-1447 dry run; per-stop fields left out).

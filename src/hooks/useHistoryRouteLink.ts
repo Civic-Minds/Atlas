@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { historyRouteFromRouteKey } from '../utils/historyOpen';
-import { splitRouteKey } from '../utils/routeKey';
+import { splitRouteKey } from '../../shared/routeKey';
 import { HISTORY_AGENCY_PARAM } from '../utils/shareUrlState';
 import { MAP_URL, currentSearch, readUrlParam } from '../utils/urlSchema';
 

@@ -15,7 +15,7 @@ type RouteProps = {
   day?: unknown;
 };
 
-/** The map's route key (src/utils/routeKey.ts buildRouteKey): one route per agency, route and branch. */
+/** The map's route key (shared/routeKey.ts buildRouteKey): one route per agency, route and branch. */
 function routeKeyOf(slug: string, props: RouteProps): string {
   const base = `${slug}::${String(props.routeId)}`;
   return props.routeBranch ? `${base}::branch:${String(props.routeBranch)}` : base;

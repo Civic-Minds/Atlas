@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { SPARKLINE_HOURS } from '../../../shared/config';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, directionReadings } from '../routeCardRows';
-import { routeHourModel } from '../hourChartModel';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, directionReadings } from '../../../shared/routeCardRows';
+import { routeHourModel } from '../../../shared/hourChartModel';
 import { routeCardHourSeries } from '../routeCardHourSeries';
 import { studioDayByHour } from '../../apps/studio/Fleet';
 

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * builds a label is listed here with why; a new one fails this test until it is checked and added.
  */
 const ALLOWED_LABEL_CALLS: Record<string, { count: number; why: string }> = {
-  'src/utils/routeFacts.ts': { count: 1, why: 'builds facts.label, the one label every route row carries' },
+  'shared/routeFacts.ts': { count: 1, why: 'builds facts.label, the one label every route row carries' },
   'src/utils/mapContext.ts': { count: 1, why: 'the map-context list label, from the feed names (labelShortNameOf)' },
   'src/components/Interval/SidebarControls.tsx': { count: 3, why: 'suggestions after combining long names (labelShortNameOf); the chooser dedupe key (identity-based on purpose, two calls)' },
   'src/utils/chooserRoutes.ts': { count: 1, why: 'the chooser fallback row for a route with no loaded feature: labels the route ID, never the whole key' },
@@ -26,9 +26,11 @@ const ALLOWED_LABEL_CALLS: Record<string, { count: number; why: string }> = {
   'src/apps/live/components/tool/useLiveBody.tsx': { count: 1, why: 'Live route menu, named as the list rows (CIV-1117 row 5); moved from LiveToolPage with CIV-1828 step 2' },
   'src/apps/studio/Live.tsx': { count: 1, why: 'Studio Live route card title, from the summary route row (CIV-1828)' },
   'src/apps/studio/StudioRouteTable.tsx': { count: 1, why: 'Studio Schedules route titles and Small Changes rows (CIV-1715)' },
-  'src/utils/format.ts': { count: 1, why: 'routeShortLabel: "Route " + the number as routeLabels shows it, from a short name only (CIV-1569)' },
+  'shared/format.ts': { count: 1, why: 'routeShortLabel: "Route " + the number as routeLabels shows it, from a short name only (CIV-1569)' },
 };
 const SRC = resolve(__dirname, '../..');
+// CIV-3990: the route card engine moved to shared/, so shared/ is read too.
+const SHARED = resolve(SRC, '../shared');
 const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e => {
   const p = join(dir, e.name);
   if (e.isDirectory()) return e.name === '__tests__' ? [] : sourceFiles(p);
@@ -37,16 +39,16 @@ const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes:
 const rel = (p: string) => relative(resolve(SRC, '..'), p);
 
 describe('route labels come from route facts (CIV-984)', () => {
-  it('every place in src that builds a route label is listed, with its reason', () => {
+  it('every place in src and shared that builds a route label is listed, with its reason', () => {
     const found: Record<string, number> = {};
-    for (const file of sourceFiles(SRC)) {
+    for (const file of [...sourceFiles(SRC), ...sourceFiles(SHARED)]) {
       const calls = (readFileSync(file, 'utf8').match(/\brouteLabels\(\{|\brouteRowLabels\(\{/g) ?? []).length;
       if (calls) found[rel(file)] = calls;
     }
     expect(found).toEqual(Object.fromEntries(Object.entries(ALLOWED_LABEL_CALLS).map(([f, v]) => [f, v.count])));
   });
   it('no route row type keeps a second short name for its label', () => {
-    for (const file of sourceFiles(SRC)) {
+    for (const file of [...sourceFiles(SRC), ...sourceFiles(SHARED)]) {
       const stray = readFileSync(file, 'utf8').split('\n').filter(l => /\b(route)?[lL]abelShortName\??:/.test(l));
       // SidebarControls' suggestions builder keeps one internally, to label a group once its long names are combined;
       // the suggestions panel reads it from a recent saved by an older build.

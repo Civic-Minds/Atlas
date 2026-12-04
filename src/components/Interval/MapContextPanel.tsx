@@ -11,7 +11,7 @@ import { CARD_SUMMARY } from './cardUi';
 import PanelEmpty from '../ui/PanelEmpty';
 import { compareAgencyName, compareRegion } from '../../utils/sortCompare';
 import { countOf } from '../../../shared/overflowText';
-import { NO_MATCHING_AGENCIES, NO_MATCHING_ROUTES, OTHER_REGION_LABEL } from '../../content/noticeCopy';
+import { NO_MATCHING_AGENCIES, NO_MATCHING_ROUTES, OTHER_REGION_LABEL } from '../../../shared/noticeCopy';
 
 interface MapContextPanelProps {
   agencies: MapContextAgency[];

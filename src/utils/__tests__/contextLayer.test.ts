@@ -6,7 +6,7 @@ import {
 import {
   CONTEXT_CONTROL_TITLE, CONTEXT_CREDIT_SHORT, CONTEXT_INCOME_TOP, CONTEXT_LEGEND_TITLE_DENSITY, CONTEXT_LEGEND_TITLE_INCOME,
   CONTEXT_NO_DATA_LABEL, CONTEXT_OPTION_DENSITY, CONTEXT_OPTION_INCOME, CONTEXT_OPTION_OFF, contextCreditTitle,
-} from '../../content/noticeCopy';
+} from '../../../shared/noticeCopy';
 import { contextPopupLines } from '../../components/Interval/ContextPopup';
 
 describe('context layer scales', () => {

@@ -5,7 +5,7 @@
  */
 import type { Agency } from '../App';
 import { BETA_R2_PUBLIC_URL, FEATURES, ON_DEMAND_URL_OVERRIDE, R2_PUBLIC_URL } from '../../shared/config';
-import { BETA_SERVICE_ROLLOUT_NOTICE } from '../content/noticeCopy';
+import { BETA_SERVICE_ROLLOUT_NOTICE } from '../../shared/noticeCopy';
 import { localDateIn, onDemandZonesInEffect } from '../../shared/onDemandAvailability';
 import {
   ON_DEMAND_PREFIX,

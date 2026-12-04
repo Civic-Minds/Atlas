@@ -1,4 +1,4 @@
-import { BACK_PLACES, backLinkLabel } from '../content/backLinks';
+import { BACK_PLACES, backLinkLabel } from '../../shared/backLinks';
 import { useCallback, useEffect, useState } from 'react';
 import { getAnalyticsConsent, initAnalytics, setAnalyticsConsent, type AnalyticsConsent } from '../lib/analytics';
 import { privacyRegionCountry } from '../lib/privacyRegion';
@@ -8,7 +8,7 @@ import Toggle from './ui/Toggle';
 import { usePromptFlag } from '../hooks/usePromptFlag';
 import ArrowLink from './ui/ArrowLink';
 import PanelHeader from './ui/PanelHeader';
-import { CLOSE_PLACES, closeLabel, ANALYTICS_CONSENT_PROMPT, ANALYTICS_SETTING_NOTE, PRIVACY_SETTINGS_TITLE, ANALYTICS_CONSENT_LABEL, READ_PRIVACY_POLICY_LABEL, TOGGLE_ANALYTICS_LABEL, UMAMI_NOTE, ANALYTICS_SETTINGS_INTRO, GOOGLE_ANALYTICS_NAME, ANALYTICS_CONSENT_ALLOW, ANALYTICS_CONSENT_DECLINE } from '../content/noticeCopy';
+import { CLOSE_PLACES, closeLabel, ANALYTICS_CONSENT_PROMPT, ANALYTICS_SETTING_NOTE, PRIVACY_SETTINGS_TITLE, ANALYTICS_CONSENT_LABEL, READ_PRIVACY_POLICY_LABEL, TOGGLE_ANALYTICS_LABEL, UMAMI_NOTE, ANALYTICS_SETTINGS_INTRO, GOOGLE_ANALYTICS_NAME, ANALYTICS_CONSENT_ALLOW, ANALYTICS_CONSENT_DECLINE } from '../../shared/noticeCopy';
 import { PRIVACY_PATH } from '../../shared/pagePaths';
 
 declare global { interface Navigator { globalPrivacyControl?: boolean } }

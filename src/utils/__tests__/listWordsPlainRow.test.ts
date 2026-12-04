@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeReading } from '../routeReading';
+import { routeReading } from '../../../shared/routeReading';
 import fixture from './fixtures/listWordsPlainRow-1946.json';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 

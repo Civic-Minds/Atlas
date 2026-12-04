@@ -112,7 +112,7 @@ describe('type scale', () => {
   });
 });
 
-import { readableTextOn } from '../utils/colors';
+import { readableTextOn } from '../../shared/colors';
 
 describe('readableTextOn', () => {
   it('picks text that reaches 4.5:1 on a light and a dark colour', () => {

@@ -1,5 +1,5 @@
 import Pill from './Pill';
-import { loadingText } from '../../content/noticeCopy';
+import { loadingText } from '../../../shared/noticeCopy';
 
 /**
  * CIV-2003: a docs-style page's loading line and its "could not load" line with Retry, the one look the agency pages

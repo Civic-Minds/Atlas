@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { rowTrips } from '../rowTrips';
+import { rowTrips } from '../../../shared/rowTrips';
 import { normalizeRouteFilterFeatures } from '../../../shared/routeHeadwayFilter';
-import { routeCardDisplayHeadway, routeListDisplay, routeListDisplayHeadway } from '../effectiveHeadway';
+import { routeCardDisplayHeadway, routeListDisplay, routeListDisplayHeadway } from '../../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import fixtures from './fixtures/bunched-period-weekday.json';
 

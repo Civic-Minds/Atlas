@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CardHelpNotice } from '../cardUi';
-import { unevenServiceNotice } from '../../../content/noticeCopy';
+import { unevenServiceNotice } from '../../../../shared/noticeCopy';
 
 describe('CardHelpNotice', () => {
   it('keeps the Learn more link for callers that pass a target', () => {

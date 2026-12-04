@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { liveScheduledHeadway } from '../liveScheduledHeadway';
-import { branchDisplayPeriodHeadway } from '../routeFacts';
+import { branchDisplayPeriodHeadway } from '../../../shared/routeFacts';
 import ttc96json from './fixtures/ttc-96-weekday.json';
 import ttc29json from './fixtures/ttc-29-weekday.json';
 

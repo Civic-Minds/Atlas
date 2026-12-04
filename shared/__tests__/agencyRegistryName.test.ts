@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { configAgencyName, configFromIndexEntry, indexEntryFromConfig, registryAgencyName, splitRegistryName, withRegistryName } from '../agencyRegistryName';
-import { agencyNames } from '../../src/utils/agencyName';
+import { agencyNames } from '../agencyName';
 
 const CONFIG_DIR = join(import.meta.dirname, '../../config/agencies');
 const configs = readdirSync(CONFIG_DIR)

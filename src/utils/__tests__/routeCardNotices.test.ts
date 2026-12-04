@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { routeCardNotices, type RouteCardNoticeInput } from '../routeCardNotices';
+import { routeCardNotices, type RouteCardNoticeInput } from '../../../shared/routeCardNotices';
 import { formatPeriodRangeLong } from '../../../shared/config';
-import { noServiceInPeriodText } from '../../content/noticeCopy';
+import { noServiceInPeriodText } from '../../../shared/noticeCopy';
 
 // N123 reads the map's shared-stretch ranges from the agency's features: a test that passes any says part of the route qualifies.
-vi.mock('../routeCardTrunk', async importOriginal => ({
-  ...(await importOriginal<typeof import('../routeCardTrunk')>()),
+vi.mock('../../../shared/routeCardTrunk', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../../shared/routeCardTrunk')>()),
   routePartMeetsFilter: (agencyFeatures: unknown) => (agencyFeatures != null ? [0] : []),
 }));
 

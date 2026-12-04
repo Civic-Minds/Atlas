@@ -1,7 +1,7 @@
 import { periodKeyForHour } from '../../shared/config';
 import { routeFilterColourHeadway } from '../../shared/routeHeadwayFilter';
 import { localRouteHeadwayColor } from '../components/Interval/map/routeStyle';
-import type { ColorVisionMode } from './colors';
+import type { ColorVisionMode } from '../../shared/colors';
 
 /**
  * CIV-2191 (Ryan: "Live shows routes as grey should we colour them based on live frequency or smth" → "Sure" to step 1):

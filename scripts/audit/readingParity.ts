@@ -9,11 +9,11 @@
  */
 import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
 import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../shared/config';
-import { buildDirectionGroups } from '../../src/utils/routeCardDirectionGroups';
-import { buildRouteCardModel, directionReadings } from '../../src/utils/routeCardRows';
-import { routeCardDirectionOrder } from '../../src/utils/routeCardRoute';
-import type { SharedStretchReading } from '../../src/utils/hourChartModel';
-import { shouldShowTrunkSummary, thinHourHeadway } from '../../src/utils/routeCardTrunk';
+import { buildDirectionGroups } from '../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, directionReadings } from '../../shared/routeCardRows';
+import { routeCardDirectionOrder } from '../../shared/routeCardRoute';
+import type { SharedStretchReading } from '../../shared/hourChartModel';
+import { shouldShowTrunkSummary, thinHourHeadway } from '../../shared/routeCardTrunk';
 
 export interface ReadingDisagreement {
   /** `<agency> <route> dir <n> <period>` */

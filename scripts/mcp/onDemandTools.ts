@@ -11,7 +11,7 @@ import { formatOnDemandHoursLines, localDateIn, onDemandZonesInEffect, resolveOn
 import { metresBetween } from '../../shared/geoDistance';
 import { insideRings } from '../../shared/sharePreview';
 import { MCP_POINTER_RECHECK_MS, NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
-import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupSentence } from '../../src/content/noticeCopy';
+import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupSentence } from '../../shared/noticeCopy';
 import { ON_DEMAND_NOT_MAPPED } from '../../src/data/onDemandCoverage';
 import * as data from './atlasData';
 import type { Args } from './toolHelpers';

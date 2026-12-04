@@ -47,7 +47,7 @@ describe('a route the timetable no longer describes (CIV-3470)', () => {
 describe('the Service change explainer (CIV-3478)', () => {
   const NAME = 'Toronto Transit Commission';
   it('reads Ryan\'s three paragraphs word for word for the 509 (2026-11-30)', async () => {
-    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After, EXPLAINER_PIECES, EXPLAINER_LAYOUT } = await import('../../src/content/noticeCopy');
+    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After, EXPLAINER_PIECES, EXPLAINER_LAYOUT } = await import('../noticeCopy');
     const d = LIVE_DIVERSIONS['ttc::509'];
     expect(serviceChangeLead(d)).toBe('We can\u2019t compare this week with last week while buses replace streetcars on this route.');
     expect(serviceChangeP2(d, NAME)).toBe('The Toronto Transit Commission is replacing streetcars with buses on the 509 Harbourfront between Spadina Avenue and Union Station until December 19, 2026.');
@@ -55,7 +55,7 @@ describe('the Service change explainer (CIV-3478)', () => {
     expect(`${EXPLAINER_PIECES.WEEKLY_FIGURES_NEED_SCHEDULE.text} ${serviceChangeP3After(d)}`).toBe('We match each vehicle to a trip in the schedule. Because the replacement buses are not included in the schedule, we are unable to match them to their scheduled departures. We\u2019ll bring the comparison back when the change ends.');
   });
   it('fills every part from the stored entry, so another replacement reads right with no new wording', async () => {
-    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After } = await import('../../src/content/noticeCopy');
+    const { serviceChangeLead, serviceChangeP2, serviceChangeP3After } = await import('../noticeCopy');
     const { longDate } = await import('../dateText');
     const other = { ...DIV, to: '2027-01-09', route: '1', routeName: 'Yonge-University', replacement: 'shuttle buses', vehicles: 'subway trains', stretchStart: 'Union', stretchEnd: 'St Clair' };
     expect(serviceChangeLead(other)).toBe('We can\u2019t compare this week with last week while shuttle buses replace subway trains on this route.');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { routeListCellText, routeListDisplay, routeListFilterDisplay } from '../effectiveHeadway';
+import { routeListCellText, routeListDisplay, routeListFilterDisplay } from '../../../shared/effectiveHeadway';
 import oc6json from './fixtures/octranspo-6-weekday.json';
 import mbta65json from './fixtures/mbta-65-weekday.json';
 

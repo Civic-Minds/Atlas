@@ -2,7 +2,7 @@ import FeatureCard from './FeatureCard';
 import ArrowLink from './ui/ArrowLink';
 import { titleCase } from '../../shared/titleCase';
 import { mailto } from '../../shared/contact';
-import { REQUEST_DEMO_LABEL } from '../content/noticeCopy';
+import { REQUEST_DEMO_LABEL } from '../../shared/noticeCopy';
 
 /**
  * The Request a demo card (CIV-1706; Ryan, 2026-11-16: "no i meant like a feature card", and "we could refactor the demo

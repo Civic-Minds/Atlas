@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { agencyCredit, agencyCredits, viewFeedCredits } from '../agencyCredits';
-import { scheduleDataCredit } from '../../content/noticeCopy';
+import { scheduleDataCredit } from '../../../shared/noticeCopy';
 import type { AgencyCatalogEntry } from '../../../shared/agencyCatalog';
 
 const lic = (attribution: 'required' | 'optional' | 'none' | 'unread', extra: { name?: string; credit?: string } = {}) =>

@@ -14,9 +14,9 @@ const source = new Map(files.map(f => [f, stripComments(readFileSync(f, 'utf8'))
 const naming = (word: string) => files.filter(f => new RegExp(`\\b${word}\\b`).test(source.get(f)!));
 const calls = (text: string, fn: string) => (text.match(new RegExp(`(?<!function )\\b${fn}\\(`, 'g')) ?? []).length;
 
-const ROWS = 'src/utils/routeCardRows.ts';
-const CHART = 'src/utils/hourChartModel.ts';
-const TRUNK = 'src/utils/routeCardTrunk.ts';
+const ROWS = 'shared/routeCardRows.ts';
+const CHART = 'shared/hourChartModel.ts';
+const TRUNK = 'shared/routeCardTrunk.ts';
 
 /** One top-level function's text in a file: from its declaration to the next top-level declaration. */
 function body(file: string, fn: string): string {

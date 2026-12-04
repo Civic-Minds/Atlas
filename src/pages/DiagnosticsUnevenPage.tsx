@@ -1,12 +1,12 @@
 import { MISSING_VALUE } from '../../shared/missingValue';
-import { AGENCY_COLUMN } from '../content/noticeCopy';
+import { AGENCY_COLUMN } from '../../shared/noticeCopy';
 import { countText } from '../../shared/numberText';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAgencies } from '../hooks/useAgencies';
 import type { ShapeProperties } from '../hooks/useAgencyData';
-import { isRiderMeaningfulGap } from '../utils/routeCardUneven';
+import { isRiderMeaningfulGap } from '../../shared/routeCardUneven';
 import { PERIOD_LABELS, TIME_PERIODS, type PeriodKey } from '../../shared/config';
-import { agencyNames } from '../utils/agencyName';
+import { agencyNames } from '../../shared/agencyName';
 import { DAY_TYPES, getNowDay, type DayType } from '../../shared/dayTypes';
 import Pill from '../components/ui/Pill';
 import DataTable, { type DataTableColumn, type DataTableSort } from '../components/ui/DataTable';

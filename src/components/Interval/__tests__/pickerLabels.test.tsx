@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
-import { HEADWAY_TIERS } from '../../../utils/colors';
+import { HEADWAY_TIERS } from '../../../../shared/colors';
 import { headwayTierLabel } from '../../../utils/headwayText';
 import { CompareSidePicker } from '../CompareControl';
 import { FrequencyPicker, frequencyOptionLabel, useFrequencyOptions } from '../pickers';

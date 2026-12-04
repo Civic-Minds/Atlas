@@ -1,6 +1,6 @@
 import { HOME_DESCRIPTION, SITE_NAME } from '../shared/seo';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, DOCS_PATH } from '../shared/pagePaths';
-import { ABOUT_ATLAS, READ_HOW_ATLAS_WORKS, SEE_ALL_AGENCIES } from './content/noticeCopy';
+import { ABOUT_ATLAS, READ_HOW_ATLAS_WORKS, SEE_ALL_AGENCIES } from '../shared/noticeCopy';
 import { PageTitle } from './components/ui/PageTitle';
 import ArrowLink from './components/ui/ArrowLink';
 

@@ -81,7 +81,7 @@ describe('trip answers name routes as the map does (CIV-3507)', () => {
   it('reads each route\'s long name and labels it with routeLabels, not the feed\'s code', async () => {
     const data = await import('../mcp/atlasData');
     const { memoryStore } = await import('../../shared/mcpMemoryStore');
-    const { routeLabels } = await import('../../src/utils/format');
+    const { routeLabels } = await import('../../shared/format');
     const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
     const labels = { Weekday: [['9', 'BATHURST'], ['10', null]], Saturday: [['10', 'VIVA BLUE']] } as const;
     data.useStore({ ...base, stops: async () => stops, timetableIndex: async () => index, timetableShard: async (_s, n) => shards[n].places, rankLabels: async () => labels as never });

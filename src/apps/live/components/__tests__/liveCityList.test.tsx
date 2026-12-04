@@ -4,8 +4,8 @@ import LiveCityList, { liveCityPlaces } from '../LiveCityList';
 import { AgencyList, AgencyListRow } from '../../../../components/ui/AgencyList';
 import ArrowLink from '../../../../components/ui/ArrowLink';
 import { LIVE_AGENCY_BBOXES, LIVE_AGENCY_PLACES, LIVE_AGENCY_SLUGS } from '../../../../../shared/livePollingConfig';
-import { agencyNames } from '../../../../utils/agencyName';
-import { BROWSE_LIVE_AGENCIES_LINK } from '../../../../content/noticeCopy';
+import { agencyNames } from '../../../../../shared/agencyName';
+import { BROWSE_LIVE_AGENCIES_LINK } from '../../../../../shared/noticeCopy';
 import type { Agency } from '../../../../App';
 
 // CIV-3188: the Live map's city list moved out of LiveVehicles.tsx into one shared component. `Before` is the map's markup

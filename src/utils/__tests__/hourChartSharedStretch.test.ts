@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
 import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../../shared/config';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel, directionReadings } from '../routeCardRows';
-import { directionHourSeries } from '../hourChartModel';
-import { groupTrunkHeadway } from '../routeCardTrunk';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel, directionReadings } from '../../../shared/routeCardRows';
+import { directionHourSeries } from '../../../shared/hourChartModel';
+import { groupTrunkHeadway } from '../../../shared/routeCardTrunk';
 
 // CIV-3515 (OC Transpo 40 southbound, weekday): the hour chart read the branches' waits added up (two every 30 = every 15, 4 an
 // hour) beside the card's "Shared stretch every 30" (2 an hour). The chart reads the card's own number for each hour's period.

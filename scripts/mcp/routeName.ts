@@ -1,4 +1,4 @@
-import { routeLabels } from '../../src/utils/format';
+import { routeLabels } from '../../shared/format';
 
 /**
  * CIV-3507/3508/3509: a route as the map and cards label it ("Viva Blue", not the feed's "blue" / "VIVA BLUE"), from the

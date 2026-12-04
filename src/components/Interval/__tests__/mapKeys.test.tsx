@@ -4,7 +4,7 @@ import { render } from '@testing-library/react';
 import { PersistentMapLegend } from '../PersistentMapLegend';
 import ResearchLegend from '../ResearchLegend';
 import { FEATURES } from '../../../../shared/config';
-import { ON_DEMAND_PARTIAL_COVERAGE } from '../../../content/noticeCopy';
+import { ON_DEMAND_PARTIAL_COVERAGE } from '../../../../shared/noticeCopy';
 
 // CIV-957: both keys draw the shared MapKey with their words from noticeCopy; the text is unchanged.
 describe('map keys', () => {

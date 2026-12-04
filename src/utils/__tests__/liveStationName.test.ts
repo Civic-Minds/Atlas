@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameCase } from '../nameCase';
+import { nameCase } from '../../../shared/nameCase';
 
 // CIV-1404 (Ryan "1"): on Live a station's bay or platform is named by the station alone; other names stay as they are.
 describe('Live station names', () => {

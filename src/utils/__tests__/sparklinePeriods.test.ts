@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { periodValuesByHour } from '../sparklinePeriods';
+import { periodValuesByHour } from '../../../shared/sparklinePeriods';
 
 // CIV-2973: Studio Fleet's two charts spread one figure per time of day over the hours through one helper.
 describe('periodValuesByHour', () => {

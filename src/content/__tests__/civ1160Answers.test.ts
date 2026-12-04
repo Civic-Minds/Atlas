@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DAY_LABEL, LIVE_EXTRA_WAIT_INTRO, LIVE_NO_FREQUENT_STOP, MODE_LABEL, NEAR_YOU_TITLE, PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH,
   PART_TIME_ROUTES_TITLE, REPORT_A_PROBLEM, SEARCH_ROUTES_PLACEHOLDER, TIME_LABEL, ZOOMED_OUT_NOTICE, liveNoAgencyAnalysis, liveNoRoute,
-} from '../noticeCopy';
+} from '../../../shared/noticeCopy';
 import { minutesText } from '../../../shared/liveFormat';
 import { TRIP_TIME_LABEL } from '../../../shared/liveWording';
 import { liveLinkPreview } from '../../../shared/liveLinkPreview';

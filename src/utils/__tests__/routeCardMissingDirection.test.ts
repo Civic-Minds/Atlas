@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectionGroups } from '../routeCardDirectionGroups';
-import { buildRouteCardModel } from '../routeCardRows';
-import { routeCardDirectionOrder } from '../routeCardRoute';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { buildRouteCardModel } from '../../../shared/routeCardRows';
+import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import type { PeriodKey } from '../../../shared/config';
 import winnipeg31json from './fixtures/winnipeg-31-weekday.json';

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ZOOM_IN_TO_SEE_ROUTES, ZOOMED_OUT_NOTICE } from '../../content/noticeCopy';
+import { ZOOM_IN_TO_SEE_ROUTES, ZOOMED_OUT_NOTICE } from '../../../shared/noticeCopy';
 
 // #1817 (Ryan, 2026-11-25: "1"): zoomed out, the overnight and frequent-service views draw no route at all, so they say to
 // zoom in, from one shared line, never the frequency map's "Some less frequent routes are hidden".

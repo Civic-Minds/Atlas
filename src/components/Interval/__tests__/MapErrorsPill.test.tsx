@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MapErrorsPanel, MapErrorsPill } from '../MapErrorsPill';
-import { LOCATION_DENIED, MAP_ERRORS_PILL, MAP_ERRORS_TITLE, ON_DEMAND_AREAS_FAILED } from '../../../content/noticeCopy';
+import { LOCATION_DENIED, MAP_ERRORS_PILL, MAP_ERRORS_TITLE, ON_DEMAND_AREAS_FAILED } from '../../../../shared/noticeCopy';
 
 describe('MapErrorsPill (CIV-1057, phones)', () => {
   it('is one "Error" pill that says whether its card is open and toggles it', () => {

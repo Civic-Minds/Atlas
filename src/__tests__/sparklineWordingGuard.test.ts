@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ALL_PERIODS_SHOWN_NOTE, SCHEDULE_OVERVIEW_TITLE } from '../content/noticeCopy';
+import { ALL_PERIODS_SHOWN_NOTE, SCHEDULE_OVERVIEW_TITLE } from '../../shared/noticeCopy';
 import { fleetPeriodCountText } from '../../shared/studioWording';
 
 // CIV-2973 step 3: the sparklines' three hand-typed strings moved to the shared wording files, unchanged.

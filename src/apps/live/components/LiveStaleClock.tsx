@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
-import { liveLocationsUpdatedAt } from '../../../content/noticeCopy';
+import { liveLocationsUpdatedAt } from '../../../../shared/noticeCopy';
 import { RIGHT_NOW_STALE_SEC, agencyTime } from './LiveRoutePerformance';
 
 /**

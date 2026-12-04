@@ -1,5 +1,5 @@
-import { splitRouteKey } from './routeKey';
-import { searchPlaceholder } from '../content/noticeCopy';
+import { splitRouteKey } from '../../shared/routeKey';
+import { searchPlaceholder } from '../../shared/noticeCopy';
 
 /**
  * Which agency the History tab opens on (#1012). History opens on the agency chooser unless the

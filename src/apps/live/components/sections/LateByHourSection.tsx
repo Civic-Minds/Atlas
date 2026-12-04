@@ -4,7 +4,7 @@ import { periodKeyForHour, SPARKLINE_HOURS } from '../../../../../shared/config'
 import { healthyCounts, healthyDatesOf, healthyLateByHour, isWeekendDate, type DashboardBand, type DashboardBandData, type LiveV3 } from '../../../../../shared/liveDashboard';
 import { LATE_BY_HOUR_TITLE, LATE_LABEL, lateThreshold, excludingText, fadedNoteText, lateCount, lateHourLine } from '../../../../../shared/liveWording';
 import { KPI_TILE } from '../kpiTileStyle';
-import { LIVE_DAY_HOURS, liveChartHours, type HourHover } from '../../../../utils/sparklinePeriods';
+import { LIVE_DAY_HOURS, liveChartHours, type HourHover } from '../../../../../shared/sparklinePeriods';
 import { lateForDays, type DayKind } from '../../../../utils/liveKpi';
 import ErrorBoundary from '../../../../components/ErrorBoundary';
 import HourSpark, { type HourValue } from '../../../../components/charts/HourSpark';
@@ -17,7 +17,7 @@ import Section from './Section';
 import LeftOutDays from '../LeftOutDays';
 import SectionNotes from '../SectionNotes';
 import { DAYS } from './figures';
-import { LIVE_FEW_MEASUREMENTS, LIVE_NO_DEPARTURES_IN_PERIOD, LIVE_TOO_FEW_DEPARTURES, LIVE_TOO_FEW_SCHEDULED_DEPARTURES, liveNoGoodDays, BY_HOUR_HEADING, LATE_PERCENT_LEGEND, DEPARTURES_COLUMN } from '../../../../content/noticeCopy';
+import { LIVE_FEW_MEASUREMENTS, LIVE_NO_DEPARTURES_IN_PERIOD, LIVE_TOO_FEW_DEPARTURES, LIVE_TOO_FEW_SCHEDULED_DEPARTURES, liveNoGoodDays, BY_HOUR_HEADING, LATE_PERCENT_LEGEND, DEPARTURES_COLUMN } from '../../../../../shared/noticeCopy';
 import { percentText, countText } from '../../../../../shared/numberText';
 import { SubsectionTitle } from '../../../../components/ui/PageTitle';
 import Card from '../../../../components/ui/Card';

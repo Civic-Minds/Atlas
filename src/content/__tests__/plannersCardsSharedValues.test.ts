@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANNERS_COPY } from '../noticeCopy';
+import { PLANNERS_COPY } from '../../../shared/noticeCopy';
 import { joinList } from '../../../shared/overflowText';
 
 // CIV-1814 item 61: the Planners cards build the grade list and the days from the shared sources; the words stay as Ryan has them.

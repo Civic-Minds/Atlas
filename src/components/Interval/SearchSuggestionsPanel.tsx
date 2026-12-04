@@ -4,16 +4,16 @@ import {
   LIST_ROW_DIM,
 } from '../../styles';
 import Panel, { PanelBody } from '../ui/Panel';
-import { routeLabels } from '../../utils/format';
-import { agencyNames } from '../../utils/agencyName';
-import { splitRouteKey } from '../../utils/routeKey';
-import type { RouteLabel } from '../../utils/routeFacts';
+import { routeLabels } from '../../../shared/format';
+import { agencyNames } from '../../../shared/agencyName';
+import { splitRouteKey } from '../../../shared/routeKey';
+import type { RouteLabel } from '../../../shared/routeFacts';
 import RouteListRow from '../RouteListRow';
-import { compareSideListText, IRREGULAR_PERIOD_SHORT_LABEL, routeListHeadwayText, type ListRangeFlags, type RouteListDisplay } from '../../utils/effectiveHeadway';
+import { compareSideListText, IRREGULAR_PERIOD_SHORT_LABEL, routeListHeadwayText, type ListRangeFlags, type RouteListDisplay } from '../../../shared/effectiveHeadway';
 import ListRow from '../ui/ListRow';
 import PanelEmpty from '../ui/PanelEmpty';
 import { CardDivider, HeadwayBadge, LimitedBadge } from './cardUi';
-import { LIMITED_SERVICE_LABEL, NO_ROUTE_SUGGESTIONS, CLEAR_LABEL } from '../../content/noticeCopy';
+import { LIMITED_SERVICE_LABEL, NO_ROUTE_SUGGESTIONS, CLEAR_LABEL } from '../../../shared/noticeCopy';
 import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
 
 // Reusable/helper interfaces for route snippets
