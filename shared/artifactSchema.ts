@@ -57,10 +57,9 @@ export function releaseTileRulesVersion(release: { tileRulesVersion?: unknown })
  * silently drop the outgoing version the moment the constant is bumped.
  * Anything else fails closed.
  */
-// CIV-3892 rollout: this build makes version-6 tiles (a route direction with under 3 own trips in a period keeps no
-// tier), and 5 stays accepted so the app keeps drawing the live version-5 release until the first version-6 release
-// is published (the CIV-3213 rebuild batch). Drop 5 once that release is live. 4 is no longer live and is dropped.
-export const ACCEPTED_TILE_RULES_VERSIONS: readonly number[] = [5, 6];
+// CIV-3892: version 6 (a route direction with under 3 own trips in a period keeps no tier) is live (release-mx9g1u6i,
+// 2026-12-04), so 5 is dropped.
+export const ACCEPTED_TILE_RULES_VERSIONS: readonly number[] = [6];
 
 export function isAcceptedTileRulesVersion(release: { tileRulesVersion?: unknown }): boolean {
   const version = releaseTileRulesVersion(release);
