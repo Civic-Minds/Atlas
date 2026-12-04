@@ -183,6 +183,13 @@ describe('direction codes and words', () => {
     expect(cleanHeadsign('Eastbound Antioch BART', '300')).toBe('Antioch BART');
     expect(cleanHeadsign('EB Tarrytown', 'H05')).toBe('Tarrytown');
   });
+  it('#2172: drops a direction and a colon at the start, spaced or not, and keeps it where the pipeline keeps directions', () => {
+    expect(cleanHeadsign('East:Silver Streak Montclair via CalPoly', '707')).toBe('Silver Streak Montclair via CalPoly');
+    expect(cleanHeadsign('West: Silver Streak DTLA via Cal Poly P', '707')).toBe('Silver Streak DTLA via Cal Poly P');
+    expect(cleanHeadsign('North: Montclair Transit Center', '197')).toBe('Montclair Transit Center');
+    expect(cleanHeadsign('East: Puente Hills Mall', '282', null, { keepDirection: true })).toBe('East: Puente Hills Mall');
+    expect(cleanHeadsign('Westfield: Main St', '1')).toBe('Westfield: Main St');
+  });
   it('keeps a code inside the name, a headsign that is only a direction or a route number, and Santa Barbara\'s "Downtown SB"', () => {
     expect(cleanHeadsign('Broadway SB Past Cedar Lane', '22')).toBe('Broadway SB Past Cedar Lane');
     expect(cleanHeadsign('Eastbound', '1')).toBe('Eastbound');
