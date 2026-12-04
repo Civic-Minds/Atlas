@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **On a narrow phone the top bar's More menu sits clear of the round search button**: the "Atlas" word steps aside and the round logo stays, where More used to slide under search and look like a doubled circle (#2136).
 - **A route card's branch row shows its own buses instead of repeating the Shared stretch line, OC Transpo 40 to Elmvale among them (every 31 min, not every 15)**: the row counted every bus on the shared part, so it read the same as the line above it
 - **A route card's full-day charts show every service pattern, GO Kitchener among them: each hour's frequency and trip time bars stack by where trips go, so the full Kitchener run shows, not only the Bramalea short trips**: the trip time chart read only the busiest pattern, and the westbound frequency chart only the Kitchener trains (#2080, #2089)
 - **A route card reads its hour bars, "every N" lines and times at the same stop as the map, "every 8 min" for King County Metro 7 toward Downtown Seattle at the PM peak; a branch with only a few trips there stays, reading "2 trips from 7–9 PM" (MBTA 67 to Turkey Hill)**: the card read each row at its own last stop, which some buses never reach, and said "every 11 min until 5:51 PM, then every 19 min"
