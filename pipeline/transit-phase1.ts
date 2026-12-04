@@ -8,6 +8,7 @@ import { t2m, getModeName, expandTripFrequencyWindows, parseFrequencyWindow, typ
 import { getActiveServiceIds } from './transit-calendar';
 import { readWeekOf } from './readWeek';
 import { isRailRoute } from './routeMode';
+import { lastOpenStopByTrip } from './lastOpenStop';
 import { TIME_PERIODS } from '../shared/config.js';
 
 /** CIV-1722: departures a day-pick pattern needs in a period to count as that period's service (MIN_SCHEDULE_DEPARTURES). */
@@ -106,20 +107,11 @@ function buildTripDepartures(
     const tripFirstDep = new Map<string, number>();
     const tripFirstSeq = new Map<string, number>();
 
-    // Pre-index the last stop of each trip to serve as fallback trip_headsign
-    const lastStopByTrip = new Map<string, string>(); // tripId -> stop_id
-    const maxSeqByTrip = new Map<string, number>();   // tripId -> max stop_sequence
+    // The last stop riders can use names a trip with a blank headsign (CIV-4022). Origins read every stop, closed ones too.
+    const lastStopByTrip = lastOpenStopByTrip(stopTimes);
     for (const st of stopTimes) {
         const seq = parseInt(st.stop_sequence);
         if (Number.isNaN(seq)) continue;
-        // CIV-4022 dry run: a stop closed to riders (no pickup, no drop-off) never names the trip.
-        if (st.pickup_type?.trim() === "1" && st.drop_off_type?.trim() === "1") continue;
-        const currentMax = maxSeqByTrip.get(st.trip_id) ?? -1;
-        if (seq > currentMax) {
-            maxSeqByTrip.set(st.trip_id, seq);
-            lastStopByTrip.set(st.trip_id, st.stop_id);
-        }
-
         const existing = tripFirstSeq.get(st.trip_id);
         if (existing === undefined || seq < existing) {
             const dep = t2m(st.departure_time) ?? t2m(st.arrival_time);
