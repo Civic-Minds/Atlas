@@ -23,6 +23,14 @@ describe('agencyCredits (CIV-461)', () => {
     expect(agencyCredit({ slug: 'b', name: 'B Transit', dataLicense: lic('required', { name: 'CC BY 4.0' }) })?.words).toBeNull();
   });
 
+  it('names the pill by the agency\'s short name, never a city (CIV-4003); one brand\'s feeds still share it', () => {
+    expect(agencyCredit({ slug: 'valleymetro', name: 'Valley Metro (Phoenix)', dataLicense: lic('required') })?.shortName).toBe('Valley Metro');
+    expect(agencyCredit({ slug: 'capmetro', name: 'Capital Metro (Austin)', dataLicense: lic('required') })?.shortName).toBe('Capital Metro');
+    const a = agencyCredit({ slug: 'kelowna', name: 'BC Transit (Kelowna)', dataLicense: lic('required') });
+    const b = agencyCredit({ slug: 'victoria', name: 'BC Transit (Victoria)', dataLicense: lic('required') });
+    expect(a?.shortName).toBe(b?.shortName);
+  });
+
   it("ends with the data's last-updated date in the licence's own words where it asks for one (STO)", () => {
     const sto = { slug: 'sto', name: 'STO (Gatineau)', lastRefreshedAt: '2026-11-16', dataLicense: { ...lic('required', { credit: 'Le présent service intègre les données.' }), updatedLabel: 'Dernière mise à jour :' } };
     expect(agencyCredit(sto)?.text).toBe('Le présent service intègre les données. Dernière mise à jour : 2026-11-16.');

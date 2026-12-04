@@ -31,7 +31,7 @@ import { getVehicleColors, vehicleStatus } from '../../../shared/colors';
 import { useColorVision } from '../../context/ColorVisionContext';
 import { effectiveMode, knownModeLabel, type EffectiveModeInput } from '../../../shared/modes';
 import { cleanRouteShortName, cleanRouteDisplayName, routeListCompanionName, vehicleModeWord, vehicleModeCount, nameCase, routeShortLabel, GENERIC_VEHICLE, formatBranchLabel } from '../../../shared/format';
-import { agencyShortNameBySlug } from '../../../shared/agencyName';
+import { agencyNameBySlug } from '../../../shared/agencyName';
 import { liveAgencyDayHour, liveCardModelNow, liveCardRowKeys, liveScheduledHeadway, liveScheduledRowsNow } from '../../utils/liveScheduledHeadway';
 import { routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
 import { periodKeyForHour } from '../../../shared/config';
@@ -172,7 +172,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const { setFeeds } = useLiveFeedsDown();
   const statusFeeds = useMemo<LiveAgencyFeed[] | null>(() => (!active ? null : visibleSlugs
     .filter(slug => vehiclesBySlug[slug] != null || errorBySlug[slug] != null)
-    .map(slug => ({ slug, name: agencyShortNameBySlug(agencies, slug), newestSec: newestReportSec(vehiclesBySlug[slug] ?? []), failed: errorBySlug[slug] != null }))),
+    .map(slug => ({ slug, name: agencyNameBySlug(agencies, slug), newestSec: newestReportSec(vehiclesBySlug[slug] ?? []), failed: errorBySlug[slug] != null }))),
   [active, visibleSlugs, vehiclesBySlug, errorBySlug, agencies]);
   useEffect(() => { setFeeds(statusFeeds); }, [statusFeeds, setFeeds]);
   useEffect(() => () => setFeeds(null), [setFeeds]);
@@ -335,7 +335,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
         agencySlug: r.slug,
         routeShortName: r.displayRouteShortName,
         label: r.displayName ? nameCase(r.displayName, 'route') : r.displayRouteShortName,
-        agencyName: agencyShortNameBySlug(agencies, r.slug),
+        agencyName: agencyNameBySlug(agencies, r.slug),
       }));
   }, [visibleSlugs, agencies]);
 
@@ -377,7 +377,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
       const showAgencyHeader = multipleAgencies && g.agencySlug !== lastSlug;
       lastSlug = g.agencySlug;
       // CIV-2042 (Ryan: a small "TTC" heading above the TTC routes and "MBTA" above Boston's): the short name.
-      const agencyName = agencyShortNameBySlug(agencies, g.agencySlug);
+      const agencyName = agencyNameBySlug(agencies, g.agencySlug);
 
       return (
         <React.Fragment key={key}>
@@ -636,7 +636,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const requestedRouteNote = useMemo((): string | null => {
     if (!selectedRoute || selectedGroup || isLoading) return null;
     const { agencySlug: slug, routeId: routeShortName } = splitRouteKey(selectedRoute);
-    const agencyName = agencyShortNameBySlug(agencies, slug);
+    const agencyName = agencyNameBySlug(agencies, slug);
     if (!liveFollowsRoute(slug, routeShortName)) {
       const followed = LIVE_POLLING_ROUTES.filter(r => r.slug === slug).map(r => r.displayRouteShortName);
       return liveRouteEmptyNotice(agencyName, routeShortName, false, followed);
@@ -795,7 +795,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const vehicleCardOpen = !!(selectedGroup && cardVehicle);
   // The report flag's title names the agency as the card's back link does (CIV-1795), never the address.
   const reportAgency = selectedGroup ? agencies.find(a => a.slug === selectedGroup.agencySlug) : undefined;
-  const reportAgencyName = reportAgency ? agencyShortNameBySlug(agencies, reportAgency.slug) : null;
+  const reportAgencyName = reportAgency ? agencyNameBySlug(agencies, reportAgency.slug) : null;
   // The same title on the vehicle card and the direction list.
   const routeCardTitle = selectedGroup ? (
     <RouteCardTitle

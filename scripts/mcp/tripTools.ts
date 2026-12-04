@@ -7,10 +7,16 @@ import { hourRange } from '../../shared/timeText';
 import { plural } from '../../shared/overflowText';
 import * as data from './atlasData';
 import * as trips from './tripData';
+import { distinctAgencyNames } from '../../shared/agencyName';
 import { needAgency, window, withAlso, windowOrNow, nowBlock, windowNote, windowHas, startsInWindow, validThrough, SOURCE, type Args } from './toolHelpers';
 
 const NO_DIRECT = 'No scheduled trip goes from the first stop to the second without a transfer on these agencies. Atlas Studio counts direct trips only.';
-const agenciesOf = async (args: Args) => (await withAlso(await needAgency(args.agency), args)).map(x => ({ slug: x.slug, name: x.name, label: trips.agencyLabel(x.name), scheduleEnds: validThrough(x) }));
+/** The agencies asked about, each labelled by its short name; two that share it read apart by place (CIV-4003). */
+const agenciesOf = async (args: Args) => {
+  const list = await withAlso(await needAgency(args.agency), args);
+  const labels = distinctAgencyNames(list);
+  return list.map(x => ({ slug: x.slug, name: x.name, label: labels.get(x.slug) ?? trips.agencyLabel(x.name), scheduleEnds: validThrough(x) }));
+};
 /**
  * CIV-3557 (Ryan, 2026-12-01, picked 4; wording his own, word for word): each leg the agency's feed times wrong (a
  * reported problem on the weekly feed watch, timetable.flagged) that a trip in the answer passes gets one sentence,
