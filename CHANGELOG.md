@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio names a route's directions as the Live map does, "to Finch & Morningside" rather than "To Finch and Morningside"**: its right-now answers named directions their own way, so they could read differently from the map they describe
+- **Destination names read "via" in lower case, as in "to Madrona Park via E Union St" (King County Metro 2)**: names from feeds written in mixed case kept a capital "Via" mid-name; a name that starts with "Via" (a street, like "Via Princessa") keeps it (#2173)
 - **Near you's empty message names the distance it checks, "No routes within 200 m"**: it said 500 m while listing only routes within 200 m (#2167)
 - **The map's data credit and Atlas Studio's trip answers name the agency, not its city ("Valley Metro", not "Phoenix")**: 8 credit pills and 82 agencies in trip answers used the city, against Atlas's own naming rule; NYC's borough bus feeds still read apart ("MTA NYCT Bus · Brooklyn")
 - **Live and Atlas Studio's Live answers name a stop the same way ("Kennedy Rd", "Billy Bishop Airport")**: Studio's Live lines dropped the street type ("Kennedy"), and three TTC stops read as "Bathurst St East Side Billy Bishop Airport" and the like
