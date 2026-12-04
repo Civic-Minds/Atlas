@@ -282,3 +282,20 @@ export const SPEED_MINIMUMS = {
   /** Recorded weekday trips over the stretch in one time-of-day slot. */
   tripsPerSlot: 10,
 } as const;
+
+/**
+ * CIV-4070 M4: stuck time, the minutes per trip a vehicle stood still between stops on a Speed stretch, and the share of
+ * trips that got stuck there. A new method: OFF until Ryan picks the thresholds word for word (CIV-4070 M4 question).
+ * The values below are draft option 1, not approved; nothing reads them while `enabled` is false.
+ */
+export const STUCK_TIME = {
+  enabled: false,
+  /** Shortest stand-still counted (seconds from the first position in place to the last). */
+  minSec: 120,
+  /** Most a vehicle may move along the route over the spell and still be standing still (metres). */
+  stillM: 25,
+  /** A stand-still centred this close to a stop is time at the stop, not stuck. */
+  nearStopM: 60,
+  /** Whether weekend trips count with weekdays. */
+  weekends: false,
+} as const;

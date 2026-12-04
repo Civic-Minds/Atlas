@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
-import { SPEED_MINIMUMS } from '../rules/live';
+import { speedStretches, speedTraversals, stuckSecIn, summarizeSpeed, summarizeStuck, type SpeedTraversal } from '../liveSpeed';
+import { SPEED_MINIMUMS, STUCK_TIME } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
 // CIV-2919: Speed, average speed by stretch and time of day, with Ryan's starting minimums (SPEED_MINIMUMS).
@@ -60,5 +60,26 @@ describe('summarizeSpeed (CIV-2919)', () => {
     expect(slot.notMeasured).toBeUndefined();
     expect(slot.kmh.amPeak).toBe(12);
     expect(slot.kmh.midday).toBeNull();
+  });
+});
+
+describe('stuck time (CIV-4070 M4)', () => {
+  it('is off until Ryan picks the thresholds: no traversal or summary carries it', () => {
+    expect(STUCK_TIME.enabled).toBe(false);
+  });
+  it('counts only the part of a stand-still inside the traversal', () => {
+    const spells = [{ stopId: null, along: 0, start: 100, end: 220 }, { stopId: null, along: 0, start: 500, end: 560 }];
+    expect(stuckSecIn(spells, 150, 520)).toBe(70 + 20);
+    expect(stuckSecIn([], 0, 1000)).toBe(0);
+  });
+  it('gives minutes per trip and the share of trips stuck per slot, weekends only when asked', () => {
+    // 2026-11-04 is a Wednesday, 2026-11-07 a Saturday; hour 17 is the PM peak.
+    const mk = (date: string, stuckSec: number): SpeedTraversal => ({ key: 'k', departT: 0, sec: 300, date, stuckSec });
+    const list = [...Array.from({ length: 10 }, (_, i) => mk('2026-11-04', i < 4 ? 150 : 0)), ...Array.from({ length: 10 }, () => mk('2026-11-07', 600))];
+    const wd = summarizeStuck(list, () => 17, false).pm_peak!;
+    expect(wd).toEqual({ minPerTrip: 1, share: 0.4, trips: 10 });
+    const all = summarizeStuck(list, () => 17, true).pm_peak!;
+    expect(all).toEqual({ minPerTrip: 5.5, share: 0.7, trips: 20 });
+    expect(summarizeStuck(list.slice(0, 5), () => 17, false).pm_peak).toBeNull();
   });
 });
