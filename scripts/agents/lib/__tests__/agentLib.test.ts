@@ -27,6 +27,34 @@ function fakeClient(responses: Partial<Anthropic.Beta.BetaMessage>[]): { client:
 }
 
 describe('runAgent', () => {
+  it('takes the answer from the answer tool and ignores the text around it (CIV-4062)', async () => {
+    const { client, calls } = fakeClient([
+      { stop_reason: 'tool_use', content: [
+        { type: 'text', text: '}}</parameter>Wait, that last line is malformed.', citations: null },
+        { type: 'tool_use', id: 'a1', name: 'submit', input: { ok: true } },
+      ] } as Partial<Anthropic.Beta.BetaMessage>,
+    ]);
+    const r = await runAgent({
+      client, model: 'claude-sonnet-5-5', system: 's', content: [{ type: 'text', text: 'q' }],
+      answerTool: { name: 'submit', description: 'd', schema: { type: 'object' } }, maxTurns: 4, maxTokensPerTurn: 100,
+    });
+    expect(r.json).toEqual({ ok: true });
+    expect(r.turns).toBe(1);
+    expect(r.hitTurnCap).toBe(false);
+    const sent = calls[0] as { tools: { name: string; strict?: boolean }[]; output_config: { format?: unknown } };
+    expect(sent.tools.find((t) => t.name === 'submit')?.strict).toBe(true);
+    expect(sent.output_config.format).toBeUndefined();
+  });
+
+  it('gives no answer when Claude ends without calling the answer tool', async () => {
+    const { client } = fakeClient([{ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"ok":true}', citations: null }] }]);
+    const r = await runAgent({
+      client, model: 'claude-sonnet-5-5', system: 's', content: [{ type: 'text', text: 'q' }],
+      answerTool: { name: 'submit', description: 'd', schema: { type: 'object' } }, maxTurns: 4, maxTokensPerTurn: 100,
+    });
+    expect(r.json).toBeNull();
+  });
+
   it('runs custom tools, stops at the turn cap and sums cost', async () => {
     const toolTurn = { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't1', name: 'echo', input: { x: 1 } }] } as Partial<Anthropic.Beta.BetaMessage>;
     const { client, calls } = fakeClient([toolTurn, toolTurn, toolTurn]);

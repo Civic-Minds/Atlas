@@ -3,6 +3,7 @@ import {
   CHAT_LABELS,
   DECISION_SCHEMA,
   SCOPE_CLASSES,
+  ANSWER_TOOL,
   checkDecision,
   findSyncedItem,
   githubComment,
@@ -48,6 +49,15 @@ describe('checkDecision', () => {
     expect(checkDecision({ ...base, match_linear: 'CIV-2' }, seen(['CIV-2']), 2200).match_linear).toBeNull();
   });
 
+  it('refuses markup or JSON pieces that leaked into a text field (CIV-4060, CIV-4062)', () => {
+    const leaked = "Earlier reports are closed. I found nothing concrete to fix.}}</parameter>Wait, that last line is malformed. Correcting below.{";
+    expect(() => checkDecision({ ...base, summary: leaked }, seen(), 2200)).toThrow('markup in summary');
+    expect(() => checkDecision({ ...base, title: 'TTC 501 <b>wrong</b>' }, seen(), 2200)).toThrow('markup in title');
+    expect(() => checkDecision({ ...base, scope_note: '```TTC```' }, seen(), 2200)).toThrow('markup in scope_note');
+    // Plain prose with a less-than sign or a range stays fine.
+    expect(checkDecision({ ...base, summary: 'Atlas says every 10 (< 15) from 7–11 PM.' }, seen(), 2200).summary).toContain('< 15');
+  });
+
   it('rejects a Chat label or scope outside the lists', () => {
     expect(() => checkDecision({ ...base, chat_label: 'Chat: Marketing' as Decision['chat_label'] }, seen(), 2200)).toThrow('bad chat label');
     expect(() => checkDecision({ ...base, scope_class: 'Everything' as Decision['scope_class'] }, seen(), 2200)).toThrow('bad scope class');
@@ -81,6 +91,10 @@ describe('texts', () => {
     expect(text).toContain(marker(2200));
     expect(text.endsWith('---\n\nSynced body')).toBe(true);
     expect(syncedDescription(base, issue, '  ')).toBe(newItemDescription(base, issue));
+  });
+
+  it('the answer tool carries the decision schema', () => {
+    expect(ANSWER_TOOL.schema).toBe(DECISION_SCHEMA);
   });
 
   it('schema enums are the shared lists', () => {
