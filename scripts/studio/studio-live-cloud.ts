@@ -27,7 +27,7 @@
  */
 import { spawnSync } from 'child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { basename, join, resolve } from 'path';
+import { basename, join } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
 import { isRecordingNow, RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
@@ -39,20 +39,11 @@ import type { LiveV3 } from '../../shared/liveDashboard';
 import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r2';
 import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
 import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from '../studioLiveRun';
-import { assertKnownFlags } from '../../pipeline/cliFlags';
+import { liveRunOptions, liveStepRunner } from '../lib/liveStepRunner';
 
-assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--days': 'value', '--work': 'value', '--log': 'value', '--only': 'value', '--run-id': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
-const argv = process.argv.slice(2);
-const opt = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
-const dryRun = argv.includes('--dry-run');
-const days = Number(opt('--days') ?? 15);
-const work = resolve(opt('--work') ?? join(process.env.RUNNER_TEMP ?? 'tmp', 'studio-live'));
-const log = resolve(opt('--log') ?? join(work, 'private.log'));
-const only = opt('--only')?.split(',');
+const { opt, dryRun, days, work, log, only } = liveRunOptions(process.argv.slice(2), 'studio-live', { '--run-id': 'value' });
 const runId = opt('--run-id') ?? process.env.GITHUB_RUN_ID ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 if (!/^[A-Za-z0-9-]+$/.test(runId)) throw new Error('--run-id: letters, digits and dashes only.');
-mkdirSync(work, { recursive: true });
-writeFileSync(log, '');
 
 const s3 = getR2Client();
 // CIV-2186: the files go to the private Live bucket the Mac's read-only key reads; timetables still come from the archive.
@@ -92,18 +83,7 @@ function countPartway(stdout: string | null): void {
   }
 }
 
-/** Runs one of Live's scripts with its output in the private log only. */
-let lastStepError: string | null = null;
-function run(script: string, args: string[]): boolean {
-  const r = spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), script, ...args], {
-    env: { ...process.env, LIVE_DATA: work, NODE_OPTIONS: '--max-old-space-size=8192' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
-  });
-  appendFileSync(log, `\n$ ${script} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}exit ${r.status}\n`);
-  // CIV-2910 (as #1801): the timetable step's own one-line reason (dates, counts and storage keys only) for the public reason code.
-  lastStepError = r.status === 0 ? null : (r.stderr ?? '').split('\n').reverse().find(l => l.startsWith('live-gtfs-window: '))?.slice(0, 300) ?? null;
-  countPartway(r.stdout);
-  return r.status === 0;
-}
+const { run, lastError } = liveStepRunner({ work, log, onStdout: countPartway });
 
 /** Runs a shell script (live-analyze.sh) the same way, output in the private log only. */
 function runShell(script: string, args: string[]): boolean {
@@ -122,7 +102,7 @@ function analyseTtc(): { outDir: string; routes: Map<string, { file: string; v3?
   mkdirSync(outDir, { recursive: true });
   const routes = LIVE_TTC_ANALYSED_ROUTES.join(',');
   if (!run('scripts/live/live-fetch-archive.ts', ['--days', String(days), '--out', join(work, 'archive'), '--prune', '--routes', routes])) throw new LiveBuildFailed('fetch');
-  if (!run('scripts/live/live-gtfs-for-window.ts', ['--days', String(days), '--feeds-dir', join(work, 'gtfs', 'candidates', 'surface-feeds'), '--surface', join(work, 'gtfs', 'candidates', 'surface'), '--archive', join(work, 'archive')])) throw new LiveBuildFailed(`timetables${lastStepError ? ` (${lastStepError})` : ''}`);
+  if (!run('scripts/live/live-gtfs-for-window.ts', ['--days', String(days), '--feeds-dir', join(work, 'gtfs', 'candidates', 'surface-feeds'), '--surface', join(work, 'gtfs', 'candidates', 'surface'), '--archive', join(work, 'archive')])) throw new LiveBuildFailed(`timetables${lastError() ? ` (${lastError()})` : ''}`);
   if (!runShell('scripts/live/live-analyze.sh', ['all', '--days', String(days)])) throw new LiveBuildFailed('analysis');
   const out = new Map<string, { file: string; v3?: LiveV3 }>();
   for (const route of LIVE_TTC_ANALYSED_ROUTES) {
@@ -149,7 +129,7 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
   agencyStart = Date.now();
   currentSlug = slug;
   try {
-    const a = slug === 'ttc' ? analyseTtc() : analyseArchivedAgency(slug, { work, days, run, lastError: () => lastStepError });
+    const a = slug === 'ttc' ? analyseTtc() : analyseArchivedAgency(slug, { work, days, run, lastError });
     const weeks = goodDaysByWeek([...a.routes.values()].map(r => r.v3));
     const had = !!previous?.agencies[slug];
     if (!a.routes.size || !acceptStudioLiveBuild(weeks, had)) {
