@@ -39,6 +39,15 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(diffs.map(d => [d.kind, d.what, d.base])).toEqual([['map colours', 'row', 'none']]);
   });
 
+  it('CIV-4009: a row whose card structure changed is a card rows change, one line naming the fields', () => {
+    const base = row({ stretchRole: 'main', stretchNamedRow: false, pieceReadings: [{ from: 'a', h: 15 }] });
+    const change = row({ stretchRole: 'tail', stretchNamedRow: true, pieceReadings: [{ from: 'a', h: 15 }, { from: 'b', h: 30 }] });
+    const diffs = diffAgencyRows('go', [base], [change]);
+    expect(diffs.map(d => [d.kind, d.what])).toEqual([['card rows', 'pieceReadings, stretchNamedRow, stretchRole']]);
+    // Fields another kind already reports are not repeated here.
+    expect(diffAgencyRows('go', [row()], [row({ tier: '30' })]).map(d => d.kind)).toEqual(['map colours']);
+  });
+
   it('reads gate verdicts and flag levels', () => {
     const diffs = diffGate(
       { report: { agencies: [{ slug: 'stl', status: 'processed' }] }, flags: [{ slug: 'ttc', flag: 'drop', level: 'yellow' }] },
