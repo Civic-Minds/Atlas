@@ -11,6 +11,7 @@
  * A change Claude couldn't judge (cap reached, call failed) keeps last week's copy, so next week sees
  * it again. Logs carry counts, issue IDs, cost and stop reasons only: the repo is public.
  */
+import { hasLeakedMarkup } from '../lib/claude';
 import { lineChanges, type PageFail, type PageRead } from './pageText';
 import { emptyState, pageKey, type WatchState } from './state';
 import type { TargetKind, WatchTarget } from './targets';
@@ -94,7 +95,7 @@ export function classifyPrompt(target: WatchTarget, added: string[], removed: st
     '- terms_change: the data licence or terms of use changed in substance (permissions, conditions, credit wording, sign-up).',
     '- zone_map: an on-demand zone, its map or its boundary changed.',
     '- none: anything else (dates, news, menus, cookie banners, formatting, page furniture), or a PDF whose change you cannot judge.',
-    'Answer with JSON only: {"kind": "...", "summary": "one plain sentence saying what changed"}',
+    'Answer by calling submit_verdict once: kind, and summary as one plain sentence saying what changed.',
   ].join('\n');
 }
 
@@ -104,6 +105,8 @@ export function parseVerdict(text: string): Verdict | null {
   try {
     const v = JSON.parse(m[0]);
     if (!['new_feed', 'terms_change', 'zone_map', 'none'].includes(v?.kind)) return null;
+    // CIV-4062: markup or JSON pieces in the summary mean model output leaked in; refuse it rather than file it.
+    if (hasLeakedMarkup(String(v.summary ?? ''))) return null;
     return { kind: v.kind, summary: String(v.summary ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) };
   } catch {
     return null;

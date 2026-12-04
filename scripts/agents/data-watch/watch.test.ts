@@ -93,6 +93,12 @@ describe('data watch (CIV-4028)', () => {
     expect(parseVerdict('Sure: {"kind":"zone_map","summary":"New zone east of the river."}')).toEqual({ kind: 'zone_map', summary: 'New zone east of the river.' });
   });
 
+  it('parseVerdict refuses a summary with leaked markup (CIV-4062)', () => {
+    expect(parseVerdict(JSON.stringify({ kind: 'new_feed', summary: 'New feed link.</parameter>Wait, correcting below.' }))).toBeNull();
+    expect(parseVerdict(JSON.stringify({ kind: 'new_feed', summary: 'New feed {"kind":"none"}' }))).toBeNull();
+    expect(parseVerdict(JSON.stringify({ kind: 'terms_change', summary: 'Credit now needs < 10 words.' }))?.kind).toBe('terms_change');
+  });
+
   it('htmlToText keeps visible text and feed links, drops scripts and page furniture', () => {
     const html = '<html><body><nav>Menu</nav><script>evil()</script><h1>Developers</h1><p>Download the  feed</p><a href="/gtfs/google_transit.zip">GTFS</a><footer>© 2026</footer></body></html>';
     expect(htmlToText(html, 'https://a.test/dev')).toBe('Developers\nDownload the feed\nGTFS\n[link: GTFS -> https://a.test/gtfs/google_transit.zip]');

@@ -21,7 +21,7 @@ import type { GateReport } from '../../../pipeline/releaseDiff.js';
 import { isEntryPoint } from '../../../pipeline/historyPublishLib.js';
 import { downloadFeedBuffer } from '../../../pipeline/downloadFeed.js';
 import { agencyTodayYmd } from '../../../shared/feedAvailability.js';
-import { runAgent, type RunAgentResult } from '../lib/claude.js';
+import { hasLeakedMarkup, runAgent, type RunAgentResult } from '../lib/claude.js';
 import { LinearClient } from '../lib/linear.js';
 import { runSummaryLines, writeSummary } from '../lib/summary.js';
 import { lineEvidence, readTables, heldFeedTargets, type FeedEvidence, type WatchTarget } from './evidence.js';
@@ -60,7 +60,23 @@ Decide one verdict from those facts only:
 - "unclear": anything else, or facts that point both ways.
 
 Write for a reader who is not an engineer: say what riders would lose and what in the feed shows it, with route names and dates. No guesses about causes outside the feed (budgets, detours, ridership). Never say the hold should be lifted or the drop allowed; a person decides that.
-For "publisher-error" also write the email: short, polite, from the Atlas maintainer, naming the route, the calendar and its dates, and asking whether the end date is right. Otherwise email is null.`;
+For "publisher-error" also write the email: short, polite, from the Atlas maintainer, naming the route, the calendar and its dates, and asking whether the end date is right. Otherwise email is null.
+Answer by calling the submit_finding tool once, with plain sentences in every text field.`;
+
+/** The tool Claude answers with (CIV-4062): its input is the finding, so text around the call can't mix in. */
+export const ANSWER_TOOL = {
+  name: 'submit_finding',
+  description: 'Submit the verdict, summary, per-line explanations and (only for publisher-error) the email.',
+  schema: FINDING_SCHEMA as unknown as Record<string, unknown>,
+};
+
+/** CIV-4062: the first text field holding leaked markup or JSON pieces, or null when the finding is clean. */
+export function leakedField(f: Finding): string | null {
+  if (hasLeakedMarkup(f.summary)) return 'summary';
+  if ((f.lines ?? []).some(l => hasLeakedMarkup(l.line) || hasLeakedMarkup(l.explanation))) return 'lines';
+  if (f.email && (hasLeakedMarkup(f.email.subject) || hasLeakedMarkup(f.email.body))) return 'email';
+  return null;
+}
 
 /** The user message: the gate's flags and the feed's evidence, as JSON. */
 export function promptFor(agencyName: string, target: WatchTarget, evidence: FeedEvidence, today: string): string {
@@ -185,7 +201,7 @@ async function main(): Promise<void> {
     try {
       result = await runAgent({
         model: MODEL, system: SYSTEM, content: [{ type: 'text', text: promptFor(cfg.name, target, evidence, today) }],
-        outputSchema: FINDING_SCHEMA as unknown as Record<string, unknown>, maxTurns: LIMITS.maxTurns, maxTokensPerTurn: LIMITS.maxTokensPerTurn, client: client!,
+        answerTool: ANSWER_TOOL, maxTurns: LIMITS.maxTurns, maxTokensPerTurn: LIMITS.maxTokensPerTurn, client: client!,
       });
     } catch (err) {
       outcome.push(`| ${target.slug} | Claude call failed${err instanceof Anthropic.APIError ? ` (HTTP ${err.status})` : ''} | | |`);
@@ -195,6 +211,8 @@ async function main(): Promise<void> {
     runs.push(...runSummaryLines('feed-watch', target.slug, result), '');
     const finding = result.json as Finding | null;
     if (!finding?.verdict) { outcome.push(`| ${target.slug} | no answer (${result.stopReason}) | | $${result.costUsd.toFixed(4)} |`); continue; }
+    const leaked = leakedField(finding);
+    if (leaked) { outcome.push(`| ${target.slug} | refused: markup in ${leaked} | | $${result.costUsd.toFixed(4)} |`); process.exitCode = 1; continue; }
     const issue = feedWatchIssue(cfg.name, target, evidence, finding, runUrl);
     if (gateItem && !test) {
       const full = await linear!.getIssue(gateItem.identifier);

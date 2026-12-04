@@ -20,7 +20,7 @@
  * issue text, Linear text or the MCP link.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { runAgent, type AgentTool, type RunAgentResult } from './lib/claude';
+import { hasLeakedMarkup, runAgent, type AgentTool, type RunAgentResult } from './lib/claude';
 import { getGithubIssue, githubIssueRefs, type GithubIssue } from './lib/github';
 import { LinearClient } from './lib/linear';
 import { runSummaryLines, writeSummary } from './lib/summary';
@@ -119,12 +119,6 @@ export const ANSWER_TOOL = {
   schema: DECISION_SCHEMA as unknown as Record<string, unknown>,
 };
 
-/**
- * CIV-4062 backstop: markup or JSON pieces in a text field mean model output leaked into the answer (CIV-4060's summary
- * held `}}</parameter>Wait, …{`). Plain-sentence fields never need braces, angle-bracket tags or code fences.
- */
-export const LEAKED_MARKUP = /[{}]|<\/?[A-Za-z_][\w:-]*[\s/>]|```/;
-
 /** Checks Claude's answer before anything is written. Throws with a reason (no issue text). */
 export function checkDecision(raw: unknown, seen: Seen, self: number): Decision {
   if (!raw || typeof raw !== 'object') throw new Error('no decision');
@@ -134,7 +128,7 @@ export function checkDecision(raw: unknown, seen: Seen, self: number): Decision 
   if (!SCOPE_CLASSES.includes(d.scope_class)) throw new Error('bad scope class');
   if (!d.title?.trim() || !d.summary?.trim() || !d.scope_note?.trim()) throw new Error('empty field');
   for (const field of ['title', 'summary', 'scope_note'] as const) {
-    if (LEAKED_MARKUP.test(d[field])) throw new Error(`markup in ${field}`);
+    if (hasLeakedMarkup(d[field])) throw new Error(`markup in ${field}`);
   }
   const github = (d.match_github ?? []).filter((n) => n !== self && seen.github.has(n));
   if (d.decision === 'match') {

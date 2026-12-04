@@ -19,6 +19,17 @@ export const PRICES: Record<string, { input: number; output: number; cacheRead: 
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01 },
 };
 
+/**
+ * CIV-4062 backstop for every agent's text fields: markup or JSON pieces mean model output leaked into the answer
+ * (CIV-4060's summary held `}}</parameter>Wait, …{`). Plain sentences never need braces, angle-bracket tags or code
+ * fences. A field that matches is refused, and nothing is written.
+ */
+export const LEAKED_MARKUP = /[{}]|<\/?[A-Za-z_][\w:-]*[\s/>]|```/;
+
+export function hasLeakedMarkup(text: string | null | undefined): boolean {
+  return LEAKED_MARKUP.test(text ?? '');
+}
+
 export interface AgentTool {
   definition: Anthropic.Beta.BetaTool;
   /** Returns the tool result text. Throwing returns an is_error result to Claude. */
