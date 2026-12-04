@@ -50,6 +50,7 @@ export type InfoFeatureFilter = 'all' | 'live' | 'history';
 type AgencyListFilter = InfoFeatureFilter | 'outdated';
 import { LIVE_DIVERSIONS } from '../../shared/liveDashboard';
 import { isInCardLayer } from '../utils/cardLayer';
+import { usePanelOpen } from '../hooks/usePanelOpen';
 export type { HelpTopic };
 /** What the help and agency views read about the agency they were opened from (HelpContext and OpenInfoOptions share it). */
 type HelpDetails = {
@@ -151,7 +152,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
   const [sourcesQuery, setSourcesQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<Set<string>>(() => new Set());
   const [agencyFeatureFilters, setAgencyFeatureFilters] = useState<Set<AgencyListFilter>>(() => new Set());
-  const [visible, setVisible] = useState(false);
+  const visible = usePanelOpen(open, onClose);
   const [historyAgencies, setHistoryAgencies] = useState<HistoryAgencySummary[] | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -163,22 +164,6 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
       .then((d: HistoryAgencySummary[]) => setHistoryAgencies(d))
       .catch(() => setHistoryAgencies([]));
   }, [historyAgencies, open]);
-
-  useEffect(() => {
-    if (open) {
-      const id = requestAnimationFrame(() => setVisible(true));
-      return () => cancelAnimationFrame(id);
-    } else {
-      setVisible(false);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [open, onClose]);
 
   // Close on click outside the panel (allows background elements to receive hover/clicks)
   useEffect(() => {
