@@ -54,7 +54,8 @@ describe('StopRouteGroup rows (CIV-918)', () => {
         period="midday" onOpenRoute={() => {}}
       />,
     );
-    const text = document.body.textContent ?? '';
+    // Row names keep their last word with the one before it (non-breaking space, as on the route card, CIV-3973).
+    const text = (document.body.textContent ?? '').replace(/ /g, ' ');
     // The route line carries no value of its own; the shared row comes after it and before the branch rows.
     expect(text.indexOf('Shared stretch')).toBeGreaterThan(text.indexOf('Hawthorne'));
     expect(text.indexOf('Shared stretch')).toBeLessThan(text.indexOf('Division 13'));
