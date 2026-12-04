@@ -12,7 +12,7 @@
 import { agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { routeName as mapRouteName } from './routeName';
 import type { AtlasStore, IndexedAgency, McpAgency, McpFeature, McpStop, PeriodFigure, RankAgency, RankWait, RouteLabel, RouteSummary } from '../../shared/mcpStore';
-import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type PeriodKey } from '../../shared/config';
+import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type PeriodKey, periodWithHours } from '../../shared/config';
 import { DAY_TYPES, dayPlural, type DayType } from '../../shared/rules/days';
 import { PUBLIC_TIER_MAXES, headwayGradeOn } from '../../shared/rules/frequency';
 import { routeGroupKey } from '../../shared/routeGroupKey';
@@ -821,7 +821,7 @@ export function periodsIn(start: number, end: number): string[] {
   const overlaps = (k: PeriodKey, s: number, e: number) => PERIOD_MINUTES[k].start < e && PERIOD_MINUTES[k].end > s;
   const shifted = earlyWindow({ start, end });
   return PERIOD_KEYS.filter(k => overlaps(k, start, end) || (shifted && overlaps(k, start + MINUTES_PER_DAY, end + MINUTES_PER_DAY)))
-    .map(k => `${PERIOD_LABELS[k]} (${formatPeriodRange(k)})`);
+    .map(k => periodWithHours(k));
 }
 
 /**
@@ -1239,7 +1239,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties })) as unknown as GeoJSON.Feature[] } };
   const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
   for (const period of PERIOD_KEYS) {
-    const label = `${PERIOD_LABELS[period]} (${formatPeriodRange(period)})`;
+    const label = periodWithHours(period);
     for (const sr of buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set(at.map(s => s.id)) }, routesByAgency: { [agency.slug]: routeIds }, layers, day, period })) {
       const r = routes.get(sr.shortName) ?? routes.set(sr.shortName, { route: sr.shortName, name: mapRouteName(agency, sr.shortName, sr.longName), destinations: new Map(), allDestinations: {} }).get(sr.shortName)!;
       if (sr.noNumber) { r.allDestinations[label] = sr.noNumber.text; continue; }

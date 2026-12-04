@@ -1,7 +1,7 @@
 import { headwayTierLabel } from './headwayText.ts';
 import { PUBLIC_TIER_MAXES } from './rules/frequency.ts';
 import { hourRange, hourTime } from './timeText.ts';
-import { TIME_PERIODS, type PeriodKey } from './rules/periods.ts';
+import { PERIOD_LABELS, TIME_PERIODS, type PeriodKey } from './rules/periods.ts';
 import { FEATURES } from './rules/flags.ts';
 /**
  * Shared configuration constants
@@ -77,6 +77,11 @@ export * from './rules/periods.ts';
 export function formatPeriodRange(key: string): string {
   const p = TIME_PERIODS.find(t => t.key === key);
   return p ? hourRange(p.startHour, p.endHour) : '';
+}
+
+/** A period's name with its hours, the one way answers write it (CIV-4001): "PM peak (3–7 PM)". */
+export function periodWithHours(key: PeriodKey): string {
+  return `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`;
 }
 
 /** A GTFS hour as a time (CIV-1095): "2 AM" for hour 26. */

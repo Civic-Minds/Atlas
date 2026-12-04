@@ -4,7 +4,7 @@
  * useStore() in atlasData.ts. Definitions are in toolDefs.ts, shared helpers in toolHelpers.ts, the Live tools in
  * liveTools.ts, and trip times and combined frequency in tripTools.ts.
  */
-import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { PERIOD_KEYS, PERIOD_LABELS, periodWithHours } from '../../shared/config';
 import { clockTime } from '../../shared/timeText';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
@@ -248,7 +248,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // so its ranking was empty with no reason).
     const leftOutNote = await leftOutIn('ranking', reg, ctry);
     return {
-      day: dayType, period: `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`, every: minutes,
+      day: dayType, period: periodWithHours(key), every: minutes,
       ...(like ? { peersOf: like } : {}), ...(kind ? { kind: KIND_FILTER_TEXT[kind] } : {}), ...(parts ? { listed: 'each feed of a larger agency on its own' } : {}), sizeRange: `${lo}–${hi === Infinity ? 'any' : hi} weekday routes`,
       agenciesCompared: counted.length, ranking: shown, ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most; narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
     };
@@ -294,7 +294,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const { key, dayType, now } = await periodOrNow(a, p, d);
     const minutes = Number(n);
     const res = await data.routesMeeting(a, dayType, key, minutes);
-    return { agency: a.name, ...(now ? nowBlock(now, res.routesRunningInPeriod === 0) : {}), day: dayType, period: `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`, every: minutes, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, routesOnDay: res.routesOnDay, routesRunningInPeriod: res.routesRunningInPeriod, meeting: res.meeting.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes, ...shownDisagrees(m.shown, minutes) })), ...(res.leftOut.length ? { leftOutByRule: res.leftOut.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), shown: m.shown, waitMinutes: m.waitMinutes })), leftOutNote: `These routes' typical wait is ${headwayOrBetter(minutes)}, but some of their waits in this part of the day run longer, so the map's every-${minutes} filter leaves them out. Name them when you answer.` } : {}), mapLink: mapLink({ agencies: [a.slug], day: dayType, period: key, every: minutes }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    return { agency: a.name, ...(now ? nowBlock(now, res.routesRunningInPeriod === 0) : {}), day: dayType, period: periodWithHours(key), every: minutes, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, routesOnDay: res.routesOnDay, routesRunningInPeriod: res.routesRunningInPeriod, meeting: res.meeting.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes, ...shownDisagrees(m.shown, minutes) })), ...(res.leftOut.length ? { leftOutByRule: res.leftOut.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), shown: m.shown, waitMinutes: m.waitMinutes })), leftOutNote: `These routes' typical wait is ${headwayOrBetter(minutes)}, but some of their waits in this part of the day run longer, so the map's every-${minutes} filter leaves them out. Name them when you answer.` } : {}), mapLink: mapLink({ agencies: [a.slug], day: dayType, period: key, every: minutes }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   compare_agencies: async ({ agencies, period: p, every: n, day: d, vs_day: vd, vs_period: vp }) => {
     // #1700: an agency left out by its data terms is a note beside the others' rows, not the whole answer.
@@ -342,7 +342,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       return { slugs: e.members.map(m => m.slug), agency: e.name, routesOnDay: res.routesOnDay, routesRunningInPeriod: res.routesRunningInPeriod, routesMeeting: res.meeting.length, ...(other ? { vs: { routesOnDay: other.routesOnDay, routesRunningInPeriod: other.routesRunningInPeriod, routesMeeting: other.meeting.length, change: other.meeting.length - res.meeting.length } } : {}), scheduleValidThrough: ends[0] ?? null };
     }));
     const zones = now ? [...new Set(await Promise.all(rows.map(async r => (await data.timeZoneOf(r.slugs[0])) ?? now.timeZone)))] : [];
-    return { ...(now ? { ...nowBlock(now), ...(zones.length > 1 ? { nowZones: `These agencies keep different time zones (${zones.join(', ')}); "now" is ${rows[0].agency}'s.` } : {}) } : {}), day: dayType, period: `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`, every: minutes, ...(vs ? { vs: { day: vs.dayType, period: `${PERIOD_LABELS[vs.key]} (${formatPeriodRange(vs.key)})` }, vsNote: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first.' } : {}), agencies: rows.map(({ slugs: _slugs, ...row }) => row), ...(sameNotes.length ? { sameAgencyNote: sameNotes.join(' ') } : {}), ...(leftOut.length ? { leftOutAgencies: leftOut.join(' ') } : {}), mapLink: mapLink({ agencies: rows.flatMap(r => r.slugs), day: dayType, period: key, every: minutes }), source: SOURCE };
+    return { ...(now ? { ...nowBlock(now), ...(zones.length > 1 ? { nowZones: `These agencies keep different time zones (${zones.join(', ')}); "now" is ${rows[0].agency}'s.` } : {}) } : {}), day: dayType, period: periodWithHours(key), every: minutes, ...(vs ? { vs: { day: vs.dayType, period: periodWithHours(vs.key) }, vsNote: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first.' } : {}), agencies: rows.map(({ slugs: _slugs, ...row }) => row), ...(sameNotes.length ? { sameAgencyNote: sameNotes.join(' ') } : {}), ...(leftOut.length ? { leftOutAgencies: leftOut.join(' ') } : {}), mapLink: mapLink({ agencies: rows.flatMap(r => r.slugs), day: dayType, period: key, every: minutes }), source: SOURCE };
   },
   buses_needed: async (args) => {
     const a = await needAgency(args.agency);
@@ -355,7 +355,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const named = data.findRoute(await data.routeList(a, 'Weekday'), route);
     const tried = named ? await data.busesNeeded(a.slug, named.shortName, key) : null;
     const res = tried?.cached && tried.groups.length ? tried : await data.busesNeeded(a.slug, route, key);
-    const period = `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`;
+    const period = periodWithHours(key);
     if (!res.cached) return { agency: a.name, route, period, ...nowInfo, scheduleValidThrough: validThrough(a), answer: `Atlas Studio has no buses-needed figures for ${a.name} yet. They are worked out once per agency ahead of time, not while you wait. Don't estimate a number yourself.` };
     if (!res.groups.length) return { agency: a.name, route, period, ...nowInfo, scheduleValidThrough: validThrough(a), answer: `Route ${route} isn't in ${a.name}'s buses-needed figures for the ${PERIOD_LABELS[key].replace(/^(?![AP]M)\w/, c => c.toLowerCase())}: it may not run then, or its number is written differently.` };
     const missing = every != null && !STUDIO_TARGETS.includes(every);
@@ -430,7 +430,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const years = data.networkYears(net, dayType, key, minutes);
     if (years.every(y => 'figures' in y)) return { agency: a.name, day: dayType, history: null, yearsWithHistory: net.years, note: `Atlas's History has no ${dayType} figures by part of the day for this agency${dayType === 'Weekday' ? '' : '; it has Weekday ones'}.` };
     return {
-      agency: a.name, day: dayType, period: `${PERIOD_LABELS[key]} (${formatPeriodRange(key)})`, every: minutes,
+      agency: a.name, day: dayType, period: periodWithHours(key), every: minutes,
       figure: gradeFigure("Each route's figure is", 'routes_at_frequency'),
       yearsWithHistory: net.years, years,
       note: "Only the years listed: Atlas's History has no schedule for this agency in other years. routesRunning counts the routes with service in this part of the day that year. A route carried from an older schedule hadn't changed since. Route numbers can change between years, so a route that leaves one year and one that joins may be the same service. For today's schedule use routes_at_frequency; its figure can differ.",

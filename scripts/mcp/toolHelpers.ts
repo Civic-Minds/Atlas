@@ -2,7 +2,7 @@
  * Helpers the MCP's tool handlers share (CIV-1864): reading an agency, a period or a time window from the arguments,
  * map links, and the notes answers carry.
  */
-import { clockTime } from '../../shared/timeText';
+import { timeRange } from '../../shared/timeText';
 import * as data from './atlasData';
 import { agencyNow, isNow, type NowInfo } from './nowClock';
 import type { PeriodKey } from '../../shared/config';
@@ -142,7 +142,7 @@ export function window(args: Args): { start: number; end: number; label: string;
   // A window that ends earlier on the clock runs past midnight (10 PM to 4 AM), read as the schedule writes it (to 28:00).
   const end = clockEnd != null && start != null && clockEnd <= start && clockEnd + MINUTES_PER_DAY - start <= MINUTES_PER_DAY ? clockEnd + MINUTES_PER_DAY : clockEnd;
   if (start == null || end == null || end <= start) throw new Error('Give the window as from_time and to_time, such as "10:00" and "18:00", or "22:00" and "04:00" past midnight.');
-  return { start, end, label: `${clockTime(start)}–${clockTime(end)}`, periods: data.periodsIn(start, end) };
+  return { start, end, label: timeRange(start, end), periods: data.periodsIn(start, end) };
 }
 /** The asked agency plus any also_agencies, each once. */
 export async function withAlso(a: Awaited<ReturnType<typeof needAgency>>, args: Args) {
@@ -174,7 +174,7 @@ export async function windowOrNow(a: { slug: string; name: string }, args: Args)
   if (!isNow(args.from_time) && !isNow(args.to_time)) return { w: window(args), now: null };
   const now = await nowAt(a);
   const start = now.minutes, end = now.minutes + 60;
-  return { w: { start, end, label: `${clockTime(start)}–${clockTime(end)}`, periods: data.periodsIn(start, end) }, now };
+  return { w: { start, end, label: timeRange(start, end), periods: data.periodsIn(start, end) }, now };
 }
 
 /**

@@ -2,7 +2,7 @@
  * The MCP's Live tools (CIV-1860): route_reliability and route_bunching, from Atlas Live's recordings through
  * shared/liveReliability.ts. Each answer states what Live has recorded for the agency (shared/liveCoverage.ts).
  */
-import { PERIOD_LABELS, formatPeriodRange } from '../../shared/config';
+import { PERIOD_LABELS, periodWithHours } from '../../shared/config';
 import { ALL_DAY_LABEL } from './allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
@@ -17,10 +17,12 @@ const liveDefinitions = (slug: string) => ({
   ...reliabilityDefinitionText(slug),
   shares: 'Shares are fractions: 0.093 means 9.3% of departures. Give them as percentages, never as "1 in N" or "4 in 10".',
 });
-const bandLabel = (k: string) => (k === 'all' ? ALL_DAY_LABEL : `${PERIOD_LABELS[k as keyof typeof PERIOD_LABELS]} (${formatPeriodRange(k as Parameters<typeof formatPeriodRange>[0])})`);
+const bandLabel = (k: string) => (k === 'all' ? ALL_DAY_LABEL : periodWithHours(k as keyof typeof PERIOD_LABELS));
 function liveBand(p: unknown): string | null {
   if (p == null || p === '' || /^all/i.test(String(p))) return null;
-  const k = RELIABILITY_BANDS.find(b => b !== 'all' && PERIOD_LABELS[b as keyof typeof PERIOD_LABELS].toLowerCase() === String(p).toLowerCase());
+  // The one period parser (CIV-4001), limited to the parts of the day Live measures.
+  const key = data.parsePeriod(p);
+  const k = RELIABILITY_BANDS.find(b => b !== 'all' && b === key);
   if (!k) throw new Error(`Part of the day must be one of: ${ALL_DAY_LABEL}, ${RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b as keyof typeof PERIOD_LABELS]).join(', ')}.`);
   return k;
 }

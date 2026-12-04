@@ -10,7 +10,7 @@ import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/head
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
 import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, shardFor, type TimetableIndex } from '../../shared/timetable';
-import { formatPeriodRange } from '../../shared/config';
+import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
 import type { McpStop } from '../../shared/mcpStore';
@@ -111,7 +111,7 @@ export function allRoutesReading(stops: readonly StopDepartures[]) {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else.
       towards: s.towards.map(feedPlaceName),
-      periods: Object.fromEntries(TIME_PERIODS.map(p => [`${p.label} (${formatPeriodRange(p.key)})`, combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
+      periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
     rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
   };

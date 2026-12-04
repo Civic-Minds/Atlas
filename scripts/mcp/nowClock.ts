@@ -3,7 +3,8 @@
  * an assistant asked about "right now" passes "now" instead of guessing the period. Pure (no files, no network): the
  * hosted Worker uses it too. ATLAS_MCP_NOW_AT (unix seconds) fixes the clock for tests and checks.
  */
-import { PERIOD_LABELS, PERIOD_KEYS, formatPeriodRange, type PeriodKey } from '../../shared/config';
+import { PERIOD_KEYS, type PeriodKey, periodWithHours } from '../../shared/config';
+import { clockTime } from '../../shared/timeText';
 import { dayTypeOfDow, type DayType } from '../../shared/rules/days';
 import { periodKeyForHour, toGtfsHour } from '../../shared/rules/periods';
 import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
@@ -52,15 +53,15 @@ export function agencyNow(a: { slug: string; name: string }, timeZone: string | 
   const hour = Number(parts.hour) % 24, minute = Number(parts.minute), dow = DOW.indexOf(parts.weekday);
   const { day, afterMidnight: early } = serviceDayOf(dow, hour);
   const period = periodKeyForHour(hour)!;
-  const clock = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+  const clock = clockTime(hour * 60 + minute);
   const i = PERIOD_KEYS.indexOf(period);
   const next = i < PERIOD_KEYS.length - 1
     ? { day, period: PERIOD_KEYS[i + 1] }
     : { day: dayTypeOfDow(early ? dow : (dow + 1) % 7), period: PERIOD_KEYS[0] };
   return {
     day, period, minutes: (early ? hour + 24 : hour) * 60 + minute, timeZone: tz,
-    used: `${day}, ${PERIOD_LABELS[period]} (${formatPeriodRange(period)}): it's ${clock} ${parts.weekday} in ${tz}${early ? `, still the previous day's service` : ''}`,
-    next: { ...next, label: `${next.day}, ${PERIOD_LABELS[next.period]} (${formatPeriodRange(next.period)})` },
+    used: `${day}, ${periodWithHours(period)}: it's ${clock} ${parts.weekday} in ${tz}${early ? `, still the previous day's service` : ''}`,
+    next: { ...next, label: `${next.day}, ${periodWithHours(next.period)}` },
     holidays: "Atlas reads the day of the week only, not holidays: on a public holiday the agency may run a Sunday or holiday schedule instead.",
   };
 }
