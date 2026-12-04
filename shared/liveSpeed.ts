@@ -66,7 +66,8 @@ export function speedTraversals(projected: Projected[], pattern: Pattern, stretc
   return out;
 }
 
-const isWeekday = (date: string) => { const d = new Date(`${date}T12:00:00Z`).getUTCDay(); return d >= 1 && d <= 5; };
+/** A service date (YYYY-MM-DD) that falls Monday to Friday: the days Speed counts. */
+export const isWeekday = (date: string) => { const d = new Date(`${date}T12:00:00Z`).getUTCDay(); return d >= 1 && d <= 5; };
 
 export interface SpeedStretchSummary extends SpeedStretch {
   /** Average speed (km/h) per time-of-day slot: the slot's total distance over its total time. Null below a minimum. */
@@ -76,6 +77,78 @@ export interface SpeedStretchSummary extends SpeedStretch {
   totalTrips: number;
   /** Why the whole stretch shows no figure, if it doesn't. */
   notMeasured?: 'length' | 'weekdays' | 'trips';
+}
+
+/** One stretch as the route's Speed file carries it: its figures, its stop names and its line on the map. */
+export interface SpeedFileStretch extends SpeedStretchSummary {
+  fromName: string;
+  toName: string;
+  /** The stretch along the busiest pattern that runs it, [lon, lat] pairs. Empty when none was drawn. */
+  coordinates: [number, number][];
+}
+
+/**
+ * CIV-4070: one route's Speed figures, the file Studio and the MCP both read (`speedFileName`). Built by
+ * live-segment-delay.ts --speed-summary-out beside the route's segments file; studio-live-cloud.ts uploads it with the
+ * route's other Studio Live files (private bucket, studio-live/runs/<run>/<slug>/, named in studio-live/current.json).
+ */
+export interface SpeedFile {
+  schema: 1;
+  agency: string;
+  /** The route key the route's other Live files use (`<slug>-<route>-segments.json`, the agency summary's `route`). */
+  route: string;
+  generatedAt: string;
+  timeZone: string;
+  /** The weekday service dates the figures count (good days only). */
+  dates: string[];
+  directionLabels: Record<string, string>;
+  stretches: SpeedFileStretch[];
+}
+
+export const SPEED_FILE_SCHEMA = 1 as const;
+/** A route's Speed file name, beside `<slug>-<route>-segments.json`. */
+export const SPEED_FILE_SUFFIX = '-speed.json';
+export const speedFileName = (slug: string, route: string) => `${slug}-${route}${SPEED_FILE_SUFFIX}`;
+export const isSpeedFileName = (name: string) => name.endsWith(SPEED_FILE_SUFFIX);
+
+/**
+ * CIV-4070: an agency's network Speed file, every measured stretch across its routes in one file, so a network answer
+ * (the MCP's network_slow_spots) reads one file instead of one per route. Built from the route Speed files by
+ * `speedNetworkFile`; no lines on the map (each route's own file has them) and no unmeasured stretches, to stay small.
+ */
+export interface SpeedNetworkFile {
+  schema: 1;
+  agency: string;
+  generatedAt: string;
+  timeZone: string;
+  /** Every weekday service date any route's figures count. */
+  dates: string[];
+  routes: Array<{
+    route: string;
+    /** The route's name as the agency summary gives it, where it has one. */
+    title?: string;
+    directionLabels: Record<string, string>;
+    /** Measured stretches only, in route order. */
+    stretches: Array<Omit<SpeedFileStretch, 'coordinates'>>;
+  }>;
+}
+
+/** The network Speed file's name; not a route Speed file name, so no route key can clash with it. */
+export const SPEED_NETWORK_FILE_SUFFIX = '-speed-network.json';
+export const speedNetworkFileName = (slug: string) => `${slug}${SPEED_NETWORK_FILE_SUFFIX}`;
+
+/** The network Speed file from an agency's route Speed files (routes with no measured stretch are left out). */
+export function speedNetworkFile(agency: string, files: readonly SpeedFile[], titleOf: (route: string) => string | undefined = () => undefined, generatedAt = new Date().toISOString()): SpeedNetworkFile {
+  const routes: SpeedNetworkFile['routes'] = [];
+  const dates = new Set<string>();
+  for (const f of [...files].sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true }))) {
+    const stretches = f.stretches.filter(s => !s.notMeasured).map(({ coordinates: _drop, ...s }) => s);
+    if (!stretches.length) continue;
+    for (const d of f.dates) dates.add(d);
+    const title = titleOf(f.route);
+    routes.push({ route: f.route, ...(title ? { title } : {}), directionLabels: f.directionLabels, stretches });
+  }
+  return { schema: SPEED_FILE_SCHEMA, agency, generatedAt, timeZone: files[0]?.timeZone ?? '', dates: [...dates].sort(), routes };
 }
 
 /**

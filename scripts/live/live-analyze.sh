@@ -68,6 +68,9 @@ for route in "${ROUTES[@]}"; do
   else
     EXTRA=(--agency "$AGENCY")
   fi
+  # CIV-4070: LIVE_SPEED=1 (Studio's cloud run) also writes the route's Speed file, <agency>-<route>-speed.json
+  # (shared/liveSpeed.ts speedFileName). Off by default: the public Live report doesn't use it.
+  [ "${LIVE_SPEED:-0}" = "1" ] && EXTRA+=(--speed-summary-out "$DATA/out/$AGENCY-$route-speed.json")
   NODE_OPTIONS=--max-old-space-size=8192 npx tsx scripts/live/live-segment-delay.ts \
     --gtfs "$GTFS" --archive "$ARCHIVE" --route "$route" --days "$DAYS" ${EXTRA[@]+"${EXTRA[@]}"} \
     --out "$DATA/out/$AGENCY-$route-segments.json" | grep -E "^(v3|dates|#1789)" || exit 1

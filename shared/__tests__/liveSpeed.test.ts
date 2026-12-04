@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
 import { SPEED_MINIMUMS } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
@@ -60,5 +62,51 @@ describe('summarizeSpeed (CIV-2919)', () => {
     expect(slot.notMeasured).toBeUndefined();
     expect(slot.kmh.amPeak).toBe(12);
     expect(slot.kmh.midday).toBeNull();
+  });
+});
+
+describe('the Speed file (CIV-4070)', () => {
+  it('sits beside the route analysis under one name', () => {
+    expect(speedFileName('ttc', '504')).toBe(`ttc-504${SPEED_FILE_SUFFIX}`);
+    expect(isSpeedFileName('studio-live/runs/1/ttc/ttc-504-speed.json')).toBe(true);
+    expect(isSpeedFileName('ttc-504-segments.json')).toBe(false);
+  });
+
+  it("keeps live-analyze.sh's shell copy of the name the same", () => {
+    const sh = readFileSync(join(import.meta.dirname, '..', '..', 'scripts', 'live', 'live-analyze.sh'), 'utf8');
+    expect(sh).toContain(`--speed-summary-out "$DATA/out/$AGENCY-$route${SPEED_FILE_SUFFIX}"`);
+  });
+
+  it('counts Monday to Friday only', () => {
+    expect(['2026-11-30', '2026-12-04', '2026-12-05', '2026-12-06'].map(isWeekday)).toEqual([true, true, false, false]);
+  });
+});
+
+describe('the network Speed file (CIV-4070)', () => {
+  const stretch = (from: string, kmh: number | null, notMeasured?: 'trips') => ({
+    directionId: 0, fromStopId: from, toStopId: `${from}x`, metres: 400, weekdays: 5,
+    kmh: { amPeak: kmh, midday: kmh, pmPeak: kmh, evening: kmh }, trips: { amPeak: 9, midday: 9, pmPeak: 9, evening: 9 },
+    ...(notMeasured ? { notMeasured } : {}), fromName: from, toName: `${from}x`, coordinates: [[0, 0], [1, 1]] as [number, number][],
+  }) as unknown as SpeedFile['stretches'][number];
+  const file = (route: string, dates: string[], stretches: SpeedFile['stretches']): SpeedFile =>
+    ({ schema: 1, agency: 'sta', route, generatedAt: 'x', timeZone: 'America/Los_Angeles', dates, directionLabels: { 0: 'North' }, stretches });
+
+  it('holds every measured stretch of every route, without lines, in route order', () => {
+    const n = speedNetworkFile('sta', [
+      file('25', ['2026-11-30'], [stretch('a', 12)]),
+      file('4', ['2026-12-01'], [stretch('b', 9), stretch('c', null, 'trips')]),
+      file('9', ['2026-12-01'], [stretch('d', null, 'trips')]),
+    ], r => (r === '4' ? 'Moran Prairie' : undefined), 'now');
+    expect(n.routes.map(r => r.route)).toEqual(['4', '25']);
+    expect(n.routes[0]).toMatchObject({ title: 'Moran Prairie', stretches: [{ fromStopId: 'b' }] });
+    expect(n.routes[1].title).toBeUndefined();
+    expect(n.routes.flatMap(r => r.stretches).some(s => 'coordinates' in s)).toBe(false);
+    expect(n.dates).toEqual(['2026-11-30', '2026-12-01']);
+    expect(n).toMatchObject({ schema: 1, agency: 'sta', generatedAt: 'now', timeZone: 'America/Los_Angeles' });
+  });
+
+  it('has a name no route Speed file can take', () => {
+    expect(speedNetworkFileName('sta')).toBe('sta-speed-network.json');
+    expect(isSpeedFileName(speedNetworkFileName('sta'))).toBe(false);
   });
 });
