@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { readCsv } from './live-agency-summary';
 import type { LiveV3 } from '../../shared/liveDashboard';
+import { speedFileName } from '../../shared/liveSpeed';
 
 export type RunScript = (script: string, args: string[]) => boolean;
 
@@ -44,7 +45,8 @@ export function analyseArchivedAgency(slug: string, opts: { work: string; days: 
   const routes = new Map<string, { file: string; generatedAt?: string; v3?: LiveV3 }>();
   for (const route of archived) {
     const file = join(outDir, `${slug}-${route}-segments.json`);
-    if (!run('scripts/live/live-segment-delay.ts', ['--gtfs', gtfs, '--archive', archive, '--route', route, '--days', String(days), '--agency', slug, '--out', file])) continue;
+    // CIV-4070: the route's Speed file beside it (Studio and the MCP read it from Studio's Live run).
+    if (!run('scripts/live/live-segment-delay.ts', ['--gtfs', gtfs, '--archive', archive, '--route', route, '--days', String(days), '--agency', slug, '--out', file, '--speed-summary-out', join(outDir, speedFileName(slug, route))])) continue;
     const r = JSON.parse(readFileSync(file, 'utf8')) as { generatedAt?: string; v3?: LiveV3 };
     routes.set(route, { file, generatedAt: r.generatedAt, v3: r.v3 });
   }

@@ -40,6 +40,7 @@ import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r
 import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
 import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from '../studioLiveRun';
 import { liveRunOptions, liveStepRunner } from '../lib/liveStepRunner';
+import { SPEED_FILE_SUFFIX, isSpeedFileName, type SpeedFile } from '../../shared/liveSpeed';
 
 const { opt, dryRun, days, work, log, only } = liveRunOptions(process.argv.slice(2), 'studio-live', { '--run-id': 'value' });
 const runId = opt('--run-id') ?? process.env.GITHUB_RUN_ID ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
@@ -87,7 +88,8 @@ const { run, lastError } = liveStepRunner({ work, log, onStdout: countPartway })
 
 /** Runs a shell script (live-analyze.sh) the same way, output in the private log only. */
 function runShell(script: string, args: string[]): boolean {
-  const r = spawnSync('bash', [script, ...args], { env: { ...process.env, LIVE_DATA: work, NODE_OPTIONS: '--max-old-space-size=8192' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  // LIVE_SPEED=1: each route's Speed file too (CIV-4070).
+  const r = spawnSync('bash', [script, ...args], { env: { ...process.env, LIVE_DATA: work, LIVE_SPEED: '1', NODE_OPTIONS: '--max-old-space-size=8192' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   appendFileSync(log, `\n$ ${script} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}exit ${r.status}\n`);
   countPartway(r.stdout);
   return r.status === 0;
@@ -119,6 +121,8 @@ let failed = 0, thin = 0;
 // CIV-3866: why agencies kept their last files, as counts only (#1811: no names or per-agency figures in the public log),
 // so a run shows which side of the good-days rule held them back without the private log, which the job does not keep.
 let keptNoRoutes = 0, keptThisWeek = 0, keptLastWeek = 0;
+// CIV-4070: Speed files built, and stretches with a figure in them (counts only, #1811).
+const speedCounts = { routes: 0, measured: 0 };
 // CIV-2910: why each agency was rebuilt or not goes to the private log, with the minutes it took (#1811: agency names
 // never reach the public log). The public log shows only how many agencies are done, so a slow run still shows progress.
 let agencyStart = Date.now(), agenciesDone = 0;
@@ -142,9 +146,13 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
     }
     reasons.push(`${slug}: rebuilt (${a.routes.size} routes; good days this week ${weeks.thisWeek}, last week ${weeks.lastWeek})`);
     const agencyFile = join(a.outDir, `${slug}-agency.json`);
-    // Each route's analysis and, where written, its gaps file (the gaps chart; CIV-2186), then the agency summary.
-    const gaps = (f: string) => f.replace(/-segments\.json$/, '-gaps.json');
-    const files = [...[...a.routes.values()].flatMap(r => [r.file, ...(existsSync(gaps(r.file)) ? [gaps(r.file)] : [])]), ...(existsSync(agencyFile) ? [agencyFile] : [])];
+    // Each route's analysis and, where written, its gaps file (the gaps chart; CIV-2186) and its Speed file (CIV-4070),
+    // then the agency summary.
+    const beside = (f: string, suffix: string) => f.replace(/-segments\.json$/, suffix);
+    const files = [...[...a.routes.values()].flatMap(r => [r.file, ...['-gaps.json', SPEED_FILE_SUFFIX].map(s => beside(r.file, s)).filter(f => existsSync(f))]), ...(existsSync(agencyFile) ? [agencyFile] : [])];
+    const speed = files.filter(f => isSpeedFileName(f));
+    speedCounts.routes += speed.length;
+    for (const f of speed) speedCounts.measured += (JSON.parse(readFileSync(f, 'utf8')) as SpeedFile).stretches.filter(s => !s.notMeasured).length;
     built[slug] = { files, ...weeks };
   } catch (e) {
     failed++;
@@ -158,6 +166,7 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
 const pointer = nextStudioLivePointer(previous, runId, new Date().toISOString(),
   Object.fromEntries(Object.entries(built).map(([slug, b]) => [slug, { files: b.files.map(f => basename(f)), thisWeekGoodDays: b.thisWeek, lastWeekGoodDays: b.lastWeek }])));
 const fileCount = Object.values(built).reduce((n, b) => n + b.files.length, 0);
+console.log(`Studio Live: Speed files for ${speedCounts.routes} routes, ${speedCounts.measured} stretches with a figure.`);
 console.log(`Studio Live: of those kept, ${keptNoRoutes} had no route analysed, ${keptThisWeek} too few good days this week, ${keptLastWeek} too few last week.`);
 console.log(`Studio Live: ${Object.keys(built).length} agencies rebuilt (${fileCount} files), ${thin} kept their last files (thin week or no routes), ${failed} could not be built (see the private log); ${Object.keys(pointer.agencies).length} agencies in the new pointer.`);
 

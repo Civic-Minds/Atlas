@@ -16,7 +16,7 @@
  * Days the GTFS calendar doesn't cover are dropped, not guessed (with several --gtfs folders, a window date none covers is an error).
  * --gtfs takes one folder or a comma-separated list; each service date uses the feed that covers it (scripts/live/live-gtfs-feeds.ts).
  */
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedStretch, type SpeedTraversal } from '../../shared/liveSpeed.js';
+import { SPEED_FILE_SCHEMA, isWeekday, speedStretchKey, speedStretches, speedTraversals, summarizeSpeed, type SpeedFile, type SpeedStretch, type SpeedTraversal } from '../../shared/liveSpeed.js';
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { buildShape, haversineM, projectOntoShape, type Shape } from '../../shared/shapeProjection.js';
@@ -1475,7 +1475,27 @@ if (SPEED_OUT || SPEED_SUMMARY_OUT) {
   // The same days and feed checks as every other window figure.
   const kept = speedRuns.filter(t => inGoodDays.has(t.date) && !feedDown(t.departT) && !feedDown(t.departT + t.sec));
   if (SPEED_OUT) writeFileSync(SPEED_OUT, JSON.stringify(kept.map(({ key, departT, sec, date }) => [key, departT, sec, date])));
-  if (SPEED_SUMMARY_OUT) writeFileSync(SPEED_SUMMARY_OUT, JSON.stringify(summarizeSpeed([...speedStretchesByPattern.values()].flat(), kept, hourOf)));
+  if (SPEED_SUMMARY_OUT) {
+    // CIV-4070: the route's Speed file (shared/liveSpeed.ts SpeedFile): the figures plus stop names and each stretch's line,
+    // drawn along the busiest pattern that runs it.
+    const geom = new Map<string, [number, number][]>();
+    for (const p of busiest) for (const s of speedStretchesByPattern.get(p.id) ?? []) {
+      const k = speedStretchKey(s);
+      if (geom.has(k)) continue;
+      const i = p.stops.findIndex(x => x.stopId === s.fromStopId);
+      const j = i < 0 ? -1 : p.stops.findIndex((x, n) => n > i && x.stopId === s.toStopId);
+      if (j > i) geom.set(k, slice(p.shape, p.stops[i].along, p.stops[j].along));
+    }
+    const name = (id: string) => stopsById.get(id)?.stop_name ?? id;
+    const file: SpeedFile = {
+      schema: SPEED_FILE_SCHEMA, agency: AGENCY, route: ROUTE, generatedAt: new Date().toISOString(), timeZone: TZ,
+      dates: goodWindowDates.filter(isWeekday).sort(), directionLabels,
+      stretches: summarizeSpeed([...speedStretchesByPattern.values()].flat(), kept, hourOf)
+        .map(s => ({ ...s, fromName: name(s.fromStopId), toName: name(s.toStopId), coordinates: geom.get(speedStretchKey(s)) ?? [] })),
+    };
+    writeFileSync(SPEED_SUMMARY_OUT, JSON.stringify(file));
+    console.log(`speed: ${file.stretches.length} stretches, ${file.stretches.filter(s => !s.notMeasured).length} measured, ${file.dates.length} weekdays`);
+  }
 }
 if (RUNTIMES_OUT) writeFileSync(RUNTIMES_OUT, JSON.stringify(windowRunTimes.map(r => { const x = r as typeof r & { tripId: string; patternId: string }; return { ...r, tripId: rawTripId_(x.tripId), patternId: rawShapeIdOf(x.patternId) }; })));
 console.log(`v3: window ${windowDates.length} days (${windowDates[0]}..${windowDates[windowDates.length - 1]}), runs ${windowRuns.length}, stop passages ${v3.totals.stopPassages}, dropped off-timetable ${delaysExcluded}`);

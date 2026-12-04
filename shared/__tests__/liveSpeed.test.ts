@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
 import { SPEED_MINIMUMS } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
@@ -60,5 +62,22 @@ describe('summarizeSpeed (CIV-2919)', () => {
     expect(slot.notMeasured).toBeUndefined();
     expect(slot.kmh.amPeak).toBe(12);
     expect(slot.kmh.midday).toBeNull();
+  });
+});
+
+describe('the Speed file (CIV-4070)', () => {
+  it('sits beside the route analysis under one name', () => {
+    expect(speedFileName('ttc', '504')).toBe(`ttc-504${SPEED_FILE_SUFFIX}`);
+    expect(isSpeedFileName('studio-live/runs/1/ttc/ttc-504-speed.json')).toBe(true);
+    expect(isSpeedFileName('ttc-504-segments.json')).toBe(false);
+  });
+
+  it("keeps live-analyze.sh's shell copy of the name the same", () => {
+    const sh = readFileSync(join(import.meta.dirname, '..', '..', 'scripts', 'live', 'live-analyze.sh'), 'utf8');
+    expect(sh).toContain(`--speed-summary-out "$DATA/out/$AGENCY-$route${SPEED_FILE_SUFFIX}"`);
+  });
+
+  it('counts Monday to Friday only', () => {
+    expect(['2026-11-30', '2026-12-04', '2026-12-05', '2026-12-06'].map(isWeekday)).toEqual([true, true, false, false]);
   });
 });
