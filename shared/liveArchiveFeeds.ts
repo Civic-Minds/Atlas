@@ -104,6 +104,13 @@ export const RECORDING_SLUGS: readonly string[] = [...new Set(
  */
 export const RECORDER_SLUGS: readonly string[] = LIVE_ARCHIVE_SHARDS.flatMap(s => ('v2Slugs' in s && 'recording' in s && s.recording ? [...s.v2Slugs] : []));
 
+/**
+ * CIV-4076 (from CIV-2914): agencies the cloud recorder keeps for analysis only, not on Live's map, so the public cloud
+ * reader never answers for them. Kingston is also kept private under CIV-1716. The reader serves every recorder agency
+ * (RECORDER_SLUGS) except these and LIVE_PRIVATE_SLUGS (liveCloudServes); a guard test keeps this list matching Live's map.
+ */
+export const RECORDER_ANALYSIS_ONLY_SLUGS: readonly string[] = ['kingston', 'mbta', 'drt', 'brampton'];
+
 /** #1810: recorded now by either recorder (RECORDING_SLUGS holds both since CIV-2217). */
 export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.includes(slug);
 

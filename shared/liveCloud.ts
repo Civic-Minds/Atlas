@@ -3,8 +3,7 @@
  * the read-only atlas-live-read Worker (workers/atlas-live-read), so /apps/live needs nothing running on the Mac. One place
  * for the URL and the origins it answers.
  */
-import { LIVE_POLLING_ROUTES } from './livePollingConfig.js';
-import { RECORDER_SLUGS } from './liveArchiveFeeds.js';
+import { RECORDER_ANALYSIS_ONLY_SLUGS, RECORDER_SLUGS } from './liveArchiveFeeds.js';
 import { isLivePrivate } from './rules/live.js';
 
 /** The Worker's address (workers.dev). */
@@ -30,12 +29,13 @@ const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+\.)*transitatlas\.fyi|http:\/\/(l
 export const liveVehiclesCorsOrigin = (origin: string | null): string | null => (origin && ALLOWED_ORIGIN.test(origin) ? origin : null);
 
 /**
- * CIV-2914: the agencies the public cloud reader answers for: only those Live shows (its polling config). An agency the
- * recorder keeps for analysis only (Kingston, the Studio demo, private under CIV-1716; MBTA, DRT, Brampton) is never served.
+ * CIV-2914, CIV-4076: the agencies the public cloud reader answers for: one list, the recorder's agencies (RECORDER_SLUGS)
+ * minus those it keeps for analysis only (RECORDER_ANALYSIS_ONLY_SLUGS: Kingston, MBTA, DRT, Brampton) and the private ones.
  */
-export const liveCloudServes = (slug: string): boolean => !isLivePrivate(slug) && LIVE_POLLING_ROUTES.some(r => r.slug === slug);
-/** Vehicles also need the recorder to cover the agency. */
-export const liveCloudServesVehicles = (slug: string): boolean => liveCloudServes(slug) && RECORDER_SLUGS.includes(slug);
+export const liveCloudServes = (slug: string): boolean =>
+  RECORDER_SLUGS.includes(slug) && !RECORDER_ANALYSIS_ONLY_SLUGS.includes(slug) && !isLivePrivate(slug);
+/** Vehicles: the same list (every agency it serves is on the recorder). */
+export const liveCloudServesVehicles = liveCloudServes;
 
 /** The cloud reader's URLs for a route's Live files (CIV-2914), in place of the local API's /api/live-*. */
 /** The Live analysis reads atlas-live-read serves besides vehicles (CIV-2914). */
