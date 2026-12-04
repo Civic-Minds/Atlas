@@ -17,9 +17,8 @@
  * Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (reads the Live archives and atlas-archive, writes the
  * private bucket), R2_BUCKET_NAME (Live's published TTC files), R2_ARCHIVE_BUCKET_NAME, MCP_LIVE_BUCKET (the private bucket).
  */
-import { spawnSync } from 'child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { join, resolve } from 'path';
+import { join } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS, liveCoverage, liveFiguresReady } from '../../shared/liveCoverage';
 import { LIVE_ARCHIVE_BUCKET_BY_SLUG, DEFAULT_LIVE_ARCHIVE_BUCKET, LIVE_MIN_DAYS_TO_SHOW } from '../../shared/rules/live';
@@ -31,18 +30,9 @@ import { liveRouteKey, type LiveV3 } from '../../shared/liveDashboard';
 import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r2';
 import type { AgencySummary } from '../../shared/liveAgency';
 import { liveIndexPath, liveSplitPaths, slimRanking, type LiveIndex, type LiveManifest } from './liveData';
-import { assertKnownFlags } from '../../pipeline/cliFlags';
+import { liveRunOptions, liveStepRunner } from '../lib/liveStepRunner';
 
-assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--days': 'value', '--work': 'value', '--log': 'value', '--only': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
-const argv = process.argv.slice(2);
-const opt = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
-const dryRun = argv.includes('--dry-run');
-const days = Number(opt('--days') ?? 15);
-const work = resolve(opt('--work') ?? join(process.env.RUNNER_TEMP ?? 'tmp', 'mcp-live-private'));
-const log = resolve(opt('--log') ?? join(work, 'private.log'));
-const only = opt('--only')?.split(',');
-mkdirSync(work, { recursive: true });
-writeFileSync(log, '');
+const { dryRun, days, work, log, only } = liveRunOptions(process.argv.slice(2), 'mcp-live-private');
 
 const s3 = getR2Client();
 const PRIVATE = dryRun ? process.env.MCP_LIVE_BUCKET ?? '' : privateLiveBucketName();
@@ -65,17 +55,7 @@ async function listKeys(bucket: string, prefix: string, delimiter?: string): Pro
   return { keys, prefixes };
 }
 
-/** Runs one of Live's scripts with its output in the private log only. */
-let lastStepError: string | null = null;
-function run(script: string, args: string[]): boolean {
-  const r = spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), script, ...args], {
-    env: { ...process.env, LIVE_DATA: work, NODE_OPTIONS: '--max-old-space-size=8192' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
-  });
-  appendFileSync(log, `\n$ ${script} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}exit ${r.status}\n`);
-  // #1801: the timetable step's own one-line reason (dates, counts and storage keys only) for the public reason code.
-  lastStepError = r.status === 0 ? null : (r.stderr ?? '').split('\n').reverse().find(l => l.startsWith('live-gtfs-window: '))?.slice(0, 300) ?? null;
-  return r.status === 0;
-}
+const { run, lastError } = liveStepRunner({ work, log });
 
 /**
  * Snapshots per service date (UTC folder) the agency's archive holds; the recorder writes only snapshots that carry
@@ -114,7 +94,7 @@ async function fromPublished(slug: string): Promise<Built> {
 /** Any other agency: fetch its archive and timetables, run Live's analysis per route, keep the routes with enough good days. */
 function fromArchive(slug: string): Built {
   const files = new Map<string, unknown>();
-  const { outDir: out, shortOf, routes: analysed } = analyseArchivedAgency(slug, { work, days, run, lastError: () => lastStepError });
+  const { outDir: out, shortOf, routes: analysed } = analyseArchivedAgency(slug, { work, days, run, lastError });
   const short = (id: string) => shortOf.get(id) ?? id;
   const ready = new Map<string, { generatedAt: string; v3: LiveV3 }>();
   for (const [route, r] of analysed) if (r.v3 && liveFiguresReady(r.v3, liveRouteKey(slug, short(route)))) ready.set(route, { generatedAt: r.generatedAt ?? new Date().toISOString(), v3: r.v3 });
