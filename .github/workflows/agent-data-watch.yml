@@ -59,13 +59,19 @@ jobs:
           fi
 
       # The inputs reach the shell only as environment variables, never pasted into the script.
+      # Without both keys (not made yet, or removed) the run skips cleanly and says so in the summary.
       - name: Run the data watch
+        id: watch
         env:
           ANTHROPIC_API_KEY_DATA_WATCH: ${{ secrets.ANTHROPIC_API_KEY_DATA_WATCH }}
           LINEAR_API_KEY_DATA_WATCH: ${{ secrets.LINEAR_API_KEY_DATA_WATCH }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           LIMIT: ${{ inputs.limit }}
         run: |
+          if [ -z "$ANTHROPIC_API_KEY_DATA_WATCH" ] || [ -z "$LINEAR_API_KEY_DATA_WATCH" ]; then
+            echo "Data watch keys not set; skipped." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "ran=true" >> "$GITHUB_OUTPUT"
           mkdir -p out
           args=(--state state/data-watch-state.json.gz --out out/data-watch-state.json.gz)
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
@@ -74,7 +80,7 @@ jobs:
 
       # A dry run or a limited run keeps last week's copy, so the next full run compares with it.
       - name: Keep this week's copy
-        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && (inputs.dry_run || inputs.limit > 0)) }}
+        if: ${{ success() && steps.watch.outputs.ran == 'true' && !(github.event_name == 'workflow_dispatch' && (inputs.dry_run || inputs.limit > 0)) }}
         uses: actions/upload-artifact@v4
         with:
           name: data-watch-state

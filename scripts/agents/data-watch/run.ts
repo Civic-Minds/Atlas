@@ -77,7 +77,9 @@ async function main() {
   };
 
   const fileTask = async (task: HitTask): Promise<string> => {
-    if (!linear) { dryRunHits++; return `dry-run-${dryRunHits}`; }
+    if (dryRun) { dryRunHits++; return `dry-run-${dryRunHits}`; }
+    // No Linear key on a real run: not filed, so the hit stays unaccepted and next week tries again.
+    if (!linear) throw new Error('no Linear key');
     // A marker in the description stops a second task for the same change if the state was lost.
     const marker = `data-watch:${createHash('sha256').update(task.key ?? task.title).digest('hex').slice(0, 16)}`;
     const open = await linear.findOpenIssueByText(marker);
