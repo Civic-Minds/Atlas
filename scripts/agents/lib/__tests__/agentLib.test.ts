@@ -73,3 +73,27 @@ describe('githubIssueRefs', () => {
     expect(githubIssueRefs('see https://github.com/Civic-Minds/Atlas/issues/2169 and #1786, CIV-3911 (GH-1804)')).toEqual([1786, 1804, 2169]);
   });
 });
+
+describe('LinearClient.createIssue', () => {
+  it('asks for one team and few labels, and prefers the team label over a workspace one', async () => {
+    const bodies: { query: string; variables: Record<string, unknown> }[] = [];
+    const fetchImpl = (async (_url: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      bodies.push(body);
+      const data = body.query.includes('issueCreate')
+        ? { issueCreate: { success: true, issue: { id: 'i1', identifier: 'CIV-1', url: 'u' } } }
+        : {
+            teams: { nodes: [{ id: 'team', states: { nodes: [{ id: 's-todo', name: 'Todo' }] } }] },
+            issueLabels: { nodes: [{ id: 'ws', name: 'Claude', team: null }, { id: 'own', name: 'Claude', team: { id: 'team' } }, { id: 'other', name: 'Claude', team: { id: 'x' } }] },
+            projects: { nodes: [{ id: 'p', name: 'Atlas' }] },
+          };
+      return new Response(JSON.stringify({ data }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const { LinearClient } = await import('../linear');
+    const out = await new LinearClient('k', fetchImpl).createIssue({ teamKey: 'CIV', title: 't', description: 'd', project: 'Atlas', labels: ['Claude'], state: 'Todo' });
+    expect(out.identifier).toBe('CIV-1');
+    expect(bodies[0].query).toMatch(/teams\(first: 1,/);
+    expect(bodies[0].query).not.toMatch(/first: 250/);
+    expect(bodies[1].variables.input).toMatchObject({ teamId: 'team', labelIds: ['own'], stateId: 's-todo', projectId: 'p' });
+  });
+});

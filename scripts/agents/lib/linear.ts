@@ -145,33 +145,29 @@ export class LinearClient {
     /** Parent issue identifier (e.g. CIV-1817); the new issue is filed as its sub-issue (CIV-4028). */
     parent?: string;
   }): Promise<{ id: string; identifier: string; url: string }> {
+    // Kept small on purpose: Linear rejects a query whose worst-case node count is too high
+    // ("Query too complex"), and an unbounded teams list times 250 labels was over it (CIV-4026 test run).
     type TeamRaw = {
-      teams: {
-        nodes: {
-          id: string;
-          states: { nodes: { id: string; name: string }[] };
-          labels: { nodes: { id: string; name: string }[] };
-        }[];
-      };
+      teams: { nodes: { id: string; states: { nodes: { id: string; name: string }[] } }[] };
       issueLabels: { nodes: { id: string; name: string; team: { id: string } | null }[] };
       projects: { nodes: { id: string; name: string }[] };
     };
     const names = input.labels ?? [];
     const d = await this.query<TeamRaw>(
       `query($key: String!, $labels: [String!]!, $project: String!) {
-        teams(filter: { key: { eq: $key } }) { nodes { id states { nodes { id name } } labels(first: 250) { nodes { id name } } } }
-        issueLabels(first: 250, filter: { name: { in: $labels } }) { nodes { id name team { id } } }
-        projects(first: 5, filter: { name: { eq: $project } }) { nodes { id name } }
+        teams(first: 1, filter: { key: { eq: $key } }) { nodes { id states(first: 50) { nodes { id name } } } }
+        issueLabels(first: 50, filter: { name: { in: $labels } }) { nodes { id name team { id } } }
+        projects(first: 1, filter: { name: { eq: $project } }) { nodes { id name } }
       }`,
       { key: input.teamKey, labels: names, project: input.project ?? '' },
     );
     const team = d.teams.nodes[0];
     if (!team) throw new Error(`Linear team ${input.teamKey} not found`);
 
+    // A name can exist as the team's own label and as a workspace label: the team's wins.
     const labelIds = names.map((name) => {
-      const own = team.labels.nodes.find((l) => l.name === name);
-      const any = d.issueLabels.nodes.find((l) => l.name === name && !l.name.endsWith('(old workspace)') && (!l.team || l.team.id === team.id));
-      const hit = own ?? any;
+      const matches = d.issueLabels.nodes.filter((l) => l.name === name && (!l.team || l.team.id === team.id));
+      const hit = matches.find((l) => l.team) ?? matches[0];
       if (!hit) throw new Error(`Linear label "${name}" not found`);
       return hit.id;
     });
