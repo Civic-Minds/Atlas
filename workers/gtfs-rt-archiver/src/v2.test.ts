@@ -67,7 +67,8 @@ describe('cloud recorder step B (CIV-2073)', () => {
     const v2 = LIVE_ARCHIVE_SHARDS.find(s => s.id === 'live-v2')!;
     // CIV-2897 (Ryan, 2026-11-24): Burlington joins, with its trip updates.
     // CIV-3173 (Ryan, 2026-11-28, "1"): Edmonton, Halifax and Muni join.
-    expect('v2Slugs' in v2 && [...v2.v2Slugs]).toEqual(['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta']);
+    // CIV-4071: Spokane Transit joins, recorder only.
+    expect('v2Slugs' in v2 && [...v2.v2Slugs]).toEqual(['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta', 'spokane']);
     expect(liveRecorderFeed('burlington')!.tripsUrl).not.toBeNull();
     const ttc = liveRecorderFeed('ttc')!;
     expect(ttc.tripsUrl).not.toBeNull();
@@ -192,5 +193,21 @@ describe('every agency on the Live map is recorded (CIV-3173)', () => {
     expect(sf.apiKey?.env).toBe('MUNI_511_API_KEY');
     const readsPerHour = (3600 / sf.paceSec) * (sf.tripsUrl ? 2 : 1);
     expect(readsPerHour).toBeLessThanOrEqual(60);
+  });
+});
+
+describe('Spokane Transit on the recorder (CIV-4071)', () => {
+  it('records every STA route with its trip updates, without putting Spokane on the Live map', async () => {
+    const { LIVE_POLLING_ROUTES } = await import('../../../shared/livePollingConfig');
+    const { RECORDER_SLUGS, LIVE_MAP_ARCHIVE_FEEDS } = await import('../../../shared/liveArchiveFeeds');
+    expect(RECORDER_SLUGS).toContain('spokane');
+    const f = liveRecorderFeed('spokane')!;
+    expect(f.positionsUrl).toBe('https://gtfsbridge.spokanetransit.com/realtime/vehicle/VehiclePositions.pb');
+    expect(f.tripsUrl).toBe('https://gtfsbridge.spokanetransit.com/realtime/TripUpdate/TripUpdates.pb');
+    expect(f.apiKey).toBeUndefined();
+    const re = new RegExp(f.routeFilterSource);
+    for (const r of ['1', '4', '9', '66', 'CL']) expect(re.test(r)).toBe(true);
+    expect(LIVE_POLLING_ROUTES.some(r => r.slug === 'spokane')).toBe(false);
+    expect(LIVE_MAP_ARCHIVE_FEEDS.some(x => x.slug === 'spokane')).toBe(false);
   });
 });

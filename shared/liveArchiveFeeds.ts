@@ -79,7 +79,9 @@ export const LIVE_ARCHIVE_SHARDS = [
     // (Montréal dropped 2026-11-24). Their v1 shards stopped once the readers of positions/ read v2 first (CIV-2217). CIV-2897 (Ryan, 2026-11-24, "1"): Burlington joins (routes 1
     // and 10 on Live); its v1 shard and Halifax's stay paused. CIV-3173 (Ryan, 2026-11-28, "1"): Edmonton, Halifax and Muni join, so every
     // agency on Live's map has recordings (and in time weekly figures); Muni positions only at 90 s, inside 511's hourly limit.
-    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta'], recording: true,
+    // CIV-4071 (2026-12-04): Spokane Transit joins, every route with its trip updates, recorder only (not on Live's map),
+    // so days of recordings exist before the Spokane demo (CIV-4070).
+    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta', 'spokane'], recording: true,
   },
 ] as const;
 
@@ -206,5 +208,12 @@ export const LIVE_RECORDER_ONLY_FEEDS: readonly LiveRecorderOnlyFeed[] = [
     positionsUrl: 'https://gtfs-rt-merge.prod.bt-cadavl.com/BramptonTransit/GTFS/merged_VehiclePosition.pb',
     tripsUrl: 'https://gtfs-rt-merge.prod.bt-cadavl.com/BramptonTransit/GTFS/merged_TripUpdate.pb',
     routeFilterSource: '^5\\d\\d$',
+  },
+  // CIV-4071: Spokane Transit, every route, from STA's open feeds (no key; listed in the Mobility Database as tld-4363).
+  {
+    slug: 'spokane',
+    positionsUrl: 'https://gtfsbridge.spokanetransit.com/realtime/vehicle/VehiclePositions.pb',
+    tripsUrl: 'https://gtfsbridge.spokanetransit.com/realtime/TripUpdate/TripUpdates.pb',
+    routeFilterSource: '.+',
   },
 ];
