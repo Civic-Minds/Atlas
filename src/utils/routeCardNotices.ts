@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { totalDepartures } from '../../shared/combinedService';
 import { formatPeriodHourLong, formatPeriodRangeLong, TIME_PERIODS } from '../../shared/config';
 import { ROUTE_DATA_QUALITY_WARNING } from '../../shared/routeDataQuality';

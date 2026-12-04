@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { HEADWAY_NO_SERVICE_FROM } from '../../shared/rules/limits';
 import { isHourInPeriod, MINUTES_PER_DAY, PERIOD_KEYS, PERIOD_MINUTES, TIME_PERIODS, type PeriodKey } from '../../shared/config';
 import { hasNoPeriodService } from '../../shared/periodEligibility';

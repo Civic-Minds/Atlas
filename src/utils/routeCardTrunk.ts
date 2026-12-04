@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { periodKeyForHour, type PeriodKey } from '../../shared/config';
 import { branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
 import { hasDirectionPeriodService } from './effectiveHeadway';

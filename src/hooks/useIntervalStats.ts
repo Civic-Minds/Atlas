@@ -1,5 +1,6 @@
 import { useMemo, useCallback, useDeferredValue } from 'react';
-import type { AgencyLayers as BaseAgencyLayers, ShapeProperties as BaseShapeProperties } from '../hooks/useAgencyData';
+import type { AgencyLayers as BaseAgencyLayers } from '../hooks/useAgencyData';
+import type { HoveredBranch, ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { matchesRouteQuery, searchRouteResults, searchStopResults } from '../utils/searchResults';
 import { isLivePollingRoute } from '../utils/livePolling';
 import { PERIOD_LABELS, PERIOD_KEYS, type PeriodKey } from '../../shared/config';
@@ -16,20 +17,7 @@ export type { DayType };
 
 export type AgencyLayers = BaseAgencyLayers;
 
-export interface ShapeProperties extends BaseShapeProperties {
-  agencySlug?: string;
-  routeType?: number;
-  day?: string;
-  // Stop properties
-  stopId?: string;
-  stopName?: string;
-  routeIds?: string[]; // Routes serving this stop (also used by corridors)
-  // Corridor (combined frequency) properties (AI-17)
-  isCorridor?: boolean;
-  corridorId?: string;
-  corridorShortNames?: string[];
-  reliabilityScore?: number;
-}
+export type { ShapeProperties };
 
 export interface LimitedServiceRoute {
   key: string;
@@ -46,27 +34,10 @@ export const routeKey = (p: ShapeProperties) => buildRouteKey(
   p.routeBranch,
 );
 
-/** Sidebar hover target for branch/core highlight on the map. */
-export interface HoveredBranch {
-  /** The route a stop card row belongs to (CIV-918). The route card's rows leave it out: theirs is the selected route. */
-  routeKey?: string;
-  /** Absent for a stop card's route line or Nearby routes row (CIV-1053): every direction of routeKey. */
-  directionId?: number;
-  headsign?: string;
-  headsigns?: string[];
-  /**
-   * The hovered row's pattern when it has one: two rows can share a headsign and differ only by
-   * origin (CIV-221 converging-origin rows), so the row, chart and map also match on this (#1064).
-   */
-  routeVariant?: string;
-  isCore?: boolean;
-  /** On-shape stops shared by the hovered direction's branches. */
-  sharedStopIds?: string[];
-  sharedHeadway?: number;
-}
+export type { HoveredBranch };
 
 export type { PeriodKey };
-export type TimePeriod = 'all' | PeriodKey;
+export type { TimePeriod };
 
 // No label for 'all': the map has no All day option (CIV-1097, CIV-1451); 'all' is only the internal default.
 export { PERIOD_LABELS };

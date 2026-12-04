@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { featurePassesHeadwayFilter, routeFilterColourHeadway } from '../../shared/routeHeadwayFilter';
 import { routeCardDisplayLimited } from './effectiveHeadway';
 import { frequencyText } from '../../shared/frequencyDisplay';

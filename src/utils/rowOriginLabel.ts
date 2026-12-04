@@ -1,5 +1,5 @@
 import { originVariantText } from './nameCase';
-import type { ShapeProperties } from '../hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 
 type RowLike = Pick<ShapeProperties, 'headsign' | 'routeVariant' | 'stopOrder'>;
 

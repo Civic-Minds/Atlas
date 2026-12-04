@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { buildStopRoutes, stopRouteLineHeadway } from './stopRoutes';
 import { frequencyShown } from '../../shared/frequencyDisplay';
 

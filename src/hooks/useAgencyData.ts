@@ -3,17 +3,16 @@ import type { Agency } from '../App';
 import { AgencyFileNotFoundError, fetchAgencyGeo, getCachedAgencyGeo, fetchAgencyCorridors, getCachedAgencyCorridors } from '../lib/agencyGeo';
 import { getAgencyArtifactUrls, DEFAULT_MAP_CENTER, AGENCY_BBOX_PAD, VIEWPORT_BBOX_PAD } from '../../shared/config';
 import { DETAIL_GEOJSON_MIN_ZOOM } from '../../shared/rules/limits';
-import type { HeadwayByPeriod } from '../../shared/config';
 import type { HeadwayByHour, RouteProperties } from '../../shared/routeProperties';
+import type { AgencyLayers } from '../../shared/cardTypes';
 import type { ViewportBounds } from './useIntervalStats';
 import { getSavedView } from '../utils/regionView';
 import { agencySlugsToPrefetchForSearch } from '../utils/agencySearch';
 import { pruneAgencyLayers, MAX_AGENCY_LAYERS_IN_REACT } from './agencyLayerPrune';
 export type { HeadwayByHour, RouteProperties };
-export type { HeadwayByPeriod };
 export type ShapeProperties = RouteProperties;
 
-export type AgencyLayers = Record<string, GeoJSON.FeatureCollection>;
+export type { AgencyLayers };
 
 // Used before the map reports its first moveend.
 // Built from the saved view so returning Montreal users don't load Toronto agencies first.

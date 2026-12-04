@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { shouldShowTrunkSummary } from './routeCardTrunk';
 import { rowStretchValue, rowTrips } from './rowTrips';
 import { ownRowSteady } from './stretchCard';

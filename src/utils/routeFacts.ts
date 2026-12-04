@@ -1,4 +1,4 @@
-import type { ShapeProperties } from '../hooks/useAgencyData';
+import type { RouteProperties as ShapeProperties } from '../../shared/routeProperties';
 import type { HeadwayByHour } from '../../shared/routeProperties';
 import { hourlyHeadways } from '../../shared/routeReadingFields';
 import { PERIOD_KEYS, TIME_PERIODS, periodKeyForHour, type PeriodKey } from '../../shared/config';

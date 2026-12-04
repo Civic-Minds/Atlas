@@ -1,5 +1,5 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import type { AgencyLayers } from '../hooks/useAgencyData';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
+import type { AgencyLayers } from '../../shared/cardTypes';
 import type { PeriodKey } from '../../shared/config';
 import { clipBetweenStopIndices } from './lineClip';
 import { headwayToTierColor, type ColorVisionMode } from './colors';

@@ -4,7 +4,7 @@
  * The wording is the existing words: noNumberRowLabel (src/content/noticeCopy.ts, CIV-1251) for a branch with no number, and
  * shared/headwayText.ts (the every-N-until words through periodEdgeText, CIV-1241); nothing here types a string.
  */
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import type { PeriodKey } from '../../shared/config';
 import { pieceAtStop, type PieceReadings, type PieceTreatment } from '../../shared/pieceReadings';
 import { copyPeriodEdge } from '../../shared/periodEdge';

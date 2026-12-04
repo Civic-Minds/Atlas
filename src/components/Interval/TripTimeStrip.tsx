@@ -1,6 +1,7 @@
 import type React from 'react';
 import { SPARKLINE_HOURS } from '../../../shared/config';
 import { tripTimeBarHeight, type TripTimeSeries } from '../../utils/tripTime';
+import type { AxisTick } from '../../utils/hourChartModel';
 import { CHART_HEADING } from '../../styles';
 import { runTimeAmount } from '../../utils/headwayText';
 import { TRIP_TIME_LABEL } from '../../../shared/liveWording';
@@ -23,7 +24,6 @@ export const FULL_DAY_BAR_SHAPE = 'w-[40%] min-w-[7px] max-w-[24px] rounded-full
 /** CIV-3754: each hour's trip time bar split into coloured pieces, bottom first (the stretches of line a pattern adds). */
 export type TripTimeStack = Record<number, { label: string; color: string; minutes: number }[]>;
 
-export interface AxisTick { label: string; /** 0-1 of the chart height, measured up from zero. */ fraction: number }
 
 /**
  * Picks up to three round values (two on a chart under 60px, with tighter spacing) whose bar would stand between minFraction and full height, spaced at

@@ -4,7 +4,7 @@
  * stretches: one for the direction's main stretch and one for each tail; variants (short turns) are never destination rows.
  * Every function returns nothing special when the fields are absent, so a route without them keeps today's behaviour.
  */
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../../shared/pmtilesProps';
 import { filterHeadway, hourlyHeadways } from '../../shared/routeReadingFields';
 import { routeRunsThroughNight } from '../../shared/nightService';

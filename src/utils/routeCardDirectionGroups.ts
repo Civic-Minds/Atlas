@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { labelDirectionGroups, sortDirectionGroupIds } from './directionLabel';
 import { hasDirectionPeriodService, routeCardDisplayHeadway } from './effectiveHeadway';
 import { dedupeCrossDirectionHeadsigns } from './crossDirectionDedup';

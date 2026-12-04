@@ -1,4 +1,4 @@
-import type { ShapeProperties } from '../hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 import { headwayAboutMinutes } from './headwayText';
 import { directionStretch } from '../../shared/measuringStop';
 import { headwayInHour, type WithHours } from '../../shared/routeReadingFields';
