@@ -5,6 +5,7 @@
  */
 import { LIVE_POLLING_ROUTES } from './livePollingConfig.js';
 import { RECORDER_SLUGS } from './liveArchiveFeeds.js';
+import { isLivePrivate } from './rules/live.js';
 
 /** The Worker's address (workers.dev). */
 export const LIVE_CLOUD_ORIGIN = 'https://atlas-live-read.rhanna-334.workers.dev';
@@ -32,7 +33,7 @@ export const liveVehiclesCorsOrigin = (origin: string | null): string | null => 
  * CIV-2914: the agencies the public cloud reader answers for: only those Live shows (its polling config). An agency the
  * recorder keeps for analysis only (Kingston, the Studio demo, private under CIV-1716; MBTA, DRT, Brampton) is never served.
  */
-export const liveCloudServes = (slug: string): boolean => LIVE_POLLING_ROUTES.some(r => r.slug === slug);
+export const liveCloudServes = (slug: string): boolean => !isLivePrivate(slug) && LIVE_POLLING_ROUTES.some(r => r.slug === slug);
 /** Vehicles also need the recorder to cover the agency. */
 export const liveCloudServesVehicles = (slug: string): boolean => liveCloudServes(slug) && RECORDER_SLUGS.includes(slug);
 

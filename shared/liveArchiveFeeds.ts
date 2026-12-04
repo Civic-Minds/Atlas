@@ -1,4 +1,4 @@
-import { LIVE_TTC_ANALYSED_ROUTES } from './rules/live.js';
+import { LIVE_TTC_ANALYSED_ROUTES, isLivePrivate } from './rules/live.js';
 /**
  * Cloudflare Worker archiver canary feeds (atlas-live).
  *
@@ -95,11 +95,12 @@ const shardSlugs = (s: (typeof LIVE_ARCHIVE_SHARDS)[number]): readonly string[] 
  */
 export const RECORDING_SLUGS: readonly string[] = [...new Set(
   LIVE_ARCHIVE_SHARDS.filter(s => 'recording' in s && s.recording).flatMap(shardSlugs),
-)];
+)].filter(s => !isLivePrivate(s)); // CIV-4071: a privately recorded agency is never listed as recording.
 
 /**
  * CIV-2073: the agencies the cloud recorder covers now: in a v2 shard that is recording. Live reads these from the
- * recorder instead of polling the agency's feed itself.
+ * recorder instead of polling the agency's feed itself. Includes the privately recorded ones (LIVE_PRIVATE_SLUGS, CIV-4071),
+ * so readers that face the public go by RECORDING_SLUGS or LIVE_ARCHIVE_SLUGS instead.
  */
 export const RECORDER_SLUGS: readonly string[] = LIVE_ARCHIVE_SHARDS.flatMap(s => ('v2Slugs' in s && 'recording' in s && s.recording ? [...s.v2Slugs] : []));
 
@@ -109,6 +110,7 @@ export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.include
 /** A feed's recording state, from its shards: recording when any shard carrying it records, else paused with the latest pause. */
 export type LiveFeedStatus = { status: 'recording' } | { status: 'paused'; since: string; reason: string } | { status: 'not archived' };
 export function liveFeedStatus(slug: string): LiveFeedStatus {
+  if (isLivePrivate(slug)) return { status: 'not archived' }; // CIV-4071
   const shards = LIVE_ARCHIVE_SHARDS.filter(s => shardSlugs(s).includes(slug));
   if (shards.length === 0) return { status: 'not archived' };
   if (RECORDING_SLUGS.includes(slug)) return { status: 'recording' };
