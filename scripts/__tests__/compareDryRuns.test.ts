@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareSides, diffAgencyRows, diffGate, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
+import { compareSides, diffAgencyRows, diffGate, EMPTY_WARNING, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
 
 const row = (over: Record<string, unknown> = {}) => ({ properties: {
   routeId: '20', routeShortName: '20', day: 'Weekday', directionId: 0, headsign: 'Kennedy Plaza',
@@ -67,5 +67,20 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(compared).toBe(1);
     expect(diffs.map(d => d.kind)).toEqual(['map colours']);
     expect(notes[0]).toMatch(/no period-figures\.json/);
+  });
+
+  it('reads the reprocess report, not the MCP report beside it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cmp-dry-mcp-'));
+    // mcp-release sorts before z/, so a first-match read would take the MCP's report.
+    mkdirSync(join(dir, 'mcp-release'), { recursive: true });
+    mkdirSync(join(dir, 'z', 'derived-reprocess'), { recursive: true });
+    writeFileSync(join(dir, 'mcp-release', 'report.json'), JSON.stringify({ mcp: true }));
+    writeFileSync(join(dir, 'z', 'derived-reprocess', 'report.json'), JSON.stringify({ agencies: [{ slug: 'ripta', status: 'processed' }] }));
+    expect(readSide(dir).report).toEqual({ agencies: [{ slug: 'ripta', status: 'processed' }] });
+  });
+
+  it('warns first when no agency was compared (report artifacts only)', () => {
+    const md = renderSummary([], { compared: 0 });
+    expect(md.split('\n')[2]).toBe(`> **${EMPTY_WARNING}**`);
   });
 });

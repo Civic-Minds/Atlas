@@ -156,6 +156,12 @@ function examples(sel: readonly Diff[], target: ReadonlySet<string>): Diff[] {
   return out;
 }
 
+/**
+ * Shown first when no agency file was on both sides: headways, colours, trips, night values and stops were then not
+ * compared at all, so "0 changed" would read as a clean change (CIV-3974's runs, compared with the report artifact only).
+ */
+export const EMPTY_WARNING = 'Warning: 0 agencies compared. One or both sides had no agency JSON (the rebuild-all-agency-json artifact), so route rows, colours, trips, night values and stops were not compared; "0 changed" here does not mean nothing changed.';
+
 /** The summary: agencies changed outside the target first, then counts by kind, then up to 20 examples of each. */
 export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly string[]; compared: number; notes?: readonly string[] }): string {
   const target = new Set(opts.target ?? []);
@@ -163,6 +169,7 @@ export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly 
   const outside = agencies.filter(s => !target.has(s));
   const inside = agencies.filter(s => target.has(s));
   const lines: string[] = ['## Change against its base on main', ''];
+  if (opts.compared === 0) lines.push(`> **${EMPTY_WARNING}**`, '');
   lines.push(target.size
     ? `**${n(outside.length, 'agency', 'agencies')} changed outside the target** (${[...target].sort().join(', ')}); ${inside.length} of ${target.size} target ${target.size === 1 ? 'agency' : 'agencies'} changed. ${n(opts.compared, 'agency', 'agencies')} compared.`
     : `**${n(agencies.length, 'agency', 'agencies')} changed** (no target named). ${n(opts.compared, 'agency', 'agencies')} compared.`);
@@ -208,7 +215,8 @@ export interface Side {
 
 export function readSide(dir: string): Side {
   const files = walk(dir);
-  const named = (name: string) => files.find(f => basename(f) === name);
+  // The report artifact also holds mcp-release/report.json: the reprocess's own files come first.
+  const named = (name: string) => files.find(f => basename(f) === name && f.includes('/derived-reprocess/')) ?? files.find(f => basename(f) === name && !f.includes('/mcp-release/'));
   const agencies = new Map<string, string>();
   for (const f of files) {
     const name = basename(f);
@@ -270,6 +278,8 @@ function main(): void {
   if (out) writeFileSync(resolve(out), summary);
   if (json) writeFileSync(resolve(json), JSON.stringify({ target, compared, notes, diffs }));
   console.log(summary);
+  // In a workflow, an annotation on the run page as well as the summary.
+  if (compared === 0 && process.env.GITHUB_ACTIONS) console.log(`::warning title=Dry-run compare::${EMPTY_WARNING}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

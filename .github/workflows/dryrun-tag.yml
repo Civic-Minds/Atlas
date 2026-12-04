@@ -9,6 +9,8 @@ name: Dry run on a dryrun/ tag
 # Artifacts (kept as rebuild-release.yml keeps them; the route JSON for 2 days):
 #   rebuild-report-dry-run-<run id>-change / -base, rebuild-all-agency-json-<run id>-change / -base
 # A tag on main itself (no change against main) builds one side only, named -change.
+# With both sides, the compare job writes one summary (agencies changed outside the target first) to the run page and
+# the dryrun-compare-<run id> artifact. Name the target in dryrun-target.txt on the branch (slugs, one per line).
 on:
   push:
     tags:
@@ -94,6 +96,83 @@ jobs:
       pull-requests: write
       issues: write
       actions: write
+
+  # CIV-3951 (CIV-3948 b): one summary of what the change does against its base, agencies changed outside the
+  # target first. The target is dryrun-target.txt (slugs, one per line), read only when the change itself adds or
+  # edits it, so a file left on main never marks a later change's target. Without one, every agency is reported
+  # with none marked as the target.
+  compare:
+    needs: [plan, build]
+    if: always() && needs.plan.outputs.sides == '["change","base"]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.change }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # By name, one folder per artifact: a pattern would also pull in the feed-switch artifact, whose JSON reads as agencies.
+      - name: Download the base side's report
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: rebuild-report-dry-run-${{ github.run_id }}-base
+          path: tmp/compare/base/report
+      - name: Download the base side's agency JSON
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: rebuild-all-agency-json-${{ github.run_id }}-base
+          path: tmp/compare/base/agencies
+      - name: Download the change side's report
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: rebuild-report-dry-run-${{ github.run_id }}-change
+          path: tmp/compare/change/report
+      - name: Download the change side's agency JSON
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: rebuild-all-agency-json-${{ github.run_id }}-change
+          path: tmp/compare/change/agencies
+
+      - name: Compare the change with its base
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+          CHANGE: ${{ needs.plan.outputs.change }}
+        run: |
+          set -euo pipefail
+          target=""
+          if git diff --name-only "$BASE" "$CHANGE" -- dryrun-target.txt | grep -q . && [ -f dryrun-target.txt ]; then
+            target="$(grep -v '^[[:space:]]*#' dryrun-target.txt | tr -s '[:space:]' ',' | sed 's/^,//; s/,$//')"
+          fi
+          echo "Target: ${target:-none named}"
+          npx tsx scripts/audit/compare-dry-runs.ts --base=tmp/compare/base --change=tmp/compare/change \
+            ${target:+--target="$target"} --out=tmp/compare/summary.md --json=tmp/compare/diffs.json
+          cat tmp/compare/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dryrun-compare-${{ github.run_id }}
+          path: |
+            tmp/compare/summary.md
+            tmp/compare/diffs.json
+          if-no-files-found: warn
+          retention-days: 30
 
   delete-tag:
     needs: [plan, build]
