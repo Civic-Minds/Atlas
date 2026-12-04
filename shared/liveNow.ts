@@ -115,7 +115,13 @@ export interface NowRouteRow { directionId: number | string; headsign?: string |
  * The route's patterns for a "right now" answer, from its rows on the day: each regular pattern (a row with a stop
  * list) per direction, with each stop's scheduled gap for the period. A direction is named after its longest pattern.
  */
-export function nowDirections(rows: readonly NowRouteRow[], stops: ReadonlyMap<string, { name: string; lat: number; lon: number }>, period: PeriodKey | null): NowDirection[] {
+export function nowDirections(
+  rows: readonly NowRouteRow[],
+  stops: ReadonlyMap<string, { name: string; lat: number; lon: number }>,
+  period: PeriodKey | null,
+  /** CIV-4002: each direction's name as the Live map writes it (liveDirectionNamesFromRows); "Direction N" where it has none. */
+  names?: ReadonlyMap<number, string>,
+): NowDirection[] {
   const out: NowDirection[] = [];
   for (const d of [...new Set(rows.map(r => Number(r.directionId)))].sort((a, b) => a - b)) {
     const mine = rows.filter(r => Number(r.directionId) === d && r.stopOrder && r.stopOrder.length >= 2).sort((a, b) => b.stopOrder!.length - a.stopOrder!.length);
@@ -124,7 +130,7 @@ export function nowDirections(rows: readonly NowRouteRow[], stops: ReadonlyMap<s
       const s = stops.get(id);
       return s ? [{ stopId: id, name: s.name, lat: s.lat, lon: s.lon, scheduledGapMin: (period && r.stopPeriodHeadways?.[id]?.[period]) ?? null }] : [];
     })).filter(p => p.length >= 2);
-    if (patterns.length) out.push({ directionId: d, label: directionBranchFallback(d, mine[0].headsign ? `To ${mine[0].headsign}` : undefined), patterns });
+    if (patterns.length) out.push({ directionId: d, label: directionBranchFallback(d, names ? names.get(d) : mine[0].headsign ? `To ${mine[0].headsign}` : undefined), patterns });
   }
   return out;
 }
