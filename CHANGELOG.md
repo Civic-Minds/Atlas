@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio names a route's branches as the map's cards do, "Downtown Los Angeles" rather than "West: Downtown Los Angeles" (Foothill Transit 699)**: its frequency answers skipped the cleanup the cards use, so the two named the same branch differently (#2178)
 - **A card figure too long for its line drops to the right under every row, and stop cards show destination names in full instead of cutting them off**: the Shared stretch figure wrapped left while the rows under it wrapped right, and long stop card names ended in "…" (#2158)
 - **Atlas Studio names a route's directions as the Live map does, "to Finch & Morningside" rather than "To Finch and Morningside"**: its right-now answers named directions their own way, so they could read differently from the map they describe
 - **Destination names read "via" in lower case, as in "to Madrona Park via E Union St" (King County Metro 2)**: names from feeds written in mixed case kept a capital "Via" mid-name; a name that starts with "Via" (a street, like "Via Princessa") keeps it (#2173)

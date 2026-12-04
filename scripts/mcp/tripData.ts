@@ -13,6 +13,7 @@ import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTai
 import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
+import { branchPlaceName } from '../../shared/format';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
@@ -109,8 +110,9 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
 export function allRoutesReading(stops: readonly StopDepartures[]) {
   return {
     stops: stops.map(s => ({
-      // CIV-2915: destinations in normal case, as everywhere else.
-      towards: s.towards.map(feedPlaceName),
+      // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los
+      // Angeles" reads "Downtown Los Angeles"); several routes share a stop, so no one route's number is stripped.
+      towards: s.towards.map(t => branchPlaceName(t, '', null) || feedPlaceName(t)),
       periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
     rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
