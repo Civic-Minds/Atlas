@@ -1,6 +1,6 @@
 /** The hours a route runs, read from its published rows (moved here from scripts/build/build-agency-page-summaries.ts, CIV-1840, so a Worker can import it). */
 import { TIME_PERIODS } from './config';
-import { SPARKLINE_HOURS } from './rules/periods';
+import { SPARKLINE_HOURS, isHourInPeriod } from './rules/periods';
 import type { RouteDepartureSpan } from './routeProperties';
 import type { AgencyPageRoute } from './agencyPages';
 import { allStretches } from './measuringStop';
@@ -27,6 +27,17 @@ export function departuresInPeriod(rows: ReadonlyArray<{ departuresByHour?: Reco
   if (!p) return 0;
   return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
     .filter(([h]) => +h >= p.startHour && +h < p.endHour).map(([, c]) => c)));
+}
+
+/**
+ * #2146: the same count with each hour read as isHourInPeriod reads it, so a row keying its early departures as clock hours
+ * (5, not 29) counts them in Overnight (CTA Brown Line weekday at Kimball: 26:1, 28:2, 5:4 read 3, now 7). The MCP's period figure uses it;
+ * departuresInPeriod keeps the literal reading for the card until the card side is reviewed.
+ */
+export function departuresInPeriodClockHours(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string): number {
+  if (!TIME_PERIODS.some(t => t.key === period)) return 0;
+  return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
+    .filter(([h]) => isHourInPeriod(+h, period)).map(([, c]) => c)));
 }
 
 /** The Night Service verdict: a route runs through the night when any of its rows runs its Overnight period (routeRunsByPeriod). */

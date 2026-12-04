@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio counts a route's 4 and 5 AM trips in Overnight, so CTA's Brown Line no longer reads as almost no service overnight**: trips stored under those early hours were left out of the Overnight count (#2146)
 - **Stop cards count a route's trips when it runs only part of the period, "1 trip from 9–10 AM" (Foothill 490 at Broadway / 1st)**: about 900 routes read "Runs only from 9–10 AM" instead, because the trips were counted on a direction that has none then (CIV-4063)
 - **Atlas Studio names a route's branches as the map's cards do, "Downtown Los Angeles" rather than "West: Downtown Los Angeles" (Foothill Transit 699)**: its frequency answers skipped the cleanup the cards use, so the two named the same branch differently (#2178)
 - **A card figure too long for its line drops to the right under every row, and stop cards show destination names in full instead of cutting them off**: the Shared stretch figure wrapped left while the rows under it wrapped right, and long stop card names ended in "…" (#2158)
