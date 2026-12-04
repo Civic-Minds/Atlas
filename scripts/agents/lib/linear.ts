@@ -145,24 +145,96 @@ export class LinearClient {
     /** Parent issue identifier (e.g. CIV-1817); the new issue is filed as its sub-issue (CIV-4028). */
     parent?: string;
   }): Promise<{ id: string; identifier: string; url: string }> {
-    // Kept small on purpose: Linear rejects a query whose worst-case node count is too high
-    // ("Query too complex"), and an unbounded teams list times 250 labels was over it (CIV-4026 test run).
+    const r = await this.resolve(input.teamKey, input.labels ?? [], input.project, input.state);
+    const parentId = input.parent ? (await this.getIssue(input.parent)).id : undefined;
+    type CreateRaw = { issueCreate: { success: boolean; issue: { id: string; identifier: string; url: string } } };
+    const c = await this.query<CreateRaw>(
+      `mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier url } } }`,
+      {
+        input: {
+          teamId: r.teamId,
+          title: input.title,
+          description: input.description,
+          ...(r.labelIds.length ? { labelIds: r.labelIds } : {}),
+          ...(r.stateId ? { stateId: r.stateId } : {}),
+          ...(r.projectId ? { projectId: r.projectId } : {}),
+          ...(parentId ? { parentId } : {}),
+        },
+      },
+    );
+    if (!c.issueCreate.success) throw new Error('Linear issueCreate failed');
+    return c.issueCreate.issue;
+  }
+
+  /**
+   * Updates an issue (CIV-4024: the item Linear's GitHub sync filed), resolving names like
+   * createIssue. Labels are added to the issue's own, never replacing them.
+   */
+  async updateIssue(
+    issueId: string,
+    input: { teamKey: string; description?: string; project?: string; addLabels?: string[]; state?: string },
+  ): Promise<void> {
+    const r = await this.resolve(input.teamKey, input.addLabels ?? [], input.project, input.state);
+    type UpdateRaw = { issueUpdate: { success: boolean } };
+    const u = await this.query<UpdateRaw>(
+      `mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success } }`,
+      {
+        id: issueId,
+        input: {
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(r.labelIds.length ? { addedLabelIds: r.labelIds } : {}),
+          ...(r.stateId ? { stateId: r.stateId } : {}),
+          ...(r.projectId ? { projectId: r.projectId } : {}),
+        },
+      },
+    );
+    if (!u.issueUpdate.success) throw new Error('Linear issueUpdate failed');
+  }
+
+  /** Marks `issueId` a duplicate of `canonicalId` (both UUIDs). */
+  async markDuplicate(issueId: string, canonicalId: string): Promise<void> {
+    type RelRaw = { issueRelationCreate: { success: boolean } };
+    const d = await this.query<RelRaw>(
+      `mutation($input: IssueRelationCreateInput!) { issueRelationCreate(input: $input) { success } }`,
+      { input: { issueId, relatedIssueId: canonicalId, type: 'duplicate' } },
+    );
+    if (!d.issueRelationCreate.success) throw new Error('Linear issueRelationCreate failed');
+  }
+
+  /** Issues with an attachment for this URL (Linear's GitHub sync links the issue this way). */
+  async issuesForUrl(url: string): Promise<{ id: string; identifier: string }[]> {
+    type Raw = { attachmentsForURL: { nodes: { issue: { id: string; identifier: string } | null }[] } };
+    const d = await this.query<Raw>(
+      `query($url: String!) { attachmentsForURL(url: $url) { nodes { issue { id identifier } } } }`,
+      { url },
+    );
+    return d.attachmentsForURL.nodes.flatMap((n) => (n.issue ? [n.issue] : []));
+  }
+
+  /** Team, label, project and state IDs by name (labels prefer the team's own; never "(old workspace)"). */
+  private async resolve(
+    teamKey: string,
+    names: string[],
+    project?: string,
+    state?: string,
+  ): Promise<{ teamId: string; labelIds: string[]; stateId?: string; projectId?: string }> {
     type TeamRaw = {
       teams: { nodes: { id: string; states: { nodes: { id: string; name: string }[] } }[] };
       issueLabels: { nodes: { id: string; name: string; team: { id: string } | null }[] };
       projects: { nodes: { id: string; name: string }[] };
     };
-    const names = input.labels ?? [];
+    // Kept small on purpose: Linear rejects a query whose worst-case node count is too high
+    // ("Query too complex"), and an unbounded teams list times 250 labels was over it (CIV-4026 test run).
     const d = await this.query<TeamRaw>(
       `query($key: String!, $labels: [String!]!, $project: String!) {
         teams(first: 1, filter: { key: { eq: $key } }) { nodes { id states(first: 50) { nodes { id name } } } }
         issueLabels(first: 50, filter: { name: { in: $labels } }) { nodes { id name team { id } } }
         projects(first: 1, filter: { name: { eq: $project } }) { nodes { id name } }
       }`,
-      { key: input.teamKey, labels: names, project: input.project ?? '' },
+      { key: teamKey, labels: names, project: project ?? '' },
     );
     const team = d.teams.nodes[0];
-    if (!team) throw new Error(`Linear team ${input.teamKey} not found`);
+    if (!team) throw new Error(`Linear team ${teamKey} not found`);
 
     // A name can exist as the team's own label and as a workspace label: the team's wins.
     const labelIds = names.map((name) => {
@@ -171,29 +243,11 @@ export class LinearClient {
       if (!hit) throw new Error(`Linear label "${name}" not found`);
       return hit.id;
     });
-    const stateId = input.state ? team.states.nodes.find((s) => s.name === input.state)?.id : undefined;
-    if (input.state && !stateId) throw new Error(`Linear state "${input.state}" not found`);
-    const projectId = input.project ? d.projects.nodes[0]?.id : undefined;
-    if (input.project && !projectId) throw new Error(`Linear project "${input.project}" not found`);
-    const parentId = input.parent ? (await this.getIssue(input.parent)).id : undefined;
-
-    type CreateRaw = { issueCreate: { success: boolean; issue: { id: string; identifier: string; url: string } } };
-    const c = await this.query<CreateRaw>(
-      `mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier url } } }`,
-      {
-        input: {
-          teamId: team.id,
-          title: input.title,
-          description: input.description,
-          ...(labelIds.length ? { labelIds } : {}),
-          ...(stateId ? { stateId } : {}),
-          ...(projectId ? { projectId } : {}),
-          ...(parentId ? { parentId } : {}),
-        },
-      },
-    );
-    if (!c.issueCreate.success) throw new Error('Linear issueCreate failed');
-    return c.issueCreate.issue;
+    const stateId = state ? team.states.nodes.find((s) => s.name === state)?.id : undefined;
+    if (state && !stateId) throw new Error(`Linear state "${state}" not found`);
+    const projectId = project ? d.projects.nodes[0]?.id : undefined;
+    if (project && !projectId) throw new Error(`Linear project "${project}" not found`);
+    return { teamId: team.id, labelIds, stateId, projectId };
   }
 
   /** Downloads a Linear upload (uploads.linear.app needs the API key). */
