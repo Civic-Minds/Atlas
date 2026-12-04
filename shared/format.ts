@@ -182,18 +182,30 @@ export function withToPrefix(label: string): string {
   return /^to\s/i.test(label) || / to /i.test(label) ? label : `to ${label}`;
 }
 
+/** The headsign through the one cleanup (cleanHeadsign: a leading direction and colon, the route number and the like go). */
+function cleanedBranchHeadsign(headsign: string | null | undefined, shortName: string, longName: string | null): string {
+  if (!headsign?.trim()) return '';
+  return /^A[0-9]/.test(shortName) ? headsign.trim() : cleanHeadsign(headsign.trim(), shortName, longName);
+}
+
+/**
+ * A branch's destination as the cards name it, without their "to": the cleaned headsign in place-name casing, empty when
+ * nothing is left. The cards (formatBranchLabel) and Atlas Studio's MCP answers (#2178) both name branches through this.
+ */
+export function branchPlaceName(headsign: string | null | undefined, shortName: string, longName: string | null): string {
+  const raw = cleanedBranchHeadsign(headsign, shortName, longName);
+  return raw ? feedPlaceName(raw) : '';
+}
+
 export function formatBranchLabel(
   headsign: string | null | undefined,
   shortName: string,
   longName: string,
   fallback = '',
 ): string {
-  if (!headsign?.trim()) return withToPrefix(fallback);
-  const raw = /^A[0-9]/.test(shortName)
-    ? headsign.trim()
-    : cleanHeadsign(headsign.trim(), shortName, longName);
+  const raw = cleanedBranchHeadsign(headsign, shortName, longName);
   if (!raw || isRedundantWithRouteName(raw, shortName, longName)) return withToPrefix(fallback);
-  return withToPrefix(feedPlaceName(raw));
+  return withToPrefix(branchPlaceName(headsign, shortName, longName));
 }
 
 /** Unified branch label for route and stop cards. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatBranchLabel } from '../../shared/format';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
@@ -213,6 +214,17 @@ describe('hourly figures by branch (CIV-1840)', () => {
     const r501 = { key: '501', name: '501', shortName: '501', longName: 'Queen', mode: 'Streetcar', rows } as unknown as Parameters<typeof hourlyFrequency>[0];
     expect(hourlyFrequency(r501, 23 * 60, 25 * 60).map(c => c.towards)).toEqual(['Humber', 'Long Branch']);
     expect(hourlyFrequency(r501, 8 * 60, 10 * 60).map(c => c.towards)).toEqual(['Humber']);
+  });
+  it('names each column as the cards name the branch, without a leading direction (#2178: Foothill 699)', () => {
+    const day = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 6), 3]));
+    const rows = [
+      { directionId: 0, headsign: 'East: Montclair Transit Center', departuresByHour: day, headwayByHour: {} },
+      { directionId: 1, headsign: 'West: Downtown Los Angeles', departuresByHour: day, headwayByHour: {} },
+    ];
+    const r699 = { key: '699', name: '699', shortName: '699', longName: 'Montclair - Fairplex - Downtown LA Express', mode: 'Bus', rows } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const towards = hourlyFrequency(r699, 8 * 60, 10 * 60).map(c => c.towards);
+    expect(towards).toEqual(['Montclair Transit Center', 'Downtown Los Angeles']);
+    expect(towards).toEqual(rows.map(x => formatBranchLabel(x.headsign, '699', r699.longName ?? '').replace(/^to /, '')));
   });
   it('gives every branch with a trip in the window a column, and an hour with a lone trip says so (#1788: RTD 31 weekday 3-7 PM)', () => {
     const allDay = Object.fromEntries(Array.from({ length: 18 }, (_, i) => [String(i + 5), 6]));

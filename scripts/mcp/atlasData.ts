@@ -47,6 +47,7 @@ import { placeParts, stopMatchText } from '../../shared/stopNameText';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { mayRedistribute, redistributionExclusion } from '../../shared/rules/redistribution';
 import { feedPlaceName } from '../../shared/nameCase';
+import { branchPlaceName } from '../../shared/format';
 import { agencyCredit } from '../../src/utils/agencyCredits';
 import { OVERNIGHT_NIGHT_GRADE, routeNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../shared/nightService';
 import type { StudioVehicleGroup } from '../../shared/studioVehicles';
@@ -56,6 +57,12 @@ import { totalDepartures } from '../../shared/combinedService';
 
 /** CIV-2915: a destination or stop name the feed sent in capitals, in normal case, as the map and Live show it. */
 const placeOrNull = (name: string | null | undefined): string | null => (name?.trim() ? feedPlaceName(name) : null);
+/**
+ * #2178: a branch's destination as the cards name it (branchPlaceName: "Downtown Los Angeles", not "West: Downtown Los
+ * Angeles"), or the feed's own words when the cleanup leaves nothing.
+ */
+const towardsName = (name: string | null | undefined, shortName: string, longName: string | null): string | null =>
+  (name?.trim() ? branchPlaceName(name, shortName, longName) || feedPlaceName(name) : null);
 
 
 type Feature = McpFeature;
@@ -882,7 +889,7 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   const windowTrips = (row: ShapeProperties) => totalDepartures(Object.entries(hoursOf(row)).map(([h, n]) => (inWindow(+h) ? n : 0)));
   const trips = (row: ShapeProperties) => totalDepartures(Object.values(hoursOf(row)));
   const dirOf = (row: ShapeProperties) => String(row.directionId ?? '0');
-  const towardsOf = (row: ShapeProperties) => placeOrNull([row.headsign, row.routeVariant].filter(Boolean).join(' '));
+  const towardsOf = (row: ShapeProperties) => towardsName([row.headsign, row.routeVariant].filter(Boolean).join(' '), r.shortName, r.longName);
   const dirTrips = new Map<string, number>(), dirWindow = new Map<string, number>();
   for (const row of r.rows) {
     dirTrips.set(dirOf(row), (dirTrips.get(dirOf(row)) ?? 0) + trips(row));
@@ -907,7 +914,7 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     if (at != null) {
       const first = columns[at];
       const heads = new Set(kept.filter(k => String(k.directionId ?? '0') === String(row.directionId ?? '0') && endOf?.(k) === end).map(k => String(k.headsign ?? '')).filter(Boolean));
-      first.towards = heads.size === 1 ? placeOrNull([...heads][0]) : first.towards;
+      first.towards = heads.size === 1 ? towardsName([...heads][0], r.shortName, r.longName) : first.towards;
       continue;
     }
     if (sig != null) seen.set(sig, columns.length);
@@ -1126,7 +1133,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     };
     // CIV-2915: where it goes and its end stops in normal case, as the map shows them ("HAMILTON GO CENTRE" -> "Hamilton GO Centre").
     return {
-      ...b, towards: placeOrNull(b.towards),
+      ...b, towards: towardsName(b.towards, r.shortName, r.longName),
       ...('from' in b ? { from: b.startsAt ? b.startsAt.map(feedPlaceName).join(' or ') : placeOrNull(b.from), to: placeOrNull(b.to) } : {}),
       ...(b.startsAt ? { startsAt: b.startsAt.map(feedPlaceName) } : {}),
     };
@@ -1248,7 +1255,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
       if (line != null) r.allDestinations[label] = headwayEvery(line);
       for (const b of sr.branches) {
         const key = `${b.directionId}::${b.headsign ?? ''}`;
-        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: placeOrNull(b.headsign), direction: b.directionId, periods: {} }).get(key)!;
+        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: towardsName(b.headsign, sr.shortName, sr.longName), direction: b.directionId, periods: {} }).get(key)!;
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;

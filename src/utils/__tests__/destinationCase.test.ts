@@ -42,12 +42,15 @@ describe('destinations in normal case (CIV-2915)', () => {
 
   it("the MCP's destinations and end stops read through it", () => {
     const mcp = readFileSync(resolve(__dirname, '../../../scripts/mcp/atlasData.ts'), 'utf8');
-    expect(mcp).toMatch(/const towardsOf = \(row: ShapeProperties\) => placeOrNull\(/);
-    expect(mcp).toMatch(/towards: placeOrNull\(b\.towards\)/);
+    // #2178: branch names read through the cards' one cleanup (branchPlaceName), which ends in feedPlaceName.
+    expect(mcp).toMatch(/const towardsName = [^;]*branchPlaceName\(name, shortName, longName\) \|\| feedPlaceName\(name\)/);
+    expect(readFileSync(resolve(__dirname, '../../../shared/format.ts'), 'utf8')).toMatch(/return raw \? feedPlaceName\(raw\) : '';/);
+    expect(mcp).toMatch(/const towardsOf = \(row: ShapeProperties\) => towardsName\(/);
+    expect(mcp).toMatch(/towards: towardsName\(b\.towards, r\.shortName, r\.longName\)/);
     expect(mcp).toMatch(/to: placeOrNull\(b\.to\)/);
-    expect(mcp).toMatch(/towards: placeOrNull\(b\.headsign\)/);
+    expect(mcp).toMatch(/towards: towardsName\(b\.headsign, sr\.shortName, sr\.longName\)/);
     // stop_frequency's every-route destinations, one reading for both servers since CIV-3264.
-    expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/tripData.ts'), 'utf8')).toMatch(/towards: s\.towards\.map\(feedPlaceName\)/);
+    expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/tripData.ts'), 'utf8')).toMatch(/towards: s\.towards\.map\(t => branchPlaceName\(t, '', null\) \|\| feedPlaceName\(t\)\)/);
   });
 });
 
