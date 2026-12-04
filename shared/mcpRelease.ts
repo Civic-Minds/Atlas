@@ -36,6 +36,6 @@ export async function checkMcpRelease(origin: string, init?: RequestInit, get: t
  */
 export function noReleaseMessage(check: Exclude<McpReleaseCheck, { kind: 'ready' }>): string {
   return check.kind === 'incompatible'
-    ? 'Atlas Studio can\'t read the current release yet: it was published for newer code than this server runs. Try again later.'
+    ? 'Atlas Studio can’t read the current release yet: it was published for newer code than this server runs. Try again later.'
     : 'Atlas Studio has no schedule files for the current release yet. Try again later.';
 }
