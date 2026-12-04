@@ -29,5 +29,5 @@ export function lowerBaseline(found, listed) {
   return Object.fromEntries(Object.entries(listed)
     .filter(([file]) => found[file] != null)
     .map(([file, was]) => [file, Math.min(was, found[file])])
-    .sort((a, b) => a[0].localeCompare(b[0])));
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
 }
