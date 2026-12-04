@@ -97,3 +97,19 @@ describe('LinearClient.createIssue', () => {
     expect(bodies[1].variables.input).toMatchObject({ teamId: 'team', labelIds: ['own'], stateId: 's-todo', projectId: 'p' });
   });
 });
+
+describe('githubRepoFetch', () => {
+  it('keeps each caller\'s error wording', async () => {
+    const { githubRepoFetch } = await import('../github');
+    const realFetch = globalThis.fetch;
+    process.env.GITHUB_REPOSITORY = 'o/r';
+    globalThis.fetch = (async () => new Response('nope', { status: 404 })) as typeof fetch;
+    try {
+      await expect(githubRepoFetch('/issues', { method: 'POST' })).rejects.toThrow('GitHub POST /issues: HTTP 404 nope');
+      await expect(githubRepoFetch('/issues/1/comments')).rejects.toThrow('GitHub GET /issues/1/comments: HTTP 404 nope');
+      await expect(githubRepoFetch('/issues/1/comments', undefined, { shortError: true })).rejects.toThrow(/^GitHub \/issues\/1\/comments: HTTP 404$/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
