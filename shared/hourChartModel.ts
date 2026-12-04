@@ -159,9 +159,11 @@ export function directionHourSeries(
   sharedIn?: SharedStretchIn,
 ): Record<number, number | null> {
   // CIV-3802: rows an agency named (stretchNamedRow, endSectionRows) split one card row into the sections' rows. That is a card
-  // change only: the direction's bars stay as they were before the split, so the chart is not redrawn from the sections' own waits.
-  if (group.realTier.some(d => d.stretchNamedRow === true)) return Object.fromEntries(hours.map(h => [h, null]));
-  const sharedFor = sharedIn && group.dirId != null ? (p: PeriodKey) => sharedIn(group.dirId!, p) : undefined;
+  // change only: the direction's bars stay as they were before the split (#2175, CIV-3777: they were dropped, so Pace 221's
+  // northbound-only hours lost their bars). Before the split the direction's one row was the pattern that runs farthest.
+  const named = group.realTier.some(d => d.stretchNamedRow === true);
+  if (named) group = { ...group, realTier: unsplitRows(group.realTier) };
+  const sharedFor = !named && sharedIn && group.dirId != null ? (p: PeriodKey) => sharedIn(group.dirId!, p) : undefined;
   const series = rowsHourSeries(group, period, hours, sharedFor);
   const idle = group.realTier.length === 0 ? group.idleStretchFeatures : undefined;
   if (!sharedFor || !idle) return series;
@@ -173,6 +175,18 @@ export function directionHourSeries(
     const shared = pk && mainStretchTripsInHour(idle, h) > 0 ? sharedFor(pk) : null;
     return [h, shared ? sharedReadingInHour(shared, h) : null];
   })) as Record<number, number | null>;
+}
+
+/**
+ * A named direction's rows as the card had them before the split: the rows nobody named, plus the one row the direction showed,
+ * the pattern that runs farthest (the named end section with the highest index; the sections are listed shortest first), back on
+ * the main stretch and unnamed.
+ */
+function unsplitRows(rows: readonly ShapeProperties[]): ShapeProperties[] {
+  const named = rows.filter(d => d.stretchNamedRow === true);
+  const farthest = named.reduce((best, d) => ((d.stretchRole === 'tail' ? (d.stretchIndex ?? 0) + 1 : 0) > (best.stretchRole === 'tail' ? (best.stretchIndex ?? 0) + 1 : 0) ? d : best));
+  const { stretchNamedRow: _named, ...rest } = farthest;
+  return [...rows.filter(d => d.stretchNamedRow !== true), { ...rest, stretchRole: 'main', stretchIndex: 0 } as ShapeProperties];
 }
 
 /** directionHourSeries from the card's rows alone. */
