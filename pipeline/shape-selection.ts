@@ -173,6 +173,8 @@ export function buildShapeSelectionContext(
   for (const st of gtfs.stopTimes ?? []) {
     const seq = parseInt(st.stop_sequence);
     if (Number.isNaN(seq)) continue;
+    // CIV-4022 dry run: a stop closed to riders (no pickup, no drop-off) never names the trip.
+    if (st.pickup_type?.trim() === "1" && st.drop_off_type?.trim() === "1") continue;
     const currentMax = maxSeqByTrip.get(st.trip_id) ?? -1;
     if (seq > currentMax) {
       maxSeqByTrip.set(st.trip_id, seq);
