@@ -100,6 +100,10 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
   const refDirections = fillsPeriod ? refStopHourDirections(model.activeRangeDirections) : null;
   const chartRanges = refDirections ? tripRangesOf(refDirections) : rowChartRanges;
   const periodRanges = chartRanges.length > 0 ? chartRanges : allDirectionRanges;
+  // CIV-4063: the trips are counted on the directions the hours came from. Hours named from every direction (the chart's
+  // direction has none in the period) were counted on the chart's direction alone, found 0, and read "Runs only from 9–10 AM"
+  // (Foothill 490 weekday midday, whose 9 AM trip runs the other way) instead of "1 trip from 9–10 AM".
+  const periodRangeDirections = chartRanges.length > 0 ? (refDirections ?? model.activeRangeDirections) : directions;
   // #1277: a route the filter says doesn't run (no rows) can still have trips inside the period: TTC 110 Sunday AM, first
   // trip 7:52: its directions carry AM values, but the route reads as not running. It has trips there, so it never reads "no scheduled trips".
   const runsInPeriod = (hasPartialPeriodService || (selectedPeriod != null && model.doesNotRun)) && allDirectionRanges.length > 0;
@@ -177,7 +181,7 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
       place: 3,
       text: periodServiceNotice(periodRange!, runsInPeriod, activeRange),
       ...(runsInPeriod ? { activeRange: activeRange || periodRange! } : {}),
-      ...(runsInPeriod ? tripsField(refDirections ?? model.activeRangeDirections, periodRanges) : {}),
+      ...(runsInPeriod ? tripsField(periodRangeDirections, periodRanges) : {}),
     };
   } else if (!input.hideFilterNotices && selectedPeriod && model.hasPeriodService) {
     // Only primary patterns per direction drive the uneven notice (#381); the model reads them.

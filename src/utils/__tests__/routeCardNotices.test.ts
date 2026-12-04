@@ -355,3 +355,23 @@ describe('CIV-1199: each fact once (Ryan, 2026-11-14), on the audit\'s cards', (
     expect(n.dropped).toContainEqual({ code: 'N9', why: 'the filter line says the same' });
   });
 });
+
+// CIV-4063 (Foothill 490, weekday midday): the chart's direction (East) has no trips in the period; the 9 AM trip runs West.
+// The hours are named from every direction, so the trips are counted there too: "1 trip from 9–10 AM", not "Runs only from".
+describe('period line counts trips on the directions its hours came from (CIV-4063)', () => {
+  const east = { headsign: 'Covina', directionId: 0, departuresByHour: { 16: 1, 17: 1, 18: 1 } } as any;
+  const west = { headsign: 'Downtown LA', directionId: 1, departuresByHour: { 5: 1, 6: 2, 7: 2, 8: 1, 9: 1 } } as any;
+  const midday = { ...model, hasPeriodService: false, hasPartialPeriodService: true, activeRangeDirections: [east] } as unknown as RouteCardNoticeInput['model'];
+
+  it('counts the other direction\'s trip when the hours are that direction\'s', () => {
+    const n = routeCardNotices({ ...base, directions: [east, west], model: midday, period: 'midday', maxHeadway: Infinity });
+    expect(n.period?.code).toBe('N9');
+    expect(n.period?.trips).toBe(1);
+  });
+
+  it('legitimate: hours from the chart\'s own direction are still counted there', () => {
+    const eastMidday = { ...east, departuresByHour: { 14: 2, 16: 1 } };
+    const n = routeCardNotices({ ...base, directions: [eastMidday, west], model: { ...midday, activeRangeDirections: [eastMidday] }, period: 'midday', maxHeadway: Infinity });
+    expect(n.period?.trips).toBe(2);
+  });
+});
