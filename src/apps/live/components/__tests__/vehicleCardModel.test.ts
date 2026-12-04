@@ -95,6 +95,11 @@ describe('vehicle card: measured Status and Left (CIV-2033)', () => {
     expect(at(-3 * 60, 'early')).toEqual({ label: 'Status', value: '3 min early', status: 'early' });
     expect(at(40, 'on_time')).toEqual({ label: 'Status', value: 'On time', status: 'on_time' });
   });
+  it('a stop the stops file has no name for gives Status but no Left row, as Next stop leaves its row out', () => {
+    const rows = vehicleCardRows(v, 'Distillery', undefined, 1025, { stopName: null, delaySec: 6 * 60, status: 'late' });
+    expect(rows).toContainEqual({ label: 'Status', value: '6 min late', status: 'late' });
+    expect(rows.map(r => r.label)).not.toContain('Left');
+  });
   it('with nothing measured, keeps the feed\'s own Status and adds no Left row', () => {
     const rows = vehicleCardRows(v, 'Distillery', undefined, 1025, null);
     expect(rows).toContainEqual({ label: 'Status', value: '7 min late', status: 'late' });

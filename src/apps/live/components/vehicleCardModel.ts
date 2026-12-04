@@ -20,7 +20,8 @@ export function delayLabel(v: Pick<LiveVehicle, 'statusLabel' | 'delayMin'> & { 
 
 /** The cloud reader's measured lateness (local-api/live-lateness.ts), as the card reads it. */
 export interface MeasuredStatus {
-  stopName: string;
+  /** The stop's name as Next stop names stops; null when the stops file has none (no Left row then). */
+  stopName: string | null;
   delaySec: number;
   status: 'early' | 'on_time' | 'late';
 }
@@ -71,7 +72,7 @@ export function vehicleCardRows(
   if (measured) {
     const delayMin = measured.delaySec / 60;
     rows.push({ label: LIVE_STATUS_LABEL, value: delayLabel({ delayMin, status: measured.status, statusLabel: null }), status: measured.status });
-    rows.push({ label: LEFT_STOP_LABEL, value: measured.stopName });
+    if (measured.stopName) rows.push({ label: LEFT_STOP_LABEL, value: measured.stopName });
   } else {
     const schedule = delayLabel(v);
     if (schedule) rows.push({ label: LIVE_STATUS_LABEL, value: schedule, status: v.status });

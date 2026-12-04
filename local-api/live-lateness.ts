@@ -76,7 +76,9 @@ async function handler(req: Request): Promise<Response> {
     const measured = tripId ? measureLateness(file, tripId, samples, timeZone) : null;
     if (!measured) return json({ measured: null });
     // The stop's name as the card's Next stop row names stops (the map's published stops file), else the timetable's.
-    const stopName = (await stopPlaces(slug).catch(() => null))?.get(measured.stopId)?.name ?? measured.stopName;
+    // The stop's name exactly as the card's Next stop gets it (stopPlaces, local-api/live-vehicles.ts), so the two rows
+    // always read alike; a stop the stops file doesn't name gives no Left row, as Next stop does (CIV-2033).
+    const stopName = (await stopPlaces(slug).catch(() => null))?.get(measured.stopId)?.name ?? null;
     return json({ now, measured: { ...measured, stopName, status: delayStatus(measured.delaySec / 60, onTimeWindow(slug)) } });
   } catch {
     return json({ error: 'archive unavailable' }, 503);
