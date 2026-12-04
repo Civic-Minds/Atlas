@@ -16,7 +16,7 @@
   ],
   "feedUrl": "https://ridesctransit.com/gtfs",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-70/latest.zip",
-  "lastFeedExpiry": "20310608",
+  "lastFeedExpiry": "20261031",
   "lastFeedVersion": "UTC: 29-May-2026 14:31",
   "lastRefreshedAt": "2026-08-10",
   "cities": [
