@@ -76,10 +76,10 @@ describe('stuck time (CIV-4070 M4)', () => {
     // 2026-11-04 is a Wednesday, 2026-11-07 a Saturday; hour 17 is the PM peak.
     const mk = (date: string, stuckSec: number): SpeedTraversal => ({ key: 'k', departT: 0, sec: 300, date, stuckSec });
     const list = [...Array.from({ length: 10 }, (_, i) => mk('2026-11-04', i < 4 ? 150 : 0)), ...Array.from({ length: 10 }, () => mk('2026-11-07', 600))];
-    const wd = summarizeStuck(list, () => 17, false).pm_peak!;
+    const wd = summarizeStuck(list, () => 17, false).pmPeak!;
     expect(wd).toEqual({ minPerTrip: 1, share: 0.4, trips: 10 });
-    const all = summarizeStuck(list, () => 17, true).pm_peak!;
+    const all = summarizeStuck(list, () => 17, true).pmPeak!;
     expect(all).toEqual({ minPerTrip: 5.5, share: 0.7, trips: 20 });
-    expect(summarizeStuck(list.slice(0, 5), () => 17, false).pm_peak).toBeNull();
+    expect(summarizeStuck(list.slice(0, 5), () => 17, false).pmPeak).toBeNull();
   });
 });

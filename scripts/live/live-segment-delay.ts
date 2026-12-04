@@ -16,7 +16,7 @@
  * Days the GTFS calendar doesn't cover are dropped, not guessed (with several --gtfs folders, a window date none covers is an error).
  * --gtfs takes one folder or a comma-separated list; each service date uses the feed that covers it (scripts/live/live-gtfs-feeds.ts).
  */
-import { speedStretches, speedTraversals, summarizeSpeed, type SpeedStretch, type SpeedTraversal } from '../../shared/liveSpeed.js';
+import { speedStretches, speedTraversals, stuckSpells, summarizeSpeed, type SpeedStretch, type SpeedTraversal, type StuckOpts } from '../../shared/liveSpeed.js';
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { buildShape, haversineM, projectOntoShape, type Shape } from '../../shared/shapeProjection.js';
@@ -40,7 +40,7 @@ import { fillMissingDirections } from './live-trip-directions.js';
 import { assertDistinctFeeds, canonicalShapeIds, describeFeeds, droppedDaysWarning, feedForDate, feedsOverlapping, prefixedId, readFeedCoverage, uncoveredDates } from './live-gtfs-feeds.js';
 import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../shared/rules/days.js';
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods.js';
-import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M, SHARED_SECTION_SHARE } from '../../shared/rules/live.js';
+import { LIVE_MIN_SAMPLE, LIVE_WINDOW_DAYS, SAME_STOP_M, SHARED_SECTION_SHARE, STUCK_TIME } from '../../shared/rules/live.js';
 
 const args: Record<string, string> = {};
 process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith('--')) args[a.slice(2)] = all[i + 1]; });
@@ -397,6 +397,15 @@ const shortTurnEvents: { stopId: string; directionId: number; date: string }[] =
 // Per vehicle: its runs in time order (for turn-backs); per trip: when it was seen.
 const speedStretchesByPattern = new Map<string, SpeedStretch[]>();
 const speedRuns: SpeedTraversal[] = [];
+// CIV-4075: compare draft stuck-time thresholds on one route (local only; the figure stays off behind STUCK_TIME).
+const STUCK_OPTIONS_OUT = args['stuck-options-out'];
+const STUCK_DRAFT_OPTIONS: StuckOpts[] = [
+  { stillM: STUCK_TIME.stillM, minSec: STUCK_TIME.minSec, nearStopM: STUCK_TIME.nearStopM, weekends: false },
+  { stillM: 25, minSec: 60, nearStopM: 40, weekends: false },
+  { stillM: 50, minSec: 180, nearStopM: 100, weekends: false },
+];
+const stuckRuns: { date: string; t: number; dir: number; byOption: { along: number; sec: number; t: number }[][]; stops: Pattern['stops'] }[] = [];
+const sampleGaps: number[] = [];
 const vehicleRuns = new Map<string, { tripId: string; first: PositionSample; last: PositionSample; samples: PositionSample[] }[]>();
 const tripPings = new Map<string, TripPing[]>(); // per trip number: reports, with position along its route
 const unlistedRuns: [number, number][] = []; // when cars on trip numbers missing from the timetable were running
@@ -478,6 +487,14 @@ for (const [key, samples] of runs) {
       let stretches = speedStretchesByPattern.get(pattern.id);
       if (!stretches) { stretches = speedStretches(pattern, DEPARTURE_OFFSET_M); speedStretchesByPattern.set(pattern.id, stretches); }
       speedRuns.push(...speedTraversals(projected, pattern, stretches, runDate, DEPARTURE_OFFSET_M));
+    }
+    if (STUCK_OPTIONS_OUT) {
+      for (let k = 1; k < run.length; k++) sampleGaps.push(run[k].t - run[k - 1].t);
+      stuckRuns.push({
+        date: runDate, t: run[0].t, dir: pattern.directionId,
+        byOption: STUCK_DRAFT_OPTIONS.map(o => stuckSpells(projected, pattern, o).map(s => ({ along: Math.round(s.along), sec: Math.round(s.end - s.start), t: s.start }))),
+        stops: pattern.stops,
+      });
     }
     // v3: delay at each stop = when the car LEFT it (25 m past) minus the timetable's departure for this trip there.
     // Terminal "passes" are layover arrivals, so the arrival moment would fake early cars.
@@ -1476,6 +1493,20 @@ if (SPEED_OUT || SPEED_SUMMARY_OUT) {
   const kept = speedRuns.filter(t => inGoodDays.has(t.date) && !feedDown(t.departT) && !feedDown(t.departT + t.sec));
   if (SPEED_OUT) writeFileSync(SPEED_OUT, JSON.stringify(kept.map(({ key, departT, sec, date }) => [key, departT, sec, date])));
   if (SPEED_SUMMARY_OUT) writeFileSync(SPEED_SUMMARY_OUT, JSON.stringify(summarizeSpeed([...speedStretchesByPattern.values()].flat(), kept, hourOf)));
+}
+if (STUCK_OPTIONS_OUT) {
+  const nameOf = (id: string) => stopsById.get(id)?.stop_name ?? id;
+  const gaps = [...sampleGaps].sort((a, b) => a - b);
+  writeFileSync(STUCK_OPTIONS_OUT, JSON.stringify({
+    options: STUCK_DRAFT_OPTIONS, medianSampleGapSec: gaps[Math.floor(gaps.length / 2)] ?? null,
+    runs: stuckRuns.filter(r => inGoodDays.has(r.date) && !feedDown(r.t)).map(r => ({
+      date: r.date, weekday: ![0, 6].includes(new Date(`${r.date}T12:00:00Z`).getUTCDay()), band: bandForHour(hourOf(r.t)), dir: r.dir,
+      byOption: r.byOption.map(spells => spells.map(s => {
+        const before = [...r.stops].reverse().find(x => x.along <= s.along), after = r.stops.find(x => x.along > s.along);
+        return { ...s, between: `${before ? nameOf(before.stopId) : 'start'} → ${after ? nameOf(after.stopId) : 'end'}` };
+      })),
+    })),
+  }));
 }
 if (RUNTIMES_OUT) writeFileSync(RUNTIMES_OUT, JSON.stringify(windowRunTimes.map(r => { const x = r as typeof r & { tripId: string; patternId: string }; return { ...r, tripId: rawTripId_(x.tripId), patternId: rawShapeIdOf(x.patternId) }; })));
 console.log(`v3: window ${windowDates.length} days (${windowDates[0]}..${windowDates[windowDates.length - 1]}), runs ${windowRuns.length}, stop passages ${v3.totals.stopPassages}, dropped off-timetable ${delaysExcluded}`);
