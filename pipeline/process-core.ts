@@ -22,7 +22,8 @@ import { bookingRequiredRouteIds } from './bookedRoutes.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { MIN_SCHEDULE_DEPARTURES, TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
-import { clearLoneOriginRows, convergingOriginKeys, convergingOriginShapeKeys, stampOriginRowOwnTrips, labelConvergingOrigins, originLabelOf, type ConvergingOriginRow } from './convergingOrigins.js';
+import { convergingOriginShapeKeys, type ConvergingOriginRow } from './convergingOrigins.js';
+import { closeOriginRows, createMetricHeadsign, labelOriginRowVariants } from './originRows.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { routeGroupKey } from '../shared/routeGroupKey.js';
@@ -1010,7 +1011,7 @@ export async function processGtfsBuffer(
   }
   // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
   // row, judged on the same active service sets the rest of the pipeline draws.
-  labelConvergingOrigins(gtfs, activeServiceIdsByCalendarDay, { waiveStopShare: convergingOriginKeys(options?.convergingOriginRows) });
+  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows);
   options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
   // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
   const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
@@ -1091,12 +1092,7 @@ export async function processGtfsBuffer(
   const railRouteIds = new Set((gtfs.routes ?? []).filter(route => isRailRoute(route, options?.slug)).map(route => route.route_id));
   // CIV-3808: a bus direction the agency names in convergingOriginRows reads each origin's own trips, as a rail line does.
   const originOwnTripDirections = convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows);
-  const metricHeadsign = (routeId: string, headsign: string | null, variant: unknown, dirId?: unknown): string | null => {
-    const origin = originLabelOf(variant);
-    return headsign && origin && (railRouteIds.has(routeId) || originOwnTripDirections.has(`${routeId}::${String(dirId ?? '0').trim() || '0'}`)) ? `${headsign} ${origin}` : headsign;
-  };
-  const featureMetricHeadsign = (feature: GeoJsonFeature): string | null =>
-    metricHeadsign(feature.properties.routeId as string, feature.properties.headsign as string | null, feature.properties.routeVariant, feature.properties.directionId);
+  const { metricHeadsign, featureMetricHeadsign } = createMetricHeadsign({ railRouteIds, originOwnTripDirections });
   const stopTripMeta = new Map<string, { shortName: string; dirId: string; headsign: string | null; displayHeadsign: string | null; shapeId: string | null }>();
   for (const trip of gtfs.trips ?? []) {
     if (!serviceIdToDayTypes.has(trip.service_id)) continue;
@@ -4376,8 +4372,7 @@ export async function processGtfsBuffer(
   }
 
   // A day where one origin of a slot is drawn alone gets its plain row back (CIV-221).
-  clearLoneOriginRows(features as Array<{ properties: Record<string, unknown> }>);
-  stampOriginRowOwnTrips(features as Array<{ properties: Record<string, unknown> }>, convergingOriginKeys(options?.convergingOriginRows));
+  closeOriginRows(features as Array<{ properties: Record<string, unknown> }>, options?.convergingOriginRows);
   annotateShortTurnVariants(features, shapes);
   addOffEndTripsToDayCounts();
   stampWorstDirectionHeadways(features);
