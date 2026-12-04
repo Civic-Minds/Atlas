@@ -399,7 +399,9 @@ const speedStretchesByPattern = new Map<string, SpeedStretch[]>();
 const speedRuns: SpeedTraversal[] = [];
 // CIV-4075: compare draft stuck-time thresholds on one route (local only; the figure stays off behind STUCK_TIME).
 const STUCK_OPTIONS_OUT = args['stuck-options-out'];
-const STUCK_DRAFT_OPTIONS: StuckOpts[] = [
+const STUCK_DRAFT_OPTIONS: StuckOpts[] = args['stuck-grid']
+  ? JSON.parse(readFileSync(args['stuck-grid'], 'utf8'))
+  : [
   { stillM: STUCK_TIME.stillM, minSec: STUCK_TIME.minSec, nearStopM: STUCK_TIME.nearStopM, weekends: false },
   { stillM: 25, minSec: 60, nearStopM: 40, weekends: false },
   { stillM: 50, minSec: 180, nearStopM: 100, weekends: false },
@@ -1501,9 +1503,14 @@ if (STUCK_OPTIONS_OUT) {
     options: STUCK_DRAFT_OPTIONS, medianSampleGapSec: gaps[Math.floor(gaps.length / 2)] ?? null,
     runs: stuckRuns.filter(r => inGoodDays.has(r.date) && !feedDown(r.t)).map(r => ({
       date: r.date, weekday: ![0, 6].includes(new Date(`${r.date}T12:00:00Z`).getUTCDay()), band: bandForHour(hourOf(r.t)), dir: r.dir,
-      byOption: r.byOption.map(spells => spells.map(s => {
+      // End-of-line layovers are left out: a spell before the first stop, past the last, or next to a terminal or
+      // turn-back stop (the same sets the delay figures leave out) is a planned wait, not a holdup.
+      byOption: r.byOption.map(spells => spells.flatMap(s => {
         const before = [...r.stops].reverse().find(x => x.along <= s.along), after = r.stops.find(x => x.along > s.along);
-        return { ...s, between: `${before ? nameOf(before.stopId) : 'start'} → ${after ? nameOf(after.stopId) : 'end'}` };
+        if (!before || !after) return [];
+        const atEnd = (id: string) => terminalStops.has(id) || turnbackStops.has(id);
+        if (atEnd(before.stopId) || atEnd(after.stopId)) return [];
+        return [{ ...s, between: `${nameOf(before.stopId)} → ${nameOf(after.stopId)}` }];
       })),
     })),
   }));

@@ -27,6 +27,11 @@ on:
         options:
           - no-publish
           - publish
+      stuck_grid:
+        description: 'CIV-4075: also write each route''s stuck spells for every draft setting (review/stuck-<route>.json in the artifact). Read-only; publishes nothing.'
+        required: false
+        default: false
+        type: boolean
   # Daily (Ryan, 2026-11-15, CIV-1690: "Can rebuild daily"), recorded agencies only (TTC streetcars today).
   # 09:17 UTC = 04:17 or 05:17 Toronto, after the 4 a.m. end of the service date, off the :00/:30 rush.
   # A scheduled run publishes; the publish job writes only the report JSON under atlas/live/ttc/.
@@ -173,6 +178,8 @@ jobs:
 
       - name: Analyse every route
         run: bash scripts/live/live-analyze.sh all --days 15
+        env:
+          STUCK_GRID: ${{ inputs.stuck_grid && 'scripts/live/stuck-grid-civ4075.json' || '' }}
 
       # No --upload: writes $LIVE_DATA/publish/atlas/live/ttc/ only.
       - name: Build the report files

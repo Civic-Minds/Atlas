@@ -68,6 +68,9 @@ for route in "${ROUTES[@]}"; do
   else
     EXTRA=(--agency "$AGENCY")
   fi
+  # CIV-4075: STUCK_GRID (a JSON list of draft stuck-time settings) also writes each route's stuck spells per setting
+  # to review/stuck-<route>.json, for comparing settings; nothing published reads it.
+  [ -n "${STUCK_GRID:-}" ] && mkdir -p "$DATA/review" && EXTRA+=(--stuck-grid "$STUCK_GRID" --stuck-options-out "$DATA/review/stuck-$route.json")
   NODE_OPTIONS=--max-old-space-size=8192 npx tsx scripts/live/live-segment-delay.ts \
     --gtfs "$GTFS" --archive "$ARCHIVE" --route "$route" --days "$DAYS" ${EXTRA[@]+"${EXTRA[@]}"} \
     --out "$DATA/out/$AGENCY-$route-segments.json" | grep -E "^(v3|dates|#1789)" || exit 1
