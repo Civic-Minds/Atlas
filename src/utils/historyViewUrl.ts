@@ -15,7 +15,7 @@ export function historyDefaultPeriod(now: Date = new Date()): TimePeriod {
  * day picker on, the day is the map's own opening day (openingDay: saved day, else today); with it off, Weekday.
  */
 export function historyDefaultView(now: Date = new Date(), dayPicker: boolean = FEATURES.historyDayPicker): HistoryView {
-  return { period: historyDefaultPeriod(now), maxHeadway: Infinity, day: dayPicker ? openingDay(null) : 'Weekday' };
+  return { period: historyDefaultPeriod(now), maxHeadway: Infinity, day: dayPicker ? openingDay(null, now.getTime()) : 'Weekday' };
 }
 
 /**
@@ -43,7 +43,7 @@ export function historyEffectiveView(view: HistoryView, dayPickerShown: boolean)
  */
 export function parseHistoryView(search: string | URLSearchParams, now: Date = new Date(), dayPicker: boolean = FEATURES.historyDayPicker): HistoryView {
   const link = readLink(search, HISTORY_VIEW_URL);
-  return { period: link.period ?? historyDefaultPeriod(now), maxHeadway: link.headway ?? Infinity, day: dayPicker ? openingDay(link.day) : 'Weekday' };
+  return { period: link.period ?? historyDefaultPeriod(now), maxHeadway: link.headway ?? Infinity, day: dayPicker ? openingDay(link.day, now.getTime()) : 'Weekday' };
 }
 
 export function encodeHistoryView(view: HistoryView, dayPicker: boolean = FEATURES.historyDayPicker): { h: string; p: string; hday?: string | null } {

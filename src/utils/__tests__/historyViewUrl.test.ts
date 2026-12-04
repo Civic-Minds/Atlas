@@ -96,6 +96,20 @@ describe('the day History opens on (CIV-1433: the map\'s own logic, openingDay)'
     expect(openingDay(undefined)).toBe('Saturday');
   });
 
+  it("#2168: before 6 AM opens on the previous day's service, as Live and the MCP read now (serviceDayOf)", () => {
+    vi.setSystemTime(new Date(2026, 10, 14, 1)); // 1 AM Saturday: Friday night's Late
+    expect(openingDay(undefined)).toBe('Weekday');
+    expect(historyDefaultView(undefined, true).day).toBe('Weekday');
+    vi.setSystemTime(new Date(2026, 10, 15, 5, 59)); // 5:59 AM Sunday: Saturday's service
+    expect(openingDay(null)).toBe('Saturday');
+    vi.setSystemTime(new Date(2026, 10, 16, 0, 30)); // 12:30 AM Monday: Sunday's service
+    expect(openingDay(null)).toBe('Sunday');
+    vi.setSystemTime(new Date(2026, 10, 15, 6)); // 6 AM Sunday: Sunday
+    expect(openingDay(null)).toBe('Sunday');
+    vi.setSystemTime(new Date(2026, 10, 18, 2)); // 2 AM Wednesday: still a weekday
+    expect(openingDay(null)).toBe('Weekday');
+  });
+
   it('saveDayPref stores the day the map reads', () => {
     saveDayPref('Sunday');
     expect(openingDay(null)).toBe('Sunday');

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Opened after midnight, the map and History show the night's service, so 1 AM Saturday opens on Weekday · Late, as Atlas Studio and Live read it**: they opened on the new calendar day, Saturday · Late, which mixed Friday night's hour with Saturday's schedule (#2168)
 - **Live and Atlas Studio count every fully recorded day again, the TTC's 504 among them (last week read 2 good days of 7)**: days recorded once a minute were judged against the newer every-30-seconds days and looked half-empty
 - **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
 - **When Atlas breaks in a visitor's browser, we now hear about it**: errors go to Sentry, without personal data or the page address's query string, so they get fixed without waiting for a report.
