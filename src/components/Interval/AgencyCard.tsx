@@ -306,7 +306,7 @@ export function OnDemandHoursRows({
       <span />
       <div className="relative mt-1.5 mb-1.5 h-3 text-2xs text-[var(--text-dim)]" aria-hidden="true">
         {HOURS_TICKS.map(([hour, label]) => (
-          <span key={hour} className="absolute -translate-x-1/2" style={{ left: `${pct(hour)}%` }}>{label}</span>
+          <span key={hour} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${pct(hour)}%` }}>{label}</span>
         ))}
       </div>
     </div>
