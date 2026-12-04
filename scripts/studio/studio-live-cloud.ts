@@ -137,10 +137,10 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
     const a = slug === 'ttc' ? analyseTtc() : analyseArchivedAgency(slug, { work, days, run, lastError });
     const weeks = goodDaysByWeek([...a.routes.values()].map(r => r.v3));
     const had = !!previous?.agencies[slug];
-    if (!a.routes.size || !acceptStudioLiveBuild(weeks, had)) {
+    if (!a.routes.size || !acceptStudioLiveBuild(weeks, previous?.agencies[slug])) {
       thin++;
       if (!a.routes.size) keptNoRoutes++;
-      else if (!acceptStudioLiveBuild(weeks, false)) keptThisWeek++;
+      else if (!acceptStudioLiveBuild(weeks, null)) keptThisWeek++;
       else keptLastWeek++;
       reasons.push(`${slug}: kept its last files: ${a.routes.size ? `too few good days (this week ${weeks.thisWeek}, last week ${weeks.lastWeek})` : 'no route analysed'}${had ? '' : ' (none before)'}`);
       continue;

@@ -41,10 +41,13 @@ export function goodDaysByWeek(v3s: ReadonlyArray<LiveV3 | undefined>): { thisWe
 /**
  * Whether a new build replaces the agency's files: each week needs LIVE_MIN_HEALTHY_DAYS_PER_WEEK good days. An agency
  * with nothing built before needs only this week, so a city that has recorded one good week still gets its files.
+ * CIV-4066 (#2177): so does one whose last build had only this week (a city in its first two weeks of recording): the new
+ * build can't be thinner than that one, and requiring last week froze its files for up to a week.
  */
-export function acceptStudioLiveBuild(weeks: { thisWeek: number; lastWeek: number }, hadPrevious: boolean): boolean {
+export function acceptStudioLiveBuild(weeks: { thisWeek: number; lastWeek: number }, previous: Pick<StudioLiveAgency, 'lastWeekGoodDays'> | null | undefined): boolean {
   if (weeks.thisWeek < LIVE_MIN_HEALTHY_DAYS_PER_WEEK) return false;
-  return !hadPrevious || weeks.lastWeek >= LIVE_MIN_HEALTHY_DAYS_PER_WEEK;
+  const previousHadLastWeek = !!previous && previous.lastWeekGoodDays >= LIVE_MIN_HEALTHY_DAYS_PER_WEEK;
+  return !previousHadLastWeek || weeks.lastWeek >= LIVE_MIN_HEALTHY_DAYS_PER_WEEK;
 }
 
 /** The new pointer: rebuilt agencies point at this run; every other agency keeps its previous entry. */

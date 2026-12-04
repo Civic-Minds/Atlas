@@ -16,14 +16,23 @@ describe('thin weeks', () => {
   });
 
   it('replaces an agency only when each week has the shared minimum of good days', () => {
-    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: N }, true)).toBe(true);
-    expect(acceptStudioLiveBuild({ thisWeek: N - 1, lastWeek: N }, true)).toBe(false);
-    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: N - 1 }, true)).toBe(false);
+    const full = { lastWeekGoodDays: N };
+    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: N }, full)).toBe(true);
+    expect(acceptStudioLiveBuild({ thisWeek: N - 1, lastWeek: N }, full)).toBe(false);
+    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: N - 1 }, full)).toBe(false);
   });
 
   it('a first build needs only this week', () => {
-    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: 0 }, false)).toBe(true);
-    expect(acceptStudioLiveBuild({ thisWeek: N - 1, lastWeek: 0 }, false)).toBe(false);
+    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: 0 }, null)).toBe(true);
+    expect(acceptStudioLiveBuild({ thisWeek: N - 1, lastWeek: 0 }, undefined)).toBe(false);
+  });
+
+  it('so does a build after one that had only this week (CIV-4066, #2177: young agencies froze for a week)', () => {
+    // An agency 9 days into recording: "last week" holds 2 dates, and its previous build had last week 0.
+    const firstWeekOnly = { lastWeekGoodDays: 0 };
+    expect(acceptStudioLiveBuild({ thisWeek: 7, lastWeek: 2 }, firstWeekOnly)).toBe(true);
+    expect(acceptStudioLiveBuild({ thisWeek: N - 1, lastWeek: 2 }, firstWeekOnly)).toBe(false);
+    expect(acceptStudioLiveBuild({ thisWeek: N, lastWeek: N - 1 }, { lastWeekGoodDays: N - 1 })).toBe(true);
   });
 });
 
