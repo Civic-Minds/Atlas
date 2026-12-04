@@ -49,8 +49,8 @@ studio:sync` fills such a folder from the cloud.
   `studio-live/current.json` to it in one write. A failed upload removes its prefix and leaves the pointer alone. The
   newest three runs nothing points at are kept; to undo, point an agency back at one of them by hand.
 - **No thin weeks**: an agency's new files replace its old ones only when each of its two weeks has at least
-  `LIVE_MIN_HEALTHY_DAYS_PER_WEEK` good days on any route. Its first build needs only this week. Otherwise it keeps its
-  last files.
+  `LIVE_MIN_HEALTHY_DAYS_PER_WEEK` good days on any route. Its first build needs only this week, and so does any build
+  after one that had only this week (a city in its first two weeks of recording, CIV-4066). Otherwise it keeps its last files.
 - **Daily watch (CIV-3866)**: each publish run keeps one GitHub issue ("Studio Live: stale builds or thin recorder days",
   counts only, #1811) open while any recorded agency's build is `STUDIO_LIVE_STALE_DAYS` (2) or more days old, or a recorder
   covered under 90% of its usual minutes yesterday, and closes it when all is clear (`scripts/studioLiveWatch.ts`).
