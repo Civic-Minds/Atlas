@@ -27,6 +27,8 @@ For Atlas's own development and test rounds on this Mac only. Testers and everyo
 | `schedule_changes` | Frequency changes between two schedules, where Studio has built the comparison |
 | `stop_now` | When the next vehicles will reach a stop, from the agency's live predictions as the Live stop card reads them (atlas-live-read /live/stop, `shared/computeLiveStop.ts`), with each gap between them judged by route_now's bunched and gapped rule at that stop (Live agencies only) |
 | `network_now` | How many of an agency's vehicles are on a trip right now across its whole network, and how many report no trip (Studio Fleet's "In service now", from the recorder's latest count; Live agencies only) |
+| `route_speed` | How fast a route's vehicles moved over each stretch (consecutive stops, at least `SPEED_MINIMUMS.stretchM` long) on recorded weekdays, slowest first, by part of the day, from the route's Live Speed file (`<slug>-<route>-speed.json`; CIV-4073) |
+| `network_slow_spots` | The slowest stretches across an agency's recorded routes, from its one network Speed file (`<slug>-speed-network.json`, one read; CIV-4073) |
 
 `waitMinutes` in the frequency tools is the typical wait on the route's slower direction: its main stretch plus its steady branches, the number the map colours and filters the route by. A branch end that runs unevenly shows only in `shown`, the route list's own words. A range like "every 5–16 min" means every 5 on the busiest part of the route and every 16 on the quietest.
 
