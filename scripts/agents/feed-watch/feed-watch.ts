@@ -189,7 +189,7 @@ async function main(): Promise<void> {
     const finding = result.json as Finding | null;
     if (!finding?.verdict) { outcome.push(`| ${target.slug} | no answer (${result.stopReason}) | | $${result.costUsd.toFixed(4)} |`); continue; }
     const issue = issueFor(cfg.name, target, evidence, finding, runUrl);
-    const created = await linear!.createIssue({ team: 'CIV', project: 'Atlas', title: issue.title, description: issue.description, labels: issue.labels, state: issue.state });
+    const created = await linear!.createIssue({ teamKey: 'CIV', project: 'Atlas', title: issue.title, description: issue.description, labels: issue.labels, state: issue.state });
     outcome.push(`| ${target.slug} | ${settledVerdict(finding)} | ${created.identifier} | $${result.costUsd.toFixed(4)} |`);
   }
   writeSummary([...summary, ...outcome, '', `Run cost: $${spent.toFixed(4)}`, '', ...runs]);
