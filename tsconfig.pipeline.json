@@ -13,7 +13,8 @@
     "scripts/audit/audit-feed-urls.ts",
     "scripts/audit/audit-card-text.ts",
     "scripts/audit/cardTextCheck.ts",
-    "scripts/audit/data-check-report.ts"
+    "scripts/audit/data-check-report.ts",
+    "scripts/agents"
   ],
   "exclude": [
     "pipeline/__tests__"
