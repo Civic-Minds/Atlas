@@ -254,7 +254,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
     // CIV-3254: the AI assistant page's example quotes Atlas's own answer word for word (Ryan approved the page's words).
     'each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route'],
   // The no-end-date warning, approved word for word by Ryan (CIV-3115, DECISIONS 2026-11-27): "The agency hasn't changed its timetable since February 2022, so it may be out of date."
-  'shared/agencyPages.ts': ['The agency hasn’t changed its timetable since'],
+  'shared/agencyPages/dates.ts': ['The agency hasn’t changed its timetable since'],
 };
 
 // Block comments, and line comments that don't start inside a string or a URL.
