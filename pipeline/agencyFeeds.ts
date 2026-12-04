@@ -31,7 +31,6 @@ import { processGtfsBuffer, type GtfsPreprocessSetting, type ProcessOptions, typ
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { extractAgencySections } from '../shared/agencySections.js';
 import { applyOnDemandRoutes } from './onDemandRoutes.js';
-import { stampDirectionReadings } from './directionReadingStamp.js';
 
 export interface AgencyFeedConfig {
   slug: string;
@@ -44,9 +43,6 @@ export interface AgencyFeedConfig {
   onDemandRoutes?: string[];
   /** CIV-1006: force a route's booking-required status by short name (see bookedRoutes.ts). */
   bookingRequiredRoutes?: Record<string, boolean>;
-  /** CIV-3885: per route short name, the card's direction labels and destinations (read when the card's headline is stamped). */
-  directionLabels?: Record<string, Record<string, string>>;
-  directionHeadsigns?: Record<string, Record<string, string>>;
   /** #1824: routes (short names) whose timetable runs to the second; their times keep seconds. */
   secondsRoutes?: string[];
   /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (pipeline/branchEnds.ts). */
@@ -342,10 +338,6 @@ export async function processAgencyFeeds(
   if (onDemandChanged > 0) onProgress?.(`On-demand routes: ${onDemandChanged} features carry no timetable values (#1119, booked routes #1828)`);
   // CIV-321: one pass over the merged list, so supplemental features' keys number on from the main feed's.
   const sections = extractAgencySections(features as Array<{ geometry?: { type?: string } | null; properties?: Record<string, unknown> | null }>);
-  // CIV-3885 (refactor P4-b): each direction's card headline, stamped last, on the merged rows exactly as the agency file
-  // is written (supplemental feeds and on-demand changes included), so it equals what the app works out from that file.
-  const { stamped, skippedRoutes } = stampDirectionReadings(features as never, agency.slug, { directionLabels: agency.directionLabels, directionHeadsigns: agency.directionHeadsigns });
-  onProgress?.(`Direction readings stamped on ${stamped} feature(s)${skippedRoutes ? `; ${skippedRoutes} route(s) left to the card` : ''}`);
 
   return {
     ...primary,

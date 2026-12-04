@@ -755,10 +755,8 @@ export function directionReadings(input: {
     const stamped = stampedHeadline(group, period, input);
     if (stamped) return stamped;
     // CIV-3923: a direction with no row in the period reads its stretch features' pieces, as the card does (buildRouteCardModel).
-    // CIV-3885: only where the card has no row at all; a span row (an irregular route, Drummondville A400) keeps the card's
-    // reading, which has no Shared stretch line.
     return directionReading(group, period, ctx).headline
-      ?? (group.realTier.length === 0 && group.span.length === 0 && group.idleStretchFeatures
+      ?? (group.realTier.length === 0 && group.idleStretchFeatures
         ? directionReading({ ...group, directionFeatures: group.idleStretchFeatures }, period, ctx).headline : null);
   };
   return { headlineIn, of: (group, period) => directionReading(group, period, { ...ctx, headlineIn }) };
