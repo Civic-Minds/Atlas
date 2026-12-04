@@ -1,5 +1,5 @@
 import { delayAmount } from '../../../utils/headwayText';
-import { GENERIC_VEHICLE, liveVehicleRowLabel } from '../../../../shared/format';
+import { GENERIC_VEHICLE, liveVehicleRowLabel, withToPrefix } from '../../../../shared/format';
 import { vehicleStatus } from '../../../../shared/colors';
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
 import type { RouteAnalysisPatterns } from '../../../hooks/useRouteAnalysisPatterns';
@@ -50,8 +50,8 @@ export function vehicleCardRows(
   // A branch (504B to Broadview) runs to its own end, so it reads "Direction: to Broadview", untagged; the tag is
   // only for a trip whose last stop is on its direction's line, never a guess.
   const branch = tripEnd === 'branch' && !!destination;
-  if (branch) rows.push({ label: DIRECTION_LABEL, value: `to ${destination}` });
-  else if (direction) rows.push({ label: DIRECTION_LABEL, value: `to ${direction}` });
+  if (branch) rows.push({ label: DIRECTION_LABEL, value: withToPrefix(destination) });
+  else if (direction) rows.push({ label: DIRECTION_LABEL, value: withToPrefix(direction) });
   if (!branch && destination && destination !== direction) rows.push({ label: 'Ends at', value: destination, ...(direction && tripEnd === 'shortTurn' ? { tag: SHORT_TURN_LABEL } : {}) });
   const nextStop = v.nextStop?.trim();
   if (nextStop) rows.push({ label: v.atStop ? AT_STOP_LABEL : NEXT_STOP_LABEL, value: nextStop });

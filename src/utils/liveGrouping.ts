@@ -4,6 +4,7 @@ import { projectOntoSegment } from '../../shared/geoDistance';
 import { directionBranchFallback } from '../../shared/headsignDisplay';
 import { feedPlaceName } from '../../shared/nameCase';
 import { streetJoin } from './stopLabel';
+import { withToPrefix } from '../../shared/format';
 import { metresBetween } from '../../shared/geoDistance';
 import { SAME_STOP_M } from '../../shared/rules/live';
 
@@ -86,6 +87,32 @@ export function riderHeadsign(headsign: string | null | undefined, routeShortNam
   const number = own === routeShortName.toLowerCase() || (own.slice(0, -1) === routeShortName.toLowerCase() && /[a-z]$/.test(own));
   // CIV-2915: a destination the feed sends in capitals reads in normal case ("HAMILTON GO CENTRE" -> "Hamilton GO Centre").
   return number && raw.endsWith(' short turn') ? null : feedPlaceName(headsign);
+}
+
+/**
+ * CIV-4002: how Live writes a direction ("to Finch & Morningside"): its name from routeDirectionLabels, streets joined,
+ * after "to" (never "to to"). The vehicle card and the MCP's route_now and stop_now all write it this way.
+ */
+export function liveDirectionName(label: string): string {
+  return withToPrefix(streetJoin(label));
+}
+
+/**
+ * CIV-4002: each direction's Live name from a route's rows with no shapes (the MCP's): each row stands for its shape as a
+ * line from its first stop to its last, which is all routeDirectionLabels measures (the span between a shape's ends).
+ */
+export function liveDirectionNamesFromRows(
+  rows: readonly { directionId: number | string; headsign?: string | null; stopOrder?: string[] | null }[],
+  stops: ReadonlyMap<string, { lat: number; lon: number }>,
+  routeShortName: string,
+): Map<number, string> {
+  // The first and last stops with a place; a row with none still names its direction, at no length.
+  const features = rows.map(r => {
+    const placed = (r.stopOrder ?? []).map(id => stops.get(id)).filter((x): x is { lat: number; lon: number } => !!x);
+    const ends = placed.length ? [placed[0], placed[placed.length - 1]] : [{ lat: 0, lon: 0 }, { lat: 0, lon: 0 }];
+    return { type: 'Feature' as const, properties: { routeShortName, directionId: r.directionId, headsign: r.headsign }, geometry: { type: 'LineString' as const, coordinates: ends.map(e => [e.lon, e.lat]) } };
+  });
+  return new Map([...routeDirectionLabels(features, routeShortName)].map(([d, l]) => [d, liveDirectionName(l)]));
 }
 
 /** Each direction named by its longest shape's headsign (a short turn never names a direction). */

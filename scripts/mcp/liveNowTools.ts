@@ -9,6 +9,7 @@ import { routeName } from './routeName';
 import { clockTime } from '../../shared/timeText';
 import { weekdayDate } from '../../shared/dateText';
 import { serviceDayOf } from './nowClock';
+import { DAY_TYPES } from '../../shared/rules/days';
 import { periodKeyForHour } from '../../shared/rules/periods';
 import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
 import { RECORDING_SLUGS } from '../../shared/liveArchiveFeeds';
@@ -31,6 +32,7 @@ import { nowSec, nowSource } from './liveNowData';
 import { routeKeyForShortName } from '../../shared/routeKey';
 import { routeDirectionOverrides } from '../../shared/routeCardDirectionGroups';
 import { liveScheduledRows } from '../../src/utils/liveScheduledHeadway';
+import { liveDirectionNamesFromRows } from '../../src/utils/liveGrouping';
 import type { Args } from './toolHelpers';
 import { latestSnapshot } from '../../shared/liveSource';
 import { liveRecorderFeed } from '../../shared/liveRecorderFeeds';
@@ -64,6 +66,19 @@ function localClock(sec: number, timeZone: string) {
 function localStamp(sec: number, timeZone: string) {
   const c = localClock(sec, timeZone);
   return `${weekdayDate(c.date)}, ${clockTime(c.minutes)}`;
+}
+
+/**
+ * CIV-4002: a route's directions named as the Live map names them. The map reads the whole route file, every day's
+ * shapes, so this reads the route's rows for every day type.
+ */
+async function liveNames(a: Parameters<typeof data.routeList>[0], route: { name: string; shortName?: string | null }, stops: ReadonlyMap<string, { lat: number; lon: number }>) {
+  const short = route.shortName || route.name;
+  const rows = (await Promise.all(DAY_TYPES.map(async day => {
+    const r = data.findRoute(await data.routeList(a, day), short);
+    return r ? (await data.routeWithRows(a, day, r)).rows as unknown as NowRouteRow[] : [];
+  }))).flat();
+  return liveDirectionNamesFromRows(rows, stops, short);
 }
 
 /** The route's Live analysis (its line, timetable and trips), the file the Live card reads; null where Live has none. */
@@ -115,7 +130,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       const rows = (await data.routeWithRows(a, day, s)).rows as unknown as NowRouteRow[];
       // Every stop on the rows is placed, even one the stop list lacks, so each direction keeps its whole pattern and its name.
       const placed = new Map(rows.flatMap(r => r.stopOrder ?? []).map(id => [id, stopsById.get(id) ?? { name: id, lat: 0, lon: 0 }]));
-      for (const d of nowDirections(rows, placed, period)) {
+      for (const d of nowDirections(rows, placed, period, await liveNames(a, s, stopsById))) {
         for (const p of d.patterns) for (const st of p) if (!at.has(`${name}|${st.stopId}`)) at.set(`${name}|${st.stopId}`, { towards: d.label, scheduledGapMin: st.scheduledGapMin });
       }
     }
@@ -211,7 +226,8 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     if (!s) throw new Error(await data.routeInOtherFileNote(a, String(route ?? ''), day) ?? `No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
     const rows = (await data.routeWithRows(a, day, s)).rows;
     const stops = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
-    const directions = nowDirections(rows as unknown as NowRouteRow[], stops, period);
+    // CIV-4002: each direction named as the Live map names it ("to Finch & Morningside").
+    const directions = nowDirections(rows as unknown as NowRouteRow[], stops, period, await liveNames(a, s, stops));
     if (!directions.length) return { agency: a.name, route: s.name, live: null, note: `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.` };
     const routeIds = [...new Set(rows.map(x => String(x.routeId)))];
     // A route Atlas Live doesn't record has no readings at all, which is not the same as a recorded route with no vehicles on it.

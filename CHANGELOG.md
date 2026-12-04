@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio names a route's directions as the Live map does, "to Finch & Morningside" rather than "To Finch and Morningside"**: its right-now answers named directions their own way, so they could read differently from the map they describe
 - **Near you's empty message names the distance it checks, "No routes within 200 m"**: it said 500 m while listing only routes within 200 m (#2167)
 - **Opened after midnight, the map and History show the night's service, so 1 AM Saturday opens on Weekday · Late, as Atlas Studio and Live read it**: they opened on the new calendar day, Saturday · Late, which mixed Friday night's hour with Saturday's schedule (#2168)
 - **GO Lakeshore West trains leaving Union show a row each for Aldershot, West Harbour and Confederation, each with its own wait**: the card said "to Confederation GO: every 30" though only 3 trains a day go to Confederation (#2104)

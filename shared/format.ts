@@ -176,8 +176,8 @@ export function liveVehicleRowLabel(
 }
 
 
-/** Destination label for route/stop cards — matches route card `to …` convention. */
-function withToPrefix(label: string): string {
+/** Destination label for route/stop cards — matches route card `to …` convention. Never "to to" (CIV-4002). */
+export function withToPrefix(label: string): string {
   if (!label) return '';
   return /^to\s/i.test(label) || / to /i.test(label) ? label : `to ${label}`;
 }
