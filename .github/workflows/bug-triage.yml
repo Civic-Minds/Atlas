@@ -1,0 +1,59 @@
+name: "Issues: bug triage"
+
+# CIV-4024. When an issue opens, Claude checks the route it names with the hosted Atlas Studio
+# MCP and looks for an earlier report in Linear and GitHub. The script then links the issue to
+# that Linear item, or files a new one (Lead Claude, Bug, its Chat label, Todo, a Scope line),
+# and leaves a short comment on the issue. It never edits code or data.
+# Issues opened by bots (uptime, stale feeds) and pull requests are skipped.
+# "Run workflow" reruns one issue; dry run (the default there) writes nothing.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number to triage.'
+        required: true
+        type: number
+      dry_run:
+        description: 'Only print the decision; write nothing to Linear or GitHub.'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: bug-triage-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # Inputs reach the shell only as environment variables, never pasted into the script.
+      - name: Triage the issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY_BUG_TRIAGE: ${{ secrets.ANTHROPIC_API_KEY_BUG_TRIAGE }}
+          LINEAR_API_KEY_BUG_TRIAGE: ${{ secrets.LINEAR_API_KEY_BUG_TRIAGE }}
+          ATLAS_MCP_URL_BUG_TRIAGE: ${{ secrets.ATLAS_MCP_URL_BUG_TRIAGE }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          args=(--issue "$ISSUE")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          npx tsx scripts/agents/bug-triage.ts "${args[@]}"
