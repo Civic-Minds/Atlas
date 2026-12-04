@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { agencySort, type GateFlag, type GateReport } from '../../pipeline/releaseDiff.js';
 import { isEntryPoint } from '../../pipeline/historyPublishLib.js';
+import { githubRepoFetch } from '../agents/lib/github.js';
 
 export const PUBLISHER_EMAIL_LABEL = 'publisher-email';
 const marker = (slug: string) => `<!-- publisher-email:${slug} -->`;
@@ -76,32 +77,23 @@ function agencyName(slug: string): string {
   return c.officialName ?? c.name ?? slug;
 }
 
-async function github(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) throw new Error(`GitHub ${init?.method ?? 'GET'} ${path}: HTTP ${res.status} ${await res.text()}`);
-  return res;
-}
-
 async function main(): Promise<void> {
   const file = process.argv.slice(2).find(a => !a.startsWith('--'));
   if (!file) throw new Error('usage: publisher-email-issues.ts <release-diff report .json> [--dry-run]');
   const dryRun = process.argv.includes('--dry-run');
   const report = JSON.parse(readFileSync(file, 'utf8')) as GateReport;
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const open = dryRun && !process.env.GITHUB_TOKEN ? [] : (await (await github(`/issues?state=open&labels=${PUBLISHER_EMAIL_LABEL}&per_page=100`)).json()) as OpenIssue[];
+  const open = dryRun && !process.env.GITHUB_TOKEN ? [] : (await (await githubRepoFetch(`/issues?state=open&labels=${PUBLISHER_EMAIL_LABEL}&per_page=100`)).json()) as OpenIssue[];
   const actions = issueActions(report, open, agencyName, runUrl);
   if (!actions.length) { console.log('No publisher hold to open or close.'); return; }
   for (const a of actions) {
     if (dryRun) { console.log(a.kind === 'open' ? `Would open "${a.title}"\n${a.body}\n` : `Would close #${a.number} (${a.slug})`); continue; }
     if (a.kind === 'open') {
-      const created = (await (await github('/issues', { method: 'POST', body: JSON.stringify({ title: a.title, body: a.body, labels: [PUBLISHER_EMAIL_LABEL] }) })).json()) as { number: number };
+      const created = (await (await githubRepoFetch('/issues', { method: 'POST', body: JSON.stringify({ title: a.title, body: a.body, labels: [PUBLISHER_EMAIL_LABEL] }) })).json()) as { number: number };
       console.log(`Opened #${created.number}: ${a.title}`);
     } else {
-      await github(`/issues/${a.number}/comments`, { method: 'POST', body: JSON.stringify({ body: a.comment }) });
-      await github(`/issues/${a.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
+      await githubRepoFetch(`/issues/${a.number}/comments`, { method: 'POST', body: JSON.stringify({ body: a.comment }) });
+      await githubRepoFetch(`/issues/${a.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
       console.log(`Closed #${a.number} (${a.slug}).`);
     }
   }

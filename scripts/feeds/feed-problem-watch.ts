@@ -21,6 +21,7 @@ import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from '../../shar
 import { flagSpeedOnRoutes, flagTripBackwardsTimes, type SpeedFlagInput } from '../../pipeline/tripFlags.js';
 import { flagInputFromZip, stopsFromZip } from './trip-flags-local.js';
 import { metresBetween } from '../../shared/geoDistance.js';
+import { githubRepoFetch } from '../agents/lib/github.js';
 
 export type Check =
   | { type: 'feed-end-date'; slug: string }
@@ -227,15 +228,6 @@ export async function runCheck(p: Problem, today: string): Promise<Result> {
   }
 }
 
-async function github(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) throw new Error(`GitHub ${path}: HTTP ${res.status}`);
-  return res;
-}
-
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
   const list = JSON.parse(readFileSync(resolve('shared/data/reported-problems.json'), 'utf8')) as { trackingIssue: number; problems: Problem[] };
@@ -249,7 +241,7 @@ async function main(): Promise<void> {
   const bodies: string[] = [];
   if (!dryRun || process.env.GITHUB_TOKEN) {
     for (let page = 1; ; page++) {
-      const batch = await (await github(`/issues/${list.trackingIssue}/comments?per_page=100&page=${page}`)).json() as Array<{ body?: string }>;
+      const batch = await (await githubRepoFetch(`/issues/${list.trackingIssue}/comments?per_page=100&page=${page}`, undefined, { shortError: true })).json() as Array<{ body?: string }>;
       bodies.push(...batch.map(c => c.body ?? ''));
       if (batch.length < 100) break;
     }
@@ -258,7 +250,7 @@ async function main(): Promise<void> {
   if (!todo.length) { console.log('Nothing new to post.'); return; }
   const body = commentBody(todo, list.problems, `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6)}`);
   if (dryRun) { console.log(`\nWould post on #${list.trackingIssue}:\n${body}`); return; }
-  await github(`/issues/${list.trackingIssue}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
+  await githubRepoFetch(`/issues/${list.trackingIssue}/comments`, { method: 'POST', body: JSON.stringify({ body }) }, { shortError: true });
   console.log(`Posted ${todo.length} change(s) on #${list.trackingIssue}.`);
 }
 

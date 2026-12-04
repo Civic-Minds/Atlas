@@ -14,6 +14,7 @@ import { LIVE_CLOUD_ORIGIN } from '../../shared/liveCloud.ts';
 import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters.ts';
 import { DEFAULT_R2_PUBLIC_URL, RELEASE_POINTER_KEY, SITE_URL } from '../../shared/rules/paths.ts';
 import { INTERNAL_TEST_PARAM } from '../../src/lib/internalTest.ts';
+import { githubRepoFetch } from '../agents/lib/github.ts';
 
 export interface UptimeTarget { name: string; url: string; }
 
@@ -97,15 +98,6 @@ async function check(target: UptimeTarget): Promise<string | null> {
   }
 }
 
-async function github(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) throw new Error(`GitHub ${init?.method ?? 'GET'} ${path}: HTTP ${res.status} ${await res.text()}`);
-  return res;
-}
-
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
   const first = await Promise.all(UPTIME_TARGETS.map(check));
@@ -118,22 +110,22 @@ async function main(): Promise<void> {
   }
 
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const open = dryRun ? null : ((await (await github('/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
+  const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
     .find(i => !i.pull_request && i.title === UPTIME_ISSUE_TITLE) ?? null;
   const action = issueAction(failures.map(f => f.name), open ? open.body ?? '' : null);
   const body = issueBody(failures, runUrl);
   if (dryRun) { console.log(`Would ${action.kind === 'none' ? 'do nothing' : `${action.kind} the issue`}.${failures.length ? `\n\n${body}` : ''}`); return; }
 
   if (action.kind === 'open') {
-    const created = (await (await github('/issues', { method: 'POST', body: JSON.stringify({ title: UPTIME_ISSUE_TITLE, body }) })).json()) as { number: number };
+    const created = (await (await githubRepoFetch('/issues', { method: 'POST', body: JSON.stringify({ title: UPTIME_ISSUE_TITLE, body }) })).json()) as { number: number };
     console.log(`Opened #${created.number}.`);
   } else if (action.kind === 'update' && open) {
-    await github(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
-    await github(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Now down: ${action.down.join(', ')}.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
+    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
+    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Now down: ${action.down.join(', ')}.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
     console.log(`Updated #${open.number}.`);
   } else if (action.kind === 'close' && open) {
-    await github(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Everything answers again.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
-    await github(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
+    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Everything answers again.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
+    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
     console.log(`Closed #${open.number}: everything answers again.`);
   }
   // The run itself stays green: the issue is the alarm, so a red run every 15 minutes doesn't bury it.
