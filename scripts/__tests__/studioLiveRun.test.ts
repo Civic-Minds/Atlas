@@ -61,7 +61,9 @@ describe('the cloud script (public repository)', () => {
     // #1789 (CIV-2907): the partway-start totals; the per-agency lines go to the private log.
     'partwayTotal.runs', 'partwayTotal.starts', 'partway.size',
     // CIV-3866: how many kept agencies each side of the good-days rule held back (totals, not per agency).
-    'keptNoRoutes', 'keptThisWeek', 'keptLastWeek']);
+    'keptNoRoutes', 'keptThisWeek', 'keptLastWeek',
+    // CIV-4072: how many route Speed files were built and how many stretches in them have a figure (totals, not per agency).
+    'speedCounts.routes', 'speedCounts.measured']);
   const callArgs = (from: number) => {
     let depth = 0;
     for (let i = from; i < src.length; i++) {
