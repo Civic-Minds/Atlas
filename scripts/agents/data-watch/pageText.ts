@@ -8,11 +8,12 @@
  */
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { SITE_URL } from '../../../shared/rules/paths';
 
 /** Longest text kept per page; the rest is cut (terms pages run long, but rarely past this). */
 export const MAX_PAGE_CHARS = 60_000;
 export const FETCH_TIMEOUT_MS = 25_000;
-export const USER_AGENT = 'AtlasDataWatch/1.0 (+https://www.transitatlas.fyi)';
+export const USER_AGENT = `AtlasDataWatch/1.0 (+${SITE_URL})`;
 
 export interface PageRead {
   ok: true;

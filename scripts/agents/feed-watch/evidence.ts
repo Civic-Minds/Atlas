@@ -20,7 +20,7 @@ export interface WatchTarget {
 }
 
 /** Agencies held (red, not allowed) for a drop-type flag, with the line ids the gate names. */
-export function watchTargets(report: Pick<GateReport, 'flags'>): WatchTarget[] {
+export function heldFeedTargets(report: Pick<GateReport, 'flags'>): WatchTarget[] {
   const slugs = [...new Set(report.flags.filter(f => f.level === 'red' && !f.allowed && DROP_FLAGS.has(f.flag)).map(f => f.slug))].sort();
   return slugs.map(slug => {
     const flags = report.flags.filter(f => f.slug === slug && f.level === 'red' && !f.allowed);

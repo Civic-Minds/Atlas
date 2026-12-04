@@ -24,7 +24,7 @@ import { agencyTodayYmd } from '../../../shared/feedAvailability.js';
 import { runAgent, type RunAgentResult } from '../lib/claude.js';
 import { LinearClient } from '../lib/linear.js';
 import { runSummaryLines, writeSummary } from '../lib/summary.js';
-import { lineEvidence, readTables, watchTargets, type FeedEvidence, type WatchTarget } from './evidence.js';
+import { lineEvidence, readTables, heldFeedTargets, type FeedEvidence, type WatchTarget } from './evidence.js';
 
 /** Caps: agencies per run, turns and output tokens per agency, and dollars per run. */
 export const LIMITS = { agencies: 5, maxTurns: 1, maxTokensPerTurn: 2_000, runBudgetUsd: 1 } as const;
@@ -92,7 +92,7 @@ function evidenceTable(evidence: FeedEvidence): string[] {
 }
 
 /** The Linear item for one finding: Instinct's email task, or Ryan's question. */
-export function issueFor(agencyName: string, target: WatchTarget, evidence: FeedEvidence, finding: Finding, runUrl?: string): { title: string; description: string; labels: string[]; state: string } {
+export function feedWatchIssue(agencyName: string, target: WatchTarget, evidence: FeedEvidence, finding: Finding, runUrl?: string): { title: string; description: string; labels: string[]; state: string } {
   const verdict = settledVerdict(finding);
   const proof = [
     '**Proof (the new feed):**', '',
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
   const test = process.argv.includes('--test');
   const report = JSON.parse(readFileSync(file, 'utf8')) as GateReport;
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const all = watchTargets(report);
+  const all = heldFeedTargets(report);
   const targets = all.filter(t => t.sort === 'ryan');
   const summary = [`## Feed watch`, '', `Held for a drop: ${all.length}; with the publisher already (gate's own email issue): ${all.length - targets.length}; read here: ${Math.min(targets.length, LIMITS.agencies)}${targets.length > LIMITS.agencies ? ` (cap ${LIMITS.agencies}; ${targets.length - LIMITS.agencies} left for the next run)` : ''}.`, ''];
   if (!targets.length) { writeSummary([...summary, 'Nothing to explain.']); return; }
@@ -195,7 +195,7 @@ async function main(): Promise<void> {
     runs.push(...runSummaryLines('feed-watch', target.slug, result), '');
     const finding = result.json as Finding | null;
     if (!finding?.verdict) { outcome.push(`| ${target.slug} | no answer (${result.stopReason}) | | $${result.costUsd.toFixed(4)} |`); continue; }
-    const issue = issueFor(cfg.name, target, evidence, finding, runUrl);
+    const issue = feedWatchIssue(cfg.name, target, evidence, finding, runUrl);
     if (gateItem && !test) {
       const full = await linear!.getIssue(gateItem.identifier);
       await linear!.addComment(full.id, `**${issue.title}**\n\n${issue.description}`);

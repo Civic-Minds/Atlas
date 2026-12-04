@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GateFlag } from '../../../pipeline/releaseDiff.js';
-import { lineEvidence, lostLineIds, watchTargets, type Tables } from './evidence.js';
-import { issueFor, markerFor, settledVerdict, type Finding } from './feed-watch.js';
+import { lineEvidence, lostLineIds, heldFeedTargets, type Tables } from './evidence.js';
+import { feedWatchIssue, markerFor, settledVerdict, type Finding } from './feed-watch.js';
 
 const red = (slug: string, flag: GateFlag['flag'], message: string, sort: 'publisher' | 'ryan' = 'ryan', allowed = false): GateFlag =>
   ({ slug, flag, level: 'red', message, sort, ...(allowed ? { allowed } : {}) });
@@ -17,9 +17,9 @@ describe('lostLineIds', () => {
   });
 });
 
-describe('watchTargets', () => {
+describe('heldFeedTargets', () => {
   it('takes only agencies held (red, not allowed) for a drop, with the gate sort', () => {
-    const targets = watchTargets({ flags: [
+    const targets = heldFeedTargets({ flags: [
       red('a', 'line-lost', 'x (1 not in the feed)'),
       red('b', 'line-lost', 'x (2 calendar "S" ended 20261101)', 'publisher'),
       red('c', 'line-lost', 'x (3 not in the feed)', 'ryan', true),
@@ -54,13 +54,13 @@ describe('lineEvidence', () => {
   });
 });
 
-describe('issueFor', () => {
-  const target = watchTargets({ flags: [red('a', 'line-lost', 'x (r10 not in the feed)')] })[0];
+describe('feedWatchIssue', () => {
+  const target = heldFeedTargets({ flags: [red('a', 'line-lost', 'x (r10 not in the feed)')] })[0];
   const ev = lineEvidence(tables, target.lines, '20261204');
   const base: Finding = { verdict: 'real-loss', summary: 'Route 10 is gone.', lines: [{ line: 'r10', explanation: 'its weekday calendar ended Nov 30' }], email: null };
 
   it('sends a real loss to Ryan, waiting, Lead Claude, with options, proof and the dedupe marker', () => {
-    const issue = issueFor('Agency A', target, ev, base);
+    const issue = feedWatchIssue('Agency A', target, ev, base);
     expect(issue.labels).toEqual(['Claude']);
     expect(issue.state).toBe('Waiting on Ryan');
     expect(issue.title).toBe('Agency A: 1 route would drop off the map. Real loss?');
@@ -71,7 +71,7 @@ describe('issueFor', () => {
   });
 
   it('sends a publisher error with an email to Instinct, with no Chat label', () => {
-    const issue = issueFor('Agency A', target, ev, { ...base, verdict: 'publisher-error', email: { subject: 'Route 10 calendar ends early', body: 'Hello,\nPlease check.' } });
+    const issue = feedWatchIssue('Agency A', target, ev, { ...base, verdict: 'publisher-error', email: { subject: 'Route 10 calendar ends early', body: 'Hello,\nPlease check.' } });
     expect(issue.labels).toEqual(['Instinct']);
     expect(issue.labels.some(l => l.startsWith('Chat'))).toBe(false);
     expect(issue.title).toBe('Email Agency A: Route 10 calendar ends early');
@@ -82,6 +82,6 @@ describe('issueFor', () => {
   it('treats a publisher error without an email as unclear, for Ryan', () => {
     const f: Finding = { ...base, verdict: 'publisher-error' };
     expect(settledVerdict(f)).toBe('unclear');
-    expect(issueFor('Agency A', target, ev, f).labels).toEqual(['Claude']);
+    expect(feedWatchIssue('Agency A', target, ev, f).labels).toEqual(['Claude']);
   });
 });

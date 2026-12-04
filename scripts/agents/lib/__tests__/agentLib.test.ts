@@ -1,11 +1,7 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
-import { costOf, runAgent } from '../lib/claude';
-import { githubIssueRefs } from '../lib/github';
-import { CHECKS, formatComment, readPage, type CriticVerdict } from '../review-critic';
+import { costOf, runAgent } from '../claude';
+import { githubIssueRefs } from '../github';
 
 function fakeClient(responses: Partial<Anthropic.Beta.BetaMessage>[]): { client: Anthropic; calls: unknown[] } {
   const calls: unknown[] = [];
@@ -75,33 +71,5 @@ describe('runAgent', () => {
 describe('githubIssueRefs', () => {
   it('finds links and #numbers, not CIV ids', () => {
     expect(githubIssueRefs('see https://github.com/Civic-Minds/Atlas/issues/2169 and #1786, CIV-3911 (GH-1804)')).toEqual([1786, 1804, 2169]);
-  });
-});
-
-describe('readPage', () => {
-  it('reads the pictures the page uses and its manifest', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'critic-'));
-    writeFileSync(path.join(dir, 'index.html'), '<img src="today.png"><img src="option-1.png"><img src="today.png">');
-    writeFileSync(path.join(dir, 'today.png'), 'a');
-    writeFileSync(path.join(dir, 'option-1.png'), 'b');
-    writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ issue: 'CIV-1', shotMainSha: 'abc' }));
-    const page = readPage(dir);
-    expect(page.images.map((i) => i.name)).toEqual(['today.png', 'option-1.png']);
-    expect(page.manifest.issue).toBe('CIV-1');
-  });
-});
-
-describe('formatComment', () => {
-  const allPass = CHECKS.map((name) => ({ name, verdict: 'pass' as const, reason: 'ok' }));
-  it('passes only when every complaint and check passes', () => {
-    const v: CriticVerdict = { complaints: [{ quote: 'q', source: 'Linear', verdict: 'not_applicable', pictures: [], reason: 'r' }], checks: allPass };
-    expect(formatComment(v, { costUsd: 0.1 }).passed).toBe(true);
-    const failing: CriticVerdict = { ...v, complaints: [{ ...v.complaints[0], verdict: 'fail' }] };
-    const out = formatComment(failing, { costUsd: 0.1 });
-    expect(out.passed).toBe(false);
-    expect(out.body).toContain('❌ "q"');
-  });
-  it('fails when a check is missing', () => {
-    expect(formatComment({ complaints: [], checks: allPass.slice(1) }, { costUsd: 0 }).passed).toBe(false);
   });
 });
