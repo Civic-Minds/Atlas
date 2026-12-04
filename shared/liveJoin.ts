@@ -38,6 +38,19 @@ export interface LiveRecord {
    * trip; or the only one when the updates don't use the position's trip id), in feed order. Absent when there are none.
    */
   stuV?: LiveStopTime[][];
+  /** CIV-4070: the position's own speed (m/s), as the feed sends it. Absent when the feed gives none. */
+  spd?: number;
+  /** CIV-4070: the position's current stop_id (the stop currentStatus refers to). Absent when the feed gives none. */
+  stopId?: string;
+  /** CIV-4070: the position's current stop_sequence. Absent when the feed gives none. */
+  stopSequence?: number;
+}
+
+/** A finite number from a decoded feed field, else undefined (an unset field, null, or junk). */
+function finiteOrUndef(value: unknown): number | undefined {
+  if (value == null || value === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
 }
 
 /** A route's observed gap between successive trips at a stop, median minutes over its stops (#1753). */
@@ -150,6 +163,9 @@ export function joinLiveFeed(
     const lastStop = update?.stopTimeUpdate?.at(-1);
     const others = (vehicle.vehicle?.id ? updatesByVehicle.get(String(vehicle.vehicle.id)) ?? [] : []).filter(u => u !== update);
     const stuV = others.map(u => stopTimes(u, keepFrom)).filter(list => list.length > 0);
+    const spd = finiteOrUndef(vehicle.position?.speed);
+    const stopId = vehicle.stopId == null || vehicle.stopId === '' ? undefined : String(vehicle.stopId);
+    const stopSequence = finiteOrUndef(vehicle.currentStopSequence);
     records.push({
       id: String(vehicle.vehicle?.id ?? tripId ?? `${lat},${lon}`),
       r: String(vehicle.trip.routeId),
@@ -165,6 +181,9 @@ export function joinLiveFeed(
       hs: update?.trip?.tripHeadsign ?? lastStop?.stopHeadsign ?? null,
       stu: stopTimes(update, keepFrom),
       ...(stuV.length ? { stuV } : {}),
+      ...(spd !== undefined ? { spd } : {}),
+      ...(stopId !== undefined ? { stopId } : {}),
+      ...(stopSequence !== undefined ? { stopSequence } : {}),
     });
   }
   return { records, headways };
