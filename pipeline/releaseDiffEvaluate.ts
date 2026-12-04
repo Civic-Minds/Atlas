@@ -1,0 +1,322 @@
+/** Release diff gate: per-agency evaluation and the whole-run evaluator (CIV-4129, split out of releaseDiff.ts). */
+import { dropGuardRefusal, routeIdDropNote } from './archiveSelection.js';
+import { addYearsYmd, PLACEHOLDER_EXPIRY_YEARS } from './refreshMeta.js';
+import { configCenter, feedNameMismatch, homeCheck, wrongPlace } from './agencyIdentity.js';
+import { type GateFlagName, type GateLevel, type GateFlag, type HoldSort, HEADWAY_SHIFT_RED_SHARE, HEADWAY_SHIFT_YELLOW_SHARE, HEADWAY_SHIFT_MIN_ROUTES, HEADWAY_SHIFT_MIN_SHIFTED, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, ROUTE_SHIFT_MAX_LISTED, HEADWAY_LOST_RED_SHARE, HEADWAY_LOST_RED_MIN, DAY_SHRUNK_RATIO, DUPLICATE_SIMILARITY, DUPLICATE_MIN_ROUTES } from './releaseDiffRules.js';
+import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
+import { routeSimilarity, headwayShift, routeShifts, dayChanges, dayCounts, seasonalPause, type LostLine, lostLines, spanShifts } from './releaseDiffChecks.js';
+
+export interface AgencyGateInput {
+  slug: string;
+  /** Live summary, or null when no live artifact could be read. */
+  live: ArtifactSummary | null;
+  next: ArtifactSummary;
+  service?: ServiceWindow;
+  /** Reprocess refuses agencies with no readable live artifact; refresh and publish allow them. */
+  allowMissingLive: boolean;
+  home?: AgencyHome;
+}
+
+/** What the agency's config says it is, for the wrong-place and name-mismatch checks (CIV-3282). */
+export interface AgencyHome {
+  /** The config's [lat, lon] center. */
+  center?: unknown;
+  /** The config's names (agencyIdentity.configNames). */
+  names?: string[];
+  /** agency_name values from the feed's agency.txt, when the caller has the feed (refresh). */
+  feedAgencyNames?: string[];
+}
+
+export interface GatePeer {
+  slug: string;
+  summary: ArtifactSummary;
+  /** Hidden or staged: a match is reported yellow, since the copy does not reach users. */
+  hidden?: boolean;
+}
+
+const flag = (slug: string, name: GateFlagName, level: GateLevel, message: string): GateFlag => ({ slug, flag: name, level, message });
+
+export function evaluateAgency(input: AgencyGateInput, peers: GatePeer[], todayYmd: string): GateFlag[] {
+  const { slug, next } = input;
+  const flags: GateFlag[] = [];
+
+  // New to the release (no live artifact where missing live is allowed), or a
+  // live artifact from before route schema v2: report it as added and skip
+  // the before/after diff, which would compare against nothing or stale data.
+  const legacyLive = !!input.live && input.live.schemaVersion == null && next.schemaVersion != null;
+  if ((!input.live && input.allowMissingLive) || legacyLive) {
+    flags.push(flag(slug, 'added', 'yellow', legacyLive
+      ? 'live artifact predates route schema v2; treated as new, no before/after diff'
+      : 'no live artifact to compare with (new to this release); no before/after diff'));
+  }
+  const live = legacyLive ? null : input.live;
+
+  // The drop guard shared with refresh and reprocess since #628/#657.
+  const drop = dropGuardRefusal(live?.counts ?? null, next.counts, { allowDrop: false, allowMissingLive: input.allowMissingLive || legacyLive });
+  // CIV-1076: every route live has that the new output lacks runs again later in the same current feed
+  // (Telluride's Goose between seasons). The drop is reviewed, not blocked; an expired feed stays red below.
+  const pause = live ? seasonalPause(live, next, input.service?.end ?? null, todayYmd) : null;
+  if (drop) flags.push(pause ? flag(slug, 'drop', 'yellow', `${drop}; ${pause}`) : flag(slug, 'drop', 'red', drop));
+  // CIV-3961: route ids are not a drop measure; a sharp fall in them with lines, stops and departures holding is a note.
+  const idNote = live && !drop ? routeIdDropNote(live.counts, next.counts) : null;
+  if (idNote) flags.push(flag(slug, 'drop', 'yellow', idNote));
+
+  // CIV-3974: every lost line that doesn't run again later is listed, below the drop's 20% too (red vs yellow for one
+  // lost line is a later decision; yellow lists it for review).
+  // CIV-3979: a lost line is red: held for the publisher when its calendar contradicts its own name, else for Ryan.
+  const gone = live && !pause ? lostLines(live, next) : [];
+  if (gone.length) {
+    flags.push(flag(slug, 'line-lost', 'red',
+      `${gone.length} line${gone.length === 1 ? '' : 's'} live has ${gone.length === 1 ? 'is' : 'are'} gone, with no later service in this feed (${gone.slice(0, ROUTE_SHIFT_MAX_LISTED).map(g => g.text).join('; ')}${gone.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+  }
+
+  if (live && live.counts.routes > 0 && next.counts.routes === 0) {
+    const message = `live has ${live.counts.routes} routes, the new output has none`;
+    flags.push(pause ? flag(slug, 'empty', 'yellow', `${message}; ${pause}`) : flag(slug, 'empty', 'red', message));
+  }
+
+  if (live) {
+    const lost = live.modes.filter(mode => !next.modes.includes(mode));
+    if (lost.length && next.counts.routes > 0) {
+      const message = `loses ${lost.join(', ')} (live ${live.modes.join(', ')}; new ${next.modes.join(', ') || 'none'})`;
+      flags.push(pause ? flag(slug, 'mode-lost', 'yellow', `${message}; ${pause}`) : flag(slug, 'mode-lost', 'red', message));
+    }
+
+    const shift = headwayShift(live, next);
+    let agencyShift = false;
+    if (shift.compared >= HEADWAY_SHIFT_MIN_ROUTES && shift.shifted.length >= HEADWAY_SHIFT_MIN_SHIFTED) {
+      const share = shift.shifted.length / shift.compared;
+      const level: GateLevel | null = share >= HEADWAY_SHIFT_RED_SHARE ? 'red' : share >= HEADWAY_SHIFT_YELLOW_SHARE ? 'yellow' : null;
+      if (level) {
+        agencyShift = true;
+        const examples = shift.shifted.slice(0, 6).map(id => `${id} ${shift.examples[id]}`).join(', ');
+        flags.push(flag(slug, 'headway-shift', level,
+          `${shift.shifted.length} of ${shift.compared} lines' filter headway halves or doubles in some day and period (${Math.round(share * 100)}%; ${examples}${shift.shifted.length > 6 ? ', ...' : ''})`));
+      }
+    }
+
+    // Per-route check, whatever the agency's size: one badly wrong route at a
+    // small agency never reaches the share thresholds above (#707). Yellow, so
+    // it is listed for review without blocking; skipped when headway-shift
+    // already reports the agency.
+    const { shifted, lost: lostDirections, gained, liveDirections } = routeShifts(live, next);
+    const routes = agencyShift ? [] : shifted;
+    if (routes.length) {
+      flags.push(flag(slug, 'route-shift', 'yellow',
+        `${routes.length} line${routes.length === 1 ? '' : 's'} with a weekday tier change of ${ROUTE_SHIFT_TIER_STEPS}+ steps or a halved/doubled headway (${routes.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${routes.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+    }
+
+    // CIV-3657: a route's weekday first or last trip moving by an hour or more. Report only (yellow), every agency.
+    const spanMoved = spanShifts(live, next);
+    if (spanMoved.length) {
+      flags.push(flag(slug, 'span-shift', 'yellow',
+        `${spanMoved.length} weekday route/direction${spanMoved.length === 1 ? '' : 's'} whose first or last trip moved ${SPAN_SHIFT_MINUTES}+ min (${spanMoved.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${spanMoved.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+    }
+
+    // Routes live ran only on weekends that now run on weekdays are never in
+    // the comparison above, which starts from live's weekday rows (#714).
+    if (gained.length) {
+      flags.push(flag(slug, 'route-shift', 'yellow',
+        `${gained.length} route${gained.length === 1 ? '' : 's'} with no weekday service live now run${gained.length === 1 ? 's' : ''} on weekdays (${gained.slice(0, ROUTE_SHIFT_MAX_LISTED).join('; ')}${gained.length > ROUTE_SHIFT_MAX_LISTED ? '; ...' : ''})`));
+    }
+
+    // A route/direction that still runs on weekdays but lost its headway drops
+    // out of every weekday frequency filter. Most of an agency at once is the
+    // #710 failure (whole systems shown as limited), so that is red.
+    if (lostDirections.length) {
+      const share = lostDirections.length / liveDirections;
+      const level: GateLevel = share >= HEADWAY_LOST_RED_SHARE && lostDirections.length >= HEADWAY_LOST_RED_MIN ? 'red' : 'yellow';
+      flags.push(flag(slug, 'headway-lost', level,
+        `${lostDirections.length} of ${liveDirections} weekday route/directions with a headway live have none now (${Math.round(share * 100)}%; ${lostDirections.slice(0, ROUTE_SHIFT_MAX_LISTED).join(', ')}${lostDirections.length > ROUTE_SHIFT_MAX_LISTED ? ', ...' : ''})`));
+    }
+
+    // A whole day type gone (all weekend service, #741) is red; a day type
+    // falling well below live is yellow. An empty output is left to `empty`.
+    if (live.dayFeatures && next.dayFeatures && next.counts.routes > 0) {
+      const { lost, shrunk } = dayChanges(live, next);
+      if (lost.length) flags.push(flag(slug, 'day-lost', 'red', `no route lines on ${lost.join(', ')} now (${dayCounts(live, next, lost)})`));
+      if (shrunk.length) {
+        flags.push(flag(slug, 'day-shrunk', 'yellow',
+          `route lines on ${shrunk.join(', ')} fall below ${Math.round(DAY_SHRUNK_RATIO * 100)}% of live (${dayCounts(live, next, shrunk)})`));
+      }
+    }
+  }
+
+  for (const peer of peers) {
+    if (peer.slug === slug || next.counts.routes === 0) continue;
+    const level: GateLevel = peer.hidden ? 'yellow' : 'red';
+    const note = peer.hidden ? ` (${peer.slug} is hidden, so this does not block)` : '';
+    if (peer.summary.contentHash === next.contentHash) {
+      flags.push(flag(slug, 'duplicate', level, `route output is identical to ${peer.slug}${note}`));
+      continue;
+    }
+    const [small, large] = [next.routeSignatures.length, peer.summary.routeSignatures.length].sort((a, b) => a - b);
+    if (small < DUPLICATE_MIN_ROUTES || small / large < DUPLICATE_SIMILARITY) continue;
+    const similarity = routeSimilarity(next, peer.summary);
+    if (similarity >= DUPLICATE_SIMILARITY) {
+      flags.push(flag(slug, 'duplicate', level, `route output is ${Math.round(similarity * 100)}% the same as ${peer.slug} (lines and shape endpoints)${note}`));
+    }
+  }
+
+  // CIV-3282: another agency's routes under this slug. Red only when this run moves it there; live data already
+  // in the same place is a config problem the audit lists, and holding it would stop every release.
+  const center = configCenter(input.home?.center);
+  if (center && next.counts.routes > 0 && next.placePoints?.length) {
+    const message = wrongPlace(center, homeCheck(center, next.placePoints));
+    if (message) {
+      const liveToo = !!input.live?.placePoints?.length && !!wrongPlace(center, homeCheck(center, input.live.placePoints));
+      flags.push(liveToo
+        ? flag(slug, 'wrong-place', 'yellow', `${message}; the live data is the same, so this does not block`)
+        : flag(slug, 'wrong-place', 'red', message));
+    }
+  }
+  const nameMessage = feedNameMismatch(input.home?.names ?? [], input.home?.feedAgencyNames ?? []);
+  if (nameMessage) flags.push(flag(slug, 'name-mismatch', 'yellow', nameMessage));
+
+  const end = input.service?.end ?? null;
+  if (end && /^\d{8}$/.test(end) && end < todayYmd) {
+    const unchanged = !!live && live.contentHash === next.contentHash;
+    const pinned = !!live && input.service?.pinnedExpiry === end;
+    flags.push(unchanged
+      ? flag(slug, 'expired', 'yellow', `service ended ${end}; output unchanged from live`)
+      : pinned
+        ? flag(slug, 'expired', 'yellow', `service ended ${end}; this exact feed is pinned (expiredFeedPin)`)
+        : flag(slug, 'expired', 'red', `service ended ${end}, before today (${todayYmd})`));
+  }
+  const start = input.service?.start ?? null;
+  if (start && /^\d{8}$/.test(start) && start > todayYmd) {
+    const liveExpiry = input.service?.liveFeedExpiry ?? null;
+    const liveRunning = !!liveExpiry && /^\d{8}$/.test(liveExpiry) && liveExpiry >= todayYmd;
+    flags.push(liveRunning
+      ? flag(slug, 'future-start', 'red', `service does not start until ${start}, and the live timetable runs to ${liveExpiry}`)
+      : flag(slug, 'future-start', 'yellow', `service does not start until ${start}`));
+  }
+  const calendarEnd = input.service?.calendarEnd ?? end;
+  const placeholderAfter = addYearsYmd(todayYmd, PLACEHOLDER_EXPIRY_YEARS);
+  if (calendarEnd && /^\d{8}$/.test(calendarEnd) && calendarEnd > placeholderAfter) {
+    flags.push(flag(slug, 'placeholder-expiry', 'yellow',
+      `calendar runs to ${calendarEnd}, more than ${PLACEHOLDER_EXPIRY_YEARS} years out; likely a placeholder, recorded expiry is capped`));
+  }
+  return sortHolds(flags, gone, input.service?.contact ?? null);
+}
+
+/** The red flags a lost line explains: the losses themselves. */
+const LOSS_FLAGS = new Set<GateFlagName>(['drop', 'empty', 'line-lost']);
+
+/**
+ * CIV-3979 (Ryan picked "1" on CIV-3975): every red flag gets who it goes to and the gate's own cause. A lost line whose
+ * calendar contradicts its own name ("Nov - May" ending Dec 1) holds for the publisher, and so do the losses it explains
+ * (drop, empty, line-lost); everything else red goes to Ryan with its message as proof. Passes need nothing here: an
+ * ID-only change, a seasonal pause and a same-season match are already yellow.
+ */
+export function sortHolds(flags: GateFlag[], gone: readonly LostLine[], contact: string | null): GateFlag[] {
+  const contradictions = gone.filter(g => g.contradiction);
+  return flags.map(f => {
+    if (f.level !== 'red') return f;
+    if (contradictions.length && LOSS_FLAGS.has(f.flag)) {
+      return { ...f, sort: 'publisher' as const, cause: `broken feed: ${contradictions.map(g => g.contradiction).join('; ')}`, contact };
+    }
+    return { ...f, sort: 'ryan' as const, cause: `needs Ryan: ${f.flag}: ${f.message}` };
+  });
+}
+
+/** CIV-3979: an agency's outcome from its red flags: 'publisher' when every one is a publisher hold, else 'ryan'; null when none. */
+export function agencySort(flags: readonly GateFlag[], slug: string): HoldSort | null {
+  const reds = flags.filter(f => f.slug === slug && f.level === 'red' && !f.allowed);
+  if (!reds.length) return null;
+  return reds.every(f => f.sort === 'publisher') ? 'publisher' : 'ryan';
+}
+
+/** Agencies whose registry location is near a point, as duplicate-check peers that are not in the run. */
+export function nearbySlugs(
+  agencies: Array<{ slug: string; center?: number[] | null; bbox?: number[] | null }>,
+  point: [number, number] | null,
+  maxKm = 100,
+): string[] {
+  if (!point) return [];
+  const [lon, lat] = point;
+  return agencies.filter(agency => {
+    const bbox = agency.bbox;
+    if (Array.isArray(bbox) && bbox.length === 4 && lat >= bbox[0] && lat <= bbox[2] && lon >= bbox[1] && lon <= bbox[3]) return true;
+    const center = agency.center;
+    if (!Array.isArray(center) || center.length < 2) return false;
+    const dLat = (center[0] - lat) * 111;
+    const dLon = (center[1] - lon) * 111 * Math.cos((lat * Math.PI) / 180);
+    return Math.hypot(dLat, dLon) <= maxKm;
+  }).map(agency => agency.slug);
+}
+
+export interface GateCandidate {
+  slug: string;
+  next: ArtifactSummary;
+  service?: ServiceWindow;
+  home?: AgencyHome;
+}
+
+export interface RegistryAgency {
+  slug: string;
+  center?: number[] | null;
+  bbox?: number[] | null;
+  hiddenInProduction?: boolean;
+  staged?: boolean;
+}
+
+/**
+ * Evaluate a whole run. Every candidate is compared with its live summary;
+ * duplicate peers are the other candidates (as they will be published) plus
+ * the live output of registry agencies near each candidate that are not in
+ * the run, plus every hidden or staged registry agency wherever it is. A match
+ * with a hidden or staged agency is yellow (the copy does not reach users,
+ * #621, #674); a hidden candidate is still red against a visible peer
+ * (sun-tran vs slorta, #615). Publish passes only the hidden and staged
+ * agencies as registry, since the release holds every visible one.
+ * `getHiddenLive` reads hidden peers (default `getLive`).
+ * `getLive` should cache: a slug can be asked for more than once.
+ */
+export async function evaluateRun(options: {
+  candidates: GateCandidate[];
+  getLive: (slug: string) => Promise<ArtifactSummary | null>;
+  registry: RegistryAgency[];
+  /** Today for the expiry flags: one date, or each agency's own local date (agencyTodayYmd). */
+  todayYmd: string | ((slug: string) => string);
+  allowMissingLive: boolean;
+  getHiddenLive?: (slug: string) => Promise<ArtifactSummary | null>;
+  /** Outputs already produced earlier in the same run (refresh gates one agency at a time). */
+  extraPeers?: GatePeer[];
+  concurrency?: number;
+}): Promise<GateFlag[]> {
+  const extraPeers = options.extraPeers ?? [];
+  const inRun = new Set([...options.candidates.map(c => c.slug), ...extraPeers.map(p => p.slug)]);
+  const concurrency = Math.max(1, options.concurrency ?? 6);
+  const queue = [...options.candidates];
+  const flags: GateFlag[] = [];
+  const notPeers = new Set(options.registry.filter(a => a.hiddenInProduction || a.staged).map(a => a.slug));
+  const runPeers: GatePeer[] = [...options.candidates.map(c => ({ slug: c.slug, summary: c.next })), ...extraPeers]
+    .map(peer => (notPeers.has(peer.slug) ? { ...peer, hidden: true } : peer));
+  const getHiddenLive = options.getHiddenLive ?? options.getLive;
+  const hiddenPeers: GatePeer[] = [];
+  for (const slug of notPeers) {
+    if (inRun.has(slug)) continue;
+    const summary = await getHiddenLive(slug);
+    if (summary) hiddenPeers.push({ slug, summary, hidden: true });
+  }
+  const worker = async () => {
+    for (let candidate = queue.shift(); candidate; candidate = queue.shift()) {
+      const live = await options.getLive(candidate.slug);
+      const outside: GatePeer[] = [];
+      for (const slug of nearbySlugs(options.registry, candidate.next.centroid)) {
+        if (inRun.has(slug) || notPeers.has(slug)) continue;
+        const summary = await options.getLive(slug);
+        if (summary) outside.push({ slug, summary });
+      }
+      flags.push(...evaluateAgency(
+        { slug: candidate.slug, live, next: candidate.next, service: candidate.service, allowMissingLive: options.allowMissingLive, home: candidate.home },
+        [...runPeers, ...outside, ...hiddenPeers],
+        typeof options.todayYmd === 'function' ? options.todayYmd(candidate.slug) : options.todayYmd,
+      ));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, queue.length || 1) }, worker));
+  return flags;
+}
+

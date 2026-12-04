@@ -1,0 +1,294 @@
+/** Release diff gate: the individual comparisons between live and new summaries (CIV-4129, split out of releaseDiff.ts). */
+import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
+import { TIER_RANK } from './headway-utils.js';
+import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
+import { type ArtifactSummary } from './releaseDiffSummary.js';
+
+const signatureSets = new WeakMap<ArtifactSummary, Set<string>>();
+
+/** Jaccard similarity of two agencies' route signatures. */
+export function routeSimilarity(a: ArtifactSummary, b: ArtifactSummary): number {
+  if (!a.routeSignatures.length || !b.routeSignatures.length) return 0;
+  let setB = signatureSets.get(b);
+  if (!setB) { setB = new Set(b.routeSignatures); signatureSets.set(b, setB); }
+  const shared = a.routeSignatures.filter(sig => setB.has(sig)).length;
+  return shared / (a.routeSignatures.length + b.routeSignatures.length - shared);
+}
+
+export interface HeadwayShift {
+  compared: number;
+  shifted: string[];
+  /** Per shifted route, what changed ("Saturday midday 15->30 min"). */
+  examples: Record<string, string>;
+}
+
+/**
+ * Routes whose map filter value halves or doubles in any day and period (CIV-117 item 2): the same
+ * worst-direction rule the visible frequency filter applies, on weekends too. `compared` and `shifted`
+ * count routes; `examples` names each shifted route's first changed cell. Summaries without
+ * filterHeadways (older reports) compare the weekday medians as before.
+ */
+export function headwayShift(live: ArtifactSummary, next: ArtifactSummary): HeadwayShift {
+  if (!live.filterHeadways || !next.filterHeadways) {
+    const shifted: string[] = [];
+    const examples: Record<string, string> = {};
+    let compared = 0;
+    for (const [routeId, before] of Object.entries(live.weekdayHeadways)) {
+      const after = next.weekdayHeadways[routeId];
+      if (after == null) continue;
+      compared++;
+      if (halvesOrDoubles(before, after)) { shifted.push(routeId); examples[routeId] = `${before}->${after} min`; }
+    }
+    return { compared, shifted: shifted.sort(), examples };
+  }
+  const comparedRoutes = new Set<string>();
+  const examples: Record<string, string> = {};
+  for (const [key, before] of Object.entries(live.filterHeadways)) {
+    const after = next.filterHeadways[key];
+    if (after == null) continue;
+    const [day, period, ...rest] = key.split('|');
+    const routeId = rest.join('|');
+    comparedRoutes.add(routeId);
+    if (examples[routeId] == null && halvesOrDoubles(before, after)) examples[routeId] = `${day} ${period} ${before}->${after} min`;
+  }
+  return { compared: comparedRoutes.size, shifted: Object.keys(examples).sort(), examples };
+}
+
+/**
+ * CIV-2335: a headway-shift that is the season changing. `lastYear` is the agency's output read from
+ * its feed of the same date a year earlier. It matches when every day/period/route cell that halves
+ * or doubles against live is also in last year's output and does not halve or double against it:
+ * the new timetable is last year's same-season one coming back. The same halves-or-doubles rule as
+ * headwayShift, so no new threshold. Summaries without filterHeadways compare weekday medians.
+ */
+export function sameSeasonMatch(live: ArtifactSummary, lastYear: ArtifactSummary, next: ArtifactSummary): { matched: boolean; checked: number; unmatched: string[] } {
+  const useCells = !!(live.filterHeadways && next.filterHeadways && lastYear.filterHeadways);
+  const [liveCells, nextCells, lastCells] = useCells
+    ? [live.filterHeadways!, next.filterHeadways!, lastYear.filterHeadways!]
+    : [live.weekdayHeadways, next.weekdayHeadways, lastYear.weekdayHeadways];
+  let checked = 0;
+  const unmatched: string[] = [];
+  for (const [key, before] of Object.entries(liveCells)) {
+    const after = nextCells[key];
+    if (after == null || !halvesOrDoubles(before, after)) continue;
+    checked++;
+    const then = lastCells[key];
+    if (then == null) unmatched.push(`${key.replace(/\|/g, ' ')} not in last year's feed`);
+    else if (halvesOrDoubles(then, after)) unmatched.push(`${key.replace(/\|/g, ' ')} ${then}->${after} min against last year`);
+  }
+  return { matched: checked > 0 && unmatched.length === 0, checked, unmatched };
+}
+
+/** Where the same-season comparison's last-year output came from, for the flag message. */
+export interface SameSeasonSource {
+  /** The archived zip's key, or another source's name. */
+  feed: string;
+  /** The date last year's output was read at (YYYYMMDD). */
+  readAt: string;
+}
+
+/**
+ * CIV-2335: turn an agency's red headway-shift into a yellow one when the new output matches the
+ * same season last year (sameSeasonMatch), naming the feed it matched. Other flags are unchanged.
+ */
+export function acceptSameSeason(flags: GateFlag[], slug: string, source: SameSeasonSource): GateFlag[] {
+  return flags.map(f => (f.slug === slug && f.flag === 'headway-shift' && f.level === 'red'
+    ? (({ sort: _sort, cause: _cause, ...rest }) => ({ ...rest, level: 'yellow' as const, message: `${f.message}; matches the same season last year (${source.feed}, read at ${source.readAt}), let through as seasonal` }))(f)
+    : f));
+}
+
+/**
+ * publish-data-release has no archive access: it lets through the same-season match refresh recorded
+ * on the agency (sameSeasonMatch) while that refresh's artifact is still the agency's current one.
+ */
+export function acceptRecordedSameSeason(
+  flags: GateFlag[],
+  agencies: ReadonlyArray<{ slug: string; lastRefreshedAt?: unknown; sameSeasonMatch?: unknown }>,
+): GateFlag[] {
+  let out = flags;
+  for (const agency of agencies) {
+    const match = agency.sameSeasonMatch as (SameSeasonSource & { refreshedAt?: string }) | null | undefined;
+    if (!match?.feed || !match.readAt || !match.refreshedAt || match.refreshedAt !== agency.lastRefreshedAt) continue;
+    if (hasRedHeadwayShift(out, agency.slug)) out = acceptSameSeason(out, agency.slug, match);
+  }
+  return out;
+}
+
+/** True when the agency has a red headway-shift flag, the one the same-season check can answer. */
+export function hasRedHeadwayShift(flags: GateFlag[], slug: string): boolean {
+  return flags.some(f => f.slug === slug && f.flag === 'headway-shift' && f.level === 'red');
+}
+
+/**
+ * Routes whose weekday service changes a lot on their own: the tier moves
+ * ROUTE_SHIFT_TIER_STEPS or more, or the headway halves or doubles. Unlike
+ * headwayShift's share thresholds this catches one wrong route at a small
+ * agency (waco TL-32 60 -> 25, clemson-cat TL-69 infrequent -> 20, #707).
+ * Returns one description per route, sorted by route ID, plus the
+ * route/directions that lost their weekday headway (#710): compared per route
+ * AND direction, a live route/direction with a weekday headway that still runs
+ * on weekdays but has none now. Route/directions gone entirely are left to the
+ * drop guard. `liveDirections` counts the live route/directions with a headway.
+ */
+export function routeShifts(live: ArtifactSummary, next: ArtifactSummary): { shifted: string[]; lost: string[]; gained: string[]; liveDirections: number } {
+  const [liveTiers, nextTiers] = [live.weekdayTiers, next.weekdayTiers];
+  const ids = new Set([...Object.keys(live.weekdayHeadways), ...Object.keys(liveTiers)]);
+  // CIV-1162: the route's value as riders see it, the map filter's all-day value per day type (the worst direction), not
+  // a median over its rows: a headsign fix that splits one row in two moved SEPTA T5's median 10 -> 21 while every rider
+  // still saw every 10. Summaries without filterHeadways (older reports) compare the weekday medians as before.
+  const riderValues = (summary: ArtifactSummary, routeId: string): Array<[string, number | undefined]> =>
+    live.filterHeadways && next.filterHeadways
+      ? GATE_DAYS.map(day => [day, summary.filterHeadways![`${day}|all|${routeId}`]])
+      : [['Weekday', summary.weekdayHeadways[routeId]]];
+  const shifted: string[] = [];
+  for (const routeId of [...ids].sort()) {
+    const parts: string[] = [];
+    const [tierBefore, tierAfter] = [liveTiers[routeId], nextTiers[routeId]];
+    const [publicBefore, publicAfter] = [publicTier(tierBefore), publicTier(tierAfter)];
+    const tierMoved = publicBefore != null && publicAfter != null && Math.abs(TIER_RANK[publicBefore] - TIER_RANK[publicAfter]) >= ROUTE_SHIFT_TIER_STEPS;
+    if (tierMoved) parts.push(`tier ${publicBefore}->${publicAfter}`);
+    const before = riderValues(live, routeId), after = riderValues(next, routeId);
+    // Weekday reads as before ("60->25 min"); a weekend day is named ("Saturday 30->60 min").
+    const label = (day: string) => (day === 'Weekday' ? '' : `${day} `);
+    const moved = before.map(([day, b], i) => [day, b, after[i][1]] as const)
+      .filter(([, b, a]) => b != null && a != null && halvesOrDoubles(b, a));
+    if (moved.length) parts.push(...moved.map(([day, b, a]) => `${label(day)}${b}->${a} min`));
+    else if (tierMoved) {
+      const [day, b] = before[0]; const a = after[0][1];
+      if (b != null && a != null) parts.push(`${label(day)}${b}->${a} min`);
+    }
+    if (parts.length) shifted.push(`${routeId} ${parts.join(', ')}`);
+  }
+  const liveWithHeadway = Object.keys(live.weekdayDirectionHeadway).filter(key => live.weekdayDirectionHeadway[key]);
+  const lost = liveWithHeadway
+    .filter(key => next.weekdayDirectionHeadway[key] === false)
+    .sort()
+    .map(key => {
+      const [routeId, directionId] = [key.slice(0, key.lastIndexOf('|')), key.slice(key.lastIndexOf('|') + 1)];
+      return directionId === '' ? routeId : `${routeId} d${directionId}`;
+    });
+  return { shifted, lost, gained: gainedWeekdayRoutes(live, next), liveDirections: liveWithHeadway.length };
+}
+
+/**
+ * Routes live had only on non-weekday lines (no weekday rows at all) that the
+ * new output now runs on weekdays (#714). routeShifts compares routes from the
+ * live side's weekday rows, so a route gaining weekday service was never
+ * checked and a wrong headway on it passed silently. Routes absent from live
+ * entirely are new routes, left to the drop/route-count checks. One description
+ * per route, sorted by route ID, with its new median weekday headway.
+ */
+export function gainedWeekdayRoutes(live: ArtifactSummary, next: ArtifactSummary): string[] {
+  const routeIdOf = (key: string) => key.slice(0, key.lastIndexOf('|'));
+  const liveRoutes = new Set(live.routeSignatures.map(routeIdOfSignature));
+  const liveWeekdayRoutes = new Set(Object.keys(live.weekdayDirectionHeadway).map(routeIdOf));
+  const gained = new Set<string>();
+  for (const key of Object.keys(next.weekdayDirectionHeadway)) {
+    const routeId = routeIdOf(key);
+    if (liveRoutes.has(routeId) && !liveWeekdayRoutes.has(routeId)) gained.add(routeId);
+  }
+  return [...gained].sort().map(routeId => {
+    const headway = next.weekdayHeadways[routeId];
+    const tier = next.weekdayTiers[routeId];
+    return `${routeId} new weekday service${headway != null ? `, ${headway} min` : tier ? `, tier ${tier}` : ', no headway'}`;
+  });
+}
+
+/**
+ * Day types whose route lines are gone (live had at least one, now none) and
+ * day types that fell below DAY_SHRUNK_RATIO of live (live at least
+ * DAY_SHRUNK_MIN_LIVE). A day is never in both lists. Empty when either
+ * summary lacks day counts.
+ */
+export function dayChanges(live: ArtifactSummary, next: ArtifactSummary): { lost: string[]; shrunk: string[] } {
+  const lost: string[] = [];
+  const shrunk: string[] = [];
+  if (!live.dayFeatures || !next.dayFeatures) return { lost, shrunk };
+  for (const day of GATE_DAYS) {
+    const [before, after] = [live.dayFeatures[day] ?? 0, next.dayFeatures[day] ?? 0];
+    if (before > 0 && after === 0) lost.push(day);
+    else if (before >= DAY_SHRUNK_MIN_LIVE && after < before * DAY_SHRUNK_RATIO) shrunk.push(day);
+  }
+  return { lost, shrunk };
+}
+
+export const dayCounts = (live: ArtifactSummary, next: ArtifactSummary, days: string[]) =>
+  days.map(day => `${day} ${live.dayFeatures?.[day] ?? 0} -> ${next.dayFeatures?.[day] ?? 0}`).join(', ');
+
+/**
+ * Flags for one agency. `peers` are other agencies' summaries as they will be
+ * after this publish (their new output when it is in the same run, otherwise
+ * what is live).
+ */
+/**
+ * A seasonal pause (CIV-1076): the feed is current, and every route live has that the new output lacks
+ * has trips later in the same feed. Returns the note for the flag, or null. A partial zip (Miami) or a
+ * route that never runs again leaves a missing route unlisted, so the flag stays red.
+ */
+export function seasonalPause(live: ArtifactSummary, next: ArtifactSummary, serviceEnd: string | null, todayYmd: string): string | null {
+  if (serviceEnd && /^\d{8}$/.test(serviceEnd) && serviceEnd < todayYmd) return null;
+  // CIV-3961: lines live has that the new output lacks; a line resumes on the first date any of its live route ids does.
+  const resumingIds = next.resumingRoutes ?? {};
+  const nextRoutes = new Set(next.routeSignatures.map(routeIdOfSignature));
+  const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(id => !nextRoutes.has(id)).sort();
+  const resuming: Record<string, string> = {};
+  for (const line of missing) {
+    const dates = (live.lineRouteIds?.[line] ?? [line]).map(id => resumingIds[id]).filter((d): d is string => !!d).sort();
+    if (dates.length) resuming[line] = dates[0];
+  }
+  if (missing.length === 0 || missing.some(id => !resuming[id])) return null;
+  const restart = missing.map(id => resuming[id]).sort()[0];
+  const listed = missing.slice(0, ROUTE_SHIFT_MAX_LISTED).map(id => `${id} ${resuming[id]}`).join(', ');
+  return `seasonal pause: ${missing.length} line${missing.length === 1 ? '' : 's'} run again later in this feed, first on ${restart} (${listed}${missing.length > ROUTE_SHIFT_MAX_LISTED ? ', ...' : ''})`;
+}
+
+/**
+ * CIV-3974: lines live has that the new output lacks and that don't run again later in the feed (no resumingRoutes date
+ * for any of their live route ids), each with the end of the calendar that served it last, or "not in the feed". A
+ * calendar whose name says it runs past its own end ("Nov - May" ending Dec 1) is called out. Listed whatever the share,
+ * so 3 lost lines of 150 are seen as well as 3 of 12 (Advance Transit, #2074; Dutchess County, #1313).
+ */
+export interface LostLine { line: string; text: string; contradiction?: string }
+
+export function lostLines(live: ArtifactSummary, next: ArtifactSummary): LostLine[] {
+  const resumingIds = next.resumingRoutes ?? {};
+  const ended = next.endedRoutes ?? {};
+  const nextLines = new Set(next.routeSignatures.map(routeIdOfSignature));
+  const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(line => !nextLines.has(line)).sort();
+  const out: LostLine[] = [];
+  for (const line of missing) {
+    const ids = live.lineRouteIds?.[line] ?? [line];
+    if (ids.some(id => resumingIds[id])) continue;
+    const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
+    if (!last) { out.push({ line, text: `${line} not in the feed` }); continue; }
+    const outlives = calendarNameOutlivesEnd(last.name ?? last.service, last.end);
+    const text = `${line} calendar "${last.name ?? last.service}" ended ${last.end}`;
+    out.push(outlives ? { line, text: `${text}, though its name runs to ${outlives}`, contradiction: `${text}, though its name runs to ${outlives}` } : { line, text });
+  }
+  return out;
+}
+
+/** "H:MM" from minutes after the service day's midnight; past 24:00 stays past (25:10), as GTFS writes it. */
+const spanClock = (minutes: number): string => `${Math.floor(minutes / 60)}:${String(Math.round(minutes % 60)).padStart(2, '0')}`;
+
+/**
+ * CIV-3657: weekday route/directions in both live and the new output whose first or last trip start moved by
+ * SPAN_SHIFT_MINUTES or more, each as 'routeId dir N first 6:10 -> 7:40'. Route/directions only one side has are left
+ * to the drop and headway-lost checks.
+ */
+export function spanShifts(live: ArtifactSummary, next: ArtifactSummary): string[] {
+  if (!live.weekdaySpans || !next.weekdaySpans) return [];
+  const out: string[] = [];
+  for (const [key, [liveFirst, liveLast]] of Object.entries(live.weekdaySpans).sort(([a], [b]) => a.localeCompare(b))) {
+    const now = next.weekdaySpans[key];
+    if (!now) continue;
+    const parts: string[] = [];
+    if (Math.abs(now[0] - liveFirst) >= SPAN_SHIFT_MINUTES) parts.push(`first ${spanClock(liveFirst)} -> ${spanClock(now[0])}`);
+    if (Math.abs(now[1] - liveLast) >= SPAN_SHIFT_MINUTES) parts.push(`last ${spanClock(liveLast)} -> ${spanClock(now[1])}`);
+    if (!parts.length) continue;
+    const [routeId, dir] = [key.slice(0, key.lastIndexOf('|')), key.slice(key.lastIndexOf('|') + 1)];
+    out.push(`${routeId}${dir === '' ? '' : ` dir ${dir}`} ${parts.join(', ')}`);
+  }
+  return out;
+}
+
