@@ -33,6 +33,10 @@ Beta only (not on the public site):
 - **Analytics**: Google Analytics 4 for privacy-conscious feature usage measurement, Vercel Web Analytics and Speed Insights for page views and real-user performance
 - **Testing**: Vitest
 
+## Mentions
+- [MobilityData awesome-transit: GTFS Based Visualizations](https://github.com/MobilityData/awesome-transit#gtfs-based-visualizations)
+- [City of Toronto Open Data gallery](https://open.toronto.ca/gallery-item/atlas/)
+
 ---
 
 - [Roadmap](./docs/roadmap/ROADMAP.md)
