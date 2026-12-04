@@ -6,8 +6,9 @@
  * network failure is returned or thrown as before, so a broken feed doesn't double its wall time every run.
  */
 
-/** Each attempt's time limit. */
-export const FEED_TIMEOUT_MS = 15_000;
+/** Each attempt's time limit: the one Atlas uses for every live feed (shared/rtFeed.ts, CIV-4000). */
+import { FEED_TIMEOUT_MS } from '../../../shared/rtFeed';
+export { FEED_TIMEOUT_MS };
 /** Wait before the retry: long enough for a passing origin hiccup, short enough to stay inside the minute. */
 export const FEED_RETRY_DELAY_MS = 3_000;
 /** Retries after the first attempt (so at most two fetches a feed a run). */

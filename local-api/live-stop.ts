@@ -1,11 +1,10 @@
-import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
 import { LIVE_POLLING_ROUTES, isLiveApiServable, liveConfigRouteIds } from '../shared/livePollingConfig.js';
 import { routeNames as loadRouteNames } from './routeNames.js';
 import { computeLiveStop } from '../shared/computeLiveStop.js';
 import { isRateLimited, rateLimitWebResponse } from '../shared/rateLimit.js';
 import { requestHeader } from '../shared/request.js';
-
-const FEED_TIMEOUT_MS = 12_000;
+import { fetchRtFeed } from './rtFeedFetch.js';
+import type { FeedKeyOptions } from '../shared/rtFeed.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -14,36 +13,10 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-async function fetchTripUpdates(
-  url: string,
-  opts: { apiKeyParam?: string; apiKeyParamName?: string; apiKeyHeader?: string },
-): Promise<{ entity?: any[] } | null> {
-  let finalUrl = url;
-  const headers: Record<string, string> = {};
-  if (opts.apiKeyParam) {
-    const name = opts.apiKeyParamName ?? 'apikey';
-    finalUrl += `${finalUrl.includes('?') ? '&' : '?'}${name}=${encodeURIComponent(opts.apiKeyParam)}`;
-  }
-  if (opts.apiKeyHeader) headers.apikey = opts.apiKeyHeader;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
-  try {
-    const res = await fetch(finalUrl, {
-      headers: Object.keys(headers).length ? headers : undefined,
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const feed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(new Uint8Array(await res.arrayBuffer()));
-    return GtfsRealtimeBindings.transit_realtime.FeedMessage.toObject(feed, {
-      longs: Number,
-      enums: String,
-      bytes: String,
-    });
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
+/** The agency's trip updates, decoded; null when the feed can't be read (local-api/rtFeedFetch.ts, CIV-4000). */
+async function fetchTripUpdates(url: string, opts: FeedKeyOptions): Promise<{ entity?: any[] } | null> {
+  const res = await fetchRtFeed(url, opts);
+  return res.ok ? res.data : null;
 }
 
 async function handler(req: Request): Promise<Response> {
