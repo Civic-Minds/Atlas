@@ -11,7 +11,9 @@
  *   node scripts/audit/check-line-counts.mjs           check against the baseline (CI, npm run check:line-counts)
  *   node scripts/audit/check-line-counts.mjs --update  lower the baseline to today's counts and drop deleted files
  *                                                      (never raises a count or adds a file)
- * A file that moved or was split into new files needs its entry edited by hand: --update will not add names.
+ *   node scripts/audit/check-line-counts.mjs --rebuild today's counts become the baseline, new files included: only
+ *                                                      the manager runs it, at merge time on main, never a work branch
+ * A split shrinks its old file and adds new files under NEW_FILE_CAP, so it passes without touching the baseline.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -38,6 +40,12 @@ for (const f of tracked.filter(isSource).sort()) {
 
 const listed = JSON.parse(readFileSync(BASELINE, 'utf8')).files ?? {};
 
+// The manager's merge-time step: today's counts become the baseline, new files included. Never run on a work branch.
+if (process.argv.includes('--rebuild')) {
+  writeFileSync(BASELINE, JSON.stringify({ note: JSON.parse(readFileSync(BASELINE, 'utf8')).note, files: found }, null, 2) + '\n');
+  console.log(`Baseline rebuilt: ${Object.keys(found).length} files.`);
+  process.exit(0);
+}
 
 if (process.argv.includes('--update')) {
   const kept = lowerBaseline(found, listed);
