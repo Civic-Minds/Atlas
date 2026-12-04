@@ -92,7 +92,8 @@ describe('recording shards match the archiver Workers', () => {
   });
   it('records only through the cloud recorder (CIV-2217)', async () => {
     const { RECORDER_SLUGS } = await import('../liveArchiveFeeds');
-    expect([...RECORDING_SLUGS].sort()).toEqual([...RECORDER_SLUGS].sort());
+    // CIV-4071: every recorder agency is listed as recording except the privately recorded ones.
+    expect([...RECORDING_SLUGS].sort()).toEqual([...RECORDER_SLUGS].filter(s => s !== 'spokane').sort());
     expect(LIVE_ARCHIVE_SHARDS.filter(s => 'recording' in s && s.recording).map(s => s.id)).toEqual(['live-v2']);
   });
   it('builds only agencies recorded now: Montréal is paused, the cloud recorder\'s agencies count (#1810)', async () => {
@@ -101,6 +102,6 @@ describe('recording shards match the archiver Workers', () => {
     expect(isRecordingNow('halifax')).toBe(true);
     expect(isRecordingNow('stm')).toBe(false);
     expect(isRecordingNow('ttc')).toBe(true);
-    for (const s of RECORDER_SLUGS) expect(isRecordingNow(s)).toBe(true);
+    for (const s of RECORDER_SLUGS) expect(isRecordingNow(s)).toBe(s !== 'spokane');
   });
 });
