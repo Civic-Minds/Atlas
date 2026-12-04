@@ -1,5 +1,5 @@
-import { getAgencyDataUrl } from '../shared/config.js';
 import { agencyFileCache } from './agencyFileCache.js';
+import { publishedJson } from './publishedFiles.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 
 /**
@@ -12,9 +12,7 @@ export interface ScheduleTrip { d: number | null; h: string | null; e?: string }
 export type ScheduleTrips = ReadonlyMap<string, ScheduleTrip>;
 
 async function load(slug: string): Promise<Map<string, ScheduleTrip>> {
-  const res = await fetch(getAgencyDataUrl(slug, '-trips'));
-  if (!res.ok) throw new Error(`trips file ${res.status}`);
-  const data = await res.json() as Record<string, { d?: unknown; h?: unknown; e?: unknown } | undefined>;
+  const data = await publishedJson<Record<string, { d?: unknown; h?: unknown; e?: unknown } | undefined>>(slug, '-trips');
   const trips = new Map<string, ScheduleTrip>();
   for (const [id, t] of Object.entries(data)) {
     if (!t) continue;

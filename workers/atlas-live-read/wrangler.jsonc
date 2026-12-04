@@ -9,7 +9,10 @@
   "r2_buckets": [
     { "binding": "LIVE_ARCHIVE", "bucket_name": "atlas-live" },
     // CIV-2914 (manager approved, read only): the daily Live analysis files, studio-live/ (segments, dashboard).
-    { "binding": "MCP_LIVE", "bucket_name": "atlas-mcp-live" }
+    { "binding": "MCP_LIVE", "bucket_name": "atlas-mcp-live" },
+    // CIV-4013: the public data bucket, read only (the code only calls get), for the route, stops and trips files that the
+    // public URL's bot protection refused this Worker.
+    { "binding": "ATLAS_DATA", "bucket_name": "atlas" }
   ],
   // Secrets (names only, CIV-2914): MUNI_511_API_KEY, for /live/stop.
   "observability": { "enabled": true }
