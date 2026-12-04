@@ -25,6 +25,10 @@ describe('the daily deploy starts from the Cloudflare cron (CIV-3277)', () => {
     expect(hour).toBeLessThan(start + hours);
   });
 
+  it('is deployed by the daily deploy, not by hand (CIV-4015, one-week bar)', () => {
+    expect(wf).toMatch(/working-directory: workers\/daily-deploy-cron\n\s+run: npx --yes wrangler@[\d.]+ deploy -c wrangler\.jsonc/);
+  });
+
   it('dispatches the workflow on main and fails on anything but 204', async () => {
     const ok = vi.fn(async () => new Response(null, { status: 204 }));
     await dispatchDailyDeploy({ GITHUB_DISPATCH_TOKEN: 't' }, ok as unknown as typeof fetch);

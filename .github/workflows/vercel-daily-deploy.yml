@@ -159,6 +159,17 @@ jobs:
           BUILD_SHA: ${{ steps.site.outputs.sha }}
         run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc --var "BUILD_SHA:$BUILD_SHA"
 
+      # CIV-4015 (the one-week bar, CIV-3490): the daily-deploy-cron Worker starts this workflow and the uptime check, so it
+      # deploys here at the site's commit instead of by hand. Stateless cron Worker; its secret survives a deploy.
+      - name: Type Check the daily-deploy-cron Worker
+        id: cron_types
+        if: ${{ !cancelled() && !inputs.check_only && steps.cloudflare.outcome == 'success' }}
+        run: npx tsc --noEmit -p tsconfig.workers.json
+      - name: Deploy the daily-deploy-cron Worker
+        if: ${{ !cancelled() && steps.cron_types.outcome == 'success' }}
+        working-directory: workers/daily-deploy-cron
+        run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc
+
       - name: Stay running while Vercel starts the build (the ignored build step checks for this run)
         if: ${{ always() && !inputs.check_only }}
         run: sleep 600
