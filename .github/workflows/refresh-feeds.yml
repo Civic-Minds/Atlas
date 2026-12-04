@@ -223,13 +223,13 @@ jobs:
       # For each agency on that issue, ask Claude (with web search) for a newer official timetable
       # link, or evidence the service ended, and post the suggestions as one comment on the issue
       # (CIV-1360). Suggestions only: it changes no config or data. Skips itself when the
-      # ANTHROPIC_API_KEY secret is not set. Never blocks the release.
+      # ANTHROPIC_API_KEY_LINK_FINDER secret is not set. Never blocks the release.
       - name: Suggest newer links for agencies on expired timetables
         continue-on-error: true
         timeout-minutes: 30
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_LINK_FINDER }}
         run: npx tsx scripts/audit/find-expired-feed-links.ts
 
       - name: Install tippecanoe
