@@ -790,7 +790,7 @@ export function routeCardSharedStretchEdge(features: readonly ShapeProperties[],
  * blank row. Rows stay visible (Ryan, CIV-3676). Only on a card that runs in the period; a direction with no trips all
  * day is left as it is (a separate question).
  */
-function noTripsInPeriodGroups(groups: CardGroup[], period: TimePeriod): CardGroup[] {
+export function noTripsInPeriodGroups(groups: CardGroup[], period: TimePeriod): CardGroup[] {
   const window = TIME_PERIODS.find(p => p.key === period);
   if (period === 'all' || !window) return groups;
   const shows = (r: CardRow) => { const v = r.display(null).value; return !r.night && (v.headway != null || v.isLimited || v.rowNoRegular); };
@@ -800,7 +800,19 @@ function noTripsInPeriodGroups(groups: CardGroup[], period: TimePeriod): CardGro
     return ownDeparturesInPeriod(f.departuresByHour as Record<string, number>, period as PeriodKey) === 0 && !shows(r);
   });
   const text = noServiceInPeriodText(formatPeriodRangeLong(window.startHour, window.endHour));
+  // CIV-3808 (agency setting convergingOriginRows): an origin row with no trips of its own in the period, beside rows that show a figure, keeps its
+  // row and reads the same no-trips words (never "Irregular"), whichever of the direction's origins it is.
+  const originIdle = (r: CardRow) => {
+    const f = r.feature;
+    return !!f.originRowOwnTrips && !r.night && !!f.departuresByHour && (f.departuresInDay ?? 0) > 0
+      && ownDeparturesInPeriod(f.departuresByHour as Record<string, number>, period as PeriodKey) === 0;
+  };
+  const sayNoTrips = (r: CardRow): CardRow => ({ ...r, display: (hour: number | null) => {
+    const d = r.display(hour);
+    return { ...d, value: { ...d.value, isLimited: true }, limitedLabel: text, singleLine: true };
+  } });
   return groups.map(g => {
+    if (g.rows.some(originIdle)) return { ...g, rows: g.rows.map(r => (originIdle(r) ? sayNoTrips(r) : r)) };
     if (!idle(g) || !groups.some(o => o !== g && (o.shared?.headway != null || o.rows.some(shows)))) return g;
     return { ...g, rows: g.rows.map(r => ({ ...r, display: (hour: number | null) => {
       const d = r.display(hour);

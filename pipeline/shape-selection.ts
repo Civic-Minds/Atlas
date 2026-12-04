@@ -1,3 +1,4 @@
+import { MIN_TRIPS } from './convergingOrigins.js';
 import type { GtfsData, GtfsRoute } from '../types/gtfs.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { haversineDistance } from './utils.js';
@@ -165,6 +166,7 @@ export function buildShapeSelectionContext(
   activeServiceIds: Set<string>,
   activeServiceIdsByDay: ReadonlyMap<DayType, ReadonlySet<string>> = new Map(),
   agencySlug?: string,
+  keepOriginShapes: ReadonlySet<string> = new Set(),
 ): ShapeSelectionContext {
   const lastStopByTrip = new Map<string, string>();
   const maxSeqByTrip = new Map<string, number>();
@@ -293,6 +295,13 @@ export function buildShapeSelectionContext(
     }
     return shapeStops.get(sid) ?? [];
   };
+  /** CIV-3808: in a named direction (convergingOriginRows) every shape with MIN_TRIPS trips stays, so a short origin line is not dropped as a short turn. */
+  const keepOrigins = (key: string, counts: ReadonlyMap<string, number>, shapes: Set<string>): Set<string> => {
+    if (!keepOriginShapes.has(key.split('::').slice(0, 2).join('::'))) return shapes;
+    const out = new Set(shapes);
+    for (const [sid, n] of counts) if (n >= MIN_TRIPS && shapeById.has(sid)) out.add(sid);
+    return out;
+  };
   const routeDirToDisplayShape = new Map<string, string>();
   const routeDirToAnalysisShapes = new Map<string, Set<string>>();
 
@@ -307,7 +316,7 @@ export function buildShapeSelectionContext(
     const shapeEntries = [...counts.entries()]
       .map(([sid, trips]) => ({ sid, trips, len: shapeLen(sid) }))
       .filter((e): e is { sid: string; trips: number; len: number } => e.len != null);
-    const analysisShapes = busAnalysisShapeIds(shapeEntries);
+    const analysisShapes = keepOrigins(key, counts, busAnalysisShapeIds(shapeEntries));
     if (analysisShapes.size > 0) routeDirToAnalysisShapes.set(key, analysisShapes);
   }
 
@@ -322,7 +331,7 @@ export function buildShapeSelectionContext(
       .map(([sid, trips]) => ({ sid, trips, len: shapeLen(sid) }))
       .filter((e): e is { sid: string; trips: number; len: number } => e.len != null);
     if (shapeEntries.length === 0) continue;
-    const analysisShapes = busAnalysisShapeIds(shapeEntries);
+    const analysisShapes = keepOrigins(hKey, hShapeCounts, busAnalysisShapeIds(shapeEntries));
     if (analysisShapes.size === 0) continue;
     const countsByDay = [...activeServiceIdsByDay.keys()]
       .map(dayType => headsignShapeCountsByDay.get(`${hKey}::${dayType}`))

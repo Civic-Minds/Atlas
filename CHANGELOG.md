@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **RIPTA 20 toward Kennedy Plaza shows a row for buses from TF Green Airport and one for buses from Job Lot, each with its own wait, under "Shared stretch every 15"**: the card showed one "Irregular" row for a route the map colours every 15 (#2108)
 - **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
 - **When Atlas breaks in a visitor's browser, we now hear about it**: errors go to Sentry, without personal data or the page address's query string, so they get fixed without waiting for a report.
 - **"Near you" lists the routes you can catch a short walk away right now: within 200 m, running at the time picked, at most 5, the same as a stop card's Nearby routes**: it listed routes up to 500 m away and night buses that weren't running

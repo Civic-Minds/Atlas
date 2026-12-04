@@ -301,7 +301,8 @@ export function rowStretchReading(f: ShapeProperties, period: TimePeriod): Stret
 export function rowStretchRunByOthers(d: ShapeProperties, directionFeatures: readonly ShapeProperties[], period: TimePeriod): boolean {
   if (period === 'all' || (d.stretchRole !== 'main' && d.stretchRole !== 'tail')) return false;
   const slot = d.stretchRole === 'main' ? 'main' : d.stretchIndex ?? 0;
-  const destination = (f: ShapeProperties) => (f.headsign ?? '').trim().toLowerCase();
+  // CIV-3808: an origin row of a direction the agency names (convergingOriginRows) is told apart by its origin as well as its headsign.
+  const destination = (f: ShapeProperties) => `${(f.headsign ?? '').trim().toLowerCase()}${f.originRowOwnTrips ? `::${(f.routeVariant ?? '').trim().toLowerCase()}` : ''}`;
   const others = directionFeatures.some(o => o !== d
     && o.stretchRole === 'tail'
     && o.stretchCovers?.includes(slot) === true
