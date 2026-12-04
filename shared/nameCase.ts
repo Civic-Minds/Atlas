@@ -381,7 +381,16 @@ function routeLabelCase(part: string): string {
  * the schedule bars, and the variants line all case it here, so a feed in capitals never reaches one of them unchanged.
  */
 export function feedPlaceName(text: string): string {
-  return nameCase(text.trim(), 'stop');
+  return midNameVia(nameCase(text.trim(), 'stop'));
+}
+
+/**
+ * #2173 (CIV-4021): "via" inside a name reads in lower case, as it does in a name Atlas recases from capitals
+ * (LOWER_CONNECTORS), so a mixed-case feed's "Madrona Park Via E Union St" (King County Metro 2) reads "Madrona Park via
+ * E Union St". A name that starts with "Via" keeps it: that is a street ("Via Princessa", "Via Real & Mark").
+ */
+function midNameVia(name: string): string {
+  return name.replace(/(?<=\S\s+\(?)Via(?=\s)/gu, 'via');
 }
 
 /** A row's "from A" origin label with A cased like any destination ("from IVY HILL LOOP" → "from Ivy Hill Loop"); any other variant is returned as it is. */

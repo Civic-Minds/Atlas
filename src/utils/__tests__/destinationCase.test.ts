@@ -50,3 +50,20 @@ describe('destinations in normal case (CIV-2915)', () => {
     expect(readFileSync(resolve(__dirname, '../../../scripts/mcp/tripData.ts'), 'utf8')).toMatch(/towards: s\.towards\.map\(feedPlaceName\)/);
   });
 });
+
+// #2173 (CIV-4021): a mixed-case feed's "Via" inside a name reads "via", as a name recased from capitals does; a name that
+// starts with "Via" is a street and keeps it.
+describe('"via" inside a destination name (#2173)', () => {
+  it('lowers a mid-name "Via" in a mixed-case name, after a dash, slash or bracket too', () => {
+    expect(feedPlaceName('Madrona Park Via E Union St')).toBe('Madrona Park via E Union St');
+    expect(feedPlaceName('Chemainus - Via Westdowne')).toBe('Chemainus - via Westdowne');
+    expect(feedPlaceName('Dwtn Mpls / North Loop / Via Front Av')).toBe('Dwtn Mpls / North Loop / via Front Av');
+    expect(feedPlaceName('A Boulder Hwy Express (Via CSN Henderson)')).toBe('A Boulder Hwy Express (via CSN Henderson)');
+  });
+  it('keeps a name that starts with "Via" (a street) and a word that only begins with it', () => {
+    expect(feedPlaceName('Via Princessa')).toBe('Via Princessa');
+    expect(feedPlaceName('Via Real & Mark')).toBe('Via Real & Mark');
+    expect(feedPlaceName('Viaduct Loop')).toBe('Viaduct Loop');
+    expect(feedPlaceName('MADRONA PARK VIA E UNION ST')).toBe('Madrona Park via E Union St');
+  });
+});
