@@ -6,11 +6,11 @@ import { routeLabels } from '../../shared/format';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
 import { nearbyRouteGroupId } from '../utils/nearbyRouteGroups';
-import { mergeNearbyRouteReading, sortNearbyRoutes } from '../utils/nearbyRouteMerge';
+import { mergeNearbyRouteReading, sortNearbyRoutes, type NearbyRouteReading } from '../utils/nearbyRouteMerge';
 import { applyNearbyRoutesRule } from '../utils/nearbyRoutesRule';
 
 
-export interface NearbyRoute {
+export interface NearbyRoute extends NearbyRouteReading {
   rKey: string;
   routeShortName: string;
   /** Public short name; null when the feed only provides an internal route ID. */
@@ -18,19 +18,6 @@ export interface NearbyRoute {
   routeLongName: string | null;
   agencyName: string;
   agencySlug: string;
-  headway: number | null;
-  /** True when the row shows "limited" instead of a cadence (shared rule, #708). */
-  limited: boolean;
-  /** The filter finds no regular cadence in this period: shown as "Irregular", not a number. */
-  noRegular?: boolean;
-  /** Lower end of a shared-stretch range (display only). */
-  sharedHeadway?: number;
-  /** CIV-2909 / CIV-2967: how the range is read (routeListDisplay's flags, routeListBadgeLabel). */
-  wideRange?: true;
-  /** #1292: the card's late-start or early-end words when they explain the value (routeReading's list). */
-  edgeText?: string;
-  /** CIV-1447: the number the dot is coloured by, where slower than `headway`. */
-  colorHeadway?: number;
   tier: string | null;
   nearestStopName: string;
   distanceMeters: number;

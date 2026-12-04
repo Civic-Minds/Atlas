@@ -23,7 +23,7 @@ import { useContextLayer } from './map/useContextLayer';
 import { ContextPopup } from './ContextPopup';
 import type { ContextMetric } from '../../utils/contextLayer';
 import { resetRoutesLayerDefaultPaint as resetRouteLayersPaint, localRouteHeadwayColor } from './map/routeStyle';
-import { useRouteStyling } from './map/useRouteStyling';
+import { useRouteStyling, type RoutesForStop } from './map/useRouteStyling';
 import { useSelectionFraming } from './map/useSelectionFraming';
 import { useRouteLayerVisibility } from './map/useRouteLayerVisibility';
 import { useViewSync } from './map/useViewSync';
@@ -195,12 +195,7 @@ interface MapCanvasProps {
   /** Phones (CIV-1057): the map's error notices, for the footer row's "Error" pill. */
   onPhoneErrorsChange?: (messages: string[]) => void;
   day?: DayType;
-  routesForStop?: {
-    slug: string;
-    routeIds: Set<string>;
-    stopName?: string | null;
-    siblingIdsByAgency?: Record<string, Set<string>>;
-  } | null;
+  routesForStop?: RoutesForStop | null;
   showRouteLayers?: boolean;
   liveRoutesOnly?: boolean;
   hideSpan?: boolean;

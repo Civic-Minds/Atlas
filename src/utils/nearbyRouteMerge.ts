@@ -8,11 +8,17 @@ import { compareHeadwayThenNumber } from './sortCompare';
 /** One row's reading, as routeReading's `list` gives it. */
 export interface NearbyRouteReading {
   headway: number | null;
+  /** True when the row shows "limited" instead of a cadence (shared rule, #708). */
   limited: boolean;
+  /** The filter finds no regular cadence in this period: shown as "Irregular", not a number. */
   noRegular?: boolean;
+  /** Lower end of a shared-stretch range (display only). */
   sharedHeadway?: number;
+  /** CIV-2909 / CIV-2967: how the range is read (routeListDisplay's flags, routeListBadgeLabel). */
   wideRange?: true;
+  /** #1292: the card's late-start or early-end words when they explain the value (routeReading's list). */
   edgeText?: string;
+  /** CIV-1447: the number the dot is coloured by, where slower than `headway`. */
   colorHeadway?: number;
 }
 

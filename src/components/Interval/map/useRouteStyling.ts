@@ -36,6 +36,14 @@ import {
 
 import { historyTileKeyExpression, historyYearColorExpression, onTodaysLines } from '../../../utils/historyYearMap';
 
+/** The routes serving the selected stop, which the map keeps lit (MapCanvas passes it through). */
+export interface RoutesForStop {
+  slug: string;
+  routeIds: Set<string>;
+  stopName?: string | null;
+  siblingIdsByAgency?: Record<string, Set<string>>;
+}
+
 /** Letters typed before an agency's name can match (CIV-3743: a search length). */
 const MIN_NAME_QUERY_CHARS = 3;
 
@@ -50,12 +58,7 @@ export interface RouteStylingInput {
   hoveredSearchRoute: string | null;
   hoveredBranch: HoveredBranch | null;
   selectedStop: string | null;
-  routesForStop?: {
-    slug: string;
-    routeIds: Set<string>;
-    stopName?: string | null;
-    siblingIdsByAgency?: Record<string, Set<string>>;
-  } | null;
+  routesForStop?: RoutesForStop | null;
   stopZoomTier: number;
   showRouteLayers: boolean;
   liveRoutesOnly: boolean;
