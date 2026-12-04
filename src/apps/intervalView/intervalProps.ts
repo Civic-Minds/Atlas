@@ -1,5 +1,4 @@
 import React from 'react';
-import { routeKey } from '../../hooks/useIntervalStats';
 import type { DayType } from '../../hooks/useIntervalStats';
 import type { Agency } from '../../App';
 import type { OpenInfoFn } from '../../components/InfoPanel';

@@ -206,3 +206,64 @@ export function useMissingSelection({ agencies, allAgencies, selectedRoute, sele
   }, [missingRoute, selectedRoute, selectedStop, selectedAgencySlug, searchFocused, layers, day]);
   return { missingRoute, setMissingRoute, missingLinkCard, dismissMissingLinkCard };
 }
+
+
+export function useSelectionClearing({ setSelectedRoute, setSelectedStop, setDisambiguationRoutes, setHoveredBranch, setOnDemandStopAgencySlug, onAgencyCardClose, clearUserLocation, onMapDismiss }: {
+  setSelectedRoute: (route: string | null) => void;
+  setSelectedStop: (stop: string | null) => void;
+  setDisambiguationRoutes: (routes: string[] | null) => void;
+  setHoveredBranch: (branch: HoveredBranch | null) => void;
+  setOnDemandStopAgencySlug: (slug: string | null) => void;
+  onAgencyCardClose: IntervalProps['onAgencyCardClose'];
+  clearUserLocation: () => void;
+  onMapDismiss: IntervalProps['onMapDismiss'];
+}) {
+  const clearMapSelection = useCallback(() => {
+    setSelectedRoute(null);
+    setSelectedStop(null);
+    setDisambiguationRoutes(null);
+    setHoveredBranch(null);
+    setOnDemandStopAgencySlug(null);
+    onAgencyCardClose?.();
+  }, [onAgencyCardClose]);
+  // An agency or on-demand card's "← Map" (CIV-929): closes the card, as a click on the map outside it does.
+  const closeAgencyCard = useCallback(() => {
+    setOnDemandStopAgencySlug(null);
+    onAgencyCardClose?.();
+  }, [onAgencyCardClose]);
+  // The user dismissing the map's selection (empty-map click, Escape): clears it and tells any other
+  // view's panel over the map to close the same way (History, #1031). Data-driven clears don't.
+  const dismissMapSelection = useCallback(() => {
+    clearMapSelection();
+    // An empty-map click closes Near You too, not just a route opened from it.
+    clearUserLocation();
+    onMapDismiss?.();
+  }, [clearMapSelection, clearUserLocation, onMapDismiss]);
+  return { clearMapSelection, closeAgencyCard, dismissMapSelection };
+}
+
+export function useSelectionDismissEffects({ selectedRoute, selectedStop, disambiguationRoutes, selectedAgencySlug, onDemandStopAgencySlug, externalPanelOpen, setSearchFocused, dismissMapSelection }: {
+  selectedRoute: string | null;
+  selectedStop: string | null;
+  disambiguationRoutes: string[] | null;
+  selectedAgencySlug: string | null | undefined;
+  onDemandStopAgencySlug: string | null;
+  externalPanelOpen: boolean;
+  setSearchFocused: IntervalProps['setSearchFocused'];
+  dismissMapSelection: () => void;
+}) {
+  // Route card is hidden while search is focused — blur so the card appears on map select.
+  useEffect(() => {
+    if (selectedRoute) setSearchFocused?.(false);
+  }, [selectedRoute, setSearchFocused]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (!selectedRoute && !selectedStop && !disambiguationRoutes?.length && !selectedAgencySlug && !onDemandStopAgencySlug && !externalPanelOpen) return;
+      dismissMapSelection();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedRoute, selectedStop, disambiguationRoutes, selectedAgencySlug, onDemandStopAgencySlug, externalPanelOpen, dismissMapSelection]);
+}

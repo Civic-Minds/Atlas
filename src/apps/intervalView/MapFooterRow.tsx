@@ -4,7 +4,7 @@ import { useIntervalStats } from '../../hooks/useIntervalStats';
 import { MapAttribution } from '../../components/Interval/MapAttribution';
 import { contextLayerAvailable } from '../../components/Interval/map/useContextLayer';
 import type { ContextMetric } from '../../utils/contextLayer';
-import { MapErrorsPanel, MapErrorsPill } from '../../components/Interval/MapErrorsPill';
+import { MapErrorsPill } from '../../components/Interval/MapErrorsPill';
 import { MAP_FOOTER_ROW_SLOT, MAP_FOOTER_ROW_COMPARE_SLOT, MAP_COUNTS_COMPARE_SLOT, MAP_FOOTER_RIGHT_SLOT, MAP_FOOTER_NOTICE_SLOT, MAP_COUNTS_PHONE_SLOT, TRANSITION_SLOW, Z_PANEL, MAP_BADGE, MAP_BADGE_COUNT, MAP_BADGE_LABEL } from '../../styles';
 import type { Agency } from '../../App';
 import { countOf, plural } from '../../../shared/overflowText';

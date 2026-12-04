@@ -6,21 +6,18 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useViewportLoadGate } from '../hooks/useViewportLoadGate';
 import { centreAgencySlugs, useAgencyData, viewportAgencySlugs } from '../hooks/useAgencyData';
-import { useIntervalStats, routeKey } from '../hooks/useIntervalStats';
+import { useIntervalStats } from '../hooks/useIntervalStats';
 import { useNearbyRoutes } from '../hooks/useNearbyRoutes';
-import { MapCanvas } from '../components/Interval/MapCanvas';
 import { PersistentMapLegend } from '../components/Interval/PersistentMapLegend';
 import { contextLayerAvailable } from '../components/Interval/map/useContextLayer';
 import type { ContextMetric } from '../utils/contextLayer';
 import { SidebarControls } from '../components/Interval/SidebarControls';
-import { mapFooterStyle, TRANSITION_BASE, Z_PANEL_RAISED } from '../styles';
-import type { Agency } from '../App';
+import { mapFooterStyle, TRANSITION_BASE } from '../styles';
 import { mapDrawsOnDemand, mapViewKind, viewAllowsOnDemand } from '../../shared/viewLayers';
 import { FEATURES } from '../../shared/config';
 import type * as maplibregl from 'maplibre-gl';
-import { CompareSideBar, CompareLinkToggle, CompareTab, CompareMenuItem } from '../components/Interval/CompareControl';
+import { CompareTab, CompareMenuItem } from '../components/Interval/CompareControl';
 import { compareSideBView } from '../utils/compareMapSync';
-import { ModeEnter, ModeLoadingLabel, ModeSplitPane, modeFadeWhen } from '../components/ModeTransition';
 import { MAP_URL, readUrlParam, urlParamUpdate } from '../utils/urlSchema';
 import { syncUrlParams } from '../utils/syncUrlParams';
 import { parseAreaBounds, parseRouteChooserParam, ROUTE_CHOOSER_PARAM } from '../utils/shareUrlState';
@@ -29,22 +26,23 @@ import { CompareCardTopProvider } from '../context/SidebarFrame';
 import { parseUrlView } from '../utils/regionView';
 import type { AreaSearchResult } from '../../shared/areaSearch';
 import { onDemandSelectionZoneId, resolveSelectedOnDemandSlug } from '../utils/onDemandSelection';
-import { loadingText, NEAR_YOU_TITLE, LOCATE_ME_LABEL, DEFAULT_EXPORT_TITLE } from '../../shared/noticeCopy';
+import { NEAR_YOU_TITLE, LOCATE_ME_LABEL, DEFAULT_EXPORT_TITLE } from '../../shared/noticeCopy';
 import { resolveRouteCardBack, type ListOpenedRoute } from '../utils/routeCardBack';
 import { NIGHT_LIST_TITLE } from '../content/researchRules';
 import { BUSTANG_LIST_TITLE } from '../utils/bustangConnections';
 import { isInCardLayer } from '../utils/cardLayer';
 import type { IntervalProps } from './intervalView/intervalProps';
-import { EMPTY_LAYERS, COMPARE_DIVIDER, CompareSideSlot } from './intervalView/intervalParts';
+import { EMPTY_LAYERS } from './intervalView/intervalParts';
 import { useSelectionAnalytics, useFilterAnalytics } from './intervalView/useIntervalAnalytics';
 import { useMapFilters, useMapFilterPersistence, useFilterUrlSync, useLinkPathRewrite } from './intervalView/useMapFilters';
-import { useHoveredBranch, useStopBackTarget, useStopCardBack, useMissingSelection } from './intervalView/useSelectionState';
+import { useHoveredBranch, useStopBackTarget, useStopCardBack, useMissingSelection, useSelectionClearing, useSelectionDismissEffects } from './intervalView/useSelectionState';
 import { useConnectionsBar, usePendingRouteHandoffs, useLiveHandoff, useSelectionLinkSync } from './intervalView/useRouteHandoffs';
 import { useCompareState, useCompareSides, useCompareView } from './intervalView/useCompareMode';
 import { useViewportBounds, useMapErrorsCard, useMergedSearch, useResearchCounts, useSelectedRouteOutOfFilter, useFooterHeight } from './intervalView/useMapViewState';
 import { MapFooterRow } from './intervalView/MapFooterRow';
 import { SelectionCards } from './intervalView/SelectionCards';
 import { HeaderControls } from './intervalView/HeaderControls';
+import { CompareMapPanes } from './intervalView/CompareMapPanes';
 
 export type { ConnectionsBarState } from './intervalView/intervalProps';
 
@@ -147,7 +145,7 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
 
   const {
     maxHeadway, setMaxHeadway,
-    selectedAgencies, setSelectedAgencies, setSelectedAgenciesByUser,
+    selectedAgencies, setSelectedAgenciesByUser,
     agencyUrlRuleRef, agencySelectionUserChangedRef,
     selectedModes, setSelectedModes,
     period, setPeriod,
@@ -329,11 +327,8 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
   // each map moves on its own. Linking again snaps B to A's view. Resets to linked whenever compare opens.
   const [mapA, setMapA] = useState<maplibregl.Map | null>(null);
   const [mapB, setMapB] = useState<maplibregl.Map | null>(null);
-  const {
-    compareTransitions, compareEntering, compareEasing, compareLeaving, compareFadeIn, compareBDrawn,
-    startCompare, exitCompare, setRenderedA, setRenderedB,
-    shownLabelA, shownCountA, shownLabelB, shownCountB, compareSideAShown, compareSideBShown,
-  } = useCompareView({ compareActive, compareLinked, setCompareLinked, compareSide, setCompareSide, compareA, compareB, mapA, mapB, onCompareActiveChange, navigate });
+  const compareView = useCompareView({ compareActive, compareLinked, setCompareLinked, compareSide, setCompareSide, compareA, compareB, mapA, mapB, onCompareActiveChange, navigate });
+  const { startCompare, exitCompare } = compareView;
   const routeCardBack = useMemo(() => {
     const target = resolveRouteCardBack({ selectedRoute, nightServiceView, bustangView, nightListRoute, nearYouRoute, hasUserLocation: !!userLocation });
     if (target?.kind === 'nearYou') return { to: NEAR_YOU_TITLE, onClick: () => setSelectedRoute(null) };
@@ -378,44 +373,11 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
   const stopCardBack = useStopCardBack({ stopBackTargetState, agencies, layers, setSelectedStop, setSelectedRoute, setOnDemandStopAgencySlug, setSelectedAgencySlug });
   useEffect(() => { setHoveredBranch(null); }, [selectedRoute, selectedStop]);
 
-  const clearMapSelection = useCallback(() => {
-    setSelectedRoute(null);
-    setSelectedStop(null);
-    setDisambiguationRoutes(null);
-    setHoveredBranch(null);
-    setOnDemandStopAgencySlug(null);
-    onAgencyCardClose?.();
-  }, [onAgencyCardClose]);
-  // An agency or on-demand card's "← Map" (CIV-929): closes the card, as a click on the map outside it does.
-  const closeAgencyCard = useCallback(() => {
-    setOnDemandStopAgencySlug(null);
-    onAgencyCardClose?.();
-  }, [onAgencyCardClose]);
-  // The user dismissing the map's selection (empty-map click, Escape): clears it and tells any other
-  // view's panel over the map to close the same way (History, #1031). Data-driven clears don't.
-  const dismissMapSelection = useCallback(() => {
-    clearMapSelection();
-    // An empty-map click closes Near You too, not just a route opened from it.
-    clearUserLocation();
-    onMapDismiss?.();
-  }, [clearMapSelection, clearUserLocation, onMapDismiss]);
+  const { clearMapSelection, closeAgencyCard, dismissMapSelection } = useSelectionClearing({ setSelectedRoute, setSelectedStop, setDisambiguationRoutes, setHoveredBranch, setOnDemandStopAgencySlug, onAgencyCardClose, clearUserLocation, onMapDismiss });
 
   const { missingRoute, setMissingRoute, missingLinkCard, dismissMissingLinkCard } = useMissingSelection({ agencies, allAgencies, selectedRoute, selectedStop, selectedAgencySlug, searchFocused, onDemandStopAgencySlug, layers, day, clearMapSelection, onLiveRouteSelected, setSelectedRoute, setOnDemandStopAgencySlug });
 
-  // Route card is hidden while search is focused — blur so the card appears on map select.
-  useEffect(() => {
-    if (selectedRoute) setSearchFocused?.(false);
-  }, [selectedRoute, setSearchFocused]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (!selectedRoute && !selectedStop && !disambiguationRoutes?.length && !selectedAgencySlug && !onDemandStopAgencySlug && !externalPanelOpen) return;
-      dismissMapSelection();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedRoute, selectedStop, disambiguationRoutes, selectedAgencySlug, onDemandStopAgencySlug, externalPanelOpen, dismissMapSelection]);
+  useSelectionDismissEffects({ selectedRoute, selectedStop, disambiguationRoutes, selectedAgencySlug, onDemandStopAgencySlug, externalPanelOpen, setSearchFocused, dismissMapSelection });
 
   const { liveOverlay, handedToLiveRef, liveMapRoute } = useLiveHandoff({ onLiveRouteSelected, selectedRoute, layers, setSelectedRoute });
 
@@ -465,186 +427,41 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
     <CompareCardTopProvider top={comparePanelTop(compareActive, searchFocused, query)}>
     <div className={`relative w-full h-full transition-colors ${TRANSITION_BASE}`} style={mapFooterStyle(footerHeight)}>
 
-      <div className={`absolute inset-0 flex ${compareActive ? 'flex-col sm:flex-row gap-1 bg-[var(--text-primary)]' : ''}`}>
-        {/* Map A: while Compare's split eases in, it glides to the centre of its half and resizes once at the end. */}
-        <ModeSplitPane enabled={FEATURES.modeTransitions} anchor="center" entering={compareEntering} easing={compareEasing} leaving={compareLeaving} divider={COMPARE_DIVIDER} className="relative flex-1 min-h-0 min-w-0"
-          overlay={compareActive && (
-            <CompareSideSlot side="A" className={modeFadeWhen(compareTransitions, compareSideAShown)}>
-              <CompareSideBar
-                side="A"
-                settings={compareA}
-                labelSettings={shownLabelA}
-                onChange={next => { setDay(next.day); setPeriod(next.period); setMaxHeadway(next.maxHeadway); }}
-                counts={shownCountA}
-              />
-            </CompareSideSlot>
-          )}
-        >
-          <MapCanvas
-            {...sharedMapProps}
-            onContextYearChange={setContextYear}
-            filteredLayers={filteredLayers}
-            mapFilteredLayers={mapFilteredLayers}
-            maxHeadway={mapMaxHeadway}
-            period={period}
-            q={q}
-            liveSelectedRoute={liveMapRoute}
-            focusRoutes={focusRoutes}
-            matchesQuery={matchesQuery}
-            routesForStop={routesForStop}
-            onBoundsChange={onBoundsChange}
-            onUserMove={onUserMoveMap}
-            showMapContext={showMapContext}
-            onMapContextOpenChange={setMapContextOpen}
-            onMapContextAgencyCountChange={setMapContextAgencyCount}
-            onMapContextRouteCountChange={setMapContextRouteCount}
-            onDrawnAgencySlugsChange={setDrawnSlugKey}
-            day={day}
-            hideSpan={hideSpan && !bustangView}
-            tileFilter={tileFilter}
-            exportEnabled={exportEnabled && !compareActive}
-            initialOnDemandSlug={initialMapCenter || !onDemandAllowed ? null : readUrlParam(searchParams, MAP_URL.onDemand)?.split('::', 1)[0] ?? null}
-            onTileLoadingChange={setIsTilesLoading}
-            onBasemapLoadingChange={setIsBasemapLoading}
-            onMapReady={setMapA}
-            pageView={pageView}
-            onPhoneErrorsChange={setPhoneMapErrors}
-            showMapControls={!compareActive}
-        onRenderedRouteKeysChange={compareActive ? setRenderedA : undefined}
-          />
-        </ModeSplitPane>
-        {(compareActive || compareLeaving) && (
-          // Map B's half: slides in as a plain panel already showing "Loading map…"; map B is set up once it has arrived.
-          // Closing, map B goes at once and its half slides back out as a plain panel (CIV-1567).
-          <ModeSplitPane enabled={compareTransitions || compareLeaving} anchor="left" entering={compareEntering} easing={compareEasing} leaving={compareLeaving} divider={COMPARE_DIVIDER} className="relative flex-1 min-h-0 min-w-0"
-            placeholder={<ModeLoadingLabel label={loadingText('map')} />}>
-            <ModeEnter enabled={compareTransitions} ready={compareBDrawn} label={loadingText('map')}>
-              <MapCanvas
-            {...sharedMapProps}
-                filteredLayers={compareStats.filteredLayers}
-                mapFilteredLayers={compareStats.mapFilteredLayers}
-                maxHeadway={compareB.maxHeadway}
-                period={compareB.period}
-                q={compareStats.q}
-                matchesQuery={compareStats.matchesQuery}
-                routesForStop={compareStats.routesForStop}
-                onBoundsChange={onBoundsChangeB}
-                showMapContext={false}
-                day={compareB.day}
-                hideSpan={hideSpan}
-                tileFilter={compareStats.tileFilter}
-                exportEnabled={false}
-                initialOnDemandSlug={null}
-                secondary
-                showMapControls
-                onMapReady={setMapB}
-        onRenderedRouteKeysChange={setRenderedB}
-              />
-            <CompareSideSlot side="B" className={modeFadeWhen(compareTransitions, compareSideBShown)}>
-              <CompareSideBar
-                side="B"
-                settings={compareSide!}
-                labelSettings={shownLabelB}
-                onChange={setCompareSide}
-                counts={shownCountB}
-              />
-            </CompareSideSlot>
-            </ModeEnter>
-          </ModeSplitPane>
-        )}
-        {compareActive && (
-          <div data-map-overlay="compare-link" className={`absolute left-1/2 top-1/2 ${Z_PANEL_RAISED} -translate-x-1/2 -translate-y-1/2 max-sm:hidden ${compareFadeIn}`}>
-            <CompareLinkToggle linked={compareLinked} onChange={setCompareLinked} />
-          </div>
-        )}
-      </div>
+      <CompareMapPanes
+        compareView={compareView} compareActive={compareActive} compareA={compareA} compareB={compareB} compareSide={compareSide} compareLinked={compareLinked} setCompareLinked={setCompareLinked} setCompareSide={setCompareSide}
+        sharedMapProps={sharedMapProps} compareStats={compareStats} setDay={setDay} setPeriod={setPeriod} setMaxHeadway={setMaxHeadway}
+        filteredLayers={filteredLayers} mapFilteredLayers={mapFilteredLayers} mapMaxHeadway={mapMaxHeadway} period={period} q={q} day={day} hideSpan={hideSpan} bustangView={bustangView}
+        matchesQuery={matchesQuery} routesForStop={routesForStop} tileFilter={tileFilter} liveMapRoute={liveMapRoute} focusRoutes={focusRoutes}
+        onBoundsChange={onBoundsChange} onBoundsChangeB={onBoundsChangeB} onUserMoveMap={onUserMoveMap} showMapContext={showMapContext} exportEnabled={exportEnabled} pageView={pageView}
+        initialMapCenter={initialMapCenter} onDemandAllowed={onDemandAllowed} searchParams={searchParams}
+        setContextYear={setContextYear} setMapContextOpen={setMapContextOpen} setMapContextAgencyCount={setMapContextAgencyCount} setMapContextRouteCount={setMapContextRouteCount}
+        setDrawnSlugKey={setDrawnSlugKey} setIsTilesLoading={setIsTilesLoading} setIsBasemapLoading={setIsBasemapLoading} setPhoneMapErrors={setPhoneMapErrors}
+        setMapA={setMapA} setMapB={setMapB}
+      />
 
       {showMapLegend && !nightServiceView && !pageView && <PersistentMapLegend contextMetric={contextLayerAvailable() ? contextMetric : null} />}
 
       <MapFooterRow
-        footerRowRef={footerRowRef}
-        compareActive={compareActive}
-        contextMetric={contextMetric}
-        contextYear={contextYear}
-        liveOverlay={liveOverlay}
-        agencies={agencies}
-        drawnAgencySlugs={drawnAgencySlugs}
-        onInfoOpen={onInfoOpen}
-        countsRowShown={countsRowShown}
-        isLoading={isLoading}
-        isTilesLoading={isTilesLoading}
-        isBasemapLoading={isBasemapLoading}
-        onDemandFailedInFooter={!!onDemandFailedInFooter}
-        stats={stats}
-        researchCounts={researchCounts}
-        researchEmptyNotice={researchEmptyNotice}
-        failedSlugs={failedSlugs}
-        phoneErrorsInRow={phoneErrorsInRow}
-        loadedCount={loadedCount}
-        requestedCount={requestedCount}
-        listedMapErrors={listedMapErrors}
-        setListedMapErrors={setListedMapErrors}
-        phoneMapErrors={phoneMapErrors}
-        frequentServiceView={frequentServiceView}
-        frequentServiceFrequency={frequentServiceFrequency}
-        nightServiceView={nightServiceView}
-        nightServiceFrequency={nightServiceFrequency}
-        countsReady={countsReady}
-        showMapContext={showMapContext}
-        mapContextRouteCount={mapContextRouteCount}
-        mapContextAgencyCount={mapContextAgencyCount}
-        mapContextOpen={mapContextOpen}
-        mapContextView={mapContextView}
-        setMapContextView={setMapContextView}
-        setMapContextOpen={setMapContextOpen}
-        showMatchPercentage={showMatchPercentage}
+        footerRowRef={footerRowRef} compareActive={compareActive} contextMetric={contextMetric} contextYear={contextYear} liveOverlay={liveOverlay} agencies={agencies}
+        drawnAgencySlugs={drawnAgencySlugs} onInfoOpen={onInfoOpen} countsRowShown={countsRowShown} isLoading={isLoading} isTilesLoading={isTilesLoading}
+        isBasemapLoading={isBasemapLoading} onDemandFailedInFooter={!!onDemandFailedInFooter} stats={stats} researchCounts={researchCounts}
+        researchEmptyNotice={researchEmptyNotice} failedSlugs={failedSlugs} phoneErrorsInRow={phoneErrorsInRow} loadedCount={loadedCount} requestedCount={requestedCount}
+        listedMapErrors={listedMapErrors} setListedMapErrors={setListedMapErrors} phoneMapErrors={phoneMapErrors} frequentServiceView={frequentServiceView}
+        frequentServiceFrequency={frequentServiceFrequency} nightServiceView={nightServiceView} nightServiceFrequency={nightServiceFrequency} countsReady={countsReady}
+        showMapContext={showMapContext} mapContextRouteCount={mapContextRouteCount} mapContextAgencyCount={mapContextAgencyCount} mapContextOpen={mapContextOpen}
+        mapContextView={mapContextView} setMapContextView={setMapContextView} setMapContextOpen={setMapContextOpen} showMatchPercentage={showMatchPercentage}
       />
 
       <SelectionCards
-        showUi={showUi}
-        showSelectionUi={showSelectionUi}
-        agencies={agencies}
-        layers={layers}
-        day={day}
-        period={period}
-        maxHeadway={maxHeadway}
-        selectedModes={selectedModes}
-        hideSpan={hideSpan}
-        hideLimitedService={hideLimitedService}
-        sidebarLeft={sidebarLeft}
-        searchBarWidth={searchBarWidth}
-        onInfoOpen={onInfoOpen}
-        onAgencyCardClose={onAgencyCardClose}
-        searchFocused={searchFocused}
-        query={query}
-        selectedRoute={selectedRoute}
-        setSelectedRoute={setSelectedRoute}
-        selectedStop={selectedStop}
-        selectedAgencySlug={selectedAgencySlug}
-        setSelectedAgencySlug={setSelectedAgencySlug}
-        disambiguationRoutes={disambiguationRoutes}
-        selectedOnDemandSlug={selectedOnDemandSlug}
-        selectedOnDemandZoneId={selectedOnDemandZoneId}
-        setOnDemandStopAgencySlug={setOnDemandStopAgencySlug}
-        handleOnDemandZoneClick={handleOnDemandZoneClick}
-        agencyCardRef={agencyCardRef}
-        closeAgencyCard={closeAgencyCard}
-        clearMapSelection={clearMapSelection}
-        missingRoute={missingRoute}
-        setMissingRoute={setMissingRoute}
-        missingLinkCard={missingLinkCard}
-        dismissMissingLinkCard={dismissMissingLinkCard}
-        failedSlugs={failedSlugs}
-        unpublishedSlugs={unpublishedSlugs}
-        mapErrorsShown={mapErrorsShown}
-        mapErrorsPanelRef={mapErrorsPanelRef}
-        listedMapErrors={listedMapErrors}
-        nearYouShown={nearYouShown}
-        nearbyPanelRef={nearbyPanelRef}
-        nearbyRoutes={nearbyRoutes}
-        isLoading={isLoading}
-        openNearYouRoute={openNearYouRoute}
-        userLocation={userLocation}
+        showUi={showUi} showSelectionUi={showSelectionUi} agencies={agencies} layers={layers} day={day} period={period} maxHeadway={maxHeadway} selectedModes={selectedModes}
+        hideSpan={hideSpan} hideLimitedService={hideLimitedService} sidebarLeft={sidebarLeft} searchBarWidth={searchBarWidth} onInfoOpen={onInfoOpen}
+        onAgencyCardClose={onAgencyCardClose} searchFocused={searchFocused} query={query} selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute}
+        selectedStop={selectedStop} selectedAgencySlug={selectedAgencySlug} setSelectedAgencySlug={setSelectedAgencySlug} disambiguationRoutes={disambiguationRoutes}
+        selectedOnDemandSlug={selectedOnDemandSlug} selectedOnDemandZoneId={selectedOnDemandZoneId} setOnDemandStopAgencySlug={setOnDemandStopAgencySlug}
+        handleOnDemandZoneClick={handleOnDemandZoneClick} agencyCardRef={agencyCardRef} closeAgencyCard={closeAgencyCard} clearMapSelection={clearMapSelection}
+        missingRoute={missingRoute} setMissingRoute={setMissingRoute} missingLinkCard={missingLinkCard} dismissMissingLinkCard={dismissMissingLinkCard} failedSlugs={failedSlugs}
+        unpublishedSlugs={unpublishedSlugs} mapErrorsShown={mapErrorsShown} mapErrorsPanelRef={mapErrorsPanelRef} listedMapErrors={listedMapErrors} nearYouShown={nearYouShown}
+        nearbyPanelRef={nearbyPanelRef} nearbyRoutes={nearbyRoutes} isLoading={isLoading} openNearYouRoute={openNearYouRoute} userLocation={userLocation}
       />
 
       {viewTabsPortalContainer && (compareAvailable || compareTabElsewhere) && createPortal(
@@ -657,42 +474,15 @@ export default function Interval({ agencies, allAgencies, lightMode, setLightMod
         moreMenuPortalContainer,
       )}
       <HeaderControls
-        headerPortalContainer={headerPortalContainer}
-        showUi={showUi}
-        hideFilterPanel={hideFilterPanel}
-        nightServiceView={nightServiceView}
-        historyView={historyView}
-        connectionsBar={connectionsBar}
-        studioFilters={studioFilters}
-        selectedModes={selectedModes}
-        setSelectedModes={setSelectedModes}
-        allAgencies={allAgencies}
-        agencies={agencies}
-        selectedAgencies={selectedAgencies}
-        setSelectedAgenciesByUser={setSelectedAgenciesByUser}
-        bounds={bounds}
-        maxHeadway={maxHeadway}
-        setMaxHeadway={setMaxHeadway}
-        day={day}
-        setDay={setDay}
-        period={period}
-        setPeriod={setPeriod}
-        frequentServiceView={frequentServiceView}
-        frequentServiceDays={frequentServiceDays}
-        setFrequentServiceDays={setFrequentServiceDays}
-        frequentServiceFrequency={frequentServiceFrequency}
-        setFrequentServiceFrequency={setFrequentServiceFrequency}
-        frequentServiceWindow={frequentServiceWindow}
-        setFrequentServiceWindow={setFrequentServiceWindow}
-        nightServiceFrequency={nightServiceFrequency}
-        setNightServiceFrequency={setNightServiceFrequency}
-        compareActive={compareActive}
-        connectionsBarControls={connectionsBarControls}
-        filterPanelProps={filterPanelProps}
-        contextMetric={contextMetric}
-        setContextMetric={setContextMetric}
-        isLoading={isLoading}
-        stats={stats}
+        headerPortalContainer={headerPortalContainer} showUi={showUi} hideFilterPanel={hideFilterPanel} nightServiceView={nightServiceView} historyView={historyView}
+        connectionsBar={connectionsBar} studioFilters={studioFilters} selectedModes={selectedModes} setSelectedModes={setSelectedModes} allAgencies={allAgencies}
+        agencies={agencies} selectedAgencies={selectedAgencies} setSelectedAgenciesByUser={setSelectedAgenciesByUser} bounds={bounds} maxHeadway={maxHeadway}
+        setMaxHeadway={setMaxHeadway} day={day} setDay={setDay} period={period} setPeriod={setPeriod} frequentServiceView={frequentServiceView}
+        frequentServiceDays={frequentServiceDays} setFrequentServiceDays={setFrequentServiceDays} frequentServiceFrequency={frequentServiceFrequency}
+        setFrequentServiceFrequency={setFrequentServiceFrequency} frequentServiceWindow={frequentServiceWindow} setFrequentServiceWindow={setFrequentServiceWindow}
+        nightServiceFrequency={nightServiceFrequency} setNightServiceFrequency={setNightServiceFrequency} compareActive={compareActive}
+        connectionsBarControls={connectionsBarControls} filterPanelProps={filterPanelProps} contextMetric={contextMetric} setContextMetric={setContextMetric}
+        isLoading={isLoading} stats={stats}
       />
 
       <div className={`transition-opacity ${TRANSITION_BASE} ${showSidebar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>

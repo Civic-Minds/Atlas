@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { PERIOD_KEYS } from '../../hooks/useIntervalStats';
 import type { TimePeriod, DayType } from '../../hooks/useIntervalStats';
