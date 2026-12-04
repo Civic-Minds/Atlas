@@ -8,6 +8,14 @@
     -71.42
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-624/latest.zip",
+  "convergingOriginRows": [
+    {
+      "routeShortName": "20",
+      "directionId": 0,
+      "issue": "CIV-3808",
+      "reason": "Job Lot and TF Green Airport trips both run inbound to Kennedy Plaza via Elmwood Ave; the Job Lot line is 27 of the Airport's 50 stops, so only the Airport pattern drew and the weekday PM card read it alone as Irregular with no row for the every-15 Elmwood Ave stretch."
+    }
+  ],
   "lastFeedExpiry": "20270115",
   "lastFeedVersion": null,
   "region": "Rhode Island",

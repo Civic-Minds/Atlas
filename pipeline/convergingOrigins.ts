@@ -106,6 +106,59 @@ export const MIN_STOP_SHARE = 0.75;
  */
 export const MIN_STUB_METERS = 500;
 
+/**
+ * CIV-3808 (agency-only, rule CIV-2889): a named route direction whose origin patterns are judged without the stop-share
+ * floor. RIPTA 20 inbound: Job Lot (27 stops) and TF Green Airport (50) trips both end at Kennedy Plaza under one headsign,
+ * 31 and 49 trips, but the Job Lot line is 54% of the Airport's and fell under MIN_STOP_SHARE, so only the Airport pattern
+ * drew and the card read it alone as "Irregular", with no row for the every-15 Elmwood Ave stretch. The setting names only
+ * where; the trip floors (MIN_TRIPS, MIN_TRIP_SHARE), the stub test and the same-day gate still apply.
+ */
+export interface ConvergingOriginRow {
+  /** The route's group key as the stretches name it (routeShortName, or `id:<route_id>` for a route with none). */
+  routeShortName: string;
+  directionId: number;
+  /** Why, with what the card showed (shown in review, not on the map). */
+  reason: string;
+}
+
+/** The direction keys (`route::dir`) the settings name. */
+export function convergingOriginKeys(rows: readonly ConvergingOriginRow[] | undefined): Set<string> {
+  return new Set((rows ?? []).map(r => `${r.routeShortName}::${r.directionId}`));
+}
+
+/**
+ * The named directions as `route_id::direction_id`, for shape selection: a short origin line (Job Lot, 30 stops beside a 50-stop
+ * line) is dropped there as a short turn before any labelling, so a named direction keeps its origin shapes (keepOriginShapes).
+ */
+export function convergingOriginShapeKeys(routes: ReadonlyArray<{ route_id: string; route_short_name?: string }> | undefined, rows: readonly ConvergingOriginRow[] | undefined): Set<string> {
+  const named = convergingOriginKeys(rows);
+  const out = new Set<string>();
+  for (const r of routes ?? []) {
+    const group = r.route_short_name?.trim() || `id:${r.route_id}`;
+    for (const key of named) if (key.startsWith(`${group}::`)) out.add(`${r.route_id}::${key.slice(group.length + 2)}`);
+  }
+  return out;
+}
+
+/** Marks the origin rows (a "from <origin>" variant) of the named directions: each reads its own trips on the card. Returns how many. */
+export function stampOriginRowOwnTrips(features: Array<{ properties: Record<string, unknown> }>, keys: ReadonlySet<string>): number {
+  if (keys.size === 0) return 0;
+  let stamped = 0;
+  for (const f of features) {
+    const p = f.properties;
+    if (p.stopId != null || originLabelOf(p.routeVariant) == null) continue;
+    const group = String(p.routeShortName ?? '').trim() || `id:${p.routeId}`;
+    if (!keys.has(`${group}::${p.directionId}`)) continue;
+    p.originRowOwnTrips = true; stamped++;
+  }
+  return stamped;
+}
+
+export interface ConvergingOriginOptions {
+  /** Directions (convergingOriginKeys) that waive the stop-share floor. */
+  waiveStopShare?: ReadonlySet<string>;
+}
+
 type Pattern = { key: string; shapeId: string; first: string; last: string; stops: Set<string>; order: string[]; trips: string[]; firstName: string; tripsByDay?: Map<DayType, string[]> };
 
 function metersBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -138,7 +191,8 @@ export function originVariantLabel(stopName: string): string {
  * `activeByDay` is the pipeline's active service set per calendar day (activeServiceIdsByCalendarDay);
  * a feed with no calendar at all (a test fixture) counts every trip on one day.
  */
-export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName, Set<string>> | null = activeServiceIdsByCalendarDay(gtfs)): number {
+export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName, Set<string>> | null = activeServiceIdsByCalendarDay(gtfs), options: ConvergingOriginOptions = {}): number {
+  const routeGroupKey = new Map((gtfs.routes ?? []).map(r => [r.route_id, r.route_short_name?.trim() || `id:${r.route_id}`] as const));
   const stopName = new Map<string, string>();
   const station = new Map<string, string>();
   const at = new Map<string, { lat: number; lon: number }>();
@@ -191,7 +245,10 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
   for (const slot of slots.values()) {
     const slotTrips = totalDepartures([...slot.values()].map(p => p.trips.length));
     const longest = Math.max(...[...slot.values()].map(p => p.stops.size));
-    const patterns = [...slot.values()].filter(p => p.trips.length >= MIN_TRIPS && p.trips.length >= slotTrips * MIN_TRIP_SHARE && p.stops.size >= longest * MIN_STOP_SHARE);
+    const sample = tripById.get([...slot.values()][0].trips[0])!;
+    const waived = options.waiveStopShare?.has(`${routeGroupKey.get(sample.route_id) ?? sample.route_id}::${sample.direction_id ?? ''}`) ?? false;
+    const stopShare = waived ? 0 : MIN_STOP_SHARE;
+    const patterns = [...slot.values()].filter(p => p.trips.length >= MIN_TRIPS && p.trips.length >= slotTrips * MIN_TRIP_SHARE && p.stops.size >= longest * stopShare);
     if (patterns.length < 2) continue;
     // One side runs a real stub of its own: at least two stops and MIN_STUB_METERS before the
     // lines meet (a single first stop a few hundred metres off the other's line is the same origin).
@@ -213,29 +270,18 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     // or not (SFMTA 38 from 48th Ave & Point Lobos, a fifth of the trips beside the V.A. Hospital
     // branch): labelling it "from" another origin it does not start at would be wrong.
     for (const p of slot.values()) {
-      if (converging.has(p) || p.trips.length < MIN_TRIPS || p.stops.size < longest * MIN_STOP_SHARE) continue;
+      if (converging.has(p) || p.trips.length < MIN_TRIPS || p.stops.size < longest * stopShare) continue;
       if ([...converging].every(o => o.last === p.last && o.first !== p.first && stub(p, o))) converging.add(p);
     }
-    // Same-day gate, per drawn day type: the day types on which at least two origins each run
-    // MIN_TRIPS trips and MIN_TRIP_SHARE of the slot's trips.
-    const tripsByDay = (p: Pattern): Map<DayType, string[]> => {
-      if (p.tripsByDay) return p.tripsByDay;
-      const m = new Map<DayType, string[]>();
-      for (const { day, active } of days) m.set(day, p.trips.filter(tripId => runsOn(tripId, active)));
-      return (p.tripsByDay = m);
-    };
-    const qualifying = new Map<DayType, Set<Pattern>>();
-    for (const { day } of days) {
-      let total = 0;
-      for (const p of slot.values()) total += tripsByDay(p).get(day)?.length ?? 0;
-      const ok = new Set<Pattern>();
-      for (const o of converging) {
-        const n = tripsByDay(o).get(day)?.length ?? 0;
-        if (n >= MIN_TRIPS && n >= total * MIN_TRIP_SHARE) ok.add(o);
+    // CIV-3808 (named directions only): a pattern that starts before another origin's first stop and runs through it (RIPTA 20's
+    // New England Tech trips pass the Airport 4 stops in) is that origin's trips from further back, not an origin of its own;
+    // it pools into that origin's row below (homeOf, most shared stops).
+    if (waived) {
+      for (const p of [...converging]) {
+        if ([...converging].some(o => o !== p && o.first !== p.first && p.stops.has(o.first))) converging.delete(p);
       }
-      if (ok.size >= 2) qualifying.set(day, ok);
+      if (converging.size < 2) continue;
     }
-    if (qualifying.size === 0) continue;
     const origins = [...converging];
     // Every pattern of the slot joins an origin: by its first stop, else by the one origin
     // whose line it starts on (a thin late-night variant of the Ossington pattern, TTC 94),
@@ -256,6 +302,30 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
         return d > 0 || (d === 0 && o.trips.length > best.trips.length) ? o : best;
       }, origins[0]);
     };
+    // Same-day gate, per drawn day type: the day types on which at least two origins each run
+    // MIN_TRIPS trips and MIN_TRIP_SHARE of the slot's trips.
+    const tripsByDay = (p: Pattern): Map<DayType, string[]> => {
+      if (p.tripsByDay) return p.tripsByDay;
+      const m = new Map<DayType, string[]>();
+      for (const { day, active } of days) m.set(day, p.trips.filter(tripId => runsOn(tripId, active)));
+      return (p.tripsByDay = m);
+    };
+    const qualifying = new Map<DayType, Set<Pattern>>();
+    for (const { day } of days) {
+      let total = 0;
+      for (const p of slot.values()) total += tripsByDay(p).get(day)?.length ?? 0;
+      const ok = new Set<Pattern>();
+      for (const o of converging) {
+        // CIV-3808 (named directions): an origin's count includes the patterns pooled into it (the Airport's 7 weekday trips
+        // plus the 17 New England Tech trips that run through it), as its row will read them.
+        const n = waived
+          ? [...slot.values()].filter(p => homeOf(p) === o).reduce((sum, p) => sum + (tripsByDay(p).get(day)?.length ?? 0), 0)
+          : tripsByDay(o).get(day)?.length ?? 0;
+        if (n >= MIN_TRIPS && n >= total * MIN_TRIP_SHARE) ok.add(o);
+      }
+      if (ok.size >= 2) qualifying.set(day, ok);
+    }
+    if (qualifying.size === 0) continue;
     // Labelled day types: the qualifying ones, then any day type on which a trip of the slot
     // that is already labelled also runs, until nothing is added, so a day type is labelled
     // whole or not at all and no row of it splits into a labelled and a plain half (a

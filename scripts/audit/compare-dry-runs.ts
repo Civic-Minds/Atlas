@@ -25,7 +25,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { diffSummaries, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
+import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
 
 export const EXAMPLES_PER_KIND = 20;
 
@@ -45,12 +45,12 @@ export interface Diff {
 type Props = Record<string, unknown>;
 type Feature = { properties?: Props | null };
 
-/** The same row key diff-period-figures.ts uses, so both read rows alike. */
+/** The same row key diff-period-figures.ts uses (routeRowKey), so both read rows alike. */
 export function featureRows(features: readonly Feature[]): Map<string, Props> {
   const rows = new Map<string, Props>();
   for (const { properties: p } of features) {
     if (!p || p.routeId == null || p.stopId != null) continue;
-    const base = [p.routeId, p.day ?? '', p.directionId ?? '', p.headsign ?? ''].join(' | ');
+    const base = routeRowKey(p);
     let key = base;
     for (let n = 2; rows.has(key); n++) key = `${base} #${n}`;
     rows.set(key, p);
