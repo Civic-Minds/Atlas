@@ -1,0 +1,55 @@
+name: "Feeds: feed watch test"
+
+# CIV-4026: run the feed-watch agent on a hand-made release gate report (one agency, named lines, sorted to Ryan),
+# without a refresh. Its Linear item is a "[feed-watch test]" Todo, never Ryan's or Instinct's queue. Nothing writes R2.
+
+on:
+  workflow_dispatch:
+    inputs:
+      agency:
+        description: 'Agency slug (config/agencies/<slug>.json), e.g. "ripta"'
+        required: true
+        type: string
+      lines:
+        description: 'Space-separated route ids to treat as lost, e.g. "20 NOPE"'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TZ: America/Toronto
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Feed watch on a hand-made report
+        env:
+          AGENCY: ${{ inputs.agency }}
+          LINES: ${{ inputs.lines }}
+          ANTHROPIC_API_KEY_FEED_WATCH: ${{ secrets.ANTHROPIC_API_KEY_FEED_WATCH }}
+          LINEAR_API_KEY_FEED_WATCH: ${{ secrets.LINEAR_API_KEY_FEED_WATCH }}
+        run: |
+          [[ "$AGENCY" =~ ^[a-z0-9-]+$ ]] || { echo "Bad agency slug"; exit 1; }
+          [ -f "config/agencies/$AGENCY.json" ] || { echo "No such agency"; exit 1; }
+          mkdir -p tmp
+          node -e '
+            const lines = process.env.LINES.split(/\s+/).filter(Boolean);
+            const items = lines.map(l => `${l} not in the feed`).join("; ");
+            const flag = { slug: process.env.AGENCY, flag: "line-lost", level: "red", sort: "ryan",
+              message: `${lines.length} line${lines.length === 1 ? "" : "s"} live has ${lines.length === 1 ? "is" : "are"} gone, with no later service in this feed (${items}) [feed-watch test]` };
+            require("fs").writeFileSync("tmp/feed-watch-test.json", JSON.stringify({ runId: "feed-watch-test", command: "hand-made", generatedAt: new Date().toISOString(), checked: [process.env.AGENCY], overrides: {}, blocked: [process.env.AGENCY], flags: [flag] }));
+          '
+          npx tsx scripts/agents/feed-watch/feed-watch.ts tmp/feed-watch-test.json --test
