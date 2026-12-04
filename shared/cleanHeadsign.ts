@@ -21,6 +21,8 @@ const DIRECTION_WORD = String.raw`(?:North|South|East|West)[- ]?bound|(?:NB|EB|W
 const DIRECTION_AT_END = new RegExp(String.raw`(?:\s*\(\s*(?:${DIRECTION_WORD})\s*\)|\s+(?:-\s+)?(?:${DIRECTION_WORD}))$`, 'i');
 /** #1836: one starting a headsign ("Eastbound Antioch BART", Hudson Link "EB Tarrytown"). */
 const DIRECTION_AT_START = new RegExp(String.raw`^(?:\(\s*)?(?:${DIRECTION_WORD})(?:\s*\))?\s+(?:-\s+)?`, 'i');
+/** #2172: a direction and a colon starting a headsign, spaced or not (Foothill Transit "East:Silver Streak Montclair", "West: El Monte Station"). */
+const DIRECTION_COLON_AT_START = new RegExp(String.raw`^(?:North|South|East|West|${DIRECTION_WORD})\s*:\s*(?=\S)`, 'i');
 
 /**
  * Shared headsign cleaning for pipeline (GeoJSON properties) and frontend (route panel).
@@ -119,11 +121,12 @@ export function cleanHeadsign(
   h = h.replace(/\s+-\s+[NSEW]b$/i, '');
   // #1836, #1845: a direction code or word at the start or end of a headsign is the direction, not the place: CapMetro
   // "38th Street SB", Calgary "78th Avenue N Station (SB)", RTC "Maryland Pkwy Southbound", StarMetro "AZALEA - EASTBOUND",
-  // Tri Delta "Eastbound Antioch BART". The card already names the direction. A code inside the name stays ("Broadway SB
+  // Tri Delta "Eastbound Antioch BART", Foothill "East: Puente Hills Mall" (#2172). The card already names the direction. A code inside the name stays ("Broadway SB
   // Past Cedar Lane"), and so does a headsign that is only a direction or a route number with one. Santa Barbara MTD's "Downtown SB" is the city.
   const withoutDirection = opts.keepDirection ? '' : h
     .replace(DIRECTION_AT_END, '')
     .replace(DIRECTION_AT_START, '')
+    .replace(DIRECTION_COLON_AT_START, '')
     .trim();
   // Nothing left but a route number ("Rt 3 Southbound", StarMetro "5 - NORTHBOUND"): the direction is all the headsign says, so it stays.
   if (withoutDirection && !/^(?:(?:Rt|Route)\.?\s*)?\d+[A-Z]?$/i.test(withoutDirection)) h = withoutDirection;
