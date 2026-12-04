@@ -54,8 +54,9 @@ export function loadErrorReports(): void {
   if (loading || sentry || typeof window === 'undefined' || !shouldLoadErrorReports(import.meta.env.PROD, dsn)) return;
   loading = true;
   import('./sentryClient')
-    .then(mod => {
-      mod.init({
+    // Named here, not read off the module later, so the unused-exports check (knip) sees both used.
+    .then(({ init, captureException }) => {
+      init({
         dsn,
         // No personal data: no user fields, cookies, bodies or query strings; of the headers, only the browser type.
         dataCollection: { userInfo: false, cookies: false, httpHeaders: { allow: ['User-Agent'] }, httpBodies: [], urlQueryParams: false },
@@ -64,7 +65,7 @@ export function loadErrorReports(): void {
         maxBreadcrumbs: 0,
         beforeSend: scrubEvent,
       });
-      sentry = mod;
+      sentry = { init, captureException };
       for (const item of queue.splice(0)) send(item.error, item.view);
     })
     .catch(() => { loading = false; });
