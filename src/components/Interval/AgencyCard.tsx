@@ -27,7 +27,7 @@ import CardRouteList from './CardRouteList';
 import { buildRouteFacts, type RouteLabel } from '../../utils/routeFacts';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../utils/reportIssue';
 import { isoDate } from '../../../shared/dateText';
-import { AGENCY_ROUTES_FAILED, BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, NO_ROUTES_LOADED, noRoutesMatchText, noServiceOnDayNotice, notOnMapYetNotice, officialDataOnlyNotice, ON_DEMAND_NOT_MAPPED_NOTE, ON_DEMAND_SHADED_AREA, onDemandPickupSentence, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, DETAILS_LABEL } from '../../content/noticeCopy';
+import { AGENCY_ROUTES_FAILED, BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, NO_ROUTES_LOADED, noRoutesMatchText, noServiceOnDayNotice, notOnMapYetNotice, officialDataOnlyNotice, ON_DEMAND_NOT_MAPPED_NOTE,onDemandPickupSentence, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, DETAILS_LABEL } from '../../content/noticeCopy';
 import { namedOnDemandService, onDemandCardName, resolveOnDemandLinkTarget } from '../../utils/onDemandSelection';
 import { ON_DEMAND_OFFICIAL_DATA_ONLY, onDemandCoverageNote } from '../../data/onDemandCoverage';
 import {
@@ -537,11 +537,6 @@ export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard(
     const zoneName = linkTarget.kind === 'zone' ? linkTarget.zoneId : undefined;
     const zone = resolveOnDemandZone(service, zoneName);
     const pickupSentence = onDemandPickupSentence(service, zoneName);
-    // Only claim a shaded area when one belongs to this service (Hamilton's shaded zones are Trans-Cab, not myRide).
-    const showsShadedArea = zoneName
-      // A stop-only zone (Grande Prairie's Late Night) has no shaded area.
-      ? service.features.some(feature => (feature.properties as { areaName?: string } | undefined)?.areaName === zoneName)
-      : service.features.some(feature => resolveOnDemandZone(service, (feature.properties as { areaName?: string } | undefined)?.areaName).sameServiceAsParent);
     const runningNote = onDemandRunningNote(zone.availability, day, period);
     // A service with Friday hours but none Monday to Thursday (CyRide Moonlight, #1440): on a weekday the note would
     // read "Hours unavailable" above a Fri–Sat row, so the rows speak alone and Mon–Thu service is never claimed.
@@ -606,11 +601,6 @@ export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard(
         <PanelBody className="px-4 py-4 space-y-4">
           <div>
             <CardSectionLabel>{ON_DEMAND_SERVICE_LABEL}</CardSectionLabel>
-            {showsShadedArea && (
-              <CardBodyText>
-                {ON_DEMAND_SHADED_AREA}
-              </CardBodyText>
-            )}
             {pickupSentence && (
               <CardBodyText>{pickupSentence}</CardBodyText>
             )}

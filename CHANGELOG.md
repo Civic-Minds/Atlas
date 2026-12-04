@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
 - **"Near you" lists the routes you can catch a short walk away right now: within 200 m, running at the time picked, at most 5, the same as a stop card's Nearby routes**: it listed routes up to 500 m away and night buses that weren't running
 - **On a narrow phone the top bar's More menu sits clear of the round search button**: the "Atlas" word steps aside and the round logo stays, where More used to slide under search and look like a doubled circle (#2136).
 - **A route card's branch row shows its own buses instead of repeating the Shared stretch line, OC Transpo 40 to Elmvale among them (every 31 min, not every 15)**: the row counted every bus on the shared part, so it read the same as the line above it

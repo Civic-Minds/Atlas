@@ -26,6 +26,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: no "Running during …", "Running on …" or "Not running at this time" line on an on-demand zone card; the hours bars say when it runs. Only "Hours unavailable" stays, so the card never claims service it can't show (shared/onDemandAvailability.ts onDemandRunningNote).
   - Why: fixed routes have no such line, so zones match them.
   - Source: Ryan, 2026-11-24 (CIV-2900): "why do we need to say", "But on fixed routes we don't show a 'not running at this time' notice when they're not running, so why is this one special", then "1"
+- **An on-demand card has no "shaded map area" line**
+  - What: on-demand cards (whole service and zone) no longer say "The shaded map area shows where this on-demand service operates."; the pickup sentences ("…within the shaded area") stay as they are.
+  - Why: the shading on the map already shows where the service runs.
+  - Source: Ryan, 2026-12-01 / 2026-12-03 (CIV-3760, #2082): "do we really need this line on the on demand cards", then "1"; [decision log](2026-12.md)
 - **One frequency scale for every mode**
   - What: bus, rail and streetcar are all graded on one scale, 5, 8, 10, 15, 20, 30 and 60 minutes; no mode has bands of its own. Riders see 10, 15, 20, 30 and 60: the internal 5 and 8 count as 10.
   - Why: Ryan, "I do not know why I am repeating myself when I ask why there are any separate frequency bands between modes". Rail had no 20 and graded a train every 16-20 minutes 30.

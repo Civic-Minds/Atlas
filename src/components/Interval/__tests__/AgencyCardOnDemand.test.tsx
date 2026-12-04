@@ -76,7 +76,8 @@ describe('on-demand zone card', () => {
 });
 
 describe('on-demand service card without a zone', () => {
-  it('does not claim a shaded area that belongs to a different service', () => {
+  // CIV-3760 (#2082): the card no longer carries the "shaded map area" line; Ryan picked removing it.
+  it('has no shaded-area line', () => {
     renderZoneCard(null, 'Saturday', 'midday');
     expect(screen.queryByText(/shaded map area/)).toBeNull();
     expect(screen.getByText('Pickups and drop-offs are at 138 set stops, shown on the map.')).toBeInTheDocument();
