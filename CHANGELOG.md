@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A branch row under a Shared stretch line now gives its own buses instead of repeating the line (OC Transpo 40 to Elmvale weekday afternoons: every 31 min, with one 59 min gap)**: the card read the row at the map's stop, which hid that it ran less often than the stretch (#2169)
 - **Live and Atlas Studio count every fully recorded day again, the TTC's 504 among them (last week read 2 good days of 7)**: days recorded once a minute were judged against the newer every-30-seconds days and looked half-empty
 - **RIPTA 20 toward Kennedy Plaza shows a row for buses from TF Green Airport and one for buses from Job Lot, each with its own wait, under "Shared stretch every 15"**: the card showed one "Irregular" row for a route the map colours every 15 (#2108)
 - **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
