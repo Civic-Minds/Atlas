@@ -40,6 +40,15 @@ const EXCLUDED_VARIANT_FAMILIES = new Set<string>([
  */
 const EXCLUDED_VARIANT_MEMBERS = new Set<string>([
   'thunder-bay::3M', // 3M (Memorial) shares only 3 terminal stops (about 0.6 km) with 3C/3J, the shared-trunk minimum; its buses interline with them, while 3C/3J share 31 stops along Red River Rd (CIV-115)
+  // CIV-3994 (Ryan picked separate cards for Muni 28 and 28R; Muni only, so every other agency's folding is untouched):
+  // Muni's lettered Rapid and Express routes are their own services, not branches of the local route.
+  'sfmta::28R', // 19th Avenue Rapid, beside 28 19th Avenue
+  'sfmta::14R', // Mission Rapid, beside 14 Mission
+  'sfmta::5R', // Fulton Rapid, beside 5 Fulton
+  'sfmta::9R', // San Bruno Rapid, beside 9 San Bruno
+  'sfmta::1X', // California Express, beside 1 California
+  'sfmta::30X', // Marina Express, beside 30 Stockton
+  'sfmta::38R', // Geary Rapid, beside 38 Geary
 ]);
 
 export interface VariantFamily {
