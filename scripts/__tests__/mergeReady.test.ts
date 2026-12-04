@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -46,7 +46,8 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-describe('merge-ready.sh (CIV-3950)', () => {
+// Each test runs real git merges and the script in a temp repo: past vitest's 5 s default on a busy Mac.
+describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
   it('merges a clean branch, runs the checks, deletes the branch and prints the Linear line', () => {
     git('switch', '-q', '-c', 'admin/clean');
     write('src/x.ts', 'export const x = 2;\n');
@@ -57,7 +58,7 @@ describe('merge-ready.sh (CIV-3950)', () => {
     expect(git('log', '-1', '--format=%s')).toBe('Merge admin/clean (CIV-1: x is 2)');
     expect(git('branch', '--list', 'admin/clean')).toBe('');
     expect(r.stdout).toMatch(/Linear \(CIV-1\): Ready to Ship, merged [0-9a-f]{7}\./);
-    const ran = execFileSync('cat', [join(dir, 'ran.log')], { encoding: 'utf8' });
+    const ran = readFileSync(join(dir, 'ran.log'), 'utf8');
     for (const c of ['npm run -s typecheck', 'npm run typecheck:workers', 'npm run check:unused', 'npm run check:agency-index', 'check-duplicates.mjs', 'src/components/ui/__tests__', 'vitest related src/x.ts --run']) {
       expect(ran).toContain(c);
     }
