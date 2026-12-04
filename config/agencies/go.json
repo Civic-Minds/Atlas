@@ -73,6 +73,15 @@
   "lastServiceWeek": "88bc157ef2a29027",
   "feedObtainedAt": "20261129",
   "lastFeedStart": "20261127",
+  "endSectionRows": [
+    {
+      "routeShortName": "LW",
+      "directionId": 0,
+      "day": "Weekday",
+      "issue": "CIV-3802",
+      "reason": "Lakeshore West westbound: every train runs to Aldershot GO (every 30), the hourly ones go on to West Harbour GO and a few to Confederation GO. The card read one row, 'to Confederation GO: every 30', with no West Harbour GO row."
+    }
+  ],
   "branchReadCorrections": [
     {
       "routeShortName": "KI",

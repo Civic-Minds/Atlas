@@ -67,6 +67,7 @@ import type { SharedStretchPattern } from './sharedStretch.js';
 import { applyBranchReadCorrections, correctionsFor, type BranchReadCorrection } from './branchReadCorrections.js';
 import { endTailKeys, type EndTailRow } from './endTailRows.js';
 import { mainStretchRuleFor, type MainStretchByVisits } from './mainStretchByVisits.js';
+import { endSectionKeys, type EndSectionRow } from './endSectionRows.js';
 import { ownEdgesAtStop, periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
 import { periodFilterValue } from '../shared/periodEligibility.js';
@@ -573,6 +574,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
   mainStretchByVisits?: MainStretchByVisits[];
+  /** CIV-3802: route-direction-days whose rows each stand for the section their pattern ends on (pipeline/endSectionRows.ts). */
+  endSectionRows?: EndSectionRow[];
   /** Prefix for this feed's route, trip and shape ids (a supplemental feed's `supplementalIdPrefixes` entry). */
   idPrefix?: string;
   /** CIV-1006: force a route's booking-required status by short name, over the pickup_type share rule. */
@@ -4471,7 +4474,7 @@ export async function processGtfsBuffer(
       return ids ? { ids, span, frequencyTrip: id => frequencyTemplateTripIds.has(id) } : null;
     }, stopId => (gtfs.stops ?? []).find(s => s.stop_id === stopId)?.stop_name, process.env.ATLAS_PIECE_NAMING_LOG === '1'
       ? info => console.log('PIECENAME\t' + JSON.stringify({ agency: options?.slug, ...info }))
-      : undefined, endTailKeys(options?.endTailRows));
+      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows));
     // CIV-3745 (#2078): a main or tail row's own late start or early end read at its measuring stop (shared/measuringStop.ts),
     // by the same rule as rowPeriodEdge (which reads the row's last stop), for the stop card and the MCP's stop_frequency. KCM 7
     // toward Downtown, weekday PM peak: 9 of its 32 buses end before the last stop, which read "every 11 min until 5:51 PM, then

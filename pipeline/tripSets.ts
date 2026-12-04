@@ -51,6 +51,7 @@ import {
   keepingStartUpTrips,
 } from './headway-utils.js';
 import { LEGACY_PIECE_MINIMUM } from './pieceParams.js';
+import { endSectionSlot, withEndSections } from './endSectionRows.js';
 import { isRegularPieceInPeriod, piecesByTripsFromEnv, pieceMinimum, branchReadingsFromEnv, directionPieceReadings, headlineTrunk, pieceReadingsForFeature, trunkLongEnough, nameUnnamedPiece, piecePeriodTreatments, busiestStop } from './pieces.js';
 import { SAME_TERMINAL_METERS } from './featureDedupe.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
@@ -96,6 +97,8 @@ export interface Stretch {
   byTrips?: true;
   /** B4: the daytime periods where this by-trips tail is a boundary: some regular pattern serves it and another regular pattern of the same period does not, and its own trips pass rule D. */
   activeIn?: readonly PeriodKey[];
+  /** CIV-3802: an end section an agency names in endSectionRows (pipeline/endSectionRows.ts): a by-trips tail whose row is never hidden for not running through a period. */
+  endSection?: true;
   /** CIV-1959 #1636: where a tail sits against the main stretch in its pattern's travel order (a tail that follows it, comes before it, or neither). Read only to name a piece; nothing published changes with it. */
   position?: 'after' | 'before' | 'between';
   /** Travel order. */
@@ -180,7 +183,7 @@ export interface DirectionStretches {
    * CIV-321 S1: departures at any stop of the direction, every trip that serves it (the same read
    * a stretch's reference stop gets). Not serialized.
    */
-  timesAtStop?: (stop: string) => { times: readonly number[]; nightTimes: readonly number[]; tripCount: number };
+  timesAtStop?: (stop: string) => { times: readonly number[]; nightTimes: readonly number[]; tripCount: number; countedTrips?: ReadonlySet<string> };
   /**
    * CIV-321: along a drawn stop order, each stop's times over every trip that runs THROUGH it (Ryan,
    * 2026-10-18: the line is the track, coloured by the trains running along it, including those that
@@ -1120,6 +1123,8 @@ export function gatedRiderWait(
  * peak-only, nothing from 9:35 to 15:12, read "every 21" at midday).
  */
 export function tailNotThrough(s: Stretch): { notThrough: PeriodKey[] } {
+  // CIV-3802: an end section is a row the agency named, so it is shown in every period (limited where it runs little).
+  if (s.endSection) return { notThrough: [] };
   const own = stretchPeriods(s);
   return { notThrough: PERIOD_WINDOWS.filter(({ key, start, end }) => !runsThroughPeriod(s.times, start, end, own[key].sustained)).map(w => w.key) };
 }
@@ -2095,6 +2100,33 @@ export const STRETCH_SHADOW_KEYS = [
 
 type ShadowFeature = { properties: Record<string, unknown> };
 
+/** CIV-3802: a feature's own stops in travel order (stopOrder), else as the caller lists them. */
+const travelOrderOf = (feature: ShadowFeature, stopsOf: (feature: ShadowFeature) => readonly string[]): readonly string[] =>
+  (feature.properties.stopOrder as readonly string[] | undefined) ?? stopsOf(feature);
+
+/** CIV-3802: the stretches with end sections added in the named direction-days, from the patterns their features draw. */
+function endSectionStretches(
+  byKey: ReadonlyMap<string, DirectionStretches>,
+  features: readonly ShadowFeature[],
+  slotOf: (feature: ShadowFeature) => { group: string; dirId: string; day: string } | null,
+  stopsOf: (feature: ShadowFeature) => readonly string[],
+  keys: ReadonlySet<string>,
+): Map<string, DirectionStretches> {
+  const out = new Map(byKey);
+  const drawn = new Map<string, (readonly string[])[]>();
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    if (!slot) continue;
+    const key = `${slot.group}::${slot.dirId}::${slot.day}`;
+    if (keys.has(key)) (drawn.get(key) ?? drawn.set(key, []).get(key)!).push(travelOrderOf(feature, stopsOf));
+  }
+  for (const [key, patterns] of drawn) {
+    const d = byKey.get(key);
+    if (d) out.set(key, withEndSections(d, patterns));
+  }
+  return out;
+}
+
 /**
  * Stamps the stretch shadow fields (spec section 4) on every feature whose route direction day has
  * stretch data. `slotOf` gives a feature's stop-group key parts (the stopDepsByGroup key), null to
@@ -2102,7 +2134,7 @@ type ShadowFeature = { properties: Record<string, unknown> };
  */
 export function stampStretchShadow(
   features: readonly ShadowFeature[],
-  byKey: ReadonlyMap<string, DirectionStretches>,
+  byKeyIn: ReadonlyMap<string, DirectionStretches>,
   slotOf: (feature: ShadowFeature) => { group: string; dirId: string; day: string } | null,
   /** A feature's own drawn stops, for its stretch role (5b card rows). */
   stopsOf: (feature: ShadowFeature) => readonly string[] = () => [],
@@ -2114,7 +2146,11 @@ export function stampStretchShadow(
   onUnnamedPiece?: (info: { key: string; index: number; stops: number; first: string; last: string; tailStops: readonly string[]; refTrips?: number; busiest?: string; busiestTrips?: number; ref: string; to?: string; from?: string; why?: string }) => void,
   /** CIV-3804: direction keys (`route::dir::day`) from an agency's endTailRows, whose rows stand for the tail they end on. */
   endTailKeys?: ReadonlySet<string>,
+  /** CIV-3802: direction keys (`route::dir::day`) from an agency's endSectionRows, whose rows each stand for the section their pattern ends on. */
+  endSectionKeys?: ReadonlySet<string>,
 ): void {
+  // CIV-3802: a named direction-day gets an end section for each pattern that runs on past its main stretch.
+  const byKey = endSectionKeys && endSectionKeys.size > 0 ? endSectionStretches(byKeyIn, features, slotOf, stopsOf, endSectionKeys) : byKeyIn;
   // CIV-995: each stretch's row values once, for the features whose own slot it is.
   const rowValues = new Map<Stretch, StretchRowValues>();
   const rowsOf = (s: Stretch): StretchRowValues => {
@@ -2263,7 +2299,10 @@ export function stampStretchShadow(
         .map((t, i) => ({ t, i }))
         .filter(({ t }) => covers(t.stops))
         .sort((a, b) => reach(b.t) - reach(a.t) || b.t.stops.length - a.t.stops.length)[0]?.i;
-      if (tailIdx != null) { p.stretchRole = 'tail'; p.stretchIndex = tailIdx; }
+      // CIV-3802: in a direction-day an agency names in endSectionRows, a row stands for the section its pattern ends on.
+      const endSlot = endSectionKeys?.has(key) ? endSectionSlot(stretches, travelOrderOf(feature, stopsOf)) : null;
+      if (endSlot) { p.stretchRole = endSlot.role; p.stretchIndex = endSlot.index; }
+      else if (tailIdx != null) { p.stretchRole = 'tail'; p.stretchIndex = tailIdx; }
       else if (stretches.main && covers(stretches.main.stops)) { p.stretchRole = 'main'; p.stretchIndex = 0; }
       else { p.stretchRole = 'variant'; delete p.stretchIndex; }
       // #1276: every stretch the row's stops cover, so a period edge (stretchPeriodEdge[k].stretch)
@@ -2272,8 +2311,12 @@ export function stampStretchShadow(
         ...(stretches.main && covers(stretches.main.stops) ? ['main' as const] : []),
         ...stretches.tails.flatMap((t, i) => (covers(t.stops) ? [i] : [])),
       ];
-      if (coversAll.length > 0) p.stretchCovers = coversAll;
+      // CIV-3802: a named row stands for its own section only, so another row's section never reads as run by others (#1823)
+      // and the main row reads its own stretch.
+      if (endSlot) { p.stretchCovers = [endSlot.role === 'main' ? 'main' : endSlot.index]; p.stretchNamedRow = true; }
+      else if (coversAll.length > 0) p.stretchCovers = coversAll;
       else delete p.stretchCovers;
+      if (!endSlot) delete p.stretchNamedRow;
     }
     p.stretchMeta = featureStretchMeta(stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined, rowsOf);
     // CIV-1959 B3 (ATLAS_BRANCH_READINGS=1, off by default): the direction's pieces and what each shows per period. A new field
@@ -2290,7 +2333,11 @@ export function stampStretchShadow(
     // CIV-995 (b): the periods in which every one of the row's own trips is counted at its stretch's reference stop, from
     // the trip ids (not counts). Only there may the card read the stretch's values for the row; elsewhere, its own trips.
     const ownSlot = p.stretchRole === 'main' ? stretches.main : p.stretchRole === 'tail' ? stretches.tails[p.stretchIndex as number] : null;
-    const rowPeriods = ownSlot ? stretchRowPeriods(ownSlot, rowTripsOf(feature)) : [];
+    // CIV-3802: a named row stands for its section by the setting, so it reads the section's figure in every period the
+    // section publishes one (its own trips are not checked against the section's, as the section is defined by them).
+    const rowPeriods = ownSlot && endSectionKeys?.has(key) && endSectionSlot(stretches, travelOrderOf(feature, stopsOf))
+      ? PERIOD_KEYS.filter(k => rowsOf(ownSlot).cadence[k] != null)
+      : ownSlot ? stretchRowPeriods(ownSlot, rowTripsOf(feature)) : [];
     if (rowPeriods.length > 0) p.stretchRowPeriods = rowPeriods;
     else delete p.stretchRowPeriods;
     // CIV-3748 (shadow, no reader): the row's own trips judged by the selector's own tests, per period.

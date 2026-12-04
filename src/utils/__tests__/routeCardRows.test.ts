@@ -188,3 +188,33 @@ describe('a direction with no trips of its own in the period (#2103, CIV-3800)',
     expect(card('amPeak').groups[1].rows[0].display(null).limitedLabel).toBeUndefined();
   });
 });
+
+/** CIV-3802: GO Lakeshore West toward Aldershot, PM peak. The steadiness test withholds the main stretch's figure, so the named Aldershot row reads "Irregular", not the hourly trains that end there. */
+describe('named end-section rows with no figure (CIV-3802)', () => {
+  const pieceReadings = { pieces: [
+    { kind: 'trunk', index: 0, stopCount: 11, refStop: 'CL', periods: { pmPeak: { t: 'limited' } } },
+    { kind: 'branch', index: 0, stopCount: 1, refStop: 'WR', periods: { pmPeak: { t: 'reading', v: 62 } } },
+    { kind: 'branch', index: 1, stopCount: 1, refStop: 'CF', periods: { pmPeak: { t: 'limited' } } },
+  ] };
+  const named = (headsign: string, stretchRole: string, stretchIndex: number, pm: number | null) => ({
+    routeId: 'LW', routeShortName: 'LW', directionId: 0, headsign, tier: '60', headway: pm ?? undefined,
+    headwayByPeriod: pm == null ? {} : { pmPeak: pm }, stretchNamedRow: true, stretchRole, stretchIndex, pieceReadings,
+  }) as unknown as ShapeProperties;
+  const rows = () => {
+    const directions = [named('Aldershot GO', 'main', 0, 60), named('West Harbour GO', 'tail', 0, 62), named('Confederation GO', 'tail', 1, null)];
+    return buildRouteCardModel({
+      directions, routeShortName: 'LW', routeLongName: 'Lakeshore West',
+      directionGroups: [{ dirId: 0, realTier: directions, span: [] }],
+      period: 'pmPeak', maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false, branchReadings: true,
+    }).groups[0].rows;
+  };
+
+  it('Aldershot and Confederation read Irregular, West Harbour every 62', () => {
+    const [aldershot, westHarbour, confederation] = rows().map(r => r.display(null));
+    expect(aldershot.limitedLabel).toBe('Irregular');
+    expect(aldershot.value.headway).toBeUndefined();
+    expect(westHarbour.value.headway).toBe(62);
+    expect(westHarbour.value.isLimited).toBe(false);
+    expect(confederation.limitedLabel).toBe('Irregular');
+  });
+});

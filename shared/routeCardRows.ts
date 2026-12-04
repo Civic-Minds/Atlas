@@ -14,7 +14,7 @@ import { shouldShowDirectionSections } from './routeCardDirectionLayout';
 import { originOnlyLabel, rowLabelWithOrigin } from './rowOriginLabel';
 import { branchBase, branchCodeOf } from './branchCode';
 import { hasStretchRoles, routeFilterAllDayContract, routeFilterContract, rowStretchRunByOthers, stretchRowFeatures, type RouteContract } from './stretchCard';
-import { branchRowValue, directionPieceTreatments, tailText } from './branchReadings';
+import { branchRowValue, directionPieceTreatments, namedRowPiece, tailText } from './branchReadings';
 import { BRANCH_READINGS_ENABLED } from './rules/flags';
 import { featurePassesHeadwayFilter } from './routeHeadwayFilter';
 import { headwayAbout } from './headwayText';
@@ -396,7 +396,23 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         const grade = rowNightGrade(d);
         return { ...base, night: { grade, partOfRoute: d.nightServicePartOfRoute === true }, display: rowDisplay(d) };
       }
-      return { ...base, display: rowDisplay(d, group.pooledMain?.feature === d ? group.pooledMain.headway : undefined, sharedRow != null, oneRowMainH) };
+      const display = rowDisplay(d, group.pooledMain?.feature === d ? group.pooledMain.headway : undefined, sharedRow != null, oneRowMainH);
+      // CIV-3802: a row the agency named reads its piece reading (the trunk's, or its own branch's) wherever the data gives it a number,
+      // as other branch rows do. A piece with no number (the steadiness test withholds the figure) reads "Irregular", the existing verdict,
+      // never the row's own trips: GO LW PM peak "to Aldershot" would read every 60 from the 4 trains that end there. Only rows the pipeline marked (stretchNamedRow).
+      const piece = branchReadings ? namedRowPiece(d, period) : null;
+      if (!piece) return { ...base, display };
+      if (piece.t === 'limited') {
+        return { ...base, display: (hoveredHour: number | null): CardRowDisplay => {
+          const shown = display(hoveredHour);
+          const own = branchRowValue(shown.value, piece, stableColors ? keepLastWordsTogether(noRegularLabel) : noRegularLabel);
+          return { ...shown, value: own.value, limitedLabel: own.limitedLabel, singleLine: !stableColors, valueEnd: stableColors };
+        } };
+      }
+      return { ...base, display: (hoveredHour: number | null): CardRowDisplay => {
+        const shown = display(hoveredHour);
+        return { ...shown, value: branchRowValue(shown.value, piece, noRegularLabel).value, pieceNumber: true as const };
+      } };
     });
     // CIV-995 Q2 (Ryan, 2026-11-13): now that a direction's main row reads every bus on its stretch, the Shared stretch row
     // often repeats its number. It is left out when it shows exactly the same number as a main row of the group, and kept

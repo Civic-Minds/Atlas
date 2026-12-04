@@ -197,6 +197,8 @@ export interface RouteProperties {
   stretchIndex?: number;
   /** #1276: every stretch the row's stops cover ('main' or a tail index), matched against stretchPeriodEdge[period].stretch. */
   stretchCovers?: ('main' | number)[];
+  /** CIV-3802: the agency named this row's direction-day in endSectionRows (pipeline/endSectionRows.ts): the row stands for its own stretch and reads that stretch's figure, as the setting says. Absent everywhere else. */
+  stretchNamedRow?: true;
   /** CIV-321 S2: period = each stretch's own filter value per period (same rules as a whole route); maxGap = the longest gap of the same departures (CIV-1069); noRegular = periods its card row reads "Irregular" (one gap, or under three departures). */
   stretchMeta?: {
     main: { stops: number; refStop: string; trips: number; /** #1343: departures per clock hour at refStop. */ departuresByHour?: Record<number, number>; /** CIV-1611: first and last departure at refStop (minutes). */ span?: RouteDepartureSpan; period?: Partial<Record<PeriodKey, number | null>>; maxGap?: Partial<Record<PeriodKey, number | null>>; noRegular?: PeriodKey[]; /** CIV-1251: this stretch's own late start or early end per period ({from|until, every}). */ edge?: Partial<Record<PeriodKey, PeriodEdge>>; rows?: StretchRowValues; /** CIV-3513: on every row but the main one, a copy of the main stretch's rows.hourly (shared/measuringStop.ts directionHourly). */ hourly?: StretchRowValues['hourly'] } | null;

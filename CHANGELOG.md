@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Opened after midnight, the map and History show the night's service, so 1 AM Saturday opens on Weekday · Late, as Atlas Studio and Live read it**: they opened on the new calendar day, Saturday · Late, which mixed Friday night's hour with Saturday's schedule (#2168)
+- **GO Lakeshore West trains leaving Union show a row each for Aldershot, West Harbour and Confederation, each with its own wait**: the card said "to Confederation GO: every 30" though only 3 trains a day go to Confederation (#2104)
 - **Live and Atlas Studio count every fully recorded day again, the TTC's 504 among them (last week read 2 good days of 7)**: days recorded once a minute were judged against the newer every-30-seconds days and looked half-empty
 - **RIPTA 20 toward Kennedy Plaza shows a row for buses from TF Green Airport and one for buses from Job Lot, each with its own wait, under "Shared stretch every 15"**: the card showed one "Irregular" row for a route the map colours every 15 (#2108)
 - **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
