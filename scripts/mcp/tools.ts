@@ -13,6 +13,7 @@ import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
+import { speedHandlers } from './speedTools';
 import { tripHandlers } from './tripTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
@@ -80,6 +81,8 @@ export function shownDisagrees(shown: string | null | undefined, every: number):
 
 export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   ...liveHandlers,
+  // CIV-4073: route_speed and network_slow_spots, from Live's Speed files.
+  ...speedHandlers,
   ...docsHandlers,
   // CIV-3205: trip_time and combined_frequency from the published timetable, on both servers.
   ...tripHandlers,

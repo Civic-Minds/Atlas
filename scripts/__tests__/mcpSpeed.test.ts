@@ -1,0 +1,109 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setLiveFilesSource } from '../../local-api/liveFiles';
+import { SPEED_FILE_SCHEMA, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, type SpeedFileStretch } from '../../shared/liveSpeed';
+import { SPEED_LIST_DEFAULT } from '../../shared/rules/limits';
+import { SPEED_MINIMUMS } from '../../shared/rules/live';
+
+// CIV-4073: route_speed and network_slow_spots read Live's Speed files and rank them through shared/liveSpeedRank.ts.
+const kmh = (am: number | null, mid: number | null, pm: number | null, eve: number | null) => ({ amPeak: am, midday: mid, pmPeak: pm, evening: eve });
+const trips = (n: number) => ({ amPeak: n, midday: n, pmPeak: n, evening: n });
+function stretch(from: string, to: string, speeds: ReturnType<typeof kmh>, extra: Partial<SpeedFileStretch> = {}): SpeedFileStretch {
+  return { fromStopId: from, toStopId: to, fromName: `${from} St`, toName: `${to} St`, directionId: 0, metres: 812.4, kmh: speeds, trips: trips(20), weekdays: 10, totalTrips: 80, coordinates: [], ...extra };
+}
+function file(route: string, stretches: SpeedFileStretch[]): SpeedFile {
+  return { schema: SPEED_FILE_SCHEMA, agency: 'ttc', route, generatedAt: '2026-12-04T00:00:00Z', timeZone: 'America/Toronto', dates: ['2026-11-23', '2026-11-24', '2026-12-03'], directionLabels: { 0: 'to Kipling' }, stretches };
+}
+
+let reads = 0;
+async function setup(files: SpeedFile[], { network = true, titles = {} as Record<string, string> } = {}) {
+  const data = await import('../mcp/atlasData');
+  const { memoryStore } = await import('../../shared/mcpMemoryStore');
+  data.useStore(memoryStore({ catalog: [{ slug: 'ttc', name: 'Toronto Transit Commission', region: 'Ontario', lastFeedExpiry: '20271231' }, { slug: 'kingston', name: 'Kingston Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { ttc: { shortName: 'TTC', parentAgency: null } }, files: {} }));
+  const texts = new Map(files.map(f => [speedFileName(f.agency, f.route), JSON.stringify(f)]));
+  texts.set('ttc-7-segments.json', '{}');
+  if (network && files.length) texts.set(speedNetworkFileName('ttc'), JSON.stringify(speedNetworkFile('ttc', files, r => titles[r])));
+  reads = 0;
+  setLiveFilesSource({ list: async () => [...texts.keys()], read: async n => { reads++; return texts.get(n) ?? null; }, stamp: async () => 'run1' });
+  return (await import('../mcp/tools')).handlers;
+}
+beforeEach(() => { delete process.env.LIVE_SEGMENTS_DIR; });
+afterEach(() => setLiveFilesSource(null));
+
+describe('route_speed (CIV-4073)', () => {
+  it("ranks a route's stretches slowest first, each at its slowest part of the day", async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15.5, 12.1, 20)), stretch('B', 'C', kmh(9.4, 11, 10, null)), stretch('C', 'D', kmh(25, 24, 23, 26))])]);
+    const res = await h.route_speed({ agency: 'TTC', route: '7' }) as { slowest: Array<Record<string, unknown>>; weekdays: unknown; stretches: unknown };
+    expect(res.slowest.map(s => s.from)).toEqual(['B St', 'A St', 'C St']);
+    expect(res.slowest[0]).toMatchObject({ direction: 'to Kipling', to: 'C St', kmh: 9.4, trips: 20, metres: 812, partOfDay: expect.stringMatching(/^AM peak/i) });
+    expect(res.weekdays).toEqual({ count: 3, from: '2026-11-23', to: '2026-12-03' });
+    expect(res.stretches).toEqual({ total: 3, withFigure: 3, withoutFigure: 0 });
+  });
+
+  it('gives one part of the day when asked, and says why a stretch has no figure', async () => {
+    const h = await setup([file('7', [
+      stretch('A', 'B', kmh(18, 15.5, 12.1, 20)),
+      stretch('B', 'C', kmh(9.4, 11, null, null)),
+      stretch('C', 'D', kmh(null, null, null, null), { notMeasured: 'weekdays', weekdays: 3 }),
+    ])]);
+    const res = await h.route_speed({ agency: 'TTC', route: '7', period: 'PM Peak' }) as { slowest: Array<Record<string, unknown>>; withoutFigure: Array<Record<string, unknown>> };
+    expect(res.slowest).toHaveLength(1);
+    expect(res.slowest[0]).toMatchObject({ from: 'A St', kmh: 12.1, partOfDay: expect.stringMatching(/^PM peak/i) });
+    expect(res.withoutFigure.map(s => s.why)).toEqual([
+      `fewer than ${SPEED_MINIMUMS.tripsPerSlot} recorded trips in this part of the day`,
+      `recorded on fewer than ${SPEED_MINIMUMS.weekdays} weekdays`,
+    ]);
+  });
+
+  it('lists the default number of stretches and says how many more there are', async () => {
+    const many = Array.from({ length: SPEED_LIST_DEFAULT + 3 }, (_, i) => stretch(`S${i}`, `S${i + 1}`, kmh(10 + i, null, null, null)));
+    const h = await setup([file('7', many)]);
+    const res = await h.route_speed({ agency: 'TTC', route: '7' }) as { slowest: unknown[]; more: string };
+    expect(res.slowest).toHaveLength(SPEED_LIST_DEFAULT);
+    expect(res.more).toMatch(/^3 more/);
+  });
+
+  it("names the routes it has when the one asked for isn't among them", async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15, 12, 20))]), file('29', [])]);
+    expect(await h.route_speed({ agency: 'TTC', route: '504' })).toMatchObject({ speed: null, routesWithFigures: ['7', '29'] });
+  });
+
+  it('says Atlas has no speed figures for an agency with no Speed files', async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15, 12, 20))])]);
+    expect(await h.route_speed({ agency: 'Kingston Transit', route: '1' })).toMatchObject({ speed: null, note: expect.stringMatching(/Kingston Transit.*(no speed figures|does not record Live data)/) });
+  });
+
+  it('never gives stuck time (M4), even if a file carries it', async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15, 12, 20), { stuckSec: kmh(30, 40, 50, 10) } as never)])]);
+    expect(JSON.stringify(await h.route_speed({ agency: 'TTC', route: '7' }))).not.toMatch(/stuck/i);
+  });
+});
+
+describe('network_slow_spots (CIV-4073)', () => {
+  it("ranks stretches across routes from the one network file, slowest first, with each stretch's route", async () => {
+    const h = await setup([
+      file('7', [stretch('A', 'B', kmh(18, 15, 14, 20)), stretch('B', 'C', kmh(30, 30, 30, 30))]),
+      file('29', [stretch('X', 'Y', kmh(8.2, 9, 10, 11))]),
+    ], { titles: { 29: '29 Dufferin' } });
+    const res = await h.network_slow_spots({ agency: 'TTC', limit: 2 }) as { slowest: Array<Record<string, unknown>>; routesWithFigures: number; stretchesWithFigure: number };
+    expect(res.slowest.map(s => [s.route, s.name, s.from, s.kmh])).toEqual([['29', '29 Dufferin', 'X St', 8.2], ['7', undefined, 'A St', 14]]);
+    expect(res.slowest[0]).toMatchObject({ direction: 'to Kipling', partOfDay: expect.stringMatching(/^AM peak/i) });
+    expect(res).toMatchObject({ routesWithFigures: 2, stretchesWithFigure: 3 });
+    expect(reads).toBe(1);
+  });
+
+  it('ranks one part of the day when asked', async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15, 14, 20))]), file('29', [stretch('X', 'Y', kmh(8.2, 16, 10, 11))])]);
+    const res = await h.network_slow_spots({ agency: 'TTC', period: 'Midday' }) as { slowest: Array<Record<string, unknown>> };
+    expect(res.slowest.map(s => [s.route, s.kmh])).toEqual([['7', 15], ['29', 16]]);
+  });
+
+  it('points to route_speed when the agency has route files but no network file yet', async () => {
+    const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15, 14, 20))])], { network: false });
+    expect(await h.network_slow_spots({ agency: 'TTC' })).toMatchObject({ speed: null, note: expect.stringMatching(/route_speed/) });
+  });
+
+  it('says Atlas has no speed figures for an agency with no Speed files', async () => {
+    const h = await setup([]);
+    expect(await h.network_slow_spots({ agency: 'TTC' })).toMatchObject({ speed: null, note: expect.stringMatching(/no speed figures|does not record/) });
+  });
+});

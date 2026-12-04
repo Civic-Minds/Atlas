@@ -68,3 +68,6 @@ export const DETAIL_GEOJSON_MIN_ZOOM = 8;
 export const EARTH_RADIUS_M = 6_371_000;
 /** The same radius in kilometres. */
 export const EARTH_RADIUS_KM = EARTH_RADIUS_M / 1000;
+/** route_speed and network_slow_spots (CIV-4073): stretches listed when no limit is asked for, and at most. */
+export const SPEED_LIST_DEFAULT = 10;
+export const SPEED_LIST_MAX = 50;

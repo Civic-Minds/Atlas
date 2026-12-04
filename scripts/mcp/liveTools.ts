@@ -18,7 +18,7 @@ const liveDefinitions = (slug: string) => ({
   shares: 'Shares are fractions: 0.093 means 9.3% of departures. Give them as percentages, never as "1 in N" or "4 in 10".',
 });
 const bandLabel = (k: string) => (k === 'all' ? ALL_DAY_LABEL : periodWithHours(k as keyof typeof PERIOD_LABELS));
-function liveBand(p: unknown): string | null {
+export function liveBand(p: unknown): string | null {
   if (p == null || p === '' || /^all/i.test(String(p))) return null;
   // The one period parser (CIV-4001), limited to the parts of the day Live measures.
   const key = data.parsePeriod(p);
@@ -28,7 +28,7 @@ function liveBand(p: unknown): string | null {
 }
 const liveWeeks = (m: { thisWeek: { from: string; to: string } | null; lastWeek: { from: string; to: string } | null }) => ({ thisWeek: m.thisWeek, lastWeek: m.lastWeek });
 /** Any public agency, whether or not its route files are on hand: Live figures don't need them. */
-async function liveAgencyFor(q: unknown) {
+export async function liveAgencyFor(q: unknown) {
   const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
   if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
   return a;
@@ -72,7 +72,7 @@ function weekAtCutoffs<T extends WeekWithCounts>(w: T, cut: Cutoffs, custom: Arr
 }
 
 /** The Live tools (CIV-1860). The hosted pilot hides them until Ryan decides whether testers see Live figures. */
-export const LIVE_TOOLS: readonly string[] = ['route_reliability', 'route_bunching', 'route_now', 'network_now', 'stop_now'];
+export const LIVE_TOOLS: readonly string[] = ['route_reliability', 'route_bunching', 'route_now', 'network_now', 'stop_now', 'route_speed', 'network_slow_spots'];
 
 export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   route_reliability: async ({ agency: q, route, period: p, late_after_min, early_before_min }) => {

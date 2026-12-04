@@ -8,8 +8,8 @@ import { DAY_TYPES } from '../../shared/rules/days';
 import { RELIABILITY_BANDS } from '../../shared/liveReliability';
 import { CUTOFF_LIMITS, DEFAULT_CUTOFFS } from '../../shared/liveCutoffs';
 import { PUBLIC_TIER_MAXES, STEADY_STREAM_MAX_MINUTES } from '../../shared/rules/frequency';
-import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
-import { STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS } from '../../shared/rules/live';
+import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX, SPEED_LIST_DEFAULT, SPEED_LIST_MAX } from '../../shared/rules/limits';
+import { SPEED_MINIMUMS, STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS } from '../../shared/rules/live';
 import { headwayEveryList } from '../../shared/headwayText';
 import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import { DOCS_METHOD_TOPICS } from './docsMethodTopics';
@@ -30,6 +30,7 @@ const LATE_AFTER = cutoffArg('lateAfterMin', 'count a departure late when it is 
 const EARLY_BEFORE = cutoffArg('earlyBeforeMin', 'count a departure early when it is this many minutes or more before the scheduled time');
 const BUNCHED_WITHIN = cutoffArg('bunchedWithinMin', 'count a gap as bunched when it is under this many minutes');
 const GAPPED_FACTOR_ARG = cutoffArg('gappedFactor', 'count a gap as gapped when it is more than this many times the scheduled gap');
+const SPEED_LIMIT = { type: 'number', description: `How many stretches to list; ${SPEED_LIST_DEFAULT} when left out, ${SPEED_LIST_MAX} at most.` };
 const every = { type: 'number', description: `Minutes: routes that run this often or better. Atlas's map uses ${PUBLIC_TIER_MAXES.join(', ')}.` };
 const fromTime = { type: 'string', description: 'Optional start of a time window, such as "10:00" or "10 AM".' };
 const fromTimeOrNow = { type: 'string', description: `Optional start of a time window, such as "10:00" or "10 AM", or "now" for the hour from the agency's current time (then leave to_time out). ${NOW_HINT}` };
@@ -57,6 +58,8 @@ const TOOL_LIST = [
   { name: 'combined_frequency', description: `Every route that goes from one stop to another, and how often a rider leaving the first stop gets a trip on any of them combined, using the rule Atlas uses to combine trips at a stop (two trips a minute or less apart count as one, except where trips already come ${headwayEveryList([STEADY_STREAM_MAX_MINUTES])} minutes or more often; uneven combined service reads as a range, as at a stop, or says it is uneven).`, inputSchema: { type: 'object', properties: { agency, also_agencies: alsoAgencies, from_stop: stop('Starting'), to_stop: stop('Ending'), day, from_time: fromTimeOrNow, to_time: toTime }, required: ['agency', 'from_stop', 'to_stop'] } },
   { name: 'route_reliability', description: "How a route actually ran against its schedule, from Atlas Live's recordings of where vehicles were (past service; Atlas has no figures yet for how a route is running right now): the share of departures that were late, typical trip time against the timetable's, the share of scheduled trips that ran, this week against last week, and the stops most often late, for the whole day and each part of the day. Leave out route to rank the agency's recorded routes by how often they were late. Atlas records only some agencies (the answer says which routes it has).", inputSchema: { type: 'object', properties: { agency, route: { type: 'string', description: 'Route number or name; leave out to rank the recorded routes.' }, period: livePeriod, late_after_min: LATE_AFTER, early_before_min: EARLY_BEFORE }, required: ['agency'] } },
   { name: 'route_bunching', description: "How evenly a route's vehicles were spaced, from Atlas Live's recordings (past service): the share of gaps between vehicles that were bunched (too close) or gapped (far longer than scheduled), this week against last week, where along the route bunching forms, and the stops where the spacing goes most wrong, by direction and part of the day.", inputSchema: { type: 'object', properties: { agency, route: { type: 'string', description: 'Route number or name.' }, period: livePeriod, bunched_within_min: BUNCHED_WITHIN, gapped_factor: GAPPED_FACTOR_ARG }, required: ['agency', 'route'] } },
+  { name: 'route_speed', description: `How fast a route's vehicles actually moved, from Atlas Live's recordings on weekdays (past service): the average speed in km/h over each stretch of the route (consecutive stops, at least ${SPEED_MINIMUMS.stretchM} m), slowest first, with the part of the day each figure is for and how many trips it counts, and the stretches with too few recorded trips for a figure. Give a part of the day for that part only; left out, each stretch is ranked at its slowest part of the day. Atlas records only some agencies (the answer lists the routes it has).`, inputSchema: { type: 'object', properties: { agency, route: { type: 'string', description: 'Route number or name.' }, period: livePeriod, limit: SPEED_LIMIT }, required: ['agency', 'route'] } },
+  { name: 'network_slow_spots', description: "The slowest stretches across an agency's whole recorded network, from Atlas Live's recordings on weekdays (past service): each stretch's route, direction, first and last stop and average speed in km/h, slowest first. Give a part of the day for that part only; left out, each stretch is ranked at its slowest part of the day. For every stretch of one route, use route_speed.", inputSchema: { type: 'object', properties: { agency, period: livePeriod, limit: SPEED_LIMIT }, required: ['agency'] } },
   { name: 'stop_now', description: "When the next vehicles will actually reach a stop, from the agency's live predictions as Atlas Live's stop card shows them, with each gap between them and whether it is bunched or longer than scheduled. Live agencies only. For bunching and gaps along the whole route, use route_now.", inputSchema: { type: 'object', properties: { agency, stop: { type: 'string', description: 'Stop name or corner, e.g. "Bathurst St at Lake Shore Blvd West".' }, route: { type: 'string', description: 'Optional route number; every route at the stop when left out.' }, count: { type: 'number', description: `Arrivals per route, ${STOP_NOW_DEFAULT_ARRIVALS} when left out (at most ${STOP_NOW_MAX_ARRIVALS}).` }, bunched_within_min: BUNCHED_WITHIN, gapped_factor: GAPPED_FACTOR_ARG }, required: ['agency', 'stop'] } },
   { name: 'network_now', description: "How many of an agency's vehicles are out on a trip right now across its whole network, and how many report a position with no trip (some of them at garages), from Atlas Live's latest reading: Studio Fleet's 'In service now'. Live agencies only. For one route's gaps and bunching now, use route_now.", inputSchema: { type: 'object', properties: { agency }, required: ['agency'] } },
   { name: 'route_now', description: "How a route is running right now, from Atlas Live's last half hour of vehicle readings (one a minute): where vehicles are bunched now, where riders have waited longest since the last vehicle against that stop's scheduled gap, stops no vehicle passed at all, vehicles moving and standing, where each vehicle is (the last stop it passed and its next stop, as the Live map shows them), and the half hour's bunched and gapped shares, by direction. Every answer gives the time of the reading. Atlas records only some agencies; when it has no current reading it says so.", inputSchema: { type: 'object', properties: { agency, route: { type: 'string', description: 'Route number or name.' }, bunched_within_min: BUNCHED_WITHIN, gapped_factor: GAPPED_FACTOR_ARG }, required: ['agency', 'route'] } },
@@ -81,7 +84,7 @@ const TITLES: Record<string, string> = {
   routes_at_frequency: 'Routes at a frequency', compare_agencies: 'Compare agencies', routes_near: 'Routes near a place', stop_frequency: 'How often buses come at a stop',
   stop_now: 'Live arrivals at a stop', network_now: 'Vehicles out right now', route_history: 'Route history', network_history: 'Network history', buses_needed: 'Buses needed', routes_by_hours: 'Routes that end early or start late',
   trip_time: 'Trip time between stops', combined_frequency: 'Combined frequency between stops', schedule_changes: 'Schedule changes',
-  route_reliability: 'How a route ran against its schedule', route_bunching: 'How evenly vehicles were spaced', route_now: 'How a route is running right now', on_demand_zones: 'On-demand zones', night_service: 'Night service', frequent_coverage: 'People near frequent service', explain_method: 'How Atlas works out its figures',
+  route_reliability: 'How a route ran against its schedule', route_bunching: 'How evenly vehicles were spaced', route_now: 'How a route is running right now', route_speed: 'How fast a route ran', network_slow_spots: 'Slowest stretches across a network', on_demand_zones: 'On-demand zones', night_service: 'Night service', frequent_coverage: 'People near frequent service', explain_method: 'How Atlas works out its figures',
 };
 /**
  * CIV-1900: one plain line per tool for people (the internal MCP docs page): "min", no field names. Kept beside the
@@ -103,6 +106,9 @@ export const TOOL_SUMMARIES: Record<string, string> = {
   combined_frequency: 'How often a trip leaves one stop for another on any route between them, combined.',
   route_reliability: 'How a route ran against its schedule in past weeks, from Live\'s recordings.',
   route_bunching: 'How evenly a route\'s vehicles were spaced in past weeks, from Live\'s recordings.',
+  // Pending Ryan's word-for-word OK (CIV-4073).
+  route_speed: 'How fast a route\'s vehicles moved over each stretch on recorded weekdays, slowest first, from Live\'s recordings.',
+  network_slow_spots: 'The slowest stretches across an agency\'s recorded routes on weekdays, from Live\'s recordings.',
   // Pending Ryan's word-for-word OK (CIV-1870).
   stop_now: 'When the next vehicles will reach a stop, from the agency\'s live predictions, with the gaps between them.',
   network_now: 'How many of an agency\'s vehicles are out on a trip right now, across its whole network, from Live\'s recorder.',
@@ -118,7 +124,7 @@ const annotations = (name: string) => ({ title: TITLES[name] ?? name, readOnlyHi
 export const TOOLS = TOOL_LIST.map(t => ({ ...t, title: TITLES[t.name] ?? t.name, annotations: annotations(t.name), inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, question: QUESTION, question_id: QUESTION_ID }, required: [...(t.inputSchema.required ?? []), 'question', 'question_id'] } }));
 
 /** The server's version: bump when a tool's answers change (the TEST-LOG version rule). */
-export const SERVER_VERSION = '0.32.0';
+export const SERVER_VERSION = '0.33.0';
 
 /**
  * How to answer with these tools, sent to every assistant at the start (MCP initialize instructions). Gemini's run of
