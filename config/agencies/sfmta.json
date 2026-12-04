@@ -24,6 +24,38 @@
   ],
   "feedUrl": "https://api.511.org/transit/datafeeds?operator_id=SF",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2886/latest.zip",
+  "headsignRenames": [
+    {
+      "routeId": "8",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    },
+    {
+      "routeId": "28",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    },
+    {
+      "routeId": "F",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    },
+    {
+      "routeId": "39",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    },
+    {
+      "routeId": "8BX",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    },
+    {
+      "routeId": "FBUS",
+      "from": "Fisherman`s Wharf",
+      "to": "Fisherman's Wharf"
+    }
+  ],
   "lastFeedExpiry": "20270115",
   "lastFeedVersion": "20260829",
   "lastRefreshedAt": "2026-11-02",
