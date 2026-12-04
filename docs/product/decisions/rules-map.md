@@ -2,6 +2,11 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **The stop card's header is the stop name and agency, not the direction**
+  - What: the stop card's title is the stop's name only, with the agency line (or agency pills at a stop several agencies serve) as before; each route row says where its buses go. A direction the feed writes into the stop's name stays. Search results and the card's report are unchanged. 53,156 stop cards at 337 agencies lose " — {direction}".
+  - Why: "the route has the direction not the stop"; the title also wrapped, leaving "Eastbound" alone on a second line.
+  - Source: [decision log](2026-12.md#2026-12-03--the-stop-cards-header-shows-the-stop-name-and-agency-not-the-direction-civ-3326) (2026-12-03, CIV-3326)
+
 - **"Near you" and the stop card's "Nearby routes" use one rule: within 200 m, running at the time picked, at most 5**
   - What: both lists keep only routes at a stop within 200 m that run in the period picked on the map, most frequent first, at most 5 (applyNearbyRoutesRule, shared/connections.ts). Atlas Studio's routes_near keeps its own 500 m default.
   - Why: Near you listed 8 routes out to 500 m at King & Bay at midday, including night buses that weren't running; the stop card's list already followed this rule.
