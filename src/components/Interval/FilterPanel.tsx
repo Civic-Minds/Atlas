@@ -34,6 +34,7 @@ import { ContextKey } from './ContextLegend';
 import { countText } from '../../../shared/numberText';
 import SearchBox from '../ui/SearchBox';
 import { DEFAULT_MAX_HEADWAY } from '../../../shared/rules/limits';
+import { usePanelOpen } from '../../hooks/usePanelOpen';
 
 const CONTEXT_OPTIONS = [
   { key: 'off', label: CONTEXT_OPTION_OFF },
@@ -179,7 +180,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const isFilters = mode === 'filters';
   useColorMode();
   const [open, setOpen] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [view, setView] = useState<'settings' | 'hidden-routes' | 'limited-routes' | 'degraded-feeds'>('settings');
   const [hiddenRoutes, setHiddenRoutes] = useState<HiddenRoute[]>([]);
   const [hiddenRoutesLoaded, setHiddenRoutesLoaded] = useState(false);
@@ -187,24 +187,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const [hiddenRoutesQuery, setHiddenRoutesQuery] = useState('');
   const [hiddenRegionFilter, setHiddenRegionFilter] = useState<Set<string>>(new Set());
   const [degradedFeedsQuery, setDegradedFeedsQuery] = useState('');
-
-  useEffect(() => {
-    if (open) {
-      const id = requestAnimationFrame(() => setVisible(true));
-      return () => cancelAnimationFrame(id);
-    } else {
-      setVisible(false);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open]);
 
   useEffect(() => {
     if (!open || hiddenRoutesLoaded || isFilters || !routesShown) return;
@@ -237,6 +219,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     setHiddenRegionFilter(new Set());
     setDegradedFeedsQuery('');
   };
+  const visible = usePanelOpen(open, close);
 
   const selectHiddenRouteRegion = (region: string) => {
     if (region === '') {
