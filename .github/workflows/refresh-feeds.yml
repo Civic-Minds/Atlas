@@ -119,6 +119,25 @@ jobs:
           if [ -z "$report" ]; then echo "No release gate report from this refresh."; exit 0; fi
           npx tsx scripts/ops/publisher-email-issues.ts "$report"
 
+      # CIV-4026: feed watch. For each agency the gate held because routes would drop (and didn't already sort to the
+      # publisher above), Claude reads the new feed's routes, trips and calendars and explains the loss: a clear
+      # publisher error becomes an Instinct email task in Linear, anything else one item for Ryan. It never allows a
+      # hold. Capped at 5 agencies, one call each and $1 a run; the job summary logs each run's cost.
+      - name: Feed watch (explain dropped routes)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          ANTHROPIC_API_KEY_FEED_WATCH: ${{ secrets.ANTHROPIC_API_KEY_FEED_WATCH }}
+          LINEAR_API_KEY_FEED_WATCH: ${{ secrets.LINEAR_API_KEY_FEED_WATCH }}
+        run: |
+          report=$(ls -t tmp/release-diff/refresh-*.json 2>/dev/null | head -1)
+          if [ -z "$report" ]; then echo "No release gate report from this refresh."; exit 0; fi
+          if [ -z "$ANTHROPIC_API_KEY_FEED_WATCH" ] || [ -z "$LINEAR_API_KEY_FEED_WATCH" ]; then
+            echo "Feed watch keys not set; skipped." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          npx tsx scripts/agents/feed-watch/feed-watch.ts "$report"
+
       # The refresh changes config/agencies (and the uncommitted public/data/index.json). Regenerate the
       # index and catalogs from config so the steps below read the refreshed registry; only config goes
       # into the pull request (CIV-2975). A failed build must not lose the refreshed metadata itself.

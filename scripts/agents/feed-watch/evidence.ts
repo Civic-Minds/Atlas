@@ -1,0 +1,123 @@
+/**
+ * CIV-4026: the feed-watch agent's evidence. For each agency the release gate (CIV-3979) held for a lost line, read the
+ * new feed's own routes, trips and calendars for that line, so the agent explains the loss from the feed's facts and not
+ * from memory. Everything here is plain code: Claude only reads what this file gathers.
+ */
+import JSZip from 'jszip';
+import { agencySort, type GateFlag, type GateReport } from '../../../pipeline/releaseDiff.js';
+import { parseCsv } from '../../../pipeline/parseGtfs.js';
+
+/** Gate flags that mean routes riders have now would be gone. */
+export const DROP_FLAGS: ReadonlySet<GateFlag['flag']> = new Set(['line-lost', 'drop', 'empty', 'mode-lost']);
+
+export interface WatchTarget {
+  slug: string;
+  /** The gate's sort for the agency: 'publisher' already gets the gate's own email issue (publisher-email-issues.ts). */
+  sort: 'publisher' | 'ryan';
+  /** Line ids from the gate's line-lost message (the gate lists at most 10). */
+  lines: string[];
+  flags: GateFlag[];
+}
+
+/** Agencies held (red, not allowed) for a drop-type flag, with the line ids the gate names. */
+export function watchTargets(report: Pick<GateReport, 'flags'>): WatchTarget[] {
+  const slugs = [...new Set(report.flags.filter(f => f.level === 'red' && !f.allowed && DROP_FLAGS.has(f.flag)).map(f => f.slug))].sort();
+  return slugs.map(slug => {
+    const flags = report.flags.filter(f => f.slug === slug && f.level === 'red' && !f.allowed);
+    const lostFlag = flags.find(f => f.flag === 'line-lost');
+    return { slug, sort: agencySort(report.flags, slug) ?? 'ryan', lines: lostFlag ? lostLineIds(lostFlag.message) : [], flags };
+  });
+}
+
+/**
+ * Line ids from a line-lost message: "2 lines live has are gone, with no later service in this feed (A not in the feed;
+ * B calendar "X" ended 20261201)". Each item is "<line> not in the feed" or "<line> calendar "...".
+ */
+export function lostLineIds(message: string): string[] {
+  const open = message.indexOf('(');
+  const close = message.lastIndexOf(')');
+  if (open < 0 || close <= open) return [];
+  return message.slice(open + 1, close).split('; ')
+    .map(item => /^(.+?) (?:not in the feed|calendar ")/.exec(item)?.[1])
+    .filter((line): line is string => !!line && line !== '...');
+}
+
+export interface ServiceEvidence {
+  serviceId: string;
+  trips: number;
+  /** calendar.txt start/end (YYYYMMDD), null when the service has only calendar_dates. */
+  start: string | null;
+  end: string | null;
+  /** Days of the week the calendar row runs, e.g. "Mon-Fri" letters "MTWTF--". */
+  weekdays: string | null;
+  /** calendar_dates additions on or after today, and the last added date. */
+  addedFromToday: number;
+  lastAdded: string | null;
+}
+
+export interface LineEvidence {
+  line: string;
+  /** The routes.txt row the line matched (by route_id, then short name), or null when the feed has no such route. */
+  route: { id: string; shortName: string; longName: string } | null;
+  trips: number;
+  services: ServiceEvidence[];
+}
+
+export interface FeedEvidence {
+  feedStart: string | null;
+  feedEnd: string | null;
+  feedVersion: string | null;
+  contact: string | null;
+  lines: LineEvidence[];
+}
+
+export type Tables = Record<'routes' | 'trips' | 'calendar' | 'calendar_dates' | 'feed_info', Array<Record<string, string>>>;
+
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+const DAY_LETTERS = 'MTWTFSS';
+
+/** The evidence for each lost line, from the feed's tables; today is the agency's YYYYMMDD. */
+export function lineEvidence(tables: Tables, lines: readonly string[], today: string): FeedEvidence {
+  const info = tables.feed_info[0] ?? {};
+  const calendar = new Map(tables.calendar.map(c => [c.service_id, c]));
+  const added = new Map<string, string[]>();
+  for (const d of tables.calendar_dates) if (d.exception_type === '1') (added.get(d.service_id) ?? added.set(d.service_id, []).get(d.service_id)!).push(d.date);
+  return {
+    feedStart: info.feed_start_date || null,
+    feedEnd: info.feed_end_date || null,
+    feedVersion: info.feed_version || null,
+    contact: info.feed_contact_email || info.feed_contact_url || null,
+    lines: lines.map(line => {
+      const row = tables.routes.find(r => r.route_id === line) ?? tables.routes.find(r => r.route_short_name === line);
+      if (!row) return { line, route: null, trips: 0, services: [] };
+      const trips = tables.trips.filter(t => t.route_id === row.route_id);
+      const byService = new Map<string, number>();
+      for (const t of trips) byService.set(t.service_id, (byService.get(t.service_id) ?? 0) + 1);
+      const services = [...byService].sort(([a], [b]) => a.localeCompare(b)).map(([serviceId, count]): ServiceEvidence => {
+        const cal = calendar.get(serviceId);
+        const dates = (added.get(serviceId) ?? []).sort();
+        return {
+          serviceId,
+          trips: count,
+          start: cal?.start_date || null,
+          end: cal?.end_date || null,
+          weekdays: cal ? DAYS.map((d, i) => (cal[d] === '1' ? DAY_LETTERS[i] : '-')).join('') : null,
+          addedFromToday: dates.filter(d => d >= today).length,
+          lastAdded: dates.at(-1) ?? null,
+        };
+      });
+      return { line, route: { id: row.route_id, shortName: row.route_short_name ?? '', longName: row.route_long_name ?? '' }, trips: trips.length, services };
+    }),
+  };
+}
+
+/** The five tables lineEvidence reads, from a GTFS zip (files may sit in one folder inside it). */
+export async function readTables(buf: Buffer): Promise<Tables> {
+  const zip = await JSZip.loadAsync(buf);
+  const read = async (name: string) => {
+    const entry = zip.file(`${name}.txt`) ?? zip.file(Object.keys(zip.files).find(f => f.endsWith(`/${name}.txt`) && !zip.files[f].dir) ?? '');
+    return entry ? parseCsv<Record<string, string>>(await entry.async('text')) : [];
+  };
+  const [routes, trips, calendar, calendar_dates, feed_info] = await Promise.all(['routes', 'trips', 'calendar', 'calendar_dates', 'feed_info'].map(read));
+  return { routes, trips, calendar, calendar_dates, feed_info };
+}
