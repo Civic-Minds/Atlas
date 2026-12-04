@@ -4,7 +4,7 @@
  * One function, runAgent(): a manual tool loop on the beta Messages API with
  * - optional custom tools (each with its own handler),
  * - optional remote MCP servers (Messages API MCP connector),
- * - optional structured JSON output,
+ * - optional structured JSON output, or (safer, CIV-4062) an answer tool whose input is the final answer,
  * - hard caps on turns and tokens per turn,
  * and it returns the summed usage plus a dollar cost from PRICES.
  *
@@ -18,6 +18,17 @@ export const PRICES: Record<string, { input: number; output: number; cacheRead: 
   'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01 },
 };
+
+/**
+ * CIV-4062 backstop for every agent's text fields: markup or JSON pieces mean model output leaked into the answer
+ * (CIV-4060's summary held `}}</parameter>Wait, …{`). Plain sentences never need braces, angle-bracket tags or code
+ * fences. A field that matches is refused, and nothing is written.
+ */
+export const LEAKED_MARKUP = /[{}]|<\/?[A-Za-z_][\w:-]*[\s/>]|```/;
+
+export function hasLeakedMarkup(text: string | null | undefined): boolean {
+  return LEAKED_MARKUP.test(text ?? '');
+}
 
 export interface AgentTool {
   definition: Anthropic.Beta.BetaTool;
@@ -40,6 +51,12 @@ export interface RunAgentOptions {
   mcpServers?: McpServer[];
   /** JSON schema for the final answer (structured outputs). */
   outputSchema?: Record<string, unknown>;
+  /**
+   * CIV-4062: Claude ends by calling this tool, and its input is the answer (`json`). Text Claude writes around tool
+   * calls can't mix into it, as it can into a structured-output text answer (CIV-4060 got stray model text in a
+   * summary). The tool is strict, so its input matches the schema. Use instead of outputSchema.
+   */
+  answerTool?: { name: string; description: string; schema: Record<string, unknown> };
   effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
   /** Hard cap on API calls in the loop. */
   maxTurns: number;
@@ -59,7 +76,7 @@ export interface UsageTotals {
 export interface RunAgentResult {
   /** Final text (the JSON string when outputSchema is set). */
   text: string;
-  /** Parsed JSON when outputSchema is set and the text parsed. */
+  /** The answer tool's input when answerTool is set and Claude called it; else the parsed text when outputSchema is set. */
   json: unknown;
   stopReason: string;
   turns: number;
@@ -88,8 +105,13 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
   const mcp = opts.mcpServers ?? [];
   const handlers = new Map(tools.map((t) => [t.definition.name, t.run]));
 
+  if (opts.answerTool && opts.outputSchema) throw new Error('runAgent: answerTool or outputSchema, not both');
+  const answerName = opts.answerTool?.name;
   const toolParams: Anthropic.Beta.BetaToolUnion[] = [
     ...tools.map((t) => t.definition),
+    ...(opts.answerTool
+      ? [{ name: opts.answerTool.name, description: opts.answerTool.description, input_schema: opts.answerTool.schema as Anthropic.Beta.BetaTool.InputSchema, strict: true }]
+      : []),
     ...mcp.map((s): Anthropic.Beta.BetaMCPToolset => ({ type: 'mcp_toolset', mcp_server_name: s.name })),
   ];
   const betas: Anthropic.Beta.AnthropicBeta[] = ['server-side-fallback-2026-07-01'];
@@ -100,6 +122,7 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
   let costUsd = 0;
   let turns = 0;
   let last: Anthropic.Beta.BetaMessage | undefined;
+  let answer: unknown = undefined;
 
   while (turns < opts.maxTurns) {
     turns += 1;
@@ -142,6 +165,11 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
 
     messages.push({ role: 'assistant', content: last.content });
 
+    const answered = answerName ? last.content.find((b) => b.type === 'tool_use' && b.name === answerName) : undefined;
+    if (answered && answered.type === 'tool_use') {
+      answer = answered.input;
+      break;
+    }
     if (last.stop_reason === 'pause_turn') continue;
     if (last.stop_reason !== 'tool_use') break;
 
@@ -168,8 +196,8 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
     .map((b) => b.text)
     .join('');
-  let json: unknown = null;
-  if (opts.outputSchema && text) {
+  let json: unknown = answer ?? null;
+  if (!opts.answerTool && opts.outputSchema && text) {
     try {
       json = JSON.parse(text);
     } catch {
@@ -182,7 +210,7 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
     json,
     stopReason,
     turns,
-    hitTurnCap: turns >= opts.maxTurns && (stopReason === 'tool_use' || stopReason === 'pause_turn'),
+    hitTurnCap: answer === undefined && turns >= opts.maxTurns && (stopReason === 'tool_use' || stopReason === 'pause_turn'),
     usage,
     costUsd,
     servedBy: last?.model ?? opts.model,

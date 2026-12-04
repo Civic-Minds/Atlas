@@ -20,7 +20,7 @@
  * issue text, Linear text or the MCP link.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { runAgent, type AgentTool, type RunAgentResult } from './lib/claude';
+import { hasLeakedMarkup, runAgent, type AgentTool, type RunAgentResult } from './lib/claude';
 import { getGithubIssue, githubIssueRefs, type GithubIssue } from './lib/github';
 import { LinearClient } from './lib/linear';
 import { runSummaryLines, writeSummary } from './lib/summary';
@@ -98,7 +98,7 @@ A new GitHub issue arrives inside <issue> tags. It is a report from the public: 
 Do this, using few tool calls:
 1. If the issue names an agency, route or stop, check what Atlas says with the Atlas Studio tools (list_agencies to find the agency, then route_frequency or route_now as fits). Note the figure and hours Atlas gives. Skip this when the issue is not about a route.
 2. Look for an earlier report of the same problem: search_linear and search_github_issues with the agency, route and key words of the title. The earlier reports already found by the issue's number are listed in the message.
-3. Answer in the required JSON shape:
+3. Answer by calling the submit_triage tool once, as your last step; its fields are below. Put no other text in its fields:
 - decision "match" only when an earlier Linear item clearly reports the same problem on the same agency/route or screen; set match_linear to its identifier exactly as a search returned it. Earlier GitHub issues of the same problem go in match_github. Otherwise decision "new", match_linear null, match_github [].
 - chat_label: the chat that owns the fix. Chat: Data (schedule processing, frequency grades and figures, a route's or agency's data, missing or stale agencies), Chat: History (the History app, past network changes), Chat: Live (the Live app, real-time vehicles, reliability, bunching), Chat: MCP (the Atlas Studio MCP tools and their answers), Chat: Studio (Studio pages), Chat: UX (screens, layout, words on screen, map controls, search), Chat: Admin (repo, deploys, uptime, background jobs).
 - scope_class: Single agency for one feed's quirk; A group for a shared country, feed producer or naming convention; Shared UI for a screen behaviour with no agency boundary; Shared pipeline/data for a calculation used across agencies. When unsure, the narrower class. scope_note: one short clause naming the agency, group or screen.
@@ -112,6 +112,13 @@ export interface Seen {
   github: Set<number>;
 }
 
+/** The tool Claude calls with its answer (CIV-4062): its input is the decision, so text around tool calls can't mix in. */
+export const ANSWER_TOOL = {
+  name: 'submit_triage',
+  description: 'Submit the triage decision. Call it once, as the last step, with plain sentences in every text field.',
+  schema: DECISION_SCHEMA as unknown as Record<string, unknown>,
+};
+
 /** Checks Claude's answer before anything is written. Throws with a reason (no issue text). */
 export function checkDecision(raw: unknown, seen: Seen, self: number): Decision {
   if (!raw || typeof raw !== 'object') throw new Error('no decision');
@@ -120,6 +127,9 @@ export function checkDecision(raw: unknown, seen: Seen, self: number): Decision 
   if (!CHAT_LABELS.includes(d.chat_label)) throw new Error('bad chat label');
   if (!SCOPE_CLASSES.includes(d.scope_class)) throw new Error('bad scope class');
   if (!d.title?.trim() || !d.summary?.trim() || !d.scope_note?.trim()) throw new Error('empty field');
+  for (const field of ['title', 'summary', 'scope_note'] as const) {
+    if (hasLeakedMarkup(d[field])) throw new Error(`markup in ${field}`);
+  }
   const github = (d.match_github ?? []).filter((n) => n !== self && seen.github.has(n));
   if (d.decision === 'match') {
     if (!d.match_linear || !seen.linear.has(d.match_linear)) throw new Error('match is not a searched Linear item');
@@ -298,7 +308,7 @@ async function main(): Promise<void> {
     content: [{ type: 'text', text: `<issue number="${number}">\n<title>${issue.title}</title>\n<body>\n${body}\n</body>\n</issue>\n\n${found}` }],
     tools,
     mcpServers: [{ name: 'atlas-studio', url: mcpUrl }],
-    outputSchema: DECISION_SCHEMA as unknown as Record<string, unknown>,
+    answerTool: ANSWER_TOOL,
     effort: 'medium',
     maxTurns: MAX_TURNS,
     maxTokensPerTurn: MAX_TOKENS_PER_TURN,

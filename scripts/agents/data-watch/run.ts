@@ -66,13 +66,14 @@ async function main() {
     const r = await runAgent({
       client,
       model: MODEL,
-      system: 'You read changes to transit agency web pages for Atlas, a transit map. You answer only with the JSON asked for.',
+      system: 'You read changes to transit agency web pages for Atlas, a transit map. You answer only by calling submit_verdict.',
       content: [{ type: 'text', text: prompt }],
-      outputSchema: VERDICT_SCHEMA,
+      // CIV-4062: the answer is the tool's input, so text around the call can't mix in.
+      answerTool: { name: 'submit_verdict', description: 'Submit which kind of change this is and one plain sentence saying what changed.', schema: VERDICT_SCHEMA },
       maxTurns: 1,
       maxTokensPerTurn: MAX_TOKENS_PER_CALL,
     });
-    const verdict = r.json ? parseVerdict(JSON.stringify(r.json)) : parseVerdict(r.text);
+    const verdict = r.json ? parseVerdict(JSON.stringify(r.json)) : null;
     return { verdict, costUsd: r.costUsd, stopReason: r.hitTurnCap ? 'turn_cap' : r.stopReason };
   };
 

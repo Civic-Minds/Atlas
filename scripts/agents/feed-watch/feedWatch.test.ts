@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { GateFlag } from '../../../pipeline/releaseDiff.js';
 import { lineEvidence, lostLineIds, heldFeedTargets, type Tables } from './evidence.js';
-import { feedWatchIssue, markerFor, settledVerdict, type Finding } from './feed-watch.js';
+import { ANSWER_TOOL, FINDING_SCHEMA, feedWatchIssue, leakedField, markerFor, settledVerdict, type Finding } from './feed-watch.js';
+
+describe('leakedField (CIV-4062)', () => {
+  const clean: Finding = { verdict: 'publisher-error', summary: 'Route 20 ends on 1 Dec.', lines: [{ line: '20', explanation: 'Its only calendar ended.' }], email: { subject: 'Route 20 end date', body: 'Is 1 Dec right?' } };
+  it('passes a clean finding and answers through the strict tool', () => {
+    expect(leakedField(clean)).toBeNull();
+    expect(leakedField({ ...clean, email: null })).toBeNull();
+    expect(ANSWER_TOOL.schema).toBe(FINDING_SCHEMA);
+  });
+  it('names the first field with leaked markup', () => {
+    expect(leakedField({ ...clean, summary: 'Ends.}}</parameter>Wait, that last line is malformed.{' })).toBe('summary');
+    expect(leakedField({ ...clean, lines: [{ line: '20', explanation: 'See ```json' }] })).toBe('lines');
+    expect(leakedField({ ...clean, email: { subject: 'Hi', body: '<invoke name="x">' } })).toBe('email');
+  });
+});
 
 const red = (slug: string, flag: GateFlag['flag'], message: string, sort: 'publisher' | 'ryan' = 'ryan', allowed = false): GateFlag =>
   ({ slug, flag, level: 'red', message, sort, ...(allowed ? { allowed } : {}) });
