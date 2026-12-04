@@ -11,7 +11,8 @@ import { mainStretchTripsInHour } from './routeReading';
 import type { PeriodEdge } from './periodEdge';
 import { SPARKLINE_HOUR_FLOOR_SHARE } from './rules/frequency';
 import { readCardAtMapStop } from './routeCardMapStop';
-import { directionStretch } from './measuringStop';
+import { directionStretch, type MainStretch } from './measuringStop';
+import { withMainStretch } from './routeReading';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -200,11 +201,10 @@ function namedMainStretch(named: readonly ShapeProperties[]) {
  * then (readCardAtMapStop). The card had read the row at its own section's stop, so Pace 221's Wolf Rd row carried only its own
  * 13 trips, not the 24 on the main stretch (#2175). Other rows are returned as they are.
  */
-function beforeSplit(d: ShapeProperties, main: NonNullable<ShapeProperties['stretchMeta']>['main'] | undefined): ShapeProperties {
+function beforeSplit(d: ShapeProperties, main: MainStretch | undefined): ShapeProperties {
   if (d.stretchNamedRow !== true) return d;
   const { stretchNamedRow: _named, ...rest } = d;
-  const stretchMeta = main && rest.stretchMeta ? { ...rest.stretchMeta, main } : rest.stretchMeta;
-  return readCardAtMapStop({ ...rest, stretchRole: 'main', stretchIndex: 0, stretchCovers: ['main'], stretchMeta } as ShapeProperties);
+  return readCardAtMapStop(withMainStretch({ ...rest, stretchRole: 'main', stretchIndex: 0, stretchCovers: ['main'] } as ShapeProperties, main));
 }
 
 /** A route's directions with each named row as it was before the split (beforeSplit), per direction. */
