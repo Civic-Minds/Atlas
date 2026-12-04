@@ -41,6 +41,7 @@ import { LIVE_API_NO_ANSWER, LIVE_NO_STOP_TO_RANK_YET, LIVE_NO_STRETCH_STANDS_OU
 import { countOf } from '../../../shared/overflowText';
 import { percentTenthText, percentText, countText } from '../../../shared/numberText';
 import { LIVE_PATH } from '../../../shared/pagePaths';
+import { compareRouteNumber } from '../../../shared/sortCompare';
 
 /**
  * One column grid for every table on the page (widths in rem), in the area page's table layout: the figure columns sit
@@ -112,7 +113,7 @@ function RoutesTable({ s }: { s: AgencySummary }) {
     if (!next) return;
     if (next === sort) setReversed(r => !r); else { setSort(next); setReversed(false); }
   };
-  const rows = [...s.routes].sort((a, b) => (reversed ? -1 : 1) * (sortValue(sort, b) - sortValue(sort, a)) || a.route.localeCompare(b.route, undefined, { numeric: true }));
+  const rows = [...s.routes].sort((a, b) => (reversed ? -1 : 1) * (sortValue(sort, b) - sortValue(sort, a)) || compareRouteNumber(a.route, b.route));
   return (
     <>
       {routesByMode(rows.map(r => ({ ...r, mode: r.mode ?? 3 }))).map(group => (

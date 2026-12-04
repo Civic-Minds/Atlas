@@ -7,6 +7,7 @@
 import { directionLabel as dirLabel, runTimeDiffMin, withMainPatternTrip, dailyValuesOf, healthyLateByHour, rankStops, type DailyValues, type LiveV3, type UncertainStart, type WeekBands, type WeekMetrics } from './liveDashboard.js';
 import { DAYTIME_PERIOD_KEYS } from './rules/periods.js';
 import { LIVE_MIN_SAMPLE } from './rules/live.js';
+import { compareRouteNumber } from './sortCompare';
 
 /** Stops and stretches need this many measurements to be ranked (the route page's rule). */
 export const AGENCY_MIN_N = LIVE_MIN_SAMPLE;
@@ -215,7 +216,7 @@ export function agencySummary(input: {
       // The route's good days only, like its tiles (the all-days hours when the file has no per-day figures).
       lateByHour: (healthyLateByHour(v3, 'all') ?? block.byHour).filter(h => h.n > 0).map(h => ({ hour: h.hour, value: h.lateShare, n: h.n })),
     };
-  }).sort((a, b) => (b.lateShare ?? -1) - (a.lateShare ?? -1) || a.route.localeCompare(b.route, undefined, { numeric: true }));
+  }).sort((a, b) => (b.lateShare ?? -1) - (a.lateShare ?? -1) || compareRouteNumber(a.route, b.route));
 
   const worstStops: AgencyHotspotStop[] = routes.flatMap(({ route, label, v3, uncertainStart }) =>
     rankStops(v3.stops, null, uncertainStart ?? [])

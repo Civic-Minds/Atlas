@@ -10,6 +10,7 @@ import { BAR_DISTANCE_CHOICES, type ConnectionSide, type NearbyChoice, type Rout
 import { agencyTodayYmd, isExpiredFeedExpiry } from '../../shared/feedAvailability';
 import { metresBetween } from '../../shared/geoDistance';
 import { MAP_EXPORT_TITLES } from '../../shared/noticeCopy';
+import { compareRouteNumber } from '../../shared/sortCompare';
 
 /** Keyed by distance; a file built before a distance was added has no entry for it. */
 type ByChoice<T> = Partial<Record<`${NearbyChoice}`, T>>;
@@ -178,7 +179,7 @@ export function tripConnectingRoutes(data: BustangData, trip: BustangTrip, side:
       if (wait !== null && wait <= waitMin) found.set(row[0], data.routes[row[0]]);
     }
   }
-  return [...found.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1], undefined, { numeric: true }));
+  return [...found.values()].sort((a, b) => a[0].localeCompare(b[0]) || compareRouteNumber(a[1], b[1]));
 }
 
 /**

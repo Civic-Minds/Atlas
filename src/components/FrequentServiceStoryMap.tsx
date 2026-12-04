@@ -11,7 +11,7 @@ import { headwayOrBetter } from '../utils/headwayText';
 import { countOf } from '../../shared/overflowText';
 import { featurePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { filterHeadway } from '../../shared/routeReadingFields';
-import { isLimitedService, type IrregularRouteProperties } from '../../shared/irregularRoutes';
+import { isIrregularService, isLimitedService, type IrregularRouteProperties } from '../../shared/irregularRoutes';
 import { STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
 import { STORY_HIGHLIGHT_WIDTH_PX, STORY_NETWORK_WIDTH_PX } from './Interval/map/routeStyle';
 
@@ -56,7 +56,7 @@ export function storyRows(features: Array<GeoJSON.Feature | null | undefined>): 
 // route the map treats as all-day (TTC Line 1) is not removed as rush-hour-only.
 function isNotRushHourOnly(feature: StoryFeature): boolean {
   const properties = (feature.properties ?? {}) as IrregularRouteProperties;
-  return !isLimitedService(properties) && properties.serviceClass !== 'irregular';
+  return !isLimitedService(properties) && !isIrregularService(properties);
 }
 
 // Midday service as the route card and the map filter read it (#750): the route's filter value,

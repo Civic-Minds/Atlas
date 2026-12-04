@@ -9,6 +9,7 @@ import { frequencyChange } from './frequencyChange';
 import { pairChanges, routePairKey } from './scheduleChangePairing';
 import type { DayType } from './dayTypes';
 import type { PeriodEdge } from './periodEdge';
+import { compareRouteNumber } from './sortCompare';
 
 /** One route on the compared day, on one side. Minutes after midnight for first/last (past 1440 runs into the night). */
 export interface StudioRouteDay {
@@ -159,7 +160,7 @@ export function changeSize(before: StudioRouteDay | null, after: StudioRouteDay 
   return 'small';
 }
 
-const byRoute = (a: { route: string }, b: { route: string }) => a.route.localeCompare(b.route, undefined, { numeric: true });
+const byRoute = (a: { route: string }, b: { route: string }) => compareRouteNumber(a.route, b.route);
 
 const sideLines = (side: StudioSideInput, day: DayType): Record<string, StudioRouteLine[]> => Object.fromEntries(
   Object.entries(side.routes)
