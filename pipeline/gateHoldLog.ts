@@ -7,8 +7,10 @@
  * - let-through: a run passed `--allow <slug>:<check>` for it (a reviewed hold);
  * - cleared: a later run gated the agency again and the check no longer fired (a newer feed);
  * - held: still refused.
- * `cause` is one short line written by the chat that reviews the hold: a kind, a colon, then detail ("seasonal: ski season").
- * Kinds: seasonal, holiday weekday, real change, broken feed, pipeline bug. The tally counts by kind.
+ * `cause` is one short line: a kind, a colon, then detail ("seasonal: ski season"). CIV-3979: the gate writes it itself
+ * when it opens a hold ("broken feed: ..." for a publisher hold, "needs Ryan: ..." otherwise), with `sort`, who the hold
+ * goes to; a reviewer may still replace it. Kinds: seasonal, holiday weekday, real change, broken feed, pipeline bug,
+ * needs Ryan. The tally counts by kind.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,8 +34,10 @@ export interface GateHold {
   outcome: HoldOutcome;
   /** When the outcome left `held`. */
   outcomeOn?: string;
-  /** One short line from the reviewing chat: "<kind>: <detail>". */
+  /** One short line, "<kind>: <detail>": the gate's own (CIV-3979), or the reviewer's. */
   cause?: string;
+  /** CIV-3979: who the hold goes to: the publisher (live data stays, an email issue is filed) or Ryan. */
+  sort?: 'publisher' | 'ryan';
 }
 
 export interface GateHoldLog { version: 1; holds: GateHold[] }
@@ -77,6 +81,9 @@ export function recordGateRun(log: GateHoldLog, report: Pick<GateReport, 'checke
     }
     h.lastHeld = day;
     h.runs++;
+    // CIV-3979: the gate's own cause and sort; a cause a reviewer already wrote stays.
+    if (f.cause && !h.cause) h.cause = f.cause;
+    if (f.sort) h.sort = f.sort;
     if (f.allowed && h.outcome === 'held') { h.outcome = 'let-through'; h.outcomeOn = day; }
   }
   const checked = new Set(report.checked);

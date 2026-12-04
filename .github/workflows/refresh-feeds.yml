@@ -106,6 +106,19 @@ jobs:
           CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
           GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
 
+      # CIV-3979 (Ryan picked "1" on CIV-3975): an agency the gate holds for the publisher (a line's calendar ends before
+      # its own name says) gets one "Email <agency>: ..." issue with the draft, recipient and proof; Linear's sync imports
+      # it and the manager sets Lead Instinct. An open one closes when a later refresh no longer holds the agency.
+      - name: File publisher emails for feeds the gate held
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          report=$(ls -t tmp/release-diff/refresh-*.json 2>/dev/null | head -1)
+          if [ -z "$report" ]; then echo "No release gate report from this refresh."; exit 0; fi
+          npx tsx scripts/ops/publisher-email-issues.ts "$report"
+
       # The refresh changes config/agencies (and the uncommitted public/data/index.json). Regenerate the
       # index and catalogs from config so the steps below read the refreshed registry; only config goes
       # into the pull request (CIV-2975). A failed build must not lose the refreshed metadata itself.

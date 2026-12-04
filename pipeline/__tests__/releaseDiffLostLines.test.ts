@@ -24,7 +24,7 @@ describe('lost lines in the release gate (CIV-3974)', () => {
     const flags = evaluateAgency({ slug: 'big', live, next, allowMissingLive: false }, [], TODAY);
     const lost = flags.filter(f => f.flag === 'line-lost');
     expect(lost).toHaveLength(1);
-    expect(lost[0].level).toBe('yellow');
+    expect(lost[0].level).toBe('red');
     expect(lost[0].message).toContain('3 lines live has are gone');
     expect(lost[0].message).toContain('2 calendar "Nov - May" ended 20261201, though its name runs to May');
     expect(lost[0].message).toContain('3 calendar "WKDY" ended 20261130');
@@ -34,7 +34,7 @@ describe('lost lines in the release gate (CIV-3974)', () => {
 
   it('leaves out a line that runs again later in the feed', () => {
     const next = summary(['1'], { resumingRoutes: { r2: '20270501' }, endedRoutes: ended });
-    expect(lostLines(summary(['1', '2', '3']), next)).toEqual(['3 calendar "WKDY" ended 20261130']);
+    expect(lostLines(summary(['1', '2', '3']), next).map(l => l.text)).toEqual(['3 calendar "WKDY" ended 20261130']);
   });
 
   it('raises nothing when no line is lost', () => {
@@ -57,6 +57,17 @@ describe('endedServiceByRoute (CIV-3974)', () => {
       resuming: {},
     });
     expect(out).toEqual({ green: { end: '20261201', service: 'Nov - May' } });
+  });
+
+  it("keeps the calendar's own name where the feed gives one (service_name, Advance Transit #2074)", () => {
+    const out = endedServiceByRoute({
+      calendar: [{ ...cal('c_71970_b_86964_d_31', '20261101', '20261201'), service_name: 'Green Route Nov - May (Weekday)' } as never],
+      calendarDates: [],
+      trips: [{ route_id: '7127', service_id: 'c_71970_b_86964_d_31' }],
+      weekDates: week,
+      resuming: {},
+    });
+    expect(out).toEqual({ 7127: { end: '20261201', service: 'c_71970_b_86964_d_31', name: 'Green Route Nov - May (Weekday)' } });
   });
 
   it('skips a route that resumes later, and reads an added date past the calendar end', () => {

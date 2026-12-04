@@ -85,7 +85,10 @@ describe('release diff gate: red flags', () => {
     expect(names(flags)).not.toContain('ttc:drop:red');
     const result = applyOverrides(flags, parseGateOverrides([]));
     expect(blockReason('ttc', result)).toMatch(/loses Subway\/Metro.*--allow ttc:mode-lost after review/);
-    expect(applyOverrides(flags, parseGateOverrides(['--allow', 'ttc:mode-lost'])).blocked).toEqual([]);
+    // CIV-3979: the subway lines it loses are each a lost line too, so allowing the mode alone still holds them.
+    expect(names(flags)).toContain('ttc:line-lost:red');
+    expect(applyOverrides(flags, parseGateOverrides(['--allow', 'ttc:mode-lost'])).blocked).toEqual(['ttc']);
+    expect(applyOverrides(flags, parseGateOverrides(['--allow', 'ttc:mode-lost', '--allow', 'ttc:line-lost'])).blocked).toEqual([]);
   });
 
   it('a normal TTC refresh that keeps the subway passes (#1251)', () => {

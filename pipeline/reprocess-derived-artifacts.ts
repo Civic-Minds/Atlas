@@ -312,7 +312,7 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     // The same expiry the publish step reads from index.json (#875): a placeholder calendar
     // never keeps an expired feed_info in service here while the release gate calls it expired.
     const processedDates = await peekFeedDates(body, agency.excludeRouteShortNames);
-    const { feedStart, feedExpiry: calendarEnd, feedInfoEnd, calendarOnlyEnd } = processedDates;
+    const { feedStart, feedExpiry: calendarEnd, feedInfoEnd, calendarOnlyEnd, feedContact } = processedDates;
     const feedExpiry = recordedFeedExpiry(feedInfoEnd, calendarEnd, todayYmd, calendarOnlyEnd);
     row.feedExpiry = feedExpiry;
     const dateRefusal = feedDateRefusal(feedExpiry, liveExpiryToCompare(sourceKey, agency), agencyTodayYmd(agency), pinned ? agency.expiredFeedPin!.feedExpiry : null, todayYmd);
@@ -338,7 +338,7 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     const live = await readBaseline(agency.slug);
     row.outputCounts = next.counts;
     row.liveCounts = live?.counts ?? null;
-    gateInputs.set(agency.slug, { candidate: { slug: agency.slug, next, service: { start: feedStart, end: feedExpiry, calendarEnd, liveFeedExpiry: agency.lastFeedExpiry, pinnedExpiry: pinned ? agency.expiredFeedPin!.feedExpiry : null }, home: { center: agency.center } }, live });
+    gateInputs.set(agency.slug, { candidate: { slug: agency.slug, next, service: { start: feedStart, end: feedExpiry, calendarEnd, liveFeedExpiry: agency.lastFeedExpiry, pinnedExpiry: pinned ? agency.expiredFeedPin!.feedExpiry : null, contact: feedContact }, home: { center: agency.center } }, live });
     // CIV-3115: the timetable key travels with the dates, for timetableChangedAt.
     processedExpiries.set(agency.slug, { feedExpiry: result.feedExpiry, calendarExpiry: result.calendarExpiry, calendarOnlyEnd: result.calendarOnlyEnd, listingEnd: result.listingEnd, feedStart: feedPeriodStart(processedDates), feedQuality: result.feedQuality, timetableKey: timetableContentKey(body), runDate: todayYmd });
     row.feedQuality = { status: result.feedQuality.status, score: result.feedQuality.score };

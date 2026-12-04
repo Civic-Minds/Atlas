@@ -56,7 +56,7 @@ Paths are from the repo root. "Main" means `origin/main` as of 2026-10-14 (741ee
   - red only: `duplicate`, `day-lost`
   - red, or yellow for a seasonal pause: `drop`, `empty`, `mode-lost` (a mode such as Commuter Rail is gone). Yellow when the feed is current and every missing route runs again later in it (`resumingRoutes`, CIV-1076)
   - red or yellow by size: `headway-shift`, `headway-lost` (route directions that still run on weekdays but have lost their weekday headway, #710)
-  - yellow, any share: `line-lost` (a live line gone with no later service in the feed, with its last calendar's end date, CIV-3974)
+  - red, any share: `line-lost` (a live line gone with no later service in the feed, with its last calendar's end date, CIV-3974; held for the publisher when the calendar's name runs past its end, else for Ryan, CIV-3979)
   - red or yellow by output: `expired` (red when the output changed, yellow when it did not)
   - yellow only: `route-shift` (one route's weekday tier moves 2 or more public steps, read through publicTierOf so an internal 5 or 8 counts as 10 (CIV-1813)), `day-shrunk`, `future-start`, `placeholder-expiry`, `added`
 

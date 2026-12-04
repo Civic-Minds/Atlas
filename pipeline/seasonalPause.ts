@@ -48,7 +48,12 @@ export function laterServiceByRoute(input: {
 }
 
 /** CIV-3974: a route that left the map with no later service in the feed: the calendar that served it last, and its end. */
-export interface EndedRoute { end: string; service: string }
+export interface EndedRoute {
+  end: string;
+  service: string;
+  /** CIV-3979: the calendar's own name, where the feed gives one (calendar.txt service_name, Trillium feeds). */
+  name?: string;
+}
 
 /**
  * CIV-3974: routes with trips in the file but none in the read week and none later (not in `resuming`): for each, the
@@ -70,13 +75,18 @@ export function endedServiceByRoute(input: {
   // A service's last date: its calendar's end, or a later added date.
   const lastDate = new Map<string, string>();
   const later = (s: string, d: string | undefined) => { if (d && /^\d{8}$/.test(d) && d > (lastDate.get(s) ?? '')) lastDate.set(s, d); };
-  for (const c of input.calendar) later(c.service_id, c.end_date);
+  const names = new Map<string, string>();
+  for (const c of input.calendar) {
+    later(c.service_id, c.end_date);
+    const name = (c as { service_name?: string }).service_name?.trim();
+    if (name) names.set(c.service_id, name);
+  }
   for (const cd of input.calendarDates) if (String(cd.exception_type) === '1') later(cd.service_id, cd.date);
   const out: Record<string, EndedRoute> = {};
   for (const [routeId, services] of servicesByRoute) {
     if (routeId in input.resuming || [...services].some(s => weekServices.has(s))) continue;
     const best = [...services].filter(s => lastDate.has(s)).sort((a, b) => lastDate.get(b)!.localeCompare(lastDate.get(a)!) || a.localeCompare(b))[0];
-    if (best) out[routeId] = { end: lastDate.get(best)!, service: best };
+    if (best) out[routeId] = { end: lastDate.get(best)!, service: best, ...(names.has(best) ? { name: names.get(best)! } : {}) };
   }
   return out;
 }
