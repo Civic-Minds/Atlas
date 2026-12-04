@@ -141,6 +141,23 @@ export function rowCarriesStretchWords(p: ShapeProperties, period: TimePeriod): 
   return (p.stretchRole === 'main' || rowReadsPeriodEdge(p, period)) && !isOneGapRow(p, period) && routeCardPeriodShapeText(p, period) != null;
 }
 
+/**
+ * #773: an irregular row (rowIrregularInPeriod) has no number on the card when it has fewer own departures in the period
+ * than a schedule needs (#720), or when its longest gap is over SLOW_START_STEADY_RATIO times its median, unless it runs
+ * in every hour of the period at that median (runsEveryHourAt: a hand-off at the period edge, not a hole).
+ * CIV-990, known weakness: the longest gap includes the period's edges, and the every-hour escape can never pass for a
+ * row that starts or ends inside the period (a night route ending before the period does, #1121), so such a row loses
+ * its number even when it is steady for the part it runs. The edge-free fix waits on Ryan; tests pin today's behaviour
+ * (src/utils/__tests__/irregularRowPeriodEdge.test.ts).
+ */
+function irregularRowLosesNumber(p: ShapeProperties, period: Exclude<TimePeriod, 'all'>): boolean {
+  if (!rowIrregularInPeriod(p, period)) return false;
+  if (rowTooFewInPeriod(p, period)) return true;
+  const median = p.headwayByPeriod?.[period] ?? p.headway ?? null;
+  const longestGap = p.maxGapByPeriod?.[period];
+  return median != null && longestGap != null && longestGap > median * SLOW_START_STEADY_RATIO && !runsEveryHourAt(p, period, median);
+}
+
 /** Headway shown on route cards and lists (display only — filter decisions use shared/routeHeadwayFilter). */
 export function routeCardDisplayHeadway(p: ShapeProperties, period: TimePeriod): number | null {
   // A numeric gap inside a short-turn/peak-only cluster is not sustained route
@@ -152,14 +169,7 @@ export function routeCardDisplayHeadway(p: ShapeProperties, period: TimePeriod):
   // value (Winter Park TL-42's 56 min across 3 trips a day) would mislead (#708).
   if (period === 'all' && p.tier === 'infrequent') return null;
 
-  // #773: a row with fewer own departures in the period than a schedule needs (#720) has no cadence there; an
-  // irregular row's median is misleading when its longest gap is over SLOW_START_STEADY_RATIO times it.
-  if (period !== 'all' && rowIrregularInPeriod(p, period)) {
-    if (rowTooFewInPeriod(p, period)) return null;
-    const median = p.headwayByPeriod?.[period] ?? p.headway ?? null;
-    const longestGap = p.maxGapByPeriod?.[period];
-    if (median != null && longestGap != null && longestGap > median * SLOW_START_STEADY_RATIO && !runsEveryHourAt(p, period, median)) return null;
-  }
+  if (period !== 'all' && irregularRowLosesNumber(p, period)) return null;
 
   if (infrequentRowNoCadence(p, period)) return null;
 
