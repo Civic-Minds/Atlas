@@ -42,13 +42,25 @@ export type Row = {
 };
 export type Summary = Record<string, Record<string, Row>>;
 
+/**
+ * CIV-4009: the one key both dry-run compares pair a route row by on each side: route, day, direction, headsign, and the
+ * row's origin and branch labels (routeVariant "from X", routeBranch). Headsign alone paired two rows that share it
+ * (RIPTA 20's origin rows, both to "Kennedy Plaza via Elmwood Ave") by their order, which reported stop figures lost
+ * that were still there. Rows the labels still can't tell apart take #2, #3 in file order.
+ */
+export function routeRowKey(p: Record<string, unknown>, route: string = String(p.routeShortName || p.routeLongName || p.routeId || '')): string {
+  // The labels join only where a row has them, so a row without them keeps the key it always had.
+  const labels = [p.routeVariant, p.routeBranch].filter(v => v != null && v !== '');
+  return [p.routeId ?? route, p.day ?? '', p.directionId ?? '', p.headsign ?? '', ...labels].join(' | ');
+}
+
 export function summarizeFeatures(features: ReadonlyArray<{ properties?: Record<string, unknown> | null }>): Record<string, Row> {
   const rows: Record<string, Row> = {};
   for (const { properties: p } of features) {
     // Every route row, with a route figure or without one: a row that gains or loses its figure is a change.
     if (!p || p.routeId == null || p.stopId != null) continue;
     const route = String(p.routeShortName || p.routeLongName || p.routeId || '');
-    const base = [p.routeId ?? route, p.day ?? '', p.directionId ?? '', p.headsign ?? ''].join(' | ');
+    const base = routeRowKey(p, route);
     let key = base;
     for (let n = 2; rows[key]; n++) key = `${base} #${n}`;
     rows[key] = {

@@ -27,6 +27,18 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(lost).toEqual([expect.objectContaining({ kind: 'map colours', what: 'row', change: 'none' })]);
   });
 
+  it('CIV-4009: two rows sharing a headsign pair by their origin, not their order', () => {
+    const shared = 'Kennedy Plaza via Elmwood Ave';
+    const airport = row({ headsign: shared, routeVariant: 'from Airport', stopHeadways: { a: 40 }, stopTiers: { a: '60' } });
+    const warwick = row({ headsign: shared, routeVariant: 'from Warwick Mall', stopHeadways: { w: 30 }, stopTiers: { w: '30' } });
+    // The change lists the rows in the other order: nothing changed, so nothing is reported.
+    expect(diffAgencyRows('ripta', [airport, warwick], [warwick, airport])).toEqual([]);
+    // A new origin row sharing the headsign is a row gained; the existing rows' stop figures stay paired.
+    const newer = row({ headsign: shared, routeVariant: 'from CCRI', stopHeadways: { c: 60 }, stopTiers: { c: '60' } });
+    const diffs = diffAgencyRows('ripta', [airport], [newer, airport]);
+    expect(diffs.map(d => [d.kind, d.what, d.base])).toEqual([['map colours', 'row', 'none']]);
+  });
+
   it('reads gate verdicts and flag levels', () => {
     const diffs = diffGate(
       { report: { agencies: [{ slug: 'stl', status: 'processed' }] }, flags: [{ slug: 'ttc', flag: 'drop', level: 'yellow' }] },
