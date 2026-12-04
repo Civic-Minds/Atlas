@@ -5,6 +5,7 @@ import { dedupeCrossDirectionHeadsigns } from './crossDirectionDedup';
 import { branchDisplayPeriodHeadway, buildRouteServiceSummary, metricValueForPeriod } from './routeFacts';
 import { hasStretchRoles, notThroughRowSaysWhen, stretchRowFeatures, tailNotThroughPeriod, variantOnlyRow } from './stretchCard';
 import { pooledMainStretch } from './routeCardTrunk';
+import { rowStretchValue } from './rowTrips';
 import { PUBLIC_TIER_MAXES } from './rules/frequency';
 import { BRANCH_READINGS_ENABLED } from './rules/flags';
 import { directionPieceTreatments } from './branchReadings';
@@ -203,7 +204,8 @@ function stretchRowsFor(directionFeatures: ShapeProperties[], period: TimePeriod
   // With tails, the shared main stretch is the trunk they hang off: it gets a row only when it has a cadence of its own to show.
   const variantRow = variantOnlyRow(directionFeatures);
   if (variantRow) rows = [variantRow];
-  if (rows.some(d => d.stretchRole === 'tail')) rows = rows.filter(d => d.stretchRole !== 'main' || routeCardDisplayHeadway(d, period) != null);
+  // CIV-3802: a main row the agency named keeps its row where its stretch has a figure, though its own trips have none.
+  if (rows.some(d => d.stretchRole === 'tail')) rows = rows.filter(d => d.stretchRole !== 'main' || routeCardDisplayHeadway(d, period) != null || (d.stretchNamedRow === true && rowStretchValue(d, period) != null));
   // #1185: a main stretch two destinations share gets a row per destination (under its "Shared stretch" row); one
   // destination keeps one row, which reads the pooled value (pooledMain).
   const pooled = variantRow || !pool ? null : pooledMainStretch(directionFeatures, period);

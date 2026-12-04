@@ -158,6 +158,9 @@ export function directionHourSeries(
   hours: readonly number[],
   sharedIn?: SharedStretchIn,
 ): Record<number, number | null> {
+  // CIV-3802: rows an agency named (stretchNamedRow, endSectionRows) split one card row into the sections' rows. That is a card
+  // change only: the direction's bars stay as they were before the split, so the chart is not redrawn from the sections' own waits.
+  if (group.realTier.some(d => d.stretchNamedRow === true)) return Object.fromEntries(hours.map(h => [h, null]));
   const sharedFor = sharedIn && group.dirId != null ? (p: PeriodKey) => sharedIn(group.dirId!, p) : undefined;
   const series = rowsHourSeries(group, period, hours, sharedFor);
   const idle = group.realTier.length === 0 ? group.idleStretchFeatures : undefined;
@@ -282,6 +285,9 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
    */
   readingOf: (group: G) => { byHour: Record<number, number | null> };
 }) {
+  // CIV-3802: a direction whose rows an agency named (stretchNamedRow) is not a multi-branch direction for the chart: the
+  // chart reads the route's directions as it did before the rows were split, so the card change draws no new bars.
+  if (primaryMultiBranch?.realTier.some(d => d.stretchNamedRow === true)) primaryMultiBranch = undefined;
   const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
   const perDirection = groups.map(group => ({ group, byHour: readingOf(group).byHour }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));

@@ -4,6 +4,7 @@ import type { BranchReadCorrection } from './branchReadCorrections.js';
 import type { EndTailRow } from './endTailRows.js';
 import type { ConvergingOriginRow } from './convergingOrigins.js';
 import type { MainStretchByVisits } from './mainStretchByVisits.js';
+import type { EndSectionRow } from './endSectionRows.js';
 /**
  * One place to turn an agency's GTFS inputs into published route artifacts.
  *
@@ -71,6 +72,8 @@ export interface AgencyFeedConfig {
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
   mainStretchByVisits?: MainStretchByVisits[];
+  /** CIV-3802: route-direction-days whose rows each stand for the section their pattern ends on (pipeline/endSectionRows.ts). */
+  endSectionRows?: EndSectionRow[];
   /** #1289: names for separate lines that share a short name (preprocess/same-name-routes.ts). */
   sameNameRoutes?: SameNameRoute[];
   keepLongShapeJumps?: boolean;
@@ -192,6 +195,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     endTailRows: agency.endTailRows,
     convergingOriginRows: agency.convergingOriginRows,
     mainStretchByVisits: agency.mainStretchByVisits,
+    endSectionRows: agency.endSectionRows,
     sameNameRoutes: agency.sameNameRoutes,
     keepLongShapeJumps: agency.keepLongShapeJumps,
     skipClusteredJumpRepair: agency.skipClusteredJumpRepair,

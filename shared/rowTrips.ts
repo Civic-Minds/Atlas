@@ -87,7 +87,9 @@ function mainFilterReading(d: ShapeProperties, key: PeriodKey): { every: number;
 export function rowStretchValue(d: ShapeProperties, period: TimePeriod): (StretchRowReading & { cadence: number }) | null {
   const r = rowStretchReading(d, period);
   if (!r || r.cadence == null) return null;
-  if (d.tier === 'infrequent' && r.longestGap != null && r.longestGap > r.cadence * INFREQUENT_STRETCH_GAP_RATIO) return null;
+  // CIV-3802: a row the agency named stands for its stretch (stretchNamedRow), so the infrequent-row guards below leave it alone.
+  const named = d.stretchNamedRow === true;
+  if (!named && d.tier === 'infrequent' && r.longestGap != null && r.longestGap > r.cadence * INFREQUENT_STRETCH_GAP_RATIO) return null;
   // #773: a row the all-day grade called infrequent that now runs steadily in the period keeps its own value where the stretch
   // is materially better than its own trips (the card's Combined rule's ratio, which then shows the "Shared stretch every N"
   // row): TTC 43 PM, Village Green Square every 20 on a stretch of 7.
@@ -95,7 +97,7 @@ export function rowStretchValue(d: ShapeProperties, period: TimePeriod): (Stretc
   // A row that carries the stretch's words for the period (#934 / D6) keeps the stretch's number beside them (Regina 1 Saturday
   // evening to Dieppe: "every 30 min, with one 55 min gap" reads the stretch's 37, not its own 67).
   const carriesStretchWords = rowCarriesStretchWords(d, period);
-  if (d.tier === 'infrequent' && own != null && r.cadence < own * SHARED_STRETCH_RATIO && !carriesStretchWords) return null;
+  if (!named && d.tier === 'infrequent' && own != null && r.cadence < own * SHARED_STRETCH_RATIO && !carriesStretchWords) return null;
   const cadence = pairedTripSafeHeadway(d, period, r.cadence);
   return cadence == null ? null : { ...r, cadence };
 }

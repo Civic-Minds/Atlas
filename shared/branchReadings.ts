@@ -40,6 +40,16 @@ export function directionPieceTreatments(features: readonly ShapeProperties[] | 
   return branches.size > 0 ? { trunk, branches, names } : null;
 }
 
+/**
+ * CIV-3802: the piece reading a row the agency named (stretchNamedRow, endSectionRows) stands for: the trunk's for the main row, the
+ * branch's own for a tail row, in the period. Null on any other row, and where the data has none (the card keeps today's row).
+ */
+export function namedRowPiece(f: ShapeProperties, period: TimePeriod): PieceTreatment | null {
+  if (f.stretchNamedRow !== true || period === 'all' || period === 'overnight') return null;
+  const piece = f.pieceReadings?.pieces.find(p => (f.stretchRole === 'main' ? p.kind === 'trunk' : p.kind === 'branch' && p.index === (f.stretchIndex ?? 0)));
+  return piece?.periods[period as PeriodKey] ?? null;
+}
+
 /** The words after "every N" for a tail: "every 30 min until 12:16 PM" (headwayPeriodShape, as every other part-period row). */
 export function tailText(t: Extract<PieceTreatment, { t: 'tail' }>): string {
   return periodEdgeText(copyPeriodEdge(t));
