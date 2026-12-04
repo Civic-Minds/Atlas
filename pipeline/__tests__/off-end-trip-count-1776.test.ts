@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loneRowTripCount, offEndTripsPerRow, servesMostOfLine } from '../process-core';
+import { loneRowTripCount, offEndTripsPerRow, servesMostOfLine } from '../frequencyTemplates';
 
 // RTD FreeRide toward Union Station, shortened: 16 street stops, then Union Station, the row's end stop.
 const street = Array.from({ length: 16 }, (_, i) => `s${i}`);

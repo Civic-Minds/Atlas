@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import JSZip from 'jszip';
 import {
   normalizeNrtAnalysisResult,
-  expandFrequencyOffsets,
   hasNightServiceAtShapeEndpoints,
   processGtfsBuffer,
   representativeStopSequence,
@@ -10,6 +9,7 @@ import {
   scopedTerminalHeadline,
   selectPeriodCoverageHeadway,
 } from '../process-core';
+import { expandFrequencyOffsets } from '../frequencyTemplates';
 
 // The fixture calendars end 2026-12-31 and detectReferenceDate reads the clock, so with a
 // live clock this file fails from January 2027. Pin Date to a holiday-free mid-week day

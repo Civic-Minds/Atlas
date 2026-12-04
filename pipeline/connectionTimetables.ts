@@ -12,7 +12,7 @@ import { agencyIdMatches, type AgencyIdPick } from './filterGtfs.js';
 import { parseCsv } from './parseGtfs.js';
 import { servicesRunningOn, addDaysYmd } from './serviceDates.js';
 import { gtfsTimeToMinutes } from '../shared/connections.js';
-import { expandTripFrequencyOffsets } from './process-core.js';
+import { expandTripFrequencyOffsets } from './frequencyTemplates.js';
 import { parseFrequencyWindow, type FrequencyWindow } from './transit-utils.js';
 import type { GtfsCalendar, GtfsCalendarDate } from '../types/gtfs.js';
 

@@ -6,9 +6,9 @@ import {
   firstVisitStopTimes,
   frequencyDepartureCounts,
   isStretchedBlockTrip,
-  processGtfsBuffer,
   windowsRepeatedByTimetable,
-} from '../process-core';
+} from '../frequencyTemplates';
+import { processGtfsBuffer } from '../process-core';
 
 // Fixtures below copy window rows, headways and departure times from the archived feeds:
 // uga 20260911.zip (routes 5738 M Milledge, 5746 L Eastside) and the published
