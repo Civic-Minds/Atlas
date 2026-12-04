@@ -4,7 +4,7 @@ import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
 import { DAY_TO_TYPE, RawRouteDepartures } from '../../types/gtfs';
 import { EDGE_GAP_AMOUNT_RULES, gtfsZips, readGtfsZip, serviceWindow } from './auditFeeds';
-import { TIER_MAXES } from '../../shared/rules/frequency';
+import { TIER_MAXES, nearMissGrace } from '../../shared/rules/frequency';
 
 const archives = gtfsZips(GTFS_FILES_DIR);
 
@@ -109,7 +109,7 @@ for (let index = 0; index < archives.length; index++) {
     for (const tier of tiers) {
       const summary = stats.get(tier)!;
       summary.periods++;
-      const grace = Math.max(5, Math.round(tier * 0.15));
+      const grace = nearMissGrace(tier);
       const openingGap = gaps[0];
       const closingGap = gaps[gaps.length - 1];
       const internalPasses = gaps.slice(1, -1).every(gap => gap <= tier);
