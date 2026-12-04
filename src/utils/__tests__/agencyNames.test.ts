@@ -5,8 +5,8 @@ import { agencyNames, distinctAgencyNames, fitAgencyName } from '../../../shared
 describe('agencyNames', () => {
   it('gives the short, back-link, full and place forms', () => {
     // CIV-998 step 2: `name` is never a city; `short` keeps the older form for Live only.
-    expect(agencyNames({ name: 'Valley Metro (Phoenix)' })).toEqual({ name: 'Valley Metro', short: 'Phoenix', backLink: 'Valley Metro', full: 'Valley Metro', official: 'Valley Metro', place: 'Phoenix', card: { primary: 'Valley Metro', secondary: 'Phoenix' }, list: { primary: 'Valley Metro', secondary: 'Phoenix' } });
-    expect(agencyNames('Toronto Transit Commission')).toMatchObject({ name: 'TTC', short: 'TTC', backLink: 'TTC', full: 'Toronto Transit Commission', official: 'Toronto Transit Commission' });
+    expect(agencyNames({ name: 'Valley Metro (Phoenix)' })).toEqual({ name: 'Valley Metro', backLink: 'Valley Metro', full: 'Valley Metro', official: 'Valley Metro', place: 'Phoenix', card: { primary: 'Valley Metro', secondary: 'Phoenix' }, list: { primary: 'Valley Metro', secondary: 'Phoenix' } });
+    expect(agencyNames('Toronto Transit Commission')).toMatchObject({ name: 'TTC', backLink: 'TTC', full: 'Toronto Transit Commission', official: 'Toronto Transit Commission' });
     // #1245: the official name drops only the bracket; the card title may shorten further.
     expect(agencyNames('Bay Area Rapid Transit (BART)')).toMatchObject({ full: 'BART', official: 'Bay Area Rapid Transit' });
     expect(agencyNames({ name: '', officialName: 'Montgomery Transit', commonName: 'The M' }).official).toBe('Montgomery Transit');

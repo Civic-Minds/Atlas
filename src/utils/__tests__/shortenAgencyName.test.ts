@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { agencyNames } from '../../../shared/agencyName';
+import { shortenedName } from '../../../shared/agencyName';
 
-const shortenAgencyName = (name: string) => agencyNames(name).short;
+const shortenAgencyName = shortenedName;
 
 describe('shortenAgencyName', () => {
   it('maps Minnesota Valley Transit Authority to MVTA, not VTA', () => {

@@ -232,7 +232,7 @@ function isMixedCaseCode(s: string): boolean {
 /**
  * The agency's name in a card's back link ("← Valley Metro"): shortenedName, except that a bracketed city
  * never stands in for the name ("Valley Metro (Phoenix)" → "Valley Metro", not "Phoenix"). A bracketed brand
- * code still does ("DART", "LA Metro", "CATbus"). Live keeps shortenedName (`short`, #1102).
+ * code still does ("DART", "LA Metro", "CATbus").
  */
 function bracketAwareShortName(name: string): string {
   const short = shortenedName(name);
@@ -297,7 +297,12 @@ const SHORT_FORMS: ReadonlyArray<readonly [contains: readonly string[], words: r
   [['rockford mass'], ['rmtd'], 'RMTD'],
 ];
 
-function shortenedName(name: string): string {
+/**
+ * The raw shortening step under the agency's short name (agencyRowName): it can still be a bracketed city ("Austin"), so
+ * it is never shown on its own (CIV-4003 retired Live's `short`). Exported for its tests and the route-label audit's
+ * old saved entries only.
+ */
+export function shortenedName(name: string): string {
   const lower = name.toLowerCase();
   if (lower.includes('ac transit')) return 'AC Transit';
   // SF riders say "Muni", not "SFMTA" — SFMTA is the agency, Muni is the service brand.
@@ -425,8 +430,6 @@ export interface AgencyNames {
    * ("TTC · Toronto", "Capital Metro · Austin", "Calgary Transit").
    */
   list: { primary: string; secondary?: string };
-  /** Live only, until Atlas Live moves to `name`: the older short form, which can be a bracketed city ("Austin"). */
-  short: string;
 }
 
 export function agencyNames(agency: AgencyNameInput): AgencyNames {
@@ -447,7 +450,6 @@ export function agencyNames(agency: AgencyNameInput): AgencyNames {
     place,
     card: place ? { primary: full, secondary: place } : { primary: full },
     list: where && !placeAlreadyInName(row, where) ? { primary: row, secondary: where } : { primary: row },
-    short: shortenedName(name),
   };
 }
 
@@ -474,8 +476,8 @@ export function distinctAgencyNames(agencies: ReadonlyArray<Exclude<AgencyNameIn
   }));
 }
 
-/** The `short` form of the agency with this slug (Live), or the slug when it is not in the list. */
-export function agencyShortNameBySlug(agencies: { slug: string; name: string }[], slug: string): string {
+/** The short name (`name`) of the agency with this slug (Live), or the slug when it is not in the list. */
+export function agencyNameBySlug(agencies: { slug: string; name: string }[], slug: string): string {
   const agency = agencies.find(a => a.slug === slug);
-  return agency ? agencyNames(agency.name).short : slug;
+  return agency ? agencyNames(agency.name).name : slug;
 }

@@ -7,7 +7,7 @@ import { agencyNames, type AgencyNameInput } from '../../shared/agencyName';
 export interface AgencyCredit {
   slug: string;
   name: string;
-  /** The short name the map's pill shows ("SFMTA"). */
+  /** The short name the map's pill shows ("SFMTA", "Valley Metro"), never a city (CIV-4003). One brand's feeds share it ("exo", "BC Transit") and so share one pill. */
   shortName: string;
   url: string;
   text: string;
@@ -40,13 +40,13 @@ export function agencyCredit(a: Credited): AgencyCredit | null {
   if (l?.attribution !== 'required') {
     // #1692: the feed's publisher requires a credit though the agency's own licence does not (511.org).
     if (!feed) return null;
-    return { slug: a.slug, name: a.name, shortName: agencyNames(a.name).short, url: feed.href, text: feed.label, label: names.list, licenceName: null, words: null, feedLink, byLicence: false };
+    return { slug: a.slug, name: a.name, shortName: names.name, url: feed.href, text: feed.label, label: names.list, licenceName: null, words: null, feedLink, byLicence: false };
   }
   const text = l.credit ?? scheduleDataCredit(a.name, l.name);
   // The licence asks for the data's last-updated date in its own words (STO): the day Atlas last took the feed.
   const updated = l.updatedLabel && a.lastRefreshedAt ? ` ${l.updatedLabel} ${a.lastRefreshedAt.slice(0, 10)}.` : '';
   return {
-    slug: a.slug, name: a.name, shortName: l.creditName ?? agencyNames(a.name).short, url: l.url, text: `${text}${updated}`,
+    slug: a.slug, name: a.name, shortName: l.creditName ?? names.name, url: l.url, text: `${text}${updated}`,
     label: names.list, licenceName: l.name ?? null, words: l.credit ? `${l.credit}${updated}` : null, feedLink, byLicence: true,
     wordsLink: l.credit && l.creditLink && l.credit.includes(l.creditLink.text) ? l.creditLink : null, wordsBold: !!l.creditBold,
   };
