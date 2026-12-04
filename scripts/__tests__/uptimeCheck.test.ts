@@ -14,6 +14,8 @@ describe('the uptime check', () => {
     expect(downReason(200, null)).toBeNull();
     expect(downReason(429, 'challenge')).toBeNull();
     expect(downReason(429, null)).toBe('HTTP 429');
+    expect(downReason(403, 'challenge')).toBeNull(); // #2170: Cloudflare Bot Fight Mode on the data bucket
+    expect(downReason(403, null)).toBe('HTTP 403');
     expect(downReason(502, null)).toBe('HTTP 502');
   });
   it('keeps what was down in the issue body, in a fixed order', () => {

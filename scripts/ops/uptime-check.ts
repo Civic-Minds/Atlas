@@ -38,10 +38,15 @@ export const UPTIME_ISSUE_TITLE = 'Uptime check: part of Atlas is not answering'
 const FETCH_TIMEOUT_MS = 20_000;
 const RETRY_AFTER_MS = 30_000;
 
-/** Why a response counts as down, or null when it is up. */
+/**
+ * Why a response counts as down, or null when it is up. A bot challenge counts as up: the edge answered. That covers
+ * Vercel's checkpoint on the site (429, x-vercel-mitigated: challenge) and Cloudflare's Bot Fight Mode on the data
+ * bucket (403, cf-mitigated: challenge), which challenges every GitHub runner (#2170) and can't be skipped by a rule on
+ * the free plan. A 403 without the challenge header is still down.
+ */
 export function downReason(status: number, mitigated: string | null): string | null {
   if (status >= 200 && status < 300) return null;
-  if (status === 429 && mitigated === 'challenge') return null; // Vercel's bot checkpoint answered: the edge is up.
+  if ((status === 429 || status === 403) && mitigated === 'challenge') return null;
   return `HTTP ${status}`;
 }
 
@@ -86,7 +91,7 @@ async function check(target: UptimeTarget): Promise<string | null> {
   try {
     const res = await fetch(target.url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { 'User-Agent': 'Atlas uptime check' } });
     await res.body?.cancel();
-    return downReason(res.status, res.headers.get('x-vercel-mitigated'));
+    return downReason(res.status, res.headers.get('x-vercel-mitigated') ?? res.headers.get('cf-mitigated'));
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
