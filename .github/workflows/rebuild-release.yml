@@ -1,7 +1,8 @@
 name: Rebuild data release
 
 # Heavy full rebuild of every agency's derived data (a shared process-core change), run on a
-# GitHub runner instead of a laptop. Manual only; see docs/operations/DATA_REPROCESSING.md.
+# GitHub runner instead of a laptop. Manual, or a dry run called by dryrun-tag.yml (a pushed dryrun/ tag, CIV-3949);
+# see docs/operations/DATA_REPROCESSING.md.
 #
 #   gh workflow run rebuild-release.yml -f ref=<branch or SHA> -f mode=dry-run
 #   gh workflow run rebuild-release.yml -f ref=main -f mode=publish -f allow="communitytransit:drop"
@@ -67,6 +68,10 @@ on:
         required: false
         default: ''
         type: string
+      feed_base:
+        description: 'Dry run only (CIV-3952). Branch, tag or SHA whose config/agencies feedUrls this run compares with: each agency whose feedUrl differs (or is new) is processed from its new feed, hidden ones too. Empty: main.'
+        required: false
+        type: string
       studio_fail_test:
         description: 'Dry run only (CIV-3176). Space-separated agency slugs whose Studio buses-needed build in the reprocess is made to fail, to check the map files still go ahead. Empty: none.'
         required: false
@@ -79,6 +84,43 @@ on:
       resume_run_id:
         description: 'Publish only. The run id of the earlier run to resume (its saved stamps and release manifest are downloaded, and its staged agency files under atlas/runs/<id>/ are used). Required for every start_at after reprocess.'
         required: false
+        type: string
+  # CIV-3949: dryrun-tag.yml calls the dry-run job twice in one run (the tagged change and its base on main). A call can
+  # never publish: the publish job also needs workflow_dispatch. Call inputs mirror the dry-run ones above.
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      mode:
+        description: 'dry-run only: the publish job refuses a call.'
+        required: true
+        type: string
+      concurrency:
+        required: false
+        default: '1'
+        type: string
+      shards:
+        required: false
+        default: '3'
+        type: string
+      agencies:
+        required: false
+        type: string
+      run_at:
+        required: false
+        type: string
+      flags:
+        required: false
+        default: ''
+        type: string
+      feed_base:
+        required: false
+        type: string
+      artifact_suffix:
+        description: 'Appended to the dry run''s artifact names, so two calls in one run (change, base) keep both.'
+        required: false
+        default: ''
         type: string
 
 # Processing output depends on the machine's timezone, and the runners are UTC: pin the zone
@@ -212,6 +254,71 @@ jobs:
       - name: Install tippecanoe
         run: sudo apt-get install -y tippecanoe
 
+      # CIV-3952: a feed switch gets a real test. The archive holds the old URL's zips, so each agency whose feedUrl
+      # differs from feed_base's (main by default; the tag pipeline passes the change's base) is downloaded from its
+      # new URL and read from there, by the switch check below (hidden agencies included) and by the full reprocess.
+      - name: Check out the base's agency configs (feed switches)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.feed_base || 'main' }}
+          path: tmp/feed-base
+          sparse-checkout: config/agencies
+          persist-credentials: false
+
+      - name: Download the new feed of each agency whose feedUrl changed
+        id: feeds
+        continue-on-error: true
+        env:
+          FEED_BASE: ${{ inputs.feed_base }}
+          MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
+          CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
+          GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
+        run: |
+          mkdir -p tmp/feed-switch
+          npx tsx scripts/ops/feed-switch-zips.ts --base-config tmp/feed-base/config/agencies --out tmp/feed-switch | tee tmp/feed-switch/log.txt
+          slugs="$(sed -n 's/^slugs=//p' tmp/feed-switch/log.txt | tail -1)"
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+          [ -n "$slugs" ] && echo "dir=$PWD/tmp/feed-switch/zips" >> "$GITHUB_OUTPUT"
+          {
+            echo "**Feed switches (feedUrl changed against ${FEED_BASE:-main}):** ${slugs:-none}"
+            grep -E ': (downloaded|could not download)' tmp/feed-switch/log.txt | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Each switched agency alone, on its new feed, hidden ones included (the full reprocess skips hidden agencies).
+      # Its output and gate report go to tmp/feed-switch/out before the full reprocess starts its own folders.
+      - name: Reprocess each feed switch on its new feed (dry run)
+        if: steps.feeds.outputs.slugs != ''
+        continue-on-error: true
+        env:
+          SLUGS: ${{ steps.feeds.outputs.slugs }}
+          ATLAS_LOCAL_ARCHIVE_DIR: ${{ steps.feeds.outputs.dir }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_RO_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_RO_SECRET_ACCESS_KEY }}
+          MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
+          CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
+          GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
+        run: |
+          args=()
+          for slug in $SLUGS; do args+=(--only-slug "$slug"); done
+          npx tsx pipeline/reprocess-derived-artifacts.ts "${args[@]}" --include-hidden || echo "::warning::A feed switch was refused or failed; see its report in the feed switch artifact."
+          mkdir -p tmp/feed-switch/out
+          [ -d tmp/derived-reprocess ] && mv tmp/derived-reprocess tmp/feed-switch/out/derived
+          [ -d tmp/release-diff ] && mv tmp/release-diff tmp/feed-switch/out/release-diff
+          python3 - <<'PY2' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          p = 'tmp/feed-switch/out/derived/report.json'
+          if os.path.exists(p):
+              print('', '| Feed switch | Status | Reason |', '|---|---|---|', sep='\n')
+              for r in json.load(open(p)).get('agencies', []):
+                  print(f"| {r['slug']} | {r.get('status', '')} | {str(r.get('reason', '')).replace('|', '/')} |")
+          else:
+              print('No feed switch report was written; see the log.')
+          PY2
+
       # reprocess-derived-artifacts exits 1 when any agency is refused (expired or older-than-live
       # zip, or a release gate flag), which is a normal outcome. continue-on-error keeps the run
       # going; the summary step below decides whether anything really failed.
@@ -232,6 +339,8 @@ jobs:
           MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
           CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
           GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
+          # CIV-3952: switched agencies read their new feed (empty when nothing switched: the archive as usual).
+          ATLAS_LOCAL_ARCHIVE_DIR: ${{ steps.feeds.outputs.dir }}
 
       # Every route's and direction's period figures, small enough to upload for every agency, so
       # two dry runs (an old rule and a new one) compare with scripts/audit/diff-period-figures.ts.
@@ -365,7 +474,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-report-dry-run-${{ github.run_id }}
+          name: rebuild-report-dry-run-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: |
             tmp/derived-reprocess/report.json
             tmp/derived-reprocess/period-figures.json
@@ -374,6 +483,19 @@ jobs:
             tmp/release-diff/*.md
             tmp/release-diff/*.json
             tmp/mcp-release/report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload the feed switch results
+        if: always() && hashFiles('tmp/feed-switch/feed-switches.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: rebuild-feed-switch-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
+          path: |
+            tmp/feed-switch/feed-switches.json
+            tmp/feed-switch/out/derived/report.json
+            tmp/feed-switch/out/derived/*/*.json
+            tmp/feed-switch/out/release-diff/*
           if-no-files-found: warn
           retention-days: 30
 
@@ -401,7 +523,7 @@ jobs:
         if: always() && inputs.agencies != '' && steps.agency-files.outputs.paths != ''
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-agencies-dry-run-${{ github.run_id }}
+          name: rebuild-agencies-dry-run-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: ${{ steps.agency-files.outputs.paths }}
           if-no-files-found: warn
           retention-days: 30
@@ -422,7 +544,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rebuild-all-agency-json-${{ github.run_id }}
+          name: rebuild-all-agency-json-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
           path: tmp/agency-json/*.json
           if-no-files-found: warn
           retention-days: 2
@@ -441,7 +563,8 @@ jobs:
   # Publish. Only ever builds the tip of main, with the write-capable keys.
   # ---------------------------------------------------------------------------------------
   publish:
-    if: inputs.mode == 'publish'
+    # A workflow_call (dryrun-tag.yml) can never publish, whatever mode it passes.
+    if: inputs.mode == 'publish' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Same group as the weekly refresh (refresh-feeds.yml) and the History rebuilds: they can never run at once,
     # because overlapping runs could publish tiles and agency data from different builds. Queue, never cancel, so a
