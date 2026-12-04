@@ -29,8 +29,8 @@ export interface ArchiveVehicle {
 export interface ArchiveSnapshot { capturedAt: number; ts: number; vehicles: ArchiveVehicle[] }
 
 /**
- * A v2 snapshot in the v1 shape. v2 keeps no speed, stop id or stop sequence (the readers that move here don't use them),
- * so those are null.
+ * A v2 snapshot in the v1 shape. v2 kept no speed, stop id or stop sequence before CIV-4070 (records since carry them
+ * when the feed does), and the readers that move here don't use them, so those stay null here.
  */
 export function archiveSnapshotFromV2(s: LiveSnapshotV2): ArchiveSnapshot {
   return {

@@ -6,6 +6,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the stop card's title is the stop's name only, with the agency line (or agency pills at a stop several agencies serve) as before; each route row says where its buses go. A direction the feed writes into the stop's name stays. Search results and the card's report are unchanged. 53,156 stop cards at 337 agencies lose " — {direction}".
   - Why: "the route has the direction not the stop"; the title also wrapped, leaving "Eastbound" alone on a second line.
   - Source: [decision log](2026-12.md#2026-12-03--the-stop-cards-header-shows-the-stop-name-and-agency-not-the-direction-civ-3326) (2026-12-03, CIV-3326)
+- **The map legend is "Frequency" over one colour bar, each step named under it**
+  - What: the map legend (PersistentMapLegend) shows the heading "Frequency", then one bar of the shared frequency colours with each step's words under it. No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
+  - Why: "We need to make the legend prettier too lol"; he picked the bar, didn't follow the two rows ("idgi", then "Then remove those two things"), and asked why the on-demand note was there.
+  - Source: [decision log](2026-12.md) (2026-12-04, CIV-3980)
 
 - **"Near you" and the stop card's "Nearby routes" use one rule: within 200 m, running at the time picked, at most 5**
   - What: both lists keep only routes at a stop within 200 m that run in the period picked on the map, most frequent first, at most 5 (applyNearbyRoutesRule, shared/connections.ts). Atlas Studio's routes_near keeps its own 500 m default.

@@ -3,18 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { PersistentMapLegend } from '../PersistentMapLegend';
 import ResearchLegend from '../ResearchLegend';
-import { FEATURES } from '../../../../shared/config';
 import { ON_DEMAND_PARTIAL_COVERAGE } from '../../../../shared/noticeCopy';
 
 // CIV-957: both keys draw the shared MapKey with their words from noticeCopy; the text is unchanged.
 describe('map keys', () => {
-  it('frequency key: heading, tier steps, then selected and other', () => {
-    const text = render(<PersistentMapLegend />).container.textContent ?? '';
+  it('frequency key: heading, then one colour bar with each step named under it (CIV-3980)', () => {
+    const { container } = render(<PersistentMapLegend />);
+    const text = container.textContent ?? '';
     expect(text.startsWith('Frequency')).toBe(true);
     expect(text).toContain('Infrequent');
-    // With on-demand on, the key ends with the partial-coverage line (CIV-23).
-    const end = `Selected or in your filtersOther routes${FEATURES.onDemand ? ON_DEMAND_PARTIAL_COVERAGE : ''}`;
-    expect(text.endsWith(end)).toBe(true);
+    // Ryan, 2026-12-04: the selected/other rows and the on-demand coverage note are gone.
+    expect(text).not.toContain('Selected or in your filters');
+    expect(text).not.toContain('Other routes');
+    expect(text).not.toContain(ON_DEMAND_PARTIAL_COVERAGE);
   });
 
   it('night key: one shade per grade up to the one selected (CIV-1329)', () => {

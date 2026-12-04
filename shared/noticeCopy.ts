@@ -381,10 +381,6 @@ export const COMPARE_B_PICKER_NOTE = 'The frequency, day and time above are map 
 // ---- Map keys (CIV-957) ----
 // K1 frequency-key heading
 export const MAP_KEY_FREQUENCY = 'Frequency';
-// K2 frequency-key selected
-export const MAP_KEY_SELECTED = 'Selected or in your filters';
-// K3 frequency-key other
-export const MAP_KEY_OTHER = 'Other routes';
 // K4 night-key (also the exported image's key)
 export const MAP_KEY_NIGHT = OVERNIGHT_STORY.cardTitle;
 /** A Night service row whose overnight trips cover only part of the route (the list and the route card, CIV-1599). */
