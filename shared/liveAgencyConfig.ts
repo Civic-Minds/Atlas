@@ -30,7 +30,7 @@ export interface LiveAgencyExtras {
   shortName?: string;
   /**
    * #1801: trip ids the live feed makes up for runs with no scheduled trip, which no timetable can hold (the MBTA's
-   * "ADDED-…" Green Line and Mattapan runs, "…-OL1" Silver Line extras). They are left out of the timetable match.
+   * "ADDED-…" Green Line and Mattapan runs, "…-OL", "…-OL1" extras, "NONREV-…" non-revenue trips). They are left out of the timetable match.
    */
   unscheduledTripId?: RegExp;
 }
@@ -49,7 +49,7 @@ export const LIVE_AGENCY_EXTRAS: Readonly<Record<string, LiveAgencyExtras>> = {
     shortName: 'TTC',
   },
   kingston: { shortName: 'Kingston Transit' },
-  mbta: { unscheduledTripId: /^ADDED-|-OL\d+$/ },
+  mbta: { unscheduledTripId: /^(?:ADDED|NONREV)-|-OL\d*$/ },
 };
 
 export interface LiveAgencyConfig {
