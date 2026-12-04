@@ -24,6 +24,8 @@ async function loadHandlers() {
   const { default: liveDashboard } = await import('./local-api/live-dashboard.js');
   handlers['/api/live-segments'] = liveSegments.fetch;
   handlers['/api/live-recent'] = liveRecent.fetch;
+  const { default: liveLateness } = await import('./local-api/live-lateness.js');
+  handlers['/api/live-lateness'] = liveLateness.fetch;
   handlers['/api/live-dashboard'] = liveDashboard.fetch;
   const { default: liveAgency } = await import('./local-api/live-agency.js');
   handlers['/api/live-agency'] = liveAgency.fetch;
@@ -84,5 +86,5 @@ createServer(async (req, res) => {
   }
 }).listen(API_PORT, () => {
   console.log(`API dev server listening on http://localhost:${API_PORT}`);
-  console.log('Routes: /api/live-vehicles, /api/live-segments, /api/live-dashboard, /api/live-agency, /api/live-studio-agencies, /api/live-gaps, /api/live-recent, /api/carto-tiles (dev basemap), /api/privacy-region');
+  console.log('Routes: /api/live-vehicles, /api/live-segments, /api/live-dashboard, /api/live-agency, /api/live-studio-agencies, /api/live-gaps, /api/live-recent, /api/live-lateness, /api/carto-tiles (dev basemap), /api/privacy-region');
 });

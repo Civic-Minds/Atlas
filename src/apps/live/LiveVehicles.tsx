@@ -39,6 +39,7 @@ import { NO_HEADWAY_LIMIT } from '../../../shared/rules/limits';
 import { useLiveFeeds } from '../../hooks/useLiveFeeds';
 import { useLiveRouteRequest, useLiveViewUrl } from '../../hooks/useLiveView';
 import PanelEmpty from '../../components/ui/PanelEmpty';
+import { useLiveLateness } from '../../hooks/useLiveLateness';
 import { loadingText, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, ABOUT_ATLAS, LIVE_TAB_LABEL, liveListTitle } from '../../../shared/noticeCopy';
 import { directionBranchFallback } from '../../../shared/headsignDisplay';
 import { ELIGIBLE_SLUGS } from './liveVehicles/constants';
@@ -257,6 +258,8 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     ? selectedGroup?.vehicles.find(v => v.id === vehicleCard.id) ?? null
     : null;
   const cardNowSec = useCardNowSec(cardVehicle != null);
+  // CIV-2033: the card's Status and Left rows, measured like History at the last stop the vehicle left.
+  const measuredLateness = useLiveLateness(cardVehicle?.agencySlug, selectedGroup?.routeShortName, cardVehicle?.id, cardVehicle?.tsEpoch);
   // The picked route's trip directions, kept on the route card and the vehicle card alike (a card opened from a link
   // has never shown the route card) (CIV-1068).
   // CIV-3173 part 2 (one model): the pairing reads the route's vehicles placed by shape alone, as Studio's panel does. Fed
@@ -532,6 +535,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
       cardAnalysisSettled={cardAnalysisSettled}
       cardDirectionsReady={cardDirectionsReady}
       cardNowSec={cardNowSec}
+      measuredLateness={measuredLateness}
       colorMode={colorMode}
       onBack={() => { setVehicleCard(null); setSelectedRoute(null); setFocusedVehicle(null); }}
     />

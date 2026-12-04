@@ -79,3 +79,25 @@ describe('vehicle card: Vehicle, Next stop and Updated (CIV-2024)', () => {
     expect(rows.map(r => r.label)).not.toContain('Updated');
   });
 });
+
+describe('vehicle card: measured Status and Left (CIV-2033)', () => {
+  const v = { ...base, id: '4477', vehicleLabel: null, nextStop: 'King St West at Portland St', atStop: true, tsEpoch: 1000 };
+  it('Status reads the measured figure and a Left row names the stop it was measured at, before Updated', () => {
+    const rows = vehicleCardRows(v, 'Distillery', undefined, 1025, { stopName: 'King St West at Peter St', delaySec: 14 * 60 + 10, status: 'late' });
+    expect(rows.slice(-3)).toEqual([
+      { label: 'Status', value: '14 min late', status: 'late' },
+      { label: 'Left', value: 'King St West at Peter St' },
+      { label: 'Updated', value: '25 sec ago' },
+    ]);
+  });
+  it('reads early and on time in the list wording, at the status the server gave', () => {
+    const at = (delaySec: number, status: 'early' | 'on_time' | 'late') => vehicleCardRows(v, 'Distillery', undefined, undefined, { stopName: 'X', delaySec, status }).find(r => r.label === 'Status');
+    expect(at(-3 * 60, 'early')).toEqual({ label: 'Status', value: '3 min early', status: 'early' });
+    expect(at(40, 'on_time')).toEqual({ label: 'Status', value: 'On time', status: 'on_time' });
+  });
+  it('with nothing measured, keeps the feed\'s own Status and adds no Left row', () => {
+    const rows = vehicleCardRows(v, 'Distillery', undefined, 1025, null);
+    expect(rows).toContainEqual({ label: 'Status', value: '7 min late', status: 'late' });
+    expect(rows.map(r => r.label)).not.toContain('Left');
+  });
+});

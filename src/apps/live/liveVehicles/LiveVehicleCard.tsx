@@ -6,6 +6,7 @@ import { CardDirectionRow, CardReportButton, SidebarCardHeaderBlock, SidebarCard
 import { getVehicleColors } from '../../../../shared/colors';
 import { liveReportFlagTitle, LIVE_TAB_LABEL } from '../../../../shared/noticeCopy';
 import { liveVehicleReportDetails } from '../components/liveReport';
+import type { useLiveLateness } from '../../../hooks/useLiveLateness';
 import { cardTripEnd, placedRows, vehicleCardRows, vehicleRowName } from '../components/vehicleCardModel';
 import type { useRouteAnalysis } from '../../../hooks/useRouteAnalysisPatterns';
 import type { ColorMode, RouteGroup } from './types';
@@ -25,13 +26,15 @@ interface Props {
   cardAnalysisSettled: boolean;
   cardDirectionsReady: boolean;
   cardNowSec: number;
+  /** CIV-2033: the card's Status and Left rows, measured at the last stop the vehicle left. */
+  measuredLateness: ReturnType<typeof useLiveLateness>;
   colorMode: ColorMode;
   onBack: () => void;
 }
 
 export function LiveVehicleCard({
   selectedGroup, cardVehicle, routeCardTitle, reportAgencyName, hasAgencies, selectedAgencyName, allListed, selectedRouteModeWord,
-  selectedRouteModeLabel, cardDirectionLabel, cardAnalysis, cardAnalysisSettled, cardDirectionsReady, cardNowSec, colorMode, onBack,
+  selectedRouteModeLabel, cardDirectionLabel, cardAnalysis, cardAnalysisSettled, cardDirectionsReady, cardNowSec, measuredLateness, colorMode, onBack,
 }: Props) {
   return (
     <SidebarCardShell>
@@ -56,7 +59,7 @@ export function LiveVehicleCard({
       {/* CIV-2024: the heading names the mode ("Streetcar", where the vehicle word alone would be "Vehicle"); the
           vehicle's number is the card's first row. */}
       <SidebarCardSection label={selectedRouteModeLabel ?? selectedRouteModeWord}>
-        {placedRows(vehicleCardRows(cardVehicle, cardDirectionLabel, cardTripEnd(cardVehicle.headsign, cardDirectionLabel, cardAnalysis), cardNowSec), cardDirectionsReady && cardAnalysisSettled).map(row => (
+        {placedRows(vehicleCardRows(cardVehicle, cardDirectionLabel, cardTripEnd(cardVehicle.headsign, cardDirectionLabel, cardAnalysis), cardNowSec, measuredLateness), cardDirectionsReady && cardAnalysisSettled).map(row => (
           // #1876: the route card's direction row, as the vehicle list above uses it: the label in regular weight and only
           // the figure you scan for (the vehicle's early or late reading) in bold, the type rule of CIV-918.
           <CardDirectionRow

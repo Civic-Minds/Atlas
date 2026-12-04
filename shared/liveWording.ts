@@ -76,6 +76,11 @@ export const VEHICLE_LABEL = 'Vehicle';
 export const NEXT_STOP_LABEL = 'Next stop';
 /** CIV-2034 (Ryan, "1"): while the vehicle stands at a stop, the card says "At <stop>" instead of hiding the row. */
 export const AT_STOP_LABEL = 'At';
+/**
+ * CIV-2033 (Ryan, 2026-12-04, "1": separate rows, the stop row labelled "Left"): the stop the vehicle last left, where its
+ * Status (how late or early) was measured.
+ */
+export const LEFT_STOP_LABEL = 'Left';
 export const UPDATED_LABEL = 'Updated';
 /** How long ago the feed placed the vehicle: "25 sec ago" under a minute, then whole minutes, "2 min ago" (CIV-2024). */
 export const updatedAgoText = (ageSec: number): string => {

@@ -4,7 +4,7 @@ import { vehicleStatus } from '../../../../shared/colors';
 import type { LiveVehicle } from '../../../context/LiveVehiclesMapOverlay';
 import type { RouteAnalysisPatterns } from '../../../hooks/useRouteAnalysisPatterns';
 import { destinationKind } from '../../../utils/liveGrouping';
-import { AT_STOP_LABEL, DIRECTION_LABEL, NEXT_STOP_LABEL, ON_TIME_LABEL, SHORT_TURN_LABEL, UPDATED_LABEL, VEHICLE_LABEL, updatedAgoText } from '../../../../shared/liveWording';
+import { AT_STOP_LABEL, DIRECTION_LABEL, LEFT_STOP_LABEL, NEXT_STOP_LABEL, ON_TIME_LABEL, SHORT_TURN_LABEL, UPDATED_LABEL, VEHICLE_LABEL, updatedAgoText } from '../../../../shared/liveWording';
 import { speedText } from '../../../../shared/unitText';
 import { LIVE_STATUS_LABEL } from '../../../../shared/noticeCopy';
 
@@ -16,6 +16,13 @@ export function delayLabel(v: Pick<LiveVehicle, 'statusLabel' | 'delayMin'> & { 
   if (status === 'early') return `${delayAmount(Math.round(Math.abs(v.delayMin!)))} early`;
   if (status === 'late') return `${delayAmount(Math.round(v.delayMin!))} late`;
   return ON_TIME_LABEL;
+}
+
+/** The cloud reader's measured lateness (local-api/live-lateness.ts), as the card reads it. */
+export interface MeasuredStatus {
+  stopName: string;
+  delaySec: number;
+  status: 'early' | 'on_time' | 'late';
 }
 
 export interface VehicleCardRow {
@@ -39,6 +46,11 @@ export function vehicleCardRows(
   tripEnd?: 'shortTurn' | 'branch',
   /** The clock for the Updated row, in seconds; left out, no Updated row. */
   nowSec?: number,
+  /**
+   * CIV-2033: how late or early the vehicle left its last stop, measured like History (local-api/live-lateness.ts). When
+   * given, Status reads it and a Left row names the stop; when not, Status reads the feed's own figure as before.
+   */
+  measured?: MeasuredStatus | null,
 ): VehicleCardRow[] {
   const rows: VehicleCardRow[] = [];
   const number = v.id != null ? vehicleCardName({ id: v.id, vehicleLabel: v.vehicleLabel ?? null }, GENERIC_VEHICLE) : null;
@@ -56,8 +68,14 @@ export function vehicleCardRows(
   const nextStop = v.nextStop?.trim();
   if (nextStop) rows.push({ label: v.atStop ? AT_STOP_LABEL : NEXT_STOP_LABEL, value: nextStop });
   if (v.speedKmh != null) rows.push({ label: 'Speed', value: speedText(v.speedKmh) });
-  const schedule = delayLabel(v);
-  if (schedule) rows.push({ label: LIVE_STATUS_LABEL, value: schedule, status: v.status });
+  if (measured) {
+    const delayMin = measured.delaySec / 60;
+    rows.push({ label: LIVE_STATUS_LABEL, value: delayLabel({ delayMin, status: measured.status, statusLabel: null }), status: measured.status });
+    rows.push({ label: LEFT_STOP_LABEL, value: measured.stopName });
+  } else {
+    const schedule = delayLabel(v);
+    if (schedule) rows.push({ label: LIVE_STATUS_LABEL, value: schedule, status: v.status });
+  }
   if (nowSec != null && v.tsEpoch != null) rows.push({ label: UPDATED_LABEL, value: updatedAgoText(nowSec - v.tsEpoch) });
   return rows;
 }
