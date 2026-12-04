@@ -39,6 +39,24 @@ done
 [ -n "$branch" ] && [ -n "$civ" ] || usage
 [[ "$civ" =~ ^CIV-[0-9]+$ ]] || { echo "Second argument must be a Linear ID like CIV-1234, got: $civ" >&2; exit 2; }
 
+# One run at a time, --check-only included: a second run while one is merging or testing could undo the wrong merge.
+# Same mkdir lock as _tools/run-checks.sh; a lock left by a run that died is cleared. A second run refuses, never waits.
+MERGE_LOCK="${MERGE_READY_LOCK:-/tmp/atlas-merge-ready.lock}"
+got_lock=0
+if mkdir "$MERGE_LOCK" 2>/dev/null; then got_lock=1; else
+  holder="$(cat "$MERGE_LOCK/pid" 2>/dev/null)"
+  if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
+    rm -rf "$MERGE_LOCK"; mkdir "$MERGE_LOCK" 2>/dev/null && got_lock=1
+  fi
+fi
+if [ "$got_lock" != 1 ]; then
+  echo "merge-ready.sh is already running for $(cat "$MERGE_LOCK/what" 2>/dev/null || echo 'another branch') (pid $(cat "$MERGE_LOCK/pid" 2>/dev/null || echo '?')). Wait for it to finish, then rerun." >&2
+  exit 6
+fi
+echo $$ > "$MERGE_LOCK/pid"
+echo "$branch ($civ)$([ "$check_only" = 1 ] && echo ', --check-only')" > "$MERGE_LOCK/what"
+trap 'rm -rf "$MERGE_LOCK"' EXIT INT TERM
+
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "Not inside a git checkout." >&2; exit 2; }
 cd "$root" || exit 2
 git rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { echo "No local branch named $branch." >&2; exit 2; }
