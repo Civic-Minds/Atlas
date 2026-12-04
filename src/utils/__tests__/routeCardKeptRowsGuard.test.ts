@@ -56,7 +56,7 @@ describe('kept route card rows (CIV-3676)', () => {
   });
 
   it('takes its words from noticeCopy only, never hand-typed', () => {
-    const src = readFileSync(`${__dirname}/../routeCardKeptRows.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    const src = readFileSync(`${__dirname}/../../../shared/keptRowWords.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
     expect(src).toMatch(/stopRunsOnlyText\(/);
     expect(src).not.toMatch(/['"`][^'"`]*\b(trips? from|every \d|Runs only)\b/);
   });

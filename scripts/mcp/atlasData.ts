@@ -1252,8 +1252,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
-        // CIV-3966: a row with no number for the period reads the card's "Irregular", as the stop card shows it.
-        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : b.overnightCard ? null : noNumberRowLabel({ nightView: false }));
+        // CIV-3966: a row with no number for the period reads its trips ("2 trips from 9–11 AM") or "Irregular", as the stop card shows it.
+        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : b.overnightCard ? null : b.tripsText ?? noNumberRowLabel({ nightView: false }));
         if (text) d.periods[label] = b.sharedEdge ? `${text}; ${b.sharedEdge.text}` : text;
       }
     }
