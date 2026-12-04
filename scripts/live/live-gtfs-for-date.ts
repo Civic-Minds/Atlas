@@ -21,17 +21,21 @@ import { basename, join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import { peekFeedDates } from '../../pipeline/archiveSelection.js';
 import { resolveArchiveZip } from '../handcheck/resolve-archive-zip.js';
+import { loadLiveAgencyConfig } from './live-agency-config.js';
 import { torontoDate } from './live-fetch-archive.js';
 import { LIVE_SURFACE_PREFIX } from './live-store-surface-gtfs.js';
 
-/** Distinct trip ids in the archived positions files for one date (all routes). */
-export function archiveTripIds(archiveDir: string, date: string): Set<string> {
+/**
+ * Distinct trip ids in the archived positions files for one date (all routes). Ids matching `unscheduled` (the agency's
+ * made-up ids for runs with no scheduled trip, #1801) are left out, as in live-gtfs-for-window.ts.
+ */
+export function archiveTripIds(archiveDir: string, date: string, unscheduled: RegExp | null = null): Set<string> {
   const ids = new Set<string>();
   for (const f of readdirSync(archiveDir)) {
     if (!f.endsWith(`-${date}.jsonl`)) continue;
     for (const line of readFileSync(join(archiveDir, f), 'utf8').split('\n')) {
       if (!line) continue;
-      for (const v of (JSON.parse(line) as { v: unknown[][] }).v) if (typeof v[1] === 'string' && v[1]) ids.add(v[1]);
+      for (const v of (JSON.parse(line) as { v: unknown[][] }).v) if (typeof v[1] === 'string' && v[1] && !unscheduled?.test(v[1])) ids.add(v[1]);
     }
   }
   return ids;
@@ -69,8 +73,8 @@ export async function unzipTxt(buf: Buffer, target: string): Promise<string[]> {
   return written;
 }
 
-function guard(archiveDir: string, date: string, tripsTxt: string, minShare: number): boolean {
-  const live = archiveTripIds(archiveDir, date);
+function guard(archiveDir: string, date: string, tripsTxt: string, minShare: number, slug: string): boolean {
+  const live = archiveTripIds(archiveDir, date, loadLiveAgencyConfig(slug).unscheduledTripId);
   if (live.size === 0) { console.error(`live-gtfs: no archived trip ids for ${date} in ${archiveDir}`); return false; }
   const { matched, total, share } = matchShare(live, tripsTxtIds(readFileSync(tripsTxt, 'utf8')));
   const line = `${date}: ${matched}/${total} live trip ids in the timetable (${(share * 100).toFixed(1)}%)`;
@@ -111,11 +115,11 @@ async function main() {
   const archiveDir = resolve(args.archive ?? join(process.env.LIVE_DATA ?? '../_live-data', 'archive'));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { console.error('live-gtfs: --date must be YYYY-MM-DD'); process.exit(2); }
 
-  if (args['check-only']) process.exit(guard(archiveDir, date, join(resolve(args['check-only']), 'trips.txt'), minShare) ? 0 : 1);
+  const slug = args.slug ?? 'ttc';
+  if (args['check-only']) process.exit(guard(archiveDir, date, join(resolve(args['check-only']), 'trips.txt'), minShare, slug) ? 0 : 1);
 
   if (!args.target) { console.error('live-gtfs: give --target <dir> (where the timetable .txt files go)'); process.exit(2); }
   const target = resolve(args.target);
-  const slug = args.slug ?? 'ttc';
   const ymd = date.replace(/-/g, '');
   // Default source: the stored TTC surface GTFS (gtfs/live/ttc-surface/, live-store-surface-gtfs.ts), the timetable whose
   // trip numbers match the live feed. --source archive uses the reprocess's GTFS archive instead (a different TTC feed).
@@ -133,7 +137,7 @@ async function main() {
   if (!files.includes('trips.txt')) { console.error('live-gtfs: the zip has no trips.txt'); process.exit(1); }
   console.log(`live-gtfs: ${files.length} files into ${target}`);
   if (!existsSync(archiveDir)) { console.error(`live-gtfs: no archive folder at ${archiveDir}`); process.exit(1); }
-  process.exit(guard(archiveDir, date, join(target, 'trips.txt'), minShare) ? 0 : 1);
+  process.exit(guard(archiveDir, date, join(target, 'trips.txt'), minShare, slug) ? 0 : 1);
 }
 
 if (process.argv[1] && resolve(process.argv[1]).endsWith('live-gtfs-for-date.ts')) {
