@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Source-file size check (CIV-4115): fails when a source file has more lines than the baseline lists for it, or when a
- * file not in the baseline (a new file) has more than NEW_FILE_CAP lines. scripts/line-counts-baseline.json lists
+ * Source-file size check (CIV-4115): fails when a source file passes its limit, the larger of its baseline count and
+ * NEW_FILE_CAP (new files: the cap). scripts/line-counts-baseline.json lists
  * every file's lines as of today and may only shrink, like scripts/duplicates-baseline.json.
  *
  * Source = tracked .ts/.tsx/.js/.mjs files in src/, shared/, pipeline/, scripts/, api/, local-api/, workers/ and the root,

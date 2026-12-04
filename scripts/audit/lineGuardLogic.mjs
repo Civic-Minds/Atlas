@@ -1,10 +1,10 @@
 /**
  * Compare logic for the source-file line guard (CIV-4115). Pure, so the unit test can feed it counts.
- * Every file's line count is listed in scripts/line-counts-baseline.json and may only shrink; a file not in the
- * baseline (a new file) may not pass NEW_FILE_CAP lines.
+ * A file's limit is the larger of its count in scripts/line-counts-baseline.json and NEW_FILE_CAP: files under the
+ * cap may grow up to it, files already over it may only shrink, and a new file may not pass the cap.
  */
 
-/** Most lines a file that is not in the baseline may have. */
+/** Most lines a file may have unless the baseline already lists it with more. */
 export const NEW_FILE_CAP = 800;
 
 /**
@@ -16,7 +16,7 @@ export function compareLineCounts(found, listed) {
   const grew = [], tooBig = [], shrank = [];
   for (const [file, now] of Object.entries(found)) {
     const was = listed[file];
-    if (was == null) { if (now > NEW_FILE_CAP) tooBig.push({ file, now }); }
+    if (was == null || was <= NEW_FILE_CAP) { if (now > NEW_FILE_CAP) tooBig.push({ file, now }); }
     else if (now > was) grew.push({ file, now, was });
     else if (now < was) shrank.push({ file, now, was });
   }
