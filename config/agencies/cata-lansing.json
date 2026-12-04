@@ -37,7 +37,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-03"
+    "checkedAt": "2026-12-04"
   },
   "timezone": "America/Detroit",
   "feedRefreshStatus": "current",
@@ -55,7 +55,10 @@
     "attribution": "required",
     "name": "CATA GTFS License Agreement",
     "credit": "CATA information provided on this site is subject to change without notice. For most current information, please click here.",
-    "creditLink": { "text": "click here", "href": "https://www.cata.org" },
+    "creditLink": {
+      "text": "click here",
+      "href": "https://www.cata.org"
+    },
     "creditBold": true,
     "checkedOn": "2026-11-26"
   },

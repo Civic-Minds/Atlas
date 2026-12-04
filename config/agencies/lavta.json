@@ -53,14 +53,12 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://api.511.org/transit/datafeeds?operator_id=WH",
   "feedQuality": {
-    "status": "review",
-    "score": 90,
-    "reasons": [
-      "1 minor schedule issue found while reading the feed."
-    ],
+    "status": "healthy",
+    "score": 100,
+    "reasons": [],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 1,
+      "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 88,
@@ -71,7 +69,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-03"
+    "checkedAt": "2026-12-04"
   },
   "lastPeekedExpiry": "20270129",
   "lastServiceWeek": "e6b84d691a299099",
