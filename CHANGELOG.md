@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Live and Atlas Studio count every fully recorded day again, the TTC's 504 among them (last week read 2 good days of 7)**: days recorded once a minute were judged against the newer every-30-seconds days and looked half-empty
 - **On-demand cards no longer say "The shaded map area shows where this on-demand service operates."**: the shading on the map already shows it (#2082)
 - **When Atlas breaks in a visitor's browser, we now hear about it**: errors go to Sentry, without personal data or the page address's query string, so they get fixed without waiting for a report.
 - **"Near you" lists the routes you can catch a short walk away right now: within 200 m, running at the time picked, at most 5, the same as a stop card's Nearby routes**: it listed routes up to 500 m away and night buses that weren't running

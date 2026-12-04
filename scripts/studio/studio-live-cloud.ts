@@ -30,7 +30,10 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { basename, join, resolve } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
-import { isRecordingNow } from '../../shared/liveArchiveFeeds';
+import { isRecordingNow, RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
+import { LIVE_V2_BUCKET, snapshotsPerDay } from '../../shared/liveArchiveDay';
+import { LIVE_V2_PREFIX } from '../../shared/liveSlots';
+import { staleAgencies, thinRecorderDays, watchDates, watchReport } from '../studioLiveWatch';
 import { LIVE_TTC_ANALYSED_ROUTES } from '../../shared/rules/live';
 import type { LiveV3 } from '../../shared/liveDashboard';
 import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r2';
@@ -60,11 +63,11 @@ async function getText(key: string): Promise<string | null> {
   try { return await (await s3.send(new GetObjectCommand({ Bucket: PRIVATE, Key: key }))).Body!.transformToString(); }
   catch (e) { if ((e as { name?: string }).name === 'NoSuchKey') return null; throw e; }
 }
-async function listKeys(prefix: string): Promise<string[]> {
+async function listKeys(prefix: string, bucket = PRIVATE): Promise<string[]> {
   const keys: string[] = [];
   let token: string | undefined;
   do {
-    const r = await s3.send(new ListObjectsV2Command({ Bucket: PRIVATE, Prefix: prefix, ContinuationToken: token }));
+    const r = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }));
     for (const o of r.Contents ?? []) keys.push(o.Key!);
     token = r.IsTruncated ? r.NextContinuationToken : undefined;
   } while (token);
@@ -182,6 +185,33 @@ console.log(`Studio Live: ${Object.keys(built).length} agencies rebuilt (${fileC
 for (const [slug, c] of [...partway].sort((a, b) => b[1].runs - a[1].runs)) appendFileSync(log, `\n#1789 ${slug}: ${c.runs} runs started partway, of ${c.starts} rated trip starts\n`);
 const partwayTotal = [...partway.values()].reduce((t, c) => ({ runs: t.runs + c.runs, starts: t.starts + c.starts }), { runs: 0, starts: 0 });
 if (partway.size) console.log(`#1789: ${partwayTotal.runs} runs started partway, of ${partwayTotal.starts} rated trip starts, in ${partway.size} agencies (per agency in the private log)`);
+
+// CIV-3866: the daily watch (scripts/studioLiveWatch.ts), publish runs only: the workflow opens or updates one GitHub issue
+// from watch.md when watch-problem is 1. Counts only in public (#1811); the names go to the private log.
+if (!dryRun) {
+  const now = new Date();
+  const recording = LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only || only.includes(s)));
+  const recorders = RECORDER_SLUGS.filter(s => recording.includes(s));
+  const { yesterday, dates } = watchDates(now);
+  const minutesBySlug = new Map<string, Map<string, number>>();
+  let listFailed = 0;
+  for (const slug of recorders) {
+    try {
+      const keys = (await Promise.all(dates.map(d => listKeys(`${LIVE_V2_PREFIX}/${slug}/${d}/`, LIVE_V2_BUCKET)))).flat();
+      minutesBySlug.set(slug, snapshotsPerDay(keys, []));
+    } catch (e) { listFailed++; appendFileSync(log, `\nwatch ${slug}: ${(e as Error).stack ?? e}\n`); }
+  }
+  const staleBuilds = staleAgencies(pointer, recording, now);
+  const thinRecorders = thinRecorderDays(minutesBySlug, yesterday);
+  appendFileSync(log, `\nwatch: stale ${staleBuilds.join(',') || 'none'}; thin ${thinRecorders.join(',') || 'none'}; listing failed ${listFailed}\n`);
+  const staleCount = staleBuilds.length, thinCount = thinRecorders.length + listFailed;
+  const runUrl = process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
+    ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
+  const report = watchReport({ stale: staleCount, recording: recording.length, thin: thinCount, recorders: recorders.length, yesterday, runUrl });
+  writeFileSync(join(work, 'watch.md'), report.body);
+  writeFileSync(join(work, 'watch-problem'), report.problem ? '1' : '0');
+  console.log(`Watch: ${staleCount} stale builds, ${thinCount} thin recorder days.`);
+}
 
 if (dryRun) {
   const dir = join(work, 'dry-run');

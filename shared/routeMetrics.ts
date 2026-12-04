@@ -67,17 +67,23 @@ export function delivered(rows: readonly TripOutcome[]): Delivered {
 }
 
 /**
- * Snapshots per service date for the health rule: a snapshot counts once (by timestamp) and only when it carries at least
- * one vehicle. An empty line (the older fetcher wrote one when the route had no vehicles) and an absent line (`--routes all`
- * leaves it out) are therefore the same. `dateOf` returns null for a snapshot outside the days to judge.
+ * Minutes covered per service date for the health rule (CIV-3866): the distinct clock minutes (ts in seconds) holding a
+ * snapshot that carries at least one vehicle. A day recorded once a minute and one recorded every 30 seconds both read about
+ * 1,440, so a change of recording rate never makes complete days look thin. An empty line (the older fetcher wrote one
+ * when the route had no vehicles) and an absent line (`--routes all` leaves it out) are the same. `dateOf` returns null
+ * for a snapshot outside the days to judge.
  */
 export function snapshotsPerDate(snapshots: ReadonlyArray<{ ts: number; vehicles: number }>, dateOf: (ts: number) => string | null): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const ts of new Set(snapshots.filter(x => x.vehicles > 0).map(x => x.ts))) {
+  const minutes = new Map<string, Set<number>>();
+  for (const { ts, vehicles } of snapshots) {
+    if (vehicles <= 0) continue;
     const d = dateOf(ts);
-    if (d) out.set(d, (out.get(d) ?? 0) + 1);
+    if (!d) continue;
+    let set = minutes.get(d);
+    if (!set) minutes.set(d, set = new Set());
+    set.add(Math.floor(ts / 60));
   }
-  return out;
+  return new Map([...minutes].map(([d, set]) => [d, set.size]));
 }
 
 export interface DayHealth { date: string; snapshots: number; healthy: boolean }
