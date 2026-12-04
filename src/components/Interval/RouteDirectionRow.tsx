@@ -25,6 +25,9 @@ interface Props {
   singleLine?: boolean;
   /** The value keeps to the right edge when the row wraps it onto a line of its own (Compare, CIV-844). */
   valueEnd?: boolean;
+  /** The label keeps its own one-line width (no 6rem floor), so a value fits beside a short label ("Left") before it wraps
+   *  (the Live vehicle card, CIV-2033). */
+  labelFit?: boolean;
   /** A long value (words such as "every 60 min until 5:05 PM") goes on a line of its own at the right, under the
    *  whole destination name, as Compare's irregular-period rows do (CIV-1143, Ryan 2026-10-30), never "to Centrepoi…". */
   wrapLongValue?: boolean;
@@ -98,7 +101,7 @@ export function keyboardFocusHover(onHoverStart?: () => void, onHoverEnd?: () =>
 /** Longer than this, a value counts as long: a plain value or range ("every 60–120 min", 16) stays beside the name. */
 export const LONG_VALUE_CHARS = 16;
 
-export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, wrapLongValue = false, wrappedValueSide = 'end', headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
+export default function RouteDirectionRow({ label, routeName, routeNameNote, labelWeight = 'bold', singleLine: singleLineProp = false, valueEnd: valueEndProp = false, labelFit = false, wrapLongValue = false, wrappedValueSide = 'end', headway, colorHeadway, dotColor, headwayLabel, trunkHeadway, headwaySuffix, headwaySuffixTone, subLabel, subLabelTrailing, subLabelWeight = 'bold', labelEnd, valueBelow = false, valueNote, live, limited, limitedLabel = LIMITED_SERVICE_LABEL, dimmed, onHoverStart, onHoverEnd, branchHovered, branchDimmed, onClick, holdLayout = false, chevron = false, value }: Props) {
   const interactive = !!(onHoverStart && onHoverEnd);
   const clickable = !!onClick;
   const faded = dimmed || branchDimmed;
@@ -131,7 +134,7 @@ export default function RouteDirectionRow({ label, routeName, routeNameNote, lab
   const listRow = !!routeName;
   // A list row's name never splits mid-word beside a long value ("100 Flemingd" / "on Park" beside "every 5 min until
   // 9:45 AM, then every 8 min"): it is never narrower than its longest word, and the value column gives way instead.
-  const labelMinWidth = listRow ? 'min-w-[max(6rem,min-content)]' : 'min-w-[6rem]';
+  const labelMinWidth = listRow ? 'min-w-[max(6rem,min-content)]' : labelFit ? 'min-w-max' : 'min-w-[6rem]';
   // Measured only while not held, so the held size is always the pre-hover layout.
   const heldSize = React.useRef<HeldSize | null>(null);
   React.useLayoutEffect(() => {

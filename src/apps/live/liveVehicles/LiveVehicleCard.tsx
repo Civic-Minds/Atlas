@@ -66,6 +66,10 @@ export function LiveVehicleCard({
             key={row.label}
             label={row.label}
             labelWeight="regular"
+            // Every row's value sits beside its label when it fits and otherwise drops to its own line at the right edge,
+            // never at the left: "Left" and "Next stop" alike (CIV-2033).
+            labelFit
+            valueEnd
             value={
               <span
                 style={row.status && row.status !== 'no_data' ? { color: getVehicleColors(row.status, colorMode).border } : undefined}
