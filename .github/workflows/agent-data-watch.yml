@@ -1,0 +1,89 @@
+name: "Agents: weekly data watch"
+
+# CIV-4028: reads each agency's licence / developer page and each on-demand service's page (URLs from
+# config/agencies and config/on-demand), compares them with last week's copy, asks Claude about the
+# ones that changed, and files each hit (new GTFS feed, changed terms, changed zone map) as a Linear
+# task for Instinct. It never emails anyone, writes no data and changes no config. Last week's copy
+# is this workflow's own "data-watch-state" artifact. Logs show counts, issue IDs and cost only.
+
+on:
+  schedule:
+    # Mondays 17:00 UTC, after the 06:00 weekly refresh and the 16:00 reported-problems check.
+    - cron: '0 17 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Judge changes but file nothing in Linear and keep last week''s copy.'
+        required: false
+        type: boolean
+        default: true
+      limit:
+        description: 'Watch only the first N pages (0 = all).'
+        required: false
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: agent-data-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # The newest unexpired state artifact, from whichever run uploaded it. None: a first run.
+      - name: Fetch last week's copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p state
+          run_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=data-watch-state&per_page=1" --jq '.artifacts[0].workflow_run.id // empty' || true)
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" -n data-watch-state -D state || echo "No copy downloaded: first run."
+          else
+            echo "No earlier copy: first run."
+          fi
+
+      # The inputs reach the shell only as environment variables, never pasted into the script.
+      # Without both keys (not made yet, or removed) the run skips cleanly and says so in the summary.
+      - name: Run the data watch
+        id: watch
+        env:
+          ANTHROPIC_API_KEY_DATA_WATCH: ${{ secrets.ANTHROPIC_API_KEY_DATA_WATCH }}
+          LINEAR_API_KEY_DATA_WATCH: ${{ secrets.LINEAR_API_KEY_DATA_WATCH }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY_DATA_WATCH" ] || [ -z "$LINEAR_API_KEY_DATA_WATCH" ]; then
+            echo "Data watch keys not set; skipped." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+          mkdir -p out
+          args=(--state state/data-watch-state.json.gz --out out/data-watch-state.json.gz)
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$LIMIT" ] && [ "$LIMIT" != "0" ]; then args+=(--limit "$LIMIT"); fi
+          npx tsx scripts/agents/data-watch/run.ts "${args[@]}"
+
+      # A dry run or a limited run keeps last week's copy, so the next full run compares with it.
+      - name: Keep this week's copy
+        if: ${{ success() && steps.watch.outputs.ran == 'true' && !(github.event_name == 'workflow_dispatch' && (inputs.dry_run || inputs.limit > 0)) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-watch-state
+          path: out/data-watch-state.json.gz
+          retention-days: 90
+          if-no-files-found: error
