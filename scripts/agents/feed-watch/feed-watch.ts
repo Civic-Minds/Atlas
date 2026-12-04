@@ -7,7 +7,9 @@
  * It never approves, allows or lifts a hold: the gate decides, and only a person passes --allow.
  * Agencies the gate itself sorted 'publisher' are skipped: publisher-email-issues.ts already files their email.
  *
- *   npx tsx scripts/agents/feed-watch/feed-watch.ts <tmp/release-diff/<run>.json> [--dry-run]
+ *   npx tsx scripts/agents/feed-watch/feed-watch.ts <tmp/release-diff/<run>.json> [--dry-run | --test]
+ *
+ * --test (feed-watch-test.yml, a hand-made report): files its item as a "[feed-watch test]" Todo, never to Ryan or Instinct.
  *
  * Needs ANTHROPIC_API_KEY_FEED_WATCH and LINEAR_API_KEY_FEED_WATCH (not with --dry-run, which prints the evidence
  * and makes no call). Atlas is a public repo: the log and job summary carry only slugs, counts, Linear IDs and cost.
@@ -76,7 +78,8 @@ export function settledVerdict(f: Finding): Verdict {
   return f.verdict === 'publisher-error' && !f.email ? 'unclear' : f.verdict;
 }
 
-export const markerFor = (slug: string, lines: readonly string[]) => `<!-- feed-watch:${slug}:${[...lines].sort().join(',')} -->`;
+/** The dedupe key, a visible footer line (search may not index HTML comments). */
+export const markerFor = (slug: string, lines: readonly string[]) => `Feed watch key: feed-watch/${slug}/${[...lines].sort().join(',')}`;
 
 function evidenceTable(evidence: FeedEvidence): string[] {
   const rows = ['| Route | In routes.txt | Trips | Calendars (service: dates, days, added dates from today) |', '|---|---|---|---|'];
@@ -146,6 +149,7 @@ async function main(): Promise<void> {
   const file = process.argv.slice(2).find(a => !a.startsWith('--'));
   if (!file) throw new Error('usage: feed-watch.ts <release-diff report .json> [--dry-run]');
   const dryRun = process.argv.includes('--dry-run');
+  const test = process.argv.includes('--test');
   const report = JSON.parse(readFileSync(file, 'utf8')) as GateReport;
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
   const all = watchTargets(report);
@@ -171,9 +175,12 @@ async function main(): Promise<void> {
       continue;
     }
     if (dryRun) { console.log(promptFor(cfg.name, target, evidence, today)); outcome.push(`| ${target.slug} | dry run | | |`); continue; }
-    const marker = markerFor(target.slug, target.lines);
-    const existing = await linear!.findOpenIssueByText(marker);
+    const existing = await linear!.findOpenIssueByText(markerFor(target.slug, target.lines));
     if (existing) { outcome.push(`| ${target.slug} | already filed | ${existing.identifier} | |`); continue; }
+    // An open item already carrying the gate's own hold message for this agency (one filed by hand from the gate's
+    // proof) gets the explanation as a comment instead of a second item.
+    const gateMessage = target.flags.find(f => f.flag === 'line-lost')?.message;
+    const gateItem = gateMessage ? await linear!.findOpenIssueByText(gateMessage) : null;
     let result: RunAgentResult;
     try {
       result = await runAgent({
@@ -189,7 +196,16 @@ async function main(): Promise<void> {
     const finding = result.json as Finding | null;
     if (!finding?.verdict) { outcome.push(`| ${target.slug} | no answer (${result.stopReason}) | | $${result.costUsd.toFixed(4)} |`); continue; }
     const issue = issueFor(cfg.name, target, evidence, finding, runUrl);
-    const created = await linear!.createIssue({ teamKey: 'CIV', project: 'Atlas', title: issue.title, description: issue.description, labels: issue.labels, state: issue.state });
+    if (gateItem && !test) {
+      const full = await linear!.getIssue(gateItem.identifier);
+      await linear!.addComment(full.id, `**${issue.title}**\n\n${issue.description}`);
+      outcome.push(`| ${target.slug} | ${settledVerdict(finding)} | comment on ${gateItem.identifier} | $${result.costUsd.toFixed(4)} |`);
+      continue;
+    }
+    // --test: a hand-made report's item stays out of Ryan's and Instinct's queues (Todo, Lead Claude, titled as a test).
+    const created = await linear!.createIssue(test
+      ? { teamKey: 'CIV', project: 'Atlas', title: `[feed-watch test] ${issue.title}`, description: `Test run of CIV-4026, not a real hold: cancel after checking. Would have gone with labels ${issue.labels.join(', ')}, status ${issue.state}.\n\n${issue.description}`, labels: ['Claude'], state: 'Todo' }
+      : { teamKey: 'CIV', project: 'Atlas', title: issue.title, description: issue.description, labels: issue.labels, state: issue.state });
     outcome.push(`| ${target.slug} | ${settledVerdict(finding)} | ${created.identifier} | $${result.costUsd.toFixed(4)} |`);
   }
   writeSummary([...summary, ...outcome, '', `Run cost: $${spent.toFixed(4)}`, '', ...runs]);
