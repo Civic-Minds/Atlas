@@ -16,7 +16,7 @@ import { longDate, shortDate } from './dateText';
 import { DIVERSION_LINE, LIVE_DIVERSIONS, type LiveDiversion } from './liveDashboard';
 import { clockTime } from './timeText';
 import { metresText } from './unitText';
-import { NEARBY_ROUTES_RADIUS_M } from './rules/limits';
+import { NEARBY_ROUTES_METERS } from './connections';
 import { joinList, plural, countOf } from './overflowText';
 import { countText, countWord } from './numberText';
 import { LATE_LIMIT_TEXT, LIVE_MAP_TITLE, METHOD_TITLE, updatedAgoText } from './liveWording';
@@ -178,7 +178,8 @@ export const NO_MATCHING_AGENCIES = NO_AGENCIES_MATCH;
 // N42 in-view-no-routes: N29 with no mode pill.
 export const NO_MATCHING_ROUTES = noRoutesMatchText();
 // N37 no-routes-nearby
-export const NO_ROUTES_NEARBY = `No routes within ${metresText(NEARBY_ROUTES_RADIUS_M)}.`;
+// CIV-4007 (#2167): the distance Near you lists routes within (the stop card's Nearby rule), not the MCP's wider default.
+export const NO_ROUTES_NEARBY = `No routes within ${metresText(NEARBY_ROUTES_METERS)}.`;
 // N44 no-suggestions
 export const NO_ROUTE_SUGGESTIONS = 'No route suggestions in this area.';
 // N43 no-agencies-in-view
