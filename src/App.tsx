@@ -13,6 +13,7 @@ import { compareSearchMaxWidth } from './mapOverlayLayout';
 import { R2_PUBLIC_URL, FEATURES, FEATURE_ROUTES, ATLAS_MODE } from '../shared/config';
 import { loadAgencyCatalog, withArtifactUrls } from './hooks/useAgencies';
 import AtlasLogo from './components/AtlasLogo';
+import { useGroupSqueezed } from './hooks/useGroupSqueezed';
 import { isAgencyVisibleInBrowser } from '../shared/agencyVisibility';
 import { LIVE_AGENCY_COUNT, LIVE_AGENCY_SLUGS } from '../shared/livePollingConfig';
 import { findSeoRoute } from '../shared/seo';
@@ -288,6 +289,8 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const moreMenuPortalRef = useCallback((el: HTMLDivElement | null) => { setMoreMenuPortalEl(el); }, []);
 
   const headerLeftRef = useRef<HTMLDivElement>(null);
+  // CIV-3883 (#2136): on a phone too narrow for the whole left group, the wordmark steps aside (the logo disc stays) so More never runs under the search button.
+  const topBarSqueezed = useGroupSqueezed(headerLeftRef, isPhone);
   const appLinksRef = useRef<HTMLDivElement>(null);
   const searchBarRef = useRef<HTMLDivElement>(null);
   const searchEnterRef = useRef<(() => void) | null>(null);
@@ -690,7 +693,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
         {/* The logo is "home": it clears every selection, mode and URL parameter, like a fresh visit to "/". */}
         <AtlasLogo
           hideByline
-          hideWordmark={phoneSearchExpanded}
+          hideWordmark={phoneSearchExpanded || topBarSqueezed}
           onClick={() => {
             if (inLive || inHistory || inNight || inStudio) {
               // Leaving a mode: switch in place like the mode's own tab, so the map isn't torn down and rebuilt.

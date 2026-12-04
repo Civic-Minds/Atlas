@@ -12,6 +12,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.
   - Source: [decision log](2026-12.md#2026-12-03--a-stop-card-lists-a-route-only-in-periods-it-stops-there-no-shared-stretch-line-from-the-all-day-figure-civ-3861-2125) (2026-12-03, CIV-3861, #2125)
 
+- **On a phone too narrow for the whole top bar, the "Atlas" word steps aside and the round logo stays**
+  - What: when the phone top bar's left group (logo, "Atlas" word, More) doesn't fit, the word hides, the same way it does while search is open; it comes back once there is room for all of it. More keeps its word.
+  - Why: More slid under the round search button at 320–390 px wide and looked like a doubled circle (#2136).
+  - Source: [decision log](2026-12.md#2026-12-03--on-a-narrow-phone-the-atlas-word-steps-aside-so-more-clears-the-search-button-civ-3883-2136) (2026-12-03, CIV-3883, #2136)
+
 - **Light/dark is in the Settings menu on every page, never a button of its own**
   - What: light/dark is a row in the main map's Settings menu (FilterPanel). Every page with a map shows that same menu with App's general settings (light/dark, map key, data saver): the main map, Studio (CIV-2006) and Live (CIV-3813). No page draws a light/dark button of its own.
   - Why: Live had its own sun/moon button while the main map kept it in Settings; Ryan picked one place for it everywhere.
