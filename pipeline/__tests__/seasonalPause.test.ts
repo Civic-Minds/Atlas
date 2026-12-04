@@ -75,13 +75,13 @@ describe('release diff gate: seasonal pause (CIV-1076)', () => {
     const miamiLive = summary(['1', '2', '3', '4', '5', 'metrorail'], ['Bus', 'Subway/Metro']);
     const partial = summary(['1'], ['Bus']);
     expect(names(evaluateAgency({ slug: 'miami-dade-transit', live: miamiLive, next: partial, service: CURRENT, allowMissingLive: true }, [], TODAY)))
-      .toEqual(['drop:red', 'mode-lost:red']);
+      .toEqual(['drop:red', 'line-lost:yellow', 'mode-lost:red']);
   });
 
   it('blocks when only some missing routes run again later', () => {
     const next = summary(['town'], ['Bus'], { goose: '20261122' });
     expect(names(evaluateAgency({ slug: 'telluride', live, next, service: CURRENT, allowMissingLive: true }, [], TODAY)))
-      .toEqual(['drop:red', 'mode-lost:red']);
+      .toEqual(['drop:red', 'line-lost:yellow', 'mode-lost:red']);
   });
 
   it('blocks a lost mode when no route is missing (a route reclassified)', () => {

@@ -46,3 +46,55 @@ export function laterServiceByRoute(input: {
   }
   return out;
 }
+
+/** CIV-3974: a route that left the map with no later service in the feed: the calendar that served it last, and its end. */
+export interface EndedRoute { end: string; service: string }
+
+/**
+ * CIV-3974: routes with trips in the file but none in the read week and none later (not in `resuming`): for each, the
+ * service (calendar) whose last date is latest, and that date. The gate lists these lost lines with the date, so a
+ * reviewer sees a calendar that ended with nothing replacing it (Advance Transit's "Nov - May" ending Dec 1, #2074).
+ */
+export function endedServiceByRoute(input: {
+  calendar: readonly GtfsCalendar[];
+  calendarDates: readonly GtfsCalendarDate[];
+  trips: ReadonlyArray<{ route_id: string; service_id: string }>;
+  weekDates: readonly string[];
+  resuming: Readonly<Record<string, string>>;
+}): Record<string, EndedRoute> {
+  if (input.weekDates.length === 0) return {};
+  const weekServices = new Set<string>();
+  for (const d of input.weekDates) for (const s of servicesRunningOn(input.calendar, input.calendarDates, d)) weekServices.add(s);
+  const servicesByRoute = new Map<string, Set<string>>();
+  for (const t of input.trips) (servicesByRoute.get(t.route_id) ?? servicesByRoute.set(t.route_id, new Set()).get(t.route_id)!).add(t.service_id);
+  // A service's last date: its calendar's end, or a later added date.
+  const lastDate = new Map<string, string>();
+  const later = (s: string, d: string | undefined) => { if (d && /^\d{8}$/.test(d) && d > (lastDate.get(s) ?? '')) lastDate.set(s, d); };
+  for (const c of input.calendar) later(c.service_id, c.end_date);
+  for (const cd of input.calendarDates) if (String(cd.exception_type) === '1') later(cd.service_id, cd.date);
+  const out: Record<string, EndedRoute> = {};
+  for (const [routeId, services] of servicesByRoute) {
+    if (routeId in input.resuming || [...services].some(s => weekServices.has(s))) continue;
+    const best = [...services].filter(s => lastDate.has(s)).sort((a, b) => lastDate.get(b)!.localeCompare(lastDate.get(a)!) || a.localeCompare(b))[0];
+    if (best) out[routeId] = { end: lastDate.get(best)!, service: best };
+  }
+  return out;
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_WORD = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const MONTH_RANGE = new RegExp(`\\b${MONTH_WORD}\\b\\s*(?:-|–|to|thru|through)\\s*\\b${MONTH_WORD}\\b`, 'i');
+
+/**
+ * CIV-3974: a calendar named for a month range ("Nov - May") that ends in another month, before the named one: the name
+ * says it runs past its own end date. Returns the named last month ("May"), or null when the name holds no range or the
+ * end falls in (or just after) the named month.
+ */
+export function calendarNameOutlivesEnd(service: string, endYmd: string): string | null {
+  const m = MONTH_RANGE.exec(service);
+  if (!m || !/^\d{8}$/.test(endYmd)) return null;
+  const named = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase());
+  const ended = Number(endYmd.slice(4, 6)) - 1;
+  if (named < 0 || ended === named || ended === (named + 1) % 12) return null;
+  return m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase();
+}
