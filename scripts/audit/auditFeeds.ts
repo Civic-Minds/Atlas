@@ -1,0 +1,84 @@
+/**
+ * CIV-4058: the setup the read-only frequency audits share (audit-edge-gap-amounts, audit-edge-gap-impact,
+ * audit-frequency-bias, audit-frequency-candidates), in one place. Local reads only; nothing here writes.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import JSZip from 'jszip';
+import Papa from 'papaparse';
+import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
+import { DAY_TO_TYPE, type GtfsData, type RawRouteDepartures } from '../../types/gtfs';
+
+/** A GTFS text file's rows, every value trimmed. */
+export const parseGtfsCsv = (text: string): any[] => Papa.parse(text, {
+  header: true,
+  skipEmptyLines: true,
+  transform: (value: string) => value.trim(),
+}).data as any[];
+
+/** Every GTFS zip under a folder, at any depth. */
+export const gtfsZips = (dir: string): string[] => readdirSync(dir, { recursive: true })
+  .filter((path): path is string => typeof path === 'string' && path.endsWith('.zip'))
+  .map(path => join(dir, path));
+
+/** A GTFS zip's tables the audits read (no shapes), or null when the zip can't be read. */
+export async function readGtfsZip(archive: string): Promise<GtfsData | null> {
+  try {
+    const zip = await JSZip.loadAsync(readFileSync(archive));
+    const get = async (name: string) => {
+      const file = zip.file(name);
+      return file ? parseGtfsCsv(await file.async('text')) : [];
+    };
+    return {
+      routes: await get('routes.txt'),
+      trips: await get('trips.txt'),
+      stops: await get('stops.txt'),
+      stopTimes: await get('stop_times.txt'),
+      calendar: await get('calendar.txt'),
+      calendarDates: await get('calendar_dates.txt'),
+      frequencies: await get('frequencies.txt'),
+      agencies: await get('agency.txt'),
+      shapes: [],
+    } as unknown as GtfsData;
+  } catch {
+    return null;
+  }
+}
+
+/** readGtfsZip with the feed's first agency name (else the zip's file name). */
+export async function readGtfsZipWithAgency(archive: string): Promise<{ data: GtfsData; agency: string } | null> {
+  const data = await readGtfsZip(archive);
+  return data ? { data, agency: data.agencies?.[0]?.agency_name ?? basename(archive, '.zip') } : null;
+}
+
+/** The edge-gap audits' amount rules both run (audit-edge-gap-impact adds its own after these). */
+export const EDGE_GAP_AMOUNT_RULES: Record<string, (tier: number) => number> = {
+  '+5 minutes': tier => tier + 5,
+  '+10 minutes': tier => tier + 10,
+  '+15 minutes': tier => tier + 15,
+  '+20 minutes': tier => tier + 20,
+  '+10%': tier => tier * 1.10,
+  '+15%': tier => tier * 1.15,
+  '+20%': tier => tier * 1.20,
+  '+25%': tier => tier * 1.25,
+  '+50%': tier => tier * 1.50,
+  'current max(5, 15%)': tier => tier + Math.max(5, Math.round(tier * 0.15)),
+};
+
+/**
+ * A day's departures inside its day type's time window (all of them, sorted, when fewer than two fall inside), and whether
+ * each end is the day's real first or last trip. Null with no day config or fewer than two departures.
+ */
+export function serviceWindow(raw: RawRouteDepartures): { times: number[]; actualOpening: boolean; actualClosing: boolean } | null {
+  const dayType = DAY_TO_TYPE[raw.day];
+  const dayConfig = DEFAULT_CRITERIA.dayTypes[dayType];
+  if (!dayConfig) return null;
+  let times = raw.departureTimes.filter(time => time >= dayConfig.timeWindow.start && time <= dayConfig.timeWindow.end);
+  if (times.length < 2) times = [...raw.departureTimes].sort((a, b) => a - b);
+  if (times.length < 2) return null;
+  return {
+    times,
+    actualOpening: !raw.departureTimes.some(time => time < times[0]),
+    actualClosing: !raw.departureTimes.some(time => time > times[times.length - 1]),
+  };
+}
