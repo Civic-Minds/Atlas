@@ -2,8 +2,8 @@ import { isLivePollingRoute } from '../../../utils/livePolling';
 import { resolveBranchLabel } from '../../../../shared/format';
 import RouteRowName from '../../RouteRowName';
 import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
+import CardFigureRow from '../CardFigureRow';
 import {
-  CardDirectionRow,
   CardSummaryRow,
   SidebarCardListRows,
 } from '../cardUi';
@@ -102,7 +102,7 @@ export default function StopRouteGroup({
             && hoveredBranch.directionId === item.directionId && hoveredBranch.headsign == null;
           // The direction's first row: the shared row goes above it, as on the route card (CIV-937).
           const sharedRow = sharedHeadway != null && items[i - 1]?.directionId !== item.directionId ? [
-            <CardDirectionRow
+            <CardFigureRow
               key={`${rKey}::${item.directionId}::shared`}
               label={SHARED_STRETCH_LABEL}
               headway={sharedHeadway}
@@ -119,14 +119,10 @@ export default function StopRouteGroup({
           const hovered = !!hoveredBranch && hoveredBranch.routeKey === item.rKey
             && hoveredBranch.directionId === item.directionId && hoveredBranch.headsign === (item.headsign ?? undefined);
           return [...sharedRow, (
-            <CardDirectionRow
+            <CardFigureRow
               key={`${item.rKey}::${item.directionId}::${item.headsign ?? ''}`}
               label={item.label}
               labelWeight="regular"
-              singleLine
-              // CIV-3966: a row reading its trips ("2 trips from 9–11 AM") keeps its full destination (Ryan: wrap, never cut). Other
-              // stop rows keep today's layout until CIV-3973's pick B.
-              wrapLongValue={showsTrips(item)}
               headway={item.hw ?? undefined}
               trunkHeadway={item.shownLow}
               // CIV-3966: a row with no number for the period (the stop has no figure of its own then) reads its trips and their
