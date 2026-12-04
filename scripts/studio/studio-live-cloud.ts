@@ -40,7 +40,8 @@ import { getR2Client, privateLiveBucketName, requireEnv } from '../../pipeline/r
 import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
 import { STUDIO_LIVE_POINTER, studioLiveRunPrefix, acceptStudioLiveBuild, goodDaysByWeek, nextStudioLivePointer, runsToPrune, type StudioLivePointer } from '../studioLiveRun';
 import { liveRunOptions, liveStepRunner } from '../lib/liveStepRunner';
-import { SPEED_FILE_SUFFIX, isSpeedFileName, type SpeedFile } from '../../shared/liveSpeed';
+import { SPEED_FILE_SUFFIX, isSpeedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile } from '../../shared/liveSpeed';
+import type { AgencySummary } from '../../shared/liveAgency';
 
 const { opt, dryRun, days, work, log, only } = liveRunOptions(process.argv.slice(2), 'studio-live', { '--run-id': 'value' });
 const runId = opt('--run-id') ?? process.env.GITHUB_RUN_ID ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
@@ -150,9 +151,16 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
     // then the agency summary.
     const beside = (f: string, suffix: string) => f.replace(/-segments\.json$/, suffix);
     const files = [...[...a.routes.values()].flatMap(r => [r.file, ...['-gaps.json', SPEED_FILE_SUFFIX].map(s => beside(r.file, s)).filter(f => existsSync(f))]), ...(existsSync(agencyFile) ? [agencyFile] : [])];
-    const speed = files.filter(f => isSpeedFileName(f));
+    const speed = files.filter(f => isSpeedFileName(f)).map(f => JSON.parse(readFileSync(f, 'utf8')) as SpeedFile);
     speedCounts.routes += speed.length;
-    for (const f of speed) speedCounts.measured += (JSON.parse(readFileSync(f, 'utf8')) as SpeedFile).stretches.filter(s => !s.notMeasured).length;
+    for (const f of speed) speedCounts.measured += f.stretches.filter(s => !s.notMeasured).length;
+    // CIV-4070: the agency's network Speed file, every measured stretch in one file (the MCP's network_slow_spots).
+    if (speed.length) {
+      const summary = existsSync(agencyFile) ? JSON.parse(readFileSync(agencyFile, 'utf8')) as AgencySummary : null;
+      const network = join(a.outDir, speedNetworkFileName(slug));
+      writeFileSync(network, JSON.stringify(speedNetworkFile(slug, speed, route => summary?.routes.find(x => x.route === route)?.titleLabel)));
+      files.push(network);
+    }
     built[slug] = { files, ...weeks };
   } catch (e) {
     failed++;
