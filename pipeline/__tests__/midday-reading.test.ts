@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasMiddayReading } from '../process-core';
+import { hasMiddayReading } from '../terminalReadings';
 
 // CIV-150: the test behind "limited" for a variant of a line with midday service elsewhere.
 describe('hasMiddayReading', () => {

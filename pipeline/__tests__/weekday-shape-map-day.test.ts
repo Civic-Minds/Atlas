@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { processGtfsBuffer, scopedTerminalHeadline } from '../process-core';
+import { processGtfsBuffer } from '../process-core';
+import { scopedTerminalHeadline } from '../terminalReadings';
 
 // CapMetro 550 MetroRail (real feed, archive 20270109; route 550 only, shapes thinned to
 // every 25th point). The feed gives every service its own shapes: Mon-Thu runs on service
