@@ -9,7 +9,7 @@ import {
 } from '../cardUi';
 import { stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow, type StopBranch } from '../../../../shared/stopRoutes';
 import type { RouteLabel } from '../../../../shared/routeFacts';
-import { SHARED_STRETCH_LABEL } from '../../../../shared/noticeCopy';
+import { noNumberRowLabel, SHARED_STRETCH_LABEL } from '../../../../shared/noticeCopy';
 
 interface Props {
   shortName: string;
@@ -60,6 +60,9 @@ export default function StopRouteGroup({
     .sort((a, b) => a.directionId - b.directionId);
   // CIV-1078: where a direction's destinations share the stop, the route card's "Shared stretch" row carries their
   // combined value above that direction's rows (stopRouteLineHeadway: only where it is better than every destination).
+  // A row with no number for the period (CIV-3966), and whether it reads its trips rather than the no-number word.
+  const noFigure = (item: (typeof items)[number]) => item.hw == null && !item.overnightCard && period !== 'all';
+  const showsTrips = (item: (typeof items)[number]) => item.periodText == null && noFigure(item) && item.tripsText != null && item.tripsText !== noNumberRowLabel({ nightView: false });
   const directionIds = [...new Set(items.map(item => item.directionId))];
   // A direction with one destination has no branches to combine: no shared row there, as on the route card.
   const sharedByDirection = new Map(directionIds.map(dirId => {
@@ -121,10 +124,16 @@ export default function StopRouteGroup({
               label={item.label}
               labelWeight="regular"
               singleLine
+              // CIV-3966: a row reading its trips ("2 trips from 9–11 AM") keeps its full destination (Ryan: wrap, never cut). Other
+              // stop rows keep today's layout until CIV-3973's pick B.
+              wrapLongValue={showsTrips(item)}
               headway={item.hw ?? undefined}
               trunkHeadway={item.shownLow}
-              limited={item.periodText != null}
-              limitedLabel={item.periodText}
+              // CIV-3966: a row with no number for the period (the stop has no figure of its own then) reads its trips and their
+              // hours ("2 trips from 9–11 AM"; Ryan 2026-12-04 picked 1), or the card's "Irregular" (CIV-3136) where it has no trips
+              // by hour; never a blank. Overnight rows keep the route card's Overnight reading.
+              limited={item.periodText != null || noFigure(item)}
+              limitedLabel={item.periodText ?? (showsTrips(item) ? item.tripsText : noNumberRowLabel({ nightView: false }))}
               live={live}
               onClick={() => onOpenRoute(item.rKey)}
               {...(setHoveredBranch && item.headsign ? {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildStopRoutes, noTripsAtStopInPeriod, stopPeriodFigure, stopRouteLineHeadway, stopRowHeadway, type StopBranch } from '../../../shared/stopRoutes';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import ttc29json from './fixtures/ttc-29-weekday.json';
+import { keptRowWords } from '../../../shared/keptRowWords';
+import { noNumberRowLabel } from '../../../shared/noticeCopy';
 
 // #2125: in a period where the stop has no figure of its own (the pipeline withholds it under MIN_SCHEDULE_DEPARTURES),
 // metricValueForPeriod falls back to the stop's all-day value. Nothing on the stop card may read that as the period's figure:
@@ -45,6 +47,59 @@ describe('a period the stop has no figure for never reads the all-day value (#21
     expect(stopPeriodFigure(branch({}), 'late')).toBeNull();
     expect(stopPeriodFigure(branch({ late: 40 }), 'late')).toBe(40);
     expect(stopPeriodFigure(branch({}), 'all')).toBe(15);
+  });
+});
+
+// CIV-3966 (#2153): NJT 113 "to New York Parkway Exp" at Watchung Ave at E 4th St has an AM peak figure only (17) and read
+// "every 17" at midday from its all-day figure. A stop row never shows the all-day figure for a period it has no figure in.
+describe('a stop row never reads the all-day figure for a period with none (CIV-3966)', () => {
+  const branch = (byPeriod: Record<string, number | null>, rowHeadway: number | null = null): StopBranch => ({
+    rKey: 'x', headsign: 'New York Parkway Exp', directionId: 0, rowHeadway,
+    service: { value: 17, byPeriod, provenance: 'stop-specific' } as StopBranch['service'],
+  });
+
+  it('AM-only branch: no figure at midday, its AM figure in the AM peak, the all-day figure for all day', () => {
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'midday')).toBeNull();
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'amPeak')).toBe(17);
+    expect(stopRowHeadway(branch({ amPeak: 17 }), 'all')).toBe(17);
+  });
+
+  it('nor the route card value in its place, which would overstate a stop few of its trips serve (NJT 165, stop 1273)', () => {
+    expect(stopRowHeadway(branch({ amPeak: 60 }, 12), 'midday')).toBeNull();
+    // A period the stop publishes as empty keeps reading the row's own value, as before.
+    expect(stopRowHeadway(branch({ amPeak: 60, midday: null }, 12), 'midday')).toBe(12);
+  });
+
+  it('a row with no figure for the period carries its trips in the route card\'s kept-row words (Ryan 2026-12-04 picked 1)', () => {
+    for (const period of ['amPeak', 'midday', 'pmPeak', 'evening', 'late'] as const) {
+      const fc = structuredClone(ttc29);
+      for (const f of fc.features) {
+        const figures = (f.properties!.stopPeriodHeadways as Record<string, Record<string, number>> | undefined)?.['2108'];
+        if (figures) delete figures[period];
+      }
+      const routes = buildStopRoutes({ siblingIdsByAgency: { ttc: new Set(['2108']) }, routesByAgency: { ttc: new Set(['29']) }, layers: { ttc: fc }, day: 'Weekday', period });
+      for (const b of routes.flatMap(r => r.branches)) {
+        const feature = fc.features.find(f => f.properties?.directionId === b.directionId && f.properties?.headsign === b.headsign)?.properties as ShapeProperties | undefined;
+        if (!feature) continue;
+        expect(b.tripsText).toBe(keptRowWords(feature, period, noNumberRowLabel({ nightView: false })));
+      }
+      expect(routes.flatMap(r => r.branches).some(b => /trips? from/.test(b.tripsText ?? ''))).toBe(true);
+    }
+  });
+
+  it('guard: across every period of the TTC 29 fixture with period figures removed, no row shows a number', () => {
+    for (const period of ['amPeak', 'midday', 'pmPeak', 'evening', 'late'] as const) {
+      const fc = structuredClone(ttc29);
+      for (const f of fc.features) {
+        const figures = (f.properties!.stopPeriodHeadways as Record<string, Record<string, number>> | undefined)?.['2108'];
+        if (figures) delete figures[period];
+      }
+      for (const route of buildStopRoutes({ siblingIdsByAgency: { ttc: new Set(['2108']) }, routesByAgency: { ttc: new Set(['29']) }, layers: { ttc: fc }, day: 'Weekday', period })) {
+        for (const b of route.branches) {
+          if (!b.periodText && !b.overnightCard) expect(stopRowHeadway(b, period)).toBeNull();
+        }
+      }
+    }
   });
 });
 

@@ -5,51 +5,16 @@
  * Ryan, 2026-12-03, picked 1), or the card's no-number word where it has none there.
  */
 import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import { isHourInPeriod, TIME_PERIODS } from '../../shared/rules/periods';
-import { joinList } from '../../shared/overflowText';
-import { totalDepartures } from '../../shared/combinedService';
-import { formatPeriodRangeLong } from '../../shared/config';
-import { stopRunsOnlyText } from '../../shared/noticeCopy';
-import { periodTripRanges } from '../../shared/periodActiveRanges';
-import { readCardAtMapStop } from '../../shared/routeCardMapStop';
 import type { CardRow, RouteCardModel } from '../../shared/routeCardRows';
+import { keptRowWords } from '../../shared/keptRowWords';
 import { dirIdNum } from '../../shared/routeCardTrunk';
 import { shouldShowDirectionSections } from '../../shared/routeCardDirectionLayout';
+
+export { keptRowWords } from '../../shared/keptRowWords';
 
 type CardGroup = RouteCardModel['groups'][number];
 
 const destinationKey = (dirId: number | string, d: ShapeProperties) => `${dirIdNum(dirId)}|${(d.headsign ?? '').trim().toLowerCase()}`;
-
-/**
- * The row's own trips in the period, or null where the data has no trips by hour. Counted at the map's stop where the row's
- * stretch is the row's alone (the stretch runs as many trips in the day as the row); on a stretch other rows share, the
- * stretch's count holds their trips too, so the row's own count is used.
- */
-function byHourAtMapStop(feature: ShapeProperties): Record<number, number> | undefined {
-  const atMap = readCardAtMapStop(feature);
-  const ownStretch = atMap.departuresInDay != null && atMap.departuresInDay === feature.departuresInDay;
-  return ownStretch ? atMap.departuresByHour : feature.departuresByHour;
-}
-
-export function tripsAtMapStop(feature: ShapeProperties, period: TimePeriod): number | null {
-  if (period === 'all') return null;
-  const byHour = byHourAtMapStop(feature);
-  if (!byHour) return null;
-  return totalDepartures(Object.entries(byHour).map(([hour, trips]) => (isHourInPeriod(Number(hour), period) ? Number(trips) || 0 : 0)));
-}
-
-/**
- * What a kept row reads: its trips and the hours they run in, in the stop card's words (CIV-3421, Ryan 2026-11-30: "2 trips
- * from 7-9 but bolded same style as every 29 until 804 etc"), or the card's no-number word where there are none.
- */
-export function keptRowWords(feature: ShapeProperties, period: TimePeriod, noNumberWord: string): string {
-  const trips = tripsAtMapStop(feature, period);
-  const bounds = TIME_PERIODS.find(p => p.key === period);
-  if (!trips || !bounds) return noNumberWord;
-  const ranges = periodTripRanges([{ departuresByHour: byHourAtMapStop(feature) }], bounds.startHour, bounds.endHour);
-  const hours = joinList(ranges.map(([start, end]) => formatPeriodRangeLong(start, end)));
-  return hours ? stopRunsOnlyText(hours, trips) : noNumberWord;
-}
 
 function keptRow(row: CardRow, period: TimePeriod, noNumberWord: string): CardRow & { kept: true } {
   const words = keptRowWords(row.feature, period, noNumberWord);
