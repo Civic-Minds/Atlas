@@ -9,6 +9,7 @@
  * ranks from these functions only, so the list, the detail table and any summary agree.
  */
 import { metresBetween } from './geoDistance.js';
+import { compareRouteNumber } from './sortCompare';
 
 /** "Nearby" (Ryan, 2026-11-03): within 400 m in a straight line by default. Labelled by distance, never "connects". */
 export const NEARBY_METERS = 400;
@@ -180,7 +181,7 @@ export function isOwnRoute(hubSlug: string | undefined, hubRouteName: string, lo
   return hubSlug !== undefined && local.agencySlug === hubSlug && local.routeName === hubRouteName;
 }
 const compareRouteName = (a: { routeName: string; agencySlug: string }, b: { routeName: string; agencySlug: string }) =>
-  a.routeName.localeCompare(b.routeName, undefined, { numeric: true }) || a.agencySlug.localeCompare(b.agencySlug);
+  compareRouteNumber(a.routeName, b.routeName) || a.agencySlug.localeCompare(b.agencySlug);
 
 /**
  * Every local route near a stop, on one side, from the same connectionWaits as the per-trip table:

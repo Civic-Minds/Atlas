@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect, forwardRef } from 'react';
 import { BETA_SITE_URL } from '../../../shared/seo';
 import { liveEligibleRoutes } from '../../../shared/livePollingConfig';
-import { ATLAS_MODE, FEATURES } from '../../../shared/config';
+import { ATLAS_MODE, FEATURES, SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { countOf } from '../../../shared/overflowText';
 import { agencyPagePath } from '../../../shared/agencyPages';
 import { AREA_LINK_MAX_CHARS, agencyRegionTitle, areaLinkFor, areaLinkName } from '../../../shared/agencyArea';
@@ -242,7 +242,8 @@ export function OnDemandHoursText({
 /** The hours rows' scale: 6 a.m. to 2 a.m. like the route card's chart, stretched for service outside it. */
 const HOURS_SCALE_START = 6;
 const HOURS_SCALE_END = 26;
-const HOURS_TICKS: [number, string][] = [[6, '6a'], [12, '12p'], [18, '6p'], [24, '12a']];
+// The route card chart's hour labels ("6 AM"), never a hand-typed copy (CIV-4005).
+const HOURS_TICKS: [number, string][] = Object.entries(SPARKLINE_HOUR_LABELS).map(([hour, label]) => [Number(hour), label]);
 
 /**
  * Service hours as rows (CIV-964, Ryan's variant C): one row per group of days with the same hours, its days, a bar
@@ -305,7 +306,7 @@ export function OnDemandHoursRows({
       <span />
       <div className="relative mt-1.5 mb-1.5 h-3 text-2xs text-[var(--text-dim)]" aria-hidden="true">
         {HOURS_TICKS.map(([hour, label]) => (
-          <span key={hour} className="absolute -translate-x-1/2" style={{ left: `${pct(hour)}%` }}>{label}</span>
+          <span key={hour} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${pct(hour)}%` }}>{label}</span>
         ))}
       </div>
     </div>

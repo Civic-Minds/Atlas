@@ -9,6 +9,7 @@ import { runTimeDiffMin, weekForBand, withMainPatternTrip, type DashboardBand, t
 import { mapStep, type MapMeasure } from './routeMapModel';
 import { delayHeatPoints } from './delayHeatModel';
 import { percentText, signedPercentText } from '../../../../shared/numberText';
+import { compareRouteNumber } from '../../../../shared/sortCompare';
 
 /**
  * A route's figure for one time of day (#1150, CIV-1459): this week's figure for that period, from the same week
@@ -68,5 +69,5 @@ export function routeBars(rows: { f: { value: number } | null }[], measure: MapM
 export function rankRoutes(s: AgencySummary, network: Map<string, LiveV3>, measure: MapMeasure, band: DashboardBand = 'all') {
   return s.routes
     .map(r => ({ r, f: figure(r, network.get(r.route), measure, band) }))
-    .sort((a, b) => (b.f?.value ?? -Infinity) - (a.f?.value ?? -Infinity) || a.r.route.localeCompare(b.r.route, undefined, { numeric: true }));
+    .sort((a, b) => (b.f?.value ?? -Infinity) - (a.f?.value ?? -Infinity) || compareRouteNumber(a.r.route, b.r.route));
 }

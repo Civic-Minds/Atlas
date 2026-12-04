@@ -17,6 +17,7 @@ import PageLoadState from '../components/ui/PageLoadState';
 import { DIAGNOSTICS_UNEVEN_PATH, INTERNAL_GROUPS } from '../../shared/internalPages';
 import type { Agency } from '../App';
 import { delayAmount, headwayAbout } from '../utils/headwayText';
+import { compareRouteNumber } from '../../shared/sortCompare';
 
 const MAX_CONCURRENT_FETCHES = 8;
 
@@ -139,7 +140,7 @@ export default function DiagnosticsUnevenPage() {
     return withExcess.sort((a, b) => {
       switch (sortKey) {
         case 'agency': return dir * a.agencyName.localeCompare(b.agencyName);
-        case 'route': return dir * a.route.localeCompare(b.route, undefined, { numeric: true });
+        case 'route': return dir * compareRouteNumber(a.route, b.route);
         case 'period': return dir * a.period.localeCompare(b.period);
         case 'excess': return dir * (a.excess - b.excess);
         default: return 0;

@@ -40,6 +40,7 @@ import FallsBehindWidget from './FallsBehindWidget';
 import { CardHelpNotice } from '../../../../components/Interval/cardUi';
 import type { LiveDashboardResponse } from '../../../../../shared/liveDashboard';
 import type { MapPick } from '../../../../context/PageMapOverlay';
+import { compareRouteNumber } from '../../../../../shared/sortCompare';
 
 /**
  * Live's page logic (CIV-1828) for Studio's Live page on the main map's frame; the old Live tool page that shared it
@@ -308,7 +309,7 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   };
   const routeOptions = useMemo(() => [['', ALL_ROUTES_LABEL] as const, ...rankRoutes(s, networkV3, chosen ?? 'fallsBehind', band).map(({ r }) => routeOption(r.route, liveRouteNumber(r), r.longName, r.mode)),
   // CIV-2000 (Ryan: Studio always lists held routes): after the ranked ones, by number.
-  ...(inStudio ? [...s.held].sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true })).map(h => routeOption(h.route, h.route, h.longName, h.mode)) : [])], [s, networkV3, chosen, band, inStudio]); // eslint-disable-line react-hooks/exhaustive-deps
+  ...(inStudio ? [...s.held].sort((a, b) => compareRouteNumber(a.route, b.route)).map(h => routeOption(h.route, h.route, h.longName, h.mode)) : [])], [s, networkV3, chosen, band, inStudio]); // eslint-disable-line react-hooks/exhaustive-deps
   const openRoute = (r: string) => { setRoute(r); setPick(null); };
   // #1924: "Data up to" names the last day the figures count, never a trailing day the table says it excluded.
   const dataDates = useMemo(() => (v3 ? datesUpToLastCounted(v3.window.dates, v3.weekly?.thisWeek) : route ? NONE : s.weekly ? datesUpToLastCounted(s.weekly.thisWeek.dates, s.weekly.thisWeek) : NONE), [v3, route, s.weekly]);

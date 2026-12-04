@@ -1,6 +1,7 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { filterHeadway } from './routeReadingFields';
 import { hasSharedTrunk } from './routeBranchGeometry';
+import { compareRouteNumber } from './sortCompare';
 
 /** Numeric base + optional single letter suffix: 1, 1A, 23B — the GRTC-style variant pattern. */
 const BASE_RE = /^(\d{1,3})([A-Z])$/;
@@ -79,7 +80,7 @@ export function findVariantFamily(
   if (explicitByVariant.size >= 2) {
     const members = [...explicitByVariant.entries()]
       .map(([routeVariant, value]) => ({ shortName: routeVariant, routeVariant, routeId: value.routeId, headway: value.best }))
-      .sort((a, b) => a.shortName.localeCompare(b.shortName, undefined, { numeric: true }));
+      .sort((a, b) => compareRouteNumber(a.shortName, b.shortName));
     return { base, members };
   }
 
@@ -103,7 +104,7 @@ export function findVariantFamily(
 
   const members = [...byShort.entries()]
     .map(([sn, v]) => ({ shortName: sn, routeId: v.routeId, headway: v.best }))
-    .sort((a, b) => a.shortName.localeCompare(b.shortName, undefined, { numeric: true }));
+    .sort((a, b) => compareRouteNumber(a.shortName, b.shortName));
 
   // Additional guard beyond the name pattern + exclusion list above: keep only the largest
   // group of members that actually share a real trunk with each other, dropping the rest,

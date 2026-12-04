@@ -12,6 +12,7 @@
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
 import { directionBranchFallback } from '../../shared/headsignDisplay';
 import { MIN_DAYS, MIN_SEGMENT_TRIPS, halfMinutes, halfMinutesDown, tidyStopName, type SegmentBand, type SegmentDelayData, type SegmentDelaySegment } from './segmentDelayView';
+import { compareRouteNumber } from '../../shared/sortCompare';
 
 /** The Live card's bands, in its order. */
 export const TIME_LOSS_BANDS: readonly SegmentBand[] = ['all', ...DAYTIME_PERIOD_KEYS];
@@ -144,7 +145,7 @@ export function rankedTimeLoss(reports: ReadonlyMap<string, TimeLossReport>, ban
     for (const row of d.slower) slower.push({ route, directionId: d.directionId, row });
     for (const row of d.looser) looser.push({ route, directionId: d.directionId, row });
   }
-  slower.sort((x, y) => y.row.typicalSec - x.row.typicalSec || y.row.p90Sec - x.row.p90Sec || x.route.localeCompare(y.route, undefined, { numeric: true }));
-  looser.sort((x, y) => x.row.typicalSec - y.row.typicalSec || x.route.localeCompare(y.route, undefined, { numeric: true }));
+  slower.sort((x, y) => y.row.typicalSec - x.row.typicalSec || y.row.p90Sec - x.row.p90Sec || compareRouteNumber(x.route, y.route));
+  looser.sort((x, y) => x.row.typicalSec - y.row.typicalSec || compareRouteNumber(x.route, y.route));
   return { slower: slower.slice(0, max), looser: looser.slice(0, max) };
 }

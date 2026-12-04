@@ -421,7 +421,7 @@ export function searchStopResults(
       const rsn = routeNamesMap.get(`${p.agencySlug}::${rid}`);
       if (rsn) routesSet.add(rsn);
     }
-    const routes = Array.from(routesSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const routes = Array.from(routesSet).sort((a, b) => compareRouteNumber(a, b));
 
     const inView = bounds ? featureInViewport(f, bounds) : false;
     const distanceM = featureDistanceM(f, bounds);
@@ -464,7 +464,7 @@ export function searchStopResults(
 
       // Combine routes
       const combinedRoutes = new Set([...existing.routes, ...res.routes]);
-      existing.routes = Array.from(combinedRoutes).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      existing.routes = Array.from(combinedRoutes).sort((a, b) => compareRouteNumber(a, b));
 
       // Promote the stop name/details if it is a better match or closer
       const shouldPromote =
