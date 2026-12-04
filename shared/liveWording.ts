@@ -382,6 +382,11 @@ export const STUDIO_LIVE_PENDING = {
   /** The collapsed list of stop pairs whose schedule allows more than vehicles need. */
   looserTitle: 'Where the schedule is looser than needed',
   looserLine: (min: number): string => `The schedule allows ${minutesText(min)} more than vehicles need`,
+  /** CIV-4074 (PENDING RYAN'S OK): the Speed measure pill (each stretch coloured by vehicles' average speed). */
+  speedPill: 'Speed',
+  /** CIV-4074 (PENDING RYAN'S OK): a picked stretch's speed for the time of day, and its sample. */
+  speedLine: (kmh: number): string => `Vehicles average ${Math.round(kmh)} km/h`,
+  speedSample: (trips: number, weekdays: number): string => `Based on ${countOf(trips, 'trip')} over ${countOf(weekdays, 'weekday')}`,
 } as const;
 
 /**

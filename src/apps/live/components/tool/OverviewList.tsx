@@ -18,7 +18,7 @@ export default function OverviewList({ s, measure: chosen, band = 'all', route, 
   // Every route is listed: the route list is the only route picker. Nothing scrolls, so a list taller than its room is clipped at the bottom.
   const shown = rows;
   // "Falls behind" has no one figure per route (its list ranks stop pairs), so the picker shows names only, with no empty column.
-  const noFigure = measure === 'fallsBehind';
+  const noFigure = measure === 'fallsBehind' || measure === 'speed';
   const bars = useMemo(() => routeBars(rows, measure), [rows, measure]);
   return (
     <section aria-label={ROUTES_HEADING} className={`flex min-h-0 flex-initial flex-col overflow-hidden rounded-3xl border border-[var(--border-primary)] bg-[var(--bg-header)]/90 p-3 backdrop-blur`}>

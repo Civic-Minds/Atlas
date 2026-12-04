@@ -36,6 +36,8 @@ import { withNiceNames } from '../../LiveRoutePage';
 import { percentText, countText } from '../../../../../shared/numberText';
 import { rankedTimeLoss, timeLossBySegment, timeLossReport, type TimeLossListRow, type TimeLossReport } from '../../../../utils/timeLossReport';
 import { useTimeLossData } from './useTimeLossReports';
+import type { SpeedFile } from '../../../../../shared/liveSpeed';
+import { useSpeedData } from './useSpeedData';
 import FallsBehindWidget from './FallsBehindWidget';
 import { CardHelpNotice } from '../../../../components/Interval/cardUi';
 import type { LiveDashboardResponse } from '../../../../../shared/liveDashboard';
@@ -85,6 +87,16 @@ function fallsBehindLines(report: TimeLossReport | undefined, band: DashboardBan
   if (slow) return [timeLostLine(slow.typicalMin), W.sample(slow.passes, slow.days)];
   const loose = d?.looser.find(r => r.fromStopId === from && r.toStopId === to);
   return loose ? [W.looserLine(-loose.typicalMin), W.sample(loose.passes, loose.days)] : [];
+}
+
+/**
+ * CIV-4074: a Speed stretch's card lines for the time of day: its average speed and its sample (STUDIO_LIVE_PENDING), nothing
+ * when it has no figure there (the map draws it dashed).
+ */
+function speedLines(file: SpeedFile | undefined, band: DashboardBand, dir: number, from: string, to: string): string[] {
+  const s = file?.stretches.find(x => x.directionId === dir && x.fromStopId === from && x.toStopId === to);
+  const kmh = s && !s.notMeasured && band !== 'all' ? s.kmh[band] : null;
+  return s && kmh != null && band !== 'all' ? [STUDIO_LIVE_PENDING.speedLine(kmh), STUDIO_LIVE_PENDING.speedSample(s.trips[band], s.weekdays)] : [];
 }
 
 /** What the route's week figures cover (the Run time tile's own scope wording). */
@@ -241,21 +253,24 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   const fallsBehind = measure === 'fallsBehind';
   const lossData = useTimeLossData(agency, routes, fallsBehind);
   const lossReports = useMemo(() => new Map<string, TimeLossReport>([...lossData].map(([r, d]) => [r, timeLossReport(d, [band])])), [lossData, band]);
+  // CIV-4074 "Speed" (Studio only): every route's Speed file, loaded only for that measure.
+  const speedOn = measure === 'speed';
+  const speedData = useSpeedData(agency, routes, speedOn);
   const ids = v3 ? Object.keys(v3.directionLabels).map(Number).sort((a, b) => a - b) : [];
   const shown = v3 ? (dir != null && ids.includes(dir) ? dir : ids[0]) : 0;
   const uncertain = ready?.uncertainStart ?? NONE;
   const stops = useMemo(() => (v3 ? directionStopsById(v3, shown, band, uncertain) : new Map<string, RouteStripStop>()), [v3, shown, band]); // eslint-disable-line react-hooks/exhaustive-deps
   const measured: RouteMapModel = useMemo(() => {
     const loss = (r: string, d: number) => { const x = lossData.get(r); return x ? timeLossBySegment(x, band, d) : undefined; };
-    if (v3) return routeMapModel(v3, shown, band, measure, uncertain, route ? loss(route, shown) : undefined);
+    if (v3) return routeMapModel(v3, shown, band, measure, uncertain, route ? loss(route, shown) : undefined, route ? speedData.get(route) : undefined);
     const segments: MapSegment[] = [];
     for (const [r, nb] of network) {
       const n3 = nb.v3;
       const dirs = Object.keys(n3.directionLabels).map(Number).sort((a, b) => a - b);
-      dirs.forEach((d, k) => { for (const seg of routeMapModel(n3, d, band, measure, [], loss(r, d)).segments) segments.push({ ...seg, route: r, label: r, offset: dirs.length > 1 ? (k === 0 ? 2.5 : -2.5) : 0 }); });
+      dirs.forEach((d, k) => { for (const seg of routeMapModel(n3, d, band, measure, [], loss(r, d), speedData.get(r)).segments) segments.push({ ...seg, route: r, label: r, offset: dirs.length > 1 ? (k === 0 ? 2.5 : -2.5) : 0 }); });
     }
     return { directionId: 0, segments, stops: [] };
-  }, [v3, shown, band, measure, network, lossData]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [v3, shown, band, measure, network, lossData, speedData]); // eslint-disable-line react-hooks/exhaustive-deps
   // CIV-2191: with no measure, each route's line takes its main-map frequency colour for the period it is now there.
   const geo = useAgencyGeo(agency);
   const colorMode = useColorMode();
@@ -278,9 +293,9 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   const picked = pick?.kind === 'stop' ? stops.get(pick.stopId) : undefined;
   // Memoised: a frame that hands the card to a context (Studio's page overlay) must not see a new one every render.
   const card = useMemo(() => v3 && bandData
-    ? pick?.kind === 'segment' ? <MapCard title={stretchLabel(stops.get(pick.fromStopId)?.name ?? pick.fromStopId, stops.get(pick.toStopId)?.name ?? pick.toStopId)} lines={fallsBehind ? fallsBehindLines(route ? lossReports.get(route) : undefined, band, shown, pick.fromStopId, pick.toStopId) : [...(measure === 'delayStarts' ? keptLine(v3, band, shown, pick.toStopId, pick.fromStopId, uncertain) : []), ...segmentLines(bandData, shown, pick.fromStopId, pick.toStopId)]} />
+    ? pick?.kind === 'segment' ? <MapCard title={stretchLabel(stops.get(pick.fromStopId)?.name ?? pick.fromStopId, stops.get(pick.toStopId)?.name ?? pick.toStopId)} lines={speedOn ? speedLines(route ? speedData.get(route) : undefined, band, shown, pick.fromStopId, pick.toStopId) : fallsBehind ? fallsBehindLines(route ? lossReports.get(route) : undefined, band, shown, pick.fromStopId, pick.toStopId) : [...(measure === 'delayStarts' ? keptLine(v3, band, shown, pick.toStopId, pick.fromStopId, uncertain) : []), ...segmentLines(bandData, shown, pick.fromStopId, pick.toStopId)]} />
       : picked ? <MapCard title={picked.name} groups={stopLines(v3, band, shown, picked, measure, uncertain)} /> : null
-    : null, [v3, bandData, pick, picked, stops, band, shown, measure, uncertain, fallsBehind, route, lossReports]); // eslint-disable-line react-hooks/exhaustive-deps
+    : null, [v3, bandData, pick, picked, stops, band, shown, measure, uncertain, fallsBehind, route, lossReports, speedOn, speedData]); // eslint-disable-line react-hooks/exhaustive-deps
   // CIV-2222 line B: an agency that publishes no on-time window says which limit Late uses (N133), with Learn more (E11).
   const lateNote = useMemo(() => (onTimeWindowWords(agency).onTimeWindowPublished ? null : noPublishedWindowNotice(agencyName)), [agency, agencyName]);
   const summary = useMemo(() => summaryWidgets(s, band, inStudio, lateNote), [s, band, inStudio, lateNote]);

@@ -271,6 +271,13 @@ export const CUTOFF_LIMITS = {
  * of them a stretch shows no figure ("Not measured"). Starting values: 400 m, 30 trips and 10 per slot are untested prototype
  * guesses and 7 weekdays is Strategy's proposal; they are tested on TTC, HSR and MBTA routes before anything ships.
  */
+/**
+ * CIV-4074 (Studio's Speed map, PENDING RYAN'S OK, CIV-4070: "Any new on-screen words or method numbers need Ryan's OK"):
+ * a stretch's colour on the map by its average km/h for the time of day. Slower is worse: under `red` is red, under `amber`
+ * amber, else grey. Starting guesses for the review page, not tested.
+ */
+export const SPEED_MAP_STEPS_KMH_PENDING = { red: 10, amber: 15 } as const;
+
 export const SPEED_MINIMUMS = {
   /** A stretch is consecutive stops merged until it is at least this long (metres along the route shape). */
   stretchM: 400,
