@@ -4,7 +4,8 @@ Use this page to choose the right validation path before changing Atlas. The det
 
 ## Choose the scope first
 
-- **Single agency**: a feed-specific quirk such as a bad shape point, mislabeled headsign, or excluded placeholder route. Keep the change agency-keyed and validate that agency.
+- **Single agency (the default, and always the first option offered to Ryan, in any code, shared files included)**: a feed-specific quirk such as a bad shape point, mislabeled headsign, or excluded placeholder route. Keep the change agency-keyed and validate that agency.
+- **Agency-only first (Ryan 2026-12-04: "one rule for every agency is how things get so fcked up")**: when the report is one agency's route, build an agency-keyed setting first, even when the code is shared (route folding, card rows, labels). A rule for every agency is only a later option, offered with its outside-target count and a line on why not an agency override.
 - **A group**: a shared country, feed producer, or naming convention. Validate the motivating agency and other known members of that group.
 - **Shared UI**: a behavior with no natural agency boundary, such as filters, route selection, panels, or map controls. Follow [`FIXING_UI_ISSUES.md`](FIXING_UI_ISSUES.md) for shared map, filter, route-selection, panel, and layout changes.
 - **Shared pipeline/data**: calculations or transformations used across agencies, such as calendar logic, headways, shapes, or route metrics. Follow [`FIXING_PIPELINE_ISSUES.md`](FIXING_PIPELINE_ISSUES.md) for pipeline and published-data changes.
