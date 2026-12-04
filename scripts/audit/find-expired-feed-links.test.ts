@@ -748,7 +748,7 @@ describe('the manual test workflow', () => {
   it('has the least permissions, a short timeout and no data-store secrets', () => {
     expect(workflow.match(/^permissions:\n((?:  .*\n)+)/m)?.[1]).toBe('  contents: read\n  issues: write\n');
     expect(workflow).toContain('timeout-minutes: 15');
-    expect(workflow.match(/secrets\.[A-Z0-9_]+/g)?.sort()).toEqual(['secrets.ANTHROPIC_API_KEY', 'secrets.GITHUB_TOKEN']);
+    expect(workflow.match(/secrets\.[A-Z0-9_]+/g)?.sort()).toEqual(['secrets.ANTHROPIC_API_KEY_LINK_FINDER', 'secrets.GITHUB_TOKEN']);
     expect(workflow).not.toMatch(/R2_|git push|npm run /);
   });
 
@@ -902,7 +902,7 @@ describe('the workflow step', () => {
     expect(start).toBeGreaterThan(workflow.indexOf('      - name: Report agencies on expired timetables'));
     expect(workflow.slice(workflow.indexOf('      - name: Report agencies on expired timetables'), start)).not.toMatch(/\n      - name: (?!Report agencies)/);
     expect(step).toContain('continue-on-error: true');
-    expect(step).toContain('ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}');
+    expect(step).toContain('ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_LINK_FINDER }}');
     expect(step).toContain('npx tsx scripts/audit/find-expired-feed-links.ts');
   });
 
