@@ -1,34 +1,15 @@
-import { readdirSync, readFileSync } from 'fs';
-import { basename, join } from 'path';
-import JSZip from 'jszip';
-import Papa from 'papaparse';
+import { basename } from 'path';
 import { computeRawDepartures } from '../../pipeline/transit-phase1';
 import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
 import { determineTier } from '../../pipeline/transit-phase2';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
-import { DAY_TO_TYPE, GtfsData, RawRouteDepartures } from '../../types/gtfs';
+import { DAY_TO_TYPE, RawRouteDepartures } from '../../types/gtfs';
+import { EDGE_GAP_AMOUNT_RULES, gtfsZips, readGtfsZip, serviceWindow } from './auditFeeds';
 
-const parse = (text: string) => Papa.parse(text, {
-  header: true,
-  skipEmptyLines: true,
-  transform: (value: string) => value.trim(),
-}).data as any[];
-
-const archives = readdirSync(GTFS_FILES_DIR, { recursive: true })
-  .filter((path): path is string => typeof path === 'string' && path.endsWith('.zip'))
-  .map(path => join(GTFS_FILES_DIR, path));
+const archives = gtfsZips(GTFS_FILES_DIR);
 
 const amountRules: Record<string, (tier: number) => number> = {
-  '+5 minutes': tier => tier + 5,
-  '+10 minutes': tier => tier + 10,
-  '+15 minutes': tier => tier + 15,
-  '+20 minutes': tier => tier + 20,
-  '+10%': tier => tier * 1.10,
-  '+15%': tier => tier * 1.15,
-  '+20%': tier => tier * 1.20,
-  '+25%': tier => tier * 1.25,
-  '+50%': tier => tier * 1.50,
-  'current max(5, 15%)': tier => tier + Math.max(5, Math.round(tier * 0.15)),
+  ...EDGE_GAP_AMOUNT_RULES,
   '+5% beyond normal grace': tier => tier + Math.max(DEFAULT_CRITERIA.graceMinutes, Math.round(tier * DEFAULT_CRITERIA.gracePercent)) + tier * 0.05,
   '+10% beyond normal grace': tier => tier + Math.max(DEFAULT_CRITERIA.graceMinutes, Math.round(tier * DEFAULT_CRITERIA.gracePercent)) + tier * 0.10,
   '+15% beyond normal grace': tier => tier + Math.max(DEFAULT_CRITERIA.graceMinutes, Math.round(tier * DEFAULT_CRITERIA.gracePercent)) + tier * 0.15,
@@ -145,41 +126,11 @@ const candidateTierFor = (
   return { tier: 'span', edgeUsed: false };
 };
 
-const readFeed = async (archive: string): Promise<GtfsData | null> => {
-  try {
-    const zip = await JSZip.loadAsync(readFileSync(archive));
-    const get = async (name: string) => {
-      const file = zip.file(name);
-      return file ? parse(await file.async('text')) : [];
-    };
-    return {
-      routes: await get('routes.txt'),
-      trips: await get('trips.txt'),
-      stops: await get('stops.txt'),
-      stopTimes: await get('stop_times.txt'),
-      calendar: await get('calendar.txt'),
-      calendarDates: await get('calendar_dates.txt'),
-      frequencies: await get('frequencies.txt'),
-      agencies: await get('agency.txt'),
-      shapes: [],
-    } as unknown as GtfsData;
-  } catch {
-    return null;
-  }
-};
+const readFeed = readGtfsZip;
 
 const getWindow = (raw: RawRouteDepartures) => {
-  const dayType = DAY_TO_TYPE[raw.day];
-  const dayConfig = DEFAULT_CRITERIA.dayTypes[dayType];
-  if (!dayConfig) return null;
-  let times = raw.departureTimes.filter(time => time >= dayConfig.timeWindow.start && time <= dayConfig.timeWindow.end);
-  if (times.length < 2) times = [...raw.departureTimes].sort((a, b) => a - b);
-  if (times.length < 4) return null;
-  return {
-    times,
-    actualOpening: !raw.departureTimes.some(time => time < times[0]),
-    actualClosing: !raw.departureTimes.some(time => time > times[times.length - 1]),
-  };
+  const window = serviceWindow(raw);
+  return window && window.times.length >= 4 ? window : null;
 };
 
 const results = new Map<string, EdgeResult>();

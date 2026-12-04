@@ -1,12 +1,9 @@
-import { readdirSync, readFileSync } from 'fs';
-import { basename, join } from 'path';
-import JSZip from 'jszip';
-import Papa from 'papaparse';
 import { computeRawDepartures } from '../../pipeline/transit-phase1';
 import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
 import { determineTier } from '../../pipeline/transit-phase2';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
-import { DAY_TO_TYPE, GtfsData, RawRouteDepartures } from '../../types/gtfs';
+import { DAY_TO_TYPE, RawRouteDepartures } from '../../types/gtfs';
+import { gtfsZips, readGtfsZipWithAgency } from './auditFeeds';
 import { TIME_PERIODS } from '../../shared/config';
 import {
   CURRENT_INTERNAL_POLICY,
@@ -38,15 +35,7 @@ type Period = {
   gapBucket: string;
 };
 
-const parse = (text: string) => Papa.parse(text, {
-  header: true,
-  skipEmptyLines: true,
-  transform: (value: string) => value.trim(),
-}).data as any[];
-
-const allArchives = readdirSync(GTFS_FILES_DIR, { recursive: true })
-  .filter((path): path is string => typeof path === 'string' && path.endsWith('.zip'))
-  .map(path => join(GTFS_FILES_DIR, path));
+const allArchives = gtfsZips(GTFS_FILES_DIR);
 
 const candidates: Candidate[] = [];
 const edgeModes: EdgeMode[] = ['opening', 'closing', 'both'];
@@ -233,29 +222,7 @@ const gapBucket = (times: number[]): string => {
   return '60+ gaps';
 };
 
-const readFeed = async (archive: string): Promise<{ data: GtfsData; agency: string } | null> => {
-  try {
-    const zip = await JSZip.loadAsync(readFileSync(archive));
-    const get = async (name: string) => {
-      const file = zip.file(name);
-      return file ? parse(await file.async('text')) : [];
-    };
-    const data = {
-      routes: await get('routes.txt'),
-      trips: await get('trips.txt'),
-      stops: await get('stops.txt'),
-      stopTimes: await get('stop_times.txt'),
-      calendar: await get('calendar.txt'),
-      calendarDates: await get('calendar_dates.txt'),
-      frequencies: await get('frequencies.txt'),
-      agencies: await get('agency.txt'),
-      shapes: [],
-    } as unknown as GtfsData;
-    return { data, agency: data.agencies?.[0]?.agency_name ?? basename(archive, '.zip') };
-  } catch {
-    return null;
-  }
-};
+const readFeed = readGtfsZipWithAgency;
 
 const periods: Period[] = [];
 let feedsWithRows = 0;

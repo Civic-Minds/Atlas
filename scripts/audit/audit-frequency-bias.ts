@@ -6,15 +6,13 @@
  *   npx tsx scripts/audit/audit-frequency-bias.ts
  *   npx tsx scripts/audit/audit-frequency-bias.ts --limit=25 --pause-ms=250 --out=/tmp/frequency-bias.json
  */
-import { basename, join, resolve } from 'node:path';
-import { readFileSync, readdirSync } from 'node:fs';
-import JSZip from 'jszip';
-import Papa from 'papaparse';
+import { resolve } from 'node:path';
 import { computeRawDepartures } from '../../pipeline/transit-phase1';
 import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
 import { determineTier } from '../../pipeline/transit-phase2';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
-import { DAY_TO_TYPE, type GtfsData, type RawRouteDepartures } from '../../types/gtfs';
+import { DAY_TO_TYPE, type RawRouteDepartures } from '../../types/gtfs';
+import { gtfsZips, readGtfsZipWithAgency } from './auditFeeds';
 
 const DATA_DIR = GTFS_FILES_DIR;
 const limitArg = process.argv.find(arg => arg.startsWith('--limit='));
@@ -41,12 +39,6 @@ type DailyRow = {
 };
 
 type Example = Record<string, unknown>;
-
-const parse = (text: string): any[] => Papa.parse(text, {
-  header: true,
-  skipEmptyLines: true,
-  transform: (value: string) => value.trim(),
-}).data as any[];
 
 const rank = (tier: string): number => tier === 'span' ? Number.POSITIVE_INFINITY : tier === 'infrequent' ? 1e6 : Number(tier);
 
@@ -85,33 +77,9 @@ const tierFor = (times: number[], raw: RawRouteDepartures): string => {
   );
 };
 
-const readFeed = async (archive: string): Promise<{ data: GtfsData; agency: string } | null> => {
-  try {
-    const zip = await JSZip.loadAsync(readFileSync(archive));
-    const get = async (name: string) => {
-      const file = zip.file(name);
-      return file ? parse(await file.async('text')) : [];
-    };
-    const data = {
-      routes: await get('routes.txt'),
-      trips: await get('trips.txt'),
-      stops: await get('stops.txt'),
-      stopTimes: await get('stop_times.txt'),
-      calendar: await get('calendar.txt'),
-      calendarDates: await get('calendar_dates.txt'),
-      frequencies: await get('frequencies.txt'),
-      agencies: await get('agency.txt'),
-      shapes: [],
-    } as unknown as GtfsData;
-    return { data, agency: data.agencies?.[0]?.agency_name ?? basename(archive, '.zip') };
-  } catch {
-    return null;
-  }
-};
+const readFeed = readGtfsZipWithAgency;
 
-const archives = readdirSync(DATA_DIR, { recursive: true })
-  .filter((path): path is string => typeof path === 'string' && path.endsWith('.zip'))
-  .map(path => join(DATA_DIR, path))
+const archives = gtfsZips(DATA_DIR)
   .slice(0, Number.isFinite(limit) ? limit : undefined);
 
 const dailyRows: DailyRow[] = [];
