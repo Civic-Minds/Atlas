@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import worker from './index';
 import { liveCloudServes, liveCloudServesVehicles } from '../../../shared/liveCloud';
 import { LIVE_SNAPSHOT_V2_SCHEMA_VERSION } from '../../../shared/liveContract';
+import { LIVE_POLLING_ROUTES } from '../../../shared/livePollingConfig';
+import { RECORDER_ANALYSIS_ONLY_SLUGS, RECORDER_SLUGS } from '../../../shared/liveArchiveFeeds';
+import { isLivePrivate } from '../../../shared/rules/live';
 
 // CIV-2914 (manager's condition, CIV-1716): the public Live reader never serves an analysis-only agency, whatever its
 // buckets hold: Kingston (the Studio demo) is on the recorder and has Live analysis files, and must still read as 404.
@@ -19,6 +22,17 @@ describe('atlas-live-read serves only agencies Live shows', () => {
   it('serves the agencies Live shows', () => {
     expect(liveCloudServesVehicles('ttc')).toBe(true);
     expect(liveCloudServes('hamilton')).toBe(true);
+  });
+  // CIV-4076: one list (the recorder's, minus analysis-only and private). Guard: it serves exactly the recorder agencies on
+  // Live's map, so a new recorder agency must either join Live or be listed analysis-only; and no stale analysis-only entry.
+  it('serves exactly the recorder agencies on Live\'s map', () => {
+    const onLive = new Set(LIVE_POLLING_ROUTES.map(r => r.slug));
+    for (const slug of RECORDER_SLUGS) expect(liveCloudServes(slug), slug).toBe(onLive.has(slug) && !isLivePrivate(slug));
+    for (const slug of RECORDER_ANALYSIS_ONLY_SLUGS) {
+      expect(RECORDER_SLUGS, slug).toContain(slug);
+      expect(onLive.has(slug), slug).toBe(false);
+    }
+    for (const slug of ['kingston', 'mbta', 'drt', 'brampton', 'spokane']) expect(liveCloudServes(slug), slug).toBe(false);
   });
 });
 
