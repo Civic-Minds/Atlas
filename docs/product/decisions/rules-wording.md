@@ -6,6 +6,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: no new wording, note or label, including an existing note shown in a new situation, without his yes on that exact text.
   - Why: a proposal in Linear or an issue is not approval; "you decide" on data does not cover what users see.
   - Source: [TEXT.md](../../style/TEXT.md) (New wording needs a yes)
+- **The agency card links to its agency page as "Agency details →", on the route count line**
+  - What: the agency card's link to the agency page reads "Agency details →" (AGENCY_DETAILS_LABEL in noticeCopy) at the end of the route count line ("230 routes · Agency details →"), opening the agency page in a new tab. The layout is unchanged from CIV-1785.
+  - Why: "Details" alone didn't say where it goes; earlier attempts (two stacked links, an area chip, a row of three links, "About") were each approved only tentatively. Ryan: "Feel like we should better link to the agency pages from the agency cards - but I just havne't liked our attempts at that so far".
+  - Source: [decision log](2026-12.md#2026-12-03--the-agency-cards-link-reads-agency-details-civ-3894) (2026-12-03, CIV-3894)
 - **Numbers come first in the wording; rows and tables keep their layout**
   - What: a number and its label read number first ("2 min lost", "1,790 buses at midday", "See all 12 hidden routes"). Rows and tables keep the name left and the number right, and tiles keep the label above the figure. The rule is in TEXT.md (Numbers), checked by numberFirstGuard.test.ts.
   - Why: Ryan: "2 vehicles; 2 mins - to Broadview - every 10 minutes"; wording and layout are "two different things".

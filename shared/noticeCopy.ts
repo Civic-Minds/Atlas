@@ -1184,8 +1184,11 @@ export function searchGroupHeadLabel(group: keyof typeof SEARCH_GROUP_NAMES, tot
 }
 /** The recent searches list. */
 export const CLEAR_LABEL = 'Clear';
-/** A card's link to more about it: the agency card's link to its agency page (CIV-1780, Ryan: "Details", as the stop card's; was "About") and an on-demand service's source. */
-export const DETAILS_LABEL = 'Details';
+/**
+ * The agency card's link to its agency page. CIV-3894 (Ryan, 2026-12-03: "rename to Agency detais? idk", then "1 try it"):
+ * "Agency details", on the route count line as before; was "Details" (CIV-1780), before that "About".
+ */
+export const AGENCY_DETAILS_LABEL = 'Agency details';
 export const SEE_ALL_CHANGES_LABEL = 'See all changes';
 /** What's new: the link after an item that opens the feature (CIV-1999, Ryan: "a 'Try it' with an arrow text button next to things like Compare mode"). */
 export const TRY_IT_LABEL = 'Try it';
