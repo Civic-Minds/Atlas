@@ -138,13 +138,16 @@ if (agencies.length === 0) {
 // Live report pages (builds with the Live reports switch on): one static page per published report, so a pasted
 // link shows the route and its late share. Crawlers do not run JS; the app mounts over the page as usual. The figures
 // come from the published agency summary on R2; if it cannot be read, the pages get the title alone.
+// CIV-4014: PRERENDER_SKIP_LIVE_SUMMARY=1 (CI's beta-flag check build, which never ships) skips that read: Cloudflare's
+// Bot Fight Mode challenges GitHub runners on the data bucket, so the read only ever failed there.
 if (mod.BUILD_LIVE_REPORTS) {
+  const skipSummary = process.env.PRERENDER_SKIP_LIVE_SUMMARY === '1';
   const paths = liveReportPaths().filter(p => !p.endsWith('/'));
   const agencies = [...new Set(paths.map(p => p.split('/')[3]))];
   for (const agency of agencies) {
-    const summary = await fetch(`${DEFAULT_R2_PUBLIC_URL}/atlas/live/${agency}/agency.json`, { signal: AbortSignal.timeout(15000) })
+    const summary = skipSummary ? null : await fetch(`${DEFAULT_R2_PUBLIC_URL}/atlas/live/${agency}/agency.json`, { signal: AbortSignal.timeout(15000) })
       .then(r => (r.ok ? r.json() : null)).then(d => d?.summary ?? null).catch(() => null);
-    if (!summary) console.warn(`!!! Live link previews for ${agency}: no published summary; pages get the title only.`);
+    if (!summary && !skipSummary) console.warn(`!!! Live link previews for ${agency}: no published summary; pages get the title only.`);
     for (const path of paths.filter(p => p.split('/')[3] === agency)) {
       const route = path.split('/')[4] ?? null;
       const preview = liveLinkPreview(mod.liveAgencyShortName(agencyPageSummaries().find(a => a.slug === agency), agency), route, summary);

@@ -74,6 +74,8 @@ jobs:
           VITE_HISTORY_ENABLED: 'true'
           VITE_CARD_CLICK_TO_FLAG_ENABLED: 'true'
           VITE_UNEVEN_BANNER_ENABLED: 'true'
+          # CIV-4014: this build never ships; skip the Live summary read that Cloudflare challenges from GitHub runners.
+          PRERENDER_SKIP_LIVE_SUMMARY: '1'
         run: npm run build
 
       # CIV-1029: pull requests opened with GITHUB_TOKEN (rebuild-release and refresh-feeds: agency
