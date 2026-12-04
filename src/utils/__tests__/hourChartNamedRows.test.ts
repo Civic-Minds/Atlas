@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 import { directionHourSeries, routeHourModel } from '../../../shared/hourChartModel';
+import { readCardAtMapStop } from '../../../shared/routeCardMapStop';
 
 /**
  * CIV-3802: naming a direction's end sections (stretchNamedRow) splits its card rows; the hour chart is left as it was. Before the
@@ -63,5 +64,37 @@ describe('whole hour chart with named end-section rows (CIV-3802, #2175)', () =>
     expect(after.defaultMerged).toEqual(before.defaultMerged);
     expect(after.directionsWithHours.map(e => e.byHour)).toEqual(before.directionsWithHours.map(e => e.byHour));
     expect(after.hasTrunkSparkline).toBe(false);
+  });
+});
+
+/**
+ * #2175 (CIV-3777): the card reads each row at its stretch's stop before the chart sees it, so a named section row carries only its
+ * own trips (Pace 221's Wolf Rd row: 13). Before the split the direction's one row was read at the main stretch's stop (24 trips);
+ * the chart reads the unsplit row there again, so the northbound-only hours keep their bars.
+ */
+describe('named rows read at the main stretch stop (#2175)', () => {
+  const hours = [6, 7, 8, 15, 16, 17, 18];
+  const stretch = (trips: number, cadence: number, byHour: Record<number, number>) => ({
+    trips, departuresByHour: byHour,
+    rows: { cadence: { amPeak: cadence, pmPeak: cadence }, hourly: Object.fromEntries(Object.entries(byHour).map(([h, n]) => [h, n > 0 ? Math.round(60 / n) : null])) },
+  });
+  // Main stretch (Rosemont to Touhy Ave): every northbound bus. Wolf Rd section: only its own buses, none at 8 or 18.
+  const stretchMeta = {
+    main: stretch(24, 20, { 6: 3, 7: 4, 8: 2, 15: 2, 16: 3, 17: 3, 18: 2 }),
+    tails: [stretch(10, 30, { 6: 2, 7: 2, 8: 1, 15: 1, 16: 1, 17: 2, 18: 1 }), stretch(13, 40, { 6: 1, 7: 2, 8: 0, 15: 1, 16: 2, 17: 1, 18: 0 })],
+  };
+  const row = (headsign: string, role: 'main' | 'tail', stretchIndex: number, named: boolean) => readCardAtMapStop({
+    routeId: '221', routeShortName: '221', directionId: 0, headsign, tier: '30', headway: 20,
+    headwayByPeriod: { amPeak: 20, pmPeak: 20 }, departuresByHour: {}, headwayByHour: {},
+    stretchRole: role, stretchIndex, stretchMeta, ...(named ? { stretchNamedRow: true } : {}),
+  } as unknown as ShapeProperties);
+  const named = [row('Cumberland Metra', 'tail', 0, true), row('Wolf Rd & Piper Ln', 'tail', 1, true)];
+  const before = [row('Wolf Rd & Piper Ln', 'main', 0, false)];
+
+  for (const period of ['amPeak', 'pmPeak'] as const) it(`${period}: every hour the main stretch runs keeps its bar`, () => {
+    const after = directionHourSeries({ dirId: 0, realTier: named, span: [] }, period, hours);
+    expect(after).toEqual(directionHourSeries({ dirId: 0, realTier: before, span: [] }, period, hours));
+    expect(after[8]).not.toBeNull();
+    expect(after[18]).not.toBeNull();
   });
 });

@@ -10,6 +10,8 @@ import { HOUR_TO_PERIOD } from './sparklinePeriods';
 import { mainStretchTripsInHour } from './routeReading';
 import type { PeriodEdge } from './periodEdge';
 import { SPARKLINE_HOUR_FLOOR_SHARE } from './rules/frequency';
+import { readCardAtMapStop } from './routeCardMapStop';
+import { directionStretch } from './measuringStop';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -185,8 +187,30 @@ export function directionHourSeries(
 function unsplitRows(rows: readonly ShapeProperties[]): ShapeProperties[] {
   const named = rows.filter(d => d.stretchNamedRow === true);
   const farthest = named.reduce((best, d) => ((d.stretchRole === 'tail' ? (d.stretchIndex ?? 0) + 1 : 0) > (best.stretchRole === 'tail' ? (best.stretchIndex ?? 0) + 1 : 0) ? d : best));
-  const { stretchNamedRow: _named, ...rest } = farthest;
-  return [...rows.filter(d => d.stretchNamedRow !== true), { ...rest, stretchRole: 'main', stretchIndex: 0 } as ShapeProperties];
+  return [...rows.filter(d => d.stretchNamedRow !== true), beforeSplit(farthest, namedMainStretch(named))];
+}
+
+/** The main stretch as the named rows carry it: the row that stands for the main stretch has its card reading (rows). */
+function namedMainStretch(named: readonly ShapeProperties[]) {
+  return named.map(d => (d.stretchRole === 'main' ? directionStretch(d) : null)).find(m => m?.rows) ?? undefined;
+}
+
+/**
+ * A named row as it was before the split: on the main stretch, unnamed, and read at the main stretch's stop as the card read it
+ * then (readCardAtMapStop). The card had read the row at its own section's stop, so Pace 221's Wolf Rd row carried only its own
+ * 13 trips, not the 24 on the main stretch (#2175). Other rows are returned as they are.
+ */
+function beforeSplit(d: ShapeProperties, main: NonNullable<ShapeProperties['stretchMeta']>['main'] | undefined): ShapeProperties {
+  if (d.stretchNamedRow !== true) return d;
+  const { stretchNamedRow: _named, ...rest } = d;
+  const stretchMeta = main && rest.stretchMeta ? { ...rest.stretchMeta, main } : rest.stretchMeta;
+  return readCardAtMapStop({ ...rest, stretchRole: 'main', stretchIndex: 0, stretchCovers: ['main'], stretchMeta } as ShapeProperties);
+}
+
+/** A route's directions with each named row as it was before the split (beforeSplit), per direction. */
+function directionsBeforeSplit(directions: readonly ShapeProperties[]): ShapeProperties[] {
+  if (!directions.some(d => d.stretchNamedRow === true)) return [...directions];
+  return directions.map(d => beforeSplit(d, namedMainStretch(directions.filter(o => o.stretchNamedRow === true && o.directionId === d.directionId))));
 }
 
 /** directionHourSeries from the card's rows alone. */
@@ -302,7 +326,9 @@ export function routeHourModel<G extends HourChartGroup & { dirId?: number }>({ 
   // CIV-3802: a direction whose rows an agency named (stretchNamedRow) is not a multi-branch direction for the chart: the
   // chart reads the route's directions as it did before the rows were split, so the card change draws no new bars.
   if (primaryMultiBranch?.realTier.some(d => d.stretchNamedRow === true)) primaryMultiBranch = undefined;
-  const defaultSparklineDirs = sparklineSourceDirections(directions, primaryMultiBranch?.realTier);
+  // A period with no card rows (Pace 221 evening) draws the route's own lines; named ones read as they were before the split, on
+  // the main stretch (#2175).
+  const defaultSparklineDirs = sparklineSourceDirections(directionsBeforeSplit(directions), primaryMultiBranch?.realTier);
   const perDirection = groups.map(group => ({ group, byHour: readingOf(group).byHour }));
   const directionsWithHours = perDirection.filter(entry => hours.some(h => entry.byHour[h] != null));
   const defaultMerged = directionsWithHours.length > 0
