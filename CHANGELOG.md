@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's right-now answers name every direction as the Live map does (TTC 501 "to Long Branch", not "to Humber")**: without the map's route shapes, it sometimes picked a different branch to name 36 directions by.
+
 - **Atlas Studio counts a route's 4 and 5 AM trips in Overnight, so CTA's Brown Line no longer reads as almost no service overnight**: trips stored under those early hours were left out of the Overnight count (#2146)
 - **Stop cards count a route's trips when it runs only part of the period, "1 trip from 9–10 AM" (Foothill 490 at Broadway / 1st)**: about 900 routes read "Runs only from 9–10 AM" instead, because the trips were counted on a direction that has none then (CIV-4063)
 - **Stop cards also count trips for routes whose hour comes from the wait before a trip, "2 trips from 8–9 AM" (AC Transit 655)**: 91 cards still read "Runs only from 8–9 AM", because the route had no trip of its own in that hour

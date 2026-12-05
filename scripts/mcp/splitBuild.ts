@@ -3,6 +3,7 @@ import { DAY_TYPES } from '../../shared/rules/days';
 import { splitPaths, type SplitRows, type SplitStop } from '../../shared/mcpSplitStore';
 import type { AtlasStore, IndexedAgency, McpAgency, McpHistoryAgency } from '../../shared/mcpStore';
 import { buildHistoryNetwork } from './historyNetwork';
+import { routeDirectionLabels } from '../../src/utils/liveGrouping';
 import { currentStore, labelsOf, rankAgencyOf, routesOn, summarize, waitsOf } from './atlasData';
 
 type Files = Array<[string, unknown]>;
@@ -15,6 +16,15 @@ export async function agencyFiles(a: McpAgency): Promise<Files> {
   const stopParent = new Map(stops.filter(s => s.parent).map(s => [s.id, s.parent!]));
   const files: Files = [];
   const routeNames = new Map<string, [string, string, string | null, string]>();
+  // CIV-4019: each row carries the map's direction label (the longest shape's headsign), since this release has no shapes.
+  const features = (await store.routeFeatures(a.slug)) as unknown as GeoJSON.Feature[] | null;
+  const mapLabels = new Map<string, Map<number, string>>();
+  const mapLabelOf = (row: { routeShortName?: unknown; directionId?: unknown }): string | undefined => {
+    if (!features || row.routeShortName == null || row.directionId == null) return undefined;
+    const short = String(row.routeShortName);
+    const labels = mapLabels.get(short) ?? mapLabels.set(short, routeDirectionLabels(features, short)).get(short)!;
+    return labels.get(Number(row.directionId));
+  };
   for (const day of DAY_TYPES) {
     const routes = await routesOn(a, day);
     files.push([splitPaths.summary(a.slug, day), routes.map(summarize)]);
@@ -22,7 +32,7 @@ export async function agencyFiles(a: McpAgency): Promise<Files> {
       const names: Record<string, string> = {};
       const parents: Record<string, string> = {};
       for (const row of r.rows) for (const id of [...((row.stopOrder as string[] | undefined) ?? []), ...(row.endStopId ? [String(row.endStopId)] : [])]) { const n = stopName.get(id); if (n != null) names[id] = n; const p = stopParent.get(id); if (p != null) parents[id] = p; }
-      files.push([splitPaths.rows(a.slug, day, r.key), { rows: r.rows.map(row => ({ ...row })), names, ...(Object.keys(parents).length ? { parents } : {}) } satisfies SplitRows]);
+      files.push([splitPaths.rows(a.slug, day, r.key), { rows: r.rows.map(row => { const l = mapLabelOf(row); return { ...row, ...(l ? { mapDirectionLabel: l } : {}) }; }), names, ...(Object.keys(parents).length ? { parents } : {}) } satisfies SplitRows]);
       for (const row of r.rows) routeNames.set(String(row.routeId), [String(row.routeId), r.name, r.longName, r.mode]);
     }
   }
