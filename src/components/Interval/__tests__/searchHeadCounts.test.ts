@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countOf } from '../../../../shared/overflowText';
 import { searchGroupHeadLabel } from '../../../../shared/noticeCopy';
 
 const source = readFileSync(resolve(import.meta.dirname, '../SidebarControls.tsx'), 'utf8');
-const copy = readFileSync(resolve(import.meta.dirname, '../../../../shared/noticeCopy.ts'), 'utf8');
+const copyDir = resolve(import.meta.dirname, '../../../../shared/noticeCopy');
+const copy = [`${copyDir}.ts`, ...readdirSync(copyDir).map(f => resolve(copyDir, f))].map(f => readFileSync(f, 'utf8')).join('\n');
 
 describe('search result headings count with countOf', () => {
   it('reads "1 match", not "1 matches"', () => {
