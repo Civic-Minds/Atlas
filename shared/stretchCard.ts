@@ -8,7 +8,7 @@ import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { hourlyHeadways } from './routeReadingFields';
 import { hasDirectionPeriodService } from './rowHeadwayRules';
 import { rowReadsPeriodEdge } from './periodEdgeWords';
-import { departuresInPeriod } from './routeRuns';
+import { departuresInPeriodClockHours } from './routeRuns';
 import { directionStretch, rowStretch, tailStretches } from './measuringStop';
 
 type PeriodKey = Exclude<TimePeriod, 'all'>;
@@ -194,5 +194,6 @@ export function rowStretchRunByOthers(d: ShapeProperties, directionFeatures: rea
   // the row's own (SDMTS 227 evening, every trip to Iris Ave: the stretch's 30, not a re-read 20 that the 30s after 8:22 PM undercut).
   const stretch = rowStretch(d);
   if (!stretch?.departuresByHour || !d.departuresByHour) return true;
-  return departuresInPeriod([stretch], period) > departuresInPeriod([d], period);
+  // CIV-4138 (#2146 card side): hours read as isHourInPeriod does, so a stretch or row keying 5 AM as 5 counts it in Overnight.
+  return departuresInPeriodClockHours([stretch], period) > departuresInPeriodClockHours([d], period);
 }
