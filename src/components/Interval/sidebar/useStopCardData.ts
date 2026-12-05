@@ -1,0 +1,211 @@
+import { useMemo } from 'react';
+import { stopCardSiblings } from '../../../utils/stopStation';
+import type { ShapeProperties, TimePeriod, DayType } from '../../../hooks/useIntervalStats';
+import type { Agency } from '../../../App';
+import { agencyNames } from '../../../../shared/agencyName';
+import { routeReading } from '../../../../shared/routeReading';
+import { collectStopHubSiblings, nearbyRouteClosestStops, stopHubCandidates } from '../../../utils/stopHub';
+import { applyNearbyRoutesRule } from '../../../utils/nearbyRoutesRule';
+import { NEARBY_ROUTES_METERS } from '../../../../shared/connections';
+import { FEATURES } from '../../../../shared/config';
+import { buildStopRoutes, stopCardAgencies } from '../../../../shared/stopRoutes';
+import { buildRouteFacts, type RouteLabel } from '../../../../shared/routeFacts';
+
+/** The picked stop's card data: the stop with its hub siblings, its route rows, agency filter list and nearby connections. */
+export function useStopCardData({ nonCorridorLayers, selectedStop, currentDay, period, agencies, stopAgencyFilter }: {
+  nonCorridorLayers: Record<string, GeoJSON.FeatureCollection>;
+  selectedStop: string | null;
+  currentDay: DayType;
+  period: TimePeriod;
+  agencies: Agency[];
+  stopAgencyFilter: string | null;
+}) {
+  const currentStop = useMemo(() => {
+    if (!selectedStop) return null;
+    const allFeatures = Object.entries(nonCorridorLayers).flatMap(([slug, fc]) =>
+      fc.features.map(f => ({ ...f, properties: { ...f.properties, agencySlug: slug } }))
+    );
+    const stop = allFeatures.find(f => {
+      const p = f.properties as any;
+      const compositeId = p.agencySlug && p.stopId ? `${p.agencySlug}::${p.stopId}` : p.stopId;
+      return compositeId === selectedStop;
+    });
+    if (!stop || stop.geometry.type !== 'Point') return null;
+    const props = stop.properties as any;
+
+    const stopName = props.stopName;
+    const slug = props.agencySlug;
+    const [clickLon, clickLat] = stop.geometry.coordinates;
+
+    let siblingIdsByAgency: Record<string, Set<string>> = {};
+    let routesByAgency: Record<string, Set<string>> = {};
+
+    if (props.hubId) {
+      const siblingFeatures = allFeatures.filter(f => f.geometry.type === 'Point' && (f.properties as any).hubId === props.hubId);
+      for (const f of siblingFeatures) {
+        const p = f.properties as any;
+        const sSlug = p.agencySlug;
+        if (!sSlug || !p.stopId) continue;
+
+        if (!siblingIdsByAgency[sSlug]) siblingIdsByAgency[sSlug] = new Set();
+        siblingIdsByAgency[sSlug].add(p.stopId);
+
+        if (!routesByAgency[sSlug]) routesByAgency[sSlug] = new Set();
+        if (p.routeIds) {
+          const rids = Array.isArray(p.routeIds)
+            ? p.routeIds
+            : (typeof p.routeIds === 'string' ? p.routeIds.split(',') : []);
+          for (const rid of rids) {
+            routesByAgency[sSlug].add(rid);
+          }
+        }
+      }
+    } else {
+      const candidates = stopHubCandidates(allFeatures);
+
+      const hub = collectStopHubSiblings(clickLat, clickLon, slug, stopName, candidates);
+      siblingIdsByAgency = hub.siblingIdsByAgency;
+      routesByAgency = hub.routesByAgency;
+    }
+
+    // CIV-1305: the card lists only what stops at the clicked stop or elsewhere in its station; the hub's other stops of
+    // the same agency (the stop across the road) stay in the hub for the map and Nearby. Other agencies keep the hub's
+    // grouping (GO and UP at TTC Union), since station ids don't cross feeds.
+    const ownSiblings = allFeatures
+      .filter(f => f.geometry.type === 'Point' && (f.properties as any).agencySlug === slug && siblingIdsByAgency[slug]?.has((f.properties as any).stopId))
+      .map(f => f.properties as any);
+    const toStation = (p: any) => ({ stopId: p.stopId, stopName: p.stopName, parentStation: p.parentStation, parentStationName: p.parentStationName, routeIds: Array.isArray(p.routeIds) ? p.routeIds : [] });
+    const { siblingIdsByAgency: cardSiblingIdsByAgency, routesByAgency: cardRoutesByAgency } = stopCardSiblings(
+      slug, toStation(props), ownSiblings.map(toStation), siblingIdsByAgency, routesByAgency,
+    );
+
+    // CIV-1052: each route's periods at the stop and its station, so the card can tell a route with no trips here in the period (left off, CIV-1310) from one with trips but no number (#1278).
+    const routePeriodBitsByAgency: Record<string, Map<string, Array<number | undefined>>> = {};
+    for (const f of allFeatures) {
+      const p = f.properties as any;
+      if (f.geometry.type !== 'Point' || !p?.stopId || !p.agencySlug || !cardSiblingIdsByAgency[p.agencySlug]?.has(p.stopId)) continue;
+      const rids: string[] = Array.isArray(p.routeIds) ? p.routeIds : [];
+      const bits: unknown[] | undefined = Array.isArray(p.routePeriodBits) ? p.routePeriodBits : undefined;
+      const byRoute = routePeriodBitsByAgency[p.agencySlug] ??= new Map();
+      rids.forEach((rid, i) => {
+        const list = byRoute.get(rid) ?? [];
+        list.push(typeof bits?.[i] === 'number' ? bits[i] as number : undefined);
+        byRoute.set(rid, list);
+      });
+    }
+
+    return {
+      ...props,
+      siblingIdsByAgency,
+      routesByAgency,
+      cardSiblingIdsByAgency,
+      cardRoutesByAgency,
+      routePeriodBitsByAgency,
+      lat: clickLat,
+      lon: clickLon,
+    };
+  }, [selectedStop, nonCorridorLayers]);
+
+  // The stop card's routes and destination rows, built in one tested place (utils/stopRoutes.ts, CIV-997).
+  const stopRoutes = useMemo(() => (currentStop
+    ? buildStopRoutes({
+      siblingIdsByAgency: currentStop.cardSiblingIdsByAgency || {},
+      routesByAgency: currentStop.cardRoutesByAgency || {},
+      routePeriodBitsByAgency: currentStop.routePeriodBitsByAgency,
+      layers: nonCorridorLayers,
+      day: currentDay,
+      period,
+    })
+    : []), [currentStop, nonCorridorLayers, currentDay, period]);
+
+  const stopAgencies = useMemo(() => stopCardAgencies(stopRoutes, selectedStop, agencies), [stopRoutes, selectedStop, agencies]);
+
+  const filteredStopRoutes = useMemo(() =>
+    stopAgencyFilter ? stopRoutes.filter(r => r.agencyName === stopAgencyFilter) : stopRoutes,
+  [stopRoutes, stopAgencyFilter]);
+
+  const nearbyConnections = useMemo(() => {
+    // CIV-3338: local only for now (FEATURES.nearbyRoutes); the stop card hides the section when this is empty.
+    if (!FEATURES.nearbyRoutes || !currentStop) return [];
+    const { lat, lon } = currentStop as any;
+    if (lat == null || lon == null) return [];
+
+    type TransferEntry = {
+      rKey: string;
+      routeShortName: string;
+      label: RouteLabel;
+      routeLongName: string;
+      agencyName: string;
+      agencySlug: string;
+      routeType?: number;
+      headway: number | null;
+      limited?: boolean;
+      noRegular?: boolean;
+      nearestStopName: string;
+      distanceMeters: number;
+    };
+
+    const seen = new Map<string, TransferEntry>();
+    const connectionRows = new Map<string, ShapeProperties[]>();
+
+    for (const [slug, fc] of Object.entries(nonCorridorLayers)) {
+      // Routes at stops within walking distance, other than the card's own stops and routes (CIV-1305, CIV-1345, #1117).
+      const routeIdToClosest = nearbyRouteClosestStops(
+        fc.features, lat, lon, currentStop.cardSiblingIdsByAgency?.[slug], currentStop.cardRoutesByAgency?.[slug], NEARBY_ROUTES_METERS,
+      );
+      if (routeIdToClosest.size === 0) continue;
+
+      for (const f of fc.features) {
+        // Route vs stop by properties, not geometry: routes with no map shape are Points too.
+        const p = f.properties as unknown as ShapeProperties;
+        if ((p as any).stopId != null) continue;
+        if (!p.routeId || !routeIdToClosest.has(p.routeId)) continue;
+        if (p.day !== undefined && p.day !== currentDay) continue;
+
+        const facts = buildRouteFacts(p, slug);
+        const mapKey = facts.key;
+        const closest = routeIdToClosest.get(p.routeId)!;
+        const existing = seen.get(mapKey);
+        if (!existing) {
+          seen.set(mapKey, {
+            rKey: facts.key,
+            routeShortName: facts.shortName,
+            label: facts.label,
+            routeLongName: facts.longName || '',
+            agencyName: agencyNames(facts.agencyName).name,
+            agencySlug: slug,
+            routeType: facts.routeType,
+            headway: null,
+            nearestStopName: closest.stopName,
+            distanceMeters: closest.dist,
+          });
+          connectionRows.set(mapKey, [p]);
+        } else {
+          connectionRows.get(mapKey)!.push(p);
+          if (closest.dist < existing.distanceMeters) {
+            existing.distanceMeters = closest.dist;
+            existing.nearestStopName = closest.stopName;
+          }
+        }
+      }
+    }
+
+    const departingKeys = new Set<string>();
+    for (const route of stopRoutes) {
+      for (const branch of route.branches) {
+        departingKeys.add(branch.rKey);
+      }
+    }
+
+    // The same reading the other route lists use (CIV-1447: the route card's own range), not the best branch.
+    for (const [mapKey, rows] of connectionRows) {
+      const display = routeReading(rows, period).list;
+      Object.assign(seen.get(mapKey)!, { headway: display.headway, sharedHeadway: display.sharedHeadway, wideRange: display.wideRange, colorHeadway: display.colorHeadway, edgeText: display.edgeText, limited: display.limited, noRegular: display.noRegular });
+    }
+
+    // CIV-3338 (Ryan's pick "1"): within the shared nearby distance, running in the picked period, most frequent first.
+    return applyNearbyRoutesRule(Array.from(seen.values()).filter(conn => !departingKeys.has(conn.rKey)));
+  }, [currentStop, nonCorridorLayers, currentDay, period, stopRoutes]);
+
+  return { currentStop, stopRoutes, stopAgencies, filteredStopRoutes, nearbyConnections };
+}

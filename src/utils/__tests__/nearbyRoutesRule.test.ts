@@ -75,8 +75,8 @@ describe('Nearby routes rule (CIV-3338)', () => {
   });
 
   it('reads the shared distance, never a typed number', () => {
-    const sidebar = readFileSync(resolve(__dirname, '../../components/Interval/SidebarControls.tsx'), 'utf8');
-    const block = sidebar.slice(sidebar.indexOf('const nearbyConnections = useMemo'), sidebar.indexOf('const disambigDetails'));
+    const sidebar = readFileSync(resolve(__dirname, '../../components/Interval/sidebar/useStopCardData.ts'), 'utf8');
+    const block = sidebar.slice(sidebar.indexOf('const nearbyConnections = useMemo'), sidebar.indexOf('return { currentStop'));
     expect(block).toContain('NEARBY_ROUTES_METERS');
     expect(block).toContain('applyNearbyRoutesRule');
     expect(block).not.toMatch(/\b(200|400|600|800)\b/);
