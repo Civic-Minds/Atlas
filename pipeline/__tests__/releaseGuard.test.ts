@@ -156,10 +156,12 @@ describe('tile rules fingerprint', () => {
   // CIV-3892 adds clearTooFewNoStretchPeriods to normalizeRouteFilterFeatures (run by build-pmtiles): a no-stretch route
   // direction with under 3 own trips in a period gets a null worst-direction value and coverage, a tile property: version 6,
   // with 5 still accepted until the first version-6 release is published (the CIV-3213 rebuild batch).
+  // CIV-4128 moved STRETCH_SHADOW_KEYS from tripSets to tripSetShadow; prepareAgencyRoutesForTiles only changes
+  // its import path, and the dry run compared identical tiles: hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 6,
-      fingerprint: '563b1d83a2fc37e1973a883144215e70f3cc348c13c78191b2e43a24366c4832',
+      fingerprint: '68c24dccd0b1d81d77d208751a9caf4516d1f265e3664dc0a819cd3beef1d9b4',
     });
   });
 });
