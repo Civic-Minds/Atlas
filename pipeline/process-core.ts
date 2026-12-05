@@ -5,37 +5,28 @@
 import { type BranchEndOverride } from './branchEnds.js';
 import { stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
-import { computeRunningTimes, runningTimePatternsJson, runningTimesJson, type RunningTimePatterns } from './runningTime.js';
 import { type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
 import { prefixGtfsIds } from './supplementalIds.js';
-import { directionSplitsOf, mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
+import { mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
 import { TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
 import { type ConvergingOriginRow } from './convergingOrigins.js';
-import { closeOriginRows } from './originRows.js';
 import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { type HeadwayByPeriod } from '../shared/config.js';
-import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { type DayName, type DayType } from '../types/gtfs.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
-import { buildStopFeatures, buildStopsIndex } from './stopFeatures.js';
+import { buildStopFeatures } from './stopFeatures.js';
 import { createNightReaders } from './nightReaders.js';
-import { buildCorridorFeatures, buildLivePollingSidecar, buildTripsLookup, feedEndDates, markBookedRoutes, resultFeedQuality } from './resultExtras.js';
 import { type FrequencyWindow } from './transit-utils.js';
 import { computeTripStartFirst, computeTripStartLast, headwayToTier, headwayToTierOn, nightServiceDepartureTimes, TIER_RANK } from './headway-utils.js';
 import { computeRouteBaseFares } from './route-metadata.js';
 import { buildStopsMeta } from './stopsMeta.js';
-import { buildTimetable } from './timetable.js';
-import { watchedSpeedLegs } from './watchedTripFlags.js';
-import { projectStopsOntoShape, simplifyLine } from './geometry.js';
-import { annotateShortTurnVariants } from './shape-selection.js';
-import { stampWorstDirectionHeadways, stampRouteIrregularDirection } from './worst-direction.js';
+import { projectStopsOntoShape } from './geometry.js';
 import type { GeoJsonFeature, StopEntry } from './geojson-types.js';
 import { type FeedQuality } from '../shared/feedQuality.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
-import { runStretchShadowPass } from './stretchShadowPass.js';
 import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
 import { runFeatureDedupe } from './featureDedupe.js';
@@ -50,11 +41,12 @@ import { runsAcrossNightMidpoint } from './stretchNight.js';
 import { buildPooledStopMap } from './stopPools.js';
 import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor, stopListHw as stopListHwFor } from './stopDataPublish.js';
 import { NIGHT_GRADES } from '../shared/nightService.js';
-import { combineRowNightDirections, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes } from './terminalReadings.js';
+import { hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes } from './terminalReadings.js';
 import { applyRowPeriodValues } from './rowPeriodValues.js';
 import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
 import { createBranchPools } from './branchPools.js';
+import { assembleResult } from './resultAssembly.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
@@ -265,7 +257,7 @@ export async function processGtfsBuffer(
 
   const week = readServiceWeek(gtfs, options, onStatus, routeById);
   gtfs = week.gtfs;
-  const { feedCalendar, feedCalendarDates, riderWeek, resumingRoutes, endedRoutes, refDate, activeServiceIdsByCalendarDay, noTripPeriodsByRoute, activeServiceIdsByDay, shapes, weekdayServiceDays, analyzed } = week;
+  const { activeServiceIdsByCalendarDay, activeServiceIdsByDay, shapes, weekdayServiceDays, analyzed } = week;
   const {
     shapeById,
     headsignDisplayShape,
@@ -769,107 +761,13 @@ export async function processGtfsBuffer(
     }
   }
 
-  // A day where one origin of a slot is drawn alone gets its plain row back (CIV-221).
-  closeOriginRows(features as Array<{ properties: Record<string, unknown> }>, options?.convergingOriginRows);
-  annotateShortTurnVariants(features, shapes);
-  addOffEndTripsToDayCounts();
-  stampWorstDirectionHeadways(features);
-  // CIV-1331 review: rows without stretch data are graded one by one above; a route runs through the night only when
-  // every direction does (the settled rule: never one direction alone), so combine them here, before any surface reads
-  // the row flags (the map overlay, the Night Service index and list, nightRoutesInView). A row keeps a grade only when
-  // every direction of its route that day has a row passing it. Stretch rows are graded again below from the
-  // route's own every-direction verdict. Routes whose directions the feed did not give (synthesized) are left as rows.
-  combineRowNightDirections([...featureStopHeadwaySlots]
-    .filter(([feature]) => !gtfs.synthesizedDirectionRouteIds?.has(feature.properties.routeId as string))
-    .map(([feature, { shortName, dirId, day }]) => ({ routeDay: `${shortName}::${day}`, dirId, props: feature.properties as Record<string, unknown> })));
-  stampRouteIrregularDirection(features);
-
-  // CIV-1204: the headline each row had before the rider wait replaced it. Feed quality's stop-versus-route check
-  // measures the feed, so it keeps reading this value (a longer rider wait is not a feed problem).
-  const headlineBeforeRiderWait = new Map<GeoJsonFeature, number>();
-  runStretchShadowPass({
-    gtfs, options, features, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup, stopDepsByHeadsignGroup,
-    stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign,
-    branchIndex,
-    firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
-    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, headlineBeforeRiderWait, sharedPatternKey, featureShapeId,
-    sharedPatternsOf, childToParent,
+  // Everything after the row pass (resultAssembly.ts): the closing row steps, the stretch shadow pass, corridors, centre,
+  // stops index, running times, feed quality and the result.
+  return assembleResult({
+    onStatus, gtfs, options, features, routeById, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup,
+    stopDepsByHeadsignGroup, stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign,
+    branchIndex, firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
+    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, sharedPatternKey, featureShapeId, sharedPatternsOf, childToParent,
+    shapeFilterForPhase1, week, validation, directionSplit, stopFeatures, stopsMeta, stopTimesByTripId, addOffEndTripsToDayCounts,
   });
-
-  // Combined frequency corridors (AI-17, resultExtras.ts).
-  onStatus?.('Calculating combined corridors...');
-  const corridorFeatures = buildCorridorFeatures({ gtfs, features, stopsById, routeById, refDate });
-
-  let center: [number, number] | null = null;
-  const allCoords = features.flatMap(f =>
-    f.geometry.type === 'LineString' ? f.geometry.coordinates : [f.geometry.coordinates],
-  );
-  if (allCoords.length > 0) {
-    const avgLat = allCoords.reduce((s, c) => s + c[1], 0) / allCoords.length;
-    const avgLon = allCoords.reduce((s, c) => s + c[0], 0) / allCoords.length;
-    center = [Math.round(avgLat * 10000) / 10000, Math.round(avgLon * 10000) / 10000];
-  }
-
-  // Build stops index: only stops that appear in at least one feature's stopOrder.
-  const stopsIndex = buildStopsIndex(features, gtfs);
-
-  // Simplify route LineString coordinates (Douglas-Peucker, ~11m tolerance).
-  // Reduces file size for dense networks without visible change at typical zoom levels.
-  for (const f of features) {
-    if (f.geometry.type === 'LineString') {
-      f.geometry.coordinates = simplifyLine(f.geometry.coordinates as number[][], 0.0001);
-    }
-  }
-
-  const { feedInfo, calendarExpiry, calendarOnlyEnd } = feedEndDates(gtfs, feedCalendar, feedCalendarDates);
-  const timezone = gtfs.agencies?.[0]?.agency_timezone?.trim() || null;
-  // Scheduled running time (CIV-84): card data in its own top-level block of the agency JSON,
-  // beside the features, so route features and map tiles are untouched.
-  // CIV-3754: each direction's service patterns beside it (runningTimePatterns), for the route card's charts.
-  const runningTimePatterns = new Map<string, RunningTimePatterns>();
-  const runningTimes = computeRunningTimes(gtfs, routeById, activeServiceIdsByCalendarDay, shapeFilterForPhase1, runningTimePatterns);
-
-  const mainFeatures = [...features, ...stopFeatures];
-  const routeFeatures = features.filter(feature =>
-    feature.properties.routeShortName != null,
-  );
-  const mismatchFeatures = routeFeatures.filter(feature => {
-    const headway = Number(headlineBeforeRiderWait.get(feature) ?? feature.properties.headway);
-    const minStopHeadway = Number(feature.properties.minStopHeadway);
-    return Number.isFinite(headway) && Number.isFinite(minStopHeadway) && minStopHeadway > 0 && headway >= minStopHeadway * 1.8;
-  });
-  const routeHeadwayMismatches = mismatchFeatures.length;
-  const feedQuality = resultFeedQuality({ gtfs, routeFeatures, mismatchFeatures, routeHeadwayMismatches, featureShapeId, resumingRoutes, validation, feedInfo, calendarExpiry, calendarOnlyEnd });
-
-  const livePollingSidecar = buildLivePollingSidecar(options, gtfs, mainFeatures);
-
-  const bookedRouteCount = markBookedRoutes(gtfs, mainFeatures, options?.bookingRequiredRoutes);
-  if (bookedRouteCount > 0) onStatus?.(`Booking required: ${bookedRouteCount} route(s)`);
-
-  const tripsLookup = buildTripsLookup(gtfs, stopTimesByTripId);
-
-  return {
-    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features: mainFeatures, runningTimes: runningTimesJson(runningTimes), ...(runningTimePatterns.size ? { runningTimePatterns: runningTimePatternsJson(runningTimePatterns) } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(Object.keys(endedRoutes).length ? { endedRoutes } : {}) }),
-    corridorsGeojson: JSON.stringify({ type: 'FeatureCollection', features: corridorFeatures }),
-    stopsJson: JSON.stringify(stopsIndex),
-    tripsJson: JSON.stringify(tripsLookup),
-    stopsMetaJson: JSON.stringify(stopsMeta),
-    // Read on processing's own week, so an expired feed's timetable is read on the week its map shows.
-    timetableJson: JSON.stringify(buildTimetable(gtfs, { referenceDate: refDate, byDay: activeServiceIdsByCalendarDay }, watchedSpeedLegs(gtfs, options?.slug))),
-    featureCount: mainFeatures.length,
-    center,
-    timezone,
-    feedExpiry: feedInfo?.feed_end_date ?? null,
-    calendarExpiry,
-    calendarOnlyEnd,
-    listingEnd: riderWeek?.listingEnd?.date ?? null,
-    referenceDate: refDate,
-    serviceWeekStart: riderWeek ? riderWeek.week.weekStart ?? riderWeek.week.dates.Monday ?? null : null,
-    feedVersion: feedInfo?.feed_version ?? null,
-    livePollingSidecar,
-    shapeAnomalies: gtfs.shapeAnomalies,
-    feedQuality,
-    ...(directionSplit.merged.length > 0 ? { directionSplits: directionSplitsOf(directionSplit.merged) } : {}),
-    noTripPeriodsByRoute,
-  };
 }
