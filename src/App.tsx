@@ -12,6 +12,7 @@ import { LIVE_AGENCY_COUNT, LIVE_AGENCY_SLUGS } from '../shared/livePollingConfi
 import { findSeoRoute } from '../shared/seo';
 import { PageTitle } from './components/ui/PageTitle';
 const Interval = React.lazy(() => import('./apps/Interval'));
+import { useTopBarPanels } from './hooks/useTopBarPanels';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
 import { PHONE_MEDIA_QUERY, phoneModeFlags, useMediaQuery } from './hooks/useMediaQuery';
 const NightService = React.lazy(() => import('./apps/NightService'));
@@ -217,7 +218,8 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     [agencies, hideLowQuality],
   );
 
-  const [searchFocused, setSearchFocused] = useState(false);
+  // CIV-4186: the search results and the Live/History note are one open state, so they never show together.
+  const { searchFocused, setSearchFocused, searchBlurTimer, modeNote, noteFor, closeModeNote } = useTopBarPanels();
   // CIV-2001: Studio reads the same search box (StudioSearch.tsx).
   const studioSearch = useMemo(() => ({ query, focused: searchFocused, setQuery, setFocused: setSearchFocused }), [query, searchFocused]);
   // On phones the search box is too narrow to read what you type (#698), so while it is
@@ -225,7 +227,6 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const phoneSearchExpanded = isPhone && searchFocused;
   // CIV-449 (mock): the phone search rests as a button until opened, unless it holds a query.
   const phoneSearchCollapsed = isPhone && !searchFocused && query === '';
-  const searchBlurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -358,9 +359,6 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     (selectedMapAgencySlug != null && historyAgencySlugs.has(selectedMapAgencySlug)) ||
     centreAgencySlugs.some(slug => historyAgencySlugs.has(slug))
   ));
-  const [modeNote, setModeNote] = useState<'Live' | 'History' | null>(null);
-  const closeModeNote = useCallback(() => setModeNote(null), []);
-  const noteFor = (mode: 'Live' | 'History') => setModeNote(open => open === mode ? null : mode);
   // On the plain map (not in Live, where the extra download isn't worth it), warm History in idle time once its
   // tab is on offer, so the first open doesn't wait on the code or the multi-megabyte config.
   const warmHistory = showHistoryControl && historyHere && inFrequency && agenciesLoadState === 'ready';
@@ -496,7 +494,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
             mode={modeNote}
             slugs={modeNote === 'Live' ? LIVE_AGENCY_SLUGS : [...(historyAgencySlugs ?? [])]}
             agencies={agencies}
-            onJump={slug => { setModeNote(null); handleLiveAgencyClick(slug); }}
+            onJump={slug => { closeModeNote(); handleLiveAgencyClick(slug); }}
             onClose={closeModeNote}
             sidebarLeft={sidebarLeft}
             searchBarWidth={isPhone ? undefined : searchBarWidth}
