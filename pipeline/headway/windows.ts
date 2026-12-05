@@ -86,6 +86,20 @@ export const clockTimes = (times: readonly number[]): number[] => times.map(cloc
  * seconds apart: one departure, as the timetable prints them). Exact times are kept.
  */
 export function oncePerClockMinute(times: readonly number[]): number[] {
+  // Most callers pass times already in order: skip the copy and sort then (over a quarter of a feed's processing time,
+  // CIV-1069 sweep timeouts). clockMinute never decreases, so a minute's earliest time is the first one seen, exactly
+  // as the sorted path below keeps it. Anything out of order or NaN takes the sorted path unchanged.
+  let ordered = true;
+  for (let i = 1; i < times.length; i++) if (!(times[i - 1] <= times[i])) { ordered = false; break; }
+  if (ordered) {
+    const kept: number[] = [];
+    let lastMinute = NaN;
+    for (const t of times) {
+      const minute = clockMinute(t);
+      if (minute !== lastMinute) { kept.push(t); lastMinute = minute; }
+    }
+    return kept;
+  }
   const byMinute = new Map<number, number>();
   for (const t of [...times].sort((a, b) => a - b)) if (!byMinute.has(clockMinute(t))) byMinute.set(clockMinute(t), t);
   return [...byMinute.values()];
