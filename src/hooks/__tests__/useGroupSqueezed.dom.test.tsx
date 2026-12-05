@@ -42,7 +42,8 @@ describe('useGroupSqueezed (#2136)', () => {
 
 describe('phone top bar: the wordmark gives way, not More (#2136 guard)', () => {
   it('the top bar hides the wordmark while its left group is squeezed on a phone', () => {
-    const app = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8');
+    // The top bar's JSX lives in appView/AppHeaderBar.tsx since the App.tsx split (CIV-4094).
+    const app = ['../../App.tsx', '../../appView/AppHeaderBar.tsx'].map(f => readFileSync(resolve(__dirname, f), 'utf8')).join('\n');
     expect(app).toMatch(/useGroupSqueezed\(headerLeftRef, isPhone\)/);
     expect(app).toMatch(/hideWordmark=\{phoneSearchExpanded \|\| topBarSqueezed\}/);
   });
