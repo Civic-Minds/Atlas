@@ -27,6 +27,7 @@
 msg_file="$1"
 
 GATED_FILES='pipeline/process-core.ts
+pipeline/rowStopValues.ts
 pipeline/featureDedupe.ts
 pipeline/sharedPools.ts
 pipeline/stopDepartureIndex.ts
