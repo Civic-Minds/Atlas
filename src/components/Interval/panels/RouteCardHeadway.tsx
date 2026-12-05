@@ -170,7 +170,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
   const [hoveredHour, setHoveredHour] = React.useState<number | null>(null);
   const reportRef = React.useRef<CardReportButtonHandle>(null);
   const agencySlug = cardAgencySlug(currentRoute, routeSlug);
-  const { agencyDisplayName, listingEndedDate, listingEnded, routeOverrideNote, noticeAgency } = cardAgencyFacts({ currentRoute, routeSlug, routeAgency, routeIsStale });
+  const { agencyDisplayName, listingEndedDate, listingEnded, routeOverrideNote, noticeAgency } = cardAgencyFacts({ currentRoute, routeSlug: agencySlug, routeAgency, routeIsStale });
   // The card's rows, built once (CIV-987): every part below reads this model.
   const model = useRouteCardModel({ currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan });
   const { displayGroups, primaryMultiBranch } = model;
@@ -268,7 +268,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
   const routeLabel = currentRoute.label ?? routeLabels({ shortName: currentRoute.routeShortName, longName: currentRoute.routeLongName, routeType: currentRoute.routeType ?? currentRoute.directions[0]?.routeType, agencySlug, agencyName: agencyDisplayName });
   // Plain text keeps the dash (report details, the chart window's screen-reader name); on screen the title is RouteTitleName (CIV-1128).
   const routeTitle = routeLabel.text;
-  const report = routeCardReport({ currentRoute, routeAgency, routeSlug, agencyDisplayName, routeTitle, nightView, selectedPeriod, reportServiceLines });
+  const report = routeCardReport({ currentRoute, routeAgency, routeSlug: agencySlug, agencyDisplayName, routeTitle, nightView, selectedPeriod, reportServiceLines });
 
   const patternLabel = routePatternLabel(currentRoute.directions);
 
@@ -285,7 +285,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
               agencySlug={agencySlug}
               agencyName={agencyDisplayName}
               agencyFullName={routeAgency?.name}
-              onAgencyClick={routeSlug && setSelectedAgencySlug ? () => { setSelectedAgencySlug(routeSlug); setSelectedRoute(null); } : undefined}
+              onAgencyClick={agencySlug && setSelectedAgencySlug ? () => { setSelectedAgencySlug(agencySlug); setSelectedRoute(null); } : undefined}
               agencyBackLink
               back={back}
             />
@@ -359,8 +359,8 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           currentRoute.routeLongName ?? '',
         );
         // Beta only, and only from data already in the agency file: the full-day view's trip time.
-        const runningTimes = FEATURES.runningTimes && routeSlug
-          ? (getCachedAgencyGeo(routeSlug) as { runningTimes?: PublishedRunningTimes } | undefined)?.runningTimes
+        const runningTimes = FEATURES.runningTimes && agencySlug
+          ? (getCachedAgencyGeo(agencySlug) as { runningTimes?: PublishedRunningTimes } | undefined)?.runningTimes
           : undefined;
         // A direction with no rows in the period (GO Kitchener eastbound at PM peak) still has its full day: read its route,
         // direction and day from its own features (CIV-3754).
@@ -376,8 +376,8 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           return tripTimeSeriesFor(runningTimes, routeIds, dir.directionId, dir.day as string);
         };
         // CIV-3754 (Ryan, 2026-12-02, Option 1): a direction with several service patterns splits its full-day charts by pattern.
-        const runningTimePatterns = FEATURES.runningTimes && routeSlug
-          ? (getCachedAgencyGeo(routeSlug) as { runningTimePatterns?: PublishedRunningTimePatterns } | undefined)?.runningTimePatterns
+        const runningTimePatterns = FEATURES.runningTimes && agencySlug
+          ? (getCachedAgencyGeo(agencySlug) as { runningTimePatterns?: PublishedRunningTimePatterns } | undefined)?.runningTimePatterns
           : undefined;
         const directionOptions = perDirection.map(({ group, byHour }, index) => {
           const features = featuresOf(group);
