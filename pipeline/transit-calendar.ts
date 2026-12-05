@@ -5,7 +5,7 @@ import { addDaysYmd } from '../shared/ymdDates';
 import { ALL_DAYS, CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../shared/rules/days';
 import { totalDepartures } from '../shared/combinedService.js';
 import { CALENDAR_PROXIMITY_DAYS, getActiveServiceIds } from './activeServiceIds';
-import { ymdToDate } from './representativeWeek';
+import { calendarYmdToDate } from './representativeWeek';
 
 /**
  * Auto-detect a reference date from the feed's calendar data.
@@ -249,7 +249,7 @@ export function detectReferenceDate(
                 const date = addDaysYmd(ref, k);
                 const removed = removalsByDate.get(date);
                 if (!removed) continue;
-                const field = CALENDAR_DAY_FIELDS_SUNDAY_FIRST[ymdToDate(date).getDay()];
+                const field = CALENDAR_DAY_FIELDS_SUNDAY_FIRST[calendarYmdToDate(date).getDay()];
                 const running = bestGroup.filter(c => c[field] === '1');
                 if (running.length > 0 && running.every(c => removed.has(c.service_id))) return false;
             }
@@ -284,7 +284,7 @@ export function detectReferenceDate(
             for (let k = -3; k <= 3; k++) {
                 const date = addDaysYmd(ref, k);
                 if (oneDayDates.has(date)) return false;
-                const field = CALENDAR_DAY_FIELDS_SUNDAY_FIRST[ymdToDate(date).getDay()];
+                const field = CALENDAR_DAY_FIELDS_SUNDAY_FIRST[calendarYmdToDate(date).getDay()];
                 const running = multiDay.filter(c => c[field] === '1' && c.start_date <= date && date <= c.end_date);
                 // getActiveServiceIds reads calendar.txt ranges at the reference itself, so a day
                 // with a running service whose block does not cover the reference (Calgary's
@@ -326,7 +326,7 @@ export function detectReferenceDate(
         // term timetable (Auch, cal2-43). They keep the midpoint.
         const hasPlaceholderServices = effectiveCalendar.some(c => CALENDAR_DAY_FIELDS_SUNDAY_FIRST.every(f => c[f] !== '1'));
         const calendarRef = periodRunning && !hasPlaceholderServices && !typicalWeek(midpointRef) ? nearRunRef() : midpointRef;
-        const mid = ymdToDate(calendarRef);
+        const mid = calendarYmdToDate(calendarRef);
 
         // Sanity-check: if calendarDates type-1 entries exist and their midpoint is
         // more than 90 days from the calendar-derived reference, the calendar may have
