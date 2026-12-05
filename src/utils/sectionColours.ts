@@ -6,6 +6,7 @@ import { getTierColor, headwayToTierColor, tierOfHeadway, type ColorVisionMode }
 import { decodeStopRuns } from '../../shared/stopRuns';
 import type { PeriodKey } from '../../shared/config';
 import { routeCardDisplayHeadway } from '../../shared/effectiveHeadway';
+import { routeFilterColourHeadway } from '../../shared/routeHeadwayFilter';
 
 /**
  * Route lines coloured section by section (CIV-152, beta only: FEATURES.segmentColours).
@@ -108,7 +109,11 @@ export function periodSectionProps<P extends ShapeProperties>(p: P, period: Peri
     stopHeadways[stopId] = shown;
     stopTiers[stopId] = tierOfHeadway(shown)!;
   });
-  return { ...p, stopTiers, stopHeadways, tier: tierOfHeadway(lineValue)! };
+  // #2201 (CIV-4247): sections skip runs in the tier the base line is drawn in, read with the base line's own colour
+  // expression (routeFilterColourHeadway), so with the main-line look (TRUNK_FILTER_ENABLED: the base line reads the trunk)
+  // a slower branch is drawn in its own colour, as CIV-1822 intends. No colour (no qualifying service): the direction's value.
+  const baseLine = routeFilterColourHeadway(p, period) ?? lineValue;
+  return { ...p, stopTiers, stopHeadways, tier: tierOfHeadway(baseLine)! };
 }
 
 export interface SectionColourProperties {
