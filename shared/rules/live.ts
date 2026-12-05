@@ -312,6 +312,11 @@ export const STUCK_TIME = {
   weekends: false,
   /** A stop this close to a terminal or turn-back stop is a line end too (metres). */
   lineEndM: 75,
-  // redLight: the red-light rule's place (CIV-4173, not built). If Ryan adds one, its setting goes here, and the spells it
-  // leaves out are dropped in shared/liveStuck.ts beside the line-end rule.
+  /**
+   * The red-light test (CIV-4173 trial, Ryan: "Count them as stuck for the trial, tagged"): a stuck spot centred 0 to
+   * beforeSignalM before a traffic signal (one within signalOnRouteM of the route's line), whose next stop is 0 to
+   * stopPastSignalM past that signal, is tagged "red light, stop just past it" (shared/liveStuck.ts redLightSignal).
+   * mode 'tag': the spot stays in the stuck count; the tag shows only in the trial spots file (--stuck-spots-out).
+   */
+  redLight: { mode: 'tag', beforeSignalM: 75, stopPastSignalM: 60, signalOnRouteM: 30 },
 } as const;

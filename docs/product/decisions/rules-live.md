@@ -89,6 +89,6 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: Ryan, 2026-11-21: "I think Live in Studio and Live in main app should have the same cities available", and "1" to the four focus agencies plus TTC, YRT and the MBTA.
   - Source: Linear CIV-2046
 - **Stuck time (trial until 2026-12-19)**
-  - What: Live counts a vehicle as stuck when it moves less than 25 m for at least 2 minutes, more than 60 m from any stop, on weekdays only; waits at line ends, short-turn ends, stations, loops and carhouses are left out. The thresholds live in one setting (STUCK_TIME). Red lights just before a stop are not treated differently yet (CIV-4173).
+  - What: Live counts a vehicle as stuck when it moves less than 25 m for at least 2 minutes, more than 60 m from any stop, on weekdays only; waits at line ends, short-turn ends, stations, loops and carhouses are left out. The thresholds live in one setting (STUCK_TIME). A wait 0–75 m before a Toronto traffic signal with the next stop 0–60 m past it still counts, tagged "red light, stop just past it" for the 2026-12-19 review (CIV-4173).
   - Why: Ryan, 2026-12-05: "Should we trial option 1 and see what happens?"; results on 2026-12-19 decide whether it stays.
   - Source: [decision log](2026-12.md) (2026-12-05, CIV-4075)

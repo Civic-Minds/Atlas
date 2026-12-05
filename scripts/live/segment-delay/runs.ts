@@ -7,7 +7,8 @@ import { SEGMENT_DEFAULTS, standingStillExcess, detectHolds, median, projectRun,
 import { DEPARTURE_OFFSET_M, firstDepartures, stopDepartureDelays, type RunDelays, type RunStopDelay } from '../../../shared/stopDelay.js';
 import { feedGaps } from '../../../shared/feedOutages.js';
 import { feedForDate, prefixedId } from '../live-gtfs-feeds.js';
-import { ARCHIVE, FEEDS, LIVE, MAX_DELAY_SEC, ROUTE, SPEED_OUT, SPEED_SUMMARY_OUT, SWAP_FIT_SEC, SWAP_FIT_SHARE, SWAP_OFF_SEC, hourOf, local, partwayByDate, partwayStarts, prevDate, serviceDayStart } from './setup.js';
+import { loadTrafficSignals } from '../live-agency-config.js';
+import { ARCHIVE, FEEDS, LIVE, MAX_DELAY_SEC, AGENCY, ROUTE, SPEED_OUT, SPEED_SUMMARY_OUT, STUCK_SPOTS_OUT, SWAP_FIT_SEC, SWAP_FIT_SHARE, SWAP_OFF_SEC, hourOf, local, partwayByDate, partwayStarts, prevDate, serviceDayStart } from './setup.js';
 import { activeServices, excludedTripIds, patternFor, scheduleKey, stopsById, timesByTrip, tripById, trips } from './gtfs.js';
 
 export let partwayDuplicates = 0;
@@ -103,6 +104,8 @@ export const shortTurnEvents: { stopId: string; directionId: number; date: strin
 // Per vehicle: its runs in time order (for turn-backs); per trip: when it was seen.
 export const speedStretchesByPattern = new Map<string, SpeedStretch[]>();
 export const speedRuns: SpeedTraversal[] = [];
+// CIV-4173: the agency's traffic signals for the red-light tag (none: no tags).
+const SIGNALS = loadTrafficSignals(AGENCY);
 export const vehicleRuns = new Map<string, { tripId: string; first: PositionSample; last: PositionSample; samples: PositionSample[] }[]>();
 export const tripPings = new Map<string, TripPing[]>(); // per trip number: reports, with position along its route
 export const unlistedRuns: [number, number][] = []; // when cars on trip numbers missing from the timetable were running
@@ -180,10 +183,10 @@ for (const [key, samples] of runs) {
       if (excess != null) holds.push({ ...h, end: h.start + excess, directionId: pattern.directionId });
     }
     const legs = stopPassages(projected, pattern);
-    if (SPEED_OUT || SPEED_SUMMARY_OUT) {
+    if (SPEED_OUT || SPEED_SUMMARY_OUT || STUCK_SPOTS_OUT) {
       let stretches = speedStretchesByPattern.get(pattern.id);
       if (!stretches) { stretches = speedStretches(pattern, DEPARTURE_OFFSET_M); speedStretchesByPattern.set(pattern.id, stretches); }
-      speedRuns.push(...speedTraversals(projected, pattern, stretches, runDate, DEPARTURE_OFFSET_M));
+      speedRuns.push(...speedTraversals(projected, pattern, stretches, runDate, DEPARTURE_OFFSET_M, undefined, SIGNALS));
     }
     // v3: delay at each stop = when the car LEFT it (25 m past) minus the timetable's departure for this trip there.
     // Terminal "passes" are layover arrivals, so the arrival moment would fake early cars.

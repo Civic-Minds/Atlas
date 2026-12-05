@@ -32,6 +32,8 @@ export const RUNTIMES_OUT = args['runtimes-out'];
 // --speed-summary-out is the figures built from it (summarizeSpeed), the only file a reader may use.
 export const SPEED_OUT = args['speed-out'];
 export const SPEED_SUMMARY_OUT = args['speed-summary-out'];
+/** CIV-4173 trial: every counted stuck spot, tagged when it meets the red-light test (STUCK_TIME.redLight); review only. */
+export const STUCK_SPOTS_OUT = args['stuck-spots-out'];
 /** Trips whose headsign contains this text (any case) are another service under the same route number (e.g. replacement buses): left out and counted. Plain text, not a pattern. */
 export const EXCLUDE_HEADSIGN = args['exclude-headsign'] ? String(args['exclude-headsign']).toLowerCase() : null;
 // A separate service that shares the route number (the 507M shuttle): its own trips carry the name in the headsign; its

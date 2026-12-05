@@ -7,7 +7,7 @@
  */
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
 import { SPEED_MINIMUMS, STUCK_TIME } from './rules/live.js';
-import { stuckSpells, type StuckOpts, type StuckSpell } from './liveStuck.js';
+import { stuckSpells, type StuckOpts, type StuckSpell, type TrafficSignal } from './liveStuck.js';
 import { bandForHour, stopPassages, type Pattern, type Projected, SEGMENT_DEFAULTS } from './segmentDelay.js';
 
 /** One stretch of a pattern: pattern stop indexes from and to, and its length along the shape (metres). */
@@ -57,8 +57,10 @@ export function speedStretches(pattern: Pattern, offsetM: number, minM: number =
 export function speedTraversals(
   projected: Projected[], pattern: Pattern, stretches: readonly SpeedStretch[], date: string, offsetM: number,
   stuck: StuckOpts | null = STUCK_TIME.enabled ? STUCK_TIME : null,
+  /** CIV-4173: the agency's traffic signals, to tag red-light spells (their count is unchanged); null: no tags. */
+  signals: readonly TrafficSignal[] | null = null,
 ): SpeedTraversal[] {
-  const spells = stuck ? stuckSpells(projected, pattern, stuck) : null;
+  const spells = stuck ? stuckSpells(projected, pattern, stuck, signals) : null;
   const arrivals = stopPassages(projected, pattern, SEGMENT_DEFAULTS, 0);
   const departures = stopPassages(projected, pattern, SEGMENT_DEFAULTS, offsetM);
   const out: SpeedTraversal[] = [];
