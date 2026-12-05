@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
 import { computeRawDepartures } from '../transit-phase1';
-import { expandTripFrequencyOffsets, processGtfsBuffer } from '../process-core';
+import { expandTripFrequencyOffsets } from '../frequencyTemplates';
+import { processGtfsBuffer } from '../process-core';
 import { expandTripFrequencyWindows, isSingleTripFrequencyWindow } from '../transit-utils';
 import type { GtfsData } from '../../types/gtfs';
 

@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { findChainedTripEnds, processGtfsBuffer } from '../process-core';
+import { findChainedTripEnds } from '../frequencyTemplates';
+import { processGtfsBuffer } from '../process-core';
 
 // TTC 47 Lansdowne (real feed 20261031, route 47, weekday service 1, shapes thinned). TTC splits
 // each run at Lansdowne Station: southbound a bus runs 16600 -> 5224 on shape 1122805 (arriving,
