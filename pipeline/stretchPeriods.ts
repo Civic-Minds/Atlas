@@ -479,7 +479,8 @@ export function stretchPeriods(s: Stretch): Record<ReadKey, StretchPeriod> {
     const countsSettled = runs && regularHere && (s.kind === 'main' || (steady && sustainedWithMidpoint(ordered, sustained[key], start, end) === true));
     out[key] = {
       // A tail speaks for the direction only where it runs steadily through the period.
-      counts: countsSettled && (s.kind === 'main' || tailSteady),
+      // CIV-4083: a tail an agency names in quietTails never speaks for it.
+      counts: countsSettled && (s.kind === 'main' || (tailSteady && !s.quiet)),
       countsSettled,
       value,
       headway: headways[key] ?? null,

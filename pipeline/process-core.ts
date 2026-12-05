@@ -34,6 +34,7 @@ import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
 import { type BranchReadCorrection } from './branchReadCorrections.js';
 import { type EndTailRow } from './endTailRows.js';
+import { type QuietTailRow } from './quietTails.js';
 import { type MainStretchByVisits } from './mainStretchByVisits.js';
 import { type EndSectionRow } from './endSectionRows.js';
 import { type DirectionStretches } from './tripSets.js';
@@ -81,6 +82,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   branchReadCorrections?: BranchReadCorrection[];
   /** CIV-3804: route-direction-days whose rows stand for the tail they end on (pipeline/endTailRows.ts). */
   endTailRows?: EndTailRow[];
+  /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
+  quietTails?: QuietTailRow[];
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period, night included (pipeline/convergingOrigins.ts). */
