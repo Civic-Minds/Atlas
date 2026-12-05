@@ -12,6 +12,7 @@ import { delayStatus } from '../shared/liveDelayStatus.js';
 import { MovementSpeeds } from './movementSpeed.js';
 import { LIVE_POLL_SEC, LIVE_POSITIONS_ONLY_SLUGS, LIVE_UNAVAILABLE_PACES, livePaceSec } from '../shared/rules/live.js';
 import { RECORDER_SLUGS } from '../shared/liveArchiveFeeds.js';
+import { agencyShows } from '../shared/agencyShows.js';
 import { latestSnapshot } from '../shared/liveSource.js';
 import { nowSource } from '../scripts/mcp/liveNowData.js';
 import { stopPlaces, type StopPlace } from './stopNames.js';
@@ -260,7 +261,11 @@ async function fetchHandler(request: Request): Promise<Response> {
   const agency = requestAgency(request);
   if (!agency) return json({ error: 'A single valid agency slug is required' }, 400);
 
-  if (!isLiveApiServable(agency)) {
+  // CIV-4187: an agency the recorder keeps whose `liveMap` setting says "mac" (Spokane) is served here, on the Mac only
+  // (local-api never deploys), from the recorder's snapshots and never polled: the local build's Live map shows it while
+  // every public reader refuses it.
+  const privateRecorded = !isLiveApiServable(agency) && RECORDER_SLUGS.includes(agency) && agencyShows(agency, 'liveMap', 'mac');
+  if (!isLiveApiServable(agency) && !privateRecorded) {
     return json({ error: 'Unknown, inactive, or unconfigured agency' }, 404);
   }
 
@@ -270,7 +275,7 @@ async function fetchHandler(request: Request): Promise<Response> {
   if (RECORDER_SLUGS.includes(agency)) {
     const recorded = await fromRecorder(agency);
     if (recorded) return recorded;
-    if (LIVE_POSITIONS_ONLY_SLUGS.includes(agency)) return json({ error: failureMessage('timeout'), reason: 'timeout' }, 502, LIVE_CACHE_UPSTREAM_ERROR);
+    if (LIVE_POSITIONS_ONLY_SLUGS.includes(agency) || privateRecorded) return json({ error: failureMessage('timeout'), reason: 'timeout' }, 502, LIVE_CACHE_UPSTREAM_ERROR);
   }
 
   const configs = LIVE_POLLING_ROUTES.filter(route => route.slug === agency);

@@ -5,7 +5,8 @@
  */
 import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS, RECORDER_SLUGS } from './liveArchiveFeeds.ts';
 import { liveRecorderFeed } from './liveRecorderFeeds.ts';
-import { LIVE_MIN_DAYS_TO_SHOW, isLivePrivate } from './rules/live.ts';
+import { LIVE_MIN_DAYS_TO_SHOW } from './rules/live.ts';
+import { agencyShows } from './agencyShows.ts';
 import { HEALTHY_DAY_SHARE, dayHealth } from './routeMetrics.ts';
 import { dayTypeOfDow } from './rules/days.ts';
 import { percentText } from './numberText.ts';
@@ -45,7 +46,7 @@ export function routesRecorded(filterSource: string): 'every route' | string[] {
  * ids are any of the recorded ones counts as recorded; an agency with no position feed records none.
  */
 export function routeIsRecorded(slug: string, routeIds: readonly string[]): boolean {
-  if (isLivePrivate(slug)) return false; // CIV-4071
+  if (!agencyShows(slug, 'liveAnalysis')) return false; // CIV-4071, CIV-4187
   // #1801: an agency only on the cloud recorder (YRT, DRT, Brampton) records the routes its recorder feed keeps.
   const filter = LIVE_ARCHIVE_POSITION_FEEDS.find(f => f.slug === slug)?.routeFilterSource ?? (RECORDER_SLUGS.includes(slug) ? liveRecorderFeed(slug)?.routeFilterSource : undefined);
   if (!filter) return false;
@@ -83,7 +84,7 @@ export function liveCoverage(slug: string, snapshotsByDate: ReadonlyMap<string, 
 
 /** Every agency Live's archivers know, each once: the v1 archive feeds and the cloud recorder (#1801: YRT, DRT and
  *  Brampton record only there, and read as "not recorded" without it). */
-export const LIVE_ARCHIVE_SLUGS: readonly string[] = [...new Set([...LIVE_ARCHIVE_POSITION_FEEDS.map(f => f.slug), ...LIVE_ARCHIVE_TRIP_FEEDS.map(f => f.slug), ...RECORDER_SLUGS])].filter(s => !isLivePrivate(s)); // CIV-4071: privately recorded agencies stay off every public list.
+export const LIVE_ARCHIVE_SLUGS: readonly string[] = [...new Set([...LIVE_ARCHIVE_POSITION_FEEDS.map(f => f.slug), ...LIVE_ARCHIVE_TRIP_FEEDS.map(f => f.slug), ...RECORDER_SLUGS])].filter(s => agencyShows(s, 'liveAnalysis')); // CIV-4071, CIV-4187: an agency whose Live analysis isn't shown here stays off the list.
 
 /**
  * Whether a route's Live analysis has enough to state figures: this week has at least LIVE_MIN_DAYS_TO_SHOW good

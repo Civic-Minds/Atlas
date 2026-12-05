@@ -10,7 +10,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CATALOG_MODES, generateAgencyCatalog, generateAgencyIndex, generateAgencyShortNames, generateModeOverrides } from '../agencyIndexGeneration.js';
+import { CATALOG_MODES, generateAgencyCatalog, generateAgencyIndex, generateAgencyShortNames, generateAgencyShows, generateModeOverrides } from '../agencyIndexGeneration.js';
 import { publicAgenciesExcludedFromRelease } from '../../pipeline/releaseGuard.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
@@ -26,6 +26,11 @@ if (!existsSync(modeOverridesPath) || readFileSync(modeOverridesPath, 'utf8') !=
 const shortNamesPath = resolve(root, 'shared/data/agency-short-names.json');
 if (!existsSync(shortNamesPath) || readFileSync(shortNamesPath, 'utf8') !== generateAgencyShortNames(index.agencies).contents) {
   console.error('shared/data/agency-short-names.json is out of date with config/agencies shortName — run npm run build:agency-index');
+  process.exit(1);
+}
+const showsPath = resolve(root, 'shared/data/agency-shows.json');
+if (!existsSync(showsPath) || readFileSync(showsPath, 'utf8') !== generateAgencyShows(index.agencies).contents) {
+  console.error('shared/data/agency-shows.json is out of date with config/agencies shows — run npm run build:agency-index');
   process.exit(1);
 }
 // A public agency that build-pmtiles never copies into a release shows

@@ -20,9 +20,10 @@ describe('a privately recorded agency stays off every public list', () => {
     const { RECORDER_SLUGS, RECORDING_SLUGS, isRecordingNow, liveFeedStatus } = await import('../liveArchiveFeeds');
     const { liveCloudServes, liveCloudServesVehicles } = await import('../liveCloud');
     const { PRODUCT_FOCUS } = await import('../rules/focus');
-    const { LIVE_PRIVATE_SLUGS } = await import('../rules/live');
-    expect(LIVE_PRIVATE_SLUGS).toContain('spokane');
-    for (const slug of LIVE_PRIVATE_SLUGS) {
+    const { agencyShows } = await import('../agencyShows');
+    const privatelyRecorded = RECORDER_SLUGS.filter(s => !agencyShows(s, 'liveAnalysis', 'public'));
+    expect(privatelyRecorded).toContain('spokane');
+    for (const slug of privatelyRecorded) {
       expect(RECORDER_SLUGS).toContain(slug);
       expect(RECORDING_SLUGS).not.toContain(slug);
       expect(LIVE_ARCHIVE_SLUGS).not.toContain(slug);

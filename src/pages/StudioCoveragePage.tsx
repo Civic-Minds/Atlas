@@ -11,7 +11,7 @@ import { LINK } from './pageStyles';
 import { useAgencies } from '../hooks/useAgencies';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { FEATURES } from '../../shared/config';
-import { LIVE_AGENCY_SLUGS } from '../../shared/livePollingConfig';
+import { ELIGIBLE_SLUGS } from '../apps/live/liveVehicles/constants';
 import { LIVE_ARCHIVE_SLUGS, type LiveCoverage } from '../../shared/liveCoverage';
 import { STUDIO_COVERAGE_DEV_URL } from '../../shared/studioAgencies';
 import { LIVE_STUDIO_AGENCIES_URL } from '../../shared/liveStudioAgencies';
@@ -19,9 +19,9 @@ import { useDevFile } from '../apps/studio/useDevFile';
 import { agencyPagePath, historyAgencyPath, liveMapAgencyPath } from '../../shared/pagePaths';
 import { liveAgencyPath } from '../hooks/useLiveDashboard';
 import { studioPath } from '../../shared/studioAgencies';
-import { coverageRows, MCP_COVERAGE_API_URL, type CoverageRow } from '../../shared/coverageRows';
+import { coverageRows, MCP_COVERAGE_API_URL, type CoverageRow, type CoverageShow } from '../../shared/coverageRows';
 import historyAgencyList from '../../shared/data/history-agencies.json';
-import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../../shared/noticeCopy';
+import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_SHOWS_MARKS as SM, COVERAGE_SHOWS_WORDS as SW, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../../shared/noticeCopy';
 import { agencyNames } from '../../shared/agencyName';
 
 /** Days recorded per agency and the minimum to be listed on Studio's Live page (local-api/live-studio-agencies.ts). */
@@ -72,11 +72,21 @@ const liveCell = (r: CoverageRow, live: LiveDays | null) => {
   );
 };
 
+// CIV-4187: one place's word from the agency's `shows` setting, with a mark where it differs from the agency's default or
+// where something on this Mac disagrees with a "nowhere".
+const showsPills = (x: CoverageShow): CoveragePill[] => [
+  { label: SW[x.word] },
+  ...(x.differs ? [{ label: SM.differs }] : []),
+  ...(x.disagrees ? [{ label: SM.disagrees }] : []),
+];
+
 const columns = (live: LiveDays | null): DataTableColumn<CoverageRow>[] => [
   { key: 'name', header: H.agency, rowHeader: true, width: 11, className: 'font-normal', cell: r => <><AppLink className={LINK} to={agencyPagePath(r.slug)}>{r.name}</AppLink>{r.place && <span className="text-[var(--text-muted)]">{' · '}{r.place}</span>}</> },
   { key: 'history', header: H.history, width: PAGE_FIGURE_COLUMN_REM, cell: r => <TagList tags={historyPills(r)} /> },
   // #1816, CIV-3190: two tags a line; Live's four wrap onto two lines, both Studio tags fit one; the MCP column holds one tag.
   { key: 'live', header: H.live, width: TWO_TAG_COLUMN_REM, cell: r => liveCell(r, live) },
+  { key: 'liveMap', header: H.liveMap, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.liveShows.liveMap)} /> },
+  { key: 'liveAnalysis', header: H.liveAnalysis, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.liveShows.liveAnalysis)} /> },
   { key: 'studio', header: H.studio, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={studioPills(r)} /> },
   { key: 'mcp', header: H.mcp, width: WIDE, cell: r => <TagList tags={mcpPills(r)} /> },
 ];
@@ -125,8 +135,8 @@ export default function StudioCoveragePage() {
     historySlugs: (historyAgencyList as { slugs: string[] }).slugs,
     historyYears: facts?.historyYears,
     liveArchiveSlugs: LIVE_ARCHIVE_SLUGS,
-    // Real-time only where Live itself is on in this build (LIVE_ENABLED) and the agency has a usable Live feed.
-    liveMapSlugs: FEATURES.live ? LIVE_AGENCY_SLUGS : [],
+    // Real-time only where Live itself is on in this build (LIVE_ENABLED) and the agency is on this build's Live map list.
+    liveMapSlugs: FEATURES.live ? [...ELIGIBLE_SLUGS] : [],
     studioSlugs: facts?.studio ?? [],
     vehiclesSlugs: facts?.vehicles ?? [],
     coverage: { ...(facts?.coverage ?? {}), ...mcpCoverage },
@@ -141,6 +151,7 @@ export default function StudioCoveragePage() {
       ) : (
         <>
           {factsFailed && <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>{T.factsFailed}</p>}
+          <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>{T.showsNote}</p>
           <PageSection id="coverage-focus" title={T.focusHeading}>
             <CoverageTable rows={focus} caption={T.focusHeading} live={live} />
           </PageSection>

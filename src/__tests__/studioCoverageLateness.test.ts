@@ -7,6 +7,7 @@ import type { CoverageRow } from '../../shared/coverageRows';
 const row = (slug: string): CoverageRow => ({
   slug, name: slug, place: null, focus: true, history: false, historyYears: 0,
   liveRecorded: true, liveRealtime: false, liveReport: true, studioSchedule: false, studioVehicles: false, mcpLive: null, mcpLiveFrom: null,
+  liveShows: { liveMap: { word: 'public', differs: false, disagrees: false }, liveAnalysis: { word: 'public', differs: false, disagrees: false } },
 });
 const live: LiveDays = { minDays: 7, days: { ttc: 15, hamilton: 3 } };
 

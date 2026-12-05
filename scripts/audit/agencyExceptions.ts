@@ -67,7 +67,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
 export const NON_EXCEPTION_KEYS: ReadonlySet<string> = new Set([
   'slug', 'officialName', 'commonName', 'shortName', 'agencyName', 'agencyId', 'nameQualifier', 'labelPlace', 'pageSlug',
   'pageTitleQualifier', 'displayArea', 'searchAliases', 'formerNames', 'formerSlugs', 'parentAgency', 'country', 'region',
-  'cities', 'center', 'bbox', 'timezone', 'websiteUrl', 'fareUrl', 'dataLicense', 'gtfsFares', 'betaOnly', 'listingEndedOn',
+  'cities', 'center', 'bbox', 'timezone', 'websiteUrl', 'fareUrl', 'dataLicense', 'gtfsFares', 'shows', 'betaOnly', 'listingEndedOn',
   'feedUrl', 'mdbFeedUrl', 'feedApiKeyEnvVar', 'feedApiKeyParam', 'supplementalFeedUrls', 'supplementalIdPrefixes',
   // Written by the feed refresh itself (pipeline/refresh/refreshAgency.ts), so they are feed state, not fixes.
   'heldFeedStart', 'refusedFeedSha256',

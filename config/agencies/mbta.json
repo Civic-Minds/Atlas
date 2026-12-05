@@ -142,5 +142,8 @@
   "lastRawArchiveKey": "20261212-10b653ec53ade630",
   "lastFeedContentKey": "d60a8ffdd49b826a",
   "lastTimetableKey": "7da84352a0c54351",
-  "timetableChangedAt": "20261130"
+  "timetableChangedAt": "20261130",
+  "shows": {
+    "liveMap": "mac"
+  }
 }

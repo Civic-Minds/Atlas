@@ -12,7 +12,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { generateAgencyIndex, generateAgencyShortNames, generateModeOverrides } from './agencyIndexGeneration.js';
+import { generateAgencyIndex, generateAgencyShortNames, generateAgencyShows, generateModeOverrides } from './agencyIndexGeneration.js';
 
 const root = resolve(import.meta.dirname, '..');
 const { values } = parseArgs({ options: { source: { type: 'string' }, out: { type: 'string' } }, strict: true });
@@ -40,3 +40,8 @@ const shortNames = generateAgencyShortNames(agencies);
 const shortNamesPath = resolve(root, 'shared/data/agency-short-names.json');
 writeFileSync(shortNamesPath, shortNames.contents);
 console.log(`Generated ${shortNamesPath} (${shortNames.count} short names)`);
+
+const shows = generateAgencyShows(agencies);
+const showsPath = resolve(root, 'shared/data/agency-shows.json');
+writeFileSync(showsPath, shows.contents);
+console.log(`Generated ${showsPath} (${shows.count} agencies with a shows setting)`);

@@ -3,6 +3,8 @@
  * The Live endpoints live in local-api/, outside api/, so they never deploy as Vercel functions.
  * Run alongside `npm run dev` via `npm run dev:api`
  */
+// CIV-4187: this server runs only on the Mac, so the agencies' `shows` settings read "mac" (first import: before any list is built).
+import './shared/agencyShowsMac.js';
 import { createServer } from 'http';
 import { config } from 'dotenv';
 import { resolve } from 'path';

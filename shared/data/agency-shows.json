@@ -1,0 +1,21 @@
+{
+  "byAgency": {
+    "brampton": {
+      "liveMap": "nowhere"
+    },
+    "drt": {
+      "liveMap": "nowhere"
+    },
+    "kingston": {
+      "liveMap": "mac"
+    },
+    "mbta": {
+      "liveMap": "mac"
+    },
+    "spokane": {
+      "default": "public",
+      "liveMap": "mac",
+      "liveAnalysis": "nowhere"
+    }
+  }
+}

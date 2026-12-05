@@ -88,5 +88,8 @@
   "feedObtainedAt": "20261015",
   "lastFeedStart": "20260907",
   "lastTimetableKey": "c96335e1039eca99",
-  "timetableChangedAt": "20261015"
+  "timetableChangedAt": "20261015",
+  "shows": {
+    "liveMap": "nowhere"
+  }
 }
