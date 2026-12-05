@@ -1,6 +1,6 @@
 import { computeRawDepartures } from '../../pipeline/transit-phase1';
 import { GTFS_FILES_DIR } from '../../pipeline/gtfsArchivePath';
-import { determineTier } from '../../pipeline/transit-phase2';
+import { determineTier } from '../../pipeline/tierDeterminer';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
 import { DAY_TO_TYPE, RawRouteDepartures } from '../../types/gtfs';
 import { gtfsZips, readGtfsZipWithAgency } from './auditFeeds';
