@@ -12,3 +12,9 @@ export interface TallyDay extends Omit<TallyRow, 'lastRound'> { date: string }
 export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: { file: string; why: string }[] }
 
 export const MCP_TEST_TALLY = tally as McpTestTally;
+
+/**
+ * CIV-4220 (Ryan: "Claude and Gemini now"): each tally app's name on public pages. Riders use the Claude apps, so the
+ * public name is the AI's, not the test harness's; /internal/mcp keeps the tally's own names.
+ */
+export const TALLY_APP_PUBLIC_NAME: Record<TallyApp, string> = { 'Claude Code': 'Claude', Gemini: 'Gemini', Codex: 'Codex' };
