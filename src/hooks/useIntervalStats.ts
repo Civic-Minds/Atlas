@@ -161,22 +161,35 @@ export function anyFeaturePassesRouteFilter(
   ));
 }
 
+/**
+ * CIV-4193: one agency's filtered layer, kept per agency collection while the filter inputs stay the same (the caller makes a
+ * new cache when they change). An agency joining the map (search prefetches while typing) then filters only itself, not
+ * every agency again. A null entry: nothing of that agency passes.
+ */
+type AgencyFilterCache = WeakMap<GeoJSON.FeatureCollection, GeoJSON.FeatureCollection | null>;
+
 function filterAgencyLayers(
   layers: AgencyLayers,
   filters: Parameters<typeof passesRouteFilter>[2],
   routesForStop: { slug: string; routeIds: Set<string> } | null,
   options?: { skipFrequency?: boolean },
+  cache?: AgencyFilterCache,
 ): AgencyLayers {
   const result: AgencyLayers = {};
   for (const [slug, fc] of Object.entries(layers)) {
-    const filteredFeatures = fc.features.filter(feature => passesRouteFilter(
-      feature.properties as ShapeProperties,
-      slug,
-      filters,
-      routesForStop,
-      options,
-    ));
-    if (filteredFeatures.length > 0) result[slug] = { ...fc, features: filteredFeatures };
+    let filtered = cache?.get(fc);
+    if (filtered === undefined) {
+      const filteredFeatures = fc.features.filter(feature => passesRouteFilter(
+        feature.properties as ShapeProperties,
+        slug,
+        filters,
+        routesForStop,
+        options,
+      ));
+      filtered = filteredFeatures.length > 0 ? { ...fc, features: filteredFeatures } : null;
+      cache?.set(fc, filtered);
+    }
+    if (filtered) result[slug] = filtered;
   }
   return result;
 }
@@ -285,29 +298,46 @@ export function useIntervalStats(layers: AgencyLayers, filters: IntervalFilters)
   // CIV-2925: with "hide irregular routes" on, the lines whose card reads "Irregular" in the period leave the count and the
   // lists as they leave the map (cardIrregularFeatures, the card's own model).
   const cardIrregular = useMemo(() => (hideSpan && period ? cardIrregularFeatures(layers, period) : null), [hideSpan, layers, period]);
+  // CIV-4193: each feature's route-filter result and each agency's filtered layer, kept while the filter inputs stay the same,
+  // so agencies joining the map don't rerun the filter over every feature already on it. Deps: the inputs passesRouteFilter
+  // reads (the memos below list the same ones).
+  const passesCache = useMemo(() => new WeakMap<object, boolean>(),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [maxHeadway, agencies, modes, day, period, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand, selectedRoute]);
+  const mapFilterCache = useMemo<AgencyFilterCache>(() => new WeakMap(),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [maxHeadway, agencies, modes, day, period, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand, selectedRoute]);
+  const segmentFilterCache = useMemo<AgencyFilterCache>(() => new WeakMap(),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [agencies, modes, day, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand]);
   const visibleFeatures = useMemo(() =>
     allFeatures.filter(f => {
       const p = f.properties as unknown as ShapeProperties;
-      return passesRouteFilter(p, p.agencySlug ?? '', filters, routesForStop) && !cardIrregular?.has(p);
+      let passes = passesCache.get(p);
+      if (passes === undefined) {
+        passes = passesRouteFilter(p, p.agencySlug ?? '', filters, routesForStop);
+        passesCache.set(p, passes);
+      }
+      return passes && !cardIrregular?.has(p);
     }),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [allFeatures, maxHeadway, agencies, modes, day, period, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand, selectedRoute, cardIrregular]);
+  [allFeatures, passesCache, cardIrregular]);
 
   // Feeds the #317 qualifying-segment overlay (computeFrequencySegmentOverlay), which needs
   // partial-match routes the frequency check would otherwise exclude entirely -- see
   // skipFrequency's doc comment on passesRouteFilter. maxHeadway/period are intentionally not
   // deps here since skipFrequency means they no longer affect this computation.
   const filteredLayers = useMemo(() => {
-    return filterAgencyLayers(layers, filters, routesForStop, { skipFrequency: true });
+    return filterAgencyLayers(layers, filters, routesForStop, { skipFrequency: true }, segmentFilterCache);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layers, agencies, modes, day, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand]);
+  }, [layers, segmentFilterCache]);
 
   // Full map filter for the local route fallback. Unlike filteredLayers above, this includes
   // the active frequency threshold; filteredLayers intentionally skips it for partial segments.
   const mapFilteredLayers = useMemo(() => {
-    return filterAgencyLayers(layers, filters, routesForStop);
+    return filterAgencyLayers(layers, filters, routesForStop, undefined, mapFilterCache);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layers, maxHeadway, agencies, modes, day, period, routesForStop, hideSpan, hideLimitedService, livePollingOnly, showCorridors, showCorridorBand, selectedRoute]);
+  }, [layers, mapFilterCache]);
 
   const stats = useMemo(() => {
     // Do not publish a catalog-wide count while the map has not reported its first viewport.
