@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { periodEdge, periodOneGap, periodPartialEdge } from '../periodEdges';
-import { rollupDirection, type DirectionStretches } from '../tripSets';
+import { type DirectionStretches } from '../tripSets';
+import { rollupDirection } from '../tripSetRollups';
 
 // #934: SF Muni 8BX AM at Bryant St & 5th St (13724), the oracle's departures (6:00-9:00).
 const BX_AM = [437, 445, 455, 463, 473, 481, 491, 499, 510, 518, 527, 537];

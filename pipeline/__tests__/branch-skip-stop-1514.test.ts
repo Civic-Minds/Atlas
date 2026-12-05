@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rollupDirection, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { rollupDirection } from '../tripSetRollups';
 import { directionStretches } from '../stretchDirections';
 
 // #1514: a commuter-rail branch whose trains each skip a stop or two of the trunk is split into

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rollupDirection, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { rollupDirection } from '../tripSetRollups';
 import { directionStretches } from '../stretchDirections';
 
 // CIV-786: HSR 16 on weekends, direction 0. The same trip, Meadowlands to Garner at Wilson, runs via
