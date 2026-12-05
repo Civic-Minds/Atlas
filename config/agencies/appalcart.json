@@ -57,6 +57,8 @@
   "lastRawArchiveKey": "20400229-b21e6711a0b88f8d",
   "lastFeedContentKey": "bfa9eaedb0ce229c",
   "lastFeedExpiry": "20400229",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20400229",
   "lastPeekedExpiry": "20400229",
   "lastFeedStart": "20230705",
   "lastFeedVersion": "121",

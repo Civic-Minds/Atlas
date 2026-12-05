@@ -16,6 +16,8 @@
   ],
   "feedUrl": "https://s3.amazonaws.com/datatools-511ny/public/Dutchess_County_Transit.zip",
   "lastFeedExpiry": "20501001",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20501001",
   "lastFeedVersion": "144",
   "lastRefreshedAt": "2026-11-15",
   "cities": [

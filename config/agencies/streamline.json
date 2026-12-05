@@ -9,6 +9,8 @@
   ],
   "feedUrl": "http://data.trilliumtransit.com/gtfs/streamlinetransit-mt-us/streamlinetransit-mt-us.zip",
   "lastFeedExpiry": "20281231",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20281231",
   "lastFeedVersion": "UTC: 23-Jan-2025 11:14",
   "lastRefreshedAt": "2026-11-02",
   "region": "Montana",

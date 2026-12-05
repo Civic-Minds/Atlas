@@ -16,6 +16,8 @@
   "websiteUrl": "https://www.jeffersoncitymo.gov/government/transit",
   "region": "Missouri",
   "lastFeedExpiry": "20351004",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20351004",
   "lastFeedVersion": "1.0",
   "lastRefreshedAt": "2026-11-16",
   "cities": [

@@ -262,6 +262,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Data pipeline
 
+- **Studio no longer gives 11 agencies a made-up end date like "valid through 2050"**: their schedule files carry a placeholder end, which Atlas now records as "no end date", and the weekly refresh keeps it that way
 - **Taxibus and dial-a-ride routes that list a booked pickup and a drop-off-only stop read as on-demand**: Cascades East A and B and Telluride's Dial-A-Ride and Paratransit read as fixed buses, because Atlas counted stops where no one can board
 - **Rebuilds use the schedule file Atlas last downloaded**: a full rebuild could swap an agency back to an older file whose stated end date was later, so the TTC's stop names came from an older file than the one Atlas had downloaded (64 of 540 checked differed), and 27 other agencies were rebuilt from an older file too
 - **Seasonal timetables update without waiting for review**: a ski or school-term timetable whose frequencies match the same date last year now goes onto the map at the next refresh, instead of being held as a suspicious change

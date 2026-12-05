@@ -62,6 +62,7 @@ export interface AgencyEntry {
   feedObtainedAt?: string | null;
   /** CIV-3115: no real end date, the timetable's key and when it last changed (refreshMeta FeedMetaFields). */
   noFeedEnd?: boolean;
+  noFeedEndFor?: string;
   lastTimetableKey?: string | null;
   timetableChangedAt?: string | null;
   expiredFeedCheckCount?: number;
