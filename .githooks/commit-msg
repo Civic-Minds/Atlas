@@ -41,7 +41,7 @@ pipeline/representativeWeekday.ts
 pipeline/shape-selection.ts
 pipeline/transit-corridors.ts
 pipeline/parseGtfs.ts
-pipeline/releaseDiff.ts
+pipeline/releaseDiff[A-Za-z]*\.ts
 pipeline/tripSets.ts
 shared/worstDirection.ts
 shared/routeHeadwayFilter.ts
@@ -49,12 +49,16 @@ shared/tileFilterExprs.ts'
 
 staged=$(git diff --cached --name-only)
 
+# Each entry is a whole-path pattern (grep -E), so the release gate's modules (releaseDiff*.ts, CIV-4129)
+# stay gated as one entry; set -f keeps the shell from expanding the pattern against the files on disk.
 touched=""
+set -f
 for f in $GATED_FILES; do
-  if echo "$staged" | grep -qx "$f"; then
-    touched="$touched $f"
+  if echo "$staged" | grep -qxE "$f"; then
+    touched="$touched $(echo "$staged" | grep -xE "$f" | tr '\n' ' ')"
   fi
 done
+set +f
 
 [ -z "$touched" ] && exit 0
 
