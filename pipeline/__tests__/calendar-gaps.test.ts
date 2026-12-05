@@ -1,7 +1,8 @@
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
-import { detectReferenceDate, getActiveServiceIds } from '../transit-calendar';
+import { detectReferenceDate } from '../transit-calendar';
+import { getActiveServiceIds } from '../activeServiceIds';
 import type { GtfsCalendar, GtfsCalendarDate } from '../../types/gtfs';
 
 // Calendar gaps from the test audit (CIV-43): the wall-clock fallback of detectReferenceDate,

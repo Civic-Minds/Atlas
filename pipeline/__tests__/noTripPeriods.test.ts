@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { historyNoTripPeriods, weekdayNoTripPeriods } from '../noTripPeriods';
 import type { GtfsStopTime, GtfsTrip } from '../../types/gtfs';
 import type { DayName } from '../../shared/dayTypes';
-import { getActiveServiceIds } from '../transit-calendar';
+import { getActiveServiceIds } from '../activeServiceIds';
 import type { GtfsCalendar } from '../../types/gtfs';
 
 const trip = (trip_id: string, route_id: string, service_id = 'wk'): GtfsTrip => ({ trip_id, route_id, service_id });

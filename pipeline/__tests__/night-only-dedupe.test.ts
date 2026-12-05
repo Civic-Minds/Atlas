@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { processGtfsBuffer, runsNightOnly } from '../process-core';
+import { processGtfsBuffer } from '../process-core';
+import { runsNightOnly } from '../terminalReadings';
 
 // YRT Viva Blue (real feed 2026.09.06, route 601, weekday service 155.0.1 only, shapes
 // thinned to every 25th point). Northbound "Newmarket Terminal - NB" runs on two shapes:

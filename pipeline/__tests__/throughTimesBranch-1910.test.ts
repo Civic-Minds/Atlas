@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeStopRuns } from '../../shared/stopRuns';
-import { directionStretches, stopPeriodValues, type DirectionTrip } from '../tripSets';
+import { stopPeriodValues, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 
 // #1910 (CIV-3126): Spokane 20 toward SFCC. Both branches leave Plaza, take their own road (via Riverside Ave or via
 // Clarke Ave) and meet at Riverside @ Clarke for the shared run to SFCC; each branch every 30, so the shared stretch

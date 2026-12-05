@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineRowNightDirections } from '../process-core';
+import { combineRowNightDirections } from '../terminalReadings';
 import { extractNightServiceRoutes } from '../nightServiceIndex';
 import { routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { routeRunsThroughNight } from '../../shared/nightService';

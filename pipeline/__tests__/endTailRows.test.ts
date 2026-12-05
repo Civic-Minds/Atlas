@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { directionStretches, stampStretchShadow, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { stampStretchShadow } from '../tripSetShadow';
+import { directionStretches } from '../stretchDirections';
 import { endTailKeys, type EndTailRow } from '../endTailRows';
 
 const every = (from: number, to: number, step: number) => { const out: number[] = []; for (let m = from; m <= to; m += step) out.push(m); return out; };

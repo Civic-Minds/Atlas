@@ -1,0 +1,383 @@
+/**
+ * Stretch shadow stamping (CIV-4128, moved out of tripSets.ts): writes the trip-set selector's
+ * results onto route features as JSON-only fields. Tiles leave them out (prepareAgencyRoutesForTiles).
+ */
+// tripSets first: the same module order as before the move (pieces.ts and tripSets.ts import each other).
+import {
+  rollupDirection,
+  rollupRoute,
+  stopPeriodValues,
+  type DirectionRollup,
+  type DirectionStretches,
+  type RouteRollup,
+  type Stretch,
+} from './tripSets.js';
+import {
+  CHART_WINDOWS,
+  PERIOD_WINDOWS,
+  encodeStopRuns,
+  featureStretchMeta,
+  rowSteadyByPeriod,
+  stretchFilterValue,
+  stretchPeriods,
+  stretchRowPeriods,
+  stretchRowValues,
+  type ChartWindowKey,
+  type StretchPeriod,
+} from './stretchPeriods.js';
+import { PERIOD_KEYS, type PeriodKey } from '../shared/config.js';
+import type { StretchRowValues } from '../shared/routeProperties.js';
+import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
+import { endSectionSlot, withEndSections } from './endSectionRows.js';
+import { branchReadingsFromEnv, directionPieceReadings, pieceReadingsForFeature, nameUnnamedPiece, piecePeriodTreatments, busiestStop } from './pieces.js';
+
+/** Shadow keys stamped by stampStretchShadow. JSON only: tiles leave them out (prepareAgencyRoutesForTiles). */
+export const STRETCH_SHADOW_KEYS = [
+  'stretchRouteLimited',
+  'stretchPeriodHeadway',
+  'stretchPeriodCoverage',
+  'stretchPeriodSustained',
+  'stretchPeriodSustainedMid',
+  'stretchPeriodOneGap',
+  'stretchPeriodTypical',
+  'stretchPeriodEdge',
+  'stretchPeriodGap',
+  'stretchRoutePeriodHeadway',
+  'stretchPeriodRange',
+  'stretchNight30',
+  'stretchNight60',
+  'stretchNight90',
+  'stretchNightPartial30',
+  'stretchNightPartial60',
+  'stretchNightPartial90',
+  'stretchAllDayHeadway',
+  'stretchMiddayWait',
+  'stretchFrequentService',
+  'stretchResearchFrequentService',
+  'stretchMeta',
+  'stretchRowPeriods',
+  'rowSteadyByPeriod',
+  'routeNoFigureReason',
+  'stretchMainConsistent',
+  'stretchRole',
+  'stretchIndex',
+  'stretchCovers',
+  'pieceReadings',
+  'rowPeriodEdge',
+  'rowPeriodGap',
+  'rowMeasuringStopEdge',
+  'headwayByPeriodSustainedMid',
+  'routeChartWindowHeadway',
+  'routeChartWindowTrunkHeadway',
+  'routeChartWindowEdgeWaitFail',
+] as const;
+
+type ShadowFeature = { properties: Record<string, unknown> };
+
+/** CIV-3802: a feature's own stops in travel order (stopOrder), else as the caller lists them. */
+const travelOrderOf = (feature: ShadowFeature, stopsOf: (feature: ShadowFeature) => readonly string[]): readonly string[] =>
+  (feature.properties.stopOrder as readonly string[] | undefined) ?? stopsOf(feature);
+
+/** CIV-3802: the stretches with end sections added in the named direction-days, from the patterns their features draw. */
+function endSectionStretches(
+  byKey: ReadonlyMap<string, DirectionStretches>,
+  features: readonly ShadowFeature[],
+  slotOf: (feature: ShadowFeature) => { group: string; dirId: string; day: string } | null,
+  stopsOf: (feature: ShadowFeature) => readonly string[],
+  keys: ReadonlySet<string>,
+): Map<string, DirectionStretches> {
+  const out = new Map(byKey);
+  const drawn = new Map<string, (readonly string[])[]>();
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    if (!slot) continue;
+    const key = `${slot.group}::${slot.dirId}::${slot.day}`;
+    if (keys.has(key)) (drawn.get(key) ?? drawn.set(key, []).get(key)!).push(travelOrderOf(feature, stopsOf));
+  }
+  for (const [key, patterns] of drawn) {
+    const d = byKey.get(key);
+    if (d) out.set(key, withEndSections(d, patterns));
+  }
+  return out;
+}
+
+/**
+ * Stamps the stretch shadow fields (spec section 4) on every feature whose route direction day has
+ * stretch data. `slotOf` gives a feature's stop-group key parts (the stopDepsByGroup key), null to
+ * skip it. Nothing reads these fields yet.
+ */
+export function stampStretchShadow(
+  features: readonly ShadowFeature[],
+  byKeyIn: ReadonlyMap<string, DirectionStretches>,
+  slotOf: (feature: ShadowFeature) => { group: string; dirId: string; day: string } | null,
+  /** A feature's own drawn stops, for its stretch role (5b card rows). */
+  stopsOf: (feature: ShadowFeature) => readonly string[] = () => [],
+  /** CIV-995 (b): the row's own trips (its headsign's trip ids) and each trip's first departure; null when unknown. */
+  rowTripsOf: (feature: ShadowFeature) => { ids: readonly string[]; span: (id: string) => [number, number] | undefined; frequencyTrip: (id: string) => boolean } | null = () => null,
+  /** CIV-1959 #1636 (ATLAS_BRANCH_READINGS=1 only): a stop's name, for a branch no headsign names. */
+  stopNameOf?: (stopId: string) => string | undefined,
+  /** CIV-1959 #1636: told about every branch piece no feature stands for, with its name or why it has none (the log of what was named). */
+  onUnnamedPiece?: (info: { key: string; index: number; stops: number; first: string; last: string; tailStops: readonly string[]; refTrips?: number; busiest?: string; busiestTrips?: number; ref: string; to?: string; from?: string; why?: string }) => void,
+  /** CIV-3804: direction keys (`route::dir::day`) from an agency's endTailRows, whose rows stand for the tail they end on. */
+  endTailKeys?: ReadonlySet<string>,
+  /** CIV-3802: direction keys (`route::dir::day`) from an agency's endSectionRows, whose rows each stand for the section their pattern ends on. */
+  endSectionKeys?: ReadonlySet<string>,
+): void {
+  // CIV-3802: a named direction-day gets an end section for each pattern that runs on past its main stretch.
+  const byKey = endSectionKeys && endSectionKeys.size > 0 ? endSectionStretches(byKeyIn, features, slotOf, stopsOf, endSectionKeys) : byKeyIn;
+  // CIV-995: each stretch's row values once, for the features whose own slot it is.
+  const rowValues = new Map<Stretch, StretchRowValues>();
+  const rowsOf = (s: Stretch): StretchRowValues => {
+    let v = rowValues.get(s);
+    if (!v) { v = stretchRowValues(s); rowValues.set(s, v); }
+    return v;
+  };
+  const rollups = new Map<string, DirectionRollup | null>();
+  const rollupOf = (key: string): DirectionRollup | null => {
+    if (!rollups.has(key)) {
+      const d = byKey.get(key);
+      rollups.set(key, d ? rollupDirection(d) : null);
+    }
+    return rollups.get(key)!;
+  };
+  // Route day → its directions (every direction drawn that day counts as run by day).
+  const routeDirs = new Map<string, Set<string>>();
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    if (!slot) continue;
+    const routeKey = `${slot.group}::${slot.day}`;
+    let dirs = routeDirs.get(routeKey);
+    if (!dirs) { dirs = new Set(); routeDirs.set(routeKey, dirs); }
+    dirs.add(slot.dirId);
+  }
+  const routeRollups = new Map<string, RouteRollup | null>();
+  const routeRollupOf = (group: string, day: string): RouteRollup | null => {
+    const routeKey = `${group}::${day}`;
+    if (!routeRollups.has(routeKey)) {
+      const dirIds = [...(routeDirs.get(routeKey) ?? [])];
+      const dirs = dirIds.map(dirId => rollupOf(`${group}::${dirId}::${day}`));
+      routeRollups.set(routeKey, dirs.some(d => d != null) ? rollupRoute(dirs) : null);
+    }
+    return routeRollups.get(routeKey)!;
+  };
+  const byPeriod = <T>(pick: (key: PeriodKey) => T) =>
+    Object.fromEntries(PERIOD_WINDOWS.map(({ key }) => [key, pick(key)])) as Record<PeriodKey, T>;
+  const branchReadings = branchReadingsFromEnv();
+  const pieceReadingsByKey = new Map<string, ReturnType<typeof directionPieceReadings>>();
+  const periodsByStretch = new Map<Stretch, Record<PeriodKey, StretchPeriod>>();
+  const stretchPeriodsOf = (st: Stretch) => {
+    let v = periodsByStretch.get(st);
+    if (!v) { v = stretchPeriods(st); periodsByStretch.set(st, v); }
+    return v;
+  };
+  const namedTails = new Map<string, Set<number>>();
+  const readingFeatures = new Map<string, ShadowFeature[]>();
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    if (!slot) continue;
+    const key = `${slot.group}::${slot.dirId}::${slot.day}`;
+    const stretches = byKey.get(key);
+    const dir = rollupOf(key);
+    const route = routeRollupOf(slot.group, slot.day);
+    if (!stretches || !dir || !route) continue;
+    const p = feature.properties;
+    p.stretchPeriodHeadway = byPeriod(k => dir.period[k].value);
+    p.stretchPeriodCoverage = byPeriod(k => dir.period[k].coverage);
+    p.stretchPeriodSustained = byPeriod(k => dir.period[k].sustained);
+    p.stretchPeriodSustainedMid = byPeriod(k => dir.period[k].sustainedMid);
+    // #1267: Overnight is one number from the night verdict, so its old 2-6 AM wording inputs (one gap, typical-worst
+    // range, late start or early end, one gap inside) are not stamped.
+    p.stretchPeriodOneGap = byPeriod(k => k === 'overnight' ? false : dir.period[k].oneGap);
+    p.stretchPeriodTypical = byPeriod(k => k === 'overnight' ? null : dir.period[k].typical);
+    // #934: only periods with an edge reading, so most features carry an empty object at most.
+    {
+      const edges = Object.fromEntries(PERIOD_WINDOWS.flatMap(({ key }) => (key !== 'overnight' && dir.period[key].edge ? [[key, dir.period[key].edge]] : [])));
+      if (Object.keys(edges).length > 0) p.stretchPeriodEdge = edges;
+      else delete p.stretchPeriodEdge;
+      const gaps = Object.fromEntries(PERIOD_WINDOWS.flatMap(({ key }) => (key !== 'overnight' && dir.period[key].gap ? [[key, dir.period[key].gap]] : [])));
+      if (Object.keys(gaps).length > 0) p.stretchPeriodGap = gaps;
+      else delete p.stretchPeriodGap;
+    }
+    p.stretchRoutePeriodHeadway = byPeriod(k => route.period[k].value);
+    p.stretchPeriodRange = byPeriod(k => k === 'overnight' ? null : route.period[k].range);
+    p.stretchNight30 = route.night30;
+    p.stretchNight60 = route.night60;
+    p.stretchNight90 = route.night90;
+    p.stretchNightPartial30 = route.nightPartial30;
+    p.stretchNightPartial60 = route.nightPartial60;
+    p.stretchNightPartial90 = route.nightPartial90;
+    // Step 6 shadow: nothing reads these yet.
+    p.stretchAllDayHeadway = route.allDay;
+    p.stretchRouteLimited = route.limited;
+    // Step 6: the all-day filter value and the #899 cap from the stretches (tiles: scalars; a
+    // missing value or no midday service is the no-service sentinel, no cap is 0, so an MVT tile
+    // never drops them and falls back to today's fields).
+    p.routeAllDayHeadway = route.allDay ?? NO_PERIOD_SERVICE_TILE_VALUE;
+    p.routeMiddayCap = route.middayCap == null ? 0 : Number.isFinite(route.middayCap) ? route.middayCap : NO_PERIOD_SERVICE_TILE_VALUE;
+    p.stretchMiddayWait = route.middayWait;
+    p.stretchFrequentService = slot.day === 'Weekday' ? route.frequent : false;
+    p.stretchResearchFrequentService = route.research;
+    // #1267: Overnight reads the night verdict's value (directionNightValue), as Night Service does.
+    p.routeFilterHeadwayByPeriod = byPeriod(k => k === 'overnight' ? route.nightValue : route.period[k].filterValue);
+    p.directionFilterHeadwayByPeriod = byPeriod(k => k === 'overnight' ? dir.nightDirectionValue : dir.period[k].filterValue);
+    // CIV-1579 shadow (nothing reads it yet): the route value read on the main stretch alone (the trunk), every
+    // direction passing, the worst deciding. Where the trunk has no value but the route has (a trunk under the branch
+    // minimum), it is the route's own value, so a short-trunk route keeps today's D1 reading and the app can read this
+    // alone. Overnight is unchanged: it reads the night verdict, as above.
+    {
+      const ewf: Partial<Record<PeriodKey, number>> = {};
+      for (const { key } of PERIOD_WINDOWS) if (route.period[key].edgeWaitFail) ewf[key] = route.period[key].edgeWaitFail;
+      if (Object.keys(ewf).length) p.routeEdgeWaitFailByPeriod = ewf; else delete p.routeEdgeWaitFailByPeriod;
+    }
+    // CIV-2013: the route's filter value, trunk value and CIV-238 edge mask over each chart window, weekdays only, for
+    // the coverage study's window rules. JSON only (tiles never carry it); nothing on screen reads it.
+    if (slot.day === 'Weekday' && CHART_WINDOWS.every(({ key }) => route.period[key] != null)) {
+      const pick = <T>(f: (k: ChartWindowKey) => T) => Object.fromEntries(CHART_WINDOWS.map(({ key }) => [key, f(key)])) as Record<ChartWindowKey, T>;
+      p.routeChartWindowHeadway = pick(k => route.period[k].filterValue);
+      p.routeChartWindowTrunkHeadway = pick(k => route.period[k].trunkFilterValue ?? route.period[k].filterValue);
+      p.routeChartWindowEdgeWaitFail = pick(k => route.period[k].edgeWaitFail);
+    } else {
+      delete p.routeChartWindowHeadway;
+      delete p.routeChartWindowTrunkHeadway;
+      delete p.routeChartWindowEdgeWaitFail;
+    }
+    p.routeTrunkHeadwayByPeriod = byPeriod(k => k === 'overnight' ? route.nightValue : route.period[k].trunkFilterValue ?? route.period[k].filterValue);
+    // CIV-1579: which of the row's stops are on its direction's main stretch (1, else empty), run-length encoded
+    // (encodeStopRuns), so coverage can count a trunk's stops without its branches. Aligned to the row's stopOrder,
+    // never fullStopOrder: the full line lives in the sections file, and coverage reads the route file.
+    const ownStops = p.stopOrder as readonly string[] | undefined;
+    if (stretches.main && Array.isArray(ownStops) && ownStops.length > 0) {
+      const onMain = new Set(stretches.main.stops);
+      p.trunkStopMask = encodeStopRuns(ownStops.map(stop => (onMain.has(stop) ? 1 : null)));
+    } else delete p.trunkStopMask;
+    // CIV-321: per drawn stop and period, every trip of the direction running through the stop, along
+    // the display-only full line where the row has one (S4), else the row's own stops.
+    const stopOrder = (p.fullStopOrder ?? p.stopOrder) as readonly string[] | undefined;
+    if (stretches.throughTimesAlong && Array.isArray(stopOrder) && stopOrder.length > 0) p.stretchStopPeriodValues = stopPeriodValues(stopOrder, stretches.throughTimesAlong, stretches.handoverAt, stretches.nextDaysAt);
+    else delete p.stretchStopPeriodValues;
+    // #1322: Overnight runs where the night verdict passes at 60 (the 90 grade is the Night Service page's only,
+    // CIV-1329), not by the 2-6 AM midpoint test, which a first trip at 3 AM passes (RTD A Line).
+    p.routeRunsByPeriod = byPeriod(k => k === 'overnight' ? route.night60 : route.period[k].runs);
+    // Card rows (5b): which stretch this row stands for. A row whose own stops cover a whole tail
+    // stands for it (the longest such tail); else one covering the whole main stretch stands for
+    // the main stretch; else it is a variant (a short turn, a positioning trip, a pattern that only
+    // touches a branch) and names no destination row.
+    {
+      const own = new Set(stopsOf(feature));
+      const covers = (stops: readonly string[]) => stops.length > 0 && stops.every(stop => own.has(stop));
+      // CIV-3804: in a direction-day an agency names in endTailRows, the tail the row ends on comes first: the one whose
+      // stops reach furthest along the row's own stop order (a tail's end stop can be arrival-only and left out of it, #1425).
+      const ownOrder = endTailKeys?.has(key) ? new Map(((p.stopOrder as readonly string[] | undefined) ?? []).map((s, i) => [s, i])) : null;
+      const reach = (t: { stops: readonly string[] }) => (ownOrder ? Math.max(-1, ...t.stops.map(s => ownOrder.get(s) ?? -1)) : 0);
+      const tailIdx = stretches.tails
+        .map((t, i) => ({ t, i }))
+        .filter(({ t }) => covers(t.stops))
+        .sort((a, b) => reach(b.t) - reach(a.t) || b.t.stops.length - a.t.stops.length)[0]?.i;
+      // CIV-3802: in a direction-day an agency names in endSectionRows, a row stands for the section its pattern ends on.
+      const endSlot = endSectionKeys?.has(key) ? endSectionSlot(stretches, travelOrderOf(feature, stopsOf)) : null;
+      if (endSlot) { p.stretchRole = endSlot.role; p.stretchIndex = endSlot.index; }
+      else if (tailIdx != null) { p.stretchRole = 'tail'; p.stretchIndex = tailIdx; }
+      else if (stretches.main && covers(stretches.main.stops)) { p.stretchRole = 'main'; p.stretchIndex = 0; }
+      else { p.stretchRole = 'variant'; delete p.stretchIndex; }
+      // #1276: every stretch the row's stops cover, so a period edge (stretchPeriodEdge[k].stretch)
+      // finds its rows where no row stands for that stretch (TTC 110 Weekday PM: tail 3).
+      const coversAll: ('main' | number)[] = [
+        ...(stretches.main && covers(stretches.main.stops) ? ['main' as const] : []),
+        ...stretches.tails.flatMap((t, i) => (covers(t.stops) ? [i] : [])),
+      ];
+      // CIV-3802: a named row stands for its own section only, so another row's section never reads as run by others (#1823)
+      // and the main row reads its own stretch.
+      if (endSlot) { p.stretchCovers = [endSlot.role === 'main' ? 'main' : endSlot.index]; p.stretchNamedRow = true; }
+      else if (coversAll.length > 0) p.stretchCovers = coversAll;
+      else delete p.stretchCovers;
+      if (!endSlot) delete p.stretchNamedRow;
+    }
+    p.stretchMeta = featureStretchMeta(stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined, rowsOf);
+    // CIV-1959 B3 (ATLAS_BRANCH_READINGS=1, off by default): the direction's pieces and what each shows per period. A new field
+    // only; nothing above or below changes with it set.
+    if (branchReadings) {
+      if (!pieceReadingsByKey.has(key)) pieceReadingsByKey.set(key, directionPieceReadings(stretches, (st, k) => stretchFilterValue(stretchPeriodsOf(st)[k])));
+      const readings = pieceReadingsByKey.get(key);
+      if (readings) {
+        p.pieceReadings = pieceReadingsForFeature(readings, stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined);
+        (readingFeatures.get(key) ?? readingFeatures.set(key, []).get(key)!).push(feature);
+        if (p.stretchRole === 'tail' && p.stretchIndex != null) (namedTails.get(key) ?? namedTails.set(key, new Set()).get(key)!).add(p.stretchIndex as number);
+      }
+    }
+    // CIV-995 (b): the periods in which every one of the row's own trips is counted at its stretch's reference stop, from
+    // the trip ids (not counts). Only there may the card read the stretch's values for the row; elsewhere, its own trips.
+    const ownSlot = p.stretchRole === 'main' ? stretches.main : p.stretchRole === 'tail' ? stretches.tails[p.stretchIndex as number] : null;
+    // CIV-3802: a named row stands for its section by the setting, so it reads the section's figure in every period the
+    // section publishes one (its own trips are not checked against the section's, as the section is defined by them).
+    const rowPeriods = ownSlot && endSectionKeys?.has(key) && endSectionSlot(stretches, travelOrderOf(feature, stopsOf))
+      ? PERIOD_KEYS.filter(k => rowsOf(ownSlot).cadence[k] != null)
+      : ownSlot ? stretchRowPeriods(ownSlot, rowTripsOf(feature)) : [];
+    if (rowPeriods.length > 0) p.stretchRowPeriods = rowPeriods;
+    else delete p.stretchRowPeriods;
+    // CIV-3748 (shadow, no reader): the row's own trips judged by the selector's own tests, per period.
+    const rowSteady = rowSteadyByPeriod(rowTripsOf(feature));
+    if (rowSteady && Object.keys(rowSteady).length > 0) p.rowSteadyByPeriod = rowSteady;
+    else delete p.rowSteadyByPeriod;
+    // CIV-1588 (#728 follow-up): a variant (short turn) whose own trips all run the main stretch in a period reads the
+    // main stretch's steadiness there, not its own far-terminal flag. No new threshold: the main stretch's own verdict.
+    const mainPeriods = p.stretchRole === 'variant' && stretches.main ? stretchRowPeriods(stretches.main, rowTripsOf(feature)) : [];
+    if (mainPeriods.length > 0) {
+      const consistent = rowsOf(stretches.main!).consistent;
+      p.stretchMainConsistent = Object.fromEntries(mainPeriods.map(k => [k, consistent.includes(k)]));
+    } else delete p.stretchMainConsistent;
+  }
+  // CIV-1959 #1636 (ATLAS_BRANCH_READINGS=1): each branch piece no feature stands for gets its name (nameUnnamedPiece) on its entry, on every
+  // feature of the direction, where the card finds it. Nothing runs, and nothing is written, with the switch off.
+  if (branchReadings) {
+    for (const [key, fs] of readingFeatures) {
+      const stretches = byKey.get(key);
+      if (!stretches) continue;
+      const named = namedTails.get(key) ?? new Set<number>();
+      const own = fs.map(f => ({ headsign: String(f.properties.headsign ?? ''), stopOrder: ((f.properties.stopOrder as string[] | undefined) ?? []) }));
+      stretches.tails.forEach((tail, index) => {
+        if (named.has(index)) return;
+        const result = nameUnnamedPiece(tail.stops, tail.position, stretches.main?.stops ?? null, own, stopNameOf);
+        // Read where most of its trips pass, not at the middle of a stretch only some of them run (see busiestStop); only where that stop has more trips than the reference stop.
+        const tripsAt = (stop: string) => stretches.timesAtStop?.(stop).tripCount ?? 0;
+        const busiest = stretches.timesAtStop ? busiestStop(tail.stops, tripsAt, tail.refStop) : tail.refStop;
+        const best = tripsAt(busiest) > tripsAt(tail.refStop) ? busiest : tail.refStop;
+        onUnnamedPiece?.({ key, index, stops: tail.stops.length, first: tail.stops[0], last: tail.stops[tail.stops.length - 1], tailStops: tail.stops, refTrips: tripsAt(tail.refStop), busiest: best, busiestTrips: tripsAt(best), ref: tail.refStop, ...result });
+        if (!('to' in result || 'from' in result)) return;
+        const alt = best !== tail.refStop ? { ...tail, refStop: best, ...stretches.timesAtStop!(best) } : null;
+        const altPeriods = alt ? piecePeriodTreatments(alt, (st, k) => stretchFilterValue(stretchPeriodsOf(st)[k])) : null;
+        for (const f of fs) {
+          const readings = f.properties.pieceReadings as { pieces: Array<{ kind: string; index: number; to?: string; from?: string; refStop?: string; periods?: object }> } | undefined;
+          const entry = readings?.pieces.find(piece => piece.kind === 'branch' && piece.index === index);
+          if (!entry) continue;
+          Object.assign(entry, 'to' in result ? { to: result.to } : { from: result.from });
+          if (altPeriods && Object.keys(altPeriods).length > 0) Object.assign(entry, { refStop: best, periods: altPeriods });
+        }
+      });
+    }
+  }
+  // The filter fields sit on every feature of a route-day or on none (no mixing with today's pools).
+  const complete = new Map<string, boolean>();
+  const anyStretch = new Set<string>();
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    if (!slot) continue;
+    const routeKey = `${slot.group}::${slot.day}`;
+    complete.set(routeKey, (complete.get(routeKey) ?? true) && feature.properties.routeFilterHeadwayByPeriod !== undefined);
+    if (feature.properties.routeFilterHeadwayByPeriod !== undefined) anyStretch.add(routeKey);
+  }
+  for (const feature of features) {
+    const slot = slotOf(feature);
+    const routeKey = slot ? `${slot.group}::${slot.day}` : null;
+    // CIV-3748 (shadow, no reader): why a route-day has no stretch figure.
+    if (routeKey && !complete.get(routeKey)) feature.properties.routeNoFigureReason = anyStretch.has(routeKey) ? 'directionWithoutStretch' : 'noStretch';
+    else delete feature.properties.routeNoFigureReason;
+    if (routeKey && complete.get(routeKey)) continue;
+    delete feature.properties.routeFilterHeadwayByPeriod;
+    delete feature.properties.routeRunsByPeriod;
+    delete feature.properties.directionFilterHeadwayByPeriod;
+    delete feature.properties.routeAllDayHeadway;
+    delete feature.properties.routeMiddayCap;
+    delete feature.properties.routeTrunkHeadwayByPeriod;
+    delete feature.properties.trunkStopMask;
+  }
+}

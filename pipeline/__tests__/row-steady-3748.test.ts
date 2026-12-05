@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rowSteadyByPeriod, tripsFormSchedule } from '../tripSets';
+import { rowSteadyByPeriod, tripsFormSchedule } from '../stretchPeriods';
 
 // CIV-3748 (shadow): a row's own trips judged by the stretch selector's own tests.
 const every = (start: number, end: number, step: number) => Array.from({ length: Math.floor((end - start) / step) + 1 }, (_, i) => start + i * step);

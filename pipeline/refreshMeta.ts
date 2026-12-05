@@ -33,6 +33,9 @@ export interface FeedMetaFields {
   refusedFeedSha256?: string | null;
   /** CIV-3115: the feed gives no real end date (isPlaceholderFeedEnd); absent otherwise. */
   noFeedEnd?: boolean;
+  /** CIV-4140: noFeedEnd set by hand for a feed whose far-future feed_info end is a placeholder the rule can't see. Holds
+   * while the recorded expiry is still this date; a feed with any other end goes back to the rule. */
+  noFeedEndFor?: string;
   /** CIV-3115: the timetable's content key (timetableContentKey) at the last refresh. */
   lastTimetableKey?: string | null;
   /** CIV-3115: when the agency's timetable last changed (YYYYMMDD, timetableChangedDate). */
@@ -199,7 +202,8 @@ export function isPlaceholderFeedEnd(feedExpiry: string | null, peekedExpiry: st
 }
 
 /** Record or clear the CIV-3115 no-end-date flag. Returns whether it changed. */
-export function stampNoFeedEnd(agency: Pick<FeedMetaFields, 'noFeedEnd'>, placeholder: boolean): boolean {
+export function stampNoFeedEnd(agency: Pick<FeedMetaFields, 'noFeedEnd' | 'noFeedEndFor' | 'lastFeedExpiry'>, placeholder: boolean, expiry: string | null | undefined = agency.lastFeedExpiry): boolean {
+  if (isYmd(agency.noFeedEndFor) && agency.noFeedEndFor === expiry) placeholder = true;
   if ((agency.noFeedEnd === true) === placeholder) return false;
   if (placeholder) agency.noFeedEnd = true;
   else delete agency.noFeedEnd;
@@ -254,7 +258,7 @@ export function stampFeedMeta(
     runDate?: string;
   },
 ): void {
-  stampNoFeedEnd(agency, isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry !== undefined ? opts.calendarExpiry : opts.peekedExpiry, opts.todayYmd, opts.calendarOnlyEnd));
+  stampNoFeedEnd(agency, isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry !== undefined ? opts.calendarExpiry : opts.peekedExpiry, opts.todayYmd, opts.calendarOnlyEnd), refreshedFeedExpiry(opts));
   // CIV-3926: a processed feed is the timetable on show now.
   delete agency.replacedTimetableEnd;
   if (opts.rawArchiveKey !== undefined) agency.lastRawArchiveKey = opts.rawArchiveKey;
@@ -296,7 +300,7 @@ export function stampListingEnd(agency: Pick<FeedMetaFields, 'listingEndedOn'>, 
  * changed, so unchanged agencies leave their files alone.
  */
 export function stampReprocessedFeedExpiry(
-  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastPeekedExpiry' | 'lastFeedStart' | 'listingEndedOn' | 'noFeedEnd' | 'lastTimetableKey' | 'timetableChangedAt' | 'feedObtainedAt' | 'replacedTimetableEnd'>,
+  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastPeekedExpiry' | 'lastFeedStart' | 'listingEndedOn' | 'noFeedEnd' | 'noFeedEndFor' | 'lastTimetableKey' | 'timetableChangedAt' | 'feedObtainedAt' | 'replacedTimetableEnd'>,
   opts: {
     feedExpiry: string | null; calendarExpiry: string | null; todayYmd: string; calendarOnlyEnd?: string | null; listingEnd?: string | null; feedStart?: string | null;
     /** CIV-3115: the processed zip's timetableContentKey and the run date, for timetableChangedAt. */
@@ -310,7 +314,7 @@ export function stampReprocessedFeedExpiry(
   const lastFeedExpiry = replacedEnd ?? ownExpiry;
   let listingChanged = opts.listingEnd !== undefined && stampListingEnd(agency, opts.listingEnd);
   // CIV-3115: the no-end-date flag and the timetable's last change travel with the expiry.
-  if (stampNoFeedEnd(agency, !replacedEnd && isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd))) listingChanged = true;
+  if (stampNoFeedEnd(agency, !replacedEnd && isPlaceholderFeedEnd(opts.feedExpiry, opts.calendarExpiry, opts.todayYmd, opts.calendarOnlyEnd), lastFeedExpiry)) listingChanged = true;
   if (opts.timetableKey !== undefined && opts.runDate) {
     const before = `${agency.lastTimetableKey ?? ''}|${agency.timetableChangedAt ?? ''}`;
     stampTimetableChange(agency, opts.timetableKey, opts.runDate);
@@ -413,7 +417,7 @@ export function candidateStartsLater(opts: {
  * timetable that replaced it ended 2026-10-31). Only ever lowers the expiry. Returns whether anything changed.
  */
 export function stampReplacedTimetable(
-  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastFeedStart' | 'feedObtainedAt' | 'lastRefreshedAt' | 'noFeedEnd' | 'replacedTimetableEnd'>,
+  agency: Pick<FeedMetaFields, 'lastFeedExpiry' | 'lastFeedStart' | 'feedObtainedAt' | 'lastRefreshedAt' | 'noFeedEnd' | 'noFeedEndFor' | 'replacedTimetableEnd'>,
   opts: { candidateExpiry: string | null; candidateStart: string | null },
 ): boolean {
   const end = opts.candidateExpiry;

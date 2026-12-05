@@ -12,7 +12,7 @@
 import { normalizeRouteFilterFeatures } from '../shared/routeHeadwayFilter.js';
 import { flattenPeriodHeadwayProps, pickTileRouteProperties } from '../shared/pmtilesProps.js';
 import { SHARED_STRETCH_KEYS } from './sharedStretch.js';
-import { STRETCH_SHADOW_KEYS } from './tripSets.js';
+import { STRETCH_SHADOW_KEYS } from './tripSetShadow.js';
 
 export type RouteFeatureForTiles = {
   type: string;

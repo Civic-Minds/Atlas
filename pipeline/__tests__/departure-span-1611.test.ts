@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeDepartureSpan, computeHourDepartureCounts, computeTripStartFirst, departureBoundsInHour } from '../headway-utils';
-import { mergedDepartureSpan } from '../process-core';
+import { mergedDepartureSpan } from '../terminalReadings';
 import { SPARKLINE_HOURS } from '../../shared/config';
 
 describe('departure span (CIV-1611)', () => {

@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { edgeWaitBit, PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
-import { CHART_WINDOWS } from '../tripSets';
+import { CHART_WINDOWS } from '../stretchPeriods';
 
 // CIV-2013: each weekday row carries its route's reading over the chart windows (rule 9's 07:00-19:00 and the weekday
 // grading window), read exactly as a period: the filter value, the trunk value and CIV-238's first- and last-wait mask.

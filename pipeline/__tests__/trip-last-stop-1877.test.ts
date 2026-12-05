@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tripLastStopId } from '../process-core';
+import { tripLastStopId } from '../terminalReadings';
 
 // #1877: the trips file carries each trip's last stop, so Live puts a vehicle under the destination its trip ends at.
 describe('tripLastStopId', () => {

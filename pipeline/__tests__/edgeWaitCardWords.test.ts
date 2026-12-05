@@ -4,7 +4,8 @@
  * wait is the row's value. The words are the existing ones ("until", "from", "until …, then every …").
  */
 import { describe, expect, it } from 'vitest';
-import { periodEdgeWithEdgeWaits, stretchMetaPeriods, type Stretch } from '../tripSets';
+import { type Stretch } from '../tripSets';
+import { periodEdgeWithEdgeWaits, stretchMetaPeriods } from '../stretchPeriods';
 import { edgeWaitFailMask } from '../edgeWaits';
 
 const hm = (h: number, m: number) => h * 60 + m;

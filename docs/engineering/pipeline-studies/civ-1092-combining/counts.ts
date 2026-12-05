@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseGtfsZip } from '../pipeline/parseGtfs';
 import { t2m } from '../pipeline/transit-utils';
-import { getActiveServiceIds } from '../pipeline/transit-calendar';
+import { getActiveServiceIds } from '../pipeline/activeServiceIds';
 import { readWeekOf } from '../pipeline/readWeek';
 import { pooledReadingInWindow } from '../pipeline/stopPools';
 import { headwayToTier } from '../pipeline/headway-utils';

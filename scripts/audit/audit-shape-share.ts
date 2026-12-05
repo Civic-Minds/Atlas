@@ -24,7 +24,7 @@ import { resolve } from 'node:path';
 import { parseGtfsZip } from '../../pipeline/parseGtfs.js';
 import { normalizeGtfs, type GtfsTransformOptions } from '../../pipeline/preprocess/run.js';
 import { readWeekOf } from '../../pipeline/readWeek.js';
-import { getActiveServiceIds } from '../../pipeline/transit-calendar.js';
+import { getActiveServiceIds } from '../../pipeline/activeServiceIds.js';
 import { serviceAnchor } from '../../pipeline/serviceDays.js';
 import { R2_PUBLIC_URL } from '../../shared/config.js';
 import { WEEKDAYS, type DayName } from '../../shared/dayTypes.js';

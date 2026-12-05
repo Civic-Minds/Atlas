@@ -2,13 +2,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import JSZip from 'jszip';
 import {
   normalizeNrtAnalysisResult,
-  hasNightServiceAtShapeEndpoints,
   processGtfsBuffer,
+  selectPeriodCoverageHeadway,
+} from '../process-core';
+import {
+  hasNightServiceAtShapeEndpoints,
   representativeStopSequence,
   selectTerminalDepartureTimes,
   scopedTerminalHeadline,
-  selectPeriodCoverageHeadway,
-} from '../process-core';
+} from '../terminalReadings';
 import { expandFrequencyOffsets } from '../frequencyTemplates';
 
 // The fixture calendars end 2026-12-31 and detectReferenceDate reads the clock, so with a
