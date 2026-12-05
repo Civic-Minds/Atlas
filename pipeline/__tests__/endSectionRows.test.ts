@@ -101,4 +101,10 @@ describe('endSectionRows (CIV-3802): a named direction-day\'s rows stand for the
       expect(other.endSectionRows).toBeUndefined();
     }
   });
+
+  it('RIPTA names only route 20 southbound on weekdays (CIV-4198): the Airport row reads its own trips, not the Elmwood Ave stretch', () => {
+    const config = JSON.parse(readFileSync(new URL('../../config/agencies/ripta.json', import.meta.url), 'utf8')) as { endSectionRows?: EndSectionRow[] };
+    expect([...endSectionKeys(config.endSectionRows)]).toEqual(['20::1::Weekday']);
+    for (const row of config.endSectionRows ?? []) expect(row.issue && row.date && row.reason).toBeTruthy();
+  });
 });

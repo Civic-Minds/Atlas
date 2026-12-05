@@ -22,6 +22,8 @@ export interface EndSectionRow {
   day: DayType;
   /** Where the issue is tracked. */
   issue?: string;
+  /** When it was added (YYYY-MM-DD), for the exceptions list. */
+  date?: string;
   /** Why, with what the card showed (shown in review, not on the map). */
   reason: string;
 }
