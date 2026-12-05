@@ -1,4 +1,5 @@
 import { countText, decimalText } from './numberText';
+import { HEADER_TAG_INTERNAL } from './siteMode';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -59,7 +60,7 @@ export const MCP_DOCS = {
     loading: 'Loading…',
     none: 'No testers yet.',
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
-    active: 'Active', revoked: 'Link stopped', internalTag: 'Internal',
+    active: 'Active', revoked: 'Link stopped', internalTag: HEADER_TAG_INTERNAL,
     question: 'Question', tool: 'Tool', when: 'When',
     noQuestion: 'No question given',
     failed: 'failed',

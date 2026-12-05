@@ -42,6 +42,11 @@ const FS_ALLOWED: Record<string, string> = {
   'scripts/mcp/releaseMcpFiles.ts': 'runs in the cloud rebuild',
   'scripts/mcp/splitRelease.ts': 'runs in the cloud rebuild',
   'scripts/mcp/weeklyReview.ts': 'a developer report, not a reader',
+  // CIV-4221 / CIV-4222: Mac tooling around the MCP, never a reader of Live or MCP data.
+  'scripts/mcp/testTally.ts': 'counts the saved test rounds in the main checkout\'s _reports (a developer report, not a reader)',
+  'scripts/mcp/build-test-tally.ts': 'writes the committed test tally from the saved test rounds (a developer script)',
+  'scripts/mcp/score-round.ts': 'records a test round\'s pass/fail beside its saved chat (a developer script)',
+  'scripts/mcp/localCallLog.ts': 'appends the local MCP server\'s own call log on this Mac (_reports/mcp-calls) and totals it for the MCP page; writes what was asked, reads no Live or MCP data',
   'shared/onDemand/onDemandServiceAreasShared.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandExport.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandSources.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
