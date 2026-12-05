@@ -6,7 +6,7 @@ import { correctionNoteForRoute } from '../../../../shared/correctionNotices';
 import type { Agency } from '../../../App';
 import type { CurrentRouteData } from './RouteCardHeadway';
 
-/** The one agency slug the route card reads: the route data's own, else the slug the card was opened under. */
+/** The route's agency slug: the route data's own, else the slug the card was opened under (CIV-4111; the name, report, agency click and running times still read routeSlug alone, CIV-4111 follow-up). */
 export function cardAgencySlug(currentRoute: Pick<CurrentRouteData, 'agencySlug'>, routeSlug: string | undefined): string | undefined {
   return currentRoute.agencySlug ?? routeSlug;
 }
@@ -14,12 +14,12 @@ export function cardAgencySlug(currentRoute: Pick<CurrentRouteData, 'agencySlug'
 /** The agency facts the route card's title, notices and footer read (name, listing end, override note, feed review). */
 export function cardAgencyFacts(args: {
   currentRoute: CurrentRouteData;
-  agencySlug: string | undefined;
+  routeSlug: string | undefined;
   routeAgency: Agency | undefined;
   routeIsStale: boolean;
 }) {
-  const { currentRoute, agencySlug, routeAgency, routeIsStale } = args;
-  const agencyDisplayName = agencyNames(routeAgency?.name ?? agencySlug ?? '').name;
+  const { currentRoute, routeSlug, routeAgency, routeIsStale } = args;
+  const agencyDisplayName = agencyNames(routeAgency?.name ?? routeSlug ?? '').name;
   // An ended timetable (N2) says more, so it wins over the listing end.
   const listingEndedDate = !routeIsStale && routeAgency?.listingEndedOn ? shortDate(routeAgency.listingEndedOn) ?? '' : '';
   const listingEnded = !!routeAgency?.listingEndedOn && listingEndHasPassed(routeAgency.listingEndedOn, agencyTodayYmd(routeAgency));

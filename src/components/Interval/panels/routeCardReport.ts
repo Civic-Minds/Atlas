@@ -10,20 +10,20 @@ import type { CurrentRouteData } from './RouteCardHeadway';
 export function routeCardReport(args: {
   currentRoute: CurrentRouteData;
   routeAgency: Agency | undefined;
-  agencySlug: string | undefined;
+  routeSlug: string | undefined;
   agencyDisplayName: string;
   routeTitle: string;
   nightView: boolean;
   selectedPeriod: (typeof TIME_PERIODS)[number] | undefined;
   reportServiceLines: string[];
 }) {
-  const { currentRoute, routeAgency, agencySlug, agencyDisplayName, routeTitle, nightView, selectedPeriod, reportServiceLines } = args;
+  const { currentRoute, routeAgency, routeSlug, agencyDisplayName, routeTitle, nightView, selectedPeriod, reportServiceLines } = args;
   // CIV-1279: the map has no All day. The Night mode reads the card on 'all', so its report names the Night mode instead.
   const reportPeriod = nightView
     ? MAP_KEY_NIGHT
     : selectedPeriod && `${selectedPeriod.label} (${formatPeriodRangeLong(selectedPeriod.startHour, selectedPeriod.endHour)})`;
   const details = reportDetails([
-    [REPORT_DETAIL_LABELS.agency, routeAgency?.name ?? agencySlug ?? 'Unknown'],
+    [REPORT_DETAIL_LABELS.agency, routeAgency?.name ?? routeSlug ?? 'Unknown'],
     ['Route', `${routeTitle || 'Unknown'} (short name: ${currentRoute.routeShortName ?? 'none'}; long name: ${currentRoute.routeLongName ?? 'none'})`],
     ...(reportPeriod ? [['Period', reportPeriod] as const] : []),
     [REPORT_DETAIL_LABELS.scheduleAdded, isoDate(routeAgency?.lastRefreshedAt) ?? 'unknown'],
