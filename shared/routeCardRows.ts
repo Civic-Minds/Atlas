@@ -1,11 +1,6 @@
 export {
-  keepLastWordsTogether,
   type CardRow,
-  type CardRowDisplay,
-  type CardSpanRow,
-  type CardSharedRow,
   type CardGroup,
-  type RouteCardModelInput,
   type RouteCardModel,
 } from './routeCardRowTypes';
 export {
@@ -20,9 +15,7 @@ export {
   shortenUnderSameDestination,
 } from './routeCardRowHelpers';
 export {
-  type DirectionReading,
   stampedHeadline,
-  directionReading,
   routeCardSharedStretchEdge,
   noTripsInPeriodGroups,
 } from './routeCardDirectionReadings';
