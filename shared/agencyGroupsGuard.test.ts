@@ -19,7 +19,7 @@ const SITES = [
   'src/utils/agencySearch.ts', // map search: agencies
   'src/utils/mapContext.ts', // In view list and the map's count pills
   'src/utils/nightRoutesInView.ts', // Night pill counts
-  'src/apps/Interval.tsx', // Frequent pill counts
+  'src/apps/intervalView/useMapViewState.ts', // Frequent pill counts
   'src/utils/chooserRoutes.ts', // route chooser's agency name
   'src/utils/mapExportDetails.ts', // export credit "Schedules from N agencies"
   'src/components/InfoPanel.tsx', // agency browser
