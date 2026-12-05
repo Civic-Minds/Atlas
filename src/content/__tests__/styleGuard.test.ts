@@ -248,7 +248,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/data/frequentServiceStory.ts': ['10-minute peak, 12-minute off-peak', 'Every 15 minutes or better during weekday daytime hours'],
   // A round figure reads better as "about 1 km"; TriMet's own rule for its Sandy zone.
   'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
-  'shared/onDemand/onDemandServiceAreas.ts': ['within 3 miles of Sandy'],
+  'shared/onDemand/onDemandServiceAreasUsFlex.ts': ['within 3 miles of Sandy'],
   // Live's notices, word for word (CIV-1045; item 40, Ryan 2026-11-17: "Live doesn’t cover TTC 512.").
   'shared/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.',
     // CIV-3254: the AI assistant page's example quotes Atlas's own answer word for word (Ryan approved the page's words).
