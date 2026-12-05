@@ -3,7 +3,7 @@ import type { ShapeProperties, TimePeriod } from '../../hooks/useIntervalStats';
 import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../../shared/config';
 import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
 import { buildRouteCardModel, directionReadings } from '../../../shared/routeCardRows';
-import { directionHourSeries } from '../../../shared/hourChartModel';
+import { directionHourSeries, hourChartMaxFreq, routeHourModel } from '../../../shared/hourChartModel';
 import { groupTrunkHeadway } from '../../../shared/routeCardTrunk';
 
 // CIV-3515 (OC Transpo 40 southbound, weekday): the hour chart read the branches' waits added up (two every 30 = every 15, 4 an
@@ -32,7 +32,8 @@ const directions = [
 const periods = TIME_PERIODS.map(p => p.key as TimePeriod);
 const route = { routeShortName: '40', routeLongName: 'Elmvale', directions };
 const groupsFor = (p: TimePeriod) => buildDirectionGroups(route, p);
-const sharedIn = directionReadings({ directions, maxHeadway: Infinity, nightView: false, groupsFor }).headlineIn;
+const readings = directionReadings({ directions, maxHeadway: Infinity, nightView: false, groupsFor });
+const sharedIn = readings.headlineIn;
 // What the card shows for the shared stretch: its "Shared stretch" line, or, when the main row already reads that number (CIV-995 Q2:
 // never twice), the main row's own.
 const cardShared = (p: TimePeriod) => {
@@ -147,5 +148,16 @@ describe('hour chart of a direction with no row in the period (CIV-3923)', () =>
   it('an hour the main stretch has no trips in stays empty', () => {
     const series = directionHourSeries({ dirId: 0, realTier: [], span: [], idleStretchFeatures: [main] }, 'pmPeak', [5], headlineIn);
     expect(series[5]).toBeNull();
+  });
+});
+
+// CIV-3529: the y-axis top is the busiest bar the card or its full-day view draws, never a count no bar shows.
+describe('hour chart y-axis top (CIV-3529)', () => {
+  it('is the busiest hour of the drawn series: the default chart and each direction', () => {
+    for (const period of periods) {
+      const model = buildRouteCardModel({ ...route, directionGroups: groupsFor(period), period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false });
+      const m = routeHourModel({ groups: model.displayGroups, directions, primaryMultiBranch: model.primaryMultiBranch, period, hours: SPARKLINE_HOURS, readingOf: g => readings.of(g, period) });
+      expect(m.scaleMaxFreq).toBe(hourChartMaxFreq([m.defaultMerged, ...m.perDirection.map(e => e.byHour)], SPARKLINE_HOURS));
+    }
   });
 });

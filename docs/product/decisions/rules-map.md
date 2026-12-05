@@ -51,9 +51,9 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: GO Kitchener's Trip time chart showed only the Union–Bramalea short trips, and its westbound Frequency chart only the Kitchener trains.
   - Source: [decision log](2026-12.md#2026-12-03--a-route-cards-full-day-charts-stack-each-hour-by-service-pattern-keyed-by-where-trips-go-civ-3754-2080-2089) (2026-12-03, CIV-3754, #2080, #2089)
 - **Hovering a route card row never changes the hour chart's bar heights**
-  - What: hover never changes bar height; the hovered branch shows as its share of each bar, the rest faded. One fixed scale per route whichever row is hovered; a guard test (routeCardFixedScale.test.tsx) fails if hovering changes any bar's height.
+  - What: hover never changes bar height; the hovered branch shows as its share of each bar, the rest faded. One fixed scale per route whichever row is hovered; a guard test (routeCardFixedScale.test.tsx) fails if hovering changes any bar's height. The scale's top is the tallest bar the chart draws, never a branch stack's added-up count (CIV-3529, 2026-12-05).
   - Why: Ryan, on TTC 510: "all 3 of these charts look like they have entirely different axis" (raised before in #1063).
-  - Source: [decision log](2026-12.md#2026-12-02--hovering-a-route-card-row-never-changes-the-hour-charts-bar-heights-civ-3827-1063) (2026-12-02, CIV-3827; supersedes CIV-3615's hovered bars)
+  - Source: [decision log](2026-12.md#2026-12-02--hovering-a-route-card-row-never-changes-the-hour-charts-bar-heights-civ-3827-1063) (2026-12-02, CIV-3827; supersedes CIV-3615's hovered bars); top: [decision log](2026-12.md#2026-12-05--the-hour-charts-top-is-its-tallest-drawn-bar-every-agency-civ-3529)
 - **Five audited UI elements are kept (pre-October audit)**
   - What: the stop card's agency names at the top (click to filter), the stop card's "Nearby routes" (local/dev build only for now), the route chooser for overlapping routes, the attribution corner (badge, "Feedback", "What's New") and the "Runs only from 3–6 PM" line on route and stop cards.
   - Why: Ryan approved each when the audit asked; "no approval found" only meant not recorded.
