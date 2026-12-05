@@ -6,7 +6,7 @@ import { bandForHour, median, segmentKey, type Pattern, type ScheduledRunTimes, 
 import { fillMissingDirections } from '../live-trip-directions.js';
 import { canonicalShapeIds, feedForDate, prefixedId } from '../live-gtfs-feeds.js';
 import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../../shared/rules/days.js';
-import { EXCLUDE_HEADSIGN, FEEDS, LIVE, ROUTE, SEPARATE_SERVICE, gtfsSec, readCsv } from './setup.js';
+import { EXCLUDE_HEADSIGN, FEEDS, LIVE, ROUTE, SEPARATE_SERVICE, gtfsSec, readCsvFile } from './setup.js';
 
 export const MULTI = FEEDS.length > 1;
 const stopTimesFileOf = (dir: string) => (existsSync(join(dir, `${ROUTE}-stop_times.txt`)) ? join(dir, `${ROUTE}-stop_times.txt`) : join(dir, 'stop_times.txt'));
@@ -14,11 +14,11 @@ const allRouteTrips: Record<string, string>[] = [];
 export const excludedTripIds = new Set<string>();
 for (const feed of FEEDS) {
   const pre = (id: string) => prefixedId(FEEDS, feed, id);
-  let feedTrips = readCsv(join(feed.dir, 'trips.txt'), r => r.route_id === ROUTE);
+  let feedTrips = readCsvFile(join(feed.dir, 'trips.txt'), r => r.route_id === ROUTE);
   // A timetable without direction_id (Kingston): the pipeline's own direction fill, so directions match the map.
   if (feedTrips.some(t => (t.direction_id ?? '').trim() === '')) {
     const ids = new Set(feedTrips.map(t => t.trip_id));
-    const fill = fillMissingDirections(feedTrips, readCsv(stopTimesFileOf(feed.dir), r => ids.has(r.trip_id)) as { trip_id: string; stop_id: string; stop_sequence: string }[], readCsv(join(feed.dir, 'stops.txt')) as { stop_id: string }[]);
+    const fill = fillMissingDirections(feedTrips, readCsvFile(stopTimesFileOf(feed.dir), r => ids.has(r.trip_id)) as { trip_id: string; stop_id: string; stop_sequence: string }[], readCsvFile(join(feed.dir, 'stops.txt')) as { stop_id: string }[]);
     feedTrips = fill.trips;
     console.log(`directions: no direction_id in ${feed.dir}; ${fill.inferred ? 'read from stop order' : fill.synthesized ? 'guessed from shapes and headsigns' : 'left as given'} (pipeline synthesizeMissingDirections)`);
   }
@@ -27,7 +27,7 @@ for (const feed of FEEDS) {
     const named = feedTrips.filter(t => (t.trip_headsign ?? '').toLowerCase().split(/\s+/).includes(SEPARATE_SERVICE));
     const namedIds = new Set(named.map(t => t.trip_id));
     const routeTripIds = new Set(feedTrips.map(t => t.trip_id));
-    const ends = readCsv(stopTimesFileOf(feed.dir), r => routeTripIds.has(r.trip_id));
+    const ends = readCsvFile(stopTimesFileOf(feed.dir), r => routeTripIds.has(r.trip_id));
     const byTrip = new Map<string, { seq: number; stopId: string }[]>();
     for (const r of ends) { const l = byTrip.get(r.trip_id) ?? []; l.push({ seq: Number(r.stop_sequence), stopId: r.stop_id }); byTrip.set(r.trip_id, l); }
     const first = (id: string) => { const l = byTrip.get(id) ?? []; return l.reduce((a, b) => (b.seq < a.seq ? b : a), l[0])?.stopId; };
@@ -46,12 +46,12 @@ export const timesByTrip = new Map<string, { stopId: string; seq: number; arr: n
 export const stopsById = new Map<string, Record<string, string>>();
 for (const feed of FEEDS) {
   const pre = (id: string) => prefixedId(FEEDS, feed, id);
-  for (const st of readCsv(stopTimesFileOf(feed.dir), r => tripById.has(pre(r.trip_id)))) {
+  for (const st of readCsvFile(stopTimesFileOf(feed.dir), r => tripById.has(pre(r.trip_id)))) {
     const list = timesByTrip.get(pre(st.trip_id)) ?? [];
     list.push({ stopId: st.stop_id, seq: Number(st.stop_sequence), arr: gtfsSec(st.arrival_time), dep: gtfsSec(st.departure_time), tp: st.timepoint === '1' });
     timesByTrip.set(pre(st.trip_id), list);
   }
-  for (const s of readCsv(join(feed.dir, 'stops.txt'))) stopsById.set(s.stop_id, s); // newest feed last, so it wins
+  for (const s of readCsvFile(join(feed.dir, 'stops.txt'))) stopsById.set(s.stop_id, s); // newest feed last, so it wins
 }
 for (const l of timesByTrip.values()) l.sort((a, b) => a.seq - b.seq);
 
@@ -59,7 +59,7 @@ const shapeIds = new Set(trips.map(t => t.shape_id));
 const shapePts = new Map<string, { seq: number; lon: number; lat: number }[]>();
 for (const feed of FEEDS) {
   const pre = (id: string) => prefixedId(FEEDS, feed, id);
-  for (const r of readCsv(join(feed.dir, 'shapes.txt'), r => shapeIds.has(pre(r.shape_id)))) {
+  for (const r of readCsvFile(join(feed.dir, 'shapes.txt'), r => shapeIds.has(pre(r.shape_id)))) {
     const l = shapePts.get(pre(r.shape_id)) ?? [];
     l.push({ seq: Number(r.shape_pt_sequence), lon: Number(r.shape_pt_lon), lat: Number(r.shape_pt_lat) });
     shapePts.set(pre(r.shape_id), l);
@@ -130,8 +130,8 @@ const calendar: Record<string, string>[] = [];
 const calDates: Record<string, string>[] = [];
 for (const feed of FEEDS) {
   // calendar.txt is optional in GTFS (Kingston has only calendar_dates.txt).
-  for (const c of existsSync(join(feed.dir, 'calendar.txt')) ? readCsv(join(feed.dir, 'calendar.txt')) : []) calendar.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
-  for (const c of existsSync(join(feed.dir, 'calendar_dates.txt')) ? readCsv(join(feed.dir, 'calendar_dates.txt')) : []) calDates.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
+  for (const c of existsSync(join(feed.dir, 'calendar.txt')) ? readCsvFile(join(feed.dir, 'calendar.txt')) : []) calendar.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
+  for (const c of existsSync(join(feed.dir, 'calendar_dates.txt')) ? readCsvFile(join(feed.dir, 'calendar_dates.txt')) : []) calDates.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
 }
 const routeServices = new Set(trips.map(t => t.service_id));
 export function activeServices(date: string): string[] | null {
