@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeHourHeadways, computePeriodInnerMaxGaps, innerMaxGapInWindow } from '../headway-utils';
-import { featureStretchMeta, runsThroughPeriod, stretchPeriods, stretchRowPeriods, stretchRowValues, type Stretch } from '../tripSets';
+import { type Stretch } from '../tripSets';
+import { featureStretchMeta, runsThroughPeriod, stretchPeriods, stretchRowPeriods, stretchRowValues } from '../stretchPeriods';
 
 // CIV-995 (a): each stretch publishes its own row values, read over every trip at its reference stop.
 const stretch = (times: number[]): Stretch => ({ kind: 'main', stops: ['x'], refStop: 'x', lengthKm: 0, times, nightTimes: [], tripCount: times.length });

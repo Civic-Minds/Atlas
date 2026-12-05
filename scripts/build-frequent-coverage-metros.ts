@@ -11,7 +11,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { CHART_WINDOWS, type ChartWindowKey } from '../pipeline/tripSets';
+import { CHART_WINDOWS, type ChartWindowKey } from '../pipeline/stretchPeriods';
 import { selectCoverageMetros, type CoverageRunMetro } from '../src/data/frequentCoverageMetrosRule';
 
 const OUT = 'src/data/frequent-coverage-metros.json';

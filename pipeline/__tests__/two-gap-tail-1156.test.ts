@@ -4,7 +4,8 @@ import JSZip from 'jszip';
 import { describe, expect, it, vi } from 'vitest';
 import { computePeriodSustained } from '../headway-utils';
 import { processGtfsBuffer } from '../process-core';
-import { stretchPeriods, type Stretch } from '../tripSets';
+import { type Stretch } from '../tripSets';
+import { stretchPeriods } from '../stretchPeriods';
 
 // CIV-1156 (#1533): a tail with three departures in a period (two gaps) counts for its direction only
 // when its gaps are even (isSteadyPeriodGaps, #1432). The settled steadiness test compares the longer

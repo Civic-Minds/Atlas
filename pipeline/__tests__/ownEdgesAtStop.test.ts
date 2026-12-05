@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ownEdgesAtStop } from '../tripSets';
+import { ownEdgesAtStop } from '../stretchPeriods';
 
 // CIV-3745 (#2078): a row's own late start or early end at its measuring stop, by rowPeriodEdge's rule.
 const every = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
