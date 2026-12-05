@@ -1,0 +1,192 @@
+import type { ShapeProperties, TimePeriod } from './cardTypes';
+import type { PeriodKey } from './config';
+import { mainStretchEdge } from './effectiveHeadway';
+import { groupTrunkHeadway, sharedStretchHeadway, shouldShowTrunkSummary, stretchSharedHeadway } from './routeCardTrunk';
+import { hasStretchRoles, stretchRowFeatures } from './stretchCard';
+import { directionPieceTreatments } from './branchReadings';
+import { BRANCH_READINGS_ENABLED } from './rules/flags';
+import { noServiceInPeriodText } from './noticeCopy';
+import { formatPeriodRangeLong, SPARKLINE_HOURS, TIME_PERIODS } from './config';
+import { buildDirectionGroups, type RouteCardDirectionGroup } from './routeCardDirectionGroups';
+import { copyPeriodEdge } from './periodEdge';
+import { ownDeparturesInPeriod } from './ownDepartures';
+import { directionHourSeries, type SharedStretchIn, type SharedStretchReading } from './hourChartModel';
+import { type CardRow, type CardGroup } from './routeCardRowTypes';
+
+interface DirectionSharedStretchParts {
+  groupShared: { headway: number; stopIds: string[] } | null;
+  stretchShared: number | null;
+  sharedEdge: ReturnType<typeof sharedStretchEdge>;
+  hasCoreSummary: boolean;
+  /** The row's number before the branch readings (CIV-1959) replace it. */
+  coreHeadway: number | null;
+}
+
+interface SharedStretchContext {
+  agencyFeatures?: readonly GeoJSON.Feature[];
+  maxHeadway: number;
+  stretchMode: boolean;
+  nightView: boolean;
+}
+
+function directionSharedStretchParts(group: RouteCardDirectionGroup, period: TimePeriod, ctx: SharedStretchContext): DirectionSharedStretchParts {
+  const { agencyFeatures, maxHeadway, stretchMode, nightView } = ctx;
+  // CIV-82: real pooled departures replace the reciprocal-of-medians estimate when the
+  // data has them ("Shared stretch every N"; branch rows keep each branch's own M).
+  const groupShared = stretchMode ? null : sharedStretchHeadway(agencyFeatures, group.realTier, period, maxHeadway);
+  // CIV-937: with stretch data, the shared main stretch's own value ("Shared stretch every 15") above the branch rows.
+  const stretchShared = stretchMode && !nightView ? stretchSharedHeadway(group, period) : null;
+  // CIV-1251 row 8 (Ryan, 2026-11-01): branches that take turns on a shared stretch that starts late or ends early. The
+  // Shared stretch row carries the stretch's own edge ("Shared stretch every 15 min from 8:07 AM", TTC 110 Sunday AM) and
+  // each branch row its own; the branches never read the shared one (rowReadsPeriodEdge).
+  const sharedEdge = sharedStretchEdge(group, period, stretchMode && !nightView);
+  // A shared or combined value is a daytime reading: none on the Night card (CIV-934).
+  const hasCoreSummary = !nightView && (stretchMode ? stretchShared != null || sharedEdge != null : groupShared != null || shouldShowTrunkSummary(group.realTier, period));
+  const coreHeadway = sharedEdge?.every ?? groupShared?.headway ?? stretchShared ?? (hasCoreSummary
+    ? groupTrunkHeadway(group.realTier, period === 'all' ? 'midday' : period)
+    : null);
+  return { groupShared, stretchShared, sharedEdge, hasCoreSummary, coreHeadway };
+}
+
+/**
+ * CIV-1959 B3: a direction's trunk and branch pieces for a period (the pieceReadings data), with the slots the card keeps a
+ * line for. Null pieces where the data names none. Only read when branch readings are on, in stretch mode, off the Night card.
+ */
+function directionBranchPieces(group: RouteCardDirectionGroup, period: TimePeriod) {
+  const slotFeatures = stretchRowFeatures(group.directionFeatures ?? [], period).filter(d => d.stretchRole === 'tail');
+  // A branch with a feature of its own is named by it. One with none (#1636) is named by the pipeline's `to` (its terminus: a headsign, else a stop
+  // name), the same "to <place>" row; a branch with neither (an origin leg, say) has no line, as today. With none that can be named, the card keeps today's rows.
+  const treatments = directionPieceTreatments(group.directionFeatures, period);
+  const hasSlot = (index: number) => slotFeatures.some(d => (d.stretchIndex ?? 0) === index);
+  const named = treatments && new Map([...treatments.branches].filter(([index]) => hasSlot(index) || treatments.names.has(index)));
+  const pieces = treatments && named && named.size > 0 ? { ...treatments, branches: named } : null;
+  return { slotFeatures, hasSlot, pieces };
+}
+
+/**
+ * CIV-3890 (refactor P4-a): a direction's reading for a period, the one place the route card's headline and its hour chart
+ * come from.
+ * - `headline`: what the direction's "Shared stretch" line stands for, or null where the card has none: its number and, where
+ *   the card words a late start or early end ("every 30 min until 12:11 AM"), that edge. The trunk line's reading when the
+ *   branch readings give one (CIV-1959), else the row's own value (CIV-82, CIV-937, CIV-1251).
+ * - `byHour`: the direction's hourly series, as every hour chart draws it (directionHourSeries): each hour of a period where
+ *   the card has a line reads that period's headline (CIV-3515), so the chart never adds the branches' waits up itself.
+ * With `headlineIn` (directionReadings), the headline is the card's for that direction and period, from the groups the card
+ * builds for the period; without it, it is read from `group` itself (the card's own rows, buildRouteCardModel).
+ */
+export interface DirectionReading {
+  readonly headline: SharedStretchReading | null;
+  readonly byHour: Record<number, number | null>;
+}
+
+export interface DirectionReadingContext extends SharedStretchContext {
+  branchReadings?: boolean;
+  /** The chart's hours (default SPARKLINE_HOURS). */
+  hours?: readonly number[];
+  /** Each period's headline for a direction, for the hours of other periods (directionReadings). */
+  headlineIn?: SharedStretchIn;
+}
+
+/** The working behind a direction's headline, which the card's rows read too: the row parts and the branch pieces. */
+export function directionHeadlineWork(group: RouteCardDirectionGroup, period: TimePeriod, ctx: DirectionReadingContext) {
+  const parts = directionSharedStretchParts(group, period, ctx);
+  const branch = (ctx.branchReadings ?? BRANCH_READINGS_ENABLED) && ctx.stretchMode && !ctx.nightView ? directionBranchPieces(group, period) : null;
+  const pieces = branch?.pieces ?? null;
+  const headline: SharedStretchReading | null = pieces
+    ? { headway: pieces.trunk.v, ...(pieces.trunk.t === 'tail' ? { edge: copyPeriodEdge(pieces.trunk) } : {}) }
+    : parts.hasCoreSummary && parts.coreHeadway != null
+      ? { headway: parts.coreHeadway, ...(parts.sharedEdge ? { edge: copyPeriodEdge(parts.sharedEdge) } : {}) }
+      : null;
+  return { parts, branch, headline };
+}
+
+/**
+ * CIV-3886 (refactor P4-c): a direction's headline for a period as the pipeline stamped it (directionReading, CIV-3885), or
+ * undefined where the card works it out itself: a release without the stamp or without that period, or a view other than
+ * the one it was stamped for (a frequency filter, the night view, no agency file, branch readings other than the default).
+ * The stamp may sit on every feature of the direction or only its first, so any of the group's features can carry it.
+ */
+export function stampedHeadline(
+  group: RouteCardDirectionGroup,
+  period: TimePeriod,
+  view: { maxHeadway: number; nightView: boolean; agencyFeatures?: readonly GeoJSON.Feature[]; branchReadings?: boolean },
+): SharedStretchReading | null | undefined {
+  if (view.maxHeadway !== Infinity || view.nightView || !view.agencyFeatures) return undefined;
+  if ((view.branchReadings ?? BRANCH_READINGS_ENABLED) !== BRANCH_READINGS_ENABLED) return undefined;
+  const stamped = [...(group.directionFeatures ?? []), ...group.realTier, ...group.span].find(f => f.directionReading)?.directionReading;
+  if (!stamped || !(period in stamped)) return undefined;
+  const s = stamped[period as PeriodKey | 'all'];
+  return s ? { headway: s.headway, ...(s.edge ? { edge: copyPeriodEdge(s.edge) } : {}) } : null;
+}
+
+/** A direction's reading for a period (see DirectionReading). Each part is worked out when first read. */
+export function directionReading(group: RouteCardDirectionGroup, period: TimePeriod, ctx: DirectionReadingContext): DirectionReading {
+  let headline: SharedStretchReading | null | undefined;
+  let byHour: Record<number, number | null> | undefined;
+  return {
+    get headline() {
+      if (headline === undefined) headline = ctx.headlineIn ? ctx.headlineIn(group.dirId, period as PeriodKey) : directionHeadlineWork(group, period, ctx).headline;
+      return headline;
+    },
+    get byHour() { return (byHour ??= directionHourSeries(group, period, ctx.hours ?? SPARKLINE_HOURS, ctx.headlineIn)); },
+  };
+}
+
+/**
+ * CIV-1251 row 8: the shared main stretch's own edge for a direction whose rows are branches (no main row reads it), or
+ * undefined. A direction with a main row keeps the edge on that row.
+ */
+export function sharedStretchEdge(group: RouteCardDirectionGroup, period: TimePeriod, stretchMode: boolean) {
+  if (!stretchMode || period === 'all' || group.realTier.some(d => d.stretchRole === 'main')) return undefined;
+  if (!(group.directionFeatures ?? []).some(d => d.stretchRole === 'tail')) return undefined;
+  for (const d of group.directionFeatures ?? []) {
+    const edge = mainStretchEdge(d, period);
+    if (edge) return edge;
+  }
+  return undefined;
+}
+
+/** CIV-1251 row 8: the route card's Shared stretch time for one direction, from the route's features for the day, for the stop card. */
+export function routeCardSharedStretchEdge(features: readonly ShapeProperties[], directionId: number, period: TimePeriod) {
+  if (period === 'all' || !hasStretchRoles(features)) return undefined;
+  const group = buildDirectionGroups({ directions: [...features] }, period).find(g => g.dirId === directionId);
+  return group ? sharedStretchEdge(group, period, true) : undefined;
+}
+
+/**
+ * #2103 (CIV-3800): a direction whose every row runs that day but has none of its own trips in the period, and shows no
+ * figure, keeps its rows, each reading the period's no-trips words ("to Sud: No trips from 3–7 PM", STM 480 weekday PM
+ * peak, whose Sud trips all run 6:45–10:17 AM), as the direction notice and the stop card say it (CIV-1251), instead of a
+ * blank row. Rows stay visible (Ryan, CIV-3676). Only on a card that runs in the period; a direction with no trips all
+ * day is left as it is (a separate question).
+ */
+export function noTripsInPeriodGroups(groups: CardGroup[], period: TimePeriod): CardGroup[] {
+  const window = TIME_PERIODS.find(p => p.key === period);
+  if (period === 'all' || !window) return groups;
+  const shows = (r: CardRow) => { const v = r.display(null).value; return !r.night && (v.headway != null || v.isLimited || v.rowNoRegular); };
+  const idle = (g: CardGroup) => g.hasVisibleRows && g.rows.length > 0 && g.spanRows.length === 0 && g.shared?.headway == null && g.rows.every(r => {
+    const f = r.feature;
+    if (r.night || !f.departuresByHour || !(f.departuresInDay ?? 0)) return false;
+    return ownDeparturesInPeriod(f.departuresByHour as Record<string, number>, period as PeriodKey) === 0 && !shows(r);
+  });
+  const text = noServiceInPeriodText(formatPeriodRangeLong(window.startHour, window.endHour));
+  // CIV-3808 (agency setting convergingOriginRows): an origin row with no trips of its own in the period, beside rows that show a figure, keeps its
+  // row and reads the same no-trips words (never "Irregular"), whichever of the direction's origins it is.
+  const originIdle = (r: CardRow) => {
+    const f = r.feature;
+    return !!f.originRowOwnTrips && !r.night && !!f.departuresByHour && (f.departuresInDay ?? 0) > 0
+      && ownDeparturesInPeriod(f.departuresByHour as Record<string, number>, period as PeriodKey) === 0;
+  };
+  const sayNoTrips = (r: CardRow): CardRow => ({ ...r, display: (hour: number | null) => {
+    const d = r.display(hour);
+    return { ...d, value: { ...d.value, isLimited: true }, limitedLabel: text, singleLine: true };
+  } });
+  return groups.map(g => {
+    if (g.rows.some(originIdle)) return { ...g, rows: g.rows.map(r => (originIdle(r) ? sayNoTrips(r) : r)) };
+    if (!idle(g) || !groups.some(o => o !== g && (o.shared?.headway != null || o.rows.some(shows)))) return g;
+    return { ...g, rows: g.rows.map(r => ({ ...r, display: (hour: number | null) => {
+      const d = r.display(hour);
+      return { ...d, value: { ...d.value, isLimited: true }, limitedLabel: text, singleLine: true };
+    } })) };
+  });
+}

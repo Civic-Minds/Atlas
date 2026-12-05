@@ -1,0 +1,104 @@
+import type { HoveredBranch, ShapeProperties } from './cardTypes';
+import { directionBranchFallback } from './headsignDisplay';
+import { dirIdNum } from './routeCardTrunk';
+import { branchCodeOf } from './branchCode';
+import { headwayAbout } from './headwayText';
+import { frequencyShown, frequencyText, frequencyWithLowText } from './frequencyDisplay';
+import { LIMITED_SERVICE_LABEL, noNumberRowLabel } from './noticeCopy';
+import { type CardRow, type CardSharedRow, type CardGroup } from './routeCardRowTypes';
+
+export function matchesHoveredBranch(hoveredBranch: HoveredBranch | null, headsign: string | null | undefined, routeVariant: string | null | undefined): boolean {
+  return (hoveredBranch?.headsign === headsign || hoveredBranch?.headsigns?.includes(headsign ?? '') === true)
+    && (!hoveredBranch?.routeVariant || (routeVariant ?? '') === hoveredBranch.routeVariant);
+}
+
+/** The row is the hovered one (the Shared stretch row's hover lights only itself, not the rows it combines). */
+export function rowIsHovered(hoveredBranch: HoveredBranch | null, row: { dirId: number; feature: ShapeProperties }): boolean {
+  return dirIdNum(hoveredBranch?.directionId) === dirIdNum(row.dirId) && hoveredBranch?.isCore !== true
+    && matchesHoveredBranch(hoveredBranch, row.feature.headsign, row.feature.routeVariant);
+}
+
+/** The Shared stretch / Combined row of this group is hovered. */
+export function sharedIsHovered(hoveredBranch: HoveredBranch | null, dirId: number): boolean {
+  return hoveredBranch?.isCore === true && dirIdNum(hoveredBranch.directionId) === dirIdNum(dirId);
+}
+
+/** CIV-1456: the row's branch ID, from processing's headsign code, the route_variant or a lettered short name, in that order. */
+export function rowBranchCode(row: Pick<ShapeProperties, 'branchCode' | 'routeVariant' | 'routeShortName'>, base: string): string | null {
+  return branchCodeOf(row.branchCode, base) ?? branchCodeOf(row.routeVariant, base) ?? branchCodeOf(row.routeShortName, base);
+}
+
+/** A row label led by its branch ID, in the card's "variant · label" form; unchanged with no ID or one it already shows. */
+export function withBranchCode(label: string, code: string | null): string {
+  if (!code) return label;
+  if (!label) return code;
+  return label.toUpperCase().startsWith(code.toUpperCase()) ? label : `${code} · ${label}`;
+}
+
+export function rowHover(dirId: number, headsign: string | null | undefined, routeVariant?: string | null): HoveredBranch | null {
+  if (!headsign) return null;
+  return { directionId: dirId, headsign, ...(routeVariant ? { routeVariant } : {}) };
+}
+
+/**
+ * One direction's card lines, label and value, row by row: the shared stretch (with each branch's spread), each branch
+ * row and each span-only row. The one reading of what the card shows, for the issue report (#1230) and Live's Scheduled
+ * rows (CIV-2045: Live reads the card's rows, never its own range across stops).
+ */
+export function cardGroupLines(group: CardGroup, gi: number, limitedWord: string, /** The shared line adds each branch's spread (the report); off where the branch rows follow on screen (Live). */ branchSpread = true): { label: string; value: string; shared?: true }[] {
+  const shown = group.rows.map(row => ({ row, value: row.night ? null : row.display(null).value }));
+  const branchHeadways = [...new Set(shown
+    .map(({ value }) => (value && !value.isLimited ? value.headway : undefined))
+    .filter((h): h is number => h != null))].sort((a, b) => a - b);
+  const sharedLines = group.shared
+    ? [{ label: group.shared.label, value: `${group.shared.edgeText ?? frequencyText(group.shared.headway, group.shared.unevenTop, 'about')}${!branchSpread || branchHeadways.length === 0 ? ''
+      // CIV-3750: the spread under the one range rule (CIV-1143 B): ends under 5 min apart read as the slowest branch. No
+      // ratio cap: every branch's own row follows with its number, as a list's slow line does (CIV-2909).
+      : `; each branch ${frequencyWithLowText(branchHeadways[branchHeadways.length - 1], branchHeadways[0], 'about', { maxRatio: Infinity })}`}`, shared: true as const }]
+    : [];
+  // The report's whole job is completeness: a row whose label is empty (redundant with its section) still gets one (#300).
+  const branchLines = shown.map(({ row }) => ({ label: row.label || row.feature.headsign?.trim() || directionBranchFallback(row.feature.directionId ?? gi), value: reportRowValueText(row) }));
+  const spanLines = group.spanRows.filter(span => span.label).map(span => ({ label: span.label, value: limitedWord }));
+  return [...sharedLines, ...branchLines, ...spanLines];
+}
+
+/**
+ * The words a row's value shows on the card (RouteDirectionRow): its limited words, the trunk-to-branch range, its own
+ * words or its number. Null data reads "no data for this period", never a claim that nothing runs (#297).
+ */
+/**
+ * CIV-3750: the Shared stretch row's figure, one reading for the card and its Live schedule line: CIV-3491's range like its
+ * stops (the number, then the slowest stop, which sharedStretchStopsTop already checked), else the number with its own words.
+ * The Live map card had dropped the range and read one number beside the same row's range off Live.
+ */
+export function sharedRowFigure(shared: Pick<CardSharedRow, 'headway' | 'edgeText' | 'unevenTop'>): { headway: number; trunkHeadway?: number; headwayLabel?: string } {
+  return shared.unevenTop != null
+    ? { headway: shared.unevenTop, trunkHeadway: shared.headway }
+    : { headway: shared.headway, headwayLabel: shared.edgeText };
+}
+
+export function reportRowValueText(row: CardRow): string {
+  if (row.night) return row.night.grade != null ? headwayAbout(row.night.grade) : noNumberRowLabel({ nightView: true });
+  const { value, limitedLabel } = row.display(null);
+  if (value.isLimited) return limitedLabel ?? LIMITED_SERVICE_LABEL;
+  if (value.headway == null) return 'no data for this period';
+  const range = frequencyShown(value.trunkHeadway, value.headway);
+  if (range?.top != null) return frequencyText(range.value, range.top, 'about');
+  return value.headwayLabel ?? headwayAbout(value.headway);
+}
+
+/**
+ * CIV-3805 (#2106; manager 2026-12-02, Option 1's own words "when the row above already names where it goes"): a row
+ * that would read "from A to B" names only "from A" when the row directly above it, as shown, ends with "to B". A row
+ * shortened this way no longer names B, so the next row keeps its destination.
+ */
+export function shortenUnderSameDestination(rows: CardRow[]): CardRow[] {
+  const out: CardRow[] = [];
+  for (const row of rows) {
+    const above = out[out.length - 1];
+    const short = row.originOnly && above && above.label.endsWith(row.originOnly.destination) ? row.originOnly.label : null;
+    out.push(short ? { ...row, label: short } : row);
+  }
+  return out;
+}
+

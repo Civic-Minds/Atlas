@@ -15,6 +15,10 @@ const naming = (word: string) => files.filter(f => new RegExp(`\\b${word}\\b`).t
 const calls = (text: string, fn: string) => (text.match(new RegExp(`(?<!function )\\b${fn}\\(`, 'g')) ?? []).length;
 
 const ROWS = 'shared/routeCardRows.ts';
+// CIV-4105: the card's rows are split by job; routeCardRows.ts is the entry that re-exports them.
+const MODEL = 'shared/routeCardModel.ts';
+const READINGS = 'shared/routeCardDirectionReadings.ts';
+const ROW_FILES = [ROWS, MODEL, READINGS, 'shared/routeCardRowHelpers.ts', 'shared/routeCardRowTypes.ts'];
 const CHART = 'shared/hourChartModel.ts';
 const TRUNK = 'shared/routeCardTrunk.ts';
 
@@ -31,26 +35,29 @@ function body(file: string, fn: string): string {
 describe('the route card and its hour chart read a direction\'s number only through its reading (CIV-3893)', () => {
   it('reads real source files', () => {
     expect(files.length).toBeGreaterThan(300);
-    for (const f of [ROWS, CHART, TRUNK]) expect(files).toContain(f);
+    for (const f of [...ROW_FILES, CHART, TRUNK]) expect(files).toContain(f);
   });
 
-  it('the headline\'s working stays private to routeCardRows.ts', () => {
+  it('the headline\'s working stays private to the route card files, never re-exported by routeCardRows.ts', () => {
     for (const fn of ['directionHeadlineWork', 'directionSharedStretchParts', 'directionBranchPieces']) {
-      expect(naming(fn), fn).toEqual([ROWS]);
-      expect(source.get(ROWS)!, fn).not.toMatch(new RegExp(`export function ${fn}\\b`));
+      expect(naming(fn).filter(f => !ROW_FILES.includes(f)), fn).toEqual([]);
+      expect(source.get(ROWS)!, fn).not.toMatch(new RegExp(`\\b${fn}\\b`));
+    }
+    for (const fn of ['directionSharedStretchParts', 'directionBranchPieces']) {
+      expect(source.get(READINGS)!, fn).not.toMatch(new RegExp(`export function ${fn}\\b`));
     }
   });
 
-  it('the stamp is read in routeCardRows.ts alone, by the card\'s headline and by directionReadings for the chart', () => {
-    expect(naming('stampedHeadline')).toEqual([ROWS]);
-    expect(calls(body(ROWS, 'directionReadings'), 'stampedHeadline')).toBe(1);
+  it('the stamp is read in the route card files alone, by the card\'s headline and by directionReadings for the chart', () => {
+    expect(naming('stampedHeadline').filter(f => !ROW_FILES.includes(f))).toEqual([]);
+    expect(calls(body(MODEL, 'directionReadings'), 'stampedHeadline')).toBe(1);
   });
 
   it('a direction\'s hour series is built only inside directionReading', () => {
     const callers = files.filter(f => calls(source.get(f)!, 'directionHourSeries') > 0);
-    expect(callers).toEqual([ROWS]);
-    expect(calls(source.get(ROWS)!, 'directionHourSeries')).toBe(1);
-    expect(calls(body(ROWS, 'directionReading'), 'directionHourSeries')).toBe(1);
+    expect(callers).toEqual([READINGS]);
+    expect(calls(source.get(READINGS)!, 'directionHourSeries')).toBe(1);
+    expect(calls(body(READINGS, 'directionReading'), 'directionHourSeries')).toBe(1);
   });
 
   it('every hour model reads each direction through a reading', () => {
@@ -64,7 +71,7 @@ describe('the route card and its hour chart read a direction\'s number only thro
 
   it('the rows\' own trunk and stretch figures are worked out only where the reading is made', () => {
     for (const fn of ['groupTrunkHeadway', 'trunkSparklineByHour', 'sharedStretchHeadway', 'stretchSharedHeadway', 'sharedReadingInHour']) {
-      for (const f of naming(fn)) expect([ROWS, CHART, TRUNK], `${fn} named in ${f}`).toContain(f);
+      for (const f of naming(fn)) expect([...ROW_FILES, CHART, TRUNK], `${fn} named in ${f}`).toContain(f);
     }
   });
 });

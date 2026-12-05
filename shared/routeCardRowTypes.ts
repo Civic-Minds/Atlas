@@ -1,0 +1,126 @@
+import type { HoveredBranch, ShapeProperties, TimePeriod } from './cardTypes';
+import { type RouteCardRowValue } from './routeCardRowValue';
+import { type RouteContract } from './stretchCard';
+import { type RouteCardDirectionGroup } from './routeCardDirectionGroups';
+import { type NightServiceFrequency } from './nightService';
+
+/**
+ * The route card's rows, built once (CIV-987). Every part of the card (rows, Shared stretch / Combined row, hover and the
+ * map highlight, the hour chart's groups, notices, the issue report) reads this model instead of re-reading the
+ * direction groups its own way. Each row has a stable id. Building it changes nothing on screen: the card it renders is
+ * the same markup as before, checked against a full-card dump of 12 agencies.
+ */
+
+/** The last two words held together, so a wrapped value never leaves one word alone on its line (Compare, CIV-844). */
+export function keepLastWordsTogether(text: string): string {
+  return text.replace(/ (\S+)$/, ' $1');
+}
+
+export interface CardRow {
+  /** Stable within the card: direction, place among its rows, destination and pattern. */
+  id: string;
+  dirId: number;
+  feature: ShapeProperties;
+  /** The destination text on the row (with its origin when two rows share a destination). */
+  label: string;
+  /** What hovering the row sends (none for a row without a destination). */
+  hover: HoveredBranch | null;
+  /** CIV-3805: the label naming only the origin, and the destination words it leaves out; used only under a row naming that destination. */
+  originOnly?: { label: string; destination: string };
+  /** The Night mode's grade (CIV-934): 30, 60, or none. */
+  night?: { grade: NightServiceFrequency | null; partOfRoute: boolean };
+  /** The daytime row's number, words, colour and layout, for the chart hour under the pointer (null: none). */
+  display: (hoveredHour: number | null) => CardRowDisplay;
+}
+
+export interface CardRowDisplay {
+  value: RouteCardRowValue;
+  limitedLabel?: string;
+  singleLine: boolean;
+  valueEnd: boolean;
+  /** CIV-2909: the number is a branch piece's own reading, which a piece gets only under rule D (3 or more evenly spaced trips). */
+  pieceNumber?: true;
+}
+
+export interface CardSpanRow {
+  label: string;
+  /** The one span branch the row stands for (none on the row naming several). */
+  feature?: ShapeProperties;
+  hover: HoveredBranch | null;
+}
+
+export interface CardSharedRow {
+  label: string;
+  headway: number;
+  /** CIV-1251 row 8: the shared stretch's own late start or early end ("every 15 min from 8:07 AM"), in place of the number. */
+  edgeText?: string;
+  /** #1825: the in-service spacing edgeText names, where `headway` is the full-window wait the colour uses (a trunk tail). Lists read this. */
+  edgeEvery?: number;
+  /** CIV-3491: the slowest stop on the stretch where every stop reads slower than the row (sharedStretchStopsTop); the row reads "every headway–unevenTop min". */
+  unevenTop?: number;
+  hover: HoveredBranch;
+}
+
+export interface CardGroup {
+  /** The direction group the rows come from (also the hour chart's input). */
+  source: RouteCardDirectionGroup;
+  dirId: number;
+  boundLabel?: string;
+  shared: CardSharedRow | null;
+  /** A route that fails the filter as a whole can still have a shared stretch that passes. */
+  onlySharedPasses: boolean;
+  rows: CardRow[];
+  /** Span-only branches not already a row: one row each when there is one, else one row naming them all. */
+  spanRows: CardSpanRow[];
+  hasVisibleRows: boolean;
+}
+
+export interface RouteCardModelInput {
+  directions: ShapeProperties[];
+  routeShortName: string | null;
+  routeLongName: string | null;
+  directionGroups: RouteCardDirectionGroup[];
+  agencyFeatures?: readonly GeoJSON.Feature[];
+  period: TimePeriod;
+  maxHeadway: number;
+  nightView: boolean;
+  /** Compare (CIV-844). */
+  stableColors: boolean;
+  /** Not read: the card and its report show span rows whether or not the irregular-service filter is on (#1230). */
+  hideSpan: boolean;
+  /** CIV-995 (b): rows read their stretch's values (default). false keeps each row's own trips: the lists' range and History
+   * (routeCardLowestHeadway) and the stop card's no-number words (routeCardNoNumberWords) don't change with the card. */
+  stretchValues?: boolean;
+  /** #1506: the map colours lines section by section (beta, FEATURES.segmentColours); see RouteCardRowContext.sectionColours. */
+  sectionColours?: boolean;
+  /** CIV-1959 B3: the trunk line and each branch's own reading or no number, from the pieceReadings data. Behind BRANCH_READINGS_ENABLED. */
+  branchReadings?: boolean;
+}
+
+export interface RouteCardModel {
+  stretchMode: boolean;
+  contract: RouteContract | undefined;
+  allDay: { filterValue: number | null; limited: boolean } | undefined;
+  noRegularService: boolean;
+  noRegularLabel: string;
+  /** CIV-1251: what a row the card can't give a number reads (noNumberRowLabel): Irregular in a period, or overnight on the Night card. */
+  limitedWord: string;
+  hasPeriodService: boolean;
+  hasPartialPeriodService: boolean;
+  /** The longest rider-meaningful gap for the uneven notice (0: none). Read only when the beta flag is on. */
+  unevenGap: () => number;
+  primaryMultiBranch: RouteCardDirectionGroup | undefined;
+  activeRangeDirections: ShapeProperties[];
+  doesNotRun: boolean;
+  /** Identical unnamed directions shown as one. */
+  collapseGroups: boolean;
+  /** The groups the card shows, after collapsing identical unnamed directions. */
+  displayGroups: RouteCardDirectionGroup[];
+  showDirectionSections: boolean;
+  groups: CardGroup[];
+  /** Each shown row's number, for the part-period filter notice (CIV-1069). */
+  rowHeadways: number[];
+  reportServiceLines: string[];
+}
+
+/** A row matches the hovered one by headsign (or the core row's headsigns) and, when the hovered row has one, its pattern (#1064). */
