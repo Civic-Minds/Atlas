@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { processGtfsBuffer, routeGroupName } from '../process-core';
+import { processGtfsBuffer } from '../process-core';
+import { routeGroupName } from '../terminalReadings';
 import { stampRouteIrregularDirection } from '../worst-direction';
 import type { GeoJsonFeature } from '../geojson-types';
 

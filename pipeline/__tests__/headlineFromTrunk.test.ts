@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { headlineFromTrunkEnabled } from '../../shared/rules/flags';
 import { headlineFromTrunkFromEnv, headlineTrunk } from '../pieces';
-import { directionStretches, rollupDirection, rollupRoute, type DirectionStretches, type DirectionTrip } from '../tripSets';
+import { rollupDirection, rollupRoute, type DirectionStretches, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 
 // CIV-1959 B1 (#1620, #1086): a direction's headline comes from its trunk, never a branch or tail, where there is a real
 // shared core; with no core (a hub) the slowest piece sets it as before; with the switch off nothing changes.

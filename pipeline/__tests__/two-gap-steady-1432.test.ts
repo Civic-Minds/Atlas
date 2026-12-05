@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computePeriodSustained, isSparseOvernightWindow, isSteadyPeriodGaps, isUnevenPeriod } from '../headway-utils';
-import { stretchPeriods, type Stretch } from '../tripSets';
+import { type Stretch } from '../tripSets';
+import { stretchPeriods } from '../stretchPeriods';
 
 // #1432: three departures in a period give two gaps, whose median is their mean and takes in the long
 // gap itself. GO 33 weekdays at Mount Pleasant (00296), PM peak 15:00-19:00: 15:40, 18:18, 18:58

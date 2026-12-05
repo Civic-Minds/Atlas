@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { directionStretches, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 
 // #1292: NYC J toward Broad St: the AM skip-stop pattern runs past Chauncey St (the middle stop); the agency config reads
 // the main stretch at Broadway Junction instead (refStopOverrides).

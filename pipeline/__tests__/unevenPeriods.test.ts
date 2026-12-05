@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PERIOD_MINUTES } from '../../shared/config.js';
 import { computePeriodSustained, isUnevenPeriod } from '../headway-utils.js';
-import { rollupDirection, rollupRoute, stretchFilterValue, stretchPeriods, type Stretch } from '../tripSets.js';
+import { rollupDirection, rollupRoute, type Stretch } from '../tripSets.js';
+import { stretchFilterValue, stretchPeriods } from '../stretchPeriods.js';
 
 // #1142 (CIV-1018): a period the settled check calls steady but that runs a slower stretch of
 // several medium gaps reads its longest wait, and publishes its typical gap for the card's range.

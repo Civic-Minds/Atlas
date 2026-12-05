@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardingMainStretchWait, riderWait } from '../routeGrading';
-import { gatedRiderWait } from '../tripSets';
+import { gatedRiderWait } from '../stretchPeriods';
 
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const every = (from: string, to: string, step: number) => {

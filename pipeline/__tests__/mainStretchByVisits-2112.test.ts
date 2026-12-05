@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mainStretchRuleFor, type MainStretchByVisits } from '../mainStretchByVisits';
-import { directionStretches, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 import { agencyProcessOptions } from '../agencyFeeds';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

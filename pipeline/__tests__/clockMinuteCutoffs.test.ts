@@ -10,7 +10,7 @@ import {
   isUnevenPeriod,
   medianHeadwayInWindow,
 } from '../headway-utils';
-import { stretchFilterValue } from '../tripSets';
+import { stretchFilterValue } from '../stretchPeriods';
 
 // CIV-1958 (#1760): the cut-off rules read clock minutes, so the same service gives the same answer whether its times
 // carry seconds or not. Times are GTFS minutes; `s` adds seconds the way a seconds-keeping t2m would.

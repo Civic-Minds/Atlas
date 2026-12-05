@@ -14,7 +14,7 @@ import {
   HEADLINE_MIN_DEPARTURES,
   clockTimes,
 } from './headway-utils.js';
-import type { StretchPeriod } from './tripSets.js';
+import type { StretchPeriod } from './stretchPeriods.js';
 
 /**
  * #934: a period whose value is a late start or an early end around steady service (SF Muni 8BX

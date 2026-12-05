@@ -3,12 +3,17 @@ import { fixtureSameNameRoutes } from './fixtureAgencyNames';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { hasNightServiceAtShapeEndpoints, processGtfsBuffer } from '../process-core';
+import { processGtfsBuffer } from '../process-core';
+import { hasNightServiceAtShapeEndpoints } from '../terminalReadings';
 import { nightServiceDepartureTimes } from '../headway-utils';
 import { normalizeRouteFilterFeatures, routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { isLimitedService } from '../../shared/irregularRoutes';
 import { decodeStopRuns } from '../../shared/stopRuns';
-import { directionNightValue, directionNightVerdict, directionStretches, nightServicePasses, encodeStopRuns, rollupDirection, rollupRoute, stampStretchShadow, stopPeriodValues, stretchMetaPeriods, stretchFilterValue, stretchNight, stretchPeriods, tailNotThrough, type DirectionStretches, type DirectionTrip, type NextMorning, type NightHandover, type Stretch } from '../tripSets';
+import { rollupDirection, rollupRoute, stopPeriodValues, type DirectionStretches, type DirectionTrip, type NextMorning, type NightHandover, type Stretch } from '../tripSets';
+import { stampStretchShadow } from '../tripSetShadow';
+import { directionNightValue, directionNightVerdict, nightServicePasses, stretchNight } from '../stretchNight';
+import { directionStretches } from '../stretchDirections';
+import { encodeStopRuns, stretchMetaPeriods, stretchFilterValue, stretchPeriods, tailNotThrough } from '../stretchPeriods';
 
 // Frequency focus step 3 (`_reports/step3-tripsets-spec.md`): the direction trip-set selector, in
 // shadow. Expected values are the GTFS oracle's (scripts/handcheck/stretch-departures.py --at mid
@@ -1545,7 +1550,7 @@ describe('a stretch publishes its reference stop\'s departures per clock hour (#
 
 describe('stretchDepartureSpan (CIV-1611)', () => {
   it('gives the first and last departure in whole minutes, across midnight too', async () => {
-    const { stretchDepartureSpan } = await import('../tripSets');
+    const { stretchDepartureSpan } = await import('../stretchPeriods');
     expect(stretchDepartureSpan([436.4, 500, 1505.6])).toEqual({ span: { first: 436, last: 1506, gaps: [[500, 1506]] } });
     // 4:51 AM is before the counted hours (5 AM on), so no first time is claimed (CIV-1605).
     expect(stretchDepartureSpan([291, 330, 600])).toEqual({ span: { last: 600, gaps: [[330, 600]] } });

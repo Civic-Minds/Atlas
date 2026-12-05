@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOneGapPeriod } from '../tripSets';
+import { isOneGapPeriod } from '../stretchPeriods';
 
 const at = (...hhmm: string[]) => hhmm.map(t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; });
 const MIDDAY = [540, 900] as const, AM = [360, 540] as const, PM = [900, 1140] as const, EVENING = [1140, 1380] as const;

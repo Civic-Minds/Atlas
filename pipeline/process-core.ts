@@ -2,7 +2,7 @@
  * Shared processing core: GTFS zip buffer → GeoJSON string + computed center.
  * Used by process-gtfs.ts (local zip) and refresh.ts (downloaded feeds).
  */
-import { branchEndOverride, type BranchEndOverride } from './branchEnds.js';
+import { type BranchEndOverride } from './branchEnds.js';
 import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { boardableDrawnStops, drawnStopsBeforeTerminal, stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
@@ -12,8 +12,6 @@ import { weekdayNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
 import { computeRawDepartures, findBlockOnlyTripIds } from './transit-phase1.js';
 import { applyAnalysisCriteria } from './transit-phase2.js';
-import { BURST_MAX_SPAN_MINUTES } from './scheduleShapeRules.js';
-import { determineTierWithEdgeGapAllowance } from './tierDeterminer.js';
 import { previousNightTailDays } from './previousNightTail.js';
 import { calculateCorridors } from './transit-logic.js';
 import { detectReferenceDate, getActiveServiceIds } from './transit-calendar.js';
@@ -27,17 +25,17 @@ import { MIN_SCHEDULE_DEPARTURES, TIER_MAXES } from '../shared/rules/frequency.j
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
 import { convergingOriginShapeKeys, type ConvergingOriginRow } from './convergingOrigins.js';
 import { closeOriginRows, createMetricHeadsign, labelOriginRowVariants } from './originRows.js';
+import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
-import { routeGroupKey } from '../shared/routeGroupKey.js';
 import { LIVE_POLLING_ROUTES } from '../shared/livePollingConfig.js';
-import { PERIOD_KEYS, PERIOD_MINUTES as PERIODS, periodKeyForHour, MINUTES_PER_DAY, SPARKLINE_HOURS, SPARKLINE_START_HOUR, type PeriodKey, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodSustained } from '../shared/config.js';
+import { PERIOD_KEYS, PERIOD_MINUTES as PERIODS, MINUTES_PER_DAY, SPARKLINE_HOURS, SPARKLINE_START_HOUR, type PeriodKey, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodSustained } from '../shared/config.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { DAY_TYPES, WEEKDAYS, type DayName, type DayType } from '../types/gtfs.js';
 import { ALL_DAYS } from '../shared/dayTypes.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
 import { parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
-import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, withNextMorning, runsBeforeNightMidpoint, countDayDepartures, computeDepartureSpan, computeTripStartFirst, computeTripStartLast, departureBoundsInHour, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodHeadwayRanges, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, forCrossMidnightWindow, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, headsignOverlapMinHeadway, headwayToTier, headwayToTierOn, isSparseOvernightWindow, isThinAllDayTerminalSample, isUnevenTwoGapMiddayTerminalSample, medianHeadwayInWindow, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway, sustainedMedianHeadwayInWindow, TIER_RANK, keepingStartUpTrips } from './headway-utils.js';
+import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, withNextMorning, runsBeforeNightMidpoint, countDayDepartures, computeDepartureSpan, computeTripStartFirst, computeTripStartLast, computePeriodHeadways, computePeriodHeadwayRanges, computePeriodMaxGaps, computePeriodSustained, forCrossMidnightWindow, HEADLINE_WINDOWS, headlineWindowValue, headwayToTier, headwayToTierOn, isSparseOvernightWindow, isThinAllDayTerminalSample, isUnevenTwoGapMiddayTerminalSample, medianHeadwayInWindow, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, periodHeadwayInWindow, sparseOvernightHeadway, sustainedMedianHeadwayInWindow, TIER_RANK, keepingStartUpTrips } from './headway-utils.js';
 import { computeRouteBaseFares, detectBusSubType } from './route-metadata.js';
 import { buildStopsMeta } from './stopsMeta.js';
 import { buildTimetable } from './timetable.js';
@@ -55,34 +53,34 @@ import { routeDataQualityWarningForShape } from './routeDataQuality.js';
 import { deriveRouteBranch } from '../shared/routeBranch.js';
 import { headsignBranchCode } from '../shared/branchCode.js';
 import { isRailRoute } from './routeMode.js';
-import { computePeriodCoverageHeadways, departuresInWindow, periodMedianHeadway } from './headway-utils.js';
+import { computePeriodCoverageHeadways, periodMedianHeadway } from './headway-utils.js';
 import { isNightRouteDirection, nextServiceDay, nightStartsBeforeWindow, overnightPeriodValues, overnightWindowTimes } from './overnightTerminal.js';
 import { makeShapeCoverChecker } from './shapeCoverage.js';
-import { annotateSharedStretches, contiguousSharedRuns, isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
+import { contiguousSharedRuns, isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
+import { runStretchShadowPass } from './stretchShadowPass.js';
 import { boardsAt, isThinPool } from './stopEligibility.js';
 import { platformsAsStation, remapWith } from './platformAsStation.js';
-import { noOwnServicePeriods } from './noOwnService.js';
 import { endedServiceByRoute, laterServiceByRoute } from './seasonalPause.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
 import { decideDedupe, runsInDay, type DedupePattern } from './featureDedupe.js';
 import { CHAINED_TRIP_MAX_LAYOVER_MIN, isSingleTripWindow, isStretchedBlockTrip, frequencyDepartureCounts, expandTripFrequencyOffsets, dropCoincidentTemplateDepartures, windowsRepeatedByTimetable, findChainedTripEnds, firstVisitStopTimes, servesMostOfLine, offEndTripsPerRow, loneRowTripCount } from './frequencyTemplates.js';
-import { decideHeadline, decidePeriod, liftTierOnDestinationPool, OVERSTATED_HEADLINE_MARGIN, pooledDaytimeWindow, pooledMiddayWorstWait, pooledStepOneHeadway, settleTier, terminalReading, type PeriodValue } from './routeGrading.js';
+import { decideHeadline, liftTierOnDestinationPool, pooledDaytimeWindow, pooledMiddayWorstWait, pooledStepOneHeadway, settleTier, terminalReading, type PeriodValue } from './routeGrading.js';
 import type { SharedStretchPattern } from './sharedStretch.js';
-import { applyBranchReadCorrections, correctionsFor, type BranchReadCorrection } from './branchReadCorrections.js';
-import { endTailKeys, type EndTailRow } from './endTailRows.js';
-import { mainStretchRuleFor, type MainStretchByVisits } from './mainStretchByVisits.js';
-import { endSectionKeys, type EndSectionRow } from './endSectionRows.js';
-import { periodEdge, periodOneGap } from './periodEdges.js';
-import { ownEdgesAtStop, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { type BranchReadCorrection } from './branchReadCorrections.js';
+import { type EndTailRow } from './endTailRows.js';
+import { type MainStretchByVisits } from './mainStretchByVisits.js';
+import { type EndSectionRow } from './endSectionRows.js';
+import { NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, runsAcrossNightMidpoint } from './stretchNight.js';
+import { periodSustainedMid, runsThroughPeriod } from './stretchPeriods.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
-import { periodFilterValue } from '../shared/periodEligibility.js';
-import { rowStretch } from '../shared/measuringStop.js';
-import { branchReadingsFromEnv, headlineFromTrunkFromEnv, patternPools, pieceReadingFromEnv, pieceReadingOverlay, readFeaturePieces } from './pieces.js';
-import { NIGHT_GRADES, type NightServiceFrequency } from '../shared/nightService.js';
+import { patternPools, pieceReadingFromEnv } from './pieces.js';
+import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor, stopListHw as stopListHwFor } from './stopDataPublish.js';
+import { NIGHT_GRADES } from '../shared/nightService.js';
 import { runNow } from '../shared/runClock.js';
-import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
-import { totalDepartures } from '../shared/combinedService.js';
+import { combineRowNightDirections, hasMiddayReading, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, pooledTerminalHeadway, representativeStopSequence, routeGroupName, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes, tripLastStopId, weekdayServiceDaysByRouteDir } from './terminalReadings.js';
+import { applyRowPeriodValues } from './rowPeriodValues.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
@@ -122,126 +120,7 @@ export function normalizeNrtAnalysisResult(result: AnalysisResult): AnalysisResu
 // (transit-phase1) and stop-level expansion share it.
 export type { FrequencyWindow };
 
-/**
- * Use all departures for the feature's destination at its terminal stop.
- * Different shapes can add or omit an intermediate stop while still providing
- * the same terminal service; using only one shape creates false gaps there.
- */
-export function selectTerminalDepartureTimes(
-  shapeTimes: number[] | undefined,
-  headsignTimes: number[] | undefined,
-): number[] | undefined {
-  return headsignTimes ?? shapeTimes;
-}
-
-/**
- * Headline and tier read from a branch-scoped terminal sample (the headsign's departures at the
- * terminal) for a feature drawn on a thin shape that won feature dedupe. Null unless the sample
- * has daytime service of its own (midday or PM peak), so a night route's early-morning trips never
- * become its headline (ttc 329 and 334 Sunday). The headline is the sustained 6-22h median; the
- * tier runs phase 2's own tier rule on the sample's day window. Phase 2 graded only the thin
- * shape's trips (capmetro 2: four trips per shape, an 80-minute hole, "infrequent" under a
- * 16-minute headline).
- */
-/** The Step 1 headline window (midday, then PM peak, then a sustained 6-22h value) read as the
- * typical wait on the headsign's pooled departures at the terminal, or null (#772). */
-function pooledTerminalHeadway(times: readonly number[] | undefined): number | null {
-  if (!times || times.length === 0) return null;
-  const sorted = [...times].sort((a, b) => a - b);
-  return headlineWindowValue(sorted, { typical: true });
-}
-
-export function scopedTerminalHeadline(
-  times: readonly number[] | undefined,
-  day: DayType,
-  routeType: string,
-): { headway: number; tier: string | null } | null {
-  // Unique times: phase 1 drops duplicate departures, and a zero-minute gap would loosen the
-  // every-gap allowance (wsf 73 Bainbridge: 161 trips, 23 distinct times).
-  const sorted = [...new Set(times ?? [])].sort((a, b) => a - b);
-  const hasDaytime = headlineWindowValue(sorted, { allDay: false }) != null;
-  if (!hasDaytime) return null;
-  // The sample must be all-day service, not a burst of its own (cta 82 Homan & Congress: three
-  // PM short turns minutes apart would read 8): at least four departures over 6-22h, spread
-  // over more than phase 2's burst span.
-  const daytime = sorted.filter(t => t >= HEADLINE_WINDOWS.allDay.start && t <= HEADLINE_WINDOWS.allDay.end);
-  if (new Set(daytime).size < MIN_ALL_DAY_TERMINAL_DEPARTURES
-    || daytime[daytime.length - 1] - daytime[0] <= BURST_MAX_SPAN_MINUTES) return null;
-  const headway = sustainedMedianHeadwayInWindow(sorted, HEADLINE_WINDOWS.allDay.start, HEADLINE_WINDOWS.allDay.end, HEADLINE_MIN_DEPARTURES, undefined, true);
-  if (headway == null) return null;
-  const dayConfig = DEFAULT_CRITERIA.dayTypes[day];
-  if (!dayConfig) return { headway, tier: null };
-  const { start, end } = dayConfig.timeWindow;
-  const windowed = sorted.filter(t => t >= start && t <= end);
-  if (windowed.length < MIN_SCHEDULE_DEPARTURES) return { headway, tier: null };
-  const gaps = windowed.slice(1).map((t, i) => t - windowed[i]);
-  const determined = determineTierWithEdgeGapAllowance(
-    gaps,
-    windowed.length,
-    windowed[windowed.length - 1] - windowed[0],
-    dayConfig.tiers,
-    DEFAULT_CRITERIA.graceMinutes,
-    DEFAULT_CRITERIA.maxGraceViolations,
-    DEFAULT_CRITERIA.gracePercent,
-    DEFAULT_CRITERIA.violationPercent,
-    {
-      rawDepartureTimes: sorted,
-      analysisTimes: windowed,
-      day: (day === 'Weekday' ? 'Wednesday' : day) as DayName,
-      routeType,
-    },
-    DEFAULT_CRITERIA.violationPercentByTier,
-  );
-  return { headway, tier: determined === 'span' ? 'infrequent' : determined };
-}
-
 export { selectPeriodCoverageHeadway } from './routeGrading.js';
-
-/**
- * CIV-1331 review: rows without stretch data are graded one by one (hasNightServiceAtShapeEndpoints); a route runs
- * through the night only when every direction does (the settled rule: never one direction alone). A row keeps a
- * night grade only when every direction of its route that day has a row passing it. Runs before any surface reads the
- * row flags (the map overlay, the Night Service index and list, nightRoutesInView); stretch rows are graded again
- * later from the route's own every-direction verdict.
- */
-export function combineRowNightDirections(rows: ReadonlyArray<{ routeDay: string; dirId: number | string; props: Record<string, unknown> }>): void {
-  type Grade = `${NightServiceFrequency}`;
-  const grades = NIGHT_GRADES.map(String) as Grade[];
-  const byRouteDay = new Map<string, Map<number | string, Record<Grade, boolean>>>();
-  for (const { routeDay, dirId, props } of rows) {
-    let dirs = byRouteDay.get(routeDay);
-    if (!dirs) { dirs = new Map(); byRouteDay.set(routeDay, dirs); }
-    const prev = dirs.get(dirId) ?? (Object.fromEntries(grades.map(g => [g, false])) as Record<Grade, boolean>);
-    dirs.set(dirId, Object.fromEntries(grades.map(g => [g, prev[g] || props[`nightService${g}`] === true])) as Record<Grade, boolean>);
-  }
-  for (const { routeDay, props } of rows) {
-    const dirs = [...byRouteDay.get(routeDay)!.values()];
-    for (const g of grades) if (props[`nightService${g}`] === true && !dirs.every(d => d[g])) props[`nightService${g}`] = false;
-    props.nightService = props.nightService60;
-  }
-}
-
-/**
- * Evaluate route-level Night Service from either end of a shape, for rows without stretch data. CIV-1331: it reads
- * the stretches' own decider (tripSets nightServicePasses), so both paths apply the same rules: 2-5 AM, gaps at most
- * the grade (30, 60, or 90 for the Night Service page only), an hour's edge for day service, and the night-only start exemption.
- */
-export function hasNightServiceAtShapeEndpoints(
-  endpointStopIds: readonly (string | undefined)[],
-  routeDepartures: ReadonlyMap<string, number[]>,
-  overnightOnlyDepartures: ReadonlyMap<string, number[]> = new Map(),
-  maxGapMinutes: number = 60,
-  /** CIV-1332: the handover check at a stop (tripSets NightHandover); without it a night-only route's end wait counts. */
-  handoverAt?: (stopId: string) => NightHandover | undefined,
-  /** CIV-1384: the mornings after the day's evening at the stop (tripSets nightServicePasses nextDays). */
-  nextAt?: (stopId: string) => ReadonlyArray<NextMorning>,
-): boolean {
-  return [...new Set(endpointStopIds.filter((id): id is string => id != null))].some(stopId => {
-    const departures = routeDepartures.get(stopId);
-    if (!departures) return false;
-    return nightServicePasses(departures, nightServiceDepartureTimes(departures, overnightOnlyDepartures.get(stopId) ?? []), maxGapMinutes, handoverAt?.(stopId), nextAt?.(stopId)) === true;
-  });
-}
 
 
 export interface ProcessOptions extends GtfsTransformOptions {
@@ -365,164 +244,7 @@ export interface ProcessResult {
   noTripPeriodsByRoute?: NoTripPeriodsByRoute;
 }
 
-/**
- * Stop order for a route with no usable shape: the stop_sequence order of the candidate trip that
- * serves the most known stops. Rows are sorted by numeric stop_sequence (file order is not
- * meaningful), unknown stops are dropped, and a stop revisited by a loop is kept at its first visit.
- */
-export function representativeStopSequence(
-  candidateTrips: ReadonlyArray<{ trip_id: string }>,
-  stopTimesByTripId: ReadonlyMap<string, ReadonlyArray<{ stop_id: string; stop_sequence: string | number }> | undefined>,
-  hasStop: (stopId: string) => boolean,
-): string[] {
-  let best: string[] = [];
-  for (const trip of candidateTrips) {
-    const tripStops = stopTimesByTripId.get(trip.trip_id) ?? [];
-    if (tripStops.length <= best.length) continue;
-    const sequence: string[] = [];
-    const seen = new Set<string>();
-    for (const stopTime of [...tripStops].sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence))) {
-      if (!hasStop(stopTime.stop_id) || seen.has(stopTime.stop_id)) continue;
-      seen.add(stopTime.stop_id);
-      sequence.push(stopTime.stop_id);
-    }
-    if (sequence.length > best.length) best = sequence;
-  }
-  return best;
-}
-
-/**
- * Grouping key for a GTFS route (shared routeGroupKey): its short name, or `id:<route_id>` when
- * the short name is missing, empty or whitespace-only (#717). Keys only -- displayed names keep
- * the raw short name, so a feed with no short names (clemson-cat, coast-rta) never shows ids.
- */
-export function routeGroupName(route: { route_short_name?: string | null } | undefined, routeId: string): string {
-  return routeGroupKey(route?.route_short_name, routeId);
-}
-
-/**
- * Number of weekdays (Mon-Fri) on which each route_id::direction has scheduled service, counted
- * across ALL of its trips, shapes and patterns (#710). A weekday counts when the direction has
- * at least two departures that day (phase 1 drops a day with fewer), from services active that
- * weekday at the reference date, or from a service whose calendar.txt row omits the weekday but
- * which calendar_dates.txt adds on that weekday at least three times within 6 weeks of the
- * reference date (and inside its calendar.txt range) (Seattle Streetcar 128666: calendar Tue+Wed, added every Mon/Thu/Fri), or
- * from a calendar.txt service whose regular weekly pattern includes the weekday (see below).
- * getActiveServiceIds does not read those additions for calendar.txt services, so without this
- * a route that runs every weekday looked like a Tue+Wed route.
- */
-export function weekdayServiceDaysByRouteDir(
-  gtfs: Pick<GtfsData, 'trips' | 'frequencies' | 'calendar' | 'calendarDates' | 'synthesizedDirectionRouteIds'>,
-  referenceDate: string,
-  activeServiceIdsByDay: ReadonlyMap<DayName, ReadonlySet<string>>,
-  // Additions count only within 6 weeks of the reference date and, for a calendar.txt service,
-  // inside its own date range: an addition from another season, or a few special-event dates,
-  // must not make a part-week route look like full-week service (it would then show the days
-  // it does run as "Weekday").
-  additionRule: { windowDays: number; withinCalendarRange: boolean } = { windowDays: 42, withinCalendarRange: true },
-  // route_id::dir::DayName days whose only service is the previous night's after-midnight tail
-  // (previousNightTailDays, #718). They are another night's service, not that weekday's: a
-  // Mon+Tue night route with 00:00-form tails must not count Wednesday as a service day.
-  previousNightTails: ReadonlySet<string> = new Set(),
-): Map<string, number> {
-  const ymd = (date: string) => new Date(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, Number(date.slice(6, 8)));
-  const reference = ymd(referenceDate).getTime();
-  const DAY = 86400000;
-  /** CIV-3680: how far each side of the reference date calendar_dates removals are counted. */
-  const CALENDAR_REMOVAL_WINDOW_DAYS = 90;
-  // Regular weekly pattern: a calendar.txt service whose range covers the reference date
-  // runs on its flagged weekdays unless calendar_dates removes most of those dates (within
-  // 90 days). A short suspension in the reference week (GCRTA Blue Line, Oct 2026: the
-  // regular Mon-Fri service removed for two weeks) does not make the route a part-week route.
-  const removed = new Set<string>();
-  for (const cd of gtfs.calendarDates ?? []) if (cd.exception_type === '2') removed.add(`${cd.service_id}|${cd.date}`);
-  const regular = new Map<string, boolean[]>();
-  for (const cal of gtfs.calendar ?? []) {
-    if (cal.start_date > referenceDate || cal.end_date < referenceDate) continue;
-    const from = Math.max(ymd(cal.start_date).getTime(), reference - CALENDAR_REMOVAL_WINDOW_DAYS * DAY);
-    const to = Math.min(ymd(cal.end_date).getTime(), reference + CALENDAR_REMOVAL_WINDOW_DAYS * DAY);
-    const flags = WEEKDAY_CALENDAR_FIELDS.map((field, index) => {
-      if (cal[field] !== '1') return false;
-      let total = 0;
-      let kept = 0;
-      for (let t = from; t <= to; t += DAY) {
-        const date = new Date(t);
-        if (date.getDay() !== index + 1) continue;
-        total += 1;
-        const key = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-        if (!removed.has(`${cal.service_id}|${key}`)) kept += 1;
-      }
-      return total > 0 && kept * 2 > total;
-    });
-    regular.set(cal.service_id, flags);
-  }
-  const additions = new Map<string, number[]>();
-  const calendarRange = new Map((gtfs.calendar ?? []).map(cal => [cal.service_id, [cal.start_date, cal.end_date] as const]));
-  for (const cd of gtfs.calendarDates ?? []) {
-    if (cd.exception_type !== '1') continue;
-    const date = ymd(cd.date);
-    if (Math.abs(date.getTime() - reference) / DAY > additionRule.windowDays) continue;
-    const range = additionRule.withinCalendarRange ? calendarRange.get(cd.service_id) : undefined;
-    if (range && (cd.date < range[0] || cd.date > range[1])) continue;
-    const dow = date.getDay();
-    if (dow === 0 || dow === 6) continue;
-    const counts = additions.get(cd.service_id) ?? [0, 0, 0, 0, 0];
-    counts[dow - 1] += 1;
-    additions.set(cd.service_id, counts);
-  }
-  const departuresByTrip = new Map<string, number>();
-  for (const frequency of gtfs.frequencies ?? []) {
-    const start = t2m(frequency.start_time);
-    const end = t2m(frequency.end_time);
-    const headway = Number(frequency.headway_secs) / 60;
-    if (start === null || end === null || !Number.isFinite(headway) || headway < 1 || end <= start) continue;
-    departuresByTrip.set(frequency.trip_id, (departuresByTrip.get(frequency.trip_id) ?? 0) + Math.ceil((end - start) / headway));
-  }
-  const departures = new Map<string, number[]>();
-  for (const trip of gtfs.trips ?? []) {
-    const added = additions.get(trip.service_id);
-    const key = `${trip.route_id}::${trip.direction_id?.trim() || '0'}`;
-    WEEKDAYS.forEach((day, index) => {
-      if (!activeServiceIdsByDay.get(day)?.has(trip.service_id)
-        && !((added?.[index] ?? 0) >= 3)
-        && !regular.get(trip.service_id)?.[index]) return;
-      if (previousNightTails.has(`${key}::${day}`)) return;
-      const counts = departures.get(key) ?? [0, 0, 0, 0, 0];
-      counts[index] += departuresByTrip.get(trip.trip_id) ?? 1;
-      departures.set(key, counts);
-    });
-  }
-  const days = new Map([...departures].map(([key, counts]) => [key, counts.filter(count => count >= 2).length]));
-  // A synthesized direction is a guess from shapes, not the feed's direction: Kalamazoo gives
-  // Mon-Thu and Friday trips their own shapes, and the guess put a Friday-only shape in
-  // "direction 1" of a route that runs both ways every weekday. Decide those routes as a whole.
-  const synthesized = gtfs.synthesizedDirectionRouteIds;
-  if (synthesized && synthesized.size > 0) {
-    const routeCounts = new Map<string, number[]>();
-    for (const [key, counts] of departures) {
-      const routeId = key.slice(0, key.lastIndexOf('::'));
-      if (!synthesized.has(routeId)) continue;
-      const sum = routeCounts.get(routeId) ?? [0, 0, 0, 0, 0];
-      counts.forEach((count, index) => { sum[index] += count; });
-      routeCounts.set(routeId, sum);
-    }
-    for (const key of days.keys()) {
-      const routeId = key.slice(0, key.lastIndexOf('::'));
-      const sum = routeCounts.get(routeId);
-      if (sum) days.set(key, sum.filter(count => count >= 2).length);
-    }
-  }
-  return days;
-}
-
 /** Local run date as YYYYMMDD. */
-/** #1877: a trip's last stop id, the stop with its highest stop_sequence; undefined for a trip with no stop times. */
-export function tripLastStopId(stopTimes: ReadonlyArray<{ stop_id: string; stop_sequence: string | number }> | undefined): string | undefined {
-  let last: { stop_id: string; stop_sequence: string | number } | undefined;
-  for (const st of stopTimes ?? []) if (!last || Number(st.stop_sequence) > Number(last.stop_sequence)) last = st;
-  return last?.stop_id || undefined;
-}
-
 function runDateYmd(): string {
   const d = runNow(); // #1523: ATLAS_RUN_AT pins it
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -535,35 +257,6 @@ export const MIN_POOLED_TIER_DEPARTURES = 8;
 export const SIBLING_TERMINAL_MAX_METERS = 250;
 /** CIV-3680: a drawn pattern needs at least this many stops (a terminal and a pooled stop before it) to read a sibling's terminal. */
 export const SIBLING_TERMINAL_MIN_STOPS = 3;
-
-/**
- * A midday reading, the test behind "limited" for a variant of a line with midday service
- * elsewhere (CIV-150, decision of 2026-10-14): at least MIN_ALL_DAY_TERMINAL_DEPARTURES unique
- * departures 9-15h, spread past a burst (BURST_MAX_SPAN_MINUTES). A longer minimum span was
- * tried (half the window) and limited the patterns of lines that alternate two full-length
- * variants, each of whose own midday departures sit inside two hours while riders get the pair
- * all day (SEPTA 40 eastbound Lombard / via Pine St, CTA 26 and 20, TTC 134).
- */
-export function hasMiddayReading(times: readonly number[] | undefined): boolean {
-  const midday = [...new Set(times ?? [])].filter(t => t >= HEADLINE_WINDOWS.midday.start && t <= HEADLINE_WINDOWS.midday.end).sort((a, b) => a - b);
-  return midday.length >= MIN_ALL_DAY_TERMINAL_DEPARTURES && midday[midday.length - 1] - midday[0] > BURST_MAX_SPAN_MINUTES;
-}
-
-/**
- * CIV-3920: a line whose stops' departures are all at night: none from 9 AM to 11 PM (the overnight floor's test), and at
- * least one from the Late period's start or before the AM peak. A peak-only express (AC Transit NX3) also has none from
- * 9 AM to 11 PM, but no night departure, so it isn't one.
- */
-export function runsNightOnly(stopTimes: Iterable<readonly number[]>): boolean {
-  let night = false;
-  for (const times of stopTimes) {
-    for (const t of times) {
-      if (t >= PERIODS.midday.start && t < PERIODS.late.start) return false;
-      if (t >= PERIODS.late.start || t < PERIODS.amPeak.start) night = true;
-    }
-  }
-  return night;
-}
 
 export async function processGtfsBuffer(
   buf: Buffer,
@@ -2440,88 +2133,10 @@ export async function processGtfsBuffer(
     }
     const featureHeadsign = featureMetricHeadsign(feature);
     const featureRoute = routeById.get(feature.properties.routeId as string);
-    // The train destination reading (CIV-2025, #1712): a train line reads its headsign's map first.
-    const railFeature = railRouteIds.has(feature.properties.routeId as string);
-    const headsignMap = featureHeadsign
-      ? stopDepsByHeadsignGroup.get(`${shortName}::${dirId}::${day}::${featureHeadsign}`)
-      : undefined;
-    // Shape-scoped is the most specific: prefer it whenever this feature's shape has its
-    // own departure history, since headsign text can be reused across genuinely different
-    // physical patterns (NRT 301/401 reuse one generic headsign for unrelated shapes).
-    const featureShape = featureShapeId.get(feature);
-    // Weekday: a shape map describes its own served weekday (#710). When the shape does not
-    // run on the route direction's representative weekday, the feature's stop and terminal
-    // values come from a different day than the rest of the route (capmetro 550: a
-    // Friday-only shape won the Weekday headline and its 3-5 Friday trips set it to 240/336
-    // instead of the Mon-Thu timetable). Such a feature reads the headsign map instead (on
-    // the headsign's own typical weekday), then the group map, as before the weekday union
-    // (#595). The skip needs all of:
-    // - the shape has fewer than two departures on the group's representative weekday, so a
-    //   shape that runs every weekday keeps its own map even when its tie-break picked
-    //   another day (TTC: shape Monday, group Tuesday);
-    // - it runs on at most two weekdays, or on none of the route's typical weekdays (those
-    //   with the representative day's count), so a Mon/Wed/Fri branch keeps its own data
-    //   and is never replaced by a shared trunk headsign pool;
-    // - it is a fragment of its own day's service (under half the direction's departures
-    //   that day). A shape that carries its day, such as cata-state-college VE's Friday
-    //   pattern (31 of 32 trips) or LANTA's one shape per weekday, still describes the
-    //   route and keeps its own data (#710).
-    const groupKey = `${shortName}::${dirId}`;
-    const groupWeekday = day === 'Weekday' ? representativeWeekday.group.get(groupKey) : undefined;
-    const shapeCountsByWeekday = groupWeekday != null && featureShape ? weekdayCounts.shape.get(featureShape) : undefined;
-    const shapeOwnWeekday = featureShape ? representativeWeekday.shape.get(featureShape) : undefined;
-    const groupCountsByWeekday = weekdayCounts.group.get(groupKey);
-    const typicalWeekdayCount = groupWeekday != null && groupCountsByWeekday != null ? groupCountsByWeekday[WEEKDAYS.indexOf(groupWeekday)] : 0;
-    const shapeServedWeekdays = shapeCountsByWeekday ? shapeCountsByWeekday.filter(count => count >= 2).length : 0;
-    const shapeOnTypicalWeekday = shapeCountsByWeekday != null && groupCountsByWeekday != null
-      && WEEKDAYS.some((_, index) => groupCountsByWeekday[index] === typicalWeekdayCount && shapeCountsByWeekday[index] >= 2);
-    const shapeOffRepresentativeDay = groupWeekday != null && shapeCountsByWeekday != null
-      && shapeCountsByWeekday[WEEKDAYS.indexOf(groupWeekday)] < 2
-      && (shapeServedWeekdays <= 2 || !shapeOnTypicalWeekday)
-      && shapeOwnWeekday != null && groupCountsByWeekday != null
-      && shapeCountsByWeekday[WEEKDAYS.indexOf(shapeOwnWeekday)] * 2 < groupCountsByWeekday[WEEKDAYS.indexOf(shapeOwnWeekday)];
-    // A Weekday feature whose shape is a minor fragment of its own headsign (under half the
-    // headsign's departures on the shape's day) and too thin to give any stop a headway would
-    // keep the fragment's phase-2 value as its headline, since Step 4 never runs (capmetro
-    // 550 SB, fresh feed: CapMetro gives nearly every trip its own shape, and shape 4610,
-    // 5 of 16 Mon-Thu Downtown trips, set 222 against a timetable every 45-50). Such a
-    // feature reads its own headsign's pool, which is the same displayed destination. Only
-    // when the headsign's trips run exactly the shape's stops (the pool has no stop the shape
-    // lacks, and every shape stop is served by at least half of the pool's busiest stop), so
-    // the shapes are one pattern under different IDs. Branches sharing a headsign (TTC 35A/B
-    // to Mount Dennis), short turns and night-route pieces (TTC 354/395) fail this and keep
-    // their own data, as does a shape that carries its headsign.
-    const ownShapeMap = featureShape ? stopDepsByShapeGroup.get(`${featureShape}::${day}`) : undefined;
-    const headsignCountsByWeekday = featureHeadsign ? weekdayCounts.headsign.get(`${shortName}::${dirId}::${featureHeadsign}`) : undefined;
-    const ownDayIndex = shapeOwnWeekday != null ? WEEKDAYS.indexOf(shapeOwnWeekday) : -1;
-    const shapeIsThinHeadsignFragment = day === 'Weekday' && !shapeOffRepresentativeDay
-      && ownShapeMap != null && headsignMap != null && ownDayIndex >= 0
-      && shapeCountsByWeekday != null && headsignCountsByWeekday != null
-      && shapeCountsByWeekday[ownDayIndex] * 2 < headsignCountsByWeekday[ownDayIndex]
-      && (() => {
-        const busiest = Math.max(0, ...[...headsignMap.values()].map(times => times.length));
-        return busiest > 0
-          && [...ownShapeMap.keys()].every(stopId => (headsignMap.get(stopId)?.length ?? 0) * 2 >= busiest)
-          && [...headsignMap.keys()].every(stopId => ownShapeMap.has(stopId))
-          // The pool must have daytime service of its own (midday or PM peak), so a night
-          // route's pre-dawn pieces never become a daytime headline (TTC 354: 30 -> 10).
-          && [...headsignMap.values()].some(times => {
-            const sorted = [...times].sort((a, b) => a - b);
-            return headlineWindowValue(sorted, { allDay: false }) != null;
-          });
-      })()
-      && ![...ownShapeMap.values()].some(times => {
-        const sorted = [...times].sort((a, b) => a - b);
-        return headlineWindowValue(sorted) != null;
-      });
-    const shapeMap = !shapeOffRepresentativeDay && !shapeIsThinHeadsignFragment ? ownShapeMap : undefined;
-    // A shape-scoped map prevents unrelated branches from being combined. A train line reads its destination first (the
-    // train destination reading, CIV-2025 #1712): rail feeds publish several shapes for one line and destination (short
-    // turns, stopping patterns, timetable variants), and the same-destination pool keeps service that would otherwise
-    // disappear when one shape wins feature deduplication (NYC 1 from 238 St, MARC, TTC Lines 1 and 2 evening).
-    const ownMetricStopMap = railFeature
-      ? (headsignMap ?? shapeMap ?? stopMap)
-      : (shapeMap ?? headsignMap ?? stopMap);
+    const { railFeature, headsignMap, featureShape, shapeMap, ownMetricStopMap } = chooseStopMap({
+      feature, shortName, dirId, day, stopMap, featureHeadsign, railRouteIds, stopDepsByHeadsignGroup, stopDepsByShapeGroup,
+      featureShapeId, representativeWeekday, weekdayCounts,
+    });
     // CIV-226: remapped below (platformsAsStation) once the stop values say which platforms are drawn.
     let metricStopMap: Map<string, number[]> = ownMetricStopMap;
     // #690: the stop values below read what serves each stop, not only the drawn pattern. At
@@ -3268,99 +2883,15 @@ export async function processGtfsBuffer(
         tiers: TIER_MAXES,
       });
     };
-    // CIV-3920 (#2138): a night-only line (no departure 9 AM to 11 PM, the overnight floor's test) has no all-day stop value,
-    // so it published no stop list and no stop period values, and stop cards and the MCP left it out (TTC 305 at Broadview
-    // Ave at Langley Ave). Its stops are the ones with a period value; its route-level values are unchanged. It must run at
-    // night too (a departure from the Late period's start, or before the AM peak): a peak-only express also has none from
-    // 9 AM to 11 PM (AC Transit NX3), and its stop data stays as it was.
-    const nightOnlyLine = Object.keys(allStopHw).length === 0 && runsNightOnly(stopMap.values());
-    const stopListHw: Record<string, unknown> = nightOnlyLine ? allStopPeriodHw : allStopHw;
-    const publishStopData = (): { onShape: typeof coverageStops; stopHeadways: Record<string, number> } | null => {
-      // Step 2: project all stops onto this feature's specific shape, then filter to stops
-      // within MAX_STOP_DEV_DEG of the shape (excludes stops from other headsign branches).
-      const allProjected = isMapless
-        ? maplessStopProjection.filter(p => stopListHw[p.stopId] != null)
-        : projectStopsOntoShape(Object.keys(stopListHw), stopsById, shapePts);
-      const onShape = isMapless ? allProjected : allProjected.filter(p => p.dev2 <= MAX_STOP_DEV2);
-
-      if (onShape.length > 1) {
-        feature.properties.stopOrder = onShape.map(p => p.stopId);
-        // #1719: an agency's hand-checked end where the stop list stops short (TTC 501 toward Long Branch); the drawn stops don't change.
-        const ownEnd = branchEndOverride(options?.branchEnds, feature.properties, feature.properties.stopOrder as string[]);
-        if (ownEnd) feature.properties.endStopId = ownEnd;
-        feature.properties.stopPositions = onShape.map(p => Math.round(p.t * 10000) / 10000);
-      }
-
-      // Step 3: build stopHeadways from on-shape stops only.
-      const stopHeadways: Record<string, number> = {};
-      for (const { stopId } of onShape) {
-        if (allStopHw[stopId] != null) stopHeadways[stopId] = allStopHw[stopId];
-      }
-      // A night-only line with fewer than two stops on its shape has no stop list, so it publishes nothing more (Long Beach
-      // 174's two early trips got only drop-off marks).
-      if (Object.keys(stopHeadways).length === 0 && !(nightOnlyLine && onShape.length > 1)) return null;
-      // CIV-1071: the published stop values read the departure twins; stopHeadways above (returned to
-      // the route-level steps) reads the served lists.
-      const publishedStopHeadways: Record<string, number> = {};
-      for (const { stopId } of onShape) {
-        if (departureValues.allStopHw[stopId] != null) publishedStopHeadways[stopId] = departureValues.allStopHw[stopId];
-      }
-      if (!nightOnlyLine || Object.keys(publishedStopHeadways).length > 0) feature.properties.stopHeadways = publishedStopHeadways;
-
-      // Per-stop period headways for on-shape stops — used by Corridors to show
-      // frequency at the user's chosen TO stop, not just the route terminal.
-      const stopPeriodHeadways: Record<string, Partial<Record<PeriodKey, number>>> = {};
-      const stopPeriodRangeLows: Record<string, Partial<Record<PeriodKey, number>>> = {};
-      for (const { stopId } of onShape) {
-        const overlay = rushPeriodOverlay.get(stopId) ?? siblingRushOverlay.get(stopId);
-        // CIV-1072: a refused pooled period with no value of its own shows its worst wait.
-        const worstWait = departureValues.worstWaitPeriodHw[stopId];
-        // #1667: a refused pooled period that fell back to the own value reads the merged list's longest
-        // gap, with its typical wait as the low end, unless a rush overlay already gives it a value.
-        const ranges = departureValues.rangePeriodHw[stopId];
-        const rangeTop = ranges && Object.fromEntries(Object.entries(ranges).filter(([pk]) => overlay?.[pk as PeriodKey] == null).map(([pk, [, hi]]) => [pk, hi]));
-        const periods = overlay || worstWait || rangeTop ? { ...worstWait, ...departureValues.allStopPeriodHw[stopId], ...rangeTop, ...overlay } : departureValues.allStopPeriodHw[stopId];
-        if (periods && Object.keys(periods).length > 0) stopPeriodHeadways[stopId] = periods;
-        for (const [pk, [lo]] of Object.entries(ranges ?? {}) as [PeriodKey, [number, number]][]) {
-          if (overlay?.[pk] == null) (stopPeriodRangeLows[stopId] ??= {})[pk] = lo;
-        }
-      }
-      if (Object.keys(stopPeriodHeadways).length > 0) {
-        feature.properties.stopPeriodHeadways = stopPeriodHeadways;
-      }
-      if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
-      // CIV-1959 B2 (ATLAS_PIECE_READING=1, off by default): each piece's one reading, for the map's stretch colour. A parallel
-      // field: no stop's own published value above changes. Stops that break off, or already read the piece value, have no entry.
-      if (pieceReading && departurePooled && ownMember) {
-        const pieceCells = readFeaturePieces({
-          order: onShape.map(p => p.stopId), station: id => childToParent.get(id) ?? id,
-          sharersAt: stopSharersFor(poolKey).get(ownMember), pooledMap: departurePooled.map, pooledStops: departurePooled.pooledStops,
-          own: departureMetricMap, memberDeps: key => stopDepsBySharedMember.get(`${poolKey}::${key}`),
-        });
-        const overlay = pieceReadingOverlay(pieceCells, stopPeriodHeadways);
-        if (Object.keys(overlay).length > 0) feature.properties.piecePeriodHeadways = overlay;
-      }
-      if (!isMapless && drawnPatternStops().length > 1) {
-        // CIV-152: each drawn stop's every-gap grade, the method the route tier uses, on the
-        // stop's own (pooled) list, never better than its headway's tier. The client colours the
-        // line section by section from these and the route tier is their worst (settleTier
-        // below); a stop with no all-day reading (stopGrade, CIV-209) is left out, so a limited
-        // tail or a valueless stop never grades the line (ttc 17 weekday Steeles via
-        // Wintermute: a tail its own trips reach once at midday graded 30 on that departure).
-        const stopTiers: Record<string, string> = {};
-        publishedStopTiers = stopTiers;
-        for (const { stopId } of drawnPatternStops()) {
-          const grade = stopGrade(stopId);
-          if (grade != null) stopTiers[stopId] = grade;
-        }
-        if (Object.keys(stopTiers).length > 0) feature.properties.stopTiers = stopTiers;
-        // The drawn stops with no boardable stop time (#879): the client colours them from
-        // their neighbours instead of reading their missing grade as limited service.
-        const dropOffOnlyDrawn = drawnPatternStops().map(p => p.stopId).filter(stopId => !readStop(stopId).boards);
-        if (dropOffOnlyDrawn.length > 0) feature.properties.dropOffOnlyStops = dropOffOnlyDrawn;
-      }
-      return Object.keys(stopHeadways).length > 0 ? { onShape, stopHeadways } : null;
-    };
+    // CIV-3920 (#2138): the night-only test and the published stop data live in stopDataPublish.ts (CIV-4116).
+    const nightOnlyLine = isNightOnlyLine({ allStopHw, stopMap, runsNightOnly });
+    const stopListHw = stopListHwFor(nightOnlyLine, allStopPeriodHw, allStopHw);
+    const publishStopData = () => publishStopDataFor({
+      feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
+      departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+      poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+      setPublishedStopTiers: stopTiers => { publishedStopTiers = stopTiers; },
+    });
 
     if (Object.keys(ownStopHw).length === 0) {
       // No stop gets a headway from this feature's own sample, so Step 4 below never runs and
@@ -3710,329 +3241,41 @@ export async function processGtfsBuffer(
       feature.properties.minStopHeadway = hwVals[0] ?? Object.values(stopHeadways).sort((a, b) => a - b)[0];
     }
 
-    // Step 5: set headwayByPeriod from the terminal stop only.
-    // "to Niagara Falls GO every 30 min AM Peak" means trains arrive at Niagara Falls every
-    // 30 min — not at a station 75 km away. Using the full-shape median inflates the period
-    // headway by borrowing from other headsigns that share the trunk but don't go to the
-    // terminal. The terminal stop (highest t in onShape) is the authoritative source.
-    //
-    // minStopHeadwayByPeriod uses all on-shape stops so the filter correctly shows the route
-    // when ANY part of it meets the active threshold (pairs with AI-97 shape clipping).
-    // #865: the period values read the last pooled stop where the drawn terminal alone does not
-    // pool and a sibling pattern ends at another terminal nearby (terminalReadsSibling).
-    const terminalStopId = terminalReadsSibling().reads ? terminalReadsSibling().lastPooled ?? onShape[onShape.length - 1]?.stopId : onShape[onShape.length - 1]?.stopId;
-    const terminalPeriodHw = terminalStopId ? allStopPeriodHw[terminalStopId] : undefined;
-    const featHeadsign = featureMetricHeadsign(feature);
-    const hsStopMap = featHeadsign
-      ? stopDepsByHeadsignGroup.get(`${shortName}::${dirId}::${day}::${featHeadsign}`)
-      : undefined;
-    const headsignTerminalTimes = terminalStopId ? hsStopMap?.get(terminalStopId) : undefined;
-    // Terminal-stop raw times are authoritative for the displayed period headway below, but
-    // Night Service is a route-level departure test. The route endpoints are used so the window
-    // edges are measured from dispatches, not arrivals that are shifted by the route's travel
-    // time. Read directly from stop_times rather than result.times because feeds such as TTC
-    // Line 1 can lose post-midnight departures during phase 1/2 analysis.
-    const terminalRawTimes = (headsignTerminalTimes && headsignTerminalTimes.length > 0)
-      ? headsignTerminalTimes
-      : terminalReadTimes(terminalStopId);
-    // Frequent Network (#294 follow-on): entirely within normal (non-extended-hour) GTFS notation,
-    // so unlike Night Service this needs no service_id union across the midnight boundary --
-    // terminalRawTimes alone is the right input. Weekday only, per Atlas-Editorial research/frequent-service-research-2026-09/CRITERIA.md.
-    feature.properties.researchFrequentService = terminalRawTimes
-      ? computeResearchFrequentService(terminalRawTimes)
-      : { daytime15: false, daytime30: false, extended15: false, extended30: false };
-    // #690: the period values read the same destination pool as the headline when it qualifies.
-    const periodPoolTimes = pooledHeadlineTimes(terminalStopId);
-    const periodsFromPool = periodPoolTimes != null;
-    const scopedTerminalList = periodPoolTimes ?? selectTerminalDepartureTimes(
-      terminalStopId ? shapeMap?.get(terminalStopId) : undefined,
-      headsignTerminalTimes,
-    );
-    // The row has a terminal list only when it holds a departure: one definition for the period
-    // values, the hour values, their gaps and the departure counts, so an empty list never reads
-    // as "a list" to one of them and "no list" to another (CIV-1109 review note).
-    const terminalScopedTimes = scopedTerminalList && scopedTerminalList.length > 0 ? scopedTerminalList : undefined;
-    const headsignTerminalPeriodHw = terminalScopedTimes ? computePeriodHeadways(terminalScopedTimes) : undefined;
-    const headsignTerminalMaxGaps = terminalScopedTimes ? computePeriodMaxGaps(terminalScopedTimes) : undefined;
-    const headsignTerminalPeriodSustained = terminalScopedTimes ? computePeriodSustained(terminalScopedTimes) : undefined;
-    const terminalPeriodSustained = terminalStopId ? allStopPeriodSustained[terminalStopId] : undefined;
-    const terminalPeriodMaxGaps = terminalStopId ? allStopPeriodMaxGaps[terminalStopId] : undefined;
-    const terminalPeriodIsBranchScoped = !!headsignTerminalPeriodHw;
-    // Select the time array before looking up a period: a scoped null is real no-service,
-    // not permission to borrow departures from another branch at the same stop.
-    const terminalCoverage = computePeriodCoverageHeadways(
-      terminalScopedTimes ?? terminalReadTimes(terminalStopId) ?? [],
-    );
-    const branchCoverage = feature.properties.periodCoverageHeadway as HeadwayByPeriod;
-    // CIV-1959 follow-up (ATLAS_BRANCH_READINGS=1): the row's own late start or early end, read like a stretch's (periodEdge: CIV-1241,
-    // CIV-1411, #934) on the same list its coverage wait reads, so a row that starts or stops inside a period can say when.
-    const rowEdgeTimes = terminalScopedTimes ?? terminalReadTimes(terminalStopId) ?? [];
-    const rowEdges: Partial<Record<PeriodKey, ReturnType<typeof periodEdge>>> = {};
-    const rowGaps: Partial<Record<PeriodKey, ReturnType<typeof periodOneGap>>> = {};
-    const periodCoverage: HeadwayByPeriod = {};
-    const periodMedians: HeadwayByPeriod = {};
-    const periodMaxGaps: HeadwayByPeriodMaxGap = {};
-    const periodSustained: HeadwayByPeriodSustained = {};
-    const periodMins: Partial<Record<PeriodKey, number>> = {};
-    const branchPeriodHw = feature.properties.headwayByPeriod as HeadwayByPeriod | undefined;
-    const branchPeriodMaxGaps = feature.properties.maxGapByPeriod as HeadwayByPeriodMaxGap | undefined;
-    const branchPeriodSustained = feature.properties.headwayByPeriodSustained as HeadwayByPeriodSustained | undefined;
-    // #897: the overnight value decidePeriod withheld; the headsign trunk minimum below still
-    // compares against it, so only the period value itself changes.
-    let sparseOvernightDecided: number | null = null;
-    const noOwnService: PeriodKey[] = [];
-    // #2103 (CIV-3800 B): the row's own arrivals at its reading stop, counted on its headsign-scoped list only; a row whose
-    // list is the stop's all-headsign list (a loop with no direction or headsign in the feed, Yakima 2) has none of its own.
-    const rowOwnArrivals: Partial<Record<PeriodKey, number>> = {};
-    const rowHasOwnList = terminalScopedTimes != null;
-    for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
-      // #897: a sparse overnight window's withheld value still picks the source (decidePeriod).
-      const hsSparseH = pk === 'overnight' && headsignTerminalPeriodHw ? sparseOvernightHeadway(terminalScopedTimes ?? []) : null;
-      const stopSparseH = pk === 'overnight' && terminalStopId ? sparseOvernightStopHw[terminalStopId] ?? null : null;
-      const hsH = headsignTerminalPeriodHw?.[pk] ?? hsSparseH;
-      const termH = hsH ?? terminalPeriodHw?.[pk] ?? stopSparseH ?? null;
-      const termSparse = termH != null && (hsH == null ? terminalPeriodHw?.[pk] == null : hsSparseH != null);
-      const branchSparseH = pk === 'overnight' ? sparseOvernightBranchHw.get(feature) ?? null : null;
-      // #771: the drawn stops some pooled variants skip, read where #690 pools them (see
-      // worstDrawnStopHw in Step 4): the one with the worst value this period, with its own
-      // companions. A stop with no value this period is left out, as the headline leaves out a
-      // stop with no all-day reading (cambus 41 weekday Loop: midday every 20 at 18 departures
-      // read no midday at all for one such stop). Null when the periods do not come from the pool.
-      let worstDrawnStop: PeriodValue | null = null;
-      if (periodsFromPool) {
-        const periodReadable = (id: string) => !(ownFallbackPeriodHw.get(id)?.has(pk) && !thinPoolFallbackPeriodHw.get(id)?.get(pk))
-          && (allStopPeriodHw[id]?.[pk] != null || thinPoolFallbackPeriodHw.get(id)?.get(pk) != null);
-        for (const stopId of floorStopsOf(servedByFewerTrips(periodPoolTimes), periodReadable, pk === 'overnight')) {
-          const thin = thinPoolFallbackPeriodHw.get(stopId)?.get(pk);
-          if (ownFallbackPeriodHw.get(stopId)?.has(pk) && !thin) continue;
-          const stopH = allStopPeriodHw[stopId]?.[pk] ?? (pk === 'overnight' ? sparseOvernightStopHw[stopId] : undefined);
-          const candidate: PeriodValue | null = thin ?? (stopH == null ? null : {
-            ...(allStopPeriodHw[stopId]?.[pk] == null ? { sparse: true } : {}),
-            headway: stopH,
-            coverage: allStopPeriodCoverageHw[stopId]?.[pk] ?? null,
-            maxGap: allStopPeriodMaxGaps[stopId]?.[pk] ?? null,
-            sustained: allStopPeriodSustained[stopId]?.[pk],
-          });
-          if (candidate?.headway == null) continue;
-          if (worstDrawnStop == null || candidate.headway > (worstDrawnStop.headway ?? -Infinity)) worstDrawnStop = candidate;
-        }
-      }
-      // Step 5 (routeGrading.ts): the period's value and its companions.
-      const period = decidePeriod({
-        termH,
-        branchH: branchPeriodHw?.[pk] ?? branchSparseH,
-        terminalIsBranchScoped: terminalPeriodIsBranchScoped,
-        worstDrawnStop,
-        terminalCoverage: terminalCoverage[pk] ?? null,
-        branchCoverage: branchCoverage[pk] ?? null,
-        hasScopedTimes: terminalScopedTimes != null,
-        termMaxGap: headsignTerminalMaxGaps?.[pk] ?? terminalPeriodMaxGaps?.[pk] ?? null,
-        branchMaxGap: branchPeriodMaxGaps?.[pk] ?? null,
-        termSustained: headsignTerminalPeriodSustained?.[pk] ?? terminalPeriodSustained?.[pk],
-        branchSustained: branchPeriodSustained?.[pk],
-        termSparse,
-        branchSparse: branchSparseH != null,
-      });
-      // CIV-1069: a headsign with its own terminal list but under three of its own departures in the period
-      // shows a value read from other headsigns' trips at the stop (CTA 77 Belmont & Octavia: "every 10" at
-      // AM peak with no trip of its own). The value stays (the route filter reads it: a short variant's far
-      // end may really be served that rarely); the card row reads Irregular for these periods.
-      if (headsignTerminalPeriodHw && period.headway != null && hsSparseH == null) {
-        const { start, end } = PERIODS[pk];
-        const own = departuresInWindow(terminalScopedTimes ?? [], start, end, true).length;
-        if (own < 3) noOwnService.push(pk);
-      }
-      if (rowHasOwnList) {
-        const { start, end } = PERIODS[pk];
-        const own = departuresInWindow(terminalScopedTimes!, start, end, true).length;
-        if (own > 0) rowOwnArrivals[pk] = own;
-      }
-      if (period.withheld != null) sparseOvernightDecided = period.withheld;
-      if (pk === 'overnight' && period.withheld != null && period.headway == null) withheldOvernightFeatures.add(feature);
-      periodMedians[pk] = period.headway;
-      periodCoverage[pk] = period.coverage;
-      if (branchReadingsFromEnv() && pk !== 'overnight' && period.headway != null && period.coverage != null) {
-        // The filter's own value for the row (stretchFilterValue): a steady period within PERIOD_COVERAGE_MAX_HEADWAY reads its spacing, never its wait,
-        // so it has no edge; any other period reads its full-window wait, and an edge that sets it is worded.
-        // #1715: the steadiness the card reads, after D8's midpoint test (headwayByPeriodSustainedMid, applied to the flag below):
-        // a period D8 calls unsteady reads its wait on the card, so its edge is read here (TTC 510 weekday evening to Queens Quay:
-        // "every 10 min until 10:03 PM", not a bare 57).
-        const steady = period.sustained === true && (feature.properties.headwayByPeriodSustainedMid as HeadwayByPeriodSustained | undefined)?.[pk] !== false;
-        const edgeValue = periodFilterValue({ headway: period.headway, coverage: period.coverage, sustained: steady }) as number;
-        const edge = periodEdge(rowEdgeTimes, PERIODS[pk].start, PERIODS[pk].end, edgeValue);
-        if (edge) rowEdges[pk] = edge;
-        else {
-          // D6 (settled): steady service with one gap in it reads "every N min, with one M min gap", the row's own wait being that gap.
-          const gap = periodOneGap(rowEdgeTimes, PERIODS[pk].start, PERIODS[pk].end);
-          if (gap && Math.ceil(gap.gap) === edgeValue) rowGaps[pk] = gap;
-        }
-      }
-      periodMaxGaps[pk] = period.maxGap;
-      if (period.headway != null || period.withheld != null) periodSustained[pk] = period.sustained;
-      const allVals = onShape
-        .map(({ stopId }) => ownStopPeriodHw[stopId]?.[pk])
-        .filter((v): v is number => v != null);
-      if (allVals.length > 0) periodMins[pk] = Math.min(...allVals);
-    }
-    feature.properties.headwayByPeriod = periodMedians;
-    if (Object.keys(rowEdges).length > 0) feature.properties.rowPeriodEdge = rowEdges;
-    if (Object.keys(rowGaps).length > 0) feature.properties.rowPeriodGap = rowGaps;
-    feature.properties.periodCoverageHeadway = periodCoverage;
-    feature.properties.maxGapByPeriod = periodMaxGaps;
-    feature.properties.headwayByPeriodSustained = periodSustained;
-    feature.properties.minStopHeadwayByPeriod = periodMins;
-    if (noOwnService.length > 0) feature.properties.noOwnServiceByPeriod = noOwnService;
-    if (Object.keys(rowOwnArrivals).length > 0 && terminalScopedTimes) {
-      feature.properties.rowOwnArrivalsByPeriod = rowOwnArrivals;
-      rowOwnLists.set(feature, `${feature.properties.routeId}|${day}|${terminalScopedTimes.join(',')}`);
-    }
-
-
-    // Headsign-scoped trunk minimums for route-card range display. minStopHeadwayByPeriod
-    // stays route-wide (combined deps) so map filters still show routes when any section qualifies.
-    if (hsStopMap) {
-      const hsPeriodHw: Record<string, Partial<Record<PeriodKey, number>>> = {};
-      for (const [stopId, times] of hsStopMap) {
-        times.sort((a, b) => a - b);
-        const byPeriod: Partial<Record<PeriodKey, number>> = {};
-        for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
-          const ph = periodHeadwayInWindow(times, pk, false);
-          if (ph != null) byPeriod[pk] = ph;
-        }
-        if (Object.keys(byPeriod).length > 0) hsPeriodHw[stopId] = byPeriod;
-      }
-      const headsignPeriodMins: Partial<Record<PeriodKey, number>> = {};
-      for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
-        const vals = onShape
-          .map(({ stopId }) => hsPeriodHw[stopId]?.[pk])
-          .filter((v): v is number => v != null);
-        const minHw = headsignOverlapMinHeadway(vals, periodMedians[pk] ?? (pk === 'overnight' ? sparseOvernightDecided : null));
-        if (minHw != null) headsignPeriodMins[pk] = minHw;
-      }
-      if (Object.keys(headsignPeriodMins).length > 0) {
-        feature.properties.headsignMinStopHeadwayByPeriod = headsignPeriodMins;
-      }
-    }
-
-    // Hourly headways from terminal stop for the sparkline.
-    const terminalHourHw = terminalStopId ? allStopHourHw[terminalStopId] : undefined;
-    // The hourly series is floored like the period values (#771): an hour read from the
-    // destination pool is never better than the worst drawn stop some pooled trips skip, so the
-    // card's chart and its rows rate the same line. An hourly stop has no hour value (the hour
-    // window needs three departures), so its period value stands in (TriMet 35's deviation
-    // stops: every 60 under a trunk every 30).
-    const hourFloorStops = periodsFromPool ? floorStopsOf(servedByFewerTrips(periodPoolTimes), id => allStopHw[id] != null) : [];
-    const overnightHourFloorStops = periodsFromPool ? floorStopsOf(servedByFewerTrips(periodPoolTimes), () => true, true) : [];
-    const hourFloor = (h: number): { headway: number; stopId: string; standIn: boolean } | null => {
-      const pk = periodKeyForHour(h);
-      let floor: { headway: number; stopId: string; standIn: boolean } | null = null;
-      for (const stopId of pk === 'overnight' ? overnightHourFloorStops : hourFloorStops) {
-        // A stop the period floor skips this period (its pooled reading published nothing and
-        // the own pattern's value stood in) is skipped here too, hour value or stand-in, so the
-        // chart never shows a floor the row beside it does not.
-        if (pk != null && ownFallbackPeriodHw.get(stopId)?.has(pk)) continue;
-        let v = allStopHourHw[stopId]?.[h] ?? null;
-        let standIn = false;
-        if (v == null && pk != null) {
-          // The period value stands in only where the stop really has a departure this hour.
-          const own = stopMetricMap.get(stopId) ?? [];
-          // #897: a withheld sparse overnight value still stands in, so the hour chart keeps its floor.
-          if (own.some(t => t >= h * 60 && t < h * 60 + 60)) { v = allStopPeriodHw[stopId]?.[pk] ?? (pk === 'overnight' ? sparseOvernightStopHw[stopId] ?? null : null); standIn = v != null; }
-        }
-        if (v != null && (floor == null || v > floor.headway)) floor = { headway: v, stopId, standIn };
-      }
-      return floor;
-    };
-    // The hours the floor raised, with the floor stop's longest gap in that hour, so
-    // maxGapByHour follows the value; under a stand-in the clock hour alone can read a gap
-    // shorter than the period value it stands in for, so the gap is the larger of the two.
-    const flooredHourGap: Record<number, number | null> = {};
-    const terminalHours = terminalScopedTimes ? computeHourHeadways(terminalScopedTimes, SPARKLINE_HOURS) : null;
-    const headsignTerminalHourHw = terminalScopedTimes
-      ? Object.fromEntries(
-          SPARKLINE_HOURS.map(h => {
-            const v = terminalHours![h] ?? null;
-            const floor = hourFloor(h);
-            if (v != null && floor != null && floor.headway > v) {
-              const pk = periodKeyForHour(h);
-              const hourGap = computeHourMaxGaps(stopMetricMap.get(floor.stopId) ?? [], [h])[h] ?? null;
-              const periodGap = pk ? allStopPeriodMaxGaps[floor.stopId]?.[pk] ?? null : null;
-              flooredHourGap[h] = floor.standIn
-                ? (hourGap == null ? periodGap : periodGap == null ? hourGap : Math.max(hourGap, periodGap))
-                : (hourGap ?? periodGap);
-              return [h, floor.headway];
-            }
-            return [h, v];
-          }),
-        ) as HeadwayByHour
-      : undefined;
-    const terminalHourGaps = terminalStopId
-      ? computeHourMaxGaps(terminalReadTimes(terminalStopId) ?? [], SPARKLINE_HOURS)
-      : undefined;
-    const headsignTerminalHourGaps = terminalScopedTimes
-      ? computeHourMaxGaps(terminalScopedTimes, SPARKLINE_HOURS)
-      : undefined;
-    // CIV-1010: departures per hour from the same list as the hour's gap, so the two always agree on the source.
-    // CIV-1611: the list the terminal counts read, so the span's ends come from the same departures as the counts.
-    const terminalDepartureList = terminalScopedTimes ?? (terminalStopId ? terminalReadTimes(terminalStopId) ?? [] : undefined);
-    // CIV-3934 (#2147): the counts and the span run on into the next morning's night trips (withNextMorning); the day
-    // total (departuresInDay) stays the day's own list.
-    const terminalNightList = terminalDepartureList && terminalStopId
-      ? withNextMorning(terminalDepartureList, nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList, featureHeadsign))
-      : terminalDepartureList;
-    const terminalHourDepartures = terminalNightList ? computeHourDepartureCounts(terminalNightList, SPARKLINE_HOURS) : undefined;
-    const terminalHourIsBranchScoped = !!headsignTerminalHourHw;
-    const branchHourHw = feature.properties.headwayByHour as HeadwayByHour | undefined;
-    if (branchHourHw) {
-      const mergedHourHw: HeadwayByHour = {};
-      const branchHourGaps = feature.properties.maxGapByHour as Record<number, number | null> | undefined;
-      const mergedHourGaps: Record<number, number | null> = {};
-      const branchHourDepartures = feature.properties.departuresByHour as Record<number, number> | undefined;
-      const mergedHourDepartures: Record<number, number> = {};
-      const hourFromTerminal: Record<number, boolean> = {};
-      // CIV-1109 (#1214): an hour with no departure on the row's terminal list (the list the
-      // departure counts above read) shows no value. The fallbacks, the stop's all-headsign list
-      // and then the row's own list, only ever borrowed other service into it: Madison 80 via
-      // Eagle Heights read the plain Memorial Union trips, every 4-5, at 2-4 PM.
-      const terminalHourList = terminalScopedTimes?.length ? terminalScopedTimes : (terminalStopId ? metricStopMap.get(terminalStopId) : undefined);
-      for (const h of SPARKLINE_HOURS) {
-        const terminalEmpty = terminalHourList != null && terminalHourList.length > 0 && !hasDepartureInClockHour(terminalHourList, h * 60);
-        const termH = terminalEmpty ? null : (headsignTerminalHourHw?.[h] ?? terminalHourHw?.[h] ?? null);
-        const bH = branchHourHw[h] ?? null;
-        const resolvedH = terminalEmpty ? null : resolveTerminalPeriodHeadway(termH, bH, terminalHourIsBranchScoped);
-        mergedHourHw[h] = resolvedH;
-        mergedHourGaps[h] = resolvedH === termH
-          ? (h in flooredHourGap ? flooredHourGap[h] : (headsignTerminalHourGaps?.[h] ?? terminalHourGaps?.[h] ?? null))
-          : (branchHourGaps?.[h] ?? null);
-        const departures = resolvedH === termH ? terminalHourDepartures?.[h] : branchHourDepartures?.[h];
-        if (departures) { mergedHourDepartures[h] = departures; hourFromTerminal[h] = resolvedH === termH; }
-      }
-      feature.properties.headwayByHour = mergedHourHw;
-      feature.properties.maxGapByHour = mergedHourGaps;
-      if (terminalHourDepartures && terminalDepartureList?.length) {
-        // #1770 (CIV-2227 option 1): the counts and the span read one list for the whole day, the row's end-stop list.
-        // Picking each hour from whichever list set its headway counted a trip near the hour line twice (Kingston 10: 34
-        // trips each way against the feed's 33): the end-stop list and the row's own list read it about 30 min apart.
-        feature.properties.departuresByHour = terminalHourDepartures;
-        feature.properties.departuresInDay = countDayDepartures(terminalDepartureList);
-        feature.properties.departureSpan = computeDepartureSpan(terminalNightList!, SPARKLINE_HOURS);
-      } else {
-        // #1873: the merged hours, plus the row's own trips outside them (a night trip written before 5 AM).
-        const hourTotal = (byHour: Record<number, number> | undefined) => totalDepartures(Object.values(byHour ?? {}));
-        const ownOutside = typeof feature.properties.departuresInDay === 'number' ? feature.properties.departuresInDay - hourTotal(branchHourDepartures) : 0;
-        feature.properties.departuresInDay = hourTotal(mergedHourDepartures) + Math.max(0, ownOutside);
-        feature.properties.departuresByHour = mergedHourDepartures;
-        feature.properties.departureSpan = mergedDepartureSpan(mergedHourDepartures, hourFromTerminal, terminalDepartureList, feature.properties.departureSpan as DepartureSpan | undefined);
-      }
-    } else if (terminalHourHw) {
-      feature.properties.headwayByHour = terminalHourHw;
-      feature.properties.maxGapByHour = headsignTerminalHourGaps ?? terminalHourGaps;
-      if (terminalHourDepartures) {
-        feature.properties.departuresByHour = terminalHourDepartures;
-        feature.properties.departuresInDay = terminalDepartureList ? countDayDepartures(terminalDepartureList) : undefined;
-        feature.properties.departureSpan = terminalNightList ? computeDepartureSpan(terminalNightList, SPARKLINE_HOURS) : undefined;
-      }
-    }
+    // Step 5: the row's terminal-stop period, hour and edge values (rowPeriodValues.ts, CIV-4121).
+    applyRowPeriodValues({
+      feature,
+      shortName,
+      dirId,
+      day,
+      onShape,
+      featureHeadsign,
+      featureMetricHeadsign,
+      stopDepsByHeadsignGroup,
+      shapeMap,
+      metricStopMap,
+      stopMetricMap,
+      terminalReadsSibling,
+      terminalReadTimes,
+      pooledHeadlineTimes,
+      selectTerminalDepartureTimes,
+      floorStopsOf,
+      servedByFewerTrips,
+      nextMorningAt,
+      mergedDepartureSpan,
+      allStopHw,
+      allStopPeriodHw,
+      ownStopPeriodHw,
+      sparseOvernightStopHw,
+      allStopPeriodCoverageHw,
+      allStopPeriodMaxGaps,
+      allStopPeriodSustained,
+      allStopHourHw,
+      ownFallbackPeriodHw,
+      thinPoolFallbackPeriodHw,
+      sparseOvernightBranchHw,
+      withheldOvernightFeatures,
+      rowOwnLists,
+    });
   };
   // CIV-3928: an irregular or span row in no shared pool runs twice. The pass reading the pool keeps only its stop values
   // (READ_ONLY_POOL_STOP_FIELDS); every other figure (trip counts, row headways, coverage, night, filter values) and every
@@ -4070,279 +3313,16 @@ export async function processGtfsBuffer(
   // CIV-1204: the headline each row had before the rider wait replaced it. Feed quality's stop-versus-route check
   // measures the feed, so it keeps reading this value (a longer rider wait is not a feed problem).
   const headlineBeforeRiderWait = new Map<GeoJsonFeature, number>();
-  // Frequency focus step 3, shadow only: the stretch selector's values beside today's, for the
-  // report. Nothing reads them, and tiles leave them out. Routes with no direction_id in the feed
-  // get no stretch data, as the midday cap does, unless their directions were read from stop order
-  // (CIV-1500: those are not marked synthesized).
-  {
-    const synthesizedGroups = new Set<string>();
-    for (const [feature, { shortName }] of featureStopHeadwaySlots) {
-      if (gtfs.synthesizedDirectionRouteIds?.has(feature.properties.routeId as string)) synthesizedGroups.add(shortName);
-    }
-    const stretchesByKey = new Map<string, DirectionStretches>();
-    // CIV-1959 B1: ATLAS_HEADLINE_FROM_TRUNK=1, off by default (pipeline/pieces.ts).
-    const headlineFromTrunk = headlineFromTrunkFromEnv();
-    const branchReadRollups = new Map<string, ReturnType<typeof rollupDirection>>();
-    for (const [gKey, trips] of stretchVisitsByGroup) {
-      const day = gKey.slice(gKey.lastIndexOf('::') + 2);
-      const groupRoute = gKey.slice(0, gKey.indexOf('::'));
-      const groupDir = gKey.split('::')[1];
-      if (synthesizedGroups.has(gKey.slice(0, gKey.indexOf('::')))) continue;
-      const directionTrips = [...trips].map(([tripId, visits]) => ({
-        tripId,
-        visits: [...visits].sort((a, b) => a.seq - b.seq).map(({ stopId, minutes, overnightOnly, counted, final }) => ({ stopId, minutes, overnightOnly, counted, final })),
-      }));
-      const coord = (stopId: string): [number, number] | undefined => {
-        const stop = stopsById.get(stopId);
-        return stop ? [stop.lat, stop.lon] : undefined;
-      };
-      // #1292: a configured reference stop (NYC J: the AM skip-stop pattern runs past Chauncey St).
-      const [ovRoute, ovDir] = gKey.split('::');
-      const mainRefStop = options?.refStopOverrides?.find(o => o.routeShortName === ovRoute && String(o.directionId) === ovDir)?.stopId;
-      // CIV-3812: a named route-direction's main stretch is its regular pattern with the most stop visits.
-      const mainBy = mainStretchRuleFor(options?.mainStretchByVisits, ovRoute, ovDir);
-      const stretches = directionStretches(gKey, directionTrips, coord, directionTrips, mainBy, mainRefStop);
-      // The night version (Ryan, 2026-10-15): the same direction from its 2-5am trips only.
-      const nightTrips = nightOnlyTrips(directionTrips);
-      if (nightTrips.length > 0) stretches.night = directionStretches(gKey, nightTrips, coord, directionTrips, 'mostVisits');
-      stretches.midday899 = directionMidday899(gKey);
-      if (headlineFromTrunk) stretches.headlineFromTrunk = true;
-      // CIV-1332: whether other service picks riders up soon after a night-only route's last bus, at each stretch's stop.
-      stretches.handoverAt = stopId => nightHandoverAt(day, stopId, groupRoute);
-      stretches.nextDaysAt = stopId => nextDaysAt(groupRoute, groupDir, day, stopId);
-      for (const st of [stretches.main, ...stretches.tails, stretches.night?.main, ...(stretches.night?.tails ?? [])]) {
-        if (st) {
-          (st as { handover?: NightHandover }).handover = nightHandoverAt(day, st.refStop, groupRoute);
-          (st as { nextDays?: NextMorning[] }).nextDays = nextDaysAt(groupRoute, groupDir, day, st.refStop);
-        }
-      }
-      stretchesByKey.set(gKey, stretches);
-      // #1514: for a named route-direction-day only, the same direction read with branch pooling; only the named
-      // periods' filter values are taken from it, after the stamp below.
-      if (correctionsFor(options?.branchReadCorrections, gKey).length > 0) {
-        const pooled = directionStretches(gKey, directionTrips, coord, directionTrips, 'shared', mainRefStop, true);
-        pooled.midday899 = stretches.midday899;
-        pooled.headlineFromTrunk = stretches.headlineFromTrunk;
-        pooled.handoverAt = stretches.handoverAt;
-        pooled.nextDaysAt = stretches.nextDaysAt;
-        branchReadRollups.set(gKey, rollupDirection(pooled));
-      }
-    }
-    options?.onStretches?.({ stretches: stretchesByKey, stopDepsByGroup });
-    stampStretchShadow(features, stretchesByKey, feature => {
-      const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
-      return slot ? { group: slot.shortName, dirId: slot.dirId, day: slot.day } : null;
-    }, feature => Object.keys((feature.properties.stopPeriodCoverageHeadways as Record<string, unknown> | undefined) ?? {}), feature => {
-      // CIV-995 (b): the row's own trips, its headsign group's trip ids (the key the pool lift reads, tripsByHsKey).
-      const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
-      const headsign = featureMetricHeadsign(feature as GeoJsonFeature);
-      if (!slot || !headsign) return null;
+  runStretchShadowPass({
+    gtfs, options, features, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup, stopDepsByHeadsignGroup,
+    stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign,
+    branchIndex: () => {
       if (!stopTimeIdxByTrip || !tripsByHsKey) buildBranchIndex();
-      const key = `${slot.shortName}::${slot.dirId}::${slot.day}::${headsign}`;
-      // A weekday row's trips are its headsign's trips on every weekday, not only the representative one, so a trip that runs
-      // on another weekday and misses the stop still keeps the row on its own trips.
-      const own = tripsByHsKey!.get(key);
-      const ids = own && slot.day === 'Weekday' ? [...new Set([...own, ...(weekdayTripsByHsKey!.get(key) ?? []).map(([tid]) => tid)])] : own;
-      const span = (id: string): [number, number] | undefined => {
-        const a = firstDepartureByTripId.get(id), b = lastDepartureByTripId.get(id);
-        return a == null || b == null ? undefined : [a, b];
-      };
-      return ids ? { ids, span, frequencyTrip: id => frequencyTemplateTripIds.has(id) } : null;
-    }, stopId => (gtfs.stops ?? []).find(s => s.stop_id === stopId)?.stop_name, process.env.ATLAS_PIECE_NAMING_LOG === '1'
-      ? info => console.log('PIECENAME\t' + JSON.stringify({ agency: options?.slug, ...info }))
-      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows));
-    // CIV-3745 (#2078): a main or tail row's own late start or early end read at its measuring stop (shared/measuringStop.ts),
-    // by the same rule as rowPeriodEdge (which reads the row's last stop), for the stop card and the MCP's stop_frequency. KCM 7
-    // toward Downtown, weekday PM peak: 9 of its 32 buses end before the last stop, which read "every 11 min until 5:51 PM, then
-    // every 19 min" while every 8 pass the measuring stop. An empty object means read, no edge (older data has no field).
-    if (branchReadingsFromEnv()) {
-      for (const feature of features) {
-        const p = feature.properties as Record<string, unknown>;
-        delete p.rowMeasuringStopEdge;
-        if (p.stretchRole !== 'main' && p.stretchRole !== 'tail') continue;
-        const refStop = rowStretch<{ refStop: string }, { refStop: string }>(p as Parameters<typeof rowStretch<{ refStop: string }, { refStop: string }>>[0])?.refStop;
-        const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
-        const headsign = featureMetricHeadsign(feature as GeoJsonFeature);
-        if (!refStop || !slot || !headsign) continue;
-        const own = stopDepsByHeadsignGroup.get(`${slot.shortName}::${slot.dirId}::${slot.day}::${headsign}`)?.get(refStop);
-        if (!own || own.length === 0) continue;
-        p.rowMeasuringStopEdge = ownEdgesAtStop(own);
-      }
-    }
-    // #1514: the named route-periods take the branch-read value, only ever longer (applyBranchReadCorrections' guard).
-    for (const change of applyBranchReadCorrections(features, options?.branchReadCorrections, feature => {
-      const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
-      return slot ? { group: slot.shortName, dirId: slot.dirId, day: slot.day } : null;
-    }, (key, period) => branchReadRollups.get(key)?.period[period]?.filterValue)) {
-      console.log('BRANCHREAD\t' + JSON.stringify({ agency: options?.slug, ...change }));
-    }
-    // CIV-1161 step 1 with the CIV-1204 gate (Ryan, 2026-10-31): a headline that riders wait 10+ minutes longer than, at
-    // the main stretch's reference stop (#1255), reads their wait instead (riderWait, never faster), and its tier can only
-    // get worse, where the direction runs through the window that wait reads there (gatedRiderWait). Where it does not, the
-    // headline and tier stay, and the row says the headline window has no regular cadence (headlineNoRegular), the
-    // route card's verdict, so no fallback prints the headline as "every N". The filter values are untouched.
-    {
-      const rollups = new Map<string, ReturnType<typeof rollupDirection>>();
-      for (const feature of features) {
-        const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
-        const p = feature.properties;
-        const headline = p.headway as number | null | undefined;
-        if (!slot || p.stopId != null || headline == null || p.tier === 'span') continue;
-        const key = `${slot.shortName}::${slot.dirId}::${slot.day}`;
-        const stretches = stretchesByKey.get(key);
-        if (!stretches?.main || !stretches.timesAtStop) continue;
-        if (!rollups.has(key)) rollups.set(key, rollupDirection(stretches));
-        const rollup = rollups.get(key);
-        if (!rollup) continue;
-        const dropOff = new Set((p.dropOffOnlyStops as string[] | undefined) ?? []);
-        // #1255 (Ryan's one-calculation rule): the wait is read at the main stretch's reference stop, the stop and
-        // departures the filter and the card read (main.refStop, main.times), not as a median over every stop of the
-        // main stretch: where the one regular pattern is a minor one (Pace 542: 6 of 28 trips; MATA 30 Saturday: 3 of 6),
-        // most of those stops see only its few trips and read the all-day fallback (337, 240).
-        const main = stretches.main;
-        const board = gatedRiderWait([main.refStop], () => main.times, dropOff,
-          { middayRuns: rollup.midday.runs, limited: rollup.limitedOnly, gradingWindow: (DEFAULT_CRITERIA.dayTypes[slot.day as DayType] ?? DEFAULT_CRITERIA.dayTypes.Weekday!).timeWindow });
-        if (!board || board.wait < headline + OVERSTATED_HEADLINE_MARGIN) continue;
-        const tierBefore = p.tier as string | undefined;
-        if (board.passes) {
-          const byWait = headwayToTierOn(board.wait, TIER_MAXES);
-          headlineBeforeRiderWait.set(feature as GeoJsonFeature, headline);
-          p.headway = board.wait;
-          if ((TIER_RANK[byWait] ?? -1) > (TIER_RANK[tierBefore ?? ''] ?? -1)) p.tier = byWait;
-        } else {
-          p.headlineNoRegular = true;
-        }
-        console.log('CIV1204\t' + JSON.stringify({
-          agency: options?.slug, route: slot.shortName, dir: slot.dirId, day: slot.day, headsign: p.headsign ?? null,
-          routeType: p.routeType ?? null, headline, tier: tierBefore ?? null, wait: board.wait, boardStops: board.stops,
-          allDayStops: board.allDayStops, passes: board.passes, headlineAfter: p.headway, tierAfter: p.tier ?? null,
-        }));
-      }
-    }
-    // #961: a row whose own overnight value #897 withheld carries no direction overnight value
-    // either, so the card's fallback cannot print the window's wait as "every N". The stretch
-    // check in tripSets reads the reference stop, where the window can look different from the
-    // row's own (MBTA 23 Sunday to Ashmont: 86 trips through stop 412, own value withheld, the
-    // direction value 196).
-    // #2103 (CIV-3800 B): two directions of one route-day that read the very same list are reading the stop's list, not each their own
-    // (Yakima 2: both directions carry the same 12 midday arrivals); neither has arrivals of its own, so neither keeps the field.
-    const rowsBySignature = new Map<string, GeoJsonFeature[]>();
-    for (const [feature, signature] of rowOwnLists) (rowsBySignature.get(signature) ?? rowsBySignature.set(signature, []).get(signature)!).push(feature);
-    for (const sharing of rowsBySignature.values()) {
-      if (new Set(sharing.map(f => f.properties.directionId)).size > 1) for (const feature of sharing) delete feature.properties.rowOwnArrivalsByPeriod;
-    }
-    for (const feature of withheldOvernightFeatures) {
-      const byDirection = feature.properties.directionFilterHeadwayByPeriod as Partial<Record<PeriodKey, number | null>> | undefined;
-      if (byDirection && byDirection.overnight != null) byDirection.overnight = null;
-    }
-    // CIV-1074: every period a row does not run itself (under three own departures), whatever supplies
-    // its number (a borrowed stop list, a sparse window, the stretch a variant row reads). Display only.
-    for (const feature of features) {
-      const p = feature.properties as Parameters<typeof noOwnServicePeriods>[0] & { stopId?: unknown };
-      if (p.stopId != null || !(feature.properties as { routeId?: unknown }).routeId) continue;
-      const periods = noOwnServicePeriods(p);
-      if (periods.length > 0) (feature.properties as Record<string, unknown>).noOwnServiceByPeriod = periods;
-      else delete (feature.properties as Record<string, unknown>).noOwnServiceByPeriod;
-    }
-    // A partial-weekday route-day (#710) keeps today's filter: its stretch reads one weekday, while
-    // its service runs on others and continues on the next day's service after midnight.
-    const partialRouteDays = new Set([...partialWeekdayFeatures].map(f => {
-      const slot = featureStopHeadwaySlots.get(f);
-      return slot ? `${slot.shortName}::${slot.day}` : null;
-    }).filter((k): k is string => k != null));
-    for (const feature of features) {
-      const slot = featureStopHeadwaySlots.get(feature);
-      if (!slot || !partialRouteDays.has(`${slot.shortName}::${slot.day}`)) continue;
-      // CIV-3748 (shadow, no reader): this route-day has no stretch figure because it runs on some weekdays only.
-      feature.properties.routeNoFigureReason = 'partialWeekday';
-      delete feature.properties.routeFilterHeadwayByPeriod;
-      delete feature.properties.routeRunsByPeriod;
-      delete feature.properties.directionFilterHeadwayByPeriod;
-      delete feature.properties.routeAllDayHeadway;
-      delete feature.properties.routeMiddayCap;
-      delete feature.properties.routeTrunkHeadwayByPeriod;
-      delete feature.properties.trunkStopMask;
-      delete feature.properties.routeChartWindowHeadway;
-      delete feature.properties.routeChartWindowTrunkHeadway;
-      delete feature.properties.routeChartWindowEdgeWaitFail;
-    }
-    // D8: a period the route only covers part of (the feature's own first departure after the period's
-    // midpoint, or its last before it) is not steady, so the card stops reading an "every N" there.
-    // Only for route-days whose filter reads the stretch rollups (they apply the same midpoint test
-    // and ignore this flag); a partial-weekday route-day keeps today's flag, which its filter reads.
-    for (const feature of features) {
-      const p = feature.properties;
-      if (p.routeFilterHeadwayByPeriod === undefined) continue;
-      const steady = p.headwayByPeriodSustained as HeadwayByPeriodSustained | undefined;
-      const mid = p.headwayByPeriodSustainedMid as HeadwayByPeriodSustained | undefined;
-      if (!steady || !mid) continue;
-      for (const pk of Object.keys(steady) as PeriodKey[]) {
-        if (steady[pk] === true && mid[pk] === false) steady[pk] = false;
-      }
-    }
-    // Step 6: "limited service" (the hide-limited toggle, routeHasLimitedDirection) reads the
-    // stretches, as the all-day value does: a route has a limited direction only when a direction's
-    // main stretch does not run at midday. Phase 2's per-pattern class marked TTC 134 limited (a
-    // part-day variant), which hid it at midday while it runs every 15.
-    for (const feature of features) {
-      const p = feature.properties;
-      if (p.routeFilterHeadwayByPeriod === undefined) continue;
-      if (p.stretchRouteLimited === true) p.routeHasLimitedDirection = true;
-      else delete p.routeHasLimitedDirection;
-    }
-    // Step 6: Frequent Service reads the stretches: the route qualifies when every direction's main
-    // stretch and each tail running 7-19 do; its rows with midday service are lit.
-    for (const feature of features) {
-      const p = feature.properties;
-      if (p.routeFilterHeadwayByPeriod === undefined) continue;
-      const runsMidday = (p.periodCoverageHeadway as HeadwayByPeriod | undefined)?.midday != null;
-      p.frequentService = p.day === 'Weekday' && p.stretchFrequentService === true && runsMidday;
-      const research = p.stretchResearchFrequentService as { daytime15: boolean; daytime30: boolean; extended15: boolean; extended30: boolean } | undefined;
-      if (research) p.researchFrequentService = runsMidday ? research : { daytime15: false, daytime30: false, extended15: false, extended30: false };
-    }
-    // Step 4: Night reads the stretches. A route qualifies when every direction it runs by day
-    // passes at the middle of its main stretch (and each tail that runs at night passes), 2-5am;
-    // its rows that run at night are lit. A route with no stretch verdict does not qualify.
-    for (const feature of features) {
-      if (!featureStopHeadwaySlots.has(feature)) continue;
-      const p = feature.properties;
-      // A route that qualifies only on its night version (part of the route, or a night path)
-      // lights every row its night service runs on, and lists the stops it runs at, so the map
-      // draws and the card names only that part.
-      const nightStops = rowNightStops.get(feature) ?? [];
-      // CIV-1329: the loosest grade the route passes decides whether it runs on part of the route.
-      const partial = p.stretchNight60 === true ? p.stretchNightPartial60 === true : p.stretchNightPartial90 === true;
-      const runs = partial ? nightStops.length >= 2 : rowRunsAtNight.get(feature) === true;
-      p.nightService30 = p.stretchNight30 === true && runs;
-      p.nightService60 = p.stretchNight60 === true && runs;
-      p.nightService90 = p.stretchNight90 === true && runs;
-      p.nightService = p.nightService60;
-      if (p.nightService90 && partial) {
-        p.nightServicePartOfRoute = true;
-        p.nightServiceStops = nightStops;
-      } else {
-        delete p.nightServicePartOfRoute;
-        delete p.nightServiceStops;
-      }
-    }
-  }
-
-  annotateSharedStretches(features, {
-    memberOf: feature => {
-      const slot = featureStopHeadwaySlots.get(feature);
-      if (!slot) return null;
-      const member = sharedPatternKey(
-        feature.properties.routeId as string,
-        featureMetricHeadsign(feature),
-        featureShapeId.get(feature),
-      );
-      return member ? { poolKey: `${slot.shortName}::${slot.dirId}::${slot.day}`, memberKey: member } : null;
+      return { tripsByHsKey: tripsByHsKey!, weekdayTripsByHsKey: weekdayTripsByHsKey! };
     },
-    patterns: sharedPatternsOf,
-    departures: stopDepsBySharedMember,
-    stopsById,
-    parentOf: childToParent,
-    excluded: partialWeekdayFeatures,
+    firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
+    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, headlineBeforeRiderWait, sharedPatternKey, featureShapeId,
+    sharedPatternsOf, childToParent,
   });
 
   // Combined frequency corridors (AI-17): overlapping routes (2+ sharing consecutive stop links)
@@ -4596,46 +3576,4 @@ export async function processGtfsBuffer(
     ...(directionSplit.merged.length > 0 ? { directionSplits: directionSplitsOf(directionSplit.merged) } : {}),
     noTripPeriodsByRoute,
   };
-}
-
-/**
- * CIV-1611: a row's first and last departure after its hours were merged from the terminal list and its own list: each end
- * reads the list its hour's count came from. An end whose hour came from the row's own list is exact only when the row's
- * own span ends in that hour; otherwise that end is left out rather than guessed. CIV-1605: each empty hour inside the day
- * is a gap; a gap end the lists can't give exactly is put at the hour's edge on the gap's side (the gap drawn wider), so
- * the hours bar never shows service that isn't there.
- */
-export function mergedDepartureSpan(
-  byHour: Record<number, number>,
-  fromTerminal: Record<number, boolean>,
-  terminalList: readonly number[] | undefined,
-  ownSpan: DepartureSpan | undefined,
-): DepartureSpan | undefined {
-  const hours = Object.keys(byHour).map(Number).sort((a, b) => a - b);
-  if (hours.length === 0) return undefined;
-  const inHour = (t: number | undefined, h: number) => t != null && Math.floor(t / 60) === h ? t : undefined;
-  const bound = (h: number, which: 'first' | 'last'): number | undefined => {
-    if (fromTerminal[h]) return terminalList ? departureBoundsInHour(terminalList, h)?.[which] : undefined;
-    const own = [ownSpan?.[which], ...(ownSpan?.gaps ?? []).map(g => which === 'first' ? g[1] : g[0])];
-    return own.map(t => inHour(t, h)).find(t => t != null);
-  };
-  // A departure the row's own span names in an hour bounds that hour's break end on the safe side (the break drawn wider).
-  const ownKnown = (h: number) => [ownSpan?.first, ownSpan?.last, ...(ownSpan?.gaps ?? []).flat()].filter((t): t is number => inHour(t, h) != null);
-  const latestKnown = (h: number) => fromTerminal[h] ? undefined : ownKnown(h).sort((a, b) => b - a)[0];
-  const earliestKnown = (h: number) => fromTerminal[h] ? undefined : ownKnown(h).sort((a, b) => a - b)[0];
-  const firstHour = hours[0];
-  const lastHour = hours[hours.length - 1];
-  const first = fromTerminal[firstHour]
-    ? (terminalList?.every(t => t >= firstHour * 60) ? bound(firstHour, 'first') : undefined)
-    : inHour(ownSpan?.first, firstHour);
-  const last = fromTerminal[lastHour]
-    ? (terminalList?.every(t => t < lastHour * 60 + 60) ? bound(lastHour, 'last') : undefined)
-    : inHour(ownSpan?.last, lastHour);
-  const gaps: Array<[number, number]> = [];
-  for (let i = 1; i < hours.length; i++) {
-    const [before, after] = [hours[i - 1], hours[i]];
-    if (after > before + 1) gaps.push([bound(before, 'last') ?? latestKnown(before) ?? before * 60, bound(after, 'first') ?? earliestKnown(after) ?? after * 60 + 60]);
-  }
-  if (first == null && last == null && gaps.length === 0) return undefined;
-  return { ...(first != null ? { first } : {}), ...(last != null ? { last } : {}), ...(gaps.length ? { gaps } : {}) };
 }

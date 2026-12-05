@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { directionStretches, rollupDirection, type DirectionTrip } from '../tripSets';
+import { rollupDirection, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 
 // CIV-786: HSR 16 on weekends, direction 0. The same trip, Meadowlands to Garner at Wilson, runs via
 // Wilson every 30 from 7:19 to 11:49, then via Fiddler's Green every 30 from 12:19 to 24:19 (GTFS,
