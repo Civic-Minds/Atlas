@@ -1,0 +1,145 @@
+/**
+ * CIV-4109: the period-edge and part-period words a card row can carry ("every 30 min until 5:55 PM", "every 5 min, with a
+ * 169 min gap"), and which rows carry them. A leaf of the card-headway rules: it reads only the row's own fields and the
+ * stretch readers (measuringStop), never the rules or the list/stretch helpers, so those can import it without a cycle.
+ * Moved verbatim from effectiveHeadway.ts and stretchCard.ts; both still re-export every name.
+ */
+import type { ShapeProperties, TimePeriod } from './cardTypes';
+import { MINUTES_PER_DAY, PERIOD_MINUTES, type PeriodKey } from './config';
+import { headwayPeriodShape } from './headwayText';
+import { clockTime } from './timeText';
+import { ON_PART_OF_ROUTE } from './noticeCopy';
+import { type PeriodEdge as SharedPeriodEdge } from './periodEdge';
+import { directionStretch, tailStretches } from './measuringStop';
+
+/**
+ * #1115 (Ryan, 2026-10-26): a tail whose branch does not run through the period (the main stretch's rule, read over every
+ * trip at the tail's reference stop) has no row on the card for that period (TTC 84 to Pioneer Village at midday read
+ * "every 21"; TTC 927 to Humber College via Attwell read the trunk's "every 10"). False on data without the field.
+ */
+export function tailNotThroughPeriod(f: ShapeProperties, period: TimePeriod): boolean {
+  if (period === 'all' || f.stretchRole !== 'tail') return false;
+  return tailStretches(f)[f.stretchIndex ?? 0]?.notThrough?.includes(period as PeriodKey) ?? false;
+}
+
+/**
+ * #934 and D6: the main stretch's row names a late start or early end ("every 9 min from 7:17 AM")
+ * or one gap inside steady service ("every 5 min, with a 169 min gap") instead of a long wait or
+ * "limited". Wording: headwayPeriodShape. An edge goes on the rows that cover its stretch (#1276).
+ */
+/** The number routeCardPeriodShapeText's words name ("every 31 min, with one 56 min gap" -> 31), from the same branch (CIV-1199). */
+export function routeCardPeriodShapeEvery(p: ShapeProperties, period: TimePeriod): number | undefined {
+  if (period === 'all') return undefined;
+  const own = tailOwnEdge(p, period);
+  if (own) return own.every ?? undefined;
+  const edge = p.stretchPeriodEdge?.[period];
+  if (edge && (edge.from != null || edge.until != null)) {
+    if (edge.stretch !== undefined && !rowReadsPeriodEdge(p, period)) return undefined;
+    return edge.every ?? undefined;
+  }
+  return p.stretchPeriodGap?.[period]?.every ?? undefined;
+}
+
+/** #1771: the later number routeCardPeriodShapeText's words name ("every 4 min until 9:17 AM, then every 6 min" -> 6), or undefined. */
+export function routeCardPeriodShapeThen(p: ShapeProperties, period: TimePeriod): number | undefined {
+  if (period === 'all') return undefined;
+  const own = tailOwnEdge(p, period);
+  if (own) return own.then ?? undefined;
+  const edge = p.stretchPeriodEdge?.[period];
+  if (edge && (edge.from != null || edge.until != null)) return edge.stretch !== undefined && !rowReadsPeriodEdge(p, period) ? undefined : edge.then ?? undefined;
+  return undefined;
+}
+
+/** CIV-2171: the gap routeCardPeriodShapeText's words name (D6's one-gap form), or undefined when they name none. */
+export function routeCardPeriodShapeGap(p: ShapeProperties, period: TimePeriod): number | undefined {
+  if (period === 'all' || tailOwnEdge(p, period)) return undefined;
+  const edge = p.stretchPeriodEdge?.[period];
+  if (edge && (edge.from != null || edge.until != null)) return undefined;
+  return p.stretchPeriodGap?.[period]?.gap;
+}
+
+export function routeCardPeriodShapeText(p: ShapeProperties, period: TimePeriod): string | undefined {
+  if (period === 'all') return undefined;
+  const own = tailOwnEdge(p, period);
+  if (own) return periodEdgeText(own);
+  const edge = p.stretchPeriodEdge?.[period];
+  if (edge && (edge.from != null || edge.until != null)) {
+    if (edge.stretch !== undefined && !rowReadsPeriodEdge(p, period)) return undefined;
+    return periodEdgeText(edge);
+  }
+  const gap = p.stretchPeriodGap?.[period];
+  return gap ? headwayPeriodShape({ every: gap.every, gap: gap.gap }) : undefined;
+}
+
+/**
+ * #1276: the rows that carry a period edge's words: those whose stops cover the stretch the edge was read on (TTC 110 weekday
+ * PM: only the branch via 30th Street, which runs to 5:55 PM). No row covers it where the branch has no row of its own (AC
+ * Transit 22 Sunday midday): no row says another branch's end time. Data without the stretch keeps the main stretch's row.
+ */
+export function rowReadsPeriodEdge(p: ShapeProperties, period: TimePeriod): boolean {
+  if (period === 'all') return false;
+  if (tailOwnEdge(p, period)) return true;
+  const edge = p.stretchPeriodEdge?.[period];
+  if (!edge) return false;
+  if (edge.stretch === undefined) return p.stretchRole === 'main';
+  if (!(p.stretchCovers?.includes(edge.stretch) ?? false)) return false;
+  // CIV-1251 (Ryan, row 8): with each stretch's own edge in the data, the shared main stretch's edge goes on the Shared
+  // stretch row, and a branch row reads only its own (TTC 110 Sunday AM: Shared stretch every 15 min from 8:07 AM, Kipling
+  // every 30 min from 7:29 AM). Data without stretch edges keeps #1276.
+  if (edge.stretch === 'main' && p.stretchRole === 'tail' && hasStretchEdges(p)) return false;
+  // #1277: a branch that does not run through the period (#1115) carries the words only when they are its own trips: the
+  // edge was read on its own stretch and it has departures of its own there (TTC 131 Sunday late: the Old Finch branch,
+  // which stops by 3 PM, never reads the shared stretch's "until 12:37 AM"), on the route card and the stop card alike.
+  if (!tailNotThroughPeriod(p, period)) return true;
+  if (edge.stretch !== (p.stretchIndex ?? 0)) return false;
+  const { start, end } = PERIOD_MINUTES[period as PeriodKey];
+  return Object.entries(p.departuresByHour ?? {}).some(([hour, n]) => {
+    const h = Number(hour) * 60;
+    return n > 0 && ((h >= start && h < end) || (h + MINUTES_PER_DAY >= start && h + MINUTES_PER_DAY < end));
+  });
+}
+
+/** `partOfRoute`: the time was read on a short tail, not the whole route (#1510); the words say so. */
+export type PeriodEdge = SharedPeriodEdge & { partOfRoute?: boolean };
+
+/** "every 30 min until 5:55 PM" / "every 9 min from 7:17 AM" for one edge. */
+export function periodEdgeText(edge: PeriodEdge): string {
+  const text = headwayPeriodShape({
+    from: edge.from != null ? clockTime(edge.from) : undefined,
+    until: edge.until != null ? clockTime(edge.until) : undefined,
+    every: edge.every,
+    then: edge.then,
+    thenGap: edge.thenGap,
+    before: edge.before,
+  });
+  return edge.partOfRoute ? `${text} ${ON_PART_OF_ROUTE}` : text;
+}
+
+/** CIV-1251: the data carries each stretch's own edge (stretchMeta main.edge, tails[i].edge). */
+function hasStretchEdges(p: ShapeProperties): boolean {
+  return directionStretch(p)?.edge != null || tailStretches(p).some(t => t.edge != null);
+}
+
+/** CIV-1251: a branch row's own late start or early end, read from its own trips (stretchMeta.tails[i].edge). */
+export function tailOwnEdge(p: ShapeProperties, period: TimePeriod): PeriodEdge | undefined {
+  if (period === 'all' || p.stretchRole !== 'tail') return undefined;
+  const edge = tailStretches(p)[p.stretchIndex ?? 0]?.edge?.[period as PeriodKey];
+  return edge && (edge.from != null || edge.until != null) ? edge : undefined;
+}
+
+/** CIV-1251: the shared main stretch's own edge, for the Shared stretch row above branch rows. */
+export function mainStretchEdge(p: ShapeProperties, period: TimePeriod): PeriodEdge | undefined {
+  if (period === 'all') return undefined;
+  const edge = directionStretch(p)?.edge?.[period as PeriodKey];
+  return edge && (edge.from != null || edge.until != null) ? edge : undefined;
+}
+
+/**
+ * #934: the part-period wording for a direction with no value in the period ("every 12 min until
+ * 9:37 AM"): the route card's main-stretch row shows it, and the stop card the same, so both agree.
+ */
+export function partPeriodText(p: ShapeProperties, period: TimePeriod): string | undefined {
+  if (period === 'all' || !rowReadsPeriodEdge(p, period)) return undefined;
+  if (typeof p.directionFilterHeadwayByPeriod?.[period] === 'number') return undefined;
+  return routeCardPeriodShapeText(p, period);
+}
