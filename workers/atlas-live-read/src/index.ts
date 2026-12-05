@@ -8,6 +8,7 @@ import { fromRecorder } from '../../../local-api/live-vehicles';
 import liveSegments from '../../../local-api/live-segments';
 import liveDashboard from '../../../local-api/live-dashboard';
 import liveRecent from '../../../local-api/live-recent';
+import liveLateness from '../../../local-api/live-lateness';
 import liveAgency from '../../../local-api/live-agency';
 import liveGaps from '../../../local-api/live-gaps';
 import liveStop from '../../../local-api/live-stop';
@@ -52,6 +53,8 @@ const ROUTE_HANDLERS: Record<string, { fetch: (req: Request) => Promise<Response
   '/live/segments': liveSegments,
   '/live/dashboard': liveDashboard,
   '/live/recent': liveRecent,
+  // CIV-2033: how late one vehicle left its last stop, from the trip-times files the daily Studio Live job writes.
+  '/live/lateness': liveLateness,
   '/live/agency': liveAgency,
   '/live/gaps': liveGaps,
   // A stop's next arrivals, read from the agency's own feed; its key (if any) is a Worker secret, read via process.env.

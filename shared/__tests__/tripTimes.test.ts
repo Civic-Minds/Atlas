@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { addStopTime, buildRouteTripTimes, measureLateness, routeTripTimesFile, type TimesByTrip } from '../tripTimes';
+import { lastStopDelay, type ScheduledStopTime } from '../stopDelay';
+import { serviceDayStartEpoch } from '../liveVehicleDelay';
+import { buildShape } from '../shapeProjection';
+
+// CIV-2033: a straight line along latitude 43.65 with stops A-D every 1 km (as stopDelay's last-stop test), timetable
+// leaving A at 08:00:00, B 08:02, C 08:04, D 08:06.
+const LAT = 43.65;
+const lonAt = (m: number) => -79.4 + m / 80_500;
+const stopAt = { A: 0, B: 1000, C: 2000, D: 3000 } as const;
+const gtfs = () => {
+  const timesByTrip: TimesByTrip = new Map();
+  (['A', 'B', 'C', 'D'] as const).forEach((id, i) => addStopTime(timesByTrip, { trip_id: 't1', stop_id: id, departure_time: `08:0${i * 2}:00`, stop_sequence: String(i + 1), timepoint: i % 2 ? '1' : '0' }));
+  return {
+    routes: [{ route_id: 'r504', route_short_name: '504' }, { route_id: 'rX', route_short_name: '5 A' }],
+    trips: [{ trip_id: 't1', route_id: 'r504', shape_id: 's1', direction_id: '0' }, { trip_id: 't2', route_id: 'rX', shape_id: 's1', direction_id: '0' }],
+    timesByTrip,
+    stops: (Object.keys(stopAt) as (keyof typeof stopAt)[]).map(id => ({ stop_id: id, stop_name: `Stop ${id}`, stop_lat: String(LAT), stop_lon: String(lonAt(stopAt[id])) })),
+    shapes: [0, 1500, 3000].map((m, i) => ({ shape_id: 's1', shape_pt_sequence: String(i), shape_pt_lat: String(LAT), shape_pt_lon: String(lonAt(m)) })),
+  };
+};
+
+describe('trip-times files (CIV-2033)', () => {
+  it('names a file only for a plain route number, so the Live files filter always passes it', () => {
+    expect(routeTripTimesFile('ttc', '504')).toBe('ttc-504-trips.json');
+    expect(routeTripTimesFile('ttc', '5 A')).toBeNull();
+    expect(routeTripTimesFile('TTC', '504')).toBeNull();
+  });
+
+  it('builds one file per route: the pattern placed along its shape, every trip\'s departures and the stop names', () => {
+    const files = buildRouteTripTimes('ttc', gtfs());
+    expect(files.map(f => f.route)).toEqual(['504']);
+    const f = files[0];
+    expect(f.patterns.s1.stops.map(([id, along]) => [id, Math.round(along / 10) * 10])).toEqual([['A', 0], ['B', 1000], ['C', 2000], ['D', 3000]]);
+    expect(f.trips.t1).toEqual({ p: 's1', t: [['A', 28800, 0], ['B', 28920, 1], ['C', 29040, 0], ['D', 29160, 1]] });
+    expect(f.stops.C).toBe('Stop C');
+  });
+
+  it("measures the vehicle exactly as History's lastStopDelay does, with the stop's name", () => {
+    const f = buildRouteTripTimes('ttc', gtfs())[0];
+    const day = serviceDayStartEpoch(Date.parse('2026-12-03T17:00:00Z') / 1000, 'America/Toronto');
+    // 10 m/s from A at 08:01: leaves C (2025 m) at 08:04:22.5, 22.5 s late.
+    const samples = Array.from({ length: 6 }, (_, i) => ({ t: day + 28800 + 60 + i * 50, lat: LAT, lon: lonAt(i * 500) }));
+    const m = measureLateness(f, 't1', samples, 'America/Toronto');
+    const times: ScheduledStopTime[] = f.trips.t1.t.map(([stopId, dep, tp]) => ({ stopId, dep, tp: tp === 1 }));
+    const pattern = { id: 's1', directionId: 0, shape: buildShape(f.patterns.s1.pts), stops: f.patterns.s1.stops.map(([stopId, along]) => ({ stopId, along })) };
+    const history = lastStopDelay(samples, pattern, times, day)!;
+    expect(m).toEqual({ stopId: 'C', stopName: 'Stop C', delaySec: Math.round(history.delaySec), leftAt: Math.round(history.t) });
+    expect(m!.delaySec).toBeGreaterThanOrEqual(20);
+    expect(m!.delaySec).toBeLessThanOrEqual(25);
+  });
+
+  it('gives nothing for a trip not in the timetable or with under two positions (never a guessed "on time")', () => {
+    const f = buildRouteTripTimes('ttc', gtfs())[0];
+    const day = serviceDayStartEpoch(Date.parse('2026-12-03T17:00:00Z') / 1000, 'America/Toronto');
+    const samples = [{ t: day + 28860, lat: LAT, lon: lonAt(0) }, { t: day + 28960, lat: LAT, lon: lonAt(1100) }];
+    expect(measureLateness(f, 'nope', samples, 'America/Toronto')).toBeNull();
+    expect(measureLateness(f, 't1', samples.slice(0, 1), 'America/Toronto')).toBeNull();
+  });
+});

@@ -26,8 +26,8 @@
  * private bucket the files go to), R2_BUCKET_NAME (the public bucket, only to refuse writing there).
  */
 import { spawnSync } from 'child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { basename, join } from 'path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { basename, join, resolve } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
 import { isRecordingNow, RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
@@ -100,7 +100,7 @@ function runShell(script: string, args: string[]): boolean {
  * The TTC's analysis (CIV-2186), with live-report-refresh.yml's steps: its analysed routes' positions, the stored surface
  * timetable for each service date, every route's analysis and the agency summary. The same shape as analyseArchivedAgency.
  */
-function analyseTtc(): { outDir: string; routes: Map<string, { file: string; v3?: LiveV3 }> } {
+function analyseTtc(): { outDir: string; feedDirs: string[]; routes: Map<string, { file: string; v3?: LiveV3 }> } {
   const outDir = join(work, 'out');
   mkdirSync(outDir, { recursive: true });
   const routes = LIVE_TTC_ANALYSED_ROUTES.join(',');
@@ -112,7 +112,21 @@ function analyseTtc(): { outDir: string; routes: Map<string, { file: string; v3?
     const file = join(outDir, `ttc-${route}-segments.json`);
     if (existsSync(file)) out.set(route, { file, v3: (JSON.parse(readFileSync(file, 'utf8')) as { v3?: LiveV3 }).v3 });
   }
-  return { outDir, routes: out };
+  const surfaceFeeds = join(work, 'gtfs', 'candidates', 'surface-feeds');
+  const feedDirs = existsSync(surfaceFeeds) ? readdirSync(surfaceFeeds).map(d => join(surfaceFeeds, d)).filter(d => existsSync(join(d, 'trips.txt'))).sort() : [];
+  return { outDir, feedDirs, routes: out };
+}
+
+/**
+ * CIV-2033: every route's trip-times file (`<slug>-<route>-trips.json`) from the timetables the analysis downloaded, for
+ * the Live cloud reader's measured lateness. Built for every route in the timetable, not only the analysed ones. A
+ * failure here costs only the trip files (the card then shows no measured row); the analysis files still go up.
+ */
+function tripTimeFiles(slug: string, feedDirs: string[], outDir: string): string[] {
+  if (!feedDirs.length) return [];
+  const dir = join(outDir, 'trips');
+  if (!run('scripts/live/live-trip-times.ts', ['--agency', slug, '--gtfs', feedDirs.join(','), '--out', dir])) return [];
+  return readdirSync(dir).filter(f => f.startsWith(`${slug}-`) && f.endsWith('-trips.json')).map(f => join(dir, f));
 }
 
 // A dry run may run with read-only keys that can't read the private Live bucket: it then builds as a first run would.
@@ -150,7 +164,7 @@ for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only ||
     // Each route's analysis and, where written, its gaps file (the gaps chart; CIV-2186) and its Speed file (CIV-4070),
     // then the agency summary.
     const beside = (f: string, suffix: string) => f.replace(/-segments\.json$/, suffix);
-    const files = [...[...a.routes.values()].flatMap(r => [r.file, ...['-gaps.json', SPEED_FILE_SUFFIX].map(s => beside(r.file, s)).filter(f => existsSync(f))]), ...(existsSync(agencyFile) ? [agencyFile] : [])];
+    const files = [...[...a.routes.values()].flatMap(r => [r.file, ...['-gaps.json', SPEED_FILE_SUFFIX].map(s => beside(r.file, s)).filter(f => existsSync(f))]), ...(existsSync(agencyFile) ? [agencyFile] : []), ...tripTimeFiles(slug, a.feedDirs, a.outDir)];
     const speed = files.filter(f => isSpeedFileName(f)).map(f => JSON.parse(readFileSync(f, 'utf8')) as SpeedFile);
     speedCounts.routes += speed.length;
     for (const f of speed) speedCounts.measured += f.stretches.filter(s => !s.notMeasured).length;

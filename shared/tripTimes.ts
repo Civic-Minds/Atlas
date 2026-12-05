@@ -1,0 +1,127 @@
+/**
+ * CIV-2033 (Ryan picked 1, 2026-12-02: measure lateness like History, at the last stop passed, for every agency): one
+ * route's timetable trips as the Live cloud reader needs them to measure a vehicle right now. The daily Studio Live job
+ * writes one file per route (`<slug>-<route>-trips.json`, scripts/live/live-trip-times.ts) to the private Live bucket;
+ * local-api/live-lateness.ts reads it with the vehicle's recent positions and measures with shared lastStopDelay, the
+ * function History's analysis uses, so Live and History give the same figure for the same passage.
+ *
+ * Patterns are built as History builds them (scripts/live/live-segment-delay.ts patternFor): one per shape, its stops
+ * from the shape's first trip, each placed along the shape, in order.
+ */
+import { buildShape, projectOntoShape } from './shapeProjection.js';
+import { lastStopDelay, type ScheduledStopTime } from './stopDelay.js';
+import { serviceDayStartEpoch, gtfsTimeToSec } from './liveVehicleDelay.js';
+import type { Pattern, PositionSample } from './segmentDelay.js';
+
+/** History's vertex spacing for a pattern's shape (live-segment-delay.ts buildShape(…, 10)). */
+export const TRIP_TIMES_SHAPE_DECIMATE_M = 10;
+
+export interface RouteTripTimes {
+  v: 1;
+  agency: string;
+  /** The route number riders know (route_short_name), as Live's cards name the route. */
+  route: string;
+  /** Stop id → its name. */
+  stops: Record<string, string>;
+  /** Shape id → the pattern: its shape's points ([lon, lat], decimated) and its stops along it ([stop id, metres]). */
+  patterns: Record<string, { dir: number; pts: [number, number][]; stops: [string, number][] }>;
+  /** Trip id → its shape id and its stop departures ([stop id, seconds after the service day's start, timepoint 1/0]). */
+  trips: Record<string, { p: string; t: [string, number, 0 | 1][] }>;
+}
+
+/** A route's file name: only plain route numbers (letters and digits), so a name always passes the Live files' filter. */
+export function routeTripTimesFile(slug: string, route: string): string | null {
+  return /^[a-z0-9-]+$/.test(slug) && /^[A-Za-z0-9]+$/.test(route) ? `${slug}-${route}-trips.json` : null;
+}
+
+type Row = Record<string, string>;
+
+/** A trip's stop departures, grouped while reading stop_times.txt row by row (TTC's is too big to hold as rows). */
+export type TimesByTrip = Map<string, { stopId: string; dep: number; tp: 0 | 1; seq: number }[]>;
+
+/** Adds one stop_times.txt row to the grouping. */
+export function addStopTime(times: TimesByTrip, st: Row): void {
+  const time = st.departure_time || st.arrival_time;
+  if (!time) return;
+  const l = times.get(st.trip_id) ?? [];
+  l.push({ stopId: st.stop_id, dep: gtfsTimeToSec(time), tp: st.timepoint === '1' ? 1 : 0, seq: Number(st.stop_sequence) });
+  times.set(st.trip_id, l);
+}
+
+/** Every route's file from one timetable (routes, trips, stops, shapes rows and the grouped stop times). Routes with no shapes are left out. */
+export function buildRouteTripTimes(slug: string, gtfs: { routes: Row[]; trips: Row[]; timesByTrip: TimesByTrip; stops: Row[]; shapes: Row[] }): RouteTripTimes[] {
+  const shortOf = new Map(gtfs.routes.map(r => [r.route_id, (r.route_short_name || r.route_id).trim()]));
+  const stopsById = new Map(gtfs.stops.map(s => [s.stop_id, s]));
+  const timesByTrip = gtfs.timesByTrip;
+  for (const l of timesByTrip.values()) l.sort((a, b) => a.seq - b.seq);
+  const shapePts = new Map<string, { seq: number; lon: number; lat: number }[]>();
+  for (const p of gtfs.shapes) {
+    const l = shapePts.get(p.shape_id) ?? [];
+    l.push({ seq: Number(p.shape_pt_sequence), lon: Number(p.shape_pt_lon), lat: Number(p.shape_pt_lat) });
+    shapePts.set(p.shape_id, l);
+  }
+  const files = new Map<string, RouteTripTimes>();
+  for (const trip of gtfs.trips) {
+    const route = shortOf.get(trip.route_id);
+    const times = timesByTrip.get(trip.trip_id);
+    if (!route || !routeTripTimesFile(slug, route) || !times?.length || !trip.shape_id || !shapePts.has(trip.shape_id)) continue;
+    let f = files.get(route);
+    if (!f) { f = { v: 1, agency: slug, route, stops: {}, patterns: {}, trips: {} }; files.set(route, f); }
+    if (!f.patterns[trip.shape_id]) {
+      const pts = [...shapePts.get(trip.shape_id)!].sort((a, b) => a.seq - b.seq);
+      const shape = buildShape(pts.map(p => [p.lon, p.lat]), TRIP_TIMES_SHAPE_DECIMATE_M);
+      const stops: [string, number][] = [];
+      let last = -1;
+      for (const st of times) {
+        const s = stopsById.get(st.stopId);
+        if (!s) continue;
+        const p = projectOntoShape(shape, Number(s.stop_lat), Number(s.stop_lon));
+        if (!p || p.along < last) continue;
+        stops.push([st.stopId, Math.round(p.along)]);
+        last = p.along;
+      }
+      f.patterns[trip.shape_id] = { dir: Number(trip.direction_id) || 0, pts: shape.pts.map(([lon, lat]) => [round6(lon), round6(lat)]), stops };
+    }
+    f.trips[trip.trip_id] = { p: trip.shape_id, t: times.map(t => [t.stopId, t.dep, t.tp]) };
+    for (const t of times) if (!f.stops[t.stopId]) f.stops[t.stopId] = stopsById.get(t.stopId)?.stop_name ?? t.stopId;
+  }
+  return [...files.values()];
+}
+
+const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+
+function patternOf(file: RouteTripTimes, shapeId: string): Pattern | null {
+  const p = file.patterns[shapeId];
+  if (!p) return null;
+  return { id: shapeId, directionId: p.dir, shape: buildShape(p.pts), stops: p.stops.map(([stopId, along]) => ({ stopId, along })) };
+}
+
+export interface MeasuredLateness {
+  stopId: string;
+  stopName: string;
+  /** Actual minus timetable, seconds (positive = late), when the vehicle left that stop. */
+  delaySec: number;
+  /** Epoch seconds it left the stop. */
+  leftAt: number;
+}
+
+/**
+ * How late a vehicle left the last stop it passed, from its positions on its current trip. A trip past midnight is timed
+ * from the day before: of today's and yesterday's service day, the one that puts it nearest its timetable. Null when the
+ * trip isn't in the file or no stop was left within the positions (never a guessed "on time").
+ */
+export function measureLateness(file: RouteTripTimes, tripId: string, samples: readonly PositionSample[], timeZone: string): MeasuredLateness | null {
+  const trip = file.trips[tripId];
+  if (!trip || samples.length < 2) return null;
+  const pattern = patternOf(file, trip.p);
+  if (!pattern) return null;
+  const times: ScheduledStopTime[] = trip.t.map(([stopId, dep, tp]) => ({ stopId, dep, tp: tp === 1 }));
+  const latest = Math.max(...samples.map(s => s.t));
+  const today = serviceDayStartEpoch(latest, timeZone);
+  const best = [today, serviceDayStartEpoch(today - 3600, timeZone)]
+    .map(start => lastStopDelay(samples, pattern, times, start))
+    .filter((x): x is NonNullable<typeof x> => x != null)
+    .sort((a, b) => Math.abs(a.delaySec) - Math.abs(b.delaySec))[0];
+  if (!best) return null;
+  return { stopId: best.stopId, stopName: file.stops[best.stopId] ?? best.stopId, delaySec: Math.round(best.delaySec), leftAt: Math.round(best.t) };
+}

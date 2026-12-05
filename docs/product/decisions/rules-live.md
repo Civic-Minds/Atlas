@@ -2,6 +2,11 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **The vehicle card's Status is measured like History: how late it left its last stop, with a "Left" row naming the stop**
+  - What: Status reads "14 min late" / "3 min early" / "On time" at the agency's own on-time window, from the vehicle's positions on its trip against the timetable at the last stop it passed (shared lastStopDelay, as History), and "Left: <stop>" names that stop. Nothing measured: no Left row, and Status keeps the feed's own figure or none, never a guessed "On time". The cloud reader measures from a trip-times file per route written by the daily Studio Live job.
+  - Why: "For each vehicle card should we show whether it is on time or running behind"; he picked History's method ("1") so Live and History agree, and separate rows ("Should the X minutes late and the last stop be different properties int he card tho", then "1" for "Left").
+  - Source: [decision log](2026-12.md) (2026-12-04, CIV-2033)
+
 - **The old Live tool page is retired; its address opens Studio's Live page**
   - What: `/apps/live/<agency>/tool` is no page of its own. It redirects to Studio's Live page for the same agency, its `?route=` as the route and any other query kept (local only, as Studio is). The Live agency and route pages' "View on Live map" links go to Studio's Live page. Nothing links to the old address (guard test).
   - Why: Ryan called the tool's shots "majorly out of date", asked why the old stand-alone Live page is separate from Studio, and picked 1: retire it and redirect to Studio's Live page.
