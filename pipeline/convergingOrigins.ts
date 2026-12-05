@@ -21,7 +21,7 @@
  */
 import type { DayName, DayType, GtfsData } from '../types/gtfs.js';
 import { ALL_DAYS, WEEKDAYS } from '../shared/dayTypes.js';
-import { getActiveServiceIds } from './transit-calendar.js';
+import { getActiveServiceIds } from './activeServiceIds.js';
 import { readWeekOf } from './readWeek.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
 import { totalDepartures } from '../shared/combinedService.js';

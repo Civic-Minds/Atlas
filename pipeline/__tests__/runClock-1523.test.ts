@@ -58,7 +58,8 @@ describe('no raw clock reads on the processing path (#1523)', () => {
   // A new `new Date()` or `Date.now()` here would read the real clock past ATLAS_RUN_AT. Timestamps
   // (generatedAt) are allowed by name; anything else marks itself `// clock-ok` with a reason.
   const files = [
-    'pipeline/process-core.ts', 'pipeline/transit-calendar.ts', 'pipeline/reprocess-derived-artifacts.ts',
+    'pipeline/process-core.ts', 'pipeline/transit-calendar.ts', 'pipeline/activeServiceIds.ts', 'pipeline/representativeWeek.ts',
+    'pipeline/reprocess-derived-artifacts.ts',
     'pipeline/pipelineTimeZone.ts', 'pipeline/serviceDays.ts', 'pipeline/readWeek.ts', 'pipeline/agencyFeeds.ts',
     'pipeline/process-gtfs.ts', 'shared/feedAvailability.ts',
   ];

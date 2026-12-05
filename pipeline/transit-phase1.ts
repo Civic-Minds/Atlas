@@ -5,7 +5,7 @@ import {
     ALL_DAYS,
 } from '../types/gtfs';
 import { t2m, getModeName, expandTripFrequencyWindows, parseFrequencyWindow, type FrequencyWindow } from './transit-utils';
-import { getActiveServiceIds } from './transit-calendar';
+import { getActiveServiceIds } from './activeServiceIds';
 import { readWeekOf } from './readWeek';
 import { isRailRoute } from './routeMode';
 import { TIME_PERIODS } from '../shared/config.js';

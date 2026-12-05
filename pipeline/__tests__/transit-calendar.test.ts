@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { detectReferenceDate, getActiveServiceIds } from '../transit-calendar.js';
+import { detectReferenceDate } from '../transit-calendar.js';
+import { getActiveServiceIds } from '../activeServiceIds.js';
 import type { GtfsCalendar, GtfsCalendarDate } from '../../types/gtfs.js';
 
 function cal(service_id: string, days: string, start_date: string, end_date: string): GtfsCalendar {

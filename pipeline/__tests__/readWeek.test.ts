@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readWeekOf } from '../readWeek';
 import { synthesizeCalendarFromDates } from '../parseGtfs';
 import { pickRiderWeek } from '../serviceDays';
-import { getActiveServiceIds } from '../transit-calendar';
+import { getActiveServiceIds } from '../activeServiceIds';
 import { computeRawDepartures } from '../transit-phase1';
 import type { GtfsData } from '../../types/gtfs';
 
