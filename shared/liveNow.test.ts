@@ -100,6 +100,22 @@ describe('where each vehicle is now (CIV-3242)', () => {
     expect(NOW - s.passedAt!).toBeLessThanOrEqual(120);
     expect(n.moving && s.moving).toBe(true);
   });
+
+  it('a vehicle seen passing a stop in the last 10 minutes is never called standing (CIV-4233)', () => {
+    // C ran from t0 to 300 m, then crept: 380 m for most of the window and 420 m (past Trunk 1) in the last 2 minutes,
+    // under 200 m of movement in 10 minutes but a stop passed a minute or two ago.
+    const s: NowSnapshot[] = [];
+    for (let t = NOW - NOW_WINDOW_MIN * 60, i = 0; t <= NOW; t += 60, i++) {
+      const m = i < 3 ? i * 100 : t < NOW - 120 ? 380 : 420;
+      s.push({ capturedAt: t, vehicles: [{ id: 'C', r: '504', tripId: 'C-trip', d: 0, ...at(m), t }] });
+    }
+    const d = routeNow({ snapshots: s, routeIds: ['504'], directions: [dir0], nowSec: NOW }).directions[0];
+    const [c] = d.lastPassedNow;
+    expect(c.stop).toBe('Trunk 1');
+    expect(NOW - c.passedAt!).toBeLessThanOrEqual(180);
+    expect(c.moving).toBe(true);
+    expect(d.standingNow).toBe(0);
+  });
 });
 
 describe('each stretch lists its own stops (#1970, CIV-3263)', () => {

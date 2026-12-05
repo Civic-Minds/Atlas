@@ -146,7 +146,10 @@ function place(samples: PositionSample[], pattern: Pattern) {
   const passages = stopPassages(projected, pattern, { ...SEGMENT_DEFAULTS, maxPerpM: NOW_MAX_OFF_LINE_M }).flat();
   const newest = samples.at(-1)!;
   const recent = projected.filter(p => p.perpM <= NOW_MAX_OFF_LINE_M && p.t >= newest.t - NOW_RECENT_MIN * 60).map(p => p.along);
-  return { passages, moving: recent.length >= 2 && Math.max(...recent) - Math.min(...recent) >= NOW_MOVING_M };
+  // CIV-4233: a vehicle seen passing a stop in the last NOW_RECENT_MIN minutes is running, never standing, so "standing"
+  // and "passed X min ago" can't both be said of one vehicle.
+  const passedRecently = passages.some(x => x.t >= newest.t - NOW_RECENT_MIN * 60);
+  return { passages, moving: passedRecently || (recent.length >= 2 && Math.max(...recent) - Math.min(...recent) >= NOW_MOVING_M) };
 }
 
 export function routeNow(input: {
