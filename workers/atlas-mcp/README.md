@@ -78,7 +78,7 @@ Still to record, once an account with the licence is available: saving the agent
 
 ## Adding Atlas to Claude (claude.ai and Claude Desktop) (CIV-4242)
 
-Agency setup guide, 2026-12-05. The steps for adding the connector come from Anthropic's help page, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), because Claude in Chrome can't open claude.ai's Customize or settings pages. The steps for using it in a chat were clicked through live in Claude in Chrome.
+Agency setup guide, 2026-12-05. The steps for adding the connector come from Anthropic's help page, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), because Claude in Chrome can't open claude.ai's Plugins or settings pages; Ryan checked them on 2026-12-05. The steps for using it in a chat were clicked through live in Claude in Chrome.
 
 **Before you start:**
 - **Any Claude plan works.** Free, Pro, Max, Team and Enterprise can all add custom connectors. On Free you get one custom connector.
@@ -86,7 +86,7 @@ Agency setup guide, 2026-12-05. The steps for adding the connector come from Ant
 - **You need your own Atlas link.** It's your private link (`<your Atlas link>`), one per person, from Atlas.
 
 **Pro and Max (and Free):**
-1. In Claude, go to **Customize > Connectors**.
+1. In Claude, open **Plugins** in the sidebar (Anthropic's help page still calls it Customize > Connectors).
 2. Click **+ Add**, then **Add custom connector**.
 3. Paste `<your Atlas link>` as the remote MCP server URL and click **Continue**.
 4. Check the name (for example **Atlas Studio**) and set **Sign-in method** to **No sign-in**, because the link itself is your key.
@@ -95,7 +95,7 @@ Agency setup guide, 2026-12-05. The steps for adding the connector come from Ant
 **Team and Enterprise:**
 1. An owner goes to **Organization settings > Connectors**, clicks **Add**, hovers **Custom** and selects **Web**.
 2. The owner enters the server URL, clicks **Continue**, then **Add**.
-3. Each person then goes to **Customize > Connectors** and clicks **Connect** on Atlas.
+3. Each person then opens **Plugins** in the sidebar and clicks **Connect** on Atlas.
 
 **Using it in a chat:**
 1. Open a new chat. Click **+** at the lower left of the message box. The menu lists Upload or add files, Skills, Connectors and more.
