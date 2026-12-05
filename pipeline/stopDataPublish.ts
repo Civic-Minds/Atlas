@@ -1,0 +1,156 @@
+/**
+ * Publishing a drawn line's stop data (CIV-4116, split out of process-core.ts): the stop list, stop order, stop period values,
+ * piece readings and per-stop grades a feature carries. Moved verbatim; the context holds what the code read as closure values.
+ */
+import { branchEndOverride, type BranchEndOverride } from './branchEnds.js';
+import { projectStopsOntoShape } from './geometry.js';
+import { stopReading } from './drawnStops.js';
+import type { GeoJsonFeature } from './geojson-types.js';
+import { pieceReadingOverlay, readFeaturePieces } from './pieces.js';
+import type { buildPooledStopMap, StopSharers } from './stopPools.js';
+import type { PeriodKey } from '../shared/config.js';
+
+type PeriodHw = Record<string, Partial<Record<PeriodKey, number>>>;
+type StopPoint = { stopId: string; t: number; dev2: number };
+
+/** What the night-only test reads (CIV-3920); runsNightOnly is passed in so this file never imports process-core. */
+export interface NightOnlyLineContext {
+  allStopHw: Record<string, number>;
+  stopMap: Map<string, number[]>;
+  runsNightOnly: (stopTimes: Iterable<readonly number[]>) => boolean;
+}
+
+/** What publishStopData reads, taken at the call (the closure read live values). */
+export interface StopDataPublishContext {
+  feature: GeoJsonFeature;
+  isMapless: boolean;
+  maplessStopProjection: StopPoint[];
+  stopListHw: Record<string, unknown>;
+  stopsById: Map<string, { lat: number; lon: number }>;
+  shapePts: [number, number][];
+  MAX_STOP_DEV2: number;
+  options: { branchEnds?: readonly BranchEndOverride[] } | undefined;
+  allStopHw: Record<string, number>;
+  nightOnlyLine: boolean;
+  departureValues: {
+    allStopHw: Record<string, number>;
+    allStopPeriodHw: PeriodHw;
+    worstWaitPeriodHw: PeriodHw;
+    rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
+  };
+  rushPeriodOverlay: Map<string, Partial<Record<PeriodKey, number>>>;
+  siblingRushOverlay: Map<string, Partial<Record<PeriodKey, number>>>;
+  pieceReading: boolean;
+  departurePooled: ReturnType<typeof buildPooledStopMap> | null;
+  ownMember: string | null;
+  childToParent: Map<string, string>;
+  stopSharersFor: (poolKey: string) => ReadonlyMap<string, StopSharers>;
+  poolKey: string;
+  departureMetricMap: Map<string, number[]>;
+  stopDepsBySharedMember: Map<string, Map<string, number[]>>;
+  drawnPatternStops: () => Array<{ stopId: string; t: number }>;
+  stopGrade: (stopId: string) => string | null;
+  readStop: (stopId: string) => ReturnType<typeof stopReading>;
+  /** Receives the drawn stops' every-gap grades (CIV-152) once built. */
+  setPublishedStopTiers: (stopTiers: Record<string, string>) => void;
+}
+
+export function nightOnlyLine({ allStopHw, stopMap, runsNightOnly }: NightOnlyLineContext): boolean {
+  return Object.keys(allStopHw).length === 0 && runsNightOnly(stopMap.values());
+}
+
+export function stopListHw(nightOnly: boolean, allStopPeriodHw: PeriodHw, allStopHw: Record<string, number>): Record<string, unknown> {
+  return nightOnly ? allStopPeriodHw : allStopHw;
+}
+
+export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoint[]; stopHeadways: Record<string, number> } | null {
+  const {
+    feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
+    departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+    poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+  } = ctx;
+  // Step 2: project all stops onto this feature's specific shape, then filter to stops
+  // within MAX_STOP_DEV_DEG of the shape (excludes stops from other headsign branches).
+  const allProjected = isMapless
+    ? maplessStopProjection.filter(p => stopListHw[p.stopId] != null)
+    : projectStopsOntoShape(Object.keys(stopListHw), stopsById, shapePts);
+  const onShape = isMapless ? allProjected : allProjected.filter(p => p.dev2 <= MAX_STOP_DEV2);
+
+  if (onShape.length > 1) {
+    feature.properties.stopOrder = onShape.map(p => p.stopId);
+    // #1719: an agency's hand-checked end where the stop list stops short (TTC 501 toward Long Branch); the drawn stops don't change.
+    const ownEnd = branchEndOverride(options?.branchEnds, feature.properties, feature.properties.stopOrder as string[]);
+    if (ownEnd) feature.properties.endStopId = ownEnd;
+    feature.properties.stopPositions = onShape.map(p => Math.round(p.t * 10000) / 10000);
+  }
+
+  // Step 3: build stopHeadways from on-shape stops only.
+  const stopHeadways: Record<string, number> = {};
+  for (const { stopId } of onShape) {
+    if (allStopHw[stopId] != null) stopHeadways[stopId] = allStopHw[stopId];
+  }
+  // A night-only line with fewer than two stops on its shape has no stop list, so it publishes nothing more (Long Beach
+  // 174's two early trips got only drop-off marks).
+  if (Object.keys(stopHeadways).length === 0 && !(nightOnlyLine && onShape.length > 1)) return null;
+  // CIV-1071: the published stop values read the departure twins; stopHeadways above (returned to
+  // the route-level steps) reads the served lists.
+  const publishedStopHeadways: Record<string, number> = {};
+  for (const { stopId } of onShape) {
+    if (departureValues.allStopHw[stopId] != null) publishedStopHeadways[stopId] = departureValues.allStopHw[stopId];
+  }
+  if (!nightOnlyLine || Object.keys(publishedStopHeadways).length > 0) feature.properties.stopHeadways = publishedStopHeadways;
+
+  // Per-stop period headways for on-shape stops — used by Corridors to show
+  // frequency at the user's chosen TO stop, not just the route terminal.
+  const stopPeriodHeadways: Record<string, Partial<Record<PeriodKey, number>>> = {};
+  const stopPeriodRangeLows: Record<string, Partial<Record<PeriodKey, number>>> = {};
+  for (const { stopId } of onShape) {
+    const overlay = rushPeriodOverlay.get(stopId) ?? siblingRushOverlay.get(stopId);
+    // CIV-1072: a refused pooled period with no value of its own shows its worst wait.
+    const worstWait = departureValues.worstWaitPeriodHw[stopId];
+    // #1667: a refused pooled period that fell back to the own value reads the merged list's longest
+    // gap, with its typical wait as the low end, unless a rush overlay already gives it a value.
+    const ranges = departureValues.rangePeriodHw[stopId];
+    const rangeTop = ranges && Object.fromEntries(Object.entries(ranges).filter(([pk]) => overlay?.[pk as PeriodKey] == null).map(([pk, [, hi]]) => [pk, hi]));
+    const periods = overlay || worstWait || rangeTop ? { ...worstWait, ...departureValues.allStopPeriodHw[stopId], ...rangeTop, ...overlay } : departureValues.allStopPeriodHw[stopId];
+    if (periods && Object.keys(periods).length > 0) stopPeriodHeadways[stopId] = periods;
+    for (const [pk, [lo]] of Object.entries(ranges ?? {}) as [PeriodKey, [number, number]][]) {
+      if (overlay?.[pk] == null) (stopPeriodRangeLows[stopId] ??= {})[pk] = lo;
+    }
+  }
+  if (Object.keys(stopPeriodHeadways).length > 0) {
+    feature.properties.stopPeriodHeadways = stopPeriodHeadways;
+  }
+  if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
+  // CIV-1959 B2 (ATLAS_PIECE_READING=1, off by default): each piece's one reading, for the map's stretch colour. A parallel
+  // field: no stop's own published value above changes. Stops that break off, or already read the piece value, have no entry.
+  if (pieceReading && departurePooled && ownMember) {
+    const pieceCells = readFeaturePieces({
+      order: onShape.map(p => p.stopId), station: id => childToParent.get(id) ?? id,
+      sharersAt: stopSharersFor(poolKey).get(ownMember), pooledMap: departurePooled.map, pooledStops: departurePooled.pooledStops,
+      own: departureMetricMap, memberDeps: key => stopDepsBySharedMember.get(`${poolKey}::${key}`),
+    });
+    const overlay = pieceReadingOverlay(pieceCells, stopPeriodHeadways);
+    if (Object.keys(overlay).length > 0) feature.properties.piecePeriodHeadways = overlay;
+  }
+  if (!isMapless && drawnPatternStops().length > 1) {
+    // CIV-152: each drawn stop's every-gap grade, the method the route tier uses, on the
+    // stop's own (pooled) list, never better than its headway's tier. The client colours the
+    // line section by section from these and the route tier is their worst (settleTier
+    // below); a stop with no all-day reading (stopGrade, CIV-209) is left out, so a limited
+    // tail or a valueless stop never grades the line (ttc 17 weekday Steeles via
+    // Wintermute: a tail its own trips reach once at midday graded 30 on that departure).
+    const stopTiers: Record<string, string> = {};
+    ctx.setPublishedStopTiers(stopTiers);
+    for (const { stopId } of drawnPatternStops()) {
+      const grade = stopGrade(stopId);
+      if (grade != null) stopTiers[stopId] = grade;
+    }
+    if (Object.keys(stopTiers).length > 0) feature.properties.stopTiers = stopTiers;
+    // The drawn stops with no boardable stop time (#879): the client colours them from
+    // their neighbours instead of reading their missing grade as limited service.
+    const dropOffOnlyDrawn = drawnPatternStops().map(p => p.stopId).filter(stopId => !readStop(stopId).boards);
+    if (dropOffOnlyDrawn.length > 0) feature.properties.dropOffOnlyStops = dropOffOnlyDrawn;
+  }
+  return Object.keys(stopHeadways).length > 0 ? { onShape, stopHeadways } : null;
+}
