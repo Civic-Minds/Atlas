@@ -144,6 +144,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: routes that split at a hub with no shared stretch (Citilink 1N/1W, AC Transit 51A/51B) are not grouped.
   - Why: in practice they are two different routes; there is nothing to combine a headway over.
   - Source: Linear CIV-115, comment of 2026-10-17; [#303](https://github.com/Civic-Minds/Atlas/issues/303)
+- **Muni's Rapid and Express routes each get their own card**
+  - What: at Muni (sfmta) only, 28R, 14R, 5R, 9R, 1X, 30X and 38R are not folded into their base route as branches; each has its own card and the base route's card shows only its own trips. Other agencies are unchanged until the every-agency question is settled.
+  - Why: the 28 card listed the 28R Rapid as if they were one route, and the 28R had no card of its own.
+  - Source: [decision log](2026-12.md#2026-12-05--munis-rapid-and-express-routes-28r-14r-5r-9r-1x-30x-38r-each-get-their-own-card-muni-only-for-now-civ-3994) (2026-12-05, CIV-3994)
 - **Expired feeds stay visible with a notice**
   - What: an agency with an expired feed is never hidden without Ryan's explicit yes.
   - Why: people can still find the agency, and the notice tells them the schedule may be old.

@@ -183,3 +183,19 @@ describe('findVariantFamily', () => {
     expect(findVariantFamily(features, '', 'midday', 'coast-rta')).toBeNull();
   });
 });
+
+// CIV-3994 (Ryan picked separate cards for Muni 28 and 28R), Muni only: other agencies' lettered routes still fold.
+describe('Muni Rapid and Express routes get their own card', () => {
+  const named = (routeId: string, routeShortName: string, routeLongName: string): ShapeProperties =>
+    ({ routeId, routeShortName, routeLongName, headway: 10 }) as ShapeProperties;
+  const features = [named('28', '28', '19th Avenue'), named('28R', '28R', '19th Avenue Rapid')];
+
+  it('keeps Muni 28 and 28R apart', () => {
+    expect(findVariantFamily(features, '28', 'midday', 'sfmta')).toBeNull();
+    expect(findVariantFamily(features, '28R', 'midday', 'sfmta')).toBeNull();
+  });
+
+  it('leaves the same pair folded at any other agency', () => {
+    expect(findVariantFamily(features, '28', 'midday', 'other')?.members.map(m => m.shortName)).toEqual(['28', '28R']);
+  });
+});
