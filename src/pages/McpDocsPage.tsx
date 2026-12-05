@@ -7,6 +7,7 @@ import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
+import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
 import { dateRange } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
@@ -45,6 +46,7 @@ const SECTIONS = [
   { id: 'mcp-testers', label: C.contents.testers, heading: C.testers.heading },
   { id: 'mcp-usage', label: C.contents.usage, heading: C.usage.heading },
   { id: 'mcp-tests', label: C.contents.tests, heading: C.tests.heading },
+  { id: 'mcp-calls', label: C.contents.calls, heading: C.calls.heading },
 ] as const;
 
 // #1671: the same lead style as the other internal pages.
@@ -89,22 +91,51 @@ const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 /** The hosted pilot's testers and each one's latest calls, read through the local API (local-api/mcp-testers.ts). */
 /** CIV-2202: makes (`make`) or stops (`stop`) a tester's link through the local API; the admin token stays on the Mac. */
-async function changeTester(what: 'make' | 'stop', name: string): Promise<{ ok: boolean; link?: string; error?: string | null }> {
+async function changeTester(what: 'make' | 'stop' | 'settings', name: string, internal = false, dailyCap: number | null = null): Promise<{ ok: boolean; link?: string; error?: string | null }> {
   try {
-    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
-    const body = await res.json() as { link?: string; revoked?: boolean; error?: string | null };
-    return { ok: res.ok && (what === 'make' ? !!body.link : body.revoked === true), link: body.link, error: body.error };
+    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}${internal ? '&internal=1' : ''}${dailyCap ? `&dailyCap=${dailyCap}` : ''}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
+    const body = await res.json() as { link?: string; revoked?: boolean; updated?: boolean; error?: string | null };
+    return { ok: res.ok && (what === 'make' ? !!body.link : what === 'settings' ? body.updated === true : body.revoked === true), link: body.link, error: body.error };
   } catch { return { ok: false }; }
 }
 
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
 const ACTION = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50';
 
+/**
+ * CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"): a link's own settings, kept on its
+ * record: Internal (ours: calls kept forever, left out of the weekly review) and its daily cap (blank: the shared one).
+ */
+function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => void }) {
+  const S = T.settings;
+  const [internal, setInternal] = useState(!!tester.internal);
+  const [cap, setCap] = useState(tester.daily_cap ? String(tester.daily_cap) : '');
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const capValue = cap.trim() ? Number(cap) : null;
+  const capOk = capValue === null || (Number.isInteger(capValue) && capValue > 0);
+  const save = async () => {
+    setState('busy');
+    const r = await changeTester('settings', tester.name, internal, capValue);
+    setState(r.ok ? 'idle' : 'failed');
+    if (r.ok) onSaved();
+  };
+  return (
+    <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+      <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} />{T.newLink.internal}</label>
+      <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]">{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={S.shared} className={`${FIELD} w-24 flex-none`} /></label>
+      <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
+      {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
+    </form>
+  );
+}
+
 /** CIV-2202: a name and "Make link"; the new link shows once, with the copy button, and is kept nowhere. */
 function NewLink({ onMade }: { onMade: () => void }) {
   const N = T.newLink;
   const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState('');
+  // CIV-4222 (Ryan, 2026-12-05, picked 1): mark a link internal (ours), so its calls are kept forever.
+  const [internal, setInternal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ name: string; link: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,9 +143,9 @@ function NewLink({ onMade }: { onMade: () => void }) {
     const who = name.trim();
     if (!who) return;
     setBusy(true); setError(null); setMade(null);
-    const r = await changeTester('make', who);
+    const r = await changeTester('make', who, internal);
     setBusy(false);
-    if (r.ok && r.link) { setMade({ name: who, link: r.link }); setName(''); onMade(); } else setError(r.error || N.failed);
+    if (r.ok && r.link) { setMade({ name: who, link: r.link }); setName(''); setInternal(false); onMade(); } else setError(r.error || N.failed);
   };
   // CIV-2944 (Ryan, 2026-11-27, picked 1: "A 'New link' button under the table, with the form opening in place"):
   // the form no longer sits open under the table.
@@ -123,6 +154,7 @@ function NewLink({ onMade }: { onMade: () => void }) {
     <div className="mt-4">
       <form className="flex max-w-md items-center gap-2" onSubmit={e => { e.preventDefault(); void make(); }}>
         <input type="text" value={name} onChange={e => setName(e.target.value)} aria-label={N.name} placeholder={N.name} maxLength={60} className={FIELD} autoFocus />
+        <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} />{N.internal}</label>
         <button type="submit" className={ACTION} disabled={busy || !name.trim()}>{N.make}</button>
       </form>
       {error && <p className={PARAGRAPH} role="alert">{error}</p>}
@@ -168,7 +200,7 @@ function Testers() {
     { key: 'lastWeek', header: T.lastWeek, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'questions', header: T.questions, cell: t => t.questions ?? MISSING_VALUE },
     { key: 'questionsLastWeek', header: T.questionsLastWeek, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
+    { key: 'status', header: T.status, cell: t => <>{t.revoked_at ? T.revoked : T.active}{t.internal ? <> <Tag size="inline">{T.internalTag}</Tag></> : null}</> },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
     { key: 'when', header: T.when, cell: c => when(c.at) },
@@ -186,6 +218,7 @@ function Testers() {
               {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
                 <DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={open} />
               )}
+              <LinkSettings tester={t} onSaved={() => setReload(n => n + 1)} />
               {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
               {!t.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(t.name)}>{T.stop}</button>}
             </>
@@ -246,6 +279,43 @@ const testColumns: DataTableColumn<TallyRow>[] = [
   { key: 'last', header: TT.lastRound, cell: r => dateRange(r.lastRound, r.lastRound) },
 ];
 
+const CL = C.calls;
+/** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
+function Calls() {
+  const [res, setRes] = useState<McpCallsResponse | null>(null);
+  useEffect(() => {
+    fetch(`${MCP_TESTERS_API_URL}?calls=1`).then(r => r.json() as Promise<McpCallsResponse>).then(setRes).catch(() => setRes({ hosted: null, local: null }));
+  }, []);
+  if (res == null) return <p className={PARAGRAPH}>{T.loading}</p>;
+  if (!res.hosted && !res.local) return <p className={PARAGRAPH}>{CL.unavailable}</p>;
+  const groups = [...(res.hosted ?? []), ...(res.local ?? [])];
+  if (!groups.length) return <p className={PARAGRAPH}>{CL.none}</p>;
+  const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
+  const appColumns: DataTableColumn<McpCallTotal>[] = [
+    { key: 'app', header: CL.app, rowHeader: true, cell: t => t.key ?? CL.unknownApp },
+    { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
+    { key: 'errors', header: CL.errors, cell: t => countText(t.errors) },
+    { key: 'rate', header: CL.errorRate, cell: rate },
+  ];
+  const toolColumns: DataTableColumn<McpCallTotal>[] = [
+    { key: 'tool', header: CL.tool, rowHeader: true, cell: t => <code className="text-xs">{t.key}</code> },
+    { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
+    { key: 'rate', header: CL.errorRate, cell: rate },
+    { key: 'average', header: CL.average, cell: t => CL.ms(t.averageMs) },
+    { key: 'slowest', header: CL.slowest, cell: t => CL.ms(t.maxMs) },
+  ];
+  const byTool = callTotals(groups, 'tool').sort((a, b) => b.averageMs - a.averageMs);
+  return (
+    <>
+      <p className={PARAGRAPH}>{CL.intro}</p>
+      {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
+      {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
+      <div className="mt-4"><DataTable variant="ruled" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></div>
+      <div className="mt-6"><DataTable variant="ruled" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></div>
+    </>
+  );
+}
+
 export default function McpDocsPage() {
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
@@ -287,6 +357,10 @@ export default function McpDocsPage() {
         <p className={PARAGRAPH}>{TT.intro}</p>
         <div className="mt-4"><DataTable variant="ruled" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></div>
         <p className={PARAGRAPH}>{TT.scoring}</p>
+      </Section>
+
+      <Section id="mcp-calls">
+        <Calls />
       </Section>
     </DocsPageLayout>
   );

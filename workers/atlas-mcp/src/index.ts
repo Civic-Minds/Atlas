@@ -20,6 +20,7 @@ const handlers = withScheduleWarning({ ...scheduleHandlers, ...liveNowHandlers, 
 import { linkToken } from './linkToken';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
+import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
@@ -52,7 +53,7 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
 let activeRelease: { id: string; checkedAt: number } | null = null;
 
 /** Test deployments only (wrangler.pilot-test.jsonc): the split files ship inside the Worker as static assets, for a first test with nothing uploaded to R2. */
-type TestEnv = Env & { TESTER_DAILY_CAPS?: Record<string, number> | string; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
+type TestEnv = Env & { ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
 
 /**
  * The Live tools read the private bucket (CIV-1860; scripts/mcp/releaseLivePrivate.ts writes it daily), with a short
@@ -134,7 +135,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
 }
 
 /** A tester behind a link, with their calls in the last 24 hours. */
-type Tester = { name: string; used: number };
+type Tester = { name: string; used: number; dailyCap: number | null };
 
 type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: { name?: string; arguments?: Record<string, unknown>; protocolVersion?: string; clientInfo?: { name?: string } } };
 
@@ -143,7 +144,8 @@ type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string;
  * hands back starts with the assistant ("claude-…"); every later request carries that id, and its map links are tagged by it.
  */
 const SESSION_HEADER = 'Mcp-Session-Id';
-export const sessionIdFor = (client: McpClient) => `${client}-${b64url(crypto.getRandomValues(new Uint8Array(12)))}`;
+// CIV-4222: the app's name and version follow a dot, for the call log (shared/mcpCallLog.ts).
+export const sessionIdFor = (client: McpClient, info: McpClientInfo = { name: null, version: null }) => `${client}-${b64url(crypto.getRandomValues(new Uint8Array(12)))}${sessionClientSuffix(info)}`;
 export function clientOfSession(id: string | null): McpClient {
   const prefix = id?.split('-')[0] ?? '';
   return (MCP_CLIENTS as readonly string[]).includes(prefix) ? prefix as McpClient : 'mcp';
@@ -170,12 +172,16 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
   switch (method) {
     case 'initialize': {
       const res = rpcResult(id, initializeResult(params?.protocolVersion, SERVER_VERSION, INSTRUCTIONS));
-      res.headers.set(SESSION_HEADER, sessionIdFor(mcpClientFrom(params?.clientInfo?.name)));
+      res.headers.set(SESSION_HEADER, sessionIdFor(mcpClientFrom(params?.clientInfo?.name), clientInfoFrom(params?.clientInfo)));
       return res;
     }
     case 'ping': return rpcResult(id, {});
     case 'tools/list': return rpcResult(id, { tools: TOOLS.filter(t => t.name in handlers && served(t.name, env)) });
-    case 'tools/call': useLiveBucket(env); return callTool(id, params ?? {}, env, ctx, tester, clientOfSession(request.headers.get(SESSION_HEADER)));
+    case 'tools/call': {
+      useLiveBucket(env);
+      const session = request.headers.get(SESSION_HEADER);
+      return callTool(id, params ?? {}, env, ctx, tester, clientOfSession(session), clientInfoOfSession(session));
+    }
     default: return rpcError(id, -32601, `Method not found: ${method}`);
   }
 }
@@ -183,7 +189,7 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
 /** Live tools show on the hosted server where the LIVE_TOOLS var is "on" (CIV-1860; Ryan, 2026-11-21: "turn on live vehicles for cloud too"). */
 const served = (name: string, env: object) => !LIVE_TOOLS.includes(name) || (env as { LIVE_TOOLS?: string }).LIVE_TOOLS === 'on';
 
-async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env: TestEnv, ctx: ExecutionContext, tester: Tester, client: McpClient): Promise<Response> {
+async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env: TestEnv, ctx: ExecutionContext, tester: Tester, client: McpClient, info: McpClientInfo): Promise<Response> {
   const name = params.name ?? '';
   const handler = served(name, env) ? handlers[name] : undefined;
   if (!handler) return rpcError(id, -32602, `Unknown tool ${name}`);
@@ -191,7 +197,7 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   // Said as a tool result, not a bare HTTP error, so the assistant can tell the person plainly.
   const limited = (message: string, retryAfter: string) => json({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: message }], isError: true } }, 200, { 'Retry-After': retryAfter });
   if (!success) return limited('Too many requests in a short time. Wait a minute and try again.', '60');
-  if (tester.used >= dailyCapFor(tester.name, env)) return limited("You've reached the daily fair-use limit for Atlas Studio (it counts the last 24 hours). Try again later.", '3600');
+  if (tester.used >= dailyCapFor(tester.dailyCap, env)) return limited("You've reached the daily fair-use limit for Atlas Studio (it counts the last 24 hours). Try again later.", '3600');
 
   const { question, question_id: questionId, ...args } = params.arguments ?? {};
   const started = Date.now();
@@ -200,8 +206,8 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   const { ok, text } = outcome;
   const ms = Date.now() - started;
   const logged = text.length > MAX_LOGGED_RESULT ? `${text.slice(0, MAX_LOGGED_RESULT)}\n[cut: the answer was ${text.length} characters]` : text;
-  ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(new Date().toISOString(), tester.name, name, JSON.stringify(args), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, logged, ms, releaseId).run());
+  ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id, client_name, client_version, server_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(new Date().toISOString(), tester.name, name, JSON.stringify(args), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, logged, ms, releaseId, info.name, info.version, SERVER_VERSION).run());
   return rpcResult(id, toolCallResult(outcome));
 }
 
@@ -209,9 +215,12 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
 async function testerFor(token: string, env: Env): Promise<Tester | null> {
   // One round trip: who the link belongs to, and how many calls they made in the last 24 hours (the daily cap reads it).
   const since = new Date(Date.now() - 86_400_000).toISOString();
-  const row = await env.DB.prepare('SELECT t.name, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, await sha256(token)).first<{ name: string; used: number }>();
-  return row ? { name: row.name, used: row.used } : null;
+  const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, await sha256(token)).first<{ name: string; used: number; daily_cap: number | null }>();
+  return row ? { name: row.name, used: row.used, dailyCap: row.daily_cap } : null;
 }
+
+/** A link's own daily cap: a whole number of calls above 0, or null for the shared DAILY_CALL_CAP. */
+const capOf = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 1_000_000 ? v : null);
 
 async function handleAdmin(request: Request, env: Env, url: URL): Promise<Response> {
   const given = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
@@ -220,6 +229,8 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
   const [, area, rawName, what] = parts;
   const name = rawName ? decodeURIComponent(rawName) : null;
   if (area === 'usage' && !rawName && request.method === 'GET') return json({ days: await usageByDay(env.DB) });
+  // CIV-4222: every call's totals per app and tool, for the MCP page.
+  if (area === 'calls' && !rawName && request.method === 'GET') return json({ groups: (await env.DB.prepare(CALL_GROUPS_SQL).all()).results });
   if (area !== 'testers') return json({ error: 'Not found' }, 404);
 
   if (!name && request.method === 'GET') {
@@ -228,19 +239,30 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     // A question is an ID on one day (#1709): assistants' made-up IDs can repeat across chats, and the question text can't
     // break the tie because it changes between the calls for one question. A blank ID is no question (#1706).
-    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(weekAgo, weekAgo).all();
+    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, t.internal, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(weekAgo, weekAgo).all();
     return json({ testers: rows.results });
   }
   if (!name && request.method === 'POST') {
-    const body = await request.json<{ name?: string }>().catch(() => ({} as { name?: string }));
+    const body = await request.json<{ name?: string; internal?: boolean; dailyCap?: number | null }>().catch(() => ({} as { name?: string; internal?: boolean; dailyCap?: number | null }));
     const who = String(body.name ?? '').trim();
     if (!/^[A-Za-z0-9 ._-]{1,60}$/.test(who)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
     try {
-      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at) VALUES (?, ?, ?)').bind(who, await sha256(token), new Date().toISOString()).run();
+      // CIV-4222: an internal link (our own chats and checks) keeps its calls forever.
+      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, internal, daily_cap) VALUES (?, ?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), body.internal === true ? 1 : 0, capOf(body.dailyCap)).run();
     } catch { return json({ error: `A tester named "${who}" already exists.` }, 409); }
     // The token is shown once: only its hash is kept.
     return json({ name: who, link: `${url.origin}/t/${token}/mcp`, note: 'Shown once. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
+  }
+  // CIV-4222: a link's own settings (internal, daily cap), set on the MCP page. Only the fields sent change.
+  if (name && what === 'settings' && request.method === 'POST') {
+    const body = await request.json<{ internal?: boolean; dailyCap?: number | null }>().catch(() => ({} as { internal?: boolean; dailyCap?: number | null }));
+    const sets: string[] = [], values: unknown[] = [];
+    if (typeof body.internal === 'boolean') { sets.push('internal = ?'); values.push(body.internal ? 1 : 0); }
+    if ('dailyCap' in body) { sets.push('daily_cap = ?'); values.push(capOf(body.dailyCap)); }
+    if (!sets.length) return json({ error: 'Send internal and/or dailyCap.' }, 400);
+    const r = await env.DB.prepare(`UPDATE testers SET ${sets.join(', ')} WHERE name = ?`).bind(...values, name).run();
+    return json({ updated: r.meta.changes > 0 });
   }
   if (name && what === 'revoke' && request.method === 'POST') {
     const r = await env.DB.prepare('UPDATE testers SET revoked_at = ? WHERE name = ? AND revoked_at IS NULL').bind(new Date().toISOString(), name).run();
@@ -289,7 +311,7 @@ export default {
       return json({ error: 'Something went wrong on our side.' }, 500);
     }
   },
-  // #1691: once a day, calls older than the retention period (12 months) are deleted.
+  // #1691: once a day, calls older than the retention period (12 months) are deleted; internal links' calls are kept (CIV-4222).
   async scheduled(_controller, env, ctx): Promise<void> {
     ctx.waitUntil(deleteOldCalls(env.DB, new Date()).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
   },

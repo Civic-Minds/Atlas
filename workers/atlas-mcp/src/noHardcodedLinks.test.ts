@@ -1,0 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"): a link's settings (internal, daily
+ * cap, the weekly review's exclusion) live on its record in the tester table, set on the MCP page. No code, config or
+ * migration names a link. The names below are today's links; a new one need not be added for the rule to hold, since
+ * the name-keyed config (TESTER_DAILY_CAPS) and name comparisons are caught on their own.
+ */
+const LINK_NAMES = ['MCP check', 'ryan', 'atlas-bug-triage', 'Internal Testing'];
+const ROOT = new URL('../../../', import.meta.url).pathname;
+const FILES = [
+  ...['workers/atlas-mcp/src', 'workers/atlas-mcp/migrations'].flatMap(d => readdirSync(join(ROOT, d)).filter(f => !f.endsWith('.test.ts')).map(f => join(d, f))),
+  'workers/atlas-mcp/wrangler.jsonc', 'workers/atlas-mcp/wrangler.pilot-test.jsonc',
+  'scripts/mcp/weeklyReview.ts', 'shared/mcpCallLog.ts', 'shared/mcpTesters.ts', 'local-api/mcp-testers.ts', 'src/pages/McpDocsPage.tsx',
+];
+
+describe('no MCP link is named in code or config (CIV-4222)', () => {
+  for (const file of FILES) {
+    it(file, () => {
+      const text = readFileSync(join(ROOT, file), 'utf8');
+      for (const name of LINK_NAMES) expect(text, name).not.toMatch(new RegExp(`['"\`]${name.replace(/[-]/g, '\\-')}['"\`]`));
+      expect(text).not.toMatch(/TESTER_DAILY_CAPS|INTERNAL_TESTER/);
+      expect(text).not.toMatch(/\b(?:tester|name)\s*===?\s*['"`]/);
+    });
+  }
+});

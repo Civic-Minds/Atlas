@@ -11,6 +11,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fillDays, MCP_PILOT_ORIGIN, MCP_TESTERS_CHANGE_HEADER, MCP_TESTER_CALLS_SHOWN, MCP_USAGE_DAYS, MCP_USAGE_LOG_LIMIT, usageFromCalls, type McpTester, type McpTesterCall, type McpUsageDay, type McpUsageResponse } from '../shared/mcpTesters.js';
 
+import { localCallGroups } from '../scripts/mcp/localCallLog.js';
+import type { McpCallGroup, McpCallsResponse } from '../shared/mcpCallLog.js';
+
 const TOKEN_FILE = join(homedir(), 'Developer/Credentials/Atlas Studio MCP admin for Atlas.env');
 
 function json(body: unknown, status = 200): Response {
@@ -57,17 +60,34 @@ export async function change(request: Request, post: (path: string, body?: unkno
   const origin = request.headers.get('origin');
   if (request.headers.get(MCP_TESTERS_CHANGE_HEADER) !== '1' || (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return json({ error: 'Refused' }, 403);
   const params = new URL(request.url).searchParams;
-  const make = params.get('make'), stop = params.get('stop');
-  const res = make != null ? await post('/admin/testers', { name: make }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
+  const make = params.get('make'), stop = params.get('stop'), settings = params.get('settings');
+  // CIV-4222: a link's own settings; a blank or missing cap means the shared one.
+  const cap = params.get('dailyCap') ? Number(params.get('dailyCap')) : null;
+  const res = settings ? await post(`/admin/testers/${encodeURIComponent(settings)}/settings`, { internal: params.get('internal') === '1', dailyCap: cap })
+    : make != null ? await post('/admin/testers', { name: make, internal: params.get('internal') === '1', dailyCap: cap }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
   if (!res) return json({ error: 'Not found' }, 404);
   const body = await res.json().catch(() => ({})) as { name?: string; link?: string; revoked?: boolean; error?: string };
   if (!res.ok) return json({ error: body.error ?? null }, res.status);
-  return json(make != null ? { name: body.name, link: body.link } : { revoked: body.revoked === true });
+  return json(settings ? { updated: (body as { updated?: boolean }).updated === true } : make != null ? { name: body.name, link: body.link } : { revoked: body.revoked === true });
 }
 
 export default {
   async fetch(request: Request): Promise<Response> {
     const token = adminToken();
+    const params0 = new URL(request.url).searchParams;
+    // CIV-4222: every call's totals per app and tool, hosted (GET /admin/calls) and this Mac's local server's log.
+    if (params0.has('calls') && request.method === 'GET') {
+      let hosted: McpCallGroup[] | null = null;
+      if (token) {
+        try {
+          const res = await fetch(`${MCP_PILOT_ORIGIN}/admin/calls`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) });
+          if (res.ok) hosted = ((await res.json()) as { groups: McpCallGroup[] }).groups;
+        } catch { hosted = null; }
+      }
+      let local: McpCallGroup[] | null = null;
+      try { local = localCallGroups(); } catch { local = null; }
+      return json({ hosted, local } satisfies McpCallsResponse);
+    }
     if (!token) return json({ available: false });
     if (request.method === 'POST') {
       const post = (path: string, body?: unknown) => fetch(`${MCP_PILOT_ORIGIN}${path}`, {

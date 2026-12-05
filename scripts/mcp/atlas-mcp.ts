@@ -1,8 +1,9 @@
 /**
  * CIV-1650: a private, local, read-only MCP server for Atlas (Ryan's "1", 2026-11-17). It runs on this Mac over stdio
  * and answers planner questions from Atlas's processed per-agency route files (scripts/mcp/atlasData.ts), with the
- * map's own numbers. It reads only what the hosted server reads (CIV-2914), from the cloud. Nothing is uploaded or
- * written; it is not deployed anywhere: it is atlas-studio-dev, for testing MCP code before it deploys.
+ * map's own numbers. It reads only what the hosted server reads (CIV-2914), from the cloud. Nothing is uploaded; the
+ * only thing written is its call log on this Mac (CIV-4222, localCallLog.ts). It is not deployed anywhere: it is
+ * atlas-studio-dev, for testing MCP code before it deploys.
  *
  * Setup for Claude Code and Claude Desktop: scripts/mcp/README.md.
  *
@@ -57,6 +58,11 @@ const { coverageHandlers } = await import('./coverageTools');
 const { withScheduleWarning, withMapLinkTags, mcpClientFrom } = await import('./toolHelpers');
 // CIV-3192: the assistant that connected (initialize clientInfo), for the map links' utm_medium.
 let client: import('./toolHelpers').McpClient = 'mcp';
+// CIV-4222: every call is logged with the app's name and version from initialize.
+const { callLogDir, cutError, recordCall } = await import('./localCallLog');
+const { clientInfoFrom } = await import('../../shared/mcpCallLog');
+const callLog = callLogDir();
+let clientInfo = clientInfoFrom(null);
 const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = withScheduleWarning({ ...tools.handlers, ...liveNowHandlers, ...onDemandHandlers, ...nightHandlers, ...coverageHandlers });
 // The tools this server answers, as the hosted server lists them.
 const TOOLS = tools.TOOLS.filter(t => t.name in handlers);
@@ -73,19 +79,23 @@ function fail(id: unknown, code: number, message: string) { process.stdout.write
 
 for await (const line of createInterface({ input: process.stdin })) {
   if (!line.trim()) continue;
-  let msg: { id?: unknown; method?: string; params?: { name?: string; arguments?: Args; protocolVersion?: string; clientInfo?: { name?: string } } };
+  let msg: { id?: unknown; method?: string; params?: { name?: string; arguments?: Args; protocolVersion?: string; clientInfo?: { name?: string; version?: string } } };
   try { msg = JSON.parse(line); } catch { fail(null, -32700, 'Parse error'); continue; }
   const { id, method, params } = msg;
   if (id === undefined) continue; // notifications (initialized, cancelled) need no answer
   // CIV-3192: the assistant that connected, for the map links' utm_medium.
-  if (method === 'initialize') { client = mcpClientFrom(params?.clientInfo?.name); reply(id, initializeResult(params?.protocolVersion, macVersion, INSTRUCTIONS)); }
+  if (method === 'initialize') { client = mcpClientFrom(params?.clientInfo?.name); clientInfo = clientInfoFrom(params?.clientInfo); reply(id, initializeResult(params?.protocolVersion, macVersion, INSTRUCTIONS)); }
   else if (method === 'ping') reply(id, {});
   else if (method === 'tools/list') reply(id, { tools: TOOLS });
   else if (method === 'tools/call') {
     const handler = handlers[params?.name ?? ''];
     if (!handler) { fail(id, -32602, `Unknown tool ${params?.name}`); continue; }
-    try { await useCurrentData(); } catch (e) { reply(id, toolCallResult(await runTool(() => { throw e; }, {}))); continue; }
-    const result = toolCallResult(await runTool(async a => withMapLinkTags(await handler(a), client), params?.arguments ?? {}));
-    reply(id, result);
+    const started = Date.now();
+    const { question_id: questionId, ...args } = params?.arguments ?? {};
+    let outcome;
+    try { await useCurrentData(); outcome = await runTool(async a => withMapLinkTags(await handler(a), client), params?.arguments ?? {}); }
+    catch (e) { outcome = await runTool(() => { throw e; }, {}); }
+    reply(id, toolCallResult(outcome));
+    recordCall(callLog, { at: new Date().toISOString(), client: clientInfo.name, clientVersion: clientInfo.version, tool: params?.name ?? '', args, questionId: typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok: outcome.ok, error: outcome.ok ? null : cutError(outcome.text), ms: Date.now() - started, serverVersion: macVersion });
   } else fail(id, -32601, `Method not found: ${method}`);
 }
