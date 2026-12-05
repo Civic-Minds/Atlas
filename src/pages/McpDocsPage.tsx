@@ -91,9 +91,9 @@ const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 /** The hosted pilot's testers and each one's latest calls, read through the local API (local-api/mcp-testers.ts). */
 /** CIV-2202: makes (`make`) or stops (`stop`) a tester's link through the local API; the admin token stays on the Mac. */
-async function changeTester(what: 'make' | 'stop', name: string): Promise<{ ok: boolean; link?: string; error?: string | null }> {
+async function changeTester(what: 'make' | 'stop', name: string, internal = false): Promise<{ ok: boolean; link?: string; error?: string | null }> {
   try {
-    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
+    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}${internal ? '&internal=1' : ''}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
     const body = await res.json() as { link?: string; revoked?: boolean; error?: string | null };
     return { ok: res.ok && (what === 'make' ? !!body.link : body.revoked === true), link: body.link, error: body.error };
   } catch { return { ok: false }; }
@@ -107,6 +107,8 @@ function NewLink({ onMade }: { onMade: () => void }) {
   const N = T.newLink;
   const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState('');
+  // CIV-4222 (Ryan, 2026-12-05, picked 1): mark a link internal (ours), so its calls are kept forever.
+  const [internal, setInternal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ name: string; link: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -114,9 +116,9 @@ function NewLink({ onMade }: { onMade: () => void }) {
     const who = name.trim();
     if (!who) return;
     setBusy(true); setError(null); setMade(null);
-    const r = await changeTester('make', who);
+    const r = await changeTester('make', who, internal);
     setBusy(false);
-    if (r.ok && r.link) { setMade({ name: who, link: r.link }); setName(''); onMade(); } else setError(r.error || N.failed);
+    if (r.ok && r.link) { setMade({ name: who, link: r.link }); setName(''); setInternal(false); onMade(); } else setError(r.error || N.failed);
   };
   // CIV-2944 (Ryan, 2026-11-27, picked 1: "A 'New link' button under the table, with the form opening in place"):
   // the form no longer sits open under the table.
@@ -125,6 +127,7 @@ function NewLink({ onMade }: { onMade: () => void }) {
     <div className="mt-4">
       <form className="flex max-w-md items-center gap-2" onSubmit={e => { e.preventDefault(); void make(); }}>
         <input type="text" value={name} onChange={e => setName(e.target.value)} aria-label={N.name} placeholder={N.name} maxLength={60} className={FIELD} autoFocus />
+        <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} />{N.internal}</label>
         <button type="submit" className={ACTION} disabled={busy || !name.trim()}>{N.make}</button>
       </form>
       {error && <p className={PARAGRAPH} role="alert">{error}</p>}
@@ -170,7 +173,7 @@ function Testers() {
     { key: 'lastWeek', header: T.lastWeek, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'questions', header: T.questions, cell: t => t.questions ?? MISSING_VALUE },
     { key: 'questionsLastWeek', header: T.questionsLastWeek, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
+    { key: 'status', header: T.status, cell: t => <>{t.revoked_at ? T.revoked : T.active}{t.internal ? <> <Tag size="inline">{T.internalTag}</Tag></> : null}</> },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
     { key: 'when', header: T.when, cell: c => when(c.at) },

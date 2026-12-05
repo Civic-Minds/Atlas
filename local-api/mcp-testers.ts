@@ -61,7 +61,7 @@ export async function change(request: Request, post: (path: string, body?: unkno
   if (request.headers.get(MCP_TESTERS_CHANGE_HEADER) !== '1' || (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return json({ error: 'Refused' }, 403);
   const params = new URL(request.url).searchParams;
   const make = params.get('make'), stop = params.get('stop');
-  const res = make != null ? await post('/admin/testers', { name: make }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
+  const res = make != null ? await post('/admin/testers', { name: make, internal: params.get('internal') === '1' }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
   if (!res) return json({ error: 'Not found' }, 404);
   const body = await res.json().catch(() => ({})) as { name?: string; link?: string; revoked?: boolean; error?: string };
   if (!res.ok) return json({ error: body.error ?? null }, res.status);

@@ -513,7 +513,6 @@
     "scripts/mcp/nowClock.ts": 67,
     "scripts/mcp/onDemandTools.ts": 150,
     "scripts/mcp/places.ts": 51,
-    "scripts/mcp/purgeCallText.ts": 16,
     "scripts/mcp/releaseLivePrivate.ts": 170,
     "scripts/mcp/releaseMcpFiles.ts": 126,
     "scripts/mcp/routeName.ts": 9,

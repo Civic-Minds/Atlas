@@ -4,12 +4,10 @@
  * Mac's local server (a JSON-lines file per month), with the app that called (MCP initialize clientInfo), the arguments,
  * whether it worked and the error, the time it took and the server version. The internal MCP page totals them.
  *
- * Keeping them (Ryan, 2026-12-05, picked 1: "Should we keep internal ones indefinitely instead"): calls from our own
- * chats and test runs are kept forever; calls through a tester's link follow docs/legal/PRIVACY.md (#mcp).
+ * Keeping them (Ryan, 2026-12-05: "I think sure 12 months for external and infinitely for internal.", picked 1): calls
+ * from our own chats and test runs are kept forever; a call through a tester's link is deleted 12 months after it was
+ * made (docs/legal/PRIVACY.md #mcp).
  */
-
-/** The hosted server's own links: their calls are ours, never deleted by the retention cron or the post-pilot purge. */
-export const MCP_INTERNAL_TESTERS: readonly string[] = ['MCP check'];
 
 /** The app named in initialize, as far as the log keeps it. */
 export interface McpClientInfo { name: string | null; version: string | null }

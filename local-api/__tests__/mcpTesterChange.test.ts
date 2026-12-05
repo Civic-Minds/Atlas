@@ -14,7 +14,7 @@ describe('making and stopping tester links through the local API', () => {
       sent.push([path, body]);
       return reply(201, { name: 'Ada L', link: 'https://pilot.example/t/abc/mcp', note: 'Shown once.' });
     });
-    expect(sent).toEqual([['/admin/testers', { name: 'Ada L' }]]);
+    expect(sent).toEqual([['/admin/testers', { name: 'Ada L', internal: false }]]);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ name: 'Ada L', link: 'https://pilot.example/t/abc/mcp' });
   });

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated December 3, 2026.
+Last updated December 5, 2026.
 
 Atlas is a free public transit map and analysis service operated by Civic Minds. You do not need an account or need to provide personal information to browse the map.
 
@@ -44,11 +44,11 @@ If browser geolocation is unavailable or cannot determine a position, Atlas may 
 
 Atlas Studio MCP lets an AI assistant, such as Claude, look up Atlas’s published schedule figures. During the pilot it is open only to invited testers, each through a private link.
 
-For every call made through your link, we log the time, the tool used, the details the assistant sent (such as the agency, route, and time of day), the answer Atlas returned, how long it took, and which Atlas data release answered it. Every tool also asks for your question, which is the assistant’s summary of what you asked, and a label the assistant makes up to group the calls made for one question. The assistant writes both, so the question may not match your words, and an assistant can still leave them out. The log is tied to the name we gave your link. It does not include your IP address or device details, though Cloudflare, which hosts the MCP, processes request information as described under Third-Party Services.
+For every call made through your link, we log the time, the tool used, the details the assistant sent (such as the agency, route, and time of day), the answer Atlas returned, how long it took, which Atlas data release and server version answered it, and the name and version your assistant app gives itself when it connects (such as Claude). Every tool also asks for your question, which is the assistant’s summary of what you asked, and a label the assistant makes up to group the calls made for one question. The assistant writes both, so the question may not match your words, and an assistant can still leave them out. The log is tied to the name we gave your link. It does not include your IP address or device details, though Cloudflare, which hosts the MCP, processes request information as described under Third-Party Services.
 
 We use the log only to improve Atlas’s tools and data and to apply usage limits. Only Civic Minds can read it. We do not share it with other testers or sell it.
 
-The questions, the details the assistant sent and the answers are deleted 30 days after the pilot ends. The rest of each call’s record (its time, the tool and how long it took) is kept for 12 months, then deleted. You can ask us to delete your log sooner, or to delete your link together with its log.
+Each call’s record, including the question, the details the assistant sent and the answer, is deleted 12 months after the call was made. You can ask us to delete your log sooner, or to delete your link together with its log.
 
 Your conversation with your assistant stays with that assistant’s provider under its own terms. Atlas receives only what the assistant sends in a call.
 

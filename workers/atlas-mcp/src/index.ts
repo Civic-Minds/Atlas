@@ -20,7 +20,7 @@ const handlers = withScheduleWarning({ ...scheduleHandlers, ...liveNowHandlers, 
 import { linkToken } from './linkToken';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
-import { CALL_GROUPS_SQL, MCP_INTERNAL_TESTERS, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
+import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
@@ -236,16 +236,17 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     // A question is an ID on one day (#1709): assistants' made-up IDs can repeat across chats, and the question text can't
     // break the tie because it changes between the calls for one question. A blank ID is no question (#1706).
-    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(weekAgo, weekAgo).all();
+    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, t.internal, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(weekAgo, weekAgo).all();
     return json({ testers: rows.results });
   }
   if (!name && request.method === 'POST') {
-    const body = await request.json<{ name?: string }>().catch(() => ({} as { name?: string }));
+    const body = await request.json<{ name?: string; internal?: boolean }>().catch(() => ({} as { name?: string; internal?: boolean }));
     const who = String(body.name ?? '').trim();
     if (!/^[A-Za-z0-9 ._-]{1,60}$/.test(who)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
     try {
-      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at) VALUES (?, ?, ?)').bind(who, await sha256(token), new Date().toISOString()).run();
+      // CIV-4222: an internal link (our own chats and checks) keeps its calls forever.
+      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, internal) VALUES (?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), body.internal === true ? 1 : 0).run();
     } catch { return json({ error: `A tester named "${who}" already exists.` }, 409); }
     // The token is shown once: only its hash is kept.
     return json({ name: who, link: `${url.origin}/t/${token}/mcp`, note: 'Shown once. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
@@ -297,8 +298,8 @@ export default {
       return json({ error: 'Something went wrong on our side.' }, 500);
     }
   },
-  // #1691: once a day, calls older than the retention period (12 months) are deleted; our own links' calls are kept (CIV-4222).
+  // #1691: once a day, calls older than the retention period (12 months) are deleted; internal links' calls are kept (CIV-4222).
   async scheduled(_controller, env, ctx): Promise<void> {
-    ctx.waitUntil(deleteOldCalls(env.DB, new Date(), MCP_INTERNAL_TESTERS).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
+    ctx.waitUntil(deleteOldCalls(env.DB, new Date()).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
   },
 } satisfies ExportedHandler<TestEnv>;

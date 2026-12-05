@@ -59,7 +59,7 @@ export const MCP_DOCS = {
     loading: 'Loading…',
     none: 'No testers yet.',
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
-    active: 'Active', revoked: 'Link stopped',
+    active: 'Active', revoked: 'Link stopped', internalTag: 'Internal',
     question: 'Question', tool: 'Tool', when: 'When',
     noQuestion: 'No question given',
     failed: 'failed',
@@ -73,6 +73,8 @@ export const MCP_DOCS = {
       heading: 'New link',
       name: 'Name',
       make: 'Make link',
+      // CIV-4222 (Ryan, 2026-12-05, picked 1: an "internal" tickbox with each link). Not asked for: these words.
+      internal: 'Internal (calls kept forever)',
       shownOnce: (name: string) => `${name}’s link. Copy it now: it is shown only once.`,
       failed: 'The link wasn’t made.',
     },
