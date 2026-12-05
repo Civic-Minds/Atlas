@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
+import { fixtureZipWithout } from './fixtureZipWithout';
 
 async function fixtureZip(name: string): Promise<Buffer> {
   const dir = resolve(__dirname, 'fixtures', name);
@@ -36,8 +37,16 @@ describe('a rush-hour-only pattern never takes an all-day slot (#720, dedupe Ste
     // LA Metro 105 to Marlton / King: a thin line read 27 (worst pooled reading on its stops).
     // Once the PM pattern to Washington Fairfax Hub was rated, its trips pooled at the shared
     // stops and the line read 10, the trunk's peak.
-    // CIV-209: no stop on the line is graded, so it keeps today's rule (27).
-    expect(await weekdayLine('lacmta-105', 'lacmta', 0, 'Marlton / King Layover')).toMatchObject({ headway: 27 });
+    // CIV-209: no stop on the line is graded, so it keeps today's rule (worst pooled reading on its stops).
+    // CIV-4022: the trunk's trips to the closed "Division 7 Layover" are now named Santa Monica / San Vicente and join
+    // that pattern, so the trunk is in Marlton / King's pool and the line reads 10 (27 before). The rule this guards is
+    // checked against a control run with the Washington Fairfax rush trips taken out: the headline is the same either way.
+    const marlton = await weekdayLine('lacmta-105', 'lacmta', 0, 'Marlton / King Layover');
+    const result = await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, { slug: 'lacmta' });
+    const control = JSON.parse(result.geojson).features.map((feature: any) => feature.properties)
+      .find((p: any) => p.stopId == null && p.day === 'Weekday' && p.directionId === 0 && p.headsign === 'Marlton / King Layover');
+    expect(control).toMatchObject({ headway: 10 });
+    expect(marlton).toMatchObject({ headway: control.headway, tier: control.tier, serviceClass: control.serviceClass });
     // CDTA 233 to Pearl & Hudson: three trips a day (04:13, 05:27, 17:02) read 34 once the
     // rush-hour pattern to ESP/Downtown Albany pooled with it, against 385 before.
     expect(await weekdayLine('cdta-233', 'cdta', 1, 'Pearl & Hudson')).toMatchObject({ headway: 385 });

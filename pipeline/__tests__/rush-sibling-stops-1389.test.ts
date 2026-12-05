@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
+import { fixtureZipWithout } from './fixtureZipWithout';
 
 // CIV-1389 (#1088, Ryan's decision): a rush-hour-only bus pattern's trips count at the stops it
 // shares stop for stop with a sibling pattern of the same route, in the rush periods it runs
@@ -14,6 +15,12 @@ async function fixtureRows(name: string, slug = name.split('-')[0]): Promise<any
   const zip = new JSZip();
   for (const file of readdirSync(dir)) if (file.endsWith('.txt')) zip.file(file, readFileSync(resolve(dir, file)));
   const result = await processGtfsBuffer(await zip.generateAsync({ type: 'nodebuffer' }), undefined, { slug });
+  return JSON.parse(result.geojson).features.map((f: any) => f.properties).filter((p: any) => p.stopId == null);
+}
+
+/** fixtureRows with the trips ending at `lastStopName` taken out (a control run). */
+async function fixtureRowsWithout(name: string, lastStopName: string, slug = name.split('-')[0]): Promise<any[]> {
+  const result = await processGtfsBuffer(await fixtureZipWithout(name, lastStopName), undefined, { slug });
   return JSON.parse(result.geojson).features.map((f: any) => f.properties).filter((p: any) => p.stopId == null);
 }
 
@@ -117,26 +124,40 @@ describe('what the rush-hour-only trips still never change (#720)', () => {
   afterAll(() => { vi.useRealTimers(); });
 
   it('LA Metro 105: Marlton / King keeps its headline and row values; only its PM stop values count Fairfax', async () => {
+    // CIV-4022: the trunk's trips to the closed "Division 7 Layover" are now named Santa Monica / San Vicente and join that
+    // pattern. The trunk is now in Marlton / King's pool, so its headline reads 10 (27 before) and its pool at 8128 holds
+    // every 105 trip that boards there. What this guards is unchanged: the Fairfax rush trips move no headline, tier or row
+    // value (checked against a control run with them taken out), only PM stop values.
     const rows = (await fixtureRows('lacmta-105')).filter(p => p.directionId === 0);
+    const control = (await fixtureRowsWithout('lacmta-105', 'Washington Fairfax Hub')).filter(p => p.directionId === 0 && p.day === 'Weekday');
     const marlton = rows.find(p => p.day === 'Weekday' && p.headsign === 'Marlton / King Layover');
-    // CIV-209: no stop on the line is graded, so it keeps today's rule (27).
-    expect(marlton).toMatchObject({ headway: 27, tier: '60', serviceClass: 'regular' });
+    const marltonControl = control.find(p => p.headsign === 'Marlton / King Layover');
+    // CIV-209: no stop on the line is graded, so it keeps today's rule.
+    expect(marlton).toMatchObject({ headway: 10, tier: '60', serviceClass: 'regular' });
+    expect(marlton).toMatchObject({ headway: marltonControl.headway, tier: marltonControl.tier, serviceClass: marltonControl.serviceClass });
+    expect(marlton.headwayByPeriod).toEqual(marltonControl.headwayByPeriod);
     expect(Object.values(marlton.headwayByPeriod).every(v => v == null)).toBe(true);
-    // 8128 weekday PM: every 9-13 from 15:03 to 18:55 (GTFS 2026-10-21, all 105 trips). The pool this
-    // pattern reads there leaves out 105 trips that board there, so the Washington Fairfax trips are
-    // not added and it keeps its 40 (with them it read 24, from an incomplete list).
-    expect(marlton.stopPeriodHeadways['8128'].pmPeak).toBe(40);
-    // Sunday 4198 PM: the list is complete (15 departures, mean 15.6): 20 -> 16.
+    // 8128 weekday PM: every 9-13 from 15:03 to 18:55 (GTFS 2026-10-21, all 105 trips). The pool is now complete, so the
+    // Fairfax trips count there: 10 (19 without them). It read 40 before, when the trunk was outside its pool.
+    expect(marlton.stopPeriodHeadways['8128'].pmPeak).toBe(10);
+    expect(marltonControl.stopPeriodHeadways['8128'].pmPeak).toBe(19);
+    // Sunday 4198 PM: the list is complete (15 departures, mean 15.6): 16.
     const sunday = rows.find(p => p.day === 'Sunday' && p.headsign === 'Marlton / King Layover');
     expect(sunday.stopPeriodHeadways['4198'].pmPeak).toBe(16);
     expect(marlton.stopPeriodHeadways['8128']).toMatchObject({ amPeak: 11, midday: 10 });
-    // The rush row itself is unchanged, and gains no midday or AM value.
+    // The rush row keeps its own row values and gains no midday or AM value; at 8128 it reads its pool (CIV-850).
     const fairfax = rows.find(p => p.day === 'Weekday' && p.headsign === 'Washington Fairfax Hub');
     expect(fairfax.headwayByPeriod).toMatchObject({ amPeak: null, midday: null, pmPeak: 20 });
-    expect(fairfax.stopPeriodHeadways['8128']).toEqual({ pmPeak: 20 });
+    expect(fairfax.stopPeriodHeadways['8128']).toEqual({ pmPeak: 10 });
     for (const pk of ['amPeak', 'midday']) expect(periodRow(fairfax, pk).every(v => v == null)).toBe(true);
-    // Division 7, the trunk, does not share a stop-for-stop run with Fairfax here and is unchanged.
-    expect(rows.find(p => p.day === 'Weekday' && p.headsign === 'Division 7 Layover').stopPeriodHeadways['8128'].pmPeak).toBe(20);
+    // The trunk, now Santa Monica / San Vicente, shares a stop-for-stop run with Fairfax on its joined shape, so its PM stop
+    // value at 8128 counts the Fairfax trips (10, 19 without them); its row values do not move.
+    const trunk = rows.find(p => p.day === 'Weekday' && p.headsign === 'Santa Monica / San Vicente');
+    const trunkControl = control.find(p => p.headsign === 'Santa Monica / San Vicente');
+    expect(trunk.stopPeriodHeadways['8128'].pmPeak).toBe(10);
+    expect(trunkControl.stopPeriodHeadways['8128'].pmPeak).toBe(19);
+    expect(trunk).toMatchObject({ headway: trunkControl.headway, tier: trunkControl.tier, serviceClass: trunkControl.serviceClass });
+    expect(trunk.headwayByPeriod).toEqual(trunkControl.headwayByPeriod);
   });
 
   it('CDTA 233 to Pearl & Hudson stays 385 and gains no stop values', async () => {
