@@ -16,7 +16,7 @@ const ALLOWED_LABEL_CALLS: Record<string, { count: number; why: string }> = {
   'src/components/Interval/panels/RouteCardHeadway.tsx': { count: 1, why: 'title fallback when the route card data has no label (the map always sets it)' },
   'src/components/RouteCardTitle.tsx': { count: 1, why: 'title fallback when no label is passed (History, Live)' },
   'src/components/Interval/FilterPanel.tsx': { count: 1, why: 'raw feed names from the layer, no ID fallback' },
-  'src/components/Interval/MapCanvas.tsx': { count: 1, why: 'raw tile names, no ID fallback' },
+  'src/components/Interval/map/useMapExport.ts': { count: 1, why: 'raw tile names, no ID fallback' },
   'src/hooks/useNearbyRoutes.ts': { count: 1, why: 'raw feed names (Near You), no ID fallback' },
   'src/utils/stopBack.ts': { count: 1, why: 'raw feed names for the stop card back link' },
   'src/apps/NightService.tsx': { count: 1, why: 'raw feed names from the night data' },
