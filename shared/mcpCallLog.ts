@@ -1,0 +1,74 @@
+/**
+ * CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; "keep in mind what is best for
+ * analytics and debugging"): every atlas-studio tool call is recorded, on the hosted server (its D1 call log) and on the
+ * Mac's local server (a JSON-lines file per month), with the app that called (MCP initialize clientInfo), the arguments,
+ * whether it worked and the error, the time it took and the server version. The internal MCP page totals them.
+ *
+ * Keeping them (Ryan, 2026-12-05, picked 1: "Should we keep internal ones indefinitely instead"): calls from our own
+ * chats and test runs are kept forever; calls through a tester's link follow docs/legal/PRIVACY.md (#mcp).
+ */
+
+/** The hosted server's own links: their calls are ours, never deleted by the retention cron or the post-pilot purge. */
+export const MCP_INTERNAL_TESTERS: readonly string[] = ['MCP check'];
+
+/** The app named in initialize, as far as the log keeps it. */
+export interface McpClientInfo { name: string | null; version: string | null }
+const CLIENT_NAME_MAX = 80;
+const CLIENT_VERSION_MAX = 40;
+export function clientInfoFrom(info: unknown): McpClientInfo {
+  const i = (info ?? {}) as { name?: unknown; version?: unknown };
+  const cut = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+  return { name: cut(i.name, CLIENT_NAME_MAX), version: cut(i.version, CLIENT_VERSION_MAX) };
+}
+
+/**
+ * The hosted server keeps no sessions, so the session id it hands back carries the app (CIV-3192: "claude-<random>"),
+ * and now its name and version after a dot ("claude-<random>.<base64url JSON>"), for the call log.
+ */
+const b64urlText = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const textOfB64url = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+export const sessionClientSuffix = (info: McpClientInfo) => (info.name || info.version ? `.${b64urlText(JSON.stringify([info.name, info.version]))}` : '');
+export function clientInfoOfSession(id: string | null): McpClientInfo {
+  const tail = id?.split('.')[1];
+  if (!tail) return { name: null, version: null };
+  try {
+    const [name, version] = JSON.parse(textOfB64url(tail)) as unknown[];
+    return clientInfoFrom({ name, version });
+  } catch { return { name: null, version: null }; }
+}
+
+/** One app and tool's calls, as the hosted server's GET /admin/calls answers and the local log is added up. */
+export interface McpCallGroup { client: string | null; tool: string; calls: number; errors: number; totalMs: number; maxMs: number }
+/** Where the page's call totals came from: hosted and local, each null when it couldn't be read. */
+export interface McpCallsResponse { hosted: McpCallGroup[] | null; local: McpCallGroup[] | null }
+
+/** The hosted server's totals per app and tool (client_name is null on calls logged before CIV-4222). */
+export const CALL_GROUPS_SQL = 'SELECT client_name AS client, tool, COUNT(*) AS calls, SUM(1 - ok) AS errors, SUM(ms) AS totalMs, MAX(ms) AS maxMs FROM calls GROUP BY client_name, tool';
+
+/** A line of the local server's call log (_reports/mcp-calls/<YYYY-MM>.jsonl in the main checkout). */
+export interface McpLocalCall { at: string; client: string | null; clientVersion: string | null; tool: string; args: unknown; questionId: string | null; ok: boolean; error: string | null; ms: number; serverVersion: string }
+
+export function groupCalls(calls: Iterable<Pick<McpLocalCall, 'client' | 'tool' | 'ok' | 'ms'>>): McpCallGroup[] {
+  const groups = new Map<string, McpCallGroup>();
+  for (const c of calls) {
+    const key = `${c.client ?? ''}\u001f${c.tool}`;
+    const g = groups.get(key) ?? { client: c.client, tool: c.tool, calls: 0, errors: 0, totalMs: 0, maxMs: 0 };
+    g.calls++; if (!c.ok) g.errors++; g.totalMs += c.ms; g.maxMs = Math.max(g.maxMs, c.ms);
+    groups.set(key, g);
+  }
+  return [...groups.values()];
+}
+
+export interface McpCallTotal { key: string | null; calls: number; errors: number; averageMs: number; maxMs: number }
+/** Totals by app (`client`) or by tool, busiest first; an app missing from the log is null. */
+export function callTotals(groups: readonly McpCallGroup[], by: 'client' | 'tool'): McpCallTotal[] {
+  const out = new Map<string | null, { calls: number; errors: number; totalMs: number; maxMs: number }>();
+  for (const g of groups) {
+    const k = by === 'client' ? g.client : g.tool;
+    const t = out.get(k) ?? { calls: 0, errors: 0, totalMs: 0, maxMs: 0 };
+    t.calls += Number(g.calls); t.errors += Number(g.errors); t.totalMs += Number(g.totalMs); t.maxMs = Math.max(t.maxMs, Number(g.maxMs));
+    out.set(k, t);
+  }
+  return [...out].map(([key, t]) => ({ key, calls: t.calls, errors: t.errors, averageMs: t.calls ? t.totalMs / t.calls : 0, maxMs: t.maxMs }))
+    .sort((a, b) => b.calls - a.calls);
+}

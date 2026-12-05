@@ -7,6 +7,7 @@ import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
+import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
 import { dateRange } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
@@ -45,6 +46,7 @@ const SECTIONS = [
   { id: 'mcp-testers', label: C.contents.testers, heading: C.testers.heading },
   { id: 'mcp-usage', label: C.contents.usage, heading: C.usage.heading },
   { id: 'mcp-tests', label: C.contents.tests, heading: C.tests.heading },
+  { id: 'mcp-calls', label: C.contents.calls, heading: C.calls.heading },
 ] as const;
 
 // #1671: the same lead style as the other internal pages.
@@ -246,6 +248,43 @@ const testColumns: DataTableColumn<TallyRow>[] = [
   { key: 'last', header: TT.lastRound, cell: r => dateRange(r.lastRound, r.lastRound) },
 ];
 
+const CL = C.calls;
+/** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
+function Calls() {
+  const [res, setRes] = useState<McpCallsResponse | null>(null);
+  useEffect(() => {
+    fetch(`${MCP_TESTERS_API_URL}?calls=1`).then(r => r.json() as Promise<McpCallsResponse>).then(setRes).catch(() => setRes({ hosted: null, local: null }));
+  }, []);
+  if (res == null) return <p className={PARAGRAPH}>{T.loading}</p>;
+  if (!res.hosted && !res.local) return <p className={PARAGRAPH}>{CL.unavailable}</p>;
+  const groups = [...(res.hosted ?? []), ...(res.local ?? [])];
+  if (!groups.length) return <p className={PARAGRAPH}>{CL.none}</p>;
+  const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
+  const appColumns: DataTableColumn<McpCallTotal>[] = [
+    { key: 'app', header: CL.app, rowHeader: true, cell: t => t.key ?? CL.unknownApp },
+    { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
+    { key: 'errors', header: CL.errors, cell: t => countText(t.errors) },
+    { key: 'rate', header: CL.errorRate, cell: rate },
+  ];
+  const toolColumns: DataTableColumn<McpCallTotal>[] = [
+    { key: 'tool', header: CL.tool, rowHeader: true, cell: t => <code className="text-xs">{t.key}</code> },
+    { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
+    { key: 'rate', header: CL.errorRate, cell: rate },
+    { key: 'average', header: CL.average, cell: t => CL.ms(t.averageMs) },
+    { key: 'slowest', header: CL.slowest, cell: t => CL.ms(t.maxMs) },
+  ];
+  const byTool = callTotals(groups, 'tool').sort((a, b) => b.averageMs - a.averageMs);
+  return (
+    <>
+      <p className={PARAGRAPH}>{CL.intro}</p>
+      {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
+      {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
+      <div className="mt-4"><DataTable variant="ruled" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></div>
+      <div className="mt-6"><DataTable variant="ruled" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></div>
+    </>
+  );
+}
+
 export default function McpDocsPage() {
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
@@ -287,6 +326,10 @@ export default function McpDocsPage() {
         <p className={PARAGRAPH}>{TT.intro}</p>
         <div className="mt-4"><DataTable variant="ruled" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></div>
         <p className={PARAGRAPH}>{TT.scoring}</p>
+      </Section>
+
+      <Section id="mcp-calls">
+        <Calls />
       </Section>
     </DocsPageLayout>
   );

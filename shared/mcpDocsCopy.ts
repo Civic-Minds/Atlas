@@ -1,3 +1,4 @@
+import { countText, decimalText } from './numberText';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -5,7 +6,7 @@
 export const MCP_DOCS = {
   title: 'MCP',
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
-  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', usage: 'Usage', tests: 'Tests' },
+  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: 'The Atlas Studio MCP lets Claude answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.',
   answers: {
@@ -101,5 +102,17 @@ export const MCP_DOCS = {
     app: 'AI app', questions: 'Questions', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
     notScored: 'Not scored',
     scoring: 'Most rounds so far were checked by reading the answers, with no pass or fail saved per question. From now on each round saves one, so the rates fill in.',
+  },
+  // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
+  // per tool, error rate, slowest tools). Not asked for: these words and the column names.
+  calls: {
+    heading: 'Every call',
+    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time: by the app that made it, and by tool, slowest on average first.',
+    unavailable: 'Neither call log can be read: the admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
+    partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
+    app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
+    unknownApp: 'Not recorded',
+    ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
+    none: 'No calls yet.',
   },
 } as const;

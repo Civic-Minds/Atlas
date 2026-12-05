@@ -122,6 +122,12 @@ jobs:
       - name: Type Check the MCP Worker
         if: ${{ !inputs.check_only }}
         run: npm run typecheck:mcp-worker
+      # CIV-4222: new call-log columns reach the live database before the code that writes them (only migrations not yet
+      # applied run; each adds columns and deletes nothing).
+      - name: Apply the MCP call log's database migrations
+        if: ${{ !inputs.check_only }}
+        working-directory: workers/atlas-mcp
+        run: npx --yes wrangler@4.164.0 d1 migrations apply atlas-studio-mcp --remote -c wrangler.jsonc
       - name: Deploy the MCP Worker
         if: ${{ !inputs.check_only }}
         working-directory: workers/atlas-mcp

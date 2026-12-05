@@ -20,6 +20,7 @@ const handlers = withScheduleWarning({ ...scheduleHandlers, ...liveNowHandlers, 
 import { linkToken } from './linkToken';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
+import { CALL_GROUPS_SQL, MCP_INTERNAL_TESTERS, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
@@ -143,7 +144,8 @@ type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string;
  * hands back starts with the assistant ("claude-…"); every later request carries that id, and its map links are tagged by it.
  */
 const SESSION_HEADER = 'Mcp-Session-Id';
-export const sessionIdFor = (client: McpClient) => `${client}-${b64url(crypto.getRandomValues(new Uint8Array(12)))}`;
+// CIV-4222: the app's name and version follow a dot, for the call log (shared/mcpCallLog.ts).
+export const sessionIdFor = (client: McpClient, info: McpClientInfo = { name: null, version: null }) => `${client}-${b64url(crypto.getRandomValues(new Uint8Array(12)))}${sessionClientSuffix(info)}`;
 export function clientOfSession(id: string | null): McpClient {
   const prefix = id?.split('-')[0] ?? '';
   return (MCP_CLIENTS as readonly string[]).includes(prefix) ? prefix as McpClient : 'mcp';
@@ -170,12 +172,16 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
   switch (method) {
     case 'initialize': {
       const res = rpcResult(id, initializeResult(params?.protocolVersion, SERVER_VERSION, INSTRUCTIONS));
-      res.headers.set(SESSION_HEADER, sessionIdFor(mcpClientFrom(params?.clientInfo?.name)));
+      res.headers.set(SESSION_HEADER, sessionIdFor(mcpClientFrom(params?.clientInfo?.name), clientInfoFrom(params?.clientInfo)));
       return res;
     }
     case 'ping': return rpcResult(id, {});
     case 'tools/list': return rpcResult(id, { tools: TOOLS.filter(t => t.name in handlers && served(t.name, env)) });
-    case 'tools/call': useLiveBucket(env); return callTool(id, params ?? {}, env, ctx, tester, clientOfSession(request.headers.get(SESSION_HEADER)));
+    case 'tools/call': {
+      useLiveBucket(env);
+      const session = request.headers.get(SESSION_HEADER);
+      return callTool(id, params ?? {}, env, ctx, tester, clientOfSession(session), clientInfoOfSession(session));
+    }
     default: return rpcError(id, -32601, `Method not found: ${method}`);
   }
 }
@@ -183,7 +189,7 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
 /** Live tools show on the hosted server where the LIVE_TOOLS var is "on" (CIV-1860; Ryan, 2026-11-21: "turn on live vehicles for cloud too"). */
 const served = (name: string, env: object) => !LIVE_TOOLS.includes(name) || (env as { LIVE_TOOLS?: string }).LIVE_TOOLS === 'on';
 
-async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env: TestEnv, ctx: ExecutionContext, tester: Tester, client: McpClient): Promise<Response> {
+async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env: TestEnv, ctx: ExecutionContext, tester: Tester, client: McpClient, info: McpClientInfo): Promise<Response> {
   const name = params.name ?? '';
   const handler = served(name, env) ? handlers[name] : undefined;
   if (!handler) return rpcError(id, -32602, `Unknown tool ${name}`);
@@ -200,8 +206,8 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   const { ok, text } = outcome;
   const ms = Date.now() - started;
   const logged = text.length > MAX_LOGGED_RESULT ? `${text.slice(0, MAX_LOGGED_RESULT)}\n[cut: the answer was ${text.length} characters]` : text;
-  ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(new Date().toISOString(), tester.name, name, JSON.stringify(args), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, logged, ms, releaseId).run());
+  ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id, client_name, client_version, server_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(new Date().toISOString(), tester.name, name, JSON.stringify(args), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, logged, ms, releaseId, info.name, info.version, SERVER_VERSION).run());
   return rpcResult(id, toolCallResult(outcome));
 }
 
@@ -220,6 +226,8 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
   const [, area, rawName, what] = parts;
   const name = rawName ? decodeURIComponent(rawName) : null;
   if (area === 'usage' && !rawName && request.method === 'GET') return json({ days: await usageByDay(env.DB) });
+  // CIV-4222: every call's totals per app and tool, for the MCP page.
+  if (area === 'calls' && !rawName && request.method === 'GET') return json({ groups: (await env.DB.prepare(CALL_GROUPS_SQL).all()).results });
   if (area !== 'testers') return json({ error: 'Not found' }, 404);
 
   if (!name && request.method === 'GET') {
@@ -289,8 +297,8 @@ export default {
       return json({ error: 'Something went wrong on our side.' }, 500);
     }
   },
-  // #1691: once a day, calls older than the retention period (12 months) are deleted.
+  // #1691: once a day, calls older than the retention period (12 months) are deleted; our own links' calls are kept (CIV-4222).
   async scheduled(_controller, env, ctx): Promise<void> {
-    ctx.waitUntil(deleteOldCalls(env.DB, new Date()).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
+    ctx.waitUntil(deleteOldCalls(env.DB, new Date(), MCP_INTERNAL_TESTERS).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
   },
 } satisfies ExportedHandler<TestEnv>;
