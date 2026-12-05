@@ -5,6 +5,7 @@ import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
+import { MCP_TEST_TALLY } from '../../shared/mcpTestTally';
 import FeatureCard, { featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { PageHero } from '../components/FeaturePageSections';
@@ -20,7 +21,9 @@ const { cards } = AI_ASSISTANT_COPY;
 export default function AiAssistantPage() {
   const tiers = useHeadwayTiers();
   const coverage = AI_ASSISTANT_COPY.coverage(coverageAgenciesText(), countOf(redistributionExcludedSlugs().length, 'agency', 'agencies'));
-  const [cAsk, cExample, cCovers, cCoverage, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false]);
+  // CIV-4220: the AI apps tested so far and their questions asked, from the CIV-4221 tally.
+  const tested = AI_ASSISTANT_COPY.tested(MCP_TEST_TALLY.apps.map(a => ({ app: a.app, questions: countOf(a.questions, 'question') })));
+  const [cAsk, cExample, cCovers, cCoverage, cTested, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false, false]);
   return (
     <PageShell variant="wide">
       {/* No picture until the page has its own (a placeholder was not asked for). */}
@@ -30,8 +33,9 @@ export default function AiAssistantPage() {
         <FeatureCard title={cards.example.title} color={cExample} picture={null} flip><p>{cards.example.text}</p></FeatureCard>
         <FeatureCard title={cards.covers.title} color={cCovers} picture={null}><p>{cards.covers.text}</p></FeatureCard>
         <FeatureCard title={coverage.title} color={cCoverage} picture={null} flip><p>{coverage.text}</p></FeatureCard>
-        <FeatureCard title={cards.hosted.title} color={cHosted} picture={null}><p>{cards.hosted.text}</p></FeatureCard>
-        <FeatureCard title={cards.privacy.title} color={cPrivacy} picture={null} flip><p>{cards.privacy.text}</p></FeatureCard>
+        <FeatureCard title={tested.title} color={cTested} picture={null}><p>{tested.text}</p></FeatureCard>
+        <FeatureCard title={cards.hosted.title} color={cHosted} picture={null} flip><p>{cards.hosted.text}</p></FeatureCard>
+        <FeatureCard title={cards.privacy.title} color={cPrivacy} picture={null}><p>{cards.privacy.text}</p></FeatureCard>
       </div>
       <div className="pb-16 sm:pb-20">
         <RequestDemoCard color={cAccess} text={AI_ASSISTANT_COPY.access} />
