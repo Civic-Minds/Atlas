@@ -70,7 +70,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | soundtransit | `scripts/mcp/atlasData/routes.ts` | tells MCP that Sound Transit's ST Express buses are in other agencies' files | some of an agency's routes are in other agencies' schedule files | #1911 | — |
 | ttc | `shared/liveDashboard.ts` | adds a note on route 510 that first-stop delay is less exact | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | leaves route 510's first 4 stops (direction 1) out of delay ranking | streetcars report location less often in the Union Station tunnel | — | — |
-| ttc | `shared/liveDashboard.ts` | holds route 509 weekly figures during bus replacement of streetcars | diversion Spadina Avenue to Union Station, 2026-11-23 to 2026-12-19 | CIV-3478 | 2026-11-23 |
+| ttc | `shared/liveDashboard.ts` | holds route 509 weekly figures during bus replacement of streetcars | diversion Spadina Avenue to Union Station; its dates live once, in LIVE_DIVERSIONS (shared/liveDashboard.ts) | CIV-3478 | 2026-11-23 |
 | rideon | `shared/routeBranch.ts` | derives Orange/Blue branch for Ride On route FLASH from the headsign | Ride On publishes Flash Orange and Flash Blue under one GTFS route record | — | — |
 | barrie | `shared/routeVariants.ts` | excludes Barrie 8A and 8B from branch-variant folding | Barrie 8A and 8B are separate routes sharing only two end stops | CIV-115 | — |
 | goraleigh | `shared/routeVariants.ts` | excludes GoRaleigh 11 and 11L from branch-variant folding | GoRaleigh 11 and 11L are separate routes | #303 | — |
