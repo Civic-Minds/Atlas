@@ -45,16 +45,16 @@ describe('resolveRouteCardBack', () => {
   });
 
   it('the map records the Bustang list as the opener of the route it hands over', () => {
-    const source = readFileSync(join(__dirname, '../../apps/Interval.tsx'), 'utf8');
+    const source = readFileSync(join(__dirname, '../../apps/intervalView/useRouteHandoffs.ts'), 'utf8');
     const start = source.indexOf('const prevPendingBustangRoute');
     expect(source.slice(start, source.indexOf('onPendingBustangRouteHandled?.();', start))).toContain('setNightListRoute(');
   });
 
   it('the map records the Night Service list as the opener of the route it hands over', () => {
     // vitest related misses this wiring; the source check keeps the handoff from dropping the list target.
-    const source = readFileSync(join(__dirname, '../../apps/Interval.tsx'), 'utf8');
+    const source = readFileSync(join(__dirname, '../../apps/intervalView/useRouteHandoffs.ts'), 'utf8');
     const handoff = source.slice(source.indexOf('const prevPendingNightRoute'), source.indexOf('onPendingNightRouteHandled?.();', source.indexOf('const prevPendingNightRoute')));
     expect(handoff).toContain('setNightListRoute(');
-    expect(source).toContain('resolveRouteCardBack(');
+    expect(readFileSync(join(__dirname, '../../apps/Interval.tsx'), 'utf8')).toContain('resolveRouteCardBack(');
   });
 });
