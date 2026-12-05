@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { synthesizeCalendarFromDates } from '../parseGtfs';
-import { detectReferenceDate, getActiveServiceIds } from '../transit-calendar';
+import { detectReferenceDate } from '../transit-calendar';
+import { getActiveServiceIds } from '../activeServiceIds';
 import type { GtfsCalendar, GtfsCalendarDate } from '../../types/gtfs';
 
 // #742: the reference date must not depend on the run date landing on a holiday.

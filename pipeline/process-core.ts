@@ -14,7 +14,8 @@ import { computeRawDepartures, findBlockOnlyTripIds } from './transit-phase1.js'
 import { applyAnalysisCriteria } from './transit-phase2.js';
 import { previousNightTailDays } from './previousNightTail.js';
 import { calculateCorridors } from './transit-logic.js';
-import { detectReferenceDate, getActiveServiceIds } from './transit-calendar.js';
+import { detectReferenceDate } from './transit-calendar.js';
+import { getActiveServiceIds } from './activeServiceIds.js';
 import { calendarFromNextServiceDates } from './serviceDates.js';
 import { readWeekOf } from './readWeek.js';
 import { prefixGtfsIds } from './supplementalIds.js';

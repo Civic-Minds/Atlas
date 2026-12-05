@@ -1,6 +1,6 @@
 import { GtfsData, CorridorResult, DayName } from '../types/gtfs';
 import { t2m } from './transit-utils';
-import { getActiveServiceIds } from './transit-calendar';
+import { getActiveServiceIds } from './activeServiceIds';
 import { readWeekOf } from './readWeek';
 
 import { WEEKDAYS } from '../shared/rules/days';

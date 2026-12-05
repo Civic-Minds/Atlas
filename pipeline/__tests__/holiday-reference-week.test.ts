@@ -4,7 +4,8 @@ import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { parseGtfsZip } from '../parseGtfs';
-import { detectReferenceDate, getActiveServiceIds } from '../transit-calendar';
+import { detectReferenceDate } from '../transit-calendar';
+import { getActiveServiceIds } from '../activeServiceIds';
 import { computeRawDepartures } from '../transit-phase1';
 
 // #658: a holiday in the feed's reference week (Thanksgiving / Indigenous Peoples' Day,

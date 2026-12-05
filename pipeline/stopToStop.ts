@@ -7,7 +7,7 @@
  */
 import type { DayName, GtfsData } from '../types/gtfs.js';
 import { ALL_DAYS, WEEKDAYS, type DayType } from '../shared/rules/days.js';
-import { getActiveServiceIds } from './transit-calendar.js';
+import { getActiveServiceIds } from './activeServiceIds.js';
 import { readWeekOf } from './readWeek.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './representativeWeekday.js';

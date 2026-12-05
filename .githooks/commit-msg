@@ -29,6 +29,8 @@ msg_file="$1"
 GATED_FILES='pipeline/process-core.ts
 pipeline/headway-utils.ts
 pipeline/transit-calendar.ts
+pipeline/activeServiceIds.ts
+pipeline/representativeWeek.ts
 pipeline/transit-phase1.ts
 pipeline/transit-phase2.ts
 pipeline/tierDeterminer.ts

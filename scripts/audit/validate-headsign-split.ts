@@ -10,7 +10,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { parseGtfsZip } from '../../pipeline/parseGtfs.js';
 import { processGtfsBuffer } from '../../pipeline/process-core.js';
-import { getActiveServiceIds } from '../../pipeline/transit-calendar.js';
+import { getActiveServiceIds } from '../../pipeline/activeServiceIds.js';
 import { readWeekOf } from '../../pipeline/readWeek.js';
 import { filterGtfsByRouteTypes } from '../../pipeline/filterGtfs.js';
 
