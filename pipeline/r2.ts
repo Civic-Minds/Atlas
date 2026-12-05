@@ -13,6 +13,7 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, ListObjectsV2Command, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { createHash } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { stagingBucketProblem } from './stagingGuard.js';
 
@@ -155,7 +156,26 @@ async function rclonePutFile(key: string, filePath: string, bucket: string, opti
   console.log(`  rclone upload complete: ${key}`);
 }
 
+/**
+ * CIV-4139: no-write mode (ATLAS_NO_WRITE=1, the weekly refresh's no-write dispatch). Every upload and delete is
+ * skipped and listed instead, so refresh code can run in the cloud on read-only keys before merge. Reads still work.
+ * Each skipped write is printed and, when ATLAS_NO_WRITE_LOG names a file, appended there for the run's artifact.
+ */
+export function r2NoWrite(): boolean {
+  return process.env.ATLAS_NO_WRITE === '1';
+}
+
+function skipWrite(kind: 'put' | 'delete', bucket: string, key: string, bytes?: number): boolean {
+  if (!r2NoWrite()) return false;
+  const line = `${kind}\t${bucket}\t${key}${bytes != null ? `\t${bytes}` : ''}`;
+  console.log(`  no-write: skipped ${kind} ${bucket}/${key}`);
+  const log = process.env.ATLAS_NO_WRITE_LOG;
+  if (log) appendFileSync(log, `${line}\n`);
+  return true;
+}
+
 async function r2PutRaw(key: string, body: string | Buffer | import('fs').ReadStream, contentType: string, bucket: string, contentLength?: number, options: R2PutOptions = {}): Promise<void> {
+  if (skipWrite('put', bucket, key, contentLength ?? (typeof body === 'string' || Buffer.isBuffer(body) ? Buffer.byteLength(body) : undefined))) return;
   const client = getR2Client();
   const maxAttempts = 4;
   let lastErr: unknown;
@@ -197,6 +217,7 @@ export async function r2PutFile(key: string, filePath: string, contentType: stri
   const { statSync, readFileSync, createReadStream } = await import('fs');
   const size = statSync(filePath).size;
   const bucket = publicBucketName();
+  if (skipWrite('put', bucket, key, size)) return r2PublicUrl(key);
 
   if (size >= 100 * 1024 * 1024) {
     // Multipart upload — tolerates transient SSL errors per part
@@ -377,8 +398,9 @@ export async function r2ListObjects(prefix: string): Promise<R2ObjectInfo[]> {
 
 /** Delete keys from the public bucket in batches of 1000. Callers own the safety checks. */
 export async function r2DeleteKeys(keys: string[]): Promise<number> {
-  const client = getR2Client();
   const bucket = publicBucketName();
+  if (r2NoWrite()) { for (const key of keys) skipWrite('delete', bucket, key); return 0; }
+  const client = getR2Client();
   let deleted = 0;
   for (let i = 0; i < keys.length; i += 1000) {
     const batch = keys.slice(i, i + 1000);
