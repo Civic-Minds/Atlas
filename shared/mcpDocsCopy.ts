@@ -69,6 +69,8 @@ export const MCP_DOCS = {
     stop: 'Stop link',
     confirmStop: (name: string) => `Stop ${name}’s link? It stops working at once and can’t be turned back on.`,
     stopFailed: 'The link wasn’t stopped.',
+    // CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"). Not asked for: these words.
+    settings: { dailyCap: 'Calls a day', shared: 'Shared', save: 'Save', failed: 'Not saved.' },
     newLink: {
       heading: 'New link',
       name: 'Name',

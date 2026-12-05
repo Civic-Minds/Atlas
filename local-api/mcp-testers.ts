@@ -60,12 +60,15 @@ export async function change(request: Request, post: (path: string, body?: unkno
   const origin = request.headers.get('origin');
   if (request.headers.get(MCP_TESTERS_CHANGE_HEADER) !== '1' || (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return json({ error: 'Refused' }, 403);
   const params = new URL(request.url).searchParams;
-  const make = params.get('make'), stop = params.get('stop');
-  const res = make != null ? await post('/admin/testers', { name: make, internal: params.get('internal') === '1' }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
+  const make = params.get('make'), stop = params.get('stop'), settings = params.get('settings');
+  // CIV-4222: a link's own settings; a blank or missing cap means the shared one.
+  const cap = params.get('dailyCap') ? Number(params.get('dailyCap')) : null;
+  const res = settings ? await post(`/admin/testers/${encodeURIComponent(settings)}/settings`, { internal: params.get('internal') === '1', dailyCap: cap })
+    : make != null ? await post('/admin/testers', { name: make, internal: params.get('internal') === '1', dailyCap: cap }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
   if (!res) return json({ error: 'Not found' }, 404);
   const body = await res.json().catch(() => ({})) as { name?: string; link?: string; revoked?: boolean; error?: string };
   if (!res.ok) return json({ error: body.error ?? null }, res.status);
-  return json(make != null ? { name: body.name, link: body.link } : { revoked: body.revoked === true });
+  return json(settings ? { updated: (body as { updated?: boolean }).updated === true } : make != null ? { name: body.name, link: body.link } : { revoked: body.revoked === true });
 }
 
 export default {

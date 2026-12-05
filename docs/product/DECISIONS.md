@@ -8,7 +8,7 @@ A new decision goes at the top of the current month's [decision log](decisions/R
 
 - [How a route's frequency is decided](decisions/rules-frequency.md): 23 rules
 - [What the map shows and never shows](decisions/rules-map.md): 23 rules
-- [How Atlas is built](decisions/rules-build.md): 12 rules
+- [How Atlas is built](decisions/rules-build.md): 13 rules
 - [Licence fit](decisions/rules-licence.md): 5 rules
 - [Data and pipeline fixes](decisions/rules-data-fixes.md): 13 rules
 - [How Live reads](decisions/rules-live.md): 20 rules

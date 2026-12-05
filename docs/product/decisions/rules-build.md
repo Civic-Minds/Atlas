@@ -6,8 +6,12 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: in the production build with VITE_SENTRY_DSN set, Sentry receives each browser error (window errors, unhandled rejections and what the shared ErrorBoundary catches): the error, the page address without its query string, and the browser type. Personal data, cookies, breadcrumbs, session replay and performance tracing stay off. Without the DSN (dev, previews) Sentry never loads. The privacy policy names Sentry in one line.
   - Why: nothing told us when a visitor's browser hit an error. Ryan: "I don't care about a privacy policy change", then "I see - then sure, Sentry".
   - Source: [decision log](2026-12.md#2026-12-03--browser-errors-go-to-sentrys-free-plan-errors-only-civ-3836) (2026-12-03, CIV-3836)
+- **No MCP link is hardcoded**
+  - What: a hosted MCP link's settings (Internal, its own daily cap) are kept on its record and set on the internal MCP page; no code, deploy config or migration names a link (guard: `workers/atlas-mcp/src/noHardcodedLinks.test.ts`). An Internal link's calls are kept forever and the weekly review leaves it out.
+  - Why: Ryan: "I don't think any links should be hardcoded right".
+  - Source: [decision log](2026-12.md) (2026-12-05, CIV-4222)
 - **Every MCP call is recorded; ours are kept forever**
-  - What: every tool call to the hosted and the local atlas-studio server is recorded (time, tool, the app's name and version, arguments, ok or error, duration, server version), and the internal MCP page totals them per app and per tool. Our own calls (hosted links ticked Internal when made on the MCP page, today "MCP check", and every call to the Mac's local server) are kept forever; a tester link's call is deleted whole 12 months after it was made (the hosted server's daily cleanup), as the privacy policy (#mcp) says.
+  - What: every tool call to the hosted and the local atlas-studio server is recorded (time, tool, the app's name and version, arguments, ok or error, duration, server version), and the internal MCP page totals them per app and per tool. Our own calls (hosted links ticked Internal on the MCP page, and every call to the Mac's local server) are kept forever; a tester link's call is deleted whole 12 months after it was made (the hosted server's daily cleanup), as the privacy policy (#mcp) says.
   - Why: for analytics and debugging. Ryan: "I think we should record the chats calls somehow no?", then on retention "I think sure 12 months for external and infinitely for internal.", picked 1.
   - Source: [decision log](2026-12.md) (2026-12-05, CIV-4222)
 - **The MCP leaves out agencies whose terms bar an API**

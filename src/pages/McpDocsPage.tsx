@@ -91,16 +91,43 @@ const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 /** The hosted pilot's testers and each one's latest calls, read through the local API (local-api/mcp-testers.ts). */
 /** CIV-2202: makes (`make`) or stops (`stop`) a tester's link through the local API; the admin token stays on the Mac. */
-async function changeTester(what: 'make' | 'stop', name: string, internal = false): Promise<{ ok: boolean; link?: string; error?: string | null }> {
+async function changeTester(what: 'make' | 'stop' | 'settings', name: string, internal = false, dailyCap: number | null = null): Promise<{ ok: boolean; link?: string; error?: string | null }> {
   try {
-    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}${internal ? '&internal=1' : ''}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
-    const body = await res.json() as { link?: string; revoked?: boolean; error?: string | null };
-    return { ok: res.ok && (what === 'make' ? !!body.link : body.revoked === true), link: body.link, error: body.error };
+    const res = await fetch(`${MCP_TESTERS_API_URL}?${what}=${encodeURIComponent(name)}${internal ? '&internal=1' : ''}${dailyCap ? `&dailyCap=${dailyCap}` : ''}`, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1' } });
+    const body = await res.json() as { link?: string; revoked?: boolean; updated?: boolean; error?: string | null };
+    return { ok: res.ok && (what === 'make' ? !!body.link : what === 'settings' ? body.updated === true : body.revoked === true), link: body.link, error: body.error };
   } catch { return { ok: false }; }
 }
 
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
 const ACTION = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50';
+
+/**
+ * CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"): a link's own settings, kept on its
+ * record: Internal (ours: calls kept forever, left out of the weekly review) and its daily cap (blank: the shared one).
+ */
+function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => void }) {
+  const S = T.settings;
+  const [internal, setInternal] = useState(!!tester.internal);
+  const [cap, setCap] = useState(tester.daily_cap ? String(tester.daily_cap) : '');
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const capValue = cap.trim() ? Number(cap) : null;
+  const capOk = capValue === null || (Number.isInteger(capValue) && capValue > 0);
+  const save = async () => {
+    setState('busy');
+    const r = await changeTester('settings', tester.name, internal, capValue);
+    setState(r.ok ? 'idle' : 'failed');
+    if (r.ok) onSaved();
+  };
+  return (
+    <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+      <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} />{T.newLink.internal}</label>
+      <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]">{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={S.shared} className={`${FIELD} w-24 flex-none`} /></label>
+      <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
+      {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
+    </form>
+  );
+}
 
 /** CIV-2202: a name and "Make link"; the new link shows once, with the copy button, and is kept nowhere. */
 function NewLink({ onMade }: { onMade: () => void }) {
@@ -191,6 +218,7 @@ function Testers() {
               {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
                 <DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={open} />
               )}
+              <LinkSettings tester={t} onSaved={() => setReload(n => n + 1)} />
               {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
               {!t.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(t.name)}>{T.stop}</button>}
             </>
