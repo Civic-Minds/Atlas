@@ -124,6 +124,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where an agency setting (convergingOriginRows) names a route direction, each starting point draws its own "from X" row reading only its own trips, under the Shared stretch row; elsewhere the 75% stop-share floor for converging origins stays. Only RIPTA 20 toward Kennedy Plaza (Airport and Job Lot). Card rows only; no frequency rule, map colour or filter change.
   - Why: the direction read one "Irregular" row while the route is graded every 15 on the shared Elmwood Ave stretch; a branch row shows only its own number (CIV-1251).
   - Source: Ryan, 2026-12-04 (CIV-3808, #2108): "1" (Yes, RIPTA only)
+- **A named direction's starting points read only their own trips in every period**
+  - What: where an agency setting (originOwnTripRows) names a route direction, each "from X" row reads only its own trips in every period, says "No trips" where it doesn't run, and is on the Night card only with its own night trips. Only Muni 38 toward Transit Center. Card rows only; no frequency rule, map colour or filter change.
+  - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
+  - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
 - **A named direction's end sections each get a row with their own wait**
   - What: where an agency setting (endSectionRows) names a route-direction-day, each section its trains end on draws its own "to X" row reading its own piece of the line; a piece with no figure reads "Irregular". The hour chart is unchanged. Only GO Lakeshore West toward Aldershot on weekdays. Card rows only; no frequency rule, map colour or filter change.
   - Why: the card read "to Confederation GO: every 30" for a stop 3 trains a day reach.

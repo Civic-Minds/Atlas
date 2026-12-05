@@ -16,6 +16,15 @@
     -122.4354
   ],
   "region": "California",
+  "originOwnTripRows": [
+    {
+      "routeShortName": "38",
+      "directionId": 1,
+      "issue": "CIV-3964",
+      "date": "2026-12-05",
+      "reason": "Inbound to Transit Center runs from 48th Ave & Point Lobos (all the owl trips), from V.A. Hospital (6 AM to 8:30 PM only) and from Geary & 32nd Ave; each origin row read every Transit Center trip, so from V.A. Hospital showed Late every 17 and Overnight every 30 with no V.A. trip after 8:30 PM (#2164)."
+    }
+  ],
   "bbox": [
     37.7,
     -122.52,

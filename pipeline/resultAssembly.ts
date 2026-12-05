@@ -48,7 +48,7 @@ export function assembleResult(ctx: ResultAssemblyContext): ProcessResult {
   const { feedCalendar, feedCalendarDates, riderWeek, resumingRoutes, endedRoutes, refDate, activeServiceIdsByCalendarDay, noTripPeriodsByRoute } = ctx.week;
   const shapes = ctx.week.shapes;
   // A day where one origin of a slot is drawn alone gets its plain row back (CIV-221).
-  closeOriginRows(features as Array<{ properties: Record<string, unknown> }>, options?.convergingOriginRows);
+  closeOriginRows(features as Array<{ properties: Record<string, unknown> }>, options?.convergingOriginRows, options?.originOwnTripRows);
   annotateShortTurnVariants(features, shapes);
   addOffEndTripsToDayCounts();
   stampWorstDirectionHeadways(features);
