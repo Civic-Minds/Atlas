@@ -40,14 +40,18 @@ describe('left map cards take the search bar\'s edges from one source (#1917)', 
   });
 
   it('the sidebar provider gives Studio the search bar\'s width too', () => {
+    // Since the App.tsx split (CIV-4094) App hands the width to AppProviders, which passes it on to the provider.
     const app = files.find(f => f.rel === 'App.tsx')!.text;
-    const provider = app.match(/<SidebarFrameProvider[^>]*>/)?.[0] ?? '';
-    expect(provider).toContain('searchBarWidth={isPhone ? undefined : searchBarWidth}');
+    const providers = files.find(f => f.rel === join('appView', 'AppProviders.tsx'))!.text;
+    const appProviders = app.match(/<AppProviders[\s\S]*?\n\s*>/)?.[0] ?? '';
+    expect(appProviders).toContain('searchBarWidth={isPhone ? undefined : searchBarWidth}');
+    const provider = providers.match(/<SidebarFrameProvider[^>]*>/)?.[0] ?? '';
+    expect(provider).toContain('searchBarWidth={searchBarWidth}');
   });
 
   it('the search bar and the cards share one minimum, so no window width squeezes the bar narrower than its card', () => {
     // Measured 700–1600 px: without this, Studio's busy top bar squeezed the bar to 87 px over a 252 px card at 800 px.
-    const app = files.find(f => f.rel === 'App.tsx')!.text;
+    const app = files.find(f => f.rel === join('appView', 'AppHeaderBar.tsx'))!.text;
     const styles = files.find(f => f.rel === 'styles.ts')!.text;
     expect(app).toMatch(/ref=\{searchBarRef\}[^>]*minWidth: SEARCH_BAR_MIN_WIDTH/);
     expect(styles).toContain('SIDEBAR_CARD_MIN_WIDTH = `min(${SEARCH_BAR_MIN_WIDTH},');
