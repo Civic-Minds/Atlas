@@ -68,7 +68,8 @@ import { applyBranchReadCorrections, correctionsFor, type BranchReadCorrection }
 import { endTailKeys, type EndTailRow } from './endTailRows.js';
 import { mainStretchRuleFor, type MainStretchByVisits } from './mainStretchByVisits.js';
 import { endSectionKeys, type EndSectionRow } from './endSectionRows.js';
-import { ownEdgesAtStop, periodEdge, periodOneGap, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { periodEdge, periodOneGap } from './periodEdges.js';
+import { ownEdgesAtStop, directionStretches, gatedRiderWait, nightOnlyTrips, nightServicePasses, periodSustainedMid, NIGHT_HANDOVER_MAX_WAIT_MIN, NIGHT_ONLY_MAX_DAY_DEPARTURES, NIGHT_ONLY_DAY_START_MIN, NIGHT_ONLY_DAY_END_MIN, NIGHT_HANDOVER_RADIUS_M, type NightHandover, type NextMorning, rollupDirection, runsAcrossNightMidpoint, runsThroughPeriod, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow, type StopSharers } from './stopPools.js';
 import { periodFilterValue } from '../shared/periodEligibility.js';
 import { rowStretch } from '../shared/measuringStop.js';
