@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1146 config exceptions across 365 agencies (62 with reason, link and date); 36 in code.
+1150 config exceptions across 365 agencies (62 with reason, link and date); 36 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End section read apart | `endSectionRows` | 2 | 2 | 2 | 2 | 1 |
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
-| Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 1 | 0 | 0 | 0 |
+| Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 0 | 0 | 0 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
@@ -1284,7 +1284,11 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| brampton | — | — | — | — |
+| brampton | 1 | — | — | — |
+| brampton | 5 | — | — | — |
+| brampton | 31 | — | — | — |
+| brampton | 50 | — | — | — |
+| brampton | 511 | — | — | — |
 
 ## Converging origins read together (`convergingOriginRows`)
 

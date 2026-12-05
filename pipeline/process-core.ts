@@ -48,6 +48,7 @@ import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
 import { createBranchPools } from './branchPools.js';
 import { assembleResult } from './resultAssembly.js';
+import { markBranchLinesUnderNoNumberTrunk } from './branchLinesUnderNoNumberTrunk.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
@@ -84,8 +85,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   endTailRows?: EndTailRow[];
   /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
   quietTails?: QuietTailRow[];
-  /** CIV-3777 (Brampton only): a direction whose main stretch has no number still gives each branch its own card line from its branch pieces (#2086). */
-  branchLinesUnderNoNumberTrunk?: boolean;
+  /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
+  branchLinesUnderNoNumberTrunk?: string[];
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period, night included (pipeline/convergingOrigins.ts). */
@@ -768,10 +769,8 @@ export async function processGtfsBuffer(
     }
   }
 
-  // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the routes so the card gives branches their own lines under a no-number trunk.
-  if (options?.branchLinesUnderNoNumberTrunk) {
-    for (const feature of features) (feature.properties as Record<string, unknown>).branchLinesUnderNoNumberTrunk = true;
-  }
+  // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
+  markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);
 
   // Everything after the row pass (resultAssembly.ts): the closing row steps, the stretch shadow pass, corridors, centre,
   // stops index, running times, feed quality and the result.

@@ -19,10 +19,10 @@
     43.9,
     -79.52
   ],
-  "branchLinesUnderNoNumberTrunk": true,
+  "branchLinesUnderNoNumberTrunk": ["1", "5", "31", "50", "511"],
   "exceptionNotes": {
     "branchLinesUnderNoNumberTrunk": {
-      "reason": "Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each branch gets its own line (#2086).",
+      "reason": "Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each branch gets its own line (#2086). Listed routes only: the routes whose cards change (1, 5, 31, 50, 511).",
       "issue": "CIV-3777",
       "date": "2026-12-05"
     }
