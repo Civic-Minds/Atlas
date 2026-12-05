@@ -162,7 +162,8 @@ export function lineEndStopTest(input: {
 export function dropLineEndSpells(traversals: readonly SpeedTraversal[], isLineEnd: (stopId: string) => boolean): SpeedTraversal[] {
   return traversals.map(({ stuckSpells: spells, ...t }) => {
     if (!spells) return t;
-    return { ...t, stuckSec: stuckSecIn(spells.filter(s => notAtLineEnd(s, isLineEnd)), -Infinity, Infinity) };
+    const kept = spells.filter(s => notAtLineEnd(s, isLineEnd));
+    return { ...t, stuckSec: stuckSecIn(kept, -Infinity, Infinity), redLightSec: stuckSecIn(kept.filter(s => s.signal), -Infinity, Infinity) };
   });
 }
 

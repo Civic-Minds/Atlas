@@ -60,6 +60,11 @@ describe('dropLineEndSpells (CIV-4075)', () => {
     expect(t).not.toHaveProperty('stuckSpells');
     expect(dropLineEndSpells([built], () => false)[0].stuckSec).toBe(360);
   });
+  it('keeps the counted seconds at a red light apart, still in stuckSec (CIV-4074)', () => {
+    const tagged = { ...built, stuckSpells: built.stuckSpells!.map((s, i) => (i === 0 ? { ...s, signal: 'King St & Bathurst St' } : s)) };
+    expect(dropLineEndSpells([tagged], () => false)[0]).toMatchObject({ stuckSec: 360, redLightSec: 180 });
+    expect(dropLineEndSpells([built], () => false)[0].redLightSec).toBe(0);
+  });
   it('passes traversals without stuck time through unchanged', () => {
     const plain: SpeedTraversal = { key: 'k', departT: 0, sec: 60, date: '2026-11-18' };
     expect(dropLineEndSpells([plain], () => true)).toEqual([plain]);

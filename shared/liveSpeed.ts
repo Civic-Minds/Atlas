@@ -26,6 +26,8 @@ export interface SpeedTraversal {
   date: string;
   /** CIV-4075, while STUCK_TIME is on: seconds of this traversal spent stuck between stops, set by dropLineEndSpells. */
   stuckSec?: number;
+  /** CIV-4074: of stuckSec, the seconds at a red light with the stop just past it (CIV-4173's tag); set with stuckSec. */
+  redLightSec?: number;
   /** The stuck spells inside this traversal (clipped to it) until dropLineEndSpells settles stuckSec; never written out. */
   stuckSpells?: StuckSpell[];
 }
@@ -93,17 +95,22 @@ export interface SpeedStretchSummary extends SpeedStretch {
   stuck?: Record<DaytimePeriodKey, StuckSlot | null>;
 }
 
-interface StuckSlot { minPerTrip: number; share: number; trips: number }
+interface StuckSlot {
+  minPerTrip: number; share: number; trips: number;
+  /** CIV-4074: the share of the stuck time spent at a red light with the stop just past it (CIV-4173's tag); only when above 0. */
+  redLightShare?: number;
+}
 
 /** Stuck time per slot from the traversals that carry it (weekdays only unless `weekends`); null below the Speed per-slot minimum. */
 export function summarizeStuck(
   list: readonly SpeedTraversal[], hourOf: (epochSec: number) => number, weekends: boolean,
 ): Record<DaytimePeriodKey, StuckSlot | null> {
   const slot = Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => [k, [] as number[]])) as Record<DaytimePeriodKey, number[]>;
+  const red = Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => [k, 0])) as Record<DaytimePeriodKey, number>;
   for (const t of list) {
     if (t.stuckSec == null || (!weekends && !isWeekday(t.date))) continue;
     const band = bandForHour(hourOf(t.departT));
-    if ((DAYTIME_PERIOD_KEYS as readonly string[]).includes(band)) slot[band as DaytimePeriodKey].push(t.stuckSec);
+    if ((DAYTIME_PERIOD_KEYS as readonly string[]).includes(band)) { slot[band as DaytimePeriodKey].push(t.stuckSec); red[band as DaytimePeriodKey] += t.redLightSec ?? 0; }
   }
   return Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => {
     const xs = slot[k];
@@ -113,6 +120,7 @@ export function summarizeStuck(
       minPerTrip: Math.round((total / xs.length / 60) * 10) / 10,
       share: Math.round((xs.filter(x => x > 0).length / xs.length) * 100) / 100,
       trips: xs.length,
+      ...(total > 0 && red[k] > 0 ? { redLightShare: Math.round((red[k] / total) * 100) / 100 } : {}),
     }];
   })) as Record<DaytimePeriodKey, StuckSlot | null>;
 }

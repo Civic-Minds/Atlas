@@ -132,4 +132,11 @@ describe('stuck time (CIV-4070 M4, CIV-4075)', () => {
     expect(all).toEqual({ minPerTrip: 5.5, share: 0.7, trips: 20 });
     expect(summarizeStuck(list.slice(0, 5), () => 17, false).pmPeak).toBeNull();
   });
+  it('gives the share of stuck time at a red light with the stop just past it, only when there is some (CIV-4074)', () => {
+    const n = SPEED_MINIMUMS.tripsPerSlot;
+    const mk = (stuckSec: number, redLightSec: number): SpeedTraversal => ({ key: 'k', departT: 0, sec: 300, date: '2026-11-04', stuckSec, redLightSec });
+    const list = Array.from({ length: n }, (_, i) => mk(i < 4 ? 150 : 0, i < 2 ? 150 : 0));
+    expect(summarizeStuck(list, () => 17, false).pmPeak).toEqual({ minPerTrip: 1, share: 0.4, trips: 10, redLightShare: 0.5 });
+    expect(summarizeStuck(list.map(t => ({ ...t, redLightSec: 0 })), () => 17, false).pmPeak).not.toHaveProperty('redLightShare');
+  });
 });

@@ -3,6 +3,7 @@ import { agencyInSentence } from './agencyArticle.ts';
 import { dateRange } from './dateText.ts';
 import { countOf, plural } from './overflowText.ts';
 import { countText, percentText } from './numberText.ts';
+import { speedText } from './unitText.ts';
 import { gapText, minutesText, tenth } from './liveFormat.ts';
 import { BUNCHED_GAP_SEC, GAPPED_FACTOR, LATE_ABOVE_MIN, onTimeWindow, type OnTimeWindow } from './rules/live.ts';
 
@@ -385,13 +386,15 @@ export const STUDIO_LIVE_PENDING = {
   /** CIV-4074 (PENDING RYAN'S OK): the Speed measure pill (each stretch coloured by vehicles' average speed). */
   speedPill: 'Speed',
   /** CIV-4074 (PENDING RYAN'S OK): a picked stretch's speed for the time of day, and its sample. */
-  speedLine: (kmh: number): string => `Vehicles average ${Math.round(kmh)} km/h`,
+  speedLine: (kmh: number): string => `Vehicles average ${speedText(Math.round(kmh))}`,
   speedSample: (trips: number, weekdays: number): string => `Based on ${countOf(trips, 'trip')} over ${countOf(weekdays, 'weekday')}`,
   /** CIV-4074 (PENDING RYAN'S OK): the Stuck measure pill (each stretch coloured by minutes vehicles stood still between stops). */
   stuckPill: 'Stuck',
   /** CIV-4074 (PENDING RYAN'S OK): a stretch's stuck time for the time of day: minutes per trip, then the share of trips. */
   stuckLine: (minPerTrip: number): string => `Vehicles stand still ${minutesText(minPerTrip)} per trip between stops`,
   stuckShare: (share: number): string => `${percentText(share)} of trips get stuck here`,
+  /** CIV-4074 (PENDING RYAN'S OK): the share of that stuck time at a red light with the stop just past it (CIV-4173's tag). */
+  stuckRedLight: (share: number): string => `${percentText(share)} of it at a red light just before a stop`,
   /** CIV-4074 (PENDING RYAN'S OK): the route card's section of its slowest stretches. */
   slowestTitle: 'Slowest stretches',
 } as const;
