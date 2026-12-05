@@ -34,10 +34,14 @@ export function departuresInPeriod(rows: ReadonlyArray<{ departuresByHour?: Reco
  * (5, not 29) counts them in Overnight (CTA Brown Line weekday at Kimball: 26:1, 28:2, 5:4 read 3, now 7). The MCP's period figure uses it;
  * departuresInPeriod keeps the literal reading for the card until the card side is reviewed.
  */
-export function departuresInPeriodClockHours(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string): number {
+export function departuresInPeriodClockHours(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string, lastBoarding?: number): number {
   if (!TIME_PERIODS.some(t => t.key === period)) return 0;
+  // #2190: the hours after the route's last boarding (routeRuns' last) are a trip on its way to the reference stops, not
+  // service a rider can board, the same cut routeRuns makes for the bar (Caltrain Express weekday: last boarding 6:22 PM,
+  // two end-stop arrivals at 7:2x read "some trips (2)" in Evening).
+  const lastHour = lastBoarding != null ? Math.floor(lastBoarding / 60) : null;
   return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
-    .filter(([h]) => isHourInPeriod(+h, period)).map(([, c]) => c)));
+    .filter(([h]) => isHourInPeriod(+h, period) && (lastHour == null || +h <= lastHour)).map(([, c]) => c)));
 }
 
 /** The Night Service verdict: a route runs through the night when any of its rows runs its Overnight period (routeRunsByPeriod). */
