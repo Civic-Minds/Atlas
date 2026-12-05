@@ -302,6 +302,9 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
   // CIV-1241 (Ryan, 2026-11-01): "Only part of this route runs every 60 minutes or better" says what a falling-short row's
   // "every 30 min until 9:18 PM" already does (OC Transpo 11 evening, CIV-1241 crops). It stays while any falling-short row has no such time.
   if (filter?.code === 'N123' && shortRows > 0 && everyShortRowGivesEdge) filter = drop(filter, 'every row that falls short gives its until or from time');
+  // #2194: with no frequency filter the out-of-filter line is "This route has no trips from …", which is wrong beside the
+  // period line saying when it does run in the period (a route with trips in only part of it: Caltrain Express, CARTA XP1).
+  if (filter?.code === 'N11' && periodNotice?.code === 'N9') filter = drop(filter, 'the period line says when it runs');
   if (filter?.code === 'N12') {
     // The rows or the period line already say why the route misses the filter.
     if (periodNotice && (periodNotice.code === 'N8' || periodNotice.code === 'N9')) filter = drop(filter, 'the period line says when it runs');
