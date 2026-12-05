@@ -1,0 +1,160 @@
+{
+ "apps": [
+  {
+   "app": "Claude Code",
+   "questions": 649,
+   "scored": 35,
+   "passed": 24,
+   "failed": 11,
+   "lastRound": "2026-11-28"
+  },
+  {
+   "app": "Gemini",
+   "questions": 68,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0,
+   "lastRound": "2026-11-18"
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-11-28",
+   "app": "Claude Code",
+   "questions": 61,
+   "scored": 35,
+   "passed": 24,
+   "failed": 11
+  },
+  {
+   "date": "2026-11-22",
+   "app": "Claude Code",
+   "questions": 68,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-21",
+   "app": "Claude Code",
+   "questions": 50,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-20",
+   "app": "Claude Code",
+   "questions": 28,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-19",
+   "app": "Claude Code",
+   "questions": 115,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-18",
+   "app": "Claude Code",
+   "questions": 254,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-18",
+   "app": "Gemini",
+   "questions": 36,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-17",
+   "app": "Claude Code",
+   "questions": 73,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  {
+   "date": "2026-11-17",
+   "app": "Gemini",
+   "questions": 32,
+   "scored": 0,
+   "passed": 0,
+   "failed": 0
+  }
+ ],
+ "notCounted": [
+  {
+   "file": "2026-11-17-rerun1.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-17-rerun2.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-1.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-2.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-3.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-4.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-5.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-6.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-7.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-21-breaker-8.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-22-breaker-retest-1699.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-22-breaker-retest-1700.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-22-breaker-retest-1701.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-22-breaker-retest-1702.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-22-breaker-retest-1702b.jsonl",
+   "why": "no questions (tool calls only)"
+  },
+  {
+   "file": "2026-11-28-civ3242-locked-void",
+   "why": "void run"
+  }
+ ]
+}
