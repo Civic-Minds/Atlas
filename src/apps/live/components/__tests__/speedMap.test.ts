@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_STEP_LIMITS, STUDIO_MAP_MEASURES, mapStep, speedSegments } from '../routeMapModel';
-import { SPEED_MAP_STEPS_KMH_PENDING } from '../../../../../shared/rules/live';
+import { SPEED_MAP_STEPS_KMH_PENDING, STUCK_MAP_STEPS_MIN_PENDING } from '../../../../../shared/rules/live';
+import { rankRouteStretches } from '../../../../../shared/liveSpeedRank';
 import type { SpeedFile } from '../../../../../shared/liveSpeed';
 
 const stretch = (from: string, directionId: number, kmh: number | null, extra: Partial<SpeedFile['stretches'][number]> = {}): SpeedFile['stretches'][number] => ({
@@ -40,5 +41,24 @@ describe("Studio's Speed map (CIV-4074)", () => {
     const f = file([{ ...s, kmh: { ...s.kmh, evening: null } }]);
     expect(speedSegments(f, 0, 'evening')[0].step).toBeNull();
     expect(speedSegments(f, 0, 'midday')[0].value).toBe(20);
+  });
+
+  it("CIV-4074 Stuck: each stretch by minutes stood still per trip, more is worse, from the one pending set of limits", () => {
+    const { amber, red } = STUCK_MAP_STEPS_MIN_PENDING;
+    expect(STUDIO_MAP_MEASURES.map(([k]) => k)).toContain('stuck');
+    expect(MAP_STEP_LIMITS.stuck).toEqual([amber, red]);
+    const slot = (minPerTrip: number) => ({ minPerTrip, share: 0.4, trips: 20 });
+    const stuck = (m: number | null) => ({ amPeak: null, midday: m == null ? null : slot(m), pmPeak: null, evening: null });
+    const f = file([stretch('a', 0, 8, { stuck: stuck(red) }), stretch('b', 0, 20, { stuck: stuck(0) }), stretch('c', 0, 15)]);
+    expect(speedSegments(f, 0, 'midday', 'stuck').map(s => [s.fromStopId, s.value, s.step])).toEqual([['a', red, 2], ['b', 0, 0], ['c', null, null]]);
+  });
+
+  it("CIV-4074 slowest stretches: the MCP's ranking, slowest first, carrying the stuck time of the same part of the day", () => {
+    const slot = { minPerTrip: 1.5, share: 0.3, trips: 20 };
+    const f = file([stretch('a', 0, 18), stretch('b', 1, 7, { stuck: { amPeak: null, midday: slot, pmPeak: null, evening: null } }), stretch('c', 0, 11)]);
+    const rows = rankRouteStretches(f.stretches, 'midday').slowest;
+    expect(rows.map(r => r.fromStopId)).toEqual(['b', 'c', 'a']);
+    expect(rows[0].stuck).toEqual({ minPerTrip: 1.5, share: 0.3 });
+    expect(rows[1].stuck).toBeUndefined();
   });
 });

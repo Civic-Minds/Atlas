@@ -38,6 +38,10 @@ import { rankedTimeLoss, timeLossBySegment, timeLossReport, type TimeLossListRow
 import { useTimeLossData } from './useTimeLossReports';
 import type { SpeedFile } from '../../../../../shared/liveSpeed';
 import { useSpeedData } from './useSpeedData';
+import SlowestStretchesWidget from './SlowestStretchesWidget';
+import { rankRouteStretches } from '../../../../../shared/liveSpeedRank';
+import { SLOWEST_STRETCH_ROWS_PENDING } from '../../../../../shared/rules/live';
+import { SPEED_FILE_MEASURES } from '../routeMapModel';
 import FallsBehindWidget from './FallsBehindWidget';
 import { CardHelpNotice } from '../../../../components/Interval/cardUi';
 import type { LiveDashboardResponse } from '../../../../../shared/liveDashboard';
@@ -96,7 +100,11 @@ function fallsBehindLines(report: TimeLossReport | undefined, band: DashboardBan
 function speedLines(file: SpeedFile | undefined, band: DashboardBand, dir: number, from: string, to: string): string[] {
   const s = file?.stretches.find(x => x.directionId === dir && x.fromStopId === from && x.toStopId === to);
   const kmh = s && !s.notMeasured && band !== 'all' ? s.kmh[band] : null;
-  return s && kmh != null && band !== 'all' ? [STUDIO_LIVE_PENDING.speedLine(kmh), STUDIO_LIVE_PENDING.speedSample(s.trips[band], s.weekdays)] : [];
+  if (!s || kmh == null || band === 'all') return [];
+  // CIV-4074: its stuck time there, where the file has it (STUCK_TIME, a trial): minutes per trip, then the share of trips.
+  const stuck = s.stuck?.[band];
+  const stuckLines = stuck && stuck.minPerTrip > 0 ? [STUDIO_LIVE_PENDING.stuckLine(stuck.minPerTrip), STUDIO_LIVE_PENDING.stuckShare(stuck.share)] : [];
+  return [STUDIO_LIVE_PENDING.speedLine(kmh), ...stuckLines, STUDIO_LIVE_PENDING.speedSample(s.trips[band], s.weekdays)];
 }
 
 /** What the route's week figures cover (the Run time tile's own scope wording). */
@@ -254,7 +262,7 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   const lossData = useTimeLossData(agency, routes, fallsBehind);
   const lossReports = useMemo(() => new Map<string, TimeLossReport>([...lossData].map(([r, d]) => [r, timeLossReport(d, [band])])), [lossData, band]);
   // CIV-4074 "Speed" (Studio only): every route's Speed file, loaded only for that measure.
-  const speedOn = measure === 'speed';
+  const speedOn = SPEED_FILE_MEASURES.has(measure);
   const speedData = useSpeedData(agency, routes, speedOn);
   const ids = v3 ? Object.keys(v3.directionLabels).map(Number).sort((a, b) => a - b) : [];
   const shown = v3 ? (dir != null && ids.includes(dir) ? dir : ids[0]) : 0;
@@ -306,12 +314,17 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   const routeLoss = fallsBehind && route && lossReports.has(route) ? rankedTimeLoss(new Map([[route, lossReports.get(route)!]]), band, FALLS_BEHIND_ROWS) : null;
   const networkLossWidget: PanelWidget | null = networkLoss ? { key: 'falls-behind', size: 'medium', node: <FallsBehindWidget label={STUDIO_LIVE_PENDING.fallsBehindPill} slower={networkLoss.slower} looser={networkLoss.looser} showRoute dates={lossDates()} onPick={openLossRow} /> } : null;
   const routeLossWidget: PanelWidget | null = routeLoss && route ? { key: 'falls-behind', size: 'medium', node: <FallsBehindWidget label={`${route} · ${STUDIO_LIVE_PENDING.fallsBehindPill}`} slower={routeLoss.slower} looser={routeLoss.looser} showRoute={false} dates={lossDates(route)} onPick={openLossRow} /> } : null;
+  // CIV-4074 (Ryan: "where does route X get stuck at PM peak?"): with Speed or Stuck on, the route's slowest stretches for the
+  // time of day (all day: each stretch's slowest part of the day), from the MCP's ranking; a row opens its stretch on the map.
+  const routeSpeed = speedOn && route ? speedData.get(route) : undefined;
+  const slowest = routeSpeed ? rankRouteStretches(routeSpeed.stretches, band === 'all' ? null : band).slowest.slice(0, SLOWEST_STRETCH_ROWS_PENDING) : [];
+  const slowestWidget: PanelWidget | null = slowest.length ? { key: 'slowest', size: 'medium', node: <SlowestStretchesWidget rows={slowest} onPick={x => { setDir(x.directionId); setPick({ kind: 'segment', fromStopId: x.fromStopId, toStopId: x.toStopId }); }} /> } : null;
   const backToNetwork = () => { setRoute(null); setDir(null); setPick(null); };
   // One panel, on the left: the network's overview with no route picked; the route's own figures once one is picked, with a way back.
   // CIV-1821: the main map's way back from a route (CardBackLink: small and muted, not a big link over the map).
   const back: PanelWidget = { key: 'back', size: 'medium', node: <CardBackLink onClick={backToNetwork}>{agencyName}</CardBackLink> };
   const routeBody: PanelWidget[] | null = !route ? null
-    : v3 && ready ? [...(routeLossWidget ? [routeLossWidget] : []), ...routeWidgets({ data: ready, v3, dir: shown, band, setPick, route: ready.route, inStudio, held: ready.held, lateNote, agency: ready.agency })]
+    : v3 && ready ? [...(routeLossWidget ? [routeLossWidget] : []), ...(slowestWidget ? [slowestWidget] : []), ...routeWidgets({ data: ready, v3, dir: shown, band, setPick, route: ready.route, inStudio, held: ready.held, lateNote, agency: ready.agency })]
     : own.kind === 'loading' ? [{ key: 'loading', size: 'medium' as const, node: <LoadingWidget /> }] : [];
   const routePanel = routeBody && [back, ...routeBody];
 

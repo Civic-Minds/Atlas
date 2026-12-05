@@ -278,6 +278,14 @@ export const CUTOFF_LIMITS = {
  */
 export const SPEED_MAP_STEPS_KMH_PENDING = { red: 10, amber: 15 } as const;
 
+/**
+ * CIV-4074 (Studio's Stuck map, PENDING RYAN'S OK): a stretch's colour by the average minutes per trip vehicles stood still
+ * there (STUCK_TIME). More is worse: from `amber` amber, from `red` red, else grey. Starting guesses for the review page.
+ */
+export const STUCK_MAP_STEPS_MIN_PENDING = { amber: 0.5, red: 1 } as const;
+/** CIV-4074 (PENDING RYAN'S OK): how many stretches the route card's slowest-stretches section lists. */
+export const SLOWEST_STRETCH_ROWS_PENDING = 5;
+
 export const SPEED_MINIMUMS = {
   /** A stretch is consecutive stops merged until it is at least this long (metres along the route shape). */
   stretchM: 400,

@@ -387,6 +387,13 @@ export const STUDIO_LIVE_PENDING = {
   /** CIV-4074 (PENDING RYAN'S OK): a picked stretch's speed for the time of day, and its sample. */
   speedLine: (kmh: number): string => `Vehicles average ${Math.round(kmh)} km/h`,
   speedSample: (trips: number, weekdays: number): string => `Based on ${countOf(trips, 'trip')} over ${countOf(weekdays, 'weekday')}`,
+  /** CIV-4074 (PENDING RYAN'S OK): the Stuck measure pill (each stretch coloured by minutes vehicles stood still between stops). */
+  stuckPill: 'Stuck',
+  /** CIV-4074 (PENDING RYAN'S OK): a stretch's stuck time for the time of day: minutes per trip, then the share of trips. */
+  stuckLine: (minPerTrip: number): string => `Vehicles stand still ${minutesText(minPerTrip)} per trip between stops`,
+  stuckShare: (share: number): string => `${percentText(share)} of trips get stuck here`,
+  /** CIV-4074 (PENDING RYAN'S OK): the route card's section of its slowest stretches. */
+  slowestTitle: 'Slowest stretches',
 } as const;
 
 /**
