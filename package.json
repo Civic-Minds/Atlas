@@ -127,7 +127,9 @@
   "overrides": {
     "@emnapi/core": "1.11.3",
     "@emnapi/runtime": "1.11.3",
-    "brace-expansion": "^2.1.3"
+    "protobufjs-cli": {
+      "glob": "^14.0.6"
+    }
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
