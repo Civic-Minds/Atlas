@@ -59,6 +59,8 @@ export interface Stretch {
   endSection?: true;
   /** CIV-4083: a side stretch an agency names in quietTails (pipeline/quietTails.ts): it never counts for the direction's figure. */
   quiet?: true;
+  /** CIV-4198: an endSectionRows section ('ending') reads this tail's run, so it is no card line of its own. It still counts toward the direction's figures. */
+  coveredByEndSection?: true;
   /** CIV-1959 #1636: where a tail sits against the main stretch in its pattern's travel order (a tail that follows it, comes before it, or neither). Read only to name a piece; nothing published changes with it. */
   position?: 'after' | 'before' | 'between';
   /** Travel order. */
@@ -143,7 +145,7 @@ export interface DirectionStretches {
    * CIV-321 S1: departures at any stop of the direction, every trip that serves it (the same read
    * a stretch's reference stop gets). Not serialized.
    */
-  timesAtStop?: (stop: string) => { times: readonly number[]; nightTimes: readonly number[]; tripCount: number; countedTrips?: ReadonlySet<string> };
+  timesAtStop?: (stop: string, endingOnly?: boolean) => { times: readonly number[]; nightTimes: readonly number[]; tripCount: number; countedTrips?: ReadonlySet<string> };
   /**
    * CIV-321: along a drawn stop order, each stop's times over every trip that runs THROUGH it (Ryan,
    * 2026-10-18: the line is the track, coloured by the trains running along it, including those that

@@ -21,6 +21,7 @@
       "routeShortName": "20",
       "directionId": 1,
       "day": "Weekday",
+      "trips": "reaching",
       "issue": "CIV-4198",
       "date": "2026-12-05",
       "reason": "Route 20 southbound: every trip runs the Elmwood Ave stretch (every 15 in the PM peak); Job Lot trips end at Job Lot and 7 a day go on to TF Green Airport. The Airport pattern ended on no tail of its own, so its row read the stretch's every 15 while its own buses run every 30 at best (#2162)."

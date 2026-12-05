@@ -292,7 +292,7 @@ export function directionStretches(
   }
   const common = new Set(mainStops);
 
-  const timesAt = (stop: string, stretchStops?: readonly string[]) => {
+  const timesAt = (stop: string, stretchStops?: readonly string[], endingOnly = false) => {
     const times = new Set<number>();
     const overnight: number[] = [];
     let count = 0;
@@ -314,6 +314,8 @@ export function directionStretches(
     for (const trip of measureTrips) {
       const visit = trip.visits.find(v => v.stopId === stop);
       if (!visit || visit.counted === false || (departsHere && arrivesOnly(trip, visit))) continue;
+      // CIV-4198 (endSectionRows trips 'ending'): only the trips that end at this stop.
+      if (endingOnly && visit.final !== true) continue;
       count++;
       countedTrips.add(trip.tripId);
       if (visit.final !== true) departingTrips.add(trip.tripId);
@@ -416,7 +418,8 @@ export function directionStretches(
   const tails = [...stretched.filter(t => !t.byTrips), ...stretched.filter(t => t.byTrips)];
 
   const timesAtStopCache = new Map<string, ReturnType<typeof timesAt>>();
-  const timesAtStop = (stop: string) => {
+  const timesAtStop = (stop: string, endingOnly = false) => {
+    if (endingOnly) return timesAt(stop, undefined, true);
     let hit = timesAtStopCache.get(stop);
     if (!hit) { hit = timesAt(stop); timesAtStopCache.set(stop, hit); }
     return hit;

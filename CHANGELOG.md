@@ -13,6 +13,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Route cards no longer say a route "has no trips" in a period right beside saying when it runs in it (CARTA XP1, Caltrain Express at PM peak)**: a route with trips in only part of the period got both lines (#2194).
 - **OC Transpo route cards drop the Shared stretch line in a direction that doesn't split (OC 40 northbound)**: with only one destination, the line just repeated the row under it.
 - **Atlas Studio no longer says a route has trips in the evening after its last trip has left (Caltrain Express weekday)**: it counted trips still on their way to the end of the line after the last departure.
+- **RIPTA 20 southbound: the "to TF Green Airport" row reads the buses that serve the airport, not the Elmwood Ave stretch's every 15**: its pattern ended on no whole tail, so it fell back to the shared stretch (#2162, CIV-4198).
 - **Denver's Limited routes get their own card (15L apart from 15)**: the 15 card counted the 15L Limited's trips as a branch of the local, mixing two services (CIV-4163).
 - **Clicking into the search box and typing no longer freezes the page for a moment**: the suggested routes were recounted in a way that grew with the square of the number of routes on the map, on focus and again while typing (#2188).
 - **Clicking Live or History while search results are open closes the results at once**: for a moment both panels showed on top of each other (#2189).

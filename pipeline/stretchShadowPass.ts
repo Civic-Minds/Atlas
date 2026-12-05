@@ -18,7 +18,7 @@ import { applyBranchReadCorrections, correctionsFor } from './branchReadCorrecti
 import { endTailKeys } from './endTailRows.js';
 import { withQuietTails } from './quietTails.js';
 import { mainStretchRuleFor } from './mainStretchByVisits.js';
-import { endSectionKeys } from './endSectionRows.js';
+import { endSectionKeys, endSectionTrips } from './endSectionRows.js';
 import { type NightHandover, type NextMorning, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { rollupDirection } from './tripSetRollups.js';
 import { stampStretchShadow } from './tripSetShadow.js';
@@ -152,7 +152,7 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
       return ids ? { ids, span, frequencyTrip: id => frequencyTemplateTripIds.has(id) } : null;
     }, stopId => (gtfs.stops ?? []).find(s => s.stop_id === stopId)?.stop_name, process.env.ATLAS_PIECE_NAMING_LOG === '1'
       ? info => console.log('PIECENAME\t' + JSON.stringify({ agency: options?.slug, ...info }))
-      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows));
+      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows), endSectionTrips(options?.endSectionRows));
     // CIV-3745 (#2078): a main or tail row's own late start or early end read at its measuring stop (shared/measuringStop.ts),
     // by the same rule as rowPeriodEdge (which reads the row's last stop), for the stop card and the MCP's stop_frequency. KCM 7
     // toward Downtown, weekday PM peak: 9 of its 32 buses end before the last stop, which read "every 11 min until 5:51 PM, then
