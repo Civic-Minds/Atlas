@@ -1,24 +1,12 @@
-import { stopCardSiblings } from '../../utils/stopStation';
-import { searchAreas, type AreaSearchResult } from '../../../shared/areaSearch';
+import { type AreaSearchResult } from '../../../shared/areaSearch';
 import React, { useMemo, useRef, useEffect, useCallback, useState } from 'react';
 import { useColorMode } from '../../hooks/useColorMode';
 import type { ShapeProperties, TimePeriod, DayType, HoveredBranch, ViewportBounds } from '../../hooks/useIntervalStats';
 import type { Agency } from '../../App';
-import { buildCurrentRoute, routeCardFeedDates, routeVariantFamily } from '../../../shared/routeCardRoute';
+import { routeCardFeedDates } from '../../../shared/routeCardRoute';
 import { routeLabels, searchOverlayHidesPanel, comparePanelTop, COMPARE_PANEL_LEFT } from '../../../shared/format';
 import { agencyNames } from '../../../shared/agencyName';
-import { type RouteListDisplay } from '../../../shared/effectiveHeadway';
-import { routeReading } from '../../../shared/routeReading';
-import { combineSuggestedRouteNames, suggestedRouteGroupKey } from '../../utils/routeSuggestion';
-import { buildDirectionGroups, routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
-import { searchAgencyGroups, prepareAgencyGroupsForDisplay, SEARCH_AGENCY_DISPLAY_LIMIT } from '../../utils/agencySearch';
 import {
-  splitAgencyGroups,
-  splitRouteResults,
-  splitStopResults,
-  prepareRouteResultsForDisplay,
-  SEARCH_ROUTE_DISPLAY_LIMIT,
-  SEARCH_STOP_DISPLAY_LIMIT,
   resolveSearchEnterAction,
   routesBeforeAgencies,
   type RouteSearchResult,
@@ -33,24 +21,23 @@ import { RouteCardHeadway } from './panels/RouteCardHeadway';
 import type { OpenInfoFn } from '../InfoPanel';
 import { SearchSuggestionsPanel } from './SearchSuggestionsPanel';
 import { SearchResultsList } from './SearchResultsList';
-import { buildRouteFacts, labelShortNameOf, type RouteLabel } from '../../../shared/routeFacts';
-import { collectStopHubSiblings, nearbyRouteClosestStops, stopHubCandidates } from '../../utils/stopHub';
-import { applyNearbyRoutesRule } from '../../utils/nearbyRoutesRule';
-import { NEARBY_ROUTES_METERS } from '../../../shared/connections';
+import { buildRouteFacts, type RouteLabel } from '../../../shared/routeFacts';
 import { splitRouteKey } from '../../../shared/routeKey';
 import { trackEvent } from '../../lib/analytics';
 import type { CompareSide } from '../../utils/compareSides';
 import { FEATURES } from '../../../shared/config';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { buildStopRoutes, stopCardAgencies } from '../../../shared/stopRoutes';
-import { compareAgencyName, compareHeadwayThenNumber, compareRouteNumber } from '../../utils/sortCompare';
+import { compareAgencyName, compareRouteNumber } from '../../utils/sortCompare';
 import { SIDEBAR_CARD_BODY } from './cardUi';
 import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useFadePresence } from '../../hooks/useFadePresence';
 import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../ui/BottomSheet';
 import { chooserRouteRow } from '../../utils/chooserRoutes';
 import { searchGroupHeadLabel } from '../../../shared/noticeCopy';
-import { HEADWAY_NO_SERVICE_FROM } from '../../../shared/rules/limits';
+import { useSuggestedRoutes } from './sidebar/useSuggestedRoutes';
+import { useRouteCardData } from './sidebar/useRouteCardData';
+import { useStopCardData } from './sidebar/useStopCardData';
+import { useSearchDisplay } from './sidebar/useSearchDisplay';
 
 interface SidebarControlsProps {
   query: string;
@@ -293,90 +280,9 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     }
   }, [selectedRoute, nonCorridorLayers, currentDay]);
 
-  // Compute notable routes fallback
-  // Only shown in the focused-search suggestions; skipped otherwise because the scan is
-  // quadratic in route features and reran on every layer update (froze Live zooming, CIV-218).
-  const notableRoutes = useMemo(() => {
-    if (!searchFocused) return [];
-    const routes = new Map<string, { key: string; shortName: string; labelShortName: string; agencySlug: string; longNames: string[]; agencyName: string; routeType?: number; headway: number; limited: boolean; noRegular?: boolean; sharedHeadway?: number; wideRange?: true; edgeText?: string; colorHeadway?: number }>();
-    const drawn = drawnAgencySlugs ? new Set(drawnAgencySlugs) : null;
-    for (const [slug, fc] of Object.entries(nonCorridorLayers)) {
-      if (!fc?.features || (drawn && !drawn.has(slug))) continue;
-      for (const f of fc.features) {
-        const p = f.properties as ShapeProperties;
-        if (!p.routeId || p.stopId || (p.day !== undefined && p.day !== currentDay)) continue;
-        const facts = buildRouteFacts(p, slug);
-        const groupKey = `${slug}::${suggestedRouteGroupKey(slug, facts.shortName)}`;
-        const routeFeatures = fc.features
-          .filter(candidate => {
-            const candidateProps = candidate.properties as ShapeProperties;
-            return !candidateProps.stopId &&
-              (candidateProps.day === undefined || candidateProps.day === currentDay) &&
-              buildRouteFacts(candidateProps, slug).key === facts.key;
-          })
-          .map(candidate => candidate.properties as ShapeProperties);
-        const display = routeReading(routeFeatures, period).list;
-        const headway = display.headway ?? HEADWAY_NO_SERVICE_FROM;
-        const limited = display.limited;
-        const noRegular = display.noRegular === true;
-        const sharedHeadway = display.sharedHeadway;
-        const wideRange = display.wideRange;
-        const colorHeadway = display.colorHeadway;
-        const edgeText = display.edgeText;
-        const shortName = facts.shortName;
-        const longName = facts.longName || '';
-        const agencyName = agencyNames(facts.agencyName).name;
-        const existing = routes.get(groupKey);
-        if (!existing) {
-          routes.set(groupKey, { key: facts.key, shortName: slug === 'bart' ? suggestedRouteGroupKey(slug, shortName) : shortName, labelShortName: slug === 'bart' ? suggestedRouteGroupKey(slug, shortName) : labelShortNameOf(p), agencySlug: slug, longNames: longName ? [longName] : [], agencyName, routeType: facts.routeType, headway, limited, noRegular, sharedHeadway, ...(wideRange ? { wideRange } : {}), edgeText, colorHeadway });
-        } else {
-          if (longName && !existing.longNames.includes(longName)) existing.longNames.push(longName);
-          if (headway < existing.headway) {
-            existing.headway = headway;
-            existing.sharedHeadway = sharedHeadway;
-            existing.wideRange = wideRange;
-            existing.edgeText = edgeText;
-            existing.colorHeadway = colorHeadway;
-          }
-          existing.limited = existing.headway >= HEADWAY_NO_SERVICE_FROM && (existing.limited || limited);
-          existing.noRegular = existing.headway >= HEADWAY_NO_SERVICE_FROM && (existing.noRegular === true || noRegular);
-        }
-      }
-    }
-    return [...routes.values()]
-      // The label is built here, once the group's long names are combined; the row keeps only its identity and label.
-      .map(({ labelShortName, ...route }) => {
-        const longName = combineSuggestedRouteNames(route.longNames) ?? '';
-        return { ...route, longName, label: routeLabels({ shortName: labelShortName, longName, routeType: route.routeType, agencySlug: route.agencySlug, agencyName: route.agencyName }) };
-      })
-      .sort(compareHeadwayThenNumber)
-      .slice(0, 5);
-  }, [nonCorridorLayers, period, currentDay, searchFocused, drawnAgencySlugs]);
-
-  const suggestedRoutes = useMemo(() => {
-    const viewedKeys = new Set(recentlyViewed.map(r => r.key));
-    return notableRoutes.filter(r => !viewedKeys.has(r.key));
-  }, [notableRoutes, recentlyViewed]);
-
-  const compareListSideB = compareActive ? compareSideB : null;
-  const displayForRouteKey = useCallback((key: string): RouteListDisplay => {
-    const [slug, routeId] = key.split('::');
-    const fc = nonCorridorLayers[slug];
-    const feat = fc?.features.find(f => {
-      const p = f.properties as ShapeProperties;
-      return p.routeId === routeId && !(p as { stopId?: string }).stopId;
-    });
-    if (!feat) return { headway: null, limited: false };
-    const displayOn = (day: DayType, onPeriod: TimePeriod) => routeReading(fc?.features
-      .filter(candidate => {
-        const p = candidate.properties as ShapeProperties;
-        return !p.stopId && p.routeId === routeId && (p.day === undefined || p.day === day);
-      })
-      .map(candidate => candidate.properties as ShapeProperties) ?? [], onPeriod).list;
-    const display = displayOn(currentDay, period);
-    // Compare (CIV-844): the row reads both maps, each on its own day and time.
-    return compareListSideB ? { ...display, compare: { A: display, B: displayOn(compareListSideB.day, compareListSideB.period) } } : display;
-  }, [nonCorridorLayers, period, currentDay, compareListSideB]);
+  const { notableRoutes, suggestedRoutes, displayForRouteKey } = useSuggestedRoutes({
+    nonCorridorLayers, searchFocused, drawnAgencySlugs, currentDay, period, recentlyViewed, compareActive, compareSideB,
+  });
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -393,233 +299,13 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     setStopAgencyFilter(null);
   }, [selectedStop]);
 
-  const currentRoute = useMemo(
-    () => buildCurrentRoute(selectedRoute, nonCorridorLayers, currentDay, period),
-    [selectedRoute, nonCorridorLayers, currentDay, period],
-  );
+  const { currentRoute, variantFamily, sideB, currentRouteB, variantFamilyB, cardPeriod, directionGroups, directionGroupsB } = useRouteCardData({
+    selectedRoute, nonCorridorLayers, currentDay, period, agencies, compareActive, compareSideB, nightServiceView,
+  });
 
-  // Lettered variant family (GRTC 1/1A/1B/1C style) for the selected route
-  const variantFamily = useMemo(
-    () => routeVariantFamily(currentRoute, nonCorridorLayers, currentDay, period),
-    [currentRoute, nonCorridorLayers, currentDay, period],
-  );
-
-  const { directionLabels: directionLabelOverrides, directionHeadsigns } = useMemo(
-    () => (currentRoute ? routeDirectionOverrides(agencies, (currentRoute as any).agencySlug as string | undefined, currentRoute.routeShortName) : {}),
-    [agencies, currentRoute],
-  );
-
-  // Compare (CIV-844): map B's own card, from the same route on B's day and time.
-  const sideB = compareActive ? compareSideB : null;
-  const currentRouteB = useMemo(
-    () => (sideB ? buildCurrentRoute(selectedRoute, nonCorridorLayers, sideB.day, sideB.period) : null),
-    [sideB, selectedRoute, nonCorridorLayers],
-  );
-  const variantFamilyB = useMemo(
-    () => (sideB ? routeVariantFamily(currentRouteB, nonCorridorLayers, sideB.day, sideB.period) : null),
-    [sideB, currentRouteB, nonCorridorLayers],
-  );
-
-  // Group directions by directionId so outbound/inbound are visually separated,
-  // and collapse multiple span patterns in the same group into one row.
-  // The Night mode's route card ignores the map's period (CIV-934): its rows are the route's own, read at night.
-  const cardPeriod: TimePeriod = nightServiceView ? 'all' : period;
-  const directionGroups = useMemo(
-    () => buildDirectionGroups(currentRoute, cardPeriod, directionLabelOverrides, directionHeadsigns),
-    [currentRoute, directionLabelOverrides, directionHeadsigns, cardPeriod],
-  );
-
-  const directionGroupsB = useMemo(
-    () => (sideB && currentRouteB ? buildDirectionGroups(currentRouteB, sideB.period, directionLabelOverrides, directionHeadsigns) : []),
-    [sideB, currentRouteB, directionLabelOverrides, directionHeadsigns],
-  );
-
-  const currentStop = useMemo(() => {
-    if (!selectedStop) return null;
-    const allFeatures = Object.entries(nonCorridorLayers).flatMap(([slug, fc]) =>
-      fc.features.map(f => ({ ...f, properties: { ...f.properties, agencySlug: slug } }))
-    );
-    const stop = allFeatures.find(f => {
-      const p = f.properties as any;
-      const compositeId = p.agencySlug && p.stopId ? `${p.agencySlug}::${p.stopId}` : p.stopId;
-      return compositeId === selectedStop;
-    });
-    if (!stop || stop.geometry.type !== 'Point') return null;
-    const props = stop.properties as any;
-
-    const stopName = props.stopName;
-    const slug = props.agencySlug;
-    const [clickLon, clickLat] = stop.geometry.coordinates;
-
-    let siblingIdsByAgency: Record<string, Set<string>> = {};
-    let routesByAgency: Record<string, Set<string>> = {};
-
-    if (props.hubId) {
-      const siblingFeatures = allFeatures.filter(f => f.geometry.type === 'Point' && (f.properties as any).hubId === props.hubId);
-      for (const f of siblingFeatures) {
-        const p = f.properties as any;
-        const sSlug = p.agencySlug;
-        if (!sSlug || !p.stopId) continue;
-
-        if (!siblingIdsByAgency[sSlug]) siblingIdsByAgency[sSlug] = new Set();
-        siblingIdsByAgency[sSlug].add(p.stopId);
-
-        if (!routesByAgency[sSlug]) routesByAgency[sSlug] = new Set();
-        if (p.routeIds) {
-          const rids = Array.isArray(p.routeIds)
-            ? p.routeIds
-            : (typeof p.routeIds === 'string' ? p.routeIds.split(',') : []);
-          for (const rid of rids) {
-            routesByAgency[sSlug].add(rid);
-          }
-        }
-      }
-    } else {
-      const candidates = stopHubCandidates(allFeatures);
-
-      const hub = collectStopHubSiblings(clickLat, clickLon, slug, stopName, candidates);
-      siblingIdsByAgency = hub.siblingIdsByAgency;
-      routesByAgency = hub.routesByAgency;
-    }
-
-    // CIV-1305: the card lists only what stops at the clicked stop or elsewhere in its station; the hub's other stops of
-    // the same agency (the stop across the road) stay in the hub for the map and Nearby. Other agencies keep the hub's
-    // grouping (GO and UP at TTC Union), since station ids don't cross feeds.
-    const ownSiblings = allFeatures
-      .filter(f => f.geometry.type === 'Point' && (f.properties as any).agencySlug === slug && siblingIdsByAgency[slug]?.has((f.properties as any).stopId))
-      .map(f => f.properties as any);
-    const toStation = (p: any) => ({ stopId: p.stopId, stopName: p.stopName, parentStation: p.parentStation, parentStationName: p.parentStationName, routeIds: Array.isArray(p.routeIds) ? p.routeIds : [] });
-    const { siblingIdsByAgency: cardSiblingIdsByAgency, routesByAgency: cardRoutesByAgency } = stopCardSiblings(
-      slug, toStation(props), ownSiblings.map(toStation), siblingIdsByAgency, routesByAgency,
-    );
-
-    // CIV-1052: each route's periods at the stop and its station, so the card can tell a route with no trips here in the period (left off, CIV-1310) from one with trips but no number (#1278).
-    const routePeriodBitsByAgency: Record<string, Map<string, Array<number | undefined>>> = {};
-    for (const f of allFeatures) {
-      const p = f.properties as any;
-      if (f.geometry.type !== 'Point' || !p?.stopId || !p.agencySlug || !cardSiblingIdsByAgency[p.agencySlug]?.has(p.stopId)) continue;
-      const rids: string[] = Array.isArray(p.routeIds) ? p.routeIds : [];
-      const bits: unknown[] | undefined = Array.isArray(p.routePeriodBits) ? p.routePeriodBits : undefined;
-      const byRoute = routePeriodBitsByAgency[p.agencySlug] ??= new Map();
-      rids.forEach((rid, i) => {
-        const list = byRoute.get(rid) ?? [];
-        list.push(typeof bits?.[i] === 'number' ? bits[i] as number : undefined);
-        byRoute.set(rid, list);
-      });
-    }
-
-    return {
-      ...props,
-      siblingIdsByAgency,
-      routesByAgency,
-      cardSiblingIdsByAgency,
-      cardRoutesByAgency,
-      routePeriodBitsByAgency,
-      lat: clickLat,
-      lon: clickLon,
-    };
-  }, [selectedStop, nonCorridorLayers]);
-
-  // The stop card's routes and destination rows, built in one tested place (utils/stopRoutes.ts, CIV-997).
-  const stopRoutes = useMemo(() => (currentStop
-    ? buildStopRoutes({
-      siblingIdsByAgency: currentStop.cardSiblingIdsByAgency || {},
-      routesByAgency: currentStop.cardRoutesByAgency || {},
-      routePeriodBitsByAgency: currentStop.routePeriodBitsByAgency,
-      layers: nonCorridorLayers,
-      day: currentDay,
-      period,
-    })
-    : []), [currentStop, nonCorridorLayers, currentDay, period]);
-
-  const stopAgencies = useMemo(() => stopCardAgencies(stopRoutes, selectedStop, agencies), [stopRoutes, selectedStop, agencies]);
-
-  const filteredStopRoutes = useMemo(() =>
-    stopAgencyFilter ? stopRoutes.filter(r => r.agencyName === stopAgencyFilter) : stopRoutes,
-  [stopRoutes, stopAgencyFilter]);
-
-  const nearbyConnections = useMemo(() => {
-    // CIV-3338: local only for now (FEATURES.nearbyRoutes); the stop card hides the section when this is empty.
-    if (!FEATURES.nearbyRoutes || !currentStop) return [];
-    const { lat, lon } = currentStop as any;
-    if (lat == null || lon == null) return [];
-
-    type TransferEntry = {
-      rKey: string;
-      routeShortName: string;
-      label: RouteLabel;
-      routeLongName: string;
-      agencyName: string;
-      agencySlug: string;
-      routeType?: number;
-      headway: number | null;
-      limited?: boolean;
-      noRegular?: boolean;
-      nearestStopName: string;
-      distanceMeters: number;
-    };
-
-    const seen = new Map<string, TransferEntry>();
-    const connectionRows = new Map<string, ShapeProperties[]>();
-
-    for (const [slug, fc] of Object.entries(nonCorridorLayers)) {
-      // Routes at stops within walking distance, other than the card's own stops and routes (CIV-1305, CIV-1345, #1117).
-      const routeIdToClosest = nearbyRouteClosestStops(
-        fc.features, lat, lon, currentStop.cardSiblingIdsByAgency?.[slug], currentStop.cardRoutesByAgency?.[slug], NEARBY_ROUTES_METERS,
-      );
-      if (routeIdToClosest.size === 0) continue;
-
-      for (const f of fc.features) {
-        // Route vs stop by properties, not geometry: routes with no map shape are Points too.
-        const p = f.properties as unknown as ShapeProperties;
-        if ((p as any).stopId != null) continue;
-        if (!p.routeId || !routeIdToClosest.has(p.routeId)) continue;
-        if (p.day !== undefined && p.day !== currentDay) continue;
-
-        const facts = buildRouteFacts(p, slug);
-        const mapKey = facts.key;
-        const closest = routeIdToClosest.get(p.routeId)!;
-        const existing = seen.get(mapKey);
-        if (!existing) {
-          seen.set(mapKey, {
-            rKey: facts.key,
-            routeShortName: facts.shortName,
-            label: facts.label,
-            routeLongName: facts.longName || '',
-            agencyName: agencyNames(facts.agencyName).name,
-            agencySlug: slug,
-            routeType: facts.routeType,
-            headway: null,
-            nearestStopName: closest.stopName,
-            distanceMeters: closest.dist,
-          });
-          connectionRows.set(mapKey, [p]);
-        } else {
-          connectionRows.get(mapKey)!.push(p);
-          if (closest.dist < existing.distanceMeters) {
-            existing.distanceMeters = closest.dist;
-            existing.nearestStopName = closest.stopName;
-          }
-        }
-      }
-    }
-
-    const departingKeys = new Set<string>();
-    for (const route of stopRoutes) {
-      for (const branch of route.branches) {
-        departingKeys.add(branch.rKey);
-      }
-    }
-
-    // The same reading the other route lists use (CIV-1447: the route card's own range), not the best branch.
-    for (const [mapKey, rows] of connectionRows) {
-      const display = routeReading(rows, period).list;
-      Object.assign(seen.get(mapKey)!, { headway: display.headway, sharedHeadway: display.sharedHeadway, wideRange: display.wideRange, colorHeadway: display.colorHeadway, edgeText: display.edgeText, limited: display.limited, noRegular: display.noRegular });
-    }
-
-    // CIV-3338 (Ryan's pick "1"): within the shared nearby distance, running in the picked period, most frequent first.
-    return applyNearbyRoutesRule(Array.from(seen.values()).filter(conn => !departingKeys.has(conn.rKey)));
-  }, [currentStop, nonCorridorLayers, currentDay, period, stopRoutes]);
+  const { currentStop, stopRoutes, stopAgencies, filteredStopRoutes, nearbyConnections } = useStopCardData({
+    nonCorridorLayers, selectedStop, currentDay, period, agencies, stopAgencyFilter,
+  });
 
   const disambigDetails = useMemo(() => {
     if (!disambiguationRoutes) return null;
@@ -648,51 +334,12 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
 
   const hasSuggestions = recentSearches.length > 0 || recentlyViewed.length > 0 || notableRoutes.length > 0;
 
-  const matchedAgencyGroups = useMemo(() => {
-    if (!query.trim() || !searchFocused) return [];
-    return searchAgencyGroups(agencies, query, bounds, new Set(Object.keys(layers)));
-  }, [agencies, query, bounds, layers, searchFocused]);
-
-  const agencySearchDisplay = useMemo(
-    () => prepareAgencyGroupsForDisplay(
-      matchedAgencyGroups,
-      showAllSearchResults ? matchedAgencyGroups.length : SEARCH_AGENCY_DISPLAY_LIMIT,
-    ),
-    [matchedAgencyGroups, showAllSearchResults],
-  );
-  const areaSearchResults = useMemo(
-    () => (!searchFocused || !query.trim() || !onSelectArea ? [] : searchAreas(query, new Set(agencies.map(a => a.slug)), undefined, undefined, undefined, slug => agencies.find(a => a.slug === slug)?.parentAgency)),
-    [agencies, query, searchFocused, onSelectArea],
-  );
-  const displayAgencyGroups = agencySearchDisplay.groups;
-  const agencySections = useMemo(() => splitAgencyGroups(displayAgencyGroups), [displayAgencyGroups]);
-  const routeSearchDisplay = useMemo(
-    () => prepareRouteResultsForDisplay(
-      query,
-      searchMatchResults ?? [],
-      matchedAgencyGroups,
-      showAllSearchResults ? Number.MAX_SAFE_INTEGER : SEARCH_ROUTE_DISPLAY_LIMIT,
-    ),
-    [query, searchMatchResults, matchedAgencyGroups, showAllSearchResults],
-  );
-  const displayRouteResults = routeSearchDisplay.routes;
-  const routeSections = useMemo(
-    () => splitRouteResults(displayRouteResults),
-    [displayRouteResults],
-  );
-  const stopSearchDisplay = useMemo(() => {
-    const list = searchStopMatchResults ?? [];
-    // Truncated only while some stops are hidden, as for agencies and routes (CIV-3874).
-    const stops = list.slice(0, showAllSearchResults ? list.length : SEARCH_STOP_DISPLAY_LIMIT);
-    return { stops, totalMatches: list.length, truncated: stops.length < list.length };
-  }, [searchStopMatchResults, showAllSearchResults]);
-
-  const stopResultsHeadLabel = searchGroupHeadLabel('stops', stopSearchDisplay.totalMatches, stopSearchDisplay.stops.length);
-
-  const stopSections = useMemo(
-    () => splitStopResults(stopSearchDisplay.stops),
-    [stopSearchDisplay],
-  );
+  const {
+    matchedAgencyGroups, agencySearchDisplay, areaSearchResults, displayAgencyGroups, agencySections,
+    routeSearchDisplay, displayRouteResults, routeSections, stopSearchDisplay, stopResultsHeadLabel, stopSections,
+  } = useSearchDisplay({
+    agencies, query, bounds, layers, searchFocused, showAllSearchResults, searchMatchResults, searchStopMatchResults, onSelectArea,
+  });
 
   // Populate the Enter-to-select ref so App can trigger it from the search input's onKeyDown.
   useEffect(() => {
