@@ -750,17 +750,37 @@ export function cardIrregularFeatures(layers: AgencyLayers, period: TimePeriod):
   if (period === 'all') return out;
   for (const [slug, fc] of Object.entries(layers)) {
     if (slug.endsWith('-corridors')) continue;
-    const groups = new Map<string, ShapeProperties[]>();
-    for (const f of fc.features) {
-      if (f.geometry?.type !== 'LineString') continue;
-      const p = f.properties as unknown as ShapeProperties;
-      if (isHiddenByIrregularFilter(p as never)) continue;
-      const k = `${routeGroupKey(p.routeShortName ?? null, p.routeId)}|${p.day ?? ''}`;
-      groups.set(k, [...(groups.get(k) ?? []), p]);
-    }
-    for (const rows of groups.values()) for (const p of cardIrregularLines(rows, period)) out.set(p, p.agencySlug ?? slug);
+    for (const [p, lineSlug] of agencyCardIrregularLines(slug, fc, period)) out.set(p, lineSlug);
   }
   return out;
+}
+
+/**
+ * CIV-4193: one agency's card-irregular lines per period, kept per agency collection (a collection never changes once loaded),
+ * so an agency joining the map, or a second reader (the map and the counts), doesn't rebuild every agency's card model.
+ */
+const agencyIrregularCache = new WeakMap<GeoJSON.FeatureCollection, Map<string, Map<ShapeProperties, string>>>();
+
+function agencyCardIrregularLines(slug: string, fc: GeoJSON.FeatureCollection, period: TimePeriod): Map<ShapeProperties, string> {
+  let byPeriod = agencyIrregularCache.get(fc);
+  const key = `${slug}|${period}`;
+  const cached = byPeriod?.get(key);
+  if (cached) return cached;
+  const lines = new Map<ShapeProperties, string>();
+  const groups = new Map<string, ShapeProperties[]>();
+  for (const f of fc.features) {
+    if (f.geometry?.type !== 'LineString') continue;
+    const p = f.properties as unknown as ShapeProperties;
+    if (isHiddenByIrregularFilter(p as never)) continue;
+    const k = `${routeGroupKey(p.routeShortName ?? null, p.routeId)}|${p.day ?? ''}`;
+    const group = groups.get(k);
+    if (group) group.push(p);
+    else groups.set(k, [p]);
+  }
+  for (const rows of groups.values()) for (const p of cardIrregularLines(rows, period)) lines.set(p, p.agencySlug ?? slug);
+  if (!byPeriod) agencyIrregularCache.set(fc, byPeriod = new Map());
+  byPeriod.set(key, lines);
+  return lines;
 }
 
 /** cardIrregularFeatures as the map's route keys, for its tile filter. */
