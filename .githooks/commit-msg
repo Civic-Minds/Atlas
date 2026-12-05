@@ -28,6 +28,7 @@ msg_file="$1"
 
 GATED_FILES='pipeline/process-core.ts
 pipeline/featureDedupe.ts
+pipeline/sharedPools.ts
 pipeline/headway-utils.ts
 pipeline/transit-calendar.ts
 pipeline/activeServiceIds.ts
