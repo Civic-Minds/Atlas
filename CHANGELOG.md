@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Clicking Live or History while search results are open closes the results at once**: for a moment both panels showed on top of each other (#2189).
 - **The map legend says "in minutes" once, in its heading, with plain numbers under the colour bar**: "min" beside every step crowded the key.
 - **Atlas Studio's stop answer can read one side of the street alone (TTC's Broadview at Langley, stop 1759 or 1760)**: two stops with the same name were always read together, with no way to ask about just one.
 - **Atlas Studio names a branch's destination as the cards do: no destination that only repeats the route's name, and a stop's every-route destinations without "West:" or route-number prefixes**: its own cleanup skipped steps the cards take, so the two could read differently.
