@@ -1,4 +1,5 @@
 import { LIVE_TTC_ANALYSED_ROUTES, isLivePrivate } from './rules/live.js';
+import { liveAgencySlugs } from './rules/liveAgencies.js';
 /**
  * Cloudflare Worker archiver canary feeds (atlas-live).
  *
@@ -81,7 +82,7 @@ export const LIVE_ARCHIVE_SHARDS = [
     // agency on Live's map has recordings (and in time weekly figures); Muni positions only at 90 s, inside 511's hourly limit.
     // CIV-4071 (2026-12-04): Spokane Transit joins, every route with its trip updates, recorder only (not on Live's map),
     // so days of recordings exist before the Spokane demo (CIV-4070).
-    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta', 'spokane'], recording: true,
+    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: liveAgencySlugs(), recording: true, // the recorder's agencies: shared/rules/liveAgencies.ts (CIV-4112)
   },
 ] as const;
 
@@ -109,7 +110,7 @@ export const RECORDER_SLUGS: readonly string[] = LIVE_ARCHIVE_SHARDS.flatMap(s =
  * reader never answers for them. Kingston is also kept private under CIV-1716. The reader serves every recorder agency
  * (RECORDER_SLUGS) except these and LIVE_PRIVATE_SLUGS (liveCloudServes); a guard test keeps this list matching Live's map.
  */
-export const RECORDER_ANALYSIS_ONLY_SLUGS: readonly string[] = ['kingston', 'mbta', 'drt', 'brampton'];
+export const RECORDER_ANALYSIS_ONLY_SLUGS: readonly string[] = liveAgencySlugs('analysisOnly');
 
 /** #1810: recorded now by either recorder (RECORDING_SLUGS holds both since CIV-2217). */
 export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.includes(slug);
