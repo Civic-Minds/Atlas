@@ -75,3 +75,32 @@ Agency setup guide, recorded click by click in Claude in Chrome on 2026-12-05. *
 8. Without a licence, **Save** (top right, "Save (Ctrl+S)") shows "Issue while creating. You don't have permission to create agents. Ask your admin to grant you the right role, then try again. User license not found". **The guide stops here.** Close the tab and discard the draft.
 
 Still to record, once an account with the licence is available: saving the agent, adding the MCP server (Create, Create a new connection, Add to agent), one test question in the test pane, then **Channels > Teams and Microsoft 365 Copilot > Add channel**, and opening the agent in Copilot.
+
+## Adding Atlas to Claude (claude.ai and Claude Desktop) (CIV-4242)
+
+Agency setup guide, 2026-12-05. The steps for adding the connector come from Anthropic's help page, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), because Claude in Chrome can't open claude.ai's Customize or settings pages. The steps for using it in a chat were clicked through live in Claude in Chrome.
+
+**Before you start:**
+- **Any Claude plan works.** Free, Pro, Max, Team and Enterprise can all add custom connectors. On Free you get one custom connector.
+- **On Team or Enterprise, an owner adds it first.** Owners add Atlas for the whole organisation, and you then connect it yourself (see below). On Enterprise, people with a custom role that includes "Manage access to Libraries" can add it too.
+- **You need your own Atlas link.** It's your private link (`<your Atlas link>`), one per person, from Atlas.
+
+**Pro and Max (and Free):**
+1. In Claude, go to **Customize > Connectors**.
+2. Click **+ Add**, then **Add custom connector**.
+3. Paste `<your Atlas link>` as the remote MCP server URL and click **Continue**.
+4. Check the name (for example **Atlas Studio**) and set **Sign-in method** to **No sign-in**, because the link itself is your key.
+5. Click **Add**.
+
+**Team and Enterprise:**
+1. An owner goes to **Organization settings > Connectors**, clicks **Add**, hovers **Custom** and selects **Web**.
+2. The owner enters the server URL, clicks **Continue**, then **Add**.
+3. Each person then goes to **Customize > Connectors** and clicks **Connect** on Atlas.
+
+**Using it in a chat:**
+1. Open a new chat. Click **+** at the lower left of the message box. The menu lists Upload or add files, Skills, Connectors and more.
+2. Point to **Connectors**. The submenu shows **Add connector** and **Manage connectors**, then one toggle per connector.
+3. Turn **Atlas Studio** on. The toggle is per conversation. **Tool access** at the bottom of the submenu sets which tools Claude may use.
+4. Ask a route question, for example "How often does TTC 504 King run on weekdays at midday?"
+
+Claude Desktop uses the same account, so a connector added on claude.ai shows up there too. In Claude Code, the same link is one command (see the MCP page in Atlas).
