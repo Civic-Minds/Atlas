@@ -397,15 +397,18 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const routes = res.routes.map(r => ({ ...r, now: today.get(r.route) ?? 'no service' }));
     return { agency: a.name, place, ...nowBlock(now, routes.every(r => r.now === 'no service')), ...res, routes, scheduleValidThrough: validThrough(a), source: SOURCE };
   },
-  stop_frequency: async ({ agency: q, stop, route, day: d }) => {
+  stop_frequency: async ({ agency: q, stop, stop_id, route, day: d }) => {
     const a = await needAgency(q);
     const dayType = data.parseDay(d);
-    const res = await data.stopFrequency(a, String(stop ?? ''), dayType, route != null ? String(route) : null);
+    const stopId = stop_id != null && String(stop_id).trim() ? String(stop_id).trim() : null;
+    if (!stopId && !String(stop ?? '').trim()) return { agency: a.name, matched: null, note: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).' };
+    const res = await data.stopFrequency(a, String(stop ?? ''), dayType, route != null ? String(route) : null, stopId);
+    if ('stopIdNotFound' in res) return { agency: a.name, stop_id: stopId, matched: null, note: `${a.name} has no stop with ID ${stopId}. Ask by the stop's name instead.`, scheduleValidThrough: validThrough(a) };
     if (res.matched === null) return res.choices?.length
       ? { agency: a.name, stop, matched: null, choices: res.choices, ...(res.more ? { more: res.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
       : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.', scheduleValidThrough: validThrough(a) };
     // CIV-2089, CIV-3264 (#1971): how often any route leaves the stop, from the published timetable on both servers.
-    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType).catch(() => null);
+    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId).catch(() => null);
     const allRoutes = departures ? trips.allRoutesReading(departures) : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
     return { agency: a.name, day: dayType, ...res, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
