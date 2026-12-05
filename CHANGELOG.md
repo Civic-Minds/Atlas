@@ -12,6 +12,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's right-now answers name every direction as the Live map does (TTC 501 "to Long Branch", not "to Humber")**: without the map's route shapes, it sometimes picked a different branch to name 36 directions by.
 
 - **Atlas Studio counts a route's 4 and 5 AM trips in Overnight, so CTA's Brown Line no longer reads as almost no service overnight**: trips stored under those early hours were left out of the Overnight count (#2146)
+- **Atlas Studio lists Denver's 0L beside route 0, and no longer Boulder's SKIP**: it matched only routes with the same name, so it paired two different Broadways and missed each Limited on its local route's street (#2186)
 - **Stop cards count a route's trips when it runs only part of the period, "1 trip from 9–10 AM" (Foothill 490 at Broadway / 1st)**: about 900 routes read "Runs only from 9–10 AM" instead, because the trips were counted on a direction that has none then (CIV-4063)
 - **Stop cards also count trips for routes whose hour comes from the wait before a trip, "2 trips from 8–9 AM" (AC Transit 655)**: 91 cards still read "Runs only from 8–9 AM", because the route had no trip of its own in that hour
 - **Atlas Studio names a route's branches as the map's cards do, "Downtown Los Angeles" rather than "West: Downtown Los Angeles" (Foothill Transit 699)**: its frequency answers skipped the cleanup the cards use, so the two named the same branch differently (#2178)
