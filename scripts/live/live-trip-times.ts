@@ -63,9 +63,7 @@ for (const dir of [...dirs].sort()) {
   }
 }
 mkdirSync(out, { recursive: true });
-let trips = 0;
-for (const f of merged.values()) {
-  writeFileSync(join(out, routeTripTimesFile(slug, f.route)!), JSON.stringify(f));
-  trips += Object.keys(f.trips).length;
-}
-console.log(`Trip times: ${merged.size} route files, ${trips} trips.`);
+for (const f of merged.values()) writeFileSync(join(out, routeTripTimesFile(slug, f.route)!), JSON.stringify(f));
+// A log line: how many trip records were written, not service combined across branches.
+const written = [...merged.values()].flatMap(f => Object.keys(f.trips));
+console.log(`Trip times: ${merged.size} route files, ${written.length} trips.`);
