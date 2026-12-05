@@ -9,7 +9,8 @@ const ALLOWED_TRAIN_RULES = ['TRAIN DESTINATION READING'];
 
 describe('train-only rules in process-core (CIV-2025)', () => {
   // CIV-4149: the stop departure index (where the rule lives) left process-core for stopDepartureIndex.ts; both are read.
-  const source = ['process-core.ts', 'stopDepartureIndex.ts']
+  // CIV-4156: so is rowHeadline.ts, where the row headline and tier went.
+  const source = ['process-core.ts', 'stopDepartureIndex.ts', 'rowHeadline.ts']
     .map(file => readFileSync(join(import.meta.dirname, '..', file), 'utf8'))
     .join('\n');
   it('asks whether a route is a train only for the rules Ryan kept by name', () => {
