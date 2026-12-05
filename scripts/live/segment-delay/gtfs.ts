@@ -1,0 +1,176 @@
+// Part of scripts/live/live-segment-delay.ts (CIV-4098): gtfs. Runs when the entry imports it; code moved verbatim.
+import { existsSync } from 'fs';
+import { join } from 'path';
+import { buildShape, projectOntoShape, type Shape } from '../../../shared/shapeProjection.js';
+import { bandForHour, median, segmentKey, type Pattern, type ScheduledRunTimes, type TimeBand } from '../../../shared/segmentDelay.js';
+import { fillMissingDirections } from '../live-trip-directions.js';
+import { canonicalShapeIds, feedForDate, prefixedId } from '../live-gtfs-feeds.js';
+import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../../shared/rules/days.js';
+import { EXCLUDE_HEADSIGN, FEEDS, LIVE, ROUTE, SEPARATE_SERVICE, gtfsSec, readCsv } from './setup.js';
+
+export const MULTI = FEEDS.length > 1;
+const stopTimesFileOf = (dir: string) => (existsSync(join(dir, `${ROUTE}-stop_times.txt`)) ? join(dir, `${ROUTE}-stop_times.txt`) : join(dir, 'stop_times.txt'));
+const allRouteTrips: Record<string, string>[] = [];
+export const excludedTripIds = new Set<string>();
+for (const feed of FEEDS) {
+  const pre = (id: string) => prefixedId(FEEDS, feed, id);
+  let feedTrips = readCsv(join(feed.dir, 'trips.txt'), r => r.route_id === ROUTE);
+  // A timetable without direction_id (Kingston): the pipeline's own direction fill, so directions match the map.
+  if (feedTrips.some(t => (t.direction_id ?? '').trim() === '')) {
+    const ids = new Set(feedTrips.map(t => t.trip_id));
+    const fill = fillMissingDirections(feedTrips, readCsv(stopTimesFileOf(feed.dir), r => ids.has(r.trip_id)) as { trip_id: string; stop_id: string; stop_sequence: string }[], readCsv(join(feed.dir, 'stops.txt')) as { stop_id: string }[]);
+    feedTrips = fill.trips;
+    console.log(`directions: no direction_id in ${feed.dir}; ${fill.inferred ? 'read from stop order' : fill.synthesized ? 'guessed from shapes and headsigns' : 'left as given'} (pipeline synthesizeMissingDirections)`);
+  }
+  for (const t of feedTrips) if (EXCLUDE_HEADSIGN != null && (t.trip_headsign ?? '').toLowerCase().includes(EXCLUDE_HEADSIGN)) excludedTripIds.add(pre(t.trip_id));
+  if (SEPARATE_SERVICE != null) {
+    const named = feedTrips.filter(t => (t.trip_headsign ?? '').toLowerCase().split(/\s+/).includes(SEPARATE_SERVICE));
+    const namedIds = new Set(named.map(t => t.trip_id));
+    const routeTripIds = new Set(feedTrips.map(t => t.trip_id));
+    const ends = readCsv(stopTimesFileOf(feed.dir), r => routeTripIds.has(r.trip_id));
+    const byTrip = new Map<string, { seq: number; stopId: string }[]>();
+    for (const r of ends) { const l = byTrip.get(r.trip_id) ?? []; l.push({ seq: Number(r.stop_sequence), stopId: r.stop_id }); byTrip.set(r.trip_id, l); }
+    const first = (id: string) => { const l = byTrip.get(id) ?? []; return l.reduce((a, b) => (b.seq < a.seq ? b : a), l[0])?.stopId; };
+    const last = (id: string) => { const l = byTrip.get(id) ?? []; return l.reduce((a, b) => (b.seq > a.seq ? b : a), l[0])?.stopId; };
+    const turnBack = new Set(named.map(t => `${1 - Number(t.direction_id)}|${last(t.trip_id)}`));
+    for (const t of feedTrips) if (namedIds.has(t.trip_id) || turnBack.has(`${t.direction_id}|${first(t.trip_id)}`)) excludedTripIds.add(pre(t.trip_id));
+  }
+  for (const t of feedTrips) allRouteTrips.push(MULTI ? { ...t, trip_id: pre(t.trip_id), service_id: pre(t.service_id), shape_id: pre(t.shape_id), _feed: feed.key, _raw: t.trip_id, _rawShape: t.shape_id } : t);
+}
+export const trips = allRouteTrips.filter(t => !excludedTripIds.has(t.trip_id));
+export const tripById = new Map(trips.map(t => [t.trip_id, t]));
+/** A trip's id as the live position feed knows it (feed prefixes are internal). */
+export const rawTripIdOf = (t: Record<string, string>) => t._raw ?? t.trip_id;
+export const rawTripId_ = (prefixed: string) => { const t = tripById.get(prefixed); return t ? rawTripIdOf(t) : prefixed; };
+export const timesByTrip = new Map<string, { stopId: string; seq: number; arr: number; dep: number; tp: boolean }[]>();
+export const stopsById = new Map<string, Record<string, string>>();
+for (const feed of FEEDS) {
+  const pre = (id: string) => prefixedId(FEEDS, feed, id);
+  for (const st of readCsv(stopTimesFileOf(feed.dir), r => tripById.has(pre(r.trip_id)))) {
+    const list = timesByTrip.get(pre(st.trip_id)) ?? [];
+    list.push({ stopId: st.stop_id, seq: Number(st.stop_sequence), arr: gtfsSec(st.arrival_time), dep: gtfsSec(st.departure_time), tp: st.timepoint === '1' });
+    timesByTrip.set(pre(st.trip_id), list);
+  }
+  for (const s of readCsv(join(feed.dir, 'stops.txt'))) stopsById.set(s.stop_id, s); // newest feed last, so it wins
+}
+for (const l of timesByTrip.values()) l.sort((a, b) => a.seq - b.seq);
+
+const shapeIds = new Set(trips.map(t => t.shape_id));
+const shapePts = new Map<string, { seq: number; lon: number; lat: number }[]>();
+for (const feed of FEEDS) {
+  const pre = (id: string) => prefixedId(FEEDS, feed, id);
+  for (const r of readCsv(join(feed.dir, 'shapes.txt'), r => shapeIds.has(pre(r.shape_id)))) {
+    const l = shapePts.get(pre(r.shape_id)) ?? [];
+    l.push({ seq: Number(r.shape_pt_sequence), lon: Number(r.shape_pt_lon), lat: Number(r.shape_pt_lat) });
+    shapePts.set(pre(r.shape_id), l);
+  }
+}
+// Several feeds give the same physical pattern a different shape id in each: a pattern in several feeds counts as one (see canonicalShapeIds).
+/** A shape's id as the timetable names it (feed prefixes are internal). */
+const rawShapeIds = new Map(trips.map(t => [t.shape_id, t._rawShape ?? t.shape_id]));
+export const rawShapeIdOf = (id: string) => rawShapeIds.get(id) ?? id;
+if (MULTI) {
+  // A pattern whose stops change at a feed change (a stop added or removed) is two patterns here, one per feed: see
+  // PATTERN_MERGE_REQUIRES_SAME_STOPS in live-gtfs-feeds.ts.
+  const remap = canonicalShapeIds(trips.map(t => ({ feed: t._feed, shapeId: t.shape_id, direction: t.direction_id, stops: (timesByTrip.get(t.trip_id) ?? []).map(x => x.stopId) })), FEEDS.map(f => f.key));
+  for (const t of trips) t.shape_id = remap.get(t.shape_id) ?? t.shape_id;
+}
+export const tripsPerShape = new Map<string, number>();
+if (MULTI) {
+  // How many trips run a pattern is judged against one timetable's worth: the most any single feed runs it, so that adding
+  // a feed does not double every count (the thresholds below, such as 50 trips, are for one feed).
+  const perFeed = new Map<string, number>(); // `${feed}|${shape}`
+  for (const t of trips) perFeed.set(`${t._feed}|${t.shape_id}`, (perFeed.get(`${t._feed}|${t.shape_id}`) ?? 0) + 1);
+  for (const [k, n] of perFeed) { const shape = k.slice(k.indexOf('|') + 1); tripsPerShape.set(shape, Math.max(tripsPerShape.get(shape) ?? 0, n)); }
+} else {
+  for (const t of trips) tripsPerShape.set(t.shape_id, (tripsPerShape.get(t.shape_id) ?? 0) + 1);
+}
+
+export const patterns = new Map<string, Pattern>();
+export function patternFor(shapeId: string): Pattern | null {
+  if (patterns.has(shapeId)) return patterns.get(shapeId)!;
+  const pts = shapePts.get(shapeId);
+  const trip = trips.find(t => t.shape_id === shapeId);
+  if (!pts || !trip) return null;
+  pts.sort((a, b) => a.seq - b.seq);
+  const shape: Shape = buildShape(pts.map(p => [p.lon, p.lat]), 10);
+  const stops: Pattern['stops'] = [];
+  let last = -1;
+  for (const st of timesByTrip.get(trip.trip_id) ?? []) {
+    const s = stopsById.get(st.stopId);
+    if (!s) continue;
+    const p = projectOntoShape(shape, Number(s.stop_lat), Number(s.stop_lon));
+    if (!p || p.along < last) continue;
+    stops.push({ stopId: st.stopId, along: p.along });
+    last = p.along;
+  }
+  const pattern = { id: shapeId, directionId: Number(trip.direction_id), shape, stops };
+  patterns.set(shapeId, pattern);
+  return pattern;
+}
+
+// Direction labels from headsigns. TTC: the most common first word per direction plus "bound" ("East - 504A King
+// towards ..." gives "Eastbound"); a few short turns are signed the other way. Other agencies: the most common headsign.
+export const directionLabels: Record<string, string> = {};
+{
+  const words = new Map<string, Map<string, number>>();
+  const firstWord = LIVE.directionLabels === 'headsignFirstWordBound';
+  for (const t of trips) {
+    const m = words.get(t.direction_id) ?? new Map<string, number>();
+    const w = firstWord ? t.trip_headsign.split(' ')[0] : (t.trip_headsign ?? '').trim();
+    m.set(w, (m.get(w) ?? 0) + 1);
+    words.set(t.direction_id, m);
+  }
+  for (const [dir, m] of words) { const top = [...m].sort((a, b) => b[1] - a[1])[0][0]; directionLabels[dir] = firstWord ? `${top}bound` : `To ${top}`; }
+}
+
+// --- calendar ---
+// Each row remembers its feed. A date is looked up only in the feed that covers it, with that feed's service ids.
+const calendar: Record<string, string>[] = [];
+const calDates: Record<string, string>[] = [];
+for (const feed of FEEDS) {
+  // calendar.txt is optional in GTFS (Kingston has only calendar_dates.txt).
+  for (const c of existsSync(join(feed.dir, 'calendar.txt')) ? readCsv(join(feed.dir, 'calendar.txt')) : []) calendar.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
+  for (const c of existsSync(join(feed.dir, 'calendar_dates.txt')) ? readCsv(join(feed.dir, 'calendar_dates.txt')) : []) calDates.push({ ...c, service_id: prefixedId(FEEDS, feed, c.service_id), _feed: feed.key });
+}
+const routeServices = new Set(trips.map(t => t.service_id));
+export function activeServices(date: string): string[] | null {
+  const ymd = date.replace(/-/g, '');
+  const feed = MULTI ? feedForDate(FEEDS, date) : null;
+  if (MULTI && !feed) return null;
+  const cal = feed ? calendar.filter(c => c._feed === feed.key) : calendar;
+  const exceptions = feed ? calDates.filter(c => c._feed === feed.key) : calDates;
+  // Covered by a calendar row spanning the date, or by service added on it (the same rule as readFeedCoverage).
+  if (!cal.some(c => c.start_date <= ymd && c.end_date >= ymd) && !exceptions.some(c => c.date === ymd && c.exception_type === '1')) return null;
+  const dow = CALENDAR_DAY_FIELDS_SUNDAY_FIRST[new Date(`${date}T12:00:00Z`).getUTCDay()];
+  const on = new Set(cal.filter(c => c.start_date <= ymd && c.end_date >= ymd && c[dow] === '1').map(c => c.service_id));
+  for (const cd of exceptions) {
+    if (cd.date !== ymd) continue;
+    if (cd.exception_type === '1') on.add(cd.service_id);
+    if (cd.exception_type === '2') on.delete(cd.service_id);
+  }
+  return [...on].filter(s => routeServices.has(s)).sort();
+}
+
+// --- timetable A->B running time per band, per service set ---
+export const scheduled: ScheduledRunTimes = new Map();
+export function scheduleKey(services: string[]): string {
+  const key = services.join('+');
+  if (scheduled.has(key)) return key;
+  const raw = new Map<string, Map<TimeBand, number[]>>();
+  for (const t of trips) {
+    if (!services.includes(t.service_id)) continue;
+    const times = timesByTrip.get(t.trip_id) ?? [];
+    for (let i = 0; i < times.length - 1; i++) {
+      const k = segmentKey(times[i].stopId, times[i + 1].stopId);
+      const band = bandForHour(Math.floor(times[i].dep / 3600));
+      const m = raw.get(k) ?? new Map<TimeBand, number[]>();
+      const l = m.get(band) ?? [];
+      l.push(times[i + 1].arr - times[i].dep);
+      m.set(band, l);
+      raw.set(k, m);
+    }
+  }
+  scheduled.set(key, new Map([...raw].map(([k, m]) => [k, new Map([...m].map(([b, l]) => [b, median(l)!]))])));
+  return key;
+}

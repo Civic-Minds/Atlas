@@ -1,0 +1,284 @@
+// Part of scripts/live/live-segment-delay.ts (CIV-4098): runs. Runs when the entry imports it; code moved verbatim.
+import { speedStretches, speedTraversals, type SpeedStretch, type SpeedTraversal } from '../../../shared/liveSpeed.js';
+import { readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import { haversineM } from '../../../shared/shapeProjection.js';
+import { SEGMENT_DEFAULTS, standingStillExcess, detectHolds, median, projectRun, segmentObservations, stopPassages, type HoldEvent, type TripPing, type PositionSample, type SegmentObservation } from '../../../shared/segmentDelay.js';
+import { DEPARTURE_OFFSET_M, firstDepartures, stopDepartureDelays, type RunDelays, type RunStopDelay } from '../../../shared/stopDelay.js';
+import { feedGaps } from '../../../shared/feedOutages.js';
+import { feedForDate, prefixedId } from '../live-gtfs-feeds.js';
+import { ARCHIVE, FEEDS, LIVE, MAX_DELAY_SEC, ROUTE, SPEED_OUT, SPEED_SUMMARY_OUT, SWAP_FIT_SEC, SWAP_FIT_SHARE, SWAP_OFF_SEC, hourOf, local, partwayByDate, partwayStarts, prevDate, serviceDayStart } from './setup.js';
+import { activeServices, excludedTripIds, patternFor, scheduleKey, stopsById, timesByTrip, tripById, trips } from './gtfs.js';
+
+export let partwayDuplicates = 0;
+// --- archived positions ---
+const files = readdirSync(ARCHIVE).filter(f => f.startsWith(`${ROUTE}-`) && f.endsWith('.jsonl')).sort();
+export const runs = new Map<string, PositionSample[]>();
+export const snapshotTimes: number[] = [];
+export const snapshotQuality: { ts: number; vehicles: number; newest: number }[] = [];
+for (const f of files) {
+  for (const line of readFileSync(join(ARCHIVE, f), 'utf8').split('\n')) {
+    if (!line) continue;
+    const snap = JSON.parse(line) as { ts: number; v: [string, string, number, number, number | null][] };
+    snapshotTimes.push(snap.ts);
+    snapshotQuality.push({ ts: snap.ts, vehicles: snap.v.length, newest: snap.v.reduce((m, v) => Math.max(m, v[4] ?? 0), 0) });
+    for (const [id, tripId, lat, lon, t] of snap.v) {
+      const k = `${id}|${tripId}`;
+      const l = runs.get(k) ?? [];
+      l.push({ t: t ?? snap.ts, lat, lon });
+      runs.set(k, l);
+    }
+  }
+}
+snapshotTimes.sort((a, b) => a - b);
+/**
+ * Snapshots the archive holds, with data, across EVERY route file: the feed's own snapshot times. A route file written
+ * by the older fetcher has an empty line for each snapshot the route had no vehicles in; one written by `--routes all`
+ * leaves them out. So a route's own lines say when it had vehicles, not when the feed was recorded, and a quiet
+ * spell (overnight, or a late start) must not read as an outage: gaps are looked for in the feed's times.
+ * With one route in the folder these are that route's own times.
+ */
+const feedTimes = new Set<number>();
+for (const f of readdirSync(ARCHIVE).filter(x => x.endsWith('.jsonl') && !x.startsWith('.'))) {
+  for (const line of readFileSync(join(ARCHIVE, f), 'utf8').split('\n')) {
+    if (!line) continue;
+    const m = /^\{"ts":(\d+),"v":(\[\]|\[)/.exec(line);
+    const snap = m ? null : (JSON.parse(line) as { ts: number; v: unknown[] });
+    const ts = m ? Number(m[1]) : snap!.ts, hasData = m ? m[2] !== '[]' : snap!.v.length > 0;
+    if (hasData) feedTimes.add(ts);
+  }
+}
+export const feedSorted = [...feedTimes].sort((a, b) => a - b);
+export const outages = feedGaps(feedSorted);
+
+// Local dates fully inside the archive and the GTFS calendar.
+export const firstLocal = local(snapshotTimes[0] + 3 * 3600).date; // skip the partial first local day
+export const lastLocal = local(snapshotTimes[snapshotTimes.length - 1]).date;
+const dateOk = new Map<string, string | null>();
+export function scheduleKeyForDate(date: string): string | null {
+  if (!dateOk.has(date)) {
+    const services = date >= firstLocal && date <= lastLocal ? activeServices(date) : null;
+    dateOk.set(date, services && services.length ? scheduleKey(services) : null);
+  }
+  return dateOk.get(date)!;
+}
+
+/** GTFS service date: trips after midnight (before the agency's service-day end, 4 a.m. for the TTC) belong to the previous day. */
+export const serviceDateOf = (t: number) => { const l = local(t); return l.hour < LIVE.serviceDayEndHour ? prevDate(l.date) : l.date; };
+/**
+ * #1858: a run's service date comes from its own trip, not the clock alone. A trip timetabled before the service-day
+ * end (the TTC's first 501/504 cars at 03:51) belongs to the day it starts, so a car out before 4 a.m. on it was put on
+ * the previous day and read 24 h late. Of the clock's local date and the day before, take the one that puts the trip's
+ * scheduled start nearest the run's first report.
+ */
+function runServiceDate(t: number, tripId: string): string {
+  const startSec = timesByTrip.get(tripId)?.[0]?.dep;
+  if (startSec == null) return serviceDateOf(t);
+  const today = local(t).date;
+  const off = (d: string) => Math.abs(serviceDayStart(d) + startSec - t);
+  return off(today) <= off(prevDate(today)) ? today : prevDate(today);
+}
+
+export let runsTotal = 0, runsMatched = 0, runsUnmatched = 0, runsExcluded = 0;
+export const observations: SegmentObservation[] = [];
+// Passages by stop+direction, for headways.
+export const passagesAt = new Map<string, { tripId: string; t: number; date: string }[]>();
+export const holds: (HoldEvent & { directionId: number })[] = [];
+export const runDelays: RunDelays[] = [];
+export let delaysExcluded = 0;
+/** Runs (a vehicle on a trip number) the analysis does not use, with why, and the ones it does, by service date. */
+export const leftOutRuns: { date: string; reason: 'excluded' | 'no_timetable_trip' }[] = [];
+export const keptRuns: string[] = [];
+/** Every run's service date, to check that the timetable feeds cover the window. */
+export const allRunDates = new Set<string>();
+/** End-to-end trip time per run: first-stop departure to last-stop arrival, against the timetable's. */
+export const runTimes: { date: string; directionId: number; startHour: number; schedSec: number; actualSec: number; tripId: string; patternId: string }[] = [];
+/** Per run: when it left each stop (25 m past) and reached each stop, and the timetable's times there, for run time over the main stretch. */
+export const stretchRuns: { date: string; directionId: number; patternId: string; dep: Map<string, number>; arr: Map<string, number>; sched: Map<string, { dep: number; arr: number }>; base: number }[] = [];
+/** One entry per scheduled trip: did a vehicle run it, was it not seen, or can't we tell (data gap)? */
+export const tripOutcomes: { date: string; directionId: number; /** Local hour the trip is scheduled to start (its time of day, CIV-1459). */ startHour: number; outcome: 'seen' | 'not_seen' | 'unknown' }[] = [];
+let runsWithDelays = 0;
+export const swapLog: { date: string; outcome: 'reassigned' | 'dropped' }[] = [];
+export const shortTurnEvents: { stopId: string; directionId: number; date: string }[] = [];
+// Per vehicle: its runs in time order (for turn-backs); per trip: when it was seen.
+export const speedStretchesByPattern = new Map<string, SpeedStretch[]>();
+export const speedRuns: SpeedTraversal[] = [];
+export const vehicleRuns = new Map<string, { tripId: string; first: PositionSample; last: PositionSample; samples: PositionSample[] }[]>();
+export const tripPings = new Map<string, TripPing[]>(); // per trip number: reports, with position along its route
+export const unlistedRuns: [number, number][] = []; // when cars on trip numbers missing from the timetable were running
+export const tripOffRoute = new Map<string, [number, number, number][]>(); // [start, end, pings]
+// Carhouses (the TTC's streetcar carhouses; none for other agencies): cars entering or leaving service stand still nearby.
+const CARHOUSES = LIVE.carhouses;
+export const nearCarhouse = (lat: number, lon: number) => CARHOUSES.some(([a, b]) => haversineM(lat, lon, a, b) <= 400);
+// Places where off-shape positions are terminal-loop or yard geometry, not diversions (carhouses, the TTC's Dufferin Gate loop).
+const NOT_DIVERSIONS = LIVE.notDiversions;
+const notDiversion = (lat: number, lon: number) => NOT_DIVERSIONS.some(([a, b]) => haversineM(lat, lon, a, b) <= 400);
+for (const [key, samples] of runs) {
+  const rawTripId = key.split('|')[1];
+  samples.sort((a, b) => a.t - b.t);
+  const dedup = samples.filter((s, i) => i === 0 || s.t !== samples[i - 1].t);
+  let start = 0;
+  for (let i = 1; i <= dedup.length; i++) {
+    if (i < dedup.length && dedup[i].t - dedup[i - 1].t <= 600) continue;
+    const run = dedup.slice(start, i);
+    start = i;
+    runsTotal++;
+    const clockDate = serviceDateOf(run[0].t);
+    // The position feed's trip number belongs to the timetable in force on the run's service date.
+    const tripId = prefixedId(FEEDS, feedForDate(FEEDS, clockDate), rawTripId);
+    const runDate = runServiceDate(run[0].t, tripId);
+    allRunDates.add(runDate);
+    if (excludedTripIds.has(tripId)) leftOutRuns.push({ date: runDate, reason: 'excluded' });
+    else if (!tripById.has(tripId)) leftOutRuns.push({ date: runDate, reason: 'no_timetable_trip' });
+    else keptRuns.push(runDate);
+    // Any ping (even a single one) counts as the trip being seen.
+    const vehicleId = key.split('|')[0];
+    const vr = vehicleRuns.get(vehicleId) ?? [];
+    vr.push({ tripId, first: run[0], last: run[run.length - 1], samples: run });
+    vehicleRuns.set(vehicleId, vr);
+    const trip = tripById.get(tripId);
+    // #1859: runs of trips left out on purpose (e.g. --exclude-headsign replacement buses) are counted apart from runs with no timetable trip.
+    if (!trip) { if (excludedTripIds.has(tripId)) runsExcluded++; else runsUnmatched++; unlistedRuns.push([run[0].t, run[run.length - 1].t]); continue; }
+    const pattern = patternFor(trip.shape_id);
+    const projected = pattern ? projectRun(run, pattern) : [];
+    const tp = tripPings.get(tripId) ?? [];
+    run.forEach((smp, idx) => {
+      const pr = projected[idx];
+      tp.push({ t: smp.t, along: pr && pr.perpM <= SEGMENT_DEFAULTS.maxPerpM ? pr.along : null });
+    });
+    tripPings.set(tripId, tp);
+    if (!pattern || run.length < 2) continue;
+    runsMatched++;
+    // Off-route stretches (detours), for labelling untimed stops.
+    const off = tripOffRoute.get(tripId) ?? [];
+    // Consecutive off-shape pings only (no merging strays minutes apart), and not
+    // within 300 m of either end, where terminal loops don't follow the drawn shape.
+    let prevOff = false;
+    for (const [idx, p] of projected.entries()) {
+      const isOff = p.perpM > SEGMENT_DEFAULTS.maxPerpM && p.along > 300 && p.along < pattern.shape.total - 300
+        && !notDiversion(run[idx].lat, run[idx].lon);
+      if (isOff) {
+        const lastOff = off[off.length - 1];
+        if (prevOff && lastOff) { lastOff[1] = p.t; lastOff[2]++; } else off.push([p.t, p.t, 1]);
+      }
+      prevOff = isOff;
+    }
+    tripOffRoute.set(tripId, off);
+    const times = timesByTrip.get(tripId) ?? [];
+    for (const h of detectHolds(projected, pattern)) {
+      if (!times.length) continue;
+      const stop = stopsById.get(h.stopId);
+      const base = serviceDayStart(runDate);
+      const st = times.find(x => x.stopId === h.stopId);
+      const excess = standingStillExcess({
+        start: h.start, end: h.end, runFirst: run[0].t, runLast: run[run.length - 1].t,
+        stopIndex: pattern.stops.findIndex(x => x.stopId === h.stopId), patternStops: pattern.stops.length,
+        nearCarhouse: !!stop && nearCarhouse(Number(stop.stop_lat), Number(stop.stop_lon)),
+        scheduledStart: base + times[0].dep, scheduledEnd: base + times[times.length - 1].arr,
+        scheduledDwellSec: st ? st.dep - st.arr : 0,
+      });
+      if (excess != null) holds.push({ ...h, end: h.start + excess, directionId: pattern.directionId });
+    }
+    const legs = stopPassages(projected, pattern);
+    if (SPEED_OUT || SPEED_SUMMARY_OUT) {
+      let stretches = speedStretchesByPattern.get(pattern.id);
+      if (!stretches) { stretches = speedStretches(pattern, DEPARTURE_OFFSET_M); speedStretchesByPattern.set(pattern.id, stretches); }
+      speedRuns.push(...speedTraversals(projected, pattern, stretches, runDate, DEPARTURE_OFFSET_M));
+    }
+    // v3: delay at each stop = when the car LEFT it (25 m past) minus the timetable's departure for this trip there.
+    // Terminal "passes" are layover arrivals, so the arrival moment would fake early cars.
+    const deps = stopPassages(projected, pattern, SEGMENT_DEFAULTS, DEPARTURE_OFFSET_M).flat();
+    const firstDeparture = deps[0];
+    if (firstDeparture && times.length) {
+      const svcDate = runDate;
+      const base = serviceDayStart(svcDate);
+      const observed = firstDepartures(deps);
+      // CIV-2033: the same delay-at-a-stop the Live vehicle card uses (shared/stopDelay.ts).
+      const delaysFor = (tid: string) => stopDepartureDelays(observed, timesByTrip.get(tid) ?? [], base);
+      let assigned = tripId;
+      let rows = delaysFor(tripId);
+      const startedPartway = rows.length > 0 && !rows.some(r => r.tripStart);
+      const med = median(rows.map(r => r.delaySec));
+      if (rows.length >= 5 && med != null && Math.abs(med) >= SWAP_OFF_SEC) {
+        // 15+ min off its own trip: is it really another scheduled trip on the same pattern (a swapped trip number)?
+        const services = activeServices(svcDate) ?? [];
+        let best: { id: string; share: number } | null = null;
+        // #1789: a run that started partway may be running another pattern in the same direction (a short turn), so it
+        // is matched against every trip in its direction, not only those on its own shape.
+        for (const c of trips) {
+          if (c.trip_id === tripId || !services.includes(c.service_id)) continue;
+          if (startedPartway ? c.direction_id !== trip.direction_id : c.shape_id !== trip.shape_id) continue;
+          const cr = delaysFor(c.trip_id);
+          if (cr.length < 5) continue;
+          const share = cr.filter(r => Math.abs(r.delaySec) <= SWAP_FIT_SEC).length / cr.length;
+          if (share >= SWAP_FIT_SHARE && (!best || share > best.share)) best = { id: c.trip_id, share };
+        }
+        if (best) { assigned = best.id; rows = delaysFor(best.id); swapLog.push({ date: svcDate, outcome: 'reassigned' }); }
+        else { rows = []; swapLog.push({ date: svcDate, outcome: 'dropped' }); }
+      }
+      runsWithDelays++;
+      // #1789 (CIV-2907): a run seen first partway along its trip (a short turn re-entering service, or no position at the
+      // terminal) has no departure from the end of the line. Ryan: "if it doesn't stop at all stops and we mark it as missing
+      // or not on time when it actually is but ran a different service pattern ... that is an issue on our end". It is rated
+      // at the first stop it served, against the timetable of the trip it was matched to.
+      if (rows.length && startedPartway) {
+        const c = partwayByDate.get(svcDate) ?? { runs: 0, far: 0, rematched: 0 };
+        c.runs++;
+        if (assigned !== tripId) c.rematched++;
+        const first = rows.reduce((a, b) => (b.p.t < a.p.t ? b : a));
+        const tt = timesByTrip.get(assigned) ?? [];
+        if (tt.findIndex(st => st.stopId === first.p.stopId) >= 3) c.far++;
+        partwayByDate.set(svcDate, c);
+        // Matched to a trip that starts where it was first seen: that stop is already its trip start.
+        if (!rows.some(r => r.tripStart)) first.tripStart = true;
+      }
+      if (rows.length) {
+        const tt = timesByTrip.get(assigned) ?? [];
+        const firstSt = pattern.stops[0], lastSt = pattern.stops[pattern.stops.length - 1];
+        const dep0 = deps.find(p => p.stopId === firstSt?.stopId);
+        const arrN = legs.flat().find(p => p.stopId === lastSt?.stopId);
+        if (dep0 && arrN && tt.length > 1 && tt[0].stopId === firstSt.stopId && tt[tt.length - 1].stopId === lastSt.stopId) {
+          const schedSec = tt[tt.length - 1].arr - tt[0].dep;
+          const actualSec = arrN.t - dep0.t;
+          if (schedSec > 0 && actualSec > 0 && Math.abs(actualSec - schedSec) <= 3600) runTimes.push({ date: svcDate, directionId: pattern.directionId, startHour: Math.floor(tt[0].dep / 3600), schedSec, actualSec, tripId: assigned, patternId: pattern.id });
+        }
+        const dep = new Map<string, number>(), arr = new Map<string, number>(), sched = new Map<string, { dep: number; arr: number }>();
+        for (const p of observed) dep.set(p.stopId, p.t);
+        for (const p of legs.flat()) if (!arr.has(p.stopId)) arr.set(p.stopId, p.t);
+        for (const st of tt) if (!sched.has(st.stopId)) sched.set(st.stopId, { dep: st.dep, arr: st.arr });
+        stretchRuns.push({ date: svcDate, directionId: pattern.directionId, patternId: pattern.id, dep, arr, sched, base });
+      }
+      const stopsOut: RunStopDelay[] = [];
+      for (const r of rows) {
+        if (Math.abs(r.delaySec) > MAX_DELAY_SEC) { delaysExcluded++; continue; }
+        const row: RunStopDelay = { stopId: r.p.stopId, t: r.p.t, hour: hourOf(r.p.t), delaySec: r.delaySec, timepoint: r.timepoint, tripStart: r.tripStart };
+        if (startedPartway && r.tripStart && r.p.stopId !== (timesByTrip.get(assigned) ?? [])[0]?.stopId) partwayStarts.add(row);
+        stopsOut.push(row);
+      }
+      if (stopsOut.length) runDelays.push({ date: svcDate, directionId: pattern.directionId, tripId: assigned, stops: stopsOut });
+    }
+    for (const o of segmentObservations(legs, pattern, '')) observations.push({ ...o, date: serviceDateOf(o.departT) });
+    for (const leg of legs) for (const p of leg) {
+      const k = `${p.stopId}|${pattern.directionId}`;
+      const l = passagesAt.get(k) ?? [];
+      l.push({ tripId, t: p.t, date: runDate });
+      passagesAt.set(k, l);
+    }
+  }
+}
+
+// #1789: one trip start per trip per day. A piece of a trip seen again after a break, or a second car on the same trip
+// number, is not a run of its own: its partway start is dropped when that trip already has a start, or an earlier one.
+{
+  const byTrip = new Map<string, RunStopDelay[]>();
+  for (const r of runDelays) for (const x of r.stops) if (x.tripStart) {
+    const k = `${r.date}|${r.tripId}`;
+    (byTrip.get(k) ?? byTrip.set(k, []).get(k)!).push(x);
+  }
+  for (const starts of byTrip.values()) {
+    if (starts.length < 2) continue;
+    const own = starts.filter(x => !partwayStarts.has(x));
+    const keep = own.length ? null : starts.reduce((a, b) => (b.t < a.t ? b : a));
+    for (const x of starts) if (partwayStarts.has(x) && x !== keep) { x.tripStart = false; partwayDuplicates++; }
+  }
+}
