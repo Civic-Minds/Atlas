@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Denver's Limited routes get their own card (15L apart from 15)**: the 15 card counted the 15L Limited's trips as a branch of the local, mixing two services (CIV-4163).
+- **Clicking into the search box and typing no longer freezes the page for a moment**: the suggested routes were recounted in a way that grew with the square of the number of routes on the map, on focus and again while typing (#2188).
 - **Clicking Live or History while search results are open closes the results at once**: for a moment both panels showed on top of each other (#2189).
 - **The map legend says "in minutes" once, in its heading, with plain numbers under the colour bar**: "min" beside every step crowded the key.
 - **Atlas Studio's stop answer can read one side of the street alone (TTC's Broadview at Langley, stop 1759 or 1760)**: two stops with the same name were always read together, with no way to ask about just one.

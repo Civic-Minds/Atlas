@@ -134,6 +134,9 @@ export function useRouteStyling(
   }: RouteStylingInput,
 ) {
   // Update Vector Tile Styling & Filters dynamically on parameters change
+  // CIV-4184 (#2188): the effect reads the agency layers only for a selected stop's serving routes, so an agency finishing
+  // its load (search prefetches while typing) doesn't rerun every route filter and paint call when no stop is selected.
+  const stopLayers = selectedStop && routesForStop?.siblingIdsByAgency ? layers : undefined;
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
@@ -390,7 +393,7 @@ export function useRouteStyling(
         // on-demand zone/service matches no fixed route, so the same fade dims every route.
         setRouteLayerFade(map, fadeMatch, headway);
       } else if (selectedStop && routesForStop?.siblingIdsByAgency) {
-        const servingMatch = buildServingStopMatchExpression(layers, routesForStop.siblingIdsByAgency);
+        const servingMatch = buildServingStopMatchExpression(stopLayers, routesForStop.siblingIdsByAgency);
         let stopFocusOpacity: any;
         let stopFocusWidth: any;
         if (hoveredBranch?.routeKey) {
@@ -516,7 +519,7 @@ export function useRouteStyling(
       }
     }
 
-  }, [mapLoaded, q, selectedRoute, focusRoutes, hoveredSearchRoute, hoveredBranch, selectedStop, routesForStop, maxHeadway, stopZoomTier, showRouteLayers, liveRoutesOnly, filterToAgencies, agencyFilterSlugs, agencies, tileFilter, nightServiceView, frequentServiceView, historyOverlay, layers, frequencySegmentOverlay, colorMode, onDemandFocus, focusAgencySlugs]);
+  }, [mapLoaded, q, selectedRoute, focusRoutes, hoveredSearchRoute, hoveredBranch, selectedStop, routesForStop, maxHeadway, stopZoomTier, showRouteLayers, liveRoutesOnly, filterToAgencies, agencyFilterSlugs, agencies, tileFilter, nightServiceView, frequentServiceView, historyOverlay, stopLayers, frequencySegmentOverlay, colorMode, onDemandFocus, focusAgencySlugs]);
 
   // Force-reset route paint when selection clears (guards against stuck highlight state).
   useEffect(() => {

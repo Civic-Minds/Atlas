@@ -231,3 +231,28 @@ describe('useAgencyData failure handling', () => {
     expect(fetchAgencyGeo).toHaveBeenCalledTimes(2);
   });
 });
+
+// CIV-4184 (#2188): agencies that finish loading close together (search prefetches while typing) join the map in one update,
+// so the layers object (and every filter, overlay and map style reading it) changes once, not once per agency.
+describe('agencies finishing together join the map in one update', () => {
+  beforeEach(() => {
+    fetchAgencyGeo.mockReset();
+  });
+
+  it('three agencies resolving a few ms apart change the layers object once, and loading ends with their routes in', async () => {
+    // Each fetch lands in its own task, as real network responses do, so React can't fold them into one render by itself.
+    let delay = 0;
+    fetchAgencyGeo.mockImplementation(() => { delay += 15; const ms = delay; return new Promise(resolve => setTimeout(() => resolve(emptyFc), ms)); });
+    const agencies = [agency('a1'), agency('a2', 43.66, -79.37), agency('a3', 43.67, -79.36)];
+    const seen: object[] = [];
+    const { result } = renderHook(() => {
+      const data = useAgencyData(agencies, viewport, { urgentViewport: true });
+      if (Object.keys(data.layers).length > 0 && seen.at(-1) !== data.layers) seen.push(data.layers);
+      return data;
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(Object.keys(result.current.layers).sort()).toEqual(['a1', 'a2', 'a3']);
+    // One update holding all three, not one per agency.
+    expect(seen.length).toBe(1);
+  });
+});
