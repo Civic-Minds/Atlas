@@ -6,27 +6,19 @@ import { type BranchEndOverride } from './branchEnds.js';
 import { stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
 import { computeRunningTimes, runningTimePatternsJson, runningTimesJson, type RunningTimePatterns } from './runningTime.js';
-import { weekdayNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods.js';
+import { type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
-import { computeRawDepartures } from './transit-phase1.js';
-import { applyAnalysisCriteria } from './transit-phase2.js';
-import { previousNightTailDays } from './previousNightTail.js';
-import { detectReferenceDate } from './transit-calendar.js';
-import { getActiveServiceIds } from './activeServiceIds.js';
-import { calendarFromNextServiceDates } from './serviceDates.js';
-import { readWeekOf } from './readWeek.js';
 import { prefixGtfsIds } from './supplementalIds.js';
 import { directionSplitsOf, mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
 import { TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
-import { convergingOriginShapeKeys, type ConvergingOriginRow } from './convergingOrigins.js';
-import { closeOriginRows, labelOriginRowVariants } from './originRows.js';
+import { type ConvergingOriginRow } from './convergingOrigins.js';
+import { closeOriginRows } from './originRows.js';
 import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { type HeadwayByPeriod } from '../shared/config.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
-import { DAY_TYPES, WEEKDAYS, type DayName, type DayType } from '../types/gtfs.js';
-import { ALL_DAYS } from '../shared/dayTypes.js';
+import { WEEKDAYS, type DayName, type DayType } from '../types/gtfs.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
 import { buildStopFeatures, buildStopsIndex } from './stopFeatures.js';
 import { createNightReaders } from './nightReaders.js';
@@ -38,15 +30,13 @@ import { buildStopsMeta } from './stopsMeta.js';
 import { buildTimetable } from './timetable.js';
 import { watchedSpeedLegs } from './watchedTripFlags.js';
 import { projectStopsOntoShape, simplifyLine } from './geometry.js';
-import { annotateShortTurnVariants, buildShapeSelectionContext } from './shape-selection.js';
+import { annotateShortTurnVariants } from './shape-selection.js';
 import { stampWorstDirectionHeadways, stampRouteIrregularDirection } from './worst-direction.js';
 import type { GeoJsonFeature, StopEntry } from './geojson-types.js';
 import { type FeedQuality } from '../shared/feedQuality.js';
-import { makeShapeCoverChecker } from './shapeCoverage.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { runStretchShadowPass } from './stretchShadowPass.js';
-import { endedServiceByRoute, laterServiceByRoute } from './seasonalPause.js';
-import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
+import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
 import { runFeatureDedupe } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
@@ -61,8 +51,7 @@ import { runsAcrossNightMidpoint } from './stretchNight.js';
 import { buildPooledStopMap } from './stopPools.js';
 import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor, stopListHw as stopListHwFor } from './stopDataPublish.js';
 import { NIGHT_GRADES } from '../shared/nightService.js';
-import { runNow } from '../shared/runClock.js';
-import { combineRowNightDirections, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes, weekdayServiceDaysByRouteDir } from './terminalReadings.js';
+import { combineRowNightDirections, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes } from './terminalReadings.js';
 import { applyRowPeriodValues } from './rowPeriodValues.js';
 import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
@@ -213,11 +202,6 @@ export interface ProcessResult {
   noTripPeriodsByRoute?: NoTripPeriodsByRoute;
 }
 
-/** Local run date as YYYYMMDD. */
-function runDateYmd(): string {
-  const d = runNow(); // #1523: ATLAS_RUN_AT pins it
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-}
 export { MIN_THIN_REPLACING_DEPARTURES } from './featureDedupe.js';
 
 /** #728: the destination pool at a line's terminal must have this many unique departures (and more than the drawn shape) before its every-gap grade can lift the line's tier. */
@@ -279,98 +263,9 @@ export async function processGtfsBuffer(
     }
   }
 
-  // The feed's own calendar, kept for the expiry below when the week replaces the calendar.
-  const feedCalendar = gtfs.calendar;
-  const feedCalendarDates = gtfs.calendarDates;
-  // CIV-1101: the live map reads one model, the week riders face (readWeekOf, pickRiderWeek), for
-  // every agency. The run-date and next-service-dates opt-ins below are read only by the old
-  // picker: History backfills and direct callers.
-  const useRiderWeek = !!options?.riderWeek && !options.referenceDate;
-  // Old picker, feed opt-in (an agency's nextServiceDatesFeedUrls): rolling per-day service_ids, read
-  // from one typical real weekday, Saturday and Sunday after the run date. See serviceDates.ts.
-  const nextServiceDates = !useRiderWeek && options?.dayTypesFromNextServiceDates
-    ? calendarFromNextServiceDates(gtfs.calendar ?? [], gtfs.calendarDates ?? [], gtfs.trips ?? [], runDateYmd(), {
-      skipWeekendEvents: options?.nextServiceDatesSkipWeekendEvents,
-    })
-    : null;
-  if (nextServiceDates) {
-    gtfs = { ...gtfs, calendar: nextServiceDates.calendar, calendarDates: [] };
-    const { Weekday, Saturday, Sunday } = nextServiceDates.dates;
-    onStatus?.(`Next service dates: Weekday ${Weekday}, Saturday ${Saturday}, Sunday ${Sunday}`);
-  }
-  // Stage 4 (CIV-1011): the week riders face, written back as that week's calendar so every reader
-  // below (phase 1, corridors, converging origins, part-week counts) reads it.
-  const riderWeek = useRiderWeek
-    ? readWeekOf(gtfs, { anchor: options!.serviceAnchor, fileDate: options!.fileDate }).riderWeek
-    : null;
-  // CIV-1076: routes with trips in the file but none in the read week, and the date each runs again.
-  const resumingRoutes = riderWeek
-    ? laterServiceByRoute({
-      calendar: gtfs.calendarSynthesized ? [] : gtfs.calendar ?? [],
-      calendarDates: gtfs.calendarDates ?? [],
-      trips: gtfs.trips ?? [],
-      // A week with no service at all has no dates; its reference date stands in.
-      weekDates: (d => d.length ? d : [riderWeek.referenceDate])(Object.values(riderWeek.week.dates).filter((d): d is string => !!d)),
-    })
-    : {};
-  // CIV-3974: routes with trips in the file but none this week or later, and the calendar that served each last.
-  const endedRoutes = riderWeek
-    ? endedServiceByRoute({
-      calendar: gtfs.calendarSynthesized ? [] : gtfs.calendar ?? [],
-      calendarDates: gtfs.calendarDates ?? [],
-      trips: gtfs.trips ?? [],
-      weekDates: (d => d.length ? d : [riderWeek.referenceDate])(Object.values(riderWeek.week.dates).filter((d): d is string => !!d)),
-      resuming: resumingRoutes,
-    })
-    : {};
-  if (riderWeek) {
-    gtfs = { ...gtfs, calendar: riderWeek.calendar, calendarDates: [] };
-    const { dates } = riderWeek.week;
-    onStatus?.(`Service week from ${riderWeek.week.weekStart ?? dates.Monday ?? '?'} (anchor ${riderWeek.anchor})${riderWeek.listingEnd ? `; most routes stopped being listed after ${riderWeek.listingEnd.date}` : ''}`);
-  }
-  const refDate = riderWeek
-    ? riderWeek.referenceDate
-    : nextServiceDates
-    ? nextServiceDates.referenceDate
-    : options?.referenceDate
-    ? options.referenceDate
-    : options?.referenceDateFromRunDate
-    ? runDateYmd()
-    : detectReferenceDate(gtfs.calendar ?? [], gtfs.calendarDates, gtfs.trips);
-  // Union all 7 days, not just Monday/Saturday/Sunday — an agency whose weekday
-  // service runs e.g. Tuesday-Friday only (no Monday service at all) had every
-  // one of its route::dir keys silently excluded from shape selection, dropping
-  // otherwise-valid phase1/phase2 results with `if (!shapeId) continue` further
-  // down (Fredericksburg Regional Transit pattern).
-  const activeServiceIdsByCalendarDay = new Map<DayName, Set<string>>(
-    ALL_DAYS.map(day => [day, getActiveServiceIds(gtfs.calendar ?? [], gtfs.calendarDates ?? [], day, refDate)]),
-  );
-  // #1143: a trip copied under a second service a minute apart would double every departure; drop
-  // the copy before phase 1 and the stop pass count anything (nearDuplicateTrips.ts has the rule).
-  const nearDuplicates = nearDuplicateTripIds(gtfs, activeServiceIdsByCalendarDay);
-  if (nearDuplicates.size > 0) {
-    onStatus?.(`Dropped ${nearDuplicates.size} near-duplicate trip(s) listed under a second service (#1143).`);
-    gtfs = { ...gtfs, trips: gtfs.trips.filter(t => !nearDuplicates.has(t.trip_id)), stopTimes: gtfs.stopTimes.filter(st => !nearDuplicates.has(st.trip_id)) };
-  }
-  // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
-  // row, judged on the same active service sets the rest of the pipeline draws.
-  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows);
-  options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
-  // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
-  const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
-  const activeServiceIdsByDay = new Map<DayType, Set<string>>();
-  const calendarDaysForType = (dayType: DayType): DayName[] =>
-    dayType === 'Weekday' ? [...WEEKDAYS] : [dayType as DayName];
-  for (const dayType of DAY_TYPES) {
-    activeServiceIdsByDay.set(
-      dayType,
-      // Spread each Set: flatMap only flattens arrays, so returning the Set itself
-      // stored Set objects instead of service ids and emptied all stop data.
-      new Set(calendarDaysForType(dayType).flatMap(day => [...activeServiceIdsByCalendarDay.get(day)!])),
-    );
-  }
-  const activeForShapes = new Set<string>(ALL_DAYS.flatMap(day => [...activeServiceIdsByCalendarDay.get(day)!]));
-  const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows));
+  const week = readServiceWeek(gtfs, options, onStatus, routeById);
+  gtfs = week.gtfs;
+  const { feedCalendar, feedCalendarDates, riderWeek, resumingRoutes, endedRoutes, refDate, activeServiceIdsByCalendarDay, noTripPeriodsByRoute, activeServiceIdsByDay, shapes, weekdayServiceDays, analyzed } = week;
   const {
     shapeById,
     headsignDisplayShape,
@@ -383,19 +278,6 @@ export async function processGtfsBuffer(
     stopNameById,
   } = shapes;
 
-  onStatus?.('Running phase 1...');
-  const raw = computeRawDepartures(gtfs, refDate, shapeFilterForPhase1, options?.slug, { skipBlockTripHeadways: options?.skipBlockTripHeadways, dayPickShapes });
-  onStatus?.('Running phase 2...');
-  // Same tail days phase 2 uses (#718), so the part-week decision (phase 2) and the stop-level
-  // full-week check below both skip a weekday that only carries the previous night's tail.
-  const weekdayServiceDays = weekdayServiceDaysByRouteDir(gtfs, refDate, activeServiceIdsByCalendarDay, undefined, previousNightTailDays(raw));
-  // A burst or stray-trip pattern is demoted to irregular only when other regular shapes already
-  // draw its road (#732). Unknown geometry counts as not covered, so nothing is hidden blindly.
-  const isShapeCovered = makeShapeCoverChecker(shapeById);
-  const analyze = options?.analysisCriteriaFn
-    ?? ((input: RawRouteDepartures[]) => applyAnalysisCriteria(input, undefined, undefined, weekdayServiceDays, isShapeCovered));
-  const analyzed = analyze(raw);
-  options?.onAnalysisResults?.(analyzed);
   const results = analyzed.map(result =>
     options?.slug === 'niagara' ? normalizeNrtAnalysisResult(result) : result,
   );
