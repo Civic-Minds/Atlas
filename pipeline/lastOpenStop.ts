@@ -10,8 +10,12 @@ export const isClosedStop = (st: Pick<StopTimeLike, 'pickup_type' | 'drop_off_ty
  * CIV-4022: each trip's last stop that riders can use, which names the trip when its headsign is blank. A trip is never
  * named after a closed last stop (e.g. LA Metro 40 "to Division 13 Layover", #2174). A trip whose stops are all closed
  * keeps its last stop. Only the name changes: the trip's first stop and departure time are read elsewhere, from every stop.
+ * A stop counts as a layover only if it is closed on every trip that serves it: a terminal open on most trips but closed on
+ * one (Spokane 11 Sunday's last trip to Arena Bay 2) keeps naming that trip, so it stays in its destination's group.
  */
 export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[]): Map<string, string> {
+  const openSomewhere = new Set<string>();
+  for (const st of stopTimes) if (!isClosedStop(st)) openSomewhere.add(st.stop_id);
   const open = new Map<string, { seq: number; stop: string }>();
   const any = new Map<string, { seq: number; stop: string }>();
   for (const st of stopTimes) {
@@ -19,7 +23,7 @@ export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[]): Map<stri
     if (Number.isNaN(seq)) continue;
     const a = any.get(st.trip_id);
     if (!a || seq > a.seq) any.set(st.trip_id, { seq, stop: st.stop_id });
-    if (isClosedStop(st)) continue;
+    if (isClosedStop(st) && !openSomewhere.has(st.stop_id)) continue;
     const o = open.get(st.trip_id);
     if (!o || seq > o.seq) open.set(st.trip_id, { seq, stop: st.stop_id });
   }
