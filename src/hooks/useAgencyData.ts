@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, startTransition } from 'react';
 import type { Agency } from '../App';
 import { AgencyFileNotFoundError, fetchAgencyGeo, getCachedAgencyGeo, fetchAgencyCorridors, getCachedAgencyCorridors } from '../lib/agencyGeo';
 import { getAgencyArtifactUrls, DEFAULT_MAP_CENTER, AGENCY_BBOX_PAD, VIEWPORT_BBOX_PAD } from '../../shared/config';
@@ -32,6 +32,8 @@ const MAX_CONCURRENT_AGENCY_FETCHES = 6;
 /** Viewport agencies that wait for the tiles go one at a time until the first settles, then this many at once. */
 const LOW_PRIORITY_CONCURRENCY_FIRST = 1;
 const LOW_PRIORITY_CONCURRENCY = 3;
+/** CIV-4184: agencies that finish loading within this window join the map together, in one update (see addAgencyLayer). */
+const AGENCY_LAYER_BATCH_MS = 100;
 export { DETAIL_GEOJSON_MIN_ZOOM };
 
 export function shouldLoadAgencyDetails(zoom: number | undefined, searchQuery: string): boolean {
@@ -146,6 +148,44 @@ export function useAgencyData(
   const [unpublishedSlugs, setUnpublishedSlugs] = useState<Set<string>>(new Set());
   const loadSession = useRef<AgencyLoadSession | null>(null);
   const loadedCorridorSlugs = useRef(new Set<string>());
+  // CIV-4184 (#2188): agencies that finish loading close together (search prefetches while typing, the viewport's agencies)
+  // join the map in one update, as a transition, so the search box's keystrokes paint first. One update per agency remade
+  // the layers object each time and reran every filter, overlay and map style on the main thread mid-typing. Each agency's
+  // count joins with its layer, so loading never reads finished before its routes are in.
+  const pendingLayers = useRef<AgencyLayers>({});
+  const pendingLoaded = useRef(0);
+  const layerFlushTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const clearPendingLayers = useCallback(() => {
+    clearTimeout(layerFlushTimer.current);
+    layerFlushTimer.current = undefined;
+    pendingLayers.current = {};
+    pendingLoaded.current = 0;
+  }, []);
+  const scheduleLayerFlush = useCallback(() => {
+    if (layerFlushTimer.current !== undefined) return;
+    layerFlushTimer.current = setTimeout(() => {
+      layerFlushTimer.current = undefined;
+      const batch = pendingLayers.current;
+      const loaded = pendingLoaded.current;
+      pendingLayers.current = {};
+      pendingLoaded.current = 0;
+      startTransition(() => {
+        if (Object.keys(batch).length > 0) setLayers(prev => ({ ...prev, ...batch }));
+        if (loaded > 0) setLoadedCount(n => n + loaded);
+      });
+    }, AGENCY_LAYER_BATCH_MS);
+  }, []);
+  const addAgencyLayer = useCallback((slug: string, fc: GeoJSON.FeatureCollection) => {
+    pendingLayers.current[slug] = fc;
+    scheduleLayerFlush();
+  }, [scheduleLayerFlush]);
+  // An agency whose routes wait in the batch counts as loaded with them; one that failed (no layer) counts at once.
+  const countAgencyLoaded = useCallback((slug: string) => {
+    if (!(slug in pendingLayers.current)) { setLoadedCount(n => n + 1); return; }
+    pendingLoaded.current++;
+    scheduleLayerFlush();
+  }, [scheduleLayerFlush]);
+  useEffect(() => clearPendingLayers, [clearPendingLayers]);
 
   useEffect(() => {
     if (loadSession.current) loadSession.current.cancelled = true;
@@ -161,6 +201,7 @@ export function useAgencyData(
     };
     loadSession.current = session;
     loadedCorridorSlugs.current = new Set();
+    clearPendingLayers();
     setLayers({});
     setLoadedCount(0);
     setRequestedCount(0);
@@ -179,7 +220,7 @@ export function useAgencyData(
     fetchAgencyGeo(agency)
       .then(data => {
         if (session.cancelled) return;
-        setLayers(prev => ({ ...prev, [agency.slug]: stampAgencySlug(data, agency.slug) }));
+        addAgencyLayer(agency.slug, stampAgencySlug(data, agency.slug));
         if (isRetry) {
           setFailedSlugs(prev => {
             if (!prev.has(agency.slug)) return prev;
@@ -215,7 +256,7 @@ export function useAgencyData(
         session.activeFetches--;
         if (session.cancelled) return;
         session.anySettled = true;
-        setLoadedCount(n => n + 1);
+        countAgencyLoaded(agency.slug);
         pumpFetchQueue(session);
       });
     }
@@ -242,7 +283,7 @@ export function useAgencyData(
 
     const cached = getCachedAgencyGeo(agency.slug);
     if (cached) {
-      setLayers(prev => ({ ...prev, [agency.slug]: stampAgencySlug(cached, agency.slug) }));
+      addAgencyLayer(agency.slug, stampAgencySlug(cached, agency.slug));
       return;
     }
 
