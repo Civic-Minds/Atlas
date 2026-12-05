@@ -3,7 +3,8 @@ import { branchReadingsEnabled } from '../../shared/rules/flags';
 import { pieceAtStop } from '../../shared/pieceReadings';
 import { PERIOD_MINUTES } from '../../shared/rules/periods';
 import { classifyPiecePeriod, directionPieceReadings, nameUnnamedPiece, pieceReadingsForFeature } from '../pieces';
-import { stampStretchShadow, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { stampStretchShadow } from '../tripSetShadow';
 import { directionStretches } from '../stretchDirections';
 import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
 

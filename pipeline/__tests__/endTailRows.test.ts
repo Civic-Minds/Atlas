@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { stampStretchShadow, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { stampStretchShadow } from '../tripSetShadow';
 import { directionStretches } from '../stretchDirections';
 import { endTailKeys, type EndTailRow } from '../endTailRows';
 

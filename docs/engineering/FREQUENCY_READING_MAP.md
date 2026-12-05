@@ -19,7 +19,7 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 | `headway-utils.ts` `computeHourHeadways`, `computeHourDepartureCounts` | `headwayByHour`, `departuresByHour` | Adaptive median and counts per hour |
 | `pipeline/tripSets.ts` `stretchPeriods`, `stretchFilterValue` | One stretch's reading: its spacing if steady and no wait over 60, otherwise its longest wait | Calls headway-utils |
 | `tripSets.ts` `rollupDirection` | A direction's value: its slowest counting stretch (D1), trunk value, period edge, one-gap flag | Above, plus `periodEdge` |
-| `tripSets.ts` `rollupRoute`, `stampStretchShadow` | The route's value (the slowest direction). Writes `routeFilterHeadwayByPeriod` (rv_), `routeTrunkHeadwayByPeriod` (tv_), `directionFilterHeadwayByPeriod`, `stretchPeriodEdge`, `stretchPeriodRange`, `stretchMeta`, `pieceReadings` | — |
+| `tripSets.ts` `rollupRoute`, `tripSetShadow.ts` `stampStretchShadow` | The route's value (the slowest direction). Writes `routeFilterHeadwayByPeriod` (rv_), `routeTrunkHeadwayByPeriod` (tv_), `directionFilterHeadwayByPeriod`, `stretchPeriodEdge`, `stretchPeriodRange`, `stretchMeta`, `pieceReadings` | — |
 | `pipeline/process-core.ts` (final `headwayByPeriod` via `routeGrading.decidePeriod`; `rowPeriodEdge` and `rowPeriodGap`) | Each row's own period value | **Re-implements `stretchFilterValue` inline** |
 | `pipeline/pieces.ts` `classifyPiecePeriod` | Each piece's reading, tail or limited (`pieceReadings`) | **Copies the evenness test from `stopPools.pooledReadingInWindow`** |
 
