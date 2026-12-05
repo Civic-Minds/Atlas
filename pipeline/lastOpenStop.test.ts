@@ -24,4 +24,12 @@ describe('lastOpenStopByTrip (CIV-4022)', () => {
     const m = lastOpenStopByTrip([st('t', 'a', 1), { ...st('t', 'b', 2), pickup_type: '1' }]);
     expect(m.get('t')).toBe('b');
   });
+  it('keeps a terminal closed on one trip but open on others, so that trip is not moved out of its group (Spokane 11)', () => {
+    const m = lastOpenStopByTrip([
+      st('a', 'arena', 1), st('a', 'river', 2), st('a', 'arena', 3),
+      st('b', 'arena', 1, true), st('b', 'river', 2), st('b', 'arena', 3, true),
+    ]);
+    expect(m.get('a')).toBe('arena');
+    expect(m.get('b')).toBe('arena');
+  });
 });
