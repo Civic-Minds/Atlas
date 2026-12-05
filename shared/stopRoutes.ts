@@ -123,13 +123,33 @@ export function noTripsAtStopInPeriod(p: ShapeProperties, stopId: string, period
  * "every 17" at midday from its all-day figure.
  */
 export function stopRowHeadway(branch: StopBranch, period: TimePeriod): number | null {
+  return stopCardFigure(branch, period, 'row');
+}
+
+/** Where a stop-card figure is read: a destination row, the route line's pooled stop value, or the ordering of routes. */
+type FigureUse = 'row' | 'line-pool' | 'ordering';
+
+/**
+ * The one place the stop-card figure is picked from its three sources: the stop's own figure (stopPeriodFigure, or stopBranchHeadway
+ * for ordering), the route row's (branch.rowHeadway) and the Night Service verdict overnight (also branch.rowHeadway, flagged
+ * overnightCard). Precedence, once:
+ *  1. Overnight with the night verdict (overnightCard): the verdict's number is the whole answer for a row and for ordering,
+ *     never the stop's own 2-6 AM departures (CIV-1764); the route line has no pooled number of its own then.
+ *  2. A row with part-period words has no number (row); on the line, only where the words come from the measuring stop alone
+ *     (poolsWithWords, CIV-3745) does its stop figure still pool.
+ *  3. The stop's own figure for the period, never the all-day figure standing in (#2125, CIV-3966): where the stop has one
+ *     value but not for this period, the row has no number, nor the route row's in its place (NJT 165 at stop 1273, AM peak).
+ *  4. A row takes the less frequent (larger) of the stop's figure and the route row's; either alone when the other is missing.
+ *     The route line and ordering read the stop's figure only.
+ */
+function stopCardFigure(branch: StopBranch, period: TimePeriod, use: FigureUse): number | null {
+  if (use === 'ordering') return branch.overnightCard ? branch.rowHeadway ?? null : stopBranchHeadway(branch, period);
+  if (use === 'line-pool') return (branch.periodText && !branch.poolsWithWords) || branch.overnightCard ? null : stopPeriodFigure(branch, period);
   if (branch.periodText) return null;
   if (branch.overnightCard) return branch.rowHeadway ?? null;
-  // Nor the route card's value in its place: the stop's figure is withheld where too few of the branch's trips stop there, so
-  // the card's "every 12" would overstate the stop (NJT 165 at stop 1273, AM peak). The row has no number.
-  if (stopBranchHeadway(branch, period) != null && stopPeriodFigure(branch, period) == null) return null;
-  const own = branch.rowHeadway ?? null;
   const atStop = stopPeriodFigure(branch, period);
+  if (atStop == null && stopBranchHeadway(branch, period) != null) return null;
+  const own = branch.rowHeadway ?? null;
   if (own == null) return atStop;
   if (atStop == null) return own;
   return Math.max(own, atStop);
@@ -153,15 +173,66 @@ export function stopRouteLineHeadway(branches: readonly StopBranch[], period: Ti
   const plain = numbers(branches);
   const rows = plain.length > 0 ? plain : numbers(branches.filter(b => b.poolsWithWords).map(b => ({ ...b, periodText: undefined })));
   // CIV-1764: Overnight has no Shared stretch number of the stop's own (the route card's Overnight is one number).
-  const pooledValues = branches.map(b => ((b.periodText && !b.poolsWithWords) || b.overnightCard ? null : stopPeriodFigure(b, period))).filter((hw): hw is number => hw != null);
+  const pooledValues = branches.map(b => stopCardFigure(b, period, 'line-pool')).filter((hw): hw is number => hw != null);
   const pooled = pooledValues.length > 0 ? Math.min(...pooledValues) : null;
   return pooled != null && rows.length > 0 && pooled < Math.min(...rows) ? pooled : null;
 }
 
 /** The stop's best value across a route's branches, for ordering the stop card's routes. */
 export function stopRouteBestHeadway(branches: readonly StopBranch[], period: TimePeriod): number | null {
-  const vals = branches.map(b => (b.overnightCard ? b.rowHeadway ?? null : stopBranchHeadway(b, period))).filter((h): h is number => h != null);
+  const vals = branches.map(b => stopCardFigure(b, period, 'ordering')).filter((h): h is number => h != null);
   return vals.length ? Math.min(...vals) : null;
+}
+
+/** Why the stop card leaves a feature's row off (null: it is kept), in the order the reasons are checked. */
+export type StopRowSkip =
+  | 'route-not-at-stop'
+  | 'other-day'
+  | 'no-regular-service'
+  | 'no-own-service'
+  | 'ownless-row'
+  | 'unsteady-direction'
+  | 'no-figure-at-stop'
+  | 'no-matching-stop';
+
+/**
+ * The one check for every reason a feature gets no row. Called before the stop is matched (no `match`) and again once it is
+ * (with `match`). The reasons keep their references: the part-period words of #934 and the kept-line of CIV-3745 (periodText,
+ * keepLine) rescue a row from the service reasons only.
+ */
+function stopRowSkipReason(
+  p: ShapeProperties,
+  period: TimePeriod,
+  c: {
+    routeIds: Set<string>;
+    day: string;
+    periodText?: string;
+    keepLine?: boolean;
+    trips?: ReturnType<typeof rowTrips>;
+    match?: { stopHw: number | undefined; matchingStopId: string | undefined };
+  },
+): StopRowSkip | null {
+  if (!c.match && c.trips === undefined) {
+    if (!p.routeId || !c.routeIds.has(p.routeId)) return 'route-not-at-stop';
+    if (p.day !== undefined && p.day !== c.day) return 'other-day';
+    return null;
+  }
+  if (!c.match) {
+    const trips = c.trips!;
+    if (c.periodText || c.keepLine) return null;
+    // #750: no cadence for a period the route card says has no regular cadence.
+    if (!hasRegularServiceInPeriod(p, period)) return 'no-regular-service';
+    // CIV-1069 (rowTrips): the destination has no service of its own and its value is other headsigns' trips.
+    if (trips.noOwnService) return 'no-own-service';
+    // #1904: a main or tail row's own trips don't run in the period and the route card gives it no number either.
+    if (period !== 'all' && period !== 'overnight' && stretchRowWithoutOwnTrips(p, period as PeriodKey) && branchDisplayPeriodHeadway(p, period) == null) return 'ownless-row';
+    // #962: the card's row reads its unsteady direction's worst wait as no regular service.
+    if (unsteadyDirectionFallback(p, period, trips)) return 'unsteady-direction';
+    return null;
+  }
+  if (c.match.stopHw == null && !c.periodText && !c.keepLine) return 'no-figure-at-stop';
+  if (!c.match.matchingStopId) return 'no-matching-stop';
+  return null;
 }
 
 /** Every route that serves the stop (or its siblings) in the day and period, with one branch per direction and destination. */
@@ -206,8 +277,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
 
     for (const f of fc.features) {
       const p = f.properties as unknown as ShapeProperties;
-      if (!p.routeId || !routeIds.has(p.routeId)) continue;
-      if (p.day !== undefined && p.day !== day) continue;
+      if (stopRowSkipReason(p, period, { routeIds, day }) != null) continue;
       const dirKey = `${slug}::${p.routeId}::${(p as any).directionId ?? 0}`;
       if ((p as any).stopId == null) (directionFeaturesByKey.get(dirKey) ?? directionFeaturesByKey.set(dirKey, []).get(dirKey)!).push(p);
       if ([...siblingIds].some(sId => p.stopHeadways?.[sId] != null)) {
@@ -231,10 +301,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       // under one destination's name (TTC 102 midday "to Sheppard every 7" from 12 trips a day). The direction's other trips
       // keep their rows, and the Shared stretch row carries the pooled number.
       // Only a row with no number of its own: one the route card gives a number keeps it.
-      const ownless = period !== 'all' && period !== 'overnight' && stretchRowWithoutOwnTrips(p, period as PeriodKey)
-        && branchDisplayPeriodHeadway(p, period) == null;
       const keepLine = !periodText && branchReadings && keepsLineWithoutWords(p, period);
-      if (!periodText && !keepLine && (!hasRegularServiceInPeriod(p, period) || trips.noOwnService || ownless || unsteadyDirectionFallback(p, period, trips))) continue;
+      if (stopRowSkipReason(p, period, { routeIds, day, periodText, keepLine, trips }) != null) continue;
 
       // Only include features whose shape actually covers any of the sibling stops.
       // CIV-3734 (#2076, Ryan picked "1"): a station's card is the same whichever platform was clicked. Among the station's
@@ -251,7 +319,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           matchingStopId = sId;
         }
       }
-      if ((stopHw == null && !periodText && !keepLine) || !matchingStopId) continue;
+      if (stopRowSkipReason(p, period, { routeIds, day, periodText, keepLine, trips, match: { stopHw, matchingStopId } }) != null || !matchingStopId) continue;
       // CIV-3861: whether this pattern has trips at the stop in the period; a row none of whose patterns do is left off below.
       // Overnight on night-verdict data reads the route card's row instead (CIV-1764).
       const served = periodText || keepLine || (period === 'overnight' && p.directionFilterHeadwayByPeriod !== undefined) || !noTripsAtStopInPeriod(p, matchingStopId, period) ? 1 : 0;
