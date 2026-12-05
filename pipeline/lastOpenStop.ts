@@ -14,6 +14,14 @@ export const isClosedStop = (st: Pick<StopTimeLike, 'pickup_type' | 'drop_off_ty
  * one (Spokane 11 Sunday's last trip to Arena Bay 2) keeps naming that trip, so it stays in its destination's group.
  */
 export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[]): Map<string, string> {
+  return lastStopsByTrip(stopTimes).open;
+}
+
+/**
+ * Each trip's last stop riders can use (`open`, as lastOpenStopByTrip) and its last stop of all (`last`). A trip whose two
+ * differ is one CIV-4022 renames when its headsign is blank.
+ */
+export function lastStopsByTrip(stopTimes: readonly StopTimeLike[]): { open: Map<string, string>; last: Map<string, string> } {
   const openSomewhere = new Set<string>();
   for (const st of stopTimes) if (!isClosedStop(st)) openSomewhere.add(st.stop_id);
   const open = new Map<string, { seq: number; stop: string }>();
@@ -27,7 +35,10 @@ export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[]): Map<stri
     const o = open.get(st.trip_id);
     if (!o || seq > o.seq) open.set(st.trip_id, { seq, stop: st.stop_id });
   }
-  const out = new Map<string, string>();
-  for (const [trip, a] of any) out.set(trip, (open.get(trip) ?? a).stop);
+  const out = { open: new Map<string, string>(), last: new Map<string, string>() };
+  for (const [trip, a] of any) {
+    out.open.set(trip, (open.get(trip) ?? a).stop);
+    out.last.set(trip, a.stop);
+  }
   return out;
 }

@@ -8,7 +8,7 @@ import { t2m, getModeName, expandTripFrequencyWindows, parseFrequencyWindow, typ
 import { getActiveServiceIds } from './activeServiceIds';
 import { readWeekOf } from './readWeek';
 import { isRailRoute } from './routeMode';
-import { lastOpenStopByTrip } from './lastOpenStop';
+import { lastStopsByTrip } from './lastOpenStop';
 import { TIME_PERIODS } from '../shared/config.js';
 
 /** CIV-1722: departures a day-pick pattern needs in a period to count as that period's service (MIN_SCHEDULE_DEPARTURES). */
@@ -94,6 +94,46 @@ function findBlockTrips(stopTimes: GtfsData['stopTimes']): Set<string> {
 }
 
 /**
+ * CIV-4022: a trip renamed after its last open stop (its own last stop is a closed layover) joins the pattern that already
+ * carries that name in its route and direction, by taking that pattern's busiest shape, so its trips add to it instead of
+ * forming a separate same-named pattern that competes for the slot (LA Metro 92 Saturday: trips to the closed "Terminal 28 -
+ * West Lot" renamed "Main / Olympic" won the slot over the 6 trips that end there and those 6 dropped). Only renamed trips
+ * move, and only where trips not renamed already carry the name; returns trip id → joined shape.
+ */
+function joinedLayoverShapes(
+    trips: GtfsData['trips'],
+    headsignOf: (trip: GtfsData['trips'][number]) => string | null,
+    lastOpenStop: ReadonlyMap<string, string>,
+    lastAnyStop: ReadonlyMap<string, string>,
+): Map<string, string> {
+    const out = new Map<string, string>();
+    // Renamed in preprocessing (synthesizeTripHeadsigns), or here when a blank headsign reaches phase 1.
+    const renamed = trips.filter(t => t.headsign_past_layover
+        || (!t.trip_headsign?.trim() && lastOpenStop.get(t.trip_id) !== lastAnyStop.get(t.trip_id)));
+    if (renamed.length === 0) return out;
+    const renamedIds = new Set(renamed.map(t => t.trip_id));
+    const keyOf = (t: GtfsData['trips'][number], headsign: string) =>
+        `${t.route_id}::${t.direction_id?.trim() || '0'}::${headsign}::${t.route_variant?.trim() || ''}`;
+    const shapeCounts = new Map<string, Map<string, number>>();
+    for (const t of trips) {
+        const headsign = headsignOf(t);
+        if (renamedIds.has(t.trip_id) || !headsign || !t.shape_id) continue;
+        const key = keyOf(t, headsign);
+        const counts = shapeCounts.get(key) ?? new Map<string, number>();
+        counts.set(t.shape_id, (counts.get(t.shape_id) ?? 0) + 1);
+        shapeCounts.set(key, counts);
+    }
+    for (const t of renamed) {
+        const headsign = headsignOf(t);
+        const counts = headsign ? shapeCounts.get(keyOf(t, headsign)) : undefined;
+        if (!counts) continue;
+        const busiest = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
+        out.set(t.trip_id, busiest);
+    }
+    return out;
+}
+
+/**
  * Builds a map of trip_id → origin departure time (minutes from midnight).
  * Origin = the stop with the lowest stop_sequence for that trip.
  * Frequency-based trips are expanded into synthetic per-departure entries.
@@ -108,7 +148,7 @@ function buildTripDepartures(
     const tripFirstSeq = new Map<string, number>();
 
     // The last stop riders can use names a trip with a blank headsign (CIV-4022). Origins read every stop, closed ones too.
-    const lastStopByTrip = lastOpenStopByTrip(stopTimes);
+    const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(stopTimes);
     for (const st of stopTimes) {
         const seq = parseInt(st.stop_sequence);
         if (Number.isNaN(seq)) continue;
@@ -129,22 +169,24 @@ function buildTripDepartures(
 
     const blockTrips = detectBlockTrips ? findBlockTrips(stopTimes) : null;
 
+    const headsignOf = (trip: (typeof trips)[number]): string | null => {
+        const own = trip.trip_headsign?.trim() || null;
+        if (own) return own;
+        const lastStopId = lastStopByTrip.get(trip.trip_id);
+        return lastStopId ? stopNameById.get(lastStopId) ?? null : null;
+    };
+    const joinedShape = joinedLayoverShapes(trips, headsignOf, lastStopByTrip, lastAnyStopByTrip);
+
     const result = new Map<string, TripDepartureData>();
     for (const trip of trips) {
-        let headsign = trip.trip_headsign?.trim() || null;
-        if (!headsign) {
-            const lastStopId = lastStopByTrip.get(trip.trip_id);
-            if (lastStopId) {
-                headsign = stopNameById.get(lastStopId) ?? null;
-            }
-        }
+        const headsign = headsignOf(trip);
 
         const tripMeta = {
             routeId: trip.route_id,
             dirId: trip.direction_id?.trim() || '0',
             serviceId: trip.service_id,
             missingDir: !trip.direction_id?.trim(),
-            shapeId: trip.shape_id ?? null,
+            shapeId: joinedShape.get(trip.trip_id) ?? trip.shape_id ?? null,
             headsign: headsign,
             routeVariant: trip.route_variant?.trim() || null,
         };
