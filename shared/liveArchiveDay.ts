@@ -28,15 +28,18 @@ export interface ArchiveVehicle {
 /** A snapshot in the v1 shape: `ts` and `vehicles` as the readers take them. */
 export interface ArchiveSnapshot { capturedAt: number; ts: number; vehicles: ArchiveVehicle[] }
 
+/** A feed speed in m/s as the v1 archive keeps it: km/h to one decimal, as the v1 archiver writes it (gtfs-rt-archiver). */
+const kmhOf = (ms: number | undefined): number | null => (ms != null ? Math.round(ms * 3.6 * 10) / 10 : null);
+
 /**
- * A v2 snapshot in the v1 shape. v2 kept no speed, stop id or stop sequence before CIV-4070 (records since carry them
- * when the feed does), and the readers that move here don't use them, so those stay null here.
+ * A v2 snapshot in the v1 shape. Records since CIV-4070 carry the feed's speed (m/s, kept here as km/h like v1), stop id
+ * and stop sequence when the feed sends them (#2192: these were dropped); older records and feeds without them give null.
  */
 export function archiveSnapshotFromV2(s: LiveSnapshotV2): ArchiveSnapshot {
   return {
     capturedAt: s.capturedAt,
     ts: s.capturedAt,
-    vehicles: s.records.map(r => ({ id: r.id, r: r.r, tripId: r.tripId, d: r.d, lat: r.lat, lon: r.lon, spd: null, brg: r.brg, stopId: null, stopSequence: null, currentStatus: r.currentStatus, t: r.t })),
+    vehicles: s.records.map(r => ({ id: r.id, r: r.r, tripId: r.tripId, d: r.d, lat: r.lat, lon: r.lon, spd: kmhOf(r.spd), brg: r.brg, stopId: r.stopId ?? null, stopSequence: r.stopSequence ?? null, currentStatus: r.currentStatus, t: r.t })),
   };
 }
 
