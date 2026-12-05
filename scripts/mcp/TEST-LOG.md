@@ -4,6 +4,8 @@ What the Atlas Studio MCP server ([README](README.md)) answered to the questions
 
 The quick check comes first: `npm run check:mcp-figures` (`node scripts/mcp/figureCheck.mjs`) asks the server a fixed set of questions and compares key figures with the hand-checked numbers below, in about 20 seconds (from a worktree, set `ATLAS_ROOT` to the main checkout; `--published-only` for the hosted version). A full round still follows any change to tool answers.
 
+Score every round (CIV-4221): the runners write `<round>.scores.json` beside the chat with every question unscored; after checking the answers, record each with `npx tsx scripts/mcp/score-round.ts <round prefix> 1=pass 2=fail ...`. That recounts `shared/data/mcp-test-tally.json` (questions per AI app, passed and failed), which the MCP page's Test rounds table and Studio's AI page read; commit it with the round's entry here. Rounds before 2026-12-06 were not scored per question, so they show as not scored unless their section says "N of M passed".
+
 ## Versions
 
 Atlas Studio MCP has its own version, separate from the Atlas app's, shown to clients in the server info. The minor version goes up for any tool or answer change, and the patch version for fixes. It stays below 1.0 until there is a public version.

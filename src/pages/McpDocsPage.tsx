@@ -5,7 +5,8 @@ import { MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, 
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
-import { countText } from '../../shared/numberText';
+import { countText, percentText } from '../../shared/numberText';
+import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
 import { dateRange } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
@@ -43,6 +44,7 @@ const SECTIONS = [
   { id: 'mcp-connect', label: C.contents.connect, heading: C.connect.heading },
   { id: 'mcp-testers', label: C.contents.testers, heading: C.testers.heading },
   { id: 'mcp-usage', label: C.contents.usage, heading: C.usage.heading },
+  { id: 'mcp-tests', label: C.contents.tests, heading: C.tests.heading },
 ] as const;
 
 // #1671: the same lead style as the other internal pages.
@@ -232,6 +234,18 @@ function Usage() {
   );
 }
 
+const TT = C.tests;
+/** CIV-4221: per AI app, the questions asked in test rounds and, where a round was scored, how many passed. */
+const scoredCell = (r: TallyRow, value: string) => (r.scored ? value : <span className="text-[var(--text-muted)]">{TT.notScored}</span>);
+const testColumns: DataTableColumn<TallyRow>[] = [
+  { key: 'app', header: TT.app, rowHeader: true, cell: r => <span className="font-semibold text-[var(--text-primary)]">{r.app}</span> },
+  { key: 'questions', header: TT.questions, cell: r => countText(r.questions) },
+  { key: 'passed', header: TT.passed, cell: r => scoredCell(r, countText(r.passed)) },
+  { key: 'failed', header: TT.failed, cell: r => scoredCell(r, countText(r.failed)) },
+  { key: 'rate', header: TT.rate, cell: r => scoredCell(r, percentText(r.passed / r.scored)) },
+  { key: 'last', header: TT.lastRound, cell: r => dateRange(r.lastRound, r.lastRound) },
+];
+
 export default function McpDocsPage() {
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
@@ -267,6 +281,12 @@ export default function McpDocsPage() {
 
       <Section id="mcp-usage">
         <Usage />
+      </Section>
+
+      <Section id="mcp-tests">
+        <p className={PARAGRAPH}>{TT.intro}</p>
+        <div className="mt-4"><DataTable variant="ruled" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></div>
+        <p className={PARAGRAPH}>{TT.scoring}</p>
       </Section>
     </DocsPageLayout>
   );

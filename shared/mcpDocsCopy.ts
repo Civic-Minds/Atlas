@@ -5,7 +5,7 @@
 export const MCP_DOCS = {
   title: 'MCP',
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
-  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', usage: 'Usage' },
+  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', usage: 'Usage', tests: 'Tests' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: 'The Atlas Studio MCP lets Claude answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.',
   answers: {
@@ -91,5 +91,15 @@ export const MCP_DOCS = {
     days: (days: number) => `${days} days`,
     partial: 'The earliest days may read low: the server can’t count by day yet, so these come from each tester’s latest calls.',
     none: 'No calls in this period.',
+  },
+  // CIV-4221 (Ryan, 2026-12-05: "In the MCP http://localhost:5182/internal/mcp page we could list how many questoins we have
+  // tested w each and the pass/fail rate if we rlly wanted", picked 1). Not asked for: these words, the Pass rate and Last round
+  // columns, "Not scored", and the line on how a round gets scored.
+  tests: {
+    heading: 'Test rounds',
+    intro: 'How many questions each AI app has been asked in our test rounds, and how many passed where the round was scored. Counted from the saved rounds after each one.',
+    app: 'AI app', questions: 'Questions', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
+    notScored: 'Not scored',
+    scoring: 'Most rounds so far were checked by reading the answers, with no pass or fail saved per question. From now on each round saves one, so the rates fill in.',
   },
 } as const;

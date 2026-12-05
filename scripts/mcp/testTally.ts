@@ -1,0 +1,145 @@
+/**
+ * CIV-4221 (Ryan, 2026-12-05: "In the MCP http://localhost:5182/internal/mcp page we could list how many questoins we
+ * have tested w each and the pass/fail rate if we rlly wanted", picked 1): counts the questions each AI app has been
+ * asked in the saved test rounds (_reports/mcp-tests, git-excluded, in the main checkout), and passes and fails only
+ * where a round recorded them. A result is never worked out from an answer.
+ *
+ * Where a pass or fail is read from:
+ * - `<round>.scores.json` beside a round's chat (`{ "1": "pass", "2": "fail", "3": null }`, null = not scored yet),
+ *   written by the runners and filled in with `score-round.ts`;
+ * - before scores files existed, a dated TEST-LOG.md section's "N of M passed" line (only the 2026-11-28 round has one).
+ *   A "figure check" line is the figure script's own check, not an app's answers, so it is not read.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import type { McpTestTally, TallyApp, TallyDay, TallyRow } from '../../shared/mcpTestTally';
+
+/** TEST-LOG tallies are read only for sections dated before scores files began, so a round is never counted twice. */
+export const SCORES_FILES_FROM = '2026-12-06';
+
+type Verdict = 'pass' | 'fail' | null;
+interface Chat { date: string; app: TallyApp; questions: number; verdicts: Verdict[] }
+
+const readJson = (p: string): unknown => JSON.parse(readFileSync(p, 'utf8'));
+const jsonLines = (p: string): Record<string, unknown>[] => readFileSync(p, 'utf8').split('\n').flatMap(l => {
+  if (!l.trim()) return [];
+  try { const v = JSON.parse(l); return v && typeof v === 'object' && !Array.isArray(v) ? [v as Record<string, unknown>] : []; } catch { return []; }
+});
+
+/** The app a chat was asked in: the meta file's client, else the runner's own words in the file name, else its log format. */
+function appOf(name: string, meta: { client?: string } | null, lines: Record<string, unknown>[]): TallyApp | null {
+  const client = meta?.client ?? '';
+  if (client.startsWith('claude-code')) return 'Claude Code';
+  if (client.startsWith('agy') || /gemini/i.test(name)) return 'Gemini';
+  if (client.startsWith('codex') || /codex/i.test(name)) return 'Codex';
+  if (/claude/i.test(name)) return 'Claude Code';
+  // Claude Code's own logs: its stream-json (a "result" per question) or a saved chat (sessionId on every line).
+  if (lines.some(l => l.type === 'result' || typeof l.sessionId === 'string')) return 'Claude Code';
+  return null;
+}
+
+/** Questions asked in one chat log, or null when the log asks none (tool calls made by hand, server traces). */
+function questionsIn(lines: Record<string, unknown>[], summaryLength: number | null): number | null {
+  if (summaryLength !== null) return summaryLength;
+  const results = lines.filter(l => l.type === 'result').length;
+  if (results) return results;
+  // run-agy.py and run-codex.py: one line per question, numbered in q.
+  const asked = lines.filter(l => typeof l.question === 'string' && typeof l.q === 'number').length;
+  if (asked) return asked;
+  const typed = lines.filter(l => {
+    if (l.type !== 'user' || l.isMeta) return false;
+    const content = (l.message as { content?: unknown } | undefined)?.content;
+    return typeof content === 'string' || (Array.isArray(content) && content.some(c => (c as { type?: string }).type === 'text'));
+  }).length;
+  return typed || null;
+}
+
+function scoresOf(path: string): Verdict[] {
+  if (!existsSync(path)) return [];
+  const s = readJson(path) as Record<string, unknown>;
+  return Object.values(s).map(v => (v === 'pass' || v === 'fail' ? v : null));
+}
+
+const DATE = /^(\d{4}-\d{2}-\d{2})/;
+
+export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTally['notCounted'] } {
+  const chats: Chat[] = [];
+  const notCounted: McpTestTally['notCounted'] = [];
+  for (const name of readdirSync(dir).sort()) {
+    const date = name.match(DATE)?.[1];
+    if (!date) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      // A round kept as one chat per question (2026-11-28): every <id>.jsonl is one chat. A void run is left out.
+      if (/-void$/.test(name)) { notCounted.push({ file: name, why: 'void run' }); continue; }
+      const files = readdirSync(path).filter(f => f.endsWith('.jsonl'));
+      const meta = existsSync(`${path}.meta.json`) ? readJson(`${path}.meta.json`) as { client?: string } : null;
+      const lines = files.flatMap(f => jsonLines(join(path, f)));
+      const app = appOf(name, meta, lines);
+      const questions = files.map(f => questionsIn(jsonLines(join(path, f)), null) ?? 0).reduce((a, b) => a + b, 0);
+      if (!app || !questions) { notCounted.push({ file: name, why: app ? 'no questions' : 'app not recorded' }); continue; }
+      chats.push({ date, app, questions, verdicts: scoresOf(`${path}.scores.json`) });
+      continue;
+    }
+    if (!name.endsWith('.jsonl')) continue;
+    const prefix = path.slice(0, -'.jsonl'.length);
+    const lines = jsonLines(path);
+    const meta = existsSync(`${prefix}.meta.json`) ? readJson(`${prefix}.meta.json`) as { client?: string } : null;
+    const summary = existsSync(`${prefix}-summary.json`) ? readJson(`${prefix}-summary.json`) : null;
+    const questions = questionsIn(lines, Array.isArray(summary) ? summary.length : null);
+    if (!questions) { notCounted.push({ file: name, why: 'no questions (tool calls only)' }); continue; }
+    const app = appOf(name, meta, lines);
+    if (!app) { notCounted.push({ file: name, why: 'app not recorded' }); continue; }
+    chats.push({ date, app, questions, verdicts: scoresOf(`${prefix}.scores.json`) });
+  }
+  return { chats, notCounted };
+}
+
+const LOG_APPS: [RegExp, TallyApp][] = [[/\bGemini\b/, 'Gemini'], [/\bCodex\b/, 'Codex'], [/\bClaude\b/, 'Claude Code']];
+
+/** "N of M passed" lines in TEST-LOG sections dated before SCORES_FILES_FROM, with the app the heading names. */
+export function readLogTallies(log: string): { date: string; app: TallyApp; passed: number; failed: number }[] {
+  const out: { date: string; app: TallyApp; passed: number; failed: number }[] = [];
+  let date: string | null = null;
+  let app: TallyApp | null = null;
+  for (const line of log.split('\n')) {
+    const h = line.match(/^## (\d{4}-\d{2}-\d{2}):(.*)$/);
+    if (h) { date = h[1]; app = LOG_APPS.filter(([re]) => re.test(h[2])).length === 1 ? LOG_APPS.find(([re]) => re.test(h[2]))![1] : null; continue; }
+    if (!date || !app || date >= SCORES_FILES_FROM || /figure check/i.test(line)) continue;
+    const m = line.match(/(\d+) of (\d+) passed/i);
+    if (m) out.push({ date, app, passed: Number(m[1]), failed: Number(m[2]) - Number(m[1]) });
+  }
+  return out;
+}
+
+export function buildTally(dir: string, log: string): McpTestTally {
+  const { chats, notCounted } = readChats(dir);
+  const days = new Map<string, TallyDay>();
+  const day = (date: string, app: TallyApp) => {
+    const key = `${date}|${app}`;
+    if (!days.has(key)) days.set(key, { date, app, questions: 0, scored: 0, passed: 0, failed: 0 });
+    return days.get(key)!;
+  };
+  for (const c of chats) {
+    const d = day(c.date, c.app);
+    d.questions += c.questions;
+    d.passed += c.verdicts.filter(v => v === 'pass').length;
+    d.failed += c.verdicts.filter(v => v === 'fail').length;
+  }
+  for (const t of readLogTallies(log)) {
+    const d = days.get(`${t.date}|${t.app}`);
+    if (!d) continue; // a tally with no saved chats behind it is not counted
+    d.passed += t.passed;
+    d.failed += t.failed;
+  }
+  for (const d of days.values()) d.scored = d.passed + d.failed;
+  const dayList = [...days.values()].sort((a, b) => b.date.localeCompare(a.date) || a.app.localeCompare(b.app));
+  const apps = new Map<TallyApp, TallyRow>();
+  for (const d of dayList) {
+    const a = apps.get(d.app) ?? { app: d.app, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date };
+    a.questions += d.questions; a.scored += d.scored; a.passed += d.passed; a.failed += d.failed;
+    if (d.date > a.lastRound) a.lastRound = d.date;
+    apps.set(d.app, a);
+  }
+  return { apps: [...apps.values()].sort((a, b) => b.questions - a.questions), days: dayList, notCounted };
+}

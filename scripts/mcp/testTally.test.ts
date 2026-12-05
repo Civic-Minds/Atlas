@@ -1,0 +1,61 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildTally, readLogTallies } from './testTally';
+import { MCP_TEST_TALLY } from '../../shared/mcpTestTally';
+
+const lines = (rows: unknown[]) => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
+
+function reports() {
+  const dir = mkdtempSync(join(tmpdir(), 'tally-'));
+  // A Claude Code round with a summary and a filled-in scores file.
+  writeFileSync(join(dir, '2026-12-07-x-claude-locked.jsonl'), lines([{ type: 'result' }, { type: 'result' }, { type: 'result' }]));
+  writeFileSync(join(dir, '2026-12-07-x-claude-locked-summary.json'), JSON.stringify([{ n: 1 }, { n: 2 }, { n: 3 }]));
+  writeFileSync(join(dir, '2026-12-07-x-claude-locked.meta.json'), JSON.stringify({ client: 'claude-code sonnet locked' }));
+  writeFileSync(join(dir, '2026-12-07-x-claude-locked.scores.json'), JSON.stringify({ 1: 'pass', 2: 'fail', 3: null }));
+  // A Gemini round from run-agy.py with no scores file.
+  writeFileSync(join(dir, '2026-12-01-y.jsonl'), lines([{ q: 1, question: 'a', reply: {} }, { q: 2, question: 'b', reply: {} }]));
+  writeFileSync(join(dir, '2026-12-01-y.meta.json'), JSON.stringify({ client: 'agy gemini-3.8-flash-high' }));
+  // Hand-made tool calls: no question asked.
+  writeFileSync(join(dir, '2026-12-01-calls.jsonl'), lines([{ jsonrpc: '2.0', method: 'tools/call' }]));
+  // A round kept as one chat per question, and its void first run.
+  mkdirSync(join(dir, '2026-11-28-z-locked'));
+  writeFileSync(join(dir, '2026-11-28-z-locked', 'A1.jsonl'), lines([{ type: 'result' }]));
+  writeFileSync(join(dir, '2026-11-28-z-locked', 'A2.jsonl'), lines([{ type: 'result' }]));
+  mkdirSync(join(dir, '2026-11-28-z-locked-void'));
+  writeFileSync(join(dir, '2026-11-28-z-locked-void', 'A1.jsonl'), lines([{ type: 'result' }]));
+  return dir;
+}
+
+const LOG = [
+  '## 2026-11-28: a round (0.32.0), Claude locked, Mac',
+  '- **Regression questions, 1 of 2 passed.**',
+  '## 2026-11-18: 0.7.0, Claude both ways',
+  'The figure check passed 34 of 34 on the same code.',
+  '## 2026-12-07: a later round, Claude',
+  '- 3 of 3 passed',
+].join('\n');
+
+describe('MCP test tally (CIV-4221)', () => {
+  it('counts every question asked, and passes and fails only where they were recorded', () => {
+    const t = buildTally(reports(), LOG);
+    const claude = t.apps.find(a => a.app === 'Claude Code')!;
+    expect(claude).toEqual({ app: 'Claude Code', questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07' });
+    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01' });
+    expect(t.notCounted.map(n => n.file).sort()).toEqual(['2026-11-28-z-locked-void', '2026-12-01-calls.jsonl']);
+  });
+
+  it('reads a test-log tally only from before scores files, never a figure check', () => {
+    expect(readLogTallies(LOG)).toEqual([{ date: '2026-11-28', app: 'Claude Code', passed: 1, failed: 1 }]);
+  });
+
+  it('the saved tally adds up', () => {
+    for (const a of MCP_TEST_TALLY.apps) {
+      expect(a.scored).toBe(a.passed + a.failed);
+      expect(a.scored).toBeLessThanOrEqual(a.questions);
+      const days = MCP_TEST_TALLY.days.filter(d => d.app === a.app);
+      expect(days.reduce((n, d) => n + d.questions, 0)).toBe(a.questions);
+    }
+  });
+});
