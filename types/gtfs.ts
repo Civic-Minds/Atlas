@@ -25,6 +25,11 @@ export interface GtfsTrip {
     shape_id?: string;
     /** Optional agency/feed-specific branch or variant identifier. */
     route_variant?: string;
+    /**
+     * Set by the pipeline (CIV-4022), never read from a feed: the trip's filled-in headsign names its last open stop, not
+     * its own last stop (a closed layover), so it joins the pattern that already carries that name.
+     */
+    headsign_past_layover?: boolean;
 }
 
 export interface GtfsStop {

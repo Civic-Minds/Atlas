@@ -1,6 +1,6 @@
 import type { GtfsData } from '../types/gtfs.js';
 import { isRedundantWithRouteName } from '../shared/headsignDisplay.js';
-import { lastOpenStopByTrip } from './lastOpenStop.js';
+import { lastOpenStopByTrip, lastStopsByTrip } from './lastOpenStop.js';
 
 function LevenshteinDistance(a: string, b: string): number {
   const tmp: number[][] = [];
@@ -319,7 +319,7 @@ export function synthesizeMissingDirections(gtfs: GtfsData): GtfsData {
  * both directions, which leaves route cards without a useful destination.
  */
 export function synthesizeTripHeadsigns(gtfs: GtfsData): GtfsData {
-  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? []);
+  const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(gtfs.stopTimes ?? []);
 
   const stopNameById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
   const routeById = new Map((gtfs.routes ?? []).map(r => [r.route_id, r]));
@@ -331,6 +331,8 @@ export function synthesizeTripHeadsigns(gtfs: GtfsData): GtfsData {
     if (!raw || isRedundantWithRouteName(raw, route.route_short_name ?? null, route.route_long_name ?? null)) {
       if (!isRedundantWithRouteName(terminalName, route.route_short_name ?? null, route.route_long_name ?? null)) {
         trip.trip_headsign = terminalName;
+        // CIV-4022: named after its last open stop, past its own closed last stop; phase 1 joins it to that name's pattern.
+        if (stopNameById.get(lastAnyStopByTrip.get(trip.trip_id) ?? '')?.trim() !== terminalName) trip.headsign_past_layover = true;
       }
     }
   }
