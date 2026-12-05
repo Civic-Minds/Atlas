@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
 /** The lists, counts, rankings and comparisons of agencies. Each must read shared/agencyGroups. */
 const SITES = [
   'shared/agencyIndex.ts', // /agencies list and its count
-  'shared/agencyPages.ts', // area and state membership (withParents), nearby agencies
+  'shared/agencyPages/regions.ts', // area and state membership (withParents), nearby agencies (CIV-4103 split agencyPages.ts)
   'shared/coverageRows.ts', // Studio Coverage
   'shared/areaSearch.ts', // map search: an area's agency count
   'src/components/Interval/FilterChips.tsx', // map agency picker
@@ -33,7 +33,7 @@ const SITES = [
 ];
 
 /** Page modules that build a parent's own page from its members (its Services list): allowed to read members directly. */
-const PARENT_PAGE_MODULES = new Set(['shared/parentAgencies.ts', 'shared/parentSummary.ts', 'shared/agencyIndex.ts', 'shared/agencyPages.ts', 'shared/regionPages.ts', 'src/pages/agencyPageDevData.ts', 'scripts/prerender-routes.ts']);
+const PARENT_PAGE_MODULES = new Set(['shared/parentAgencies.ts', 'shared/parentSummary.ts', 'shared/agencyIndex.ts', 'shared/agencyPages/regions.ts', 'shared/regionPages.ts', 'src/pages/agencyPageDevData.ts', 'scripts/prerender-routes.ts']);
 
 /**
  * CIV-1991: pages that read the catalog (useAgencies) and list, filter or count it. Each must group through
