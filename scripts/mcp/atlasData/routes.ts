@@ -176,11 +176,35 @@ export const parsePeriod = (period: unknown): PeriodKey | null => {
  * its first and last trips, so a question about a street's service can include the night route that takes over.
  */
 export async function sameNameRoutes(agency: CatalogAgency, day: DayType, r: Pick<RouteRows, 'name' | 'longName'>) {
-  const name = (r.longName ?? '').trim().toLowerCase();
-  if (!name) return [];
-  return (await routeList(agency, day)).filter(o => o.name !== r.name && (o.longName ?? '').trim().toLowerCase() === name)
-    .map(o => ({ route: o.name, mode: o.mode, service: o.span }));
+  return sameNameMatches(agency.slug, r, await routeList(agency, day)).map(o => ({ route: o.name, mode: o.mode, service: o.span }));
 }
+
+/** The routes of `list` that sameNameRoutes names for `r`: the same long name, with the agency's SAME_STREET_ROUTES exceptions. */
+export function sameNameMatches<T extends { name: string; longName?: string | null }>(slug: string, r: Pick<RouteRows, 'name' | 'longName'>, list: readonly T[]): T[] {
+  const name = (r.longName ?? '').trim().toLowerCase();
+  const rule = SAME_STREET_ROUTES[slug];
+  const paired = new Set(rule?.groups.find(g => g.includes(r.name)) ?? []);
+  const apart = new Set(rule?.apart.flatMap(g => (g.includes(r.name) ? g : [])) ?? []);
+  return list.filter(o => o.name !== r.name && !apart.has(o.name)
+    && (paired.has(o.name) || (!!name && (o.longName ?? '').trim().toLowerCase() === name)));
+}
+
+/**
+ * Agency-level exceptions to sameNameRoutes' same-long-name match (route short names). `groups`: routes on the same street
+ * whose long names differ; `apart`: routes that share a long name but are different streets. Each entry keeps its reason,
+ * issue and date for the agency exceptions list (CIV-4175).
+ */
+export const SAME_STREET_ROUTES: Readonly<Record<string, { groups: string[][]; apart: string[][]; reason: string; issue: string; date: string }>> = {
+  'rtd-denver': {
+    // Each Limited runs on its local route's street under a different long name ("South Broadway Limited" beside 0 "Broadway").
+    groups: [['0', '0L'], ['3', '3L'], ['15', '15L'], ['169', '169L']],
+    // SKIP is Boulder's Broadway; route 0 is Denver's. Both feeds call them "Broadway".
+    apart: [['0', 'SKIP']],
+    reason: 'route_frequency for route 0 listed SKIP (Boulder) and missed 0L',
+    issue: '#2186 (CIV-4178)',
+    date: '2026-12-05',
+  },
+};
 
 /** #2095: true when every row of the route has the same direction, so there is no slower direction to read (STL's 12 gives both ways as direction 0). */
 export function runsOneDirection(r: Pick<RouteRows, 'rows'>): boolean {
