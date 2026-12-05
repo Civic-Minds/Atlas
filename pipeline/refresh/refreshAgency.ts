@@ -1,0 +1,426 @@
+/** Refresh of one agency: fetch, gate, write artifacts and metadata (CIV-4131, split out of refresh.ts). */
+import { pipelineRunDateYmd } from '../pipelineTimeZone.js';
+import '../loadEnv.js';
+import { r2Put, r2Get, r2PutArchive, r2PutArchiveJson, r2GetArchive, rawFeedArchiveKey, rawFeedDigest } from '../r2.js';
+import { GtfsValidationError } from '../process-core.js';
+import { validationErrorLines } from '../validation.js';
+import { loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem, type SupplementalFeed } from '../agencyFeeds.js';
+import { serviceWeekKey } from '../serviceWeekKey.js';
+import { watchKeyForSlug } from '../watchedTripFlags.js';
+import { extractNightServiceRoutes, type NightServiceRouteEntry } from '../nightServiceIndex.js';
+import { downloadFeed, feedSetSha256, peekAgencyNames, peekFeedInfo, pickFeedSource, timetableContentKey, zipContentKey } from '../feedPeek.js';
+import { todayUtcIsoDate } from '../utils.js';
+import { clearOverrideUserFacingOnFeedChange, formatOverrideUserFacingClearedLog, formatOverrideResolvedLog, reconcileExcludeRouteShortNames, routeShortNamesInGtfsZip, upstreamFeedChanged } from '../overrideAudit.js';
+import { configNames } from '../agencyIdentity.js';
+import { readFeedReviewHistory, reviewStatusForNewFeed } from '../feedReview.js';
+import { compareStopSnapshots, formatStopAuditLog, type AuditedStop } from '../stopAudit.js';
+import { feedContentsChanged, feedFileDate, feedPeriodStart, isNewFeedFile, lowerStoredFeedExpiry, candidateIsOlderThanActive, decideRefreshSkipUnchanged, rawArchiveKeyDigest, isFeedExpired, markFeedStale, shouldSkipAllExpiredFeeds, shouldStampFeedMeta, stampFeedMeta, refreshedFeedExpiry, routeLineCount, stampSupplementalFeedMeta, isPlaceholderFeedEnd, stampNoFeedEnd, stampTimetableChange, stampReplacedTimetable } from '../refreshMeta.js';
+import { buildHiddenRoutesForAgency } from '../hiddenRoutes.js';
+import { historyV2Enabled } from '../historyV2.js';
+import { historyV2InputFor } from '../historyRefreshSidecar.js';
+import { agencyTodayYmd } from '../../shared/feedAvailability.js';
+import { recordFeedCheck, type FeedCheckFields } from '../feedCheckTracking.js';
+import { buildFeedCandidates } from '../feedSourceCandidates.js';
+import { resolveFeedUrl } from '../feedUrl.js';
+import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../../shared/artifactSchema.js';
+import { peekFeedDates, zipFileDate } from '../archiveSelection.js';
+import { tryArchiveUnchangedFeed } from '../archiveIfMissing.js';
+import { futureFeedHoldUntil, heldFeedSummary } from '../futureFeedHold.js';
+import { resolveAgencyTimezone } from '../../shared/agencyTimezone.js';
+import { acceptSameSeason, applyOverrides, blockReason, evaluateRun, hasRedHeadwayShift, summarizeArtifact, type SameSeasonSource } from '../releaseDiff.js';
+import { timetableUploadOn } from '../runArtifacts.js';
+import { forceRefresh, gateChecked, gateFlags, gateOverrides, gateRegistry, gateRunPeers, readRefreshLive } from './state.js';
+import type { AgencyEntry, GeoJsonFc, RefreshAgencyResult } from './types.js';
+import { newestArchivedRawKey, sameSeasonCheck } from './sameSeason.js';
+import { writeHistorySnapshot } from './historySnapshot.js';
+
+export async function refreshAgency(
+  agency: AgencyEntry,
+  manualBaseFareOverride?: number,
+  logger?: { log: (msg: string) => void },
+  nightServiceCollector?: NightServiceRouteEntry[],
+): Promise<RefreshAgencyResult> {
+  if (!agency.feedUrl) {
+    return { summary: 'skipped (no feedUrl)' };
+  }
+
+  const writeLog = (msg: string) => {
+    if (logger) {
+      logger.log(msg);
+    } else {
+      process.stdout.write(msg);
+    }
+  };
+
+  // Skip processing if the feed hasn't changed since last refresh.
+  // Primary key: feed_end_date. Fallback: feed_version (for agencies without feed_info expiry).
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  // Whether a feed has ended is read in the agency's local date (agencyTodayYmd); `today` stays the record date.
+  const expiryToday = agencyTodayYmd(agency);
+  const configuredFeedUrl = resolveFeedUrl(agency.feedUrl, agency.feedApiKeyEnvVar, agency.feedApiKeyParam);
+  const feedCandidates = buildFeedCandidates(configuredFeedUrl, agency.mdbFeedUrl, agency.feedFallbackUrls);
+  const picked = await pickFeedSource(feedCandidates, { download: downloadFeed, expiryToday, log: writeLog });
+  let buf = picked.buf;
+  let peekedExpiry = picked.peekedExpiry;
+  let peekedVersion = picked.peekedVersion;
+  const selectedCandidate = picked.selectedCandidate;
+  const firstCandidateError = picked.firstCandidateError;
+
+  if (!buf || !selectedCandidate) {
+    const reason = firstCandidateError?.message ?? `no usable feed source for ${agency.slug}`;
+    markFeedStale(agency, { reason, todayYmd: today });
+    writeLog(`\n  [warn] refresh unavailable (${reason}) — retaining the last good artifact\n`);
+    return { summary: `stale (feed unavailable: ${reason})`, stale: true, noUsableSource: reason };
+  }
+  if (selectedCandidate.kind !== 'configured' || selectedCandidate.url !== configuredFeedUrl) {
+    writeLog(`\n  [info] using ${selectedCandidate.kind} source: ${selectedCandidate.url}\n`);
+  }
+
+  agency.lastFeedSourceKind = selectedCandidate.kind;
+  try {
+    const sourceUrl = new URL(selectedCandidate.url);
+    if (agency.feedApiKeyEnvVar) sourceUrl.searchParams.delete(agency.feedApiKeyParam ?? 'api_key');
+    agency.lastFeedSourceUrl = sourceUrl.toString();
+  } catch {
+    agency.lastFeedSourceUrl = selectedCandidate.url;
+  }
+
+  recordFeedCheck(agency as FeedCheckFields, { feedExpiry: peekedExpiry, todayYmd: today, expiryTodayYmd: expiryToday });
+
+  if (peekedExpiry && isFeedExpired(peekedExpiry, expiryToday)) {
+    const expDate = `${peekedExpiry.slice(0, 4)}-${peekedExpiry.slice(4, 6)}-${peekedExpiry.slice(6, 8)}`;
+    const daysAgo = Math.round((Date.now() - new Date(expDate).getTime()) / 86_400_000);
+    writeLog(`\n  [warn] feed expired ${daysAgo}d ago (${expDate}) — update the feedUrl\n  `);
+  }
+
+  // #1144: a timetable that hasn't started waits while the current one still runs. The zip is
+  // archived and the agency marked, so the run on its start date (heldFeedsDue) processes it.
+  const peekedDates = await peekFeedDates(buf, agency.excludeRouteShortNames);
+  const { feedStart: peekedStart, feedExpiry: peekedCalendarEnd, feedInfoEnd: peekedFeedInfoEnd, calendarOnlyEnd: peekedCalendarOnlyEnd } = peekedDates;
+  const peekedPeriodStart = feedPeriodStart(peekedDates);
+  const heldUntil = futureFeedHoldUntil({ feedStart: peekedStart, todayYmd: expiryToday, liveFeedExpiry: agency.lastFeedExpiry });
+  if (heldUntil) {
+    agency.heldFeedStart = heldUntil;
+    await tryArchiveUnchangedFeed(agency.slug, buf, peekedExpiry, peekedVersion, writeLog);
+    writeLog(`\n  [info] ${heldFeedSummary(heldUntil)}\n  `);
+    return { summary: heldFeedSummary(heldUntil) };
+  }
+
+  const hasSupplementals = (agency.supplementalFeedUrls?.length ?? 0) > 0;
+  const supplementalFeeds: Array<SupplementalFeed & {
+    feedExpiry: string | null;
+    feedVersion: string | null;
+  }> = [];
+
+  // Download and inspect every part before rebuilding anything. A primary feed
+  // can be expired while a supplemental feed is still current, so only skip
+  // when all dated parts have ended.
+  if (hasSupplementals) {
+    let loaded: SupplementalFeed[];
+    try {
+      loaded = await loadSupplementalFeeds(agency, downloadFeed);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      markFeedStale(agency, { reason, todayYmd: today });
+      writeLog(`\n  [warn] ${reason} — retaining the last good artifact\n`);
+      return { summary: `stale (${reason})`, stale: true };
+    }
+    for (const feed of loaded) {
+      const { feedExpiry, feedVersion } = await peekFeedInfo(feed.buf);
+      supplementalFeeds.push({ ...feed, feedExpiry, feedVersion });
+    }
+  }
+
+  if (!forceRefresh && shouldSkipAllExpiredFeeds(
+    [peekedExpiry, ...supplementalFeeds.map(feed => feed.feedExpiry)],
+    expiryToday,
+  )) {
+    const reason = `all available feeds expired (latest ${peekedExpiry ?? 'unknown'})`;
+    markFeedStale(agency, { reason, todayYmd: today });
+    // CIV-3926: an ended feed newer than the timetable on show ends that timetable too.
+    if (!hasSupplementals && stampReplacedTimetable(agency, { candidateExpiry: peekedExpiry, candidateStart: peekedPeriodStart })) {
+      writeLog(`\n  [warn] the timetable on show was replaced by one that ended ${peekedExpiry}; recorded as ended\n`);
+    }
+    writeLog(`\n  [warn] ${reason} — retaining the last good artifact\n`);
+    return { summary: `stale (${reason})`, stale: true };
+  }
+
+  if (!forceRefresh && candidateIsOlderThanActive({
+    candidateExpiry: peekedExpiry, candidateStart: peekedPeriodStart, existingExpiry: agency.lastFeedExpiry,
+    existingStart: agency.lastFeedStart, existingObtainedAt: agency.feedObtainedAt,
+    existingPeekedExpiry: agency.lastPeekedExpiry, recordedAt: agency.lastRefreshedAt, todayYmd: today,
+  })) {
+    writeLog(`\n  [warn] downloaded feed is older than the active snapshot (${peekedExpiry ?? 'unknown'} < ${agency.lastFeedExpiry}); keeping the active snapshot\n  `);
+    return { summary: `skipped (older feed: ${peekedExpiry ?? 'unknown'})` };
+  }
+
+  // #1429: one "did the feed change" answer, from the zip's contents when recorded, for the obtained
+  // date, the review flag and the override note below (the skip check reads the same keys).
+  const feedContentKey = zipContentKey(buf);
+  // CIV-3115: the timetable's own key (trips and stop times), for when it last changed.
+  const timetableKey = timetableContentKey(buf);
+  const feedDigest = rawFeedDigest(buf);
+  const contentsChanged = feedContentsChanged({
+    contentKey: feedContentKey, lastFeedContentKey: agency.lastFeedContentKey,
+    zipDigest: feedDigest, lastRawArchiveKey: agency.lastRawArchiveKey,
+  })?.changed ?? null;
+  // CIV-1011 safeguard: when Atlas first obtained this file. A new file is obtained today; an
+  // unchanged one keeps its recorded date, else the zip's own date (#1253).
+  const newFile = isNewFeedFile(agency, peekedExpiry, peekedVersion, contentsChanged);
+  // The run date in the pipeline's time zone, as the picker's anchor reads it (CIV-1101), not UTC `today`.
+  const runDate = pipelineRunDateYmd();
+  const feedObtainedAt = feedFileDate({
+    newFile, runDate, feedObtainedAt: agency.feedObtainedAt,
+    zipDate: newFile || agency.feedObtainedAt ? null : await zipFileDate(buf, runDate),
+  });
+  // CIV-1011 stage 4: the week the map reads moves with the run date, so an unchanged zip whose
+  // picked week moved is reprocessed.
+  // #2127: an agency named in a watched-speed entry also reprocesses when its entries changed, so the warning marks reach it.
+  const baseWeek = await serviceWeekKey(buf);
+  const watchKey = watchKeyForSlug(agency.slug);
+  const serviceWeek = baseWeek && watchKey ? `${baseWeek}+w${watchKey}` : baseWeek;
+  const skipDecision = decideRefreshSkipUnchanged({
+    forceRefresh,
+    hasSupplementals,
+    feedExpired: isFeedExpired(peekedExpiry, expiryToday),
+    peekedExpiry,
+    peekedVersion,
+    lastFeedExpiry: agency.lastFeedExpiry,
+    lastPeekedExpiry: agency.lastPeekedExpiry,
+    lastFeedVersion: agency.lastFeedVersion,
+    referenceDateFromRunDate: agency.referenceDateFromRunDate,
+    serviceWeek,
+    lastServiceWeek: agency.lastServiceWeek,
+    zipDigest: feedDigest,
+    lastRawArchiveKey: agency.lastRawArchiveKey,
+    archivedRawKey: rawArchiveKeyDigest(agency.lastRawArchiveKey) ? null : await newestArchivedRawKey(agency, expiryToday),
+    contentKey: feedContentKey,
+    lastFeedContentKey: agency.lastFeedContentKey,
+  });
+  if (skipDecision.skip) {
+    // A current feed can still have a legacy processed artifact. Do not let
+    // skip-if-unchanged preserve an artifact that the PMTiles builder cannot
+    // safely consume.
+    let artifactNeedsReprocess = false;
+    try {
+      const artifact = await r2Get(`atlas/${agency.slug}.json`);
+      if (!artifact) {
+        artifactNeedsReprocess = true;
+      } else {
+        const parsed = JSON.parse(artifact) as { atlasSchemaVersion?: number };
+        artifactNeedsReprocess = parsed.atlasSchemaVersion !== ROUTE_ARTIFACT_SCHEMA_VERSION;
+      }
+    } catch {
+      artifactNeedsReprocess = true;
+    }
+    if (!artifactNeedsReprocess) {
+      await tryArchiveUnchangedFeed(agency.slug, buf, peekedExpiry, peekedVersion, writeLog);
+      // The feed is unchanged, but the expiry rule may not be (CIV-443): record what it gives now.
+      const previousExpiry = lowerStoredFeedExpiry(agency, {
+        feedInfoEnd: peekedFeedInfoEnd ?? null, calendarEnd: peekedCalendarEnd ?? null, calendarOnlyEnd: peekedCalendarOnlyEnd ?? null, todayYmd: todayUtcIsoDate(),
+      });
+      if (previousExpiry) writeLog(`\n  [info] recorded expiry ${previousExpiry} -> ${agency.lastFeedExpiry} (the feed's own end date under today's rule)\n  `);
+      // CIV-3115: an unchanged feed still records whether it gives an end date and when its timetable last changed.
+      stampNoFeedEnd(agency, isPlaceholderFeedEnd(peekedFeedInfoEnd ?? null, peekedCalendarEnd ?? null, todayUtcIsoDate(), peekedCalendarOnlyEnd ?? null));
+      stampTimetableChange(agency, timetableKey, runDate, feedObtainedAt);
+      return { summary: skipDecision.reason };
+    }
+    writeLog(`\n  ${agency.slug.padEnd(12)} ... reprocessing (current feed, legacy or missing route artifact)\n`);
+  }
+
+  // A drop-guard refusal must leave the agency's metadata exactly as it was.
+  const agencyBeforeRebuild = structuredClone(agency);
+  const clearedOverrideNote = clearOverrideUserFacingOnFeedChange(agency, peekedExpiry, peekedVersion, contentsChanged);
+  const feedChanged = upstreamFeedChanged(agency, peekedExpiry, peekedVersion, contentsChanged);
+  if (feedChanged) {
+    agency.feedReviewStatus = reviewStatusForNewFeed(readFeedReviewHistory().agencies[agency.slug] ?? [], agency.reviewFeedVersion, peekedVersion);
+    // CIV-828: the hand-set version is for one file; a different file retires it.
+    if (agency.reviewFeedVersion && agency.reviewFeedVersion !== peekedVersion) delete agency.reviewFeedVersion;
+  }
+  if (clearedOverrideNote) {
+    writeLog(`\n  ${formatOverrideUserFacingClearedLog(agency.slug)}\n  `);
+  }
+
+  // When the feed file changed, warn if excluded routes may no longer need overrides.
+  if (agency.excludeRouteShortNames?.length) {
+    const present = await routeShortNamesInGtfsZip(buf);
+    const { resolved } = reconcileExcludeRouteShortNames(present, agency.excludeRouteShortNames);
+    if (resolved.length > 0) {
+      writeLog(`\n  ${formatOverrideResolvedLog(agency.slug, resolved, agency.issueUrl)}\n  `);
+    }
+  }
+
+  let primary;
+  try {
+    // Main feed plus every supplemental (e.g. a separate rail zip), merged and
+    // schema-stamped in one shared place. Skip-if-unchanged only checks the
+    // primary feed; supplemental feeds always reprocess.
+    primary = await processAgencyFeeds(buf, supplementalFeeds, agency, {
+      manualBaseFare: manualBaseFareOverride,
+      fileDate: feedObtainedAt,
+      // Soft: skip this agency rather than aborting the whole weekly refresh.
+      // process CLI fails hard unless --force.
+      force: false,
+    });
+  } catch (err) {
+    if (err instanceof GtfsValidationError) {
+      writeLog(`  [warn] GTFS validation failed (${err.report.errors} error(s)) — skipping update\n`);
+      // CIV-3620 (#2047): name each error, so a stale agency's cause can be read from the run log (Duluth failed 7 runs with no detail).
+      for (const line of validationErrorLines(err.report)) writeLog(`    ${line}\n`);
+      // Do not stamp lastFeed* — leave previous metadata so a later good feed can run.
+      markFeedStale(agency, { reason: `GTFS validation failed (${err.report.errors} error(s))`, todayYmd: today });
+      return { summary: 'stale (GTFS validation failed)', stale: true };
+    }
+    throw err;
+  }
+  for (const { url, featureCount: suppCount } of primary.supplementalFeatureCounts) {
+    writeLog(`\n    ↳ ${url.slice(url.lastIndexOf('/') + 1)} +${suppCount} features`);
+  }
+  if (primary.supplementalFeatureCounts.length) writeLog('\n    ');
+
+  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, timetableJson, sectionsJson, featureCount } = primary;
+  const { feedExpiry, feedVersion, timezone } = primary;
+  agency.feedQuality = primary.feedQuality;
+  agency.timezone = resolveAgencyTimezone(timezone, agency);
+
+  // Stop points count as features, so check route lines too: a stops-only result was
+  // stamped "current" with 0 routes (#634).
+  const noRoutes = featureCount === 0 || routeLineCount(geojson) === 0;
+  if (noRoutes) {
+    // Do not stamp lastFeedExpiry / lastFeedVersion / lastRefreshedAt — that made
+    // skip-if-unchanged treat a permanently-empty extract as "healthy" and never retry.
+    const reason = featureCount === 0 ? 'pipeline produced 0 features' : 'pipeline produced 0 route lines';
+    writeLog(`  [warn] ${reason} — retaining the last good artifact (flex/microtransit feed?)\n`);
+    markFeedStale(agency, { reason, todayYmd: today });
+    return { summary: `stale (${reason})`, stale: true };
+  }
+
+  // Release diff gate (shared with reprocess and publish): checked before
+  // anything is written, so a refused agency keeps its live artifacts, archive
+  // and metadata unchanged.
+  const next = summarizeArtifact(geojson, stopsJson, agency.slug);
+  // Dates of the routes Atlas keeps (excluded routes' services left out, #1140), for the gate and the
+  // recorded expiry. lastPeekedExpiry stays the raw zip's, which the next refresh compares against.
+  const { feedStart, feedExpiry: keptCalendarExpiry, calendarOnlyEnd, feedContact } = await peekFeedDates(buf, agency.excludeRouteShortNames);
+  // The end this refresh records (#1304): an expired feed is refused here and keeps its live file.
+  const serviceEnd = refreshedFeedExpiry({ feedExpiry, peekedExpiry, todayYmd: todayUtcIsoDate(), calendarExpiry: keptCalendarExpiry, calendarOnlyEnd });
+  let agencyFlags = await evaluateRun({
+    candidates: [{
+      slug: agency.slug,
+      next,
+      service: { start: feedStart, end: serviceEnd, calendarEnd: keptCalendarExpiry, liveFeedExpiry: agencyBeforeRebuild.lastFeedExpiry, contact: feedContact },
+      // CIV-3282: the feed must be this agency's (its stops around the configured center, its agency_name one of ours).
+      home: { center: agency.center, names: configNames(agency as unknown as Record<string, unknown>), feedAgencyNames: await peekAgencyNames(buf, agency.agencyId) },
+    }],
+    getLive: readRefreshLive,
+    registry: gateRegistry,
+    todayYmd: expiryToday,
+    allowMissingLive: true,
+    extraPeers: [...gateRunPeers],
+  });
+  // CIV-2335: a red headway-shift that matches the agency's feed from the same date last year is the
+  // season changing (ski, school terms), so it goes through as yellow; with no such feed it stays held.
+  let sameSeason: SameSeasonSource | null = null;
+  if (hasRedHeadwayShift(agencyFlags, agency.slug)) {
+    sameSeason = await sameSeasonCheck(agency, next, writeLog);
+    if (sameSeason) agencyFlags = acceptSameSeason(agencyFlags, agency.slug, sameSeason);
+  }
+  gateChecked.push(agency.slug);
+  gateFlags.push(...agencyFlags);
+  const dropRefusal = blockReason(agency.slug, applyOverrides(agencyFlags, gateOverrides));
+  if (dropRefusal) {
+    for (const key of Object.keys(agency)) delete (agency as unknown as Record<string, unknown>)[key];
+    Object.assign(agency, agencyBeforeRebuild);
+    agency.refusedFeedSha256 = feedSetSha256([buf, ...supplementalFeeds.map(feed => feed.buf)]);
+    writeLog(`  [warn] refused: ${dropRefusal} — retaining the live artifact\n`);
+    return { summary: `refused (${dropRefusal})`, refused: true };
+  }
+  gateRunPeers.push({ slug: agency.slug, summary: next });
+  // publish-data-release reads this to let the same release through (it has no archive access).
+  if (sameSeason) agency.sameSeasonMatch = { ...sameSeason, refreshedAt: todayUtcIsoDate() };
+  else delete agency.sameSeasonMatch;
+
+  const currentStops = (JSON.parse(stopsMetaJson) as { stops?: AuditedStop[] }).stops ?? [];
+  const stopBaselineKey = `stops-meta/${agency.slug}/latest.json`;
+  let previousStops: AuditedStop[] | null = null;
+  try {
+    const raw = await r2GetArchive(stopBaselineKey);
+    if (raw) previousStops = (JSON.parse(raw) as { stops?: AuditedStop[] }).stops ?? null;
+  } catch { /* first audit run for this agency */ }
+  if (previousStops) writeLog(`  ${formatStopAuditLog(agency.slug, compareStopSnapshots(previousStops, currentStops))}\n`);
+
+  const uploads: Promise<any>[] = [
+    r2Put(`atlas/${agency.slug}.json`, geojson),
+    r2Put(`atlas/${agency.slug}-stops.json`, stopsJson),
+    r2Put(`atlas/${agency.slug}-corridors.json`, corridorsGeojson),
+    r2Put(`atlas/${agency.slug}-trips.json`, tripsJson),
+    r2Put(`atlas/${agency.slug}-stops-meta.json`, stopsMetaJson),
+    r2Put(`atlas/${agency.slug}-sections.json`, sectionsJson),
+  ];
+  // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
+  if (timetableUploadOn()) uploads.push(r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson));
+  if (primary.livePollingSidecar) {
+    uploads.push(r2Put(`atlas/live-polling/${agency.slug}.json`, JSON.stringify(primary.livePollingSidecar, null, 2)));
+  }
+  // We no longer store the full artifact URLs in index.json (they are derived from slug + R2_PUBLIC_URL).
+  // The uploads still happen so the files exist on R2.
+  await Promise.all(uploads);
+  const stopsSnapshot = JSON.stringify({ generatedAt: new Date().toISOString(), stops: currentStops });
+  const stopSnapshotKey = `stops-meta/${agency.slug}/${feedExpiry ?? feedVersion ?? peekedExpiry ?? peekedVersion ?? today}.json`;
+  await Promise.all([
+    r2PutArchiveJson(stopSnapshotKey, stopsSnapshot),
+    r2PutArchiveJson(stopBaselineKey, stopsSnapshot),
+  ]);
+
+  // Archive the raw zip to the private atlas-archive bucket, keyed by service end date.
+  const archiveStem = rawFeedArchiveKey(feedExpiry ?? peekedExpiry, feedVersion ?? peekedVersion, buf);
+  const archiveKey = archiveStem;
+  if (archiveKey) {
+    await r2PutArchive(`gtfs/archive/${agency.slug}/${archiveKey}.zip`, buf, 'application/zip');
+  }
+  // Archive each supplemental zip too, so reprocess can rebuild from the exact inputs (#630).
+  const supplementalMeta = await Promise.all(supplementalFeeds.map(async (feed, index) => {
+    const rawArchiveKey = rawFeedArchiveKey(feed.feedExpiry, feed.feedVersion, feed.buf);
+    await r2PutArchive(`gtfs/archive/${supplementalArchiveStem(agency.slug, index)}/${rawArchiveKey}.zip`, feed.buf, 'application/zip');
+    return { feedExpiry: feed.feedExpiry, feedVersion: feed.feedVersion, rawArchiveKey };
+  }));
+  if (shouldStampFeedMeta(featureCount)) {
+    stampFeedMeta(agency, {
+      feedExpiry,
+      feedVersion,
+      peekedExpiry,
+      peekedVersion,
+      todayYmd: todayUtcIsoDate(),
+      calendarExpiry: keptCalendarExpiry,
+      calendarOnlyEnd,
+      listingEnd: primary.listingEnd,
+      serviceWeek,
+      feedObtainedAt,
+      feedStart: peekedPeriodStart,
+      timetableKey,
+      runDate,
+      rawArchiveKey: archiveKey,
+      contentKey: feedContentKey,
+    });
+    stampSupplementalFeedMeta(agency, supplementalMeta);
+  }
+
+  // Write a compact headway snapshot for history tracking (all agencies with a feedUrl).
+  const histResult = await writeHistorySnapshot(agency.slug, geojson, feedExpiry, feedVersion, historyV2Enabled(process.env.ATLAS_HISTORY_V2) ? historyV2InputFor(primary, buf, supplementalFeeds, agency) : undefined, primary.noTripPeriodsByRoute);
+  writeLog(`  history: ${histResult}\n`);
+
+  if (nightServiceCollector) {
+    const parsedFeatures = (JSON.parse(geojson) as GeoJsonFc).features as
+      Parameters<typeof extractNightServiceRoutes>[3];
+    nightServiceCollector.push(
+      ...extractNightServiceRoutes(agency.slug, agency.name, agency.region ?? null, parsedFeatures),
+    );
+  }
+
+  const kb = Math.round(Buffer.byteLength(geojson) / 1024);
+  return {
+    summary: `${featureCount} features, ${kb} KB`,
+    processed: true,
+    hiddenRoutes: buildHiddenRoutesForAgency(agency, geojson),
+  };
+}
