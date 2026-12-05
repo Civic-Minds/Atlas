@@ -80,6 +80,18 @@ describe('expiringFeedCandidates (CIV-1223)', () => {
     const picked = expiringFeedCandidates([agency({ slug: 'old', lastFeedExpiry: '20261102' })], { todayYmd: today, days: 7 });
     expect(picked[0].feeds[0].recorded).toBe('20261102');
   });
+
+  it('picks an agency whose shown timetable has ended though a refused zip ends later, and never names that zip again (CIV-4159, Snowmass)', async () => {
+    const refusedZip = await feed('20270129');
+    const snowmass = agency({ slug: 'snowmass', lastFeedExpiry: '20261025', lastPeekedExpiry: '20270129', refusedFeedSha256: feedSetSha256([refusedZip]) });
+    const picked = expiringFeedCandidates([snowmass], { todayYmd: today, days: 7 });
+    expect(picked.map(c => [c.slug, c.reason])).toEqual([['snowmass', 'shown timetable ends 20261025']]);
+    expect(picked[0].feeds[0].recorded).toBe('20270129');
+    const now = new Date('2026-11-01T14:00:00Z');
+    expect((await checkCandidate(picked[0], async () => refusedZip, now)).newer).toBe(false);
+    expect((await checkCandidate(picked[0], async () => feed('20270411'), now)).newer).toBe(true);
+    expect(expiringFeedCandidates([{ ...snowmass, lastFeedExpiry: '20261221' }], { todayYmd: today, days: 7 })).toEqual([]);
+  });
 });
 
 describe('checkCandidate (CIV-1223)', () => {
