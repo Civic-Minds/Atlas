@@ -241,7 +241,8 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   // data is there the previous route's stays on screen and is swapped in place (no blank panel, no map jump).
   const own = useLiveDashboard(route && !network.has(route) ? agency : null, route);
   // CIV-2000: Studio also opens a held route, on its gaps-only figures.
-  const ownReady = own.kind === 'done' ? (inStudio ? heldAsReady(own.data, agency) : own.data.status === 'ready' ? own.data : null) : null;
+  // Kept as one object per load: a fresh held route each render re-ran the map's model and looped Studio's overlay effect.
+  const ownReady = useMemo(() => (own.kind === 'done' ? (inStudio ? heldAsReady(own.data, agency) : own.data.status === 'ready' ? own.data : null) : null), [own, inStudio, agency]);
   const fetched = route && ownReady && ownReady.route === route ? ownReady : null;
   const fresh: ReadyRoute | null = route ? network.get(route) ?? fetched : null;
   const last = useRef<ReadyRoute | null>(null);
@@ -261,9 +262,10 @@ export function useLiveBody({ agency, agencyName, s, route, setRoute, dir, setDi
   const fallsBehind = measure === 'fallsBehind';
   const lossData = useTimeLossData(agency, routes, fallsBehind);
   const lossReports = useMemo(() => new Map<string, TimeLossReport>([...lossData].map(([r, d]) => [r, timeLossReport(d, [band])])), [lossData, band]);
-  // CIV-4074 "Speed" (Studio only): every route's Speed file, loaded only for that measure.
+  // CIV-4074 "Speed" (Studio only): Speed files, loaded only for that measure: the open route's alone, else every route's.
   const speedOn = SPEED_FILE_MEASURES.has(measure);
-  const speedData = useSpeedData(agency, routes, speedOn);
+  const speedRoutes = useMemo(() => (route ? [route] : routes), [route, routes]);
+  const speedData = useSpeedData(agency, speedRoutes, speedOn);
   const ids = v3 ? Object.keys(v3.directionLabels).map(Number).sort((a, b) => a - b) : [];
   const shown = v3 ? (dir != null && ids.includes(dir) ? dir : ids[0]) : 0;
   const uncertain = ready?.uncertainStart ?? NONE;
