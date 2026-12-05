@@ -4,7 +4,7 @@ import { writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { TRIP_STOP_STATUS_LABELS, segmentKey } from '../../../shared/segmentDelay.js';
 import { stopGapsRow, type StopGapsRow } from '../../../shared/bunching.js';
-import { AGENCY, FEEDS, GTFS, OBS_OUT, OUT, ROUTE, RUNTIMES_OUT, SPEED_OUT, SPEED_SUMMARY_OUT, STRINGS_DIR, TZ, hourOf, readCsv, serviceDayStart } from './setup.js';
+import { AGENCY, FEEDS, GTFS, OBS_OUT, OUT, ROUTE, RUNTIMES_OUT, SPEED_OUT, SPEED_SUMMARY_OUT, STRINGS_DIR, TZ, hourOf, readCsvFile, serviceDayStart } from './setup.js';
 import { MULTI, directionLabels, rawShapeIdOf, rawTripIdOf, rawTripId_, stopsById, trips } from './gtfs.js';
 import { delaysExcluded, observations, outages, runsExcluded, runsMatched, runsTotal, runsUnmatched, speedRuns, speedStretchesByPattern } from './runs.js';
 import { busiest, dates, headwayByStop, headways, nextStop, segGeom, sharedSectionStats, slice, stats, terminalStops, windowsKept, windowsTotal } from './headways.js';
@@ -74,7 +74,7 @@ const result = {
   agency: AGENCY,
   route: ROUTE,
   generatedAt: new Date().toISOString(),
-  gtfs: MULTI ? FEEDS.map(f => f.version ?? f.key).join('+') : existsSync(join(GTFS, 'feed_info.txt')) ? readCsv(join(GTFS, 'feed_info.txt'))[0]?.feed_version ?? null : null,
+  gtfs: MULTI ? FEEDS.map(f => f.version ?? f.key).join('+') : existsSync(join(GTFS, 'feed_info.txt')) ? readCsvFile(join(GTFS, 'feed_info.txt'))[0]?.feed_version ?? null : null,
   ...(MULTI ? { gtfsFeeds: FEEDS.map(f => ({ version: f.version, from: f.start, to: f.end })) } : {}),
   dates: usedDates,
   directionLabels,

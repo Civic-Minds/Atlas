@@ -44,7 +44,7 @@ export const SWAP_OFF_SEC = 900;
 export const SWAP_FIT_SEC = 180;
 export const SWAP_FIT_SHARE = 0.8;
 
-export function readCsv(path: string, keep?: (row: Record<string, string>) => boolean): Record<string, string>[] {
+export function readCsvFile(path: string, keep?: (row: Record<string, string>) => boolean): Record<string, string>[] {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);
   const header = lines[0].replace(/^﻿/, '').split(',');
   const rows: Record<string, string>[] = [];
@@ -89,7 +89,7 @@ export const prevDate = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) - 8
 // With one folder this is exactly the single timetable. With several, each feed's trip, service and shape ids are
 // prefixed with its key (the TTC reuses service ids 1-4 in every feed), the stops are merged (the newest feed wins), and
 // each service date is looked up in the one feed that covers it (feedForDate).
-const ALL_FEEDS = FEED_ARG.map(d => readFeedCoverage(d, readCsv)).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+const ALL_FEEDS = FEED_ARG.map(d => readFeedCoverage(d, readCsvFile)).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 assertDistinctFeeds(ALL_FEEDS);
 /** Given several folders, a date no feed covers is an error (one folder keeps the old behaviour: such days are dropped). */
 export const STRICT = ALL_FEEDS.length > 1;
