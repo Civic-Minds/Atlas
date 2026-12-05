@@ -55,5 +55,16 @@
   "lastFeedStart": "20261120",
   "lastFeedContentKey": "b2d19aca3cb903de",
   "lastTimetableKey": "777207e474692be6",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

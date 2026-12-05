@@ -44,7 +44,7 @@ if (!release && !dryRun) throw new Error('No tmp/atlas-release-manifest.json: ru
 const releaseId = release?.releaseId ?? `dry-run-${process.env.GITHUB_RUN_ID ?? 'local'}`;
 
 const catalog = (JSON.parse(readFileSync(resolve('public/data/catalog-public.json'), 'utf8')) as { agencies: Array<{ slug: string }> }).agencies
-  .filter(a => agencyShows(a.slug, 'mcp', 'public') && (!only || only.includes(a.slug))).map(a => a.slug);
+  .filter(a => agencyShows(a.slug, 'map', 'public') && (!only || only.includes(a.slug))).map(a => a.slug);
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(routes, { recursive: true });

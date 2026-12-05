@@ -133,7 +133,7 @@ export async function heldNamed(query: string): Promise<CatalogAgency[]> {
   return (await excludedCatalog()).filter(a => heldNames(a, meta).some(n => hasEveryWord(n, q)));
 }
 /** The catalog's agencies left out by their data terms (shared/rules/redistribution.ts). */
-export const excludedCatalog = async (): Promise<CatalogAgency[]> => (await store.catalog()).filter(a => !mayRedistribute(a.slug));
+export const excludedCatalog = async (): Promise<CatalogAgency[]> => (await store.catalog()).filter(a => redistributionExclusion(a.slug) !== undefined);
 /**
  * #1700: the agencies left out by their data terms that a filter keeps (a region or country asked of rank_agencies), each
  * with its reason, so a list they would have been in says why they're missing instead of coming back silently short.

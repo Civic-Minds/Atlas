@@ -54,11 +54,17 @@ const studioPills = (r: CoverageRow): CoveragePill[] => [
 ];
 // Schedule answers are universal, like the map, so they aren't listed; real-time answers are none today (CIV-1870).
 // CIV-1993: "Live" only once the MCP answers Live questions; before that the cell is the table's dash, no "Live from" date.
-// CIV-2121: an agency whose terms bar serving its data to other tools reads "Removed", with the reason on hover.
+// CIV-2121, CIV-4187: the MCP column reads the agency's `mcp` setting (the word, marked where it differs from the agency's
+// default); "nowhere" reads "Removed" with the reason on hover (shared/rules/redistribution.ts keeps the reason). Beside it
+// stays what is actually there: Live, once recordings give figures.
 const mcpPills = (r: CoverageRow): CoveragePill[] => {
   const excluded = redistributionExclusion(r.slug);
-  if (excluded) return [{ label: M.removed, title: excluded.reason }];
-  return r.mcpLive === 'ready' ? [{ label: M.live }] : [];
+  const word: CoveragePill = excluded ? { label: M.removed, title: excluded.reason } : { label: SW[r.shows.mcp.word] };
+  return [
+    word,
+    ...(r.shows.mcp.differs ? [{ label: SM.differs }] : []),
+    ...(r.mcpLive === 'ready' ? [{ label: M.live }] : []),
+  ];
 };
 
 // CIV-2173: each agency with Live recordings analysed shows its days recorded against the minimum to be listed.

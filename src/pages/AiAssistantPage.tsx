@@ -3,7 +3,7 @@ import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
-import { NO_REDISTRIBUTION } from '../../shared/rules/redistribution';
+import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
 import FeatureCard, { featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
@@ -19,7 +19,7 @@ const { cards } = AI_ASSISTANT_COPY;
 
 export default function AiAssistantPage() {
   const tiers = useHeadwayTiers();
-  const coverage = AI_ASSISTANT_COPY.coverage(coverageAgenciesText(), countOf(NO_REDISTRIBUTION.length, 'agency', 'agencies'));
+  const coverage = AI_ASSISTANT_COPY.coverage(coverageAgenciesText(), countOf(redistributionExcludedSlugs().length, 'agency', 'agencies'));
   const [cAsk, cExample, cCovers, cCoverage, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false]);
   return (
     <PageShell variant="wide">

@@ -44,7 +44,7 @@ function shares(set: Record<string, string>[]) {
 
 const countries = ['Canada', 'United States'].map(country => ({ country, ...shares(rows.filter(r => countryForRegion(r.region) === country)) }));
 const agencies = rows
-  .filter(r => num(r.route_km) >= MIN_KM && mayRedistribute(r.slug))
+  .filter(r => num(r.route_km) >= MIN_KM && mayRedistribute(r.slug, 'public'))
   .map(r => ({ slug: r.slug, name: r.name, region: r.region, routeKm: one(num(r.route_km)), weekdayMorning: num(r.am_pct), sundayEvening: num(r.sun_eve_pct), hasSunday: r.has_sunday === 'true' }));
 const sized = rows.filter(r => num(r.route_km) >= MIN_KM);
 /** The Greater Toronto and Hamilton Area's agencies, in the outline's order (a place, not a list of live agencies: kept in

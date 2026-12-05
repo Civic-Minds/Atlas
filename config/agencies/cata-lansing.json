@@ -63,5 +63,16 @@
     "checkedOn": "2026-11-26"
   },
   "lastTimetableKey": "7350a00f7337c1fe",
-  "timetableChangedAt": "20260917"
+  "timetableChangedAt": "20260917",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

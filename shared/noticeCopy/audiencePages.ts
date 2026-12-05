@@ -56,7 +56,7 @@ export const RESEARCHERS_COPY = {
  * Atlas Studio for AI assistants (CIV-3254): the feature page and its About card. Every word is proposed, waiting on
  * Ryan's word-for-word OK (Strategy's contents list: examples, coverage, exclusions, hosted only, the privacy line,
  * never overstated). Counts come from their shared sources: `agencies` from coverageAgenciesText, `excluded` from
- * NO_REDISTRIBUTION.
+ * the MCP settings (redistributionExcludedSlugs).
  */
 /** The schedule end date Atlas's answer quoted in the AI assistant page's example (TTC, November 28, 2026). */
 const AI_EXAMPLE_SCHEDULE_END = '20261221';

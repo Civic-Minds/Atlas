@@ -56,6 +56,10 @@ export function agencyShowsDefault(slug: string): ShowsWord {
   return typeof setting === 'string' ? setting : setting.default ?? 'public';
 }
 
+/** The slugs whose setting gives a place this word (the AI Assistant page's count), in config order. */
+export const agencySlugsWithValue = (place: ShowsPlace, word: ShowsWord): string[] =>
+  Object.keys(SETTINGS).filter(slug => wordOf(SETTINGS[slug], place) === word);
+
 const shownIn = (word: ShowsWord, where: ShowsWhere): boolean => word !== 'nowhere' && PRIVACY[where] >= PRIVACY[word];
 
 /** Whether the agency shows in this place where the code runs (`where`, defaulting to how this process runs). */

@@ -11,11 +11,11 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { agencyShowsValueOf, type ShowsSetting } from '../../shared/agencyShows.js';
+import { SHOWS_PLACES, agencyShowsValueOf, type ShowsSetting } from '../../shared/agencyShows.js';
 
 /** Every config key that records a fix for one agency, with the plain label the list uses. */
 export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
-  shows: 'Hidden from the public map',
+  shows: 'Not shown everywhere',
   modeOverrides: 'Mode corrected',
   stopRenames: 'Stop renamed',
   routeRenames: 'Route renamed',
@@ -120,8 +120,9 @@ export function exceptionsOfAgency(config: Record<string, unknown>): ConfigExcep
   const notes = (config.exceptionNotes ?? {}) as Record<string, ExceptionNote>;
   const out: ConfigException[] = [];
   for (const kind of Object.keys(EXCEPTION_KINDS)) {
-    // `shows` is an exception when the public map doesn't show the agency (the setting's own word, read by shared/agencyShows.ts).
-    const value = kind === 'shows' ? (agencyShowsValueOf({ slug, shows: config.shows as ShowsSetting | undefined }, 'map') !== 'public' ? true : null) : config[kind];
+    // `shows` is an exception when any place (map, History, Live, the MCP...) doesn't show the agency publicly (the setting's own words, read by shared/agencyShows.ts).
+    const hiddenPlaces = kind === 'shows' ? SHOWS_PLACES.filter(p => agencyShowsValueOf({ slug, shows: config.shows as ShowsSetting | undefined }, p) !== 'public') : [];
+    const value = kind === 'shows' ? (hiddenPlaces.length ? true : null) : config[kind];
     if (value == null || value === false) continue;
     const list = entriesOf(value);
     for (const { key, entry } of list) {
@@ -135,7 +136,7 @@ export function exceptionsOfAgency(config: Record<string, unknown>): ConfigExcep
       out.push({
         // Stable while a reason, link or date is added to the entry, so a baseline entry being completed just leaves the baseline.
         id: !Array.isArray(value) && !key ? `${slug}/${kind}` : `${slug}/${kind}/${key ?? hash(withoutNotes(entry))}`,
-        agency: slug, kind, detail: detailOf(entry, key),
+        agency: slug, kind, detail: kind === 'shows' ? short(hiddenPlaces.map(p => `${p} ${agencyShowsValueOf({ slug, shows: config.shows as ShowsSetting | undefined }, p)}`).join(', '), 90) : detailOf(entry, key),
         reason, link: linkText?.match(LINK_RE)?.[1] ?? null, date: dateText?.match(DATE_RE)?.[1] ?? null,
       });
     }

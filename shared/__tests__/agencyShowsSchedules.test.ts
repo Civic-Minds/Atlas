@@ -82,7 +82,7 @@ describe('(b) every public set equals what the old fields gave', () => {
     const pages = (betaBuild: boolean) => AGENCY_PAGE_DATA.agencies.filter(a => agencyShowsOf(a, 'agencyPages', agencyPagesWhere(betaBuild))).map(a => a.slug);
     expect(pages(false)).toEqual(main.agencyPagesPublic);
     expect(pages(true)).toEqual(main.agencyPagesBeta);
-    expect(pick(a => agencyShows(a.slug, 'mcp', 'public'))).toEqual(main.mcpAgencies);
+    expect(pick(a => agencyShows(a.slug, 'map', 'public'))).toEqual(main.mcpAgencies); // the MCP stores' catalog is the public map's agencies; which of them it answers for is the mcp setting (mcpRedistribution.test.ts)
   });
   it('a preview-only agency loads from the beta bucket; a hidden-on-the-Mac one is not preview-only', () => {
     expect(agencyPreviewOnly({ slug: 'metz' })).toBe(true);

@@ -9,6 +9,14 @@
     "kingston": {
       "liveMap": "mac"
     },
+    "mta-flint": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "cata-lansing": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "mbta": {
       "liveMap": "mac"
     },
@@ -27,10 +35,23 @@
       "history": "public",
       "night": "public"
     },
+    "hudsonlink": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "trimet": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "spokane": {
       "default": "public",
       "liveMap": "mac",
-      "liveAnalysis": "nowhere"
+      "liveAnalysis": "nowhere",
+      "mcp": "nowhere"
+    },
+    "cherriots": {
+      "default": "public",
+      "mcp": "nowhere"
     },
     "columbia-county-rider": {
       "default": "mac",
@@ -47,20 +68,88 @@
       "history": "public",
       "night": "public"
     },
+    "rtcwashoe": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "embark": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "norta": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "elmonte": {
       "default": "mac",
       "history": "public",
       "night": "public"
+    },
+    "broward-transit": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "wmata": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "vre": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "beeline": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "tor": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "part": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "dutchess": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "chemung-county": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "uta": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "indygo": {
+      "default": "public",
+      "mcp": "nowhere"
     },
     "dc-streetcar": {
       "default": "mac",
       "history": "public",
       "night": "public"
     },
+    "max-transit": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "sun-tran": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "stcloud": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "wvu-prt": {
       "default": "mac",
       "history": "public",
       "night": "public"
+    },
+    "des-moines": {
+      "default": "public",
+      "mcp": "nowhere"
     },
     "roswell": {
       "default": "mac",
@@ -81,6 +170,22 @@
       "default": "mac",
       "history": "public",
       "night": "public"
+    },
+    "whitehorse": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "citybus-lafayette": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "jfk-airtrain": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
+    "nyc-ferry": {
+      "default": "public",
+      "mcp": "nowhere"
     },
     "guadalajara": {
       "default": "mac",
@@ -806,6 +911,10 @@
       "default": "mac",
       "history": "public",
       "night": "public"
+    },
+    "flint-hills": {
+      "default": "public",
+      "mcp": "nowhere"
     },
     "link-transit": {
       "default": "mac",

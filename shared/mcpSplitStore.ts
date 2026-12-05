@@ -93,7 +93,7 @@ export function splitStore(read: SplitRead): AtlasStore {
   };
   const manifest = once(async () => { const m = await get<SplitManifest>(splitPaths.manifest); if (!m) throw new Error('This release has no MCP files.'); return m; });
   return {
-    async catalog() { return ((await get<McpAgency[]>(splitPaths.catalog)) ?? []).filter(a => agencyShows(a.slug, 'mcp', 'public')); },
+    async catalog() { return ((await get<McpAgency[]>(splitPaths.catalog)) ?? []).filter(a => agencyShows(a.slug, 'map', 'public')); },
     async available() { return new Set((await manifest()).agencies); },
     async meta() { return new Map(Object.entries((await get<Record<string, McpAgencyMeta>>(splitPaths.meta)) ?? {})); },
     async routeFeatures() { return null; },
