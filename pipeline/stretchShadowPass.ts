@@ -27,6 +27,7 @@ import { branchReadingsFromEnv, headlineFromTrunkFromEnv } from './pieces.js';
 import { noOwnServicePeriods } from './noOwnService.js';
 import { gatedRiderWait, ownEdgesAtStop } from './stretchPeriods.js';
 import { directionStretches } from './stretchDirections.js';
+import { originRowWithoutNight } from './convergingOrigins.js';
 import type { ProcessOptions } from './process-core.js';
 
 /** What the pass reads from processGtfs's scope (read-only except headlineBeforeRiderWait, which it fills, and the rows). */
@@ -311,7 +312,8 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
       const nightStops = rowNightStops.get(feature) ?? [];
       // CIV-1329: the loosest grade the route passes decides whether it runs on part of the route.
       const partial = p.stretchNight60 === true ? p.stretchNightPartial60 === true : p.stretchNightPartial90 === true;
-      const runs = partial ? nightStops.length >= 2 : rowRunsAtNight.get(feature) === true;
+      // CIV-3964: an origin row of a direction named in originOwnTripRows is lit only where its own trips run at night.
+      const runs = originRowWithoutNight(p) ? false : partial ? nightStops.length >= 2 : rowRunsAtNight.get(feature) === true;
       p.nightService30 = p.stretchNight30 === true && runs;
       p.nightService60 = p.stretchNight60 === true && runs;
       p.nightService90 = p.stretchNight90 === true && runs;

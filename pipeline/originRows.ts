@@ -1,6 +1,6 @@
 // Origin-row steps of processGtfsBuffer (CIV-4118, split from process-core.ts, CIV-4106). The rules themselves
 // live in convergingOrigins.ts; these wrappers only set up what process-core hands them.
-import { clearLoneOriginRows, convergingOriginKeys, stampOriginRowOwnTrips, labelConvergingOrigins, originLabelOf, type ConvergingOriginRow } from './convergingOrigins.js';
+import { clearLoneOriginRows, clearOriginRowBorrowedPeriods, convergingOriginKeys, stampOriginRowOwnTrips, labelConvergingOrigins, originLabelOf, type ConvergingOriginRow, type OriginOwnTripRow } from './convergingOrigins.js';
 import type { GeoJsonFeature } from './geojson-types.js';
 
 /** Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
@@ -30,7 +30,13 @@ export function createMetricHeadsign(ctx: MetricHeadsignContext) {
 }
 
 /** A day where one origin of a slot is drawn alone gets its plain row back (CIV-221). */
-export function closeOriginRows(features: Array<{ properties: Record<string, unknown> }>, convergingOriginRows: ConvergingOriginRow[] | undefined): void {
+export function closeOriginRows(
+  features: Array<{ properties: Record<string, unknown> }>,
+  convergingOriginRows: ConvergingOriginRow[] | undefined,
+  originOwnTripRows?: OriginOwnTripRow[],
+): void {
   clearLoneOriginRows(features);
   stampOriginRowOwnTrips(features, convergingOriginKeys(convergingOriginRows));
+  // CIV-3964: a named direction's origin rows lose every period value their own trips do not give (night included).
+  clearOriginRowBorrowedPeriods(features, convergingOriginKeys(originOwnTripRows));
 }

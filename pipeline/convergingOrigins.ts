@@ -26,6 +26,8 @@ import { readWeekOf } from './readWeek.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
 import { totalDepartures } from '../shared/combinedService.js';
 import { PIECE_PARAMS } from './pieceParams.js';
+import { PERIOD_KEYS } from '../shared/rules/periods.js';
+import { MIN_OWN_DEPARTURES, ownDeparturesInPeriod } from '../shared/ownDepartures.js';
 
 /**
  * Both origins must run on the same calendar day the pipeline draws: on at least one of the
@@ -152,6 +154,68 @@ export function stampOriginRowOwnTrips(features: Array<{ properties: Record<stri
     p.originRowOwnTrips = true; stamped++;
   }
   return stamped;
+}
+
+/**
+ * CIV-3964 (#2164; agency-only, rule CIV-2889; Ryan picked 1: "fix only SFMTA 38 with an SFMTA agency setting; no CIV-1152
+ * rule change"): a named route direction whose origin rows each read their own trips in every period, Late and Overnight
+ * included. SFMTA 38 inbound to Transit Center runs from 48th Ave & Point Lobos (all the owl trips), from V.A. Hospital
+ * (6 AM to 8:30 PM only) and from Geary & 32nd Ave; each origin already has its own row, but a bus row reads every trip of its
+ * headsign, so "from V.A. Hospital" showed Late "every 17" and Overnight "every 30" with no V.A. trip after 8:30 PM.
+ * Unlike convergingOriginRows (CIV-3808) the setting changes nothing about which origins are labelled or drawn: no stop-share
+ * waiver, no shape keep. It keys the direction's stop data by headsign and origin (as a rail line's, CIV-1152), marks the
+ * origin rows (originRowOwnTrips, originRowStays) and clears every period value a row borrowed in a period its own trips do
+ * not run (clearOriginRowBorrowedPeriods).
+ */
+export type OriginOwnTripRow = ConvergingOriginRow;
+
+/** The period-keyed row fields a period value is published in, cleared together (clearOriginRowBorrowedPeriods). */
+const ORIGIN_ROW_PERIOD_NULLS = ['headwayByPeriod', 'periodCoverageHeadway', 'maxGapByPeriod', 'headwayRangeByPeriod'] as const;
+const ORIGIN_ROW_PERIOD_DELETES = ['headwayByPeriodSustained', 'headwayByPeriodSustainedMid', 'minStopHeadwayByPeriod', 'headsignMinStopHeadwayByPeriod', 'rowPeriodEdge', 'rowPeriodGap'] as const;
+const NIGHT_FLAGS = ['nightService', 'nightService30', 'nightService60', 'nightService90'] as const;
+
+/**
+ * CIV-3964: the origin rows (a "from <origin>" variant) of the named directions keep their row on every period of a day they
+ * run (originRowStays, read by the card) and lose every period value their own trips do not give: a period with none of the
+ * row's own departures (departuresByHour) under MIN_OWN_DEPARTURES, or too few at its reading stop (noOwnServiceByPeriod, CIV-1069), reads no value, and a row
+ * with no own Overnight service has no night grade. Returns the number of row-periods cleared. Rows of other directions,
+ * other variants and stop features are untouched.
+ */
+export function clearOriginRowBorrowedPeriods(features: Array<{ properties: Record<string, unknown> }>, keys: ReadonlySet<string>): number {
+  if (keys.size === 0) return 0;
+  let cleared = 0;
+  for (const f of features) {
+    const p = f.properties;
+    if (p.stopId != null || originLabelOf(p.routeVariant) == null) continue;
+    const group = String(p.routeShortName ?? '').trim() || `id:${p.routeId}`;
+    if (!keys.has(`${group}::${p.directionId}`)) continue;
+    p.originRowOwnTrips = true;
+    p.originRowStays = true;
+    const byHour = (p.departuresByHour ?? {}) as Record<string, number>;
+    const noOwn = new Set(Array.isArray(p.noOwnServiceByPeriod) ? p.noOwnServiceByPeriod as string[] : []);
+    for (const pk of PERIOD_KEYS) {
+      if (!noOwn.has(pk) && ownDeparturesInPeriod(byHour, pk) >= MIN_OWN_DEPARTURES) continue;
+      for (const field of ORIGIN_ROW_PERIOD_NULLS) {
+        const rec = p[field] as Record<string, unknown> | undefined;
+        if (rec && typeof rec === 'object') rec[pk] = null;
+      }
+      for (const field of ORIGIN_ROW_PERIOD_DELETES) {
+        const rec = p[field] as Record<string, unknown> | undefined;
+        if (rec && typeof rec === 'object') delete rec[pk];
+      }
+      if (pk === 'overnight') for (const flag of NIGHT_FLAGS) if (flag in p) p[flag] = false;
+      cleared++;
+    }
+  }
+  return cleared;
+}
+
+/**
+ * CIV-3964: an origin row clearOriginRowBorrowedPeriods marked whose own trips do not run Overnight (under MIN_OWN_DEPARTURES of
+ * its own departures there): the night verdict, which reads every trip of the direction at the row's stops, does not light it.
+ */
+export function originRowWithoutNight(p: Record<string, unknown>): boolean {
+  return p.originRowStays === true && ownDeparturesInPeriod((p.departuresByHour ?? {}) as Record<string, number>, 'overnight') < MIN_OWN_DEPARTURES;
 }
 
 export interface ConvergingOriginOptions {

@@ -125,7 +125,12 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     };
   };
 
-  const buildGroup = (group: RouteCardDirectionGroup, gi: number, readStamp = true): CardGroup => {
+  const buildGroup = (directionGroup: RouteCardDirectionGroup, gi: number, readStamp = true): CardGroup => {
+    // CIV-3964 (agency setting originOwnTripRows only): on the Night card an origin row the agency named shows only where its own
+    // trips run at night (it kept its row for the period views' "No trips" words, originRowStays).
+    const group = nightView && directionGroup.realTier.some(d => d.originRowStays === true && rowNightGrade(d) == null)
+      ? { ...directionGroup, realTier: directionGroup.realTier.filter(d => !(d.originRowStays === true && rowNightGrade(d) == null)) }
+      : directionGroup;
     // CIV-3890: the card's headline comes from the direction's reading (directionReading), as the hour chart's bars do.
     const work = directionHeadlineWork(group, period, { agencyFeatures, maxHeadway, stretchMode, nightView, branchReadings });
     const { groupShared, sharedEdge, hasCoreSummary: groupHasCoreSummary, coreHeadway: groupCoreHeadway } = work.parts;
