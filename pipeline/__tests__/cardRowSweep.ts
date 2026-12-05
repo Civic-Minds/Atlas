@@ -1,6 +1,6 @@
 /**
- * The card-row sweep behind cardRowSweep-1069.part*.test.ts (CIV-3020: split into four files so vitest runs them in
- * parallel, one test and one snapshot per fixture, so a failure names its fixture).
+ * The card-row sweep behind cardRowSweep-1069.test.ts (one test and one snapshot per fixture, so a failure names its
+ * fixture; CIV-3020's four parallel parts were folded back into one file so the fixtures run one at a time).
  *
  * CIV-1069 step 3: a sweep over every standalone fixture, through the route card's own rows (buildDirectionGroups,
  * routeCardRowValue) and their trips (rowTrips). Only what a card row shows counts.
@@ -58,11 +58,6 @@ function ownDepartures(p: ShapeProperties, period: (typeof PERIOD_KEYS)[number])
 export const fixtureNames = readdirSync(FIXTURES)
   .filter(name => existsSync(join(FIXTURES, name, 'stop_times.txt')) && existsSync(join(FIXTURES, name, 'trips.txt')))
   .sort();
-
-/** The contiguous slice of fixtures (in name order) that shard `index` of `count` sweeps. */
-export function fixtureShard(index: number, count: number): string[] {
-  return fixtureNames.slice(Math.floor((index * fixtureNames.length) / count), Math.floor(((index + 1) * fixtureNames.length) / count));
-}
 
 /**
  * One fixture's rows that break the two rules, or null when the fixture doesn't process (the sweep skips it). Call
