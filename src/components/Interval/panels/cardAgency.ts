@@ -6,7 +6,7 @@ import { correctionNoteForRoute } from '../../../../shared/correctionNotices';
 import type { Agency } from '../../../App';
 import type { CurrentRouteData } from './RouteCardHeadway';
 
-/** The route's agency slug: the route data's own, else the slug the card was opened under (CIV-4111; the name, report, agency click and running times still read routeSlug alone, CIV-4111 follow-up). */
+/** The route's agency slug: the route data's own, else the slug the card was opened under. The two never differ (CIV-4143 pins it); the name, report, agency click and running times all read this one. */
 export function cardAgencySlug(currentRoute: Pick<CurrentRouteData, 'agencySlug'>, routeSlug: string | undefined): string | undefined {
   return currentRoute.agencySlug ?? routeSlug;
 }

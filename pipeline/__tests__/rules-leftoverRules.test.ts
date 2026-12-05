@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NIGHT_SERVICE_CRITERIA } from '../nightServiceIndex';
 import { NIGHT_ONLY_DAY_START_MIN } from '../tripSets';
-import { PREVIOUS_NIGHT_TAIL_LAST_DEPARTURE_BEFORE_MIN } from '../transit-phase2';
+import { PREVIOUS_NIGHT_TAIL_LAST_DEPARTURE_BEFORE_MIN } from '../previousNightTail';
 import { AIRPORTS } from '../../src/data/airportHourly';
 import { PERIOD_BANDS_ONLY } from '../../src/apps/live/components/sections/figures';
 import { LIVE_DAY_HOURS } from '../../shared/sparklinePeriods';

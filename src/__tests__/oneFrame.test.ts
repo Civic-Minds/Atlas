@@ -21,10 +21,10 @@ const SRC = sourceFiles('src');
 describe('one frame for every map view (CIV-1828)', () => {
   it('draws the top bar only in App', () => {
     // styles.ts and mapOverlayLayout.ts define and list the slot; only App may place it.
-    const placing = SRC.filter(f => !['src/App.tsx', 'src/styles.ts', 'src/mapOverlayLayout.ts'].includes(f))
+    const placing = SRC.filter(f => !['src/appView/AppHeaderBar.tsx', 'src/styles.ts', 'src/mapOverlayLayout.ts'].includes(f))
       .filter(f => /MAP_TOP_BAR_SLOT|data-map-overlay="top-bar"/.test(read(f)));
     expect(placing).toEqual([]);
-    expect(read('src/App.tsx')).toMatch(/MAP_TOP_BAR_SLOT[\s\S]*data-map-overlay="top-bar"/);
+    expect(read('src/appView/AppHeaderBar.tsx')).toMatch(/MAP_TOP_BAR_SLOT[\s\S]*data-map-overlay="top-bar"/);
   });
 
   it('builds Studio on the main map\'s components: no map-app frame, no hand-made chips', () => {
@@ -44,7 +44,7 @@ describe('one frame for every map view (CIV-1828)', () => {
     const routes = main.split('\n').filter(l => /<Route\b/.test(l) && /FEATURE_ROUTES\.studio\b|['"]\/studio['"]/.test(l));
     expect(routes.filter(l => !/element=\{<Navigate to=\{FEATURE_ROUTES\.studio\}/.test(l))).toEqual([]);
     expect(main).not.toMatch(/StudioPage|apps\/studio/);
-    expect(read('src/App.tsx')).toMatch(/\[FEATURE_ROUTES\.studio\]: 'studio'/);
+    expect(read('src/appView/appRoutes.ts')).toMatch(/\[FEATURE_ROUTES\.studio\]: 'studio'/);
   });
 
   it('leaves the map, the agency, the route and the address to the Studio frame (CIV-1925)', () => {

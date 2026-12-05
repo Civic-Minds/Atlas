@@ -1,5 +1,5 @@
 import { HEADLINE_WINDOWS, MIN_ALL_DAY_TERMINAL_DEPARTURES } from './headway-utils.js';
-import { BURST_MAX_SPAN_MINUTES } from './transit-phase2.js';
+import { BURST_MAX_SPAN_MINUTES } from './scheduleShapeRules.js';
 
 /**
  * CIV-994: which of a line's drawn stops count, in one place. A drop-off-only stop (#879: every own stop time is

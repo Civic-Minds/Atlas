@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { processGtfsBuffer, weekdayServiceDaysByRouteDir } from '../process-core';
-import { applyAnalysisCriteria, previousNightTailDays } from '../transit-phase2';
+import { applyAnalysisCriteria } from '../transit-phase2';
+import { previousNightTailDays } from '../previousNightTail';
 import { normalizeRouteFilterFeatures, routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import type { DayName, RawRouteDepartures } from '../../types/gtfs';
 

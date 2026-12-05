@@ -1,4 +1,4 @@
-import { representativeIndexByCount, representativeWeekdayIndex } from './transit-phase2.js';
+import { AnalysisResult } from '../types/gtfs';
 
 /** CIV-3680: a route that runs on at least this many of the five weekdays serves the full week (`routeServesFullWeek`). */
 export const ROUTE_FULL_WEEK_MIN_WEEKDAYS = 3;
@@ -22,4 +22,38 @@ export function pickRepresentativeWeekday(countsByWeekday: number[], routeServes
     index = days[representativeIndexByCount(days.map(i => usable[i]))];
   }
   return index;
+}
+
+/**
+ * Choose one real day to represent a day-type rollup. Combining departures from
+ * different weekdays creates a timetable that never actually ran and can make
+ * the displayed headway look faster than any individual day.
+ */
+export const representativeRollupEntry = <T extends { result: AnalysisResult }>(
+    entries: T[],
+): T => entries[representativeIndexByCount(entries.map(entry => entry.result.times.length))];
+
+/**
+ * Mon-Fri index of the representative weekday, or null when the median weekday has no
+ * service. Shared with the stop-level Weekday grouping in process-core so stop and route
+ * metrics describe the same weekday (#710).
+ */
+export function representativeWeekdayIndex(countsByWeekday: number[]): number | null {
+    // Mon-Fri departure counts, 0 for a day without service. The median weekday decides:
+    // a route that runs on fewer than 3 of 5 weekdays has no representative weekday (#710).
+    const sorted = [...countsByWeekday].sort((a, b) => a - b);
+    if (!(sorted[Math.floor((sorted.length - 1) / 2)] > 0)) return null;
+    return representativeIndexByCount(countsByWeekday);
+}
+
+/**
+ * Index of the day whose departure count is closest to the median count; the
+ * earliest such day wins a tie.
+ */
+export function representativeIndexByCount(counts: number[]): number {
+    const sorted = [...counts].sort((a, b) => a - b);
+    // Lower middle for an even count: the worse of the two middle days decides.
+    const medianCount = sorted[Math.floor((sorted.length - 1) / 2)];
+    return counts.reduce((bestIndex, count, index) =>
+        Math.abs(count - medianCount) < Math.abs(counts[bestIndex] - medianCount) ? index : bestIndex, 0);
 }

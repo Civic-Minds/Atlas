@@ -5,7 +5,7 @@ import type { ShapeProperties } from '../../../src/hooks/useIntervalStats';
 import { joinList } from '../../../shared/overflowText';
 import { headwayEvery } from '../../../shared/headwayText';
 import { feedPlaceName } from '../../../shared/nameCase';
-import { branchPlaceName } from '../../../shared/format';
+import { branchPlaceName, branchRepeatsRouteName } from '../../../shared/format';
 import { directionHourly } from '../../../shared/measuringStop';
 import { hourlyHeadways, mainStretch } from '../../../shared/routeReadingFields';
 import { totalDepartures } from '../../../shared/combinedService';
@@ -22,8 +22,19 @@ const placeOrNull = (name: string | null | undefined): string | null => (name?.t
  * #2178: a branch's destination as the cards name it (branchPlaceName: "Downtown Los Angeles", not "West: Downtown Los
  * Angeles"), or the feed's own words when the cleanup leaves nothing.
  */
-export const towardsName = (name: string | null | undefined, shortName: string, longName: string | null): string | null =>
-  (name?.trim() ? branchPlaceName(name, shortName, longName) || feedPlaceName(name) : null);
+export const towardsName = (name: string | null | undefined, shortName: string, longName: string | null): string | null => {
+  if (!name?.trim()) return null;
+  // #2184: a headsign that only repeats the route's own name names no destination, as on the cards (formatBranchLabel).
+  if (branchRepeatsRouteName(name, shortName, longName)) return null;
+  return branchPlaceName(name, shortName, longName) || feedPlaceName(name);
+};
+
+/**
+ * #2184: a row's destination: its headsign through the cards' cleanup first, then its variant, so the cleanup never sees
+ * the variant's words (the cards name a branch by its headsign alone).
+ */
+const rowTowards = (row: { headsign?: unknown; routeVariant?: unknown }, shortName: string, longName: string | null): string | null =>
+  [towardsName(row.headsign == null ? null : String(row.headsign), shortName, longName), row.routeVariant == null ? '' : String(row.routeVariant).trim()].filter(Boolean).join(' ') || null;
 
 
 /**
@@ -83,7 +94,7 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
   const windowTrips = (row: ShapeProperties) => totalDepartures(Object.entries(hoursOf(row)).map(([h, n]) => (inWindow(+h) ? n : 0)));
   const trips = (row: ShapeProperties) => totalDepartures(Object.values(hoursOf(row)));
   const dirOf = (row: ShapeProperties) => String(row.directionId ?? '0');
-  const towardsOf = (row: ShapeProperties) => towardsName([row.headsign, row.routeVariant].filter(Boolean).join(' '), r.shortName, r.longName);
+  const towardsOf = (row: ShapeProperties) => rowTowards(row, r.shortName, r.longName);
   const dirTrips = new Map<string, number>(), dirWindow = new Map<string, number>();
   for (const row of r.rows) {
     dirTrips.set(dirOf(row), (dirTrips.get(dirOf(row)) ?? 0) + trips(row));
@@ -226,7 +237,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
   const total = (h: Record<string, number>) => totalDepartures(Object.values(h));
   for (const row of r.rows) {
     const order = (row.stopOrder as string[] | undefined) ?? [];
-    const towards = [row.headsign, row.routeVariant].filter(Boolean).join(' ') || null;
+    const towards = rowTowards(row, r.shortName, r.longName);
     const direction = String(row.directionId ?? '0');
     // #1873: the row's whole-day count where the release has it (trips written before 5 AM included), else its hours'.
     const trips = typeof row.departuresInDay === 'number' ? row.departuresInDay : total(hoursOf(row));
@@ -251,11 +262,11 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
       ...g.branch,
       trips: totalDepartures([...g.hours.values()]),
       // Rows that start at different stops but end at the same one are a single way to the end.
-      ...(merged ? { towards: g.headsigns.size === 1 ? [...g.headsigns][0] : g.branch.towards, from: g.from.join(' or '), startsAt: g.from } : {}),
+      ...(merged ? { towards: g.headsigns.size === 1 ? towardsName([...g.headsigns][0], r.shortName, r.longName) : g.branch.towards, from: g.from.join(' or '), startsAt: g.from } : {}),
     };
     // CIV-2915: where it goes and its end stops in normal case, as the map shows them ("HAMILTON GO CENTRE" -> "Hamilton GO Centre").
     return {
-      ...b, towards: towardsName(b.towards, r.shortName, r.longName),
+      ...b,
       ...('from' in b ? { from: b.startsAt ? b.startsAt.map(feedPlaceName).join(' or ') : placeOrNull(b.from), to: placeOrNull(b.to) } : {}),
       ...(b.startsAt ? { startsAt: b.startsAt.map(feedPlaceName) } : {}),
     };

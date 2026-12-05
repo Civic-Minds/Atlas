@@ -49,7 +49,8 @@ describe('route metadata table', () => {
 
   it('matches the paths the router serves in main.tsx and App.tsx', () => {
     const main = readFileSync('src/main.tsx', 'utf8');
-    const app = readFileSync('src/App.tsx', 'utf8');
+    // CIV-4094: App.tsx's route table moved to src/appView/appRoutes.ts.
+    const app = ['src/App.tsx', 'src/appView/appRoutes.ts'].map(f => readFileSync(f, 'utf8')).join('\n');
     // CIV-1615: the fixed pages' routes read their pagePaths.ts constant (path={DOCS_PATH}, [LIVE_PATH]:).
     const constant = (name: string) => (PAGE_PATHS as Record<string, unknown>)[name] as string | undefined;
     const constantPaths = (text: string, re: RegExp) => [...text.matchAll(re)].map(m => constant(m[1])).filter((p): p is string => typeof p === 'string' && p.startsWith('/')); // pagePaths.ts also holds the map's agency card parameter (CIV-1783)

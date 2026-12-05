@@ -101,7 +101,8 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     const trips = await import('../mcp/tripData');
     const res = await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday');
     // From A: 9 at 10:00 and 10:10, 10 at 10:10; the 10 that ends at A (C to A) doesn't leave from it.
-    expect(res).toEqual([{ towards: ['To C'], starts: [600, 610, 610] }]);
+    // #2184: the feed's "To C" reads "C", through the cards' cleanup with the departure's own route.
+    expect(res).toEqual([{ towards: ['C'], starts: [600, 610, 610] }]);
     const sat = await trips.departuresAtStop('fx', 'Alpha Station', 'Saturday');
     expect(sat?.[0].starts).toEqual([610]);
   });

@@ -10,7 +10,7 @@
  * grade (shared/tileFilterExprs.ts); the route's own numbers are unchanged.
  */
 import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_MINUTES, GRACE_PERCENT, PUBLIC_TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../shared/rules/frequency.js';
-import { determineTier } from './transit-phase2.js';
+import { determineTier } from './tierDeterminer.js';
 
 /** `times`: the stretch's departures (minutes, sorted, the day's whole list); [start, end): the period window. */
 export function edgeWaitFailMask(times: readonly number[], start: number, end: number): number {
