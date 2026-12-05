@@ -49,6 +49,12 @@ const EXCLUDED_VARIANT_MEMBERS = new Set<string>([
   'sfmta::1X', // California Express, beside 1 California
   'sfmta::30X', // Marina Express, beside 30 Stockton
   'sfmta::38R', // Geary Rapid, beside 38 Geary
+  // CIV-4163 (Ryan picked 1, Denver only, 2026-12-05): RTD's Limited routes are their own services (own name, own stops, own
+  // timetable), not branches of the local route. Every other agency's folding is untouched.
+  'rtd-denver::0L', // South Broadway Limited, beside 0 Broadway
+  'rtd-denver::3L', // East Alameda Limited, beside 3 Alameda Avenue
+  'rtd-denver::15L', // East Colfax Limited, beside 15 East Colfax Avenue
+  'rtd-denver::169L', // Buckley / Tower DIA Limited, beside 169 Buckley Road
 ]);
 
 export interface VariantFamily {

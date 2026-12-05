@@ -199,3 +199,19 @@ describe('Muni Rapid and Express routes get their own card', () => {
     expect(findVariantFamily(features, '28', 'midday', 'other')?.members.map(m => m.shortName)).toEqual(['28', '28R']);
   });
 });
+
+// CIV-4163 (Ryan picked 1, Denver only): RTD's 0L, 3L, 15L and 169L get their own cards; other agencies still fold.
+describe('RTD Limited routes get their own card', () => {
+  const named = (routeId: string, routeShortName: string, routeLongName: string): ShapeProperties =>
+    ({ routeId, routeShortName, routeLongName, headway: 10 }) as ShapeProperties;
+  const features = [named('15', '15', 'East Colfax Avenue'), named('15L', '15L', 'East Colfax Limited')];
+
+  it('keeps RTD 15 and 15L apart', () => {
+    expect(findVariantFamily(features, '15', 'midday', 'rtd-denver')).toBeNull();
+    expect(findVariantFamily(features, '15L', 'midday', 'rtd-denver')).toBeNull();
+  });
+
+  it('leaves the same pair folded at any other agency', () => {
+    expect(findVariantFamily(features, '15', 'midday', 'other')?.members.map(m => m.shortName)).toEqual(['15', '15L']);
+  });
+});
