@@ -13,9 +13,9 @@ import { directionStretch, rowStretch, tailStretches } from './measuringStop';
 
 type PeriodKey = Exclude<TimePeriod, 'all'>;
 
-// CIV-4109: the route contract, the one-gap flags, the period-edge words and hasRegularServiceInPeriod moved out; every name stays importable from here.
+// CIV-4109: the route contract, the one-gap flags, the period-edge words and hasRegularServiceInPeriod moved out; the names still imported from here are re-exported.
 export { tailNotThroughPeriod } from './periodEdgeWords';
-export { routeAllDayContract, routeContract, routeFilterContract, routeFilterAllDayContract, isOneGapRow, routeValueIsOneGap, type RouteContract } from './routeContract';
+export { routeContract, routeFilterContract, routeFilterAllDayContract, isOneGapRow, type RouteContract } from './routeContract';
 export { hasRegularServiceInPeriod } from './regularService';
 
 /** True when every feature of the direction carries a stretch role (the stamp is on every feature of a route-day or none). */

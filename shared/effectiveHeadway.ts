@@ -14,9 +14,9 @@ import { routeCardDisplayHeadway, hasDirectionPeriodService, rowIrregularInPerio
 import { routeFilterAllDayContract, routeFilterContract, routeValueIsOneGap } from './routeContract';
 import { periodEdgeText, type PeriodEdge } from './periodEdgeWords';
 
-// CIV-4109: the rules and the edge-words readers moved out; every name stays importable from here.
-export { rowTooFewInPeriod, rowIrregularInPeriod, infrequentRowNoCadence, rowCarriesStretchWords, routeCardDisplayHeadway, hasDirectionPeriodService } from './rowHeadwayRules';
-export { routeCardPeriodShapeEvery, routeCardPeriodShapeThen, routeCardPeriodShapeGap, routeCardPeriodShapeText, rowReadsPeriodEdge, periodEdgeText, tailOwnEdge, mainStretchEdge, partPeriodText, type PeriodEdge } from './periodEdgeWords';
+// CIV-4109: the rules and the edge-words readers moved out; the names still imported from here are re-exported.
+export { rowIrregularInPeriod, routeCardDisplayHeadway, hasDirectionPeriodService } from './rowHeadwayRules';
+export { routeCardPeriodShapeText, rowReadsPeriodEdge, periodEdgeText, mainStretchEdge, partPeriodText, type PeriodEdge } from './periodEdgeWords';
 export { pairedTripPeriodFloor, pairedTripSafeHeadway } from './pairedTripFloor';
 
 /**
