@@ -98,6 +98,14 @@
     },
     "checkedAt": "2026-12-04"
   },
+  "stopValuesOwnDestination": true,
+  "exceptionNotes": {
+    "stopValuesOwnDestination": {
+      "reason": "Stop cards show the stop's own wait for one destination, even when shorter than the route card's (NJ Transit only; Ryan picked 1).",
+      "issue": "CIV-3928",
+      "date": "2026-12-05"
+    }
+  },
   "lastFeedExpiry": "20270516",
   "lastPeekedExpiry": "20270516",
   "lastFeedVersion": null,

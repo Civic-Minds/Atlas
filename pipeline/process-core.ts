@@ -87,6 +87,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   quietTails?: QuietTailRow[];
   /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
   branchLinesUnderNoNumberTrunk?: string[];
+  /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
+  stopValuesOwnDestination?: boolean;
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period, night included (pipeline/convergingOrigins.ts). */
@@ -767,6 +769,7 @@ export async function processGtfsBuffer(
     for (const k of READ_ONLY_POOL_STOP_FIELDS) {
       if (k in pooledStopValues) props[k] = pooledStopValues[k];
     }
+    if (options?.stopValuesOwnDestination) props.stopValuesOwnDestination = true;
   }
 
   // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.

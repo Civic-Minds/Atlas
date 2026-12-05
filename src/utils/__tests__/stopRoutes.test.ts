@@ -28,6 +28,12 @@ describe('stopRowHeadway: never overstate', () => {
     expect(stopRowHeadway(branch(10, 6), 'midday')).toBe(10);
   });
 
+  it("CIV-3928: a row whose stop value counts only its own destination shows it, even below its own figure (NJT 40 at 2240)", () => {
+    expect(stopRowHeadway(branch(35, 37, { ownDestinationStop: true }), 'midday')).toBe(35);
+    expect(stopRowHeadway(branch(35, 37), 'midday')).toBe(37);
+    expect(stopRowHeadway(branch(null, 37, { ownDestinationStop: true }), 'midday')).toBe(37);
+  });
+
   it('falls back to whichever value exists', () => {
     expect(stopRowHeadway(branch(12, null), 'midday')).toBe(12);
     expect(stopRowHeadway(branch(null, 15), 'midday')).toBe(15);

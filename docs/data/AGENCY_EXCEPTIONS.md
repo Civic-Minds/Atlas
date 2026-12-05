@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1150 config exceptions across 365 agencies (67 with reason, link and date); 37 in code.
+1151 config exceptions across 365 agencies (68 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -40,6 +40,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
+| Stop card shows its own destination's wait | `stopValuesOwnDestination` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
 | Reference stop set | `refStopOverrides` | 1 | 1 | 1 | 1 | 0 |
 | Seconds-precision routes | `secondsRoutes` | 1 | 2 | 0 | 0 | 0 |
@@ -1302,6 +1303,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | sfmta | routeShortName 38, directionId 1 | Inbound to Transit Center runs from 48th Ave & Point Lobos (all the owl trips), from V.A. Hospital (6 AM to 8:30 PM only) and from Geary & 32nd Ave; each origi… | CIV-3964 | 2026-12-05 |
+
+## Stop card shows its own destination's wait (`stopValuesOwnDestination`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| njt | — | Stop cards show the stop's own wait for one destination, even when shorter than the route card's (NJ Transit only; Ryan picked 1). | CIV-3928 | 2026-12-05 |
 
 ## Main stretch by visits (`mainStretchByVisits`)
 
