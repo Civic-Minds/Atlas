@@ -58,7 +58,7 @@ describe("buttons' spoken names hold their visible words (CIV-3838)", () => {
   });
 
   it('the in-view pills read "264 routes", with a space between the count and the word', () => {
-    const src = readFileSync(join(import.meta.dirname, '..', '..', 'apps', 'Interval.tsx'), 'utf8');
+    const src = readFileSync(join(import.meta.dirname, '..', '..', 'apps', 'intervalView', 'MapFooterRow.tsx'), 'utf8');
     for (const noun of ['mapContextRouteCount', 'mapContextAgencyCount']) {
       expect(src).toMatch(new RegExp(`aria-label=\\{\`\\$\\{countOf\\(${noun} \\?\\? 0, [^)]*\\)\\} in view\`\\}`));
       expect(src).toMatch(new RegExp(`\\{countText\\(${noun} \\?\\? 0\\)\\}</span>\\s*\\{' '\\}\\s*<span`));

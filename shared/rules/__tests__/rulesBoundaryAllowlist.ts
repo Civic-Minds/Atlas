@@ -23,7 +23,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   // Not period values: city populations that happen to match a period minute.
   'pipeline/discover-gaps.ts': { 'period-minutes': 2 },
   'pipeline/feedReview.ts': { 'definition': 1 },
-  'pipeline/headway-utils.ts': { 'definition': 1 },
+  'pipeline/headway/gaps.ts': { 'definition': 1 },
   'pipeline/route-report.ts': { 'definition': 1 },
   'pipeline/tripSets.ts': { 'definition': 1 },
   'scripts/audit/audit-edge-transition-terminal.ts': { 'grace-formula': 1 },
