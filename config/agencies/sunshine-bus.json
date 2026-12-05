@@ -40,6 +40,8 @@
     "checkedAt": "2026-12-04"
   },
   "lastFeedExpiry": "20301031",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20301031",
   "lastFeedVersion": "20240118",
   "lastRefreshedAt": "2026-11-02",
   "lastFeedCheckAt": "20261130",

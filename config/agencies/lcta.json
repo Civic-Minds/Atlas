@@ -11,6 +11,8 @@
   "region": "Pennsylvania",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4555/latest.zip",
   "lastFeedExpiry": "20301214",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20301214",
   "lastFeedVersion": "20260828",
   "lastRefreshedAt": "2026-11-02",
   "cities": [

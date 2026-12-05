@@ -44,6 +44,8 @@
   "lastRawArchiveKey": "20301231-6e0e3b1deee7d7a4",
   "lastFeedContentKey": "0bb72cb8607b71fd",
   "lastFeedExpiry": "20301231",
+  "noFeedEnd": true,
+  "noFeedEndFor": "20301231",
   "lastPeekedExpiry": "20301231",
   "lastFeedStart": "20251231",
   "lastFeedVersion": "New Import File",
