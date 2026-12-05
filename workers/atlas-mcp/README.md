@@ -85,12 +85,12 @@ Agency setup guide, 2026-12-05. The steps for adding the connector come from Ant
 - **On Team or Enterprise, an owner adds it first.** Owners add Atlas for the whole organisation, and you then connect it yourself (see below). On Enterprise, people with a custom role that includes "Manage access to Libraries" can add it too.
 - **You need your own Atlas link.** It's your private link (`<your Atlas link>`), one per person, from Atlas.
 
-**Pro and Max (and Free):**
+**Free, Pro and Max** (checked on a Free account, 2026-12-05):
 1. In Claude, open **Plugins** in the sidebar (Anthropic's help page still calls it Customize > Connectors).
-2. Click **+ Add**, then **Add custom connector**.
-3. Paste `<your Atlas link>` as the remote MCP server URL and click **Continue**.
-4. Check the name (for example **Atlas Studio**) and set **Sign-in method** to **No sign-in**, because the link itself is your key.
-5. Click **Add**.
+2. On the Plugins page, click **Add** (top right, beside the All, Connectors and Skills filters), then **Add custom connector**. The same menu also has Upload plugin, Create a plugin, Create with Claude and Add marketplace.
+3. The "Add custom connector" box opens. Paste `<your Atlas link>` into **Server URL** and click **Continue**.
+4. The next screen fills in **Name** as **Atlas Studio** ("The server supplied this name. Check it before you add.") and **Sign-in method** as **No sign-in** (marked Detected). Leave both, and leave **Other options** (Add extra header) alone: the link itself is your key.
+5. Click **Add**. A "Connected to Atlas Studio." message shows, and the Atlas Studio page opens marked **Added** and **Connected**, with Authorization "No sign-in required" and 25 read-only tools listed.
 
 **Team and Enterprise:**
 1. An owner goes to **Organization settings > Connectors**, clicks **Add**, hovers **Custom** and selects **Web**.
