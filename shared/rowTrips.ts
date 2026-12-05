@@ -1,8 +1,10 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { PERIOD_COVERAGE_MAX_HEADWAY, periodFilterValue } from './periodEligibility';
-import { periodEdgeText, routeCardDisplayHeadway, routeCardPeriodShapeEvery, routeCardPeriodShapeGap, routeCardPeriodShapeThen, routeCardPeriodShapeText, infrequentRowNoCadence, rowCarriesStretchWords, rowReadsPeriodEdge } from './effectiveHeadway';
+import { routeCardDisplayHeadway, infrequentRowNoCadence, rowCarriesStretchWords } from './rowHeadwayRules';
+import { periodEdgeText, routeCardPeriodShapeEvery, routeCardPeriodShapeGap, routeCardPeriodShapeThen, routeCardPeriodShapeText, rowReadsPeriodEdge } from './periodEdgeWords';
 import { headwayPeriodShape } from './headwayText';
-import { isOneGapRow, rowStretchReading, SHARED_STRETCH_RATIO, type StretchRowReading } from './stretchCard';
+import { isOneGapRow } from './routeContract';
+import { rowStretchReading, SHARED_STRETCH_RATIO, type StretchRowReading } from './stretchCard';
 import { pairedTripSafeHeadway } from './pairedTripFloor';
 import { periodKeyForHour } from './config';
 import { isHourInPeriod } from './rules/periods';
