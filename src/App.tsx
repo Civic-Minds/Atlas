@@ -1,18 +1,13 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router';
-import { Search, Info, History as HistoryIcon, ChevronDown } from 'lucide-react';
-import { LiveIcon } from './apps/live/components/LiveIcon';
-import { CompareTab } from './components/Interval/CompareControl';
-import { MODE_EASE, ModeCrossFadeText, useModeEasing, useModeEntering, useModeLeaving } from './components/ModeTransition';
+import { Search, Info } from 'lucide-react';
+import { useModeEasing, useModeEntering, useModeLeaving } from './components/ModeTransition';
 import { useUrlPathname } from './hooks/useUrlPathname';
 import ModeTab from './components/ModeTab';
 import ModeUnavailableNote from './components/ModeUnavailableNote';
-import SearchClearButton from './components/ui/SearchClearButton';
-import { MAP_TOP_BAR_SLOT, MAP_STATUS_SLOT, TOP_BAR_PILL_SURFACE, TOP_BAR_ICON_BTN, FLOATING_CARD, SEARCH_BAR_WIDTH, SEARCH_BAR_MIN_WIDTH, TOP_BAR_KEEP_WIDTH, TRANSITION_BASE, TRANSITION_SLOW, Z_MAP_OVERLAY, Z_PANEL, Z_HEADER, Z_MODAL_TOP, SEARCH_ICON, CARD_NOTE, TOP_BAR_DIVIDER } from './styles';
-import { compareSearchMaxWidth } from './mapOverlayLayout';
+import { MAP_STATUS_SLOT, TRANSITION_BASE, TRANSITION_SLOW, Z_MAP_OVERLAY, Z_PANEL } from './styles';
 import { R2_PUBLIC_URL, FEATURES, FEATURE_ROUTES, ATLAS_MODE } from '../shared/config';
 import { loadAgencyCatalog, withArtifactUrls } from './hooks/useAgencies';
-import AtlasLogo from './components/AtlasLogo';
 import { useGroupSqueezed } from './hooks/useGroupSqueezed';
 import { isAgencyVisibleInBrowser } from '../shared/agencyVisibility';
 import { LIVE_AGENCY_COUNT, LIVE_AGENCY_SLUGS } from '../shared/livePollingConfig';
@@ -30,17 +25,10 @@ const LiveVehicles = React.lazy(() => import('./apps/live/LiveVehicles'));
 // Atlas Studio is local only (FEATURES.studio is the dev server); the DEV check keeps it out of deployed bundles entirely.
 const Studio = import.meta.env.DEV ? React.lazy(() => import('./apps/studio/Studio')) : () => null;
 import { COMPARE_PATH, isAppGated, isCompareGated, type AppId } from './utils/appGate';
-import { parseStudioPath, studioPageOwnsMap } from '../shared/studioAgencies';
+import { studioPageOwnsMap } from '../shared/studioAgencies';
 import { getSavedStudioAgency } from './utils/studioAgency';
-import { ModeTabsProvider } from './components/ModeTabLabel';
-import { HistoryMapOverlayProvider } from './context/HistoryMapOverlay';
-import { LiveVehiclesMapOverlayProvider } from './context/LiveVehiclesMapOverlay';
-import { PageMapOverlayProvider } from './context/PageMapOverlay';
 import { useSidebarAnchor } from './hooks/useSidebarAnchor';
-import { SidebarFrameProvider } from './context/SidebarFrame';
-import { ViewportProvider } from './context/ViewportContext';
 const InfoPanel = React.lazy(() => import('./components/InfoPanel'));
-import type { Tab, InfoFeatureFilter, OpenInfoOptions, HelpContext } from './components/InfoPanel';
 import type { FeedRefreshMeta } from '../shared/feedRefresh';
 import type { HistoryAgencyList } from '../shared/historyEligibility';
 import { preloadHistory } from './utils/historyConfig';
@@ -61,78 +49,30 @@ import { AGENCY_CARD_PARAM, parseAgencyCardParam } from './utils/shareUrlState';
 import AppUpdateBanner from './components/AppUpdateBanner';
 import SlowConnectionPrompt, { readSlowPromptAnswered, rememberSlowPromptAnswered } from './components/SlowConnectionPrompt';
 import { useSlowConnection } from './utils/slowConnection';
-import { withFeedQualityToday, type FeedQuality } from '../shared/feedQuality';
+import { withFeedQualityToday } from '../shared/feedQuality';
 import { trackEvent } from './lib/analytics';
 import { markAtlasOnce } from './lib/performance';
 import { type FrequentServiceFrequency, type FrequentServiceWindow } from '../shared/frequentService';
 import type { NightServiceFrequency } from '../shared/nightService';
 const ResearchPage = React.lazy(() => import('./apps/ResearchPage'));
 import { applyOnDemand } from './lib/onDemandLoader';
-import { OnDemandStatusProvider, OnDemandViewportLoader, useOnDemandData } from './hooks/useOnDemandData';
-import type { OnDemandArea } from '../shared/onDemandAvailability';
-import { SEARCH_BUSTANG_PLACEHOLDER, SEARCH_NIGHT_PLACEHOLDER, SEARCH_SHORT_PLACEHOLDER, SEARCH_VEHICLES_PLACEHOLDER, HISTORY_AGENCY_SEARCH_PLACEHOLDER, HISTORY_BUTTON_ACTIVE_LABEL, HISTORY_BUTTON_LABEL, loadErrorText, loadingText, MAP_ERROR_TEXT, RETRY_LABEL, SEARCH_ROUTES_PLACEHOLDER, MAP_EXPORT_TITLES, ABOUT_ATLAS, ATLAS_HOME_LABEL, ATLAS_HOME_PURPOSE, LIVE_TAB_LABEL, MORE_APPS_LABEL, COMPARE_LABEL, MORE_LABEL, explainerFor } from '../shared/noticeCopy';
+import { useOnDemandData } from './hooks/useOnDemandData';
+import { SEARCH_BUSTANG_PLACEHOLDER, SEARCH_NIGHT_PLACEHOLDER, SEARCH_VEHICLES_PLACEHOLDER, HISTORY_AGENCY_SEARCH_PLACEHOLDER, loadErrorText, loadingText, MAP_ERROR_TEXT, RETRY_LABEL, SEARCH_ROUTES_PLACEHOLDER, MAP_EXPORT_TITLES } from '../shared/noticeCopy';
 import ViewLoadingPanel, { ViewLoadingPill } from './components/ViewLoadingPanel';
 import { PAGE_NAMES } from '../shared/pageNames';
-import { BustangRouteDepartures, BustangStopConnections } from './components/research/BustangCardSections';
-import { BUSTANG_MAP_BOUNDS, BUSTANG_WITHIN_PARAM, bustangMapSlugs, bustangStopFor, useBustangData } from './utils/bustangConnections';
-import { NEARBY_METERS, parseNearbyChoice, type NearbyChoice } from '../shared/connections';
-import { splitRouteKey } from '../shared/routeKey';
-import { LIVE_MAP_TITLE, OPEN_ABOUT_LIVE_EVENT, OPEN_LATE_LIMIT_EVENT, OPEN_SERVICE_CHANGE_EVENT } from '../shared/liveWording';
-import type { StopCardExtraInput } from './components/Interval/SidebarControls';
-import { FREQUENCY_PATH, HISTORY_PATH, LIVE_PATH } from '../shared/rules/paths';
-import type { AgencyCatalogEntry } from '../shared/agencyCatalog';
+import { BUSTANG_MAP_BOUNDS } from './utils/bustangConnections';
+import { HISTORY_PATH } from '../shared/rules/paths';
 
-/**
- * An agency as the app reads it: the catalog entry (shared/agencyCatalog.ts, one home for its fields), with the
- * artifact URL always set, the feed quality typed, and the fields only the app reads.
- */
-export interface Agency extends Omit<AgencyCatalogEntry, 'url' | 'feedQuality'> {
-  officialName?: string;
-  commonName?: string;
-  nameQualifier?: string;
-  /** Artifact URL on R2. Derived at load time from slug if absent (see getAgencyArtifactUrls). */
-  url: string;
-  region?: string;
-  feedQuality?: FeedQuality;
-  /** Agency-published direction names keyed by route short name and GTFS direction_id. */
-  directionLabels?: Record<string, Record<string, string>>;
-  /** The agency's destination for a direction, keyed like directionLabels, where its trip headsign names the wrong end (RFTA HC). */
-  directionHeadsigns?: Record<string, Record<string, string>>;
-  // Pipeline / source fields (present in the JSON even if not in this UI-focused type)
-  feedUrl?: string | null;
-  mdbFeedUrl?: string;
-  supplementalFeedUrls?: string[];
-  /** Agency-level service represented by a boundary rather than route GeoJSON. */
-  onDemandOnly?: boolean;
-  onDemandServiceArea?: OnDemandArea;
-}
+import type { Agency } from './appView/agencyType';
+import { APP_TO_PATH, appForPath } from './appView/appRoutes';
+import { useInfoPanel } from './appView/useInfoPanel';
+import { useAppSettings } from './appView/useAppSettings';
+import { useBustangView } from './appView/useBustangView';
+import { AppProviders } from './appView/AppProviders';
+import { AppHeaderBar } from './appView/AppHeaderBar';
 
-const PATH_TO_APP: Record<string, AppId> = {
-  '/': 'frequency',
-  [FREQUENCY_PATH]: 'frequency',
-  [HISTORY_PATH]: 'history',
-  [LIVE_PATH]: 'live',
-  // Compare's own address shows the frequency map, split in two (Interval turns Compare on from the path).
-  [COMPARE_PATH]: 'frequency',
-  [FEATURE_ROUTES.nightService]: 'night',
-  [FEATURE_ROUTES.bustangConnections]: 'bustang',
-  // Atlas Studio (CIV-1828): a view of the map, as History is; local only.
-  [FEATURE_ROUTES.studio]: 'studio',
-};
-
-/** The view an address opens: its own path, or Studio's for any of Studio's paths (/studio/<page>/…, CIV-1924). */
-function appForPath(pathname: string): AppId {
-  return PATH_TO_APP[pathname] ?? (parseStudioPath(pathname) ? 'studio' : 'frequency');
-}
-
-const APP_TO_PATH: Record<AppId, string> = {
-  frequency: '/',
-  history: HISTORY_PATH,
-  live: LIVE_PATH,
-  night: FEATURE_ROUTES.nightService,
-  bustang: FEATURE_ROUTES.bustangConnections,
-  studio: FEATURE_ROUTES.studio,
-};
+/** Re-exported: the many files that import Agency from App keep working. */
+export type { Agency } from './appView/agencyType';
 
 export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   useEffect(() => {
@@ -205,72 +145,11 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // Search scans / map filters / prefetch run from this so keystrokes can
   // paint first. See useDebouncedValue for why this isn't useDeferredValue.
   const deferredQuery = useDebouncedValue(query);
-  const [infoOpen, setInfoOpen] = useState(false);
   const [appLinksOpen, setAppLinksOpen] = useState(false);
-  const [infoTab, setInfoTab] = useState<Tab>('about');
-  const [infoFeatureFilter, setInfoFeatureFilter] = useState<InfoFeatureFilter>('all');
-  const [infoHelpContext, setInfoHelpContext] = useState<HelpContext | null>(null);
-  const [feedRefreshMeta, setFeedRefreshMeta] = useState<FeedRefreshMeta | null>(null);
-  const openInfo = useCallback((tab: Tab = 'about', opts?: OpenInfoOptions) => {
-    const featureFilter: InfoFeatureFilter = opts?.featureFilter
-      ?? (tab === 'live' ? 'live' : tab === 'history' ? 'history' : 'all');
-    setInfoTab(tab === 'live' || tab === 'history' ? 'agencies' : tab);
-    setInfoFeatureFilter(featureFilter);
-    setInfoHelpContext(opts?.helpTopic ? {
-      topic: opts.helpTopic,
-      agencyName: opts.agencyName,
-      expDateStr: opts.expDateStr,
-      listingEndedDate: opts.listingEndedDate,
-      listingEnded: opts.listingEnded,
-      manualFeedSource: opts.manualFeedSource,
-      lastRefreshedAt: opts.lastRefreshedAt,
-      lastFeedCheckAt: opts.lastFeedCheckAt,
-      expiredFeedCheckCount: opts.expiredFeedCheckCount,
-      expiredFeedCheckSince: opts.expiredFeedCheckSince,
-      websiteUrl: opts.websiteUrl,
-      overrideNote: opts.overrideNote,
-      rolloutNotice: opts.rolloutNotice,
-      filterNotice: opts.filterNotice,
-      diversionKey: opts.diversionKey,
-    } : null);
-    setInfoOpen(true);
-  }, []);
-  const closeInfo = useCallback(() => {
-    setInfoOpen(false);
-    setInfoHelpContext(null);
-  }, []);
-  // Studio's Live app: Learn more opens About at its Live part.
-  // CIV-2021: the request is kept here and handed to the panel, which may not be loaded yet when the link fires (it loads
-  // lazily on first open, so a listener of its own missed the first click and About opened at the top).
-  const [aboutLiveAsk, setAboutLiveAsk] = useState(0);
-  useEffect(() => {
-    const on = () => { openInfo('about'); setAboutLiveAsk(n => n + 1); };
-    window.addEventListener(OPEN_ABOUT_LIVE_EVENT, on);
-    return () => window.removeEventListener(OPEN_ABOUT_LIVE_EVENT, on);
-  }, [openInfo]);
-  // CIV-2222 line B: the no-published-window note's Learn more opens its explainer (N133 → E11).
-  useEffect(() => {
-    const on = () => openInfo('about', { helpTopic: explainerFor('N133') });
-    window.addEventListener(OPEN_LATE_LIMIT_EVENT, on);
-    return () => window.removeEventListener(OPEN_LATE_LIMIT_EVENT, on);
-  }, [openInfo]);
-  // CIV-3478: a diversion-held route's Learn more opens E12; the event's detail names the stored diversion.
-  useEffect(() => {
-    const on = (e: Event) => openInfo('about', { helpTopic: explainerFor('N134'), diversionKey: (e as CustomEvent<string>).detail });
-    window.addEventListener(OPEN_SERVICE_CHANGE_EVENT, on);
-    return () => window.removeEventListener(OPEN_SERVICE_CHANGE_EVENT, on);
-  }, [openInfo]);
-  const toggleInfo = useCallback(() => {
-    setInfoOpen(isOpen => {
-      if (isOpen) {
-        setInfoHelpContext(null);
-        return false;
-      }
-      setInfoTab('about');
-      setInfoFeatureFilter('all');
-      return true;
-    });
-  }, []);
+  const {
+    infoOpen, infoTab, infoFeatureFilter, infoHelpContext, feedRefreshMeta, setFeedRefreshMeta,
+    openInfo, closeInfo, toggleInfo, aboutLiveAsk,
+  } = useInfoPanel();
   // The agency card opens from a link's ?operator= (CIV-919); in History the same address opens History on that agency (CIV-2008).
   const [selectedAgencySlug, setSelectedAgencySlug] = useState<string | null>(() => parseAgencyCardParam(window.location.search));
   const [selectedMapAgencySlug, setSelectedMapAgencySlug] = useState<string | null>(null);
@@ -324,42 +203,9 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const [pendingBustangRoute, setPendingBustangRoute] = useState<{ slug: string; routeId: string } | null>(null);
   const handleBustangRouteClick = useCallback((slug: string, routeId: string) => { setPendingBustangRoute({ slug, routeId }); closeInfo(); }, [closeInfo]);
   const handleBustangPendingHandled = useCallback(() => setPendingBustangRoute(null), []);
-  const [lightMode, setLightMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('theme') !== 'dark';
-    }
-    return true;
-  });
-  const [hideLowQuality, setHideLowQuality] = useState(() => {
-    if (!FEATURES.persistedSettings || typeof window === 'undefined') return false;
-    const fromLink = readUrlParam(currentSearch(), APP_URL.hideLowQuality);
-    if (fromLink != null) return fromLink;
-    return localStorage.getItem('atlas_pref_hide_low_quality') === 'true';
-  });
-  const [showMapLegend, setShowMapLegend] = useState(() => (
-    FEATURES.persistedSettings && typeof window !== 'undefined' && localStorage.getItem('atlas_pref_map_legend') === 'true'
-  ));
-  const [dataSaver, setDataSaver] = useState(() => (
-    (() => {
-      if (!FEATURES.persistedSettings || typeof window === 'undefined') return false;
-      return localStorage.getItem('atlas_pref_data_saver') === 'true';
-    })()
-  ));
-  // CIV-2006: the same general settings in Studio's Settings menu, and Live's (CIV-3813).
-  const studioSettings = useMemo(() => ({ lightMode, setLightMode, showMapLegend, setShowMapLegend, dataSaver, setDataSaver }), [lightMode, showMapLegend, dataSaver]);
-
-  useEffect(() => {
-    if (FEATURES.persistedSettings) localStorage.setItem('atlas_pref_hide_low_quality', String(hideLowQuality));
-    syncUrlParams(urlParamUpdate(APP_URL.hideLowQuality, FEATURES.persistedSettings && hideLowQuality));
-  }, [hideLowQuality]);
-
-  useEffect(() => {
-    if (FEATURES.persistedSettings) localStorage.setItem('atlas_pref_map_legend', String(showMapLegend));
-  }, [showMapLegend]);
-
-  useEffect(() => {
-    if (FEATURES.persistedSettings) localStorage.setItem('atlas_pref_data_saver', String(dataSaver));
-  }, [dataSaver]);
+  const {
+    lightMode, setLightMode, hideLowQuality, setHideLowQuality, showMapLegend, setShowMapLegend, dataSaver, setDataSaver, studioSettings,
+  } = useAppSettings();
 
   // CIV-98: a slow connection loads like Data saver until the visitor answers; the answer is kept for the session.
   const slowConnection = useSlowConnection(FEATURES.slowConnectionPrompt);
@@ -494,30 +340,9 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // Bustang connections (CIV-101, beta): the map limited to Bustang and the local agencies at its stops, with its own
   // sections on the route and stop cards. Its data loads only once the view opens.
   const inBustang = activeApp === 'bustang';
-  const bustangData = useBustangData(inBustang);
-  const [bustangWithin, setBustangWithin] = useState<NearbyChoice>(() => parseNearbyChoice(new URLSearchParams(currentSearch()).get(BUSTANG_WITHIN_PARAM)));
-  useEffect(() => {
-    if (inBustang) syncUrlParams({ [BUSTANG_WITHIN_PARAM]: bustangWithin === NEARBY_METERS ? null : String(bustangWithin) });
-  }, [inBustang, bustangWithin, pathname]);
-  const bustangSlugs = useMemo(() => bustangMapSlugs(bustangData), [bustangData]);
-  // The connections top bar (CIV-1353, local only): its wait and side; the walk is the view's distance above.
-  const [connectionWait, setConnectionWait] = useState(15);
-  const [connectionSide, setConnectionSide] = useState<'after' | 'before'>('after');
-  const connectionsBar = useMemo(() => (inBustang && FEATURES.connectionsBar ? {
-    wait: connectionWait, setWait: setConnectionWait,
-    distance: bustangWithin, setDistance: (m: number) => setBustangWithin(parseNearbyChoice(String(m))),
-    side: connectionSide, setSide: setConnectionSide,
-  } : null), [inBustang, connectionWait, bustangWithin, connectionSide]);
-  const bustangRouteExtra = useCallback((key: string) => {
-    if (!bustangData) return null;
-    const { agencySlug, routeId } = splitRouteKey(key);
-    if (agencySlug !== bustangData.hub.slug) return null;
-    return <BustangRouteDepartures data={bustangData} day={day} within={bustangWithin} routeId={routeId} />;
-  }, [bustangData, day, bustangWithin]);
-  const bustangStopExtra = useCallback((stop: StopCardExtraInput) => {
-    const found = bustangData ? bustangStopFor(bustangData, stop) : null;
-    return found && bustangData ? <BustangStopConnections data={bustangData} day={day} within={bustangWithin} stop={found} /> : null;
-  }, [bustangData, day, bustangWithin]);
+  const {
+    bustangData, bustangWithin, setBustangWithin, bustangSlugs, connectionsBar, bustangRouteExtra, bustangStopExtra,
+  } = useBustangView({ inBustang, day, pathname });
   // One rule for the desktop mode tabs (beta): while any non-map view is on, the unselected tabs
   // shrink to icons. ModeTab applies it, so views and future views never decide this themselves.
   const nonMapViewActive = FEATURES.collapseModeTabs
@@ -664,202 +489,42 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   if (liveOffHere) return <LiveOffNotice />;
 
   return (
-    <ViewportProvider>
-    <ModeTabsProvider nonMapViewActive={nonMapViewActive}>
-    <OnDemandStatusProvider data={onDemandData}>
-    <OnDemandViewportLoader data={onDemandData} linkedSlug={linkedOnDemandSlug} />
-    {modeNote && (
-      <ModeUnavailableNote
-        mode={modeNote}
-        slugs={modeNote === 'Live' ? LIVE_AGENCY_SLUGS : [...(historyAgencySlugs ?? [])]}
-        agencies={agencies}
-        onJump={slug => { setModeNote(null); handleLiveAgencyClick(slug); }}
-        onClose={closeModeNote}
-        sidebarLeft={sidebarLeft}
-        searchBarWidth={isPhone ? undefined : searchBarWidth}
-      />
-    )}
-    <HistoryMapOverlayProvider>
-    <LiveVehiclesMapOverlayProvider>
-    <PageMapOverlayProvider>
-    {/* #1917: every left card, Studio's included, takes the search bar's left edge and width (CIV-2001 had Studio's wider). */}
-    <SidebarFrameProvider sidebarLeft={sidebarLeft} searchBarWidth={isPhone ? undefined : searchBarWidth}>
+    <AppProviders
+      nonMapViewActive={nonMapViewActive}
+      onDemandData={onDemandData}
+      linkedOnDemandSlug={linkedOnDemandSlug}
+      modeNote={modeNote && (
+          <ModeUnavailableNote
+            mode={modeNote}
+            slugs={modeNote === 'Live' ? LIVE_AGENCY_SLUGS : [...(historyAgencySlugs ?? [])]}
+            agencies={agencies}
+            onJump={slug => { setModeNote(null); handleLiveAgencyClick(slug); }}
+            onClose={closeModeNote}
+            sidebarLeft={sidebarLeft}
+            searchBarWidth={isPhone ? undefined : searchBarWidth}
+          />
+
+      )}
+      sidebarLeft={sidebarLeft}
+      searchBarWidth={isPhone ? undefined : searchBarWidth}
+    >
     <div className={`relative h-dvh w-screen bg-[var(--bg-app)] text-[var(--text-primary)] font-sans overflow-hidden transition-colors ${TRANSITION_BASE}`}>
       {/* The page's heading for screen readers, in the page's own title words (#1195). */}
       {!inResearch && pageHeading && <PageTitle level="hidden">{pageHeading}</PageTitle>}
       {/* Unified header row — left and right sections share one flex container so they can never overlap. Fixed row height so a taller control in one view (e.g. Night's 30/60 toggle) can't push the logo and search off the line they sit on in every other view (#908). */}
-      <div className={`absolute ${MAP_TOP_BAR_SLOT} ${infoOpen ? Z_MODAL_TOP : Z_HEADER} flex items-center justify-between pointer-events-none`} data-map-overlay="top-bar">
-      <div ref={headerLeftRef} className={`flex items-center gap-2 pointer-events-auto flex-1 ${TOP_BAR_KEEP_WIDTH} ${phoneSearchExpanded ? '' : 'max-w-[calc(100%-3rem)] mr-2'} sm:max-w-none sm:mr-0`}>
-        {/* The logo is "home": it clears every selection, mode and URL parameter, like a fresh visit to "/". */}
-        <AtlasLogo
-          hideByline
-          hideWordmark={phoneSearchExpanded || topBarSqueezed}
-          onClick={() => {
-            if (inLive || inHistory || inNight || inStudio) {
-              // Leaving a mode: switch in place like the mode's own tab, so the map isn't torn down and rebuilt.
-              setActiveApp('frequency');
-            } else if (onGoHome) {
-              onGoHome();
-            } else {
-              navigate('/');
-            }
-          }}
-          ariaLabel={ATLAS_HOME_LABEL}
-          purpose={ATLAS_HOME_PURPOSE}
-        />
-
-        {!inResearch && <div className={`flex items-center gap-2 flex-1 ${TOP_BAR_KEEP_WIDTH} lg:flex-initial`}>
-        <div className={`flex-1 ${TOP_BAR_KEEP_WIDTH} sm:flex`}>
-        {/* The outer box keeps the search slot's width, which the side cards measure; in Compare only the pill inside
-            stops short of the divider, so the cards keep their width (CIV-844). */}
-        {/* CIV-2001: Studio uses this same box for its page's routes (StudioSearch.tsx); the map's own search stays off there. */}
-        <div ref={searchBarRef} className={`${SEARCH_BAR_WIDTH} min-w-0 relative ${phoneSearchCollapsed ? 'hidden' : ''}`} style={isPhone ? undefined : { minWidth: SEARCH_BAR_MIN_WIDTH }}>
-        <div data-focus-ring className={`relative w-full min-w-0 ${TOP_BAR_PILL_SURFACE} pl-1 pr-3 ${FEATURES.modeTransitions ? `transition-[max-width] ${MODE_EASE}` : ''}`} style={compareActive && !isPhone ? { maxWidth: compareSearchMaxWidth(sidebarLeft) } : FEATURES.modeTransitions ? { maxWidth: '100%' } : undefined}>
-          <Search className={`absolute left-2 top-1/2 -translate-y-1/2 ${SEARCH_ICON} pointer-events-none`} />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={query}
-            aria-label={searchPlaceholder}
-            onChange={e => {
-              setQuery(e.target.value);
-              // Enter closes the results while the box keeps focus; typing again reopens them (#847).
-              clearTimeout(searchBlurTimer.current);
-              setSearchFocused(true);
-            }}
-            onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); searchEnterRef.current?.(); } }}
-            onFocus={() => {
-              clearTimeout(searchBlurTimer.current);
-              setSearchFocused(true);
-            }}
-            onBlur={() => {
-              searchBlurTimer.current = setTimeout(() => setSearchFocused(false), 150);
-            }}
-            placeholder=""
-            className="w-full min-w-0 bg-transparent text-[var(--text-primary)] pl-7 pr-6 py-0 text-xs font-bold focus:outline-none"
-          />
-          {!query && (
-            <span
-              className={`absolute left-8 right-2 top-1/2 -translate-y-1/2 ${CARD_NOTE} pointer-events-none select-none whitespace-nowrap overflow-hidden text-ellipsis`}
-            >
-              {/* The search pill is narrow on phones: a one-word hint stays on one line. */}
-              <span className="sm:hidden">{SEARCH_SHORT_PLACEHOLDER}</span>
-              {/* CIV-1567 (beta): a mode's new hint cross-fades with the old one. */}
-              <span className="hidden sm:inline"><ModeCrossFadeText text={searchPlaceholder} enabled={FEATURES.modeTransitions} /></span>
-            </span>
-          )}
-          {query !== '' && <SearchClearButton variant="bar" onClear={handleSearchClear} />}
-        </div>
-        </div>
-        </div>
-
-        {showLiveControl && (
-          <ModeTab
-            icon={<LiveIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-            label={LIVE_TAB_LABEL} extra={liveAgencyCount} ariaLabel={LIVE_MAP_TITLE}
-            active={liveTabOn} dimmed={!liveHere}
-            onClick={() => liveHere ? setActiveApp(liveTabOn ? 'frequency' : 'live') : noteFor('Live')}
-          />
-        )}
-
-        {showHistoryControl && (
-          <ModeTab
-            icon={<HistoryIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-            label={HISTORY_BUTTON_LABEL} extra={historyExploreAgencyCount != null ? `${historyExploreAgencyCount}+` : undefined}
-            ariaLabel={inHistory ? HISTORY_BUTTON_ACTIVE_LABEL : HISTORY_BUTTON_LABEL}
-            active={inHistory} dimmed={!historyHere}
-            onClick={() => historyHere ? setActiveApp(inHistory ? 'frequency' : 'history') : noteFor('History')}
-            onWarm={historyHere ? preloadHistory : undefined}
-          />
-        )}
-
-        {/* #1835 (Ryan, "1"): a line between the apps (Live, History) and Compare, which is a mode, on wider screens. */}
-        {(showLiveControl || showHistoryControl) && compareOn && <span className={`hidden sm:block ${TOP_BAR_DIVIDER}`} aria-hidden="true" />}
-
-        {/* Compare (beta) portals in here from Interval. Phones reach it from the filter panel. */}
-        <div ref={viewTabsPortalRef} className="hidden sm:contents" />
-        {/* Live and History have no compare view: keep the tab (as an icon); it opens Compare's own address on the map. */}
-        {/* CIV-1567 (beta): Interval keeps its own tab mounted there instead, so it folds rather than being swapped. */}
-        {compareOn && (inLive || inHistory) && !FEATURES.modeTransitions && (
-          <CompareTab
-            active={false}
-            onStart={() => setActiveApp('frequency', COMPARE_PATH)}
-            onExit={() => {}}
-          />
-        )}
-
-        {/* Phones fold Live and History into one menu. Research is reached from the About page,
-            not the map's top bar (#651). */}
-        {(showLiveControl || showHistoryControl || showCompareControl) && !phoneSearchExpanded && (
-          <>
-            <span className={`sm:hidden ${TOP_BAR_DIVIDER}`} aria-hidden="true" />
-
-            <div ref={appLinksRef} className="relative flex sm:hidden">
-              <ModeTab
-                variant="menu-trigger"
-                label={liveTabOn ? LIVE_TAB_LABEL : inHistory ? HISTORY_BUTTON_LABEL : compareActive ? COMPARE_LABEL : MORE_LABEL}
-                ariaLabel={MORE_APPS_LABEL}
-                expanded={appLinksOpen}
-                active={appLinksOpen || inHistory || inLive || compareActive}
-                onClick={() => setAppLinksOpen(open => !open)}
-                trailing={<ChevronDown className={`w-3.5 h-3.5 transition-transform ${appLinksOpen ? 'rotate-180' : ''}`} />}
-              />
-              {appLinksOpen && (
-                <div className={`absolute top-10 right-0 ${FLOATING_CARD} min-w-48 p-1.5 flex flex-col gap-1 ${Z_MODAL_TOP}`}>
-                  {showLiveControl && (
-                    <ModeTab
-                      variant="menu" icon={<LiveIcon className="w-3.5 h-3.5" aria-hidden="true" />}
-                      label={LIVE_TAB_LABEL} extra={liveAgencyCount} active={liveTabOn} dimmed={!liveHere}
-                      onClick={() => { if (liveHere) setActiveApp(liveTabOn ? 'frequency' : 'live'); else noteFor('Live'); setAppLinksOpen(false); }}
-                    />
-                  )}
-                  {showHistoryControl && (
-                    <ModeTab
-                      onWarm={historyHere ? preloadHistory : undefined}
-                      variant="menu" icon={<HistoryIcon className="w-3.5 h-3.5" aria-hidden="true" />}
-                      label={HISTORY_BUTTON_LABEL} extra={historyExploreAgencyCount != null ? `${historyExploreAgencyCount}+` : undefined}
-                      active={inHistory} dimmed={!historyHere}
-                      onClick={() => { if (historyHere) setActiveApp(inHistory ? 'frequency' : 'history'); else noteFor('History'); setAppLinksOpen(false); }}
-                    />
-                  )}
-                  <div ref={moreMenuPortalRef} className="contents" />
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        </div>}
-      </div>
-      {/* Portal target for Interval's right header (FilterChips + Now + FilterPanel) */}
-      <div className={`${phoneSearchExpanded ? 'hidden' : 'flex'} items-center gap-2 min-w-0 sm:flex-wrap sm:justify-end sm:self-start pointer-events-none [&>button]:pointer-events-auto`}>
-        {/* CIV-449: on every phone width the search rests as a round button in the right group, just left of the
-            filter button (Ryan, 2026-10-30), and opens into the box, which takes the whole bar while the other
-            buttons step aside (#698). */}
-        {phoneSearchCollapsed && !inResearch && (
-          <button
-            type="button"
-            onClick={() => { setSearchFocused(true); requestAnimationFrame(() => searchInputRef.current?.focus()); }}
-            aria-label={searchPlaceholder}
-            className={TOP_BAR_ICON_BTN}
-          >
-            <Search className="w-4 h-4" />
-          </button>
-        )}
-        {/* This group and the portal slot are click-through; only their buttons and what Interval portals in take clicks,
-            so the empty space and the invisible filters in Live don't cover Live's own buttons under this bar (#1467). */}
-        <div ref={headerPortalRef} className="flex items-center gap-2 min-w-0 sm:flex-wrap sm:justify-end pointer-events-none" />
-        <button
-          type="button"
-          onClick={toggleInfo}
-          aria-label={ABOUT_ATLAS}
-          aria-expanded={infoOpen}
-          className={TOP_BAR_ICON_BTN}
-        >
-          <Info className="w-4 h-4" />
-        </button>
-      </div>
-      </div>
+      <AppHeaderBar
+        infoOpen={infoOpen} headerLeftRef={headerLeftRef} phoneSearchExpanded={phoneSearchExpanded} topBarSqueezed={topBarSqueezed}
+        inLive={inLive} inHistory={inHistory} inNight={inNight} inStudio={inStudio} setActiveApp={setActiveApp} onGoHome={onGoHome}
+        navigate={navigate} inResearch={inResearch} searchBarRef={searchBarRef} isPhone={isPhone} phoneSearchCollapsed={phoneSearchCollapsed}
+        compareActive={compareActive} sidebarLeft={sidebarLeft} searchInputRef={searchInputRef} query={query} setQuery={setQuery}
+        searchPlaceholder={searchPlaceholder} searchBlurTimer={searchBlurTimer} setSearchFocused={setSearchFocused}
+        searchEnterRef={searchEnterRef} handleSearchClear={handleSearchClear} showLiveControl={showLiveControl}
+        liveAgencyCount={liveAgencyCount} liveTabOn={liveTabOn} liveHere={liveHere} noteFor={noteFor}
+        showHistoryControl={showHistoryControl} historyExploreAgencyCount={historyExploreAgencyCount} historyHere={historyHere}
+        compareOn={compareOn} showCompareControl={showCompareControl} viewTabsPortalRef={viewTabsPortalRef} appLinksRef={appLinksRef}
+        appLinksOpen={appLinksOpen} setAppLinksOpen={setAppLinksOpen} moreMenuPortalRef={moreMenuPortalRef}
+        headerPortalRef={headerPortalRef} toggleInfo={toggleInfo}
+      />
       {showSlowPrompt && (
         <SlowConnectionPrompt
           onAccept={() => { setDataSaver(true); setSlowAnswered(true); rememberSlowPromptAnswered(); }}
@@ -1027,12 +692,6 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
       </main>
       <InfoPanel open={infoOpen} onClose={closeInfo} agencies={visibleAgencies} defaultTab={infoTab} featureFilter={infoFeatureFilter} helpContext={infoHelpContext} feedRefreshMeta={feedRefreshMeta} onAgencySelect={handleAgencySelect} onLiveRouteClick={handleLiveRouteClick} layers={layers} inStudio={inStudio} scrollToLive={aboutLiveAsk} />
     </div>
-    </SidebarFrameProvider>
-    </PageMapOverlayProvider>
-    </LiveVehiclesMapOverlayProvider>
-    </HistoryMapOverlayProvider>
-    </OnDemandStatusProvider>
-    </ModeTabsProvider>
-    </ViewportProvider>
+    </AppProviders>
   );
 }
