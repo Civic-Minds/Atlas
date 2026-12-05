@@ -37,7 +37,7 @@ describe('shared controls have one owner (CIV-395)', () => {
   }
 
   it('History builds no list controls of its own', () => {
-    const history = FILES.find(f => f.path === 'src/apps/History.tsx')!.src;
+    const history = FILES.filter(f => f.path === 'src/apps/History.tsx' || f.path.startsWith('src/apps/history/')).map(f => f.src).join('\n');
     // Lists, rows, back links, search and round buttons come from the shared components.
     // Its only input is the year slider; a text field means a search of its own (the top bar searches).
     expect(history).not.toMatch(/placeholder=/);

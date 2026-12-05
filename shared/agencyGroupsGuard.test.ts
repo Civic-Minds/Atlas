@@ -27,7 +27,7 @@ const SITES = [
   'scripts/mcp/atlasData/stopsNear.ts', // list_agencies near
   'scripts/mcp/atlasData/catalog.ts', // compare's parent lookup
   'src/apps/NightService.tsx', // Night list sections
-  'src/apps/History.tsx', // History agency list and the open agency
+  'src/apps/history/useHistoryAgencyNames.ts', // History agency list and the open agency
   'src/utils/historyGroups.ts', // History's merge of a parent's feeds
   'src/pages/DiagnosticsPerformancePage.tsx', // diagnostics agency count
 ];
