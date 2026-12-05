@@ -1,9 +1,10 @@
 /**
  * Live's thresholds in one place (rules audit 4.1, move 2): how late and early count, the minimum sample, bunching, how
- * old a position may be, the polling interval and its cache, and the archive buckets. Imports nothing, so the app, the
+ * old a position may be, the polling interval and its cache, and the archive buckets. Imports only the recorder agencies table (liveAgencies.ts, which imports nothing), so the app, the
  * local API, the scripts and the archiver can all read it. The functions that use these stay where they were
  * (shared/liveDelayStatus.ts, shared/bunching.ts, local-api/liveStore.ts), and the old homes re-export.
  */
+import { liveAgencySlugs } from './liveAgencies.js';
 
 // ---- Late and early ----
 
@@ -232,7 +233,7 @@ export const LIVE_RECORDER_ALL_ROUTES: readonly string[] = ['ttc'];
  * every public list and answer: Studio's Recording list and coverage, the focus list, the MCP's Live tools, the private
  * figure release and the public cloud reader. Only the recorder (RECORDER_SLUGS) keeps them.
  */
-export const LIVE_PRIVATE_SLUGS: readonly string[] = ['spokane'];
+export const LIVE_PRIVATE_SLUGS: readonly string[] = liveAgencySlugs('private'); // the table: shared/rules/liveAgencies.ts (CIV-4112)
 export const isLivePrivate = (slug: string): boolean => LIVE_PRIVATE_SLUGS.includes(slug);
 export const livePaceSec = (slug: string): number => LIVE_FEED_PACE_SEC[slug] ?? LIVE_RECORDER_DEFAULT_PACE_SEC;
 /**
