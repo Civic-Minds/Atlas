@@ -197,6 +197,12 @@ export function branchPlaceName(headsign: string | null | undefined, shortName: 
   return raw ? feedPlaceName(raw) : '';
 }
 
+/** #2184: the headsign, once cleaned, only repeats the route's own name, so it names no destination (cards and Atlas Studio). */
+export function branchRepeatsRouteName(headsign: string | null | undefined, shortName: string, longName: string | null): boolean {
+  const raw = cleanedBranchHeadsign(headsign, shortName, longName);
+  return !!raw && isRedundantWithRouteName(raw, shortName, longName ?? '');
+}
+
 export function formatBranchLabel(
   headsign: string | null | undefined,
   shortName: string,
@@ -204,7 +210,7 @@ export function formatBranchLabel(
   fallback = '',
 ): string {
   const raw = cleanedBranchHeadsign(headsign, shortName, longName);
-  if (!raw || isRedundantWithRouteName(raw, shortName, longName)) return withToPrefix(fallback);
+  if (!raw || branchRepeatsRouteName(headsign, shortName, longName)) return withToPrefix(fallback);
   return withToPrefix(branchPlaceName(headsign, shortName, longName));
 }
 

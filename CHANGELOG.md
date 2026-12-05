@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio's stop answer can read one side of the street alone (TTC's Broadview at Langley, stop 1759 or 1760)**: two stops with the same name were always read together, with no way to ask about just one.
+- **Atlas Studio names a branch's destination as the cards do: no destination that only repeats the route's name, and a stop's every-route destinations without "West:" or route-number prefixes**: its own cleanup skipped steps the cards take, so the two could read differently.
 
 - **Atlas Studio counts a route's 4 and 5 AM trips in Overnight, so CTA's Brown Line no longer reads as almost no service overnight**: trips stored under those early hours were left out of the Overnight count (#2146)
 - **Stop cards count a route's trips when it runs only part of the period, "1 trip from 9–10 AM" (Foothill 490 at Broadway / 1st)**: about 900 routes read "Runs only from 9–10 AM" instead, because the trips were counted on a direction that has none then (CIV-4063)

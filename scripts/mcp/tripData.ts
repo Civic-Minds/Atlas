@@ -13,7 +13,7 @@ import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTai
 import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
-import { branchPlaceName } from '../../shared/format';
+import { branchPlaceName, branchRepeatsRouteName } from '../../shared/format';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
 import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
@@ -69,6 +69,17 @@ const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number
 /** One side of the street or platform at a stop: its most common destinations and every departure from it, in minutes. */
 export interface StopDepartures { towards: string[]; starts: number[] }
 
+/**
+ * #2184: a departure's destination through the cards' cleanup with its own route's name (so "36 Finch West Station" and
+ * "West: Finch West Station" read as one), cleaned before counting; a headsign that only repeats the route names nothing.
+ */
+function towardsOfDeparture(headsign: string | null, route: string | null): string {
+  if (!headsign?.trim()) return '';
+  const short = route ?? '';
+  if (branchRepeatsRouteName(headsign, short, null)) return '';
+  return branchPlaceName(headsign, short, null) || feedPlaceName(headsign);
+}
+
 /** The most common of the names (a stop side's destinations), most common first, at most `n`. */
 export function mostCommon(names: Iterable<string>, n = 4): string[] {
   const count = new Map<string, number>();
@@ -102,7 +113,7 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   const visitsAt = (p: string) => loaded.get(shardFor(index, p))?.[p];
   const out = places.map(p => {
     const deps = departuresFrom(index, visitsAt, [p], day);
-    return { towards: mostCommon(deps.map(d => d.headsign ?? '')), starts: deps.map(d => d.start) };
+    return { towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) };
   }).filter(e => e.starts.length);
   return out.length ? out : null;
 }
@@ -113,7 +124,7 @@ export function allRoutesReading(stops: readonly StopDepartures[]) {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los
       // Angeles" reads "Downtown Los Angeles"); several routes share a stop, so no one route's number is stripped.
-      towards: s.towards.map(t => branchPlaceName(t, '', null) || feedPlaceName(t)),
+      towards: s.towards,
       periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
     rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
