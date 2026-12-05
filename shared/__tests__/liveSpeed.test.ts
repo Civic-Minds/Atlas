@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, speedStretches, speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
-import { SPEED_MINIMUMS } from '../rules/live';
+import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, speedStretches, speedTraversals, summarizeSpeed, summarizeStuck, type SpeedTraversal } from '../liveSpeed';
+import { stuckSecIn } from '../liveStuck';
+import { SPEED_MINIMUMS, STUCK_TIME } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
 // CIV-2919: Speed, average speed by stretch and time of day, with Ryan's starting minimums (SPEED_MINIMUMS).
@@ -108,5 +109,27 @@ describe('the network Speed file (CIV-4070)', () => {
   it('has a name no route Speed file can take', () => {
     expect(speedNetworkFileName('sta')).toBe('sta-speed-network.json');
     expect(isSpeedFileName(speedNetworkFileName('sta'))).toBe(false);
+  });
+});
+
+describe('stuck time (CIV-4070 M4, CIV-4075)', () => {
+  it('is on as a trial (CIV-4075)', () => {
+    expect(STUCK_TIME.enabled).toBe(true);
+  });
+  it('counts only the part of a stand-still inside the traversal', () => {
+    const spells = [{ stopId: null, along: 0, start: 100, end: 220 }, { stopId: null, along: 0, start: 500, end: 560 }];
+    expect(stuckSecIn(spells, 150, 520)).toBe(70 + 20);
+    expect(stuckSecIn([], 0, 1000)).toBe(0);
+  });
+  it('gives minutes per trip and the share of trips stuck per slot, weekends only when asked', () => {
+    // 2026-11-04 is a Wednesday, 2026-11-07 a Saturday; hour 17 is the PM peak.
+    const mk = (date: string, stuckSec: number): SpeedTraversal => ({ key: 'k', departT: 0, sec: 300, date, stuckSec });
+    const n = SPEED_MINIMUMS.tripsPerSlot;
+    const list = [...Array.from({ length: n }, (_, i) => mk('2026-11-04', i < 4 ? 150 : 0)), ...Array.from({ length: n }, () => mk('2026-11-07', 600))];
+    const wd = summarizeStuck(list, () => 17, false).pmPeak!;
+    expect(wd).toEqual({ minPerTrip: 1, share: 0.4, trips: 10 });
+    const all = summarizeStuck(list, () => 17, true).pmPeak!;
+    expect(all).toEqual({ minPerTrip: 5.5, share: 0.7, trips: 20 });
+    expect(summarizeStuck(list.slice(0, 5), () => 17, false).pmPeak).toBeNull();
   });
 });

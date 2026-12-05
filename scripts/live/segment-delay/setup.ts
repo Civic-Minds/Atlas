@@ -27,7 +27,8 @@ export const OBS_OUT = args['obs-out'];
 export const STRINGS_DIR = args['strings-dir'];
 /** Optional: write each measured end-to-end trip time (for hand-checking). */
 export const RUNTIMES_OUT = args['runtimes-out'];
-// CIV-2919: Speed. --speed-out is the private traversal file (start time and duration per stretch, no vehicle ids);
+// CIV-2919: Speed. --speed-out is the private traversal file (start time and duration per stretch, plus seconds stuck while
+// STUCK_TIME is on, CIV-4075; no vehicle ids);
 // --speed-summary-out is the figures built from it (summarizeSpeed), the only file a reader may use.
 export const SPEED_OUT = args['speed-out'];
 export const SPEED_SUMMARY_OUT = args['speed-summary-out'];

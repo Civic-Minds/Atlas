@@ -1,14 +1,15 @@
 // Part of scripts/live/live-segment-delay.ts (CIV-4098): outputs. Runs when the entry imports it; code moved verbatim.
 import { SPEED_FILE_SCHEMA, isWeekday, speedStretchKey, summarizeSpeed, type SpeedFile } from '../../../shared/liveSpeed.js';
+import { dropLineEndSpells, lineEndStopTest } from '../../../shared/liveStuck.js';
 import { writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { TRIP_STOP_STATUS_LABELS, segmentKey } from '../../../shared/segmentDelay.js';
 import { stopGapsRow, type StopGapsRow } from '../../../shared/bunching.js';
 import { AGENCY, FEEDS, GTFS, OBS_OUT, OUT, ROUTE, RUNTIMES_OUT, SPEED_OUT, SPEED_SUMMARY_OUT, STRINGS_DIR, TZ, hourOf, readCsvFile, serviceDayStart } from './setup.js';
 import { MULTI, directionLabels, rawShapeIdOf, rawTripIdOf, rawTripId_, stopsById, trips } from './gtfs.js';
-import { delaysExcluded, observations, outages, runsExcluded, runsMatched, runsTotal, runsUnmatched, speedRuns, speedStretchesByPattern } from './runs.js';
+import { delaysExcluded, nearCarhouse, observations, outages, runsExcluded, runsMatched, runsTotal, runsUnmatched, speedRuns, speedStretchesByPattern } from './runs.js';
 import { busiest, dates, headwayByStop, headways, nextStop, segGeom, sharedSectionStats, slice, stats, terminalStops, windowsKept, windowsTotal } from './headways.js';
-import { degradedEmpty, degradedStale, degradedThin, feedDown, holdStats, missed, shortTurns, standingStillDegraded, tripInstances, tripsFeedGap, tripsNotSeen, tripsShortExcluded, tripsShortTurned, tripsUnlistedCover } from './v2.js';
+import { degradedEmpty, degradedStale, degradedThin, feedDown, holdStats, missed, shortTurns, standingStillDegraded, tripInstances, tripsFeedGap, tripsNotSeen, tripsShortExcluded, tripsShortTurned, tripsUnlistedCover, turnbackStops } from './v2.js';
 import { goodWindowDates, inGoodDays, orderIndex, recentDates, recentGood, recentSegments, stopInfo, stopOrder, windowDates, windowRuns } from './v3-core.js';
 import { windowRunTimes } from './v3-runtime.js';
 import { v3 } from './v3-weeks.js';
@@ -33,9 +34,15 @@ if (STRINGS_DIR) {
 }
 if (OBS_OUT) writeFileSync(OBS_OUT, JSON.stringify(windowRuns.map(r => ({ ...r, tripId: rawTripId_(r.tripId) }))));
 if (SPEED_OUT || SPEED_SUMMARY_OUT) {
+  // CIV-4075: the line ends are known only now, after every run is read, so stuck spells next to one are dropped here,
+  // before any figure or file uses stuckSec.
+  const atLineEnd = lineEndStopTest({
+    endStopIds: [...terminalStops, ...turnbackStops], nearCarhouse,
+    stop: id => { const s = stopsById.get(id); return s && { name: s.stop_name, lat: Number(s.stop_lat), lon: Number(s.stop_lon) }; },
+  });
   // The same days and feed checks as every other window figure.
-  const kept = speedRuns.filter(t => inGoodDays.has(t.date) && !feedDown(t.departT) && !feedDown(t.departT + t.sec));
-  if (SPEED_OUT) writeFileSync(SPEED_OUT, JSON.stringify(kept.map(({ key, departT, sec, date }) => [key, departT, sec, date])));
+  const kept = dropLineEndSpells(speedRuns.filter(t => inGoodDays.has(t.date) && !feedDown(t.departT) && !feedDown(t.departT + t.sec)), atLineEnd);
+  if (SPEED_OUT) writeFileSync(SPEED_OUT, JSON.stringify(kept.map(({ key, departT, sec, date, stuckSec }) => (stuckSec == null ? [key, departT, sec, date] : [key, departT, sec, date, stuckSec]))));
   if (SPEED_SUMMARY_OUT) {
     // CIV-4070: the route's Speed file (shared/liveSpeed.ts SpeedFile): the figures plus stop names and each stretch's line,
     // drawn along the busiest pattern that runs it.

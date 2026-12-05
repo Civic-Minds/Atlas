@@ -207,7 +207,7 @@ for (const p of patterns.values()) for (const st of p.stops) {
 }
 // Ends of minor scheduled patterns (e.g. "to Roncesvalles and Queen"): waits there are
 // planned layovers, not holds, so they're flagged separately from the main terminals.
-const turnbackStops = new Set<string>();
+export const turnbackStops = new Set<string>();
 for (const p of patterns.values()) {
   if ((tripsPerShape.get(p.id) ?? 0) < 5 || p.stops.length < 2) continue;
   for (const st of [p.stops[0], p.stops[p.stops.length - 1]]) if (!terminalStops.has(st.stopId)) turnbackStops.add(st.stopId);

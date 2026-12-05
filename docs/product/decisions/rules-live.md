@@ -88,3 +88,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: Studio's Schedules and vehicles-needed agencies are Kingston, Hamilton, RTD Denver, Guelph, TTC, YRT and the MBTA (TransLink and OC Transpo out). Studio's Live and the main app's Live list the same cities from one shared list; a city without recordings shows the no-data note.
   - Why: Ryan, 2026-11-21: "I think Live in Studio and Live in main app should have the same cities available", and "1" to the four focus agencies plus TTC, YRT and the MBTA.
   - Source: Linear CIV-2046
+- **Stuck time (trial until 2026-12-19)**
+  - What: Live counts a vehicle as stuck when it moves less than 25 m for at least 2 minutes, more than 60 m from any stop, on weekdays only; waits at line ends, short-turn ends, stations, loops and carhouses are left out. The thresholds live in one setting (STUCK_TIME). Red lights just before a stop are not treated differently yet (CIV-4173).
+  - Why: Ryan, 2026-12-05: "Should we trial option 1 and see what happens?"; results on 2026-12-19 decide whether it stays.
+  - Source: [decision log](2026-12.md) (2026-12-05, CIV-4075)
