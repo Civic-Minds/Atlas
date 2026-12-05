@@ -48,6 +48,19 @@ describe('decideDedupe', () => {
     expect(decideDedupe(pattern({ dedupeHeadway: 20 }), pattern({ dedupeHeadway: null }), undefined)).toBe('keep');
     expect(decideDedupe(pattern({ dedupeHeadway: null }), pattern({ dedupeHeadway: 60 }), undefined)).toBe('replace');
   });
+
+  it('with neither side rated, the pattern with more departures holds the slot whichever arrives first (#2195)', () => {
+    // SEPTA 130 Saturday to Frankford-Knights: 2-trip shape 315577 drew the line, 6-trip 315576 was dropped.
+    const two = pattern({ dedupeHeadway: null, headway: null, departures: 2, hasDaytime: true, runsInDay: false, runsMidday: false });
+    const six = pattern({ dedupeHeadway: null, headway: null, departures: 6, hasDaytime: true, runsInDay: false, runsMidday: false });
+    expect(explainDedupe(two, six, undefined)).toEqual({ decision: 'replace', reason: 'headway' });
+    expect(explainDedupe(six, two, undefined)).toEqual({ decision: 'keep', reason: 'headway' });
+    // An equal count keeps the incumbent; a rated pattern still beats an unrated one with more trips.
+    expect(decideDedupe(six, pattern({ ...six }), undefined)).toBe('keep');
+    expect(decideDedupe(pattern({ dedupeHeadway: 60, departures: 3 }), six, undefined)).toBe('keep');
+    // Earlier steps still decide first: a drawn line keeps the slot from a mapless point with more trips.
+    expect(decideDedupe(two, pattern({ ...six, hasShape: false }), undefined)).toBe('keep');
+  });
 });
 
 describe('decideDedupe step 3b: the midday drawing of the same line (#844, #842)', () => {

@@ -150,6 +150,8 @@ export function explainDedupe(
   repWeekday: DayName | undefined,
 ): DedupeExplanation {
   if (!incumbent) return { decision: 'replace', reason: 'empty-slot' };
+  // #2195: read before #720 unrates a rush-hour-only side, which must not then win on trip count.
+  const neitherRated = incumbent.dedupeHeadway == null && candidate.dedupeHeadway == null;
   // #720: steady rush-hour-only service is rated, but that changes how it is classed, not which
   // pattern draws a slot. Against a pattern that is not rush-hour-only it competes unrated, as it
   // did when it was one-off: otherwise its peak headway wins the slot from the all-day line under
@@ -242,6 +244,11 @@ export function explainDedupe(
   // Step 5 (#772): otherwise the slot goes to the better plain-median headway. A span result
   // (null) never beats a rated one, and the incumbent keeps an equal headway; the plain median
   // decides so that reading alternating gaps honestly never swaps which shape is drawn.
+  // #2195: when neither side is rated, the pattern with more departures holds the slot, whichever
+  // arrives first (SEPTA 130 Saturday drew 2 trips and dropped 6); an equal count keeps the incumbent.
+  if (neitherRated) {
+    return { decision: candidate.departures > incumbent.departures ? 'replace' : 'keep', reason: 'headway' };
+  }
   const keepsOnHeadway = candidate.dedupeHeadway == null
     || (incumbent.dedupeHeadway != null && incumbent.dedupeHeadway <= candidate.dedupeHeadway);
   return { decision: keepsOnHeadway ? 'keep' : 'replace', reason: 'headway' };
