@@ -20,8 +20,8 @@ const FILES = sourceFiles('src').map(path => ({ path, src: readFileSync(path, 'u
 /** Class strings that belong to one shared component or constant, and the only file allowed to hold them. */
 const OWNED: { what: string; pattern: RegExp; owner: string }[] = [
   { what: 'round icon button', pattern: /w-7 h-7 flex items-center justify-center rounded-full/, owner: 'src/components/ui/RoundIconButton.tsx' },
-  { what: 'card header block', pattern: /shrink-0 px-4 pt-4 pb-3 border-b/, owner: 'src/components/Interval/cardUi.tsx' },
-  { what: 'card summary line', pattern: /text-xs font-bold text-\[var\(--text-dim\)\] mt-1 leading-snug/, owner: 'src/components/Interval/cardUi.tsx' },
+  { what: 'card header block', pattern: /shrink-0 px-4 pt-4 pb-3 border-b/, owner: 'src/components/Interval/cardUi/cardStyles.tsx' },
+  { what: 'card summary line', pattern: /text-xs font-bold text-\[var\(--text-dim\)\] mt-1 leading-snug/, owner: 'src/components/Interval/cardUi/cardStyles.tsx' },
   { what: 'agency list region heading', pattern: /px-5 pt-3 pb-1 text-xs font-bold/, owner: 'src/styles.ts' },
   { what: 'agency list filter block', pattern: /shrink-0 px-4 pt-3 pb-2 bg-\[var\(--bg-panel\)\] border-b/, owner: 'src/styles.ts' },
   { what: 'inline text action (Retry, Close)', pattern: /shrink-0 text-xs font-black text-\[var\(--accent\)\] hover:underline/, owner: 'src/components/ui/ArrowLink.tsx' },

@@ -85,13 +85,13 @@ describe('CIV-3159 Studio and map parity', () => {
     // Both reach the one section heading (SidebarCardSection's end, in SectionHeaderEnd).
     expect(read('src/apps/live/components/tool/Widget.tsx')).toContain('end={end}');
     expect(read('src/apps/live/components/FiguresCard.tsx')).toContain('end={end}');
-    expect(read('src/components/Interval/cardUi.tsx')).toMatch(/<SectionHeaderEnd>\{end\}<\/SectionHeaderEnd>/);
+    expect(read('src/components/Interval/cardUi/sidebarLayout.tsx')).toMatch(/<SectionHeaderEnd>\{end\}<\/SectionHeaderEnd>/);
   });
 
   it('writes the Bunching note in the app\'s shared notice ("is this the same font we use elsewhere for these notices?")', () => {
     const week = read('src/apps/live/LiveDashboardView.tsx');
     expect(week).toMatch(/<CardHelpNotice message=\{bunchingShortNote\(\)\}/);
     expect(week).not.toMatch(/<p[^>]*>\s*\{bunchingShortNote/);
-    expect(read('src/components/Interval/cardUi.tsx')).toMatch(/export function CardHelpNotice[\s\S]*?<p className=\{`\$\{CARD_NOTICE\}/);
+    expect(read('src/components/Interval/cardUi/notices.tsx')).toMatch(/export function CardHelpNotice[\s\S]*?<p className=\{`\$\{CARD_NOTICE\}/);
   });
 });

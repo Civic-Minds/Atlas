@@ -1,102 +1,64 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
-import { isInCardLayer } from '../../utils/cardLayer';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useMapDismiss } from '../../hooks/useMapDismiss';
 import { LIVE_SHARED_GAP_KEY, type LiveRowGap } from '../../../shared/liveWording';
 import { sameLiveRowGap } from '../../utils/liveRowValue';
 import { useSidebarFrame } from '../../context/SidebarFrame';
 import { createPortal } from 'react-dom';
-import { CardBackLink } from '../../components/CardBack';
-import { Info, ChevronRight } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { FilterPanel } from '../../components/Interval/FilterPanel';
-import type { StudioGeneralSettings } from '../studio/StudioSettings';
 import { useLiveFeedsDown, useLiveVehiclesMapOverlay } from '../../context/LiveVehiclesMapOverlay';
 import { LiveStatusPanel } from './components/LiveStatusPill';
 import type { LiveVehicle } from '../../context/LiveVehiclesMapOverlay';
-import { LIVE_AGENCY_SLUGS, LIVE_POLLING_ROUTES, LIVE_AGENCY_BBOXES, liveFollowsRoute } from '../../../shared/livePollingConfig';
+import { LIVE_AGENCY_BBOXES } from '../../../shared/livePollingConfig';
 import { useViewport } from '../../context/ViewportContext';
-import type { OpenInfoFn } from '../../components/InfoPanel';
-import type { Agency } from '../../App';
-import { fetchAgencyGeo } from '../../lib/agencyGeo';
-import { ICON_BTN, TRANSITION_SLOW, LIST_ROW_DIM, CARD_NOTICE, PANEL_SIDEBAR, Z_HEADER, PANEL_TITLE, PANEL_SECTION_HEAD, SIDEBAR_PANEL_WIDTH } from '../../styles';
+import { ICON_BTN, TRANSITION_SLOW, PANEL_SIDEBAR, Z_HEADER, PANEL_TITLE, PANEL_SECTION_HEAD, SIDEBAR_PANEL_WIDTH } from '../../styles';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { BOTTOM_SHEET_FIT_CONTENT, BOTTOM_SHEET_FRAME, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../../components/ui/BottomSheet';
-import Tag from '../../components/ui/Tag';
 import { useRouteAnalysis } from '../../hooks/useRouteAnalysisPatterns';
 import { useLiveTripDirections } from '../../hooks/useLiveTripDirections';
 import { streetJoin } from '../../utils/stopLabel';
 import LiveCityList, { BrowseLiveAgenciesLink } from './components/LiveCityList';
-import RouteListRow from '../../components/RouteListRow';
 import RouteCardTitle from '../../components/RouteCardTitle';
-import { getVehicleColors, vehicleStatus } from '../../../shared/colors';
+import { vehicleStatus } from '../../../shared/colors';
 import { useColorVision } from '../../context/ColorVisionContext';
-import { effectiveMode, knownModeLabel, type EffectiveModeInput } from '../../../shared/modes';
-import { cleanRouteShortName, cleanRouteDisplayName, routeListCompanionName, vehicleModeWord, vehicleModeCount, nameCase, routeShortLabel, GENERIC_VEHICLE, formatBranchLabel } from '../../../shared/format';
+import { vehicleModeCount, formatBranchLabel } from '../../../shared/format';
 import { agencyNameBySlug } from '../../../shared/agencyName';
-import { liveAgencyDayHour, liveCardModelNow, liveCardRowKeys, liveScheduledHeadway, liveScheduledRowsNow } from '../../utils/liveScheduledHeadway';
-import { routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
-import { periodKeyForHour } from '../../../shared/config';
-import { andOthers, countOf } from '../../../shared/overflowText';
+import { liveAgencyDayHour, liveCardModelNow, liveCardRowKeys } from '../../utils/liveScheduledHeadway';
+import { countOf } from '../../../shared/overflowText';
 import { liveAgencyStatus, newestReportSec, worstLiveStatus, type LiveAgencyFeed } from '../../../shared/liveStatus';
-import { LiveStatusDot } from './components/LiveStatusPill';
 import { resolveLiveVehicles } from '../../utils/liveResolveVehicles';
-import { DIRECTION_UNCLEAR, compareLiveRoutes, rowlessGroupShown, focusDirectionKey, groupVehiclesByDirection, mergeIntoCardRows, orderAlongRoute, orderDirectionGroups, routeDirectionLabels, rowDirectionKey, type CardRowKey } from '../../utils/liveGrouping';
-import { liveRouteReportDetails, liveVehicleReportDetails } from './components/liveReport';
-import { CardDirectionRow, CardHelpNotice, CardReportButton, SidebarCardHeaderBlock, SidebarCardSection, SidebarCardShell, SIDEBAR_CARD_BODY, REPORT_REASON } from '../../components/Interval/cardUi';
-import { liveVehiclesFingerprint } from '../../utils/liveVehiclesFingerprint';
+import { DIRECTION_UNCLEAR, rowlessGroupShown, focusDirectionKey, groupVehiclesByDirection, mergeIntoCardRows, orderDirectionGroups, routeDirectionLabels, rowDirectionKey, type CardRowKey } from '../../utils/liveGrouping';
+import { CardDirectionRow, SidebarCardSection, SIDEBAR_CARD_BODY } from '../../components/Interval/cardUi';
 import { buildRouteKey, routeFeatureForShortName, routeKeyForShortName, splitRouteKey } from '../../../shared/routeKey';
 import type { MapFocus } from '../../utils/routeFocus';
-import { capitalizeFirst, headwayAbout, headwayEvery } from '../../utils/headwayText';
-import { cardTripEnd, delayLabel, placedRows, vehicleCardName, vehicleCardRows, vehicleRowName } from './components/vehicleCardModel';
 import Panel, { PanelBody, PanelTitleBar } from '../../components/ui/Panel';
-import LiveRoutePerformance, { agencyHour } from './components/LiveRoutePerformance';
+import LiveRoutePerformance from './components/LiveRoutePerformance';
 import LiveStaleClock from './components/LiveStaleClock';
 import { RouteCardHeadway } from '../../components/Interval/panels/RouteCardHeadway';
-import { buildCurrentRoute, routeCardFeedDates, routeVariantFamily } from '../../../shared/routeCardRoute';
-import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
-import type { HoveredBranch, TimePeriod } from '../../hooks/useIntervalStats';
 import { NO_HEADWAY_LIMIT } from '../../../shared/rules/limits';
 import { useLiveFeeds } from '../../hooks/useLiveFeeds';
 import { useLiveRouteRequest, useLiveViewUrl } from '../../hooks/useLiveView';
 import PanelEmpty from '../../components/ui/PanelEmpty';
-import AgencyName from '../../components/ui/AgencyName';
-import AgencyGroupHeader from '../../components/ui/AgencyGroupHeader';
-import { loadingText, liveReportFlagTitle, LIVE_COVERED_ROUTES_HEADING, LIVE_NOTHING_ACTIVE, LIVE_NOTHING_ACTIVE_HINT, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, liveRouteEmptyNotice, ABOUT_ATLAS, LIVE_TAB_LABEL, liveListTitle } from '../../../shared/noticeCopy';
-import { speedText } from '../../../shared/unitText';
+import { loadingText, LIVE_NO_ROUTE_MATCHES, LIVE_NO_VEHICLES_ON_ROUTE, ABOUT_ATLAS, LIVE_TAB_LABEL, liveListTitle } from '../../../shared/noticeCopy';
 import { directionBranchFallback } from '../../../shared/headsignDisplay';
-
-interface Props {
-  agencies: Agency[];
-  /**
-   * CIV-3813 (Ryan, 2026-12-02, picked 1: "keep it in Settings everywhere, and Live matches"): App's general settings
-   * (light/dark, map key, data saver), shown in the main map's own Settings menu (FilterPanel), as Studio does (CIV-2006).
-   */
-  settings: StudioGeneralSettings;
-  active: boolean;
-  onInfoOpen?: OpenInfoFn;
-  query: string;
-  layers?: Record<string, GeoJSON.FeatureCollection>;
-  selectionActive?: boolean;
-  /** A route picked on the map or in a link, handed over from the main map. */
-  routeRequest?: { slug: string; routeShortName: string; ts: number } | null;
-  /** Opens the agency's page (the route card's agency name links there, like the regular card). */
-  onAgencyClick?: (slug: string) => void;
-  /** Bumped by an empty-map click or Escape: the open route or vehicle card closes, as the regular map's does (CIV-3816). */
-  dismissKey?: number;
-}
-
-interface RouteGroup {
-  agencySlug: string;
-  routeShortName: string;
-  displayName: string;
-  vehicles: LiveVehicle[];
-  lateCount: number;
-  earlyCount: number;
-  dominantStatus: LiveVehicle['status'];
-}
-
-
-// Eligible slugs: the one list of live agencies (CIV-1691, CIV-1797).
-const ELIGIBLE_SLUGS = new Set(LIVE_AGENCY_SLUGS);
+import { ELIGIBLE_SLUGS } from './liveVehicles/constants';
+import type { Props } from './liveVehicles/types';
+import { useLiveRouteGroups } from './liveVehicles/useLiveRouteGroups';
+import { useVehicleListFit } from './liveVehicles/useVehicleListFit';
+import { useLiveStatusList } from './liveVehicles/useLiveStatusList';
+import { useLiveRouteCard } from './liveVehicles/useLiveRouteCard';
+import { useLiveMapOverlay } from './liveVehicles/useLiveMapOverlay';
+import { useSelectedRouteInfo } from './liveVehicles/useSelectedRouteInfo';
+import { useSelectedRouteHeadwayLine, useRequestedRouteNote } from './liveVehicles/useSelectedRouteNotes';
+import { useLiveListModel } from './liveVehicles/useLiveListModel';
+import { useAgencyGeoFetch, useCardNowSec } from './liveVehicles/useLiveCardEffects';
+import { RouteGroupList } from './liveVehicles/RouteGroupList';
+import { LiveVehicleList } from './liveVehicles/LiveVehicleList';
+import { LiveVehicleCard } from './liveVehicles/LiveVehicleCard';
+import { LiveRouteFallbackCard } from './liveVehicles/LiveRouteFallbackCard';
+import { LiveHeaderDot } from './liveVehicles/LiveHeaderDot';
+import { PickVehicleList } from './liveVehicles/PickVehicleList';
+import { LiveNothingActive } from './liveVehicles/LiveNothingActive';
 
 /** One-line summary of a destination's vehicles: "10 vehicles · 2 late" (a streetcar route), "3 buses". */
 export function directionSummary(vehicles: LiveVehicle[], modeWord: string): string {
@@ -215,24 +177,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const errors = Object.values(errorBySlug).filter(Boolean) as string[];
 
 
-  // Fetch GeoJSON for any visible agency that has live vehicles and isn't loaded yet
-  // (shared IDB/LRU path — same as Frequency / Corridors).
-  useEffect(() => {
-    const slugsNeeded = new Set<string>();
-    if (selectedRoute) {
-      const { agencySlug: slug } = splitRouteKey(selectedRoute);
-      if (slug) slugsNeeded.add(slug);
-    }
-    for (const slug of Object.keys(vehiclesBySlug)) slugsNeeded.add(slug);
-    for (const slug of slugsNeeded) {
-      if (routeLayer(slug)) continue;
-      const agency = agencies.find(a => a.slug === slug);
-      if (!agency) continue;
-      fetchAgencyGeo({ slug: agency.slug, name: agency.name, url: agency.url ?? '', betaOnly: agency.betaOnly })
-        .then((data: GeoJSON.FeatureCollection) => setLocalLayers(prev => ({ ...prev, [slug]: data })))
-        .catch(() => {});
-    }
-  }, [selectedRoute, vehiclesBySlug, routeLayer, agencies]);
+  useAgencyGeoFetch(selectedRoute, vehiclesBySlug, routeLayer, agencies, setLocalLayers);
 
   // The picked route in the map's own key form, so the map's shared selected-route styling and framing draw it.
   const mapRouteKey = useMemo(() => {
@@ -265,79 +210,9 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     return () => setOverlay(null);
   }, [setOverlay]);
 
-  // Filter + group by (agencySlug, routeShortName)
-  const routeGroups = useMemo<RouteGroup[]>(() => {
-    const q = query.toLowerCase().trim();
-    const filtered = q
-      ? allVehicles.filter(v =>
-          v.routeShortName.toLowerCase().includes(q) ||
-          (v.displayName && v.displayName.toLowerCase().includes(q)) ||
-          (v.headsign && v.headsign.toLowerCase().includes(q)) ||
-          // A vehicle number ("4503") finds that vehicle: whole number only, so "50" doesn't pull in every 50xx car (#1470).
-          v.id.toLowerCase() === q ||
-          (v.vehicleLabel != null && v.vehicleLabel.toLowerCase() === q)
-        )
-      : allVehicles;
+  const routeGroups = useLiveRouteGroups(allVehicles, query, layers, localLayers);
 
-    const map = new Map<string, LiveVehicle[]>();
-    for (const v of filtered) {
-      const key = buildRouteKey(v.agencySlug, v.routeShortName);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(v);
-    }
-
-    const routeNamesByKey = new Map<string, string>();
-    for (const [slug, collection] of Object.entries({ ...localLayers, ...layers })) {
-      for (const feature of collection.features) {
-        const properties = feature.properties as { routeShortName?: string | null; routeLongName?: string | null } | null;
-        if (!properties?.routeShortName || !properties.routeLongName) continue;
-        routeNamesByKey.set(buildRouteKey(slug, properties.routeShortName), properties.routeLongName);
-      }
-    }
-
-    return [...map.entries()]
-      .map(([key, vs]) => {
-        const { agencySlug, routeId: routeShortName } = splitRouteKey(key);
-        const lateCount = vs.filter(v => v.status === 'late').length;
-        const earlyCount = vs.filter(v => v.status === 'early').length;
-        const dominantStatus: LiveVehicle['status'] =
-          lateCount > 0 ? 'late' : earlyCount > 0 ? 'early' : vs[0].status;
-        const displayName = nameCase(cleanRouteDisplayName(
-          routeNamesByKey.get(key) || vs[0].displayName || routeShortLabel(routeShortName),
-          routeShortName,
-        ), 'route');
-        return { agencySlug, routeShortName, displayName, vehicles: vs, lateCount, earlyCount, dominantStatus };
-      })
-      .sort(compareLiveRoutes);
-  }, [allVehicles, query, layers, localLayers]);
-
-  // Viewport-filter the sidebar list: only show routes with at least one vehicle on screen. CIV-3049 (Ryan picked 1, "The
-  // list always matches the map"): every agency's routes, as the map draws them; picking a place no longer narrows it.
-  const displayedRouteGroups = useMemo(() => {
-    if (!bounds) return routeGroups;
-    return routeGroups.filter(g =>
-      g.vehicles.some(v => v.lat >= bounds.s && v.lat <= bounds.n && v.lon >= bounds.w && v.lon <= bounds.e)
-    );
-  }, [routeGroups, bounds]);
-
-  const vehiclesInViewport = useMemo(() => {
-    if (!bounds) return allVehicles.length;
-    return allVehicles.filter(v =>
-      v.lat >= bounds.s && v.lat <= bounds.n && v.lon >= bounds.w && v.lon <= bounds.e,
-    ).length;
-  }, [allVehicles, bounds]);
-
-  const monitoredRoutes = useMemo(() => {
-    return LIVE_POLLING_ROUTES
-      .filter(r => ELIGIBLE_SLUGS.has(r.slug) && visibleSlugs.includes(r.slug))
-      .map(r => ({
-        key: buildRouteKey(r.slug, r.displayRouteShortName),
-        agencySlug: r.slug,
-        routeShortName: r.displayRouteShortName,
-        label: r.displayName ? nameCase(r.displayName, 'route') : r.displayRouteShortName,
-        agencyName: agencyNameBySlug(agencies, r.slug),
-      }));
-  }, [visibleSlugs, agencies]);
+  const { displayedRouteGroups, vehiclesInViewport, monitoredRoutes } = useLiveListModel(routeGroups, allVehicles, bounds, visibleSlugs, agencies);
 
   const handlePlaceClick = useCallback((slug: string) => {
     const bounds = LIVE_AGENCY_BBOXES[slug];
@@ -361,54 +236,6 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     return worstLiveStatus((statusFeeds ?? []).map(f => liveAgencyStatus(f, nowSec)));
   }, [statusFeeds]);
 
-  const renderRouteGroupList = (groups: RouteGroup[]) => {
-    let lastSlug = '';
-    let agencyHeaderIndex = 0;
-    return groups.map(g => {
-      const key = buildRouteKey(g.agencySlug, g.routeShortName);
-      const isSelected = selectedRoute === key;
-      const colors = getVehicleColors(g.dominantStatus, colorMode);
-      const statusLabel = g.lateCount > 0
-        ? `${g.lateCount} late`
-        : g.earlyCount > 0
-          ? `${g.earlyCount} early`
-          : null;
-
-      const showAgencyHeader = multipleAgencies && g.agencySlug !== lastSlug;
-      lastSlug = g.agencySlug;
-      // CIV-2042 (Ryan: a small "TTC" heading above the TTC routes and "MBTA" above Boston's): the short name.
-      const agencyName = agencyNameBySlug(agencies, g.agencySlug);
-
-      return (
-        <React.Fragment key={key}>
-          {showAgencyHeader && (
-            <AgencyGroupHeader rule={agencyHeaderIndex++ > 0 ? 'above' : 'below'}>
-              <AgencyName primary={agencyName} />
-            </AgencyGroupHeader>
-          )}
-          <RouteListRow
-            shortName={cleanRouteShortName(g.routeShortName)}
-            name={routeListCompanionName(g.displayName, g.routeShortName)}
-            selected={isSelected}
-            onClick={() => handleRouteClick(key)}
-            variant="spaced"
-            right={
-              <div className="flex items-center gap-1.5 shrink-0 ml-3">
-                <span className={`${LIST_ROW_DIM} shrink-0`}>{countOf(g.vehicles.length, 'vehicle')}</span>
-                {statusLabel && (
-                  <span style={{ color: colors.border }} className="text-xs font-bold">
-                    · {statusLabel}
-                  </span>
-                )}
-                <ChevronRight className="w-3 h-3 text-[var(--text-dim)] group-hover:text-[var(--accent)] transition-colors shrink-0" />
-              </div>
-            }
-          />
-        </React.Fragment>
-      );
-    });
-  };
-
   const handleRouteClick = useCallback((key: string) => {
     setSelectedRoute(prev => {
       if (prev === key) {
@@ -429,15 +256,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const cardVehicle = vehicleCard && vehicleCard.routeKey === selectedRoute
     ? selectedGroup?.vehicles.find(v => v.id === vehicleCard.id) ?? null
     : null;
-  // CIV-2024: the card's Updated row counts up each second while a vehicle card is open.
-  const [cardNowSec, setCardNowSec] = useState(() => Date.now() / 1000);
-  const cardClockOn = cardVehicle != null;
-  useEffect(() => {
-    if (!cardClockOn) return;
-    setCardNowSec(Date.now() / 1000);
-    const t = setInterval(() => setCardNowSec(Date.now() / 1000), 1000);
-    return () => clearInterval(t);
-  }, [cardClockOn]);
+  const cardNowSec = useCardNowSec(cardVehicle != null);
   // The picked route's trip directions, kept on the route card and the vehicle card alike (a card opened from a link
   // has never shown the route card) (CIV-1068).
   // CIV-3173 part 2 (one model): the pairing reads the route's vehicles placed by shape alone, as Studio's panel does. Fed
@@ -458,43 +277,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     ? (agencies.find(a => a.slug === selectedGroup.agencySlug)?.name ?? selectedGroup.agencySlug)
     : null;
 
-  // The selected route's long name and the feed's route_type (so the title reads the same as the regular route card's).
-  const selectedRouteProps = useMemo(() => {
-    const feature = selectedGroup ? routeFeature(selectedGroup.agencySlug, selectedGroup.routeShortName) : undefined;
-    return (feature?.properties ?? null) as { routeLongName?: string | null; routeType?: number | null } | null;
-  }, [selectedGroup, routeFeature]);
-  const selectedRouteLongName = selectedRouteProps?.routeLongName ?? null;
-  const selectedRouteType = selectedRouteProps?.routeType ?? null;
-  // CIV-2024: the vehicle card's heading, the route's mode as the map reads it (CIV-1812), e.g. "Streetcar".
-  const selectedRouteModeLabel = selectedRouteProps?.routeType == null || !selectedGroup ? null
-    : knownModeLabel(effectiveMode({ ...(selectedRouteProps as EffectiveModeInput), agencySlug: selectedGroup.agencySlug }));
-
-  // Vehicle word for the selected route's mode ("Streetcar 4508", not "Bus 4508")
-  const modeWordFor = useCallback(
-    (agencySlug: string, routeShortName: string) => {
-      // The route's mode as the map reads it (CIV-1812): an LRT line or a monorail is a train, even when its feed type is tram.
-      const props = routeFeature(agencySlug, routeShortName)?.properties as EffectiveModeInput | null | undefined;
-      return vehicleModeWord(props?.routeType == null ? null : effectiveMode({ ...props, agencySlug }));
-    },
-    [routeFeature],
-  );
-  /**
-   * CIV-2044: the noun a vehicle row leads with, "Streetcar 4632": the vehicle word, or the mode's own name where the
-   * vehicle word alone would be "Vehicle" (a streetcar shows its bare number elsewhere, CIV-926).
-   */
-  const vehicleNounFor = useCallback(
-    (agencySlug: string, routeShortName: string) => {
-      const word = modeWordFor(agencySlug, routeShortName);
-      if (word !== GENERIC_VEHICLE) return word;
-      const props = routeFeature(agencySlug, routeShortName)?.properties as EffectiveModeInput | null | undefined;
-      return (props?.routeType == null ? null : knownModeLabel(effectiveMode({ ...props, agencySlug }))) ?? word;
-    },
-    [modeWordFor, routeFeature],
-  );
-  const selectedRouteModeWord = useMemo(
-    () => (selectedGroup ? modeWordFor(selectedGroup.agencySlug, selectedGroup.routeShortName) : 'Bus'),
-    [selectedGroup, modeWordFor],
-  );
+  const { selectedRouteLongName, selectedRouteType, selectedRouteModeLabel, modeWordFor, vehicleNounFor, selectedRouteModeWord } = useSelectedRouteInfo(selectedGroup, routeFeature);
 
   // Overlapping dots: the vehicles under the click that are still in the feed.
   const pickVehicles = useMemo(() => {
@@ -576,73 +359,14 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   }, [selectedRoute, focusIds]);
 
   const cardVehicleId = cardVehicle?.id ?? null;
-  // Update map overlay — no cleanup that nulls overlay (prevents zoom-reset on poll).
-  // Fingerprint skips setOverlay when poll data is unchanged so MapCanvas/deck don't churn.
-  const lastOverlayFpRef = useRef('');
-  useEffect(() => {
-    if (!active) {
-      lastOverlayFpRef.current = '';
-      return;
-    }
-    const fp = [
-      liveVehiclesFingerprint(allVehicles),
-      mapRouteKey ?? '',
-      focus ? `${focus.agencySlug}::${focus.routeShortName}::${focus.ids?.join(',') ?? '*'}` : '',
-      focusedVehicle?.id ?? '',
-      focusedVehicle?.ts ?? '',
-      vehicleFly?.ts ?? '',
-      cardVehicleId ?? '',
-      focusArea?.ts ?? '',
-    ].join('::');
-    if (fp === lastOverlayFpRef.current) return;
-    lastOverlayFpRef.current = fp;
-    setOverlay({
-      vehicles: allVehicles, focusedVehicle, vehicleFly, vehicleCardId: cardVehicleId, mapRouteKey, focus, cardRef, focusArea,
-      onMapClick: (_lonLat, vehicles) => {
-        if (vehicles.length === 1) { openVehicleCard(vehicles[0]); return; }
-        if (vehicles.length > 1) { setVehiclePick(vehicles.map(v => v.id)); return; }
-        setVehiclePick(null);
-      },
-    });
-  }, [active, allVehicles, focusedVehicle, vehicleFly, cardVehicleId, mapRouteKey, focus, focusArea, setOverlay]);
+  useLiveMapOverlay({ active, allVehicles, focusedVehicle, vehicleFly, cardVehicleId, mapRouteKey, focus, focusArea, cardRef, setOverlay, openVehicleCard, setVehiclePick });
 
 
-  // Observed vs scheduled headway line for the selected route ("Every ~7 min · scheduled every 6 min")
-  const selectedRouteHeadwayLine = useMemo((): string | null => {
-    if (!selectedGroup) return null;
-    const observed = headwaysBySlug[selectedGroup.agencySlug]?.[selectedGroup.routeShortName];
-    if (!observed || observed.samples < 3) return null;
-    const gap = Math.round(observed.gapMin);
-
-    // The route card's own number for the picked direction (#1234): pooled branches read as the card does.
-    const fc = routeLayer(selectedGroup.agencySlug);
-    const now = liveAgencyDayHour(selectedGroup.agencySlug);
-    const routeKey = fc ? routeKeyForShortName(selectedGroup.agencySlug, fc.features, selectedGroup.routeShortName, now.day) : null;
-    const scheduled = fc && routeKey
-      ? liveScheduledHeadway(
-        fc, routeKey, now.day, periodKeyForHour(now.hour) ?? 'all', null,
-        routeDirectionOverrides(agencies, selectedGroup.agencySlug, selectedGroup.routeShortName), null,
-      )
-      : null;
-
-    return scheduled != null
-      ? `${capitalizeFirst(headwayAbout(gap))} · scheduled ${headwayEvery(Math.round(scheduled))}`
-      : capitalizeFirst(headwayAbout(gap));
-  }, [selectedGroup, headwaysBySlug, routeLayer, agencies]);
+  const selectedRouteHeadwayLine = useSelectedRouteHeadwayLine(selectedGroup, headwaysBySlug, routeLayer, agencies);
 
 
 
-  // A route picked (from a link or the address) that has no card: say why, never show nothing.
-  const requestedRouteNote = useMemo((): string | null => {
-    if (!selectedRoute || selectedGroup || isLoading) return null;
-    const { agencySlug: slug, routeId: routeShortName } = splitRouteKey(selectedRoute);
-    const agencyName = agencyNameBySlug(agencies, slug);
-    if (!liveFollowsRoute(slug, routeShortName)) {
-      const followed = LIVE_POLLING_ROUTES.filter(r => r.slug === slug).map(r => r.displayRouteShortName);
-      return liveRouteEmptyNotice(agencyName, routeShortName, false, followed);
-    }
-    return liveRouteEmptyNotice(agencyName, routeShortName, true, [], errorBySlug[slug] != null);
-  }, [selectedRoute, selectedGroup, isLoading, agencies, errorBySlug]);
+  const requestedRouteNote = useRequestedRouteNote(selectedRoute, selectedGroup, isLoading, agencies, errorBySlug);
 
   // A route or vehicle card opens in the map card's body; on phones, in its bottom sheet (as SidebarControls).
   const cardOpen = !!selectedGroup && pickVehicles.length <= 1;
@@ -651,102 +375,13 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   const { style: frameStyle } = useSidebarFrame();
   const { expanded: sheetExpanded, handle: sheetHandle } = useBottomSheet(cardOpen ? `${selectedRoute}|${cardVehicle?.id ?? ''}|${selectedDirection ?? ''}` : null);
 
-  // CIV-1125 option D: how many vehicle rows fit in the card without it scrolling.
-  // Listed along the route, first stop to last, so a cut-off is always the vehicles nearest the end (Ryan, CIV-1125).
-  const allListed = useMemo(() => {
-    const list = destination ? (vehiclesByDirection?.get(destination) ?? []) : listVehicles;
-    const fc = selectedGroup ? routeLayer(selectedGroup.agencySlug) : undefined;
-    return fc && selectedGroup ? orderAlongRoute(list, fc.features, selectedGroup.routeShortName) : list;
-  }, [destination, vehiclesByDirection, listVehicles, selectedGroup, routeLayer]);
-  const [fitCount, setFitCount] = useState<number | null>(null);
-  // CIV-2901: the route card's vehicle list, closed until "N vehicles ›" is tapped; a new route or direction closes it.
-  const [vehiclesOpen, setVehiclesOpen] = useState(false);
-  useEffect(() => { setVehiclesOpen(false); }, [selectedRoute, selectedDirection]);
-  const vehicleListRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { setFitCount(null); }, [selectedRoute, selectedDirection, allListed.length]);
-  // A taller window may fit them all again: measure afresh.
-  useEffect(() => {
-    const reset = () => setFitCount(null);
-    window.addEventListener('resize', reset);
-    return () => window.removeEventListener('resize', reset);
-  }, []);
-  useLayoutEffect(() => {
-    const list = vehicleListRef.current;
-    if (!list) return;
-    let scroller: HTMLElement | null = list.parentElement;
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
-    if (!scroller) return;
-    const overflow = scroller.scrollHeight - scroller.clientHeight;
-    const rows = list.querySelectorAll<HTMLElement>(':scope > button, :scope > div[role]');
-    if (overflow <= 0 || rows.length === 0) return;
-    const rowH = rows[0].getBoundingClientRect().height || 50;
-    const current = fitCount ?? allListed.length;
-    // Room for the "and N other vehicles" line too.
-    const next = Math.max(1, current - Math.ceil((overflow + 28) / rowH));
-    if (next < current) setFitCount(next);
-  });
-  const shownVehicles = fitCount != null && fitCount < allListed.length ? allListed.slice(0, fitCount) : allListed;
-  const hiddenVehicles = allListed.length - shownVehicles.length;
+  const { allListed, vehiclesOpen, setVehiclesOpen, vehicleListRef, shownVehicles, hiddenVehicles } = useVehicleListFit({ destination, vehiclesByDirection, listVehicles, selectedGroup, routeLayer, selectedRoute, selectedDirection });
 
   const totalVehicles = allVehicles.length;
   const hasAnyError = errors.length > 0 && totalVehicles === 0;
-  // CIV-1768: every feed in view down: the map's loading pill reads "Unable to load · Retrying in 12s".
-  // #1812: these hooks run before the early return below, so leaving or opening Live keeps the hook count the same.
-  const { setRetryAt, feeds: liveStatusFeeds, listOpen: liveListOpen, setListOpen: setLiveListOpen } = useLiveFeedsDown();
-  // CIV-3237 (Ryan, 2026-11-29: "I meant a thing like the locate me panel", "clicking on it shows a panel"): the Live
-  // button's list opens at the top of this card column, closed by a tap outside it or a second click on the button.
-  const liveListRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!liveListOpen) return;
-    function onPointerDown(e: PointerEvent) {
-      const target = e.target as Node;
-      if (liveListRef.current?.contains(target) || isInCardLayer(target)) return;
-      if ((target as Element).closest?.('[data-live-status-pill]')) return;
-      setLiveListOpen(false);
-    }
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [liveListOpen, setLiveListOpen]);
-  useEffect(() => () => setLiveListOpen(false), [setLiveListOpen]);
-  const feedsDownRetryAt = active && hasAnyError ? nextPollAt : null;
-  useEffect(() => { setRetryAt(feedsDownRetryAt); }, [feedsDownRetryAt, setRetryAt]);
-  useEffect(() => () => setRetryAt(null), [setRetryAt]);
+  const { liveStatusFeeds, liveListOpen, liveListRef } = useLiveStatusList(active, hasAnyError, nextPollAt);
 
-  // CIV-2901 v3 (Ryan: "why are we not using the same code as in the regular app"): the route view is the map's own route
-  // card (RouteCardHeadway), built by the map's own builders from the agency's route layer for today and the agency's
-  // current period; Live's "Right now" and the vehicle list sit in the card's own section slot.
-  const [cardPeriod, setCardPeriod] = useState<TimePeriod>('all');
-  const [hoveredBranch, setHoveredBranch] = useState<HoveredBranch | null>(null);
-  // Also once the route's vehicles arrive: a link that opens a route (route=ttc::505) sets the route before its vehicles
-  // load, and the card stayed on the whole day (no period picked, no period label) until the route was picked again.
-  const selectedSlug = selectedGroup?.agencySlug ?? null;
-  useEffect(() => {
-    setCardPeriod(selectedSlug ? (periodKeyForHour(agencyHour(selectedSlug)) ?? 'all') : 'all');
-    setHoveredBranch(null);
-  }, [selectedRoute, selectedSlug]);
-  const routeCard = useMemo(() => {
-    if (!selectedGroup) return null;
-    const slug = selectedGroup.agencySlug;
-    const fc = routeLayer(slug);
-    const { day } = liveAgencyDayHour(slug);
-    const key = fc ? routeKeyForShortName(slug, fc.features, selectedGroup.routeShortName, day) : null;
-    if (!fc || !key) return null;
-    const layer = { [slug]: fc };
-    const currentRoute = buildCurrentRoute(key, layer, day, cardPeriod);
-    if (!currentRoute) return null;
-    const { directionLabels: labelOverrides, directionHeadsigns } = routeDirectionOverrides(agencies, slug, selectedGroup.routeShortName);
-    const agency = agencies.find(a => a.slug === slug);
-    return {
-      slug, fc, agency, currentRoute,
-      variantFamily: routeVariantFamily(currentRoute, layer, day, cardPeriod),
-      directionGroups: buildDirectionGroups(currentRoute, cardPeriod, labelOverrides, directionHeadsigns),
-      ...routeCardFeedDates(agency),
-    };
-  }, [selectedGroup, routeLayer, agencies, cardPeriod]);
-  // Each direction's own destination rows for "Right now" (CIV-2045), every direction at once.
-  const scheduledRowsFor = useCallback((directionId: number, label: string) => (
-    selectedGroup ? liveScheduledRowsNow(routeLayer(selectedGroup.agencySlug), agencies, selectedGroup.agencySlug, selectedGroup.routeShortName, { directionId, label }) : null
-  ), [selectedGroup, routeLayer, agencies]);
+  const { cardPeriod, setCardPeriod, hoveredBranch, setHoveredBranch, routeCard, scheduledRowsFor } = useLiveRouteCard(selectedGroup, selectedRoute, routeLayer, agencies);
 
   // #1877 (Ryan: "I don't like how the Live vehicles is separate here from the regular destinations"; "Even inside Live mode
   // you are proposing we show every destination twice?"): each destination shows once, on the route card's own row. Under
@@ -813,42 +448,18 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
   // `onRows`: the route card's rows carry the destinations (#1877), so "Right now" draws nothing and passes its gaps up.
   // The open destination's vehicles, one row each; listed right under that destination's row (Ryan, 2026-11-27).
   const vehicleListEl = (
-          <div ref={vehicleListRef} className="space-y-2">
-          {shownVehicles.map((v, i) => {
-            const colors = getVehicleColors(v.status, colorMode);
-            return (
-              // The route card's direction row (CIV-1117 preview), with the vehicle's delay at the right end.
-              <CardDirectionRow
-                key={v.id}
-                label={vehicleRowName(v, i, selectedRouteModeWord)}
-                labelWeight="regular"
-                singleLine
-                onClick={() => {
-                  setVehicleFly({ lat: v.lat, lon: v.lon, ts: Date.now() });
-                  setFocusedVehicle({ id: v.id, lat: v.lat, lon: v.lon, ts: Date.now() });
-                  setVehicleCard({ routeKey: buildRouteKey(v.agencySlug, v.routeShortName), id: v.id });
-                }}
-                // No status at all where the feed gives none (TTC streetcars), not an empty field (CIV-1043).
-                // One line per vehicle (CIV-1125 option B): the speed beside the delay, at the right.
-                value={(v.speedKmh != null || delayLabel(v)) ? (
-                  <span className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap">
-                    {v.speedKmh != null && <span className={CARD_NOTICE}>{speedText(v.speedKmh)}</span>}
-                    {delayLabel(v) && (
-                      <span
-                        style={{ color: v.status === 'no_data' ? undefined : colors.border }}
-                        className={`text-xs font-black ${v.status === 'no_data' ? 'text-[var(--text-muted)]' : ''}`}
-                      >
-                        {delayLabel(v)}
-                      </span>
-                    )}
-                  </span>
-                ) : undefined}
-              />
-            );
-          })}
-          {/* The card never scrolls: at the busiest times it lists as many vehicles as fit and counts the rest (all are on the map). */}
-          {hiddenVehicles > 0 && <p className="text-xs font-bold text-[var(--text-dim)] pt-1">{andOthers(hiddenVehicles, 'vehicle')}</p>}
-          </div>
+    <LiveVehicleList
+      listRef={vehicleListRef}
+      shownVehicles={shownVehicles}
+      hiddenVehicles={hiddenVehicles}
+      colorMode={colorMode}
+      selectedRouteModeWord={selectedRouteModeWord}
+      onVehicleClick={v => {
+        setVehicleFly({ lat: v.lat, lon: v.lon, ts: Date.now() });
+        setFocusedVehicle({ id: v.id, lat: v.lat, lon: v.lon, ts: Date.now() });
+        setVehicleCard({ routeKey: buildRouteKey(v.agencySlug, v.routeShortName), id: v.id });
+      }}
+    />
   );
   const directionExtra = (dirId: number) => (sectionGroups.get(dirId) ?? []).map(([key, vehicles]) => (
     <CardDirectionRow
@@ -906,53 +517,24 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     );
   };
   const cardBody = selectedGroup && cardVehicle ? (
-    <SidebarCardShell>
-      <SidebarCardHeaderBlock>
-        {/* Same header as the Live route card, with the report flag beside it as on the static route card (CIV-932). */}
-        <div className="flex items-start gap-2">
-          <div className="flex-1 min-w-0">
-            {/* CIV-2041: back to the list, titled "Live" whatever agencies are on screen. */}
-            <CardBackLink onClick={() => { setVehicleCard(null); setSelectedRoute(null); setFocusedVehicle(null); }}>
-              {LIVE_TAB_LABEL}
-            </CardBackLink>
-            {routeCardTitle}
-          </div>
-          <CardReportButton
-            title={liveReportFlagTitle(reportAgencyName, agencies.length > 0, selectedGroup.routeShortName, vehicleRowName(cardVehicle, Math.max(0, allListed.findIndex(v => v.id === cardVehicle.id)), selectedRouteModeWord))}
-            details={liveVehicleReportDetails({ agencySlug: selectedGroup.agencySlug, agencyName: selectedAgencyName ?? selectedGroup.agencySlug, routeShortName: selectedGroup.routeShortName, vehicle: cardVehicle })}
-            showLiveReason
-            excludeReasons={[REPORT_REASON.stop]}
-          />
-        </div>
-      </SidebarCardHeaderBlock>
-      {/* CIV-2024: the heading names the mode ("Streetcar", where the vehicle word alone would be "Vehicle"); the
-          vehicle's number is the card's first row. */}
-      <SidebarCardSection label={selectedRouteModeLabel ?? selectedRouteModeWord}>
-        {placedRows(vehicleCardRows(cardVehicle, cardDirectionLabel, cardTripEnd(cardVehicle.headsign, cardDirectionLabel, cardAnalysis), cardNowSec), cardDirectionsReady && cardAnalysisSettled).map(row => (
-          // #1876: the route card's direction row, as the vehicle list above uses it: the label in regular weight and only
-          // the figure you scan for (the vehicle's early or late reading) in bold, the type rule of CIV-918.
-          <CardDirectionRow
-            key={row.label}
-            label={row.label}
-            labelWeight="regular"
-            value={
-              <span
-                style={row.status && row.status !== 'no_data' ? { color: getVehicleColors(row.status, colorMode).border } : undefined}
-                className={`text-xs leading-snug text-right min-w-0 ${row.status ? 'font-black' : 'font-normal text-[var(--text-primary)]'}`}
-              >
-                {row.tag ? (
-                  // The name stays whole; the tag drops under it when both don't fit on one line.
-                  <span className="inline-flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1">
-                    <span>{row.value}</span>
-                    <Tag className="whitespace-nowrap">{row.tag}</Tag>
-                  </span>
-                ) : row.value}
-              </span>
-            }
-          />
-        ))}
-      </SidebarCardSection>
-    </SidebarCardShell>
+    <LiveVehicleCard
+      selectedGroup={selectedGroup}
+      cardVehicle={cardVehicle}
+      routeCardTitle={routeCardTitle}
+      reportAgencyName={reportAgencyName}
+      hasAgencies={agencies.length > 0}
+      selectedAgencyName={selectedAgencyName}
+      allListed={allListed}
+      selectedRouteModeWord={selectedRouteModeWord}
+      selectedRouteModeLabel={selectedRouteModeLabel}
+      cardDirectionLabel={cardDirectionLabel}
+      cardAnalysis={cardAnalysis}
+      cardAnalysisSettled={cardAnalysisSettled}
+      cardDirectionsReady={cardDirectionsReady}
+      cardNowSec={cardNowSec}
+      colorMode={colorMode}
+      onBack={() => { setVehicleCard(null); setSelectedRoute(null); setFocusedVehicle(null); }}
+    />
   ) : selectedGroup && routeCard ? (
     <RouteCardHeadway
       currentRoute={routeCard.currentRoute}
@@ -987,31 +569,17 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
     />
   ) : selectedGroup ? (
     // The route layer hasn't loaded (or has no such route): Live's own header over the same sections.
-    <SidebarCardShell>
-      <SidebarCardHeaderBlock>
-        {/* The same header in the direction list as on the route and vehicle cards; the back link goes up one level.
-            The report flag sits beside it, as on the static route card (CIV-932). */}
-        <div className="flex items-start gap-2">
-          <div className="flex-1 min-w-0">
-            <CardBackLink
-              onClick={() => { setSelectedDirection(null); setSelectedRoute(null); setFocusedVehicle(null); }}
-            >
-              {/* CIV-2041 (Ryan: "1", "← Back to Live"): the list's own title, one label however the card was opened. */}
-              {LIVE_TAB_LABEL}
-            </CardBackLink>
-            {routeCardTitle}
-          </div>
-          <LiveStaleClock slug={selectedGroup.agencySlug} vehicles={selectedGroup.vehicles} />
-          <CardReportButton
-            title={liveReportFlagTitle(reportAgencyName, agencies.length > 0, selectedGroup.routeShortName)}
-            details={liveRouteReportDetails({ agencySlug: selectedGroup.agencySlug, agencyName: selectedAgencyName ?? selectedGroup.agencySlug, routeShortName: selectedGroup.routeShortName, direction: selectedDirection, vehicles: allListed })}
-            showLiveReason
-            excludeReasons={[REPORT_REASON.stop]}
-          />
-        </div>
-      </SidebarCardHeaderBlock>
-      {liveRouteSections(new Set())}
-    </SidebarCardShell>
+    <LiveRouteFallbackCard
+      selectedGroup={selectedGroup}
+      routeCardTitle={routeCardTitle}
+      reportAgencyName={reportAgencyName}
+      hasAgencies={agencies.length > 0}
+      selectedAgencyName={selectedAgencyName}
+      selectedDirection={selectedDirection}
+      allListed={allListed}
+      onBack={() => { setSelectedDirection(null); setSelectedRoute(null); setFocusedVehicle(null); }}
+      sections={liveRouteSections(new Set())}
+    />
   ) : null;
 
   return (
@@ -1037,29 +605,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
           {/* Header */}
           {!selectedGroup && (
             <PanelTitleBar>
-              {!isZoomedIn ? (
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--text-dim)] shrink-0" />
-              ) : headerStatus === 'live' && vehiclesInViewport > 0 ? (
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--status-positive)] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-positive)]" />
-                </span>
-              ) : headerStatus && headerStatus !== 'live' ? (
-                // CIV-2902 (#1797): the shared Live / Delayed / Unavailable rule for the agency the header names (else the
-                // worst in view), never green while that agency's vehicles can't be shown.
-                <LiveStatusDot status={headerStatus} />
-              ) : isLoading ? (
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--status-caution)] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-caution)]" />
-                </span>
-              ) : hasAnyError ? (
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-negative)] shrink-0" />
-              ) : hasLiveElsewhere ? (
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-caution)] shrink-0" />
-              ) : (
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--text-dim)] shrink-0" />
-              )}
+              <LiveHeaderDot isZoomedIn={isZoomedIn} headerStatus={headerStatus} vehiclesInViewport={vehiclesInViewport} isLoading={isLoading} hasAnyError={hasAnyError} hasLiveElsewhere={hasLiveElsewhere} />
               {/* CIV-2902 (Ryan, 2026-11-24, "1"): the header just says "Live"; problems stay in the bottom-right pill. */}
               <span className={PANEL_TITLE}>{liveListTitle(null)}</span>
             </PanelTitleBar>
@@ -1069,29 +615,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
           <PanelBody>
             {requestedRouteNote && <PanelEmpty>{requestedRouteNote}</PanelEmpty>}
             {pickVehicles.length > 1 ? (
-              pickVehicles.map((v, i) => {
-                const modeWord = modeWordFor(v.agencySlug, v.routeShortName);
-                const colors = getVehicleColors(v.status, colorMode);
-                // CIV-2044 (Ryan: "1", "Streetcar 4632 · 501"): each row is one vehicle, so it leads with the vehicle.
-                const number = vehicleCardName(v, GENERIC_VEHICLE);
-                return (
-                  <RouteListRow
-                    key={v.id}
-                    shortName={number ? `${vehicleNounFor(v.agencySlug, v.routeShortName)} ${number}` : vehicleRowName(v, i, modeWord)}
-                    name={`· ${cleanRouteShortName(v.routeShortName)}`}
-                    onClick={() => openVehicleCard(v)}
-                    variant="spaced"
-                    right={delayLabel(v) ? (
-                      <span
-                        style={{ color: v.status === 'no_data' ? undefined : colors.border }}
-                        className={`text-xs font-black shrink-0 whitespace-nowrap ml-3 ${v.status === 'no_data' ? 'text-[var(--text-muted)]' : ''}`}
-                      >
-                        {delayLabel(v)}
-                      </span>
-                    ) : undefined}
-                  />
-                );
-              })
+              <PickVehicleList pickVehicles={pickVehicles} colorMode={colorMode} modeWordFor={modeWordFor} vehicleNounFor={vehicleNounFor} onPick={openVehicleCard} />
             ) : !isZoomedIn || (visibleSlugs.length === 0 && !isLoading) ? (
               // The Live city list, shown when nothing is trackable here (shared with Studio, CIV-3188).
               <LiveCityList agencies={agencies} onPick={handlePlaceClick} onInfoOpen={onInfoOpen} />
@@ -1105,22 +629,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
               query ? (
                 <PanelEmpty>{LIVE_NO_ROUTE_MATCHES}</PanelEmpty>
               ) : (
-                <>
-                  <PanelEmpty detail={<CardHelpNotice message={LIVE_NOTHING_ACTIVE_HINT} />}>{LIVE_NOTHING_ACTIVE}</PanelEmpty>
-                  {monitoredRoutes.length > 0 && (
-                    <>
-                      <div className={`${PANEL_SECTION_HEAD} border-t border-[var(--border-primary)]`}>
-                        {LIVE_COVERED_ROUTES_HEADING}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-                        {monitoredRoutes.map(r => (
-                          <Tag key={r.key} size="md">{r.agencyName} {r.label}</Tag>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  <BrowseLiveAgenciesLink onInfoOpen={onInfoOpen} />
-                </>
+                <LiveNothingActive monitoredRoutes={monitoredRoutes} onInfoOpen={onInfoOpen} />
               )
             ) : (
               <>
@@ -1129,7 +638,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
                     Outside this view · {countOf(totalVehicles, 'vehicle')}
                   </div>
                 )}
-                {renderRouteGroupList(sidebarRouteGroups)}
+                <RouteGroupList groups={sidebarRouteGroups} selectedRoute={selectedRoute} colorMode={colorMode} multipleAgencies={multipleAgencies} agencies={agencies} onRouteClick={handleRouteClick} />
                 {offScreenOnly && !query && (
                   <BrowseLiveAgenciesLink onInfoOpen={onInfoOpen} />
                 )}

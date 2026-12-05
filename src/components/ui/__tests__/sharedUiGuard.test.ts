@@ -82,13 +82,17 @@ const ALLOWED: Record<string, string[]> = {
   // A filled call-to-action button (not a link) that ends in an arrow.
   'apps/FrequentServiceStory.tsx': ['hand-rolled arrow link'],
   // The card pieces' own homes (CIV-395): the badges and card text styles, the back link, and the route row's tier dot.
-  'components/Interval/cardUi.tsx': ['hand-drawn frequency dot', 'hand-rolled card title', 'hand-rolled card facts line'],
+  'components/Interval/cardUi/badges.tsx': ['hand-drawn frequency dot'],
+  'components/Interval/cardUi/cardStyles.tsx': ['hand-rolled card title', 'hand-rolled card facts line'],
   'components/CardBack.tsx': ['hand-written back arrow'],
   'components/RouteListRow.tsx': ['hand-drawn frequency dot'],
   // Live copies listed in CIV-1117, waiting for Ryan's call on the visible change each move makes.
   'apps/live/components/LiveRoutePerformance.tsx': ['hand-rolled grey note'],
   // Live sidebars never scroll, so LiveVehicles keeps its own height (CIV-1117 LV2, dropped).
-  'apps/live/LiveVehicles.tsx': ['route label written by hand', 'hand-rolled grey note', 'hand-rolled sidebar card top or height'],
+  'apps/live/LiveVehicles.tsx': ['hand-rolled sidebar card top or height'],
+  // CIV-4095: the pieces moved out of LiveVehicles.tsx carry its route-label and grey-note exceptions.
+  'apps/live/liveVehicles/RouteGroupList.tsx': ['route label written by hand'],
+  'apps/live/liveVehicles/LiveVehicleList.tsx': ['hand-rolled grey note'],
   // Live's own "← TTC" (CIV-1446: Ryan kept the Live map's look), one component for the Live map and the route pages.
   'apps/live/components/LiveBackLink.tsx': ['hand-written back arrow'],
   // SectionTitle always renders an h2; these item headings wait for its level prop (CIV-1117 LV10).

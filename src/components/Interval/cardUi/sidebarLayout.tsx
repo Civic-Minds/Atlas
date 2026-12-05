@@ -1,0 +1,38 @@
+import React from 'react';
+import { CARD_NOTE, PANEL_ENTER_LEFT } from '../../../styles';
+import { CardSectionLabel } from './headers';
+
+/** Sidebar panel shell — stop card, route card (#103). */
+export function SidebarCardShell({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`mb-5 ${PANEL_ENTER_LEFT} ${className}`}>{children}</div>;
+}
+
+export function SidebarCardHeaderBlock({ children }: { children: React.ReactNode }) {
+  return <div className="mb-1">{children}</div>;
+}
+
+export function SidebarCardList({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`space-y-3 ${className}`}>{children}</div>;
+}
+
+export function SidebarCardListRows({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`space-y-2 ${className}`}>{children}</div>;
+}
+
+/** What sits at the right end of a section's heading line: the chart's own period label style (HoveredPeriodName, CARD_NOTE). */
+export function SectionHeaderEnd({ children }: { children: React.ReactNode }) {
+  return <span className={`${CARD_NOTE} whitespace-nowrap`} data-testid="section-header-end">{children}</span>;
+}
+
+export function SidebarCardSection({ label, aside, end, children }: { label?: string; /** On the line under the label (Live's SectionNotes). */ aside?: React.ReactNode; /** At the right end of the label's line (Live's time of day, CIV-3159). */ end?: React.ReactNode; children: React.ReactNode }) {
+  const heading = label && <CardSectionLabel className={aside || end ? 'mb-0 whitespace-nowrap' : undefined}>{label}</CardSectionLabel>;
+  return (
+    <div className="mt-3 pt-3 border-t border-[var(--border-primary)]">
+      {/* The heading on its own line, never wrapped, the time of day at its right end (SectionHeaderEnd); the aside (Live's
+          SectionNotes) on the line under it (CIV-3159: Ryan, "The placement of 'both directions' differs so much lol"). */}
+      {label && end ? <div className={`flex items-baseline justify-between gap-2 ${aside ? '' : 'mb-2'}`}>{heading}<SectionHeaderEnd>{end}</SectionHeaderEnd></div> : heading}
+      {aside && <div className="mb-2">{aside}</div>}
+      <SidebarCardListRows>{children}</SidebarCardListRows>
+    </div>
+  );
+}

@@ -51,7 +51,7 @@ describe('one source for the Shared stretch range (CIV-3491 guard)', () => {
     expect(text).not.toMatch(/pooledListIsEven|gapFitsValue|gapFitsMean/);
   });
   it('the card sets unevenTop only from sharedStretchStopsTop', () => {
-    const rows = src('routeCardRows.ts');
+    const rows = src('routeCardModel.ts');
     for (const m of rows.matchAll(/unevenTop: ([\w.]+)/g)) expect(['unevenTop', 'top']).toContain(m[1]);
     expect(rows.match(/sharedStretchStopsTop\(/g)?.length).toBe(2);
   });

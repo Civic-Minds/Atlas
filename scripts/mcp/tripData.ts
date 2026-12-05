@@ -89,12 +89,13 @@ export async function routeFirstDeparture(slug: string, routeIds: readonly strin
  * station), from the published timetable, so both servers give stop_frequency's every-route reading. Null when the agency
  * has no timetable yet or no departures there.
  */
-export async function departuresAtStop(slug: string, stopName: string, day: DayType): Promise<StopDepartures[] | null> {
+export async function departuresAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null): Promise<StopDepartures[] | null> {
   const store = currentStore();
   const index = (await store.timetableIndex?.(slug)) ?? null;
   if (!index || !store.timetableShard) return null;
   const want = stopMatchText(stopName);
-  const places = [...new Set(((await store.stops(slug)) ?? []).filter(s => stopMatchText(s.name) === want).map(placeOf))];
+  // #2181: with a stop ID, only that one stop (one side of the street), not every stop of its name.
+  const places = [...new Set(((await store.stops(slug)) ?? []).filter(s => stopId ? s.id === stopId : stopMatchText(s.name) === want).map(placeOf))];
   const shards = [...new Set(places.map(p => shardFor(index, p)))];
   if (!places.length || shards.length > MAX_SHARD_READS) return null;
   const loaded = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(slug, n)) ?? {}] as const)));

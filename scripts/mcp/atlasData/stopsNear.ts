@@ -104,11 +104,27 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   return { matched: name, at: seeds.filter(s => s.name === name) };
 }
 
-export async function stopFrequency(agency: CatalogAgency, place: string, day: DayType, routeName?: string | null) {
-  const m = await matchStopPlace(agency, place);
+/** #2181: one stop by its ID, for asking about one side of the street when several stops share a name. */
+export async function stopById(agency: CatalogAgency, stopId: string): Promise<McpStop | null> {
+  const want = stopId.trim();
+  return (await stopsOf(agency)).find(s => s.id === want) ?? null;
+}
+
+export async function stopFrequency(agency: CatalogAgency, place: string, day: DayType, routeName?: string | null, stopId?: string | null) {
+  let m: Awaited<ReturnType<typeof matchStopPlace>>;
+  if (stopId) {
+    const one = await stopById(agency, stopId);
+    if (!one) return { matched: null, choices: [] as string[], stopIdNotFound: stopId };
+    m = { matched: one.name, at: [one] };
+  } else m = await matchStopPlace(agency, place);
   if (m.matched === null) return m;
   const { matched: name, at } = m;
   const routeNames = await routeIdNames(agency);
+  // #2181: stops that share a name (often each side of the street) are read together, as the map's stop card reads them;
+  // each one's ID and routes are listed so the asker can call again with stop_id for one of them.
+  const eachStop = !stopId && at.length > 1
+    ? at.map(s => ({ stopId: s.id, routes: [...new Set(s.routeIds.map(id => routeNames.get(id)?.name).filter((n): n is string => !!n))].sort((x, y) => compareRouteNumber(x, y)) }))
+    : null;
   const wanted = routeName ? findRoute([...new Map([...routeNames.values()].map(v => [v.name, { shortName: v.name, name: v.name, longName: v.longName, mode: v.mode }])).values()], routeName)?.name ?? null : null;
   const routeIds = new Set(at.flatMap(s => s.routeIds).filter(id => !wanted || routeNames.get(id)?.name === wanted));
   // Only the stop's routes' rows, through routeWithRows, so the hosted split store (no whole route file) answers too.
@@ -138,8 +154,12 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   return {
     matched: name,
     stopsRead: at.length,
+    ...(stopId ? { stopId: at[0].id } : {}),
     // #2025: say what each figure reads, since route_frequency reads the whole route and its hour chart each branch's end stop.
-    reads: `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
+    reads: stopId
+      ? `Departures at stop ${at[0].id} (${name}) only, toward each destination.`
+      : `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
+    ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
       route: r.route, name: r.name,

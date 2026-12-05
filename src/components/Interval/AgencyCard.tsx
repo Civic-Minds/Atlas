@@ -1,8 +1,7 @@
 import React, { useMemo, useState, useEffect, forwardRef } from 'react';
 import { BETA_SITE_URL } from '../../../shared/seo';
 import { liveEligibleRoutes } from '../../../shared/livePollingConfig';
-import { ATLAS_MODE, FEATURES, SPARKLINE_HOUR_LABELS } from '../../../shared/config';
-import { countOf } from '../../../shared/overflowText';
+import { ATLAS_MODE, FEATURES } from '../../../shared/config';
 import { agencyPagePath } from '../../../shared/agencyPages';
 import { AREA_LINK_MAX_CHARS, agencyRegionTitle, areaLinkFor, areaLinkName } from '../../../shared/agencyArea';
 import { ON_DEMAND_PILL_LABEL, onDemandPillSelected } from '../../utils/onDemandPill';
@@ -16,331 +15,28 @@ import RouteRowName from '../RouteRowName';
 import Pill from '../ui/Pill';
 import ModeFilterPillRow from '../ui/ModeFilterPillRow';
 import { HIDDEN_AGENCY_NOTE, hiddenAgencyNoteFor } from '../../../shared/hiddenAgencyNote';
-import { buildRouteModeFilters, routeMatchesModeFilter, type RouteModeFilter, type RouteModeFilterKey, type RouteModeFilterRoute } from '../../utils/routeModeFilters';
 import { agencyCardTitle } from '../../../shared/agencyName';
 import type { DayType, TimePeriod, ShapeProperties } from '../../hooks/useIntervalStats';
-import { passesRouteFilter } from '../../hooks/useIntervalStats';
-import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../../shared/effectiveHeadway';
-import { routeReading } from '../../../shared/routeReading';
-import { AgencyCardTop, AgencyDataSourceLink, SidebarCardHeader, CARD_HEADER_BLOCK, CARD_BODY_TEXT, CARD_SUMMARY, CardBodyText, CardHelpNotice, CardSectionLabel, CardReportButton, CorrectedDataNotice, NewScheduleDataNotice, REPORT_REASON } from './cardUi';
-import CardRouteList from './CardRouteList';
-import { buildRouteFacts, type RouteLabel } from '../../../shared/routeFacts';
+import { AgencyCardTop, AgencyDataSourceLink, CARD_HEADER_BLOCK, CARD_SUMMARY, CardHelpNotice, CardSectionLabel, CardReportButton, CorrectedDataNotice, NewScheduleDataNotice, REPORT_REASON } from './cardUi';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../utils/reportIssue';
 import { isoDate } from '../../../shared/dateText';
-import { AGENCY_ROUTES_FAILED, BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, NO_ROUTES_LOADED, noRoutesMatchText, noServiceOnDayNotice, notOnMapYetNotice, officialDataOnlyNotice, ON_DEMAND_NOT_MAPPED_NOTE,onDemandPickupSentence, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, AGENCY_DETAILS_LABEL } from '../../../shared/noticeCopy';
-import { namedOnDemandService, onDemandCardName, resolveOnDemandLinkTarget } from '../../utils/onDemandSelection';
-import { ON_DEMAND_OFFICIAL_DATA_ONLY, onDemandCoverageNote } from '../../data/onDemandCoverage';
-import {
-  formatOnDemandHoursLines,
-  formatOnDemandHoursRange,
-  onDemandRunningNote,
-  resolveOnDemandZone,
-  type OnDemandAvailability,
-} from '../../../shared/onDemandAvailability';
+import { BACK_TO_MAP_LABEL, BETA_ROLLOUT_NOTICE, BETA_SERVICE_ROLLOUT_NOTICE, explainerFor, getRolloutNotice, notOnMapYetNotice, ON_DEMAND_NOT_MAPPED_NOTE, ROUTES_OUTSIDE_FILTERS_NOTICE, routesOutsideFiltersNotice, VIEW_ON_BETA, ON_DEMAND_SERVICE_LABEL, AGENCY_DETAILS_LABEL } from '../../../shared/noticeCopy';
+import { onDemandCardName } from '../../utils/onDemandSelection';
+import { onDemandCoverageNote } from '../../data/onDemandCoverage';
+import { onDemandRunningNote } from '../../../shared/onDemandAvailability';
 import ArrowLink from '../ui/ArrowLink';
 import PanelEmpty from '../ui/PanelEmpty';
-import { compareHeadwayThenNumber } from '../../utils/sortCompare';
 import { earliestFeedExpiry } from '../../../shared/feedAvailability';
 
-interface RouteRow {
-  routeId: string;
-  agencySlug: string;
-  shortName: string;
-  /** What the row shows (route facts' label, CIV-984): never built from shortName, which is the route's identity. */
-  label: RouteLabel;
-  longName: string | null;
-  headway: number | null;
-  limited: boolean;
-  noRegular?: boolean;
-  /** Lower end of a shared-stretch range (display only). */
-  sharedHeadway?: number;
-  /** CIV-2909 / CIV-2967: a wide range (routeListDisplay's flag). */
-  wideRange?: true;
-  /** CIV-1447: the number the dot is coloured by, where slower than `headway`. */
-  colorHeadway?: number;
-  /** #1292: the card's late-start or early-end words when they explain the value. */
-  edgeText?: string;
-  tier: string | null;
-  routeType: number;
-  bookingRequired?: boolean;
-  busSubType: string | undefined;
-  matchesFilter: boolean;
-}
+import { OnDemandServiceCard } from './agencyCard/OnDemandServiceCard';
+import { getRoutes, buildHeaderSummary, buildAgencyRouteFilters, routeMatchesAgencyFilter, buildAgencyRouteBuckets, type AgencyRouteFilterKey } from './agencyCard/agencyRoutes';
+import { otherZoneServices, OnDemandHoursText } from './agencyCard/onDemandHours';
+import { RouteListSection, agencyEmptyMessage } from './agencyCard/RouteListSection';
 
-interface AgencyListFilters {
-  maxHeadway: number;
-  selectedModes: Set<number>;
-  hideSpan: boolean;
-  hideLimitedService: boolean;
-}
-
-export function getRoutes(
-  layers: AgencyLayers,
-  slug: string,
-  day: string,
-  period: TimePeriod,
-  filters: AgencyListFilters,
-): RouteRow[] {
-  const fc = layers[slug];
-  if (!fc) return [];
-
-  const agencyFilters = {
-    maxHeadway: filters.maxHeadway,
-    agencies: new Set([slug]),
-    modes: filters.selectedModes,
-    day,
-    period,
-    hideSpan: filters.hideSpan,
-    hideLimitedService: filters.hideLimitedService,
-    livePollingOnly: false,
-    showCorridors: false,
-    showCorridorBand: false,
-    selectedRoute: null,
-  };
-
-  // Group all direction/branch features by short name first, then take the same
-  // list display metric used by Recent/Suggested (#181/#198) so the agency list
-  // never picks a lone feature's filter-oriented field (#180).
-  type Acc = {
-    props: ShapeProperties[];
-    routeId: string;
-    agencySlug: string;
-    shortName: string;
-    label: RouteLabel;
-    longName: string | null;
-    tier: string | null;
-    routeType: number;
-    bookingRequired: boolean;
-    busSubType: string | undefined;
-    matchesFilter: boolean;
-  };
-  const byShort = new Map<string, Acc>();
-
-  for (const f of fc.features) {
-    const p = f.properties as ShapeProperties;
-    const facts = p.routeId ? buildRouteFacts(p, slug) : null;
-    if (!facts || (p as { stopId?: string }).stopId) continue;
-    if (p.day && p.day !== day) continue;
-
-    const key = facts.shortName;
-    const matchesFilter = passesRouteFilter(p, slug, agencyFilters, null);
-    const existing = byShort.get(key);
-    if (!existing) {
-      byShort.set(key, {
-        props: [p],
-        routeId: facts.routeId,
-        agencySlug: facts.agencySlug,
-        shortName: facts.shortName,
-        label: facts.label,
-        longName: facts.longName,
-        tier: facts.tier,
-        routeType: typeof p.routeType === 'number' ? p.routeType : 3,
-        bookingRequired: p.bookingRequired === true,
-        busSubType: p.busSubType ?? undefined,
-        matchesFilter,
-      });
-    } else {
-      existing.props.push(p);
-      // Any direction matching the filter keeps the route in the matching bucket.
-      if (matchesFilter) existing.matchesFilter = true;
-    }
-  }
-
-  return [...byShort.values()]
-    .map((row): RouteRow => ({
-      routeId: row.routeId,
-      agencySlug: row.agencySlug,
-      shortName: row.shortName,
-      label: row.label,
-      longName: row.longName,
-      ...routeReading(row.props, period).list,
-      tier: row.tier,
-      routeType: row.routeType,
-      bookingRequired: row.bookingRequired,
-      busSubType: row.busSubType,
-      matchesFilter: row.matchesFilter,
-    }))
-    .sort(compareHeadwayThenNumber);
-}
-
-export interface OnDemandZoneHoursRow {
-  zoneId: string;
-  serviceHours?: string;
-  availability?: OnDemandAvailability;
-}
-
-/**
- * The whole-service card's zone rows (Ryan, 2026-11-11: "one row per zone, each clickable"): when a service has no
- * hours of its own and sets them zone by zone (RTD FlexRide, C-TRAN, Edmonton), every drawn zone of that service is
- * listed by name with its hours. Empty when the service has its own hours or no zone sets any.
- */
-export function onDemandZoneHoursRows(service: NonNullable<Agency['onDemandServiceArea']>): OnDemandZoneHoursRow[] {
-  if (service.availability || service.serviceHours) return [];
-  const names = new Set<string>();
-  for (const feature of service.features) {
-    const name = (feature.properties as { areaName?: string } | undefined)?.areaName;
-    if (name) names.add(name);
-  }
-  const rows: OnDemandZoneHoursRow[] = [];
-  for (const name of names) {
-    const zone = resolveOnDemandZone(service, name);
-    if (!zone.sameServiceAsParent) continue;
-    rows.push({ zoneId: name, serviceHours: zone.serviceHours, availability: zone.availability });
-  }
-  if (!rows.some(row => row.availability || row.serviceHours)) return [];
-  return rows.sort((a, b) => a.zoneId.localeCompare(b.zoneId));
-}
-
-/** Separate services that own some zones (e.g. Hamilton Trans-Cab beside myRide), listed once each. */
-function otherZoneServices(service: NonNullable<Agency['onDemandServiceArea']>): { serviceName: string; serviceHours?: string; availability?: OnDemandAvailability }[] {
-  const seen = new Map<string, { serviceHours?: string; availability?: OnDemandAvailability }>();
-  for (const zone of Object.values(service.zoneMetadata ?? {})) {
-    if (zone.serviceName && zone.serviceName !== service.serviceName && !seen.has(zone.serviceName)) {
-      seen.set(zone.serviceName, { serviceHours: zone.serviceHours, availability: zone.availability });
-    }
-  }
-  return [...seen].map(([serviceName, hours]) => ({ serviceName, ...hours }));
-}
-
-/** What both on-demand hours views take: structured hours, the agency's own wording, the selected day. */
-interface OnDemandHoursProps {
-  availability?: OnDemandAvailability;
-  serviceHours?: string;
-  day?: DayType;
-  className: string;
-}
-
-/**
- * Hours built from structured availability; the line covering the selected
- * day is bold. Falls back to the agency's own wording, unbolded, when no
- * structured hours exist.
- */
-export function OnDemandHoursText({
-  availability,
-  serviceHours,
-  day,
-  className,
-}: OnDemandHoursProps) {
-  const lines = formatOnDemandHoursLines(availability);
-  if (lines.length === 0) {
-    return serviceHours ? <p className={className}>{serviceHours}</p> : null;
-  }
-  return (
-    <>
-      {lines.map(line => (
-        <p
-          key={line.text}
-          className={`${className} ${day && line.dayTypes.includes(day) ? 'font-bold text-[var(--text-primary)]' : ''}`}
-        >
-          {line.text}
-        </p>
-      ))}
-    </>
-  );
-}
-
-/** The hours rows' scale: 6 a.m. to 2 a.m. like the route card's chart, stretched for service outside it. */
-const HOURS_SCALE_START = 6;
-const HOURS_SCALE_END = 26;
-// The route card chart's hour labels ("6 AM"), never a hand-typed copy (CIV-4005).
-const HOURS_TICKS: [number, string][] = Object.entries(SPARKLINE_HOUR_LABELS).map(([hour, label]) => [Number(hour), label]);
-
-/**
- * Service hours as rows (CIV-964, Ryan's variant C): one row per group of days with the same hours, its days, a bar
- * on a shared day scale and the times in words; the row covering the selected day is bold. Falls back to the agency's
- * own wording when no structured hours exist.
- */
-export function OnDemandHoursRows({
-  availability,
-  serviceHours,
-  day,
-  className,
-}: OnDemandHoursProps) {
-  const lines = formatOnDemandHoursLines(availability);
-  if (lines.length === 0) {
-    return serviceHours ? <p className={className}>{serviceHours}</p> : null;
-  }
-  const windows = lines.flatMap(line => line.windows);
-  const start = Math.min(HOURS_SCALE_START, ...windows.map(w => Math.floor(w.startHour)));
-  const end = Math.max(HOURS_SCALE_END, ...windows.map(w => Math.ceil(w.endHour)));
-  const pct = (hour: number) => ((hour - start) / (end - start)) * 100;
-  return (
-    <div className="mt-1 grid grid-cols-[3.5rem_1fr] gap-x-2 text-xs leading-snug" data-testid="on-demand-hours-rows">
-      {lines.map(line => {
-        const selected = !!day && line.dayTypes.includes(day);
-        const tone = selected ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]';
-        return (
-          <React.Fragment key={line.text}>
-            {/* The days line up with the bar: a line box the bar's height. */}
-            <span className={`mt-1.5 whitespace-nowrap leading-[0.625rem] ${tone}`}>{line.days}</span>
-            <div className="mt-1.5 min-w-0">
-              {line.windows.length > 0 ? (
-                <>
-                  <div className="relative h-2.5 rounded-full bg-[var(--bg-stat)]" aria-hidden="true">
-                    {line.windows.map(w => (
-                      <span
-                        key={`${w.startHour}-${w.endHour}`}
-                        className="absolute inset-y-0 rounded-full bg-[var(--hours-band)]"
-                        style={{ left: `${pct(w.startHour)}%`, width: `${pct(w.endHour) - pct(w.startHour)}%` }}
-                      />
-                    ))}
-                  </div>
-                  {/* Each time range stays whole; a list of them wraps between ranges. */}
-                  <p className={`mt-0.5 ${tone}`}>
-                    {line.windows.map((w, i) => (
-                      <React.Fragment key={`${w.startHour}-${w.endHour}`}>
-                        {i > 0 && ', '}
-                        <span className="whitespace-nowrap">{formatOnDemandHoursRange(w)}</span>
-                      </React.Fragment>
-                    ))}
-                  </p>
-                </>
-              ) : (
-                // No bar for a day with no service, just the words (as in the picked mockup).
-                <p className={`leading-[0.625rem] ${tone}`}>{line.times}</p>
-              )}
-            </div>
-          </React.Fragment>
-        );
-      })}
-      <span />
-      <div className="relative mt-1.5 mb-1.5 h-3 text-2xs text-[var(--text-dim)]" aria-hidden="true">
-        {HOURS_TICKS.map(([hour, label]) => (
-          <span key={hour} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${pct(hour)}%` }}>{label}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** "15 routes". No count of routes that match the filters (CIV-1785): the "N routes outside your filters" note says it. */
-export function buildHeaderSummary(routes: RouteRow[]): string {
-  return countOf(routes.length, 'route');
-}
-
-
-/** A route row as the shared mode-chip builder reads it (CIV-408 item 15). */
-function modeFilterRoute(route: RouteRow): RouteModeFilterRoute {
-  return { routeType: route.routeType, routeLongName: route.longName, routeShortName: route.shortName, agencySlug: route.agencySlug, busSubType: route.busSubType, bookingRequired: route.bookingRequired };
-}
-
-export type AgencyRouteFilterKey = RouteModeFilterKey;
-export type AgencyRouteFilter = RouteModeFilter;
-
-export function buildAgencyRouteFilters(routes: RouteRow[]): AgencyRouteFilter[] {
-  return buildRouteModeFilters(routes.map(modeFilterRoute));
-}
-
-export function routeMatchesAgencyFilter(r: RouteRow, filter: AgencyRouteFilterKey): boolean {
-  return routeMatchesModeFilter(modeFilterRoute(r), filter);
-}
-
-export function buildAgencyRouteBuckets(routes: RouteRow[]): { matching: RouteRow[]; other: RouteRow[] } {
-  return {
-    matching: routes.filter(route => route.matchesFilter),
-    other: routes.filter(route => !route.matchesFilter),
-  };
-}
+export { getRoutes, buildHeaderSummary, buildAgencyRouteFilters, routeMatchesAgencyFilter, buildAgencyRouteBuckets } from './agencyCard/agencyRoutes';
+export type { AgencyRouteFilterKey } from './agencyCard/agencyRoutes';
+export { OnDemandHoursRows } from './agencyCard/onDemandHours';
+export { agencyEmptyMessage } from './agencyCard/RouteListSection';
 
 interface Props {
   agency: Agency;
@@ -369,47 +65,6 @@ interface Props {
   unpublished?: boolean;
 }
 
-function RouteListSection({
-  routes,
-  liveShortNames,
-  onRouteSelect,
-  dimmed = false,
-}: {
-  routes: RouteRow[];
-  liveShortNames: Set<string>;
-  onRouteSelect: (key: string) => void;
-  dimmed?: boolean;
-}) {
-  const rows = routes.map(r => ({
-    key: `${r.agencySlug}::${r.routeId}`,
-    route: r.label,
-    headway: r.headway ?? undefined,
-    colorHeadway: r.colorHeadway,
-    headwayLabel: routeListBadgeLabel(r),
-    limited: r.limited || r.noRegular === true,
-    limitedLabel: r.noRegular ? IRREGULAR_PERIOD_SHORT_LABEL : undefined,
-    live: FEATURES.live && liveShortNames.has(r.shortName),
-  }));
-  return <CardRouteList rows={rows} onSelect={onRouteSelect} dimmed={dimmed} />;
-}
-
-/**
- * The agency card's message when no route rows show. A hidden agency's note (CIV-1060) already says why nothing
- * shows, so its card adds no second message: not the "couldn't load" error (with or without a filter on), and not the
- * no-routes text. Every other agency keeps them.
- */
-export function agencyEmptyMessage({ activeFilterLabel, loadFailed, hiddenNote, noServiceToday, day }: {
-  activeFilterLabel: string | null | undefined;
-  loadFailed: boolean;
-  hiddenNote: string | null;
-  noServiceToday: boolean;
-  day: string;
-}): { text: string; kind?: 'error' } | null {
-  if (hiddenNote) return null;
-  if (activeFilterLabel) return { text: noRoutesMatchText(activeFilterLabel), ...(loadFailed ? { kind: 'error' as const } : {}) };
-  if (loadFailed) return { text: AGENCY_ROUTES_FAILED, kind: 'error' };
-  return { text: noServiceToday ? noServiceOnDayNotice('agency', day) : NO_ROUTES_LOADED };
-}
 
 export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard({
   agency,
@@ -527,153 +182,29 @@ export const AgencyCard = forwardRef<HTMLDivElement, Props>(function AgencyCard(
   );
 
   // A link's on-demand card waits for the service's zones instead of flashing the routes card (CIV-929).
-  if (onDemandFocus && !agency.onDemandServiceArea) return null;
-
   if (onDemandFocus && agency.onDemandServiceArea) {
-    // The link's id names a zone, a separately run service (Trans-Cab), or nothing (#1440).
-    const linkTarget = resolveOnDemandLinkTarget(agency.onDemandServiceArea, onDemandZoneId);
-    const service = linkTarget.kind === 'named-service'
-      ? namedOnDemandService(agency.onDemandServiceArea, linkTarget.serviceName, linkTarget.zoneIds)
-      : agency.onDemandServiceArea;
-    const zoneName = linkTarget.kind === 'zone' ? linkTarget.zoneId : undefined;
-    const zone = resolveOnDemandZone(service, zoneName);
-    const pickupSentence = onDemandPickupSentence(service, zoneName);
-    const runningNote = onDemandRunningNote(zone.availability, day, period);
-    // A service with Friday hours but none Monday to Thursday (CyRide Moonlight, #1440): on a weekday the note would
-    // read "Hours unavailable" above a Fri–Sat row, so the rows speak alone and Mon–Thu service is never claimed.
-    const fridayOnlyWeekday = day === 'Weekday' && !!zone.availability?.Friday && !zone.availability.Weekday;
-    // A whole service whose hours are set zone by zone (Barrie, CIV-1987) has none of its own: the note would read
-    // "Hours unavailable" above its published hours, so the hours text speaks alone.
-    const hoursByZoneOnly = !zoneName && !zone.availability && Object.values(service.zoneMetadata ?? {})
-      .some(z => (!z.serviceName || z.serviceName === service.serviceName) && !!z.availability);
-    const zoneRows = zoneName ? [] : onDemandZoneHoursRows(service);
-    const backToAgency = onBackToAgency && (onDemandZoneId || !agency.onDemandOnly) ? onBackToAgency : undefined;
-    // An on-demand card's report names the service, the zone and its hours as published (CIV-932), so a report about the
-    // area or its hours says which one; the agency's own report says only the agency.
-    const onDemandReport = (
-      <CardReportButton
-        title={`On-demand issue: ${onDemandCardName(agency.onDemandServiceArea, onDemandZoneId, agencyNamePrimary)}`}
-        details={reportDetails([
-          [REPORT_DETAIL_LABELS.agency, agency.name],
-          [ON_DEMAND_SERVICE_LABEL, zone.serviceName ?? service.serviceName ?? 'unknown'],
-          ['Zone', zoneName ?? 'whole service'],
-          ['Hours', zone.serviceHours ?? 'not published'],
-          ['Availability', zone.availability ? JSON.stringify(zone.availability) : 'none'],
-          ['Day', day],
-          ['Period', period],
-          [REPORT_DETAIL_LABELS.scheduleAdded, isoDate(agency.lastRefreshedAt) ?? 'unknown'],
-        ])}
-        excludeReasons={[REPORT_REASON.stop, REPORT_REASON.frequency, REPORT_REASON.combined]}
+    return (
+      <OnDemandServiceCard
+        ref={ref}
+        agency={agency}
+        serviceArea={agency.onDemandServiceArea}
+        day={day}
+        period={period}
+        agencyNamePrimary={agencyNamePrimary}
+        agencyCardName={agencyCardName}
+        hasSource={hasSource}
+        coverageNote={coverageNote}
+        onDemandZoneId={onDemandZoneId}
+        sidebarLeft={sidebarLeft}
+        searchBarWidth={searchBarWidth}
+        onInfoOpen={onInfoOpen}
+        onBackToAgency={onBackToAgency}
+        onSelectOnDemandZone={onSelectOnDemandZone}
+        onClose={onClose}
       />
     );
-    return (
-      <Panel
-        ref={ref}
-        data-report-anchor="true"
-        sidebar
-        enter
-        style={sidebarFrameStyle(sidebarLeft, searchBarWidth)}
-      >
-        <div className={CARD_HEADER_BLOCK}>
-          {backToAgency ? (
-            // A zone (or a fixed-route agency's service) reads like a route card: "← Agency" back to the agency
-            // card, then the bold zone name (Ryan: "the on demand should be closer to the route card").
-            <div className="flex items-start gap-2">
-              <SidebarCardHeader title={onDemandCardName(agency.onDemandServiceArea, onDemandZoneId, agencyNamePrimary)} back={{ to: agencyCardName, onClick: backToAgency }} />
-              {onDemandReport}
-            </div>
-          ) : (
-            // An on-demand-only agency's whole-service card is its agency card: the shared agency card top, named
-            // once, with no facts line (the "On-demand service" section label below says it) (CIV-929).
-            <AgencyCardTop
-              name={agencyCardName}
-              place={null}
-              back={{ to: BACK_TO_MAP_LABEL, onClick: onClose }}
-              report={onDemandReport}
-              links={hasSource ? [<AgencyDataSourceLink key="source" agency={agency} />] : []}
-            />
-          )}
-          {/* The zone card's header has no links line, so its Source link sits under the title. */}
-          {backToAgency && hasSource && (
-            <p className="mt-1 text-xs"><AgencyDataSourceLink agency={agency} /></p>
-          )}
-        </div>
-        {/* Every section sits at the body padding, the same left edge as the header. */}
-        <PanelBody className="px-4 py-4 space-y-4">
-          <div>
-            <CardSectionLabel>{ON_DEMAND_SERVICE_LABEL}</CardSectionLabel>
-            {pickupSentence && (
-              <CardBodyText>{pickupSentence}</CardBodyText>
-            )}
-            {coverageNote?.kind === 'partly-mapped' && (
-              <CardBodyText>{notOnMapYetNotice(coverageNote.missing)}</CardBodyText>
-            )}
-          </div>
-          {/* No "Who can ride" section (CIV-1427): Atlas maps only services open to the public. */}
-          {zone.tripRules && (
-            <div>
-              <CardSectionLabel>Trip rules</CardSectionLabel>
-              <CardBodyText>{zone.tripRules}</CardBodyText>
-            </div>
-          )}
-          <div>
-            <CardSectionLabel>Service hours</CardSectionLabel>
-            {zoneRows.length > 0 ? (
-              // Hours set zone by zone: one row per zone, each opening that zone's card.
-              <div className="-mx-2 mt-1 space-y-1" data-testid="on-demand-zone-rows">
-                {zoneRows.map(row => {
-                  const body = (
-                    <>
-                      <p className="text-xs text-[var(--text-primary)] leading-snug"><RouteRowName shortName={row.zoneId} /></p>
-                      {row.availability || row.serviceHours ? (
-                        <OnDemandHoursRows availability={row.availability} serviceHours={row.serviceHours} day={day} className={CARD_BODY_TEXT} />
-                      ) : (
-                        <p className={CARD_SUMMARY}>{onDemandRunningNote(undefined, day, period)}</p>
-                      )}
-                    </>
-                  );
-                  return onSelectOnDemandZone ? (
-                    <button
-                      key={row.zoneId}
-                      type="button"
-                      onClick={() => onSelectOnDemandZone(row.zoneId)}
-                      className="block w-full rounded-md px-2 py-1 text-left transition-colors hover:bg-[var(--bg-btn-hover)]"
-                    >
-                      {body}
-                    </button>
-                  ) : (
-                    <div key={row.zoneId} className="px-2 py-1">{body}</div>
-                  );
-                })}
-              </div>
-            ) : (
-              <>
-                {runningNote && !fridayOnlyWeekday && !hoursByZoneOnly && <CardBodyText data-testid="on-demand-running-note">{runningNote}</CardBodyText>}
-                <OnDemandHoursRows
-                  availability={zone.availability}
-                  serviceHours={zone.serviceHours}
-                  day={day}
-                  className={CARD_BODY_TEXT}
-                />
-                {zone.availability && zone.hoursNote && (
-                  <CardBodyText>{zone.hoursNote}</CardBodyText>
-                )}
-              </>
-            )}
-          </div>
-          {/* N131 (CIV-1978): stops from the agency's official data only, at the card's foot like the other card notices. */}
-          {ON_DEMAND_OFFICIAL_DATA_ONLY.has(agency.slug) && (
-            <div className={CARD_NOTICE_FOOTER}>
-              <CardHelpNotice
-                message={officialDataOnlyNotice(agency.name)}
-                onLearnMore={onInfoOpen ? () => onInfoOpen('about', { helpTopic: explainerFor('N131'), agencyName: agency.name, websiteUrl: agency.websiteUrl ?? undefined }) : undefined}
-              />
-            </div>
-          )}
-        </PanelBody>
-      </Panel>
-    );
   }
+
 
   return (
     <Panel
