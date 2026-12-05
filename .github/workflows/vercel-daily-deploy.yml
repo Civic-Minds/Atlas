@@ -122,9 +122,11 @@ jobs:
       - name: Type Check the MCP Worker
         if: ${{ !inputs.check_only }}
         run: npm run typecheck:mcp-worker
-      # CIV-4222: new call-log columns reach the live database before the code that writes them (only migrations not yet
-      # applied run; each adds columns and deletes nothing).
-      - name: Apply the MCP call log's database migrations
+      # CIV-4222 (Ryan, 2026-12-05, picked 1: "Go ahead, and have the daily deploy apply database changes automatically from
+      # now on"): the MCP's D1 database gets every merged migration not yet applied, before the code that needs it deploys.
+      # Applied migrations are skipped. A failure here fails the run and the Worker deploy below does not start, so the
+      # live code never runs against a database it doesn't match; a migration must only add (old code keeps working).
+      - name: Apply the MCP database's pending migrations
         if: ${{ !inputs.check_only }}
         working-directory: workers/atlas-mcp
         run: npx --yes wrangler@4.164.0 d1 migrations apply atlas-studio-mcp --remote -c wrangler.jsonc
