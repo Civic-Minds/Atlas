@@ -111,6 +111,11 @@ export interface RouteProperties {
    * period (a reading, a part-period tail, or too few or uneven trips for a number). Only the cards read it, behind BRANCH_READINGS_ENABLED.
    */
   pieceReadings?: PieceReadings;
+  /**
+   * CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): where the direction's main stretch has no number,
+   * the route card still gives each branch its own line from pieceReadings (#2086). Absent elsewhere.
+   */
+  branchLinesUnderNoNumberTrunk?: boolean;
   stopOrder?: string[];
   /** #1719: the row's real end stop where stopOrder (all-day stops only) ends short of it (an agency's branchEnds); read by the MCP's branches. */
   endStopId?: string;

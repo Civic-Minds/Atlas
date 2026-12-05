@@ -19,6 +19,14 @@
     43.9,
     -79.52
   ],
+  "branchLinesUnderNoNumberTrunk": true,
+  "exceptionNotes": {
+    "branchLinesUnderNoNumberTrunk": {
+      "reason": "Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each branch gets its own line (#2086).",
+      "issue": "CIV-3777",
+      "date": "2026-12-05"
+    }
+  },
   "excludeTripHeadsigns": [
     "DROP OFF ONLY - NOT IN SERVICE",
     "SORRY...NOT IN SERVICE"
