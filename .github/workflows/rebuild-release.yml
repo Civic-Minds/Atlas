@@ -538,6 +538,11 @@ jobs:
             slug="$(basename "$dir")"
             [ -f "$dir$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
           done
+          # CIV-4240: stamp the copies as the app loads them, with this side's own code, so the dry-run compare sees a
+          # change to load-time stamps (a base built before this script existed is stamped by the compare instead).
+          if [ -f scripts/audit/normalize-agency-json.ts ]; then
+            npx tsx scripts/audit/normalize-agency-json.ts tmp/agency-json
+          fi
           du -sh tmp/agency-json
 
       - name: Upload every agency's route JSON
