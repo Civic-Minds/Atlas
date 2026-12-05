@@ -72,6 +72,7 @@ Read first: [Decisions](product/DECISIONS.md), then [Adding agencies](data/ADDIN
 | [Manually maintained GTFS sources](operations/MANUAL_GTFS_SOURCES.md) | Open when an agency has no feed URL and its data is kept by hand. |
 | [Coverage gap discovery](data/COVERAGE_GAP_DISCOVERY.md) | Open when you look for agencies Atlas does not cover yet. |
 | [Agency config](../config/agencies/README.md) | Open when you edit an agency config file or a `modeOverrides` entry. |
+| [Agency exceptions](data/AGENCY_EXCEPTIONS.md) | Open to see every fix Atlas applies to one agency or route (generated; `npm run build:agency-exceptions`). |
 | [Agencies](data/AGENCIES.md) | Open when you need the static list of which agencies Atlas covers. |
 | [History coverage](data/DATA_HISTORY.md) | Open when you work on History, check why an agency is or is not eligible, or need the archive policy for past schedule periods. |
 | [Agency backlog](data/AGENCY_BACKLOG.md) | Open when you pick the next agencies to add or check what was already batched. |

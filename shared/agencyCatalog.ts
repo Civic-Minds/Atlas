@@ -91,6 +91,7 @@ export interface AgencyCatalogFile {
  * Build the browser catalog from the full pipeline registry without leaking source fields.
  * `shortName` and `labelPlace` are read only by the agency page build, so it stays out of the catalog.
  * `internalNote` is engineering detail for maintainers (CIV-1060), never shown to users.
+ * `exceptionNotes` (each fix setting's reason, issue and date, CIV-4176) is internal too.
  */
 export function buildAgencyCatalog(
   source: Array<Record<string, unknown>>,
@@ -98,7 +99,7 @@ export function buildAgencyCatalog(
 ): AgencyCatalogFile {
   const agencies = source
     .filter(agency => isAgencyVisibleInBrowser(agency, { mode }))
-    .map(({ feedUrl, mdbFeedUrl: _mdbFeedUrl, supplementalFeedUrls: _supplementalFeedUrls, nextServiceDatesFeedUrls: _nextServiceDatesFeedUrls, nextServiceDatesSkipWeekendEvents: _nextServiceDatesSkipWeekendEvents, supplementalIdPrefixes: _supplementalIdPrefixes, formerSlugs: _formerSlugs, shortName: _shortName, labelPlace: _labelPlace, internalNote: _internalNote, ...agency }) => {
+    .map(({ feedUrl, mdbFeedUrl: _mdbFeedUrl, supplementalFeedUrls: _supplementalFeedUrls, nextServiceDatesFeedUrls: _nextServiceDatesFeedUrls, nextServiceDatesSkipWeekendEvents: _nextServiceDatesSkipWeekendEvents, supplementalIdPrefixes: _supplementalIdPrefixes, formerSlugs: _formerSlugs, shortName: _shortName, labelPlace: _labelPlace, internalNote: _internalNote, exceptionNotes: _exceptionNotes, ...agency }) => {
       const feedCredit = feedCreditFor(feedUrl);
       return (feedCredit ? { ...agency, feedCredit } : agency) as unknown as AgencyCatalogEntry;
     });

@@ -14,3 +14,14 @@ After editing these files by hand, `npm run build:agency-data` rewrites them at 
 `routeShortName` and/or `routeLongName` (exact match), `mode` (0 streetcar, 1 subway/metro, 2 commuter
 rail, 3 bus, 4 ferry, 5 cable car, 6 gondola, 11 trolleybus, 12 monorail, 100 light rail) and `reason`.
 Run `npm run build:agency-index`; it writes `shared/data/mode-overrides.json`, which CI checks.
+
+## Fix settings: reason, issue and date (CIV-4176)
+
+Every fix setting (stop and route renames, mode overrides, hidden agencies, left-out routes and the rest; the full
+list is `EXCEPTION_KINDS` in `scripts/audit/agencyExceptions.ts`) records why, where and when: on each entry as
+`reason`, `issue` (a GitHub issue or Linear ID) and `date` (YYYY-MM-DD), or once for the whole setting in the agency's
+`exceptionNotes`, e.g. `"exceptionNotes": { "stopRenames": { "reason": "...", "issue": "#123", "date": "2026-12-05" } }`.
+Then run `npm run build:agency-exceptions`, which rewrites `docs/data/AGENCY_EXCEPTIONS.md`. CI
+(`npm run check:agency-exceptions`) fails on a new fix without all three, on a new config key that isn't classified,
+and when the list is stale. Fixes from before 2026-12-05 without them are in `scripts/audit/agency-exceptions-baseline.json`,
+which only shrinks.
