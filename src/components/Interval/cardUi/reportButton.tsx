@@ -1,0 +1,374 @@
+import React from 'react';
+import { createPortal } from 'react-dom';
+import { CARD_LAYER_ATTR } from '../../../utils/cardLayer';
+import { Flag } from 'lucide-react';
+import { CARD_NOTICE, FLOATING_CARD, SIDEBAR_PANEL_WIDTH } from '../../../styles';
+import { openAtlasProblemEmail } from '../../../utils/reportIssue';
+import { trackEvent } from '../../../lib/analytics';
+import { FEATURES } from '../../../../shared/config';
+import { PHONE_MEDIA_QUERY } from '../../../hooks/useMediaQuery';
+import Pill from '../../ui/Pill';
+import { PanelCloseButton } from '../../ui/PanelHeader';
+import { CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, reportFormHint, REPORT_NEEDS_FREQUENCY_DETAIL, REPORT_NEEDS_REASON, CHANGE_LABEL } from '../../../../shared/noticeCopy';
+import { CARD_CALLOUT, CARD_CALLOUT_SURFACE, CARD_HEADER_BLOCK, CARD_LIST_ROUTE, CARD_TITLE } from './cardStyles';
+
+/**
+ * The report form's reasons, one name each. Cards hide reasons (excludeReasons) and pre-check one (FlaggableValue) by
+ * these names, so a typo is a type error instead of a reason that silently never matches.
+ */
+export const REPORT_REASON = {
+  missing: 'Route or agency is missing',
+  combined: 'Route or branch is incorrectly combined',
+  name: 'Route name, number, destination or direction is wrong',
+  frequency: 'Frequency is wrong',
+  schedule: 'Schedule, day or time-period service is wrong',
+  line: 'Route line is missing or follows the wrong path',
+  stop: 'Stop is missing, misplaced or assigned incorrectly',
+  filter: 'Filter, search or route selection is wrong',
+  live: 'Live vehicle information is missing or wrong',
+  stale: 'Route data is out of date',
+} as const;
+export type ReportReason = (typeof REPORT_REASON)[keyof typeof REPORT_REASON];
+
+const REPORT_REASONS: readonly ReportReason[] = Object.values(REPORT_REASON);
+
+const FREQUENCY_REASONS = [
+  'Too frequent',
+  'Not frequent enough',
+  'Assigned to the wrong branch or line',
+  'Shown in the wrong time period',
+  'Does not match the current schedule',
+] as const;
+
+const REPORT_REASON_LABELS: Record<ReportReason, string> = {
+  [REPORT_REASON.missing]: 'The route or agency is missing',
+  [REPORT_REASON.combined]: 'The route or branch is combined incorrectly',
+  [REPORT_REASON.name]: 'The route name, number, destination or direction is wrong',
+  [REPORT_REASON.frequency]: 'The frequency is wrong',
+  [REPORT_REASON.schedule]: 'The schedule, day or time-period service is wrong',
+  [REPORT_REASON.line]: 'The route line is missing or follows the wrong path',
+  [REPORT_REASON.stop]: 'The stop is missing, misplaced or assigned incorrectly',
+  [REPORT_REASON.filter]: 'The map, filter, search or route selection is wrong',
+  [REPORT_REASON.live]: 'The live vehicle information is missing or wrong',
+  [REPORT_REASON.stale]: 'The route data is out of date',
+};
+
+const FREQUENCY_REASON_LABELS: Record<string, string> = {
+  'Too frequent': 'The route is too frequent',
+  'Not frequent enough': 'The route is not frequent enough',
+  'Assigned to the wrong branch or line': 'The frequency is assigned to the wrong branch or line',
+  'Shown in the wrong time period': 'The frequency is shown in the wrong time period',
+  'Does not match the current schedule': 'The frequency does not match the current schedule',
+};
+
+const REPORT_CATEGORIES = [
+  {
+    key: 'route',
+    label: 'This route',
+    description: 'Name, branch, line, frequency or schedule',
+    reasons: [
+      REPORT_REASON.missing,
+      REPORT_REASON.combined,
+      REPORT_REASON.name,
+      REPORT_REASON.frequency,
+      REPORT_REASON.schedule,
+      REPORT_REASON.line,
+      REPORT_REASON.stale,
+    ],
+  },
+  {
+    key: 'stop',
+    label: 'Stop',
+    description: 'Missing, misplaced or assigned incorrectly',
+    reasons: [REPORT_REASON.stop],
+  },
+  {
+    key: 'filter',
+    label: 'Finding routes',
+    description: 'Search, filters or what the map shows',
+    reasons: [REPORT_REASON.filter],
+  },
+  {
+    key: 'live',
+    label: 'Live vehicle',
+    description: 'Missing or incorrect live information',
+    reasons: [REPORT_REASON.live],
+  },
+] as const;
+
+type ReportCategoryKey = (typeof REPORT_CATEGORIES)[number]['key'];
+
+export interface CardReportButtonHandle {
+  /** Opens the report dialog with the given reason pre-checked after report mode is active. */
+  openWithReason: (reason: ReportReason) => void;
+}
+
+export const REPORT_MODE_EVENT = 'atlas-report-mode';
+
+export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title: string; details: string; showLiveReason?: boolean; excludeReasons?: readonly ReportReason[] }>(
+  function CardReportButton({ title, details, showLiveReason = false, excludeReasons = [] }, ref) {
+  const reportReasons = REPORT_REASONS.filter(reason => {
+    if (reason === REPORT_REASON.live) return showLiveReason;
+    return !excludeReasons.includes(reason);
+  });
+  const [isOpen, setIsOpen] = React.useState(false);
+  const dialogTitleId = React.useId();
+  const [selectedReasons, setSelectedReasons] = React.useState<string[]>([]);
+  const [frequencyReasons, setFrequencyReasons] = React.useState<string[]>([]);
+  const [description, setDescription] = React.useState('');
+  const [validationError, setValidationError] = React.useState('');
+  const [selectedCategory, setSelectedCategory] = React.useState<ReportCategoryKey | null>(null);
+  const reportButtonRef = React.useRef<HTMLButtonElement>(null);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const [reportCardPosition, setReportCardPosition] = React.useState<{ top: number; left: number; width: number } | null>(null);
+
+  const updateReportCardPosition = React.useCallback(() => {
+    const button = reportButtonRef.current;
+    if (!button || typeof window === 'undefined') return;
+    const anchor = button.closest<HTMLElement>('[data-report-anchor]') ?? button;
+    const rect = anchor.getBoundingClientRect();
+    const edge = 16;
+    const fullWidth = window.innerWidth - edge * 2;
+    const isPhone = window.matchMedia?.(PHONE_MEDIA_QUERY).matches ?? false;
+    // On phones the anchor is often a narrow or collapsed bottom-sheet strip, so the form takes the full
+    // screen width there instead of the anchor's (#1583: it shrank to ~150px and the button label clipped).
+    const cardWidth = isPhone ? fullWidth : Math.min(rect.width, fullWidth);
+    // Clamp against the form's actual rendered height, not a flat guess -- checking "Frequency is
+    // wrong" (or any other content growth) can add 100s of px after the dialog first opens, and a
+    // fixed offset let the submit button end up clipped below the viewport with no way to scroll to it.
+    const formHeight = formRef.current?.getBoundingClientRect().height ?? 120;
+    const top = Math.max(edge, Math.min(rect.top, window.innerHeight - edge - formHeight));
+    if (isPhone) {
+      setReportCardPosition({ top, left: edge, width: cardWidth });
+      return;
+    }
+    const rightPosition = rect.right + 12;
+    const left = rightPosition + cardWidth <= window.innerWidth - edge
+      ? rightPosition
+      : Math.max(edge, rect.left - cardWidth - 12);
+    setReportCardPosition({ top, left, width: cardWidth });
+  }, []);
+
+  const openReport = (source: string = 'card') => {
+    trackEvent('report_issue_opened', { source });
+    setIsOpen(true);
+    if (availableCategories.length === 1) setSelectedCategory(availableCategories[0].key);
+    requestAnimationFrame(updateReportCardPosition);
+    window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: true } }));
+  };
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    updateReportCardPosition();
+    window.addEventListener('resize', updateReportCardPosition);
+    window.addEventListener('scroll', updateReportCardPosition, true);
+    return () => {
+      window.removeEventListener('resize', updateReportCardPosition);
+      window.removeEventListener('scroll', updateReportCardPosition, true);
+    };
+  }, [isOpen, updateReportCardPosition]);
+
+  // Re-clamp whenever the dialog's own content changes height (e.g. checking "Frequency is
+  // wrong" reveals 5 more checkboxes) -- the effect above only reacts to isOpen/resize/scroll.
+  React.useEffect(() => {
+    if (!isOpen || typeof ResizeObserver === 'undefined') return;
+    const form = formRef.current;
+    if (!form) return;
+    const observer = new ResizeObserver(() => updateReportCardPosition());
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [isOpen, updateReportCardPosition]);
+
+  React.useImperativeHandle(ref, () => ({
+    openWithReason: (reason: ReportReason) => {
+      const category = REPORT_CATEGORIES.find(item => item.reasons.includes(reason as never));
+      setSelectedCategory(category?.key ?? null);
+      if (reportReasons.includes(reason)) {
+        setSelectedReasons(current => current.includes(reason) ? current : [...current, reason]);
+      }
+      openReport('card_value_flag');
+    },
+  }), [reportReasons]);
+
+  const reset = () => {
+    setIsOpen(false);
+    window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: false } }));
+    setSelectedReasons([]);
+    setFrequencyReasons([]);
+    setDescription('');
+    setValidationError('');
+    setReportCardPosition(null);
+    setSelectedCategory(null);
+  };
+
+  const toggleReason = (reason: string, setter: React.Dispatch<React.SetStateAction<string[]>>) => {
+    setter(current => current.includes(reason) ? current.filter(item => item !== reason) : [...current, reason]);
+  };
+
+  const hasFrequencyReason = selectedReasons.includes(REPORT_REASON.frequency);
+  const availableCategories = REPORT_CATEGORIES.filter(category =>
+    category.reasons.some(reason => reportReasons.includes(reason)),
+  );
+  const selectedCategoryDetails = selectedCategory
+    ? REPORT_CATEGORIES.find(category => category.key === selectedCategory)
+    : undefined;
+  const selectedCategoryReasons = selectedCategoryDetails?.reasons.filter(reason =>
+    reportReasons.includes(reason),
+  ) ?? [];
+  const selectedCategoryQuestion = selectedCategory === 'route'
+    ? 'What is wrong with this route?'
+    : selectedCategory === 'stop'
+      ? 'What is wrong with this stop?'
+      : selectedCategory === 'filter'
+        ? 'What is wrong with the map, filter or search?'
+        : 'What is wrong with the live vehicle information?';
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (hasFrequencyReason && frequencyReasons.length === 0) {
+      setValidationError(REPORT_NEEDS_FREQUENCY_DETAIL);
+      return;
+    }
+    if (selectedReasons.length === 0 && !description.trim()) {
+      setValidationError(REPORT_NEEDS_REASON);
+      return;
+    }
+    openAtlasProblemEmail(title, details, {
+      reasons: selectedReasons,
+      frequencyReasons: hasFrequencyReason ? frequencyReasons : [],
+      description,
+    });
+    reset();
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={reportButtonRef}
+        onClick={() => openReport()}
+        aria-label={`${REPORT_A_PROBLEM} with this card`}
+        title={`${REPORT_A_PROBLEM} with this card`}
+        className="shrink-0 p-1 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
+      >
+        <Flag className="w-3.5 h-3.5" />
+      </button>
+
+      {isOpen && createPortal(
+        <div
+          {...{ [CARD_LAYER_ATTR]: '' }}
+          className="fixed inset-0 z-[1600] pointer-events-none"
+          onMouseDown={event => { if (event.target === event.currentTarget) reset(); }}
+        >
+          <form
+            ref={formRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={dialogTitleId}
+            onSubmit={submit}
+            onMouseDown={event => event.stopPropagation()}
+            className={`pointer-events-auto absolute ${SIDEBAR_PANEL_WIDTH} max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain ${FLOATING_CARD}`}
+            style={{
+              top: reportCardPosition?.top ?? 16,
+              left: reportCardPosition?.left ?? 16,
+              ...(reportCardPosition ? { width: `${reportCardPosition.width}px` } : {}),
+            }}
+          >
+            <div className={CARD_HEADER_BLOCK}>
+              <div className="flex items-center justify-between">
+                <h2 id={dialogTitleId} className={CARD_TITLE}>{REPORT_A_PROBLEM}</h2>
+                <PanelCloseButton onClick={reset} label={closeLabel(CLOSE_PLACES.reportForm)} className="shrink-0 -mr-1.5 -my-1" />
+              </div>
+              <p className={`${CARD_NOTICE} mt-0.5`}>{reportFormHint(FEATURES.cardClickToFlag)}</p>
+            </div>
+
+            <div className="px-4 py-3 space-y-2">
+              {!selectedCategory ? (
+                <fieldset>
+                  <legend className="text-xs font-black text-[var(--text-muted)] mb-2">I have an issue with a…</legend>
+                  <div className="space-y-2">
+                    {availableCategories.map(category => (
+                      <button
+                        key={category.key}
+                        type="button"
+                        onClick={() => { setValidationError(''); setSelectedCategory(category.key); }}
+                        className={`w-full ${CARD_CALLOUT} text-left hover:bg-[var(--bg-btn-hover)] transition-colors`}
+                      >
+                        <span className={`block ${CARD_LIST_ROUTE} font-black`}>{category.label}</span>
+                        <span className={`block mt-0.5 ${CARD_NOTICE}`}>{category.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : (
+                <fieldset>
+                  <div className="flex items-center justify-between mb-2">
+                    <legend className="text-xs font-black text-[var(--text-muted)]">{selectedCategoryQuestion}</legend>
+                    <button
+                      type="button"
+                      onClick={() => { setValidationError(''); setSelectedCategory(null); }}
+                      className="text-xs font-black text-[var(--text-muted)] hover:text-[var(--accent)]"
+                    >
+                      {CHANGE_LABEL}
+                    </button>
+                  </div>
+                  <div className="space-y-0">
+                    {selectedCategoryReasons.map(reason => (
+                      <label key={reason} className="flex items-start gap-1.5 px-1.5 py-0.5 rounded-lg hover:bg-[var(--bg-btn-hover)] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedReasons.includes(reason)}
+                          onChange={() => {
+                            setValidationError('');
+                            if (reason === REPORT_REASON.frequency && hasFrequencyReason) setFrequencyReasons([]);
+                            toggleReason(reason, setSelectedReasons);
+                          }}
+                          className="mt-0.5 accent-[var(--accent)]"
+                        />
+                        <span className={CARD_LIST_ROUTE}>{REPORT_REASON_LABELS[reason] ?? reason}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {selectedCategory && hasFrequencyReason && (
+                <fieldset className={`space-y-0.5 ${CARD_CALLOUT_SURFACE} p-3`}>
+                  <legend className="px-1 text-xs font-black text-[var(--text-muted)]">Frequency details</legend>
+                  {FREQUENCY_REASONS.map(reason => (
+                    <label key={reason} className="flex items-start gap-2 px-1.5 py-1 rounded-lg hover:bg-[var(--bg-btn-hover)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={frequencyReasons.includes(reason)}
+                        onChange={() => { setValidationError(''); toggleReason(reason, setFrequencyReasons); }}
+                        className="mt-0.5 accent-[var(--accent)]"
+                      />
+                      <span className={CARD_LIST_ROUTE}>{FREQUENCY_REASON_LABELS[reason] ?? reason}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+
+              {selectedCategory && <label className="block">
+                <span className="text-xs font-black text-[var(--text-muted)]">Additional details {selectedReasons.length === 0 && <span className="text-[var(--accent)]">(required if no reason is selected)</span>}</span>
+                <textarea
+                  value={description}
+                  onChange={event => { setDescription(event.target.value); setValidationError(''); }}
+                  rows={4}
+                  placeholder="Describe what you saw and what you expected."
+                  className={`mt-1.5 w-full resize-y rounded-xl bg-[var(--bg-app)] border border-[var(--border-primary)] px-3 py-2 ${CARD_LIST_ROUTE} placeholder:text-[var(--text-dim)] focus:outline-none focus:border-[var(--accent)]`}
+                />
+              </label>}
+              {validationError && <p className="text-xs font-bold text-[var(--status-negative-text)]" role="alert">{validationError}</p>}
+            </div>
+
+            <div className="sticky bottom-0 flex justify-end gap-2 px-4 py-3 bg-[var(--bg-panel)] border-t border-[var(--border-primary)]">
+              {selectedCategory && <Pill submit selected className="!h-8 !px-3 !py-0 !rounded-lg !font-black hover:opacity-90">{import.meta.env.DEV ? 'Open GitHub report' : 'Open email draft'}</Pill>}
+            </div>
+          </form>
+        </div>,
+        document.body
+      )}
+    </>
+  );
+});

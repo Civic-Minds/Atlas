@@ -8,7 +8,7 @@ import * as copy from '../../../../shared/noticeCopy';
  * card's bottom notice. A row's hover text or icon label never carries notice wording: no copy constant whose words
  * are part of another copy constant (a notice, its lead or its explainer).
  */
-const ROW_FILES = ['src/components/Interval/RouteDirectionRow.tsx', 'src/components/Interval/panels/RouteCardHeadway.tsx', 'src/components/Interval/cardUi.tsx'];
+const ROW_FILES = ['src/components/Interval/RouteDirectionRow.tsx', 'src/components/Interval/panels/RouteCardHeadway.tsx', 'src/components/Interval/cardUi.tsx', 'src/components/Interval/cardUi/agencyTop.tsx', 'src/components/Interval/cardUi/badges.tsx', 'src/components/Interval/cardUi/cardStyles.tsx', 'src/components/Interval/cardUi/flaggableValue.tsx', 'src/components/Interval/cardUi/headers.tsx', 'src/components/Interval/cardUi/notices.tsx', 'src/components/Interval/cardUi/reportButton.tsx', 'src/components/Interval/cardUi/sidebarLayout.tsx', 'src/components/Interval/cardUi/summaryRow.tsx'];
 const strings = Object.entries(copy).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].length >= 30);
 
 describe('route-card rows never repeat a notice (CIV-1916)', () => {
