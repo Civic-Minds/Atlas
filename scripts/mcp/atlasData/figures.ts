@@ -27,7 +27,8 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const filter = reading.filterDisplay;
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
-  const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period);
+  // #2190: no trips counted after the route's last boarding, the time serviceSpan gives as its last trip.
+  const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, routeRuns(r.rows as never, undefined)?.last);
   // CIV-3752: the range shown's words hold, read from the list's own figures (the same ones its words came from, through the
   // one range decision), not parsed back out of the text.
   const list = reading.list;

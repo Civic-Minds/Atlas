@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio no longer says a route has trips in the evening after its last trip has left (Caltrain Express weekday)**: it counted trips still on their way to the end of the line after the last departure.
 - **Denver's Limited routes get their own card (15L apart from 15)**: the 15 card counted the 15L Limited's trips as a branch of the local, mixing two services (CIV-4163).
 - **Clicking into the search box and typing no longer freezes the page for a moment**: the suggested routes were recounted in a way that grew with the square of the number of routes on the map, on focus and again while typing (#2188).
 - **Clicking Live or History while search results are open closes the results at once**: for a moment both panels showed on top of each other (#2189).
