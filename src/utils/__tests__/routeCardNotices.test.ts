@@ -115,6 +115,20 @@ describe('routeCardNotices (CIV-1200)', () => {
     const none = { ...m, activeRangeDirections: [later] } as unknown as RouteCardNoticeInput['model'];
     expect(routeCardNotices({ ...base, directions: [later], model: none, period: 'amPeak', maxHeadway: Infinity, selectedRouteOutOfFilter: true }).filter?.code).toBe('N11');
   });
+
+  it('#2194: a route with trips in only part of the period never says "no trips" beside when it runs (CARTA XP1 weekday PM)', () => {
+    // Trips across 3-7 PM but not at full-period service (its line reads "runs only from 3–7 PM"), not doesNotRun, out of the map's default (part-time routes hidden).
+    const xp1 = { headsign: 'A', departuresByHour: { 15: 1, 16: 1, 17: 2, 18: 1 }, headwayByHour: { 15: 60, 16: 60, 17: 30, 18: 60 } } as any;
+    const m = { ...model, hasPeriodService: false, hasPartialPeriodService: true, activeRangeDirections: [xp1] } as unknown as RouteCardNoticeInput['model'];
+    const n = routeCardNotices({ ...base, directions: [xp1], model: m, period: 'pmPeak', maxHeadway: Infinity, selectedRouteOutOfFilter: true });
+    expect(n.filter).toBeNull();
+    expect(n.dropped).toContainEqual({ code: 'N11', why: 'the period line says when it runs' });
+    expect(n.period?.code).toBe('N9');
+    // A route with no trips in the period at all keeps its "no trips" line.
+    const morning = { headsign: 'A', departuresByHour: { 7: 2 }, headwayByHour: { 7: 30 } } as any;
+    const none = { ...m, hasPartialPeriodService: false, activeRangeDirections: [morning] } as unknown as RouteCardNoticeInput['model'];
+    expect(routeCardNotices({ ...base, directions: [morning], model: none, period: 'pmPeak', maxHeadway: Infinity, selectedRouteOutOfFilter: true }).filter?.code).toBe('N11');
+  });
 });
 
 // A card whose rows read `rows` (headway, and the words beside it), for the "each fact once" rules (CIV-1202).
