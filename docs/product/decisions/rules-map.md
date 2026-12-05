@@ -10,10 +10,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: on route cards and stop cards, the Shared stretch line and each destination row use one row component (CardFigureRow). A figure too long for the name's line goes to a line of its own on the right; a long name wraps in full, never cut with "…".
   - Why: on OC Transpo 40 the Shared stretch figure wrapped left while destination figures wrapped right ("why is the one every xyz right justified but not the one under the shared stretch", "Then refactor"); stop cards cut long names.
   - Source: [decision log](2026-12.md) (2026-12-04, CIV-3973, #2158)
-- **The map legend is "Frequency" over one colour bar, each step named under it**
-  - What: the map legend (PersistentMapLegend) shows the heading "Frequency", then one bar of the shared frequency colours with each step's words under it. No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
+- **The map legend is "Frequency in minutes" over one colour bar, each step's number under it**
+  - What: the map legend (PersistentMapLegend) shows the heading "Frequency in minutes" ("Frequency" bold, "in minutes" plain, no comma), then one bar of the shared frequency colours with each step's bare number under it ("≤10", no "min"; Infrequent keeps its word). No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
   - Why: "We need to make the legend prettier too lol"; he picked the bar, didn't follow the two rows ("idgi", then "Then remove those two things"), and asked why the on-demand note was there.
-  - Source: [decision log](2026-12.md) (2026-12-04, CIV-3980)
+  - Source: [decision log](2026-12.md) (2026-12-04, CIV-3980; 2026-12-05, CIV-4077: "maybe frequency in minutes actually but the words in minutes not bolded with no comma/")
 
 - **"Near you" and the stop card's "Nearby routes" use one rule: within 200 m, running at the time picked, at most 5**
   - What: both lists keep only routes at a stop within 200 m that run in the period picked on the map, most frequent first, at most 5 (applyNearbyRoutesRule, shared/connections.ts). Atlas Studio's routes_near keeps its own 500 m default.

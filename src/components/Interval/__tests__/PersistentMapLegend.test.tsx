@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { getHeadwayTiers } from '../../../../shared/colors';
+import { MAP_KEY_FREQUENCY, MAP_KEY_FREQUENCY_UNIT } from '../../../../shared/noticeCopy';
+import { headwayTierNumber } from '../../../../shared/headwayText';
 
 let friendly = false;
 vi.mock('../../../context/ColorVisionContext', () => ({ useColorVision: () => ({ colorVisionFriendly: friendly, setColorVisionFriendly: () => {} }) }));
@@ -34,5 +36,21 @@ describe('legends follow the colour-vision setting, like the map', () => {
     const friendlyBars = [...b.container.querySelectorAll<HTMLElement>('button[style]')].map(e => e.style.background);
     expect(friendlyBars).not.toEqual(defaults);
     expect(friendlyBars[6]).toBe(defaults[6]); // the "no midday" grey is the same in both
+  });
+});
+
+describe('the map legend says "in minutes" once (CIV-4077)', () => {
+  it('heading is "Frequency in minutes" with only "Frequency" bold, and the steps are bare numbers', () => {
+    friendly = false;
+    const { container } = render(<PersistentMapLegend />);
+    const heading = container.querySelector('p')!;
+    expect(heading.textContent).toBe(`${MAP_KEY_FREQUENCY} ${MAP_KEY_FREQUENCY_UNIT}`);
+    expect(heading.className).not.toContain('font-bold');
+    expect(heading.querySelector('.font-bold')!.textContent).toBe(MAP_KEY_FREQUENCY);
+    const tiers = getHeadwayTiers('default');
+    const finite = tiers.filter(t => Number.isFinite(t.max));
+    for (const t of finite) expect(container.textContent).toContain(headwayTierNumber(t.max));
+    for (const t of finite) expect(container.textContent).not.toContain(t.label);
+    expect(container.textContent).toContain(tiers.at(-1)!.label);
   });
 });
