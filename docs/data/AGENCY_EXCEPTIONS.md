@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1110 config exceptions across 344 agencies (27 with reason, link and date); 30 in code.
+1110 config exceptions across 344 agencies (27 with reason, link and date); 34 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -78,6 +78,10 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | halifax | `shared/routeVariants.ts` | excludes 7A and 7B from branch-variant folding | 7A and 7B are opposite loop directions sharing zero real stops, so no combined frequency is valid | #335 | — |
 | laredo | `shared/routeVariants.ts` | excludes El Metro 8A and 8B from branch-variant folding | El Metro 8A and 8B share only 9 stops then serve different corridors | CIV-115 | — |
 | laredo | `shared/routeVariants.ts` | excludes El Metro 7A and 7B from branch-variant folding | El Metro 7A and 7B share only a 1 km downtown approach | CIV-115 | — |
+| rtd-denver | `shared/routeVariants.ts` | keeps RTD 0L as its own card, not a branch | RTD's Limited routes are their own services (Ryan's CIV-4163 pick 1: Denver only) | CIV-4163 | 2026-12-05 |
+| rtd-denver | `shared/routeVariants.ts` | keeps RTD 3L as its own card, not a branch | RTD's Limited routes are their own services (Ryan's CIV-4163 pick 1: Denver only) | CIV-4163 | 2026-12-05 |
+| rtd-denver | `shared/routeVariants.ts` | keeps RTD 15L as its own card, not a branch | RTD's Limited routes are their own services (Ryan's CIV-4163 pick 1: Denver only) | CIV-4163 | 2026-12-05 |
+| rtd-denver | `shared/routeVariants.ts` | keeps RTD 169L as its own card, not a branch | RTD's Limited routes are their own services (Ryan's CIV-4163 pick 1: Denver only) | CIV-4163 | 2026-12-05 |
 | sfmta | `shared/routeVariants.ts` | keeps Muni 28R as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (28R beside 28) | CIV-3994 | — |
 | sfmta | `shared/routeVariants.ts` | keeps Muni 14R as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (14R beside 14) | CIV-3994 | — |
 | sfmta | `shared/routeVariants.ts` | keeps Muni 5R as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (5R beside 5) | CIV-3994 | — |
