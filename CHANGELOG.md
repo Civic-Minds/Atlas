@@ -30,6 +30,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Denver's Limited routes get their own card (15L apart from 15)**: the 15 card counted the 15L Limited's trips as a branch of the local, mixing two services (CIV-4163).
 - **Clicking into the search box and typing no longer freezes the page for a moment**: the suggested routes were recounted in a way that grew with the square of the number of routes on the map, on focus and again while typing (#2188).
 - **Clicking Live or History while search results are open closes the results at once**: for a moment both panels showed on top of each other (#2189).
+- **Stop cards and Atlas Studio's stop answer give a route's frequency at stops only its other patterns reach, TTC 305 at Broadview Ave at Langley Ave every 20 overnight among them**: a route drawn on one pattern published numbers only for that pattern's stops, so the rest showed the route with no figure
 - **The map legend says "in minutes" once, in its heading, with plain numbers under the colour bar**: "min" beside every step crowded the key.
 - **A route card's hour chart fills its height on routes with branches (TTC 927 among them, about 2% of charts)**: the chart left room for the branches' trips added together, a busier hour than any bar it draws, so the bars sat short
 - **King County Metro 7 reads about every 10 min midday, not every 30**: its Prentice St side stretch, which runs every 30, set the whole route's figure; at KCM only, that stretch no longer counts for it (#2040)

@@ -270,6 +270,8 @@ export interface FeatureDedupeContext {
   readsRushPool: (feature: GeoJsonFeature) => boolean;
   maplessStopSequence: Map<GeoJsonFeature, string[]>;
   featureShapeId: Map<GeoJsonFeature, string>;
+  /** CIV-3943: each row's absorbed patterns' shape ids, filled here. */
+  absorbedShapesOf: Map<GeoJsonFeature, string[]>;
   sparseOvernightBranchHw: Map<GeoJsonFeature, number>;
   featureGroupName: Map<GeoJsonFeature, string>;
   featureBranchTripCount: Map<GeoJsonFeature, number>;
@@ -308,6 +310,7 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
     readsRushPool,
     maplessStopSequence,
     featureShapeId,
+    absorbedShapesOf,
     sparseOvernightBranchHw,
     featureGroupName,
     featureBranchTripCount,
@@ -542,6 +545,15 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
     feature.properties.fullLine = points.map(([lat, lon]) => [Math.round(lon * 100000) / 100000, Math.round(lat * 100000) / 100000]);
     feature.properties.fullStopOrder = projected.map(p => p.stopId);
     feature.properties.fullStopPositions = projected.map(p => Math.round(p.t * 10000) / 10000);
+  }
+  // CIV-3943 (#2149, option 1): the other rated patterns each row's slot absorbed (a branch or an extension under the same
+  // destination). Their stops off the drawn shape get stop values on the row (absorbedStopValues in process-core), so the stop
+  // card lists the route there; the row's drawn line, stop list and every row figure stay its own.
+  for (const [dedupeKey, feature] of dedupedFeatures) {
+    const keptShape = featureShapeId.get(feature);
+    const shapes = fullLineCandidates.get(dedupeKey);
+    if (!keptShape || !shapes || shapes.size < 2) continue;
+    absorbedShapesOf.set(feature, [...shapes].filter(shapeId => shapeId !== keptShape).sort());
   }
   const features = [...dedupedFeatures.values()];
 

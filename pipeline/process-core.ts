@@ -14,7 +14,7 @@ import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type Gt
 import { type ConvergingOriginRow, type OriginOwnTripRow } from './convergingOrigins.js';
 import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
-import { type HeadwayByPeriod } from '../shared/config.js';
+import { type HeadwayByPeriod, type PeriodKey } from '../shared/config.js';
 import { type DayName, type DayType } from '../types/gtfs.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
 import { buildStopFeatures } from './stopFeatures.js';
@@ -328,6 +328,11 @@ export async function processGtfsBuffer(
   // Feature → the shapeId it was actually built from, so the per-stop headway
   // resolution loop below can pool departures scoped to that exact physical path.
   const featureShapeId = new Map<GeoJsonFeature, string>();
+  // CIV-3943: each row's absorbed patterns' shapes (filled by runFeatureDedupe), and a row's own stops before those patterns'
+  // stops join its stop values: the stretch stamp reads a row's stops from stopPeriodCoverageHeadways, and the absorbed stops
+  // must not move a row's stretch role, piece reading or route values.
+  const absorbedShapesOf = new Map<GeoJsonFeature, string[]>();
+  const ownCoverageStopsOf = new Map<GeoJsonFeature, string[]>();
   // #897: a feature's own overnight value withheld as a sparse window (Step 5 still weighs it).
   const sparseOvernightBranchHw = new Map<GeoJsonFeature, number>();
   // Feature → its stop-map group name (routeGroupName), which differs from the displayed
@@ -396,6 +401,7 @@ export async function processGtfsBuffer(
     readsRushPool,
     maplessStopSequence,
     featureShapeId,
+    absorbedShapesOf,
     sparseOvernightBranchHw,
     featureGroupName,
     featureBranchTripCount,
@@ -683,7 +689,7 @@ export async function processGtfsBuffer(
       allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
       allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
       platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
-      rushPeriodOverlay, siblingRushOverlay, coverageStops,
+      rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues,
     } = rowStopValues;
     // The line readers, the stop-grade tier settle and the published stop grades (rowHeadline.ts, CIV-4156). The stop data
     // publish below writes the grades through the readers' setter, so terminalReadsSibling reads the same value.
@@ -699,10 +705,49 @@ export async function processGtfsBuffer(
     // CIV-3920 (#2138): the night-only test and the published stop data live in stopDataPublish.ts (CIV-4116).
     const nightOnlyLine = isNightOnlyLine({ allStopHw, stopMap, runsNightOnly });
     const stopListHw = stopListHwFor(nightOnlyLine, allStopPeriodHw, allStopHw);
+    // CIV-3943: the stops only the slot's absorbed patterns serve (not a station already on the drawn shape) get stop values
+    // from those patterns' own departures: TTC 305 weekday draws shp-305-01, and shp-305-03's 10 trips on to Broadview at
+    // Langley (1759) gave that stop no 305 row. Only the stop value fields: the drawn stop list (stopOrder), which the trip
+    // counts, piece names and corridors read, and every row figure stay on the drawn shape.
+    const absorbedStopValues = (drawnStations: ReadonlySet<string>) => {
+      const shapes = isMapless ? undefined : absorbedShapesOf.get(feature);
+      if (!shapes?.length) return;
+      const departures = new Map<string, number[]>();
+      for (const shapeId of shapes) {
+        const map = stopDepsByShapeGroup.get(`${shapeId}::${day}`);
+        if (!map) continue;
+        const twin = departuresOf.get(map);
+        for (const [stopId, times] of map) {
+          if (drawnStations.has(childToParent.get(stopId) ?? stopId)) continue;
+          departures.set(stopId, [...(departures.get(stopId) ?? []), ...(twin ? twin.get(stopId) ?? [] : times)]);
+        }
+      }
+      if (departures.size === 0) return;
+      for (const [stopId, times] of departures) departures.set(stopId, [...times].sort((a, b) => a - b));
+      const values = computeStopValues(departures, departures, null);
+      const stopHw = { ...(feature.properties.stopHeadways as Record<string, number> | undefined) };
+      const periodHw = { ...(feature.properties.stopPeriodHeadways as Record<string, Partial<Record<PeriodKey, number>>> | undefined) };
+      const coverageHw = { ...(feature.properties.stopPeriodCoverageHeadways as Record<string, HeadwayByPeriod> | undefined) };
+      let added = 0;
+      for (const stopId of [...departures.keys()].sort()) {
+        // A stop the row already gives a value (a remapped platform of a drawn station, CIV-226) keeps its own.
+        if ((departures.get(stopId)?.length ?? 0) === 0 || stopId in stopHw || stopId in coverageHw) continue;
+        if (values.allStopHw[stopId] != null) stopHw[stopId] = values.allStopHw[stopId];
+        const periods = values.allStopPeriodHw[stopId];
+        if (periods && Object.keys(periods).length > 0) periodHw[stopId] = periods;
+        coverageHw[stopId] = values.allStopPeriodCoverageHw[stopId];
+        added++;
+      }
+      if (added === 0) return;
+      ownCoverageStopsOf.set(feature, Object.keys((feature.properties.stopPeriodCoverageHeadways as Record<string, unknown> | undefined) ?? {}));
+      feature.properties.stopHeadways = stopHw;
+      if (Object.keys(periodHw).length > 0) feature.properties.stopPeriodHeadways = periodHw;
+      feature.properties.stopPeriodCoverageHeadways = coverageHw;
+    };
     const publishStopData = () => publishStopDataFor({
       feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
       departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
-      poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+      poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues,
       setPublishedStopTiers: lineReaders.setPublishedStopTiers,
     });
 
@@ -781,7 +826,7 @@ export async function processGtfsBuffer(
     onStatus, gtfs, options, features, routeById, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup,
     stopDepsByHeadsignGroup, stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign,
     branchIndex, firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
-    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, sharedPatternKey, featureShapeId, sharedPatternsOf, childToParent,
+    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, sharedPatternKey, featureShapeId, sharedPatternsOf, childToParent, ownCoverageStopsOf,
     shapeFilterForPhase1, week, validation, directionSplit, stopFeatures, stopsMeta, stopTimesByTripId, addOffEndTripsToDayCounts,
   });
 }
