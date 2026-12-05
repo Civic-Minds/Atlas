@@ -6,7 +6,8 @@
  * are the private file; summarizeSpeed builds the only figures a reader sees from them.
  */
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
-import { SPEED_MINIMUMS } from './rules/live.js';
+import { SPEED_MINIMUMS, STUCK_TIME } from './rules/live.js';
+import { stuckSpells, type StuckOpts, type StuckSpell, type TrafficSignal } from './liveStuck.js';
 import { bandForHour, stopPassages, type Pattern, type Projected, SEGMENT_DEFAULTS } from './segmentDelay.js';
 
 /** One stretch of a pattern: pattern stop indexes from and to, and its length along the shape (metres). */
@@ -23,6 +24,10 @@ export interface SpeedTraversal {
   departT: number;
   sec: number;
   date: string;
+  /** CIV-4075, while STUCK_TIME is on: seconds of this traversal spent stuck between stops, set by dropLineEndSpells. */
+  stuckSec?: number;
+  /** The stuck spells inside this traversal (clipped to it) until dropLineEndSpells settles stuckSec; never written out. */
+  stuckSpells?: StuckSpell[];
 }
 
 export const speedStretchKey = (s: Pick<SpeedStretch, 'directionId' | 'fromStopId' | 'toStopId'>) => `${s.directionId}|${s.fromStopId}|${s.toStopId}`;
@@ -49,7 +54,13 @@ export function speedStretches(pattern: Pattern, offsetM: number, minM: number =
 }
 
 /** The stretches one run crossed whole within one unbroken leg: left the first stop (offset past it) and reached the last. */
-export function speedTraversals(projected: Projected[], pattern: Pattern, stretches: readonly SpeedStretch[], date: string, offsetM: number): SpeedTraversal[] {
+export function speedTraversals(
+  projected: Projected[], pattern: Pattern, stretches: readonly SpeedStretch[], date: string, offsetM: number,
+  stuck: StuckOpts | null = STUCK_TIME.enabled ? STUCK_TIME : null,
+  /** CIV-4173: the agency's traffic signals, to tag red-light spells (their count is unchanged); null: no tags. */
+  signals: readonly TrafficSignal[] | null = null,
+): SpeedTraversal[] {
+  const spells = stuck ? stuckSpells(projected, pattern, stuck, signals) : null;
   const arrivals = stopPassages(projected, pattern, SEGMENT_DEFAULTS, 0);
   const departures = stopPassages(projected, pattern, SEGMENT_DEFAULTS, offsetM);
   const out: SpeedTraversal[] = [];
@@ -60,7 +71,8 @@ export function speedTraversals(projected: Projected[], pattern: Pattern, stretc
     for (const s of stretches) {
       const a = left.get(s.fromStopId), b = reached.get(s.toStopId);
       if (a == null || b == null || b <= a) continue;
-      out.push({ key: speedStretchKey(s), departT: Math.round(a), sec: Math.round(b - a), date });
+      const inside = spells?.flatMap(x => (x.end > a && x.start < b ? [{ ...x, start: Math.max(a, x.start), end: Math.min(b, x.end) }] : []));
+      out.push({ key: speedStretchKey(s), departT: Math.round(a), sec: Math.round(b - a), date, ...(inside ? { stuckSpells: inside } : {}) });
     }
   }
   return out;
@@ -77,6 +89,32 @@ export interface SpeedStretchSummary extends SpeedStretch {
   totalTrips: number;
   /** Why the whole stretch shows no figure, if it doesn't. */
   notMeasured?: 'length' | 'weekdays' | 'trips';
+  /** CIV-4075, while STUCK_TIME is on: per slot, average minutes per trip stood still between stops, and the share of trips that did. */
+  stuck?: Record<DaytimePeriodKey, StuckSlot | null>;
+}
+
+interface StuckSlot { minPerTrip: number; share: number; trips: number }
+
+/** Stuck time per slot from the traversals that carry it (weekdays only unless `weekends`); null below the Speed per-slot minimum. */
+export function summarizeStuck(
+  list: readonly SpeedTraversal[], hourOf: (epochSec: number) => number, weekends: boolean,
+): Record<DaytimePeriodKey, StuckSlot | null> {
+  const slot = Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => [k, [] as number[]])) as Record<DaytimePeriodKey, number[]>;
+  for (const t of list) {
+    if (t.stuckSec == null || (!weekends && !isWeekday(t.date))) continue;
+    const band = bandForHour(hourOf(t.departT));
+    if ((DAYTIME_PERIOD_KEYS as readonly string[]).includes(band)) slot[band as DaytimePeriodKey].push(t.stuckSec);
+  }
+  return Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => {
+    const xs = slot[k];
+    if (xs.length < SPEED_MINIMUMS.tripsPerSlot) return [k, null];
+    const total = xs.reduce((a, b) => a + b, 0);
+    return [k, {
+      minPerTrip: Math.round((total / xs.length / 60) * 10) / 10,
+      share: Math.round((xs.filter(x => x > 0).length / xs.length) * 100) / 100,
+      trips: xs.length,
+    }];
+  })) as Record<DaytimePeriodKey, StuckSlot | null>;
 }
 
 /** One stretch as the route's Speed file carries it: its figures, its stop names and its line on the map. */
@@ -155,9 +193,16 @@ export function speedNetworkFile(agency: string, files: readonly SpeedFile[], ti
  * The Speed figures: weekday traversals only, by the shared time-of-day periods (agency-local hour from `hourOf`). A stretch
  * below a minimum shows nothing; a slot below its own minimum shows nothing in that slot.
  */
-export function summarizeSpeed(stretches: readonly SpeedStretch[], traversals: readonly SpeedTraversal[], hourOf: (epochSec: number) => number): SpeedStretchSummary[] {
+export function summarizeSpeed(
+  stretches: readonly SpeedStretch[], traversals: readonly SpeedTraversal[], hourOf: (epochSec: number) => number,
+  stuck: StuckOpts | null = STUCK_TIME.enabled ? STUCK_TIME : null,
+): SpeedStretchSummary[] {
   const byKey = new Map<string, SpeedTraversal[]>();
-  for (const t of traversals) if (isWeekday(t.date)) (byKey.get(t.key) ?? byKey.set(t.key, []).get(t.key)!).push(t);
+  const allByKey = new Map<string, SpeedTraversal[]>();
+  for (const t of traversals) {
+    if (isWeekday(t.date)) (byKey.get(t.key) ?? byKey.set(t.key, []).get(t.key)!).push(t);
+    (allByKey.get(t.key) ?? allByKey.set(t.key, []).get(t.key)!).push(t);
+  }
   const seen = new Set<string>();
   const out: SpeedStretchSummary[] = [];
   for (const s of stretches) {
@@ -181,7 +226,9 @@ export function summarizeSpeed(stretches: readonly SpeedStretch[], traversals: r
       const total = secs.reduce((a, b) => a + b, 0);
       return [k, Math.round((s.metres * secs.length / total) * 3.6 * 10) / 10];
     })) as Record<DaytimePeriodKey, number | null>;
-    out.push({ ...s, kmh, trips, weekdays, totalTrips: list.length, ...(notMeasured ? { notMeasured } : {}) });
+    const all = allByKey.get(key) ?? [];
+    const stuckBySlot = stuck && !notMeasured && all.some(t => t.stuckSec != null) ? summarizeStuck(all, hourOf, stuck.weekends) : null;
+    out.push({ ...s, kmh, trips, weekdays, totalTrips: list.length, ...(notMeasured ? { notMeasured } : {}), ...(stuckBySlot ? { stuck: stuckBySlot } : {}) });
   }
   return out;
 }

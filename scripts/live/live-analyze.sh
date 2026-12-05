@@ -54,7 +54,7 @@ else
   [ ${#FEEDS[@]} -gt 0 ] || { echo "live:analyze: no timetable under $DATA/gtfs/candidates/$AGENCY-feeds/ (run scripts/live/live-gtfs-for-window.ts --agency $AGENCY)." >&2; exit 1; }
   GTFS=$(IFS=,; echo "${FEEDS[*]}")
 fi
-mkdir -p "$DATA/out"
+mkdir -p "$DATA/out" "$DATA/review"
 for route in "${ROUTES[@]}"; do
   ls "$ARCHIVE/$route-"*.jsonl >/dev/null 2>&1 || { echo "live:analyze: no archived positions for route $route in $ARCHIVE." >&2; exit 1; }
   echo "live:analyze: route $route ..."
@@ -71,9 +71,14 @@ for route in "${ROUTES[@]}"; do
   # CIV-4070: LIVE_SPEED=1 (Studio's cloud run) also writes the route's Speed file, <agency>-<route>-speed.json
   # (shared/liveSpeed.ts speedFileName). Off by default: the public Live report doesn't use it.
   [ "${LIVE_SPEED:-0}" = "1" ] && EXTRA+=(--speed-summary-out "$DATA/out/$AGENCY-$route-speed.json")
+  # CIV-4173 trial: every counted stuck spot, tagged when it meets the red-light test, for review (review/ is the refresh
+  # run's artifact; never published). One log line per route: spots, tagged, top signal.
+  SPOTS="$DATA/review/stuck-spots-$route.json"
+  [ "$AGENCY" = "ttc" ] || SPOTS="$DATA/review/stuck-spots-$AGENCY-$route.json"
+  EXTRA+=(--stuck-spots-out "$SPOTS")
   NODE_OPTIONS=--max-old-space-size=8192 npx tsx scripts/live/live-segment-delay.ts \
     --gtfs "$GTFS" --archive "$ARCHIVE" --route "$route" --days "$DAYS" ${EXTRA[@]+"${EXTRA[@]}"} \
-    --out "$DATA/out/$AGENCY-$route-segments.json" | grep -E "^(v3|dates|#1789)" || exit 1
+    --out "$DATA/out/$AGENCY-$route-segments.json" | grep -E "^(v3|dates|#1789|stuck-spots)" || exit 1
 done
 # The agency page (/apps/live/ttc) reads one summary of every route's analysis. Other agencies have no agency page
 # (live-segment-delay.ts still rebuilds <slug>-agency.json after each route).

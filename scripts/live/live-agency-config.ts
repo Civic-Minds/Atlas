@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { liveAgencyConfig, type LiveAgencyConfig } from '../../shared/liveAgencyConfig.js';
+import type { TrafficSignal } from '../../shared/liveStuck.js';
 
 const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'config', 'agencies');
 
@@ -12,4 +13,22 @@ export function loadLiveAgencyConfig(slug: string, configDir = CONFIG_DIR): Live
   if (!existsSync(path)) throw new Error(`live agency ${slug}: no ${path}`);
   const agency = JSON.parse(readFileSync(path, 'utf8')) as { timezone?: string };
   return liveAgencyConfig(slug, agency.timezone);
+}
+
+const SIGNALS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'config', 'live');
+
+/** CIV-4173: an agency's traffic signal file (scripts/live/live-traffic-signals.ts builds the TTC's): [lat, lon, name] each. */
+export interface TrafficSignalFile {
+  meta: { source: string; url: string; licence: string; downloaded: string; count: number };
+  signals: [number, number, string][];
+}
+
+export const trafficSignalsPath = (slug: string, dir = SIGNALS_DIR) => join(dir, `${slug}-traffic-signals.json`);
+
+/** The agency's traffic signals for the red-light tag, or null when it has no signal file (no tags). */
+export function loadTrafficSignals(slug: string, dir = SIGNALS_DIR): TrafficSignal[] | null {
+  const path = trafficSignalsPath(slug, dir);
+  if (!existsSync(path)) return null;
+  const file = JSON.parse(readFileSync(path, 'utf8')) as TrafficSignalFile;
+  return file.signals.map(([lat, lon, name]) => ({ lat, lon, name }));
 }

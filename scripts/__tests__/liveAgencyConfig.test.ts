@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIVE_ARCHIVE_BUCKET, liveAgencyConfig, localDate, localHour, localServiceStart } from '../../shared/liveAgencyConfig';
-import { loadLiveAgencyConfig } from '../live/live-agency-config';
+import { loadLiveAgencyConfig, loadTrafficSignals } from '../live/live-agency-config';
 import { serviceWindowFolders, torontoServiceStart } from '../live/live-fetch-archive';
 
 describe('liveAgencyConfig', () => {
@@ -57,5 +57,14 @@ describe('local time in the agency zone', () => {
     const f = serviceWindowFolders(1, now, { timeZone: 'Etc/GMT+8', serviceDayEndHour: 3 });
     expect(f.map(x => x.day)).toEqual(['2026-11-30', '2026-12-01']);
     expect(f[1].cutBefore).toBe(Date.parse('2026-12-01T11:00:00Z') / 1000);
+  });
+});
+
+describe('loadTrafficSignals (CIV-4173)', () => {
+  it('reads the TTC signal file and gives an agency without one no signals (no red-light tags)', () => {
+    const ttc = loadTrafficSignals('ttc');
+    expect(ttc!.length).toBeGreaterThan(2000);
+    expect(ttc!.some(s => s.name === 'Spadina Ave / King St W')).toBe(true);
+    expect(loadTrafficSignals('kingston')).toBeNull();
   });
 });
