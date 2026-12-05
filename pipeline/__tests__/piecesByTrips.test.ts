@@ -4,7 +4,8 @@ import { PERIOD_MINUTES } from '../../shared/rules/periods';
 import { LEGACY_PIECE_MINIMUM, pieceMinimum } from '../pieceParams';
 import { directionPieceReadings, headlineTrunk, isRegularPieceInPeriod, patternPools, poolAt, readFeaturePieces, sharerPieces } from '../pieces';
 import { alignedSharedRuns, qualifyingSharedRuns } from '../sharedStretch';
-import { directionStretches, rollupDirection, type DirectionStretches, type DirectionTrip } from '../tripSets';
+import { rollupDirection, type DirectionStretches, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
 
 // CIV-1959 B4 (#1620, #1086): with ATLAS_PIECES_BY_TRIPS=1 a piece is the set of trips that serve it: no 5-stop / 1 km minimum,

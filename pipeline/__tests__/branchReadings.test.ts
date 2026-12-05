@@ -3,7 +3,8 @@ import { branchReadingsEnabled } from '../../shared/rules/flags';
 import { pieceAtStop } from '../../shared/pieceReadings';
 import { PERIOD_MINUTES } from '../../shared/rules/periods';
 import { classifyPiecePeriod, directionPieceReadings, nameUnnamedPiece, pieceReadingsForFeature } from '../pieces';
-import { directionStretches, stampStretchShadow, type DirectionTrip } from '../tripSets';
+import { stampStretchShadow, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
 
 // CIV-1959 B3 (#1620, #1086): what each piece of a direction shows in a period. Precedence, first match wins:

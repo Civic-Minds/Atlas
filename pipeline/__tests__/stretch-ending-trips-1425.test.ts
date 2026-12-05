@@ -1,7 +1,8 @@
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
-import { directionStretches, type DirectionTrip } from '../tripSets';
+import { type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 import { stretchPeriods } from '../stretchPeriods';
 
 // #1425: Niagara 45's weekday shared stretch read "every 8" at Niagara College NOTL Campus. Every 45

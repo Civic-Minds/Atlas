@@ -18,11 +18,12 @@ import { applyBranchReadCorrections, correctionsFor } from './branchReadCorrecti
 import { endTailKeys } from './endTailRows.js';
 import { mainStretchRuleFor } from './mainStretchByVisits.js';
 import { endSectionKeys } from './endSectionRows.js';
-import { directionStretches, nightOnlyTrips, type NightHandover, type NextMorning, rollupDirection, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { nightOnlyTrips, type NightHandover, type NextMorning, rollupDirection, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
 import { rowStretch } from '../shared/measuringStop.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv } from './pieces.js';
 import { noOwnServicePeriods } from './noOwnService.js';
 import { gatedRiderWait, ownEdgesAtStop } from './stretchPeriods.js';
+import { directionStretches } from './stretchDirections.js';
 import type { ProcessOptions } from './process-core.js';
 
 /** What the pass reads from processGtfs's scope (read-only except headlineBeforeRiderWait, which it fills, and the rows). */

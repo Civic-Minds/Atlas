@@ -9,7 +9,8 @@ import { nightServiceDepartureTimes } from '../headway-utils';
 import { normalizeRouteFilterFeatures, routePassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { isLimitedService } from '../../shared/irregularRoutes';
 import { decodeStopRuns } from '../../shared/stopRuns';
-import { directionNightValue, directionNightVerdict, directionStretches, nightServicePasses, rollupDirection, rollupRoute, stampStretchShadow, stopPeriodValues, stretchNight, type DirectionStretches, type DirectionTrip, type NextMorning, type NightHandover, type Stretch } from '../tripSets';
+import { directionNightValue, directionNightVerdict, nightServicePasses, rollupDirection, rollupRoute, stampStretchShadow, stopPeriodValues, stretchNight, type DirectionStretches, type DirectionTrip, type NextMorning, type NightHandover, type Stretch } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 import { encodeStopRuns, stretchMetaPeriods, stretchFilterValue, stretchPeriods, tailNotThrough } from '../stretchPeriods';
 
 // Frequency focus step 3 (`_reports/step3-tripsets-spec.md`): the direction trip-set selector, in

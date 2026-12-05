@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { directionStretches, rollupDirection, type DirectionTrip } from '../tripSets';
+import { rollupDirection, type DirectionTrip } from '../tripSets';
+import { directionStretches } from '../stretchDirections';
 
 // #1256: Pace 542 on weekdays, direction 0 (GTFS 2026-11-01). A 22-trip pattern from 542s0200 runs every
 // 30, but a 6-trip pattern from 542s0285 takes the 7:14, 7:50, 8:25, 14:02, 15:03 and 17:29 slots. The two
