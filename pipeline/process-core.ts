@@ -33,6 +33,7 @@ import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { DAY_TYPES, WEEKDAYS, type DayName, type DayType } from '../types/gtfs.js';
 import { ALL_DAYS } from '../shared/dayTypes.js';
 import { buildStopRoutePeriodBits } from './stopRoutePeriods.js';
+import { buildStopFeatures, buildStopsIndex } from './stopFeatures.js';
 import { t2m, type FrequencyWindow } from './transit-utils.js';
 import { runsBeforeNightMidpoint, computeTripStartFirst, computeTripStartLast, computePeriodHeadways, headwayToTier, headwayToTierOn, nightServiceDepartureTimes, TIER_RANK } from './headway-utils.js';
 import { computeRouteBaseFares } from './route-metadata.js';
@@ -69,7 +70,7 @@ import { buildPooledStopMap } from './stopPools.js';
 import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor, stopListHw as stopListHwFor } from './stopDataPublish.js';
 import { NIGHT_GRADES } from '../shared/nightService.js';
 import { runNow } from '../shared/runClock.js';
-import { combineRowNightDirections, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, routeGroupName, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes, tripLastStopId, weekdayServiceDaysByRouteDir } from './terminalReadings.js';
+import { combineRowNightDirections, hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes, tripLastStopId, weekdayServiceDaysByRouteDir } from './terminalReadings.js';
 import { applyRowPeriodValues } from './rowPeriodValues.js';
 import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
@@ -78,22 +79,6 @@ export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
 export type HeadwayByHour = Partial<Record<number, number | null>>;
 export type { GeoJsonFeature, StopEntry };
-
-/**
- * CIV-1305: a stop point's parent station, exactly as stops.txt gives it: parentStation (the
- * parent_station id) and parentStationName (that parent's stop_name, left out when the parent is not in
- * stops.txt). Nothing for a stop with no parent_station, or for a parent itself (location_type 1).
- * The client decides which parents are stations; no rule here.
- */
-export function parentStationProps(
-  stop: { parent_station?: string | null; location_type?: string | null },
-  stopNameById: ReadonlyMap<string, string | undefined>,
-): { parentStation?: string; parentStationName?: string } {
-  const parent = stop.parent_station;
-  if (!parent || stop.location_type === '1') return {};
-  const name = stopNameById.get(parent);
-  return name ? { parentStation: parent, parentStationName: name } : { parentStation: parent };
-}
 
 /**
  * NRT publishes scheduled evening/night route variants separately from its daytime routes.
@@ -554,7 +539,6 @@ export async function processGtfsBuffer(
     if (s.direction) stopDirections.set(s.id, s.direction);
   }
 
-  const stopFeatures: GeoJsonFeature[] = [];
   const routesByStop = new Map<string, Set<string>>();
   const tripById = new Map((gtfs.trips ?? []).map(t => [t.trip_id, t]));
 
@@ -778,18 +762,6 @@ export async function processGtfsBuffer(
     feature.properties.tripStartLast = computeTripStartLast(lastStarts) ?? null;
   }
 
-  // Unique route short names per stop — more accurate hub detection than raw route_id count,
-  // which inflates when agencies use separate IDs per direction or schedule period.
-  const uniqueShortsByStop = new Map<string, number>();
-  for (const [stopId, rids] of routesByStop) {
-    const shorts = new Set<string>();
-    for (const rid of rids) {
-      shorts.add(routeGroupName(routeById.get(rid), rid));
-    }
-    uniqueShortsByStop.set(stopId, shorts.size);
-  }
-
-  const servedStopIds = new Set((gtfs.stopTimes ?? []).map(st => st.stop_id));
   // CIV-1052: the periods each route visits each stop in, per day type, so the stop card can say a route
   // has no trips there in a period only where the schedule proves it.
   const stopRoutePeriodBits = buildStopRoutePeriodBits({
@@ -801,42 +773,7 @@ export async function processGtfsBuffer(
     firstDepartureByTripId,
     lastDepartureByTripId,
   });
-  // CIV-1305: each stop's GTFS parent_station and that parent's name, so stop cards can keep a
-  // station's platforms together. Left out for a stop with no parent and for a parent itself.
-  const stopNameByIdForParents = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
-  for (const stop of gtfs.stops ?? []) {
-    // Include child stops referenced in stop_times, AND parent stations whose children
-    // gave them routes via the propagation above (AI-117).
-    const isServedParent = stop.location_type === '1' && routesByStop.has(stop.stop_id);
-    if (!servedStopIds.has(stop.stop_id) && !isServedParent) continue;
-
-    const routeIds = Array.from(routesByStop.get(stop.stop_id) ?? []);
-    // Hub: a named station/terminal (location_type=1) or served by 3+ distinct routes.
-    // Used to show interchange markers at regional zoom levels (zoom 11–12).
-    const uniqueRoutes = uniqueShortsByStop.get(stop.stop_id) ?? 0;
-    const isHub = stop.location_type === '1' || uniqueRoutes >= 3;
-
-    stopFeatures.push({
-      type: 'Feature',
-      geometry: {
-        type: 'Point' as any,
-        coordinates: [
-          Math.round(parseFloat(stop.stop_lon) * 100000) / 100000,
-          Math.round(parseFloat(stop.stop_lat) * 100000) / 100000,
-        ],
-      },
-      properties: {
-        stopId: stop.stop_id,
-        stopName: stop.stop_name,
-        stopCode: stop.stop_code || null,
-        routeIds,
-        routePeriodBits: routeIds.map(rid => stopRoutePeriodBits.get(stop.stop_id)?.get(rid) ?? 0),
-        isHub,
-        direction: stopDirections.get(stop.stop_id) ?? null,
-        ...parentStationProps(stop, stopNameByIdForParents),
-      },
-    } as any);
-  }
+  const stopFeatures = buildStopFeatures({ gtfs, routesByStop, routeById, stopRoutePeriodBits, stopDirections });
 
   // Resolve per-stop headways + stopOrder onto route features.
   // Use headsign-scoped departures for a feature whenever available. The route-level map is
@@ -1481,26 +1418,7 @@ export async function processGtfsBuffer(
   }
 
   // Build stops index: only stops that appear in at least one feature's stopOrder.
-  // Keeps the index small and relevant — no ghost stops from routes we don't display.
-  const referencedStopIds = new Set<string>();
-  for (const f of features) {
-    for (const id of (f.properties.stopOrder as string[] | undefined) ?? []) {
-      referencedStopIds.add(id);
-    }
-    // #1719: a row's own end stop needs its name too, or the MCP prints its bare id.
-    if (typeof f.properties.endStopId === 'string') referencedStopIds.add(f.properties.endStopId);
-  }
-  const allStopsById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s]));
-  const stopsIndex: Record<string, StopEntry> = {};
-  for (const stopId of referencedStopIds) {
-    const s = allStopsById.get(stopId);
-    if (!s?.stop_name) continue;
-    stopsIndex[stopId] = {
-      name: s.stop_name,
-      lat: parseFloat(s.stop_lat as unknown as string),
-      lon: parseFloat(s.stop_lon as unknown as string),
-    };
-  }
+  const stopsIndex = buildStopsIndex(features, gtfs);
 
   // Simplify route LineString coordinates (Douglas-Peucker, ~11m tolerance).
   // Reduces file size for dense networks without visible change at typical zoom levels.

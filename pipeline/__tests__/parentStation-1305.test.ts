@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { parentStationProps, processGtfsBuffer } from '../process-core';
+import { processGtfsBuffer } from '../process-core';
+import { parentStationProps } from '../stopFeatures';
 
 // CIV-1305: stop points carry their GTFS parent_station (and its name) so stop cards can keep a
 // station's platforms together. Additive: no other field changes.
