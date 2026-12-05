@@ -24,7 +24,8 @@ const SITES = [
   'src/utils/mapExportDetails.ts', // export credit "Schedules from N agencies"
   'src/components/InfoPanel.tsx', // agency browser
   'scripts/mcp/tools.ts', // list_agencies, rank_agencies, compare_agencies
-  'scripts/mcp/atlasData.ts', // list_agencies near, compare's parent lookup
+  'scripts/mcp/atlasData/stopsNear.ts', // list_agencies near
+  'scripts/mcp/atlasData/catalog.ts', // compare's parent lookup
   'src/apps/NightService.tsx', // Night list sections
   'src/apps/History.tsx', // History agency list and the open agency
   'src/utils/historyGroups.ts', // History's merge of a parent's feeds

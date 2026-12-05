@@ -49,8 +49,8 @@ describe('one handler per MCP tool (CIV-3616)', () => {
 
   it('route rows are grouped into branches in one place (CIV-3891)', () => {
     // Ryan picked 1 on CIV-3731: route_frequency's branch list and its hourly columns group a route's rows the same way, by
-    // branchGroupKey (atlasData.ts). A key built from a direction and an end stop anywhere else is a second grouping.
-    const atlasData = texts.find(([f]) => f === 'scripts/mcp/atlasData.ts')![1];
+    // branchGroupKey (atlasData/branches.ts). A key built from a direction and an end stop anywhere else is a second grouping.
+    const atlasData = texts.find(([f]) => f === 'scripts/mcp/atlasData/branches.ts')![1];
     const body = (name: string) => atlasData.slice(atlasData.indexOf(`function ${name}(`), atlasData.indexOf('\n}\n', atlasData.indexOf(`function ${name}(`)));
     expect(body('branchesOf')).toContain('branchGroupKey(');
     expect(body('hourlyFrequency')).toContain('branchGroupKey(');

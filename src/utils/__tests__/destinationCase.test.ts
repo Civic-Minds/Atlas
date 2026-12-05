@@ -41,7 +41,8 @@ describe('destinations in normal case (CIV-2915)', () => {
   });
 
   it("the MCP's destinations and end stops read through it", () => {
-    const mcp = readFileSync(resolve(__dirname, '../../../scripts/mcp/atlasData.ts'), 'utf8');
+    const mcpDir = resolve(__dirname, '../../../scripts/mcp/atlasData');
+    const mcp = ['branches', 'stopsNear'].map(f => readFileSync(resolve(mcpDir, `${f}.ts`), 'utf8')).join('\n');
     // #2178: branch names read through the cards' one cleanup (branchPlaceName), which ends in feedPlaceName.
     expect(mcp).toMatch(/const towardsName = [^;]*branchPlaceName\(name, shortName, longName\) \|\| feedPlaceName\(name\)/);
     expect(readFileSync(resolve(__dirname, '../../../shared/format.ts'), 'utf8')).toMatch(/return raw \? feedPlaceName\(raw\) : '';/);
