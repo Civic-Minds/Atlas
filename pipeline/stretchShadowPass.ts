@@ -16,6 +16,7 @@ import type { SharedStretchPattern } from './sharedStretch.js';
 import { OVERSTATED_HEADLINE_MARGIN } from './routeGrading.js';
 import { applyBranchReadCorrections, correctionsFor } from './branchReadCorrections.js';
 import { endTailKeys } from './endTailRows.js';
+import { withQuietTails } from './quietTails.js';
 import { mainStretchRuleFor } from './mainStretchByVisits.js';
 import { endSectionKeys } from './endSectionRows.js';
 import { type NightHandover, type NextMorning, type DirectionStretches, type TripVisit } from './tripSets.js';
@@ -101,10 +102,11 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
       const mainRefStop = options?.refStopOverrides?.find(o => o.routeShortName === ovRoute && String(o.directionId) === ovDir)?.stopId;
       // CIV-3812: a named route-direction's main stretch is its regular pattern with the most stop visits.
       const mainBy = mainStretchRuleFor(options?.mainStretchByVisits, ovRoute, ovDir);
-      const stretches = directionStretches(gKey, directionTrips, coord, directionTrips, mainBy, mainRefStop);
+      let stretches = directionStretches(gKey, directionTrips, coord, directionTrips, mainBy, mainRefStop);
       // The night version (Ryan, 2026-10-15): the same direction from its 2-5am trips only.
       const nightTrips = nightOnlyTrips(directionTrips);
       if (nightTrips.length > 0) stretches.night = directionStretches(gKey, nightTrips, coord, directionTrips, 'mostVisits');
+      stretches = withQuietTails(stretches, groupRoute, options?.quietTails);
       stretches.midday899 = directionMidday899(gKey);
       if (headlineFromTrunk) stretches.headlineFromTrunk = true;
       // CIV-1332: whether other service picks riders up soon after a night-only route's last bus, at each stretch's stop.

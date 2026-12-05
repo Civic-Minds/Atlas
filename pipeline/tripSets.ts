@@ -57,6 +57,8 @@ export interface Stretch {
   activeIn?: readonly PeriodKey[];
   /** CIV-3802: an end section an agency names in endSectionRows (pipeline/endSectionRows.ts): a by-trips tail whose row is never hidden for not running through a period. */
   endSection?: true;
+  /** CIV-4083: a side stretch an agency names in quietTails (pipeline/quietTails.ts): it never counts for the direction's figure. */
+  quiet?: true;
   /** CIV-1959 #1636: where a tail sits against the main stretch in its pattern's travel order (a tail that follows it, comes before it, or neither). Read only to name a piece; nothing published changes with it. */
   position?: 'after' | 'before' | 'between';
   /** Travel order. */

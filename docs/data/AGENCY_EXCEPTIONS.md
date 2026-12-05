@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1111 config exceptions across 344 agencies (28 with reason, link and date); 35 in code.
+1112 config exceptions across 344 agencies (29 with reason, link and date); 35 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Branch reading corrected | `branchReadCorrections` | 4 | 5 | 5 | 5 | 0 |
 | End section read apart | `endSectionRows` | 1 | 1 | 1 | 1 | 0 |
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
+| Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
@@ -1237,6 +1238,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | nyct-subway | routeShortName A, directionId 1, day Weekday | Lefferts trains also run the Manhattan local tail at night, so the Lefferts row stood for that tail and the weekday AM card dropped Ozone Park-Lefferts Blvd (e… | CIV-3804 | — |
+
+## Side stretch left out of the route figure (`quietTails`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| kingcountymetro | routeShortName 7, stopId 7960 | CIV-4083 (#2040, Ryan 2026-12-05 picked option 1: "Fix it for King County Metro only"): the Prentice St stretch toward Rainier Beach runs every 30 midday while… | CIV-4083 | 2026-12-05 |
 
 ## Converging origins read together (`convergingOriginRows`)
 

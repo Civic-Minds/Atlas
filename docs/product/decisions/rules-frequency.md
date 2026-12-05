@@ -46,6 +46,8 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: a branch counts in a period only if it runs steadily through it; stray trips and bursts never set the value.
   - Why: a straggler or a rare short turn is not service a rider can plan around.
   - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 1, 3 and 5
+  - Agency exception (King County Metro only): a side stretch the agency config names (`quietTails`) never counts for its route's figure, steady or not, and keeps its own row. Only KCM 7's Prentice St stretch is named, so route 7's midday reads its main stretch (about every 10), not the Prentice St stretch's every 30. No other agency has one.
+  - Source: Ryan, 2026-12-05, "1 but investiate 3?"; [decision log](2026-12.md) (2026-12-05, CIV-4083)
 - **A card's range runs to the slowest far end with regular service, for every agency**
   - What: where the trunk sets the card's headline, the card's range runs to the slowest far end that has regular service (up to an hour), whether the far end is a fork, a branch or a short-turn tail. Cards only: the headline, filter and map colour don't change.
   - Why: the route list, the map colour and the filter already count these tails, so the card was the only place that disagreed. Rare short turns stay out through the rule above (3 or more evenly spaced trips).
