@@ -60,7 +60,9 @@ describe('no All day row on the route card (CIV-1279)', () => {
   });
   it("the card’s issue report has no All day fallback: it names a period only when one is chosen", () => {
     const card = readFileSync('src/components/Interval/panels/RouteCardHeadway.tsx', 'utf8');
+    const report = readFileSync('src/components/Interval/panels/routeCardReport.ts', 'utf8');
     expect(card).not.toMatch(/['"]All day['"]/);
-    expect(card).toContain("...(reportPeriod ? [['Period', reportPeriod] as const] : [])");
+    expect(report).not.toMatch(/['"]All day['"]/);
+    expect(report).toContain("...(reportPeriod ? [['Period', reportPeriod] as const] : [])");
   });
 });

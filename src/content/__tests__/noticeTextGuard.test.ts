@@ -41,7 +41,7 @@ describe('notice text lives in noticeCopy.ts', () => {
     it(`no ${rule.name} outside src/content`, () => {
       const offenders = [...files(SRC), ...files(SHARED)]
         .map(f => relative(SRC, f))
-        .filter(f => !f.startsWith('content/') && f !== '../shared/noticeCopy.ts' && !ALLOWED.some(a => a.test(f)))
+        .filter(f => !f.startsWith('content/') && f !== '../shared/noticeCopy.ts' && !f.startsWith('../shared/noticeCopy/') && !ALLOWED.some(a => a.test(f)))
         // Comments may quote a text ("the ring beside \"Loading...\""); only code counts.
         .filter(f => rule.pattern.test(readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')));
       expect(offenders).toEqual([]);

@@ -24,7 +24,8 @@ import { departuresInWindow, HEADLINE_MIN_DEPARTURES, isSteadyPeriodGaps, median
 import type { SharedStretchPattern } from './sharedStretch.js';
 import { collapseBunched, gapFitsMean, pooledListIsEven } from '../shared/combinedService.js';
 import { computeStopSharers, type StopSharers } from './stopPools.js';
-import { periodEdge, type DirectionStretches, type Stretch } from './tripSets.js';
+import { periodEdge } from './periodEdges.js';
+import type { DirectionStretches, Stretch } from './tripSets.js';
 
 export { PIECE_PARAMS, pieceMinimum, piecesByTripsFromEnv } from './pieceParams.js';
 import { PIECE_PARAMS } from './pieceParams.js';

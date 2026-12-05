@@ -42,7 +42,7 @@ const FS_ALLOWED: Record<string, string> = {
   'scripts/mcp/releaseMcpFiles.ts': 'runs in the cloud rebuild',
   'scripts/mcp/splitRelease.ts': 'runs in the cloud rebuild',
   'scripts/mcp/weeklyReview.ts': 'a developer report, not a reader',
-  'shared/onDemand/onDemandServiceAreas.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
+  'shared/onDemand/onDemandServiceAreasShared.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandExport.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandSources.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
 };

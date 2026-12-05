@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as copy from '../../../shared/noticeCopy';
 import { EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS } from '../../../shared/noticeCopy';
 
-const source = readFileSync(new URL('../../../shared/noticeCopy.ts', import.meta.url), 'utf8');
+const copyDir = new URL('../../../shared/noticeCopy/', import.meta.url);
+const source = [new URL('../../../shared/noticeCopy.ts', import.meta.url), ...readdirSync(copyDir).map(f => new URL(f, copyDir))].map(u => readFileSync(u, 'utf8')).join('\n');
 const pieces = Object.entries(EXPLAINER_PIECES);
 
 // CIV-1061: an explainer's paragraphs 2 and 3 are shared pieces, each sentence written once.

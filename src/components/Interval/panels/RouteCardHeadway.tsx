@@ -1,12 +1,10 @@
 import { originVariantText } from '../../../../shared/nameCase';
-import { isoDate, shortDate } from '../../../../shared/dateText';
 import React from 'react';
 import type { ShapeProperties, TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats';
 import { routePatternLabel } from '../../../utils/routePattern';
 import type { Agency } from '../../../App';
 import type { OpenInfoFn } from '../../InfoPanel';
 import { routeLabels, formatBranchLabel } from '../../../../shared/format';
-import { agencyNames } from '../../../../shared/agencyName';
 import { HeadwaySparkline } from '../HeadwaySparkline';
 import { branchHourStack, routeHourModel, stableBranchColors, stackBranches, stackHeadway } from '../../../../shared/hourChartModel';
 import { getCachedAgencyGeo } from '../../../lib/agencyGeo';
@@ -28,24 +26,23 @@ import {
   REPORT_REASON,
 } from '../cardUi';
 import { CARD_NOTE, CARD_NOTICE, CARD_NOTICE_FOOTER } from '../../../styles';
-import { FEATURES, SPARKLINE_HOURS, TIME_PERIODS, formatPeriodRangeLong } from '../../../../shared/config';
+import { FEATURES, SPARKLINE_HOURS, TIME_PERIODS } from '../../../../shared/config';
 import CardFigureRow from '../CardFigureRow';
 import { buildRouteCardModel, matchesHoveredBranch, sharedRowFigure, rowIsHovered, sharedIsHovered, directionReadings } from '../../../../shared/routeCardRows';
 import { routeCardNotices, type CardFooterNotice } from '../../../../shared/routeCardNotices';
 import { dirIdNum } from '../../../../shared/routeCardTrunk';
 import { buildDirectionGroups } from '../../../../shared/routeCardDirectionGroups';
 import { patternChartsFor, type PublishedRunningTimePatterns } from '../../../utils/servicePatterns';
-import { keepRowsThatWouldGo } from '../../../utils/routeCardKeptRows';
 import type { VariantFamily } from '../../../../shared/routeVariants';
-import { reportDetails, REPORT_DETAIL_LABELS } from '../../../utils/reportIssue';
-import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, listingEndHasPassed, MAP_KEY_NIGHT, OVERNIGHT_PART_OF_ROUTE } from '../../../../shared/noticeCopy';
-import { agencyTodayYmd, earliestFeedExpiry } from '../../../../shared/feedAvailability';
+import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, OVERNIGHT_PART_OF_ROUTE } from '../../../../shared/noticeCopy';
 import type { RouteLabel } from '../../../../shared/routeFacts';
 import { directionBranchFallback } from '../../../../shared/headsignDisplay';
-import { correctionNoteForRoute } from '../../../../shared/correctionNotices';
 import type { LiveRowGap } from '../../../../shared/liveWording';
 import { liveOrScheduleProps, type RowSchedule } from '../../../utils/liveRowValue';
 import { soleDestinationRow } from '../../../utils/liveGrouping';
+import { cardAgencyFacts, cardAgencySlug } from './cardAgency';
+import { useRouteCardModel } from './useRouteCardModel';
+import { routeCardReport } from './routeCardReport';
 
 /**
  * Labels for the full-day schedule's direction pills. Uses the bound label
@@ -172,43 +169,10 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
 }) => {
   const [hoveredHour, setHoveredHour] = React.useState<number | null>(null);
   const reportRef = React.useRef<CardReportButtonHandle>(null);
-  const agencyDisplayName = agencyNames(routeAgency?.name ?? routeSlug ?? '').name;
-  // An ended timetable (N2) says more, so it wins over the listing end.
-  const listingEndedDate = !routeIsStale && routeAgency?.listingEndedOn ? shortDate(routeAgency.listingEndedOn) ?? '' : '';
-  const listingEnded = !!routeAgency?.listingEndedOn && listingEndHasPassed(routeAgency.listingEndedOn, agencyTodayYmd(routeAgency));
-  // N5: the agency's override note when it names this route, else Atlas's own correction note for it (CIV-1639).
-  const routeOverrideNote = (routeAgency?.overrideNote
-    && (!routeAgency.overrideNoteRoutes?.length || routeAgency.overrideNoteRoutes.includes(currentRoute.routeShortName ?? ''))
-    ? routeAgency.overrideNote
-    : undefined)
-    ?? correctionNoteForRoute(routeAgency?.correctionNotices, currentRoute.routeShortName, currentRoute.directions.map(d => d.routeId));
+  const agencySlug = cardAgencySlug(currentRoute, routeSlug);
+  const { agencyDisplayName, listingEndedDate, listingEnded, routeOverrideNote, noticeAgency } = cardAgencyFacts({ currentRoute, routeSlug, routeAgency, routeIsStale });
   // The card's rows, built once (CIV-987): every part below reads this model.
-  const model = React.useMemo(() => {
-    const input = {
-      directions: currentRoute.directions,
-      routeShortName: currentRoute.routeShortName,
-      routeLongName: currentRoute.routeLongName,
-      directionGroups,
-      agencyFeatures,
-      period,
-      maxHeadway,
-      nightView,
-      stableColors,
-      hideSpan,
-      sectionColours: FEATURES.segmentColours,
-    };
-    const atMapStop = buildRouteCardModel(input);
-    // CIV-3676: a row today's card shows (read at its last stop) stays when the map-stop reading would drop it.
-    const lastStop = (currentRoute as { lastStopDirections?: ShapeProperties[] }).lastStopDirections;
-    if (!lastStop || nightView) return atMapStop;
-    // Today's groups take the card's own direction names (its overrides live with the card's groups).
-    const todayGroups = buildDirectionGroups({ ...currentRoute, directions: lastStop }, period).map(g => {
-      const named = directionGroups.find(d => dirIdNum(d.dirId) === dirIdNum(g.dirId));
-      return named?.boundLabel ? { ...g, boundLabel: named.boundLabel } : g;
-    });
-    const today = buildRouteCardModel({ ...input, directions: lastStop, directionGroups: todayGroups });
-    return keepRowsThatWouldGo(atMapStop, today, period);
-  }, [currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan]);
+  const model = useRouteCardModel({ currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan });
   const { displayGroups, primaryMultiBranch } = model;
   // The destinations whose live vehicles a row carries (rowLive, #1877), known before the rows draw so `extra` lists only the rest.
   const claimedLive = new Set<string>(rowLive ? model.groups.flatMap(g => [...g.rows.map(r => r.feature), ...g.spanRows.map(s => s.feature)]).flatMap(f => { const k = f ? rowLive(f)?.key : null; return k ? [k] : []; }) : []);
@@ -225,7 +189,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
     hideFilterNotices,
     unevenEnabled: FEATURES.unevenBanner,
     variantShortNames: FEATURES.routeVariants && variantFamily ? variantFamily.members.map(m => originVariantText(m.shortName)) : null,
-    agency: routeAgency ? { name: routeAgency.name, feedReviewStatus: routeAgency.feedReviewStatus, overrideNote: routeAgency.overrideNote, manualFeedSource: routeAgency.manualFeedSource } : undefined,
+    agency: noticeAgency,
     routeOverrideNote,
     routeIsStale,
     expDateStr,
@@ -301,22 +265,10 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
 
   const reportServiceLines = model.reportServiceLines;
   // One route name for the title, the sparkline and the issue report (shared/routeDisplay.ts).
-  const routeLabel = currentRoute.label ?? routeLabels({ shortName: currentRoute.routeShortName, longName: currentRoute.routeLongName, routeType: currentRoute.routeType ?? currentRoute.directions[0]?.routeType, agencySlug: currentRoute.agencySlug ?? routeSlug, agencyName: agencyDisplayName });
+  const routeLabel = currentRoute.label ?? routeLabels({ shortName: currentRoute.routeShortName, longName: currentRoute.routeLongName, routeType: currentRoute.routeType ?? currentRoute.directions[0]?.routeType, agencySlug, agencyName: agencyDisplayName });
   // Plain text keeps the dash (report details, the chart window's screen-reader name); on screen the title is RouteTitleName (CIV-1128).
   const routeTitle = routeLabel.text;
-  // CIV-1279: the map has no All day. The Night mode reads the card on 'all', so its report names the Night mode instead.
-  const reportPeriod = nightView
-    ? MAP_KEY_NIGHT
-    : selectedPeriod && `${selectedPeriod.label} (${formatPeriodRangeLong(selectedPeriod.startHour, selectedPeriod.endHour)})`;
-  const details = reportDetails([
-    [REPORT_DETAIL_LABELS.agency, routeAgency?.name ?? routeSlug ?? 'Unknown'],
-    ['Route', `${routeTitle || 'Unknown'} (short name: ${currentRoute.routeShortName ?? 'none'}; long name: ${currentRoute.routeLongName ?? 'none'})`],
-    ...(reportPeriod ? [['Period', reportPeriod] as const] : []),
-    [REPORT_DETAIL_LABELS.scheduleAdded, isoDate(routeAgency?.lastRefreshedAt) ?? 'unknown'],
-    [REPORT_DETAIL_LABELS.scheduleCoversUntil, (routeAgency && isoDate(earliestFeedExpiry(routeAgency))) ?? 'unknown'],
-    '**Displayed service:**',
-    ...(reportServiceLines.length > 0 ? reportServiceLines : ['- No displayed service rows']),
-  ]);
+  const report = routeCardReport({ currentRoute, routeAgency, routeSlug, agencyDisplayName, routeTitle, nightView, selectedPeriod, reportServiceLines });
 
   const patternLabel = routePatternLabel(currentRoute.directions);
 
@@ -330,7 +282,7 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
               routeShortName={currentRoute.routeShortName}
               routeLongName={currentRoute.routeLongName}
               routeType={currentRoute.routeType ?? currentRoute.directions[0]?.routeType}
-              agencySlug={currentRoute.agencySlug ?? routeSlug}
+              agencySlug={agencySlug}
               agencyName={agencyDisplayName}
               agencyFullName={routeAgency?.name}
               onAgencyClick={routeSlug && setSelectedAgencySlug ? () => { setSelectedAgencySlug(routeSlug); setSelectedRoute(null); } : undefined}
@@ -341,8 +293,8 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           {headerIcon}
           <CardReportButton
             ref={reportRef}
-            title={`${routeAgency?.name ?? agencyDisplayName} ${routeTitle || 'Unknown route'}`}
-            details={details}
+            title={report.title}
+            details={report.details}
             excludeReasons={[REPORT_REASON.stop]}
           />
         </div>

@@ -17,6 +17,18 @@ Issue [#279](https://github.com/Civic-Minds/Atlas/issues/279) compared 44,886 ro
 
 The commit hook blocks changes to core pipeline files unless the commit changes a pipeline test or includes a `Validated:` line. `Validated: n/a - <reason>` is valid for a pure refactor, but unexplained output changes are not.
 
+## Seeing a fix on the map before it ships (local data preview)
+
+Use this for before/after screenshots or a review page. Nothing is uploaded.
+
+1. In the worktree, link `.env.local` to the main checkout's key-free `.env.dev-public` (`scripts/ops/new-worktree.sh` does this). Never link the full `.env.local`, which holds R2 write keys.
+2. Dry-run the agency on the fix branch: `npm run process -- <feed> <slug> --dry-run`. This writes `tmp/process-preview/<slug>/`.
+3. Start the dev server with `VITE_USE_LOCAL_PREVIEWS=true` (off by default; `.env.dev-public` doesn't set it). Use a free port of 5300 or above with `--strictPort`, and never 5182.
+   - `vite.config.ts` (the `local-agency-data-preview` plugin) then serves that slug's JSON from `tmp/process-preview/<slug>/`, for both the unversioned and the data-release paths. Every other agency, and any file not on disk, still comes from R2.
+4. The "before" shot is the same server with the preview turned off, or a main worktree without the folder. Delete `tmp/process-preview/<slug>/` when you're done, so stale files don't stand in for real data later.
+
+Screenshots go through `../_tools/run-heavy.sh`; a helper views them, never the chat itself. More on previews, including drawing tiles: [Adding agencies](../data/ADDING_AGENCIES.md).
+
 ## Do not generalize prematurely
 
 If the evidence does not separate the real problem from legitimate cases that merely look similar, keep the fix narrow: use an agency override, exclusion, or group-specific transform rather than a global rule.

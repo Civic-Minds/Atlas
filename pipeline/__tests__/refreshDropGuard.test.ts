@@ -7,7 +7,8 @@ import { applyOverrides, evaluateAgency, type ArtifactSummary } from '../release
 
 // refresh.ts runs its CLI on import, so these tests exercise the shared guard
 // with refresh's options and pin how refresh.ts wires it up.
-const refreshSource = readFileSync(resolve('pipeline/refresh.ts'), 'utf8');
+// CIV-4131: refresh.ts is split by job; the per-agency body lives in pipeline/refresh/*.ts, the CLI parsing in state.ts.
+const refreshSource = ['pipeline/refresh.ts', 'pipeline/refresh/state.ts', 'pipeline/refresh/refreshAgency.ts'].map(f => readFileSync(resolve(f), 'utf8')).join('\n');
 const reprocessSource = readFileSync(resolve('pipeline/reprocess-derived-artifacts.ts'), 'utf8');
 
 // sct in the 2026-10-10 release dry run: 25 routes / 2283 stops live, 10 / 1010 refreshed.

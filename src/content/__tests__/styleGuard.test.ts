@@ -248,7 +248,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/data/frequentServiceStory.ts': ['10-minute peak, 12-minute off-peak', 'Every 15 minutes or better during weekday daytime hours'],
   // A round figure reads better as "about 1 km"; TriMet's own rule for its Sandy zone.
   'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
-  'shared/onDemand/onDemandServiceAreas.ts': ['within 3 miles of Sandy'],
+  'shared/onDemand/onDemandServiceAreasUsFlex.ts': ['within 3 miles of Sandy'],
   // Live's notices, word for word (CIV-1045; item 40, Ryan 2026-11-17: "Live doesn’t cover TTC 512.").
   'shared/noticeCopy.ts': ['It covers ${agencyName} routes ${joinList(followed)}.',
     // CIV-3254: the AI assistant page's example quotes Atlas's own answer word for word (Ryan approved the page's words).
@@ -265,7 +265,7 @@ const breaks = (rule: Rule, line: string) => rule.pattern.test(line) && !rule.sk
 describe('UI code follows the style guide (docs/style/TEXT.md, docs/style/VISUAL.md)', () => {
   const sources = SCANNED.flatMap(dir => files(join(ROOT, dir))).map(f => {
     const name = relative(ROOT, f);
-    const text = (APPROVED_TEXT[name] ?? []).reduce((src, approved) => src.split(approved).join(''), readFileSync(f, 'utf8'));
+    const text = (APPROVED_TEXT[name] ?? (name.startsWith('shared/noticeCopy/') ? APPROVED_TEXT['shared/noticeCopy.ts'] : undefined) ?? []).reduce((src, approved) => src.split(approved).join(''), readFileSync(f, 'utf8'));
     return [name, code(text).split('\n')] as const;
   });
 
@@ -273,7 +273,7 @@ describe('UI code follows the style guide (docs/style/TEXT.md, docs/style/VISUAL
     it(`no ${rule.name} (${rule.doc})`, () => {
       const skip = new Set([...(PENDING[rule.name] ?? []), ...(rule.allowed ?? [])]);
       const offenders = sources
-        .filter(([f]) => (!rule.only || rule.only.test(f)) && !skip.has(f))
+        .filter(([f]) => (!rule.only || rule.only.test(f)) && !skip.has(f) && !(f.startsWith('shared/noticeCopy/') && skip.has('shared/noticeCopy.ts')))
         .flatMap(([f, lines]) => lines.filter(line => breaks(rule, line)).map(line => `${f}: ${line.trim().slice(0, 120)}`));
       expect(offenders).toEqual([]);
     });
@@ -281,7 +281,8 @@ describe('UI code follows the style guide (docs/style/TEXT.md, docs/style/VISUAL
 
   it('every approved text is still in its file, word for word', () => {
     for (const [f, texts] of Object.entries(APPROVED_TEXT)) {
-      const src = readFileSync(join(ROOT, f), 'utf8');
+      const dir = f === 'shared/noticeCopy.ts' ? join(ROOT, 'shared/noticeCopy') : null;
+      const src = [join(ROOT, f), ...(dir ? readdirSync(dir).map(n => join(dir, n)) : [])].map(p => readFileSync(p, 'utf8')).join('\n');
       for (const text of texts) expect([f, text, src.includes(text)]).toEqual([f, text, true]);
     }
   });

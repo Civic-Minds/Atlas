@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { LIVE_AGENCIES } from '../rules/liveAgencies';
+import { LIVE_PRIVATE_SLUGS } from '../rules/live';
+import { LIVE_ARCHIVE_SHARDS, RECORDER_ANALYSIS_ONLY_SLUGS, RECORDER_SLUGS, RECORDING_SLUGS } from '../liveArchiveFeeds';
+
+/**
+ * CIV-4112: the recorder's agency lists all come from the one table (shared/rules/liveAgencies.ts). This is the one place
+ * their values are written out on purpose: the values (and order) captured from main before the table existed, so a change
+ * to a list, a flag or the row order fails here and has to be made knowingly.
+ */
+const RECORDER = ['hamilton', 'ttc', 'kingston', 'mbta', 'yrt', 'drt', 'brampton', 'burlington', 'edmonton', 'halifax', 'sfmta', 'spokane'];
+
+describe('the Live agencies table (CIV-4112)', () => {
+  it('keeps every derived list exactly as it was', () => {
+    expect(Object.keys(LIVE_AGENCIES)).toEqual(RECORDER);
+    expect(RECORDER_SLUGS).toEqual(RECORDER);
+    expect(RECORDING_SLUGS).toEqual(RECORDER.filter(s => s !== 'spokane'));
+    expect(RECORDER_ANALYSIS_ONLY_SLUGS).toEqual(['kingston', 'mbta', 'drt', 'brampton']);
+    expect(LIVE_PRIVATE_SLUGS).toEqual(['spokane']);
+  });
+
+  it('keeps the recorder shard as it was', () => {
+    expect(LIVE_ARCHIVE_SHARDS.find(s => s.id === 'live-v2')).toEqual({ id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: RECORDER, recording: true });
+  });
+});

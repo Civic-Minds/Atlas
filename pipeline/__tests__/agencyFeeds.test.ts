@@ -102,7 +102,8 @@ describe('every artifact-writing path uses the shared agency feed loader', () =>
   ];
 
   it.each(paths)('%s loads supplementals and processes through processAgencyFeeds', path => {
-    const source = readFileSync(resolve(root, path), 'utf8');
+    // CIV-4131: refresh.ts keeps only its CLI; the per-agency body is in pipeline/refresh/refreshAgency.ts.
+    const source = readFileSync(resolve(root, path === 'pipeline/refresh.ts' ? 'pipeline/refresh/refreshAgency.ts' : path), 'utf8');
     expect(source).toContain('loadSupplementalFeeds(');
     expect(source).toContain('processAgencyFeeds(');
     expect(source).not.toMatch(/processGtfsBuffer\(/);
@@ -110,7 +111,7 @@ describe('every artifact-writing path uses the shared agency feed loader', () =>
 
   // CIV-321: the route file no longer carries the section fields, so each route writer writes the sections file too.
   it.each(paths.filter(p => !p.includes('stops-meta-only')))('%s writes the sections file with the route file', path => {
-    const source = readFileSync(resolve(root, path), 'utf8');
+    const source = readFileSync(resolve(root, path === 'pipeline/refresh.ts' ? 'pipeline/refresh/refreshAgency.ts' : path), 'utf8'); // CIV-4131
     expect(source).toMatch(/-sections/);
   });
 
@@ -139,7 +140,7 @@ describe('supplemental feed archiving (#630)', () => {
   });
 
   it('refresh archives every supplemental zip and stamps its metadata', () => {
-    const source = readFileSync(resolve(root, 'pipeline/refresh.ts'), 'utf8');
+    const source = readFileSync(resolve(root, 'pipeline/refresh/refreshAgency.ts'), 'utf8');
     expect(source).toMatch(/r2PutArchive\(`gtfs\/archive\/\$\{supplementalArchiveStem\(agency\.slug, index\)\}\//);
     expect(source).toContain('stampSupplementalFeedMeta(agency, supplementalMeta)');
   });
