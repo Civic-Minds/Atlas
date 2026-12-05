@@ -375,3 +375,23 @@ describe('period line counts trips on the directions its hours came from (CIV-40
     expect(n.period?.trips).toBe(2);
   });
 });
+
+// CIV-4088 (#2180, AC Transit 655 weekday AM peak): 8–9 AM is named from the wait before the row's 9 AM end-of-line trip
+// (maxGapByHour 8), with no trip of the row's own at 8; the reference stop sees 2 there: "2 trips from 8–9 AM".
+describe('period line counts at the reference stop when the named hour has only a wait (CIV-4088)', () => {
+  const row = { headsign: 'Montera', directionId: 0, maxGapByHour: { 8: 1 }, departuresByHour: { 9: 2, 12: 1 }, stretchMeta: { main: { departuresByHour: { 8: 2, 11: 1 } } } } as any;
+  const am = { ...model, hasPeriodService: false, hasPartialPeriodService: true, activeRangeDirections: [row] } as unknown as RouteCardNoticeInput['model'];
+
+  it('reads the reference stop\'s trips in the named hour', () => {
+    const n = routeCardNotices({ ...base, directions: [row], model: am, period: 'amPeak', maxHeadway: Infinity });
+    expect(n.period?.code).toBe('N9');
+    expect(n.period?.activeRange).toBe('8–9 AM');
+    expect(n.period?.trips).toBe(2);
+  });
+
+  it('legitimate: a row with its own trips in the named hours keeps its own count', () => {
+    const own = { ...row, maxGapByHour: {}, departuresByHour: { 8: 1, 12: 1 } };
+    const n = routeCardNotices({ ...base, directions: [own], model: { ...am, activeRangeDirections: [own] }, period: 'amPeak', maxHeadway: Infinity });
+    expect(n.period?.trips).toBe(1);
+  });
+});
