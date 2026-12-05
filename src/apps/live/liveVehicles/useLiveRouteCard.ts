@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Agency } from '../../../App';
+import type { HoveredBranch, TimePeriod } from '../../../hooks/useIntervalStats';
+import { periodKeyForHour } from '../../../../shared/config';
+import { routeDirectionOverrides, buildDirectionGroups } from '../../../../shared/routeCardDirectionGroups';
+import { buildCurrentRoute, routeCardFeedDates, routeVariantFamily } from '../../../../shared/routeCardRoute';
+import { routeKeyForShortName } from '../../../../shared/routeKey';
+import { liveAgencyDayHour, liveScheduledRowsNow } from '../../../utils/liveScheduledHeadway';
+import { agencyHour } from '../components/LiveRoutePerformance';
+import type { RouteGroup, RouteLayerFn } from './types';
+
+export function useLiveRouteCard(selectedGroup: RouteGroup | null, selectedRoute: string | null, routeLayer: RouteLayerFn, agencies: Agency[]) {
+  // CIV-2901 v3 (Ryan: "why are we not using the same code as in the regular app"): the route view is the map's own route
+  // card (RouteCardHeadway), built by the map's own builders from the agency's route layer for today and the agency's
+  // current period; Live's "Right now" and the vehicle list sit in the card's own section slot.
+  const [cardPeriod, setCardPeriod] = useState<TimePeriod>('all');
+  const [hoveredBranch, setHoveredBranch] = useState<HoveredBranch | null>(null);
+  // Also once the route's vehicles arrive: a link that opens a route (route=ttc::505) sets the route before its vehicles
+  // load, and the card stayed on the whole day (no period picked, no period label) until the route was picked again.
+  const selectedSlug = selectedGroup?.agencySlug ?? null;
+  useEffect(() => {
+    setCardPeriod(selectedSlug ? (periodKeyForHour(agencyHour(selectedSlug)) ?? 'all') : 'all');
+    setHoveredBranch(null);
+  }, [selectedRoute, selectedSlug]);
+  const routeCard = useMemo(() => {
+    if (!selectedGroup) return null;
+    const slug = selectedGroup.agencySlug;
+    const fc = routeLayer(slug);
+    const { day } = liveAgencyDayHour(slug);
+    const key = fc ? routeKeyForShortName(slug, fc.features, selectedGroup.routeShortName, day) : null;
+    if (!fc || !key) return null;
+    const layer = { [slug]: fc };
+    const currentRoute = buildCurrentRoute(key, layer, day, cardPeriod);
+    if (!currentRoute) return null;
+    const { directionLabels: labelOverrides, directionHeadsigns } = routeDirectionOverrides(agencies, slug, selectedGroup.routeShortName);
+    const agency = agencies.find(a => a.slug === slug);
+    return {
+      slug, fc, agency, currentRoute,
+      variantFamily: routeVariantFamily(currentRoute, layer, day, cardPeriod),
+      directionGroups: buildDirectionGroups(currentRoute, cardPeriod, labelOverrides, directionHeadsigns),
+      ...routeCardFeedDates(agency),
+    };
+  }, [selectedGroup, routeLayer, agencies, cardPeriod]);
+  // Each direction's own destination rows for "Right now" (CIV-2045), every direction at once.
+  const scheduledRowsFor = useCallback((directionId: number, label: string) => (
+    selectedGroup ? liveScheduledRowsNow(routeLayer(selectedGroup.agencySlug), agencies, selectedGroup.agencySlug, selectedGroup.routeShortName, { directionId, label }) : null
+  ), [selectedGroup, routeLayer, agencies]);
+  return { cardPeriod, setCardPeriod, hoveredBranch, setHoveredBranch, routeCard, scheduledRowsFor };
+}

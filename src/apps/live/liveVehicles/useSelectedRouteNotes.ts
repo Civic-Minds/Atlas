@@ -1,0 +1,53 @@
+import { useMemo } from 'react';
+import type { Agency } from '../../../App';
+import { LIVE_POLLING_ROUTES, liveFollowsRoute } from '../../../../shared/livePollingConfig';
+import { agencyNameBySlug } from '../../../../shared/agencyName';
+import { periodKeyForHour } from '../../../../shared/config';
+import { routeDirectionOverrides } from '../../../../shared/routeCardDirectionGroups';
+import { routeKeyForShortName, splitRouteKey } from '../../../../shared/routeKey';
+import { liveRouteEmptyNotice } from '../../../../shared/noticeCopy';
+import { liveAgencyDayHour, liveScheduledHeadway } from '../../../utils/liveScheduledHeadway';
+import { capitalizeFirst, headwayAbout, headwayEvery } from '../../../utils/headwayText';
+import type { useLiveFeeds } from '../../../hooks/useLiveFeeds';
+import type { RouteGroup, RouteLayerFn } from './types';
+
+type Feeds = ReturnType<typeof useLiveFeeds>;
+
+/** Observed vs scheduled headway line for the selected route ("Every ~7 min · scheduled every 6 min"). */
+export function useSelectedRouteHeadwayLine(selectedGroup: RouteGroup | null, headwaysBySlug: Feeds['headwaysBySlug'], routeLayer: RouteLayerFn, agencies: Agency[]) {
+  return useMemo((): string | null => {
+    if (!selectedGroup) return null;
+    const observed = headwaysBySlug[selectedGroup.agencySlug]?.[selectedGroup.routeShortName];
+    if (!observed || observed.samples < 3) return null;
+    const gap = Math.round(observed.gapMin);
+
+    // The route card's own number for the picked direction (#1234): pooled branches read as the card does.
+    const fc = routeLayer(selectedGroup.agencySlug);
+    const now = liveAgencyDayHour(selectedGroup.agencySlug);
+    const routeKey = fc ? routeKeyForShortName(selectedGroup.agencySlug, fc.features, selectedGroup.routeShortName, now.day) : null;
+    const scheduled = fc && routeKey
+      ? liveScheduledHeadway(
+        fc, routeKey, now.day, periodKeyForHour(now.hour) ?? 'all', null,
+        routeDirectionOverrides(agencies, selectedGroup.agencySlug, selectedGroup.routeShortName), null,
+      )
+      : null;
+
+    return scheduled != null
+      ? `${capitalizeFirst(headwayAbout(gap))} · scheduled ${headwayEvery(Math.round(scheduled))}`
+      : capitalizeFirst(headwayAbout(gap));
+  }, [selectedGroup, headwaysBySlug, routeLayer, agencies]);
+}
+
+/** A route picked (from a link or the address) that has no card: say why, never show nothing. */
+export function useRequestedRouteNote(selectedRoute: string | null, selectedGroup: RouteGroup | null, isLoading: boolean, agencies: Agency[], errorBySlug: Feeds['errorBySlug']) {
+  return useMemo((): string | null => {
+    if (!selectedRoute || selectedGroup || isLoading) return null;
+    const { agencySlug: slug, routeId: routeShortName } = splitRouteKey(selectedRoute);
+    const agencyName = agencyNameBySlug(agencies, slug);
+    if (!liveFollowsRoute(slug, routeShortName)) {
+      const followed = LIVE_POLLING_ROUTES.filter(r => r.slug === slug).map(r => r.displayRouteShortName);
+      return liveRouteEmptyNotice(agencyName, routeShortName, false, followed);
+    }
+    return liveRouteEmptyNotice(agencyName, routeShortName, true, [], errorBySlug[slug] != null);
+  }, [selectedRoute, selectedGroup, isLoading, agencies, errorBySlug]);
+}
