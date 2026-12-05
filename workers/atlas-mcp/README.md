@@ -90,7 +90,7 @@ Agency setup guide, 2026-12-05. The steps for adding the connector come from Ant
 2. On the Plugins page, click **Add** (top right, beside the All, Connectors and Skills filters), then **Add custom connector**. The same menu also has Upload plugin, Create a plugin, Create with Claude and Add marketplace.
 3. The "Add custom connector" box opens. Paste `<your Atlas link>` into **Server URL** and click **Continue**.
 4. The next screen fills in **Name** as **Atlas Studio** ("The server supplied this name. Check it before you add.") and **Sign-in method** as **No sign-in** (marked Detected). Leave both, and leave **Other options** (Add extra header) alone: the link itself is your key.
-5. Click **Add**. A "Connected to Atlas Studio." message shows, and the Atlas Studio page opens marked **Added** and **Connected**, with Authorization "No sign-in required" and 25 read-only tools listed.
+. Open the **Permissions** tab on that page. Every tool starts as **Needs approval**, so Claude would ask before each one. Beside **Read-only tools**, open the menu at the right (it shows **Mixed** once any tool differs) and pick **Always allow**. All of Atlas's tools are read-only.
 
 **Team and Enterprise:**
 1. An owner goes to **Organization settings > Connectors**, clicks **Add**, hovers **Custom** and selects **Web**.
@@ -101,6 +101,6 @@ Agency setup guide, 2026-12-05. The steps for adding the connector come from Ant
 1. Open a new chat. Click **+** at the lower left of the message box. The menu lists Upload or add files, Skills, Connectors and more.
 2. Point to **Connectors**. The submenu shows **Add connector** and **Manage connectors**, then one toggle per connector.
 3. Turn **Atlas Studio** on. The toggle is per conversation. **Tool access** at the bottom of the submenu sets which tools Claude may use.
-4. Ask a route question, for example "How often does TTC 504 King run on weekdays at midday?"
+4. Ask a route question, for example "How often does the 504 run right now?" The first time Claude uses an Atlas tool it asks "Claude wants to use How often a route runs from Atlas Studio", with **Deny**, **Always allow** and **Allow once**. If you skipped step 6, this comes up once for each tool: set them all at once under **Permissions** instead.
 
 Claude Desktop uses the same account, so a connector added on claude.ai shows up there too. In Claude Code, the same link is one command (see the MCP page in Atlas).
