@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1110 config exceptions across 344 agencies (27 with reason, link and date); 34 in code.
+1111 config exceptions across 344 agencies (28 with reason, link and date); 34 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -37,6 +37,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End section read apart | `endSectionRows` | 1 | 1 | 1 | 1 | 0 |
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
+| Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
 | Reference stop set | `refStopOverrides` | 1 | 1 | 1 | 1 | 0 |
 | Seconds-precision routes | `secondsRoutes` | 1 | 2 | 0 | 0 | 0 |
@@ -1241,6 +1242,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | ripta | routeShortName 20, directionId 0 | Job Lot and TF Green Airport trips both run inbound to Kennedy Plaza via Elmwood Ave; the Job Lot line is 27 of the Airport's 50 stops, so only the Airport pat… | CIV-3808 | — |
+
+## Origin read from its own trips (`originOwnTripRows`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| sfmta | routeShortName 38, directionId 1 | Inbound to Transit Center runs from 48th Ave & Point Lobos (all the owl trips), from V.A. Hospital (6 AM to 8:30 PM only) and from Geary & 32nd Ave; each origi… | CIV-3964 | 2026-12-05 |
 
 ## Main stretch by visits (`mainStretchByVisits`)
 

@@ -70,6 +70,8 @@ export interface AgencyFeedConfig {
   endTailRows?: EndTailRow[];
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
+  /** CIV-3964: route directions whose origin rows each read their own trips in every period (pipeline/convergingOrigins.ts). */
+  originOwnTripRows?: ConvergingOriginRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
   mainStretchByVisits?: MainStretchByVisits[];
   /** CIV-3802: route-direction-days whose rows each stand for the section their pattern ends on (pipeline/endSectionRows.ts). */
@@ -194,6 +196,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     branchReadCorrections: agency.branchReadCorrections,
     endTailRows: agency.endTailRows,
     convergingOriginRows: agency.convergingOriginRows,
+    originOwnTripRows: agency.originOwnTripRows,
     mainStretchByVisits: agency.mainStretchByVisits,
     endSectionRows: agency.endSectionRows,
     sameNameRoutes: agency.sameNameRoutes,

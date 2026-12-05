@@ -21,6 +21,9 @@ const PERIODS: PeriodKey[] = TIME_PERIODS.map(p => p.key).filter(k => k !== 'ove
  * numbers. Other fields are untouched. A variant, or a row whose stretch has no row readings (older data), is returned as it is.
  */
 export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
+  // CIV-3964 (agency setting originOwnTripRows only): an origin row the agency named reads its own trips, never its stretch's
+  // (SFMTA 38 inbound from V.A. Hospital read the whole stretch's Late and Overnight buses at the measuring stop).
+  if (p.originRowStays === true) return p;
   const stretch = rowStretch(p);
   const rows = stretch?.rows;
   if (!stretch || !rows) return p;

@@ -80,7 +80,8 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
   // from Cottage Grove) each key their stop data by headsign and origin. Every other route reads its shape first.
   const railRouteIds = new Set((gtfs.routes ?? []).filter(route => isRailRoute(route, options?.slug)).map(route => route.route_id));
   // CIV-3808: a bus direction the agency names in convergingOriginRows reads each origin's own trips, as a rail line does.
-  const originOwnTripDirections = convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows);
+  // CIV-3964: so does a direction named in originOwnTripRows, with no other part of the CIV-3808 setting.
+  const originOwnTripDirections = convergingOriginShapeKeys(gtfs.routes, [...(options?.convergingOriginRows ?? []), ...(options?.originOwnTripRows ?? [])]);
   const { metricHeadsign, featureMetricHeadsign } = createMetricHeadsign({ railRouteIds, originOwnTripDirections });
   const stopTripMeta = new Map<string, { shortName: string; dirId: string; headsign: string | null; displayHeadsign: string | null; shapeId: string | null }>();
   for (const trip of gtfs.trips ?? []) {

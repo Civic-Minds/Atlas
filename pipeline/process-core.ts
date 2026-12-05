@@ -11,7 +11,7 @@ import { prefixGtfsIds } from './supplementalIds.js';
 import { mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
 import { TIER_MAXES } from '../shared/rules/frequency.js';
 import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
-import { type ConvergingOriginRow } from './convergingOrigins.js';
+import { type ConvergingOriginRow, type OriginOwnTripRow } from './convergingOrigins.js';
 import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
 import { type HeadwayByPeriod } from '../shared/config.js';
@@ -83,6 +83,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   endTailRows?: EndTailRow[];
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
+  /** CIV-3964: route directions whose origin rows each read their own trips in every period, night included (pipeline/convergingOrigins.ts). */
+  originOwnTripRows?: OriginOwnTripRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
   mainStretchByVisits?: MainStretchByVisits[];
   /** CIV-3802: route-direction-days whose rows each stand for the section their pattern ends on (pipeline/endSectionRows.ts). */
