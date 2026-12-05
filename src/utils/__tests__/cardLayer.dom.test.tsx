@@ -47,7 +47,7 @@ const NEVER_UNDER_A_CARD = new Set([
   'src/App.tsx', 'src/components/ui/MenuButton.tsx', 'src/components/Interval/ChipMenu.tsx', 'src/components/ModeUnavailableNote.tsx',
   'src/components/Interval/MapAttribution.tsx', 'src/lib/keyboardFocus.ts',
   // Its handler reads isMapContextOutsideClick, which lets the card layer through.
-  'src/components/Interval/MapCanvas.tsx',
+  'src/components/Interval/map/useMapContext.ts',
 ]);
 const ROOT = join(__dirname, '../../..');
 function sourceFiles(dir: string): string[] {
