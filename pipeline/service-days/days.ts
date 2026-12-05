@@ -45,7 +45,6 @@ export function ymdOf(day: number): string {
 export function dayIndex(day: number): number {
   return (new Date(day * 86400000).getUTCDay() + 6) % 7;
 }
-export const isYmd = (s: string | null | undefined): s is string => !!s && /^\d{8}$/.test(s);
 
 /**
  * The anchor every reading starts from: the day after the run, in the pipeline's time zone
@@ -54,4 +53,22 @@ export const isYmd = (s: string | null | undefined): s is string => !!s && /^\d{
  */
 export function serviceAnchor(runDateYmd: string = pipelineRunDateYmd()): string {
   return ymdOf(dayNumber(runDateYmd) + 1);
+}
+
+/** A calendar.txt row as the readers keep it: its service, day range and weekday flags. */
+export interface CalendarRow { id: string; start: number; end: number; flags: boolean[] }
+
+/**
+ * The services running on day `n`: calendar rows whose range and weekday cover it, minus that day's
+ * calendar_dates removals, plus its additions; sorted. Shared by the service-day table and the
+ * listing-end reading (CIV-4132).
+ */
+export function runningServices(rows: readonly CalendarRow[], changesByDay: ReadonlyMap<number, ReadonlyArray<{ id: string; add: boolean }>>, n: number): string[] {
+  const dow = dayIndex(n);
+  const running = new Set<string>();
+  for (const r of rows) if (r.flags[dow] && r.start <= n && n <= r.end) running.add(r.id);
+  const changes = changesByDay.get(n) ?? [];
+  for (const c of changes) if (!c.add) running.delete(c.id);
+  for (const c of changes) if (c.add) running.add(c.id);
+  return [...running].sort();
 }

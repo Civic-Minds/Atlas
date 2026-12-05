@@ -1,5 +1,6 @@
 // Anchors: firstFullWeekAnchor (archived zips) and monthAnchor (--anchor-month), with the week-in-force constants. Split out of serviceDays.ts (CIV-4132).
-import { dayNumber, ymdOf, dayIndex, isYmd } from './days.js';
+import { dayNumber, ymdOf, dayIndex } from './days.js';
+import { isYmd } from '../../shared/feedAvailability.js';
 import { type ServiceDayTableInput } from './types.js';
 import { buildServiceDayTable } from './table.js';
 

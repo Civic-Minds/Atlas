@@ -1,6 +1,7 @@
 // buildServiceDayTable: the service_ids and trips per route for each real date around the anchor. Split out of serviceDays.ts (CIV-4132).
 import { CALENDAR_DAY_FIELDS } from '../../shared/rules/days.js';
-import { DAY_NAMES, WINDOW_DAYS_BEFORE, HISTORY_DAYS_BEFORE, WINDOW_WEEKS_AFTER, dayNumber, ymdOf, dayIndex, isYmd } from './days.js';
+import { DAY_NAMES, WINDOW_DAYS_BEFORE, HISTORY_DAYS_BEFORE, WINDOW_WEEKS_AFTER, dayNumber, ymdOf, dayIndex, runningServices } from './days.js';
+import { isYmd } from '../../shared/feedAvailability.js';
 import { type ServiceDay, type ServiceDayTable, type ServiceDayTableInput } from './types.js';
 
 /**
@@ -32,15 +33,7 @@ export function buildServiceDayTable(input: ServiceDayTableInput): ServiceDayTab
     changesByDay.set(n, [...(changesByDay.get(n) ?? []), { id: cd.service_id, add: cd.exception_type === '1' }]);
   }
 
-  const servicesOn = (n: number): string[] => {
-    const dow = dayIndex(n);
-    const running = new Set<string>();
-    for (const r of rows) if (r.flags[dow] && r.start <= n && n <= r.end) running.add(r.id);
-    const changes = changesByDay.get(n) ?? [];
-    for (const c of changes) if (!c.add) running.delete(c.id);
-    for (const c of changes) if (c.add) running.add(c.id);
-    return [...running].sort();
-  };
+  const servicesOn = (n: number): string[] => runningServices(rows, changesByDay, n);
   const signatureOf = (services: readonly string[]): string => {
     const counts = new Map<string, number>();
     for (const id of services) for (const [route, k] of tripsByService.get(id) ?? []) counts.set(route, (counts.get(route) ?? 0) + k);

@@ -1,7 +1,8 @@
 // The listing-end safeguard (findListingEnd) and the feed-version date reader. Split out of serviceDays.ts (CIV-4132).
 import type { GtfsCalendar, GtfsCalendarDate } from '../../types/gtfs.js';
 import { CALENDAR_DAY_FIELDS } from '../../shared/rules/days.js';
-import { dayNumber, ymdOf, dayIndex, isYmd } from './days.js';
+import { dayNumber, ymdOf, dayIndex, runningServices } from './days.js';
+import { isYmd } from '../../shared/feedAvailability.js';
 import { type ServiceDayTableInput } from './types.js';
 
 /**
@@ -73,15 +74,7 @@ function serviceCalendar(calendar: readonly GtfsCalendar[], calendarDates: reado
     if (add) lastAdded.set(cd.service_id, Math.max(lastAdded.get(cd.service_id) ?? -Infinity, n));
     else removed.add(`${cd.service_id}|${n}`);
   }
-  const servicesOn = (n: number): string[] => {
-    const dow = dayIndex(n);
-    const running = new Set<string>();
-    for (const r of rows) if (r.flags[dow] && r.start <= n && n <= r.end) running.add(r.id);
-    const changes = changesByDay.get(n) ?? [];
-    for (const c of changes) if (!c.add) running.delete(c.id);
-    for (const c of changes) if (c.add) running.add(c.id);
-    return [...running].sort();
-  };
+  const servicesOn = (n: number): string[] => runningServices(rows, changesByDay, n);
   const lastActiveDay = (id: string): number | null => {
     let last = lastAdded.get(id) ?? null;
     for (const r of rows) {
