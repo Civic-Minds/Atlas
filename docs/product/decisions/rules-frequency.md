@@ -90,6 +90,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "A card row with an until or from time, whose longest wait in the period is over an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Card only; the map line, the filter and dimming are unchanged, so on those rows the card colour can differ from the line's.
   - Why: the buses'-spacing colour painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM).
   - Source: [decision log](2026-12.md#2026-12-06--a-card-row-with-an-until-or-from-time-and-a-wait-over-an-hour-takes-that-waits-colour-civ-4318-2205) (2026-12-06, CIV-4318)
+- **A card row that would read "Irregular" while its own buses come at even times shows a number; the map colours its line at it**
+  - What: where a route's card says Irregular for a part of the day, but that line's own buses come at even times all through it, the card shows a number instead: the longer of its own wait and the route's. The map colours that line at the same number. A line that has no place of its own on the card is not coloured. Only numbers on the public scale count, and only where the route has a number in the period (shared/steadyCardRows.ts; tiles: srv_ keys).
+  - Why: buses that came at even times read "Irregular" and stayed grey; a route the map colours must have a line on its card showing the same number (Strategy, 2026-12-05).
+  - Source: [decision log](2026-12.md) (2026-12-05, CIV-3748, Ryan: "1")
 - **"Hide irregular routes" also hides the lines whose card reads "Irregular" in the period**
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.

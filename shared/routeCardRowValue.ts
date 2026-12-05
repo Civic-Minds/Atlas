@@ -134,6 +134,14 @@ export function ownDirectionReading(d: ShapeProperties, period: TimePeriod): { e
 
 export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
   const value = rowValueOf(d, ctx);
+  // CIV-3748 (Ryan 2026-12-05, "1"): a row that would read "Irregular" while its own trips run steadily shows the number
+  // stamped for it (shared/steadyCardRows.ts), the one its map line is coloured at.
+  const evenNumber = value.rowNoRegular && ctx.hoveredHour == null && ctx.period !== 'all'
+    ? d.steadyRowHeadwayByPeriod?.[ctx.period as PeriodKey] : undefined;
+  if (typeof evenNumber === 'number') {
+    return { ...value, displayH: evenNumber, headway: evenNumber, shownHeadway: evenNumber, shownThen: undefined, isLimited: false, rowNoRegular: false,
+      edgeText: undefined, headwayLabel: undefined, colorHeadway: evenNumber, dimmed: false };
+  }
   // The row is blank only when it reads no number, no Irregular or Limited words and no no-trips words, on a direction whose
   // filter value is null (variantRowValue null).
   if (value.headway != null || value.isLimited || value.rowNoRegular || ctx.hoveredHour != null || ctx.period === 'all' || variantRowValue(d, ctx.period) !== null) return value;
