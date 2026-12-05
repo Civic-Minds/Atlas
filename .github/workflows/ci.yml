@@ -60,6 +60,9 @@ jobs:
       - name: Check config/agencies generates the index and catalogs
         run: npm run check:agency-index
 
+      - name: Check the agency exceptions list is current and every new fix has a reason, link and date (CIV-4176)
+        run: npm run check:agency-exceptions
+
       # A warning, not a failure: the summaries only catch up after a data publish (#1156).
       - name: Check agency page summaries match the public data release
         run: npm run check:agency-pages

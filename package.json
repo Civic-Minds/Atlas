@@ -80,6 +80,8 @@
     "build:agency-catalog": "npx tsx scripts/build-agency-catalog.ts",
     "build:history-agencies": "npx tsx scripts/build/build-history-agency-list.ts",
     "check:agency-index": "npx tsx scripts/audit/check-agency-index-drift.ts",
+    "check:agency-exceptions": "npx tsx scripts/audit/check-agency-exceptions.ts",
+    "build:agency-exceptions": "npx tsx scripts/audit/build-agency-exceptions.ts",
     "check:agency-pages": "npx tsx scripts/audit/check-agency-pages.ts",
     "check:overlays": "node scripts/audit/check-overlay-overlap.mjs",
     "record-feed-review": "npx tsx scripts/feeds/record-feed-review.ts",
