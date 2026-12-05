@@ -5,7 +5,9 @@ import { networksFailedHint, networksFailedText } from '../../../shared/noticeCo
 
 // CIV-2947 (Ryan, 2026-11-25: "1"): "1 agency couldn't load" stays short; a tap lists which, in the existing words, in the
 // map errors card (no hover title on phones).
-const src = readFileSync(resolve(__dirname, '../Interval.tsx'), 'utf8');
+// CIV-4090 moved the pill to MapFooterRow and the map errors card to SelectionCards.
+const src = ['../intervalView/MapFooterRow.tsx', '../intervalView/SelectionCards.tsx']
+  .map(f => readFileSync(resolve(__dirname, f), 'utf8')).join('\n');
 
 describe('failed agencies pill (CIV-2947)', () => {
   it('keeps the short count and lists each agency in the existing words', () => {
