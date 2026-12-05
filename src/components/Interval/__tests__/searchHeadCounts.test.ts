@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { countOf } from '../../../../shared/overflowText';
 import { searchGroupHeadLabel } from '../../../../shared/noticeCopy';
 
-const source = readFileSync(resolve(import.meta.dirname, '../SidebarControls.tsx'), 'utf8');
+// The stops heading is built in sidebar/useSearchDisplay.ts, the agencies and routes headings in SidebarControls.tsx.
+const source = readFileSync(resolve(import.meta.dirname, '../SidebarControls.tsx'), 'utf8')
+  + readFileSync(resolve(import.meta.dirname, '../sidebar/useSearchDisplay.ts'), 'utf8');
 const copyDir = resolve(import.meta.dirname, '../../../../shared/noticeCopy');
 const copy = [`${copyDir}.ts`, ...readdirSync(copyDir).map(f => resolve(copyDir, f))].map(f => readFileSync(f, 'utf8')).join('\n');
 

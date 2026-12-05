@@ -84,6 +84,13 @@ export function expiringFeedCandidates(
     if (heldDue) reasons.push(`held timetable starts ${heldFeedStart}`);
     if ((agency.nextServiceDatesFeedUrls?.length ?? 0) > 0) reasons.push('rolling feed');
     if (mainRecorded && mainRecorded <= horizon) reasons.push(`main ends ${mainRecorded}`);
+    // CIV-4159: the shown timetable ending counts too. After the release gate refused a newer zip, lastPeekedExpiry holds
+    // that zip's later end, so the check judged Snowmass current while its shown timetable had ended. The newer-than test
+    // still compares against mainRecorded, so the refused zip (or any unchanged one) is never named again.
+    else {
+      const shownEnd = later(agency.lastFeedExpiry, pending?.lastFeedExpiry);
+      if (shownEnd && shownEnd <= horizon) reasons.push(`shown timetable ends ${shownEnd}`);
+    }
     supplementalRecorded.forEach((end, i) => { if (end && end <= horizon) reasons.push(`supplemental ${i + 1} ends ${end}`); });
     if (reasons.length === 0) continue;
     let mainCandidates: FeedCandidate[];

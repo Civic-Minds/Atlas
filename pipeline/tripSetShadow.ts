@@ -3,15 +3,8 @@
  * results onto route features as JSON-only fields. Tiles leave them out (prepareAgencyRoutesForTiles).
  */
 // tripSets first: the same module order as before the move (pieces.ts and tripSets.ts import each other).
-import {
-  rollupDirection,
-  rollupRoute,
-  stopPeriodValues,
-  type DirectionRollup,
-  type DirectionStretches,
-  type RouteRollup,
-  type Stretch,
-} from './tripSets.js';
+import { stopPeriodValues, type DirectionStretches, type Stretch } from './tripSets.js';
+import { rollupDirection, rollupRoute, type DirectionRollup, type RouteRollup } from './tripSetRollups.js';
 import {
   CHART_WINDOWS,
   PERIOD_WINDOWS,

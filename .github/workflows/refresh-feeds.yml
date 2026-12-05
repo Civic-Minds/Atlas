@@ -19,6 +19,15 @@ on:
         required: false
         type: boolean
         default: false
+      # CIV-4139: no-write checks refresh code in the cloud before merge (as live-report-refresh.yml's no-publish): read-only
+      # R2 keys, every upload and delete skipped and listed, no pull requests, issues, Linear posts or release; the refreshed
+      # files, the gate report and the list of skipped writes come back as an artifact. The Monday run is always write.
+      mode:
+        description: 'no-write (default): read-only keys, nothing published, results as an artifact; any branch. write: the real refresh and release; main only.'
+        required: true
+        type: choice
+        options: [no-write, write]
+        default: no-write
 
 permissions:
   contents: write
@@ -34,8 +43,9 @@ env:
 # Never run two data releases at once: overlapping runs could publish tiles
 # and agency data from different builds. Queue instead of cancelling, so a
 # run that is mid-upload always finishes.
+# A no-write run publishes nothing, so it queues on its own group and never holds up a release (CIV-4139).
 concurrency:
-  group: atlas-data-release
+  group: ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && 'atlas-data-release' || format('refresh-no-write-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
@@ -43,7 +53,22 @@ jobs:
     runs-on: ubuntu-latest
     # Full runs take about 50-85 minutes.
     timeout-minutes: 180
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
     steps:
+      # CIV-4139: write runs only from main; no-write needs the read-only keys, so a run that can't get them stops here.
+      - name: Check the mode
+        env:
+          RO_KEY: ${{ secrets.R2_RO_ACCESS_KEY_ID }}
+          RO_SECRET: ${{ secrets.R2_RO_SECRET_ACCESS_KEY }}
+        run: |
+          echo "mode: $MODE" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$MODE" in
+            write) [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "write runs only from main (this is $GITHUB_REF); use no-write"; exit 1; } ;;
+            no-write) [ -n "$RO_KEY" ] && [ -n "$RO_SECRET" ] || { echo "no-write needs R2_RO_ACCESS_KEY_ID and R2_RO_SECRET_ACCESS_KEY"; exit 1; } ;;
+            *) echo "Unknown mode: $MODE"; exit 1 ;;
+          esac
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v7
@@ -96,12 +121,15 @@ jobs:
           ATLAS_PIECES_BY_TRIPS: ${{ vars.ATLAS_PIECES_BY_TRIPS }}
           # CIV-1425/CIV-1431: MBTA's History sidecars also store Saturday/Sunday per-period and shared-stretch values.
           ATLAS_HISTORY_WEEKEND_PERIODS: mbta
+          # CIV-4139: no-write skips every R2 upload and delete (pipeline/r2.ts) and lists them for the artifact.
+          ATLAS_NO_WRITE: ${{ env.MODE == 'no-write' && '1' || '' }}
+          ATLAS_NO_WRITE_LOG: ${{ env.MODE == 'no-write' && format('{0}/no-write-skipped.tsv', runner.temp) || '' }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCESS_KEY_ID: ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && secrets.R2_ACCESS_KEY_ID || secrets.R2_RO_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && secrets.R2_SECRET_ACCESS_KEY || secrets.R2_RO_SECRET_ACCESS_KEY }}
           MUNI_511_API_KEY: ${{ secrets.MUNI_511_API_KEY }}
           CATA_LANSING_API_KEY: ${{ secrets.CATA_LANSING_API_KEY }}
           GRAND_EST_API_KEY: ${{ secrets.GRAND_EST_API_KEY }}
@@ -110,7 +138,7 @@ jobs:
       # its own name says) gets one "Email <agency>: ..." issue with the draft, recipient and proof; Linear's sync imports
       # it and the manager sets Lead Instinct. An open one closes when a later refresh no longer holds the agency.
       - name: File publisher emails for feeds the gate held
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.MODE == 'write' }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -124,7 +152,7 @@ jobs:
       # publisher error becomes an Instinct email task in Linear, anything else one item for Ryan. It never allows a
       # hold. Capped at 5 agencies, one call each and $1 a run; the job summary logs each run's cost.
       - name: Feed watch (explain dropped routes)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.MODE == 'write' }}
         continue-on-error: true
         timeout-minutes: 15
         env:
@@ -149,6 +177,7 @@ jobs:
       - name: Open or update refresh pull request
         id: refresh-pr
         uses: peter-evans/create-pull-request@v8
+        if: env.MODE == 'write'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "chore: weekly GTFS feed refresh"
@@ -200,6 +229,7 @@ jobs:
       # only marks it stale. Keep one open issue listing those agencies so each gets a newer
       # feed (#612). Never blocks the release.
       - name: Report agencies on expired timetables
+        if: env.MODE == 'write'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -225,6 +255,7 @@ jobs:
       # (CIV-1360). Suggestions only: it changes no config or data. Skips itself when the
       # ANTHROPIC_API_KEY_LINK_FINDER secret is not set. Never blocks the release.
       - name: Suggest newer links for agencies on expired timetables
+        if: env.MODE == 'write'
         continue-on-error: true
         timeout-minutes: 30
         env:
@@ -233,9 +264,11 @@ jobs:
         run: npx tsx scripts/audit/find-expired-feed-links.ts
 
       - name: Install tippecanoe
+        if: env.MODE == 'write'
         run: sudo apt-get install -y tippecanoe
 
       - name: Rebuild PMTiles vector tiles
+        if: env.MODE == 'write'
         run: npm run build-pmtiles
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -245,6 +278,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
       - name: Verify PMTiles coverage
+        if: env.MODE == 'write'
         run: npm run verify-pmtiles-coverage
         env:
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
@@ -255,6 +289,7 @@ jobs:
       # 2026-07-20/07-27, so a scoped smoke-test run needs it to actually
       # verify the R2 retry fix rather than skipping the one step that matters.
       - name: Rebuild history config
+        if: env.MODE == 'write'
         run: npm run build-history
         env:
           ATLAS_HISTORY_V2: '1'
@@ -269,6 +304,7 @@ jobs:
       # atlas/releases/<id>/mcp/ before the pointer moves. CIV-3988 (#2163): publish-data-release refuses a release whose
       # mcp/manifest.json is missing, so a failure here holds the release (the step stays non-fatal so the summary runs).
       - name: Build and upload the Atlas Studio MCP files
+        if: env.MODE == 'write'
         continue-on-error: true
         run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
         env:
@@ -283,6 +319,7 @@ jobs:
       # Only make the new PMTiles release public after every derived data
       # artifact, including History, has rebuilt successfully.
       - name: Publish verified data release
+        if: env.MODE == 'write'
         run: |
           allow_args=()
           for pair in $ALLOW_INPUT; do
@@ -307,10 +344,12 @@ jobs:
       # One Vercel deploy per week. Skipped when the files did not change.
       - name: Read the published release id
         id: agency-pages-release
+        if: env.MODE == 'write'
         run: echo "id=$(node -p "require('./shared/data/agency-pages.json').releaseId")" >> "$GITHUB_OUTPUT"
 
       - name: Open agency pages pull request
         id: agency-pages-pr
+        if: env.MODE == 'write'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -330,7 +369,7 @@ jobs:
           labels: data-quality,pipeline
 
       - name: Run CI on the agency pages branch
-        if: steps.agency-pages-pr.outputs.pull-request-number != ''
+        if: steps.agency-pages-pr.outputs.pull-request-number != '' && env.MODE == 'write'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -338,7 +377,7 @@ jobs:
           bash .github/scripts/cancel-bot-pr-ci.sh automation/agency-pages
 
       - name: Auto-merge agency pages pull request once checks pass
-        if: steps.agency-pages-pr.outputs.pull-request-number != ''
+        if: steps.agency-pages-pr.outputs.pull-request-number != '' && env.MODE == 'write'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -351,7 +390,7 @@ jobs:
       # failed on every run without anyone seeing). An agency new to a check gets a comment on the issue, and a run that
       # can't make the report says so on the issue and as an error on the run, instead of failing quietly.
       - name: Update the data check report
-        if: ${{ !cancelled() }}
+        if: ${{ (!cancelled()) && env.MODE == 'write' }}
         continue-on-error: true
         timeout-minutes: 45
         env:
@@ -398,10 +437,35 @@ jobs:
       # (each agency's main and supplemental zip) must have its copy in the private archive bucket.
       # Read-only. It runs last so a gap turns the run red without holding back the release.
       - name: Check every used feed version has a private archive copy
-        if: ${{ !cancelled() }}
+        if: ${{ (!cancelled()) && env.MODE == 'write' }}
         run: npm run audit-feed-archive
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      # CIV-4139: what a no-write run would have published, for review before merge.
+      - name: Summarize the no-write run
+        if: ${{ always() && env.MODE == 'no-write' }}
+        run: |
+          out="$RUNNER_TEMP/no-write"
+          mkdir -p "$out"
+          touch "$RUNNER_TEMP/no-write-skipped.tsv"
+          cp "$RUNNER_TEMP/no-write-skipped.tsv" "$out/"
+          git status --short > "$out/changed-files.txt"
+          git diff > "$out/changes.patch"
+          cp -r tmp/release-diff "$out/" 2>/dev/null || true
+          {
+            echo "### No-write refresh"
+            echo "Skipped R2 writes: $(grep -c . "$out/no-write-skipped.tsv" || true) (puts $(grep -c '^put' "$out/no-write-skipped.tsv" || true), deletes $(grep -c '^delete' "$out/no-write-skipped.tsv" || true))"
+            echo "Changed files: $(wc -l < "$out/changed-files.txt")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the no-write results
+        if: ${{ always() && env.MODE == 'no-write' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-no-write-${{ github.run_id }}
+          path: ${{ runner.temp }}/no-write
+          retention-days: 30

@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 const ALLOWED_LABEL_CALLS: Record<string, { count: number; why: string }> = {
   'shared/routeFacts.ts': { count: 1, why: 'builds facts.label, the one label every route row carries' },
   'src/utils/mapContext.ts': { count: 1, why: 'the map-context list label, from the feed names (labelShortNameOf)' },
-  'src/components/Interval/SidebarControls.tsx': { count: 3, why: 'suggestions after combining long names (labelShortNameOf); the chooser dedupe key (identity-based on purpose, two calls)' },
+  'src/components/Interval/SidebarControls.tsx': { count: 2, why: 'the chooser dedupe key (identity-based on purpose, two calls)' },
+  'src/components/Interval/sidebar/useSuggestedRoutes.ts': { count: 1, why: 'suggestions after combining long names (labelShortNameOf)' },
   'src/utils/chooserRoutes.ts': { count: 1, why: 'the chooser fallback row for a route with no loaded feature: labels the route ID, never the whole key' },
   'src/components/Interval/SearchSuggestionsPanel.tsx': { count: 1, why: 'a recent saved by an older build has no label' },
   'src/components/Interval/panels/RouteCardHeadway.tsx': { count: 1, why: 'title fallback when the route card data has no label (the map always sets it)' },
@@ -51,9 +52,9 @@ describe('route labels come from route facts (CIV-984)', () => {
   it('no route row type keeps a second short name for its label', () => {
     for (const file of [...sourceFiles(SRC), ...sourceFiles(SHARED)]) {
       const stray = readFileSync(file, 'utf8').split('\n').filter(l => /\b(route)?[lL]abelShortName\??:/.test(l));
-      // SidebarControls' suggestions builder keeps one internally, to label a group once its long names are combined;
+      // The sidebar's suggestions builder (useSuggestedRoutes) keeps one internally, to label a group once its long names are combined;
       // the suggestions panel reads it from a recent saved by an older build.
-      const internal = (l: string) => (file.endsWith('SidebarControls.tsx') && (l.includes('labelShortName: string; agencySlug') || l.includes("labelShortName: slug === 'bart'")))
+      const internal = (l: string) => (file.endsWith('useSuggestedRoutes.ts') && (l.includes('labelShortName: string; agencySlug') || l.includes("labelShortName: slug === 'bart'")))
         || (file.endsWith('SearchSuggestionsPanel.tsx') && l.includes('RecentRoute & { labelShortName?: string }'));
       expect(stray.filter(l => !internal(l)), rel(file)).toEqual([]);
     }

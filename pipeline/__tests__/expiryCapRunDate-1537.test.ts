@@ -21,7 +21,7 @@ describe('placeholder expiry cap reads the Toronto run date (#1537)', () => {
     expect(capAt('2026-11-16T05:00:00Z')).toBe('20281116'); // 00:00 Toronto, Nov 16
   });
 
-  it.each(['pipeline/process-core.ts', 'pipeline/reprocess-derived-artifacts.ts'])('%s passes pipelineRunDateYmd() as today', file => {
+  it.each(['pipeline/resultExtras.ts', 'pipeline/reprocess-derived-artifacts.ts'])('%s passes pipelineRunDateYmd() as today', file => {
     const src = readFileSync(resolve(import.meta.dirname, '../..', file), 'utf8');
     expect(src).not.toMatch(/runNow\(\)\.toISOString\(\)\.slice\(0, 10\)/);
     expect(src).toMatch(/recordedFeedExpiry\([^\n]*pipelineRunDateYmd\(\)|const todayYmd = pipelineRunDateYmd\(\);/);
