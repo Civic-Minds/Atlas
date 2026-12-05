@@ -22,7 +22,8 @@ const write = (file: string, text: string) => {
 };
 const commit = (msg: string) => { git('add', '-A'); git('commit', '-q', '-m', msg); };
 const merge = (...args: string[]) => spawnSync('bash', [SCRIPT, ...args], {
-  cwd: repo, env: { ...ENV, ATLAS_TOOLS_DIR: tools }, encoding: 'utf8',
+  // Own lock per test, so a real merge holding /tmp/atlas-merge-ready.lock doesn't make these runs refuse.
+  cwd: repo, env: { ...ENV, ATLAS_TOOLS_DIR: tools, MERGE_READY_LOCK: join(dir, 'merge-ready.lock') }, encoding: 'utf8',
 });
 
 beforeEach(() => {
