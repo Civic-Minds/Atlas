@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { periodEdge, slowEndEdge } from '../tripSets';
+import { periodEdge, slowEndEdge } from '../periodEdges';
 
 // CIV-1913 (Ryan: "We already have wording for this"): a period that runs steadily and then slows down reads
 // "every N until <time>, then every M" with the CIV-1241 "until" words. slowStartEdge's tests mirrored; on unless

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { periodEdge, slowStartEdge } from '../tripSets';
+import { periodEdge, slowStartEdge } from '../periodEdges';
 
 // CIV-1411 (Ryan, 2026-11-13): a period that starts slowly reads "every N from <time>" on the card, as a
 // period with no service before that time already does (#1277, #934). N is the longest wait from that time
