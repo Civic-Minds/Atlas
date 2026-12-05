@@ -30,6 +30,7 @@ import {
   type FeedConfig,
 } from '../../pipeline/agencyIdentity.js';
 import { mapWithConcurrency } from './auditShared.js';
+import { agencyShowsPublicly } from '../../shared/agencyShows.js';
 
 const args = process.argv.slice(2);
 const argValue = (name: string): string | null => {
@@ -125,7 +126,7 @@ const get = publicBucketGetter(R2_PUBLIC_URL);
 const prefixes = await liveBaselinePrefixes(get);
 
 const rows = await mapWithConcurrency(configs, 8, async (config): Promise<Row> => {
-  const hidden = !!config.hiddenInProduction || !!config.staged;
+  const hidden = !agencyShowsPublicly(config);
   const center = configCenter(config.center);
   let stopsJson: string | null = null;
   let prefixUsed: string | null = null;

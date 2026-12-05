@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://chouette.enroute.mobi/api/v1/datas/opendata/gtfs.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Lens, France",

@@ -8,7 +8,11 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/reseau-de-transport-du-grand-dole/20260219-150623/gtfs-dole.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Dole, France"

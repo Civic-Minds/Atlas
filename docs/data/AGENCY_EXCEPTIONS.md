@@ -10,7 +10,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Hidden from the public map | `hiddenInProduction` | 182 | 182 | 33 | 33 | 27 |
+| Hidden from the public map | `shows` | 182 | 182 | 33 | 33 | 27 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 4 | 463 | 0 | 0 | 0 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
@@ -99,7 +99,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | bart | `src/components/Interval/sidebar/useSuggestedRoutes.ts` | applies BART's direction-suffix grouping to suggested-route keys and labels | same BART one-route-per-direction naming (see routeSuggestion.ts) | — | — |
 | bart | `src/utils/routeSuggestion.ts` | strips the -N/-S suffix so BART directions group as one suggested route | BART publishes one route per direction with a -N/-S suffix | — | — |
 
-## Hidden from the public map (`hiddenInProduction`)
+## Hidden from the public map (`shows`)
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|

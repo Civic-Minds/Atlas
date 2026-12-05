@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://s3.eu-west-1.amazonaws.com/files.orchestra.ratpdev.com/networks/ctlb-aix-les-bains/exports/pan.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Aix-les-Bains, France"

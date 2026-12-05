@@ -83,10 +83,14 @@ const showsPills = (x: CoverageShow): CoveragePill[] => [
 const columns = (live: LiveDays | null): DataTableColumn<CoverageRow>[] => [
   { key: 'name', header: H.agency, rowHeader: true, width: 11, className: 'font-normal', cell: r => <><AppLink className={LINK} to={agencyPagePath(r.slug)}>{r.name}</AppLink>{r.place && <span className="text-[var(--text-muted)]">{' · '}{r.place}</span>}</> },
   { key: 'history', header: H.history, width: PAGE_FIGURE_COLUMN_REM, cell: r => <TagList tags={historyPills(r)} /> },
+  { key: 'map', header: H.map, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.map)} /> },
+  { key: 'agencyPages', header: H.agencyPages, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.agencyPages)} /> },
+  { key: 'historyShows', header: H.historyShows, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.history)} /> },
+  { key: 'night', header: H.night, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.night)} /> },
   // #1816, CIV-3190: two tags a line; Live's four wrap onto two lines, both Studio tags fit one; the MCP column holds one tag.
   { key: 'live', header: H.live, width: TWO_TAG_COLUMN_REM, cell: r => liveCell(r, live) },
-  { key: 'liveMap', header: H.liveMap, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.liveShows.liveMap)} /> },
-  { key: 'liveAnalysis', header: H.liveAnalysis, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.liveShows.liveAnalysis)} /> },
+  { key: 'liveMap', header: H.liveMap, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.liveMap)} /> },
+  { key: 'liveAnalysis', header: H.liveAnalysis, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.liveAnalysis)} /> },
   { key: 'studio', header: H.studio, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={studioPills(r)} /> },
   { key: 'mcp', header: H.mcp, width: WIDE, cell: r => <TagList tags={mcpPills(r)} /> },
 ];
@@ -151,7 +155,6 @@ export default function StudioCoveragePage() {
       ) : (
         <>
           {factsFailed && <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>{T.factsFailed}</p>}
-          <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>{T.showsNote}</p>
           <PageSection id="coverage-focus" title={T.focusHeading}>
             <CoverageTable rows={focus} caption={T.focusHeading} live={live} />
           </PageSection>

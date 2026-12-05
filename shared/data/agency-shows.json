@@ -12,10 +12,920 @@
     "mbta": {
       "liveMap": "mac"
     },
+    "southportlandme": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "hocts": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "glensfallstransit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
     "spokane": {
       "default": "public",
       "liveMap": "mac",
       "liveAnalysis": "nowhere"
+    },
+    "columbia-county-rider": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "siskiyou": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "start": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "elmonte": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dc-streetcar": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "wvu-prt": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "roswell": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "tangipahoa-parish": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "gocomo": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "appalcart": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "guadalajara": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "mexico-city-metro": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "metz": {
+      "default": "preview",
+      "history": "public",
+      "night": "public"
+    },
+    "nancy": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "rennes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "tours": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "bordeaux": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "grenoble": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dijon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "angers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "chambery": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "nantes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "le-mans": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "besancon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "annecy": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "amiens": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "annemasse": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "avignon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "bayonne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "beziers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "bourges": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "brest": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "caen": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "chartres": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cholet": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "clermont": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dunkirk": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "la-rochelle": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "laval": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "le-havre": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lorient": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lyon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "marseille": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "mulhouse": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "nice-fr": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "nimes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "orleans": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "pau": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "perpignan": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "poitiers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "quimper": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "reims": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "rouen": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-etienne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-nazaire": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "toulon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "toulouse": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "troyes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "valence": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "vannes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "aix-en-provence": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "arles": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "beauvais": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "belfort": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "bergerac": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "blois": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "boulogne-sur-mer": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "bourgoin": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "brive": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cahors": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cannes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "carcassonne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "castres": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "charleville": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "chateauroux": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "colmar": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "compiegne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "concarneau": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "creil": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dieppe": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "douai": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "epinal": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "evreux": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "fougeres": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "grasse": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "laon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lens": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "limoges": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "menton": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "mont-de-marsan": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "montbeliard": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "morlaix": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "nevers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "niort": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "quimperle": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "romans": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-brieuc": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-malo": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-omer": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saintes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "tarbes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "valenciennes": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "vierzon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "albi": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "ales": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "angouleme": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "arcachon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "argentan": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "auch": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "beaune": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cavaillon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "chamonix": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cherbourg": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "coutances": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dinan": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "gap": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "guingamp": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "libourne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "louviers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "montauban": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "moulins": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "oyonnax": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "porto-vecchio": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "privas": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saint-quentin": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "selestat": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "vichy": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "villeneuve-sur-lot": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "aix-les-bains": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "amberieu": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "chalons": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "cosne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dole": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "draguignan": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "dreux": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "fecamp": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "figeac": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "flers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "haguenau": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "la-roche-sur-yon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lannion": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "manosque": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "mende": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "narbonne": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "oloron": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "pont-audemer": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "redon": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "rumilly": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "sarlat": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "saumur": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "sete": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "thiers": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "vendome": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "vesoul": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "gatra": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "link-transit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "academy-bus": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "norwalk-transit-district": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "jaunt": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "somerset-county-nj": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "prita": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "via-boulder": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "star-transit-tx": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "parta": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "pee-dee-rta": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "hartransit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "trans-bridge-lines": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lebanon-transit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "amtran": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "max-holland": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lake-erie-transit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "connect-douglas": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "adirondack-trailways": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "milford-transit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "seastreak": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "casco-bay-lines": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "hy-line-cruises": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "m-line-dallas": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
+    },
+    "lathrop-transit": {
+      "default": "mac",
+      "history": "public",
+      "night": "public"
     }
   }
 }

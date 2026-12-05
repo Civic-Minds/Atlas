@@ -6,6 +6,7 @@ import type { ColorVisionMode } from '../../../../shared/colors';
 import { routeFilterColourHeadway } from '../../../../shared/routeHeadwayFilter';
 import { markAtlasLatest } from '../../../lib/performance';
 import { localRouteHeadwayColor } from './routeStyle';
+import { agencyPreviewOnly } from '../../../../shared/agencyShows';
 
 /** Runs `run` when the browser is free (at most 500 ms later); setTimeout where requestIdleCallback is missing (Safari). */
 function whenBrowserFree(run: () => void): number {
@@ -122,7 +123,7 @@ export function useRouteTileStatus(
     const localSlugs = new Set(agencies
       .filter(a => pmtilesRouteAgencies === null
         || !pmtilesRouteAgencies.has(a.slug)
-        || (a.betaOnly && a.pmtilesPending))
+        || (agencyPreviewOnly(a) && a.pmtilesPending))
       .map(a => a.slug));
     const sourceLayers = mapFilteredLayers ?? filteredLayers ?? layers ?? {};
     const features = Object.entries(sourceLayers).flatMap(([slug, collection]) => {

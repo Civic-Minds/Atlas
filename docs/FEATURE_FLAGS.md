@@ -84,10 +84,10 @@ Every `VITE_*` switch read by `envFlag` needs a row in a table in this doc, and 
 
 | Mode | Agency visibility |
 |---|---|
-| `public` | Public agencies only; hidden-in-production agencies stay hidden. |
+| `public` | Public agencies only; an agency whose `shows` setting says anything else for the map stays hidden. |
 | `preview` | Beta agencies and data. The research apps are local only, so never here. |
-| `beta` | Public agencies plus agencies explicitly marked `betaOnly`. |
-| `dev` | All non-staged agencies, including local QA candidates. |
+| `beta` | Public agencies plus agencies whose `shows` setting says `preview` for the map. |
+| `dev` | Every agency except staged ones and ones set to `nowhere`, including local QA candidates (`mac`). |
 
 Use `npm run dev:public`, `npm run dev:beta`, or `npm run dev:all` for local testing. The mode owns the deployment-level differences; the remaining feature flags are for individual features that are not tied to a deployment mode. If `VITE_ATLAS_MODE` is unset, deployed builds infer `preview`, `beta`, or `public` from the legacy flags, while Vite development infers `dev`.
 

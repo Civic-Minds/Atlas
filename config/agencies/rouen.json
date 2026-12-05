@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://api.mrn.cityway.fr/dataflow/offre-tc/download?provider=ASTUCE&dataFormat=gtfs&dataProfil=ASTUCE",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://www.reseau-astuce.fr/",
   "cities": [

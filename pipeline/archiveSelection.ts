@@ -13,6 +13,7 @@ import { calendarWithTrips, latestAdvertisedServiceDate, effectiveFeedStart } fr
 import { isYmd } from '../shared/feedAvailability.js';
 import { addYearsYmd, PLACEHOLDER_EXPIRY_YEARS } from './refreshMeta.js';
 import { COUNTRY_LAUNCH_FLAG, isCountryLaunchBlocked, resolveAgencyCountry, type AgencyCountrySource } from './countryLaunchGate.js';
+import { agencyShowsPublicly, type ShowsEntry } from '../shared/agencyShows.js';
 
 export interface ArchiveObject {
   key: string;
@@ -425,9 +426,7 @@ export function dropGuardRefusal(
   return refusal ? `${refusal} (pass --allow-drop after review)` : null;
 }
 
-export interface ReprocessCandidate {
-  hiddenInProduction?: boolean;
-  staged?: boolean;
+export interface ReprocessCandidate extends ShowsEntry {
   pmtilesPending?: boolean;
   lastFeedExpiry?: string | null;
   lastRefreshedAt?: string | null;
@@ -441,7 +440,7 @@ export interface ReprocessCandidate {
  */
 export function isReprocessTarget(agency: ReprocessCandidate, options: { includeHidden?: boolean } = {}): boolean {
   return !agency.pmtilesPending
-    && (!agency.hiddenInProduction || options.includeHidden === true)
+    && (agencyShowsPublicly(agency) || options.includeHidden === true)
     && !agency.staged
     && (!!agency.lastFeedExpiry || !!agency.lastRefreshedAt);
 }

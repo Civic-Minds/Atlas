@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/offre-de-transports-du-grand-albigeois-gtfs/20260623-112718/libea-reseau-urbain.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Albi, France"

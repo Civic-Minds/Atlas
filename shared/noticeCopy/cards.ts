@@ -5,6 +5,7 @@ import { clockTime } from '../timeText';
 import { dayInSentence } from '../dayTypes';
 import { plural } from '../overflowText';
 import { searchPlaceholder } from './emptyStates';
+import { agencyPreviewOnly, type ShowsEntry } from '../agencyShows';
 
 // ---- Route card ----
 // N1 weekday-variation. CIV-2896: the full sentence opens E8; the card shows it too until Ryan picks its short line.
@@ -43,8 +44,8 @@ export const BETA_SERVICE_ROLLOUT_NOTICE = onlyOnBetaText('On-demand service');
 export const VIEW_ON_BETA = 'View';
 
 /** The agency's rollout notice: its own (an on-demand service's), else the beta-only agency one. */
-export function getRolloutNotice(agency: { betaOnly?: boolean; rolloutNotice?: string }): string | undefined {
-  return agency.betaOnly ? (agency.rolloutNotice ?? BETA_ROLLOUT_NOTICE) : agency.rolloutNotice;
+export function getRolloutNotice(agency: ShowsEntry & { rolloutNotice?: string }): string | undefined {
+  return agencyPreviewOnly(agency) ? (agency.rolloutNotice ?? BETA_ROLLOUT_NOTICE) : agency.rolloutNotice;
 }
 
 // N4 new-schedule (route), N21 new-schedule (agency)

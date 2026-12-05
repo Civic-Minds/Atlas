@@ -1,7 +1,11 @@
 {
   "slug": "siskiyou",
   "officialName": "Siskiyou County",
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "websiteUrl": "https://www.co.siskiyou.ca.us/generalservices/page/stage-siskiyou-transit-and-general-express",
   "center": [
     41.5121,

@@ -16,7 +16,11 @@
   "feedUrl": "https://s3.amazonaws.com/etatransit.gtfs/gocomotransit.etaspot.net/gtfs.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-70016/latest.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/1972",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://s3.amazonaws.com/etatransit.gtfs/gocomotransit.etaspot.net/gtfs.zip",

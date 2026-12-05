@@ -1,7 +1,11 @@
 {
   "slug": "roswell",
   "officialName": "Roswell Transit",
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/759",
   "websiteUrl": "https://www.roswell-nm.gov/287/Roswell-Transit",
   "region": "New Mexico",

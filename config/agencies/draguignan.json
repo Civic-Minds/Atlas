@@ -10,7 +10,11 @@
   ],
   "feedUrl": "https://www.datasud.fr/fr/dataset/datasets/1760/resource/2210/download/",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Draguignan, France"

@@ -41,6 +41,7 @@ import { applyOverrides, buildGateReport, formatGateSummary, gateRunId, unknownO
 import { gateOverrides, onlySlugs, forceCountryLaunch, gateChecked, gateFlags, setGateRegistry } from './refresh/state.js';
 import type { AgencyEntry } from './refresh/types.js';
 import { refreshAgency } from './refresh/refreshAgency.js';
+import { agencyShowsPublicly } from '../shared/agencyShows.js';
 
 function writeJsonAtomically(filePath: string, value: unknown): void {
   const tempPath = `${filePath}.tmp-${process.pid}`;
@@ -222,7 +223,7 @@ async function main() {
     const hiddenRoutes = mergeHiddenRoutes(
       existing,
       [...refreshedHiddenRoutes.entries()].map(([agencySlug, routes]) => ({ agencySlug, routes })),
-      new Set(index.agencies.filter(a => !a.staged && !a.hiddenInProduction).map(a => a.slug)),
+      new Set(index.agencies.filter(a => agencyShowsPublicly(a)).map(a => a.slug)),
     );
     await r2Put('atlas/hidden-routes.json', JSON.stringify(hiddenRoutes));
     console.log(`  hidden-routes.json → R2 (${hiddenRoutes.routeCount} routes)`);

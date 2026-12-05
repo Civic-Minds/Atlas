@@ -8,7 +8,11 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/offre-de-transports-jybus-a-rumilly/20260615-154800/gtfs-jybus.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Rumilly, France"

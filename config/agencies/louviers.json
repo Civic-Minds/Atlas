@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/semo-val-de-reuil-louviers-seine-eure-agglo/20251218-104416/pt-th-offer-semo-gtfs-20251216-761-opendata.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Louviers, France"

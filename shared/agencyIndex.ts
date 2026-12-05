@@ -14,6 +14,7 @@ import { parentMembers, parentRoutes } from './parentAgencies';
 import { agencyCount, groupAgencies } from './agencyGroups';
 import { countText } from './numberText';
 import { PAGE_NAMES, tabTitle } from './pageNames';
+import { agencyShowsOf } from './agencyShows';
 
 export { AGENCY_INDEX_PATH };
 /** The prerendered HTML carries its data in <script type="application/json" id=...>. */
@@ -111,9 +112,9 @@ export function atlasCoverage(agencies: readonly AgencyPageSummary[]): AtlasCove
   return { agencies: data.agencyCount, countries: data.groups.map(g => g.country).filter(c => c !== OTHER) };
 }
 
-/** The public site's coverage (beta-only agencies left out) and the beta site's, as the pages filter them (agencyPagesData). */
+/** The public site's coverage (preview-only agencies left out) and the beta site's, as the pages filter them (agencyPagesData). */
 export function atlasCoverageBySite(agencies: readonly AgencyPageSummary[]): { public: AtlasCoverage; beta: AtlasCoverage } {
-  return { public: atlasCoverage(agencies.filter(a => !a.betaOnly)), beta: atlasCoverage(agencies) };
+  return { public: atlasCoverage(agencies.filter(a => agencyShowsOf(a, 'agencyPages', 'public'))), beta: atlasCoverage(agencies) };
 }
 
 export function agencyIndexTitle(): string {

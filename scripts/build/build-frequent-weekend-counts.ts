@@ -4,8 +4,8 @@
  * filter (shared/frequentDayCounts.ts frequentRouteCount, built on routeFeaturePassesMapFilter).
  *
  * Read-only: reads https://data.transitatlas.fyi/atlas/release.json and that release's agency snapshots (the files the map
- * loads), and writes src/data/frequent-weekend-counts.json. Public-map agencies only: an agency marked hiddenInProduction,
- * betaOnly or staged in public/data/index.json is refused.
+ * loads), and writes src/data/frequent-weekend-counts.json. Public-map agencies only: an agency the public site doesn't show
+ * (`shows` not public, or staged) in public/data/index.json is refused.
  *
  *   nice -n 15 npx tsx scripts/build/build-frequent-weekend-counts.ts
  */
@@ -17,6 +17,7 @@ import type { DayType } from '../../shared/dayTypes';
 import { frequentRouteCount, STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
 import { DEFAULT_R2_PUBLIC_URL } from '../../shared/rules/paths';
+import { agencyShowsPublicly, type ShowsEntry } from '../../shared/agencyShows.js';
 
 const BASE = DEFAULT_R2_PUBLIC_URL;
 const OUT = 'src/data/frequent-weekend-counts.json';
@@ -43,7 +44,7 @@ type PeriodCounts = { daytime: number } & Record<PeriodKey, number>;
 async function main() {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const index = JSON.parse(readFileSync(path.join(here, '../../public/data/index.json'), 'utf8'));
-  const entries: Array<{ slug: string; hiddenInProduction?: boolean; betaOnly?: boolean; staged?: boolean }> =
+  const entries: Array<ShowsEntry & { slug: string }> =
     Array.isArray(index) ? index : (index.agencies ?? Object.values(index));
   const release = await (await fetch(`${BASE}/atlas/release.json`)).json() as { releaseId: string; agencyPrefix: string };
   console.log(`Release ${release.releaseId}`);
@@ -55,7 +56,7 @@ async function main() {
     } as PeriodCounts]))])) as Record<DayType, Record<number, PeriodCounts>>;
     for (const slug of agencies) {
       const entry = entries.find(e => e.slug === slug);
-      if (!entry || entry.hiddenInProduction || entry.betaOnly || entry.staged) throw new Error(`${slug} is not on the public map`);
+      if (!entry || !agencyShowsPublicly(entry)) throw new Error(`${slug} is not on the public map`);
       const res = await fetch(`${BASE}/${release.agencyPrefix.replace(/\/$/, '')}/${slug}.json`);
       if (!res.ok) throw new Error(`${slug}: HTTP ${res.status}`);
       const data = await res.json() as GeoJSON.FeatureCollection;

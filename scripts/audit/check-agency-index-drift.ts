@@ -39,7 +39,7 @@ if (!existsSync(showsPath) || readFileSync(showsPath, 'utf8') !== generateAgency
 const excluded = publicAgenciesExcludedFromRelease(index.agencies);
 if (excluded.length > 0) {
   console.error(`\nPublic agencies that never get a release file (pmtilesPending, or never refreshed): ${excluded.join(', ')}`);
-  console.error('Set hiddenInProduction + issueUrl in config/agencies/<slug>.json until each one is refreshed into a release.');
+  console.error('Set shows + issueUrl in config/agencies/<slug>.json until each one is refreshed into a release.');
 }
 
 if (excluded.length > 0) process.exit(1);

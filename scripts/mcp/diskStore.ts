@@ -11,6 +11,7 @@ import { studioVehiclesFileName, type StudioVehiclesFile } from '../../shared/st
 import { buildHistoryNetwork } from './historyNetwork';
 import { placeCoords, splitTimetable, type Timetable, type TimetableIndex, type TimetableShard } from '../../shared/timetable';
 import type { AtlasStore, IndexedAgency, McpAgency, McpAgencyMeta, McpFeature, McpHistoryAgency, McpStop } from '../../shared/mcpStore';
+import { agencyShows } from '../../shared/agencyShows.js';
 
 /** The Atlas checkout the server reads (this file's repo by default). */
 export const ATLAS_ROOT = resolve(process.env.ATLAS_ROOT ?? join(import.meta.dirname, '..', '..'));
@@ -123,7 +124,7 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
   };
   const store: AtlasStore & { allHistory(): Promise<McpHistoryAgency[] | null> } = {
     async catalog() {
-      catalog ??= (JSON.parse(readFileSync(join(ATLAS_ROOT, 'public/data/catalog-public.json'), 'utf8')) as { agencies: McpAgency[] }).agencies.filter(a => !a.betaOnly);
+      catalog ??= (JSON.parse(readFileSync(join(ATLAS_ROOT, 'public/data/catalog-public.json'), 'utf8')) as { agencies: McpAgency[] }).agencies.filter(a => agencyShows(a.slug, 'mcp', 'public'));
       return catalog;
     },
     async available() { return new Set(routeFiles({ releaseCache }).keys()); },

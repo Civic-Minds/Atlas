@@ -9,6 +9,7 @@ import type { ViewportBounds } from './useIntervalStats';
 import { getSavedView } from '../utils/regionView';
 import { agencySlugsToPrefetchForSearch } from '../utils/agencySearch';
 import { pruneAgencyLayers, MAX_AGENCY_LAYERS_IN_REACT } from './agencyLayerPrune';
+import { agencyPreviewOnly, agencyShowsValueOf } from '../../shared/agencyShows';
 export type { HeadwayByHour, RouteProperties };
 export type ShapeProperties = RouteProperties;
 
@@ -58,8 +59,8 @@ interface AgencyLoadSession {
  * #1899: a hidden agency (shown only in dev) whose route file isn't in the data release was never published, which is
  * normal for a hidden agency, not a load failure: no retry and no "couldn't load" pill.
  */
-export function isUnpublishedHiddenAgency(agency: Pick<Agency, 'hiddenInProduction'>, err: unknown): boolean {
-  return agency.hiddenInProduction === true && err instanceof AgencyFileNotFoundError;
+export function isUnpublishedHiddenAgency(agency: Pick<Agency, 'slug' | 'shows'>, err: unknown): boolean {
+  return agencyShowsValueOf(agency, 'map') !== 'public' && err instanceof AgencyFileNotFoundError;
 }
 
 /** Stamp agencySlug on feature properties once so stats/search can reuse objects without recloning. */
@@ -355,7 +356,7 @@ export function useAgencyData(
       session.lowQueue.sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0));
     }
     priority.forEach(a => queueAgency(a));
-    viewportLimited.forEach(a => queueAgency(a, !urgentViewport && !(a.betaOnly && a.pmtilesPending)));
+    viewportLimited.forEach(a => queueAgency(a, !urgentViewport && !(agencyPreviewOnly(a) && a.pmtilesPending)));
   }, [agencies, bounds, dataSaver, priorityKey, queueAgency, searchQuery, selectedAgencySlug, urgentViewport, zoom]);
 
   // Start the low-priority queue once the tiles have settled.
@@ -386,7 +387,7 @@ export function useAgencyData(
           return;
         }
 
-        const arts = getAgencyArtifactUrls(agency.slug, { betaOnly: agency.betaOnly });
+        const arts = getAgencyArtifactUrls(agency.slug, { previewOnly: agencyPreviewOnly(agency) });
         const cUrl = agency.corridorsUrl || arts.corridorsUrl;
         fetchAgencyCorridors(agency.slug, cUrl)
           .then(data => {

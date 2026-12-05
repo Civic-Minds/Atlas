@@ -8,7 +8,7 @@
  * The setting reaches this code as shared/data/agency-shows.json (only the agencies that differ from "public"), generated
  * from the configs by `npm run build:agency-index`, because the Workers bundle shared code and cannot read files.
  */
-import generated from './data/agency-shows.json';
+import generated from './data/agency-shows.json' with { type: 'json' };
 
 /** What a setting can say. "preview" is the preview and beta builds; "mac" is the local dev build, the local API and the local dev MCP. */
 export const SHOWS_WORDS = ['public', 'preview', 'mac', 'nowhere'] as const;
@@ -38,12 +38,15 @@ export const showsWhere = (): ShowsWhere => runningWhere;
 
 const SETTINGS = (generated as { byAgency: Record<string, ShowsSetting> }).byAgency;
 
-/** The word an agency's setting gives a place (for the Status page); "public" when the agency has no setting. */
-export function agencyShowsValue(slug: string, place: ShowsPlace): ShowsWord {
-  const setting = SETTINGS[slug];
+const wordOf = (setting: ShowsSetting | undefined, place: ShowsPlace): ShowsWord => {
   if (setting === undefined) return 'public';
   if (typeof setting === 'string') return setting;
   return setting[place] ?? setting.default ?? 'public';
+};
+
+/** The word an agency's setting gives a place (for the Status page); "public" when the agency has no setting. */
+export function agencyShowsValue(slug: string, place: ShowsPlace): ShowsWord {
+  return wordOf(SETTINGS[slug], place);
 }
 
 /** The agency's own default word (the setting's `default`, or its single word), to mark a place that differs from it. */
@@ -53,8 +56,36 @@ export function agencyShowsDefault(slug: string): ShowsWord {
   return typeof setting === 'string' ? setting : setting.default ?? 'public';
 }
 
+const shownIn = (word: ShowsWord, where: ShowsWhere): boolean => word !== 'nowhere' && PRIVACY[where] >= PRIVACY[word];
+
 /** Whether the agency shows in this place where the code runs (`where`, defaulting to how this process runs). */
 export function agencyShows(slug: string, place: ShowsPlace, where: ShowsWhere = runningWhere): boolean {
-  const word = agencyShowsValue(slug, place);
-  return word !== 'nowhere' && PRIVACY[where] >= PRIVACY[word];
+  return shownIn(agencyShowsValue(slug, place), where);
 }
+
+/**
+ * An agency record that may carry its own setting: a config or registry entry (`shows` is the config's own field), an entry
+ * the app builds itself (a standalone on-demand service carries `shows: "preview"` until it launches), or a test fixture.
+ * A record without `shows` takes the setting its slug has in the generated file. A staged agency (the refresh's
+ * "not live yet" status) shows nowhere.
+ */
+export interface ShowsEntry { slug?: string; shows?: ShowsSetting; staged?: boolean }
+
+export function agencyShowsValueOf(entry: ShowsEntry, place: ShowsPlace): ShowsWord {
+  if (entry.staged) return 'nowhere';
+  if (entry.shows !== undefined) return wordOf(entry.shows, place);
+  return entry.slug === undefined ? 'public' : agencyShowsValue(entry.slug, place);
+}
+
+export function agencyShowsOf(entry: ShowsEntry, place: ShowsPlace, where: ShowsWhere = runningWhere): boolean {
+  return shownIn(agencyShowsValueOf(entry, place), where);
+}
+
+/** The public site's answer for a record, for the pipeline, audits and build scripts (which always read as "public"). */
+export const agencyShowsPublicly = (entry: ShowsEntry, place: ShowsPlace = 'map'): boolean => agencyShowsOf(entry, place, 'public');
+
+/** An agency that only the preview and beta builds show (read from the map place): they load its data from the beta bucket and add the rollout notice. */
+export const agencyPreviewOnly = (entry: ShowsEntry): boolean => agencyShowsValueOf(entry, 'map') === 'preview';
+
+/** Where the agency pages and prerender read the setting: a beta, preview or dev build lists what the beta site lists ("preview"), the public build what the public site lists. */
+export const agencyPagesWhere = (betaBuild: boolean): ShowsWhere => (betaBuild ? 'preview' : 'public');

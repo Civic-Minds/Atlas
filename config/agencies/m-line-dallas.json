@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://mata.tripshot.com/v1/gtfs/feed/public",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-60133/latest.zip",
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "timezone": "America/Chicago",
   "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60133). Dry run: 2 routes, schedule to 20270520."
 }

@@ -390,7 +390,7 @@ describe('one agency', () => {
     const agencies = expiredAgencies([
       indexAgency('taft', '20220101', { websiteUrl: 'https://taft.example.org', mdbFeedUrl: 'https://files.mobilitydatabase.org/mdb-1/latest.zip', feedFallbackUrls: ['https://taft.example.org/alt.zip'] }),
       indexAgency('ttc', '20991231'),
-      indexAgency('hidden', '20220101', { hiddenInProduction: true }),
+      indexAgency('hidden', '20220101', { shows: 'mac' }),
     ], TODAY);
     expect(agencies).toEqual([{
       slug: 'taft',

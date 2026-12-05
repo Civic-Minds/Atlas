@@ -8,7 +8,11 @@
     39.6345,
     -79.9553
   ],
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "feedUrl": "https://files.mobilitydatabase.org/tld-7068_1/latest.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-7068_1/latest.zip",
   "preprocess": "wvu-prt-line",

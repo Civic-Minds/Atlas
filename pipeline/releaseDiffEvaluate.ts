@@ -5,6 +5,7 @@ import { configCenter, feedNameMismatch, homeCheck, wrongPlace } from './agencyI
 import { type GateFlagName, type GateLevel, type GateFlag, type HoldSort, HEADWAY_SHIFT_RED_SHARE, HEADWAY_SHIFT_YELLOW_SHARE, HEADWAY_SHIFT_MIN_ROUTES, HEADWAY_SHIFT_MIN_SHIFTED, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, ROUTE_SHIFT_MAX_LISTED, HEADWAY_LOST_RED_SHARE, HEADWAY_LOST_RED_MIN, DAY_SHRUNK_RATIO, DUPLICATE_SIMILARITY, DUPLICATE_MIN_ROUTES } from './releaseDiffRules.js';
 import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
 import { routeSimilarity, headwayShift, routeShifts, dayChanges, dayCounts, seasonalPause, type LostLine, lostLines, spanShifts } from './releaseDiffChecks.js';
+import { agencyShowsPublicly, type ShowsEntry } from '../shared/agencyShows.js';
 
 export interface AgencyGateInput {
   slug: string;
@@ -253,12 +254,10 @@ export interface GateCandidate {
   home?: AgencyHome;
 }
 
-export interface RegistryAgency {
+export interface RegistryAgency extends ShowsEntry {
   slug: string;
   center?: number[] | null;
   bbox?: number[] | null;
-  hiddenInProduction?: boolean;
-  staged?: boolean;
 }
 
 /**
@@ -290,7 +289,7 @@ export async function evaluateRun(options: {
   const concurrency = Math.max(1, options.concurrency ?? 6);
   const queue = [...options.candidates];
   const flags: GateFlag[] = [];
-  const notPeers = new Set(options.registry.filter(a => a.hiddenInProduction || a.staged).map(a => a.slug));
+  const notPeers = new Set(options.registry.filter(a => !agencyShowsPublicly(a)).map(a => a.slug));
   const runPeers: GatePeer[] = [...options.candidates.map(c => ({ slug: c.slug, summary: c.next })), ...extraPeers]
     .map(peer => (notPeers.has(peer.slug) ? { ...peer, hidden: true } : peer));
   const getHiddenLive = options.getHiddenLive ?? options.getLive;

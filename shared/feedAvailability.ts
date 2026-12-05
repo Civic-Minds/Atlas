@@ -1,5 +1,6 @@
 import { localDateIn } from './onDemandAvailability.js';
 import { runNow } from './runClock.js';
+import { agencyShowsPublicly, type ShowsEntry } from './agencyShows';
 
 /**
  * Today's date (YYYYMMDD) where the agency is: every check of whether its feed has ended reads this
@@ -64,16 +65,14 @@ export function earliestFeedExpiry(agency: SupplementalFeedExpiryEntry): string 
   return dated[0] ?? agency.lastFeedExpiry ?? null;
 }
 
-export interface FeedAvailabilityEntry extends SupplementalFeedExpiryEntry {
+export interface FeedAvailabilityEntry extends SupplementalFeedExpiryEntry, ShowsEntry {
   timezone?: string | null;
   lastRefreshedAt?: string | null;
-  staged?: boolean;
-  hiddenInProduction?: boolean;
 }
 
 /** Production-visible excludes staged and explicitly hidden agencies. */
 export function isProductionVisibleFeed(agency: FeedAvailabilityEntry): boolean {
-  return !agency.staged && !agency.hiddenInProduction;
+  return agencyShowsPublicly(agency);
 }
 
 /** The latest snapshot Atlas has published, whether current or stale. */

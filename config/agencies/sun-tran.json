@@ -14,7 +14,6 @@
     -110.7
   ],
   "feedUrl": "https://GTFS-RT.suntran.com/TMGTFSRealTimeWebService/Static/SunTranGTFS.zip",
-  "hiddenInProduction": false,
   "region": "Arizona",
   "cities": [
     "Tucson, Arizona",

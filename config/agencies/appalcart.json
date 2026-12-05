@@ -2,7 +2,11 @@
   "slug": "appalcart",
   "officialName": "AppalCART",
   "websiteUrl": "https://www.appalcart.com/",
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "internalNote": "CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). CIV-3711 (2026-12-01): feed switched to AppalCART's ETA Spot feed (24 routes, calendar 2023-07-05 to 2040-02-29). CIV-3729: its six Game Day routes (G1, GY1, GDO, POP1, R1, GR1) are left out: the feed gives them Mon-Sun services for years with no calendar_dates, so the real game dates can't be told and a plain read overstated daily service (G1 weekday 'every 15'). Stays hidden: the licence check couldn't read appalcart.com (HTTP 403).",
   "excludeRouteShortNames": [
     "G1",

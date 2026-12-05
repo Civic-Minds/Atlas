@@ -17,7 +17,6 @@
   "feedUrl": "https://realtime.rabbittransit.org/InfoPoint/GTFS-Zip.ashx",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-223/latest.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://realtime.rabbittransit.org/InfoPoint/GTFS-Zip.ashx",
   "lastFeedCheckAt": "20261130",

@@ -1,3 +1,4 @@
+import { agencyShowsPublicly, type ShowsEntry } from '../shared/agencyShows.js';
 export interface CoverageAgency {
   center: [number, number]; // [lat, lon]
   bbox?: [number, number, number, number]; // [s, w, n, e]
@@ -101,10 +102,8 @@ export function isSeasonalPauseRouteArtifact(artifact: RouteArtifact, lastFeedEx
     && (f.geometry?.type === 'LineString' || f.geometry?.type === 'MultiLineString'));
 }
 
-export interface TileInclusionAgency {
+export interface TileInclusionAgency extends ShowsEntry {
   pmtilesPending?: boolean;
-  hiddenInProduction?: boolean;
-  staged?: boolean;
   lastFeedExpiry?: string | null;
   lastRefreshedAt?: string | null;
 }
@@ -117,8 +116,7 @@ export interface TileInclusionAgency {
  */
 export function isBuiltIntoTiles(agency: TileInclusionAgency): boolean {
   return !agency.pmtilesPending
-    && !agency.hiddenInProduction
-    && !agency.staged
+    && agencyShowsPublicly(agency)
     && (!!agency.lastFeedExpiry || !!agency.lastRefreshedAt);
 }
 

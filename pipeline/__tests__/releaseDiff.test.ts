@@ -362,7 +362,7 @@ describe('release diff gate: hidden agencies', () => {
       getLive: async slug => (slug === 'mountainline' ? mountainline : null),
       getHiddenLive: async slug => (slug === 'ycat' ? ycatCopy : null),
       // Registry centers are 350 km apart: hidden peers are checked regardless of distance.
-      registry: [{ slug: 'mountainline', center: [35.2, -111.65] }, { slug: 'ycat', center: [32.73, -114.63], hiddenInProduction: true }],
+      registry: [{ slug: 'mountainline', center: [35.2, -111.65] }, { slug: 'ycat', center: [32.73, -114.63], shows: 'mac' }],
       todayYmd: TODAY,
       allowMissingLive: true,
     });
@@ -377,8 +377,8 @@ describe('release diff gate: hidden agencies', () => {
   it('only warns about a hidden or staged copy (#621), but a hidden candidate is still red against a visible one (#615)', async () => {
     const registry = [
       { slug: 'slorta', center: [35.28, -120.66] },
-      { slug: 'slorta-hidden-copy', center: [35.28, -120.66], hiddenInProduction: true },
-      { slug: 'sun-tran', center: [32.22, -110.97], hiddenInProduction: true },
+      { slug: 'slorta-hidden-copy', center: [35.28, -120.66], shows: 'mac' },
+      { slug: 'sun-tran', center: [32.22, -110.97], shows: 'mac' },
     ];
     const visible = await evaluateRun({
       candidates: [{ slug: 'slorta', next: slorta }],

@@ -270,7 +270,6 @@ function identityFor(a: CatalogAgency) {
     center: a.center,
     bbox: a.bbox,
     websiteUrl: a.websiteUrl,
-    ...(a.betaOnly ? { betaOnly: true as const } : {}),
     // CIV-1277: its parent agency, and the page URL and title qualifier of a member whose slug the parent's page takes.
     ...(cfg.parentAgency ? { parentAgency: cfg.parentAgency } : {}),
     ...(cfg.pageSlug ? { pageSlug: cfg.pageSlug } : {}),
@@ -303,10 +302,7 @@ function writeOutputs(out: AgencyPageSummaries): void {
 }
 
 async function main() {
-  // The beta catalog is a superset of public: beta-only agencies are marked betaOnly so the public build drops them.
   const catalog = JSON.parse(readFileSync('public/data/catalog-beta.json', 'utf8')) as Catalog;
-  const publicSlugs = new Set((JSON.parse(readFileSync('public/data/catalog-public.json', 'utf8')) as Catalog).agencies.map(a => a.slug));
-  for (const a of catalog.agencies) a.betaOnly = publicSlugs.has(a.slug) ? undefined : true;
   const previous: AgencyPageSummaries | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
   const boundaries: AreaBoundaries | undefined = existsSync(BOUNDARIES) ? JSON.parse(readFileSync(BOUNDARIES, 'utf8')) : undefined;
   const regionBoundaries: AreaBoundaries | undefined = existsSync(REGION_BOUNDARIES) ? JSON.parse(readFileSync(REGION_BOUNDARIES, 'utf8')) : undefined;
@@ -373,8 +369,7 @@ async function main() {
     }));
   }
   const names = new Map(catalog.agencies.map(a => [a.slug, agencyShortLabel({ displayName: identityFor(a).displayName })]));
-  const betaOnlySlugs = new Set(catalog.agencies.filter(a => a.betaOnly).map(a => a.slug));
-  const connections = computeConnections(stopsCache, results.keys(), slug => names.get(slug) ?? slug, slug => betaOnlySlugs.has(slug));
+  const connections = computeConnections(stopsCache, results.keys(), slug => names.get(slug) ?? slug);
   for (const [slug, list] of connections) {
     const r = results.get(slug)!;
     if (list.length) r.connections = list; else delete r.connections;

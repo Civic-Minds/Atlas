@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tdg-82272/latest.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://synchro.grandchambery.fr/",
   "cities": [

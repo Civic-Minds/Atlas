@@ -1,4 +1,5 @@
 import type { PeriodEdge } from '../periodEdge';
+import type { ShowsSetting } from '../agencyShows';
 
 export interface AgencyPageRoute {
   /** The route's key and sort value on agency pages: the feed's short name, else its long name, else its route ID. */
@@ -45,8 +46,8 @@ export interface AgencyPageIdentity {
   center?: [number, number];
   bbox?: [number, number, number, number];
   websiteUrl?: string;
-  /** Visible on beta, preview and dev builds only; the public build never lists it. */
-  betaOnly?: true;
+  /** A parent agency's own setting (its members' words, when all are preview-only); an agency's own is read by its slug (shared/agencyShows.ts). */
+  shows?: ShowsSetting;
   /** CIV-1277: the parent agency it belongs to (config/parent-agencies.json), shown once on the map and the agency list. */
   parentAgency?: string;
   /** CIV-1277: its page's URL slug when its parent's page has taken its own slug ("exo" → "exo-trains"). */
@@ -64,8 +65,6 @@ export interface AgencyConnection {
   name: string;
   /** Route labels, natural order. Written by hand in the connection config (nothing generates them from getRouteLabel). */
   routes: string[];
-  /** The other agency is beta-only: dropped from public pages. */
-  betaOnly?: true;
 }
 
 export interface AgencyPageSummary extends AgencyPageIdentity {

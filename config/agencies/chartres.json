@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/filibus-urbain/20260716-101744/gtfs-filibus-20260720-20270702.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://www.filibus.fr/",
   "cities": [

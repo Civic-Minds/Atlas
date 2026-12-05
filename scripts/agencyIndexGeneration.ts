@@ -75,7 +75,7 @@ export function generateAgencyShortNames(agencies: Array<Record<string, unknown>
 }
 
 /**
- * Every agency's config `shows` setting that differs from "public" (CIV-4187), into shared/data/agency-shows.json, the file
+ * Every agency's config `shows` setting that differs from "public" (CIV-4187; a staged agency, which the refresh writes until its data is live, is "nowhere"), into shared/data/agency-shows.json, the file
  * shared/agencyShows.ts reads (the Workers cannot read config files). Words and places are checked against the shared lists.
  */
 export function generateAgencyShows(agencies: Array<Record<string, unknown>>): { contents: string; count: number } {
@@ -83,7 +83,7 @@ export function generateAgencyShows(agencies: Array<Record<string, unknown>>): {
   const places: readonly string[] = [...SHOWS_PLACES, 'default'];
   const byAgency: Record<string, unknown> = {};
   for (const agency of agencies) {
-    const shows = agency.shows;
+    const shows = agency.staged ? 'nowhere' : agency.shows;
     if (shows === undefined) continue;
     const slug = String(agency.slug);
     if (typeof shows === 'string') {

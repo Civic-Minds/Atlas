@@ -16,7 +16,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-551/latest.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-551/latest.zip",
   "lastFeedCheckAt": "20261130",

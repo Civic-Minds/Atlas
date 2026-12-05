@@ -12,7 +12,11 @@
   "feedApiKeyEnvVar": "GRAND_EST_API_KEY",
   "feedApiKeyParam": "Key",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Châlons-en-Champagne, France"

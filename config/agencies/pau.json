@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://opendata.idelis.fr/?file=GTFS_MultiRoutes/Data.GTFS.zip",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://www.idelis.fr/",
   "cities": [

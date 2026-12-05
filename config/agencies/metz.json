@@ -12,8 +12,11 @@
   "lastFeedExpiry": null,
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-08-15",
-  "hiddenInProduction": true,
-  "betaOnly": true,
+  "shows": {
+    "default": "preview",
+    "history": "public",
+    "night": "public"
+  },
   "rolloutIssueUrl": "https://github.com/Civic-Minds/Atlas/issues/389",
   "pmtilesPending": true,
   "websiteUrl": "https://www.lemet.fr/",

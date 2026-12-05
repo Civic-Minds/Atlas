@@ -23,6 +23,7 @@ import { STUDIO_FILES_PREFIX, isStudioFileName } from '../../shared/studioFiles'
 import { runWithConcurrency } from '../../pipeline/utils';
 import { splitPaths } from '../../shared/mcpSplitStore';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
+import { agencyShows } from '../../shared/agencyShows.js';
 
 assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value', '--timetable-prefix': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const args = process.argv.slice(2);
@@ -42,7 +43,8 @@ const release = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,
 if (!release && !dryRun) throw new Error('No tmp/atlas-release-manifest.json: run build-pmtiles first (or use --dry-run).');
 const releaseId = release?.releaseId ?? `dry-run-${process.env.GITHUB_RUN_ID ?? 'local'}`;
 
-const catalog = (JSON.parse(readFileSync(resolve('public/data/catalog-public.json'), 'utf8')) as { agencies: Array<{ slug: string; betaOnly?: boolean }> }).agencies.filter(a => !a.betaOnly && (!only || only.includes(a.slug))).map(a => a.slug);
+const catalog = (JSON.parse(readFileSync(resolve('public/data/catalog-public.json'), 'utf8')) as { agencies: Array<{ slug: string }> }).agencies
+  .filter(a => agencyShows(a.slug, 'mcp', 'public') && (!only || only.includes(a.slug))).map(a => a.slug);
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(routes, { recursive: true });

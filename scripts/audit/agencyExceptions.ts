@@ -11,10 +11,11 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { agencyShowsValueOf, type ShowsSetting } from '../../shared/agencyShows.js';
 
 /** Every config key that records a fix for one agency, with the plain label the list uses. */
 export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
-  hiddenInProduction: 'Hidden from the public map',
+  shows: 'Hidden from the public map',
   modeOverrides: 'Mode corrected',
   stopRenames: 'Stop renamed',
   routeRenames: 'Route renamed',
@@ -67,7 +68,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
 export const NON_EXCEPTION_KEYS: ReadonlySet<string> = new Set([
   'slug', 'officialName', 'commonName', 'shortName', 'agencyName', 'agencyId', 'nameQualifier', 'labelPlace', 'pageSlug',
   'pageTitleQualifier', 'displayArea', 'searchAliases', 'formerNames', 'formerSlugs', 'parentAgency', 'country', 'region',
-  'cities', 'center', 'bbox', 'timezone', 'websiteUrl', 'fareUrl', 'dataLicense', 'gtfsFares', 'shows', 'betaOnly', 'listingEndedOn',
+  'cities', 'center', 'bbox', 'timezone', 'websiteUrl', 'fareUrl', 'dataLicense', 'gtfsFares', 'listingEndedOn',
   'feedUrl', 'mdbFeedUrl', 'feedApiKeyEnvVar', 'feedApiKeyParam', 'supplementalFeedUrls', 'supplementalIdPrefixes',
   // Written by the feed refresh itself (pipeline/refresh/refreshAgency.ts), so they are feed state, not fixes.
   'heldFeedStart', 'refusedFeedSha256',
@@ -119,15 +120,16 @@ export function exceptionsOfAgency(config: Record<string, unknown>): ConfigExcep
   const notes = (config.exceptionNotes ?? {}) as Record<string, ExceptionNote>;
   const out: ConfigException[] = [];
   for (const kind of Object.keys(EXCEPTION_KINDS)) {
-    const value = config[kind];
+    // `shows` is an exception when the public map doesn't show the agency (the setting's own word, read by shared/agencyShows.ts).
+    const value = kind === 'shows' ? (agencyShowsValueOf({ slug, shows: config.shows as ShowsSetting | undefined }, 'map') !== 'public' ? true : null) : config[kind];
     if (value == null || value === false) continue;
     const list = entriesOf(value);
     for (const { key, entry } of list) {
       const own = (entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {}) as Record<string, unknown>;
       const note = notes[kind] ?? {};
       // A hidden agency's reason is its hiddenReason, else its internal note (CIV-1060), which often names the issue and date.
-      const internal = kind === 'hiddenInProduction' ? text(config.internalNote) : null;
-      const reason = text(own.reason) ?? text(note.reason) ?? (kind === 'hiddenInProduction' ? text(config.hiddenReason) ?? internal : null);
+      const internal = kind === 'shows' ? text(config.internalNote) : null;
+      const reason = text(own.reason) ?? text(note.reason) ?? (kind === 'shows' ? text(config.hiddenReason) ?? internal : null);
       const linkText = text(own.issue) ?? text(own.issueUrl) ?? text(note.issue) ?? internal ?? text(own.reason);
       const dateText = text(own.date) ?? text(note.date) ?? internal ?? text(own.reason);
       out.push({

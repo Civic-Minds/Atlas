@@ -17,7 +17,6 @@
   "feedUrl": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=27",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-710/latest.zip",
   "timezone": "America/Dawson_Creek",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=27",
   "lastFeedCheckAt": "20261130",

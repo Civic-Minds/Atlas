@@ -172,18 +172,18 @@ describe('public agencies without a release file (#759)', () => {
     { slug: 'ttc', ...refreshed },
     { slug: 'yrt', ...refreshed },
     { slug: 'fort-bend', ...refreshed, pmtilesPending: true },
-    { slug: 'mexico-city-metro' },
-    { slug: 'siskiyou', ...refreshed, pmtilesPending: true, hiddenInProduction: true, issueUrl: 'https://github.com/Civic-Minds/Atlas/issues/492' },
+    { slug: 'unregistered-city' },
+    { slug: 'siskiyou', ...refreshed, pmtilesPending: true, shows: 'mac', issueUrl: 'https://github.com/Civic-Minds/Atlas/issues/492' },
     { slug: 'new-feed', ...refreshed, staged: true },
   ];
 
   it('fails a public agency with no file in the release', () => {
     const releaseFiles = new Set(['ttc']);
-    expect(publicAgenciesMissingFromRelease(agencies, slug => releaseFiles.has(slug))).toEqual(['yrt', 'fort-bend', 'mexico-city-metro']);
+    expect(publicAgenciesMissingFromRelease(agencies, slug => releaseFiles.has(slug))).toEqual(['yrt', 'fort-bend', 'unregistered-city']);
   });
 
   it('passes hidden and staged agencies that have no file', () => {
-    const releaseFiles = new Set(['ttc', 'yrt', 'fort-bend', 'mexico-city-metro']);
+    const releaseFiles = new Set(['ttc', 'yrt', 'fort-bend', 'unregistered-city']);
     expect(publicAgenciesMissingFromRelease(agencies, slug => releaseFiles.has(slug))).toEqual([]);
   });
 
@@ -193,7 +193,7 @@ describe('public agencies without a release file (#759)', () => {
   });
 
   it('flags public agencies build-pmtiles never copies into a release', () => {
-    expect(publicAgenciesExcludedFromRelease(agencies)).toEqual(['fort-bend', 'mexico-city-metro']);
+    expect(publicAgenciesExcludedFromRelease(agencies)).toEqual(['fort-bend', 'unregistered-city']);
   });
 });
 

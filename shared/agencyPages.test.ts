@@ -248,9 +248,9 @@ describe('agency summary pieces', () => {
 });
 
 describe('beta-only agencies', () => {
-  it('keeps a beta-only connection only on beta-capable builds', async () => {
+  it('keeps a preview-only connection (metz) only on beta-capable builds', async () => {
     const { BETA_BUILD } = await import('./config');
-    const a = { ...TTC, connections: [{ slug: 'metz', name: 'Le Met', routes: ['1'], betaOnly: true as const }, { slug: 'hsr', name: 'HSR', routes: ['2'] }] };
+    const a = { ...TTC, connections: [{ slug: 'metz', name: 'Le Met', routes: ['1'] }, { slug: 'hsr', name: 'HSR', routes: ['2'] }] };
     const names = agencyPageData(a, [a], null).connections.map(c => c.slug);
     expect(names).toEqual(BETA_BUILD ? ['metz', 'hsr'] : ['hsr']);
   });

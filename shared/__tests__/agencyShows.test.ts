@@ -42,7 +42,7 @@ describe('agencyShows: the word and the tiers', () => {
 
 // ---- (a) one reader ----
 const ROOTS = ['shared', 'scripts', 'local-api', 'workers', 'src', 'api', 'pipeline'];
-const GENERATOR_FILES = new Set(['shared/agencyShows.ts', 'scripts/agencyIndexGeneration.ts', 'scripts/build-agency-index.ts', 'scripts/audit/check-agency-index-drift.ts', 'shared/__tests__/agencyShows.test.ts']);
+const GENERATOR_FILES = new Set(['shared/agencyShows.ts', 'scripts/agencyIndexGeneration.ts', 'scripts/build-agency-index.ts', 'scripts/audit/check-agency-index-drift.ts', 'scripts/audit/agencyExceptions.ts', 'shared/__tests__/agencyShows.test.ts']);
 function sources(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name.startsWith('.')) continue;

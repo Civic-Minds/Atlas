@@ -10,7 +10,11 @@
   ],
   "feedUrl": "https://api.pysae.com/api/v4/groups/keolis-9cc4/gtfs/6a5504d0f9fc74c03997b2dd",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Bourgoin-Jallieu, France"

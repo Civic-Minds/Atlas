@@ -12,6 +12,10 @@ export const COVERAGE_COLUMNS = {
   agency: AGENCY_COLUMN,
   history: 'History',
   live: 'Live',
+  map: 'Map',
+  agencyPages: 'Agency page',
+  historyShows: 'In History',
+  night: 'In Night',
   liveMap: 'Live map',
   liveAnalysis: 'Live analysis',
   studio: 'Studio',
@@ -62,7 +66,6 @@ export const COVERAGE_TEXT = {
   focusHeading: 'Focus Agencies',
   othersHeading: 'Other Agencies',
   factsFailed: 'The dev server didn’t list the Studio and Live files, so those columns are empty.',
-  showsNote: 'The Live map and Live analysis columns come from each agency’s one “shows” setting; the other places follow.',
 } as const;
 
 /** CIV-1890: the About menu inside Studio, in place of the public atlas's text. Ryan OK'd it as written on 2026-11-21: "1 for now" (provisional). */

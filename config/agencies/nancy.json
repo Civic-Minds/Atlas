@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://transport.data.gouv.fr/resources/83710/download",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://www.reseau-stan.com/",
   "cities": [

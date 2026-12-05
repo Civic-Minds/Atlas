@@ -9,7 +9,11 @@
   ],
   "feedUrl": "https://data.mobilites-m.fr/api/gtfs/SEM",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "websiteUrl": "https://www.tag.fr/",
   "cities": [

@@ -204,7 +204,7 @@ describe('useAgencyData failure handling', () => {
   // #1899: Ontario Northland is hidden and was never published, so the dev map's "1 agency couldn't load" pill was wrong.
   it('does not count a hidden agency with no published route file as failed, and does not retry it', async () => {
     fetchAgencyGeo.mockRejectedValue(new AgencyFileNotFoundError('ontario-northland geo 404'));
-    const agencies = [{ ...agency('ontario-northland'), hiddenInProduction: true }];
+    const agencies = [{ ...agency('ontario-northland'), shows: 'mac' as const }];
     const { result } = renderHook(() => useAgencyData(agencies, viewport));
 
     await waitFor(() => expect(result.current.unpublishedSlugs.has('ontario-northland')).toBe(true));
@@ -224,7 +224,7 @@ describe('useAgencyData failure handling', () => {
 
   it('still counts a hidden agency as failed when its load fails for another reason', async () => {
     fetchAgencyGeo.mockRejectedValue(new Error('network down'));
-    const agencies = [{ ...agency('hidden-agency'), hiddenInProduction: true }];
+    const agencies = [{ ...agency('hidden-agency'), shows: 'mac' as const }];
     const { result } = renderHook(() => useAgencyData(agencies, viewport));
 
     await waitFor(() => expect(result.current.failedSlugs.has('hidden-agency')).toBe(true));

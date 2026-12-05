@@ -7,6 +7,7 @@ import { type FeedQuality } from '../../shared/feedQuality.js';
 import { type SupplementalFeedMeta } from '../../shared/feedAvailability.js';
 import { type FeedCandidate } from '../feedSourceCandidates.js';
 import { type SameSeasonSource } from '../releaseDiff.js';
+import type { ShowsSetting } from '../../shared/agencyShows.js';
 
 export interface RefreshAgencyResult {
   summary: string;
@@ -87,7 +88,7 @@ export interface AgencyEntry {
   nextServiceDatesFeedUrls?: string[];
   nextServiceDatesSkipWeekendEvents?: boolean;
   staged?: boolean;
-  hiddenInProduction?: boolean;
+  shows?: ShowsSetting;
   fare?: number;
   issueUrl?: string;
   issueUrls?: string[];

@@ -35,8 +35,8 @@ export interface CoverageSources {
   today: string;
 }
 
-/** CIV-4187: the Live places the page reads from the agencies' `shows` setting (the schedule places follow). */
-export const COVERAGE_SHOWS_PLACES = ['liveMap', 'liveAnalysis'] as const;
+/** CIV-4187: the places the page reads from the agencies' `shows` setting. */
+export const COVERAGE_SHOWS_PLACES = ['map', 'agencyPages', 'history', 'night', 'liveMap', 'liveAnalysis'] as const;
 export type CoverageShowsPlace = (typeof COVERAGE_SHOWS_PLACES)[number];
 /** One place's setting: its word, whether it differs from the agency's own default, and whether something on this Mac disagrees with a "nowhere". */
 export interface CoverageShow { word: ShowsWord; differs: boolean; disagrees: boolean }
@@ -62,8 +62,8 @@ export interface CoverageRow {
    */
   mcpLive: 'ready' | 'from' | null;
   mcpLiveFrom: string | null;
-  /** The setting's word for each Live place; the checks beside it stay "what is actually there" (liveRealtime, recorded days). */
-  liveShows: Record<CoverageShowsPlace, CoverageShow>;
+  /** The setting's word for each place; the checks beside it stay "what is actually there" (history years, Studio files, Live recorded days). */
+  shows: Record<CoverageShowsPlace, CoverageShow>;
 }
 
 /** Recorded now: an archived agency whose recorder runs, by the one recording state (shared/liveArchiveFeeds.ts) the MCP and Live read. */
@@ -84,7 +84,7 @@ function mcpLiveState(slug: string, s: CoverageSources): { state: CoverageRow['m
 
 /** Whether an agency has anything beyond the map and the MCP's schedule answers (which every agency has): focus, History, Live, Studio or Live answers, or a setting that isn't public. */
 export const hasMoreThanMap = (r: CoverageRow): boolean =>
-  Object.values(r.liveShows).some(x => x.word !== 'public') || r.focus || r.history || r.liveRecorded || r.liveRealtime || r.liveReport || r.studioSchedule || r.studioVehicles || r.mcpLive !== null;
+  (['liveMap', 'liveAnalysis'] as const).some(p => r.shows[p].word !== 'public') || r.focus || r.history || r.liveRecorded || r.liveRealtime || r.liveReport || r.studioSchedule || r.studioVehicles || r.mcpLive !== null;
 
 /** A feed's place from the setting; a "nowhere" disagrees when `there` says something on this Mac is there anyway. */
 function showOf(slug: string, place: CoverageShowsPlace, there: boolean): CoverageShow {
@@ -110,7 +110,11 @@ export function coverageRows(s: CoverageSources): CoverageRow[] {
       studioVehicles: s.vehiclesSlugs.includes(a.slug),
       mcpLive: mcp.state,
       mcpLiveFrom: mcp.from,
-      liveShows: {
+      shows: {
+        map: showOf(a.slug, 'map', false),
+        agencyPages: showOf(a.slug, 'agencyPages', false),
+        history: showOf(a.slug, 'history', s.historySlugs.includes(a.slug)),
+        night: showOf(a.slug, 'night', false),
         liveMap: showOf(a.slug, 'liveMap', s.liveMapSlugs.includes(a.slug)),
         liveAnalysis: showOf(a.slug, 'liveAnalysis', (s.coverage[a.slug]?.daysRecorded ?? 0) > 0),
       },
@@ -139,8 +143,8 @@ export function coverageRows(s: CoverageSources): CoverageRow[] {
       mcpLive: mcp?.mcpLive ?? null,
       mcpLiveFrom: mcp?.mcpLiveFrom ?? null,
       // A region reads as its most open feed (public first, nowhere last).
-      liveShows: Object.fromEntries(COVERAGE_SHOWS_PLACES.map(place => {
-        const shows = parts.map(r => r.liveShows[place]);
+      shows: Object.fromEntries(COVERAGE_SHOWS_PLACES.map(place => {
+        const shows = parts.map(r => r.shows[place]);
         const word = SHOWS_WORDS.find(w => shows.some(x => x.word === w)) ?? 'public';
         return [place, { word, differs: shows.some(x => x.differs), disagrees: shows.some(x => x.disagrees) }];
       })) as Record<CoverageShowsPlace, CoverageShow>,

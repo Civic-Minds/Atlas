@@ -10,7 +10,11 @@
   ],
   "feedUrl": "https://zenbus.net/gtfs/static/download.zip?dataset=buss-cdasaintes",
   "mdbFeedUrl": null,
-  "hiddenInProduction": true,
+  "shows": {
+    "default": "mac",
+    "history": "public",
+    "night": "public"
+  },
   "pmtilesPending": true,
   "cities": [
     "Saintes, France"
