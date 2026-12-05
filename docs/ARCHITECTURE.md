@@ -168,7 +168,7 @@ feedUrl (agency's GTFS zip, plus any supplemental feeds)
   -> pipeline/publish-data-release.ts    (move atlas/release.json only if every check passed)
 ```
 
-Triggered by: the `refresh-feeds.yml` GitHub Actions workflow (Mondays 06:00 UTC; also manual dispatch), or manually with `npm run refresh-release -- <slug>`. Plain `npm run refresh` only rebuilds per-agency artifacts; it does not publish a new release.
+Triggered by: the `refresh-feeds.yml` GitHub Actions workflow (Mondays 06:00 UTC; also manual dispatch, which defaults to a no-write check with the read-only keys: a real refresh by hand is `gh workflow run refresh-feeds.yml --ref main -f mode=write`), or manually with `npm run refresh-release -- <slug>`. Plain `npm run refresh` only rebuilds per-agency artifacts; it does not publish a new release.
 
 
 ## Vercel API routes
