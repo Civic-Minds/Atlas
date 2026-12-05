@@ -18,6 +18,7 @@ import { convergingOriginShapeKeys } from './convergingOrigins.js';
 import { createMetricHeadsign } from './originRows.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { MINUTES_PER_DAY, SPARKLINE_START_HOUR } from '../shared/config.js';
+import { tallyDepartures } from '../shared/combinedService.js';
 import { parseFrequencyWindow, t2m, type FrequencyWindow } from './transit-utils.js';
 import { isRailRoute } from './routeMode.js';
 import { boardsAt } from './stopEligibility.js';
@@ -129,7 +130,7 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
       if (fullWeek) servesFullWeek[kind].add(key);
       const counts = weekdayCounts[kind].get(key) ?? WEEKDAYS.map(() => 0);
       WEEKDAYS.forEach((day, index) => {
-        if (activeServiceIdsByCalendarDay.get(day)!.has(trip.service_id)) counts[index] += departures;
+        if (activeServiceIdsByCalendarDay.get(day)!.has(trip.service_id)) tallyDepartures(counts, index, departures);
       });
       weekdayCounts[kind].set(key, counts);
     }
