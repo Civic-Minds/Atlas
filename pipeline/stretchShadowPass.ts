@@ -18,7 +18,8 @@ import { applyBranchReadCorrections, correctionsFor } from './branchReadCorrecti
 import { endTailKeys } from './endTailRows.js';
 import { mainStretchRuleFor } from './mainStretchByVisits.js';
 import { endSectionKeys } from './endSectionRows.js';
-import { nightOnlyTrips, type NightHandover, type NextMorning, rollupDirection, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { type NightHandover, type NextMorning, rollupDirection, stampStretchShadow, type DirectionStretches, type TripVisit } from './tripSets.js';
+import { nightOnlyTrips } from './stretchNight.js';
 import { rowStretch } from '../shared/measuringStop.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv } from './pieces.js';
 import { noOwnServicePeriods } from './noOwnService.js';

@@ -1,7 +1,8 @@
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
-import { directionNightVerdict, type DirectionStretches } from '../tripSets';
+import { type DirectionStretches } from '../tripSets';
+import { directionNightVerdict } from '../stretchNight';
 
 // CIV-1331 final review: the morning after a night depends on how the night's trips are written. Past 24:00 on the
 // evening's service day (Saturday 25:00) is followed by the next day's morning (Sunday); 00:00-05:59 on the morning's

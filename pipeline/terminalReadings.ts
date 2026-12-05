@@ -12,7 +12,8 @@ import { PERIOD_MINUTES as PERIODS } from '../shared/config.js';
 import { WEEKDAYS, type DayName, type DayType } from '../types/gtfs.js';
 import { t2m } from './transit-utils.js';
 import { departureBoundsInHour, type DepartureSpan, HEADLINE_MIN_DEPARTURES, HEADLINE_WINDOWS, headlineWindowValue, MIN_ALL_DAY_TERMINAL_DEPARTURES, nightServiceDepartureTimes, sustainedMedianHeadwayInWindow } from './headway-utils.js';
-import { nightServicePasses, type NightHandover, type NextMorning } from './tripSets.js';
+import { type NightHandover, type NextMorning } from './tripSets.js';
+import { nightServicePasses } from './stretchNight.js';
 import { NIGHT_GRADES, type NightServiceFrequency } from '../shared/nightService.js';
 import { WEEKDAY_CALENDAR_FIELDS } from '../shared/rules/days.js';
 
