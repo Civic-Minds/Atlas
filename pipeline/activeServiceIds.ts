@@ -3,7 +3,7 @@ import { GtfsCalendar, GtfsCalendarDate, DayName } from '../types/gtfs';
 import { DAY_FIELD_MAP } from './transit-utils';
 import { addDaysYmd } from '../shared/ymdDates';
 import { CALENDAR_DAY_FIELDS, DAYS_SUNDAY_FIRST } from '../shared/rules/days';
-import { nearestDateForDayName, representativeWeek, ymdToDate } from './representativeWeek';
+import { nearestDateForDayName, representativeWeek, calendarYmdToDate } from './representativeWeek';
 
 /** How far from the reference date (days) a calendar_dates occurrence still counts as the same service. */
 export const CALENDAR_PROXIMITY_DAYS = 90;
@@ -52,7 +52,7 @@ export function getActiveServiceIds(
             // A one-day service only counts for the weekday its date falls on: a holiday row
             // flagged for every day of the week (Burlington's Victoria Day Monday) must not
             // answer a Saturday query (#744).
-            if (DAYS_SUNDAY_FIRST[ymdToDate(cal.start_date).getDay()] !== day) continue;
+            if (DAYS_SUNDAY_FIRST[calendarYmdToDate(cal.start_date).getDay()] !== day) continue;
             if (referenceDate) {
                 const sy = parseInt(cal.start_date.substring(0, 4)), sm = parseInt(cal.start_date.substring(4, 6)) - 1, sd = parseInt(cal.start_date.substring(6, 8));
                 const ry = parseInt(referenceDate.substring(0, 4)), rm = parseInt(referenceDate.substring(4, 6)) - 1, rd = parseInt(referenceDate.substring(6, 8));
@@ -86,7 +86,7 @@ export function getActiveServiceIds(
             const candidates = [...new Set(singleDayCalEntries.map(c => c.start_date))]
                 .filter(date => singleDayCalEntries.some(c => c.start_date === date && !removedOn.get(date)?.has(c.service_id)));
             if (candidates.length > 0) {
-                const distance = (date: string) => Math.abs(ymdToDate(date).getTime() - ymdToDate(referenceDate).getTime());
+                const distance = (date: string) => Math.abs(calendarYmdToDate(date).getTime() - calendarYmdToDate(referenceDate).getTime());
                 const closest = candidates.reduce((best, date) => {
                     const d = distance(date), b = distance(best);
                     return d < b || (d === b && date > best) ? date : best;

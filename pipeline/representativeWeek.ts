@@ -27,7 +27,7 @@ export function nearestDateForDayName(referenceDate: string, day: DayName): stri
 }
 
 
-export function ymdToDate(ymd: string): Date {
+export function calendarYmdToDate(ymd: string): Date {
     return new Date(parseInt(ymd.substring(0, 4)), parseInt(ymd.substring(4, 6)) - 1, parseInt(ymd.substring(6, 8)));
 }
 
