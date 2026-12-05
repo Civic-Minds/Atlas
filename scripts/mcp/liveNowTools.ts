@@ -32,7 +32,7 @@ import { nowSec, nowSource } from './liveNowData';
 import { routeKeyForShortName } from '../../shared/routeKey';
 import { routeDirectionOverrides } from '../../shared/routeCardDirectionGroups';
 import { liveScheduledRows } from '../../src/utils/liveScheduledHeadway';
-import { liveDirectionNamesFromRows } from '../../src/utils/liveGrouping';
+import { liveDirectionNamesFromFeatures, liveDirectionNamesFromRows } from '../../src/utils/liveGrouping';
 import type { Args } from './toolHelpers';
 import { latestSnapshot } from '../../shared/liveSource';
 import { liveRecorderFeed } from '../../shared/liveRecorderFeeds';
@@ -74,6 +74,10 @@ function localStamp(sec: number, timeZone: string) {
  */
 async function liveNames(a: Parameters<typeof data.routeList>[0], route: { name: string; shortName?: string | null }, stops: ReadonlyMap<string, { lat: number; lon: number }>) {
   const short = route.shortName || route.name;
+  // CIV-4019: a store with the route file (local) names directions from the shapes, as the map does; the split release
+  // (hosted) has no shapes, so its rows carry the map's label, stamped when the release is built.
+  const features = await data.currentStore().routeFeatures(a.slug);
+  if (features) return liveDirectionNamesFromFeatures(features as unknown as GeoJSON.Feature[], short);
   const rows = (await Promise.all(DAY_TYPES.map(async day => {
     const r = data.findRoute(await data.routeList(a, day), short);
     return r ? (await data.routeWithRows(a, day, r)).rows as unknown as NowRouteRow[] : [];
