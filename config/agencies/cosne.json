@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://api.pysae.com/api/v4/groups/coeur-de-loire/gtfs/pub",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Cosne-Cours-sur-Loire, France"

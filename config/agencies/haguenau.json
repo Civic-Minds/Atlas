@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://zenbus.net/gtfs/static/download.zip?dataset=haguenau",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Haguenau, France"

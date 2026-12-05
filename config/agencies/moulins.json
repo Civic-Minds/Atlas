@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://api.pysae.com/api/v4/groups/moulins/gtfs/pub",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Moulins, France"

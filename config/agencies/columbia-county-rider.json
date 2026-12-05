@@ -21,11 +21,7 @@
     "Rainier, Oregon"
   ],
   "timezone": "America/Los_Angeles",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://oregon-gtfs.trilliumtransit.com/gtfs_data/columbiacounty-or-us/columbiacounty-or-us.zip",
   "lastFeedCheckAt": "20261130",

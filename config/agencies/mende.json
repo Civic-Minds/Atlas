@@ -8,11 +8,7 @@
   ],
   "feedUrl": "https://zenbus.net/gtfs/static/download.zip?dataset=MAX",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Mende, France"

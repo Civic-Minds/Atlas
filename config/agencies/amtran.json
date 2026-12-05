@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://amtran.rideralerts.com/InfoPoint/gtfs-zip.ashx",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-4669/latest.zip",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "timezone": "America/New_York",
   "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30011). Dry run: 30 routes, schedule to 20270130."
 }

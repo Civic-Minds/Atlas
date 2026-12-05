@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/BLOIS.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Blois, France"

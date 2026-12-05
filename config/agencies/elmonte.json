@@ -1,11 +1,7 @@
 {
   "slug": "elmonte",
   "officialName": "El Monte Transit",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "hiddenReason": "no-route-lines",
   "internalNote": "CIV-3238: kept hidden. The current feed (rapid.nationalrtap.org upload 11664, runs to 20271126) has an empty shapes.txt, so no route line can be drawn; the last feed with shapes (Trillium elmonte-ca-us, mdb-103) ended 20251031.",
   "center": [

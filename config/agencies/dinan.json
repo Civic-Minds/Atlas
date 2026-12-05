@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/reseau-urbain-dinamo/20260629-151052/gtfs-20260629-162332-dinamo.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Dinan, France"

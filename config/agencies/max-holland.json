@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://catchamax.org/wp-content/maxgtfs/MAXGTFS.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-5873/latest.zip",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "timezone": "America/Detroit",
   "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50184). Dry run: 8 routes, schedule to 20261231."
 }

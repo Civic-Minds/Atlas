@@ -8,11 +8,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/gtfs-reseau-chamonix-mobilite/20260703-083917/gtfs-chamonix-mobilite-20263006.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Chamonix-Mont-Blanc, France"

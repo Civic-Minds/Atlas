@@ -10,11 +10,7 @@
   ],
   "feedUrl": "https://gtfs-rt.infra-hubup.fr/cagtd/current/gtfs",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Gap, France"

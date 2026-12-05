@@ -14,11 +14,7 @@
   ],
   "feedUrl": "https://cmscdn.trailways.com/gtfs/trailways_gtfs.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-20177/latest.zip",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "timezone": "America/New_York",
   "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20177). Dry run: 77 routes, schedule to 20270701."
 }

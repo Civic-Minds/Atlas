@@ -10,11 +10,7 @@
   ],
   "feedUrl": "https://www.korrigo.bzh/ftp/OPENDATA/CORALIE.gtfs.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Concarneau, France"

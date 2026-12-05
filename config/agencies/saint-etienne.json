@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://api.saint-etienne-metropole.fr/stas/api/horraires_tc/GTFS.aspx",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.reseau-stas.fr/",
   "cities": [

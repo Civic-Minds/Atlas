@@ -8,11 +8,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/reseau-urbain-scolaire-guingamp-paimpol-mobilite/20260121-175558/reseau-urbain-et-scolaire-guingamppaimpol-mobilite.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Guingamp, France"

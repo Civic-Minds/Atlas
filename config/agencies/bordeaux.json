@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tdg-83024/latest.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.infotbm.com/",
   "cities": [

@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://api.ginko.voyage/gtfs-ginko.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.ginko.voyage/",
   "cities": [

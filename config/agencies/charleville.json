@@ -12,11 +12,7 @@
   "feedApiKeyEnvVar": "GRAND_EST_API_KEY",
   "feedApiKeyParam": "Key",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Charleville-Mézières, France"

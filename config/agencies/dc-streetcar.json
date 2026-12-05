@@ -9,11 +9,7 @@
   "lastFeedExpiry": "20250630",
   "lastFeedVersion": "20230718",
   "region": "Washington DC",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/682",
   "lastRefreshedAt": "20260811",
   "websiteUrl": "https://www.dcstreetcar.com/",

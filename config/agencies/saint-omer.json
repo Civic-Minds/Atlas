@@ -10,11 +10,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/transports-en-commun-audomarois-1/20260430-132927/mouveo.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Saint-Omer, France"

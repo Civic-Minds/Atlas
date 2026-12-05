@@ -103,220 +103,220 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| academy-bus | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20122). Dry run: 23 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
-| adirondack-trailways | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20177). Dry run: 77 routes, schedule to 20270701. | CIV-3723 | 2026-12-01 |
-| aix-en-provence | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| aix-les-bains | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| albi | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| ales | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| amberieu | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| amiens | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| amtran | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30011). Dry run: 30 routes, schedule to 20270130. | CIV-3723 | 2026-12-01 |
-| angers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| angouleme | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| annecy | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| annemasse | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| appalcart | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). CIV-3711 (2026-12-01): feed switched to Ap… | CIV-3245 | 2026-11-30 |
-| arcachon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| argentan | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| arles | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| auch | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| avignon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| bayonne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| beaune | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| beauvais | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| academy-bus | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20122). Dry run: 23 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| adirondack-trailways | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20177). Dry run: 77 routes, schedule to 20270701. | CIV-3723 | 2026-12-01 |
+| aix-en-provence | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| aix-les-bains | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| albi | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| ales | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| amberieu | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| amiens | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| amtran | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30011). Dry run: 30 routes, schedule to 20270130. | CIV-3723 | 2026-12-01 |
+| angers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| angouleme | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| annecy | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| annemasse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| appalcart | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file (asked in CIV-3246). CIV-3711 (2026-12-01): feed switched to Ap… | CIV-3245 | 2026-11-30 |
+| arcachon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| argentan | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| arles | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| auch | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| avignon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| bayonne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| beaune | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| beauvais | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | beeline | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| belfort | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| bergerac | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| besancon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| beziers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| blois | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| bordeaux | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| boulogne-sur-mer | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| bourges | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| bourgoin | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| belfort | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| bergerac | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| besancon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| beziers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| blois | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| bordeaux | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| boulogne-sur-mer | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| bourges | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| bourgoin | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | brampton | liveMap nowhere | Its Live map is held back from the public site (set on its Live map place). | CIV-4187 | 2026-12-05 |
-| brest | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| brive | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| brest | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| brive | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | broward-transit | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| caen | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| cahors | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| cannes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| carcassonne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| casco-bay-lines | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10088). Dry run: 3 routes, schedule to 20270520. | CIV-3723 | 2026-12-01 |
-| castres | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| caen | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| cahors | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| cannes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| carcassonne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| casco-bay-lines | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10088). Dry run: 3 routes, schedule to 20270520. | CIV-3723 | 2026-12-01 |
+| castres | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | cata-lansing | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| cavaillon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| chalons | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| chambery | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| chamonix | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| charleville | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| chartres | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| chateauroux | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| cavaillon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| chalons | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| chambery | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| chamonix | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| charleville | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| chartres | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| chateauroux | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | chemung-county | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| cherbourg | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| cherbourg | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | cherriots | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| cholet | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| cholet | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | citybus-lafayette | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| clermont | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| colmar | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| columbia-county-rider | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| compiegne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| concarneau | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| connect-douglas | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40082). Dry run: 6 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
-| cosne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| coutances | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| creil | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| dc-streetcar | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| clermont | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| colmar | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| columbia-county-rider | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| compiegne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| concarneau | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| connect-douglas | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40082). Dry run: 6 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
+| cosne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| coutances | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| creil | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| dc-streetcar | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | des-moines | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| dieppe | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| dijon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| dinan | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| dole | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| douai | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| draguignan | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| dreux | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| dieppe | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| dijon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| dinan | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| dole | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| douai | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| draguignan | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| dreux | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | drt | liveMap nowhere | Its Live map is held back from the public site (set on its Live map place). | CIV-4187 | 2026-12-05 |
-| dunkirk | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| dunkirk | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | dutchess | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| elmonte | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | no-route-lines | CIV-3238 | — |
+| elmonte | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | no-route-lines | CIV-3238 | — |
 | embark | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| epinal | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| evreux | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| fecamp | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| figeac | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| flers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| epinal | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| evreux | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| fecamp | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| figeac | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| flers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | flint-hills | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| fougeres | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| gap | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| gatra | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file. The only feed (Trillium, mdb-418) ended 20250420; no newer sou… | CIV-3245 | 2026-11-30 |
-| glensfallstransit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| gocomo | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| grasse | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| grenoble | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| guadalajara | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a… | CIV-3712 | 2026-12-01 |
-| guingamp | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| haguenau | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| hartransit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10051). Dry run: 16 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
-| hocts | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | no-service-days | #216 | — |
+| fougeres | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| gap | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| gatra | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file. The only feed (Trillium, mdb-418) ended 20250420; no newer sou… | CIV-3245 | 2026-11-30 |
+| glensfallstransit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| gocomo | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| grasse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| grenoble | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| guadalajara | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a… | CIV-3712 | 2026-12-01 |
+| guingamp | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| haguenau | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| hartransit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10051). Dry run: 16 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
+| hocts | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | no-service-days | #216 | — |
 | hudsonlink | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| hy-line-cruises | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 11239). Dry run: 1 routes, schedule to 20270401. | CIV-3723 | 2026-12-01 |
+| hy-line-cruises | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 11239). Dry run: 1 routes, schedule to 20270401. | CIV-3723 | 2026-12-01 |
 | indygo | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| jaunt | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30045). Dry run: 8 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| jaunt | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30045). Dry run: 8 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | jfk-airtrain | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | kingston | liveMap mac | Its Live map is held back from the public site (set on its Live map place). | CIV-4187 | 2026-12-05 |
-| la-roche-sur-yon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| la-rochelle | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| lake-erie-transit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50522). Dry run: 15 routes, schedule to 20301231. | CIV-3723 | 2026-12-01 |
-| lannion | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| laon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| lathrop-transit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 99479). Dry run: 4 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
-| laval | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| le-havre | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| le-mans | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| lebanon-transit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30095). Dry run: 17 routes, schedule to 20281230. | CIV-3723 | 2026-12-01 |
-| lens | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| libourne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| limoges | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| link-transit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 00043). Dry run: 22 routes, schedule to 20270405. | CIV-3723 | 2026-12-01 |
-| lorient | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| louviers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| lyon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| m-line-dallas | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60133). Dry run: 2 routes, schedule to 20270520. | CIV-3723 | 2026-12-01 |
-| manosque | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| marseille | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| max-holland | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50184). Dry run: 8 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| la-roche-sur-yon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| la-rochelle | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lake-erie-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50522). Dry run: 15 routes, schedule to 20301231. | CIV-3723 | 2026-12-01 |
+| lannion | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| laon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lathrop-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 99479). Dry run: 4 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| laval | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| le-havre | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| le-mans | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lebanon-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30095). Dry run: 17 routes, schedule to 20281230. | CIV-3723 | 2026-12-01 |
+| lens | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| libourne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| limoges | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| link-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 00043). Dry run: 22 routes, schedule to 20270405. | CIV-3723 | 2026-12-01 |
+| lorient | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| louviers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lyon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| m-line-dallas | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60133). Dry run: 2 routes, schedule to 20270520. | CIV-3723 | 2026-12-01 |
+| manosque | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| marseille | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| max-holland | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50184). Dry run: 8 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | max-transit | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | mbta | liveMap mac | Its Live map is held back from the public site (set on its Live map place). | CIV-4187 | 2026-12-05 |
-| mende | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| menton | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| metz | map preview, agencyPages preview, liveMap preview, liveAnalysis preview, mcp preview, stu… | — | — | — |
-| mexico-city-metro | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| milford-transit | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10107). Dry run: 3 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
-| mont-de-marsan | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| montauban | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| montbeliard | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| morlaix | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| moulins | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| mende | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| menton | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| metz | map preview, agencyPages preview, history preview, night preview, liveMap preview, liveAn… | — | — | — |
+| mexico-city-metro | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| milford-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10107). Dry run: 3 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| mont-de-marsan | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| montauban | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| montbeliard | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| morlaix | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| moulins | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | mta-flint | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| mulhouse | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| nancy | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| nantes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| narbonne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| nevers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| nice-fr | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| nimes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| niort | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| mulhouse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| nancy | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| nantes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| narbonne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| nevers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| nice-fr | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| nimes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| niort | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | norta | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| norwalk-transit-district | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10057). Dry run: 9 routes, schedule to 20270531. | CIV-3723 | 2026-12-01 |
+| norwalk-transit-district | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 10057). Dry run: 9 routes, schedule to 20270531. | CIV-3723 | 2026-12-01 |
 | nyc-ferry | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| oloron | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| orleans | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| oyonnax | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| oloron | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| orleans | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| oyonnax | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | part | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| parta | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50021). Dry run: 15 routes, schedule to 20280822. | CIV-3723 | 2026-12-01 |
-| pau | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| pee-dee-rta | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40056). Dry run: 21 routes, schedule to 20501231. | CIV-3723 | 2026-12-01 |
-| perpignan | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| poitiers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| pont-audemer | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| porto-vecchio | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| prita | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40094). Dry run: 38 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
-| privas | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| quimper | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| quimperle | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| redon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| reims | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| rennes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| romans | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| roswell | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | no-route-lines | #216 | — |
-| rouen | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| parta | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 50021). Dry run: 15 routes, schedule to 20280822. | CIV-3723 | 2026-12-01 |
+| pau | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| pee-dee-rta | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40056). Dry run: 21 routes, schedule to 20501231. | CIV-3723 | 2026-12-01 |
+| perpignan | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| poitiers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| pont-audemer | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| porto-vecchio | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| prita | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 40094). Dry run: 38 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
+| privas | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| quimper | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| quimperle | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| redon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| reims | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| rennes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| romans | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| roswell | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | no-route-lines | #216 | — |
+| rouen | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | rtcwashoe | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| rumilly | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-brieuc | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-etienne | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-malo | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-nazaire | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-omer | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saint-quentin | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saintes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| sarlat | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| saumur | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| seastreak | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20226). Dry run: 1 routes, schedule to 20261230. | CIV-3723 | 2026-12-01 |
-| selestat | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| sete | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| siskiyou | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| somerset-county-nj | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20209). Dry run: 8 routes, schedule to 20281202. | CIV-3723 | 2026-12-01 |
-| southportlandme | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3238: kept hidden. Its feed (GTFS_GPTD.zip) is the whole Greater Portland Metro feed the public 'portlandme' agency already shows, so making it public woul… | CIV-3238 | — |
+| rumilly | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-brieuc | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-etienne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-malo | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-nazaire | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-omer | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saint-quentin | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saintes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| sarlat | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| saumur | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| seastreak | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20226). Dry run: 1 routes, schedule to 20261230. | CIV-3723 | 2026-12-01 |
+| selestat | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| sete | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| siskiyou | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| somerset-county-nj | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20209). Dry run: 8 routes, schedule to 20281202. | CIV-3723 | 2026-12-01 |
+| southportlandme | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3238: kept hidden. Its feed (GTFS_GPTD.zip) is the whole Greater Portland Metro feed the public 'portlandme' agency already shows, so making it public woul… | CIV-3238 | — |
 | spokane | liveMap mac, liveAnalysis nowhere, mcp nowhere | Its data terms bar sharing with other tools without its consent, so the MCP and Live analysis leave it out; its Live map shows on the Mac only (the reason: sha… | #1693 | 2026-11-22 |
-| star-transit-tx | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60114). Dry run: 1 routes, schedule to 20281231. | CIV-3723 | 2026-12-01 |
-| start | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3238: kept hidden. Its feed (mdb-2273) is the same Stanislaus Regional Transit feed the public 'modesto' agency already shows (agency.txt: 'The S'), so mak… | CIV-3238 | — |
+| star-transit-tx | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60114). Dry run: 1 routes, schedule to 20281231. | CIV-3723 | 2026-12-01 |
+| start | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3238: kept hidden. Its feed (mdb-2273) is the same Stanislaus Regional Transit feed the public 'modesto' agency already shows (agency.txt: 'The S'), so mak… | CIV-3238 | — |
 | stcloud | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | sun-tran | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| tangipahoa-parish | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | no-route-lines | #216 | — |
-| tarbes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| thiers | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| tangipahoa-parish | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | no-route-lines | #216 | — |
+| tarbes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| thiers | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | tor | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| toulon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| toulouse | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| tours | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| trans-bridge-lines | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20169). Dry run: 76 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
+| toulon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| toulouse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| tours | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| trans-bridge-lines | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20169). Dry run: 76 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | trimet | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| troyes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| troyes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | uta | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| valence | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| valenciennes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| vannes | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| vendome | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| vesoul | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| via-boulder | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 80285). Dry run: 7 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
-| vichy | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| vierzon | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
-| villeneuve-sur-lot | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| valence | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| valenciennes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| vannes | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| vendome | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| vesoul | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| via-boulder | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 80285). Dry run: 7 routes, schedule to 20271231. | CIV-3723 | 2026-12-01 |
+| vichy | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| vierzon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| villeneuve-sur-lot | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | vre | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | whitehorse | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | wmata | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
-| wvu-prt | map mac, agencyPages mac, liveMap mac, liveAnalysis mac, mcp mac, studio mac | — | — | — |
+| wvu-prt | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 
 ## Mode corrected (`modeOverrides`)
 

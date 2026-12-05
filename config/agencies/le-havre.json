@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://gtfs.bus-tracker.fr/lia.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.transports-lia.fr/",
   "cities": [

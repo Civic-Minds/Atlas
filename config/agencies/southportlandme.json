@@ -13,11 +13,7 @@
     -70.2
   ],
   "feedUrl": "https://gtfs.gptd.cadavl.com/GPTD/GTFS/GTFS_GPTD.zip",
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "internalNote": "CIV-3238: kept hidden. Its feed (GTFS_GPTD.zip) is the whole Greater Portland Metro feed the public 'portlandme' agency already shows, so making it public would show the agency twice.",
   "pmtilesPending": true,
   "lastFeedExpiry": "20261105",

@@ -10,11 +10,7 @@
   "feedApiKeyEnvVar": "GRAND_EST_API_KEY",
   "feedApiKeyParam": "Key",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.grandreims-mobilites.fr/",
   "cities": [

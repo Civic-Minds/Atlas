@@ -8,11 +8,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/ficibus-fecamp-caux-littoral/20260128-093227/ficibus.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "cities": [
     "Fécamp, France"

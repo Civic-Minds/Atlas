@@ -17,7 +17,8 @@ import main from './fixtures/publicScheduleSets.json';
  * CIV-4187, second commit: the schedule places (map, agency pages, history, night, mcp) read the agency's one `shows`
  * setting instead of hiddenInProduction and betaOnly. Guards: (a) the old fields are gone from the configs and nothing
  * reads them; (b) the sets every public output is built from equal what the old fields gave (the fixture, captured before
- * the change); (c) History and Night stay public for every agency, as before.
+ * the change); (c) History and Night list only the agencies the public map lists (Ryan, CIV-4187 Q1: "Take their History off
+ * the public site").
  */
 const REPO = join(import.meta.dirname, '../..');
 type Entry = { slug: string; region?: string | null; shows?: ShowsSetting; staged?: boolean } & Record<string, unknown>;
@@ -94,11 +95,14 @@ describe('(b) every public set equals what the old fields gave', () => {
   });
 });
 
-describe('(c) History and Night stay public for every agency', () => {
-  it('a hidden agency says public for both, so both builders list every agency as before', () => {
+describe('(c) History and Night list only what the public map lists (CIV-4187 Q1)', () => {
+  it('an agency hidden from the public map is hidden from public History and Night too; every public one stays', () => {
+    const hidden = index.agencies.filter(a => !agencyShows(a.slug, 'map', 'public'));
+    expect(hidden.length).toBeGreaterThan(100);
     for (const a of index.agencies) {
-      expect(agencyShows(a.slug, 'history', 'public'), a.slug).toBe(true);
-      expect(agencyShows(a.slug, 'night', 'public'), a.slug).toBe(true);
+      const onMap = agencyShows(a.slug, 'map', 'public');
+      expect(agencyShows(a.slug, 'history', 'public'), a.slug).toBe(onMap);
+      expect(agencyShows(a.slug, 'night', 'public'), a.slug).toBe(onMap);
     }
   });
 });

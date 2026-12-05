@@ -9,11 +9,7 @@
   ],
   "feedUrl": "https://static.data.gouv.fr/resources/reseau-urbain-kiceo/20260626-142417/gtfs-20260626-161300-kiceo.zip",
   "mdbFeedUrl": null,
-  "shows": {
-    "default": "mac",
-    "history": "public",
-    "night": "public"
-  },
+  "shows": "mac",
   "pmtilesPending": true,
   "websiteUrl": "https://www.kiceo.fr/",
   "cities": [
