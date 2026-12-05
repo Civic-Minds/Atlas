@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { medianHeadwayInWindow, resolveTerminalHeadline, sustainedMedianHeadwayInWindow, typicalOfGaps } from '../headway-utils';
-import { computeHeadwayStats } from '../transit-phase2';
+import { computeHeadwayStats } from '../headwayStats';
 import { processGtfsBuffer } from '../process-core';
 import { pooledHeadwayInWindow } from '../stopPools';
 

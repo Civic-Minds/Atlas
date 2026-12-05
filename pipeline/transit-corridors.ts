@@ -4,7 +4,7 @@ import { getActiveServiceIds } from './transit-calendar';
 import { readWeekOf } from './readWeek';
 
 import { WEEKDAYS } from '../shared/rules/days';
-import { OUTLIER_GAP_RATIO } from './transit-phase2';
+import { OUTLIER_GAP_RATIO } from './headwayStats';
 
 /**
  * Identifies shared road segments (links) between consecutive stops and

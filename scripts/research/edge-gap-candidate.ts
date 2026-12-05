@@ -1,4 +1,5 @@
-import { applyAnalysisCriteria, EDGE_GAP_ALLOWANCE_MINUTES, determineTierWithEdgeGapAllowance } from '../../pipeline/transit-phase2';
+import { applyAnalysisCriteria } from '../../pipeline/transit-phase2';
+import { EDGE_GAP_ALLOWANCE_MINUTES, determineTierWithEdgeGapAllowance } from '../../pipeline/tierDeterminer';
 import type { AnalysisResult, RawRouteDepartures } from '../../types/gtfs';
 
 export function applyEdgeGapCandidateCriteria(rawData: RawRouteDepartures[]): AnalysisResult[] {

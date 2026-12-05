@@ -5,7 +5,8 @@ import { processGtfsBuffer, type ProcessResult } from '../../pipeline/process-co
 import { parseGtfsZip } from '../../pipeline/parseGtfs';
 import { normalizeGtfs } from '../../pipeline/preprocess/run';
 import { computeRawDepartures } from '../../pipeline/transit-phase1';
-import { applyAnalysisCriteria, determineTier } from '../../pipeline/transit-phase2';
+import { applyAnalysisCriteria } from '../../pipeline/transit-phase2';
+import { determineTier } from '../../pipeline/tierDeterminer';
 import type { RawRouteDepartures } from '../../types/gtfs';
 
 type Feature = {

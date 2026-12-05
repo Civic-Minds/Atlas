@@ -11,7 +11,10 @@ import { pickRepresentativeWeekday, ROUTE_FULL_WEEK_MIN_WEEKDAYS } from './repre
 import { weekdayNoTripPeriods, type NoTripPeriodsByRoute } from './noTripPeriods.js';
 import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs.js';
 import { computeRawDepartures, findBlockOnlyTripIds } from './transit-phase1.js';
-import { applyAnalysisCriteria, BURST_MAX_SPAN_MINUTES, determineTierWithEdgeGapAllowance, previousNightTailDays } from './transit-phase2.js';
+import { applyAnalysisCriteria } from './transit-phase2.js';
+import { BURST_MAX_SPAN_MINUTES } from './scheduleShapeRules.js';
+import { determineTierWithEdgeGapAllowance } from './tierDeterminer.js';
+import { previousNightTailDays } from './previousNightTail.js';
 import { calculateCorridors } from './transit-logic.js';
 import { detectReferenceDate, getActiveServiceIds } from './transit-calendar.js';
 import { calendarFromNextServiceDates } from './serviceDates.js';
