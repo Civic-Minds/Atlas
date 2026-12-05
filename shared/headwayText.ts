@@ -13,6 +13,7 @@
  *   headwayEveryRange(30, 60) "every 30–60 min"          a list cadence: shared stretch to each branch
  *                             ("30–60 min" compact, for narrow table cells)
  *   headwayTierLabel(10)      "≤10 min"                  a frequency band in a legend or key
+ *   headwayTierNumber(10)     "≤10"                      the same, under a heading that names the unit
  *   headwayBandLabel(16, 30)  "16–30 min"                  the band between two tiers in a key
  *   headwayBandEvery(11, 15)  "every 11–15 min"            a fixed band in a sentence (agency page bands)
  *   headwayAmount(10)         "10 min"                   a bare spacing with no "every" (tables, chart cells)
@@ -140,6 +141,11 @@ export function headwayAboutRange(low: number, high: number): string {
 /** "≤10 min": a frequency band in a legend or key. */
 export function headwayTierLabel(maxMinutes: number): string {
   return isUsable(maxMinutes) ? `≤${num(maxMinutes)} min` : MISSING;
+}
+
+/** "≤10": a tier's limit without the unit, for a key whose heading says "in minutes" once (CIV-4077). */
+export function headwayTierNumber(maxMinutes: number): string {
+  return isUsable(maxMinutes) ? `≤${num(maxMinutes)}` : MISSING;
 }
 
 /** "16–30 min": the band between two tiers. */

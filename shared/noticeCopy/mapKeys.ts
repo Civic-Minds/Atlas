@@ -7,6 +7,11 @@ import { PAGE_NAMES } from '../pageNames';
 // ---- Map keys (CIV-957) ----
 // K1 frequency-key heading
 export const MAP_KEY_FREQUENCY = 'Frequency';
+/**
+ * CIV-4077 (Ryan, 2026-12-05: "maybe frequency in minutes actually but the words in minutes not bolded with no comma"): the unit
+ * after the heading, in plain weight, so the steps under the bar are bare numbers.
+ */
+export const MAP_KEY_FREQUENCY_UNIT = 'in minutes';
 
 // K4 night-key (also the exported image's key)
 export const MAP_KEY_NIGHT = OVERNIGHT_STORY.cardTitle;

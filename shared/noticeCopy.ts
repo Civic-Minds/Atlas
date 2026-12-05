@@ -111,6 +111,7 @@ export type {
 } from './noticeCopy/audiencePages';
 export {
   MAP_KEY_FREQUENCY,
+  MAP_KEY_FREQUENCY_UNIT,
   MAP_KEY_NIGHT,
   OVERNIGHT_PART_OF_ROUTE,
   ON_PART_OF_ROUTE,
