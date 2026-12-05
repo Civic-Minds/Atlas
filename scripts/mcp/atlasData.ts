@@ -24,7 +24,7 @@ import { modeLabel, effectiveMode } from '../../shared/modes';
 import { routeReading } from '../../shared/routeReading';
 import { listRangeOptions } from '../../shared/effectiveHeadway';
 import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
-import { departuresInPeriod, routeRuns, runsEveryHour } from '../../shared/routeRuns';
+import { departuresInPeriodClockHours, routeRuns, runsEveryHour } from '../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../shared/routeMatch';
 import { metresBetween, withinMetres } from '../../shared/geoDistance';
 import { nearestPointKm, placePoints, thinPlacePoints } from '../../shared/agencyPlace';
@@ -425,7 +425,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const filter = reading.filterDisplay;
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
-  const trips = departuresInPeriod(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period);
+  const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period);
   // CIV-3752: the range shown's words hold, read from the list's own figures (the same ones its words came from, through the
   // one range decision), not parsed back out of the text.
   const list = reading.list;
