@@ -28,6 +28,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
+import { normalizeAgencyCollection } from './normalize-agency-json.js';
 
 export const EXAMPLES_PER_KIND = 20;
 
@@ -264,9 +265,20 @@ export function compareSides(base: Side, change: Side): { diffs: Diff[]; compare
   const both = [...change.agencies.keys()].filter(slug => base.agencies.has(slug)).sort();
   const oneSide = [...new Set([...base.agencies.keys(), ...change.agencies.keys()])].filter(s => !base.agencies.has(s) || !change.agencies.has(s)).sort();
   if (oneSide.length) notes.push(`Agency files on one side only (not compared): ${oneSide.join(', ')}.`);
+  // CIV-4240: rows as loaded (load-time stamps such as CIV-3748's steady figures included). Each side normally stamps
+  // its own files with its own code before upload; a file that wasn't (a side built before CIV-4240) is stamped here
+  // with this checkout's code, which can't show a change to the stamps themselves, so the summary says so.
+  const stampedHere = { base: 0, change: 0 };
+  const read = (path: string, side: 'base' | 'change') => {
+    const fc = JSON.parse(readFileSync(path, 'utf8')) as { features?: Feature[] };
+    if (normalizeAgencyCollection(fc as Parameters<typeof normalizeAgencyCollection>[0])) stampedHere[side]++;
+    return fc.features ?? [];
+  };
   for (const slug of both) {
-    const read = (path: string) => (JSON.parse(readFileSync(path, 'utf8')) as { features?: Feature[] }).features ?? [];
-    append(diffs, diffAgencyRows(slug, read(base.agencies.get(slug)!), read(change.agencies.get(slug)!)));
+    append(diffs, diffAgencyRows(slug, read(base.agencies.get(slug)!, 'base'), read(change.agencies.get(slug)!, 'change')));
+  }
+  for (const side of ['base', 'change'] as const) {
+    if (stampedHere[side]) notes.push(`**Warning:** ${n(stampedHere[side], 'agency file', 'agency files')} on the ${side} side came unstamped (built before CIV-4240), so this compare stamped them with its own code: a change to load-time stamps (worst direction, steady row figures) does not show for them.`);
   }
   append(diffs, diffTripsFiles(base.tripsSummary, change.tripsSummary));
   append(diffs, diffGate(base, change));

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compareSides, diffAgencyRows, diffGate, EMPTY_WARNING, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
+import { LOAD_NORMALIZED_KEY, normalizeAgencyCollection } from '../audit/normalize-agency-json.js';
 
 const row = (over: Record<string, unknown> = {}) => ({ properties: {
   routeId: '20', routeShortName: '20', day: 'Weekday', directionId: 0, headsign: 'Kennedy Plaza',
@@ -88,6 +89,45 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(compared).toBe(1);
     expect(diffs.map(d => d.kind)).toEqual(['map colours']);
     expect(notes[0]).toMatch(/no period-figures\.json/);
+  });
+
+  // CIV-4240: load-time stamps (normalizeRouteFilterFeatures) never reach the agency JSON, so each side stamps its own
+  // copies with its own code; the compare must read those as they are, or a change to a stamp reads as no change.
+  const agencySide = (root: string, name: string, fc: Record<string, unknown>) => {
+    const dir = join(root, name);
+    mkdirSync(join(dir, 'agencies'), { recursive: true });
+    writeFileSync(join(dir, 'agencies', 'ripta.json'), JSON.stringify(fc));
+    return readSide(dir);
+  };
+
+  it('CIV-4240: a stamp only one side\'s code makes shows, and a side\'s own stamps are not redone', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cmp-dry-stamp-'));
+    // The base's code left the row unstamped; the change's code stamped it. Both were stamped by their own side.
+    const base = agencySide(root, 'base', { [LOAD_NORMALIZED_KEY]: true, features: [row({ maxGapByPeriod: { am: 20 } })] });
+    const change = agencySide(root, 'change', { [LOAD_NORMALIZED_KEY]: true, features: [row({ maxGapByPeriod: { am: 20 }, periodCoverageHeadway: { am: 20 } })] });
+    const { diffs, notes } = compareSides(base, change);
+    expect(diffs.map(d => [d.kind, d.what])).toEqual([['card rows', 'periodCoverageHeadway']]);
+    expect(notes.join(' ')).not.toMatch(/unstamped/);
+  });
+
+  it('CIV-4240: an unstamped side (built before the script) is stamped by the compare, with a warning', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cmp-dry-raw-'));
+    const base = agencySide(root, 'base', { features: [row({ maxGapByPeriod: { am: 20 } })] });
+    // The change side stamped by the same code as this compare, as a change touching no stamp would be.
+    const stamped: Record<string, unknown> = { features: [row({ maxGapByPeriod: { am: 20 } })] };
+    normalizeAgencyCollection(stamped);
+    const change = agencySide(root, 'change', stamped);
+    const { diffs, notes } = compareSides(base, change);
+    expect(diffs).toEqual([]);
+    expect(notes.filter(x => /unstamped/.test(x))).toEqual([expect.stringMatching(/^\*\*Warning:\*\* 1 agency file on the base side came unstamped/)]);
+  });
+
+  it('CIV-4240: stamping marks the file and leaves a marked one alone', () => {
+    const fc: Record<string, unknown> = { features: [row({ maxGapByPeriod: { am: 20 } })] };
+    expect(normalizeAgencyCollection(fc)).toBe(true);
+    expect(fc[LOAD_NORMALIZED_KEY]).toBe(true);
+    expect((fc.features as Array<{ properties: Record<string, unknown> }>)[0].properties.periodCoverageHeadway).toEqual({ am: 20 });
+    expect(normalizeAgencyCollection(fc)).toBe(false);
   });
 
   it('reads the reprocess report, not the MCP report beside it', () => {
