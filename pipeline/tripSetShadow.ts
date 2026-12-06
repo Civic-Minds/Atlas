@@ -21,7 +21,7 @@ import {
 import { PERIOD_KEYS, type PeriodKey } from '../shared/config.js';
 import type { StretchRowValues } from '../shared/routeProperties.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
-import { endSectionSlot, withEndSections } from './endSectionRows.js';
+import { endSectionSlot, withEndSections, type EndSectionTrips } from './endSectionRows.js';
 import { branchReadingsFromEnv, directionPieceReadings, pieceReadingsForFeature, nameUnnamedPiece, piecePeriodTreatments, busiestStop } from './pieces.js';
 
 /** Shadow keys stamped by stampStretchShadow. JSON only: tiles leave them out (prepareAgencyRoutesForTiles). */
@@ -78,6 +78,7 @@ function endSectionStretches(
   slotOf: (feature: ShadowFeature) => { group: string; dirId: string; day: string } | null,
   stopsOf: (feature: ShadowFeature) => readonly string[],
   keys: ReadonlySet<string>,
+  tripsByKey?: ReadonlyMap<string, EndSectionTrips>,
 ): Map<string, DirectionStretches> {
   const out = new Map(byKey);
   const drawn = new Map<string, (readonly string[])[]>();
@@ -89,7 +90,7 @@ function endSectionStretches(
   }
   for (const [key, patterns] of drawn) {
     const d = byKey.get(key);
-    if (d) out.set(key, withEndSections(d, patterns));
+    if (d) out.set(key, withEndSections(d, patterns, tripsByKey?.get(key)));
   }
   return out;
 }
@@ -115,9 +116,11 @@ export function stampStretchShadow(
   endTailKeys?: ReadonlySet<string>,
   /** CIV-3802: direction keys (`route::dir::day`) from an agency's endSectionRows, whose rows each stand for the section their pattern ends on. */
   endSectionKeys?: ReadonlySet<string>,
+  /** CIV-4198: of those, the direction-days whose rows choose which trips a section reads (endSectionRows `trips`). */
+  endSectionTrips?: ReadonlyMap<string, EndSectionTrips>,
 ): void {
   // CIV-3802: a named direction-day gets an end section for each pattern that runs on past its main stretch.
-  const byKey = endSectionKeys && endSectionKeys.size > 0 ? endSectionStretches(byKeyIn, features, slotOf, stopsOf, endSectionKeys) : byKeyIn;
+  const byKey = endSectionKeys && endSectionKeys.size > 0 ? endSectionStretches(byKeyIn, features, slotOf, stopsOf, endSectionKeys, endSectionTrips) : byKeyIn;
   // CIV-995: each stretch's row values once, for the features whose own slot it is.
   const rowValues = new Map<Stretch, StretchRowValues>();
   const rowsOf = (s: Stretch): StretchRowValues => {
@@ -267,7 +270,7 @@ export function stampStretchShadow(
         .filter(({ t }) => covers(t.stops))
         .sort((a, b) => reach(b.t) - reach(a.t) || b.t.stops.length - a.t.stops.length)[0]?.i;
       // CIV-3802: in a direction-day an agency names in endSectionRows, a row stands for the section its pattern ends on.
-      const endSlot = endSectionKeys?.has(key) ? endSectionSlot(stretches, travelOrderOf(feature, stopsOf)) : null;
+      const endSlot = endSectionKeys?.has(key) ? endSectionSlot(stretches, travelOrderOf(feature, stopsOf), endSectionTrips?.get(key)) : null;
       if (endSlot) { p.stretchRole = endSlot.role; p.stretchIndex = endSlot.index; }
       else if (tailIdx != null) { p.stretchRole = 'tail'; p.stretchIndex = tailIdx; }
       else if (stretches.main && covers(stretches.main.stops)) { p.stretchRole = 'main'; p.stretchIndex = 0; }
@@ -302,7 +305,7 @@ export function stampStretchShadow(
     const ownSlot = p.stretchRole === 'main' ? stretches.main : p.stretchRole === 'tail' ? stretches.tails[p.stretchIndex as number] : null;
     // CIV-3802: a named row stands for its section by the setting, so it reads the section's figure in every period the
     // section publishes one (its own trips are not checked against the section's, as the section is defined by them).
-    const rowPeriods = ownSlot && endSectionKeys?.has(key) && endSectionSlot(stretches, travelOrderOf(feature, stopsOf))
+    const rowPeriods = ownSlot && endSectionKeys?.has(key) && endSectionSlot(stretches, travelOrderOf(feature, stopsOf), endSectionTrips?.get(key))
       ? PERIOD_KEYS.filter(k => rowsOf(ownSlot).cadence[k] != null)
       : ownSlot ? stretchRowPeriods(ownSlot, rowTripsOf(feature)) : [];
     if (rowPeriods.length > 0) p.stretchRowPeriods = rowPeriods;
@@ -328,7 +331,7 @@ export function stampStretchShadow(
       const named = namedTails.get(key) ?? new Set<number>();
       const own = fs.map(f => ({ headsign: String(f.properties.headsign ?? ''), stopOrder: ((f.properties.stopOrder as string[] | undefined) ?? []) }));
       stretches.tails.forEach((tail, index) => {
-        if (named.has(index)) return;
+        if (named.has(index) || tail.coveredByEndSection) return;
         const result = nameUnnamedPiece(tail.stops, tail.position, stretches.main?.stops ?? null, own, stopNameOf);
         // Read where most of its trips pass, not at the middle of a stretch only some of them run (see busiestStop); only where that stop has more trips than the reference stop.
         const tripsAt = (stop: string) => stretches.timesAtStop?.(stop).tripCount ?? 0;
