@@ -3,6 +3,7 @@ import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
 import { TIER_RANK } from './headway-utils.js';
 import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, RENAME_END_METERS, LIVE_END_GAP_DAYS, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
 import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
+import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
 
 const signatureSets = new WeakMap<ArtifactSummary, Set<string>>();
 
@@ -281,7 +282,7 @@ function metersBetween(a: [number, number], b: [number, number]): number {
   const rad = Math.PI / 180;
   const x = (b[0] - a[0]) * rad * Math.cos(((a[1] + b[1]) / 2) * rad);
   const y = (b[1] - a[1]) * rad;
-  return Math.sqrt(x * x + y * y) * 6371000;
+  return Math.sqrt(x * x + y * y) * EARTH_RADIUS_M;
 }
 
 /**
