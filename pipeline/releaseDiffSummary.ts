@@ -5,7 +5,9 @@ import { findModeOverride, getGtfsModeName, VIRTUAL_LRT_MODE } from '../shared/m
 import { countArtifacts, lineKeyOf, type ArtifactCounts } from './archiveSelection.js';
 import { TIER_RANK } from './headway-utils.js';
 import { PERIOD_KEYS } from '../shared/config.js';
-import { routeFilterHeadway, routeFilterReading } from '../shared/routeHeadwayFilter.js';
+import { routeFilterHeadway } from '../shared/routeHeadwayFilter.js';
+import { routeReading } from '../shared/routeReading.js';
+import type { ShapeProperties } from '../shared/cardTypes.js';
 import { stopsJsonPoints, type LatLon } from './agencyIdentity.js';
 import { placePoints as agencyPlacePoints } from '../shared/agencyPlace.js';
 import { GATE_TIERS, GATE_DAYS } from './releaseDiffRules.js';
@@ -190,13 +192,13 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
       tiers[routeId] = tier;
     }
   }
-  // CIV-3944: each period's figure is the route's own reading, as the MCP and the map read it: routeReading's filter (shared/routeReading.ts)
-  // for a period is routeFilterReading itself, read here from shared/ since the pipeline never imports src/ (CIV-3184).
+  // CIV-3944: each period's figure is the route's own reading, as the MCP and the map read it (CIV-4258: through the
+  // shared reader itself, shared/routeReading.ts; the pipeline never imports src/, CIV-3184).
   for (const [dayRoute, rows] of routeDayRows) {
     const [day, ...rest] = dayRoute.split('|');
     const routeId = rest.join('|');
     for (const period of PERIOD_KEYS) {
-      const value = routeFilterReading(rows, period).wait;
+      const value = routeReading(rows as unknown as ShapeProperties[], period).filter.wait;
       if (value != null) filterHeadways[`${day}|${period}|${routeId}`] = value;
     }
   }
