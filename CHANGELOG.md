@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Typing in search no longer redraws the whole map on every key**: the map now waits for the search to settle, and a map check that ran right after each key waits for a free moment (#2188).
 - **Atlas Studio's right-now answer counts the same vehicles it lists, and never calls a vehicle standing that it says just passed a stop (TTC 504)**: the counts came from a different sorting than the list, and "standing" ignored a stop passed in the last 10 minutes (#2198).
 - **Route cards no longer say a route "has no trips" in a period right beside saying when it runs in it (CARTA XP1, Caltrain Express at PM peak)**: a route with trips in only part of the period got both lines (#2194).
 - **OC Transpo route cards drop the Shared stretch line in a direction that doesn't split (OC 40 northbound)**: with only one destination, the line just repeated the row under it.

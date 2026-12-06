@@ -116,12 +116,13 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     if (gated && !liveOffHere) navigate('/', { replace: true });
   }, [gated, liveOffHere, navigate]);
 
-  function setActiveApp(app: AppId, path: string = APP_TO_PATH[app]) {
+  // Stable (CIV-4184): the memoised map gets it through compareTabElsewhere.
+  const setActiveApp = useCallback((app: AppId, path: string = APP_TO_PATH[app]) => {
     trackEvent('app_opened', { app });
     // The map's open route carries into History (useHistoryRouteLink); the switch drops the URL's params.
     if (app === 'history') noteHistorySwitch();
     navigate(path);
-  }
+  }, [navigate]);
 
   const [catalogAgencies, setAgencies] = useState<Agency[]>([]);
   // On-demand zones load from R2 on their own schedule (CIV-50) and merge into the catalog here.
@@ -202,6 +203,9 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const [pendingBustangRoute, setPendingBustangRoute] = useState<{ slug: string; routeId: string } | null>(null);
   const handleBustangRouteClick = useCallback((slug: string, routeId: string) => { setPendingBustangRoute({ slug, routeId }); closeInfo(); }, [closeInfo]);
   const handleBustangPendingHandled = useCallback(() => setPendingBustangRoute(null), []);
+  const handleHistoryPendingHandled = useCallback(() => setPendingHistoryRoute(null), []);
+  const openCompare = useCallback(() => setActiveApp('frequency', COMPARE_PATH), [setActiveApp]);
+  const closeAppLinks = useCallback(() => setAppLinksOpen(false), []);
   const {
     lightMode, setLightMode, hideLowQuality, setHideLowQuality, showMapLegend, setShowMapLegend, dataSaver, setDataSaver, studioSettings,
   } = useAppSettings();
@@ -601,12 +605,12 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
               onSelectionActiveChange={setIntervalSelectionActive}
               onLiveRouteSelected={inLive ? handleLiveRouteSelected : undefined}
               onCompareActiveChange={setCompareActive}
-              compareTabElsewhere={FEATURES.modeTransitions && compareOn && (inLive || inHistory) ? () => setActiveApp('frequency', COMPARE_PATH) : undefined}
+              compareTabElsewhere={FEATURES.modeTransitions && compareOn && (inLive || inHistory) ? openCompare : undefined}
               // Studio puts its own chips and tabs in these slots (CIV-1828).
               headerPortalContainer={inStudio && !studioNoPage ? null : headerPortalEl}
               viewTabsPortalContainer={inStudio ? null : viewTabsPortalEl}
               moreMenuPortalContainer={inStudio ? null : moreMenuPortalEl}
-              onMoreMenuDone={() => setAppLinksOpen(false)}
+              onMoreMenuDone={closeAppLinks}
               sidebarLeft={sidebarLeft}
               searchBarWidth={isPhone ? undefined : searchBarWidth}
               searchEnterRef={searchEnterRef}
@@ -623,7 +627,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
             {historyOn && (historyOpened || inHistory) && (
               // The shared loading panel, where History's panels open (#1028 item 20, CIV-1925).
               <React.Suspense fallback={inHistory ? <ViewLoadingPanel what="history" /> : null}>
-                <History active={inHistory} view={historyViewShown} agencyCatalog={agencies} initialAgencySlug={historyAgencyForView} inViewAgencySlugs={viewportAgencySlugs} onOpenAgencyChange={setHistoryOpenAgencyName} onOpenAgencyWeekendChange={setHistoryOpenAgencyWeekend} dismissKey={mapDismissKey} onPanelOpenChange={setHistoryPanelOpen} onInfoOpen={openInfo} query={deferredQuery} searchFocused={searchFocused} setQuery={setQuery} pendingRouteClick={pendingHistoryRoute} onPendingRouteHandled={() => setPendingHistoryRoute(null)} />
+                <History active={inHistory} view={historyViewShown} agencyCatalog={agencies} initialAgencySlug={historyAgencyForView} inViewAgencySlugs={viewportAgencySlugs} onOpenAgencyChange={setHistoryOpenAgencyName} onOpenAgencyWeekendChange={setHistoryOpenAgencyWeekend} dismissKey={mapDismissKey} onPanelOpenChange={setHistoryPanelOpen} onInfoOpen={openInfo} query={deferredQuery} searchFocused={searchFocused} setQuery={setQuery} pendingRouteClick={pendingHistoryRoute} onPendingRouteHandled={handleHistoryPendingHandled} />
               </React.Suspense>
             )}
             {studioOn && (inStudio || studioLeaving) && (
