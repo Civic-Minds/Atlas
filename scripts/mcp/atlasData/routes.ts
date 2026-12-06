@@ -255,7 +255,10 @@ export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKe
   const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
   const running = figures.filter(f => f.waitMinutes != null);
   const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
-  return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, leftOut: figures.filter(f => leftOutByRule(f, every)) };
+  // CIV-4325 (#2218): the most frequent running route(s), ties included, so an answer with none meeting can still name the best.
+  const bestWait = running.length ? Math.min(...running.map(f => f.waitMinutes as number)) : null;
+  const best = running.filter(f => f.waitMinutes === bestWait);
+  return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, best, leftOut: figures.filter(f => leftOutByRule(f, every)) };
 }
 
 /** The routes at or under `every` minutes in a period on a day, best first. */
