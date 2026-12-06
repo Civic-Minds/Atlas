@@ -12,3 +12,17 @@ export interface TallyDay extends Omit<TallyRow, 'lastRound'> { date: string }
 export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: { file: string; why: string }[] }
 
 export const MCP_TEST_TALLY = tally as McpTestTally;
+
+/** A round passes with at least 9 in 10 of its scored questions passing (CIV-4236, Ryan picked 1 on 2026-12-05; no partial grade). */
+export const ROUND_PASS_SHARE = 0.9;
+
+/**
+ * CIV-4220: the apps listed on Studio's AI page. Ryan, 2026-12-05: "1: list Claude and Gemini now, add ChatGPT only after
+ * Atlas is connected in ChatGPT and a test round passes." The two he listed are listed; any other app only after one of
+ * its scored rounds passes.
+ */
+export const LISTED_FROM_THE_START: readonly TallyApp[] = ['Claude Code', 'Gemini'];
+export const roundPassed = (d: Pick<TallyDay, 'scored' | 'passed'>) => d.scored > 0 && d.passed / d.scored >= ROUND_PASS_SHARE;
+export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] {
+  return t.apps.filter(a => LISTED_FROM_THE_START.includes(a.app) || t.days.some(d => d.app === a.app && roundPassed(d)));
+}

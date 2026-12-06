@@ -5,7 +5,7 @@ import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
-import { MCP_TEST_TALLY } from '../../shared/mcpTestTally';
+import { appsForStudioPage } from '../../shared/mcpTestTally';
 import FeatureCard, { featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { PageHero } from '../components/FeaturePageSections';
@@ -22,8 +22,8 @@ export default function AiAssistantPage() {
   const tiers = useHeadwayTiers();
   const coverage = AI_ASSISTANT_COPY.coverage(coverageAgenciesText(), countOf(redistributionExcludedSlugs().length, 'agency', 'agencies'));
   // CIV-4220: the AI apps tested so far and their questions asked, named as the tally names them (the app the questions
-  // were asked in, e.g. Claude Code), from the CIV-4221 tally.
-  const tested = AI_ASSISTANT_COPY.tested(MCP_TEST_TALLY.apps.map(a => ({ app: a.app, questions: countOf(a.questions, 'question') })));
+  // were asked in, e.g. Claude Code), from the CIV-4221 tally; another app only after a round passes (appsForStudioPage).
+  const tested = AI_ASSISTANT_COPY.tested(appsForStudioPage().map(a => ({ app: a.app, questions: countOf(a.questions, 'question') })));
   const [cAsk, cExample, cCovers, cCoverage, cTested, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false, false]);
   return (
     <PageShell variant="wide">

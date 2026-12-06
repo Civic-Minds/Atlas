@@ -29,7 +29,20 @@ describe('the AI assistant page and its About card (CIV-3254)', () => {
 describe('the AI assistant page tested-AIs card (CIV-4220)', () => {
   it('takes each app name straight from the test tally', () => {
     const page = src('pages/AiAssistantPage.tsx');
-    expect(page).toMatch(/MCP_TEST_TALLY\.apps\.map\(a => \(\{ app: a\.app,/);
+    expect(page).toMatch(/appsForStudioPage\(\)\.map\(a => \(\{ app: a\.app,/);
     expect(page).not.toMatch(/'Claude Code'|'Claude'|'Gemini'|'Codex'/);
+  });
+});
+
+// CIV-4220 (Ryan, 2026-12-05): Claude and Gemini are listed now; any other app (ChatGPT) only after a test round passes.
+describe('which apps the tested-AIs card lists (CIV-4220)', () => {
+  it('lists the two from the start, and another app only once a scored round passes', async () => {
+    const { appsForStudioPage, ROUND_PASS_SHARE } = await import('../../shared/mcpTestTally');
+    const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, questions: scored, scored, passed, failed: scored - passed });
+    const apps = [{ ...row('Claude Code', 35, 24), lastRound: '' }, { ...row('Gemini', 0, 0), lastRound: '' }, { ...row('Codex', 12, 5), lastRound: '' }];
+    const failing = { apps, days: [{ ...row('Codex', 12, 5), date: '2026-12-06' }], notCounted: [] };
+    expect(appsForStudioPage(failing).map(a => a.app)).toEqual(['Claude Code', 'Gemini']);
+    const passing = { ...failing, days: [...failing.days, { ...row('Codex', 10, Math.ceil(10 * ROUND_PASS_SHARE)), date: '2026-12-08' }] };
+    expect(appsForStudioPage(passing).map(a => a.app)).toEqual(['Claude Code', 'Gemini', 'Codex']);
   });
 });

@@ -93,8 +93,8 @@ export const AI_ASSISTANT_COPY = {
    * Proposed wording, waiting on Ryan's OK.
    */
   tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
-    title: 'Tested With These AI Apps',
-    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. Other AI apps are added here after their first test round.`,
+    title: 'Tested in These AI Apps',
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. Other AI apps are added here once one of their test rounds passes.`,
   }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
