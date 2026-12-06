@@ -52,3 +52,55 @@ node ../../scripts/mcp/goldenWorker.mjs <link from step 3> <golden file>
 - Upload the split files to `atlas/releases/<id>/mcp/` with the next data rebuild; History (8.4 MB) and the ranking index (4.9 MB) are each read whole, so split History per agency if memory on a busy isolate becomes a problem.
 - The pilot note must say requests are logged (what the log keeps is above).
 - `npm run typecheck:mcp-worker` checks the Worker and the MCP files; `npx wrangler@4.164.0 types --include-runtime=false` refreshes `worker-configuration.d.ts` after a config change.
+
+## Adding Atlas to Microsoft 365 Copilot (Copilot Studio) (CIV-4241, partial)
+
+Agency setup guide, recorded click by click in Claude in Chrome on 2026-12-05. **Partial:** the first try stopped at step 8 (licence); steps after it are still to be recorded.
+
+**Before you start:** you need a Copilot Studio licence or the agent-maker role from your IT admin. A university or locked-down work tenant may not have it. Without it, Copilot Studio still lets you open the editor and fill in every form, and only fails when you add the server or save. You also need your own private Atlas link (`<your Atlas link>`, one per person, from Atlas).
+
+1. Open https://copilotstudio.microsoft.com, signed in with your work account. Home ("Hey <name>, ready to transform?") shows the cards Agent, Workflow and App (preview).
+2. Click the **Agent** card. A blank agent editor opens, its name field ("Untitled Agent") selected and its status Draft. The right-hand panel lists Model, Channels, Skills, Tools, Knowledge, Connected agents and Memory.
+3. Type the name **Atlas**.
+4. In **Tools**, click **+**. The "Add a tool" dialog opens (tabs Featured, MCP, Connectors, Workflows; a search box; a **+ Add** button).
+5. Click **+ Add**, then **Model Context Protocol (MCP)**.
+6. In "Add MCP server", fill in:
+   - Server name: **Atlas**
+   - Server description: *Answers questions about transit routes from Atlas's published schedules: frequency, first and last trips, history.*
+   - Server URL: `<your Atlas link>`
+   - Authentication: **None** (the default)
+
+   Then click **Add**.
+7. Without a licence: after about 10 seconds a red banner says "Can't create MCP server. Try again." Pressing Add again says "Choose a different server name. This name is already in use.", but no server appears under Tools.
+8. Without a licence, **Save** (top right, "Save (Ctrl+S)") shows "Issue while creating. You don't have permission to create agents. Ask your admin to grant you the right role, then try again. User license not found". **The guide stops here.** Close the tab and discard the draft.
+
+Still to record, once an account with the licence is available: saving the agent, adding the MCP server (Create, Create a new connection, Add to agent), one test question in the test pane, then **Channels > Teams and Microsoft 365 Copilot > Add channel**, and opening the agent in Copilot.
+
+## Adding Atlas to Claude (claude.ai and Claude Desktop) (CIV-4242)
+
+Agency setup guide, 2026-12-05. The steps for adding the connector come from Anthropic's help page, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), because Claude in Chrome can't open claude.ai's Plugins or settings pages; Ryan checked them on 2026-12-05. The steps for using it in a chat were clicked through live in Claude in Chrome.
+
+**Before you start:**
+- **Any Claude plan works.** Free, Pro, Max, Team and Enterprise can all add custom connectors. On Free you get one custom connector.
+- **On Team or Enterprise, an owner adds it first.** Owners add Atlas for the whole organisation, and you then connect it yourself (see below). On Enterprise, people with a custom role that includes "Manage access to Libraries" can add it too.
+- **You need your own Atlas link.** It's your private link (`<your Atlas link>`), one per person, from Atlas.
+
+**Free, Pro and Max** (checked on a Free account, 2026-12-05):
+1. In Claude, open **Plugins** in the sidebar (Anthropic's help page still calls it Customize > Connectors).
+2. On the Plugins page, click **Add** (top right, beside the All, Connectors and Skills filters), then **Add custom connector**. The same menu also has Upload plugin, Create a plugin, Create with Claude and Add marketplace.
+3. The "Add custom connector" box opens. Paste `<your Atlas link>` into **Server URL** and click **Continue**.
+4. The next screen fills in **Name** as **Atlas Studio** ("The server supplied this name. Check it before you add.") and **Sign-in method** as **No sign-in** (marked Detected). Leave both, and leave **Other options** (Add extra header) alone: the link itself is your key.
+. Open the **Permissions** tab on that page. Every tool starts as **Needs approval**, so Claude would ask before each one. Beside **Read-only tools**, open the menu at the right (it shows **Mixed** once any tool differs) and pick **Always allow**. All of Atlas's tools are read-only.
+
+**Team and Enterprise:**
+1. An owner goes to **Organization settings > Connectors**, clicks **Add**, hovers **Custom** and selects **Web**.
+2. The owner enters the server URL, clicks **Continue**, then **Add**.
+3. Each person then opens **Plugins** in the sidebar and clicks **Connect** on Atlas.
+
+**Using it in a chat:**
+1. Open a new chat. Click **+** at the lower left of the message box. The menu lists Upload or add files, Skills, Connectors and more.
+2. Point to **Connectors**. The submenu shows **Add connector** and **Manage connectors**, then one toggle per connector.
+3. Turn **Atlas Studio** on. The toggle is per conversation. **Tool access** at the bottom of the submenu sets which tools Claude may use.
+4. Ask a route question, for example "How often does the 504 run right now?" The first time Claude uses an Atlas tool it asks "Claude wants to use How often a route runs from Atlas Studio", with **Deny**, **Always allow** and **Allow once**. If you skipped step 6, this comes up once for each tool: set them all at once under **Permissions** instead.
+
+Claude Desktop uses the same account, so a connector added on claude.ai shows up there too. In Claude Code, the same link is one command (see the MCP page in Atlas).
