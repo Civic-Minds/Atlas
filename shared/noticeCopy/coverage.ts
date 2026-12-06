@@ -12,12 +12,6 @@ export const COVERAGE_COLUMNS = {
   agency: AGENCY_COLUMN,
   history: 'History',
   live: 'Live',
-  map: 'Map',
-  agencyPages: 'Agency page',
-  historyShows: 'In History',
-  night: 'In Night',
-  liveMap: 'Live map',
-  liveAnalysis: 'Live analysis',
   studio: 'Studio',
   mcp: 'MCP',
 } as const;
@@ -53,14 +47,6 @@ export const COVERAGE_MCP_TAGS = {
   // CIV-2121, Ryan: an agency the MCP leaves out for its data terms (its mcp setting is "nowhere"); the hover gives the reason (shared/rules/redistribution.ts).
   removed: 'Removed',
 } as const;
-
-/**
- * CIV-4187: the Status page's "where it shows" columns, one word per place from the agency's `shows` setting
- * (shared/agencyShows.ts). The marks sit beside the word: where it differs from the agency's own default, and where
- * something on this Mac disagrees with a "nowhere".
- */
-export const COVERAGE_SHOWS_WORDS = { public: 'Public', preview: 'Preview builds', mac: 'Mac only', nowhere: 'Nowhere' } as const;
-export const COVERAGE_SHOWS_MARKS = { differs: 'Differs from the agency’s default', disagrees: 'Something here disagrees' } as const;
 
 export const COVERAGE_TEXT = {
   focusHeading: 'Focus Agencies',

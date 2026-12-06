@@ -70,8 +70,10 @@ export const STUDIO_VEHICLES_PATH = '/studio/vehicles';
 /** CIV-1715: Studio's before/after schedule comparison, now the Schedules page (CIV-1922); the old address redirects there. */
 export const STUDIO_CHANGES_PATH = '/studio/changes';
 export const STUDIO_SCHEDULES_PATH = '/studio/schedules';
-/** CIV-1871: what each agency has across the products. Local only; a plain address until the Internal menu is chosen. */
-export const STUDIO_COVERAGE_PATH = '/studio/coverage';
+/** CIV-1871: what each agency has across the products (the Status page). Local only; a plain address until the Internal menu is chosen. */
+export const STUDIO_COVERAGE_PATH = '/studio/status';
+/** CIV-4187: the Status page's old address; it redirects to STUDIO_COVERAGE_PATH so old links work. */
+export const STUDIO_COVERAGE_OLD_PATH = '/studio/coverage';
 /** CIV-3254: the feature page for Atlas Studio for AI assistants (the hosted MCP). Hidden until the tool opens to the public (FEATURES.aiAssistant). */
 export const STUDIO_AI_PATH = '/studio/ai';
 
