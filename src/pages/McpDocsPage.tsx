@@ -299,7 +299,7 @@ function Testers() {
     { key: 'questions', header: T.questions, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions ?? MISSING_VALUE },
     { key: 'questionsLastWeek', header: T.questionsLastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions_7d ?? MISSING_VALUE },
     { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
-    { key: 'status', header: T.status, align: 'left', cell: t => (t.revoked_at ? T.revoked : T.active) },
+    { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
     { key: 'when', header: T.when, cell: c => when(c.at) },
