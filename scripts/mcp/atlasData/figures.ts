@@ -75,7 +75,7 @@ export function periodForAnswer(f: PeriodFigure): Omit<PeriodFigure, 'filter'> &
  * CIV-4266: the minutes the route list's words name, for the checks below. "every N" always; with `ranges`, both ends of a
  * range ("every 5–10 min" is 5 and 10, else just 5); with `gaps`, a named gap ("with one 60 min gap" is 60).
  */
-export function shownMinutes(shown: string, { ranges = false, gaps = false }: { ranges?: boolean; gaps?: boolean } = {}): number[] {
+export function minutesInShownText(shown: string, { ranges = false, gaps = false }: { ranges?: boolean; gaps?: boolean } = {}): number[] {
   const every = [...shown.matchAll(/every (\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?/g)]
     .flatMap(m => [Number(m[1]), ...(ranges && m[2] ? [Number(m[2])] : [])]);
   return gaps ? [...every, ...[...shown.matchAll(/(\d+(?:\.\d+)?) min gap/g)].map(m => Number(m[1]))] : every;
@@ -84,7 +84,7 @@ export function shownMinutes(shown: string, { ranges = false, gaps = false }: { 
 /** A wait longer than every figure shown, where the shown text says service starts or stops in the period: the wait to the period's edge counted (settled rule 3). */
 export function edgeWait(shown: string | null, waitMinutes: number | null): boolean {
   if (!shown || waitMinutes == null || !/\b(until|from)\b/.test(shown)) return false;
-  const shownMins = shownMinutes(shown);
+  const shownMins = minutesInShownText(shown);
   return shownMins.length > 0 && waitMinutes > Math.max(...shownMins);
 }
 
@@ -95,7 +95,7 @@ export function edgeWait(shown: string | null, waitMinutes: number | null): bool
 export function edgeBehindWait(shown: string | null, waitMinutes: number | null, edgeText: string | undefined): boolean {
   if (!shown || waitMinutes == null || !edgeText) return false;
   // Both ends of a range ("every 5–10 min" is 5 and 10), so a wait inside the range is never called an edge wait.
-  const shownMins = shownMinutes(shown, { ranges: true });
+  const shownMins = minutesInShownText(shown, { ranges: true });
   return shownMins.length > 0 && waitMinutes > Math.max(...shownMins);
 }
 
@@ -107,7 +107,7 @@ export function edgeBehindWait(shown: string | null, waitMinutes: number | null,
  */
 export function waitAboveShown(shown: string | null, waitMinutes: number | null): boolean {
   if (!shown || waitMinutes == null) return false;
-  const shownMins = shownMinutes(shown, { ranges: true, gaps: true });
+  const shownMins = minutesInShownText(shown, { ranges: true, gaps: true });
   if (!shownMins.length) return false;
   const grade = (m: number) => headwayGradeOn(m, PUBLIC_TIER_MAXES) ?? Infinity;
   return grade(waitMinutes) > grade(Math.max(...shownMins));
@@ -121,7 +121,7 @@ export function waitAboveShown(shown: string | null, waitMinutes: number | null)
  */
 export function waitBelowShown(shown: string | null, waitMinutes: number | null): boolean {
   if (!shown || waitMinutes == null) return false;
-  const shownMins = shownMinutes(shown);
+  const shownMins = minutesInShownText(shown);
   if (!shownMins.length) return false;
   const grade = (m: number) => headwayGradeOn(m, PUBLIC_TIER_MAXES) ?? Infinity;
   return grade(waitMinutes) < grade(Math.min(...shownMins));
