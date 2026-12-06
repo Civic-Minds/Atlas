@@ -22,7 +22,7 @@ import { type SharedStretchIn, type SharedStretchReading } from './hourChartMode
 import { rowNightGrade } from './nightService';
 import { keepLastWordsTogether, type CardRow, type CardRowDisplay, type CardSpanRow, type CardSharedRow, type CardGroup, type RouteCardModelInput, type RouteCardModel } from './routeCardRowTypes';
 import { rowBranchCode, withBranchCode, rowHover, cardGroupLines, shortenUnderSameDestination } from './routeCardRowHelpers';
-import { type DirectionReading, type DirectionReadingContext, directionBranchPieces, directionHeadlineWork, stampedHeadline, directionReading, sharedStretchEdge, noTripsInPeriodGroups } from './routeCardDirectionReadings';
+import { type DirectionReading, type DirectionReadingContext, directionHeadlineWork, stampedHeadline, directionReading, sharedStretchEdge, noTripsInPeriodGroups } from './routeCardDirectionReadings';
 
 /**
  * CIV-3965 (Ryan, 2026-12-05, picked 1: "1 but look into 2?"): the agencies whose cards show the Shared stretch line only in a
@@ -235,9 +235,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     // gets its line back. The main stretch's own row stays (it names a destination) and the trunk line is left out only when that row already reads the same number.
     // CIV-3777 (Brampton only, feature branchLinesUnderNoNumberTrunk): where the trunk has no number, the branches still read their own lines;
     // the trunk gets no line of its own.
-    const rowBranch = work.branch?.pieces || !work.branch || !(group.directionFeatures ?? group.realTier).some(f => f.branchLinesUnderNoNumberTrunk === true)
-      ? work.branch
-      : directionBranchPieces(group, period, true);
+    const rowBranch = work.rowBranch;
     const { slotFeatures, hasSlot, pieces } = rowBranch
       ?? { slotFeatures: [] as ShapeProperties[], hasSlot: (_index: number) => false, pieces: null };
     if (pieces) {
