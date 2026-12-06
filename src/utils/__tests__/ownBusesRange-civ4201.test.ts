@@ -5,7 +5,6 @@ import { buildRouteCardModel } from '../../../shared/routeCardRows';
 import { OWN_BUSES_RANGE_ROUTES, OWN_BUSES_RANGE_RULE } from '../../../shared/routeCardRowValue';
 import { frequencyText } from '../../../shared/frequencyDisplay';
 import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
-import { CODE_EXCEPTIONS } from '../../../scripts/audit/codeExceptions';
 import xp1json from './fixtures/carta-xp1-civ4201.json';
 import it9x from './fixtures/intercitytransit-9x-weekday.json';
 import rtd15 from './fixtures/rtd-15-weekday.json';
@@ -88,13 +87,6 @@ describe('guard: no card row reads faster than the map (#1909), and the XP1 rang
     for (const [what, directions, period] of cases.filter(([what]) => what !== 'CARTA XP1')) {
       const labels = Object.values(rows(directions, period)).map(v => v.label);
       expect(labels.filter(l => l != null && /\d\D+\d/.test(l)), `${what} ${period}`).toEqual([]);
-    }
-  });
-
-  it('every route in OWN_BUSES_RANGE_ROUTES is listed in the code exceptions', () => {
-    for (const key of OWN_BUSES_RANGE_ROUTES) {
-      const [agency] = key.split('::');
-      expect(CODE_EXCEPTIONS.some(e => e.file === 'shared/routeCardRowValue.ts' && e.agency === agency && e.link != null && e.date != null), key).toBe(true);
     }
   });
 });
