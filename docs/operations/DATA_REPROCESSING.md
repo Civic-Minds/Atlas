@@ -4,7 +4,7 @@ Use this workflow when `process-core.ts` adds or changes a derived route field. 
 
 ## Default: run it on GitHub Actions
 
-Full rebuilds run in the cloud by default: start a dry run, review its report, then start a publish run. The `Rebuild data release` workflow (`.github/workflows/rebuild-release.yml`) is manual only and uses the same R2 secrets as `refresh-feeds.yml`. The local commands below do the same steps; see [Running it locally](#running-it-locally) for when to use them.
+Full rebuilds run in the cloud by default: start a dry run, review its report, then start a publish run. The `Data: rebuild and publish` workflow (`.github/workflows/rebuild-release.yml`) is manual only and uses the same R2 secrets as `refresh-feeds.yml`. The local commands below do the same steps; see [Running it locally](#running-it-locally) for when to use them.
 
 ```bash
 # Dry run: reprocess + PMTiles dry run. Writes nothing to R2.
