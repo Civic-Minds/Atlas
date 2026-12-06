@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says when someone over its daily limit can ask again, and lets them ask for more from inside their AI app or on a short page**: the answer only said "try again later", with no time and no way to ask for a higher limit.
 - **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
 - **Atlas Studio names the most frequent route running when no route meets the frequency asked for**: asked which Chicago routes run every 4 minutes at 3 AM, an answer said none without the best one or how many run at all (#2218).
