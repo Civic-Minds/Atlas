@@ -11,6 +11,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fillDays, MCP_PILOT_ORIGIN, MCP_TESTERS_CHANGE_HEADER, MCP_TESTER_CALLS_SHOWN, MCP_USAGE_DAYS, MCP_USAGE_LOG_LIMIT, usageFromCalls, type McpTester, type McpTesterCall, type McpUsageDay, type McpUsageResponse } from '../shared/mcpTesters.js';
 
+import { MCP_AGENCY_CALLS_SHOWN, type McpLinkChange } from '../shared/mcpLinks.js';
 import { localCallGroups } from '../scripts/mcp/localCallLog.js';
 import type { McpCallGroup, McpCallsResponse } from '../shared/mcpCallLog.js';
 
@@ -53,22 +54,56 @@ export async function usage(get: (path: string) => Promise<Response>, today: Dat
 }
 
 /**
- * Makes or stops a tester's link (CIV-2202). Only a POST from the MCP page itself: it must carry MCP_TESTERS_CHANGE_HEADER
- * and, when the browser names an origin, a localhost one, so another site open in the browser can't make a link and read it.
+ * Changes a link from the MCP page (CIV-2202, CIV-4222, CIV-4237): make, stop, its settings (kind, daily cap, an Internal
+ * link's full link), rename, and add or remove a row. The page sends a JSON body (McpLinkChange), so a full link never sits
+ * in a URL. Only a POST from the MCP page itself: it must carry MCP_TESTERS_CHANGE_HEADER and, when the browser names an
+ * origin, a localhost one, so another site open in the browser can't make a link and read it.
  */
-export async function change(request: Request, post: (path: string, body?: unknown) => Promise<Response>): Promise<Response> {
+export async function change(request: Request, send: (path: string, body?: unknown, method?: 'POST' | 'DELETE') => Promise<Response>): Promise<Response> {
   const origin = request.headers.get('origin');
   if (request.headers.get(MCP_TESTERS_CHANGE_HEADER) !== '1' || (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return json({ error: 'Refused' }, 403);
-  const params = new URL(request.url).searchParams;
-  const make = params.get('make'), stop = params.get('stop'), settings = params.get('settings');
-  // CIV-4222: a link's own settings; a blank or missing cap means the shared one.
-  const cap = params.get('dailyCap') ? Number(params.get('dailyCap')) : null;
-  const res = settings ? await post(`/admin/testers/${encodeURIComponent(settings)}/settings`, { internal: params.get('internal') === '1', dailyCap: cap })
-    : make != null ? await post('/admin/testers', { name: make, internal: params.get('internal') === '1', dailyCap: cap }) : stop ? await post(`/admin/testers/${encodeURIComponent(stop)}/revoke`) : null;
-  if (!res) return json({ error: 'Not found' }, 404);
-  const body = await res.json().catch(() => ({})) as { name?: string; link?: string; revoked?: boolean; error?: string };
-  if (!res.ok) return json({ error: body.error ?? null }, res.status);
-  return json(settings ? { updated: (body as { updated?: boolean }).updated === true } : make != null ? { name: body.name, link: body.link } : { revoked: body.revoked === true });
+  const c = await request.json().catch(() => null) as McpLinkChange | null;
+  if (!c || typeof c.name !== 'string') return json({ error: 'Not found' }, 404);
+  const at = `/admin/testers/${encodeURIComponent(c.name)}`;
+  let res: Response;
+  let answer: (body: Record<string, unknown>) => unknown;
+  switch (c.action) {
+    case 'make':
+      res = await send('/admin/testers', { name: c.name, kind: c.kind, dailyCap: c.dailyCap ?? null });
+      answer = b => ({ name: b.name, link: b.link });
+      break;
+    case 'stop':
+      res = await send(`${at}/revoke`);
+      answer = b => ({ revoked: b.revoked === true });
+      break;
+    case 'settings': {
+      // Only the fields the page sent change; a blank cap (null) means the shared one.
+      const body: Record<string, unknown> = {};
+      if (c.kind !== undefined) body.kind = c.kind;
+      if (c.dailyCap !== undefined) body.dailyCap = c.dailyCap;
+      if (c.link !== undefined) body.link = c.link;
+      res = await send(`${at}/settings`, body);
+      answer = b => ({ updated: b.updated === true });
+      break;
+    }
+    case 'rename':
+      res = await send(`${at}/rename`, { to: c.to });
+      answer = b => ({ updated: b.renamed === true });
+      break;
+    case 'addRow':
+      res = await send(`${at}/rows`, { city: c.city, kinds: c.kinds });
+      answer = b => ({ updated: b.added === true });
+      break;
+    case 'removeRow':
+      res = await send(`${at}/rows/${Number(c.id)}`, undefined, 'DELETE');
+      answer = b => ({ updated: b.removed === true });
+      break;
+    default:
+      return json({ error: 'Not found' }, 404);
+  }
+  const body = await res.json().catch(() => ({})) as Record<string, unknown>;
+  if (!res.ok) return json({ error: typeof body.error === 'string' ? body.error : null }, res.status);
+  return json(answer(body));
 }
 
 export default {
@@ -90,8 +125,8 @@ export default {
     }
     if (!token) return json({ available: false });
     if (request.method === 'POST') {
-      const post = (path: string, body?: unknown) => fetch(`${MCP_PILOT_ORIGIN}${path}`, {
-        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000),
+      const post = (path: string, body?: unknown, method: 'POST' | 'DELETE' = 'POST') => fetch(`${MCP_PILOT_ORIGIN}${path}`, {
+        method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000),
       });
       try { return await change(request, post); } catch { return json({ error: null }, 502); }
     }
@@ -101,7 +136,8 @@ export default {
       try { return json(await usage(get)); } catch { return json({ available: false }); }
     }
     const name = params.get('name');
-    const path = name ? `/admin/testers/${encodeURIComponent(name)}/log?limit=${MCP_TESTER_CALLS_SHOWN}` : '/admin/testers';
+    // CIV-4237: the Agency links' latest calls (GET /admin/agency-calls).
+    const path = params.has('agencyCalls') ? `/admin/agency-calls?limit=${MCP_AGENCY_CALLS_SHOWN}` : name ? `/admin/testers/${encodeURIComponent(name)}/log?limit=${MCP_TESTER_CALLS_SHOWN}` : '/admin/testers';
     try {
       const res = await fetch(`${MCP_PILOT_ORIGIN}${path}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
       if (!res.ok) return json({ available: false, status: res.status });

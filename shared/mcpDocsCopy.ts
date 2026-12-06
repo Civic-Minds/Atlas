@@ -1,6 +1,8 @@
 import { countText, decimalText } from './numberText';
 import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
+import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
+import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -8,7 +10,7 @@ import { mcpTesterLink } from './mcpTesters';
 export const MCP_DOCS = {
   title: 'MCP',
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
-  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: 'The Atlas Studio MCP lets Claude answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.',
   answers: {
@@ -62,7 +64,7 @@ export const MCP_DOCS = {
     loading: 'Loading…',
     none: 'No testers yet.',
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
-    active: 'Active', revoked: 'Link stopped', internalTag: HEADER_TAG_INTERNAL,
+    active: 'Active', revoked: 'Link stopped',
     question: 'Question', tool: 'Tool', when: 'When',
     noQuestion: 'No question given',
     failed: 'failed',
@@ -74,15 +76,45 @@ export const MCP_DOCS = {
     stopFailed: 'The link wasn’t stopped.',
     // CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"). Not asked for: these words.
     settings: { dailyCap: 'Calls a day', shared: 'Shared', save: 'Save', failed: 'Not saved.' },
+    // CIV-4237 (CIV-4228's plan; Ryan: "Then group them by internal external etc too maybe idk"). Not asked for: these
+    // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
+    kind: 'Kind',
+    kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'Tester' } satisfies Record<McpLinkKind, string>,
+    kindHeading: (label: string, links: number) => `${label} (${countText(links)})`,
+    kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Calls kept forever.' : `Calls kept ${MCP_CALL_LOG_RETENTION_MONTHS} months.`),
+    // CIV-4237: a link's rows, one city each with the data kinds it opens. Not asked for: these words and the note that
+    // access doesn't read them yet (CIV-4238).
+    rows: {
+      heading: 'Extra access',
+      none: 'No rows: this link gets what the public site shows.',
+      stored: 'Saved with the link. Access doesn’t read them yet.',
+      city: 'City',
+      dataKinds: { schedules: 'Schedules', history: 'History', 'live-now': 'Live now', 'live-past': 'Live past' } satisfies Record<McpDataKind, string>,
+      row: (city: string, kinds: string) => `${city}: ${kinds}`,
+      add: 'Add row',
+      remove: 'Remove',
+      failed: 'Not changed.',
+    },
+    // CIV-4237: renaming keeps the link's past calls and rows. Not asked for: these words.
+    rename: { label: 'New name', button: 'Rename', confirm: (from: string, to: string) => `Rename ${from} to ${to}? Its past calls and rows move with it; the link itself doesn’t change.`, failed: 'Not renamed.' },
+    // CIV-4237 (Ryan: "for internal ones at least we should store the actual url maybe too"). Not asked for: these words.
+    fullLink: { label: 'Link', missing: 'This link wasn’t kept when it was made. Paste it here to keep it:', save: 'Keep link', failed: 'Not kept: that isn’t this link.' },
     newLink: {
       heading: 'New link',
       name: 'Name',
       make: 'Make link',
-      // CIV-4222 (Ryan, 2026-12-05, picked 1: an "internal" tickbox with each link). Not asked for: these words.
-      internal: 'Internal (calls kept forever)',
       shownOnce: (name: string) => `${name}’s link. Copy it now: it is shown only once.`,
+      kept: (name: string) => `${name}’s link. It is kept on the link’s record, so it shows here again.`,
       failed: 'The link wasn’t made.',
     },
+  },
+  // CIV-4237 (Ryan: "seeing what a transit agency employee actually used the MCP for would be useful (in a non-deceptive
+  // way)"). Not asked for: these words and the column names.
+  agency: {
+    heading: 'Agency calls',
+    intro: (shown: number) => `The latest ${countText(shown)} calls from Agency links: what was asked, the tool and the answer given.`,
+    none: 'No calls from Agency links yet.',
+    when: 'When', link: 'Link', question: 'Question', tool: 'Tool', answer: 'Answer',
   },
   // Ryan, 2026-11-22: "The MCP page could also have a chart for the usage at the bottom if we wanted too", then "Do both".
   usage: {
