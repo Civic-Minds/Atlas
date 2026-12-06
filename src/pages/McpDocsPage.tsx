@@ -61,6 +61,8 @@ const PARAGRAPH = PAGE_LEAD;
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
 const TESTERS_TABLE = 'mt-4 [&_thead_th]:align-top [&_tbody_td]:align-top [&_tbody_th]:align-top';
 const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
+// CIV-4287: each AI tool's name, bold, before its setup steps.
+const SETUP_NAME = 'font-semibold text-[var(--text-primary)]';
 const CODE = 'overflow-x-auto rounded-lg border border-[var(--border-primary)] bg-[var(--bg-panel)] p-3 text-xs leading-5 text-[var(--text-primary)]';
 
 function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
@@ -507,7 +509,20 @@ export default function McpDocsPage() {
       <Section id="mcp-connect">
         <p className={PARAGRAPH}>{C.connect.hosted}</p>
         <p className={PARAGRAPH}>{C.connect.hostedCode}</p>
-        <CodeBlock text={`claude mcp add --transport http atlas-studio ${C.connect.hostedLink}`} />
+        <CodeBlock text={C.connect.hostedCommand} />
+        <p className={PARAGRAPH}>{C.connect.others}</p>
+        <ul className={LIST}>
+          {C.connect.apps.map(app => (
+            <li key={app.name}><strong className={SETUP_NAME}>{app.name}:</strong> {app.steps}</li>
+          ))}
+        </ul>
+        {C.connect.clis.map(cli => (
+          <div key={cli.name}>
+            <p className={PARAGRAPH}><strong className={SETUP_NAME}>{cli.name}:</strong> {cli.note}</p>
+            <CodeBlock text={cli.code} />
+          </div>
+        ))}
+        <p className={PARAGRAPH}>{C.connect.keepPrivate}</p>
       </Section>
 
       <Section id="mcp-testers">

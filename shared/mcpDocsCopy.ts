@@ -7,6 +7,10 @@ import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLin
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
  */
+/** Where a tester's private link goes in every setup command and step on the page (never a real link). CIV-4245 step 3: built
+ * on the shared address. Not asked for: the words "<your key>". */
+const MCP_LINK = mcpTesterLink('<your key>');
+
 export const MCP_DOCS = {
   title: 'MCP',
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
@@ -54,8 +58,25 @@ export const MCP_DOCS = {
     hosted: 'Testers use the hosted server through a private link made for each of them. They add it in Claude as a custom connector.',
     // Ryan, 2026-11-22: "how was elias able to add it to his claude code with a line of code". Not asked for: these words.
     hostedCode: 'In Claude Code, the same link is one command, with nothing to install:',
-    // CIV-4245 step 3: the placeholder link is built on the shared address. Not asked for: the words "<your key>".
-    hostedLink: mcpTesterLink('<your key>'),
+    hostedLink: MCP_LINK,
+    hostedCommand: `claude mcp add --transport http atlas-studio ${MCP_LINK}`,
+    // CIV-4287, Ryan 2026-12-05: "Do we need to add instructions for claude etc for how to add atlas studio mcp to them
+    // eventually" / "and cli too" / "for all the ais". Not asked for: these words and the choice of tools. Each tool's
+    // steps follow its own help pages, checked 2026-12-05; only tools that take a link with no sign-in are listed.
+    others: 'Other AI apps take the same link wherever they ask for a server URL, with no sign-in. Who can add it differs by app:',
+    apps: [
+      { name: 'ChatGPT', steps: 'Business, Enterprise and Edu plans (Pro gets read-only tools; on Business only admins can add it). Plugins > + > Add custom MCP server, paste the link, choose No authentication, then Create as a plugin and install it.' },
+      { name: 'Microsoft Copilot', steps: 'Through Copilot Studio, which needs a Copilot Studio licence. In an agent, Tools > Add a tool > New tool > Model Context Protocol, paste the link as the Server URL, set Authentication to None, then Create and Add to agent.' },
+      { name: 'GitHub Copilot in VS Code', steps: 'Any Copilot plan; on Business and Enterprise an admin turns on MCP servers first. Run MCP: Add Server from the Command Palette, choose HTTP and paste the link.' },
+      { name: 'Le Chat (Mistral)', steps: 'Free, Pro and Student plans. Connectors > Add Connector > Custom MCP Connector, name it Atlas, paste the link, then Connect.' },
+      { name: 'Perplexity', steps: 'Plugins > Add custom > Add MCP connector > Remote, paste the link, set Authentication to None under Advanced settings, then Add. In an organisation, an admin allows custom connectors first.' },
+    ],
+    clis: [
+      { name: 'Codex CLI', note: 'One command:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+      { name: 'Gemini CLI', note: 'One command:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}` },
+      { name: 'Windsurf', note: 'In Cascade, open the MCP config file and add:', code: `{\n  "mcpServers": {\n    "atlas-studio": { "serverUrl": "${MCP_LINK}" }\n  }\n}` },
+    ],
+    keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
   },
   testers: {
     heading: 'Testers',
