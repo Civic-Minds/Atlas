@@ -9,6 +9,7 @@ import { countOf, joinList, plural } from '../overflowText';
 import { countText, countWord } from '../numberText';
 import { headwayOrBetter } from '../headwayText';
 import { listingEndedNotice } from '../agencyPages';
+import { FEATURE_NAMES } from '../pageNames';
 
 // ---- CIV-2896: each Learn-more notice's two parts ----
 // Ryan (2026-11-24) picked "1": the card gets a short line, and its Learn more page keeps the full sentence and adds
@@ -227,7 +228,7 @@ export const SELECT_ALL_LABEL = 'All';
 export const SELECT_NONE_LABEL = 'None';
 
 /** The Compare button and its screen-reader name. */
-export const COMPARE_LABEL = 'Compare';
+export const COMPARE_LABEL = FEATURE_NAMES.compare;
 
 export const COMPARE_ARIA_LABEL = 'Compare two maps';
 
@@ -254,7 +255,7 @@ export const liveListTitle = (agency: string | null): string => (agency ? `${LIV
 /** Tags beside an agency or a What's New item. */
 export const LIVE_TAG = 'Live';
 
-export const HISTORY_TAG = 'History';
+export const HISTORY_TAG = FEATURE_NAMES.history;
 
 /**
  * The agency list's "All" pill hover: the filter pills it turns off, named (Ryan, CIV-1795 question 1, option a):

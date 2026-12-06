@@ -73,14 +73,6 @@ export {
 } from './noticeCopy/routeLabels';
 export {
   closeLabel,
-  ABOUT_HEADLINE,
-  ATLAS_MAP_SUMMARY,
-  ABOUT_CLOSER_HEADING,
-  DATA_SOURCE_TITLE,
-  dataSourceText,
-  PLANNERS_COPY,
-  RESEARCHERS_COPY,
-  AI_ASSISTANT_COPY,
   SEARCH_SHORT_PLACEHOLDER,
   SEARCH_ROUTES_PLACEHOLDER,
   NO_BUSTANG_TRIPS,
@@ -105,9 +97,6 @@ export {
   noServiceInPeriodText,
   SETTINGS_APPLY_TO_FREQUENCY_MAP,
   COMPARE_B_PICKER_NOTE,
-} from './noticeCopy/audiencePages';
-export type {
-  FeatureCardCopy,
 } from './noticeCopy/audiencePages';
 export {
   MAP_KEY_FREQUENCY,
@@ -302,6 +291,21 @@ export {
   officialDataLead,
   noPublishedWindowNotice,
 } from './noticeCopy/explainers';
+export {
+  ABOUT_HEADLINE,
+  ATLAS_MAP_SUMMARY,
+  ABOUT_CLOSER_HEADING,
+  DATA_SOURCE_TITLE,
+  dataSourceText,
+  PLANNERS_COPY,
+  RESEARCHERS_COPY,
+  AI_ASSISTANT_COPY,
+  ABOUT_QUESTIONS,
+  ABOUT_RESEARCH_HEADING,
+} from './noticeCopy/marketingCards';
+export type {
+  FeatureCardCopy,
+} from './noticeCopy/marketingCards';
 export type {
   HelpTopic,
   ExplainerLink,

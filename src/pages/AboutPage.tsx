@@ -10,7 +10,7 @@ import { PageHero } from '../components/FeaturePageSections';
 import { newestResearch } from '../data/research';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { DOCS_PATH } from '../../shared/pagePaths';
-import { ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, AI_ASSISTANT_COPY, ATLAS_INTRO_TEXT, ATLAS_MAP_SUMMARY, READ_HOW_ATLAS_WORKS, EXPLORE_RESEARCH_LABEL, WHAT_ATLAS_SHOWS_LABEL } from '../../shared/noticeCopy';
+import { ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, ABOUT_QUESTIONS, ABOUT_RESEARCH_HEADING, AI_ASSISTANT_COPY, ATLAS_INTRO_TEXT, ATLAS_MAP_SUMMARY, READ_HOW_ATLAS_WORKS, EXPLORE_RESEARCH_LABEL, WHAT_ATLAS_SHOWS_LABEL } from '../../shared/noticeCopy';
 import FeatureCard from '../components/FeatureCard';
 
 /** "Explore our research" (Ryan) shows the newest research, so a new page appears here without editing this one (CIV-1205). */
@@ -21,13 +21,9 @@ const STORY_TILT = [-1.5, 1, -0.75];
 /** Which frequency colour each of Where / When / How often takes (CIV-1789): the first, third and fourth tiers. */
 const QUESTION_TIERS = [0, 2, 3];
 
-/** Where / When / How often, each on a pale tint of one frequency colour with its icon in that colour (CIV-1206 D). */
-const QUESTIONS = [
-  { title: 'Where', body: 'See the routes and places connected by a network.', Icon: MapPin },
-  { title: 'When', body: 'See what still runs in the morning, evening or overnight.', Icon: Clock },
-  { title: 'How often', body: 'Compare scheduled frequency without opening a schedule.', Icon: Repeat },
-];
-
+/** Where / When / How often, each on a pale tint of one frequency colour with its icon in that colour (CIV-1206 D). Words: ABOUT_QUESTIONS. */
+const QUESTION_ICONS = [MapPin, Clock, Repeat];
+const QUESTIONS = ABOUT_QUESTIONS.map((q, i) => ({ ...q, Icon: QUESTION_ICONS[i] }));
 
 /** True while the box is wider inside than out: only then is the story row a scroller worth a keyboard stop. */
 function useOverflows<T extends HTMLElement>() {
@@ -63,7 +59,7 @@ export default function AboutPage() {
         />
 
         {FEATURES.researchApps && <section className="border-b border-[var(--border-primary)] py-16">
-          <h2 id="research-heading" className="text-3xl font-black tracking-tight sm:text-4xl">Explore Our Research</h2>
+          <h2 id="research-heading" className="text-3xl font-black tracking-tight sm:text-4xl">{ABOUT_RESEARCH_HEADING}</h2>
           {/* Phones: one row to swipe, the next story peeking at the edge and each snapping into place (Ryan: "a carousel").
               While it scrolls it is a keyboard stop, so the arrow keys move it; wider screens show the stories three across.
               The row, not the section, is the landmark named by the heading, so it is announced once. */}

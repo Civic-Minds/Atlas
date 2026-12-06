@@ -6,6 +6,7 @@ import { dayInSentence } from '../dayTypes';
 import { plural } from '../overflowText';
 import { searchPlaceholder } from './emptyStates';
 import { agencyPreviewOnly, type ShowsEntry } from '../agencyShows';
+import { FEATURE_NAMES } from '../pageNames';
 
 // ---- Route card ----
 // N1 weekday-variation. CIV-2896: the full sentence opens E8; the card shows it too until Ryan picks its short line.
@@ -96,7 +97,7 @@ export const HISTORY_ROUTE_ORDER_NOTE = 'Biggest changes first';
 export const HISTORY_TITLE = 'Historical service';
 
 /** The History button's screen-reader name, off and on. */
-export const HISTORY_BUTTON_LABEL = 'History';
+export const HISTORY_BUTTON_LABEL = FEATURE_NAMES.history;
 
 export const HISTORY_BUTTON_ACTIVE_LABEL = backLinkLabel(BACK_PLACES.frequencyMap);
 
