@@ -15,6 +15,7 @@ import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageT
 import Tag from '../components/ui/Tag';
 import CopyButton from '../components/ui/CopyButton';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
+import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
@@ -59,7 +60,6 @@ const SECTIONS = [
 const PARAGRAPH = PAGE_LEAD;
 // Ryan, 2026-11-22: the testers table's headers and cells all start on their top line (a wrapped header's second line
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
-const TESTERS_TABLE = 'mt-4 [&_thead_th]:align-top [&_tbody_td]:align-top [&_tbody_th]:align-top';
 const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
 const CODE = 'overflow-x-auto rounded-lg border border-[var(--border-primary)] bg-[var(--bg-panel)] p-3 text-xs leading-5 text-[var(--text-primary)]';
 
@@ -87,9 +87,9 @@ const toolGroupLabel = (t: ToolRow) => {
 };
 /** The Tools table (Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1). */
 const toolColumns: DataTableColumn<ToolRow>[] = [
-  { key: 'tool', header: C.tools.name, rowHeader: true, cell: t => <span className="font-semibold text-[var(--text-primary)]">{t.title} <code className="text-xs font-normal text-[var(--text-muted)]">{t.name}</code></span> },
-  { key: 'answers', header: C.tools.answers, cell: t => TOOL_SUMMARIES[t.name] },
-  { key: 'live', header: C.tools.live, cell: t => (LIVE_TOOLS.includes(t.name) ? <Tag size="inline">{C.tools.liveTag}</Tag> : null) },
+  { key: 'tool', header: C.tools.name, rowHeader: true, className: 'font-normal', cell: t => <>{t.title} <span className="text-[var(--text-muted)]">{t.name}</span></> },
+  { key: 'answers', header: C.tools.answers, align: 'left', cell: t => TOOL_SUMMARIES[t.name] },
+  { key: 'live', header: C.tools.live, align: 'left', cell: t => (LIVE_TOOLS.includes(t.name) ? <Tag size="inline">{C.tools.liveTag}</Tag> : null) },
 ];
 
 const T = C.testers;
@@ -292,19 +292,19 @@ function Testers() {
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
   if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
   const testerColumns: DataTableColumn<McpTester>[] = [
-    { key: 'name', header: T.name, rowHeader: true, cell: t => <button type="button" className="whitespace-nowrap text-left font-semibold text-[var(--text-primary)] underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
-    { key: 'since', header: T.since, cell: t => when(t.created_at) },
+    { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
+    { key: 'since', header: T.since, align: 'left', cell: t => when(t.created_at) },
     { key: 'calls', header: T.calls, cell: t => t.calls },
     { key: 'lastWeek', header: T.lastWeek, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'questions', header: T.questions, cell: t => t.questions ?? MISSING_VALUE },
     { key: 'questionsLastWeek', header: T.questionsLastWeek, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
-    { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
+    { key: 'cap', header: T.settings.dailyCap, align: 'left', cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
+    { key: 'status', header: T.status, align: 'left', cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
     { key: 'when', header: T.when, cell: c => when(c.at) },
-    { key: 'question', header: T.question, cell: c => c.question ?? T.noQuestion },
-    { key: 'tool', header: T.tool, cell: c => <><code className="text-xs">{c.tool}</code>{Number(c.ok) ? '' : ` (${T.failed})`}</> },
+    { key: 'question', header: T.question, align: 'left', cell: c => c.question ?? T.noQuestion },
+    { key: 'tool', header: T.tool, align: 'left', cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
   ];
   // CIV-4237 (Ryan: "Then group them by internal external etc too maybe idk", then "can we grou pthese ... based on
   // internal external etc thought i alr asked for this"): an Internal heading, then an External one holding a table per
@@ -313,37 +313,26 @@ function Testers() {
     const links = testers.filter(t => kindOf(t) === kind);
     return links.length ? { kind, links } : null;
   };
-  const internal = tableOf(MCP_LINK_KIND_KEPT);
-  const external = MCP_LINK_KINDS.filter(k => k !== MCP_LINK_KIND_KEPT).map(tableOf).filter(g => g != null);
-  const externalCount = external.reduce((n, g) => n + g.links.length, 0);
+  // CIV-4346 (Ryan: "how are there 5 external and 5 testers what"): one heading per kind, each count once; no "External"
+  // heading over a single kind that only repeated it. The kind is the link's own record (CIV-4237), never its name.
+  const groups = MCP_LINK_KINDS.map(tableOf).filter(g => g != null);
   const table = (g: { kind: McpLinkKind; links: McpTester[] }) => (
-    <div className={TESTERS_TABLE}>
-      <DataTable variant="ruled" columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]} />
+    <div className="mt-4"><ScrollX>
+      <DataTable layout="page" alignTop columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]} />
+      </ScrollX>
     </div>
   );
   const openLink = testers.find(t => t.name === open);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
-      {internal && (
-        <div className="mt-6">
-          <SubsectionTitle>{T.kindHeading(T.kinds[internal.kind], internal.links.length)}</SubsectionTitle>
-          <p className={PARAGRAPH}>{T.kindKeeps(internal.kind)}</p>
-          {table(internal)}
+      {groups.map(g => (
+        <div key={g.kind} className="mt-6">
+          <SubsectionTitle>{T.kindHeading(T.kinds[g.kind], g.links.length)}</SubsectionTitle>
+          <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
+          {table(g)}
         </div>
-      )}
-      {external.length > 0 && (
-        <div className="mt-6">
-          <SubsectionTitle>{T.kindHeading(T.external, externalCount)}</SubsectionTitle>
-          {external.map(g => (
-            <div key={g.kind} className="mt-4">
-              <p className={`${PARAGRAPH} font-semibold text-[var(--text-primary)]`}>{T.kindHeading(T.kinds[g.kind], g.links.length)}</p>
-              <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
-              {table(g)}
-            </div>
-          ))}
-        </div>
-      )}
+      ))}
       {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
           much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
       {openLink && (
@@ -356,7 +345,7 @@ function Testers() {
             {/* Settings and Stop first, so they're reachable without scrolling past the calls. CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
             {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
             {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
-              <div className="mt-4"><DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} /></div>
+              <div className="mt-4"><ScrollX><DataTable layout="page" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} /></ScrollX></div>
             )}
           </div>
         </ExpandDialog>
@@ -382,15 +371,15 @@ function AgencyCalls() {
   if (!calls.length) return <p className={PARAGRAPH}>{AG.none}</p>;
   const columns: DataTableColumn<McpAgencyCall>[] = [
     { key: 'when', header: AG.when, cell: c => when(c.at) },
-    { key: 'link', header: AG.link, rowHeader: true, cell: c => c.tester },
-    { key: 'question', header: AG.question, cell: c => c.question ?? T.noQuestion },
-    { key: 'tool', header: AG.tool, cell: c => <><code className="text-xs">{c.tool}</code>{Number(c.ok) ? '' : ` (${T.failed})`}</> },
-    { key: 'answer', header: AG.answer, cell: c => <details><summary className="cursor-pointer text-xs">{answerPreview(c.result)}</summary><pre className={`${CODE} mt-2 max-h-80 whitespace-pre-wrap`}>{c.result}</pre></details> },
+    { key: 'link', header: AG.link, rowHeader: true, align: 'left', className: 'font-normal', cell: c => c.tester },
+    { key: 'question', header: AG.question, align: 'left', cell: c => c.question ?? T.noQuestion },
+    { key: 'tool', header: AG.tool, align: 'left', cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
+    { key: 'answer', header: AG.answer, align: 'left', cell: c => <details><summary className="cursor-pointer text-xs">{answerPreview(c.result)}</summary><pre className={`${CODE} mt-2 max-h-80 whitespace-pre-wrap`}>{c.result}</pre></details> },
   ];
   return (
     <>
       <p className={PARAGRAPH}>{AG.intro(MCP_AGENCY_CALLS_SHOWN)}</p>
-      <div className={TESTERS_TABLE}><DataTable variant="ruled" columns={columns} rows={calls} rowKey={c => c.id} caption={AG.heading} /></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" alignTop columns={columns} rows={calls} rowKey={c => c.id} caption={AG.heading} /></ScrollX></div>
     </>
   );
 }
@@ -437,13 +426,13 @@ const TT = C.tests;
 const scoredCell = (r: TallyRow, value: string) => (r.scored ? value : <span className="text-[var(--text-muted)]">{TT.notScored}</span>);
 /** The pass rate reads against Scored, not Questions (CIV-4221: "649 asked" beside "69%" read as 69% of all 649). */
 export const testColumns: DataTableColumn<TallyRow>[] = [
-  { key: 'app', header: TT.app, rowHeader: true, cell: r => <span className="font-semibold text-[var(--text-primary)]">{r.app}</span> },
+  { key: 'app', header: TT.app, rowHeader: true, className: 'font-normal', cell: r => r.app },
   { key: 'questions', header: TT.questions, cell: r => countText(r.questions) },
   { key: 'scored', header: TT.scored, cell: r => scoredCell(r, countText(r.scored)) },
   { key: 'passed', header: TT.passed, cell: r => scoredCell(r, countText(r.passed)) },
   { key: 'failed', header: TT.failed, cell: r => scoredCell(r, countText(r.failed)) },
   { key: 'rate', header: TT.rate, cell: r => scoredCell(r, percentText(r.passed / r.scored)) },
-  { key: 'last', header: TT.lastRound, cell: r => dateRange(r.lastRound, r.lastRound) },
+  { key: 'last', header: TT.lastRound, align: 'left', cell: r => dateRange(r.lastRound, r.lastRound) },
 ];
 
 const CL = C.calls;
@@ -459,13 +448,13 @@ function Calls() {
   if (!groups.length) return <p className={PARAGRAPH}>{CL.none}</p>;
   const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
   const appColumns: DataTableColumn<McpCallTotal>[] = [
-    { key: 'app', header: CL.app, rowHeader: true, cell: t => t.key ?? CL.unknownApp },
+    { key: 'app', header: CL.app, rowHeader: true, className: 'font-normal', cell: t => t.key ?? CL.unknownApp },
     { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
     { key: 'errors', header: CL.errors, cell: t => countText(t.errors) },
     { key: 'rate', header: CL.errorRate, cell: rate },
   ];
   const toolColumns: DataTableColumn<McpCallTotal>[] = [
-    { key: 'tool', header: CL.tool, rowHeader: true, cell: t => <code className="text-xs">{t.key}</code> },
+    { key: 'tool', header: CL.tool, rowHeader: true, className: 'font-normal', cell: t => t.key },
     { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
     { key: 'rate', header: CL.errorRate, cell: rate },
     { key: 'average', header: CL.average, cell: t => CL.ms(t.averageMs) },
@@ -477,8 +466,8 @@ function Calls() {
       <p className={PARAGRAPH}>{CL.intro}</p>
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
-      <div className="mt-4"><DataTable variant="ruled" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></div>
-      <div className="mt-6"><DataTable variant="ruled" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
+      <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
     </>
   );
 }
@@ -497,7 +486,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-tools">
         <p className={PARAGRAPH}>{C.tools.intro}</p>
-        <div className="mt-4"><DataTable variant="ruled" columns={toolColumns} rows={GROUPED_TOOLS} rowKey={t => t.name} caption={C.tools.heading} rowGroupLabel={toolGroupLabel} /></div>
+        <div className="mt-4"><ScrollX><DataTable layout="page" columns={toolColumns} rows={GROUPED_TOOLS} rowKey={t => t.name} caption={C.tools.heading} rowGroupLabel={toolGroupLabel} /></ScrollX></div>
         <p className={PARAGRAPH}>{C.tools.liveNote}</p>
       </Section>
 
@@ -526,7 +515,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-rounds">
         <p className={PARAGRAPH}>{TT.intro}</p>
-        <div className="mt-4"><DataTable variant="ruled" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></div>
+        <div className="mt-4"><ScrollX><DataTable layout="page" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></ScrollX></div>
         <p className={PARAGRAPH}>{TT.scoring}</p>
       </Section>
 

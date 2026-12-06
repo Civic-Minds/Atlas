@@ -144,9 +144,26 @@ describe('internal pages share one text and table style (#1671)', () => {
     it(`${name}: no hand-set text size on a paragraph`, () => {
       expect(text.match(/<p className="[^"]*\btext-(xs|sm|base|lg)\b/g) ?? []).toEqual([]);
     });
+    if (name === AGENCY_STYLE_PAGE) continue;
     it(`${name}: every DataTable is the ruled variant`, () => {
       const tables = text.match(/<DataTable\b[^>]*>/g) ?? [];
       expect(tables.filter(t => !/variant="ruled"/.test(t))).toEqual([]);
     });
   }
+});
+
+// CIV-4346 (Ryan, 2026-12-06: "I wonder if this can be more condensed bc this doesnt look like the standard chart style we
+// use on those agency pages", then "Look at the other tables on this page too"): the MCP page's tables are the agency pages'
+// table, the default variant in the page layout, never the ruled one.
+const AGENCY_STYLE_PAGE = 'McpDocsPage.tsx';
+describe('the MCP page uses the agency pages\' table style (CIV-4346)', () => {
+  const text = readFileSync(join(SRC, 'pages', AGENCY_STYLE_PAGE), 'utf8');
+  const tables = text.match(/<DataTable\b[^>]*>/g) ?? [];
+  it('every DataTable is in the page layout with the default variant, as on the agency pages', () => {
+    expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter(t => /variant=/.test(t) || !/layout="page"/.test(t))).toEqual([]);
+  });
+  it('tool names are plain text, not code', () => {
+    expect(text).not.toMatch(/<code className="text-xs/);
+  });
 });
