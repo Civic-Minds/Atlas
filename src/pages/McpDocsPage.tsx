@@ -475,7 +475,9 @@ function Calls() {
 export default function McpDocsPage() {
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
-    <DocsPageLayout contents={{ title: C.title, items: SECTIONS }}>
+    // CIV-4346: the data pages' wide layout, as the agency pages use, so the tables get their width instead of the reading
+    // column (where they clipped and scrolled). Wide has no "On this page" menu; that loss is in the question to Ryan.
+    <DocsPageLayout width="wide">
       <PageTitle>{C.title}</PageTitle>
       <p className={PARAGRAPH}>{C.intro}</p>
 
