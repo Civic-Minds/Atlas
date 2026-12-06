@@ -63,6 +63,14 @@ export function totalDepartures(counts: readonly (number | null | undefined)[]):
   return counts.reduce<number>((sum, n) => sum + (n ?? 0), 0);
 }
 
+/**
+ * CIV-4018: adds one trip's departures to a per-weekday tally (`counts[day]`), as the pipeline counts a direction's or a map
+ * key's departures day by day to pick the representative weekday. The one place such a tally is added to.
+ */
+export function tallyDepartures(counts: number[], day: number, departures: number): void {
+  counts[day] = totalDepartures([counts[day], departures]);
+}
+
 // ---- combinedWait: adding published frequencies ----
 
 /** Trips a minute that branches each every h_i minutes give together: Σ(1/h_i), unrounded. */
