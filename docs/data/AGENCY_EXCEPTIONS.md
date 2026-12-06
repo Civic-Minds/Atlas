@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1112 config exceptions across 344 agencies (29 with reason, link and date); 35 in code.
+1112 config exceptions across 344 agencies (29 with reason, link and date); 36 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -74,6 +74,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | ttc | `shared/liveDashboard.ts` | adds a note on route 510 that first-stop delay is less exact | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | leaves route 510's first 4 stops (direction 1) out of delay ranking | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | holds route 509 weekly figures during bus replacement of streetcars | diversion Spadina Avenue to Union Station; its dates live once, in LIVE_DIVERSIONS (shared/liveDashboard.ts) | CIV-3478 | 2026-11-23 |
+| octranspo | `shared/routeCardModel.ts` | shows the Shared stretch line only in a route card direction that splits | a one-destination direction's line repeated its only row (Ryan's CIV-3965 pick 1: OC Transpo only; every agency is CIV-4206) | CIV-3965 | 2026-12-05 |
 | rideon | `shared/routeBranch.ts` | derives Orange/Blue branch for Ride On route FLASH from the headsign | Ride On publishes Flash Orange and Flash Blue under one GTFS route record | — | — |
 | barrie | `shared/routeVariants.ts` | excludes Barrie 8A and 8B from branch-variant folding | Barrie 8A and 8B are separate routes sharing only two end stops | CIV-115 | — |
 | goraleigh | `shared/routeVariants.ts` | excludes GoRaleigh 11 and 11L from branch-variant folding | GoRaleigh 11 and 11L are separate routes | https://github.com/Civic-Minds/Atlas/issues/303 | — |

@@ -24,6 +24,15 @@ import { keepLastWordsTogether, type CardRow, type CardRowDisplay, type CardSpan
 import { rowBranchCode, withBranchCode, rowHover, cardGroupLines, shortenUnderSameDestination } from './routeCardRowHelpers';
 import { type DirectionReading, type DirectionReadingContext, directionHeadlineWork, stampedHeadline, directionReading, sharedStretchEdge, noTripsInPeriodGroups } from './routeCardDirectionReadings';
 
+/**
+ * CIV-3965 (Ryan, 2026-12-05, picked 1: "1 but look into 2?"): the agencies whose cards show the Shared stretch line only in a
+ * direction that branches. OC Transpo only for now; every agency is CIV-4206.
+ */
+export const SHARED_LINE_BRANCHING_ONLY_AGENCIES: ReadonlySet<string> = new Set(['octranspo']);
+function sharedLineBranchingOnly(group: RouteCardDirectionGroup): boolean {
+  return [...group.realTier, ...(group.directionFeatures ?? [])].some(d => d.agencySlug != null && SHARED_LINE_BRANCHING_ONLY_AGENCIES.has(d.agencySlug));
+}
+
 export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel {
   const { directions, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors } = input;
   const stretchValues = input.stretchValues !== false;
@@ -139,7 +148,14 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     const headline = stamped !== undefined ? stamped : work.headline;
     // Without branch pieces the headline is the Shared stretch row's own figure; with them it is the trunk line's (below),
     // and the row's figure stays the parts' (its hover still reads it).
-    const rowHeadline: SharedStretchReading | null = work.branch?.pieces
+    // CIV-3965 (Ryan, 2026-12-05: "Then it should only be in the applicable direction I think?"): the Shared stretch line shows only
+    // in a direction that branches. A direction whose trips all go to one place and that shows one row (OC Transpo 40 northbound, one
+    // pattern to St-Laurent) has no stretch shared by branches; its row reads as a direction's only row does (CIV-1447). A direction
+    // with another destination, even one with no row this period, keeps its line: that line counts the other branch's trips too.
+    const oneRowOnly = stretchValues && !nightView && sharedLineBranchingOnly(group) && group.realTier.length === 1
+      && new Set([...group.realTier, ...group.span, ...(group.directionFeatures ?? directions.filter(x => dirIdNum(x.directionId) === dirIdNum(group.dirId)))]
+        .map(destinationKey)).size === 1;
+    const rowHeadline: SharedStretchReading | null = oneRowOnly ? null : work.branch?.pieces
       ? (groupHasCoreSummary && groupCoreHeadway != null ? { headway: groupCoreHeadway, ...(sharedEdge ? { edge: sharedEdge } : {}) } : null)
       : headline;
     const onlySharedPasses = groupShared != null && maxHeadway !== Infinity
@@ -315,6 +331,8 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       const kept = [...rows.filter(r => r.feature.stretchRole !== 'tail'), ...tailRows].map(relabel);
       const seen = new Set(kept.map(r => r.label));
       finalRows = [...kept, ...unnamedRows.filter(r => { if (seen.has(r.label)) return false; seen.add(r.label); return true; })];
+      // CIV-3965: a branch piece the card gives back a row makes the direction branch after all; still one row, no line.
+      if (oneRowOnly && finalRows.length <= 1) shared = null;
     }
     // #2087: a direction whose rows all drop out of the period while its trunk still has a reading (OC Transpo 62 weekday AM westbound: its one
     // drawn branch has no trips, the trunk runs every 29) read "No trips from 6–9 AM". It keeps the trunk line instead, as any direction with pieces does.

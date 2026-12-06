@@ -6,6 +6,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the stop card's title is the stop's name only, with the agency line (or agency pills at a stop several agencies serve) as before; each route row says where its buses go. A direction the feed writes into the stop's name stays. Search results and the card's report are unchanged. 53,156 stop cards at 337 agencies lose " — {direction}".
   - Why: "the route has the direction not the stop"; the title also wrapped, leaving "Eastbound" alone on a second line.
   - Source: [decision log](2026-12.md#2026-12-03--the-stop-cards-header-shows-the-stop-name-and-agency-not-the-direction-civ-3326) (2026-12-03, CIV-3326)
+- **OC Transpo: the Shared stretch line shows only in a direction that splits**
+  - What: at OC Transpo only, a route card direction whose trips all go to one destination and that shows one row has no Shared stretch line; a direction with any trips to another destination keeps it. Card display only. Other agencies keep the line in every direction until CIV-4206.
+  - Why: on OC 40 northbound (one destination) the line repeated its only row ("Then it should only be in the applicable direction I think?"; picked "1 but look into 2?").
+  - Source: [decision log](2026-12.md) (2026-12-05, CIV-3965)
 - **Every card row draws through one row: a long figure drops to the right, names are never cut**
   - What: on route cards and stop cards, the Shared stretch line and each destination row use one row component (CardFigureRow). A figure too long for the name's line goes to a line of its own on the right; a long name wraps in full, never cut with "…".
   - Why: on OC Transpo 40 the Shared stretch figure wrapped left while destination figures wrapped right ("why is the one every xyz right justified but not the one under the shared stretch", "Then refactor"); stop cards cut long names.
