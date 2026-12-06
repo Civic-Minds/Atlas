@@ -22,6 +22,7 @@ import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
+import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../../shared/mcpTesters';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
 import { ACCEPTED_RELEASE_VERSIONS } from '../../../shared/artifactSchema';
@@ -252,7 +253,9 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
       await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, internal, daily_cap) VALUES (?, ?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), body.internal === true ? 1 : 0, capOf(body.dailyCap)).run();
     } catch { return json({ error: `A tester named "${who}" already exists.` }, 409); }
     // The token is shown once: only its hash is kept.
-    return json({ name: who, link: `${url.origin}/t/${token}/mcp`, note: 'Shown once. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
+    // CIV-4245: the link is built on the shared address, whichever address the admin call came in on (wrangler dev keeps its own).
+    const linkOrigin = url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? url.origin : MCP_PILOT_ORIGIN;
+    return json({ name: who, link: mcpTesterLink(token, linkOrigin), note: 'Shown once. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
   }
   // CIV-4222: a link's own settings (internal, daily cap), set on the MCP page. Only the fields sent change.
   if (name && what === 'settings' && request.method === 'POST') {
