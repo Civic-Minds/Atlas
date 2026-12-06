@@ -65,6 +65,7 @@ Atlas Studio MCP has its own version, separate from the Atlas app's, shown to cl
 | 0.23.5 | 2026-11-24 | routes_near, on_demand_zones and stop names read hyphens and accents the same in the place and the stop name: STM's "Station Lionel-Groulx", "Lionel-Groulx", "Station Guy-Concordia" and "YUL Aeroport Montreal-Trudeau" find their stops (#1773) |
 | 0.24.0 | 2026-11-24 | on_demand_zones gives no booking details (apps, phone numbers, booking links or how far ahead to book): Atlas is not a trip-planning tool (Ryan, 2026-11-24) |
 | 0.33.1 | 2026-12-06 | Every tool's day parameter and the instructions state the service-day rule: a time after midnight and before the first period is the previous day's schedule (#2213, CIV-4310) |
+| 0.33.2 | 2026-12-06 | stop_frequency names routes that stop at the stop but start no trips there (#2209, CIV-4305); network_now says a recorded agency without a vehicle count (Kingston) is recorded, instead of "does not record" (#2214, CIV-4311) |
 
 ## Questions
 
