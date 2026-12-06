@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds, utcTimeText, waitText } from './limitMessage';
+import { freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds, waitText } from './limitMessage';
 
 describe('the limit answer (CIV-4354)', () => {
   const now = new Date('2026-12-06T10:40:00Z');
@@ -12,8 +12,7 @@ describe('the limit answer (CIV-4354)', () => {
     expect(freesUpAt('2026-12-05T15:40:00.000Z').toISOString()).toBe('2026-12-06T15:40:00.000Z');
   });
 
-  it('says when, in UTC with the zone named, and how long that is', () => {
-    expect(utcTimeText(new Date('2026-12-06T15:40:00Z'))).toBe('3:40 PM UTC on Sunday, December 6');
+  it('says how long until then, never a clock time', () => {
     expect(waitText(5 * 3_600_000)).toBe('in about 5 hours');
     expect(waitText(80 * 60_000)).toBe('in about an hour');
     expect(waitText(20 * 60_000)).toBe('in about 20 minutes');
@@ -21,11 +20,15 @@ describe('the limit answer (CIV-4354)', () => {
     expect(waitText(-5)).toBe('in about a minute');
   });
 
-  it('gives the time, the cap and the form link in one answer', () => {
-    const text = limitText(300, new Date('2026-12-06T15:40:00Z'), 'https://mcp.transitatlas.fyi/more/0123456789abcdef', now);
-    expect(text).toBe("You've hit your limit for Atlas Studio until 3:40 PM UTC on Sunday, December 6 (in about 5 hours). Each link gets 300 calls in any 24 hours. Need more? Ask for a higher limit here: https://mcp.transitatlas.fyi/more/0123456789abcdef");
-    expect(limitText(5000, null, 'u', now)).toContain('limit for Atlas Studio for now. Each link gets 5,000 calls');
-    expect(limitText(1, null, 'u', now)).toContain('Each link gets 1 call in any 24 hours');
+  it("gives Ryan's words: when they can ask again, the in-app request, and the page", () => {
+    const text = limitText(new Date('2026-12-06T15:40:00Z'), 'https://mcp.transitatlas.fyi/more/0123456789abcdef', now);
+    expect(text).toBe("You've hit your limit for Atlas Studio. You can ask it questions again in about 5 hours. Need more? Ask me to request more for you, or use this page: https://mcp.transitatlas.fyi/more/0123456789abcdef");
+    expect(limitText(null, 'u', now)).toContain('You can ask it questions again within a day.');
+  });
+
+  it('keeps out the words Ryan ruled out (no link, calls, 24 hours, UTC or clock time)', () => {
+    const text = limitText(new Date('2026-12-06T15:40:00Z'), 'https://mcp.transitatlas.fyi/more/0123456789abcdef', now).replace(/https:\S+/, '');
+    expect(text).not.toMatch(/\blink\b|\bcalls?\b|24 hours|UTC|\d:\d\d|AM|PM/);
   });
 
   it('tells clients when to retry', () => {
@@ -34,7 +37,7 @@ describe('the limit answer (CIV-4354)', () => {
     expect(retryAfterSeconds(null, now)).toBe('3600');
   });
 
-  it('links the form by a reference, never the token', () => {
+  it('points to the page by a reference, never the token', () => {
     const hash = 'ab'.repeat(32);
     expect(refOf(hash)).toBe('abababababababab');
     expect(isRef(refOf(hash))).toBe(true);

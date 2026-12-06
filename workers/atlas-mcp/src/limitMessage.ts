@@ -3,12 +3,10 @@
  * until X hour' or whatever. 'need more use? click here or smth idk"): what a tool answers once a link is over its daily
  * cap. The cap counts the last 24 hours, so calls free up when enough of the oldest counted calls are 24 hours old.
  *
- * The time is given in UTC, with the zone named: a call reaches the server from the assistant's own servers as often as
- * from the person's computer, so the request's location says nothing reliable about the person's time zone. The
- * "in about N hours" part needs no zone at all.
+ * Only how long until then is said ("in about 5 hours"): it needs no time zone, which the server can't know (calls come
+ * from the assistants' own servers as often as from the person's computer).
  */
 import { countText } from '../../../shared/numberText';
-import { countOf } from '../../../shared/overflowText';
 import { MCP_ORIGIN } from '../../../shared/rules/paths';
 
 export const DAY_MS = 86_400_000;
@@ -29,12 +27,6 @@ export const freeingCallOffset = (used: number, cap: number) => Math.max(0, used
 /** When the call at `at` stops counting. */
 export const freesUpAt = (at: string) => new Date(Date.parse(at) + DAY_MS);
 
-const UTC_TIME = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
-const UTC_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
-
-/** "3:40 PM UTC on Sunday, December 6". */
-export const utcTimeText = (d: Date) => `${UTC_TIME.format(d)} UTC on ${UTC_DAY.format(d)}`;
-
 /** "in about 5 hours", "in about 20 minutes", "in about a minute". */
 export function waitText(ms: number): string {
   const minutes = Math.ceil(Math.max(0, ms) / 60_000);
@@ -44,10 +36,14 @@ export function waitText(ms: number): string {
   return hours === 1 ? 'in about an hour' : `in about ${countText(hours)} hours`;
 }
 
-/** The whole answer. `freeAt` is null only when the freeing call couldn't be read (the time is left out). */
-export function limitText(cap: number, freeAt: Date | null, formUrl: string, now: Date = new Date()): string {
-  const until = freeAt ? ` until ${utcTimeText(freeAt)} (${waitText(freeAt.getTime() - now.getTime())})` : ' for now';
-  return `You've hit your limit for Atlas Studio${until}. Each link gets ${countOf(cap, 'call')} in any 24 hours. Need more? Ask for a higher limit here: ${formUrl}`;
+/**
+ * The whole answer (Ryan, 2026-12-06: no clock time and no UTC, only "in about X hours", said as when they can ask again; the rolling 24 hours stays; no "link",
+ * "calls" or "in any 24 hours"; offer the in-app request first and the page as the fallback). `freeAt` is null only when
+ * the freeing call couldn't be read: the window is 24 hours, so "within a day" stays true.
+ */
+export function limitText(freeAt: Date | null, formUrl: string, now: Date = new Date()): string {
+  const when = freeAt ? waitText(freeAt.getTime() - now.getTime()) : 'within a day';
+  return `You've hit your limit for Atlas Studio. You can ask it questions again ${when}. Need more? Ask me to request more for you, or use this page: ${formUrl}`;
 }
 
 /** Retry-After in whole seconds (at least 60), or an hour when the time is unknown. */

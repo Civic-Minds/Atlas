@@ -23,8 +23,8 @@ import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
 import { DAY_MS, freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds } from './limitMessage';
-import { fileRequest, parseRequest, REQUEST_MORE_COPY, requestPage } from './requestMore';
 import { LinearClient } from '../../../scripts/agents/lib/linear';
+import { deleteAnsweredEmails, parseRequest, REQUEST_MORE_COPY, REQUEST_MORE_TOOL, REQUEST_MORE_TOOL_NAME, requestPage, requestToolText, submitRequest, type RequestLink } from './requestMore';
 import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../../shared/mcpTesters';
 import { linkTokenOf, rowsOf } from './linkRecords';
 import { isMcpLinkKind, mcpDataKindsOf, MCP_AGENCY_CALLS_SHOWN, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_LINK_NAME, MCP_ROW_CITY_MAX } from '../../../shared/mcpLinks';
@@ -59,7 +59,7 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
 let activeRelease: { id: string; checkedAt: number } | null = null;
 
 /** Test deployments only (wrangler.pilot-test.jsonc): the split files ship inside the Worker as static assets, for a first test with nothing uploaded to R2. */
-type TestEnv = Env & { /** CIV-4354: files "Request more calls" requests (wrangler secret). */ LINEAR_API_KEY_MCP_REQUESTS?: string; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
+type TestEnv = Env & { /** CIV-4354: files requests for more use (wrangler secret). */ LINEAR_API_KEY_MCP_REQUESTS?: string; /** CIV-4354: the request tool's and form's own small rate limit (wrangler.jsonc). */ REQUEST_MORE_LIMIT?: RateLimit; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
 
 /**
  * The Live tools read the private bucket (CIV-1860; scripts/mcp/releaseLivePrivate.ts writes it daily), with a short
@@ -182,7 +182,8 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
       return res;
     }
     case 'ping': return rpcResult(id, {});
-    case 'tools/list': return rpcResult(id, { tools: TOOLS.filter(t => t.name in handlers && served(t.name, env)) });
+    // CIV-4354: the hosted server adds the request tool (the Mac's own server has no limit to ask past).
+    case 'tools/list': return rpcResult(id, { tools: [...TOOLS.filter(t => t.name in handlers && served(t.name, env)), REQUEST_MORE_TOOL] });
     case 'tools/call': {
       useLiveBucket(env);
       const session = request.headers.get(SESSION_HEADER);
@@ -197,6 +198,8 @@ const served = (name: string, env: object) => !LIVE_TOOLS.includes(name) || (env
 
 async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env: TestEnv, ctx: ExecutionContext, tester: Tester, client: McpClient, info: McpClientInfo): Promise<Response> {
   const name = params.name ?? '';
+  // CIV-4354: asking for more works past the daily cap, so it skips it, with its own small rate limit instead.
+  if (name === REQUEST_MORE_TOOL_NAME) return callRequestTool(id, params.arguments ?? {}, env, ctx, tester, info);
   const handler = served(name, env) ? handlers[name] : undefined;
   if (!handler) return rpcError(id, -32602, `Unknown tool ${name}`);
   const { success } = await env.TESTER_LIMIT.limit({ key: tester.name });
@@ -205,9 +208,10 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   if (!success) return limited('Too many requests in a short time. Wait a minute and try again.', '60');
   const cap = dailyCapFor(tester.dailyCap, env);
   if (tester.used >= cap) {
-    // CIV-4354: when calls free up again (the counted call whose ageing out brings the count under the cap) and where to ask for more.
+    // CIV-4354: how long until it can be used again (the counted call whose ageing out brings the count under the cap),
+    // the request tool, and the page as the fallback.
     const freeAt = await freeingCallTime(env.DB, tester.name, freeingCallOffset(tester.used, cap));
-    return limited(limitText(cap, freeAt, requestMoreUrl(tester.ref)), retryAfterSeconds(freeAt));
+    return limited(limitText(freeAt, requestMoreUrl(tester.ref)), retryAfterSeconds(freeAt));
   }
 
   const { question, question_id: questionId, ...args } = params.arguments ?? {};
@@ -220,6 +224,25 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id, client_name, client_version, server_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(new Date().toISOString(), tester.name, name, JSON.stringify(args), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, logged, ms, releaseId, info.name, info.version, SERVER_VERSION).run());
   return rpcResult(id, toolCallResult(outcome));
+}
+
+/** CIV-4354: a request for more use goes past the daily cap but through its own rate limit (the form shares it). */
+const requestAllowed = async (env: TestEnv, name: string) => (await (env.REQUEST_MORE_LIMIT ?? env.TESTER_LIMIT).limit({ key: `more:${name}` })).success;
+
+/** CIV-4354: the request_more_use tool. Files the same Linear request as the form; logged like any call, without the email. */
+async function callRequestTool(id: unknown, raw: Record<string, unknown>, env: TestEnv, ctx: ExecutionContext, tester: Tester, info: McpClientInfo): Promise<Response> {
+  const { question, question_id: questionId, ...args } = raw;
+  const started = Date.now();
+  const formUrl = requestMoreUrl(tester.ref);
+  const link: RequestLink = { name: tester.name, cap: dailyCapFor(tester.dailyCap, env), used: tester.used };
+  const asked = parseRequest(k => args[k], 'tool');
+  const outcome = !asked ? 'invalid' : !(await requestAllowed(env, tester.name)) ? 'busy' : await submitRequest(env.LINEAR_API_KEY_MCP_REQUESTS, link, asked);
+  const ok = outcome === 'filed' || outcome === 'already';
+  const text = requestToolText(outcome, formUrl);
+  const loggedArgs = { ...args, ...(typeof args.contact === 'string' && args.contact ? { contact: '(given)' } : {}) };
+  ctx.waitUntil(env.DB.prepare('INSERT INTO calls (at, tester, tool, args, question, question_id, ok, result, ms, release_id, client_name, client_version, server_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(new Date().toISOString(), tester.name, REQUEST_MORE_TOOL_NAME, JSON.stringify(loggedArgs), typeof question === 'string' ? question.slice(0, 2000) : null, typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok ? 1 : 0, text, Date.now() - started, null, info.name, info.version, SERVER_VERSION).run());
+  return rpcResult(id, toolCallResult({ ok, text }));
 }
 
 /** When the counted call `offset` places after the oldest stops counting, or null when it can't be read. */
@@ -239,8 +262,8 @@ async function testerFor(token: string, env: Env): Promise<Tester | null> {
 }
 
 /**
- * CIV-4354: the "Request more calls" form (GET) and sending it (POST), found by the link's reference. A request becomes a
- * Linear item for Ryan; nothing here changes a cap.
+ * CIV-4354: the "Ask for more Atlas Studio use" page (GET) and sending it (POST), found by the link's reference. It files
+ * the same Linear request as the request tool; nothing here changes a cap.
  */
 async function handleRequestMore(request: Request, env: TestEnv, ref: string): Promise<Response> {
   const C = REQUEST_MORE_COPY;
@@ -248,25 +271,15 @@ async function handleRequestMore(request: Request, env: TestEnv, ref: string): P
   const since = new Date(Date.now() - DAY_MS).toISOString();
   const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE substr(t.token_hash, 1, ?) = ? AND t.revoked_at IS NULL').bind(since, ref.length, ref).first<{ name: string; used: number; daily_cap: number | null }>();
   if (!row) return requestPage({ message: C.unknown, status: 404 });
-  const link = { name: row.name, cap: dailyCapFor(row.daily_cap, env), used: row.used };
-  if (request.method === 'GET') return requestPage({ cap: link.cap });
+  if (request.method === 'GET') return requestPage();
   if (request.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405, { Allow: 'GET, POST' });
-  const { success } = await env.TESTER_LIMIT.limit({ key: `more:${row.name}` });
-  if (!success) return requestPage({ message: C.failed, status: 429 });
+  if (!(await requestAllowed(env, row.name))) return requestPage({ message: C.failed, status: 429 });
   const form = await request.formData().catch(() => null);
-  const asked = form ? parseRequest(form) : null;
+  const asked = form ? parseRequest(k => form.get(k), 'form') : null;
   if (!asked) return requestPage({ message: C.invalid, status: 400 });
-  if (!env.LINEAR_API_KEY_MCP_REQUESTS) {
-    console.error(JSON.stringify({ error: 'LINEAR_API_KEY_MCP_REQUESTS is not set; a request for more calls was not filed', tester: row.name }));
-    return requestPage({ message: C.failed, status: 503 });
-  }
-  try {
-    const outcome = await fileRequest(new LinearClient(env.LINEAR_API_KEY_MCP_REQUESTS), link, asked);
-    return requestPage({ message: outcome === 'filed' ? C.sent : C.already });
-  } catch (e) {
-    console.error(JSON.stringify({ error: `request for more calls not filed: ${e instanceof Error ? e.message : String(e)}`, tester: row.name }));
-    return requestPage({ message: C.failed, status: 502 });
-  }
+  const outcome = await submitRequest(env.LINEAR_API_KEY_MCP_REQUESTS, { name: row.name, cap: dailyCapFor(row.daily_cap, env), used: row.used }, asked);
+  if (outcome === 'failed') return requestPage({ message: C.failed, status: env.LINEAR_API_KEY_MCP_REQUESTS ? 502 : 503 });
+  return requestPage({ message: outcome === 'filed' ? C.sent : C.already });
 }
 
 /** A link's own daily cap: a whole number of calls above 0, or null for the shared DAILY_CALL_CAP. */
@@ -423,5 +436,8 @@ export default {
   // #1691: once a day, calls older than the retention period (12 months) are deleted; internal links' calls are kept (CIV-4222).
   async scheduled(_controller, env, ctx): Promise<void> {
     ctx.waitUntil(deleteOldCalls(env.DB, new Date()).then(n => console.log(JSON.stringify({ deletedOldCalls: n }))));
+    // CIV-4354: the email on an answered request for more use is deleted (the form and the tool promise it).
+    const key = (env as TestEnv).LINEAR_API_KEY_MCP_REQUESTS;
+    if (key) ctx.waitUntil(deleteAnsweredEmails(new LinearClient(key)).then(n => console.log(JSON.stringify({ deletedRequestEmails: n })), e => console.error(JSON.stringify({ error: `request emails not deleted: ${e instanceof Error ? e.message : String(e)}` }))));
   },
 } satisfies ExportedHandler<TestEnv>;
