@@ -29,6 +29,12 @@ export function lastStopDestination(stopName: string): string {
   name = name.replace(/^(NB|SB|EB|WB)\s+/i, '');
   name = name.replace(/\s+Bay\s+\d+[A-Z]?$/i, '');
   name = name.replace(/\s+(before|after)\s+/i, ' & ');
+  // CIV-4020 (LADOT): a stop name's notes for riders aren't part of the place: "(Northbound)", "(Arriving)", a trailing
+  // "Arrive", a stop code in brackets "(4244)", and the dash left after "Patsaouras Transit Plaza - Bay 3".
+  name = name.replace(/\s*\((?:(?:north|south|east|west)bound|arriv(?:e|ing|al)s?)\)/gi, '');
+  name = name.replace(/\s+arriv(?:e|ing|al)s?$/i, '');
+  name = name.replace(/\s*\(#?\d+\)/g, '');
+  name = name.replace(/\s*[-–/]+\s*$/, '');
   return name.trim() || stopName.trim();
 }
 
@@ -94,7 +100,9 @@ export function headsignsFromLastStop(gtfs: GtfsData): { gtfs: GtfsData; renamed
     // The leading route or branch number stays ("106A Centennial Hills / Rancho Southbound" -> "106A Bonneville Transit
     // Center"): the branch steps read it, and the card drops it as it did before.
     const lead = /^(\d+[A-Z]{0,2})\s+/.exec(trip.trip_headsign ?? '')?.[1];
-    return { ...trip, trip_headsign: lead ? `${lead} ${name}` : name };
+    // CIV-4020 (Ryan picked Keep, 2026-12-06): the feed's headsign stays alongside, so a stop's direction tag
+    // ("Southbound", read from headsigns in stopsMeta) survives the rename.
+    return { ...trip, trip_headsign: lead ? `${lead} ${name}` : name, feed_headsign: trip.feed_headsign ?? trip.trip_headsign };
   });
   return { gtfs: { ...gtfs, trips }, renamed, keptCode };
 }

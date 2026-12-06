@@ -20,6 +20,8 @@ export interface GtfsTrip {
     service_id: string;
     trip_id: string;
     trip_headsign?: string;
+    /** CIV-4020: the feed's own headsign when headsignFromLastStop renamed it; stop direction tags read this. */
+    feed_headsign?: string;
     direction_id?: string;
     block_id?: string;
     shape_id?: string;
