@@ -11,7 +11,7 @@
  * keeping them at today's headway counted most of a frequent line's fleet at every 60 (TTC Line 1: 15 where ~5 run it).
  */
 import type { PeriodPatterns, Pattern } from './vehiclePatterns.js';
-import { cycleMin, needVehicles, targetVehicles } from './vehiclePatterns.js';
+import { cycleMin, needVehicles, targetVehicles } from './vehicleTargets.js';
 import { STUDIO_TARGETS, type StudioBranchSplit, type StudioVehicleGroup } from '../shared/studioVehicles.js';
 
 const SCHEDULE = { kind: 'schedule' } as const;

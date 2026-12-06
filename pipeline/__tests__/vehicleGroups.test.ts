@@ -2,7 +2,8 @@ import { PUBLIC_TIER_MAXES } from '../../shared/config';
 import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 import { describe, expect, it } from 'vitest';
 import type { TripRun } from '../vehiclesNeeded.js';
-import { needVehicles, periodPatterns, type Places } from '../vehiclePatterns.js';
+import { periodPatterns, type Places } from '../vehiclePatterns.js';
+import { needVehicles } from '../vehicleTargets.js';
 import { vehicleGroupRows } from '../vehicleGroups.js';
 
 const MIDDAY = { start: 9 * 60, end: 15 * 60 };
