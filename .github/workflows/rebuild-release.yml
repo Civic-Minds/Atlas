@@ -320,15 +320,18 @@ jobs:
           PY2
 
       # reprocess-derived-artifacts exits 1 when any agency is refused (expired or older-than-live
-      # zip, or a release gate flag), which is a normal outcome. continue-on-error keeps the run
-      # going; the summary step below decides whether anything really failed.
+      # zip, or a release gate flag), which is a normal outcome. The step records the exit code
+      # instead of failing (CIV-4284: continue-on-error left a red "exit code 1" on green runs);
+      # the summary step below decides whether anything really failed.
       - name: Reprocess every agency (dry run)
         id: reprocess
-        continue-on-error: true
         run: |
           allow_args=()
           for pair in $ALLOW_INPUT; do allow_args+=(--allow "$pair"); done
-          REPROCESS_CONCURRENCY="$CONCURRENCY_INPUT" REPROCESS_SHARDS="$SHARDS_INPUT" bash pipeline/reprocess-sharded.sh ${allow_args[@]+"${allow_args[@]}"}
+          rc=0
+          REPROCESS_CONCURRENCY="$CONCURRENCY_INPUT" REPROCESS_SHARDS="$SHARDS_INPUT" bash pipeline/reprocess-sharded.sh ${allow_args[@]+"${allow_args[@]}"} || rc=$?
+          echo "exit=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -ne 0 ]; then echo "::notice title=Reprocess exited $rc::Normal when an agency is refused; the reprocess summary decides whether anything really failed."; fi
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
@@ -371,6 +374,8 @@ jobs:
       - name: Summarize the reprocess
         id: summary
         if: always()
+        env:
+          REPROCESS_EXIT: ${{ steps.reprocess.outputs.exit }}
         run: |
           python3 - <<'PY'
           import glob, json, os
@@ -398,6 +403,9 @@ jobs:
                       lines += [f"| {r['slug']} | {str(r.get('reason', '')).replace('|', '/')} |" for r in sel]
               if t.get('failed', 0) > 0:
                   fatal = f"{t['failed']} agencies failed"
+              elif os.environ.get('REPROCESS_EXIT', '0') not in ('', '0') and t.get('refused', 0) == 0:
+                  # It exited non-zero with nothing refused or failed: not a normal refusal.
+                  fatal = 'the reprocess exited with an error although no agency was refused or failed'
               flags = []
               for f in sorted(glob.glob('tmp/release-diff/*.json')):
                   try:
@@ -703,17 +711,20 @@ jobs:
 
       # ---- Reprocess ---------------------------------------------------------------------
 
-      # continue-on-error: when some agency is refused the run exits 1 after uploading the
-      # others. Their stamped expiry files must still be kept, so the steps below run and the
-      # failure is re-raised afterwards.
+      # When some agency is refused the run exits 1 after uploading the others. Their stamped
+      # expiry files must still be kept, so the step records the exit code instead of failing
+      # (CIV-4284: continue-on-error left a red "exit code 1" on green runs) and the check below
+      # re-raises a real failure afterwards.
       - name: Reprocess every agency and stage the artifacts in R2
         id: reprocess
         if: inputs.start_at == 'reprocess'
-        continue-on-error: true
         run: |
           allow_args=()
           for pair in $ALLOW_INPUT; do allow_args+=(--allow "$pair"); done
-          REPROCESS_CONCURRENCY="$CONCURRENCY_INPUT" REPROCESS_SHARDS="$SHARDS_INPUT" bash pipeline/reprocess-sharded.sh --write --run-prefix "$RUN_PREFIX" ${allow_args[@]+"${allow_args[@]}"}
+          rc=0
+          REPROCESS_CONCURRENCY="$CONCURRENCY_INPUT" REPROCESS_SHARDS="$SHARDS_INPUT" bash pipeline/reprocess-sharded.sh --write --run-prefix "$RUN_PREFIX" ${allow_args[@]+"${allow_args[@]}"} || rc=$?
+          echo "exit=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -ne 0 ]; then echo "::notice title=Reprocess exited $rc::Normal when an agency is refused; the reprocess check decides whether anything really failed."; fi
         env:
           # CIV-1959 (#1620, #1086): the four pieces switches, set as repo variables so publish and the weekly refresh always agree. Unset = empty = off.
           ATLAS_HEADLINE_FROM_TRUNK: ${{ vars.ATLAS_HEADLINE_FROM_TRUNK }}
@@ -738,7 +749,7 @@ jobs:
         id: reprocess-check
         if: always() && inputs.start_at == 'reprocess' && steps.reprocess.outcome != 'skipped'
         env:
-          REPROCESS_OUTCOME: ${{ steps.reprocess.outcome }}
+          REPROCESS_EXIT: ${{ steps.reprocess.outputs.exit }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -764,7 +775,7 @@ jobs:
                           lines += [f"| {r['slug']} | {str(r.get('reason', '')).replace('|', '/')} |" for r in sel]
                   if failed > 0:
                       fatal = f'{failed} agencies failed'
-                  elif os.environ.get('REPROCESS_OUTCOME') == 'failure' and refused == 0:
+                  elif os.environ.get('REPROCESS_EXIT', '0') not in ('', '0') and refused == 0:
                       # It exited 1 with nothing refused or failed: something after the report went wrong
                       # (for example bumping the public data version), so it is not a normal refusal.
                       fatal = 'the reprocess exited with an error although no agency was refused or failed'
