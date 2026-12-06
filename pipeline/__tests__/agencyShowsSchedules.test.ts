@@ -1,20 +1,20 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { agencyShows, agencyShowsOf, agencyShowsValueOf, agencyPreviewOnly, agencyShowsPublicly, agencyPagesWhere, type ShowsSetting } from '../agencyShows';
-import { buildAgencyCatalog } from '../agencyCatalog';
-import { isAgencyVisibleInBrowser } from '../agencyVisibility';
-import { isProductionVisibleFeed } from '../feedAvailability';
-import { buildAgencyIndex } from '../../pipeline/agencyIndex';
-import { isBuiltIntoTiles } from '../../pipeline/pmtilesCoverage';
-import { isAgencyLiveInProduction } from '../../pipeline/countryLaunchGate';
-import { isReprocessTarget } from '../../pipeline/archiveSelection';
-import { countryForRegion } from '../regionCountry';
-import { AGENCY_PAGE_DATA } from '../agencyPagesData';
+import { agencyShows, agencyShowsOf, agencyShowsValueOf, agencyPreviewOnly, agencyShowsPublicly, agencyPagesWhere, type ShowsSetting } from '../../shared/agencyShows';
+import { buildAgencyCatalog } from '../../shared/agencyCatalog';
+import { isAgencyVisibleInBrowser } from '../../shared/agencyVisibility';
+import { isProductionVisibleFeed } from '../../shared/feedAvailability';
+import { buildAgencyIndex } from '../agencyIndex';
+import { isBuiltIntoTiles } from '../pmtilesCoverage';
+import { isAgencyLiveInProduction } from '../countryLaunchGate';
+import { isReprocessTarget } from '../archiveSelection';
+import { countryForRegion } from '../../shared/regionCountry';
+import { AGENCY_PAGE_DATA } from '../../shared/agencyPagesData';
 import main from './fixtures/publicScheduleSets.json';
 
 /**
- * CIV-4187, second commit: the schedule places (map, agency pages, history, night, mcp) read the agency's one `shows`
+ * CIV-4187, second commit (lives under pipeline/ because it imports pipeline code, which the deploy's tsc must not see, CIV-4296): the schedule places (map, agency pages, history, night, mcp) read the agency's one `shows`
  * setting instead of hiddenInProduction and betaOnly. Guards: (a) the old fields are gone from the configs and nothing
  * reads them; (b) the sets every public output is built from equal what the old fields gave (the fixture, captured before
  * the change); (c) History and Night list only the agencies the public map lists (Ryan, CIV-4187 Q1: "Take their History off
