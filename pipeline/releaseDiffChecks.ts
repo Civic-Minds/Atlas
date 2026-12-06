@@ -2,7 +2,7 @@
 import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
 import { TIER_RANK } from './headway-utils.js';
 import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
-import { type ArtifactSummary } from './releaseDiffSummary.js';
+import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
 
 const signatureSets = new WeakMap<ArtifactSummary, Set<string>>();
 
@@ -248,19 +248,86 @@ export function seasonalPause(live: ArtifactSummary, next: ArtifactSummary, serv
  * calendar whose name says it runs past its own end ("Nov - May" ending Dec 1) is called out. Listed whatever the share,
  * so 3 lost lines of 150 are seen as well as 3 of 12 (Advance Transit, #2074; Dutchess County, #1313).
  */
-export interface LostLine { line: string; text: string; contradiction?: string }
+export interface LostLine {
+  line: string;
+  text: string;
+  contradiction?: string;
+  /** CIV-4307: why the gate passes this line (renamed, or its live feed ended before this one starts); listed, not held. */
+  pass?: string;
+}
 
-export function lostLines(live: ArtifactSummary, next: ArtifactSummary): LostLine[] {
+/** CIV-4307: a renamed line's ends are within this many metres of the old line's. */
+export const RENAME_END_METERS = 300;
+
+/** A long name without its own short-name prefix ("40x - Sonoma, Petaluma" is "sonoma, petaluma"), for the rename match. */
+export function bareLongName(longName: string, shortName: string): string {
+  const name = longName.trim().toLowerCase().replace(/\s+/g, ' ');
+  const prefix = shortName.trim().toLowerCase();
+  if (!prefix || !name.startsWith(prefix)) return name;
+  const rest = name.slice(prefix.length).match(/^\s*[-:–—]\s*(.*)$/);
+  return rest ? rest[1] : name;
+}
+
+function signatureEnds(summary: ArtifactSummary, line: string): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (const sig of summary.routeSignatures) {
+    if (routeIdOfSignature(sig) !== line) continue;
+    for (const pt of sig.split('|').slice(-2)) {
+      const [lon, lat] = pt.split(',').map(Number);
+      if (Number.isFinite(lon) && Number.isFinite(lat)) out.push([lon, lat]);
+    }
+  }
+  return out;
+}
+
+function metersBetween(a: [number, number], b: [number, number]): number {
+  const rad = Math.PI / 180;
+  const x = (b[0] - a[0]) * rad * Math.cos(((a[1] + b[1]) / 2) * rad);
+  const y = (b[1] - a[1]) * rad;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+
+/**
+ * CIV-4307: the new line a lost line was renamed to: a line live doesn't have, with the same long name once each drops its
+ * own short-name prefix, and an end within RENAME_END_METERS of the old line's (Sonoma County Transit 40 to 40x, #2211).
+ */
+export function renamedTo(live: ArtifactSummary, next: ArtifactSummary, line: string, newLines: readonly string[]): string | null {
+  const oldName = live.lineLongNames?.[line];
+  if (!oldName) return null;
+  const bare = bareLongName(oldName, line);
+  const oldEnds = signatureEnds(live, line);
+  for (const candidate of newLines) {
+    const name = next.lineLongNames?.[candidate];
+    if (!name || bareLongName(name, candidate) !== bare) continue;
+    const ends = signatureEnds(next, candidate);
+    if (oldEnds.some(a => ends.some(b => metersBetween(a, b) <= RENAME_END_METERS))) return candidate;
+  }
+  return null;
+}
+
+export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?: ServiceWindow): LostLine[] {
   const resumingIds = next.resumingRoutes ?? {};
   const ended = next.endedRoutes ?? {};
   const nextLines = new Set(next.routeSignatures.map(routeIdOfSignature));
-  const missing = [...new Set(live.routeSignatures.map(routeIdOfSignature))].filter(line => !nextLines.has(line)).sort();
+  const liveLines = new Set(live.routeSignatures.map(routeIdOfSignature));
+  const missing = [...liveLines].filter(line => !nextLines.has(line)).sort();
+  const newLines = [...nextLines].filter(line => !liveLines.has(line)).sort();
+  // CIV-4307: every calendar the live feed has ended before this feed starts, so a line it alone ran ended with it (Sonoma 66X).
+  const liveEnd = service?.liveFeedExpiry, start = service?.start;
+  const liveEndedFirst = !!liveEnd && !!start && /^\d{8}$/.test(liveEnd) && /^\d{8}$/.test(start) && liveEnd < start;
   const out: LostLine[] = [];
   for (const line of missing) {
     const ids = live.lineRouteIds?.[line] ?? [line];
     if (ids.some(id => resumingIds[id])) continue;
+    const renamed = renamedTo(live, next, line, newLines);
+    if (renamed) { out.push({ line, text: `${line} renamed ${renamed} (same name, same ends)`, pass: 'renamed' }); continue; }
     const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
-    if (!last) { out.push({ line, text: `${line} not in the feed` }); continue; }
+    if (!last) {
+      out.push(liveEndedFirst
+        ? { line, text: `${line} ended with the live feed on ${liveEnd}, before this feed starts ${start}`, pass: 'ended' }
+        : { line, text: `${line} not in the feed` });
+      continue;
+    }
     const outlives = calendarNameOutlivesEnd(last.name ?? last.service, last.end);
     const text = `${line} calendar "${last.name ?? last.service}" ended ${last.end}`;
     out.push(outlives ? { line, text: `${text}, though its name runs to ${outlives}`, contradiction: `${text}, though its name runs to ${outlives}` } : { line, text });

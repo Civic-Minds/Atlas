@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateAgency, lostLines, type ArtifactSummary } from '../releaseDiff.js';
+import { agencySort, bareLongName, evaluateAgency, lostLines, type ArtifactSummary } from '../releaseDiff.js';
 import { calendarNameOutlivesEnd, endedServiceByRoute, type EndedRoute } from '../seasonalPause.js';
 
 // CIV-3974 (Strategy, CIV-3962): a line lost to a calendar ending with nothing replacing it is listed whatever the share.
@@ -91,5 +91,62 @@ describe('calendarNameOutlivesEnd (CIV-3974)', () => {
     expect(calendarNameOutlivesEnd('Nov - May', '20270531')).toBeNull();
     expect(calendarNameOutlivesEnd('Nov - May', '20270601')).toBeNull();
     expect(calendarNameOutlivesEnd('WKDY', '20261201')).toBeNull();
+  });
+});
+
+// CIV-4307 (#2211): Sonoma County Transit's feed switch (dry run 47609589849) held two lines that were not lost. 40 is
+// renamed 40x in the new feed (same name, "Sonoma, Petaluma"), and 66X's only calendar ended 2026-10-31 with the old
+// feed, before the new one starts 2026-11-17. Both pass, listed in yellow; a line really lost still holds red.
+describe('lost lines that pass: renamed, or ended with the live feed (CIV-4307)', () => {
+  const ends: Record<string, string> = { '10': '-122.700,38.440|-122.640,38.230', '40': '-122.460,38.290|-122.640,38.240', '40x': '-122.461,38.291|-122.641,38.239', '66': '-122.800,38.550|-122.790,38.540', '66X': '-122.810,38.550|-122.800,38.545' };
+  const sonoma = (lines: string[], names: Record<string, string>, extra: Partial<ArtifactSummary> = {}) =>
+    summary(lines, { routeSignatures: lines.map(l => `${l}|${ends[l] ?? '0,0|1,1'}`), lineLongNames: names, ...extra });
+  // Sonoma runs 26 lines either side; the filler keeps the two missing ones under the drop guard's 20%, as in the dry run.
+  const filler = many(20).map(n => `F${n}`);
+  const live = sonoma([...filler, '10', '40', '66', '66X'], { '10': 'Santa Rosa, Petaluma', '40': 'Sonoma, Petaluma', '66': 'Windsor Shuttle', '66X': 'Windsor Town Green Shuttle' });
+  const next = sonoma([...filler, '10', '40x', '66', '36'], { '10': '10 - Santa Rosa, Petaluma', '40x': '40x - Sonoma, Petaluma', '66': '66 - Windsor Shuttle' });
+  const service = { start: '20261117', end: '20270213', liveFeedExpiry: '20261031' };
+
+  it('passes the Sonoma switch: 40 renamed 40x, 66X ended with the live feed', () => {
+    const flags = evaluateAgency({ slug: 'sonoma-county', live, next, service, allowMissingLive: false }, [], TODAY);
+    const lost = flags.filter(f => f.flag === 'line-lost');
+    expect(lost.map(f => f.level)).toEqual(['yellow']);
+    expect(lost[0].message).toContain('40 renamed 40x (same name, same ends)');
+    expect(lost[0].message).toContain('66X ended with the live feed on 20261031, before this feed starts 20261117');
+    expect(agencySort(flags, 'sonoma-county')).toBeNull();
+  });
+
+  it('holds a line whose live feed runs past the new feed start', () => {
+    const lost = lostLines(live, next, { ...service, liveFeedExpiry: '20261231' });
+    expect(lost.find(l => l.line === '66X')).toEqual({ line: '66X', text: '66X not in the feed' });
+    expect(lost.find(l => l.line === '40')?.pass).toBe('renamed');
+  });
+
+  it('holds a line when the live feed end is unknown', () => {
+    expect(lostLines(live, next).find(l => l.line === '66X')?.pass).toBeUndefined();
+  });
+
+  it('holds a short-name change with a different long name', () => {
+    const other = sonoma(['10', '40x', '66'], { '10': 'Santa Rosa, Petaluma', '40x': 'Sonoma Plaza Loop', '66': 'Windsor Shuttle' });
+    expect(lostLines(live, other).find(l => l.line === '40')).toEqual({ line: '40', text: '40 not in the feed' });
+  });
+
+  it('holds a same-name line whose ends are elsewhere', () => {
+    const moved = summary(['10', '40x', '66'], {
+      routeSignatures: ['10|' + ends['10'], '40x|-122.300,38.100|-122.200,38.000', '66|' + ends['66']],
+      lineLongNames: { '40x': '40x - Sonoma, Petaluma' },
+    });
+    expect(lostLines(live, moved).find(l => l.line === '40')?.pass).toBeUndefined();
+  });
+
+  it('does not match a rename to a line live already has', () => {
+    const both = summary(['10', '66'], { routeSignatures: ['10|' + ends['40x'], '66|' + ends['66']], lineLongNames: { '10': '10 - Sonoma, Petaluma', '66': 'Windsor Shuttle' } });
+    expect(lostLines(live, both).find(l => l.line === '40')?.pass).toBeUndefined();
+  });
+
+  it('reads a long name without its own short-name prefix', () => {
+    expect(bareLongName('40x - Sonoma, Petaluma', '40x')).toBe('sonoma, petaluma');
+    expect(bareLongName('Sonoma,  Petaluma', '40')).toBe('sonoma, petaluma');
+    expect(bareLongName('400 Express', '40')).toBe('400 express');
   });
 });
