@@ -9,6 +9,12 @@
   "account_id": "334f99db1478f9e95eaea65b3b9e1fdd",
   "compatibility_date": "2026-11-18",
   "compatibility_flags": ["nodejs_compat"],
+  // CIV-4245 (Ryan picked 1): served on our own address, shared/mcpTesters.ts MCP_PILOT_ORIGIN (guard:
+  // mcpDailyDeploy.test.ts). workers.dev stays on so links made before it keep working.
+  "routes": [
+    { "pattern": "mcp.transitatlas.fyi", "custom_domain": true }
+  ],
+  "workers_dev": true,
   // Invocation logs would record each request URL, and a tester's link carries their token in the path: keep them off.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "vars": {
