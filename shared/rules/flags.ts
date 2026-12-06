@@ -4,7 +4,7 @@
  * The VITE_* reads stay literal import.meta.env reads so Vite can drop off features from each build. Flag docs:
  * docs/FEATURE_FLAGS.md.
  */
-import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH } from './paths.ts';
+import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, MCP_SETUP_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH } from './paths.ts';
 
 // Live and History cover a tiny sliver of agencies with no scaling plan yet (Ryan, 2026-07-29) --
 // off by default until that's resolved. Env-driven rather than a hardcoded constant so production
@@ -230,6 +230,8 @@ export const FEATURE_ROUTES = {
   internal: INTERNAL_PATH,
   /** CIV-1900: the MCP's internal docs page, local only like /internal. */
   mcpDocs: MCP_DOCS_PATH,
+  /** CIV-4287: each AI app's steps for adding the MCP, local only like /internal. */
+  mcpSetup: MCP_SETUP_PATH,
   /** CIV-2068: site visits from Google Analytics, local only like /internal. */
   analytics: ANALYTICS_PATH,
   nightService: '/research/night',

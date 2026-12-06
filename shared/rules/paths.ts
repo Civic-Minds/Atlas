@@ -81,6 +81,8 @@ export const STUDIO_AI_PATH = '/studio/ai';
 export const INTERNAL_PATH = '/internal';
 /** CIV-1900: the Atlas Studio MCP's internal docs page (dev server only). */
 export const MCP_DOCS_PATH = '/internal/mcp';
+/** CIV-4287: the help page with each AI app's steps for adding the MCP, local only like the MCP page. */
+export const MCP_SETUP_PATH = '/internal/mcp/setup';
 /** CIV-2068: site visits from Google Analytics (dev server only). */
 export const ANALYTICS_PATH = '/internal/analytics';
 

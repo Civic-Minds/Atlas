@@ -4,7 +4,7 @@ import { dateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
-import { STORY_CHART_PANEL } from './pageStyles';
+import { LINK, STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
@@ -13,7 +13,9 @@ import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
 import Tag from '../components/ui/Tag';
-import CopyButton from '../components/ui/CopyButton';
+import CodeBlock from '../components/ui/CodeBlock';
+import AppLink from '../components/ui/AppLink';
+import { MCP_SETUP_PATH } from '../../shared/rules/paths';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
@@ -30,17 +32,6 @@ import { truncateAtWord } from '../../shared/seoText';
  * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list is
  * read from the tool definitions the server sends Claude, each with its plain summary (TOOL_SUMMARIES), so it can't drift; the words are in shared/mcpDocsCopy.ts.
  */
-
-/** A command or config block to paste elsewhere, with the shared copy button (CIV-2117). Long commands wrap onto more
- * lines (Ryan, 2026-11-22: "should the text wrap"), so the copy button stays in view instead of sitting past a scroll. */
-function CodeBlock({ text }: { text: string }) {
-  return (
-    <div className="relative mt-3">
-      <pre className={`${CODE} whitespace-pre-wrap break-all pr-20`}><code>{text}</code></pre>
-      <CopyButton text={text} className="absolute right-2 top-2" />
-    </div>
-  );
-}
 
 // The "On this page" menu names each section in one word (Ryan, 2026-11-22); the section keeps its full heading.
 const SECTIONS = [
@@ -61,9 +52,6 @@ const PARAGRAPH = PAGE_LEAD;
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
 const TESTERS_TABLE = 'mt-4 [&_thead_th]:align-top [&_tbody_td]:align-top [&_tbody_th]:align-top';
 const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
-// CIV-4287: each AI tool's name, bold, before its setup steps.
-const SETUP_NAME = 'font-semibold text-[var(--text-primary)]';
-const CODE = 'overflow-x-auto rounded-lg border border-[var(--border-primary)] bg-[var(--bg-panel)] p-3 text-xs leading-5 text-[var(--text-primary)]';
 
 function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
   return (
@@ -508,21 +496,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-connect">
         <p className={PARAGRAPH}>{C.connect.hosted}</p>
-        <p className={PARAGRAPH}>{C.connect.hostedCode}</p>
-        <CodeBlock text={C.connect.hostedCommand} />
-        <p className={PARAGRAPH}>{C.connect.others}</p>
-        <ul className={LIST}>
-          {C.connect.apps.map(app => (
-            <li key={app.name}><strong className={SETUP_NAME}>{app.name}:</strong> {app.steps}</li>
-          ))}
-        </ul>
-        {C.connect.clis.map(cli => (
-          <div key={cli.name}>
-            <p className={PARAGRAPH}><strong className={SETUP_NAME}>{cli.name}:</strong> {cli.note}</p>
-            <CodeBlock text={cli.code} />
-          </div>
-        ))}
-        <p className={PARAGRAPH}>{C.connect.keepPrivate}</p>
+        <p className={PARAGRAPH}><AppLink to={MCP_SETUP_PATH} className={LINK}>{C.connect.setupLink}</AppLink></p>
       </Section>
 
       <Section id="mcp-testers">
