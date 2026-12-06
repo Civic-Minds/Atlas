@@ -13,4 +13,8 @@ describe('tool text steers answers to what the tools return (CIV-4321 round)', (
     expect(desc('list_agencies')).toMatch(/"is X in Atlas\?"/);
     expect(desc('list_agencies')).toMatch(/Never answer what Atlas covers from memory/);
   });
+  it('schedule_changes says an unlisted route did not change and to get its figures from route_frequency (CIV-4327, #2224)', () => {
+    expect(desc('schedule_changes')).toMatch(/A route that isn't listed didn't move a step/);
+    expect(desc('schedule_changes')).toMatch(/call route_frequency for its own figures/);
+  });
 });
