@@ -181,7 +181,8 @@ export function scanAgencySlugs(root: string, slugs: ReadonlySet<string>, ignore
 
 // ---- The generated list ----
 
-const cell = (s: string | null) => (s ? s.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim() : '—');
+// A markdown table cell: a backslash is escaped first, so an escaped pipe can't be undone by one already in the text (CIV-4262).
+const cell = (s: string | null) => (s ? s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim() : '—');
 
 export interface CodeExceptionRow { file: string; agency: string; what: string; reason: string; link: string | null; date: string | null }
 
