@@ -93,6 +93,8 @@ export const PREVIEW_SITE_URL = 'https://preview.transitatlas.fyi';
 export const APEX_SITE_URL = 'https://transitatlas.fyi';
 /** The hosted MCP's own address (workers/atlas-mcp custom domain). shared/mcpTesters.ts re-exports it as MCP_PILOT_ORIGIN. */
 export const MCP_ORIGIN = 'https://mcp.transitatlas.fyi';
+/** CIV-4245: the hosted MCP's first address (workers.dev). Links made before the move to MCP_ORIGIN still work on it. */
+export const MCP_WORKERS_DEV_ORIGIN = 'https://atlas-studio-mcp.rhanna-334.workers.dev';
 /** The read-only live-vehicles Worker's address (workers.dev). shared/liveCloud.ts re-exports it as LIVE_CLOUD_ORIGIN. */
 export const LIVE_READ_ORIGIN = 'https://atlas-live-read.rhanna-334.workers.dev';
 

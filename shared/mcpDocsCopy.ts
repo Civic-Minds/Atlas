@@ -1,5 +1,6 @@
 import { countText, decimalText } from './numberText';
 import { HEADER_TAG_INTERNAL } from './siteMode';
+import { mcpTesterLink } from './mcpTesters';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -51,7 +52,8 @@ export const MCP_DOCS = {
     hosted: 'Testers use the hosted server through a private link made for each of them. They add it in Claude as a custom connector.',
     // Ryan, 2026-11-22: "how was elias able to add it to his claude code with a line of code". Not asked for: these words.
     hostedCode: 'In Claude Code, the same link is one command, with nothing to install:',
-    hostedLink: '<your link>',
+    // CIV-4245 step 3: the placeholder link is built on the shared address. Not asked for: the words "<your key>".
+    hostedLink: mcpTesterLink('<your key>'),
   },
   testers: {
     heading: 'Testers',
