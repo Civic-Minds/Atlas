@@ -8,10 +8,12 @@ import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters';
 const root = join(import.meta.dirname, '../..');
 const wf = readFileSync(join(root, '.github/workflows/vercel-daily-deploy.yml'), 'utf8');
 const at = (s: string) => wf.indexOf(s);
+/** A value as a literal inside a RegExp: every special character escaped, not just dots (CIV-4329). */
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
 
 describe('the hosted MCP deploys with the site (CIV-3258)', () => {
   it("smoke-checks the address every link is built on (CIV-4245: one shared value, MCP_PILOT_ORIGIN)", () => {
-    expect(wf).toMatch(new RegExp(`^  MCP_URL: ${MCP_PILOT_ORIGIN.replace(/[.]/g, '\\.')}$`, 'm'));
+    expect(wf).toMatch(new RegExp(`^  MCP_URL: ${escapeRegExp(MCP_PILOT_ORIGIN)}$`, 'm'));
   });
 
   it("the Worker's config serves that address and keeps workers.dev (CIV-4245)", () => {
