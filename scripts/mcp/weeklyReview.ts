@@ -9,13 +9,14 @@
  *
  *   npx tsx scripts/mcp/weeklyReview.ts [--days 7] [--out /tmp/atlas-mcp-weekly-review.md] [--include-internal]
  *
- * Internal links (ticked Internal on the MCP page, CIV-4222) are left out unless --include-internal: their rounds are
+ * Internal links (kind Internal on the MCP page, CIV-4237) are left out unless --include-internal: their rounds are
  * already logged in TEST-LOG.md.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { MCP_PILOT_ORIGIN, type McpTester } from '../../shared/mcpTesters';
+import { MCP_LINK_KIND_KEPT } from '../../shared/mcpLinks';
 
 export interface LoggedCall { id: number; at: string; tool: string; args: string; question: string | null; question_id?: string | null; ok: number; result: string; ms: number }
 export interface ReviewQuestion { tester: string; question: string; firstAt: string; calls: LoggedCall[] }
@@ -73,7 +74,7 @@ async function main() {
   const { testers } = await admin<{ testers: McpTester[] }>('/admin/testers', token);
   const questions: ReviewQuestion[] = [];
   for (const t of testers) {
-    if (t.internal && !process.argv.includes('--include-internal')) continue;
+    if (t.kind === MCP_LINK_KIND_KEPT && !process.argv.includes('--include-internal')) continue;
     const { calls } = await admin<{ calls: LoggedCall[] }>(`/admin/testers/${encodeURIComponent(t.name)}/log?limit=${LOG_LIMIT}`, token);
     const recent = calls.filter(c => c.at >= since);
     if (calls.length === LOG_LIMIT && recent.length === LOG_LIMIT) console.error(`${t.name}: ${LOG_LIMIT} calls in the period, the most one request returns; older ones are missing.`);

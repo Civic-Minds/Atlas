@@ -1,4 +1,5 @@
 import { MCP_CALL_LOG_RETENTION_MONTHS } from '../../../shared/rules/limits';
+import { MCP_LINK_KIND_KEPT } from '../../../shared/mcpLinks';
 
 
 /**
@@ -17,11 +18,11 @@ export function callLogCutoff(now: Date, months = MCP_CALL_LOG_RETENTION_MONTHS)
 }
 
 /**
- * Deletes calls older than the retention period, except an internal link's (CIV-4222, Ryan, 2026-12-05: "I think sure 12
- * months for external and infinitely for internal"; the link's own tickbox, testers.internal); returns how many went.
+ * Deletes calls older than the retention period, except an Internal link's (CIV-4222, Ryan, 2026-12-05: "I think sure 12
+ * months for external and infinitely for internal"; since CIV-4237 the link's kind, testers.kind); returns how many went.
  */
-export const DELETE_OLD_CALLS_SQL = 'DELETE FROM calls WHERE at < ? AND tester NOT IN (SELECT name FROM testers WHERE internal = 1)';
+export const DELETE_OLD_CALLS_SQL = 'DELETE FROM calls WHERE at < ? AND tester NOT IN (SELECT name FROM testers WHERE kind = ?)';
 export async function deleteOldCalls(db: D1Database, now: Date): Promise<number> {
-  const res = await db.prepare(DELETE_OLD_CALLS_SQL).bind(callLogCutoff(now)).run();
+  const res = await db.prepare(DELETE_OLD_CALLS_SQL).bind(callLogCutoff(now), MCP_LINK_KIND_KEPT).run();
   return res.meta.changes ?? 0;
 }

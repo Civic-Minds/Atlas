@@ -23,6 +23,8 @@ import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
 import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../../shared/mcpTesters';
+import { linkTokenOf, rowsOf } from './linkRecords';
+import { isMcpLinkKind, mcpDataKindsOf, MCP_AGENCY_CALLS_SHOWN, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_LINK_NAME, MCP_ROW_CITY_MAX } from '../../../shared/mcpLinks';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
 import { ACCEPTED_RELEASE_VERSIONS } from '../../../shared/artifactSchema';
@@ -226,12 +228,18 @@ const capOf = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v
 async function handleAdmin(request: Request, env: Env, url: URL): Promise<Response> {
   const given = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
   if (!env.ADMIN_TOKEN || !(await sameSecret(given, env.ADMIN_TOKEN))) return json({ error: 'Unauthorized' }, 401);
-  const parts = url.pathname.split('/').filter(Boolean); // admin, testers, <name>, <what>
-  const [, area, rawName, what] = parts;
+  const parts = url.pathname.split('/').filter(Boolean); // admin, testers, <name>, <what>, <row id>
+  const [, area, rawName, what, rawId] = parts;
   const name = rawName ? decodeURIComponent(rawName) : null;
   if (area === 'usage' && !rawName && request.method === 'GET') return json({ days: await usageByDay(env.DB) });
   // CIV-4222: every call's totals per app and tool, for the MCP page.
   if (area === 'calls' && !rawName && request.method === 'GET') return json({ groups: (await env.DB.prepare(CALL_GROUPS_SQL).all()).results });
+  // CIV-4237: the Agency links' latest calls, each with its question, tool and answer, for the MCP page's Agency list.
+  if (area === 'agency-calls' && !rawName && request.method === 'GET') {
+    const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit') ?? MCP_AGENCY_CALLS_SHOWN)));
+    const rows = await env.DB.prepare('SELECT c.id, c.at, c.tester, c.tool, c.question, c.ok, c.result FROM calls c JOIN testers t ON t.name = c.tester WHERE t.kind = ? ORDER BY c.id DESC LIMIT ?').bind(MCP_LINK_KIND_AGENCY, limit).all();
+    return json({ calls: rows.results });
+  }
   if (area !== 'testers') return json({ error: 'Not found' }, 404);
 
   if (!name && request.method === 'GET') {
@@ -240,35 +248,84 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     // A question is an ID on one day (#1709): assistants' made-up IDs can repeat across chats, and the question text can't
     // break the tie because it changes between the calls for one question. A blank ID is no question (#1706).
-    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, t.internal, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(weekAgo, weekAgo).all();
-    return json({ testers: rows.results });
+    // CIV-4237: each link's kind and rows; an Internal link's full link, which only this admin route returns.
+    const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, t.kind, CASE WHEN t.kind = ? THEN t.full_link END AS full_link, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(MCP_LINK_KIND_KEPT, weekAgo, weekAgo).all();
+    const linkRows = await env.DB.prepare('SELECT id, tester, city, kinds FROM link_rows ORDER BY id').all<{ id: number; tester: string; city: string; kinds: string }>();
+    return json({ testers: rows.results.map(t => ({ ...t, rows: rowsOf(linkRows.results, String(t.name)) })) });
   }
   if (!name && request.method === 'POST') {
-    const body = await request.json<{ name?: string; internal?: boolean; dailyCap?: number | null }>().catch(() => ({} as { name?: string; internal?: boolean; dailyCap?: number | null }));
+    const body = await request.json<{ name?: string; kind?: string; dailyCap?: number | null }>().catch(() => ({} as { name?: string; kind?: string; dailyCap?: number | null }));
     const who = String(body.name ?? '').trim();
-    if (!/^[A-Za-z0-9 ._-]{1,60}$/.test(who)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
+    if (!MCP_LINK_NAME.test(who)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
+    const kind = body.kind === undefined ? MCP_LINK_KIND_DEFAULT : body.kind;
+    if (!isMcpLinkKind(kind)) return json({ error: 'Unknown link kind.' }, 400);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
-    try {
-      // CIV-4222: an internal link (our own chats and checks) keeps its calls forever.
-      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, internal, daily_cap) VALUES (?, ?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), body.internal === true ? 1 : 0, capOf(body.dailyCap)).run();
-    } catch { return json({ error: `A tester named "${who}" already exists.` }, 409); }
-    // The token is shown once: only its hash is kept.
     // CIV-4245: the link is built on the shared address, whichever address the admin call came in on (wrangler dev keeps its own).
     const linkOrigin = url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? url.origin : MCP_PILOT_ORIGIN;
-    return json({ name: who, link: mcpTesterLink(token, linkOrigin), note: 'Shown once. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
+    const link = mcpTesterLink(token, linkOrigin);
+    try {
+      // CIV-4237: the kind sets how long the link's calls are kept; only an Internal link's full link is stored.
+      await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, kind, full_link, daily_cap) VALUES (?, ?, ?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), kind, kind === MCP_LINK_KIND_KEPT ? link : null, capOf(body.dailyCap)).run();
+    } catch { return json({ error: `A link named "${who}" already exists.` }, 409); }
+    // An Agency or Tester link is shown once: only its hash is kept.
+    return json({ name: who, link: mcpTesterLink(token, linkOrigin), note: 'Shown once unless the link is Internal. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
   }
-  // CIV-4222: a link's own settings (internal, daily cap), set on the MCP page. Only the fields sent change.
+  // CIV-4222, CIV-4237: a link's own settings (kind, daily cap, an Internal link's full link), set on the MCP page. Only the
+  // fields sent change. A link that stops being Internal loses its stored link; a full link is kept only when it is this
+  // link's (its token matches the stored hash).
   if (name && what === 'settings' && request.method === 'POST') {
-    const body = await request.json<{ internal?: boolean; dailyCap?: number | null }>().catch(() => ({} as { internal?: boolean; dailyCap?: number | null }));
+    const body = await request.json<{ kind?: string; dailyCap?: number | null; link?: string }>().catch(() => ({} as { kind?: string; dailyCap?: number | null; link?: string }));
     const sets: string[] = [], values: unknown[] = [];
-    if (typeof body.internal === 'boolean') { sets.push('internal = ?'); values.push(body.internal ? 1 : 0); }
+    if (body.kind !== undefined) {
+      if (!isMcpLinkKind(body.kind)) return json({ error: 'Unknown link kind.' }, 400);
+      sets.push('kind = ?'); values.push(body.kind);
+      if (body.kind !== MCP_LINK_KIND_KEPT) sets.push('full_link = NULL');
+    }
     if ('dailyCap' in body) { sets.push('daily_cap = ?'); values.push(capOf(body.dailyCap)); }
-    if (!sets.length) return json({ error: 'Send internal and/or dailyCap.' }, 400);
+    if (typeof body.link === 'string') {
+      const current = await env.DB.prepare('SELECT kind, token_hash FROM testers WHERE name = ?').bind(name).first<{ kind: string; token_hash: string }>();
+      if (!current) return json({ error: 'Not found' }, 404);
+      if ((body.kind ?? current.kind) !== MCP_LINK_KIND_KEPT) return json({ error: `Only ${MCP_LINK_KIND_KEPT} links keep their full link.` }, 400);
+      const token = linkTokenOf(body.link.trim(), url.origin);
+      if (!token || (await sha256(token)) !== current.token_hash) return json({ error: 'That isn’t this link.' }, 400);
+      sets.push('full_link = ?'); values.push(body.link.trim());
+    }
+    if (!sets.length) return json({ error: 'Send kind, dailyCap and/or link.' }, 400);
     const r = await env.DB.prepare(`UPDATE testers SET ${sets.join(', ')} WHERE name = ?`).bind(...values, name).run();
     return json({ updated: r.meta.changes > 0 });
   }
+  // CIV-4237: a new name for a link, moving its past calls and its rows with it in one batch (D1 runs a batch as one
+  // transaction), so its history stays whole.
+  if (name && what === 'rename' && request.method === 'POST') {
+    const body = await request.json<{ to?: string }>().catch(() => ({} as { to?: string }));
+    const to = String(body.to ?? '').trim();
+    if (!MCP_LINK_NAME.test(to)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
+    if (to === name) return json({ renamed: false });
+    if (await env.DB.prepare('SELECT 1 FROM testers WHERE name = ?').bind(to).first()) return json({ error: `A link named "${to}" already exists.` }, 409);
+    const [tester, calls] = await env.DB.batch([
+      env.DB.prepare('UPDATE testers SET name = ? WHERE name = ?').bind(to, name),
+      env.DB.prepare('UPDATE calls SET tester = ? WHERE tester = ?').bind(to, name),
+      env.DB.prepare('UPDATE link_rows SET tester = ? WHERE tester = ?').bind(to, name),
+    ]);
+    return json({ renamed: tester.meta.changes > 0, movedCalls: calls.meta.changes });
+  }
+  // CIV-4237: a link's rows, one city each with the data kinds it opens there.
+  if (name && what === 'rows' && !rawId && request.method === 'POST') {
+    const body = await request.json<{ city?: string; kinds?: unknown }>().catch(() => ({} as { city?: string; kinds?: unknown }));
+    const city = String(body.city ?? '').trim();
+    const kinds = mcpDataKindsOf(body.kinds);
+    if (!city || city.length > MCP_ROW_CITY_MAX || !kinds.length) return json({ error: 'Give a city and at least one kind of data.' }, 400);
+    if (!(await env.DB.prepare('SELECT 1 FROM testers WHERE name = ?').bind(name).first())) return json({ error: 'Not found' }, 404);
+    const r = await env.DB.prepare('INSERT INTO link_rows (tester, city, kinds, created_at) VALUES (?, ?, ?, ?)').bind(name, city, JSON.stringify(kinds), new Date().toISOString()).run();
+    return json({ added: r.meta.changes > 0 }, 201);
+  }
+  if (name && what === 'rows' && rawId && request.method === 'DELETE') {
+    const r = await env.DB.prepare('DELETE FROM link_rows WHERE id = ? AND tester = ?').bind(Number(rawId), name).run();
+    return json({ removed: r.meta.changes > 0 });
+  }
   if (name && what === 'revoke' && request.method === 'POST') {
-    const r = await env.DB.prepare('UPDATE testers SET revoked_at = ? WHERE name = ? AND revoked_at IS NULL').bind(new Date().toISOString(), name).run();
+    // A stopped link's full link is no use to anyone, so it goes too.
+    const r = await env.DB.prepare('UPDATE testers SET revoked_at = ?, full_link = NULL WHERE name = ? AND revoked_at IS NULL').bind(new Date().toISOString(), name).run();
     return json({ revoked: r.meta.changes > 0 });
   }
   if (name && what === 'log' && request.method === 'GET') {
@@ -281,7 +338,7 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     return json({ tester: name, deletedCalls: r.meta.changes });
   }
   if (name && !what && request.method === 'DELETE') {
-    const [calls, tester] = await env.DB.batch([env.DB.prepare('DELETE FROM calls WHERE tester = ?').bind(name), env.DB.prepare('DELETE FROM testers WHERE name = ?').bind(name)]);
+    const [calls, tester] = await env.DB.batch([env.DB.prepare('DELETE FROM calls WHERE tester = ?').bind(name), env.DB.prepare('DELETE FROM testers WHERE name = ?').bind(name), env.DB.prepare('DELETE FROM link_rows WHERE tester = ?').bind(name)]);
     return json({ tester: name, deletedCalls: calls.meta.changes, deletedTester: tester.meta.changes > 0 });
   }
   return json({ error: 'Not found' }, 404);
