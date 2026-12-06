@@ -126,6 +126,46 @@ describe('LinearClient.createIssue', () => {
   });
 });
 
+describe('LinearClient rate limits (CIV-4330)', () => {
+  const limited = () => new Response(JSON.stringify({ errors: [{ message: 'ratelimit exceeded', extensions: { code: 'RATELIMITED' } }] }), { status: 429 });
+  const ok = () => new Response(JSON.stringify({ data: { viewer: { id: 'v' } } }), { status: 200 });
+
+  it('waits and retries a 429 until it succeeds', async () => {
+    const answers = [limited(), limited(), ok()];
+    const waits: number[] = [];
+    const fetchImpl = (async () => answers.shift()!) as unknown as typeof fetch;
+    const { LinearClient } = await import('../linear');
+    const out = await new LinearClient('k', fetchImpl, async (ms) => { waits.push(ms); }).query<{ viewer: { id: string } }>('{ viewer { id } }');
+    expect(out.viewer.id).toBe('v');
+    expect(waits).toHaveLength(2);
+    expect(waits[1]).toBeGreaterThan(waits[0] - 1000);
+  });
+
+  it('gives up after the last retry with the original error', async () => {
+    let calls = 0;
+    const fetchImpl = (async () => { calls++; return limited(); }) as unknown as typeof fetch;
+    const { LinearClient, RATE_LIMIT_RETRIES } = await import('../linear');
+    await expect(new LinearClient('k', fetchImpl, async () => {}).query('{ viewer { id } }')).rejects.toThrow(/Linear 429: ratelimit exceeded/);
+    expect(calls).toBe(RATE_LIMIT_RETRIES + 1);
+  });
+
+  it('never retries other errors', async () => {
+    let calls = 0;
+    const fetchImpl = (async () => { calls++; return new Response(JSON.stringify({ errors: [{ message: 'bad query' }] }), { status: 400 }); }) as unknown as typeof fetch;
+    const { LinearClient } = await import('../linear');
+    await expect(new LinearClient('k', fetchImpl, async () => {}).query('{ x }')).rejects.toThrow(/bad query/);
+    expect(calls).toBe(1);
+  });
+
+  it('follows Retry-After, else doubles from 2 s, capped at a minute', async () => {
+    const { rateLimitWaitMs } = await import('../linear');
+    expect(rateLimitWaitMs(1, '7', () => 0)).toBe(7000);
+    expect(rateLimitWaitMs(1, null, () => 0)).toBe(2000);
+    expect(rateLimitWaitMs(3, null, () => 0)).toBe(8000);
+    expect(rateLimitWaitMs(10, null, () => 0)).toBe(60_000);
+  });
+});
+
 describe('githubRepoFetch', () => {
   it('keeps each caller\'s error wording', async () => {
     const { githubRepoFetch } = await import('../github');
