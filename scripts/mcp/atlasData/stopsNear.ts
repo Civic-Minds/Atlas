@@ -125,7 +125,15 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const eachStop = !stopId && at.length > 1
     ? at.map(s => ({ stopId: s.id, routes: [...new Set(s.routeIds.map(id => routeNames.get(id)?.name).filter((n): n is string => !!n))].sort((x, y) => compareRouteNumber(x, y)) }))
     : null;
-  const wanted = routeName ? findRoute([...new Map([...routeNames.values()].map(v => [v.name, { shortName: v.name, name: v.name, longName: v.longName, mode: v.mode }])).values()], routeName)?.name ?? null : null;
+  // #2207: each route carries its route ids, so findRoute's id match finds a route asked for by id ("CR-Newburyport"), as
+  // route_frequency does, instead of answering routeNotFound and then listing every route at the stop.
+  const candidates = new Map<string, { shortName: string; name: string; longName: string | null; mode: string; routeIds: string[] }>();
+  for (const [id, v] of routeNames) {
+    const c = candidates.get(v.name);
+    if (c) c.routeIds.push(id);
+    else candidates.set(v.name, { shortName: v.name, name: v.name, longName: v.longName, mode: v.mode, routeIds: [id] });
+  }
+  const wanted = routeName ? findRoute([...candidates.values()], routeName)?.name ?? null : null;
   const routeIds = new Set(at.flatMap(s => s.routeIds).filter(id => !wanted || routeNames.get(id)?.name === wanted));
   // Only the stop's routes' rows, through routeWithRows, so the hosted split store (no whole route file) answers too.
   const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
