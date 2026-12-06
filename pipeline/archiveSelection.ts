@@ -460,6 +460,15 @@ export function includeUnrefreshedArgError(includeUnrefreshed: boolean, onlySlug
 }
 
 /**
+ * CIV-4317: the release gate's missing-live rule for a reprocess. An agency a change adds has no live artifacts, so a dry
+ * run with --include-unrefreshed (named agencies only, never --write) has nothing to check a drop against and builds it;
+ * every other reprocess still refuses an agency whose live artifacts cannot be read.
+ */
+export function reprocessAllowsMissingLive(includeUnrefreshed: boolean, write: boolean): boolean {
+  return includeUnrefreshed && !write;
+}
+
+/**
  * Reprocess --write skips an agency in a country with zero production-visible
  * agencies (the same rule as process/refresh, #668), unless
  * --i-am-launching-country was passed. Dry runs (no --write) are unaffected.

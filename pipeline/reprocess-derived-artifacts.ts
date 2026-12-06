@@ -75,6 +75,7 @@ import {
   type ExpiredFeedPin,
   includeHiddenArgError,
   includeUnrefreshedArgError,
+  reprocessAllowsMissingLive,
   isReprocessTarget,
   parseSkipSlugs,
   partitionSkippedSlugs,
@@ -412,7 +413,7 @@ async function gateProcessedRows(rows: ReportRow[], registry: Agency[]): Promise
     getLive,
     registry: registry as Array<{ slug: string; center?: number[]; bbox?: number[] }>,
     todayYmd: slug => agencyTodayYmd(registry.find(a => a.slug === slug) ?? {}),
-    allowMissingLive: false,
+    allowMissingLive: reprocessAllowsMissingLive(includeUnrefreshed, writeToR2),
   });
   const result = applyOverrides(flags, overrides);
   const report = buildGateReport(gateRunId(writeToR2 ? 'reprocess' : 'reprocess-dry'), 'reprocess-derived-artifacts', processed.map(row => row.slug), overrides, result);

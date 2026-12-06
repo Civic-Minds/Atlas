@@ -7,6 +7,8 @@ import {
   countArtifacts,
   includeHiddenArgError,
   includeUnrefreshedArgError,
+  reprocessAllowsMissingLive,
+  dropGuardRefusal,
   isReprocessTarget,
   feedDateRefusal,
   matchesExpiredFeedPin,
@@ -520,6 +522,13 @@ describe('includeUnrefreshed (CIV-4317)', () => {
     expect(includeUnrefreshedArgError(true, ['gost'], true)).toMatch(/--write/);
     expect(includeUnrefreshedArgError(true, ['gost'], false)).toBeNull();
     expect(includeUnrefreshedArgError(false, [], true)).toBeNull();
+  });
+
+  it('lets a named dry run build an agency with no live artifacts (the gost proof run refused it at the drop gate)', () => {
+    expect(reprocessAllowsMissingLive(true, false)).toBe(true);
+    expect(dropGuardRefusal(null, { stops: 10, lines: 2, routes: 2 } as never, { allowDrop: false, allowMissingLive: reprocessAllowsMissingLive(true, false) })).toBeNull();
+    expect(reprocessAllowsMissingLive(true, true)).toBe(false);
+    expect(reprocessAllowsMissingLive(false, false)).toBe(false);
   });
 });
 
