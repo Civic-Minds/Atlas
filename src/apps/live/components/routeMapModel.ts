@@ -12,7 +12,7 @@ import { delayHeatPoints } from './delayHeatModel';
 import { BUNCHING_STEP_LIMITS } from './routeStripModel';
 import { BUNCHING_LABEL, EXTRA_WAIT_LABEL, LATE_LABEL, TRIP_TIME_LABEL } from '../../../../shared/liveWording';
 import { DELAY_STARTS_LABEL, STUDIO_LIVE_PENDING } from '../../../../shared/liveWording';
-import { SPEED_MAP_STEPS_KMH_PENDING, STUCK_MAP_STEPS_MIN_PENDING } from '../../../../shared/rules/live';
+import { SPEED_MAP_STEPS_KMH_PENDING, STUCK_MAP_STEPS_MIN_PENDING, STUCK_VIEW_SHOWN } from '../../../../shared/rules/live';
 import type { SpeedFile } from '../../../../shared/liveSpeed';
 import { TIME_LOSS_LIST_FROM_SEC, TIME_LOSS_RED_FROM_SEC } from '../../../utils/timeLossReport';
 
@@ -32,7 +32,7 @@ export { DELAY_STARTS_LABEL };
  * CIV-1828: Studio's Live page leads with the stop-to-stop timetable measure (where vehicles fall behind the schedule).
  * CIV-2924 (Ryan, 2026-11-27, "1"): it is Studio's one "Lateness" entry, so the delay-starts heatmap leaves Studio's menu.
  */
-export const STUDIO_MAP_MEASURES: ReadonlyArray<readonly [MapMeasure, string]> = [['fallsBehind', STUDIO_LIVE_PENDING.fallsBehindPill], ['speed', STUDIO_LIVE_PENDING.speedPill], ['stuck', STUDIO_LIVE_PENDING.stuckPill], ...MEASURES];
+export const STUDIO_MAP_MEASURES: ReadonlyArray<readonly [MapMeasure, string]> = [['fallsBehind', STUDIO_LIVE_PENDING.fallsBehindPill], ['speed', STUDIO_LIVE_PENDING.speedPill], ...(STUCK_VIEW_SHOWN ? [['stuck', STUDIO_LIVE_PENDING.stuckPill] as const] : []), ...MEASURES];
 export const measureLabel = (m: MapMeasure): string => (m === 'delayStarts' ? DELAY_STARTS_LABEL : m === 'fallsBehind' ? STUDIO_LIVE_PENDING.fallsBehindPill : m === 'speed' ? STUDIO_LIVE_PENDING.speedPill : m === 'stuck' ? STUDIO_LIVE_PENDING.stuckPill : MEASURES.find(([k]) => k === m)![1]);
 
 /** Step cutoffs per measure: below the first is step 0, below the second step 1, else step 2. Late and bunching are shares; run time and extra wait are minutes. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_STEP_LIMITS, STUDIO_MAP_MEASURES, mapStep, speedSegments } from '../routeMapModel';
-import { SPEED_MAP_STEPS_KMH_PENDING, STUCK_MAP_STEPS_MIN_PENDING } from '../../../../../shared/rules/live';
+import { SPEED_MAP_STEPS_KMH_PENDING, STUCK_MAP_STEPS_MIN_PENDING, STUCK_VIEW_SHOWN } from '../../../../../shared/rules/live';
 import { rankRouteStretches } from '../../../../../shared/liveSpeedRank';
 import type { SpeedFile } from '../../../../../shared/liveSpeed';
 
@@ -45,7 +45,8 @@ describe("Studio's Speed map (CIV-4074)", () => {
 
   it("CIV-4074 Stuck: each stretch by minutes stood still per trip, more is worse, from the one pending set of limits", () => {
     const { amber, red } = STUCK_MAP_STEPS_MIN_PENDING;
-    expect(STUDIO_MAP_MEASURES.map(([k]) => k)).toContain('stuck');
+    // Held until the stuck rule is picked (STUCK_VIEW_SHOWN): listed in the Views menu only when the switch is on.
+    expect(STUDIO_MAP_MEASURES.some(([k]) => k === 'stuck')).toBe(STUCK_VIEW_SHOWN);
     expect(MAP_STEP_LIMITS.stuck).toEqual([amber, red]);
     const slot = (minPerTrip: number) => ({ minPerTrip, share: 0.4, trips: 20 });
     const stuck = (m: number | null) => ({ amPeak: null, midday: m == null ? null : slot(m), pmPeak: null, evening: null });

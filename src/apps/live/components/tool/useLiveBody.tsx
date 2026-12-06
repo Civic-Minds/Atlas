@@ -40,7 +40,7 @@ import type { SpeedFile } from '../../../../../shared/liveSpeed';
 import { useSpeedData } from './useSpeedData';
 import SlowestStretchesWidget from './SlowestStretchesWidget';
 import { rankRouteStretches } from '../../../../../shared/liveSpeedRank';
-import { SLOWEST_STRETCH_ROWS_PENDING } from '../../../../../shared/rules/live';
+import { SLOWEST_STRETCH_ROWS_PENDING, STUCK_VIEW_SHOWN } from '../../../../../shared/rules/live';
 import { SPEED_FILE_MEASURES } from '../routeMapModel';
 import FallsBehindWidget from './FallsBehindWidget';
 import { CardHelpNotice } from '../../../../components/Interval/cardUi';
@@ -103,7 +103,7 @@ function speedLines(file: SpeedFile | undefined, band: DashboardBand, dir: numbe
   if (!s || kmh == null || band === 'all') return [];
   // CIV-4074: its stuck time there, where the file has it (STUCK_TIME, a trial): minutes per trip, then the share of trips.
   const stuck = s.stuck?.[band];
-  const stuckLines = stuck && stuck.minPerTrip > 0 ? [STUDIO_LIVE_PENDING.stuckLine(stuck.minPerTrip), STUDIO_LIVE_PENDING.stuckShare(stuck.share), ...(stuck.redLightShare ? [STUDIO_LIVE_PENDING.stuckRedLight(stuck.redLightShare)] : [])] : [];
+  const stuckLines = STUCK_VIEW_SHOWN && stuck && stuck.minPerTrip > 0 ? [STUDIO_LIVE_PENDING.stuckLine(stuck.minPerTrip), STUDIO_LIVE_PENDING.stuckShare(stuck.share), ...(stuck.redLightShare ? [STUDIO_LIVE_PENDING.stuckRedLight(stuck.redLightShare)] : [])] : [];
   return [STUDIO_LIVE_PENDING.speedLine(kmh), ...stuckLines, STUDIO_LIVE_PENDING.speedSample(s.trips[band], s.weekdays)];
 }
 

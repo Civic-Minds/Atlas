@@ -283,6 +283,11 @@ export const SPEED_MAP_STEPS_KMH_PENDING = { red: 10, amber: 15 } as const;
  * there (STUCK_TIME). More is worse: from `amber` amber, from `red` red, else grey. Starting guesses for the review page.
  */
 export const STUCK_MAP_STEPS_MIN_PENDING = { amber: 0.5, red: 1 } as const;
+/**
+ * CIV-4074: Studio's Stuck view and the stuck lines on a stretch card stay held (built, not shown) until the stuck rule is
+ * picked (CIV-4075): on Nov 2-16 no TTC streetcar stretch reached the colour start, so the view would be grey everywhere.
+ */
+export const STUCK_VIEW_SHOWN = false;
 /** CIV-4074 (PENDING RYAN'S OK): how many stretches the route card's slowest-stretches section lists. */
 export const SLOWEST_STRETCH_ROWS_PENDING = 5;
 
