@@ -354,3 +354,24 @@ describe('periodSectionProps: the tier sections skip is the base line\'s', () =>
     if (TRUNK_FILTER_ENABLED) expect(sectionRuns(['10', '10', '20', '20'], tier)).toEqual([{ from: 2, to: 3, tier: '20', headway: null }]);
   });
 });
+
+// Guard (CIV-4247, Ryan 2026-12-06: "main shared stretvh should be treated as one and then branches as another where they
+// split off from main stretch and I have said this already many times"). With the main stretch's tier as the line's own,
+// the main stretch draws no section of its own (it reads as one), and a slower branch from where it splits off draws in
+// its own colour. Holds whatever the build's flags are.
+describe('guard: the main stretch reads as one, each branch on its own (CIV-4247)', () => {
+  const main = tierOfHeadway(10)!;
+  const branch = tierOfHeadway(20)!;
+
+  it('a main stretch in the line\'s own tier draws no section of its own', () => {
+    expect(sectionRuns([main, main, main, main], main)).toEqual([]);
+  });
+
+  it('a slower branch draws in its own colour from where it splits off, to its end', () => {
+    expect(sectionRuns([main, main, branch, branch], main)).toEqual([{ from: 2, to: 3, tier: branch, headway: null }]);
+  });
+
+  it('the main stretch never takes the slower branch\'s colour', () => {
+    expect(sectionRuns([main, main, branch, branch], main).some(run => run.from < 2)).toBe(false);
+  });
+});
