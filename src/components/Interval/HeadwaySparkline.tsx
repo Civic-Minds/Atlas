@@ -21,6 +21,8 @@ import { encodeFullDayUrlState, parseFullDayUrlState } from '../../utils/shareUr
 import { HOUR_TO_PERIOD, PERIOD_BANDS } from '../../../shared/sparklinePeriods';
 import { FullDayPeriodBands, HoveredPeriodName } from './FullDayPeriodBands';
 import { combinedPerMinute } from '../../../shared/combinedService';
+import { slowerDirectionKey } from '../../utils/slowerDirection';
+export { slowerDirectionKey };
 import { tripsPerHourAxisTicks, type AxisTick, hourBarColorHeadway, hourBarEmphasis, hourChartLitPeriod, hourChartMaxFreq, sparklineBarHeight } from '../../../shared/hourChartModel';
 import { CLOSE_PLACES, closeLabel, FREQUENCY_LABEL, TRIPS_PER_HOUR_LABEL, EXPAND_SCHEDULE_LABEL, SCHEDULE_DIRECTION_LABEL, SCHEDULE_OVERVIEW_TITLE, ALL_PERIODS_SHOWN_NOTE } from '../../../shared/noticeCopy';
 export { tripsPerHourAxisTicks, sparklineBarHeight };
@@ -86,31 +88,6 @@ function tripTimeAbout(minutes: number): string {
 
 function formatTripTimeTitle(h: number, minutes: number): string {
   return `${formatClock(h * 60)}: ${tripTimeAbout(minutes)}`;
-}
-
-function medianOf(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
-/**
- * The direction the full-day view opens on: the slower one overall, i.e. the
- * longest typical (median) hourly headway, then the longer average headway.
- * Full ties keep the first direction.
- */
-export function slowerDirectionKey(options: { key: string; byHour: HeadwayByHour }[] | undefined): string | null {
-  let best: { key: string; typical: number; mean: number } | null = null;
-  for (const option of options ?? []) {
-    const values = HOURS.map(h => option.byHour[h]).filter((v): v is number => v != null && v > 0);
-    if (values.length === 0) continue;
-    const typical = medianOf(values);
-    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
-    if (!best || typical > best.typical || (typical === best.typical && mean > best.mean)) {
-      best = { key: option.key, typical, mean };
-    }
-  }
-  return best?.key ?? options?.[0]?.key ?? null;
 }
 
 type HourStack = Record<number, { label: string; headway: number; color: string; faded?: boolean }[]>;
