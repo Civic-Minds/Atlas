@@ -17,4 +17,9 @@ describe('tool text steers answers to what the tools return (CIV-4321 round)', (
     expect(desc('schedule_changes')).toMatch(/A route that isn't listed didn't move a step/);
     expect(desc('schedule_changes')).toMatch(/call route_frequency for its own figures/);
   });
+  it('a data-terms decline tells the model to point to the Atlas map, in both places it is said (CIV-4328, #2220)', async () => {
+    const { MAP_STILL_SHOWS } = await import('./atlasData/catalog');
+    expect(MAP_STILL_SHOWS).toMatch(/point them to the map/);
+    expect(src('atlasData/catalog.ts').match(/\$\{MAP_STILL_SHOWS\}/g)).toHaveLength(2);
+  });
 });

@@ -5,6 +5,8 @@ import { PARENT_AGENCIES } from '../../../shared/parentAgencyList';
 import { mayRedistribute, redistributionExclusion } from '../../../shared/rules/redistribution';
 import { agencyCredit } from '../../../src/utils/agencyCredits';
 import { store } from './state';
+/** CIV-4328 (#2220): a decline the model passed on without the map pointer. Said as an instruction, in both declines. */
+export const MAP_STILL_SHOWS = 'The Atlas map still shows it: tell the person so and point them to the map.';
 
 type CatalogAgency = McpAgency;
 
@@ -114,7 +116,7 @@ export async function excludedAgencyNote(query: string, exact = false): Promise<
     const x = redistributionExclusion(a.slug);
     if (!x) continue;
     const names = [a.slug, a.name, meta.get(a.slug)?.shortName ?? ''].filter(Boolean);
-    if (exact ? names.some(n => n.toLowerCase() === q) : heldNames(a, meta).some(n => hasEveryWord(n, q))) return `Atlas can't serve ${a.name} here: ${x.reason} The Atlas map still shows it.`;
+    if (exact ? names.some(n => n.toLowerCase() === q) : heldNames(a, meta).some(n => hasEveryWord(n, q))) return `Atlas can't serve ${a.name} here: ${x.reason} ${MAP_STILL_SHOWS}`;
   }
   return null;
 }
@@ -183,7 +185,7 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   const held = await heldNamed(q);
   for (const tier of [(a: CatalogAgency) => named(a).startsWith(q), (a: CatalogAgency) => hasWordsAt(a.name, q), (a: CatalogAgency) => named(a).includes(q)]) {
     const hits = list.filter(tier);
-    if (hits.length && held.length) throw new Error(`"${query}" matches several agencies: ${[...hits.slice(0, 6).map(a => a.name), ...held.map(a => `${a.name} (Atlas can't serve it here: ${redistributionExclusion(a.slug)?.reason ?? ''} The Atlas map still shows it.)`)].join('; ')}. Call again with the full name.`);
+    if (hits.length && held.length) throw new Error(`"${query}" matches several agencies: ${[...hits.slice(0, 6).map(a => a.name), ...held.map(a => `${a.name} (Atlas can't serve it here: ${redistributionExclusion(a.slug)?.reason ?? ''} ${MAP_STILL_SHOWS})`)].join('; ')}. Call again with the full name.`);
     if (hits.length === 1) return hits[0];
     if (hits.length > 1) throw several(hits);
   }
