@@ -51,6 +51,12 @@ export const PAGE_NAMES = {
   aiAssistant: 'Atlas Studio for AI Assistants',
 } as const;
 
+/** Map features' names, for card and help text that names them (CIV-4304): the same words as their buttons and tags. */
+export const FEATURE_NAMES = {
+  compare: 'Compare',
+  history: 'History',
+} as const;
+
 /** The footer's link-column headings (CIV-1699, Ryan: For Planners gets its own "Product" column, Studio joins it later). */
 export const FOOTER_HEADINGS = {
   explore: 'Explore',
