@@ -16,14 +16,14 @@ import { plural } from '../../../shared/overflowText';
 import type { Agency } from '../../App';
 import { routeLabels } from '../../../shared/format';
 import { agencyNames } from '../../../shared/agencyName';
-import { feedQualityListItems, presentFeedQualityReason } from '../../../shared/feedQuality';
+import { feedQualityListItems } from '../../../shared/feedQuality';
 import { useColorVision } from '../../context/ColorVisionContext';
 import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
-import { SEARCH_FEEDS_PLACEHOLDER, SEARCH_HIDDEN_ROUTES_PLACEHOLDER, CLOSE_PLACES, closeLabel, COMPARE_B_PICKER_NOTE, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL, DATA_QUALITY_AGENCIES_TITLE, HIDE_DEGRADED_FEEDS_SETTING, HIDE_ONE_OFF_SETTING, HIDE_PART_TIME_SETTING, HIDDEN_ROUTES_UNAVAILABLE, loadingText, ON_DEMAND_PARTIAL_COVERAGE, NO_DEGRADED_FEEDS, NO_FEED_MATCHES, NO_LIMITED_ROUTES_IN_VIEW, noSearchMatchText, OTHER_REGION_LABEL, PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH, PART_TIME_ROUTES_TITLE, SETTINGS_APPLY_TO_FREQUENCY_MAP, FILTERS_LABEL, TOGGLE_DARK_MODE_LABEL, TOGGLE_DATA_SAVER_LABEL, TOGGLE_HIGH_CONTRAST_LABEL, TOGGLE_LEGEND_LABEL, SETTINGS_SECTION_APPEARANCE, SETTINGS_SECTION_MAP, SETTINGS_SECTION_DATA, SETTINGS_SECTION_ROUTES_SHOWN, SETTINGS_DARK_MODE, SETTINGS_HIGH_CONTRAST, SETTINGS_PERSISTENT_LEGEND, SETTINGS_DATA_SAVER } from '../../../shared/noticeCopy';
-import { compareAgencyName, compareRegion, compareRouteNumber } from '../../utils/sortCompare';
+import { SEARCH_FEEDS_PLACEHOLDER, SEARCH_HIDDEN_ROUTES_PLACEHOLDER, CLOSE_PLACES, closeLabel, COMPARE_B_PICKER_NOTE, DAY_LABEL, FREQUENCY_LABEL, MODE_LABEL, TIME_LABEL, DATA_QUALITY_AGENCIES_TITLE, HIDE_DEGRADED_FEEDS_SETTING, HIDE_ONE_OFF_SETTING, HIDE_PART_TIME_SETTING, HIDDEN_ROUTES_UNAVAILABLE, loadingText, ON_DEMAND_PARTIAL_COVERAGE, NO_DEGRADED_FEEDS, NO_FEED_MATCHES, NO_LIMITED_ROUTES_IN_VIEW, noSearchMatchText, PART_TIME_ROUTES_NOUN, PART_TIME_ROUTES_SEARCH, PART_TIME_ROUTES_TITLE, SETTINGS_APPLY_TO_FREQUENCY_MAP, FILTERS_LABEL, TOGGLE_DARK_MODE_LABEL, TOGGLE_DATA_SAVER_LABEL, TOGGLE_HIGH_CONTRAST_LABEL, TOGGLE_LEGEND_LABEL, SETTINGS_SECTION_APPEARANCE, SETTINGS_SECTION_MAP, SETTINGS_SECTION_DATA, SETTINGS_SECTION_ROUTES_SHOWN, SETTINGS_DARK_MODE, SETTINGS_HIGH_CONTRAST, SETTINGS_PERSISTENT_LEGEND, SETTINGS_DATA_SAVER } from '../../../shared/noticeCopy';
+import { compareAgencyName } from '../../utils/sortCompare';
 import PanelHeader from '../ui/PanelHeader';
 import { ON_DEMAND_MODE } from '../../../shared/modes';
 import MenuButton from '../ui/MenuButton';
@@ -35,6 +35,7 @@ import { countText } from '../../../shared/numberText';
 import SearchBox from '../ui/SearchBox';
 import { DEFAULT_MAX_HEADWAY } from '../../../shared/rules/limits';
 import { usePanelOpen } from '../../hooks/usePanelOpen';
+import { filterDegradedFeeds, filterHiddenRoutes, groupHiddenRoutesByAgency, hiddenRouteRegionList } from './filterPanelLists';
 
 const CONTEXT_OPTIONS = [
   { key: 'off', label: CONTEXT_OPTION_OFF },
@@ -244,21 +245,12 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     [limitedView, limitedServiceRoutes, regionBySlug, hiddenRoutes],
   );
 
-  const filteredHiddenRoutes = useMemo(() => {
-    const q = hiddenRoutesQuery.trim().toLowerCase();
-    return listRoutes.filter(route => [
-      route.routeShortName,
-      route.routeLongName ?? '',
-      route.agencyName,
-      route.region ?? '',
-    ].some(value => value.toLowerCase().includes(q))
-      && (hiddenRegionFilter.size === 0 || hiddenRegionFilter.has(route.region ?? OTHER_REGION_LABEL)));
-  }, [listRoutes, hiddenRoutesQuery, hiddenRegionFilter]);
-
-  const hiddenRouteRegions = useMemo(
-    () => [...new Set(listRoutes.map(route => route.region ?? OTHER_REGION_LABEL))].sort(compareRegion),
-    [listRoutes],
+  const filteredHiddenRoutes = useMemo(
+    () => filterHiddenRoutes(listRoutes, hiddenRoutesQuery, hiddenRegionFilter),
+    [listRoutes, hiddenRoutesQuery, hiddenRegionFilter],
   );
+
+  const hiddenRouteRegions = useMemo(() => hiddenRouteRegionList(listRoutes), [listRoutes]);
 
   useEffect(() => {
     if (hiddenRegionFilter.size === 0) return;
@@ -266,40 +258,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     if (next.size !== hiddenRegionFilter.size) setHiddenRegionFilter(next);
   }, [hiddenRegionFilter, hiddenRouteRegions]);
 
-  const hiddenRoutesByAgency = useMemo(() => {
-    const grouped = new Map<string, { agencyName: string; routes: HiddenRoute[] }>();
-    for (const route of filteredHiddenRoutes) {
-      const group = grouped.get(route.agencySlug) ?? { agencyName: route.agencyName, routes: [] };
-      group.routes.push(route);
-      grouped.set(route.agencySlug, group);
-    }
-    return [...grouped.entries()]
-      .sort(([aSlug, a], [bSlug, b]) => compareAgencyName(a.agencyName, b.agencyName) || aSlug.localeCompare(bSlug))
-      .map(([agencySlug, group]) => [
-        agencySlug,
-        {
-          ...group,
-          routes: group.routes.sort((a, b) =>
-            compareRouteNumber(a.routeShortName, b.routeShortName, a.routeLongName, b.routeLongName),
-          ),
-        },
-      ] as const);
-  }, [filteredHiddenRoutes]);
+  const hiddenRoutesByAgency = useMemo(() => groupHiddenRoutesByAgency(filteredHiddenRoutes), [filteredHiddenRoutes]);
 
   const agencyCatalog = allAgencies ?? agencies ?? [];
   const hiddenFeedAgencies = useMemo(() => getHiddenFeedAgencies(agencyCatalog), [agencyCatalog]);
 
-  const filteredDegradedFeeds = useMemo(() => {
-    const q = degradedFeedsQuery.trim().toLowerCase();
-    return hiddenFeedAgencies
-      .filter(agency => {
-        if (!q) return true;
-        const quality = agency.feedQuality!;
-        return [agency.name, ...(agency.cities ?? []), agency.displayArea ?? '', quality.status, ...quality.reasons.map(presentFeedQualityReason), ...feedQualityListItems(quality.reasons)]
-          .some(value => value.toLowerCase().includes(q));
-      })
-      .sort((a, b) => compareAgencyName(a.name, b.name) || a.slug.localeCompare(b.slug));
-  }, [degradedFeedsQuery, hiddenFeedAgencies]);
+  const filteredDegradedFeeds = useMemo(
+    () => filterDegradedFeeds(hiddenFeedAgencies, degradedFeedsQuery),
+    [degradedFeedsQuery, hiddenFeedAgencies],
+  );
 
   const agencyCitiesBySlug = useMemo(
     () => new Map(agencyCatalog.map(agency => [agency.slug, agency.cities] as const)),
