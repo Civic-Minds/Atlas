@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildSectionColourFeatures, rank, runExtent, sectionRuns, sectionTiers, periodSectionProps, tierOfHeadway } from '../sectionColours';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
+import { TRUNK_FILTER_ENABLED } from '../../../shared/rules/flags';
 
 const fixture = (name: string) => JSON.parse(readFileSync(resolve(__dirname, 'fixtures', `${name}.json`), 'utf8')) as GeoJSON.FeatureCollection;
 const byLine = (features: ReturnType<typeof buildSectionColourFeatures>) => {
@@ -335,5 +336,21 @@ describe('sections along a display-only full line (CIV-321 S4)', () => {
     const out = buildSectionColourFeatures({ go: layer() }, 'Weekday', 'default', undefined, 'midday');
     expect(out.map(f => f.properties.tier)).toEqual(['infrequent', '30']);
     expect(out[0].geometry.coordinates[0]).toEqual([0, 0]);
+  });
+});
+
+// #2201 (CIV-4247): sections skip the tier the base line is drawn in. With the main-line look on, the base line reads the
+// trunk, so a slower branch run is drawn over it in its own colour. Real TTC 123 weekday properties (trunk every 10 at midday
+// against the route's 20), with a direction whose first two stops read 10 and last two 20.
+describe('periodSectionProps: the tier sections skip is the base line\'s', () => {
+  const fixture = JSON.parse(readFileSync(resolve(__dirname, 'fixtures/ttc-123-weekday.json'), 'utf8')) as GeoJSON.FeatureCollection;
+  const real = fixture.features.find(f => f.geometry.type === 'LineString' && (f.properties as any).stopId == null)!.properties as any;
+  const props = { ...real, stopOrder: ['a', 'b', 'c', 'd'], stretchStopPeriodValues: { midday: '10*2,20*2' }, pieceReadings: undefined } as ShapeProperties;
+
+  it('reads the trunk where the main-line look is on, the route value where it is off', () => {
+    const tier = periodSectionProps(props, 'midday')!.tier!;
+    expect(tier).toBe(tierOfHeadway(TRUNK_FILTER_ENABLED ? real.routeTrunkHeadwayByPeriod.midday : real.routeFilterHeadwayByPeriod.midday));
+    // With the trunk as the skipped tier, the branch's 20-minute stops form a run drawn in their own colour.
+    if (TRUNK_FILTER_ENABLED) expect(sectionRuns(['10', '10', '20', '20'], tier)).toEqual([{ from: 2, to: 3, tier: '20', headway: null }]);
   });
 });
