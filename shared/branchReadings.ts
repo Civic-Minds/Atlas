@@ -28,15 +28,22 @@ export interface AnyTrunkPieceTreatments extends Omit<DirectionPieceTreatments, 
   trunk: PieceTreatment;
 }
 
-export function directionPieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod): DirectionPieceTreatments | null;
-export function directionPieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod, opts: { limitedTrunk: boolean }): AnyTrunkPieceTreatments | null;
-export function directionPieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod, opts?: { limitedTrunk: boolean }): AnyTrunkPieceTreatments | null {
+export function directionPieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod): DirectionPieceTreatments | null {
+  return pieceTreatments(features, period, false) as DirectionPieceTreatments | null;
+}
+
+/** CIV-3777: directionPieceTreatments, where the trunk may have no number. */
+export function anyTrunkPieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod): AnyTrunkPieceTreatments | null {
+  return pieceTreatments(features, period, true);
+}
+
+function pieceTreatments(features: readonly ShapeProperties[] | undefined, period: TimePeriod, limitedTrunk: boolean): AnyTrunkPieceTreatments | null {
   if (period === 'all' || period === 'overnight') return null;
   const readings = readingsOf(features);
   if (!readings) return null;
   const key = period as PeriodKey;
   const trunk = readings.pieces.find(p => p.kind === 'trunk')?.periods[key];
-  if (!trunk || (trunk.t === 'limited' && !opts?.limitedTrunk)) return null;
+  if (!trunk || (trunk.t === 'limited' && !limitedTrunk)) return null;
   const branches = new Map<number, PieceTreatment>();
   const names = new Map<number, { to?: string; from?: string }>();
   for (const p of readings.pieces) {
