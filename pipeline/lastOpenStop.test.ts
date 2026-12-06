@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { lastOpenStopByTrip } from './lastOpenStop';
+import { lastOpenStopByTrip as lastOpenStopFor } from './lastOpenStop';
+
+// The agencies with lastOpenStopNames (CIV-4022): closed stops skipped.
+const lastOpenStopByTrip = (stopTimes: Parameters<typeof lastOpenStopFor>[0]) => lastOpenStopFor(stopTimes, true);
 
 const st = (trip_id: string, stop_id: string, seq: number, closed = false) => ({
   trip_id, stop_id, stop_sequence: String(seq),
@@ -31,5 +34,12 @@ describe('lastOpenStopByTrip (CIV-4022)', () => {
     ]);
     expect(m.get('a')).toBe('arena');
     expect(m.get('b')).toBe('arena');
+  });
+});
+
+describe('lastOpenStopByTrip without the agency setting (CIV-4022 is agency-level)', () => {
+  it('keeps the last stop, closed or not', () => {
+    const st = (trip: string, stop: string, seq: number, closed = false) => ({ trip_id: trip, stop_id: stop, stop_sequence: String(seq), pickup_type: closed ? '1' : '0', drop_off_type: closed ? '1' : '0' });
+    expect(lastOpenStopFor([st('t', 'a', 1), st('t', 'plaza', 2), st('t', 'layover', 3, true)]).get('t')).toBe('layover');
   });
 });

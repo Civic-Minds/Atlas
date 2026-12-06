@@ -169,7 +169,7 @@ export function buildShapeSelectionContext(
   agencySlug?: string,
   keepOriginShapes: ReadonlySet<string> = new Set(),
 ): ShapeSelectionContext {
-  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? []);
+  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops);
 
   const stopNameById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
   const shapeCounts = new Map<string, Map<string, number>>();

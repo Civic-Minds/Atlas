@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { fixtureZipWithout } from './fixtureZipWithout';
+import { agencyTestOptions } from './agencyTestOptions';
 
 async function fixtureZip(name: string): Promise<Buffer> {
   const dir = resolve(__dirname, 'fixtures', name);
@@ -27,7 +28,7 @@ describe('a rush-hour-only pattern never takes an all-day slot (#720, dedupe Ste
   });
 
   const weekdayLine = async (fixture: string, slug: string, dir: number, headsign: string) => {
-    const result = await processGtfsBuffer(await fixtureZip(fixture), undefined, { slug });
+    const result = await processGtfsBuffer(await fixtureZip(fixture), undefined, agencyTestOptions(slug));
     return JSON.parse(result.geojson).features
       .map((feature: any) => feature.properties)
       .find((p: any) => p.stopId == null && p.day === 'Weekday' && p.directionId === dir && p.headsign === headsign);
@@ -42,7 +43,7 @@ describe('a rush-hour-only pattern never takes an all-day slot (#720, dedupe Ste
     // that pattern, so the trunk is in Marlton / King's pool and the line reads 10 (27 before). The rule this guards is
     // checked against a control run with the Washington Fairfax rush trips taken out: the headline is the same either way.
     const marlton = await weekdayLine('lacmta-105', 'lacmta', 0, 'Marlton / King Layover');
-    const result = await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, { slug: 'lacmta' });
+    const result = await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, agencyTestOptions('lacmta'));
     const control = JSON.parse(result.geojson).features.map((feature: any) => feature.properties)
       .find((p: any) => p.stopId == null && p.day === 'Weekday' && p.directionId === 0 && p.headsign === 'Marlton / King Layover');
     expect(control).toMatchObject({ headway: 10 });

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { alignedSharedRuns, contiguousSharedRuns } from '../sharedStretch';
 import { fixtureZipWithout } from './fixtureZipWithout';
+import { agencyTestOptions } from './agencyTestOptions';
 
 async function fixtureZip(name: string): Promise<Buffer> {
   const dir = resolve(__dirname, 'fixtures', name);
@@ -14,7 +15,7 @@ async function fixtureZip(name: string): Promise<Buffer> {
 }
 
 async function weekdayRows(fixture: string, slug: string): Promise<any[]> {
-  const result = await processGtfsBuffer(await fixtureZip(fixture), undefined, { slug });
+  const result = await processGtfsBuffer(await fixtureZip(fixture), undefined, agencyTestOptions(slug));
   return JSON.parse(result.geojson).features
     .map((feature: any) => feature.properties)
     .filter((p: any) => p.stopId == null && p.day === 'Weekday');
@@ -61,7 +62,7 @@ describe('what a rush-hour-only pattern still never changes (#720, CIV-850)', ()
     // CIV-4022: the trunk (renamed from the closed "Division 7 Layover" to Santa Monica / San Vicente) is now in Marlton /
     // King's pool, so the line reads 10, not 27. What this guards: the rush trips do not lift it; a control run without
     // the Washington Fairfax trips reads the same headline.
-    const control = (JSON.parse((await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, { slug: 'lacmta' })).geojson)
+    const control = (JSON.parse((await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, agencyTestOptions('lacmta'))).geojson)
       .features.map((f: any) => f.properties) as any[])
       .find(p => p.stopId == null && p.day === 'Weekday' && p.directionId === 0 && p.headsign === 'Marlton / King Layover');
     expect(control).toMatchObject({ headway: 10 });

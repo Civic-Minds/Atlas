@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { zipDir } from './fixtureZip';
+import { agencyTestOptions } from './agencyTestOptions';
 
 // CIV-4022: a trip renamed after its last open stop (its own last stop is a closed layover) joins the pattern that already
 // carries that name. LA Metro 92 Saturday direction 1: 3 trips end at the closed "Terminal 28 - West Lot" and are named
@@ -13,7 +14,7 @@ describe('LA Metro 92: trips renamed off a closed layover join the same-named pa
   afterAll(() => { vi.useRealTimers(); });
 
   it('Saturday direction 1 shows all 40 trips: Main / Olympic keeps its own 6 and gains the 3 renamed ones', async () => {
-    const result = await processGtfsBuffer(await zipDir(resolve(__dirname, 'fixtures', 'lacmta-92-layover')), undefined, { slug: 'lacmta' });
+    const result = await processGtfsBuffer(await zipDir(resolve(__dirname, 'fixtures', 'lacmta-92-layover')), undefined, agencyTestOptions('lacmta'));
     const sat = JSON.parse(result.geojson).features.map((f: any) => f.properties)
       .filter((p: any) => p.stopId == null && !p.isCorridor && String(p.directionId) === '1' && p.day === 'Saturday');
     expect(sat.some((p: any) => p.headsign === 'Terminal 28 - West Lot')).toBe(false);

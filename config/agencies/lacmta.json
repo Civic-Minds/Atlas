@@ -62,6 +62,7 @@
     "checkedAt": "2026-12-04"
   },
   "timezone": "America/Los_Angeles",
+  "lastOpenStopNames": true,
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
   "feedRefreshErrorAt": null,
@@ -108,5 +109,12 @@
     }
   ],
   "lastTimetableKey": "1d2be34ba3e93e84",
-  "timetableChangedAt": "20261113"
+  "timetableChangedAt": "20261113",
+  "exceptionNotes": {
+    "lastOpenStopNames": {
+      "reason": "Trips end at a layover or garage stop closed to riders, so cards read \"to Division 13 Layover\"-style names; they read the last stop riders can use instead (Ryan picked 1).",
+      "issue": "https://linear.app/civic-minds/issue/CIV-4022",
+      "date": "2026-12-06"
+    }
+  }
 }

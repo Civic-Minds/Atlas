@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
 import { fixtureZipWithout } from './fixtureZipWithout';
+import { agencyTestOptions } from './agencyTestOptions';
 
 // CIV-1389 (#1088, Ryan's decision): a rush-hour-only bus pattern's trips count at the stops it
 // shares stop for stop with a sibling pattern of the same route, in the rush periods it runs
@@ -14,13 +15,13 @@ async function fixtureRows(name: string, slug = name.split('-')[0]): Promise<any
   const dir = resolve(__dirname, 'fixtures', name);
   const zip = new JSZip();
   for (const file of readdirSync(dir)) if (file.endsWith('.txt')) zip.file(file, readFileSync(resolve(dir, file)));
-  const result = await processGtfsBuffer(await zip.generateAsync({ type: 'nodebuffer' }), undefined, { slug });
+  const result = await processGtfsBuffer(await zip.generateAsync({ type: 'nodebuffer' }), undefined, agencyTestOptions(slug));
   return JSON.parse(result.geojson).features.map((f: any) => f.properties).filter((p: any) => p.stopId == null);
 }
 
 /** fixtureRows with the trips ending at `lastStopName` taken out (a control run). */
 async function fixtureRowsWithout(name: string, lastStopName: string, slug = name.split('-')[0]): Promise<any[]> {
-  const result = await processGtfsBuffer(await fixtureZipWithout(name, lastStopName), undefined, { slug });
+  const result = await processGtfsBuffer(await fixtureZipWithout(name, lastStopName), undefined, agencyTestOptions(slug));
   return JSON.parse(result.geojson).features.map((f: any) => f.properties).filter((p: any) => p.stopId == null);
 }
 

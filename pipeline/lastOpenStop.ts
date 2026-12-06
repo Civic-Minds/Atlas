@@ -13,15 +13,16 @@ export const isClosedStop = (st: Pick<StopTimeLike, 'pickup_type' | 'drop_off_ty
  * A stop counts as a layover only if it is closed on every trip that serves it: a terminal open on most trips but closed on
  * one (Spokane 11 Sunday's last trip to Arena Bay 2) keeps naming that trip, so it stays in its destination's group.
  */
-export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[]): Map<string, string> {
-  return lastStopsByTrip(stopTimes).open;
+export function lastOpenStopByTrip(stopTimes: readonly StopTimeLike[], skipClosed = false): Map<string, string> {
+  return lastStopsByTrip(stopTimes, skipClosed).open;
 }
 
 /**
  * Each trip's last stop riders can use (`open`, as lastOpenStopByTrip) and its last stop of all (`last`). A trip whose two
- * differ is one CIV-4022 renames when its headsign is blank.
+ * differ is one CIV-4022 renames when its headsign is blank. Agency-level (CIV-4202): only with `skipClosed` (the agency's
+ * `lastOpenStopNames`, carried on GtfsData.skipClosedLastStops) is a closed stop skipped; otherwise `open` is `last`.
  */
-export function lastStopsByTrip(stopTimes: readonly StopTimeLike[]): { open: Map<string, string>; last: Map<string, string> } {
+export function lastStopsByTrip(stopTimes: readonly StopTimeLike[], skipClosed = false): { open: Map<string, string>; last: Map<string, string> } {
   const openSomewhere = new Set<string>();
   for (const st of stopTimes) if (!isClosedStop(st)) openSomewhere.add(st.stop_id);
   const open = new Map<string, { seq: number; stop: string }>();
@@ -31,7 +32,7 @@ export function lastStopsByTrip(stopTimes: readonly StopTimeLike[]): { open: Map
     if (Number.isNaN(seq)) continue;
     const a = any.get(st.trip_id);
     if (!a || seq > a.seq) any.set(st.trip_id, { seq, stop: st.stop_id });
-    if (isClosedStop(st) && !openSomewhere.has(st.stop_id)) continue;
+    if (skipClosed && isClosedStop(st) && !openSomewhere.has(st.stop_id)) continue;
     const o = open.get(st.trip_id);
     if (!o || seq > o.seq) open.set(st.trip_id, { seq, stop: st.stop_id });
   }

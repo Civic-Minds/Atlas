@@ -148,7 +148,7 @@ function buildTripDepartures(
     const tripFirstSeq = new Map<string, number>();
 
     // The last stop riders can use names a trip with a blank headsign (CIV-4022). Origins read every stop, closed ones too.
-    const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(stopTimes);
+    const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(stopTimes, gtfs.skipClosedLastStops);
     for (const st of stopTimes) {
         const seq = parseInt(st.stop_sequence);
         if (Number.isNaN(seq)) continue;
