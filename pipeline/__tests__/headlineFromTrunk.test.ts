@@ -220,4 +220,20 @@ describe('the switch', () => {
     expect(onR.period[MIDDAY].filterValue).toBe(15);
     expect(off.period[MIDDAY].filterValue!).toBeGreaterThan(15);
   });
+
+  it('CIV-4165: a branch left out of the filter still names when it stops on its own row', () => {
+    // The dry run (47700642922) lost 2,196 card edges like "every 60 until 13:33 (branch 0)": the trunk now sets the
+    // value, and the branch that stops partway must still say so on its row.
+    const trunk = stopsOf('t', 18, i => [43.6 + i * 0.01, -79.4]);
+    const tail = stopsOf('a', 6, i => [43.78 + (i + 1) * 0.004, -79.4]);
+    const d = build('edge4165', [
+      { times: every(360, 1380, 15), stops: trunk },
+      { times: every(367, 813, 60), stops: [...trunk, ...tail] },
+    ]);
+    const off = rollupDirection(d)!, onR = rollupDirection(on(d))!;
+    expect(d.tails.length).toBeGreaterThan(0);
+    expect(onR.period[MIDDAY].filterValue).toBe(15);
+    expect(onR.period[MIDDAY].edge).toEqual({ until: 808, every: 60, stretch: 0 });
+    expect(onR.period[MIDDAY].edge).toEqual(off.period[MIDDAY].edge);
+  });
 });
