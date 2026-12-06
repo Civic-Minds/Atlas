@@ -15,9 +15,25 @@
    "passed": 0,
    "failed": 0,
    "lastRound": "2026-11-18"
+  },
+  {
+   "app": "Codex",
+   "questions": 12,
+   "scored": 12,
+   "passed": 5,
+   "failed": 7,
+   "lastRound": "2026-12-06"
   }
  ],
  "days": [
+  {
+   "date": "2026-12-06",
+   "app": "Codex",
+   "questions": 12,
+   "scored": 12,
+   "passed": 5,
+   "failed": 7
+  },
   {
    "date": "2026-11-28",
    "app": "Claude Code",

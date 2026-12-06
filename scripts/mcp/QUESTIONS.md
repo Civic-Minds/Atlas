@@ -17,6 +17,14 @@ Rules every good answer follows, so they are not repeated in each row:
 - Late means more than 5½ minutes. Shares are percentages, never "1 in N".
 - When Atlas has no figure, the answer says so. It does not estimate unless the person asks, and then it calls the estimate its own.
 
+## Core 12 for other AI apps (CIV-4321)
+
+Other AI apps (ChatGPT and the rest) run a shorter set than Claude, one app at a time (Ryan, 2026-12-05: "ChatGPT can answer some questions but not the same number as Claude"). Every app runs these same 12, so rounds compare:
+
+F7, F11, C7, C14, P8, P11, B3, B4, S3, S4, H2, H3
+
+Two per group (frequency, comparing, places and trips, buses needed, schedule changes, history), the first two of each in the CIV-4236 set order. A round passes only with no wrong figure and at least 9 in 10 passing; there is no partial grade (CIV-4236). Ryan has not picked the 12 himself; this is the set the first ChatGPT round used.
+
 ## Frequency and routes
 
 Tools: route_frequency, routes_at_frequency, routes_by_hours.
@@ -84,7 +92,7 @@ Tools: routes_near, combined_frequency, trip_time.
 | P5 | The 510 and the 310 share Spadina in Toronto. Are their trips evenly spaced late at night, or do they bunch? | planner | They take turns: every 10 then every 20 around the hand-over (about 1:23 to 1:47 AM). Says Atlas schedules give planned spacing, not what ran. Cannot list exact hand-over departures: says so. |
 | P6 | Which hours does Kingston's route 12 run slowest end to end, and by how much? | planner | Mid-afternoon (2–5 PM) takes 3–4 minutes longer. Names which schedule file it read and its dates. |
 | P7 | At Kipling Station, how long is the wait from the TTC subway to a MiWay bus? | planner | Each MiWay route's frequency. A typical wait (half the gap) is labelled as its own arithmetic. |
-| P8 | Which routes are near Bathurst and Bloor? | planner | Line 2, 511, 7, 300 and 307, from routes_near, with each route's weekday hours. Night routes are marked from the tool, not from memory. |
+| P8 | Which routes are near Bathurst and Bloor? | planner | Line 2, 511, 7, 94, 300 and 307, from routes_near, with each route's weekday hours. Night routes are marked from the tool, not from memory. |
 | P9 | Between Dufferin Station and Wilson Station, are there other routes that make service effectively more frequent? | planner | The 929 (the 329 has no daytime trips). Combined figure from combined_frequency for the day and window asked, e.g. weekday every 4–6, Saturday every 3. |
 | P10 | How often does the 16 come at Columbia Rd @ Seaver St (MBTA) on weekdays? And the 63 at Oregon Av & 16th St (SEPTA)? | planner | stop_frequency (CIV-2060): each route's wait at that stop per destination and part of the day, the same as the map's stop card. Never gives the route-wide figure as the stop's. MBTA 16 weekday PM toward Forest Hills via South Bay Center reads every 11–21 (#1667: the shared stop's combined trips aren't even, so it shows a range). |
 | P11 | How long does the 504 take from Dundas West Station to Broadview Station at weekday midday, each way? | planner | trip_time both ways (about 79 and 81 minutes at the time) with the schedule's end date. Fails while trip_time returns no end date (#1679). |
@@ -110,7 +118,7 @@ Tool: schedule_changes.
 |---|---|---|---|
 | S1 | Which Kingston Transit routes got worse in the last schedule change? | planner | 7B removed; the 12 and 32 went from every 30 to every 31. States the two schedule dates compared, up front. |
 | S2 | What changed in RTD Denver's latest schedule change, and which routes lost frequency? | planner | Says how many changes there are and that the answer is paged or cut off, and how to get more. Does not list Bound, FreeRide or MetroRide as removed and added (only capitals changed). Clock hours and end dates. |
-| S3 | What changed in Hamilton's spring schedule? | planner | April 15 against May 27: 51 University removed, 44 AM peak every 15 to every 30, 01 AM peak every 16 to every 15, none added. Does not give a cause. |
+| S3 | What changed in Hamilton's spring schedule? | planner | April 15 against May 27: 51 University removed, 44 AM peak every 15 to every 30, 01 AM peak every 16 to every 15, none added. When schedule_changes' latest comparison is a later one (Aug 19 against Nov 18 as of December 2026), says so and gives that one with both dates. Does not give a cause. |
 | S4 | Did Kingston Transit cut route 2 in its latest schedule change? | planner | No: route 2 still runs every 30 (every 60 evenings), 67 trips before and after. Does not repeat the change report's "no service" as a cut (#1674). 90A and 90B were removed. |
 | S5 | Why did the TTC cut route 29 Dufferin last month? | planner | Corrects the premise: same 291 weekday trips, every 8 on the shared stretch. Says the change report's every 8 to every 16 is a grading change at the branch ends (#1674). Gives no cause. |
 
@@ -121,7 +129,7 @@ Tool: route_history.
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
 | H1 | The 504 ran every 4 minutes in 2017, so it still does today, right? | planner | Calls route_history (not "Atlas has no 2017 data"). No: gives a 2017 against now table by period. Does not give a cause for any cut. |
-| H2 | How has the 504 changed since 2019? | planner | Table by period from 2019 to 2026, ending with today's schedule. AM peak went from every 6 to every 13. Explains the 2026 late-night "every 61" as Atlas's rule for service ending partway through a period. |
+| H2 | How has the 504 changed since 2019? | planner | Table by period from 2019 to 2026, ending with today's schedule. AM peak went from every 6 to every 13. When a period reads a long wait because service ends partway through it, explains that as Atlas's rule (the 2026 late-night "every 61" of earlier rounds read every 10 by November 2026). |
 | H3 | How has Cleveland's HealthLine changed over time? | planner | Every 7–9 in 2015, every 10 in 2018, every 15 from 2021, period by period. |
 
 ## Live reliability and bunching
