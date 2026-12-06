@@ -29,7 +29,7 @@ import { type FeedQuality } from '../shared/feedQuality.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
-import { runFeatureDedupe } from './featureDedupe.js';
+import { runFeatureDedupe, type AbsorbedPatterns } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
 import { type BranchReadCorrection } from './branchReadCorrections.js';
@@ -292,7 +292,7 @@ export async function processGtfsBuffer(
   });
   const {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
-    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
+    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeHeadsign, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
     mondayMorningByGroup, stretchVisitsByGroup, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds,
   } = stopDepIndex;
@@ -331,7 +331,7 @@ export async function processGtfsBuffer(
   // CIV-3943: each row's absorbed patterns' shapes (filled by runFeatureDedupe), and a row's own stops before those patterns'
   // stops join its stop values: the stretch stamp reads a row's stops from stopPeriodCoverageHeadways, and the absorbed stops
   // must not move a row's stretch role, piece reading or route values.
-  const absorbedShapesOf = new Map<GeoJsonFeature, string[]>();
+  const absorbedShapesOf = new Map<GeoJsonFeature, AbsorbedPatterns>();
   const ownCoverageStopsOf = new Map<GeoJsonFeature, string[]>();
   // #897: a feature's own overnight value withheld as a sparse window (Step 5 still weighs it).
   const sparseOvernightBranchHw = new Map<GeoJsonFeature, number>();
@@ -710,24 +710,31 @@ export async function processGtfsBuffer(
     // Langley (1759) gave that stop no 305 row. Only the stop value fields: the drawn stop list (stopOrder), which the trip
     // counts, piece names and corridors read, and every row figure stay on the drawn shape.
     const absorbedStopValues = (drawnStations: ReadonlySet<string>) => {
-      const shapes = isMapless ? undefined : absorbedShapesOf.get(feature);
-      if (!shapes?.length) return;
+      const absorbed = isMapless ? undefined : absorbedShapesOf.get(feature);
+      if (!absorbed?.shapes.length) return;
+      // A pattern's trips signed for the row's own destination only (the headsigns its slot took it under): another
+      // row's trips that run the same shape go elsewhere and are not this row's buses (CIV-918; Brampton 15's
+      // "BRAMALEA/INSPIRE" trips on a shape "BRAMALEA NORTH" absorbs). A pattern with no headsign reads the whole shape.
+      const listsOf = (shapeId: string, headsigns: readonly string[]) => headsigns.length === 0
+        ? [stopDepsByShapeGroup.get(`${shapeId}::${day}`)]
+        : headsigns.map(headsign => stopDepsByShapeHeadsign.get(`${shapeId}::${day}::${headsign}`));
       const departures = new Map<string, number[]>();
-      for (const shapeId of shapes) {
-        const map = stopDepsByShapeGroup.get(`${shapeId}::${day}`);
-        if (!map) continue;
-        const twin = departuresOf.get(map);
-        for (const [stopId, times] of map) {
-          if (drawnStations.has(childToParent.get(stopId) ?? stopId)) continue;
-          departures.set(stopId, [...(departures.get(stopId) ?? []), ...(twin ? twin.get(stopId) ?? [] : times)]);
+      for (const { shapeId, headsigns } of absorbed.shapes) {
+        for (const map of listsOf(shapeId, headsigns)) {
+          if (!map) continue;
+          const twin = departuresOf.get(map);
+          for (const [stopId, times] of map) {
+            if (drawnStations.has(childToParent.get(stopId) ?? stopId)) continue;
+            departures.set(stopId, [...(departures.get(stopId) ?? []), ...(twin ? twin.get(stopId) ?? [] : times)]);
+          }
         }
       }
       if (departures.size === 0) return;
       // The drawn pattern's own trips at those stops count too: a stop it serves but that isn't in its drawn station set
       // (off the drawn line) read only the absorbed patterns' trips, an undercount where both serve it (IndyGo 10).
       const drawnShape = featureShapeId.get(feature);
-      const drawnMap = drawnShape ? stopDepsByShapeGroup.get(`${drawnShape}::${day}`) : undefined;
-      if (drawnMap) {
+      for (const drawnMap of drawnShape ? listsOf(drawnShape, absorbed.drawnHeadsigns) : []) {
+        if (!drawnMap) continue;
         const twin = departuresOf.get(drawnMap);
         for (const stopId of departures.keys()) {
           const own = twin ? twin.get(stopId) : drawnMap.get(stopId);
