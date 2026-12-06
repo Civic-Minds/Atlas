@@ -3,6 +3,8 @@ import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
+import { appsForStudioPage, type TallyApp } from './mcpTestTally';
+import { joinList } from './overflowText';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -58,7 +60,8 @@ export const MCP_DOCS = {
     hosted: 'Testers use the hosted server through a private link made for each of them.',
     // CIV-4287, Ryan 2026-12-05: "i think these would be more like help pages than the current mcp page u know": each
     // app's steps moved to the setup help page (MCP_SETUP). Not asked for: these words.
-    setupLink: 'Steps for adding it to Claude, Claude Code, ChatGPT and other AI apps',
+    // CIV-4287: names only the apps the setup page shows (MCP_SETUP_APPS), never a typed list.
+    setupLink: (apps: readonly string[]) => `Steps for adding it to ${joinList(apps)}`,
   },
   testers: {
     heading: 'Testers',
@@ -165,6 +168,8 @@ export const MCP_DOCS = {
 export interface McpSetupApp {
   id: string;
   name: string;
+  /** The app's name in the MCP test tally: the page shows it only once the tally lists it (appsForStudioPage). */
+  tallyApp: TallyApp;
   who?: string;
   steps?: readonly string[];
   note?: string;
@@ -174,56 +179,27 @@ export interface McpSetupApp {
 /**
  * CIV-4287: the words on the MCP setup help page (/internal/mcp/setup). Ryan, 2026-12-05: "Do we need to add instructions
  * for claude etc for how to add atlas studio mcp to them eventually" / "and cli too" / "for all the ais", then "i think
- * these would be more like help pages than the current mcp page u know". New UI text, waiting on his word-for-word OK.
- * Each app's steps follow its own help pages, checked 2026-12-05; only apps that take a link with no sign-in are listed.
- * Not asked for: these words, the choice of apps and the name atlas-studio.
+ * these would be more like help pages than the current mcp page u know". 2026-12-06: "Why are there instructions for ones
+ * we haven't tested yet", then "Yes but once we test them in meant lol not all at once but eventually we need to test
+ * them all": an app is listed only once the test tally lists it, by the same filter as Studio's AI page (CIV-4220).
+ * New UI text, waiting on his word-for-word OK. Not asked for: these words and the name atlas-studio.
  */
 export const MCP_SETUP = {
   title: 'Connect the MCP',
   contentsTitle: 'Apps',
-  intro: 'Each tester has a private link. Paste it into any of these AI apps; none of them asks for a sign-in.',
+  intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; run the command for yours to add the link.',
   link: MCP_LINK,
   apps: [
     {
-      id: 'claude', name: 'Claude',
-      who: 'Every plan; Free can add one custom connector. On Team and Enterprise, an owner adds it first under Organization settings > Connectors.',
-      steps: ['Open Customize > Connectors.', 'Choose Add > Add custom connector.', 'Name it Atlas Studio, paste the link and add it.'],
-    },
-    {
-      id: 'claude-code', name: 'Claude Code',
+      id: 'claude-code', name: 'Claude Code', tallyApp: 'Claude Code',
       who: 'Nothing to install. This adds it for every project on your computer.',
       note: 'Run:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}`,
     },
-    {
-      id: 'chatgpt', name: 'ChatGPT',
-      who: 'Business, Enterprise and Edu, where an admin or owner adds it. Pro gets read-only tools.',
-      steps: ['Open Plugins and choose +.', 'Choose Add custom MCP server and paste the link.', 'Choose no authentication, then create the plugin and install it.'],
-    },
-    {
-      id: 'copilot', name: 'Microsoft Copilot',
-      who: 'Through Copilot Studio, in an agent with generative orchestration turned on.',
-      steps: ['In the agent, open Tools > Add a tool > Model Context Protocol.', 'Paste the link as the Server URL and set Authentication to None.', 'Choose Create, then Add to agent.'],
-    },
-    {
-      id: 'vscode', name: 'GitHub Copilot in VS Code',
-      who: 'Free, Pro and Pro+ work as they are. On Business and Enterprise, an admin turns on MCP servers first.',
-      steps: ['Run Chat: Open Customizations from the Command Palette and open MCP Servers.', 'Choose Add Server, then HTTP.', 'Paste the link, name it atlas-studio and choose Global.'],
-    },
-    {
-      id: 'le-chat', name: 'Le Chat (Mistral)',
-      who: 'The account owner adds it; on a team plan, ask your admin.',
-      steps: ['Open Connectors > Add Connector > Custom MCP Connector.', 'Name it atlas-studio (no spaces) and paste the link.', 'Connect it.'],
-    },
-    {
-      id: 'perplexity', name: 'Perplexity',
-      who: 'In an organisation, an admin first allows members to add custom connectors.',
-      steps: ['Open Plugins > Add custom > Add MCP connector > Remote.', 'Paste the link and set Authentication to None under Advanced.', 'Add it.'],
-    },
-    { id: 'codex', name: 'Codex CLI', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+    { id: 'codex', name: 'Codex CLI', tallyApp: 'Codex', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
     // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
     // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
     {
-      id: 'gemini', name: 'Gemini CLI',
+      id: 'gemini', name: 'Gemini CLI', tallyApp: 'Gemini',
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
       note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}`,
     },
@@ -231,3 +207,8 @@ export const MCP_SETUP = {
   keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
   back: 'Back to the MCP page',
 };
+
+/** The setup page's apps: those the test tally lists (appsForStudioPage, CIV-4220), in MCP_SETUP's order. */
+export function mcpSetupApps(listed = appsForStudioPage()): readonly McpSetupApp[] {
+  return MCP_SETUP.apps.filter(app => listed.some(row => row.app === app.tallyApp));
+}

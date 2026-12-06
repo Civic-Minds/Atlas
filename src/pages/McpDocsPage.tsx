@@ -13,7 +13,7 @@ import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
 import Tag from '../components/ui/Tag';
-import CodeBlock from '../components/ui/CodeBlock';
+import CodeBlock, { CODE } from '../components/ui/CodeBlock';
 import AppLink from '../components/ui/AppLink';
 import { MCP_SETUP_PATH } from '../../shared/rules/paths';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
@@ -22,7 +22,7 @@ import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
 import { TOOLS, TOOL_SUMMARIES, SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { LIVE_TOOLS } from '../../scripts/mcp/liveTools';
-import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
+import { MCP_DOCS as C, mcpSetupApps } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
 import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
 import { tabTitle } from '../../shared/pageNames';
@@ -496,7 +496,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-connect">
         <p className={PARAGRAPH}>{C.connect.hosted}</p>
-        <p className={PARAGRAPH}><AppLink to={MCP_SETUP_PATH} className={LINK}>{C.connect.setupLink}</AppLink></p>
+        <p className={PARAGRAPH}><AppLink to={MCP_SETUP_PATH} className={LINK}>{C.connect.setupLink(mcpSetupApps().map(app => app.name))}</AppLink></p>
       </Section>
 
       <Section id="mcp-testers">

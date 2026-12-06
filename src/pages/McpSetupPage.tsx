@@ -8,7 +8,7 @@ import CodeBlock from '../components/ui/CodeBlock';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
-import { MCP_SETUP as S, type McpSetupApp } from '../../shared/mcpDocsCopy';
+import { MCP_SETUP as S, mcpSetupApps, type McpSetupApp } from '../../shared/mcpDocsCopy';
 import { MCP_DOCS_PATH } from '../../shared/rules/paths';
 import { tabTitle } from '../../shared/pageNames';
 import { LINK } from './pageStyles';
@@ -16,7 +16,8 @@ import { LINK } from './pageStyles';
 const PARAGRAPH = PAGE_LEAD;
 const STEPS = 'mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
 const sectionId = (app: McpSetupApp) => `setup-${app.id}`;
-const CONTENTS = S.apps.map(app => ({ id: sectionId(app), label: app.name }));
+const APPS = mcpSetupApps();
+const CONTENTS = APPS.map(app => ({ id: sectionId(app), label: app.name }));
 
 function AppSteps({ app }: { app: McpSetupApp }) {
   const id = sectionId(app);
@@ -38,7 +39,7 @@ export default function McpSetupPage() {
       <PageTitle>{S.title}</PageTitle>
       <p className={PARAGRAPH}>{S.intro}</p>
       <p className={PARAGRAPH}>{S.keepPrivate}</p>
-      {S.apps.map(app => <AppSteps key={app.id} app={app} />)}
+      {APPS.map(app => <AppSteps key={app.id} app={app} />)}
       <p className={`${PARAGRAPH} mt-12`}><AppLink to={MCP_DOCS_PATH} className={LINK}>{S.back}</AppLink></p>
     </DocsPageLayout>
   );

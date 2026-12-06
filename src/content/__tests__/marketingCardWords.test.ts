@@ -64,7 +64,6 @@ const JARGON = /\b(headways?|span|gtfs|bunch(?:ed|ing)|connectors?|mcp|api|endpo
 const PENDING_NAMES = ['Schedules and Live Readings: Live'];
 const PENDING_JARGON = [
   'AI_ASSISTANT_COPY.cards.covers.text: bunched',
-  'AI_ASSISTANT_COPY.cards.hosted.text: connector', // CIV-4287
   'PLANNERS_COPY.cards.beforeAfter.text: span',
   'PLANNERS_COPY.cards.dayTime.text: headways',
   'PLANNERS_COPY.cards.dayTime.text: span',
