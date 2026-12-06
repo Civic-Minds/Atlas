@@ -292,7 +292,7 @@ export async function processGtfsBuffer(
   });
   const {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
-    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeHeadsign, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
+    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
     mondayMorningByGroup, stretchVisitsByGroup, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds,
   } = stopDepIndex;
@@ -716,8 +716,8 @@ export async function processGtfsBuffer(
       // row's trips that run the same shape go elsewhere and are not this row's buses (CIV-918; Brampton 15's
       // "BRAMALEA/INSPIRE" trips on a shape "BRAMALEA NORTH" absorbs). A pattern with no headsign reads the whole shape.
       const listsOf = (shapeId: string, headsigns: readonly string[]) => headsigns.length === 0
-        ? [stopDepsByShapeGroup.get(`${shapeId}::${day}`)]
-        : headsigns.map(headsign => stopDepsByShapeHeadsign.get(`${shapeId}::${day}::${headsign}`));
+        ? [stopDepsByShapeRoute.get(`${shapeId}::${day}::${shortName}`)]
+        : headsigns.map(headsign => stopDepsByShapeRoute.get(`${shapeId}::${day}::${shortName}::${headsign}`));
       const departures = new Map<string, number[]>();
       for (const { shapeId, headsigns } of absorbed.shapes) {
         for (const map of listsOf(shapeId, headsigns)) {

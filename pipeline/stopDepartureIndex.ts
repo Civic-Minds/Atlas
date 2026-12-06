@@ -205,9 +205,10 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
   // headsign alone doesn't separate them. Keying by the feature's own display shape_id
   // catches this — two trips only pool together here if they trace the same physical path.
   const stopDepsByShapeGroup = new Map<string, Map<string, number[]>>();
-  // CIV-3943: the same, split by headsign (`${shapeId}::${dayType}::${headsign}`), so a row reads only its own
-  // destination's trips on a shape another row's trips also run.
-  const stopDepsByShapeHeadsign = new Map<string, Map<string, number[]>>();
+  // CIV-3943: the same, for one route only (`${shapeId}::${dayType}::${shortName}`) and split by headsign
+  // (`...::${shortName}::${headsign}`), so a row reads only its own route's trips for its own destination on a shape
+  // another route's or row's trips also run (Miami-Dade 272 and 288, one headsign each way).
+  const stopDepsByShapeRoute = new Map<string, Map<string, number[]>>();
   // CIV-1071: each stop list above has a departure twin: the same visits, less the stop times a rider
   // cannot board at (boardsAt). The lists above say which stops a pattern serves and feed drawing, stop
   // order and every route value; the twins feed only the stop values a feature publishes (stopHeadways,
@@ -312,7 +313,7 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
   const isTripFinalStop = (tripId: string, stopSequence: string | number) => lastStopSequenceByTripId.get(tripId) === Number(stopSequence);
   return {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
-    serviceIdMaxMinute, stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeHeadsign, departuresOf, departureTwin,
+    serviceIdMaxMinute, stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, departureTwin,
     boardableStopsByShape, markBoardable, stopDepsByGroupNight, mondayMorningByGroup, mondayServiceIds, stretchVisitsByGroup, addStretchVisit,
     stopDepsByHeadsignGroupNight, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds, isTripFinalStop,
@@ -337,7 +338,7 @@ export type StopTimesPassContext = StopDepIndex & {
 export function runStopTimesPass(ctx: StopTimesPassContext) {
   const {
     gtfs, tripById, routesByStop, childToParent, sharedMemberKey, rushMemberKey, readOnlyMemberKey,
-    tripGroupByTripId, serviceIdMaxMinute, stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeHeadsign, departureTwin,
+    tripGroupByTripId, serviceIdMaxMinute, stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departureTwin,
     markBoardable, stopDepsByGroupNight, mondayMorningByGroup, mondayServiceIds, addStretchVisit, stopDepsByHeadsignGroupNight,
     stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember, firstDepartureByTripId, chainedTripEnds, isTripFinalStop,
   } = ctx;
@@ -384,7 +385,8 @@ export function runStopTimesPass(ctx: StopTimesPassContext) {
           const gKey = `${grp.shortName}::${grp.dirId}::${grp.dayType}`;
           const hsKey = grp.headsign ? `${grp.shortName}::${grp.dirId}::${grp.dayType}::${grp.headsign}` : null;
           const shKey = grp.shapeId ? `${grp.shapeId}::${grp.dayType}` : null;
-          const shHsKey = shKey && grp.headsign ? `${shKey}::${grp.headsign}` : null;
+          const shRtKey = shKey ? `${shKey}::${grp.shortName}` : null;
+          const shHsKey = shRtKey && grp.headsign ? `${shRtKey}::${grp.headsign}` : null;
           const smKey = sharedMemberKey(grp);
           const rushKey = rushMemberKey(grp);
           const roKey = readOnlyMemberKey(grp);
@@ -418,7 +420,8 @@ export function runStopTimesPass(ctx: StopTimesPassContext) {
             if (grp.dayType === 'Weekday' && pooledOk && mins < MONDAY_MORNING_END_MIN && mondayServiceIds.has(grp.serviceId)) pushDep(mondayMorningByGroup, gKey, stopId, mins);
             if (hsKey && grp.inHeadsign && headsignOk) pushDep(stopDepsByHeadsignGroup, hsKey, stopId, mins);
             if (shKey && grp.inShape) pushDep(stopDepsByShapeGroup, shKey, stopId, mins);
-            if (shHsKey && grp.inShape) pushDep(stopDepsByShapeHeadsign, shHsKey, stopId, mins);
+            if (shRtKey && grp.inShape) pushDep(stopDepsByShapeRoute, shRtKey, stopId, mins);
+            if (shHsKey && grp.inShape) pushDep(stopDepsByShapeRoute, shHsKey, stopId, mins);
             // Drop-off-only stop times (pickup_type 1) are not departures a rider can take.
             if (smKey && grp.inGroup && pooledOk && boardsAt(st)) pushDep(stopDepsBySharedMember, smKey, stopId, mins);
             if (rushKey && grp.inGroup && pooledOk && boardsAt(st)) pushDep(stopDepsByRushMember, rushKey, stopId, mins);
@@ -437,7 +440,8 @@ export function runStopTimesPass(ctx: StopTimesPassContext) {
             if (grp.inGroup && pooledOk) pushTwin(departureTwin(stopDepsByGroup, gKey), stopId, mins);
             if (hsKey && grp.inHeadsign && headsignOk) pushTwin(departureTwin(stopDepsByHeadsignGroup, hsKey), stopId, mins);
             if (shKey && grp.inShape) pushTwin(departureTwin(stopDepsByShapeGroup, shKey), stopId, mins);
-            if (shHsKey && grp.inShape) pushTwin(departureTwin(stopDepsByShapeHeadsign, shHsKey), stopId, mins);
+            if (shRtKey && grp.inShape) pushTwin(departureTwin(stopDepsByShapeRoute, shRtKey), stopId, mins);
+            if (shHsKey && grp.inShape) pushTwin(departureTwin(stopDepsByShapeRoute, shHsKey), stopId, mins);
           };
           // Every visit marks the stop boardable, not only the first counted one: a loop
           // terminal whose first-listed visit is drop-off only still boards on the other.
@@ -523,7 +527,7 @@ export type FrequencyExpansionContext = StopDepIndex & {
 export function runFrequencyExpansion(ctx: FrequencyExpansionContext) {
   const {
     gtfs, tripById, childToParent, sharedMemberKey, rushMemberKey, readOnlyMemberKey, addTripStart,
-    tripGroupByTripId, serviceIdMaxMinute, stopDepsByGroup, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeHeadsign, departureTwin, markBoardable,
+    tripGroupByTripId, serviceIdMaxMinute, stopDepsByGroup, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departureTwin, markBoardable,
     stopDepsByGroupNight, mondayMorningByGroup, mondayServiceIds, addStretchVisit, stopDepsByHeadsignGroupNight,
     stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, isTripFinalStop,
@@ -546,12 +550,14 @@ export function runFrequencyExpansion(ctx: FrequencyExpansionContext) {
     if (grp.dayType === 'Weekday' && mins < MONDAY_MORNING_END_MIN && mondayServiceIds.has(grp.serviceId)) pushUnique(mondayMorningByGroup, groupKey, stopId, mins);
     if (grp.headsign && grp.inHeadsign) pushUnique(stopDepsByHeadsignGroup, `${grp.shortName}::${grp.dirId}::${grp.dayType}::${grp.headsign}`, stopId, mins);
     if (grp.shapeId && grp.inShape) pushUnique(stopDepsByShapeGroup, `${grp.shapeId}::${grp.dayType}`, stopId, mins);
-    if (grp.shapeId && grp.headsign && grp.inShape) pushUnique(stopDepsByShapeHeadsign, `${grp.shapeId}::${grp.dayType}::${grp.headsign}`, stopId, mins);
+    if (grp.shapeId && grp.inShape) pushUnique(stopDepsByShapeRoute, `${grp.shapeId}::${grp.dayType}::${grp.shortName}`, stopId, mins);
+    if (grp.shapeId && grp.headsign && grp.inShape) pushUnique(stopDepsByShapeRoute, `${grp.shapeId}::${grp.dayType}::${grp.shortName}::${grp.headsign}`, stopId, mins);
     // CIV-1071: a drop-off-only frequency visit is no departure in the twins.
     if (grp.inGroup && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByGroup, groupKey), stopId, mins);
     if (grp.headsign && grp.inHeadsign && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByHeadsignGroup, `${grp.shortName}::${grp.dirId}::${grp.dayType}::${grp.headsign}`), stopId, mins);
     if (grp.shapeId && grp.inShape && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByShapeGroup, `${grp.shapeId}::${grp.dayType}`), stopId, mins);
-    if (grp.shapeId && grp.headsign && grp.inShape && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByShapeHeadsign, `${grp.shapeId}::${grp.dayType}::${grp.headsign}`), stopId, mins);
+    if (grp.shapeId && grp.inShape && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByShapeRoute, `${grp.shapeId}::${grp.dayType}::${grp.shortName}`), stopId, mins);
+    if (grp.shapeId && grp.headsign && grp.inShape && pickupAllowed) pushUniqueTwin(departureTwin(stopDepsByShapeRoute, `${grp.shapeId}::${grp.dayType}::${grp.shortName}::${grp.headsign}`), stopId, mins);
     if (grp.shapeId && grp.inShape && pickupAllowed) markBoardable(`${grp.shapeId}::${grp.dayType}`, stopId);
     const smKey = sharedMemberKey(grp);
     if (smKey && grp.inGroup && pickupAllowed) pushUnique(stopDepsBySharedMember, smKey, stopId, mins);

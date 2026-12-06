@@ -27,6 +27,37 @@ describe('stops of patterns a row absorbs (CIV-3943)', () => {
     expect(row.stopOrder ?? []).not.toContain('1759');
   });
 
+  // Miami-Dade 272 and 288 (dry run 47707614722): two routes with the same two headsigns. 288's row gained values at stops only
+  // 272 serves, as absorbed values read every trip on a shape. Here a made-up route 399 runs copies of 305's trips to stop 1759
+  // on the same shapes, under the same headsign, 2 minutes later: 305's value there must stay its own 20, not the pair's.
+  it('reads only the row\'s own route\'s trips on an absorbed shape another route also runs', async () => {
+    const zip = await JSZip.loadAsync(await fixtureZip('ttc-305-absorbed-stops'));
+    const read = async (f: string) => (await zip.file(f)!.async('string')).trim().split(/\r?\n/);
+    const [tripHead, ...trips] = await read('trips.txt');
+    const [stHead, ...stopTimes] = await read('stop_times.txt');
+    const tc = tripHead.split(','), sc = stHead.split(',');
+    const at = (cols: string[], name: string) => cols.indexOf(name);
+    const servesStop = new Set(stopTimes.map(l => l.split(',')).filter(c => c[at(sc, 'stop_id')] === '1759').map(c => c[at(sc, 'trip_id')]));
+    const copied = trips.map(l => l.split(',')).filter(c => servesStop.has(c[at(tc, 'trip_id')]));
+    expect(copied.length).toBeGreaterThan(0);
+    const ids = new Set(copied.map(c => c[at(tc, 'trip_id')]));
+    const shift = (t: string) => { const [h, m, s] = t.split(':').map(Number); const x = h * 60 + m + 2; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+    const newTrips = copied.map(c => c.map((v, i) => (i === at(tc, 'trip_id') ? `x${v}` : i === at(tc, 'route_id') ? '399' : v)).join(','));
+    const newStopTimes = stopTimes.map(l => l.split(',')).filter(c => ids.has(c[at(sc, 'trip_id')]))
+      .map(c => c.map((v, i) => (i === at(sc, 'trip_id') ? `x${v}` : (i === at(sc, 'arrival_time') || i === at(sc, 'departure_time')) && v ? shift(v) : v)).join(','));
+    const routes = await read('routes.txt');
+    zip.file('routes.txt', [...routes, '399,1,399,Not Dundas,,3,,0054A6,FFFFFF'].join('\n'));
+    zip.file('trips.txt', [tripHead, ...trips, ...newTrips].join('\n'));
+    zip.file('stop_times.txt', [stHead, ...stopTimes, ...newStopTimes].join('\n'));
+    const result = await processGtfsBuffer(await zip.generateAsync({ type: 'nodebuffer' }), undefined, { slug: 'ttc' });
+    const rows = JSON.parse(result.geojson).features
+      .map((feature: any) => feature.properties)
+      .filter((p: any) => p.stopId == null && p.routeShortName === '305' && p.day === 'Weekday'
+        && p.directionId === 0 && p.headsign === 'Broadview');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].stopPeriodHeadways['1759']).toEqual({ overnight: 20 });
+  });
+
   // Real CapMetro feed, route 392 Kramer Station WB, weekday. The row is drawn on shape 3850 (5 trips at stop 5335, which sits
   // off the drawn line) and absorbs shapes 3849, 3851, 3853, 3854 and 3855 (20 more trips there). The stop's value read only the
   // absorbed 20 trips (midday 51 min); the row's 25 trips there give 35.
