@@ -35,6 +35,9 @@ async function loadHandlers() {
   handlers['/api/live-studio-agencies'] = liveStudioAgencies.fetch;
   const { default: liveGaps } = await import('./local-api/live-gaps.js');
   handlers['/api/live-gaps'] = liveGaps.fetch;
+  // CIV-4074: Studio's Speed map (local only; the public cloud reader never serves Speed files).
+  const { default: liveSpeed } = await import('./local-api/live-speed.js');
+  handlers['/api/live-speed'] = liveSpeed.fetch;
   handlers['/api/live-vehicles'] = liveVehicles.fetch;
   handlers['/api/carto-tiles'] = cartoTiles.fetch;
   const { default: mcpCoverage } = await import('./local-api/mcp-coverage.js');

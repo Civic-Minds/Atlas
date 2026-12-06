@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, speedStretches, speedTraversals, summarizeSpeed, summarizeStuck, type SpeedTraversal } from '../liveSpeed';
-import { stuckSecIn } from '../liveStuck';
+import { dropLineEnds, stuckSecIn } from '../liveStuck';
 import { SPEED_MINIMUMS, STUCK_TIME } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
@@ -63,6 +63,14 @@ describe('summarizeSpeed (CIV-2919)', () => {
     expect(slot.notMeasured).toBeUndefined();
     expect(slot.kmh.amPeak).toBe(12);
     expect(slot.kmh.midday).toBeNull();
+  });
+
+  it("CIV-4074: a run whose own pattern ends on the stretch doesn't count toward its speed; through runs still do", () => {
+    const through = trips(weekdays7, 6, 7, 300);
+    const lineEnd = trips(weekdays7, 6, 7, 900).map(t => ({ ...t, lineEnd: true as const }));
+    const [s] = summarizeSpeed([stretch], dropLineEnds([...through, ...lineEnd]), hourOf, null);
+    expect(s.kmh.amPeak).toBe(12);
+    expect(s.totalTrips).toBe(through.length);
   });
 });
 
@@ -131,5 +139,12 @@ describe('stuck time (CIV-4070 M4, CIV-4075)', () => {
     const all = summarizeStuck(list, () => 17, true).pmPeak!;
     expect(all).toEqual({ minPerTrip: 5.5, share: 0.7, trips: 20 });
     expect(summarizeStuck(list.slice(0, 5), () => 17, false).pmPeak).toBeNull();
+  });
+  it('gives the share of stuck time at a red light with the stop just past it, only when there is some (CIV-4074)', () => {
+    const n = SPEED_MINIMUMS.tripsPerSlot;
+    const mk = (stuckSec: number, redLightSec: number): SpeedTraversal => ({ key: 'k', departT: 0, sec: 300, date: '2026-11-04', stuckSec, redLightSec });
+    const list = Array.from({ length: n }, (_, i) => mk(i < 4 ? 150 : 0, i < 2 ? 150 : 0));
+    expect(summarizeStuck(list, () => 17, false).pmPeak).toEqual({ minPerTrip: 1, share: 0.4, trips: 10, redLightShare: 0.5 });
+    expect(summarizeStuck(list.map(t => ({ ...t, redLightSec: 0 })), () => 17, false).pmPeak).not.toHaveProperty('redLightShare');
   });
 });

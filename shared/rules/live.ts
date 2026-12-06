@@ -271,6 +271,26 @@ export const CUTOFF_LIMITS = {
  * of them a stretch shows no figure ("Not measured"). Starting values: 400 m, 30 trips and 10 per slot are untested prototype
  * guesses and 7 weekdays is Strategy's proposal; they are tested on TTC, HSR and MBTA routes before anything ships.
  */
+/**
+ * CIV-4074 (Studio's Speed map, PENDING RYAN'S OK, CIV-4070: "Any new on-screen words or method numbers need Ryan's OK"):
+ * a stretch's colour on the map by its average km/h for the time of day. Slower is worse: under `red` is red, under `amber`
+ * amber, else grey. Starting guesses for the review page, not tested.
+ */
+export const SPEED_MAP_STEPS_KMH_PENDING = { red: 10, amber: 15 } as const;
+
+/**
+ * CIV-4074 (Studio's Stuck map, PENDING RYAN'S OK): a stretch's colour by the average minutes per trip vehicles stood still
+ * there (STUCK_TIME). More is worse: from `amber` amber, from `red` red, else grey. Starting guesses for the review page.
+ */
+export const STUCK_MAP_STEPS_MIN_PENDING = { amber: 0.5, red: 1 } as const;
+/**
+ * CIV-4074: Studio's Stuck view and the stuck lines on a stretch card stay held (built, not shown) until the stuck rule is
+ * picked (CIV-4075): on Nov 2-16 no TTC streetcar stretch reached the colour start, so the view would be grey everywhere.
+ */
+export const STUCK_VIEW_SHOWN = false;
+/** CIV-4074 (PENDING RYAN'S OK): how many stretches the route card's slowest-stretches section lists. */
+export const SLOWEST_STRETCH_ROWS_PENDING = 5;
+
 export const SPEED_MINIMUMS = {
   /** A stretch is consecutive stops merged until it is at least this long (metres along the route shape). */
   stretchM: 400,
@@ -286,9 +306,8 @@ export const SPEED_MINIMUMS = {
  * CIV-4070 M4: stuck time, the minutes per trip a vehicle stood still between stops on a Speed stretch, and the share of
  * trips that got stuck there. Trial (Ryan 2026-12-05, CIV-4075): results reviewed at the trial follow-up in the 2026-12-05 decision entry (docs/product/decisions/2026-12.md).
  * A vehicle is stuck when it moves less than `stillM` along the route for at least `minSec`, centred more than `nearStopM`
- * from any stop, weekdays only. Spells next to a line end are left out (shared/liveStuck.ts lineEndStopTest): a terminal or
- * turn-back stop, a station or loop stop, a stop near a carhouse, or a stop sharing its name with or within `lineEndM` of a
- * terminal or turn-back stop.
+ * from any stop, weekdays only. A run's stretches at its own pattern's first or last stop are left out, as from Speed
+ * (shared/liveStuck.ts patternLineEnd, CIV-4074).
  */
 export const STUCK_TIME = {
   enabled: true,
@@ -300,8 +319,6 @@ export const STUCK_TIME = {
   nearStopM: 60,
   /** Whether weekend trips count with weekdays. */
   weekends: false,
-  /** A stop this close to a terminal or turn-back stop is a line end too (metres). */
-  lineEndM: 75,
   /**
    * The red-light test (CIV-4173 trial, Ryan: "Count them as stuck for the trial, tagged"): a stuck spot centred 0 to
    * beforeSignalM before a traffic signal (one within signalOnRouteM of the route's line), whose next stop is 0 to

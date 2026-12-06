@@ -137,7 +137,7 @@ function Ready({ slug, agencyName, s, route, setRoute, band, setBand, agencyMenu
   // Ryan, 2026-11-27 ("Should the sparkline be at the top instead … similar to how live on main map is"): late departures
   // by hour first, where the map's card has its chart, then the destination rows, then the rest.
   const topWidgets = byKey(['late-hours']);
-  const routeWidgets = byKey(['loading', 'held', 'week', 'falls-behind', 'problems']);
+  const routeWidgets = byKey(['loading', 'held', 'week', 'falls-behind', 'slowest', 'problems']);
 
   // CIV-2001: the top bar's search finds this page's routes; its results take the panel's place while it's open.
   const searchOpen = useStudioSearchOpen();

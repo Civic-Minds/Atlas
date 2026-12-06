@@ -23,6 +23,8 @@ export interface SlowStretch {
   kmh: number;
   trips: number;
   weekdays: number;
+  /** CIV-4074: in the same part of the day, average minutes per trip stood still between stops and the share of trips that did (STUCK_TIME); absent where the file has none. */
+  stuck?: { minPerTrip: number; share: number; redLightShare?: number };
 }
 
 /** Why a stretch, or one part of the day on it, has no figure: the plain words, from the one set of minimums. */
@@ -53,6 +55,7 @@ export function stretchFigure(s: RankableStretch, period?: DaytimePeriodKey | nu
     directionId: s.directionId, fromStopId: s.fromStopId, toStopId: s.toStopId,
     fromName: nameOf(s, 'from'), toName: nameOf(s, 'to'), metres: s.metres,
     period: best, kmh: s.kmh[best] as number, trips: s.trips[best], weekdays: s.weekdays,
+    ...(s.stuck?.[best] ? { stuck: { minPerTrip: s.stuck[best]!.minPerTrip, share: s.stuck[best]!.share, ...(s.stuck[best]!.redLightShare ? { redLightShare: s.stuck[best]!.redLightShare } : {}) } } : {}),
   };
 }
 
