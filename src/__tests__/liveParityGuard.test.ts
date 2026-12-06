@@ -24,6 +24,7 @@ const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
 /** The files that work out a route's figures right now, for each of the three views. */
 const RIGHT_NOW_FILES = [
   'shared/liveCore.ts',
+  'shared/liveSnapshots.ts',
   'shared/liveNow.ts',
   'scripts/mcp/liveNowTools.ts',
   'local-api/live-recent.ts',
