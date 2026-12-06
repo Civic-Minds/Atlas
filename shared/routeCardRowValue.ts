@@ -140,10 +140,36 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
   return own ? { ...value, displayH: own.every, headway: own.every, shownHeadway: own.every, edgeText: own.words, headwayLabel: own.words } : value;
 }
 
+/**
+ * CIV-4201 (#2191, Ryan 2026-12-06, picked "1" on the review page: "Show a range, XP1 only: 'every 28–32 min'"; he turned down a
+ * single 32 on accuracy: "This is not overstating though because a range states both"). The routes, keyed agency::route short
+ * name, whose card rows read their stretch's spacing to their own buses' spacing where the stretch reads faster. CARTA XP1 only.
+ */
+export const OWN_BUSES_RANGE_ROUTES: ReadonlySet<string> = new Set(['carta::XP1']);
+export const OWN_BUSES_RANGE_RULE = 'CIV-4201 (#2191): CARTA XP1 rows read their stretch to their own buses';
+
+/**
+ * CIV-4201: on a route in OWN_BUSES_RANGE_ROUTES, a row whose number is its stretch's spacing (XP1 "to James Island", weekday AM
+ * peak: 28, read mid-line where two short trips pass) while its own buses run steadily slower (headwayByPeriod 32, at James
+ * Island) reads both: "every 28–32 min". The number, the colour and the map keep the stretch's 28.
+ */
+function ownBusesRange(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumber, words: RowWords): { low: number; high: number } | undefined {
+  const { period } = ctx;
+  if (period === 'all' || period === 'overnight' || ctx.hoveredHour != null || ctx.stretchValues === false) return undefined;
+  if (d.agencySlug == null || !OWN_BUSES_RANGE_ROUTES.has(`${d.agencySlug}::${d.routeShortName}`)) return undefined;
+  if (words.rowNoRegular || words.edgeText != null || number.uneven != null || number.nightRow) return undefined;
+  const key = period as PeriodKey;
+  const own = d.headwayByPeriod?.[key];
+  const low = number.displayH;
+  return typeof own === 'number' && typeof low === 'number' && d.headwayByPeriodSustained?.[key] === true && own > low ? { low, high: own } : undefined;
+}
+
 function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
   const number = rowNumber(d, ctx);
-  const words = rowWords(d, ctx, number);
-  const shown = rowShownNumbers(number, words, ctx);
+  const plainWords = rowWords(d, ctx, number);
+  const range = ownBusesRange(d, ctx, number, plainWords);
+  const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
+  const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);
   const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway);
   return {
     displayH: number.displayH,
