@@ -4,7 +4,9 @@
  * workflow's MCP_URL and the Worker's custom domain in wrangler.jsonc must match it (guard: mcpDailyDeploy.test.ts).
  * Links made earlier on the Worker's workers.dev address keep working: wrangler.jsonc keeps workers_dev on.
  */
-export const MCP_PILOT_ORIGIN = 'https://mcp.transitatlas.fyi';
+import { MCP_ORIGIN } from './rules/paths.js';
+
+export const MCP_PILOT_ORIGIN = MCP_ORIGIN;
 export const MCP_TESTERS_API_URL = '/api/mcp-testers';
 /**
  * CIV-2202: the header the MCP page sends when it makes or stops a tester's link. A page on another site can't send it

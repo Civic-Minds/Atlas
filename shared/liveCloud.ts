@@ -5,9 +5,10 @@
  */
 import { RECORDER_ANALYSIS_ONLY_SLUGS, RECORDER_SLUGS } from './liveArchiveFeeds.js';
 import { isLivePrivate } from './rules/live.js';
+import { LIVE_READ_ORIGIN } from './rules/paths.js';
 
 /** The Worker's address (workers.dev). */
-export const LIVE_CLOUD_ORIGIN = 'https://atlas-live-read.rhanna-334.workers.dev';
+export const LIVE_CLOUD_ORIGIN = LIVE_READ_ORIGIN;
 
 /** CIV-2939: the cloud reader's path for an agency's latest whole-network vehicle count (Fleet's "In service now"). */
 export const LIVE_NETWORK_COUNT_PATH = '/live/network-count';
