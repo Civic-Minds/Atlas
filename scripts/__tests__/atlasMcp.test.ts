@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatBranchLabel } from '../../shared/format';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { shownMinutes } from '../mcp/atlasData/figures';
 import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
@@ -454,5 +455,37 @@ describe('waitAboveShown (#1787)', () => {
     expect(waitAboveShown('every 45 min', 50)).toBe(false);
     expect(waitAboveShown('no service', 60)).toBe(false);
     expect(waitAboveShown(null, 60)).toBe(false);
+  });
+});
+
+describe('shownMinutes (CIV-4266)', () => {
+  // The four checks' own regexes before CIV-4266, kept here so the one reader is proved to read the same minutes.
+  const oldEvery = (s: string) => [...s.matchAll(/every (\d+(?:\.\d+)?)/g)].map(m => Number(m[1]));
+  const oldRanges = (s: string) => [...s.matchAll(/every (\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?/g)].flatMap(m => [Number(m[1]), ...(m[2] ? [Number(m[2])] : [])]);
+  const oldGaps = (s: string) => [...oldRanges(s), ...[...s.matchAll(/(\d+(?:\.\d+)?) min gap/g)].map(m => Number(m[1]))];
+  const texts = [
+    'every 10 min', 'every 5–16 min', 'every 7.5 min', 'every 7.5–12.5 min', 'every 30 min, with one 60 min gap',
+    'every 5–10 min, with one 45 min gap', 'every 5 min until 1:13 AM', 'every 20 min from 6:11 AM', 'Irregular', 'no service',
+    'some trips (4), but no regular frequency', 'every 15 min until 9 AM, then every 30 min', '60 min gap', '',
+  ];
+  it('reads the same minutes as each check\'s old regex', () => {
+    for (const t of texts) {
+      expect(shownMinutes(t)).toEqual(oldEvery(t));
+      expect(shownMinutes(t, { ranges: true })).toEqual(oldRanges(t));
+      expect(shownMinutes(t, { ranges: true, gaps: true })).toEqual(oldGaps(t));
+    }
+  });
+  it('reads both ends of a range and a named gap only when asked', () => {
+    expect(shownMinutes('every 5–10 min, with one 45 min gap')).toEqual([5]);
+    expect(shownMinutes('every 5–10 min, with one 45 min gap', { ranges: true })).toEqual([5, 10]);
+    expect(shownMinutes('every 5–10 min, with one 45 min gap', { ranges: true, gaps: true })).toEqual([5, 10, 45]);
+  });
+  it('keeps edgeBehindWait and waitAboveShown exact on ranges and gaps', () => {
+    expect(edgeBehindWait('every 5–10 min', 10, 'every 5 min until 1:13 AM')).toBe(false);
+    expect(edgeBehindWait('every 5–10 min', 11, 'every 5 min until 1:13 AM')).toBe(true);
+    expect(edgeBehindWait('every 30 min, with one 60 min gap', 45, 'every 30 min until 9 PM')).toBe(true);
+    expect(waitAboveShown('every 30 min, with one 60 min gap', 61)).toBe(true);
+    expect(waitAboveShown('every 5–60 min', 60)).toBe(false);
+    expect(edgeWait('every 5–10 min until 1:13 AM', 8)).toBe(true);
   });
 });
