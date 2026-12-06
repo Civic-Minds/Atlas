@@ -64,6 +64,7 @@ Atlas Studio MCP has its own version, separate from the Atlas app's, shown to cl
 | 0.23.4 | 2026-11-24 | route_frequency, route_now and the other route tools find a route by its route id, bare or as "id:…" (TransLink's Expo Line, 30053, has no short name), after every name (#1777). "No route data" for TransLink's lines and MBTA's subway no longer happens on the pilot, on R2 or locally (fixed by the encoded file names, 0367e6c60) |
 | 0.23.5 | 2026-11-24 | routes_near, on_demand_zones and stop names read hyphens and accents the same in the place and the stop name: STM's "Station Lionel-Groulx", "Lionel-Groulx", "Station Guy-Concordia" and "YUL Aeroport Montreal-Trudeau" find their stops (#1773) |
 | 0.24.0 | 2026-11-24 | on_demand_zones gives no booking details (apps, phone numbers, booking links or how far ahead to book): Atlas is not a trip-planning tool (Ryan, 2026-11-24) |
+| 0.33.1 | 2026-12-06 | Every tool's day parameter and the instructions state the service-day rule: a time after midnight and before the first period is the previous day's schedule (#2213, CIV-4310) |
 
 ## Questions
 
