@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SiteFooter, { footerGroups } from '../SiteFooter';
-import { FEATURES } from '../../../shared/config';
+import { FEATURE_ROUTES, FEATURES } from '../../../shared/config';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../../shared/pageNames';
-import { ABOUT_PATH, AGENCY_INDEX_PATH } from '../../../shared/pagePaths';
+import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH } from '../../../shared/pagePaths';
 import { LIVE_PATH, STUDIO_PATH } from '../../../shared/rules/paths';
 import { LIVE_MAP_TITLE } from '../../../shared/liveWording';
 
@@ -13,9 +13,9 @@ vi.mock('../../../shared/config', async importOriginal => {
   return { ...actual, FEATURES: { ...actual.FEATURES } };
 });
 
-const flags = FEATURES as { studio: boolean; live: boolean };
-const original = { studio: flags.studio, live: flags.live };
-afterEach(() => { flags.studio = original.studio; flags.live = original.live; });
+const flags = FEATURES as { studio: boolean; live: boolean; researchApps: boolean };
+const original = { studio: flags.studio, live: flags.live, researchApps: flags.researchApps };
+afterEach(() => { flags.studio = original.studio; flags.live = original.live; flags.researchApps = original.researchApps; });
 
 describe('SiteFooter', () => {
   it('keeps Terms and Privacy in their own bottom row, not in the link columns', () => {
@@ -23,18 +23,23 @@ describe('SiteFooter', () => {
     const legal = screen.getByRole('navigation', { name: 'Legal links' });
     expect(within(legal).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     expect(within(legal).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+    // CIV-4300 (Ryan picked 1): What's New sits in the bottom row too.
+    expect(within(legal).getByRole('link', { name: PAGE_NAMES.whatsNew })).toHaveAttribute('href', CHANGELOG_PATH);
 
     const columns = screen.getByRole('navigation', { name: 'Footer links' });
     expect(within(columns).queryByRole('link', { name: 'Terms' })).toBeNull();
     expect(within(columns).queryByRole('link', { name: 'Privacy' })).toBeNull();
+    expect(within(columns).queryByRole('link', { name: PAGE_NAMES.whatsNew })).toBeNull();
   });
 
   // CIV-4300 (Ryan, 2026-12-06): Explore: Map; Product: Live/Studio; Atlas: About and Agencies.
-  it('reads Explore: Map; Product: Studio, Live; Atlas: About, Agencies (CIV-4300)', () => {
+  it('reads Explore: Map; Learn: Docs, Research; Product: Studio, Live; Atlas: About, Agencies (CIV-4300)', () => {
     flags.studio = true;
     flags.live = true;
+    flags.researchApps = true;
     expect(footerGroups()).toEqual([
       { title: FOOTER_HEADINGS.explore, links: [{ href: '/', label: PAGE_NAMES.map }] },
+      { title: FOOTER_HEADINGS.learn, links: [{ href: DOCS_PATH, label: PAGE_NAMES.docs }, { href: FEATURE_ROUTES.research, label: PAGE_NAMES.research }] },
       { title: FOOTER_HEADINGS.product, links: [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }, { href: LIVE_PATH, label: LIVE_MAP_TITLE }] },
       { title: FOOTER_HEADINGS.atlas, links: [{ href: ABOUT_PATH, label: PAGE_NAMES.about }, { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies }] },
     ]);
@@ -50,10 +55,12 @@ describe('SiteFooter', () => {
     expect(labels).not.toContain(PAGE_NAMES.researchers);
   });
 
-  it('shows no empty Product column when Studio and Live are off (public)', () => {
+  it('shows no empty Product column, and Learn is just Docs, when Studio, Live and Research are off (public)', () => {
     flags.studio = false;
     flags.live = false;
-    expect(footerGroups().map(g => g.title)).toEqual([FOOTER_HEADINGS.explore, FOOTER_HEADINGS.atlas]);
+    flags.researchApps = false;
+    expect(footerGroups().map(g => g.title)).toEqual([FOOTER_HEADINGS.explore, FOOTER_HEADINGS.learn, FOOTER_HEADINGS.atlas]);
+    expect(footerGroups()[1].links).toEqual([{ href: DOCS_PATH, label: PAGE_NAMES.docs }]);
     render(<SiteFooter />);
     expect(screen.queryByText(FOOTER_HEADINGS.product)).toBeNull();
   });
