@@ -7,14 +7,15 @@ import type { ProcessOptions } from '../../pipeline/process-core.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
 
-/** The processing options an edge-transition audit run uses for one agency, read from its config/agencies file. */
+/** The processing options an edge-transition audit run uses for one agency, read from its config/agencies file. The old
+ * copies also passed edgeTransitionAudit: true, an option process-core has never had (it came in with the research
+ * import of 2026-10-01), so it was dropped here; it was ignored at run time either way. */
 export function auditProcessOptions(slug: string): ProcessOptions {
   const sourcePath = resolve(root, 'config/agencies', `${slug}.json`);
   const source = existsSync(sourcePath) ? JSON.parse(readFileSync(sourcePath, 'utf8')) as Record<string, unknown> : {};
   return {
     slug,
     force: true,
-    edgeTransitionAudit: true,
     agencyId: agencyIdPickFrom(source.agencyId),
     preprocess: typeof source.preprocess === 'string' || Array.isArray(source.preprocess) ? source.preprocess as ProcessOptions['preprocess'] : undefined,
     excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,

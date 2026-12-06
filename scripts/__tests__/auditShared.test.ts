@@ -9,14 +9,14 @@ import { auditProcessOptions, mapWithConcurrency } from '../audit/auditShared.js
 // versions to the copies they replaced.
 const root = resolve(import.meta.dirname, '..', '..');
 
-// The copy audit-edge-transition-terminal.ts and reprocess-route-audit.ts each carried, word for word.
+// The copy audit-edge-transition-terminal.ts and reprocess-route-audit.ts each carried, word for word, less its
+// edgeTransitionAudit: true (not a ProcessOptions field, so the pipeline typecheck rejects it; ignored at run time).
 function oldProcessOptions(slug: string): ProcessOptions {
   const sourcePath = resolve(root, 'config/agencies', `${slug}.json`);
   const source = existsSync(sourcePath) ? JSON.parse(readFileSync(sourcePath, 'utf8')) as Record<string, unknown> : {};
   return {
     slug,
     force: true,
-    edgeTransitionAudit: true,
     agencyId: agencyIdPickFrom(source.agencyId),
     preprocess: typeof source.preprocess === 'string' || Array.isArray(source.preprocess) ? source.preprocess as ProcessOptions['preprocess'] : undefined,
     excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
