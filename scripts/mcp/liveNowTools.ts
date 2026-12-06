@@ -280,6 +280,8 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       const missing = (c?.vehicleIds ?? []).filter(id => !have.has(id)).map(id => ({ vehicleId: id, stop: null, passedAt: null, moving: true }));
       return [...own, ...missing];
     };
+    // CIV-4233: the counts come from the same list vehiclesWhere shows, so a direction never says 3 and lists 2.
+    const directionCounts = (xs: Placed[]) => ({ vehiclesNow: xs.length, standingNow: xs.filter(x => !x.moving).length });
     const vehiclesWhere = (d: (typeof r.directions)[number]) => listed(d).map(x => {
       const m = mapVehicles.get(x.vehicleId);
       const name = m ? vehicleCardName({ id: m.id, vehicleLabel: m.vehicleLabel ?? null }, GENERIC_VEHICLE) : null;
@@ -300,7 +302,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       ...base,
       asOf, dataAgeMin: Math.round((r.ageSec ?? 0) / 6) / 10, timeZone,
       scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
-      directions: r.directions.map(d => { const c = pairedCore(core, d.vehicleIdsNow); const own = directions.find(x => x.directionId === d.directionId); return { direction: d.direction, ...(own ? { stopsInOrder: own.patterns[0].map(s => s.name), ...(own.patterns.length > 1 ? { otherPatterns: own.patterns.length - 1 } : {}) } : {}), scheduled: scheduledFor(d.directionId, d.direction), vehiclesNow: c && !c.incomplete ? c.vehicles : d.vehiclesNow, standingNow: d.standingNow, vehiclesWhere: vehiclesWhere(d),...(c?.gaps ? { gapsNow: liveLineText({ from: c.gaps.rangeFrom, longest: c.gaps.longest.min } as Pick<LiveRowGap, 'from' | 'longest'> as LiveRowGap) } : {}), bunchedNow: d.bunchedNow, gappedNow: d.gappedNow, noneSeen: d.noneSeen, longestWait: d.longestWait, lastHalfHour: d.lastHalfHour }; }),
+      directions: r.directions.map(d => { const c = pairedCore(core, d.vehicleIdsNow); const own = directions.find(x => x.directionId === d.directionId); return { direction: d.direction, ...(own ? { stopsInOrder: own.patterns[0].map(s => s.name), ...(own.patterns.length > 1 ? { otherPatterns: own.patterns.length - 1 } : {}) } : {}), scheduled: scheduledFor(d.directionId, d.direction), ...directionCounts(listed(d)), vehiclesWhere: vehiclesWhere(d),...(c?.gaps ? { gapsNow: liveLineText({ from: c.gaps.rangeFrom, longest: c.gaps.longest.min } as Pick<LiveRowGap, 'from' | 'longest'> as LiveRowGap) } : {}), bunchedNow: d.bunchedNow, gappedNow: d.gappedNow, noneSeen: d.noneSeen, longestWait: d.longestWait, lastHalfHour: d.lastHalfHour }; }),
       definitions: {
         bunched: bunchedText(cutoffs.bunchedWithinMin),
         gapped: `${gappedText(cutoffs.gappedFactor)} Each stop's scheduled gap is Atlas's own for this period (branches that share a stop count together).`,

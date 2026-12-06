@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's right-now answer counts the same vehicles it lists, and never calls a vehicle standing that it says just passed a stop (TTC 504)**: the counts came from a different sorting than the list, and "standing" ignored a stop passed in the last 10 minutes (#2198).
 - **Route cards no longer say a route "has no trips" in a period right beside saying when it runs in it (CARTA XP1, Caltrain Express at PM peak)**: a route with trips in only part of the period got both lines (#2194).
 - **Atlas Studio no longer says a route has trips in the evening after its last trip has left (Caltrain Express weekday)**: it counted trips still on their way to the end of the line after the last departure.
 - **Denver's Limited routes get their own card (15L apart from 15)**: the 15 card counted the 15L Limited's trips as a branch of the local, mixing two services (CIV-4163).
