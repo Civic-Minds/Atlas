@@ -23,3 +23,13 @@ describe('the AI assistant page and its About card (CIV-3254)', () => {
     expect(page).not.toMatch(/(?:title|text|intro)="[^"]+"/);
   });
 });
+
+// CIV-4220: the tested-AIs card names the app the questions were asked in (the tally's own name, e.g. Claude Code), read
+// from MCP_TEST_TALLY, never renamed or typed on the page.
+describe('the AI assistant page tested-AIs card (CIV-4220)', () => {
+  it('takes each app name straight from the test tally', () => {
+    const page = src('pages/AiAssistantPage.tsx');
+    expect(page).toMatch(/MCP_TEST_TALLY\.apps\.map\(a => \(\{ app: a\.app,/);
+    expect(page).not.toMatch(/'Claude Code'|'Claude'|'Gemini'|'Codex'/);
+  });
+});
