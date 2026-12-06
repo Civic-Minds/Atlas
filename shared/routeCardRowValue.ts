@@ -57,6 +57,8 @@ export interface RouteCardRowValue {
   isLimited: boolean;
   /** The row reads as the route does when it has no regular cadence. */
   rowNoRegular: boolean;
+  /** CIV-4255: the row reads Irregular because the map gives its number no colour value (mapHasNoCadence); a piece's reading never replaces it. */
+  mapNoCadence?: true;
   /** #934 / D6: a late start, an early end or one gap inside steady service, in place of a long wait. */
   edgeText: string | undefined;
   /** The text beside or under the number. */
@@ -150,6 +152,7 @@ function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowV
     ...(shown.shownThen != null ? { shownThen: shown.shownThen } : {}),
     isLimited: words.isLimited,
     rowNoRegular: words.rowNoRegular,
+    ...(words.mapNoCadence ? { mapNoCadence: true as const } : {}),
     edgeText: words.edgeText,
     headwayLabel: words.headwayLabel,
     colorHeadway: colour.colorHeadway,
@@ -219,12 +222,37 @@ function rowNumber(d: ShapeProperties, ctx: RouteCardRowContext): RowNumber {
   return { variantH, trips, directionH, allDayH, uneven, pooledH, nightRow, nightH, displayH };
 }
 
+/**
+ * CIV-4255: "the filter finds no regular cadence though the route runs, the row says so instead of the number, everywhere:
+ * 'Irregular' on cards" (rules-frequency.md, Ryan 2026-10-31, CIV-1238). A row whose number the map gives no colour value
+ * (routeFilterColourHeadway null) reads Irregular, as the map shows no line for it (CTA 35 late read "every 22").
+ * Not here: All day, the hovered hour, Overnight (the Night Service rules, #1267), a row with no number, and a row whose
+ * number is its direction's filter value (the direction-level question is its own item, CIV-4263), and a row whose words say
+ * when its service starts or stops ("every 30 min until 12:43 AM", #934 / D6; rules-frequency: such a row "keeps its number";
+ * CIV-4269), and a route the map gives no figure for another reason (routeNoFigureReason).
+ * The CIV-3800 B reading
+ * (ownDirectionReading) runs after this, on rows that read no number, so it is unchanged.
+ */
+function mapHasNoCadence(d: ShapeProperties, period: TimePeriod, number: RowNumber, edgeText: string | undefined): boolean {
+  const { displayH, nightRow, allDayH, directionH, variantH, pooledH, uneven } = number;
+  if (period === 'all' || period === 'overnight' || nightRow || allDayH != null || displayH == null || edgeText != null) return false;
+  // The map gives the route no figure for a reason that is not its cadence (routeNoFigureReason: service that differs by weekday,
+  // no stretch, on demand): that is no verdict on the row's spacing (SEPTA T1 weekday AM peak runs every 8).
+  if (d.routeNoFigureReason != null) return false;
+  // The direction's value, read directly: rowNumber sets directionH only when the row has no own number, and a row's own number can equal it.
+  const directionValue = typeof directionH === 'number' ? directionH : d.directionFilterHeadwayByPeriod?.[period as keyof NonNullable<ShapeProperties['directionFilterHeadwayByPeriod']>];
+  const fromDirectionValue = variantH === undefined && pooledH === undefined && uneven === undefined && typeof directionValue === 'number' && displayH === directionValue;
+  if (fromDirectionValue) return false;
+  return routeFilterColourHeadway(d, period) == null;
+}
+
 /** Step 2 output: the row's words and the flags that choose them. */
 interface RowWords {
   edgeText: string | undefined;
   headwayLabel: string | undefined;
   rowNoRegular: boolean;
   isLimited: boolean;
+  mapNoCadence: boolean;
 }
 
 /** Step 2: the row's words: edge text, the headway label, and whether it reads no regular service or limited. */
@@ -245,6 +273,7 @@ function rowWords(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumbe
   // that is one gap between a few departures is not a cadence (TTC 10 weekday midday to
   // Victoria Park, 09:07 then 14:22: "every 315"); a row with a steady value of its own keeps it.
   // CIV-1069: a headsign that does not run itself in the period reads Irregular, not the stop's other trips.
+  const mapNoCadence = !nightRow && hoveredHour == null && mapHasNoCadence(d, period, number, edgeText);
   const rowNoRegular = nightRow ? nightH == null || trips.noOwnService : hoveredHour == null && (
     (noRegularService && (period === 'all' || d.stretchPeriodOneGap === undefined || !hasRegularServiceInPeriod(d, period) || displayH == null))
     || isOneGapRow(d, period)
@@ -252,7 +281,8 @@ function rowWords(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumbe
     || (trips.noOwnService && variantH === undefined && allDayH == null)
     // #1909: a pooled row speaks for every pattern on its stretch, so its own trips' spacing is no verdict on it (Broome 35
     // Saturday eastbound: two same-path patterns every 120 each, every 60 together).
-    || (trips.waitNotCadence === true && pooledH === undefined));
+    || (trips.waitNotCadence === true && pooledH === undefined)
+    || mapNoCadence);
   const isLimited = rowNoRegular
     ? true
     : displayH == null && hoveredHour == null && routeCardDisplayLimited(d, period);
@@ -261,7 +291,7 @@ function rowWords(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumbe
       // CIV-2232: evenly spaced trips over an hour apart read shortest to longest gap ("every 58–71 min").
       : trips.range && displayH === trips.value && !rowNoRegular ? frequencyText(trips.range.low, trips.range.high, 'about', { settledRule: EVEN_TRIPS_PAST_HOUR_RULE }) : undefined))
     : undefined;
-  return { edgeText, headwayLabel, rowNoRegular, isLimited };
+  return { edgeText, headwayLabel, rowNoRegular, isLimited, mapNoCadence };
 }
 
 /** Step 1 (continued): the number the row shows (its words' number where they name one), its "then" number and its trunk/range value. */

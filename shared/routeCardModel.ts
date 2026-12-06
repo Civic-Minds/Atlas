@@ -272,6 +272,8 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         const stands = d.stretchRowPeriods?.includes(period as PeriodKey) ?? false;
         return [{ ...row, display: (hoveredHour: number | null): CardRowDisplay => {
           const shown = row.display(hoveredHour);
+          // CIV-4255: a row the map gives no colour value reads Irregular; the piece's number never stands in for it.
+          if (shown.value.mapNoCadence) return shown;
           const today = shown.value.isLimited || shown.value.rowNoRegular ? null : shown.value.shownHeadway ?? shown.value.headway ?? null;
           if (t.t !== 'limited') {
             // #2088: a row the card had hidden for the period (#1115) and gets back here has no value of its own (TTC 304 Sunday AM "to Dundas West"
