@@ -25,4 +25,7 @@ describe('tool text steers answers to what the tools return (CIV-4321 round)', (
   it("buses_needed's not-a-target warning says to give today's counts too (CIV-4331, #2223)", () => {
     expect(src('tools.ts')).toContain("Give the nearest of those and today's counts (scheduledNow and neededAtCurrentFrequency)");
   });
+  it("routes_near says to give each route's weekday hours (CIV-4332, #2221)", () => {
+    expect(desc('routes_near')).toMatch(/Give each route's weekday hours \(weekdayService\) in the answer/);
+  });
 });
