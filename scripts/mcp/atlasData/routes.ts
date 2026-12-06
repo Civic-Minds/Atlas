@@ -246,13 +246,21 @@ export function leftOutByRule(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, e
   return wait != null && wait <= every && !figurePasses(f, every);
 }
 
-/** The routes at or under `every` minutes in a period on a day, best first. */
-export async function routesMeeting(agency: CatalogAgency, day: DayType, period: PeriodKey, every: number) {
-  const all = await routeList(agency, day);
+/**
+ * A day's routes read for one period at `every` minutes: how many run, the ones that meet it (best first) and the ones
+ * the filter rule leaves out. The one place routesMeeting and entryRoutesMeeting build their answer (a guard test
+ * keeps it single).
+ */
+export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKey, every: number) {
   const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
   const running = figures.filter(f => f.waitMinutes != null);
   const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
   return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, leftOut: figures.filter(f => leftOutByRule(f, every)) };
+}
+
+/** The routes at or under `every` minutes in a period on a day, best first. */
+export async function routesMeeting(agency: CatalogAgency, day: DayType, period: PeriodKey, every: number) {
+  return meetingFromRoutes(await routeList(agency, day), period, every);
 }
 
 /**
@@ -286,10 +294,7 @@ export async function entryRoutesMeeting(entry: AgencyEntry, day: DayType, perio
       all.push(r);
     }
   }
-  const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
-  const running = figures.filter(f => f.waitMinutes != null);
-  const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
-  return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, leftOut: figures.filter(f => leftOutByRule(f, every)) };
+  return meetingFromRoutes(all, period, every);
 }
 
 /** Each route id's names and mode (the last day a route appears wins, as the map's days run Weekday, Saturday, Sunday): from the store's ready-made list, else from the rows. */
