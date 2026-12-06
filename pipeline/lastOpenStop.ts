@@ -27,15 +27,26 @@ type StopNameLike = { stop_id: string; stop_name?: string };
 export const isLayoverName = (name: string | undefined): boolean => /\blayover\b/i.test(name ?? '');
 
 /**
+ * Stops that never name a trip or a row with the agency setting: closed to riders on every trip that serves them, or named
+ * as a layover. Shared by trip names (last stops) and row starting names (CIV-4022: Ryan kept same-named rows apart but
+ * dropped yard and closed-stop starting names, 2026-12-06).
+ */
+export function closedStopIds(stopTimes: readonly StopTimeLike[], stops: readonly StopNameLike[] = []): Set<string> {
+  const openSomewhere = new Set<string>();
+  for (const st of stopTimes) if (!isClosedStop(st)) openSomewhere.add(st.stop_id);
+  const out = new Set(stops.filter(s => isLayoverName(s.stop_name)).map(s => s.stop_id));
+  for (const st of stopTimes) if (!openSomewhere.has(st.stop_id)) out.add(st.stop_id);
+  return out;
+}
+
+/**
  * Each trip's last stop riders can use (`open`, as lastOpenStopByTrip) and its last stop of all (`last`). A trip whose two
  * differ is one CIV-4022 renames when its headsign is blank. Agency-level (CIV-4202): only with `skipClosed` (the agency's
  * `lastOpenStopNames`, carried on GtfsData.skipClosedLastStops) is a closed stop, or one named as a layover, skipped;
  * otherwise `open` is `last`.
  */
 export function lastStopsByTrip(stopTimes: readonly StopTimeLike[], skipClosed = false, stops: readonly StopNameLike[] = []): { open: Map<string, string>; last: Map<string, string> } {
-  const openSomewhere = new Set<string>();
-  for (const st of stopTimes) if (!isClosedStop(st)) openSomewhere.add(st.stop_id);
-  const layoverNamed = new Set(skipClosed ? stops.filter(s => isLayoverName(s.stop_name)).map(s => s.stop_id) : []);
+  const closed = skipClosed ? closedStopIds(stopTimes, stops) : new Set<string>();
   const open = new Map<string, { seq: number; stop: string }>();
   const any = new Map<string, { seq: number; stop: string }>();
   for (const st of stopTimes) {
@@ -43,7 +54,7 @@ export function lastStopsByTrip(stopTimes: readonly StopTimeLike[], skipClosed =
     if (Number.isNaN(seq)) continue;
     const a = any.get(st.trip_id);
     if (!a || seq > a.seq) any.set(st.trip_id, { seq, stop: st.stop_id });
-    if (skipClosed && ((isClosedStop(st) && !openSomewhere.has(st.stop_id)) || layoverNamed.has(st.stop_id))) continue;
+    if (closed.has(st.stop_id)) continue;
     const o = open.get(st.trip_id);
     if (!o || seq > o.seq) open.set(st.trip_id, { seq, stop: st.stop_id });
   }

@@ -28,6 +28,7 @@ import { totalDepartures } from '../shared/combinedService.js';
 import { PIECE_PARAMS } from './pieceParams.js';
 import { PERIOD_KEYS } from '../shared/rules/periods.js';
 import { MIN_OWN_DEPARTURES, ownDeparturesInPeriod } from '../shared/ownDepartures.js';
+import { closedStopIds } from './lastOpenStop.js';
 
 /**
  * Both origins must run on the same calendar day the pipeline draws: on at least one of the
@@ -223,7 +224,7 @@ export interface ConvergingOriginOptions {
   waiveStopShare?: ReadonlySet<string>;
 }
 
-type Pattern = { key: string; shapeId: string; first: string; last: string; stops: Set<string>; order: string[]; trips: string[]; firstName: string; tripsByDay?: Map<DayType, string[]> };
+type Pattern = { key: string; shapeId: string; first: string; last: string; stops: Set<string>; order: string[]; trips: string[]; firstName: string; firstStopName: string; tripsByDay?: Map<DayType, string[]> };
 
 function metersBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const toRad = (d: number) => d * Math.PI / 180;
@@ -277,6 +278,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     if (!list) { list = []; seqs.set(st.trip_id, list); }
     list.push({ seq: Number(st.stop_sequence), stopId: st.stop_id });
   }
+  const closedStarts = gtfs.skipClosedLastStops ? closedStopIds(gtfs.stopTimes ?? [], gtfs.stops) : new Set<string>();
   // One pattern per shape within a route, direction and headsign slot.
   const slots = new Map<string, Map<string, Pattern>>();
   for (const trip of gtfs.trips ?? []) {
@@ -291,8 +293,10 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     let pattern = slot.get(shapeId);
     if (!pattern) {
       const first = list[0].stopId;
+      // CIV-4022: with the agency setting the row is named from its first stop riders can use, never a yard or closed stop.
+      const named = list.find(s => !closedStarts.has(s.stopId))?.stopId ?? first;
       const order = list.map(s => station.get(s.stopId) ?? s.stopId);
-      pattern = { key: slotKey, shapeId, first: order[0], last: order[order.length - 1], stops: new Set(order), order, trips: [], firstName: stopName.get(first) ?? first };
+      pattern = { key: slotKey, shapeId, first: order[0], last: order[order.length - 1], stops: new Set(order), order, trips: [], firstName: stopName.get(named) ?? named, firstStopName: stopName.get(first) ?? first };
       slot.set(shapeId, pattern);
     }
     pattern.trips.push(trip.trip_id);
@@ -408,7 +412,10 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
       }
     }
     for (const pattern of slot.values()) {
-      const label = originVariantLabel(homeOf(pattern).firstName);
+      // Rows stay apart (CIV-4022): where two starts' first open stops share a name, both keep their own first stop's name.
+      const home = homeOf(pattern);
+      const shared = origins.some(o => o !== home && o.firstName === home.firstName && o.firstStopName !== home.firstStopName);
+      const label = originVariantLabel(shared ? home.firstStopName : home.firstName);
       const chosen = new Set<string>();
       for (const day of labelledDays) for (const tripId of tripsByDay(pattern).get(day) ?? []) chosen.add(tripId);
       for (const tripId of chosen) { tripById.get(tripId)!.route_variant = label; labelled++; }
