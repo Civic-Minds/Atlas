@@ -13,6 +13,7 @@ import type { SharedStretchReading } from './hourChartModel';
 import { headwayInHour, hourlyHeadways, mainStretch } from './routeReadingFields';
 import { THIN_HOUR_MAX_DEPARTURES } from './rules/frequency';
 import { mainStretchTripsInHour } from './routeReading';
+import { minutesPerTrip } from './hourWait';
 
 /** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
 export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
@@ -286,7 +287,7 @@ export function trunkSparklineByHour(
     // overnight runs 2 an hour there, where 30 and 30 added made 15. An hour the branches give no number keeps no bar.
     const added = !inService || shared ? null : groupTrunkHeadway(branches, pk!);
     const stretchTrips = added == null ? 0 : mainStretchTripsInHour(branches, h);
-    const trunk = !inService ? null : !shared ? (stretchTrips > 0 ? Math.round(60 / stretchTrips) : added) : sharedReadingInHour(shared, h);
+    const trunk = !inService ? null : !shared ? (stretchTrips > 0 ? Math.round(minutesPerTrip(stretchTrips)) : added) : sharedReadingInHour(shared, h);
     out[h] = trunk == null ? null : thinHourHeadway(branches, h, trunk) ?? trunk;
   }
   return out;
@@ -322,7 +323,7 @@ export function thinHourHeadway(branches: ShapeProperties[], hour: number, trunk
   if (!counted.every(b => headwayInHour(b, hour) == null || (b.departuresByHour?.[hour] ?? Infinity) <= THIN_HOUR_MAX_DEPARTURES)) return null;
   const departures = totalDepartures(counted.map(b => b.departuresByHour?.[hour]));
   if (departures === 0) return null;
-  const own = 60 / departures;
+  const own = minutesPerTrip(departures);
   return own >= 2 * trunk ? Math.round(own) : null;
 }
 

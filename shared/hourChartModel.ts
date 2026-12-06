@@ -13,6 +13,7 @@ import { SPARKLINE_HOUR_FLOOR_SHARE } from './rules/frequency';
 import { readCardAtMapStop } from './routeCardMapStop';
 import { directionStretch, type MainStretch } from './measuringStop';
 import { withMainStretch } from './routeReading';
+import { minutesPerTrip } from './hourWait';
 
 /**
  * The hour chart's model (CIV-1011 #10): each direction's hour values, its scale, each bar's height, colour and
@@ -292,7 +293,7 @@ export function branchHourStack(
 export function stackHeadway(branches: readonly ShapeProperties[], segments: readonly unknown[], hour: number): number | null {
   if (segments.length === 0) return null;
   const trips = mainStretchTripsInHour(branches, hour);
-  return trips > 0 ? 60 / trips : null;
+  return trips > 0 ? minutesPerTrip(trips) : null;
 }
 
 /** A group's branches as its stack draws them: the rows, then the limited patterns. */

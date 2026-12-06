@@ -11,6 +11,7 @@ import { SPARKLINE_HOURS } from '../../shared/config';
 import { branchStackColor } from '../../shared/colors';
 import { nameCase } from '../../shared/nameCase';
 import type { TripTimeSeries } from './tripTime';
+import { minutesPerTrip } from '../../shared/hourWait';
 
 /** One direction and day as published: `p` the patterns, `s` each hour's longest trip as [pattern index, minutes] pieces. */
 interface PublishedPatterns {
@@ -73,7 +74,7 @@ export function patternChartsFor(
       if (!trips) continue;
       const same = segs.find(seg => seg.label === freqLabel(i));
       if (same) same.headway = 60 / (60 / same.headway + trips);
-      else segs.push({ label: freqLabel(i), headway: 60 / trips, color: colorOf(i) });
+      else segs.push({ label: freqLabel(i), headway: minutesPerTrip(trips), color: colorOf(i) });
     }
     const total = segs.reduce((n, seg) => n + 60 / seg.headway, 0);
     byHour[h] = total > 0 ? 60 / total : null;
