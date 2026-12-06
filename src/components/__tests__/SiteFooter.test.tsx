@@ -3,17 +3,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import SiteFooter, { footerGroups } from '../SiteFooter';
 import { FEATURES } from '../../../shared/config';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../../shared/pageNames';
-import { PLANNERS_PATH, RESEARCHERS_PATH } from '../../../shared/pagePaths';
+import { ABOUT_PATH, AGENCY_INDEX_PATH } from '../../../shared/pagePaths';
+import { LIVE_PATH, STUDIO_PATH } from '../../../shared/rules/paths';
+import { LIVE_MAP_TITLE } from '../../../shared/liveWording';
 
-// A mutable copy of the flags, so each test can turn For Planners on (beta) or off (public).
+// A mutable copy of the flags, so each test can turn Studio and Live on (local) or off (public).
 vi.mock('../../../shared/config', async importOriginal => {
   const actual = await importOriginal<typeof import('../../../shared/config')>();
   return { ...actual, FEATURES: { ...actual.FEATURES } };
 });
 
-const flags = FEATURES as { plannersLink: boolean; researchersLink: boolean };
-const original = { planners: flags.plannersLink, researchers: flags.researchersLink };
-afterEach(() => { flags.plannersLink = original.planners; flags.researchersLink = original.researchers; });
+const flags = FEATURES as { studio: boolean; live: boolean };
+const original = { studio: flags.studio, live: flags.live };
+afterEach(() => { flags.studio = original.studio; flags.live = original.live; });
 
 describe('SiteFooter', () => {
   it('keeps Terms and Privacy in their own bottom row, not in the link columns', () => {
@@ -27,40 +29,32 @@ describe('SiteFooter', () => {
     expect(within(columns).queryByRole('link', { name: 'Privacy' })).toBeNull();
   });
 
-  it('puts For Planners in its own Product column, between Learn and Atlas (CIV-1699)', () => {
-    flags.plannersLink = true;
-    flags.researchersLink = false;
-    const groups = footerGroups();
-    expect(groups.map(g => g.title)).toEqual([FOOTER_HEADINGS.explore, FOOTER_HEADINGS.learn, FOOTER_HEADINGS.product, FOOTER_HEADINGS.atlas]);
-    const product = groups.find(g => g.title === FOOTER_HEADINGS.product)!;
-    expect(product.links.map(l => l.label)).toEqual([PAGE_NAMES.plannersLink]);
-    const learn = groups.find(g => g.title === FOOTER_HEADINGS.learn)!;
-    expect(learn.links.map(l => l.label)).not.toContain(PAGE_NAMES.plannersLink);
-
-    render(<SiteFooter />);
-    expect(screen.getByText(FOOTER_HEADINGS.product)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: PAGE_NAMES.plannersLink })).toHaveAttribute('href', PLANNERS_PATH);
-  });
-
-  it('puts For Researchers after For Planners in the Product column (CIV-1709)', () => {
-    flags.plannersLink = true;
-    flags.researchersLink = true;
-    const product = footerGroups().find(g => g.title === FOOTER_HEADINGS.product)!;
-    expect(product.links).toEqual([
-      { href: PLANNERS_PATH, label: PAGE_NAMES.plannersLink },
-      { href: RESEARCHERS_PATH, label: PAGE_NAMES.researchers },
+  // CIV-4300 (Ryan, 2026-12-06): Explore: Map; Product: Live/Studio; Atlas: About and Agencies.
+  it('reads Explore: Map; Product: Studio, Live; Atlas: About, Agencies (CIV-4300)', () => {
+    flags.studio = true;
+    flags.live = true;
+    expect(footerGroups()).toEqual([
+      { title: FOOTER_HEADINGS.explore, links: [{ href: '/', label: PAGE_NAMES.map }] },
+      { title: FOOTER_HEADINGS.product, links: [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }, { href: LIVE_PATH, label: LIVE_MAP_TITLE }] },
+      { title: FOOTER_HEADINGS.atlas, links: [{ href: ABOUT_PATH, label: PAGE_NAMES.about }, { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies }] },
     ]);
     render(<SiteFooter />);
-    expect(screen.getByRole('link', { name: 'For Researchers' })).toHaveAttribute('href', '/researchers');
+    expect(screen.getByRole('link', { name: PAGE_NAMES.studio })).toHaveAttribute('href', STUDIO_PATH);
   });
 
-  it('shows no empty Product column when For Planners and For Researchers are off (public)', () => {
-    flags.plannersLink = false;
-    flags.researchersLink = false;
-    expect(footerGroups().map(g => g.title)).toEqual([FOOTER_HEADINGS.explore, FOOTER_HEADINGS.learn, FOOTER_HEADINGS.atlas]);
+  it('keeps For Planners and For Researchers out of Product: they are not products (CIV-4300)', () => {
+    flags.studio = true;
+    flags.live = true;
+    const labels = footerGroups().flatMap(g => g.links.map(l => l.label));
+    expect(labels).not.toContain(PAGE_NAMES.plannersLink);
+    expect(labels).not.toContain(PAGE_NAMES.researchers);
+  });
+
+  it('shows no empty Product column when Studio and Live are off (public)', () => {
+    flags.studio = false;
+    flags.live = false;
+    expect(footerGroups().map(g => g.title)).toEqual([FOOTER_HEADINGS.explore, FOOTER_HEADINGS.atlas]);
     render(<SiteFooter />);
     expect(screen.queryByText(FOOTER_HEADINGS.product)).toBeNull();
-    expect(screen.queryByRole('link', { name: PAGE_NAMES.plannersLink })).toBeNull();
-    expect(screen.queryByRole('link', { name: PAGE_NAMES.researchers })).toBeNull();
   });
 });

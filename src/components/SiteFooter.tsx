@@ -1,11 +1,13 @@
-import { ATLAS_MODE, FEATURE_ROUTES, FEATURES } from '../../shared/config';
+import { ATLAS_MODE, FEATURES } from '../../shared/config';
 import AppLink from './ui/AppLink';
 import { BETA_SITE_URL } from '../../shared/seo';
 import AtlasLogo from './AtlasLogo';
 import { ATLAS_BYLINE, FOOTER_LINKS_LABEL, LEGAL_LINKS_LABEL, SITE_FOOTER_LABEL } from '../../shared/noticeCopy';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../shared/pageNames';
 import { ABOUT_HOME_PATH } from './SiteHeader';
-import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH, PLANNERS_PATH, PRIVACY_PATH, RESEARCHERS_PATH, TERMS_PATH } from '../../shared/pagePaths';
+import { ABOUT_PATH, AGENCY_INDEX_PATH, PRIVACY_PATH, TERMS_PATH } from '../../shared/pagePaths';
+import { LIVE_PATH, STUDIO_PATH } from '../../shared/rules/paths';
+import { LIVE_MAP_TITLE } from '../../shared/liveWording';
 
 type FooterLink = { href: string; label: string };
 
@@ -25,38 +27,29 @@ const LEGAL_START: Record<number, readonly [string, string, string]> = {
 };
 
 // Only pages that exist in this deployment are linked (these routes are feature-gated in main.tsx); a column with no
-// links isn't shown, so public, where For Planners is off, keeps three columns.
+// links isn't shown, so public, where Studio and Live are off, shows Explore and Atlas.
+// CIV-4300 (Ryan, 2026-12-06): "Explore could have Map under it. then product shouldnt rlly have for planners or for
+// researchers under it bc those arent the product lol Live/Studio etc are. then under atlas can have about and Agencies."
+// Where What's New, Docs, Research, For Planners and For Researchers go is open with him on CIV-4300.
 export function footerGroups(): { title: string; links: FooterLink[] }[] {
   const groups = [
     {
       title: FOOTER_HEADINGS.explore,
-      links: [
-        { href: '/', label: PAGE_NAMES.map },
-        { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies },
-      ],
+      links: [{ href: '/', label: PAGE_NAMES.map }],
     },
     {
-      title: FOOTER_HEADINGS.learn,
-      links: [
-        { href: DOCS_PATH, label: PAGE_NAMES.docs },
-        ...(FEATURES.researchApps ? [{ href: FEATURE_ROUTES.research, label: PAGE_NAMES.research }] : []),
-      ],
-    },
-    {
-      // CIV-1699: For Planners now, Studio later.
+      // Each shows where its own feature shows (local only today).
       title: FOOTER_HEADINGS.product,
       links: [
-        // CIV-1320: beta only for now (Ryan: "The beta can").
-        ...(FEATURES.plannersLink ? [{ href: PLANNERS_PATH, label: PAGE_NAMES.plannersLink }] : []),
-        // CIV-1709: local only, like For Planners.
-        ...(FEATURES.researchersLink ? [{ href: RESEARCHERS_PATH, label: PAGE_NAMES.researchers }] : []),
+        ...(FEATURES.studio ? [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }] : []),
+        ...(FEATURES.live ? [{ href: LIVE_PATH, label: LIVE_MAP_TITLE }] : []),
       ],
     },
     {
       title: FOOTER_HEADINGS.atlas,
       links: [
         { href: ABOUT_PATH, label: PAGE_NAMES.about },
-        { href: CHANGELOG_PATH, label: PAGE_NAMES.whatsNew },
+        { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies },
       ],
     },
   ];

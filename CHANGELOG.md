@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The footer reads Explore (Map) and Atlas (About, Agencies), with Studio and Live under Product where they show**: Product now holds the products, not the pages written for planners and researchers.
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
 - **Atlas Studio tells assistants not to guess when a vehicle passed a stop it gave no time for**: an assistant added its own "about 4 minutes" to a right-now answer (#2217).
 - **Atlas Studio says which day's schedule a time after midnight belongs to (1:30 AM Sunday is Saturday's Late)**: its tool text never stated the rule, so an assistant said Atlas couldn't tell (#2213).
