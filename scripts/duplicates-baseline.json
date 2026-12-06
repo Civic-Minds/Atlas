@@ -22,8 +22,6 @@
     "pipeline/backfill-bart-trip-duration.ts#sanitizeLabel = scripts/feeds/backfill-timezone-from-archive.ts#sanitizeLabel": 2,
     "pipeline/feedPeek.ts#readRows = scripts/audit/audit-expired-sources.ts#readRows = scripts/audit/audit-feed-freshness.ts#readRows": 3,
     "scripts/audit/audit-edge-gap-amounts.ts#median = scripts/audit/audit-frequency-bias.ts#median": 2,
-    "scripts/audit/audit-edge-transition-terminal.ts#fetchBuffer = scripts/audit/reprocess-route-audit.ts#fetchFeed": 2,
-    "scripts/audit/audit-edge-transition-terminal.ts#processOptions = scripts/audit/reprocess-route-audit.ts#processOptions": 2,
     "scripts/poc/burlington-rt.ts#main = scripts/poc/hamilton-rt.ts#main": 2
   },
   "gapRule": {}
