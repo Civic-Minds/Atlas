@@ -159,9 +159,16 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
       }
     }
   }
+  // #2209: routes that serve the stop but have no departure row here (often their trips end at this stop: MBTA 16 and 8 at
+  // Mt Vernon St opp South Point Dr) are named, so an empty list doesn't read as "no route stops here".
+  const withoutDepartures = [...atNames].filter((n): n is string => !!n && !routes.has(n)).sort((x, y) => compareRouteNumber(x, y));
   return {
     matched: name,
     stopsRead: at.length,
+    ...(withoutDepartures.length ? {
+      servedWithoutDepartures: withoutDepartures,
+      servedWithoutDeparturesNote: `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
+    } : {}),
     ...(stopId ? { stopId: at[0].id } : {}),
     // #2025: say what each figure reads, since route_frequency reads the whole route and its hour chart each branch's end stop.
     reads: stopId
