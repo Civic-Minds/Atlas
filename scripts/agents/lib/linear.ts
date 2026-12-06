@@ -39,7 +39,7 @@ const RATE_LIMIT_MAX_WAIT_MS = 60_000;
 type GraphQLError = { message: string; extensions?: { code?: string } };
 
 /** True for Linear's rate-limit answer: HTTP 429, or a GraphQL error coded RATELIMITED. */
-export function isRateLimited(status: number, errors?: GraphQLError[]): boolean {
+function isLinearRateLimited(status: number, errors?: GraphQLError[]): boolean {
   return status === 429 || (errors ?? []).some((e) => e.extensions?.code === 'RATELIMITED' || /rate ?limit/i.test(e.message));
 }
 
@@ -67,7 +67,7 @@ export class LinearClient {
         body: JSON.stringify({ query, variables }),
       });
       const body = (await res.json().catch(() => ({}))) as { data?: T; errors?: GraphQLError[] };
-      if (attempt < RATE_LIMIT_RETRIES && isRateLimited(res.status, body.errors)) {
+      if (attempt < RATE_LIMIT_RETRIES && isLinearRateLimited(res.status, body.errors)) {
         await this.sleep(rateLimitWaitMs(attempt + 1, res.headers?.get?.('retry-after') ?? null));
         continue;
       }
