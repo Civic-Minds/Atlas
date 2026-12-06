@@ -89,6 +89,12 @@ export const AGENCY_CARD_PARAM = 'operator';
 export const SITE_URL = 'https://www.transitatlas.fyi';
 export const BETA_SITE_URL = 'https://beta.transitatlas.fyi';
 export const PREVIEW_SITE_URL = 'https://preview.transitatlas.fyi';
+/** CIV-4279: the bare address (no www), used in text that names Atlas, such as a User-Agent. */
+export const APEX_SITE_URL = 'https://transitatlas.fyi';
+/** The hosted MCP's own address (workers/atlas-mcp custom domain). shared/mcpTesters.ts re-exports it as MCP_PILOT_ORIGIN. */
+export const MCP_ORIGIN = 'https://mcp.transitatlas.fyi';
+/** The read-only live-vehicles Worker's address (workers.dev). shared/liveCloud.ts re-exports it as LIVE_CLOUD_ORIGIN. */
+export const LIVE_READ_ORIGIN = 'https://atlas-live-read.rhanna-334.workers.dev';
 
 /** The public data bucket's origin, and the beta bucket's (the defaults when no env setting names another). */
 export const DEFAULT_R2_PUBLIC_URL = 'https://data.transitatlas.fyi';
