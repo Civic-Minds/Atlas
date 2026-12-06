@@ -12,6 +12,7 @@ import { delayStatus } from '../shared/liveDelayStatus.js';
 import { MovementSpeeds } from './movementSpeed.js';
 import { LIVE_POLL_SEC, LIVE_POSITIONS_ONLY_SLUGS, LIVE_UNAVAILABLE_PACES, livePaceSec } from '../shared/rules/live.js';
 import { RECORDER_SLUGS } from '../shared/liveArchiveFeeds.js';
+import { liveRecorderFeed } from '../shared/liveRecorderFeeds.js';
 import { agencyShows } from '../shared/agencyShows.js';
 import { latestSnapshot } from '../shared/liveSource.js';
 import { nowSource } from '../scripts/mcp/liveNowData.js';
@@ -235,12 +236,15 @@ export async function fromRecorder(agency: string): Promise<Response | null> {
   const pace = livePaceSec(agency);
   const snap = await latestSnapshot(store, agency, now, pace);
   if (!snap || now - snap.capturedAt > LIVE_UNAVAILABLE_PACES * pace) return null;
-  const archive = LIVE_POLLING_ROUTES.some(r => r.slug === agency) ? null : liveMapArchiveFeed(agency);
+  const polled = LIVE_POLLING_ROUTES.some(r => r.slug === agency);
   // The agency's route file: the archive's route names, and the ids each Live route has now (#1696).
   const [places, archiveRoutes, schedule] = await Promise.all([stopPlaces(agency), routeNames(agency), scheduleTrips(agency)]);
   const routeById = liveRouteIdNames(agency, archiveRoutes);
-  if (archive && archiveRoutes) {
-    const filter = new RegExp(archive.positions.routeFilterSource);
+  // CIV-4187: an agency only the recorder polls (Spokane: no archive feed, no Live polling routes) names its routes
+  // from the recorder's own filter, else every record is skipped and the map shows none.
+  const filterSource = polled ? undefined : liveMapArchiveFeed(agency)?.positions.routeFilterSource ?? liveRecorderFeed(agency)?.routeFilterSource;
+  if (filterSource && archiveRoutes) {
+    const filter = new RegExp(filterSource);
     for (const [routeId, name] of archiveRoutes) if (filter.test(routeId)) routeById.set(routeId, name);
   }
   const routeOf = (routeId: string) => routeById.get(routeId);
