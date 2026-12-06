@@ -64,9 +64,9 @@ describe('what a rush-hour-only pattern still never changes (#720, CIV-850)', ()
     // the Washington Fairfax trips reads the same headline.
     const control = (JSON.parse((await processGtfsBuffer(await fixtureZipWithout('lacmta-105', 'Washington Fairfax Hub'), undefined, agencyTestOptions('lacmta'))).geojson)
       .features.map((f: any) => f.properties) as any[])
-      .find(p => p.stopId == null && p.day === 'Weekday' && p.directionId === 0 && p.headsign === 'Marlton / King Layover');
+      .find(p => p.stopId == null && p.day === 'Weekday' && p.directionId === 0 && p.headsign === 'Martin Luther King Jr / Crenshaw');
     expect(control).toMatchObject({ headway: 10 });
-    expect(rows.find(p => p.headsign === 'Marlton / King Layover')).toMatchObject({ headway: control.headway, tier: control.tier });
+    expect(rows.find(p => p.headsign === 'Martin Luther King Jr / Crenshaw')).toMatchObject({ headway: control.headway, tier: control.tier });
     const fairfax = rows.find(p => p.headsign === 'Washington Fairfax Hub');
     expect(fairfax).toMatchObject({ headway: null, serviceClass: 'time-limited' });
     expect(fairfax.headwayByPeriod).toMatchObject({ amPeak: null, midday: null, pmPeak: 20 });

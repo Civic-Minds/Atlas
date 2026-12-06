@@ -131,8 +131,8 @@ describe('what the rush-hour-only trips still never change (#720)', () => {
     // value (checked against a control run with them taken out), only PM stop values.
     const rows = (await fixtureRows('lacmta-105')).filter(p => p.directionId === 0);
     const control = (await fixtureRowsWithout('lacmta-105', 'Washington Fairfax Hub')).filter(p => p.directionId === 0 && p.day === 'Weekday');
-    const marlton = rows.find(p => p.day === 'Weekday' && p.headsign === 'Marlton / King Layover');
-    const marltonControl = control.find(p => p.headsign === 'Marlton / King Layover');
+    const marlton = rows.find(p => p.day === 'Weekday' && p.headsign === 'Martin Luther King Jr / Crenshaw');
+    const marltonControl = control.find(p => p.headsign === 'Martin Luther King Jr / Crenshaw');
     // CIV-209: no stop on the line is graded, so it keeps today's rule.
     expect(marlton).toMatchObject({ headway: 10, tier: '60', serviceClass: 'regular' });
     expect(marlton).toMatchObject({ headway: marltonControl.headway, tier: marltonControl.tier, serviceClass: marltonControl.serviceClass });
@@ -143,7 +143,7 @@ describe('what the rush-hour-only trips still never change (#720)', () => {
     expect(marlton.stopPeriodHeadways['8128'].pmPeak).toBe(10);
     expect(marltonControl.stopPeriodHeadways['8128'].pmPeak).toBe(19);
     // Sunday 4198 PM: the list is complete (15 departures, mean 15.6): 16.
-    const sunday = rows.find(p => p.day === 'Sunday' && p.headsign === 'Marlton / King Layover');
+    const sunday = rows.find(p => p.day === 'Sunday' && p.headsign === 'Martin Luther King Jr / Crenshaw');
     expect(sunday.stopPeriodHeadways['4198'].pmPeak).toBe(16);
     expect(marlton.stopPeriodHeadways['8128']).toMatchObject({ amPeak: 11, midday: 10 });
     // The rush row keeps its own row values and gains no midday or AM value; at 8128 it reads its pool (CIV-850).

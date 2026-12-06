@@ -219,7 +219,7 @@ export function synthesizeMissingDirections(gtfs: GtfsData): GtfsData {
     tripsByRoute.get(t.route_id)!.push(t);
   }
 
-  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops);
+  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops, gtfs.stops);
   const stopNameById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
   // Each unlabelled route's trips' stops in visiting order (CIV-1500), only for routes with no direction_id at all.
   const unlabelledRoutes = new Set([...tripsByRoute].filter(([, ts]) => !ts.some(t => t.direction_id != null && String(t.direction_id).trim() !== '')).map(([id]) => id));
@@ -319,7 +319,7 @@ export function synthesizeMissingDirections(gtfs: GtfsData): GtfsData {
  * both directions, which leaves route cards without a useful destination.
  */
 export function synthesizeTripHeadsigns(gtfs: GtfsData): GtfsData {
-  const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops);
+  const { open: lastStopByTrip, last: lastAnyStopByTrip } = lastStopsByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops, gtfs.stops);
 
   const stopNameById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
   const routeById = new Map((gtfs.routes ?? []).map(r => [r.route_id, r]));

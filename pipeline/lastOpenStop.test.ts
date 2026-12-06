@@ -43,3 +43,25 @@ describe('lastOpenStopByTrip without the agency setting (CIV-4022 is agency-leve
     expect(lastOpenStopFor([st('t', 'a', 1), st('t', 'plaza', 2), st('t', 'layover', 3, true)]).get('t')).toBe('layover');
   });
 });
+
+describe('lastOpenStopByTrip skips stops named as a layover (CIV-4022)', () => {
+  // LA Metro marks these open to riders, so only their names say they are layovers.
+  const named = (name: string) => [{ stop_id: 'a', stop_name: 'Main / 1st' }, { stop_id: 'b', stop_name: 'Main / 2nd' }, { stop_id: 'lay', stop_name: name }];
+  it.each([
+    ['105', 'Marlton / King Layover'],
+    ['210', 'Cahuenga / Yucca Layover'],
+    ['28', 'San Vicente / Carrillo Layover'],
+    ['10/48', 'Arden Layover'],
+  ])('LA Metro %s: never named "%s"', (_route, name) => {
+    const m = lastOpenStopFor([st('t', 'a', 1), st('t', 'b', 2), st('t', 'lay', 3)], true, named(name));
+    expect(m.get('t')).toBe('b');
+  });
+  it('matches the whole word only, case-insensitive', () => {
+    const stops = [{ stop_id: 'a', stop_name: 'A' }, { stop_id: 'x', stop_name: 'LAYOVER BAY' }, { stop_id: 'y', stop_name: 'Layovers Rd' }];
+    expect(lastOpenStopFor([st('t', 'a', 1), st('t', 'x', 2)], true, stops).get('t')).toBe('a');
+    expect(lastOpenStopFor([st('t', 'a', 1), st('t', 'y', 2)], true, stops).get('t')).toBe('y');
+  });
+  it('leaves a layover name alone without the agency setting', () => {
+    expect(lastOpenStopFor([st('t', 'a', 1), st('t', 'lay', 2)], false, named('Arden Layover')).get('t')).toBe('lay');
+  });
+});
