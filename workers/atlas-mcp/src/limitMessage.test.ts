@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { MCP_ORIGIN } from '../../../shared/rules/paths';
 import { freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds, waitText } from './limitMessage';
 
 describe('the limit answer (CIV-4354)', () => {
@@ -21,13 +22,13 @@ describe('the limit answer (CIV-4354)', () => {
   });
 
   it("gives Ryan's words: when they can ask again, the in-app request, and the page", () => {
-    const text = limitText(new Date('2026-12-06T15:40:00Z'), 'https://mcp.transitatlas.fyi/more/0123456789abcdef', now);
-    expect(text).toBe("You've hit your limit for Atlas Studio. You can ask it questions again in about 5 hours. Need more? Ask me to request more for you, or use this page: https://mcp.transitatlas.fyi/more/0123456789abcdef");
+    const text = limitText(new Date('2026-12-06T15:40:00Z'), `${MCP_ORIGIN}/more/0123456789abcdef`, now);
+    expect(text).toBe(`You've hit your limit for Atlas Studio. You can ask it questions again in about 5 hours. Need more? Ask me to request more for you, or use this page: ${MCP_ORIGIN}/more/0123456789abcdef`);
     expect(limitText(null, 'u', now)).toContain('You can ask it questions again within a day.');
   });
 
   it('keeps out the words Ryan ruled out (no link, calls, 24 hours, UTC or clock time)', () => {
-    const text = limitText(new Date('2026-12-06T15:40:00Z'), 'https://mcp.transitatlas.fyi/more/0123456789abcdef', now).replace(/https:\S+/, '');
+    const text = limitText(new Date('2026-12-06T15:40:00Z'), `${MCP_ORIGIN}/more/0123456789abcdef`, now).replace(/https:\S+/, '');
     expect(text).not.toMatch(/\blink\b|\bcalls?\b|24 hours|UTC|\d:\d\d|AM|PM/);
   });
 
@@ -43,7 +44,7 @@ describe('the limit answer (CIV-4354)', () => {
     expect(isRef(refOf(hash))).toBe(true);
     expect(isRef('abc')).toBe(false);
     expect(isRef('ABABABABABABABAB')).toBe(false);
-    expect(requestMoreUrl('abababababababab')).toBe('https://mcp.transitatlas.fyi/more/abababababababab');
+    expect(requestMoreUrl('abababababababab')).toBe(`${MCP_ORIGIN}/more/abababababababab`);
     const index = readFileSync(new URL('./index.ts', import.meta.url), 'utf8');
     expect(index).toContain('requestMoreUrl(tester.ref)');
     expect(index).toContain('ref: refOf(hash)');
