@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { livePills, type LiveDays } from '../pages/StudioCoveragePage';
 import { COVERAGE_LIVE_TAGS } from '../../shared/noticeCopy';
 import { studioPath } from '../../shared/studioAgencies';
-import type { CoverageRow } from '../../shared/coverageRows';
+import { COVERAGE_SHOWS_PLACES, type CoverageRow } from '../../shared/coverageRows';
 
 const row = (slug: string): CoverageRow => ({
   slug, name: slug, place: null, focus: true, history: false, historyYears: 0,
   liveRecorded: true, liveRealtime: false, liveReport: true, studioSchedule: false, studioVehicles: false, mcpLive: null, mcpLiveFrom: null,
+  shows: Object.fromEntries(COVERAGE_SHOWS_PLACES.map(p => [p, { word: 'public', differs: false, disagrees: false }])) as CoverageRow['shows'],
 });
 const live: LiveDays = { minDays: 7, days: { ttc: 15, hamilton: 3 } };
 

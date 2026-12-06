@@ -124,8 +124,8 @@ const COUNTRY_DISPLAY_ORDER = ['Canada', 'United States', 'Mexico', 'France'];
 /**
  * Distinct countries represented across a set of agencies, in a stable display
  * order. Pass the caller's already-visibility-filtered agency list (e.g. the
- * frontend's `hiddenInProduction`-filtered array) so a country with only
- * hidden-in-production agencies doesn't get listed before it's actually live.
+ * frontend's visibility-filtered array) so a country with only
+ * hidden agencies doesn't get listed before it's actually live.
  */
 export function countriesForAgencies(agencies: Array<{ region?: string | null }>): string[] {
   const present = new Set<string>();

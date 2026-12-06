@@ -51,8 +51,8 @@ export * from './rules/flags.ts';
  * Derive the public URLs for an agency's processed artifacts.
  * This removes the need to store repetitive full R2 URLs in index.json.
  */
-export function getAgencyArtifactUrls(slug: string, options?: { betaOnly?: boolean }) {
-  const base = FEATURES.beta && options?.betaOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
+export function getAgencyArtifactUrls(slug: string, options?: { previewOnly?: boolean }) {
+  const base = FEATURES.beta && options?.previewOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
   return {
     url: `${base}/atlas/${slug}.json`,
     stopsUrl: `${base}/atlas/${slug}-stops.json`,

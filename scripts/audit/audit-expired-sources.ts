@@ -21,6 +21,7 @@ import {
   type FeedCandidate,
   type FeedCandidateResult,
 } from '../../pipeline/expiredSourceAudit.js';
+import { agencyShowsPublicly, type ShowsSetting } from '../../shared/agencyShows.js';
 
 interface Agency {
   slug: string;
@@ -32,7 +33,7 @@ interface Agency {
   mdbFeedUrl?: string | null;
   lastFeedExpiry?: string | null;
   staged?: boolean;
-  hiddenInProduction?: boolean;
+  shows?: ShowsSetting;
 }
 
 interface FeedMetadata {
@@ -138,7 +139,7 @@ async function main(): Promise<void> {
   // Expired in each agency's own local date (agencyTodayYmd); `today` is the run date in the report.
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const agencies = index.agencies.filter(agency =>
-    !agency.staged && !agency.hiddenInProduction && agency.lastFeedExpiry && agency.lastFeedExpiry < agencyTodayYmd(agency),
+    agencyShowsPublicly(agency) && agency.lastFeedExpiry && agency.lastFeedExpiry < agencyTodayYmd(agency),
   );
   const queue = [...agencies];
   const results: Array<{

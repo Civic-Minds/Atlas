@@ -8,13 +8,13 @@ const map = (rows: FeedConfig[]) => new Map(rows.map(r => [r.slug!, r]));
 describe('feed switches for the dry run (CIV-3952)', () => {
   it('lists agencies whose feedUrl changed or is new, hidden ones included, and nothing else', () => {
     const base = map([
-      { slug: 'lowell', feedUrl: 'https://old.example/lowell.zip', hiddenInProduction: true },
+      { slug: 'lowell', feedUrl: 'https://old.example/lowell.zip', shows: 'mac' },
       { slug: 'ttc', feedUrl: 'https://ttc.example/gtfs.zip' },
       { slug: 'gone', feedUrl: 'https://gone.example/gtfs.zip' },
       { slug: 'dropped-url', feedUrl: 'https://x.example/a.zip' },
     ]);
     const head = map([
-      { slug: 'lowell', feedUrl: 'https://lrta.example/gtfs.zip', hiddenInProduction: true },
+      { slug: 'lowell', feedUrl: 'https://lrta.example/gtfs.zip', shows: 'mac' },
       { slug: 'ttc', feedUrl: ' https://ttc.example/gtfs.zip ' },
       { slug: 'brand-new', feedUrl: 'https://new.example/gtfs.zip' },
       { slug: 'dropped-url', feedUrl: null },

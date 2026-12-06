@@ -57,6 +57,8 @@ export const LIVE_AGENCY_BBOXES: Record<string, [number, number, number, number]
   ttc:        [-79.68, 43.55, -79.10, 43.88],
   hamilton:   [-80.10, 43.15, -79.68, 43.42],
   edmonton:   [-113.90, 53.30, -113.10, 53.78],
+  // CIV-4187: local build only (LOCAL_ONLY_LIVE_SLUGS); from the agency index's bbox, rounded outward.
+  spokane:    [-117.75, 47.45, -117.00, 47.80],
   yrt:        [-79.85, 43.73, -79.00, 44.45],
   halifax:    [-63.92, 44.48, -63.38, 44.85],
   translink:  [-123.50, 49.00, -122.20, 49.50],

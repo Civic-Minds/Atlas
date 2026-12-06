@@ -10,6 +10,7 @@ import { startsInWindow, windowHas } from '../mcp/tools';
 import { stopToStopRuns } from '../../pipeline/stopToStop';
 import type { GtfsData } from '../../types/gtfs';
 import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
+import { agencyShows } from '../../shared/agencyShows';
 
 useStore(diskStore());
 
@@ -22,7 +23,7 @@ describe('Atlas MCP server data (CIV-1650)', () => {
   it('answers only for public agencies', async () => {
     const agencies = await publicAgencies();
     expect(agencies.length).toBeGreaterThan(100);
-    expect(agencies.some(a => a.betaOnly)).toBe(false);
+    expect(agencies.some(a => !agencyShows(a.slug, 'mcp', 'public'))).toBe(false);
   });
 
   it('lists schedule changes by the shared rule: a move inside a grade is none (Hamilton 44, 30 → 29)', () => {

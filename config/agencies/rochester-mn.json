@@ -15,7 +15,6 @@
   ],
   "feedUrl": "https://gtfs.rpt.cadavl.com/RPT/GTFS/GTFS_RPT.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.rpt.cadavl.com/RPT/GTFS/GTFS_RPT.zip",
   "lastFeedCheckAt": "20261130",

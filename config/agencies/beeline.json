@@ -70,5 +70,16 @@
   "lastRawArchiveKey": "20270514-e3afff239263045a",
   "lastFeedContentKey": "da9dae5227d87b5d",
   "lastTimetableKey": "8325ae820d81379d",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

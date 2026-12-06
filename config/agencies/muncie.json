@@ -16,7 +16,6 @@
   ],
   "feedUrl": "https://www.mitsbus.org/wp-content/uploads/2026/04/MITS2026GTFS.zip",
   "timezone": "US/Eastern",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.mitsbus.org/wp-content/uploads/2026/04/MITS2026GTFS.zip",
   "lastFeedCheckAt": "20261130",

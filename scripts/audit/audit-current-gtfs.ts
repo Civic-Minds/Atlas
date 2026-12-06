@@ -21,7 +21,6 @@ import { mapWithConcurrency } from './auditShared.js';
 
 interface RegistryAgency extends CurrentFeedAgency {
   staged?: boolean;
-  hiddenInProduction?: boolean;
 }
 
 interface AuditResult {

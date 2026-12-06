@@ -1,5 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { agencyShowsPublicly } from '../../../../shared/agencyShows.ts';
 
 export const CANADIAN_REGIONS = new Set([
   'Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland',
@@ -308,10 +309,10 @@ export async function json(url, { tries = 5, delayMs = 10000, headers = ATLAS_FE
   throw lastError;
 }
 
-// CIV-1179: count only agencies the public map shows. Hidden, beta-only and staged agencies aren't on the
+// CIV-1179: count only agencies the public map shows (the agency's `shows` setting). Hidden, beta-only and staged agencies aren't on the
 // public map (some have no published files at all, and their 404s drew Cloudflare challenges on runners).
 export function publicMapAgencies(agencies) {
-  return agencies.filter(agency => !agency.hiddenInProduction && !agency.betaOnly && !agency.staged);
+  return agencies.filter(agency => agencyShowsPublicly(agency));
 }
 
 const sha256 = data => createHash('sha256').update(data).digest('hex');

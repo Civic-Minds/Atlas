@@ -11,7 +11,7 @@ import { LINK } from './pageStyles';
 import { useAgencies } from '../hooks/useAgencies';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { FEATURES } from '../../shared/config';
-import { LIVE_AGENCY_SLUGS } from '../../shared/livePollingConfig';
+import { ELIGIBLE_SLUGS } from '../apps/live/liveVehicles/constants';
 import { LIVE_ARCHIVE_SLUGS, type LiveCoverage } from '../../shared/liveCoverage';
 import { STUDIO_COVERAGE_DEV_URL } from '../../shared/studioAgencies';
 import { LIVE_STUDIO_AGENCIES_URL } from '../../shared/liveStudioAgencies';
@@ -19,9 +19,9 @@ import { useDevFile } from '../apps/studio/useDevFile';
 import { agencyPagePath, historyAgencyPath, liveMapAgencyPath } from '../../shared/pagePaths';
 import { liveAgencyPath } from '../hooks/useLiveDashboard';
 import { studioPath } from '../../shared/studioAgencies';
-import { coverageRows, MCP_COVERAGE_API_URL, type CoverageRow } from '../../shared/coverageRows';
+import { coverageRows, MCP_COVERAGE_API_URL, type CoverageRow, type CoverageShow } from '../../shared/coverageRows';
 import historyAgencyList from '../../shared/data/history-agencies.json';
-import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../../shared/noticeCopy';
+import { COVERAGE_COLUMNS as H, COVERAGE_HISTORY as HY, COVERAGE_SHOWS_MARKS as SM, COVERAGE_SHOWS_WORDS as SW, COVERAGE_LIVE_PROGRESS as LP, COVERAGE_LIVE_TAGS as L, COVERAGE_MCP_TAGS as M, COVERAGE_STUDIO_TAGS as S, COVERAGE_TEXT as T } from '../../shared/noticeCopy';
 import { agencyNames } from '../../shared/agencyName';
 
 /** Days recorded per agency and the minimum to be listed on Studio's Live page (local-api/live-studio-agencies.ts). */
@@ -54,11 +54,17 @@ const studioPills = (r: CoverageRow): CoveragePill[] => [
 ];
 // Schedule answers are universal, like the map, so they aren't listed; real-time answers are none today (CIV-1870).
 // CIV-1993: "Live" only once the MCP answers Live questions; before that the cell is the table's dash, no "Live from" date.
-// CIV-2121: an agency whose terms bar serving its data to other tools reads "Removed", with the reason on hover.
+// CIV-2121, CIV-4187: the MCP column reads the agency's `mcp` setting (the word, marked where it differs from the agency's
+// default); "nowhere" reads "Removed" with the reason on hover (shared/rules/redistribution.ts keeps the reason). Beside it
+// stays what is actually there: Live, once recordings give figures.
 const mcpPills = (r: CoverageRow): CoveragePill[] => {
   const excluded = redistributionExclusion(r.slug);
-  if (excluded) return [{ label: M.removed, title: excluded.reason }];
-  return r.mcpLive === 'ready' ? [{ label: M.live }] : [];
+  const word: CoveragePill = excluded ? { label: M.removed, title: excluded.reason } : { label: SW[r.shows.mcp.word] };
+  return [
+    word,
+    ...(r.shows.mcp.differs ? [{ label: SM.differs }] : []),
+    ...(r.mcpLive === 'ready' ? [{ label: M.live }] : []),
+  ];
 };
 
 // CIV-2173: each agency with Live recordings analysed shows its days recorded against the minimum to be listed.
@@ -72,11 +78,25 @@ const liveCell = (r: CoverageRow, live: LiveDays | null) => {
   );
 };
 
+// CIV-4187: one place's word from the agency's `shows` setting, with a mark where it differs from the agency's default or
+// where something on this Mac disagrees with a "nowhere".
+const showsPills = (x: CoverageShow): CoveragePill[] => [
+  { label: SW[x.word] },
+  ...(x.differs ? [{ label: SM.differs }] : []),
+  ...(x.disagrees ? [{ label: SM.disagrees }] : []),
+];
+
 const columns = (live: LiveDays | null): DataTableColumn<CoverageRow>[] => [
   { key: 'name', header: H.agency, rowHeader: true, width: 11, className: 'font-normal', cell: r => <><AppLink className={LINK} to={agencyPagePath(r.slug)}>{r.name}</AppLink>{r.place && <span className="text-[var(--text-muted)]">{' · '}{r.place}</span>}</> },
   { key: 'history', header: H.history, width: PAGE_FIGURE_COLUMN_REM, cell: r => <TagList tags={historyPills(r)} /> },
+  { key: 'map', header: H.map, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.map)} /> },
+  { key: 'agencyPages', header: H.agencyPages, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.agencyPages)} /> },
+  { key: 'historyShows', header: H.historyShows, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.history)} /> },
+  { key: 'night', header: H.night, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.night)} /> },
   // #1816, CIV-3190: two tags a line; Live's four wrap onto two lines, both Studio tags fit one; the MCP column holds one tag.
   { key: 'live', header: H.live, width: TWO_TAG_COLUMN_REM, cell: r => liveCell(r, live) },
+  { key: 'liveMap', header: H.liveMap, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.liveMap)} /> },
+  { key: 'liveAnalysis', header: H.liveAnalysis, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={showsPills(r.shows.liveAnalysis)} /> },
   { key: 'studio', header: H.studio, width: TWO_TAG_COLUMN_REM, cell: r => <TagList tags={studioPills(r)} /> },
   { key: 'mcp', header: H.mcp, width: WIDE, cell: r => <TagList tags={mcpPills(r)} /> },
 ];
@@ -125,8 +145,8 @@ export default function StudioCoveragePage() {
     historySlugs: (historyAgencyList as { slugs: string[] }).slugs,
     historyYears: facts?.historyYears,
     liveArchiveSlugs: LIVE_ARCHIVE_SLUGS,
-    // Real-time only where Live itself is on in this build (LIVE_ENABLED) and the agency has a usable Live feed.
-    liveMapSlugs: FEATURES.live ? LIVE_AGENCY_SLUGS : [],
+    // Real-time only where Live itself is on in this build (LIVE_ENABLED) and the agency is on this build's Live map list.
+    liveMapSlugs: FEATURES.live ? [...ELIGIBLE_SLUGS] : [],
     studioSlugs: facts?.studio ?? [],
     vehiclesSlugs: facts?.vehicles ?? [],
     coverage: { ...(facts?.coverage ?? {}), ...mcpCoverage },

@@ -15,7 +15,6 @@
   ],
   "feedUrl": "https://gtfs.ect.cadavl.com/ECT/GTFS/GTFS_ECT.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.ect.cadavl.com/ECT/GTFS/GTFS_ECT.zip",
   "lastFeedCheckAt": "20261130",

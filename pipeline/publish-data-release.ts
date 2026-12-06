@@ -63,6 +63,7 @@ import {
 } from './releaseGuard.js';
 import { assertKnownFlags } from './cliFlags.js';
 import { pinnedFeedExpiry, type ExpiredFeedPin } from './archiveSelection.js';
+import { agencyShowsPublicly, type ShowsEntry } from '../shared/agencyShows.js';
 
 assertKnownFlags(process.argv.slice(2), { '--allow-drop': 'flag', '--prune-dry-run': 'flag', '--prune-search': 'flag', '--allow': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const overrides = parseGateOverrides(process.argv.slice(2));
@@ -151,7 +152,7 @@ const presentSlugs = new Set((await runWithConcurrency(
 const missingPublic = publicAgenciesMissingFromRelease(indexAgencies, slug => presentSlugs.has(slug));
 if (missingPublic.length) {
   throw new Error(`Refusing to publish data release ${manifest.releaseId}: ${missingPublic.length} public agencies have no route file in it: ${missingPublic.join(', ')}. `
-    + 'Hide each one (hiddenInProduction + issueUrl) or refresh it into a release first.');
+    + 'Hide each one (shows + issueUrl) or refresh it into a release first.');
 }
 console.log(`All ${publicSlugs.length} public agencies have a route file in ${manifest.releaseId}.`);
 
@@ -180,7 +181,7 @@ const gateFlags = acceptRecordedSameSeason(await evaluateRun({
   getLive: cachedSummaryReader(slug => readLiveSummary(slug, getPublic, livePrefixes)),
   // Visible peers are the release's own agencies; hidden and staged agencies
   // (read from atlas/<slug>.json) are peers whose matches only warn.
-  registry: (indexAgencies as Array<{ slug: string; hiddenInProduction?: boolean; staged?: boolean }>).filter(a => a.hiddenInProduction || a.staged),
+  registry: (indexAgencies as unknown as Array<ShowsEntry & { slug: string }>).filter(a => !agencyShowsPublicly(a)),
   getHiddenLive: cachedSummaryReader(slug => readLiveSummary(slug, getPublic, ['atlas'])),
   todayYmd: slug => agencyTodayYmd(indexAgencies.find(a => a.slug === slug) as { timezone?: string } ?? {}),
   allowMissingLive: true,

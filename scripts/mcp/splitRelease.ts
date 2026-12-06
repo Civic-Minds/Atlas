@@ -36,16 +36,16 @@ put(splitPaths.catalog, slimCatalog(catalog));
 put(splitPaths.meta, Object.fromEntries(meta));
 // #1693: an agency whose terms bar serving its data to other tools gets no files here (its catalog entry stays, so the
 // hosted server can say why it can't answer).
-const index = (await store.index())?.filter(a => mayRedistribute(a.slug)) ?? null;
+const index = (await store.index())?.filter(a => mayRedistribute(a.slug, 'public')) ?? null;
 if (index) for (const [path, value] of rankFiles(index)) put(path, value);
-const history = (await store.allHistory())?.filter(a => mayRedistribute(a.slug)) ?? null;
+const history = (await store.allHistory())?.filter(a => mayRedistribute(a.slug, 'public')) ?? null;
 if (history) for (const [path, value] of historyFiles(history)) put(path, value);
 
 // CIV-3289: each agency's place points for list_agencies near, made while its route file is loaded.
 const places: Record<string, Array<[number, number]>> = {};
 for (const [i, a] of agencies.entries()) {
   for (const [path, value] of await agencyFiles(a)) put(path, value);
-  if (mayRedistribute(a.slug)) {
+  if (mayRedistribute(a.slug, 'public')) {
     const points = await data.agencyPlacesOf(a.slug);
     if (points.length) places[a.slug] = points;
   }

@@ -15,7 +15,6 @@
   ],
   "feedUrl": "https://passio3.com/edmond/passioTransit/gtfs/google_transit.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://passio3.com/edmond/passioTransit/gtfs/google_transit.zip",
   "lastFeedCheckAt": "20261130",

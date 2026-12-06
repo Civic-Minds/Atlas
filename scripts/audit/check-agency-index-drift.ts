@@ -10,7 +10,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CATALOG_MODES, generateAgencyCatalog, generateAgencyIndex, generateAgencyShortNames, generateModeOverrides } from '../agencyIndexGeneration.js';
+import { CATALOG_MODES, generateAgencyCatalog, generateAgencyIndex, generateAgencyShortNames, generateAgencyShows, generateModeOverrides } from '../agencyIndexGeneration.js';
 import { publicAgenciesExcludedFromRelease } from '../../pipeline/releaseGuard.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
@@ -28,13 +28,18 @@ if (!existsSync(shortNamesPath) || readFileSync(shortNamesPath, 'utf8') !== gene
   console.error('shared/data/agency-short-names.json is out of date with config/agencies shortName — run npm run build:agency-index');
   process.exit(1);
 }
+const showsPath = resolve(root, 'shared/data/agency-shows.json');
+if (!existsSync(showsPath) || readFileSync(showsPath, 'utf8') !== generateAgencyShows(index.agencies).contents) {
+  console.error('shared/data/agency-shows.json is out of date with config/agencies shows — run npm run build:agency-index');
+  process.exit(1);
+}
 // A public agency that build-pmtiles never copies into a release shows
 // "Couldn't load" in production (#757, #759). publish-data-release also checks
 // every public slug against the release itself.
 const excluded = publicAgenciesExcludedFromRelease(index.agencies);
 if (excluded.length > 0) {
   console.error(`\nPublic agencies that never get a release file (pmtilesPending, or never refreshed): ${excluded.join(', ')}`);
-  console.error('Set hiddenInProduction + issueUrl in config/agencies/<slug>.json until each one is refreshed into a release.');
+  console.error('Set shows + issueUrl in config/agencies/<slug>.json until each one is refreshed into a release.');
 }
 
 if (excluded.length > 0) process.exit(1);

@@ -10,6 +10,8 @@
  * Speaks MCP's stdio transport directly (newline-delimited JSON-RPC 2.0: initialize, tools/list, tools/call, ping),
  * so it adds no dependency. Logs go to stderr; stdout carries only protocol messages.
  */
+// CIV-4187: the local dev MCP runs on the Mac, so the agencies' `shows` settings read "mac" (first import: before any list is built).
+import '../../shared/agencyShowsMac';
 import { createInterface } from 'node:readline';
 import { initializeResult, runTool, toolCallResult } from './rpc';
 

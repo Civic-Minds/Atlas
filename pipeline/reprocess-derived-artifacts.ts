@@ -19,7 +19,7 @@
  * agency it has no local output and is not a release diff gate candidate, so
  * the gate and a preview PMTiles build read its live data unchanged.
  *
- * Hidden (hiddenInProduction) agencies are skipped unless --include-hidden is
+ * Hidden (`shows` not public) agencies are skipped unless --include-hidden is
  * passed, which only applies to slugs named with --only-slug. The agency stays
  * hidden; only its R2 artifacts are corrected.
  *
@@ -112,6 +112,7 @@ import { assertKnownFlags } from './cliFlags.js';
 import { applyPublishFlags } from '../scripts/lib/publishFlags.js';
 import { STUDIO_VEHICLES_PASS_DIR, buildStudioVehiclesFile, type ServiceDays } from './studioVehiclesFile.js';
 import { studioVehiclesFileName } from '../shared/studioVehicles.js';
+import type { ShowsSetting } from '../shared/agencyShows.js';
 
 interface Agency {
   slug: string;
@@ -149,7 +150,7 @@ interface Agency {
   lastRefreshedAt?: string | null;
   /** When Atlas first obtained the current main feed file (YYYYMMDD). */
   feedObtainedAt?: string | null;
-  hiddenInProduction?: boolean;
+  shows?: ShowsSetting;
   staged?: boolean;
   pmtilesPending?: boolean;
   feedQuality?: FeedQuality;

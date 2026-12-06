@@ -1,6 +1,7 @@
 import type { AtlasStore, McpAgency, McpAgencyMeta, McpFeature, McpStop, IndexedAgency, McpHistoryAgency } from './mcpStore';
 import type { StudioBeforeAfterFile } from './studioBeforeAfter';
 import type { StudioVehiclesFile } from './studioVehicles';
+import { agencyShows } from './agencyShows';
 
 /** An in-memory store (CIV-1840): tests, and anything that already holds the data. Same answers as the disk store from the same data. */
 export interface MemoryData {
@@ -16,7 +17,7 @@ export interface MemoryData {
 
 export function memoryStore(d: MemoryData): AtlasStore {
   return {
-    async catalog() { return d.catalog.filter(a => !a.betaOnly); },
+    async catalog() { return d.catalog.filter(a => agencyShows(a.slug, 'map', 'public')); },
     async available() { return new Set(Object.keys(d.files)); },
     async meta() { return new Map(d.catalog.map(a => [a.slug, d.meta?.[a.slug] ?? { shortName: '', parentAgency: null }])); },
     async routeFeatures(slug) { return (d.files[slug]?.filter(f => f.geometry?.type === 'LineString') as McpFeature[] | undefined) ?? null; },

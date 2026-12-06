@@ -21,7 +21,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-5579/latest.zip",
   "timezone": "America/Los_Angeles",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/tld-5579/latest.zip",
   "lastFeedCheckAt": "20261130",

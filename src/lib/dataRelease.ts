@@ -138,8 +138,8 @@ export function dataReleasePmtilesUrl(
 export function dataReleaseAgencyUrl(
   release: DataRelease,
   slug: string,
-  betaOnly = false,
+  previewOnly = false,
 ): string {
-  const baseUrl = betaOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
+  const baseUrl = previewOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
   return dataReleaseAssetUrl(release, `${release.agencyPrefix.replace(/\/$/, '')}/${slug}.json`, baseUrl);
 }

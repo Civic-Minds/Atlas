@@ -17,7 +17,6 @@
   "feedUrl": "https://api.transloc.com/gtfs/kats.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-40080/latest.zip",
   "timezone": "US/Eastern",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://api.transloc.com/gtfs/kats.zip",
   "lastFeedCheckAt": "20261130",

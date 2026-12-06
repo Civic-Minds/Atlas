@@ -76,5 +76,15 @@
   "lastRawArchiveKey": "20271115-d9ac3c697d060b79",
   "lastFeedContentKey": "953cc9dd232e01c3",
   "lastTimetableKey": "ff122969440fa42c",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "shows": {
+    "liveMap": "mac"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its Live map is held back from the public site (set on its Live map place).",
+      "issue": "CIV-4187",
+      "date": "2026-12-05"
+    }
+  }
 }

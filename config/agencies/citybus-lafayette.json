@@ -59,5 +59,16 @@
   "lastPeekedExpiry": "20270101",
   "lastServiceWeek": "b5e22e7a5f8e47a5",
   "feedObtainedAt": "20261109",
-  "lastFeedStart": "20261108"
+  "lastFeedStart": "20261108",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

@@ -14,7 +14,6 @@
     -82.1
   ],
   "feedUrl": "https://breezerider.tripsparkhost.com/gtfs/Static/google_transit.zip",
-  "hiddenInProduction": false,
   "region": "Florida",
   "lastFeedExpiry": "20261204",
   "lastFeedVersion": "2026 Spring V1 and 77 78 R04",

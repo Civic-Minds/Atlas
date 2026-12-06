@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LIVE_AGENCIES } from '../rules/liveAgencies';
-import { LIVE_PRIVATE_SLUGS } from '../rules/live';
-import { LIVE_ARCHIVE_SHARDS, RECORDER_ANALYSIS_ONLY_SLUGS, RECORDER_SLUGS, RECORDING_SLUGS } from '../liveArchiveFeeds';
+import { LIVE_ARCHIVE_SHARDS, RECORDER_SLUGS, RECORDING_SLUGS } from '../liveArchiveFeeds';
+import { liveCloudServes } from '../liveCloud';
+import { agencyShows } from '../agencyShows';
 
 /**
  * CIV-4112: the recorder's agency lists all come from the one table (shared/rules/liveAgencies.ts). This is the one place
@@ -15,8 +16,9 @@ describe('the Live agencies table (CIV-4112)', () => {
     expect(Object.keys(LIVE_AGENCIES)).toEqual(RECORDER);
     expect(RECORDER_SLUGS).toEqual(RECORDER);
     expect(RECORDING_SLUGS).toEqual(RECORDER.filter(s => s !== 'spokane'));
-    expect(RECORDER_ANALYSIS_ONLY_SLUGS).toEqual(['kingston', 'mbta', 'drt', 'brampton']);
-    expect(LIVE_PRIVATE_SLUGS).toEqual(['spokane']);
+    // CIV-4187: what the table's flags said now comes from each agency's `shows` setting, read as the public does.
+    expect(RECORDER.filter(s => !agencyShows(s, 'liveAnalysis', 'public'))).toEqual(['spokane']);
+    expect(RECORDER.filter(s => !liveCloudServes(s))).toEqual(['kingston', 'mbta', 'drt', 'brampton', 'spokane']);
   });
 
   it('keeps the recorder shard as it was', () => {

@@ -32,7 +32,7 @@
   "lastFeedExpiry": null,
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-07-16",
-  "hiddenInProduction": true,
+  "shows": "mac",
   "timezone": "America/Mexico_City",
   "internalNote": "CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a 9 GB Node heap (--max-old-space-size=9216)."
 }

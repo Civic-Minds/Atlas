@@ -14,6 +14,7 @@ import { parseCsv } from '../../pipeline/parseGtfs.js';
 import { latestAdvertisedServiceDate } from '../../pipeline/feedFreshness.js';
 import { resolveFeedUrl } from '../../pipeline/feedUrl.js';
 import { agencyTodayYmd } from '../../shared/feedAvailability.js';
+import { agencyShowsPublicly, type ShowsSetting } from '../../shared/agencyShows.js';
 
 interface Agency {
   slug: string;
@@ -23,7 +24,7 @@ interface Agency {
   feedApiKeyParam?: string;
   mdbFeedUrl?: string | null;
   staged?: boolean;
-  hiddenInProduction?: boolean;
+  shows?: ShowsSetting;
 }
 
 interface FeedAudit {
@@ -110,7 +111,7 @@ async function auditAgency(agency: Agency, today: string): Promise<FeedAudit> {
 
 async function main() {
   const index = JSON.parse(readFileSync(resolve('public/data/index.json'), 'utf8')) as { agencies: Agency[] };
-  const agencies = index.agencies.filter(agency => !agency.staged && !agency.hiddenInProduction);
+  const agencies = index.agencies.filter(agency => agencyShowsPublicly(agency));
   const queue = [...agencies];
   const results: FeedAudit[] = [];
   const concurrency = 8;

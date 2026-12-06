@@ -14,7 +14,6 @@
     -110.7
   ],
   "feedUrl": "https://GTFS-RT.suntran.com/TMGTFSRealTimeWebService/Static/SunTranGTFS.zip",
-  "hiddenInProduction": false,
   "region": "Arizona",
   "cities": [
     "Tucson, Arizona",
@@ -63,5 +62,16 @@
   "lastFeedContentKey": "4b2ab2dec89bb1f1",
   "lastFeedStart": "20261129",
   "lastTimetableKey": "2afc4b51ecd5a6b1",
-  "timetableChangedAt": "20261129"
+  "timetableChangedAt": "20261129",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

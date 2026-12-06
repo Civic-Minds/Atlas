@@ -1,5 +1,6 @@
-import { LIVE_TTC_ANALYSED_ROUTES, isLivePrivate } from './rules/live.js';
-import { liveAgencySlugs } from './rules/liveAgencies.js';
+import { LIVE_TTC_ANALYSED_ROUTES } from './rules/live.js';
+import { LIVE_AGENCIES } from './rules/liveAgencies.js';
+import { agencyShows } from './agencyShows.js';
 /**
  * Cloudflare Worker archiver canary feeds (atlas-live).
  *
@@ -82,7 +83,7 @@ export const LIVE_ARCHIVE_SHARDS = [
     // agency on Live's map has recordings (and in time weekly figures); Muni positions only at 90 s, inside 511's hourly limit.
     // CIV-4071 (2026-12-04): Spokane Transit joins, every route with its trip updates, recorder only (not on Live's map),
     // so days of recordings exist before the Spokane demo (CIV-4070).
-    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: liveAgencySlugs(), recording: true, // the recorder's agencies: shared/rules/liveAgencies.ts (CIV-4112)
+    id: 'live-v2', positionSlugs: [], tripSlugs: [], v2Slugs: Object.keys(LIVE_AGENCIES), recording: true, // the recorder's agencies: shared/rules/liveAgencies.ts (CIV-4112)
   },
 ] as const;
 
@@ -96,21 +97,14 @@ const shardSlugs = (s: (typeof LIVE_ARCHIVE_SHARDS)[number]): readonly string[] 
  */
 export const RECORDING_SLUGS: readonly string[] = [...new Set(
   LIVE_ARCHIVE_SHARDS.filter(s => 'recording' in s && s.recording).flatMap(shardSlugs),
-)].filter(s => !isLivePrivate(s)); // CIV-4071: a privately recorded agency is never listed as recording.
+)].filter(s => agencyShows(s, 'liveAnalysis')); // CIV-4071, CIV-4187: an agency whose Live analysis isn't shown here is never listed as recording.
 
 /**
  * CIV-2073: the agencies the cloud recorder covers now: in a v2 shard that is recording. Live reads these from the
- * recorder instead of polling the agency's feed itself. Includes the privately recorded ones (LIVE_PRIVATE_SLUGS, CIV-4071),
- * so readers that face the public go by RECORDING_SLUGS or LIVE_ARCHIVE_SLUGS instead.
+ * recorder instead of polling the agency's feed itself. Includes the agencies recorded privately (CIV-4071), whatever their
+ * `shows` setting (CIV-4187), so readers that face the public go by RECORDING_SLUGS or LIVE_ARCHIVE_SLUGS instead.
  */
 export const RECORDER_SLUGS: readonly string[] = LIVE_ARCHIVE_SHARDS.flatMap(s => ('v2Slugs' in s && 'recording' in s && s.recording ? [...s.v2Slugs] : []));
-
-/**
- * CIV-4076 (from CIV-2914): agencies the cloud recorder keeps for analysis only, not on Live's map, so the public cloud
- * reader never answers for them. Kingston is also kept private under CIV-1716. The reader serves every recorder agency
- * (RECORDER_SLUGS) except these and LIVE_PRIVATE_SLUGS (liveCloudServes); a guard test keeps this list matching Live's map.
- */
-export const RECORDER_ANALYSIS_ONLY_SLUGS: readonly string[] = liveAgencySlugs('analysisOnly');
 
 /** #1810: recorded now by either recorder (RECORDING_SLUGS holds both since CIV-2217). */
 export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.includes(slug);
@@ -118,7 +112,7 @@ export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.include
 /** A feed's recording state, from its shards: recording when any shard carrying it records, else paused with the latest pause. */
 export type LiveFeedStatus = { status: 'recording' } | { status: 'paused'; since: string; reason: string } | { status: 'not archived' };
 export function liveFeedStatus(slug: string): LiveFeedStatus {
-  if (isLivePrivate(slug)) return { status: 'not archived' }; // CIV-4071
+  if (!agencyShows(slug, 'liveAnalysis')) return { status: 'not archived' }; // CIV-4071, CIV-4187
   const shards = LIVE_ARCHIVE_SHARDS.filter(s => shardSlugs(s).includes(slug));
   if (shards.length === 0) return { status: 'not archived' };
   if (RECORDING_SLUGS.includes(slug)) return { status: 'recording' };

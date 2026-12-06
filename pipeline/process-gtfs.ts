@@ -54,6 +54,7 @@ import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { assertKnownFlags } from './cliFlags.js';
 import { timetableUploadOn } from './runArtifacts.js';
 import { applyPublishFlags } from '../scripts/lib/publishFlags.js';
+import { agencyShowsPublicly } from '../shared/agencyShows.js';
 
 console.log(LOADED_ENV_FILE === DRY_RUN_ENV_LABEL
   ? `  env: ${DRY_RUN_ENV_LABEL}`
@@ -323,7 +324,7 @@ async function main() {
     const hiddenRoutes = mergeHiddenRoutes(
       existing,
       [{ agencySlug: slug, routes: buildHiddenRoutesForAgency({ slug, name: agencyName, region: savedAgency?.region ?? null }, geojson) }],
-      new Set(index.agencies.filter(a => !a.staged && !a.hiddenInProduction).map(a => a.slug)),
+      new Set(index.agencies.filter(a => agencyShowsPublicly(a)).map(a => a.slug)),
     );
     await r2Put('atlas/hidden-routes.json', JSON.stringify(hiddenRoutes));
     console.log(`  hidden-routes.json → R2 (${hiddenRoutes.routeCount} routes)`);

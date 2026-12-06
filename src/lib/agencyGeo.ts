@@ -25,7 +25,7 @@ export interface AgencyGeoSource {
   name: string;
   url: string;
   corridorsUrl?: string;
-  betaOnly?: boolean;
+  previewOnly?: boolean;
 }
 
 /**
@@ -194,13 +194,13 @@ export function getCachedAgencyCorridors(slug: string): GeoJSON.FeatureCollectio
 
 /** Fetch agency GeoJSON, reusing memory cache and in-flight requests. */
 export async function fetchAgencyGeo(agency: AgencyGeoSource): Promise<GeoJSON.FeatureCollection> {
-  const arts = getAgencyArtifactUrls(agency.slug, { betaOnly: agency.betaOnly });
-  const releaseBase = agency.betaOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
+  const arts = getAgencyArtifactUrls(agency.slug, { previewOnly: agency.previewOnly });
+  const releaseBase = agency.previewOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL;
   const release = await resolveDataRelease(releaseBase);
   // Beta-only agencies live in a bucket that has no release pointer yet.
-  if (!release && !agency.betaOnly && verifiedReleaseRequired()) throw new NoVerifiedDataReleaseError();
+  if (!release && !agency.previewOnly && verifiedReleaseRequired()) throw new NoVerifiedDataReleaseError();
   const fetchUrl = release
-    ? dataReleaseAgencyUrl(release, agency.slug, agency.betaOnly)
+    ? dataReleaseAgencyUrl(release, agency.slug, agency.previewOnly)
     : agency.url || arts.url;
   const dataVer = release?.releaseId ?? await resolveAgencyDataVersion();
   pruneOnce(dataVer);
@@ -265,7 +265,7 @@ export async function fetchAgencyGeo(agency: AgencyGeoSource): Promise<GeoJSON.F
 
     if (FEATURES.segmentColours) {
       const sectionsUrl = release
-        ? dataReleaseAgencyUrl(release, `${agency.slug}-sections`, agency.betaOnly)
+        ? dataReleaseAgencyUrl(release, `${agency.slug}-sections`, agency.previewOnly)
         : arts.sectionsUrl;
       pending = pending.then(data => attachAgencySections(data, sectionsUrl, dataVer));
     }

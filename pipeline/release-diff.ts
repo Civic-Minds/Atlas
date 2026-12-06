@@ -37,6 +37,7 @@ import {
   writeGateReport,
   type GateCandidate,
 } from './releaseDiff.js';
+import { agencyShowsPublicly, type ShowsEntry } from '../shared/agencyShows.js';
 
 const argv = process.argv.slice(2);
 const overrides = parseGateOverrides(argv);
@@ -101,7 +102,7 @@ async function main(): Promise<void> {
     candidates,
     getLive: cachedSummaryReader(slug => readLiveSummary(slug, get, prefixes)),
     // Like publish: visible peers are the release itself, hidden/staged ones only warn.
-    registry: newRelease ? index.agencies.filter(a => (a as { hiddenInProduction?: boolean; staged?: boolean }).hiddenInProduction || (a as { staged?: boolean }).staged) : index.agencies,
+    registry: newRelease ? index.agencies.filter(a => !agencyShowsPublicly(a as ShowsEntry)) : index.agencies,
     getHiddenLive: cachedSummaryReader(slug => readLiveSummary(slug, get, ['atlas'])),
     todayYmd: slug => agencyTodayYmd(index.agencies.find(a => a.slug === slug) ?? {}),
     allowMissingLive: true,

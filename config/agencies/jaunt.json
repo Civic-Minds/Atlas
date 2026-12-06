@@ -14,7 +14,7 @@
   ],
   "feedUrl": "https://gtfs.remix.com/jaunt_charlottesville_va_us.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3492/latest.zip",
-  "hiddenInProduction": true,
+  "shows": "mac",
   "timezone": "America/New_York",
   "internalNote": "CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30045). Dry run: 8 routes, schedule to 20261231."
 }

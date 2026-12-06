@@ -2,7 +2,6 @@
   "slug": "fred-transit",
   "officialName": "FXBGO!",
   "nameQualifier": "Fredericksburg",
-  "hiddenInProduction": false,
   "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/684",
   "websiteUrl": "http://ridefxbgo.com/",
   "center": [

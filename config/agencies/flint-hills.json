@@ -16,7 +16,6 @@
   ],
   "feedUrl": "http://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/5197/FH_ATA_GTFS.zip",
   "timezone": "America/Chicago",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/5197/FH_ATA_GTFS.zip",
   "lastFeedCheckAt": "20261130",
@@ -56,5 +55,16 @@
   "lastServiceWeek": "4ee9825f5bdca3eb",
   "feedObtainedAt": "20261127",
   "lastTimetableKey": "d0cbc2ddc26647ab",
-  "timetableChangedAt": "20261127"
+  "timetableChangedAt": "20261127",
+  "shows": {
+    "default": "public",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

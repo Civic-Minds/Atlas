@@ -16,7 +16,6 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/ntd-80028/latest.zip",
   "timezone": "America/Denver",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/ntd-80028/latest.zip",
   "lastFeedCheckAt": "20261130",

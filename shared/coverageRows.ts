@@ -4,6 +4,7 @@ import { LIVE_MIN_DAYS_TO_SHOW } from './rules/live.js';
 import { shortDate } from './dateText.js';
 import { liveFeedStatus } from './liveArchiveFeeds.js';
 import { agencyGroupName, groupAgencies } from './agencyGroups.js';
+import { SHOWS_WORDS, agencyShowsDefault, agencyShowsValue, type ShowsWord } from './agencyShows.js';
 
 /**
  * The local coverage page's rows (CIV-1871): one per agency that has more than the map, focus agencies first, each column read from
@@ -24,7 +25,7 @@ export interface CoverageSources {
   historyYears?: Readonly<Record<string, number>>;
   /** Every agency Live's archivers know (LIVE_ARCHIVE_SLUGS). */
   liveArchiveSlugs: readonly string[];
-  /** Agencies on Live's map (LIVE_AGENCY_SLUGS). */
+  /** Agencies on Live's map in this build (ELIGIBLE_SLUGS: LIVE_AGENCY_SLUGS plus the "mac" ones). */
   liveMapSlugs: readonly string[];
   /** Agencies with a Schedules file, and with a buses-needed file (tmp/studio, the dev server's listing). */
   studioSlugs: readonly string[];
@@ -33,6 +34,12 @@ export interface CoverageSources {
   coverage: Readonly<Record<string, LiveCoverage>>;
   today: string;
 }
+
+/** CIV-4187: the places the page reads from the agencies' `shows` setting. */
+export const COVERAGE_SHOWS_PLACES = ['map', 'agencyPages', 'history', 'night', 'liveMap', 'liveAnalysis', 'mcp'] as const;
+export type CoverageShowsPlace = (typeof COVERAGE_SHOWS_PLACES)[number];
+/** One place's setting: its word, whether it differs from the agency's own default, and whether something on this Mac disagrees with a "nowhere". */
+export interface CoverageShow { word: ShowsWord; differs: boolean; disagrees: boolean }
 
 export interface CoverageRow {
   slug: string;
@@ -55,6 +62,8 @@ export interface CoverageRow {
    */
   mcpLive: 'ready' | 'from' | null;
   mcpLiveFrom: string | null;
+  /** The setting's word for each place; the checks beside it stay "what is actually there" (history years, Studio files, Live recorded days). */
+  shows: Record<CoverageShowsPlace, CoverageShow>;
 }
 
 /** Recorded now: an archived agency whose recorder runs, by the one recording state (shared/liveArchiveFeeds.ts) the MCP and Live read. */
@@ -73,9 +82,15 @@ function mcpLiveState(slug: string, s: CoverageSources): { state: CoverageRow['m
   return c.daysRecorded > LIVE_MIN_DAYS_TO_SHOW ? { state: 'ready', from: null } : { state: 'from', from: null };
 }
 
-/** Whether an agency has anything beyond the map and the MCP's schedule answers (which every agency has): focus, History, Live, Studio or Live answers. */
+/** Whether an agency has anything beyond the map and the MCP's schedule answers (which every agency has): focus, History, Live, Studio or Live answers, or a setting that isn't public. */
 export const hasMoreThanMap = (r: CoverageRow): boolean =>
-  r.focus || r.history || r.liveRecorded || r.liveRealtime || r.liveReport || r.studioSchedule || r.studioVehicles || r.mcpLive !== null;
+  (['liveMap', 'liveAnalysis', 'mcp'] as const).some(p => r.shows[p].word !== 'public') || r.focus || r.history || r.liveRecorded || r.liveRealtime || r.liveReport || r.studioSchedule || r.studioVehicles || r.mcpLive !== null;
+
+/** A feed's place from the setting; a "nowhere" disagrees when `there` says something on this Mac is there anyway. */
+function showOf(slug: string, place: CoverageShowsPlace, there: boolean): CoverageShow {
+  const word = agencyShowsValue(slug, place);
+  return { word, differs: word !== agencyShowsDefault(slug), disagrees: word === 'nowhere' && there };
+}
 
 /** One row for each agency that has more than the map (CIV-1871, Ryan: every agency is on the map, so the rest is noise). */
 export function coverageRows(s: CoverageSources): CoverageRow[] {
@@ -95,6 +110,15 @@ export function coverageRows(s: CoverageSources): CoverageRow[] {
       studioVehicles: s.vehiclesSlugs.includes(a.slug),
       mcpLive: mcp.state,
       mcpLiveFrom: mcp.from,
+      shows: {
+        map: showOf(a.slug, 'map', false),
+        agencyPages: showOf(a.slug, 'agencyPages', false),
+        history: showOf(a.slug, 'history', s.historySlugs.includes(a.slug)),
+        night: showOf(a.slug, 'night', false),
+        liveMap: showOf(a.slug, 'liveMap', s.liveMapSlugs.includes(a.slug)),
+        liveAnalysis: showOf(a.slug, 'liveAnalysis', (s.coverage[a.slug]?.daysRecorded ?? 0) > 0),
+        mcp: showOf(a.slug, 'mcp', false),
+      },
     };
   };
   // One entry per agency or region (shared/agencyGroups.ts, CIV-1963): a parent's feeds are one row under its name. A
@@ -119,6 +143,12 @@ export function coverageRows(s: CoverageSources): CoverageRow[] {
       studioVehicles: any('studioVehicles'),
       mcpLive: mcp?.mcpLive ?? null,
       mcpLiveFrom: mcp?.mcpLiveFrom ?? null,
+      // A region reads as its most open feed (public first, nowhere last).
+      shows: Object.fromEntries(COVERAGE_SHOWS_PLACES.map(place => {
+        const shows = parts.map(r => r.shows[place]);
+        const word = SHOWS_WORDS.find(w => shows.some(x => x.word === w)) ?? 'public';
+        return [place, { word, differs: shows.some(x => x.differs), disagrees: shows.some(x => x.disagrees) }];
+      })) as Record<CoverageShowsPlace, CoverageShow>,
     };
   });
   // A parent row sits where its earliest focus feed would.

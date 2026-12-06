@@ -60,5 +60,18 @@
   "lastRawArchiveKey": "20270116-e098649c8a1e5073",
   "lastFeedContentKey": "63e3b6f6f2df8cba",
   "lastTimetableKey": "9798f881de50ebcc",
-  "timetableChangedAt": "20261102"
+  "timetableChangedAt": "20261102",
+  "shows": {
+    "default": "public",
+    "liveMap": "mac",
+    "liveAnalysis": "nowhere",
+    "mcp": "nowhere"
+  },
+  "exceptionNotes": {
+    "shows": {
+      "reason": "Its data terms bar sharing with other tools without its consent, so the MCP and Live analysis leave it out; its Live map shows on the Mac only (the reason: shared/rules/redistribution.ts).",
+      "issue": "#1693",
+      "date": "2026-11-22"
+    }
+  }
 }

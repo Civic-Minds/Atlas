@@ -17,7 +17,6 @@
   "feedUrl": "https://gtfs.krt.cadavl.com/KRT/GTFS/GTFS_KRT.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/tld-5769/latest.zip",
   "timezone": "America/New_York",
-  "hiddenInProduction": false,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.krt.cadavl.com/KRT/GTFS/GTFS_KRT.zip",
   "lastFeedCheckAt": "20261130",
