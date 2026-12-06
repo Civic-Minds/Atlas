@@ -34,4 +34,12 @@ describe('feed switches for the dry run (CIV-3952)', () => {
     expect(publish).not.toContain('feed-switch');
     expect(publish).not.toContain('ATLAS_LOCAL_ARCHIVE_DIR');
   });
+
+  it('a new agency in the change is built by the feed-switch step and reaches the change side\'s agency JSON (CIV-4317)', () => {
+    const yml = readFileSync('.github/workflows/rebuild-release.yml', 'utf8');
+    // A new agency has never been refreshed, so the switch step must let it through; the full reprocess still skips it.
+    expect(yml).toMatch(/reprocess-derived-artifacts\.ts "\$\{args\[@\]\}" --include-hidden --include-unrefreshed/);
+    const collect = yml.slice(yml.indexOf("- name: Collect every agency's route JSON"), yml.indexOf("- name: Upload every agency's route JSON"));
+    expect(collect).toContain('tmp/feed-switch/out/derived/*/');
+  });
 });

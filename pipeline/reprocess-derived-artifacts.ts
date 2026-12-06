@@ -74,6 +74,7 @@ import {
   matchesExpiredFeedPin,
   type ExpiredFeedPin,
   includeHiddenArgError,
+  includeUnrefreshedArgError,
   isReprocessTarget,
   parseSkipSlugs,
   partitionSkippedSlugs,
@@ -211,6 +212,8 @@ const todayYmd = pipelineRunDateYmd(); // #1523/#1537: the run's one Toronto dat
 const onlySlugs = process.argv.flatMap((arg, i, all) => (arg === '--only-slug' && all[i + 1] ? [all[i + 1]] : []));
 const concurrency = Math.max(1, Number(process.env.REPROCESS_CONCURRENCY ?? 2));
 const includeHidden = process.argv.includes('--include-hidden');
+// CIV-4317: a dry run's feed-switch step builds an agency the change adds, which has never been refreshed.
+const includeUnrefreshed = process.argv.includes('--include-unrefreshed');
 const skipArgs = parseSkipSlugs(process.argv.slice(2));
 const forceCountryLaunch = process.argv.includes(COUNTRY_LAUNCH_FLAG);
 // CIV-1110: --shard i/n processes every n-th target and saves its results; --merge-shards n gates and writes them.
@@ -218,7 +221,7 @@ const shard = parseShardArg(process.argv.slice(2));
 const mergeShards = parseMergeShardsArg(process.argv.slice(2));
 
 function shouldProcess(agency: Agency): boolean {
-  return isReprocessTarget(agency, { includeHidden });
+  return isReprocessTarget(agency, { includeHidden, includeUnrefreshed });
 }
 
 async function selectArchiveKey(agency: Agency): Promise<{ key: string; reason: string; uploaded?: string | null } | null> {
@@ -460,7 +463,7 @@ async function publishRow(row: ReportRow, agency: Agency, registry: Agency[]): P
 }
 
 async function main(): Promise<void> {
-  const argError = includeHiddenArgError(includeHidden, onlySlugs);
+  const argError = includeHiddenArgError(includeHidden, onlySlugs) ?? includeUnrefreshedArgError(includeUnrefreshed, onlySlugs, writeToR2);
   if (argError) throw new Error(argError);
   // CIV-3793: on a Mac, the publish job's switches from the repo variables; in a workflow, the job env's.
   applyPublishFlags();

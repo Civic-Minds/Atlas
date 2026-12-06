@@ -6,6 +6,7 @@ import {
   newestArchivedZipStem,
   countArtifacts,
   includeHiddenArgError,
+  includeUnrefreshedArgError,
   isReprocessTarget,
   feedDateRefusal,
   matchesExpiredFeedPin,
@@ -503,6 +504,22 @@ describe('isReprocessTarget', () => {
     expect(isReprocessTarget({ ...live, shows: 'mac', staged: true }, { includeHidden: true })).toBe(false);
     expect(isReprocessTarget({ ...live, shows: 'mac', pmtilesPending: true }, { includeHidden: true })).toBe(false);
     expect(isReprocessTarget({ shows: 'mac' }, { includeHidden: true })).toBe(false);
+  });
+});
+
+describe('includeUnrefreshed (CIV-4317)', () => {
+  it('lets a named, never-refreshed agency through, still never a staged or pending one', () => {
+    expect(isReprocessTarget({ shows: 'mac' }, { includeHidden: true, includeUnrefreshed: true })).toBe(true);
+    expect(isReprocessTarget({}, { includeUnrefreshed: true })).toBe(true);
+    expect(isReprocessTarget({ shows: 'mac', staged: true }, { includeHidden: true, includeUnrefreshed: true })).toBe(false);
+    expect(isReprocessTarget({ shows: 'mac', pmtilesPending: true }, { includeHidden: true, includeUnrefreshed: true })).toBe(false);
+  });
+
+  it('is dry-run only and needs --only-slug', () => {
+    expect(includeUnrefreshedArgError(true, [], false)).toMatch(/--only-slug/);
+    expect(includeUnrefreshedArgError(true, ['gost'], true)).toMatch(/--write/);
+    expect(includeUnrefreshedArgError(true, ['gost'], false)).toBeNull();
+    expect(includeUnrefreshedArgError(false, [], true)).toBeNull();
   });
 });
 

@@ -284,7 +284,8 @@ jobs:
             grep -E ': (downloaded|could not download)' tmp/feed-switch/log.txt | sed 's/^/- /' || true
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Each switched agency alone, on its new feed, hidden ones included (the full reprocess skips hidden agencies).
+      # Each switched agency alone, on its new feed, hidden ones included (the full reprocess skips hidden agencies),
+      # and an agency the change adds, which has never been refreshed (CIV-4317).
       # Its output and gate report go to tmp/feed-switch/out before the full reprocess starts its own folders.
       - name: Reprocess each feed switch on its new feed (dry run)
         if: steps.feeds.outputs.slugs != ''
@@ -304,7 +305,7 @@ jobs:
         run: |
           args=()
           for slug in $SLUGS; do args+=(--only-slug "$slug"); done
-          npx tsx pipeline/reprocess-derived-artifacts.ts "${args[@]}" --include-hidden || echo "::warning::A feed switch was refused or failed; see its report in the feed switch artifact."
+          npx tsx pipeline/reprocess-derived-artifacts.ts "${args[@]}" --include-hidden --include-unrefreshed || echo "::warning::A feed switch was refused or failed; see its report in the feed switch artifact."
           mkdir -p tmp/feed-switch/out
           [ -d tmp/derived-reprocess ] && mv tmp/derived-reprocess tmp/feed-switch/out/derived
           [ -d tmp/release-diff ] && mv tmp/release-diff tmp/feed-switch/out/release-diff
@@ -545,6 +546,12 @@ jobs:
           for dir in tmp/derived-reprocess/*/; do
             slug="$(basename "$dir")"
             [ -f "$dir$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
+          done
+          # CIV-4317: a feed switch the full reprocess skips (hidden, or new in the change) comes from its own step's output.
+          for dir in tmp/feed-switch/out/derived/*/; do
+            [ -d "$dir" ] || continue
+            slug="$(basename "$dir")"
+            [ -f "$dir$slug.json" ] && [ ! -f "tmp/agency-json/$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
           done
           # CIV-4240: stamp the copies as the app loads them, with this side's own code, so the dry-run compare sees a
           # change to load-time stamps (a base built before this script existed is stamped by the compare instead).
