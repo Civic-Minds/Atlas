@@ -21,6 +21,7 @@ import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
 import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
 import { tabTitle } from '../../shared/pageNames';
+import { truncateAtWord } from '../../shared/seoText';
 
 /**
  * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list is
@@ -337,6 +338,9 @@ function Testers() {
 }
 
 const AG = C.agency;
+/** An answer's first words, cut at a word with an ellipsis, for its collapsed row (the whole answer opens below). */
+const ANSWER_PREVIEW_CHARS = 80;
+const answerPreview = (text: string) => (text.length <= ANSWER_PREVIEW_CHARS ? text : `${truncateAtWord(text, ANSWER_PREVIEW_CHARS)}…`);
 /** CIV-4237: the Agency links' latest calls, each with what was asked, the tool and the answer. */
 function AgencyCalls() {
   const [calls, setCalls] = useState<McpAgencyCall[] | null | 'unavailable'>(null);
@@ -351,7 +355,7 @@ function AgencyCalls() {
     { key: 'link', header: AG.link, rowHeader: true, cell: c => c.tester },
     { key: 'question', header: AG.question, cell: c => c.question ?? T.noQuestion },
     { key: 'tool', header: AG.tool, cell: c => <><code className="text-xs">{c.tool}</code>{Number(c.ok) ? '' : ` (${T.failed})`}</> },
-    { key: 'answer', header: AG.answer, cell: c => <details><summary className="cursor-pointer text-xs">{c.result.slice(0, 80)}</summary><pre className={`${CODE} mt-2 max-h-80 whitespace-pre-wrap`}>{c.result}</pre></details> },
+    { key: 'answer', header: AG.answer, cell: c => <details><summary className="cursor-pointer text-xs">{answerPreview(c.result)}</summary><pre className={`${CODE} mt-2 max-h-80 whitespace-pre-wrap`}>{c.result}</pre></details> },
   ];
   return (
     <>
