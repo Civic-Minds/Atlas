@@ -723,6 +723,17 @@ export async function processGtfsBuffer(
         }
       }
       if (departures.size === 0) return;
+      // The drawn pattern's own trips at those stops count too: a stop it serves but that isn't in its drawn station set
+      // (off the drawn line) read only the absorbed patterns' trips, an undercount where both serve it (IndyGo 10).
+      const drawnShape = featureShapeId.get(feature);
+      const drawnMap = drawnShape ? stopDepsByShapeGroup.get(`${drawnShape}::${day}`) : undefined;
+      if (drawnMap) {
+        const twin = departuresOf.get(drawnMap);
+        for (const stopId of departures.keys()) {
+          const own = twin ? twin.get(stopId) : drawnMap.get(stopId);
+          if (own?.length) departures.set(stopId, [...departures.get(stopId)!, ...own]);
+        }
+      }
       for (const [stopId, times] of departures) departures.set(stopId, [...times].sort((a, b) => a - b));
       const values = computeStopValues(departures, departures, null);
       const stopHw = { ...(feature.properties.stopHeadways as Record<string, number> | undefined) };
