@@ -67,6 +67,7 @@ Atlas Studio MCP has its own version, separate from the Atlas app's, shown to cl
 | 0.33.1 | 2026-12-06 | Every tool's day parameter and the instructions state the service-day rule: a time after midnight and before the first period is the previous day's schedule (#2213, CIV-4310) |
 | 0.33.2 | 2026-12-06 | stop_frequency names routes that stop at the stop but start no trips there (#2209, CIV-4305); network_now says a recorded agency without a vehicle count (Kingston) is recorded, instead of "does not record" (#2214, CIV-4311) |
 | 0.33.3 | 2026-12-06 | The instructions and route_now say Atlas gives no passing time at a stop other than the last one passed, and no total it didn't return; don't estimate one (#2217, CIV-4316) |
+| 0.33.4 | 2026-12-06 | Atlas Studio names the shared stretch a branch column holds on and each branch's own frequency (CIV-4251); route_frequency's Overnight names the night's last trips and the morning's first (CIV-4253); server instructions open with calling the tools even when the question says they're offline (#2212, CIV-4309) |
 
 ## Questions
 
