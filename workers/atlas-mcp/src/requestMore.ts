@@ -12,6 +12,7 @@
  */
 import { LinearClient } from '../../../scripts/agents/lib/linear';
 import { countText } from '../../../shared/numberText';
+import { CONTEXT_LINE_COLOUR, FALLBACK_GREY, TEXT_ON_DARK, TEXT_ON_LIGHT } from '../../../shared/rules/colours';
 
 export const REQUEST_MORE_TOOL_NAME = 'request_more_use';
 
@@ -168,7 +169,7 @@ export function requestPage(opts: { message?: string; status?: number } = {}): R
 <button type="submit">${escapeHtml(C.send)}</button>
 </form>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(C.title)}</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;color:#111}label{display:block;margin:1rem 0;font-weight:600}small{display:block;margin-top:.35rem;font-weight:400;color:#555}input,textarea{display:block;width:100%;margin-top:.35rem;padding:.5rem;font:inherit;font-weight:400;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}button{padding:.55rem 1rem;font:inherit;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer}</style>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;color:${TEXT_ON_LIGHT}}label{display:block;margin:1rem 0;font-weight:600}small{display:block;margin-top:.35rem;font-weight:400;color:${CONTEXT_LINE_COLOUR}}input,textarea{display:block;width:100%;margin-top:.35rem;padding:.5rem;font:inherit;font-weight:400;border:1px solid ${FALLBACK_GREY};border-radius:6px;box-sizing:border-box}button{padding:.55rem 1rem;font:inherit;border:0;border-radius:6px;background:${TEXT_ON_LIGHT};color:${TEXT_ON_DARK};cursor:pointer}</style>
 </head><body><h1>${escapeHtml(C.title)}</h1>${body}</body></html>`;
   return new Response(html, { status: opts.status ?? 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
