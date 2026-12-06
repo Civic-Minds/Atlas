@@ -349,15 +349,15 @@ function Testers() {
       {openLink && (
         <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
           <div className="mt-4">
-            {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
-              <DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} />
-            )}
             <FullLink tester={openLink} onSaved={refresh} />
             <LinkSettings tester={openLink} onSaved={refresh} />
             <LinkRows tester={openLink} onSaved={refresh} />
             <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
-            {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
+            {/* Settings and Stop first, so they're reachable without scrolling past the calls. CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
             {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
+            {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
+              <div className="mt-4"><DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} /></div>
+            )}
           </div>
         </ExpandDialog>
       )}
