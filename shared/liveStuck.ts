@@ -1,13 +1,12 @@
 /**
  * CIV-4070 M4 / CIV-4075: stuck time, the time a vehicle stood still between stops on a Speed stretch. Every threshold is
  * STUCK_TIME's (shared/rules/live.ts). A run's spells are found as its traversals are built (shared/liveSpeed.ts
- * speedTraversals), each kept with the pattern stops either side of it; which stops are line ends is known only once every
- * run has been read, so dropLineEndSpells then leaves out the spells next to one and sets each traversal's stuckSec.
+ * speedTraversals), each kept with the pattern stops either side of it; traversals at the run's own line ends are marked
+ * there (patternLineEnd), and once every run is read dropLineEnds leaves those out and sets each other traversal's stuckSec.
  */
 import { STUCK_TIME } from './rules/live.js';
-import { stationOrLoop } from './mainStretch.js';
 import { latDegreesFor } from './geoDistance.js';
-import { haversineM, projectOntoShape, type Shape } from './shapeProjection.js';
+import { projectOntoShape, type Shape } from './shapeProjection.js';
 import { detectStandStills, SEGMENT_DEFAULTS, type Pattern, type Projected, type StandStill } from './segmentDelay.js';
 import type { SpeedTraversal } from './liveSpeed.js';
 
@@ -91,7 +90,7 @@ export function redLightSignal(
 
 /**
  * A run's stand-stills away from any stop, each with its bracketing stops. A spell before the pattern's first stop or past
- * its last is an end-of-line wait and is left out here; spells next to other line ends are left out by dropLineEndSpells.
+ * its last is an end-of-line wait and is left out here; spells on a stretch touching either are left out by dropLineEnds.
  * With the agency's traffic signals, a spell that meets the red-light test carries the signal's name (CIV-4173).
  */
 export function stuckSpells(
@@ -117,61 +116,32 @@ export function stuckSecIn(spells: readonly StandStill[], a: number, b: number):
   return Math.round(sec);
 }
 
-/** What the line-end test needs to know about a stop. */
-export interface LineEndStop {
-  name: string;
-  lat: number;
-  lon: number;
+/**
+ * The line-end rule (CIV-4074/4075), the one Speed and Stuck share: a run's line ends are its own pattern's first and last
+ * stops, and a stretch touching either is left out for that run. Narrowed from a test that also took in every station or
+ * loop stop, stops near a carhouse and stops near any terminal or turn-back, which hid 35 of TTC 501's 115 stretches,
+ * downtown ones like Osgoode Station and Adelaide/Yonge among them. A pull-in or pull-out trip's pattern ends at the
+ * carhouse, so its own ends cover that.
+ */
+export function patternLineEnd(pattern: Pick<Pattern, 'stops'>): (stopId: string) => boolean {
+  const first = pattern.stops[0]?.stopId, last = pattern.stops[pattern.stops.length - 1]?.stopId;
+  return (stopId: string) => stopId === first || stopId === last;
 }
 
 /**
- * The line-end test (CIV-4075): a stop is a line end when it is a terminal or turn-back stop, a station or loop stop, near a
- * carhouse, or shares its name with, or is within STUCK_TIME.lineEndM of, a terminal or turn-back stop. A short turn's own
- * stop often isn't the main pattern's (501 at Kingston Rd has two stops of that name). Kept tight: a 300 m radius took in
- * downtown Queen St, whose nearby stops on York, Richmond and Adelaide end other 501 patterns.
+ * After every run is read: leaves out the line-end traversals (`lineEnd`, patternLineEnd) and sets each other traversal's
+ * stuckSec and redLightSec from its spells. A kept traversal doesn't touch its pattern's first or last stop, so none of its
+ * spells sits next to a line end. Traversals built without stuck time pass through unchanged unless at a line end.
  */
-export function lineEndStopTest(input: {
-  /** The route's terminal and turn-back stops. */
-  endStopIds: Iterable<string>;
-  stop: (stopId: string) => LineEndStop | undefined;
-  nearCarhouse: (lat: number, lon: number) => boolean;
-  radiusM?: number;
-}): (stopId: string) => boolean {
-  const radiusM = input.radiusM ?? STUCK_TIME.lineEndM;
-  const ends = new Set(input.endStopIds);
-  const nameOf = (id: string) => (input.stop(id)?.name ?? id).toLowerCase();
-  const endNames = new Set([...ends].map(nameOf));
-  const endPoints = [...ends].flatMap(id => { const s = input.stop(id); return s ? [s] : []; });
-  const memo = new Map<string, boolean>();
-  return (stopId: string) => {
-    let v = memo.get(stopId);
-    if (v === undefined) {
-      const s = input.stop(stopId);
-      v = ends.has(stopId) || !!stationOrLoop(nameOf(stopId)) || endNames.has(nameOf(stopId))
-        || (!!s && (input.nearCarhouse(s.lat, s.lon) || endPoints.some(e => haversineM(s.lat, s.lon, e.lat, e.lon) <= radiusM)));
-      memo.set(stopId, v);
-    }
-    return v;
-  };
-}
-
-/**
- * After every run is read: leaves out each traversal's spells next to a line end (either bracketing stop) and sets its
- * stuckSec from the rest. Traversals built without stuck time pass through unchanged.
- */
-export function dropLineEndSpells(traversals: readonly SpeedTraversal[], isLineEnd: (stopId: string) => boolean): SpeedTraversal[] {
-  return traversals.map(({ stuckSpells: spells, ...t }) => {
-    if (!spells) return t;
-    const kept = spells.filter(s => notAtLineEnd(s, isLineEnd));
-    return { ...t, stuckSec: stuckSecIn(kept, -Infinity, Infinity), redLightSec: stuckSecIn(kept.filter(s => s.signal), -Infinity, Infinity) };
+export function dropLineEnds(traversals: readonly SpeedTraversal[]): SpeedTraversal[] {
+  return traversals.flatMap(({ stuckSpells: spells, ...t }) => {
+    if (t.lineEnd) return [];
+    if (!spells) return [t];
+    return [{ ...t, stuckSec: stuckSecIn(spells, -Infinity, Infinity), redLightSec: stuckSecIn(spells.filter(s => s.signal), -Infinity, Infinity) }];
   });
 }
 
-const notAtLineEnd = (s: StuckSpell, isLineEnd: (stopId: string) => boolean) => !isLineEnd(s.beforeStopId) && !isLineEnd(s.afterStopId);
-
-/** The spells dropLineEndSpells counts, each with its traversal (CIV-4173's trial spots file); red-light ones included. */
-export function countedSpells(
-  traversals: readonly SpeedTraversal[], isLineEnd: (stopId: string) => boolean,
-): { traversal: SpeedTraversal; spell: StuckSpell }[] {
-  return traversals.flatMap(t => (t.stuckSpells ?? []).filter(s => notAtLineEnd(s, isLineEnd)).map(spell => ({ traversal: t, spell })));
+/** The spells dropLineEnds counts, each with its traversal (CIV-4173's trial spots file); red-light ones included. */
+export function countedSpells(traversals: readonly SpeedTraversal[]): { traversal: SpeedTraversal; spell: StuckSpell }[] {
+  return traversals.flatMap(t => (t.lineEnd ? [] : (t.stuckSpells ?? []).map(spell => ({ traversal: t, spell }))));
 }

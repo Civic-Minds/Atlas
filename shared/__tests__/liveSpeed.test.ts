@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { SPEED_FILE_SUFFIX, isSpeedFileName, isWeekday, speedFileName, speedNetworkFile, speedNetworkFileName, type SpeedFile, speedStretches, speedTraversals, summarizeSpeed, summarizeStuck, type SpeedTraversal } from '../liveSpeed';
-import { stuckSecIn } from '../liveStuck';
+import { dropLineEnds, stuckSecIn } from '../liveStuck';
 import { SPEED_MINIMUMS, STUCK_TIME } from '../rules/live';
 import type { Pattern } from '../segmentDelay';
 
@@ -63,6 +63,14 @@ describe('summarizeSpeed (CIV-2919)', () => {
     expect(slot.notMeasured).toBeUndefined();
     expect(slot.kmh.amPeak).toBe(12);
     expect(slot.kmh.midday).toBeNull();
+  });
+
+  it("CIV-4074: a run whose own pattern ends on the stretch doesn't count toward its speed; through runs still do", () => {
+    const through = trips(weekdays7, 6, 7, 300);
+    const lineEnd = trips(weekdays7, 6, 7, 900).map(t => ({ ...t, lineEnd: true as const }));
+    const [s] = summarizeSpeed([stretch], dropLineEnds([...through, ...lineEnd]), hourOf, null);
+    expect(s.kmh.amPeak).toBe(12);
+    expect(s.totalTrips).toBe(through.length);
   });
 });
 

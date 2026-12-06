@@ -7,7 +7,7 @@
  */
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
 import { SPEED_MINIMUMS, STUCK_TIME } from './rules/live.js';
-import { stuckSpells, type StuckOpts, type StuckSpell, type TrafficSignal } from './liveStuck.js';
+import { patternLineEnd, stuckSpells, type StuckOpts, type StuckSpell, type TrafficSignal } from './liveStuck.js';
 import { bandForHour, stopPassages, type Pattern, type Projected, SEGMENT_DEFAULTS } from './segmentDelay.js';
 
 /** One stretch of a pattern: pattern stop indexes from and to, and its length along the shape (metres). */
@@ -24,12 +24,17 @@ export interface SpeedTraversal {
   departT: number;
   sec: number;
   date: string;
-  /** CIV-4075, while STUCK_TIME is on: seconds of this traversal spent stuck between stops, set by dropLineEndSpells. */
+  /** CIV-4075, while STUCK_TIME is on: seconds of this traversal spent stuck between stops, set by dropLineEnds. */
   stuckSec?: number;
   /** CIV-4074: of stuckSec, the seconds at a red light with the stop just past it (CIV-4173's tag); set with stuckSec. */
   redLightSec?: number;
-  /** The stuck spells inside this traversal (clipped to it) until dropLineEndSpells settles stuckSec; never written out. */
+  /** The stuck spells inside this traversal (clipped to it) until dropLineEnds settles stuckSec; never written out. */
   stuckSpells?: StuckSpell[];
+  /**
+   * CIV-4074: the stretch starts at this run's own pattern's first stop or ends at its last (shared/liveStuck.ts
+   * patternLineEnd), so its time is mostly waiting to start or turn back; dropLineEnds leaves it out of Speed and Stuck.
+   */
+  lineEnd?: true;
 }
 
 export const speedStretchKey = (s: Pick<SpeedStretch, 'directionId' | 'fromStopId' | 'toStopId'>) => `${s.directionId}|${s.fromStopId}|${s.toStopId}`;
@@ -63,6 +68,7 @@ export function speedTraversals(
   signals: readonly TrafficSignal[] | null = null,
 ): SpeedTraversal[] {
   const spells = stuck ? stuckSpells(projected, pattern, stuck, signals) : null;
+  const atLineEnd = patternLineEnd(pattern);
   const arrivals = stopPassages(projected, pattern, SEGMENT_DEFAULTS, 0);
   const departures = stopPassages(projected, pattern, SEGMENT_DEFAULTS, offsetM);
   const out: SpeedTraversal[] = [];
@@ -74,7 +80,11 @@ export function speedTraversals(
       const a = left.get(s.fromStopId), b = reached.get(s.toStopId);
       if (a == null || b == null || b <= a) continue;
       const inside = spells?.flatMap(x => (x.end > a && x.start < b ? [{ ...x, start: Math.max(a, x.start), end: Math.min(b, x.end) }] : []));
-      out.push({ key: speedStretchKey(s), departT: Math.round(a), sec: Math.round(b - a), date, ...(inside ? { stuckSpells: inside } : {}) });
+      const lineEnd = atLineEnd(s.fromStopId) || atLineEnd(s.toStopId);
+      out.push({
+        key: speedStretchKey(s), departT: Math.round(a), sec: Math.round(b - a), date,
+        ...(inside ? { stuckSpells: inside } : {}), ...(lineEnd ? { lineEnd: true as const } : {}),
+      });
     }
   }
   return out;

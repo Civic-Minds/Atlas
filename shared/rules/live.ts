@@ -306,9 +306,8 @@ export const SPEED_MINIMUMS = {
  * CIV-4070 M4: stuck time, the minutes per trip a vehicle stood still between stops on a Speed stretch, and the share of
  * trips that got stuck there. Trial (Ryan 2026-12-05, CIV-4075): results reviewed at the trial follow-up in the 2026-12-05 decision entry (docs/product/decisions/2026-12.md).
  * A vehicle is stuck when it moves less than `stillM` along the route for at least `minSec`, centred more than `nearStopM`
- * from any stop, weekdays only. Spells next to a line end are left out (shared/liveStuck.ts lineEndStopTest): a terminal or
- * turn-back stop, a station or loop stop, a stop near a carhouse, or a stop sharing its name with or within `lineEndM` of a
- * terminal or turn-back stop.
+ * from any stop, weekdays only. A run's stretches at its own pattern's first or last stop are left out, as from Speed
+ * (shared/liveStuck.ts patternLineEnd, CIV-4074).
  */
 export const STUCK_TIME = {
   enabled: true,
@@ -320,8 +319,6 @@ export const STUCK_TIME = {
   nearStopM: 60,
   /** Whether weekend trips count with weekdays. */
   weekends: false,
-  /** A stop this close to a terminal or turn-back stop is a line end too (metres). */
-  lineEndM: 75,
   /**
    * The red-light test (CIV-4173 trial, Ryan: "Count them as stuck for the trial, tagged"): a stuck spot centred 0 to
    * beforeSignalM before a traffic signal (one within signalOnRouteM of the route's line), whose next stop is 0 to

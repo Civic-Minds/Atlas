@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { speedTraversals, summarizeSpeed, type SpeedTraversal } from '../liveSpeed';
-import { countedSpells, dropLineEndSpells, lineEndStopTest, redLightSignal, signalsOnRoute, stuckSpells, type LineEndStop } from '../liveStuck';
+import { countedSpells, dropLineEnds, patternLineEnd, redLightSignal, signalsOnRoute, stuckSpells } from '../liveStuck';
 import { buildShape } from '../shapeProjection';
 import { SPEED_MINIMUMS, STUCK_TIME } from '../rules/live';
 import { DEPARTURE_OFFSET_M } from '../stopDelay';
@@ -25,49 +25,54 @@ describe('stuckSpells (CIV-4075)', () => {
   });
 });
 
-describe('lineEndStopTest (CIV-4075)', () => {
-  const mPerDeg = 111_320;
-  const stops: Record<string, LineEndStop> = {
-    T: { name: 'Queen St East at Kingston Rd', lat: 43.66, lon: -79.3 },
-    TWIN: { name: 'Queen St East at Kingston Rd', lat: 43.67, lon: -79.3 },
-    NEAR: { name: 'Near', lat: 43.66 + (STUCK_TIME.lineEndM - 5) / mPerDeg, lon: -79.3 },
-    FAR: { name: 'Far', lat: 43.66 + (STUCK_TIME.lineEndM + 20) / mPerDeg, lon: -79.3 },
-    STN: { name: 'Finch West Station at Bay 1', lat: 43.8, lon: -79.5 },
-    BARN: { name: 'Barn', lat: 43.7, lon: -79.4 },
-  };
-  const isLineEnd = lineEndStopTest({ endStopIds: ['T'], stop: id => stops[id], nearCarhouse: lat => lat === stops.BARN.lat });
-  it('takes in terminal and turn-back stops, same-name stops, near stops, stations, loops and carhouse stops', () => {
-    expect(['T', 'TWIN', 'NEAR', 'STN', 'BARN'].map(isLineEnd)).toEqual([true, true, true, true, true]);
-    expect(isLineEnd('FAR')).toBe(false);
+describe('patternLineEnd (CIV-4074)', () => {
+  it("is the pattern's own first and last stop, and no other", () => {
+    const isLineEnd = patternLineEnd(pattern);
+    expect(['A', 'B', 'C', 'D'].map(isLineEnd)).toEqual([true, false, false, true]);
   });
 });
 
-describe('dropLineEndSpells (CIV-4075)', () => {
-  // 10 m/s, then stuck between B and C (180 s at 1500 m), then stuck between C and D (180 s at 2500 m); D is the terminal.
+describe('dropLineEnds (CIV-4074/4075)', () => {
+  // Stops A to F every 1000 m. 10 m/s, then stuck between B and C (180 s at 1500 m), then between C and D (180 s at 2500 m).
+  const long = { pts: [[0, 0], [0, 0.06]] as [number, number][], cum: [0, 6000], total: 6000 };
+  const through: Pattern = { id: 'through', directionId: 0, shape: long as never, stops: [0, 1000, 2000, 3000, 4000, 5000].map((along, i) => ({ stopId: 'ABCDEF'[i], along })) };
+  // A short turn: the same line, ending at D.
+  const shortTurn: Pattern = { ...through, id: 'short', stops: through.stops.slice(0, 4) };
   const path: [number, number][] = [[0, 0], [60, 600], [120, 1200], [180, 1500], [240, 1500], [300, 1500], [360, 1500], [420, 2100],
-    [480, 2500], [540, 2500], [600, 2500], [660, 2500], [720, 3300]];
+    [480, 2500], [540, 2500], [600, 2500], [660, 2500], [720, 3300], [780, 3900], [840, 4500], [900, 5100], [960, 5400]];
   const projected = path.map(([t, along]) => ({ t, along, perpM: 5 }) as Projected);
-  const stretch = { fromStopId: 'A', toStopId: 'D', directionId: 0, metres: 3000 };
-  const [built] = speedTraversals(projected, pattern, [stretch], '2026-11-18', DEPARTURE_OFFSET_M);
+  const st = (from: string, to: string) => ({ fromStopId: from, toStopId: to, directionId: 0, metres: 1000 });
+  const built = speedTraversals(projected, through, [st('A', 'B'), st('B', 'E'), st('E', 'F')], '2026-11-18', DEPARTURE_OFFSET_M);
 
-  it('keeps each spell with its bracketing stops until the line ends are known', () => {
-    expect(built.stuckSec).toBeUndefined();
-    expect(built.stuckSpells?.map(s => [s.beforeStopId, s.afterStopId, s.end - s.start])).toEqual([['B', 'C', 180], ['C', 'D', 180]]);
+  it("marks the stretches at the run's own first and last stop, keeping each spell until the traversals are settled", () => {
+    expect(built.map(t => [t.key, t.lineEnd ?? false])).toEqual([['0|A|B', true], ['0|B|E', false], ['0|E|F', true]]);
+    expect(built[1].stuckSec).toBeUndefined();
+    expect(built[1].stuckSpells?.map(s => [s.beforeStopId, s.afterStopId, s.end - s.start])).toEqual([['B', 'C', 180], ['C', 'D', 180]]);
   });
-  it('drops a spell next to a terminal stop after the loop and counts the rest', () => {
-    const [t] = dropLineEndSpells([built], id => id === 'D');
-    expect(t.stuckSec).toBe(180);
-    expect(t).not.toHaveProperty('stuckSpells');
-    expect(dropLineEndSpells([built], () => false)[0].stuckSec).toBe(360);
+  it('leaves out the line-end traversals and counts every spell of the rest', () => {
+    const kept = dropLineEnds(built);
+    expect(kept.map(t => t.key)).toEqual(['0|B|E']);
+    expect(kept[0].stuckSec).toBe(360);
+    expect(kept[0]).not.toHaveProperty('stuckSpells');
+  });
+  it('a stretch that ends a short turn is a line end for that run only; a through run on it still counts', () => {
+    const [short] = speedTraversals(projected, shortTurn, [st('C', 'D')], '2026-11-18', DEPARTURE_OFFSET_M);
+    const [thru] = speedTraversals(projected, through, [st('C', 'D')], '2026-11-18', DEPARTURE_OFFSET_M);
+    expect([short.lineEnd, thru.lineEnd]).toEqual([true, undefined]);
+    const kept = dropLineEnds([short, thru]);
+    expect(kept).toHaveLength(1);
+    expect(kept[0].stuckSec).toBe(180);
+    expect(countedSpells([short, thru]).map(x => x.traversal)).toEqual([thru]);
   });
   it('keeps the counted seconds at a red light apart, still in stuckSec (CIV-4074)', () => {
-    const tagged = { ...built, stuckSpells: built.stuckSpells!.map((s, i) => (i === 0 ? { ...s, signal: 'King St & Bathurst St' } : s)) };
-    expect(dropLineEndSpells([tagged], () => false)[0]).toMatchObject({ stuckSec: 360, redLightSec: 180 });
-    expect(dropLineEndSpells([built], () => false)[0].redLightSec).toBe(0);
+    const mid = built[1];
+    const tagged = { ...mid, stuckSpells: mid.stuckSpells!.map((s, i) => (i === 0 ? { ...s, signal: 'King St & Bathurst St' } : s)) };
+    expect(dropLineEnds([tagged])[0]).toMatchObject({ stuckSec: 360, redLightSec: 180 });
+    expect(dropLineEnds([mid])[0].redLightSec).toBe(0);
   });
-  it('passes traversals without stuck time through unchanged', () => {
+  it('passes traversals without stuck time through unchanged, unless at a line end', () => {
     const plain: SpeedTraversal = { key: 'k', departT: 0, sec: 60, date: '2026-11-18' };
-    expect(dropLineEndSpells([plain], () => true)).toEqual([plain]);
+    expect(dropLineEnds([plain, { ...plain, lineEnd: true }])).toEqual([plain]);
   });
 });
 
@@ -109,22 +114,23 @@ describe('the red-light tag (CIV-4173)', () => {
   });
 
   // Stuck 180 s at 1920 m, between B (1000) and C (2000); a signal 40 m ahead of it at 1960, C 40 m past the signal.
+  // The stretch B to C touches neither end of the run's pattern (A to D), so it counts.
   const path: [number, number][] = [[0, 0], [60, 600], [120, 1200], [180, 1920], [240, 1920], [300, 1920], [360, 1920], [420, 2500], [480, 3300]];
   const projected = path.map(([t, along]) => ({ t, along, perpM: 5 }) as Projected);
-  const stretch = { fromStopId: 'A', toStopId: 'D', directionId: 0, metres: 3000 };
+  const stretch = { fromStopId: 'B', toStopId: 'C', directionId: 0, metres: 1000 };
   // The test shape runs north from (0, 0) and measures 4000 m to latitude 0.04.
   const signals = [{ name: 'Light at C', lat: (1960 / 4000) * 0.04, lon: 0 }];
   const build = (sigs: typeof signals | null) => speedTraversals(projected, pattern, [stretch], '2026-11-18', DEPARTURE_OFFSET_M, STUCK_TIME, sigs);
   it('tags the spot and keeps it in the count', () => {
     const tagged = build(signals), plain = build(null);
-    expect(countedSpells(tagged, () => false).map(x => x.spell.signal)).toEqual(['Light at C']);
-    expect(dropLineEndSpells(tagged, () => false)[0].stuckSec).toBe(180);
-    expect(dropLineEndSpells(tagged, () => false)[0].stuckSec).toBe(dropLineEndSpells(plain, () => false)[0].stuckSec);
+    expect(countedSpells(tagged).map(x => x.spell.signal)).toEqual(['Light at C']);
+    expect(dropLineEnds(tagged)[0].stuckSec).toBe(180);
+    expect(dropLineEnds(tagged)[0].stuckSec).toBe(dropLineEnds(plain)[0].stuckSec);
   });
   it('gives no tags to an agency without a signal file', () => {
-    expect(countedSpells(build(null), () => false).map(x => x.spell.signal)).toEqual([undefined]);
+    expect(countedSpells(build(null)).map(x => x.spell.signal)).toEqual([undefined]);
   });
   it('drops line-end spots from the spots list as from the count', () => {
-    expect(countedSpells(build(signals), id => id === 'C')).toEqual([]);
+    expect(countedSpells(build(signals).map(t => ({ ...t, lineEnd: true as const })))).toEqual([]);
   });
 });
