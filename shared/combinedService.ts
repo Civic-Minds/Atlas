@@ -3,8 +3,11 @@
  * combining rule lives here, each as its own method, and a guard test (combinedServiceGuard) fails if departures or
  * waits are combined anywhere else. The methods today:
  *
- * - combinedWait: adds up published frequencies (two every-30 branches = every 15). The route card's Combined row,
- *   the hour chart's stack and the map's shared segment read it (CIV-2976 F3).
+ * - combinedWait: adds up published frequencies (two every-30 branches = every 15). The route card's Combined row
+ *   reads it (shared/routeCardTrunk.ts); the hour chart's stack reads its unrounded sum, combinedPerMinute
+ *   (HeadwaySparkline). The map reads neither.
+ * - addTripsToWait / hourlyCombinedWait: the same adding from an hour's trip counts, unrounded, for the route chart's
+ *   patterns (src/utils/servicePatterns.ts, CIV-4257).
  * - pooledReading: merges real departures, counts two within BUNCHED_DEPARTURE_MINUTES as one (not on a steady stream,
  *   CIV-3512), reads the typical gap
  *   and refuses an uneven list (pooled stop values, #690; the MCP's combined_frequency and stop_frequency).
@@ -74,6 +77,20 @@ export function combinedPerMinute(waits: readonly number[]): number {
 export function combinedWait(waits: readonly number[]): number | null {
   const perMinute = combinedPerMinute(waits);
   return perMinute > 0 ? Math.max(1, Math.round(1 / perMinute)) : null;
+}
+
+/** CIV-4257: a wait of `wait` minutes joined by `trips` more trips in the same hour: 60 / (60/wait + trips), unrounded. */
+export function addTripsToWait(wait: number, trips: number): number {
+  return 60 / (60 / wait + trips);
+}
+
+/**
+ * CIV-4257: waits that run in the same hour, together: 60 / Σ(60/wait), summed in list order and unrounded; null when
+ * nothing runs. The route chart's patterns read it (src/utils/servicePatterns.ts).
+ */
+export function hourlyCombinedWait(waits: readonly number[]): number | null {
+  const total = waits.reduce((n, wait) => n + 60 / wait, 0);
+  return total > 0 ? 60 / total : null;
 }
 
 // ---- pooledReading: merged departures, typical gap, evenness guard ----

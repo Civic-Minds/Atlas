@@ -22,7 +22,8 @@ function sources(dir: string): string[] {
 }
 
 const RULES: Array<{ what: string; pattern: RegExp }> = [
-  { what: 'a sum of frequencies (1 / wait)', pattern: /(sum|total|acc|freq\w*|perMinute)\s*\+\s*1\s*\/|\+=\s*1\s*\//i },
+  // CIV-4257: trips an hour (60 / wait) are a frequency too, so '+ 60 /' and '60 / (60 / ' count.
+  { what: 'a sum of frequencies (1 / wait or 60 / wait)', pattern: /(sum|total|acc|freq\w*|perMinute)\s*\+\s*1\s*\/|\+=\s*1\s*\/|\+\s*60\s*\/|\+=\s*60\s*\/|60\s*\/\s*\(\s*60\s*\//i },
   { what: 'a bunched-departure collapse', pattern: /function\s+collapseBunched|BUNCHED_DEPARTURE_MINUTES\s*=|BUNCHED_MINUTES\s*=\s*\d/ },
   { what: 'the pooled evenness test written out', pattern: /POOLED_MAX_GAP_RATIO\s*\*|POOLED_MAX_GAP_TYPICAL_RATIO\s*\*/ },
   { what: 'a second combining method', pattern: /function\s+(combinedWait|averageRiderWait|pooledReading|pooledListIsEven|gapFitsMean|gapFitsValue)\b|const\s+(pooledListIsEven|gapFitsMean|gapFitsValue)\s*=/ },
@@ -51,6 +52,8 @@ describe('combined service guard (CIV-1092)', () => {
     const copies = [
       'const perMinute = waits.reduce((sum, wait) => sum + 1 / wait, 0);',
       'const segmentTotalFreq = segments.reduce((sum, segment) => sum + 1 / segment.headway, 0);',
+      '    const total = segs.reduce((n, seg) => n + 60 / seg.headway, 0);',
+      '      if (same) same.headway = 60 / (60 / same.headway + trips);',
       'export const BUNCHED_DEPARTURE_MINUTES = 1;',
       '    && gap <= Math.max(POOLED_MAX_GAP_RATIO * hw, Math.round(hw) + POOLED_MAX_GAP_GRACE_MINUTES);',
       'export function riderWait(times: readonly number[], start: number, end: number): number | null {'.replace('riderWait', 'averageRiderWait'),
