@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says which day's schedule a time after midnight belongs to (1:30 AM Sunday is Saturday's Late)**: its tool text never stated the rule, so an assistant said Atlas couldn't tell (#2213).
 - **Atlas Studio's stop answer finds a route asked for by its ID, instead of saying it isn't there and listing it anyway (MBTA Newburyport/Rockport Line at Beverly)**: the stop lookup matched only route names, not IDs (#2207).
 - **Typing in search no longer redraws the whole map on every key**: the map now waits for the search to settle, and a map check that ran right after each key waits for a free moment (#2188).
 - **Route cards say Irregular where the map draws no line for a route, instead of a number (TransLink 134 late, "every 59")**: the card printed its own count of a few scattered trips as a steady wait the map and filter didn't recognise (CIV-4255).
