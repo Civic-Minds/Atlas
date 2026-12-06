@@ -9,6 +9,11 @@ name: Dry run on a dryrun/ tag
 # The base=<sha> message (CIV-4289) makes the base the local main the branch came from, so unpushed merges on local
 # main don't show up as changes. A plain tag still works and uses the merge-base with GitHub's main.
 #
+# An optional feed_base=<sha> line (CIV-4307) sets which config the feed-switch check compares feedUrls with, when a
+# switch is already in main (both sides then read the agency's new feed, so only the code's effect differs):
+#   git tag -a dryrun/civ-1234 -m "base=$(git merge-base <branch> main)
+#   feed_base=$(git rev-parse <commit before the switch merged>)" <branch>
+#
 # Artifacts (kept as rebuild-release.yml keeps them; the route JSON for 2 days):
 #   rebuild-report-dry-run-<run id>-change / -base, rebuild-all-agency-json-<run id>-change / -base
 # A tag on main itself (no change against main) builds one side only, named -change.
@@ -40,6 +45,7 @@ jobs:
       base: ${{ steps.refs.outputs.base }}
       run_at: ${{ steps.refs.outputs.run_at }}
       sides: ${{ steps.refs.outputs.sides }}
+      feed_base: ${{ steps.refs.outputs.feed_base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,9 +62,13 @@ jobs:
         run: |
           change="$(git rev-parse HEAD)"
           named=""
+          feed_named=""
           tag_object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" -q 'select(.object.type == "tag") | .object.sha' 2>/dev/null || true)"
           if [ -n "$tag_object" ]; then
-            named="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" -q .message | sed -n 's/^base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
+            message="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" -q .message 2>/dev/null || true)"
+            named="$(printf '%s\n' "$message" | sed -n 's/^base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
+            # CIV-4307: feed_base=<sha> compares feedUrls with an older config, for a switch already merged into main.
+            feed_named="$(printf '%s\n' "$message" | sed -n 's/^feed_base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
           fi
           if [ -n "$named" ]; then
             git merge-base --is-ancestor "$named" "$change" || { echo "::error::base=$named in the tag message is not an ancestor of the tagged commit"; exit 1; }
@@ -70,6 +80,12 @@ jobs:
             if [ -n "$(git log --merges --format=%h "$base..$change")" ]; then
               echo "::warning::The change carries merges GitHub's main doesn't have; they will show as changes. Tag with -m \"base=\$(git merge-base <branch> main)\" to compare against local main."
             fi
+          fi
+          if [ -n "$feed_named" ]; then
+            git merge-base --is-ancestor "$feed_named" "$base" || { echo "::error::feed_base=$feed_named in the tag message is not an ancestor of the base"; exit 1; }
+            feed_base="$feed_named"
+          else
+            feed_base="$base"
           fi
           run_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if [ "$change" = "$base" ]; then
@@ -84,6 +100,7 @@ jobs:
             echo "base=$base"
             echo "run_at=$run_at"
             echo "sides=$sides"
+            echo "feed_base=$feed_base"
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Dry run for \`$GITHUB_REF_NAME\`"
@@ -91,6 +108,7 @@ jobs:
             echo "- Change: \`$change\`"
             echo "- Base on main: \`$base\` ($base_from)"
             echo "- Run date for both: \`$run_at\`"
+            [ "$feed_base" = "$base" ] || echo "- Feed switches compared with: \`$feed_base\` (feed_base in the tag)"
             echo "- $note"
             echo ""
             echo "Artifacts: \`rebuild-report-dry-run-$GITHUB_RUN_ID-<side>\` and \`rebuild-all-agency-json-$GITHUB_RUN_ID-<side>\`, side = change or base."
@@ -109,7 +127,8 @@ jobs:
       run_at: ${{ needs.plan.outputs.run_at }}
       artifact_suffix: ${{ matrix.side }}
       # CIV-3952: feedUrls compare with the base, so a feed switch in the change reads its new feed (the base side matches itself).
-      feed_base: ${{ needs.plan.outputs.base }}
+      # CIV-4307: or with the tag's feed_base, so a switch already in main reads its new feed on both sides.
+      feed_base: ${{ needs.plan.outputs.feed_base }}
     secrets: inherit
     # GitHub checks a called workflow's every job against these, the skipped publish job included, so they must
     # cover its permissions. The dry-run job still sets its own token to contents: read, and the publish job
