@@ -72,3 +72,13 @@ export function fillDays(days: readonly McpUsageDay[], from?: string, to?: strin
   return out;
 }
 
+/**
+ * A list from a local API answer, or null when the answer has none (CIV-4237 follow-up): a hosted MCP on older code than
+ * the page (its deploy failed before migration 0004) answers "available" without the list the page reads, which blanked
+ * the whole MCP page.
+ */
+export function listIn<T>(answer: unknown, key: string): T[] | null {
+  if (!answer || typeof answer !== 'object') return null;
+  const a = answer as { available?: unknown } & Record<string, unknown>;
+  return a.available && Array.isArray(a[key]) ? a[key] as T[] : null;
+}
