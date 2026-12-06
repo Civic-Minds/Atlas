@@ -26,6 +26,6 @@
   ],
   "feedUrl": "https://www.owensound.ca/media/cvddnxpn/gost-static-2026-03-03.zip",
   "timezone": "America/Toronto",
-  "hiddenInProduction": true,
+  "shows": "mac",
   "keepLongShapeJumps": true
 }
