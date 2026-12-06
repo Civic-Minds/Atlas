@@ -1,5 +1,10 @@
-/** The hosted MCP pilot (workers/atlas-mcp, wrangler.pilot-test.jsonc) and the MCP page's Testers section. */
-export const MCP_PILOT_ORIGIN = 'https://atlas-studio-mcp.rhanna-334.workers.dev';
+/**
+ * The hosted MCP (workers/atlas-mcp) and the MCP page's Testers section: the one address every tester link is built on
+ * and every check calls (CIV-4245, Ryan picked 1: our own address before any agency link goes out). The deploy
+ * workflow's MCP_URL and the Worker's custom domain in wrangler.jsonc must match it (guard: mcpDailyDeploy.test.ts).
+ * Links made earlier on the Worker's workers.dev address keep working: wrangler.jsonc keeps workers_dev on.
+ */
+export const MCP_PILOT_ORIGIN = 'https://mcp.transitatlas.fyi';
 export const MCP_TESTERS_API_URL = '/api/mcp-testers';
 /**
  * CIV-2202: the header the MCP page sends when it makes or stops a tester's link. A page on another site can't send it

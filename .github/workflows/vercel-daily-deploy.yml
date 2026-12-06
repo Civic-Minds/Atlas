@@ -38,7 +38,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MCP_URL: https://atlas-studio-mcp.rhanna-334.workers.dev
+  # shared/mcpTesters.ts MCP_PILOT_ORIGIN, the address every tester link is built on (a guard test keeps the two equal, CIV-4245).
+  MCP_URL: https://mcp.transitatlas.fyi
   # atlas-live-read's address, as shared/liveCloud.ts LIVE_CLOUD_ORIGIN has it (a guard test keeps the two equal, CIV-3658).
   LIVE_READ_URL: https://atlas-live-read.rhanna-334.workers.dev
   # The MCP smoke check fails below this many agencies (527 served on 2026-11-27).
