@@ -26,3 +26,19 @@ export const roundPassed = (d: Pick<TallyDay, 'scored' | 'passed'>) => d.scored 
 export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] {
   return t.apps.filter(a => LISTED_FROM_THE_START.includes(a.app) || t.days.some(d => d.app === a.app && roundPassed(d)));
 }
+
+/**
+ * CIV-4287 (Ryan, 2026-12-06: "we support Claude and idk what else right now should we not have a list that these cards
+ * can pull from of which ones we support instead"): the one list of AI apps Atlas Studio supports. Every AI card, help
+ * page and link reads its app names from here (supportedAiApps), never typing one. `ai` is the AI's own name, for cards;
+ * `app` is the app a tester adds the link in, for the setup page. An app shows only once appsForStudioPage lists it.
+ */
+export interface SupportedAiApp { tally: TallyApp; ai: string; app: string }
+export const AI_APPS: readonly SupportedAiApp[] = [
+  { tally: 'Claude Code', ai: 'Claude', app: 'Claude Code' },
+  { tally: 'Gemini', ai: 'Gemini', app: 'Gemini CLI' },
+  { tally: 'Codex', ai: 'Codex', app: 'Codex CLI' },
+];
+export function supportedAiApps(listed: readonly TallyRow[] = appsForStudioPage()): readonly SupportedAiApp[] {
+  return AI_APPS.filter(a => listed.some(row => row.app === a.tally));
+}

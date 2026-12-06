@@ -3,7 +3,7 @@ import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
-import { appsForStudioPage, type TallyApp } from './mcpTestTally';
+import { supportedAiApps, type SupportedAiApp, type TallyApp } from './mcpTestTally';
 import { joinList } from './overflowText';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
@@ -18,7 +18,7 @@ export const MCP_DOCS = {
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
   contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
-  intro: 'The Atlas Studio MCP lets Claude answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.',
+  intro: `The Atlas Studio MCP lets ${joinList(supportedAiApps().map(a => a.ai), { conjunction: 'or' })} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
   answers: {
     heading: 'What it answers',
     items: [
@@ -35,7 +35,7 @@ export const MCP_DOCS = {
   },
   tools: {
     heading: 'Tools',
-    intro: 'Every tool, as the MCP describes it to Claude.',
+    intro: 'Every tool, as the MCP describes it to an AI app.',
     // Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1: Tool | What it answers | Live.
     name: 'Tool', answers: 'What it answers', live: 'Live',
     liveTag: 'Live',
@@ -167,8 +167,7 @@ export const MCP_DOCS = {
 /** One AI app on the setup help page: who can add the MCP there, then its steps or the one command or config to paste. */
 export interface McpSetupApp {
   id: string;
-  name: string;
-  /** The app's name in the MCP test tally: the page shows it only once the tally lists it (appsForStudioPage). */
+  /** The app's name in the MCP test tally; its shown name comes from AI_APPS, and it shows only once supportedAiApps lists it. */
   tallyApp: TallyApp;
   who?: string;
   steps?: readonly string[];
@@ -191,15 +190,15 @@ export const MCP_SETUP = {
   link: MCP_LINK,
   apps: [
     {
-      id: 'claude-code', name: 'Claude Code', tallyApp: 'Claude Code',
+      id: 'claude-code', tallyApp: 'Claude Code',
       who: 'Nothing to install. This adds it for every project on your computer.',
       note: 'Run:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}`,
     },
-    { id: 'codex', name: 'Codex CLI', tallyApp: 'Codex', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+    { id: 'codex', tallyApp: 'Codex', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
     // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
     // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
     {
-      id: 'gemini', name: 'Gemini CLI', tallyApp: 'Gemini',
+      id: 'gemini', tallyApp: 'Gemini',
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
       note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}`,
     },
@@ -208,7 +207,10 @@ export const MCP_SETUP = {
   back: 'Back to the MCP page',
 };
 
-/** The setup page's apps: those the test tally lists (appsForStudioPage, CIV-4220), in MCP_SETUP's order. */
-export function mcpSetupApps(listed = appsForStudioPage()): readonly McpSetupApp[] {
-  return MCP_SETUP.apps.filter(app => listed.some(row => row.app === app.tallyApp));
+/** The setup page's apps: those the supported list holds (supportedAiApps, CIV-4287), in MCP_SETUP's order, each named from it. */
+export function mcpSetupApps(supported: readonly SupportedAiApp[] = supportedAiApps()): readonly (McpSetupApp & { name: string })[] {
+  return MCP_SETUP.apps.flatMap(app => {
+    const listed = supported.find(a => a.tally === app.tallyApp);
+    return listed ? [{ ...app, name: listed.app }] : [];
+  });
 }

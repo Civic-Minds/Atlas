@@ -8,18 +8,20 @@ import CodeBlock from '../components/ui/CodeBlock';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
-import { MCP_SETUP as S, mcpSetupApps, type McpSetupApp } from '../../shared/mcpDocsCopy';
+import { MCP_SETUP as S, mcpSetupApps } from '../../shared/mcpDocsCopy';
+
+type SetupApp = ReturnType<typeof mcpSetupApps>[number];
 import { MCP_DOCS_PATH } from '../../shared/rules/paths';
 import { tabTitle } from '../../shared/pageNames';
 import { LINK } from './pageStyles';
 
 const PARAGRAPH = PAGE_LEAD;
 const STEPS = 'mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
-const sectionId = (app: McpSetupApp) => `setup-${app.id}`;
+const sectionId = (app: SetupApp) => `setup-${app.id}`;
 const APPS = mcpSetupApps();
 const CONTENTS = APPS.map(app => ({ id: sectionId(app), label: app.name }));
 
-function AppSteps({ app }: { app: McpSetupApp }) {
+function AppSteps({ app }: { app: SetupApp }) {
   const id = sectionId(app);
   return (
     <section className="mt-12" aria-labelledby={id}>
