@@ -1,4 +1,4 @@
-name: Live report refresh
+name: "Live: refresh the report"
 
 # Rebuilds the Live report pages' data for the TTC streetcar routes (CIV-1407): copies the last 15 service dates of
 # archived vehicle positions from R2, gets the timetable each date runs on (two of them when the window spans a

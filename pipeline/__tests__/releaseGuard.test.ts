@@ -87,7 +87,7 @@ describe('tile rules fingerprint', () => {
   //    worst-direction rule in #601), bump TILE_RULES_VERSION in
   //    shared/artifactSchema.ts. The deployed app then shows no route data
   //    until a release built with the new rules is published
-  //    (npm run refresh-release, or the Refresh GTFS feeds workflow);
+  //    (npm run refresh-release, or the "Feeds: download new feeds" workflow);
   //  - if it cannot (comments, types, refactors), just update the hash here.
   // #710 added pws_<period> (partial-weekday service) keys and the overview allowlist entry.
   // No version bump: older tiles lack pws and evaluate exactly as before, and older apps

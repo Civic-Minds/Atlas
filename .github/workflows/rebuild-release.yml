@@ -1,4 +1,4 @@
-name: Rebuild data release
+name: "Data: rebuild and publish"
 
 # Heavy full rebuild of every agency's derived data (a shared process-core change), run on a
 # GitHub runner instead of a laptop. Manual, or a dry run called by dryrun-tag.yml (a pushed dryrun/ tag, CIV-3949);

@@ -1,4 +1,4 @@
-name: Dry run on a dryrun/ tag
+name: "Data: test rebuild (dry run)"
 
 # CIV-3949 (CIV-3948 a): push a dryrun/<name> tag and this builds, in one run, the tagged commit and its merge-base
 # with main, each through rebuild-release.yml's own dry-run job (read-only R2 keys, read-only token), with one pinned
