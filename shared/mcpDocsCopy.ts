@@ -80,6 +80,8 @@ export const MCP_DOCS = {
     // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
     kind: 'Kind',
     kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'Tester' } satisfies Record<McpLinkKind, string>,
+    // CIV-4237: Ryan's own word for the heading over the Agency and Tester tables ("internal external etc").
+    external: 'External',
     kindHeading: (label: string, links: number) => `${label} (${countText(links)})`,
     kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Calls kept forever.' : `Calls kept ${MCP_CALL_LOG_RETENTION_MONTHS} months.`),
     // CIV-4237: a link's rows, one city each with the data kinds it opens. Not asked for: these words and the note that

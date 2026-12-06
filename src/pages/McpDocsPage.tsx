@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText } from '../../shared/dateText';
 import { MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
@@ -15,6 +15,9 @@ import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageT
 import Tag from '../components/ui/Tag';
 import CopyButton from '../components/ui/CopyButton';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
+import ExpandDialog from '../components/ui/ExpandDialog';
+import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
+import { closeLabel } from '../../shared/noticeCopy';
 import { TOOLS, TOOL_SUMMARIES, SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { LIVE_TOOLS } from '../../scripts/mcp/liveTools';
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
@@ -269,6 +272,7 @@ function Testers() {
   const [stopError, setStopError] = useState(false);
   const [reload, setReload] = useState(0);
   const refresh = () => setReload(n => n + 1);
+  const closeOpen = useCallback(() => setOpen(null), []);
   useEffect(() => {
     fetch(MCP_TESTERS_API_URL).then(r => r.json()).then(d => setTesters(d.available ? d.testers : 'unavailable')).catch(() => setTesters('unavailable'));
   }, [reload]);
@@ -288,7 +292,7 @@ function Testers() {
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
   if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
   const testerColumns: DataTableColumn<McpTester>[] = [
-    { key: 'name', header: T.name, rowHeader: true, cell: t => <button type="button" className="whitespace-nowrap text-left font-semibold text-[var(--text-primary)] underline" aria-expanded={open === t.name} onClick={() => setOpen(open === t.name ? null : t.name)}>{t.name}</button> },
+    { key: 'name', header: T.name, rowHeader: true, cell: t => <button type="button" className="whitespace-nowrap text-left font-semibold text-[var(--text-primary)] underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
     { key: 'since', header: T.since, cell: t => when(t.created_at) },
     { key: 'calls', header: T.calls, cell: t => t.calls },
     { key: 'lastWeek', header: T.lastWeek, cell: t => t.calls_7d ?? MISSING_VALUE },
@@ -302,35 +306,61 @@ function Testers() {
     { key: 'question', header: T.question, cell: c => c.question ?? T.noQuestion },
     { key: 'tool', header: T.tool, cell: c => <><code className="text-xs">{c.tool}</code>{Number(c.ok) ? '' : ` (${T.failed})`}</> },
   ];
-  // CIV-4237 (Ryan: "Then group them by internal external etc too maybe idk"): one table per kind, each with a heading
-  // and a count; a kind with no links is left out.
-  const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) })).filter(g => g.links.length);
+  // CIV-4237 (Ryan: "Then group them by internal external etc too maybe idk", then "can we grou pthese ... based on
+  // internal external etc thought i alr asked for this"): an Internal heading, then an External one holding a table per
+  // other kind (Agency, Tester), read from each link's kind on its record, never from its name. A kind with no links is left out.
+  const tableOf = (kind: McpLinkKind) => {
+    const links = testers.filter(t => kindOf(t) === kind);
+    return links.length ? { kind, links } : null;
+  };
+  const internal = tableOf(MCP_LINK_KIND_KEPT);
+  const external = MCP_LINK_KINDS.filter(k => k !== MCP_LINK_KIND_KEPT).map(tableOf).filter(g => g != null);
+  const externalCount = external.reduce((n, g) => n + g.links.length, 0);
+  const table = (g: { kind: McpLinkKind; links: McpTester[] }) => (
+    <div className={TESTERS_TABLE}>
+      <DataTable variant="ruled" columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]} />
+    </div>
+  );
+  const openLink = testers.find(t => t.name === open);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
-      {groups.map(g => (
-        <div key={g.kind} className="mt-6">
-          <SubsectionTitle>{T.kindHeading(T.kinds[g.kind], g.links.length)}</SubsectionTitle>
-          <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
-          <div className={TESTERS_TABLE}>
-            <DataTable variant="ruled" columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]}
-              // A tester's latest questions open right under their row (Ryan, 2026-11-22), not under the table.
-              rowDetail={t => (t.name !== open ? null : (
-                <>
-                  {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
-                    <DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={open} />
-                  )}
-                  <FullLink tester={t} onSaved={refresh} />
-                  <LinkSettings tester={t} onSaved={refresh} />
-                  <LinkRows tester={t} onSaved={refresh} />
-                  <RenameLink tester={t} onRenamed={to => { setOpen(to); refresh(); }} />
-                  {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
-                  {!t.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(t.name)}>{T.stop}</button>}
-                </>
-              ))} />
-          </div>
+      {internal && (
+        <div className="mt-6">
+          <SubsectionTitle>{T.kindHeading(T.kinds[internal.kind], internal.links.length)}</SubsectionTitle>
+          <p className={PARAGRAPH}>{T.kindKeeps(internal.kind)}</p>
+          {table(internal)}
         </div>
-      ))}
+      )}
+      {external.length > 0 && (
+        <div className="mt-6">
+          <SubsectionTitle>{T.kindHeading(T.external, externalCount)}</SubsectionTitle>
+          {external.map(g => (
+            <div key={g.kind} className="mt-4">
+              <p className={`${PARAGRAPH} font-semibold text-[var(--text-primary)]`}>{T.kindHeading(T.kinds[g.kind], g.links.length)}</p>
+              <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
+              {table(g)}
+            </div>
+          ))}
+        </div>
+      )}
+      {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
+          much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
+      {openLink && (
+        <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
+          <div className="mt-4">
+            {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
+              <DataTable variant="ruled" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} />
+            )}
+            <FullLink tester={openLink} onSaved={refresh} />
+            <LinkSettings tester={openLink} onSaved={refresh} />
+            <LinkRows tester={openLink} onSaved={refresh} />
+            <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
+            {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
+            {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
+          </div>
+        </ExpandDialog>
+      )}
       {stopError && <p className={PARAGRAPH} role="alert">{T.stopFailed}</p>}
       <NewLink onMade={refresh} />
     </>

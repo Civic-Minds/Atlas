@@ -261,13 +261,14 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     if (!isMcpLinkKind(kind)) return json({ error: 'Unknown link kind.' }, 400);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
     // CIV-4245: the link is built on the shared address, whichever address the admin call came in on (wrangler dev keeps its own).
-    const link = mcpTesterLink(token, url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? url.origin : MCP_PILOT_ORIGIN);
+    const linkOrigin = url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? url.origin : MCP_PILOT_ORIGIN;
+    const link = mcpTesterLink(token, linkOrigin);
     try {
       // CIV-4237: the kind sets how long the link's calls are kept; only an Internal link's full link is stored.
       await env.DB.prepare('INSERT INTO testers (name, token_hash, created_at, kind, full_link, daily_cap) VALUES (?, ?, ?, ?, ?, ?)').bind(who, await sha256(token), new Date().toISOString(), kind, kind === MCP_LINK_KIND_KEPT ? link : null, capOf(body.dailyCap)).run();
     } catch { return json({ error: `A link named "${who}" already exists.` }, 409); }
     // An Agency or Tester link is shown once: only its hash is kept.
-    return json({ name: who, link, note: 'Shown once unless the link is Internal. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
+    return json({ name: who, link: mcpTesterLink(token, linkOrigin), note: 'Shown once unless the link is Internal. Revoke with POST /admin/testers/<name>/revoke.' }, 201);
   }
   // CIV-4222, CIV-4237: a link's own settings (kind, daily cap, an Internal link's full link), set on the MCP page. Only the
   // fields sent change. A link that stops being Internal loses its stored link; a full link is kept only when it is this
