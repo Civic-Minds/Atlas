@@ -6,9 +6,15 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio tells assistants not to guess when a vehicle passed a stop it gave no time for**: an assistant added its own "about 4 minutes" to a right-now answer (#2217).
+- **Atlas Studio says which day's schedule a time after midnight belongs to (1:30 AM Sunday is Saturday's Late)**: its tool text never stated the rule, so an assistant said Atlas couldn't tell (#2213).
+- **Atlas Studio's stop answer names routes that stop there but start no trips there, instead of leaving them out silently (TTC 29 at its last stop)**: a route with no departures from the stop had no figure, so it was dropped from the answer (#2209).
+- **Atlas Studio no longer says it has no Live data for Kingston Transit when asked how many vehicles are out**: the count tool said Atlas doesn't record Kingston while its other Live tools gave Kingston's recorded weeks (#2214).
 - **Atlas Studio's stop answer finds a route asked for by its ID, instead of saying it isn't there and listing it anyway (MBTA Newburyport/Rockport Line at Beverly)**: the stop lookup matched only route names, not IDs (#2207).
 - **Typing in search no longer redraws the whole map on every key**: the map now waits for the search to settle, and a map check that ran right after each key waits for a free moment (#2188).
 - **Route cards say Irregular where the map draws no line for a route, instead of a number (TransLink 134 late, "every 59")**: the card printed its own count of a few scattered trips as a steady wait the map and filter didn't recognise (CIV-4255).
+- **Atlas Studio says where a frequency shared by several branches applies, and how often each branch runs on its own (TTC 504)**: the combined figure read as the whole route's, though it holds only on the stretch the branches share (#2202).
+- **Atlas Studio's Overnight count says which trips are the night's last and which the morning's first (TTC 504)**: a count of 24 beside a last trip at 2:19 AM read as service running all night (#2204).
 - **Atlas Studio's right-now answer counts the same vehicles it lists, and never calls a vehicle standing that it says just passed a stop (TTC 504)**: the counts came from a different sorting than the list, and "standing" ignored a stop passed in the last 10 minutes (#2198).
 - **Route cards no longer say a route "has no trips" in a period right beside saying when it runs in it (CARTA XP1, Caltrain Express at PM peak)**: a route with trips in only part of the period got both lines (#2194).
 - **OC Transpo route cards drop the Shared stretch line in a direction that doesn't split (OC 40 northbound)**: with only one destination, the line just repeated the row under it.

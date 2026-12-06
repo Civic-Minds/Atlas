@@ -8,12 +8,27 @@ import { listRangeOptions } from '../../../shared/effectiveHeadway';
 import { departuresInPeriodClockHours, routeRuns } from '../../../shared/routeRuns';
 import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyShown } from '../../../shared/frequencyDisplay';
-import { MINUTES_PER_DAY, SPARKLINE_START_HOUR } from '../../../shared/rules/periods';
+import { MINUTES_PER_DAY, SPARKLINE_START_HOUR, isHourInPeriod } from '../../../shared/rules/periods';
 import { nightGradeOf, runsThroughNight } from './night';
 import type { RouteRows } from './routes';
 
 /** A part of the day with departures but no regular frequency, in route_frequency's words (its periods and its hours, #1788). */
 export const someTripsText = (trips: number) => `some trips (${trips}), but no regular frequency`;
+
+/**
+ * #2204: a period's trips split into the night's (hours from midnight on, 24:00 and later, up to the last boarding) and the
+ * morning's (hours keyed as clock hours before midnight's 24:00, the day's early start), where it has both; null otherwise. The same count as
+ * departuresInPeriodClockHours, read twice.
+ */
+export function nightAndMorningTrips(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: PeriodKey, lastBoarding: number | undefined) {
+  const only = (keep: (h: number) => boolean) => rows.map(row => ({ departuresByHour: Object.fromEntries(Object.entries(row.departuresByHour ?? {}).filter(([h]) => keep(+h))) }));
+  const isMorning = (h: number) => h < 24;
+  const night = departuresInPeriodClockHours(only(h => h >= 24), period, lastBoarding);
+  const morning = departuresInPeriodClockHours(only(isMorning), period, lastBoarding);
+  if (!night || !morning || lastBoarding == null) return null;
+  const hours = [...new Set(rows.flatMap(row => Object.entries(row.departuresByHour ?? {}).filter(([h, n]) => isMorning(+h) && isHourInPeriod(+h, period) && n > 0).map(([h]) => +h)))].sort((a, b) => a - b);
+  return { night, morning, morningHours: `${hours.length > 1 ? 'from' : 'in'} the ${clockTime(hours[0] * 60)} hour` };
+}
 
 /**
  * One period's figure as the map shows it. `waitMinutes` is the number the map colours and filters the route by: the
@@ -28,7 +43,12 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
   // #2190: no trips counted after the route's last boarding, the time serviceSpan gives as its last trip.
-  const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, routeRuns(r.rows as never, undefined)?.last);
+  const lastBoarding = routeRuns(r.rows as never, undefined)?.last;
+  const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, lastBoarding);
+  // #2204 (CIV-4253): a period that holds both the night's last trips and the next morning's first (Overnight 2–6 AM) says
+  // which is which, so its count doesn't read as service after the last trip (TTC 504 Saturday: 18 in the 2 AM hour, all
+  // boarded by 2:19 AM, and 6 in the 5 AM hour).
+  const split = shown == null && trips > 0 ? nightAndMorningTrips(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, lastBoarding) : null;
   // CIV-3752: the range shown's words hold, read from the list's own figures (the same ones its words came from, through the
   // one range decision), not parsed back out of the text.
   const list = reading.list;
@@ -40,7 +60,8 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const above = !edge && waitAboveShown(shown, waitMinutes)
     ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
     : null;
-  const meaning = [rangeMeaning, above].filter(Boolean).join('. ');
+  const splitMeaning = split ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}` : null;
+  const meaning = [rangeMeaning, above, splitMeaning].filter(Boolean).join('. ');
   return {
     period: PERIOD_LABELS[period],
     hours: formatPeriodRange(period),

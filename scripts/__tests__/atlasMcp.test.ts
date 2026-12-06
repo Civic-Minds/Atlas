@@ -157,6 +157,21 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(cols.find(c => c.timesAt === 'GREENBORO C')).toMatchObject({ towards: 'Greenboro', byHour: [{ every: 'every 23 min' }, { every: 'every 15 min' }, { every: 'every 15 min' }] });
     expect(HOURLY_NOTE).toMatch(/the column counts all their trips and its towards names each of them/);
   });
+  it('names a shared column\'s stretch by its ends and gives each branch\'s own frequency (CIV-4251, #2202: TTC 504)', () => {
+    // Two branches share A..C and split after C; the column at the stretch stop B counts both (every 5), each runs every 10.
+    // Each branch's own figure is its tail's (the stretch beyond the split, read at the tail's stop), not its row's headwayByHour.
+    const main = { refStop: 'B', departuresByHour: { 7: 12 }, rows: { hourly: { 7: 5 } } };
+    const meta = { main, tails: [{ refStop: 'R', rows: { hourly: { 7: 10 } } }, { refStop: 'D', rows: { hourly: { 7: 11 } } }] };
+    const ron = { directionId: 1, headsign: 'Roncesvalles', stretchRole: 'main', stopOrder: ['A', 'B', 'C', 'R'], departuresByHour: { '7': 6 }, headwayByHour: { '7': 5 }, stretchMeta: meta };
+    const dun = { directionId: 1, headsign: 'Dundas West', stretchRole: 'tail', stretchIndex: 1, stopOrder: ['A', 'B', 'C', 'D'], departuresByHour: { '7': 6 }, headwayByHour: { '7': 11 }, stretchMeta: meta };
+    const r504 = { key: 't', name: '504', shortName: '504', longName: null, mode: 'Tram', rows: [ron, dun] } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const names = (id: string) => ({ A: 'Parliament St', B: 'Church St', C: 'Dufferin St', R: 'Roncesvalles', D: 'Dundas West' } as Record<string, string>)[id] ?? null;
+    const endOf = (row: { stopOrder: string[] }) => names(row.stopOrder.at(-1)!);
+    const shared = hourlyFrequency(r504, 420, 480, endOf as never, names).find(c => c.timesAt === 'Church St')!;
+    expect(shared).toMatchObject({ towards: 'Roncesvalles or Dundas West', sharedStretch: 'Parliament St and Dufferin St' });
+    expect(shared.byHour).toEqual([{ hour: '7–8 AM', every: 'every 5 min', eachBranch: 'Roncesvalles every 10 min and Dundas West every 11 min' }]);
+    expect(HOURLY_NOTE).toMatch(/sharedStretch names the stretch all those branches run, by its first and last stops/);
+  });
   it("lists a shared stop's column once when two branches are read there (#2126: GO Barrie north at Maple GO)", () => {
     const main = { refStop: 'MP', departuresByHour: { 17: 4 }, rows: { hourly: { 17: 15 } } };
     const meta = { main, tails: [] };
