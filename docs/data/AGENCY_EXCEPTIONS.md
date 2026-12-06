@@ -59,6 +59,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Weekend events skipped for service dates | `nextServiceDatesSkipWeekendEvents` | 1 | 1 | 0 | 0 | 0 |
 | Expired feed pinned | `expiredFeedPin` | 1 | 2 | 0 | 0 | 0 |
 | Feed kept by hand | `manualFeedSource` | 3 | 3 | 0 | 0 | 0 |
+| Live: a trip counts as run only after a timed stop | `liveDeliveredNeedsTimedStop` | 1 | 1 | 1 | 1 | 1 |
 
 ## In code
 
@@ -1498,3 +1499,9 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | brantford | — | — | — | — |
 | cobourg | — | — | — | — |
 | fred-transit | — | — | — | — |
+
+## Live: a trip counts as run only after a timed stop (`liveDeliveredNeedsTimedStop`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| ttc | — | Live's service-delivered figure counts a trip as run only when its vehicle passed at least one timed stop: TTC trip numbers that only sent GPS reports were cou… | CIV-4235 | 2026-12-06 |
