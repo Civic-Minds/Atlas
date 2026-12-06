@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText } from '../../shared/dateText';
-import { MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
@@ -274,7 +274,7 @@ function Testers() {
   const refresh = () => setReload(n => n + 1);
   const closeOpen = useCallback(() => setOpen(null), []);
   useEffect(() => {
-    fetch(MCP_TESTERS_API_URL).then(r => r.json()).then(d => setTesters(d.available ? d.testers : 'unavailable')).catch(() => setTesters('unavailable'));
+    fetch(MCP_TESTERS_API_URL).then(r => r.json()).then(d => setTesters(listIn<McpTester>(d, 'testers') ?? 'unavailable')).catch(() => setTesters('unavailable'));
   }, [reload]);
   const stop = async (name: string) => {
     if (!window.confirm(T.confirmStop(name))) return;
@@ -286,7 +286,7 @@ function Testers() {
   useEffect(() => {
     if (!open) return;
     setCalls(null);
-    fetch(`${MCP_TESTERS_API_URL}?name=${encodeURIComponent(open)}`).then(r => r.json()).then(d => setCalls(d.available ? d.calls : [])).catch(() => setCalls([]));
+    fetch(`${MCP_TESTERS_API_URL}?name=${encodeURIComponent(open)}`).then(r => r.json()).then(d => setCalls(listIn<McpTesterCall>(d, 'calls') ?? [])).catch(() => setCalls([]));
   }, [open, reload]);
   if (testers === 'unavailable') return <p className={PARAGRAPH}>{T.unavailable}</p>;
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
@@ -375,7 +375,7 @@ const answerPreview = (text: string) => (text.length <= ANSWER_PREVIEW_CHARS ? t
 function AgencyCalls() {
   const [calls, setCalls] = useState<McpAgencyCall[] | null | 'unavailable'>(null);
   useEffect(() => {
-    fetch(`${MCP_TESTERS_API_URL}?agencyCalls=1`).then(r => r.json()).then(d => setCalls(d.available ? d.calls : 'unavailable')).catch(() => setCalls('unavailable'));
+    fetch(`${MCP_TESTERS_API_URL}?agencyCalls=1`).then(r => r.json()).then(d => setCalls(listIn<McpAgencyCall>(d, 'calls') ?? 'unavailable')).catch(() => setCalls('unavailable'));
   }, []);
   if (calls === 'unavailable') return <p className={PARAGRAPH}>{T.unavailable}</p>;
   if (calls === null) return <p className={PARAGRAPH}>{T.loading}</p>;
