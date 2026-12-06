@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
  * the name-keyed config (TESTER_DAILY_CAPS) and name comparisons are caught on their own.
  */
 const LINK_NAMES = ['MCP check', 'ryan', 'atlas-bug-triage', 'Internal Testing'];
+/** A name as a literal inside a RegExp: every special character escaped, not just dashes (CIV-4262). */
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const FILES = [
   ...['workers/atlas-mcp/src', 'workers/atlas-mcp/migrations'].flatMap(d => readdirSync(join(ROOT, d)).filter(f => !f.endsWith('.test.ts')).map(f => join(d, f))),
@@ -20,7 +22,7 @@ describe('no MCP link is named in code or config (CIV-4222)', () => {
   for (const file of FILES) {
     it(file, () => {
       const text = readFileSync(join(ROOT, file), 'utf8');
-      for (const name of LINK_NAMES) expect(text, name).not.toMatch(new RegExp(`['"\`]${name.replace(/[-]/g, '\\-')}['"\`]`));
+      for (const name of LINK_NAMES) expect(text, name).not.toMatch(new RegExp(`['"\`]${escapeRegExp(name)}['"\`]`));
       expect(text).not.toMatch(/TESTER_DAILY_CAPS|INTERNAL_TESTER/);
       expect(text).not.toMatch(/\b(?:tester|name)\s*===?\s*['"`]/);
     });
