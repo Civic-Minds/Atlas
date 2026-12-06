@@ -138,5 +138,13 @@
   "lastRawArchiveKey": "20270220-5104105459afb596",
   "lastFeedContentKey": "a014d76de4089c8b",
   "lastTimetableKey": "92bc1656cbf0a4d6",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "unratedTieMoreTrips": true,
+  "exceptionNotes": {
+    "unratedTieMoreTrips": {
+      "reason": "SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the line. With the setting, the row showing more trips draws it.",
+      "issue": "https://github.com/Civic-Minds/Atlas/issues/2195",
+      "date": "2026-12-05"
+    }
+  }
 }

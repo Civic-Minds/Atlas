@@ -46,6 +46,8 @@ export interface DedupePattern {
   headway: number | null;
   /** Unique departure times at the pattern's terminal sample. */
   departures: number;
+  /** #2195: the trips the row shows for the day (departuresInDay), read only by the unratedTieMoreTrips tie-break. */
+  dayDepartures?: number;
   /** Any departure 09:00-19:00. */
   hasDaytime: boolean;
   /** A period value in the AM peak, midday, PM peak or evening (#746). */
@@ -110,6 +112,11 @@ export function isThinNoDaytime(pattern: Pick<DedupePattern, 'hasDaytime' | 'dep
 }
 
 export type DedupeDecision = 'keep' | 'replace';
+/** Agency-level dedupe settings (config/agencies/{slug}.json). */
+export interface DedupeRules {
+  /** #2195: with neither side rated, the pattern whose row shows more trips holds the slot. */
+  unratedTieMoreTrips?: boolean;
+}
 
 /** Whether `winner` beats `loser` under one dedupe step. */
 type DedupeTest = (winner: DedupePattern, loser: DedupePattern) => boolean;
@@ -136,8 +143,9 @@ export function decideDedupe(
   incumbent: DedupePattern | undefined,
   candidate: DedupePattern,
   repWeekday: DayName | undefined,
+  rules?: DedupeRules,
 ): DedupeDecision {
-  return explainDedupe(incumbent, candidate, repWeekday).decision;
+  return explainDedupe(incumbent, candidate, repWeekday, rules).decision;
 }
 
 /**
@@ -148,6 +156,7 @@ export function explainDedupe(
   incumbent: DedupePattern | undefined,
   candidate: DedupePattern,
   repWeekday: DayName | undefined,
+  rules?: DedupeRules,
 ): DedupeExplanation {
   if (!incumbent) return { decision: 'replace', reason: 'empty-slot' };
   // #2195: read before #720 unrates a rush-hour-only side, which must not then win on trip count.
@@ -244,10 +253,13 @@ export function explainDedupe(
   // Step 5 (#772): otherwise the slot goes to the better plain-median headway. A span result
   // (null) never beats a rated one, and the incumbent keeps an equal headway; the plain median
   // decides so that reading alternating gaps honestly never swaps which shape is drawn.
-  // #2195: when neither side is rated, the pattern with more departures holds the slot, whichever
-  // arrives first (SEPTA 130 Saturday drew 2 trips and dropped 6); an equal count keeps the incumbent.
-  if (neitherRated) {
-    return { decision: candidate.departures > incumbent.departures ? 'replace' : 'keep', reason: 'headway' };
+  // #2195 (agency setting unratedTieMoreTrips): when neither side is rated, the pattern whose row shows
+  // more trips holds the slot, whichever arrives first (SEPTA 130 Saturday drew 2 trips and dropped 6); an
+  // equal count keeps the incumbent. Agency-level: across every agency it moved 13 rated headlines (dry run
+  // 47589731123). Elsewhere the incumbent keeps an unrated tie, as before.
+  if (neitherRated && rules?.unratedTieMoreTrips) {
+    const trips = (p: DedupePattern) => p.dayDepartures ?? p.departures;
+    return { decision: trips(candidate) > trips(incumbent) ? 'replace' : 'keep', reason: 'headway' };
   }
   const keepsOnHeadway = candidate.dedupeHeadway == null
     || (incumbent.dedupeHeadway != null && incumbent.dedupeHeadway <= candidate.dedupeHeadway);
@@ -258,7 +270,7 @@ export function explainDedupe(
 export interface FeatureDedupeContext {
   results: AnalysisResult[];
   gtfs: GtfsData;
-  options: Pick<ProcessOptions, 'slug'> | undefined;
+  options: Pick<ProcessOptions, 'slug' | 'unratedTieMoreTrips'> | undefined;
   routeById: Map<string, NonNullable<GtfsData['routes']>[number]>;
   stopsById: Map<string, { lat: number; lon: number }>;
   stopTimesByTripId: Map<string, GtfsData['stopTimes']>;
@@ -420,6 +432,7 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
       dedupeHeadway: newDedupeHeadway,
       headway: newHeadway,
       departures: new Set(result.times).size,
+      dayDepartures: countDayDepartures(result.times),
       hasDaytime: result.times.some(t => t >= HEADLINE_WINDOWS.midday.start && t < HEADLINE_WINDOWS.pmPeak.end),
       runsInDay: runsInDay(initialPeriodHeadways),
       runsMidday: initialPeriodHeadways.midday != null,
@@ -464,7 +477,7 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
           && !shapeIsLoop(result.route, result.dir, nextLeg)))) legOrder = order;
     }
     if (legOrder === 'incumbent') continue;
-    if (legOrder !== 'candidate' && decideDedupe(incumbent, candidate, repWeekday) === 'keep') continue;
+    if (legOrder !== 'candidate' && decideDedupe(incumbent, candidate, repWeekday, { unratedTieMoreTrips: options?.unratedTieMoreTrips }) === 'keep') continue;
 
     const newFeature: GeoJsonFeature = {
       type: 'Feature',

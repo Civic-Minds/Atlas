@@ -49,17 +49,28 @@ describe('decideDedupe', () => {
     expect(decideDedupe(pattern({ dedupeHeadway: null }), pattern({ dedupeHeadway: 60 }), undefined)).toBe('replace');
   });
 
-  it('with neither side rated, the pattern with more departures holds the slot whichever arrives first (#2195)', () => {
+  it('with the agency setting, an unrated tie goes to the row with more trips whichever arrives first (#2195)', () => {
     // SEPTA 130 Saturday to Frankford-Knights: 2-trip shape 315577 drew the line, 6-trip 315576 was dropped.
-    const two = pattern({ dedupeHeadway: null, headway: null, departures: 2, hasDaytime: true, runsInDay: false, runsMidday: false });
-    const six = pattern({ dedupeHeadway: null, headway: null, departures: 6, hasDaytime: true, runsInDay: false, runsMidday: false });
-    expect(explainDedupe(two, six, undefined)).toEqual({ decision: 'replace', reason: 'headway' });
-    expect(explainDedupe(six, two, undefined)).toEqual({ decision: 'keep', reason: 'headway' });
+    const on = { unratedTieMoreTrips: true };
+    const two = pattern({ dedupeHeadway: null, headway: null, departures: 2, dayDepartures: 2, hasDaytime: true, runsInDay: false, runsMidday: false });
+    const six = pattern({ dedupeHeadway: null, headway: null, departures: 6, dayDepartures: 6, hasDaytime: true, runsInDay: false, runsMidday: false });
+    expect(explainDedupe(two, six, undefined, on)).toEqual({ decision: 'replace', reason: 'headway' });
+    expect(explainDedupe(six, two, undefined, on)).toEqual({ decision: 'keep', reason: 'headway' });
+    // The row's trips decide, not the pattern's own distinct departures (cttransit 906 showed 6 trips, then 3).
+    const moreOwnFewerShown = pattern({ ...two, departures: 9, dayDepartures: 3 });
+    expect(decideDedupe(six, moreOwnFewerShown, undefined, on)).toBe('keep');
     // An equal count keeps the incumbent; a rated pattern still beats an unrated one with more trips.
-    expect(decideDedupe(six, pattern({ ...six }), undefined)).toBe('keep');
-    expect(decideDedupe(pattern({ dedupeHeadway: 60, departures: 3 }), six, undefined)).toBe('keep');
+    expect(decideDedupe(six, pattern({ ...six }), undefined, on)).toBe('keep');
+    expect(decideDedupe(pattern({ dedupeHeadway: 60, departures: 3, dayDepartures: 3 }), six, undefined, on)).toBe('keep');
     // Earlier steps still decide first: a drawn line keeps the slot from a mapless point with more trips.
-    expect(decideDedupe(two, pattern({ ...six, hasShape: false }), undefined)).toBe('keep');
+    expect(decideDedupe(two, pattern({ ...six, hasShape: false }), undefined, on)).toBe('keep');
+  });
+
+  it('without the setting, an unrated tie keeps the incumbent as before (#2195)', () => {
+    const two = pattern({ dedupeHeadway: null, headway: null, departures: 2, dayDepartures: 2, runsInDay: false, runsMidday: false });
+    const six = pattern({ dedupeHeadway: null, headway: null, departures: 6, dayDepartures: 6, runsInDay: false, runsMidday: false });
+    expect(decideDedupe(two, six, undefined)).toBe('keep');
+    expect(decideDedupe(two, six, undefined, { unratedTieMoreTrips: false })).toBe('keep');
   });
 });
 
