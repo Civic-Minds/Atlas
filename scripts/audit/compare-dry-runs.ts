@@ -175,6 +175,13 @@ function examples(sel: readonly Diff[], target: ReadonlySet<string>): Diff[] {
  */
 export const EMPTY_WARNING = 'Warning: 0 agencies compared. One or both sides had no agency JSON (the rebuild-all-agency-json artifact), so route rows, colours, trips, night values and stops were not compared; "0 changed" here does not mean nothing changed.';
 
+/** How many card-row changes name each field (a row's `what` lists its changed fields), most first. */
+export function cardRowFieldCounts(diffs: readonly Diff[]): Array<[string, number]> {
+  const counts = new Map<string, number>();
+  for (const d of diffs) if (d.kind === 'card rows') for (const f of d.what.split(', ')) counts.set(f, (counts.get(f) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
 /** The summary: agencies changed outside the target first, then counts by kind, then up to 20 examples of each. */
 export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly string[]; compared: number; notes?: readonly string[] }): string {
   const target = new Set(opts.target ?? []);
@@ -198,6 +205,8 @@ export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly 
     if (!sel.length) continue;
     const ordered = examples(sel, target);
     lines.push('', `### ${kind[0].toUpperCase()}${kind.slice(1)}: ${n(sel.length, 'change', 'changes')} in ${n(new Set(sel.map(d => d.slug)).size, 'agency', 'agencies')}${sel.length > EXAMPLES_PER_KIND ? ` (${EXAMPLES_PER_KIND} examples)` : ''}`, '');
+    // CIV-3943: every changed card-row field with its row count, so the examples aren't the only view of thousands of rows.
+    if (kind === 'card rows') lines.push(`Fields: ${cardRowFieldCounts(sel).map(([f, c]) => `${f} ${c}`).join(', ')}`, '');
     lines.push('| Agency | Where | What | Base | Change |', '|---|---|---|---|---|');
     for (const d of ordered.slice(0, EXAMPLES_PER_KIND)) lines.push(`| ${d.slug}${target.has(d.slug) ? ' (target)' : ''} | ${cell(d.where)} | ${cell(d.what)} | ${cell(d.base)} | ${cell(d.change)} |`);
   }

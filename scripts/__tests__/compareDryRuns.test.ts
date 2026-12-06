@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareSides, diffAgencyRows, diffGate, EMPTY_WARNING, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
+import { cardRowFieldCounts, compareSides, diffAgencyRows, diffGate, EMPTY_WARNING, EXAMPLES_PER_KIND, readSide, renderSummary, type Diff } from '../audit/compare-dry-runs.js';
 import { LOAD_NORMALIZED_KEY, normalizeAgencyCollection } from '../audit/normalize-agency-json.js';
 
 const row = (over: Record<string, unknown> = {}) => ({ properties: {
@@ -47,6 +47,13 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(diffs.map(d => [d.kind, d.what])).toEqual([['card rows', 'pieceReadings, stretchNamedRow, stretchRole']]);
     // Fields another kind already reports are not repeated here.
     expect(diffAgencyRows('go', [row()], [row({ tier: '30' })]).map(d => d.kind)).toEqual(['map colours']);
+  });
+
+  it('CIV-3943: counts each changed card-row field across rows, most first, and prints the tally', () => {
+    const row = (what: string): Diff => ({ kind: 'card rows', slug: 'ttc', where: 'r', what, base: '', change: '' });
+    const diffs = [row('stopPeriodCoverageHeadways'), row('stretchRole, stopPeriodCoverageHeadways'), row('stretchRole'), row('stopPeriodCoverageHeadways')];
+    expect(cardRowFieldCounts(diffs)).toEqual([['stopPeriodCoverageHeadways', 3], ['stretchRole', 2]]);
+    expect(renderSummary(diffs, { compared: 1 })).toContain('Fields: stopPeriodCoverageHeadways 3, stretchRole 2');
   });
 
   it('reads gate verdicts and flag levels', () => {
