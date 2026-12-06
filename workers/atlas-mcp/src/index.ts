@@ -22,6 +22,9 @@ import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
 import { dailyCapFor } from './dailyCap';
+import { DAY_MS, freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds } from './limitMessage';
+import { fileRequest, parseRequest, REQUEST_MORE_COPY, requestPage } from './requestMore';
+import { LinearClient } from '../../../scripts/agents/lib/linear';
 import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../../shared/mcpTesters';
 import { linkTokenOf, rowsOf } from './linkRecords';
 import { isMcpLinkKind, mcpDataKindsOf, MCP_AGENCY_CALLS_SHOWN, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_LINK_NAME, MCP_ROW_CITY_MAX } from '../../../shared/mcpLinks';
@@ -56,7 +59,7 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
 let activeRelease: { id: string; checkedAt: number } | null = null;
 
 /** Test deployments only (wrangler.pilot-test.jsonc): the split files ship inside the Worker as static assets, for a first test with nothing uploaded to R2. */
-type TestEnv = Env & { ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
+type TestEnv = Env & { /** CIV-4354: files "Request more calls" requests (wrangler secret). */ LINEAR_API_KEY_MCP_REQUESTS?: string; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
 
 /**
  * The Live tools read the private bucket (CIV-1860; scripts/mcp/releaseLivePrivate.ts writes it daily), with a short
@@ -138,7 +141,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
 }
 
 /** A tester behind a link, with their calls in the last 24 hours. */
-type Tester = { name: string; used: number; dailyCap: number | null };
+type Tester = { name: string; used: number; dailyCap: number | null; /** CIV-4354: the link's reference for the request-more form. */ ref: string };
 
 type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: { name?: string; arguments?: Record<string, unknown>; protocolVersion?: string; clientInfo?: { name?: string } } };
 
@@ -200,7 +203,12 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   // Said as a tool result, not a bare HTTP error, so the assistant can tell the person plainly.
   const limited = (message: string, retryAfter: string) => json({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: message }], isError: true } }, 200, { 'Retry-After': retryAfter });
   if (!success) return limited('Too many requests in a short time. Wait a minute and try again.', '60');
-  if (tester.used >= dailyCapFor(tester.dailyCap, env)) return limited("You've reached the daily fair-use limit for Atlas Studio (it counts the last 24 hours). Try again later.", '3600');
+  const cap = dailyCapFor(tester.dailyCap, env);
+  if (tester.used >= cap) {
+    // CIV-4354: when calls free up again (the counted call whose ageing out brings the count under the cap) and where to ask for more.
+    const freeAt = await freeingCallTime(env.DB, tester.name, freeingCallOffset(tester.used, cap));
+    return limited(limitText(cap, freeAt, requestMoreUrl(tester.ref)), retryAfterSeconds(freeAt));
+  }
 
   const { question, question_id: questionId, ...args } = params.arguments ?? {};
   const started = Date.now();
@@ -214,12 +222,51 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   return rpcResult(id, toolCallResult(outcome));
 }
 
+/** When the counted call `offset` places after the oldest stops counting, or null when it can't be read. */
+async function freeingCallTime(db: D1Database, name: string, offset: number): Promise<Date | null> {
+  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const row = await db.prepare('SELECT at FROM calls WHERE tester = ? AND at >= ? ORDER BY at LIMIT 1 OFFSET ?').bind(name, since, offset).first<{ at: string }>();
+  return row ? freesUpAt(row.at) : null;
+}
+
 /** The tester behind a link's token, or null (unknown or revoked). */
 async function testerFor(token: string, env: Env): Promise<Tester | null> {
   // One round trip: who the link belongs to, and how many calls they made in the last 24 hours (the daily cap reads it).
-  const since = new Date(Date.now() - 86_400_000).toISOString();
-  const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, await sha256(token)).first<{ name: string; used: number; daily_cap: number | null }>();
-  return row ? { name: row.name, used: row.used, dailyCap: row.daily_cap } : null;
+  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const hash = await sha256(token);
+  const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, hash).first<{ name: string; used: number; daily_cap: number | null }>();
+  return row ? { name: row.name, used: row.used, dailyCap: row.daily_cap, ref: refOf(hash) } : null;
+}
+
+/**
+ * CIV-4354: the "Request more calls" form (GET) and sending it (POST), found by the link's reference. A request becomes a
+ * Linear item for Ryan; nothing here changes a cap.
+ */
+async function handleRequestMore(request: Request, env: TestEnv, ref: string): Promise<Response> {
+  const C = REQUEST_MORE_COPY;
+  if (!isRef(ref)) return requestPage({ message: C.unknown, status: 404 });
+  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE substr(t.token_hash, 1, ?) = ? AND t.revoked_at IS NULL').bind(since, ref.length, ref).first<{ name: string; used: number; daily_cap: number | null }>();
+  if (!row) return requestPage({ message: C.unknown, status: 404 });
+  const link = { name: row.name, cap: dailyCapFor(row.daily_cap, env), used: row.used };
+  if (request.method === 'GET') return requestPage({ cap: link.cap });
+  if (request.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405, { Allow: 'GET, POST' });
+  const { success } = await env.TESTER_LIMIT.limit({ key: `more:${row.name}` });
+  if (!success) return requestPage({ message: C.failed, status: 429 });
+  const form = await request.formData().catch(() => null);
+  const asked = form ? parseRequest(form) : null;
+  if (!asked) return requestPage({ message: C.invalid, status: 400 });
+  if (!env.LINEAR_API_KEY_MCP_REQUESTS) {
+    console.error(JSON.stringify({ error: 'LINEAR_API_KEY_MCP_REQUESTS is not set; a request for more calls was not filed', tester: row.name }));
+    return requestPage({ message: C.failed, status: 503 });
+  }
+  try {
+    const outcome = await fileRequest(new LinearClient(env.LINEAR_API_KEY_MCP_REQUESTS), link, asked);
+    return requestPage({ message: outcome === 'filed' ? C.sent : C.already });
+  } catch (e) {
+    console.error(JSON.stringify({ error: `request for more calls not filed: ${e instanceof Error ? e.message : String(e)}`, tester: row.name }));
+    return requestPage({ message: C.failed, status: 502 });
+  }
 }
 
 /** A link's own daily cap: a whole number of calls above 0, or null for the shared DAILY_CALL_CAP. */
@@ -358,6 +405,8 @@ export default {
         return json({ ok: true, build: env.BUILD_SHA ?? null, release, agencies: (await data.availableAgencies()).length });
       }
       if (url.pathname.startsWith('/admin/')) return await handleAdmin(request, env, url);
+      const more = /^\/more\/([^/]+)\/?$/.exec(url.pathname);
+      if (more) return await handleRequestMore(request, env, more[1]);
       const token = linkToken(request, url);
       if (token !== undefined) {
         const tester = token ? await testerFor(token, env) : null;

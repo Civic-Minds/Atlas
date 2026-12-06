@@ -12,6 +12,8 @@ A Cloudflare Worker that serves Atlas Studio's published-data tools (`scripts/mc
 - **Log (Ryan, 2026-11-18):** every call is stored with its arguments, the `question` and `question_id` the assistant fills in, the answer returned, the time it took and the release. It is for improving the tools and data only. Every tool asks for both (required since 2026-11-22; the ID is shared by every call made for one question, so the usage page counts questions as well as calls); the tools ignore them, and the server still answers when an assistant leaves them out. Needs migration `0002_question_id.sql` applied to D1 before deploy.
 - **Delete paths per tester:** `DELETE /admin/testers/<name>/log` removes their log; `DELETE /admin/testers/<name>` removes the tester and the log.
 
+**Over the limit (CIV-4354):** a link over its daily cap gets one answer from every tool: when calls free up (the counted call whose ageing out brings it under the cap, in UTC with "in about N hours") and a link to `/more/<ref>`, a "Request more calls" form on this Worker (`ref` is the start of the token's SHA-256, never the token). Each sent form becomes a Linear item (CIV, Atlas, Waiting on Ryan; one open item per link) through the `LINEAR_API_KEY_MCP_REQUESTS` secret; nothing raises a cap by itself. Once Ryan approves, set the link's "Calls a day" on the MCP page.
+
 ## Admin (needs `Authorization: Bearer $ADMIN_TOKEN`)
 
 | Call | Does |
