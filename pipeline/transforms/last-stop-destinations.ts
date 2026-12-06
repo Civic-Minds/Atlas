@@ -29,6 +29,12 @@ export function lastStopDestination(stopName: string): string {
   name = name.replace(/^(NB|SB|EB|WB)\s+/i, '');
   name = name.replace(/\s+Bay\s+\d+[A-Z]?$/i, '');
   name = name.replace(/\s+(before|after)\s+/i, ' & ');
+  // CIV-4020 (LADOT): a stop name's notes for riders aren't part of the place: "(Northbound)", "(Arriving)", a trailing
+  // "Arrive", a stop code in brackets "(4244)", and the dash left after "Patsaouras Transit Plaza - Bay 3".
+  name = name.replace(/\s*\((?:(?:north|south|east|west)bound|arriv(?:e|ing|al)s?)\)/gi, '');
+  name = name.replace(/\s+arriv(?:e|ing|al)s?$/i, '');
+  name = name.replace(/\s*\(#?\d+\)/g, '');
+  name = name.replace(/\s*[-–/]+\s*$/, '');
   return name.trim() || stopName.trim();
 }
 

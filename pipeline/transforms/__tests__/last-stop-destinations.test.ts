@@ -10,6 +10,17 @@ describe('lastStopDestination (CIV-2999)', () => {
     expect(lastStopDestination('Harry Reid Intl Airport Zero Level')).toBe('Harry Reid Intl Airport Zero Level');
     expect(lastStopDestination('SB LV Blvd at Fremont St Experience')).toBe('LV Blvd at Fremont St Experience');
   });
+
+  it('drops a stop name’s rider notes: direction or arrival in brackets, a trailing Arrive, a bracketed stop code, a left-over dash (CIV-4020)', () => {
+    expect(lastStopDestination('Patsaouras Transit Plaza - Bay 3')).toBe('Patsaouras Transit Plaza');
+    expect(lastStopDestination('Chatsworth Metrolink Station (Arriving)')).toBe('Chatsworth Metrolink Station');
+    expect(lastStopDestination('Western Ave & Park Western Plaza (Northbound)')).toBe('Western Ave & Park Western Plaza');
+    expect(lastStopDestination('Huntington Dr & Lowell Ave (Westbound) (4244)')).toBe('Huntington Dr & Lowell Ave');
+    expect(lastStopDestination('Argyle & Hollywood Arrive')).toBe('Argyle & Hollywood');
+    // A real name keeps its brackets and words: only a bare number, a direction or an arrival note goes.
+    expect(lastStopDestination('Union Station (Patsaouras Plaza)')).toBe('Union Station (Patsaouras Plaza)');
+    expect(lastStopDestination('Route 66 Plaza')).toBe('Route 66 Plaza');
+  });
 });
 
 describe('headsignsFromLastStop (CIV-2999, RTC Red Line)', () => {
@@ -95,5 +106,31 @@ describe('headsignsFromLastStop (CIV-3797, code headsigns)', () => {
     });
     expect(renamed).toBe(4);
     expect(keptCode).toBe(1);
+  });
+});
+
+describe('headsignsFromLastStop (CIV-4020, LADOT DASH D)', () => {
+  const trip = (id: string, dir: string, headsign: string) => ({ trip_id: id, route_id: 'D', service_id: 'wk', direction_id: dir, trip_headsign: headsign });
+  const stopTime = (id: string, stop: string, seq: string) => ({ trip_id: id, stop_id: stop, stop_sequence: seq, arrival_time: '08:00:00', departure_time: '08:00:00' });
+  const gtfs = {
+    routes: [{ route_id: 'D', route_short_name: 'D', route_long_name: 'DASH D', route_type: '3' }],
+    trips: [trip('s1', '1', 'Southbound'), trip('s2', '1', 'Southbound'), trip('n1', '0', 'Union Station')],
+    stops: [
+      { stop_id: 'bw1', stop_name: 'Broadway / 1st', stop_lat: '0', stop_lon: '0' },
+      { stop_id: 'g23', stop_name: '23rd St & Grand Ave', stop_lat: '0', stop_lon: '0' },
+      { stop_id: 'us', stop_name: 'Union Station', stop_lat: '0', stop_lon: '0' },
+    ],
+    stopTimes: [
+      stopTime('s1', 'bw1', '1'), stopTime('s1', 'g23', '2'),
+      stopTime('s2', 'bw1', '1'), stopTime('s2', 'g23', '2'),
+      stopTime('n1', 'g23', '1'), stopTime('n1', 'us', '2'),
+    ],
+  } as unknown as GtfsData;
+
+  it('a headsign that is only a direction reads the stop the trips end at ("to 23rd St & Grand Ave", not "to Southbound")', () => {
+    const { gtfs: out, renamed } = headsignsFromLastStop(gtfs);
+    const byTrip = Object.fromEntries((out.trips ?? []).map(t => [t.trip_id, t.trip_headsign]));
+    expect(byTrip).toEqual({ s1: '23rd St & Grand Ave', s2: '23rd St & Grand Ave', n1: 'Union Station' });
+    expect(renamed).toBe(2);
   });
 });
