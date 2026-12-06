@@ -1,6 +1,30 @@
 {
   "note": "Copied code that exists today (2026-11-17), plus same-body functions and Live gap-rule copies (2026-11-30, CIV-3616). May only shrink: see scripts/audit/check-duplicates.mjs.",
-  "pairs": {},
-  "functions": {},
+  "pairs": {
+    "pipeline/backfill-cdta-history.ts <> pipeline/backfill-gcrta-history.ts": 40,
+    "pipeline/process-core.ts <> pipeline/rowPeriodValues.ts": 32,
+    "scripts/poc/burlington-rt.ts <> scripts/poc/hamilton-rt.ts": 32,
+    "pipeline/backfill-mbta-history.ts <> pipeline/backfill-norta-history.ts": 30,
+    "pipeline/featureDedupe.ts <> pipeline/process-core.ts": 30,
+    "pipeline/historyBuildCurrent.ts <> pipeline/historyBuildCurrent.ts": 21,
+    "pipeline/reprocess-derived-artifacts.ts <> pipeline/restore-active-feeds.ts": 17,
+    "pipeline/geometry.ts <> pipeline/geometry.ts": 16,
+    "pipeline/refresh/types.ts <> pipeline/reprocess-derived-artifacts.ts": 15,
+    "pipeline/refresh/types.ts <> pipeline/restore-active-feeds.ts": 15,
+    "scripts/audit/audit-edge-gap-amounts.ts <> scripts/audit/audit-edge-gap-impact.ts": 15,
+    "pipeline/transit-phase2.ts <> pipeline/transit-phase2.ts": 13,
+    "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13,
+    "pipeline/agencyFeeds.ts <> pipeline/preprocess/run.ts": 10,
+    "pipeline/shape-selection.ts <> pipeline/synthesize-directions.ts": 10,
+    "pipeline/synthesize-directions.ts <> pipeline/synthesize-directions.ts": 10
+  },
+  "functions": {
+    "pipeline/backfill-bart-trip-duration.ts#sanitizeLabel = scripts/feeds/backfill-timezone-from-archive.ts#sanitizeLabel": 2,
+    "pipeline/feedPeek.ts#readRows = scripts/audit/audit-expired-sources.ts#readRows = scripts/audit/audit-feed-freshness.ts#readRows": 3,
+    "scripts/audit/audit-edge-gap-amounts.ts#median = scripts/audit/audit-frequency-bias.ts#median": 2,
+    "scripts/audit/audit-edge-transition-terminal.ts#fetchBuffer = scripts/audit/reprocess-route-audit.ts#fetchFeed": 2,
+    "scripts/audit/audit-edge-transition-terminal.ts#processOptions = scripts/audit/reprocess-route-audit.ts#processOptions": 2,
+    "scripts/poc/burlington-rt.ts#main = scripts/poc/hamilton-rt.ts#main": 2
+  },
   "gapRule": {}
 }

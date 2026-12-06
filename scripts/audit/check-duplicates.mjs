@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copied code check: fails when src/ or shared/ gains a block of code copied from another file (Ryan,
+ * Copied code check: fails when src/, shared/, pipeline/ or scripts/ gains a block of code copied from another file (Ryan,
  * 2026-11-17, on MapApp's own top bar and a pill group copied from PillGroup: shared components are reused,
  * never copied). Copies that exist today are listed in scripts/duplicates-baseline.json, which may only shrink,
  * like the rules boundary allowlist: a new copied pair, or a listed pair that grows, fails.
@@ -20,9 +20,11 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..', '..');
-const DIRS = ['src', 'shared'];
-/** Data tables (agency lists, service areas; shared/onDemand since CIV-3189): rows look alike by design. */
-const SKIP_DIRS = new Set(['src/data', 'shared/onDemand']);
+// pipeline/ and scripts/ since CIV-4276: their copies (zip reading, audit options) were only found by hand.
+const DIRS = ['src', 'shared', 'pipeline', 'scripts'];
+/** Data tables (agency lists, service areas; shared/onDemand since CIV-3189): rows look alike by design. Test
+ * fixtures and test folders are not product code. */
+const SKIP_DIRS = new Set(['src/data', 'shared/onDemand', 'scripts/__fixtures__', 'scripts/research/coverage-grid/test']);
 const BASELINE = join(ROOT, 'scripts', 'duplicates-baseline.json');
 /** Code lines in a row that make a copy. */
 const WINDOW = 10;
@@ -87,7 +89,7 @@ const found = Object.fromEntries([...pairs].map(([k, p]) => [k, p.covered.size])
 // name taken out, strings as "s", whitespace dropped; numbers are kept, so helpers that differ only by a limit don't
 // match. Plus the Live gap rule (bunched under the cut-off, gapped over the factor times the scheduled gap) written out
 // as a comparison instead of read from one function. Both are counts that may only shrink.
-const FUNCTION_DIRS = ['src', 'shared', 'pipeline', 'scripts/mcp', 'local-api', 'workers'];
+const FUNCTION_DIRS = ['src', 'shared', 'pipeline', 'scripts', 'local-api', 'workers'];
 const MIN_BODY_CHARS = 80;
 const sourceText = file => readFileSync(join(ROOT, file), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/(^|[^:'"`\w\\])\/\/.*$/gm, '$1');
@@ -103,7 +105,7 @@ function braced(text, open) {
   return null;
 }
 const functionFiles = FUNCTION_DIRS.flatMap(d => { try { return files(d); } catch { return []; } })
-  .filter(f => !SKIP_DIRS.has(f.split('/').slice(0, 2).join('/'))).sort();
+  .filter(f => ![...SKIP_DIRS].some(d => f.startsWith(d + '/'))).sort();
 const bodies = new Map(); // normalized body -> [{ file, name }]
 const gapRule = {};
 const GAP_RULE = /[<>]=?\s*(?:BUNCHED_GAP_SEC|\w*bunchedWithinMin\w*\s*\*\s*60)\b|>\s*(?:GAPPED_FACTOR|\w*\.gappedFactor)\s*\*/;
@@ -142,6 +144,16 @@ if (args.includes('--seed-functions')) {
   process.exit(0);
 }
 
+if (args.includes('--seed-pipeline-scripts')) {
+  // One-time (CIV-4276): list today's copies that touch pipeline/ or scripts/. Never adds a src/ or shared/ copy.
+  const touches = k => /(^|[ =<>#])(pipeline|scripts)\//.test(k);
+  const add = (was, now) => ({ ...was, ...Object.fromEntries(Object.entries(now).filter(([k]) => was[k] == null && touches(k))) });
+  const next = { ...baseline, pairs: add(listed, found), functions: add(listedFunctions, sameFunctions), gapRule: add(listedGapRule, gapRule) };
+  writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n');
+  console.log(`Seeded ${Object.keys(next.pairs).length} pairs, ${Object.keys(next.functions).length} functions, ${Object.keys(next.gapRule).length} gap-rule files.`);
+  process.exit(0);
+}
+
 if (args.includes('--shrink')) {
   const kept = Object.fromEntries(Object.entries(listed).filter(([k]) => found[k] != null).map(([k, v]) => [k, Math.min(v, found[k])]));
   writeFileSync(BASELINE, JSON.stringify({ ...baseline, pairs: kept, functions: shrinkCounts(listedFunctions, sameFunctions), gapRule: shrinkCounts(listedGapRule, gapRule) }, null, 2) + '\n');
@@ -169,9 +181,15 @@ if (gapRuleProblems.length) {
   for (const [k, n] of gapRuleProblems) console.error(`  ${k}: ${n}${listedGapRule[k] != null ? ` (was ${listedGapRule[k]})` : ''}`);
 }
 const problems = Object.entries(found).filter(([k, n]) => listed[k] == null || n > listed[k]);
-if (!problems.length && (functionProblems.length || gapRuleProblems.length)) process.exit(1);
-const shrinkable = Object.keys(listed).filter(k => found[k] == null || found[k] < listed[k]);
-if (shrinkable.length) console.log(`${shrinkable.length} baseline pair(s) shrank or are gone: run node scripts/audit/check-duplicates.mjs --shrink to lock that in.`);
+// The baseline may only shrink (CIV-4276): a listed copy that shrank or is gone must be dropped in the same change,
+// or the room it leaves could be filled by a new copy unnoticed.
+const stale = (was, now) => Object.keys(was).filter(k => now[k] == null || now[k] < was[k]);
+const shrinkable = [...stale(listed, found), ...stale(listedFunctions, sameFunctions), ...stale(listedGapRule, gapRule)];
+if (shrinkable.length) {
+  console.error(`${shrinkable.length} baseline entr${shrinkable.length === 1 ? 'y' : 'ies'} shrank or are gone: run node scripts/audit/check-duplicates.mjs --shrink and commit the baseline.`);
+  for (const k of shrinkable) console.error(`  ${k}`);
+}
+if (!problems.length && (functionProblems.length || gapRuleProblems.length || shrinkable.length)) process.exit(1);
 if (problems.length) {
   console.error(`Copied code (${problems.length}): reuse the shared component or function instead of copying it.`);
   for (const [k, n] of problems) {
