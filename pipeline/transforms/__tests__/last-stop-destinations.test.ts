@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GtfsData } from '../../../types/gtfs.js';
 import { headsignsFromLastStop, lastStopDestination } from '../last-stop-destinations.js';
+import { buildStopsMeta } from '../../stopsMeta.js';
 
 describe('lastStopDestination (CIV-2999)', () => {
   it('reads a stop-position name as a place', () => {
@@ -132,5 +133,13 @@ describe('headsignsFromLastStop (CIV-4020, LADOT DASH D)', () => {
     const byTrip = Object.fromEntries((out.trips ?? []).map(t => [t.trip_id, t.trip_headsign]));
     expect(byTrip).toEqual({ s1: '23rd St & Grand Ave', s2: '23rd St & Grand Ave', n1: 'Union Station' });
     expect(renamed).toBe(2);
+  });
+
+  it('the stops keep their direction tag: the feed headsign stays beside the new name (Ryan picked Keep, 2026-12-06)', () => {
+    const { gtfs: out } = headsignsFromLastStop(gtfs);
+    expect(Object.fromEntries((out.trips ?? []).map(t => [t.trip_id, t.feed_headsign]))).toEqual({ s1: 'Southbound', s2: 'Southbound', n1: undefined });
+    const dirOf = (g: GtfsData) => buildStopsMeta(g).stops.find(st => st.id === 'bw1')?.direction;
+    expect(dirOf(gtfs)).toBe('Southbound');
+    expect(dirOf(out)).toBe('Southbound');
   });
 });
