@@ -132,6 +132,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where an agency setting (originOwnTripRows) names a route direction, each "from X" row reads only its own trips in every period, says "No trips" where it doesn't run, and is on the Night card only with its own night trips. Only Muni 38 toward Transit Center. Card rows only; no frequency rule, map colour or filter change.
   - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
   - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
+- **Brampton: each branch gets its own line where the shared stretch has no number**
+  - What: on the routes an agency setting (branchLinesUnderNoNumberTrunk) lists, a direction whose shared stretch has no number for the period still gives each branch its own line from its own trips, and the shared stretch gets no line of its own. Only Brampton routes 1, 5, 31, 50 and 511 (10 cards), listed by route so no other route's data changes. Card lines only; no frequency rule, map colour or filter change.
+  - Why: route 1A buses run up Coventry Rd about every 32 min, but the route 1 card only said "to Queen East · Irregular".
+  - Source: Ryan, 2026-12-05 (CIV-3777, #2086): "1" (Brampton only)
 - **A named direction's end sections each get a row with their own wait**
   - What: where an agency setting (endSectionRows) names a route-direction-day, each section its trains end on draws its own "to X" row reading its own piece of the line; a piece with no figure reads "Irregular". The hour chart is unchanged. Only GO Lakeshore West toward Aldershot on weekdays. Card rows only; no frequency rule, map colour or filter change.
   - Why: the card read "to Confederation GO: every 30" for a stop 3 trains a day reach.

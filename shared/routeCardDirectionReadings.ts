@@ -52,11 +52,12 @@ function directionSharedStretchParts(group: RouteCardDirectionGroup, period: Tim
  * CIV-1959 B3: a direction's trunk and branch pieces for a period (the pieceReadings data), with the slots the card keeps a
  * line for. Null pieces where the data names none. Only read when branch readings are on, in stretch mode, off the Night card.
  */
-function directionBranchPieces(group: RouteCardDirectionGroup, period: TimePeriod) {
+export function directionBranchPieces(group: RouteCardDirectionGroup, period: TimePeriod, limitedTrunk = false) {
   const slotFeatures = stretchRowFeatures(group.directionFeatures ?? [], period).filter(d => d.stretchRole === 'tail');
   // A branch with a feature of its own is named by it. One with none (#1636) is named by the pipeline's `to` (its terminus: a headsign, else a stop
   // name), the same "to <place>" row; a branch with neither (an origin leg, say) has no line, as today. With none that can be named, the card keeps today's rows.
-  const treatments = directionPieceTreatments(group.directionFeatures, period);
+  // CIV-3777 (limitedTrunk, Brampton only): a trunk with no number still lets its branches read their own lines.
+  const treatments = directionPieceTreatments(group.directionFeatures, period, { limitedTrunk });
   const hasSlot = (index: number) => slotFeatures.some(d => (d.stretchIndex ?? 0) === index);
   const named = treatments && new Map([...treatments.branches].filter(([index]) => hasSlot(index) || treatments.names.has(index)));
   const pieces = treatments && named && named.size > 0 ? { ...treatments, branches: named } : null;
@@ -91,7 +92,8 @@ export interface DirectionReadingContext extends SharedStretchContext {
 export function directionHeadlineWork(group: RouteCardDirectionGroup, period: TimePeriod, ctx: DirectionReadingContext) {
   const parts = directionSharedStretchParts(group, period, ctx);
   const branch = (ctx.branchReadings ?? BRANCH_READINGS_ENABLED) && ctx.stretchMode && !ctx.nightView ? directionBranchPieces(group, period) : null;
-  const pieces = branch?.pieces ?? null;
+  // CIV-3777: a trunk with no number is never the headline, whatever the branches read.
+  const pieces = branch?.pieces && branch.pieces.trunk.t !== 'limited' ? { ...branch.pieces, trunk: branch.pieces.trunk } : null;
   const headline: SharedStretchReading | null = pieces
     ? { headway: pieces.trunk.v, ...(pieces.trunk.t === 'tail' ? { edge: copyPeriodEdge(pieces.trunk) } : {}) }
     : parts.hasCoreSummary && parts.coreHeadway != null
