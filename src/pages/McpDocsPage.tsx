@@ -8,13 +8,13 @@ import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
-import { dateRange } from '../../shared/dateText';
+import { dateRange, localDayText } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
 import Tag from '../components/ui/Tag';
 import CopyButton from '../components/ui/CopyButton';
-import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
+import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
@@ -89,7 +89,7 @@ const toolGroupLabel = (t: ToolRow) => {
 const toolColumns: DataTableColumn<ToolRow>[] = [
   { key: 'tool', header: C.tools.name, rowHeader: true, className: 'font-normal', cell: t => <>{t.title} <span className="text-[var(--text-muted)]">{t.name}</span></> },
   { key: 'answers', header: C.tools.answers, align: 'left', cell: t => TOOL_SUMMARIES[t.name] },
-  { key: 'live', header: C.tools.live, align: 'left', cell: t => (LIVE_TOOLS.includes(t.name) ? <Tag size="inline">{C.tools.liveTag}</Tag> : null) },
+  { key: 'live', header: C.tools.live, align: 'left', width: PAGE_FIGURE_COLUMN_REM, cell: t => (LIVE_TOOLS.includes(t.name) ? <Tag size="inline">{C.tools.liveTag}</Tag> : null) },
 ];
 
 const T = C.testers;
@@ -293,12 +293,12 @@ function Testers() {
   if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
   const testerColumns: DataTableColumn<McpTester>[] = [
     { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
-    { key: 'since', header: T.since, align: 'left', cell: t => when(t.created_at) },
-    { key: 'calls', header: T.calls, cell: t => t.calls },
-    { key: 'lastWeek', header: T.lastWeek, cell: t => t.calls_7d ?? MISSING_VALUE },
-    { key: 'questions', header: T.questions, cell: t => t.questions ?? MISSING_VALUE },
-    { key: 'questionsLastWeek', header: T.questionsLastWeek, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'cap', header: T.settings.dailyCap, align: 'left', cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
+    { key: 'since', header: T.since, align: 'left', cell: t => localDayText(t.created_at) ?? MISSING_VALUE },
+    { key: 'calls', header: T.calls, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls },
+    { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
+    { key: 'questions', header: T.questions, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions ?? MISSING_VALUE },
+    { key: 'questionsLastWeek', header: T.questionsLastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions_7d ?? MISSING_VALUE },
+    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
     { key: 'status', header: T.status, align: 'left', cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
@@ -432,7 +432,7 @@ export const testColumns: DataTableColumn<TallyRow>[] = [
   { key: 'passed', header: TT.passed, cell: r => scoredCell(r, countText(r.passed)) },
   { key: 'failed', header: TT.failed, cell: r => scoredCell(r, countText(r.failed)) },
   { key: 'rate', header: TT.rate, cell: r => scoredCell(r, percentText(r.passed / r.scored)) },
-  { key: 'last', header: TT.lastRound, align: 'left', cell: r => dateRange(r.lastRound, r.lastRound) },
+  { key: 'last', header: TT.lastRound, cell: r => dateRange(r.lastRound, r.lastRound) },
 ];
 
 const CL = C.calls;
@@ -488,7 +488,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-tools">
         <p className={PARAGRAPH}>{C.tools.intro}</p>
-        <div className="mt-4"><ScrollX><DataTable layout="page" columns={toolColumns} rows={GROUPED_TOOLS} rowKey={t => t.name} caption={C.tools.heading} rowGroupLabel={toolGroupLabel} /></ScrollX></div>
+        <div className="mt-4"><ScrollX><DataTable layout="fill" columns={toolColumns} rows={GROUPED_TOOLS} rowKey={t => t.name} caption={C.tools.heading} rowGroupLabel={toolGroupLabel} /></ScrollX></div>
         <p className={PARAGRAPH}>{C.tools.liveNote}</p>
       </Section>
 

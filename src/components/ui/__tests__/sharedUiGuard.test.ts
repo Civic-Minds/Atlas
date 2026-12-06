@@ -159,9 +159,9 @@ const AGENCY_STYLE_PAGE = 'McpDocsPage.tsx';
 describe('the MCP page uses the agency pages\' table style (CIV-4346)', () => {
   const text = readFileSync(join(SRC, 'pages', AGENCY_STYLE_PAGE), 'utf8');
   const tables = text.match(/<DataTable\b[^>]*>/g) ?? [];
-  it('every DataTable is in the page layout with the default variant, as on the agency pages', () => {
+  it('every DataTable has the default variant in the page layout, as on the agency pages (the words-only Tools table fills)', () => {
     expect(tables.length).toBeGreaterThan(0);
-    expect(tables.filter(t => /variant=/.test(t) || !/layout="page"/.test(t))).toEqual([]);
+    expect(tables.filter(t => /variant=/.test(t) || !/layout="(page|fill)"/.test(t))).toEqual([]);
   });
   it('tool names are plain text, not code', () => {
     expect(text).not.toMatch(/<code className="text-xs/);
