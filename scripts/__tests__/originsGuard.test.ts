@@ -26,6 +26,7 @@ describe('one source for every Atlas origin (CIV-4279)', () => {
     const wf = read('.github/workflows/vercel-daily-deploy.yml');
     expect(wf).toMatch(new RegExp(`^  MCP_URL: ${MCP_ORIGIN}$`, 'm'));
     expect(wf).toMatch(new RegExp(`^  LIVE_READ_URL: ${LIVE_READ_ORIGIN}$`, 'm'));
+    expect(wf).toMatch(new RegExp(`^  MCP_WORKER_URL: ${MCP_WORKERS_DEV_ORIGIN}$`, 'm'));
   });
 
   it('the Worker configs name the data origin and the MCP address', () => {
