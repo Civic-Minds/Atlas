@@ -26,7 +26,6 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'pipeline/headway/gaps.ts': { 'definition': 1 },
   'pipeline/route-report.ts': { 'definition': 1 },
   'pipeline/tripSetRollups.ts': { 'definition': 1 },
-  'scripts/audit/audit-edge-transition-terminal.ts': { 'grace-formula': 1 },
   'scripts/audit/audit-frequency-candidates.ts': { 'grace-formula': 1 },
   'scripts/build/build-frequent-weekend-counts.ts': { 'scale-array': 1 },
   'scripts/build/build-share-maps.ts': { 'colour': 2 },
