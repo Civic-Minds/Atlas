@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencySort, bareLongName, evaluateAgency, lostLines, type ArtifactSummary } from '../releaseDiff.js';
+import { agencySort, bareLongName, evaluateAgency, LIVE_END_GAP_DAYS, lostLines, type ArtifactSummary } from '../releaseDiff.js';
 import { calendarNameOutlivesEnd, endedServiceByRoute, type EndedRoute } from '../seasonalPause.js';
 
 // CIV-3974 (Strategy, CIV-3962): a line lost to a calendar ending with nothing replacing it is listed whatever the share.
@@ -120,6 +120,11 @@ describe('lost lines that pass: renamed, or ended with the live feed (CIV-4307)'
     const lost = lostLines(live, next, { ...service, liveFeedExpiry: '20261231' });
     expect(lost.find(l => l.line === '66X')).toEqual({ line: '66X', text: '66X not in the feed' });
     expect(lost.find(l => l.line === '40')?.pass).toBe('renamed');
+  });
+
+  it('holds a line dropped at a next-day handover (UTA 667: live ends 20261205, new starts 20261206)', () => {
+    expect(lostLines(live, next, { ...service, liveFeedExpiry: '20261116' }).find(l => l.line === '66X')?.pass).toBeUndefined();
+    expect(lostLines(live, next, { ...service, liveFeedExpiry: `${Number(service.start) - LIVE_END_GAP_DAYS}` }).find(l => l.line === '66X')?.pass).toBe('ended');
   });
 
   it('holds a line when the live feed end is unknown', () => {

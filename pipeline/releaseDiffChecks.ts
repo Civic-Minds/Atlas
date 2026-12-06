@@ -1,7 +1,7 @@
 /** Release diff gate: the individual comparisons between live and new summaries (CIV-4129, split out of releaseDiff.ts). */
 import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
 import { TIER_RANK } from './headway-utils.js';
-import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
+import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, RENAME_END_METERS, LIVE_END_GAP_DAYS, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
 import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
 
 const signatureSets = new WeakMap<ArtifactSummary, Set<string>>();
@@ -256,9 +256,6 @@ export interface LostLine {
   pass?: string;
 }
 
-/** CIV-4307: a renamed line's ends are within this many metres of the old line's. */
-export const RENAME_END_METERS = 300;
-
 /** A long name without its own short-name prefix ("40x - Sonoma, Petaluma" is "sonoma, petaluma"), for the rename match. */
 export function bareLongName(longName: string, shortName: string): string {
   const name = longName.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -305,6 +302,13 @@ export function renamedTo(live: ArtifactSummary, next: ArtifactSummary, line: st
   return null;
 }
 
+/** Whole days from one YYYYMMDD date to another, or -Infinity when either isn't a date. */
+function daysBetween(from: string, to: string): number {
+  const ms = (d: string) => /^\d{8}$/.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) : NaN;
+  const days = (ms(to) - ms(from)) / 86400000;
+  return Number.isFinite(days) ? days : -Infinity;
+}
+
 export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?: ServiceWindow): LostLine[] {
   const resumingIds = next.resumingRoutes ?? {};
   const ended = next.endedRoutes ?? {};
@@ -312,9 +316,10 @@ export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?
   const liveLines = new Set(live.routeSignatures.map(routeIdOfSignature));
   const missing = [...liveLines].filter(line => !nextLines.has(line)).sort();
   const newLines = [...nextLines].filter(line => !liveLines.has(line)).sort();
-  // CIV-4307: every calendar the live feed has ended before this feed starts, so a line it alone ran ended with it (Sonoma 66X).
+  // CIV-4307: every calendar the live feed has ended at least LIVE_END_GAP_DAYS before this feed starts, so a line it alone
+  // ran ended with it (Sonoma 66X); a next-day handover stays held.
   const liveEnd = service?.liveFeedExpiry, start = service?.start;
-  const liveEndedFirst = !!liveEnd && !!start && /^\d{8}$/.test(liveEnd) && /^\d{8}$/.test(start) && liveEnd < start;
+  const liveEndedFirst = !!liveEnd && !!start && daysBetween(liveEnd, start) >= LIVE_END_GAP_DAYS;
   const out: LostLine[] = [];
   for (const line of missing) {
     const ids = live.lineRouteIds?.[line] ?? [line];
