@@ -4,7 +4,10 @@ name: Dry run on a dryrun/ tag
 # with main, each through rebuild-release.yml's own dry-run job (read-only R2 keys, read-only token), with one pinned
 # run date so both sides read the same service day. Then it deletes its own tag. No gh workflow run needed.
 #
-#   git tag dryrun/civ-1234 <branch> && git push origin dryrun/civ-1234
+#   git tag -a dryrun/civ-1234 -m "base=$(git merge-base <branch> main)" <branch> && git push origin dryrun/civ-1234
+#
+# The base=<sha> message (CIV-4289) makes the base the local main the branch came from, so unpushed merges on local
+# main don't show up as changes. A plain tag still works and uses the merge-base with GitHub's main.
 #
 # Artifacts (kept as rebuild-release.yml keeps them; the route JSON for 2 days):
 #   rebuild-report-dry-run-<run id>-change / -base, rebuild-all-agency-json-<run id>-change / -base
@@ -43,11 +46,31 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # CIV-4289: the base is the local main the branch came from, named in the tag's message (base=<sha>), so merges
+      # on local main not yet pushed are on both sides instead of showing up as changes. Without one, the merge-base
+      # with GitHub's main, with a warning when the change carries merges GitHub's main doesn't have yet.
       - name: Find the change, its base on main, and one run date
         id: refs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           change="$(git rev-parse HEAD)"
-          base="$(git merge-base HEAD origin/main)" || { echo "No merge-base with main for $GITHUB_REF_NAME"; exit 1; }
+          named=""
+          tag_object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" -q 'select(.object.type == "tag") | .object.sha' 2>/dev/null || true)"
+          if [ -n "$tag_object" ]; then
+            named="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" -q .message | sed -n 's/^base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
+          fi
+          if [ -n "$named" ]; then
+            git merge-base --is-ancestor "$named" "$change" || { echo "::error::base=$named in the tag message is not an ancestor of the tagged commit"; exit 1; }
+            base="$named"
+            base_from="named in the tag (local main when tagged)"
+          else
+            base="$(git merge-base HEAD origin/main)" || { echo "No merge-base with main for $GITHUB_REF_NAME"; exit 1; }
+            base_from="merge-base with GitHub's main"
+            if [ -n "$(git log --merges --format=%h "$base..$change")" ]; then
+              echo "::warning::The change carries merges GitHub's main doesn't have; they will show as changes. Tag with -m \"base=\$(git merge-base <branch> main)\" to compare against local main."
+            fi
+          fi
           run_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if [ "$change" = "$base" ]; then
             sides='["change"]'
@@ -66,7 +89,7 @@ jobs:
             echo "## Dry run for \`$GITHUB_REF_NAME\`"
             echo ""
             echo "- Change: \`$change\`"
-            echo "- Base on main: \`$base\`"
+            echo "- Base on main: \`$base\` ($base_from)"
             echo "- Run date for both: \`$run_at\`"
             echo "- $note"
             echo ""
