@@ -45,6 +45,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   branchLinesUnderNoNumberTrunk: 'Branch lines under a no-number trunk',
   convergingOriginRows: 'Converging origins read together',
   originOwnTripRows: 'Origin read from its own trips',
+  stopValuesOwnDestination: 'Stop card shows its own destination\'s wait',
   mainStretchByVisits: 'Main stretch by visits',
   refStopOverrides: 'Reference stop set',
   secondsRoutes: 'Seconds-precision routes',

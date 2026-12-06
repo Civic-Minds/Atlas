@@ -101,6 +101,11 @@ export interface RouteProperties {
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
   /**
+   * CIV-3928 (NJ Transit only, agency config stopValuesOwnDestination): the row's stop values come from the read-only pool
+   * and count only the buses going to its own destination, so the stop card shows them as the row's figure. Absent elsewhere.
+   */
+  stopValuesOwnDestination?: boolean;
+  /**
    * CIV-1959 B2 (pipeline ATLAS_PIECE_READING=1, agency JSON only): per stop and period, the reading of the piece the stop
    * belongs to, only where the stop takes the piece's reading and its own value in stopPeriodHeadways differs. The map's
    * stretch colour reads this first; the stop card and stopPeriodHeadways keep the stop's own value.
