@@ -42,4 +42,13 @@ describe('feed switches for the dry run (CIV-3952)', () => {
     const collect = yml.slice(yml.indexOf("- name: Collect every agency's route JSON"), yml.indexOf("- name: Upload every agency's route JSON"));
     expect(collect).toContain('tmp/feed-switch/out/derived/*/');
   });
+
+  it('every flag the workflow passes to reprocess-derived-artifacts is one the script accepts (CIV-4317: the first proof run was refused)', () => {
+    const yml = readFileSync('.github/workflows/rebuild-release.yml', 'utf8');
+    const script = readFileSync('pipeline/reprocess-derived-artifacts.ts', 'utf8');
+    const known = script.slice(script.indexOf('assertKnownFlags('), script.indexOf('});', script.indexOf('assertKnownFlags(')));
+    const passed = [...yml.matchAll(/reprocess-derived-artifacts\.ts[^\n]*/g)].flatMap(m => m[0].match(/--[a-z][a-z-]*/g) ?? []);
+    expect(passed).toContain('--include-unrefreshed');
+    for (const flag of new Set(passed)) expect(known, flag).toContain(`'${flag}'`);
+  });
 });
