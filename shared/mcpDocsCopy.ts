@@ -220,11 +220,12 @@ export const MCP_SETUP = {
       steps: ['Open Plugins > Add custom > Add MCP connector > Remote.', 'Paste the link and set Authentication to None under Advanced.', 'Add it.'],
     },
     { id: 'codex', name: 'Codex CLI', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
-    { id: 'gemini', name: 'Gemini CLI', note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}` },
+    // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
+    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
     {
-      id: 'windsurf', name: 'Windsurf',
-      note: 'Add this to ~/.codeium/windsurf/mcp_config.json, then press refresh in Cascade’s MCP panel:',
-      code: `{\n  "mcpServers": {\n    "atlas-studio": { "serverUrl": "${MCP_LINK}" }\n  }\n}`,
+      id: 'gemini', name: 'Gemini CLI',
+      who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
+      note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}`,
     },
   ] as const satisfies readonly McpSetupApp[],
   keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
