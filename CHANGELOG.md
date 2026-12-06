@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
 - **Atlas Studio names the most frequent route running when no route meets the frequency asked for**: asked which Chicago routes run every 4 minutes at 3 AM, an answer said none without the best one or how many run at all (#2218).
 - **Atlas Studio tells assistants to give the figures it already returned**: in a ChatGPT test, answers left out a route's weekday hours, today's bus counts, the Atlas map pointer and a route's own figures, and one said whether Viva is in Atlas from memory (#2219, #2220, #2221, #2223, #2224).
