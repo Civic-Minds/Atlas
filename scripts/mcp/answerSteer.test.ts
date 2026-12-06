@@ -22,4 +22,7 @@ describe('tool text steers answers to what the tools return (CIV-4321 round)', (
     expect(MAP_STILL_SHOWS).toMatch(/point them to the map/);
     expect(src('atlasData/catalog.ts').match(/\$\{MAP_STILL_SHOWS\}/g)).toHaveLength(2);
   });
+  it("buses_needed's not-a-target warning says to give today's counts too (CIV-4331, #2223)", () => {
+    expect(src('tools.ts')).toContain("Give the nearest of those and today's counts (scheduledNow and neededAtCurrentFrequency)");
+  });
 });
