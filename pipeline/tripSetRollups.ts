@@ -169,9 +169,10 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     // window wait as "every N" (MBTA 23 Sunday overnight to Ashmont: every 196). A sparse main
     // stretch leaves the direction without a value, a sparse tail drops out.
     const sparse = (s: Stretch | null | undefined) => s != null && key === 'overnight' && isSparseOvernightWindow(s.times);
-    // #1665 (rule 11): the filter value always reads every piece, so the slowest decides it, as with B1 off. A shared
-    // trunk may set the direction's headline number (B1), never the filter: it never makes the whole route pass.
-    const pieces = [d.main, ...d.tails]
+    // CIV-4165 (Ryan, 2026-12-06: "main shared stretch should be treated as one and then branches as another where they
+    // split off from main stretch"): with a real shared core (B1's trunk), the filter value reads the trunk alone, as the
+    // headline does; each branch keeps its own row and colour. No trunk (a hub): every piece, the slowest decides (#1665).
+    const pieces = [d.main, ...(trunkOnly ? [] : d.tails)]
       .map((st, i) => ({ st, stretch: (i === 0 ? 'main' : i - 1) as 'main' | number, p: i === 0 ? main[key] : handover[key][i - 1] ? turnTaking(tails[i - 1][key]) : tails[i - 1][key] }))
       .filter(({ st, p }, i) => p.counts && (i === 0 ? runs && !sparse(d.main) : !sparse(st)));
     // #1749 (Ryan, 2026-11-23, overrides CIV-1241): a tail whose reading is only its wait to the period's edge (it ends or starts partway, so its
