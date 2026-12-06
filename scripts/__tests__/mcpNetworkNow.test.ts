@@ -39,4 +39,13 @@ describe('network_now (CIV-3207)', () => {
     const h = await setup(snapshotStore(20, { onTrip: 50, noTrip: 1 }));
     expect(await h.network_now({ agency: 'Kingston Transit' })).toMatchObject({ live: null });
   });
+  // #2214: Kingston is recorded (route_reliability has its weeks), so the note must not say Atlas doesn't record it.
+  it('says a recorded agency without the count is recorded, and points to route_now and route_reliability', async () => {
+    const h = await setup(snapshotStore(20, { onTrip: 50, noTrip: 1 }));
+    const res = await h.network_now({ agency: 'Kingston Transit' }) as { note: string };
+    expect(res.note).not.toMatch(/does not record/);
+    expect(res.note).toMatch(/records Kingston Transit's vehicles/);
+    expect(res.note).toMatch(/route_now/);
+    expect(res.note).toMatch(/route_reliability/);
+  });
 });

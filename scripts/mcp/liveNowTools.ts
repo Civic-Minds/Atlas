@@ -186,7 +186,11 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
     // The agencies Fleet's count is served for (atlas-live-read /live/network-count): recorded, and shown on Live (not Kingston).
     const feed = RECORDING_SLUGS.includes(a.slug) && liveAgencyCoverage(a.slug).hasVehicles ? liveRecorderFeed(a.slug) : null;
-    if (!LIVE_ARCHIVE_SLUGS.includes(a.slug) || !feed) return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).` };
+    if (!LIVE_ARCHIVE_SLUGS.includes(a.slug)) return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).` };
+    // #2214: a recorded agency without the network count (paused, or not shown on Live, as Kingston) still has Live figures;
+    // "does not record" here contradicted route_reliability and route_now.
+    if (!RECORDING_SLUGS.includes(a.slug)) return { agency: a.name, live: null, note: `Atlas's recording of ${a.name}'s vehicles is paused, so it has no count of vehicles out now. Offer a recorded week only if route_reliability has one, or the published schedule (buses_needed).` };
+    if (!feed) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles, but it has no network-wide count of vehicles out now for it. For one route right now use route_now; for past weeks, route_reliability and route_bunching.` };
     const source = nowSource();
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug];
     if (!source?.store || !timeZone) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet, so it has no count for right now.` };
