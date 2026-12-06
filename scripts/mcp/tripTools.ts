@@ -8,6 +8,7 @@ import { plural } from '../../shared/overflowText';
 import * as data from './atlasData';
 import * as trips from './tripData';
 import { distinctAgencyNames } from '../../shared/agencyName';
+import { TRIP_TIME_ONE_WAY } from './tripTimeText';
 import { needAgency, window, withAlso, windowOrNow, nowBlock, windowNote, windowHas, startsInWindow, validThrough, SOURCE, type Args } from './toolHelpers';
 
 const NO_DIRECT = 'No scheduled trip goes from the first stop to the second without a transfer on these agencies. Atlas Studio counts direct trips only.';
@@ -55,7 +56,7 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       ...(w ? { window: w.label, windowNote: windowNote(w) } : {}), ...noTimetable(t.noTimetable),
       ...(t.noDirectTrip && !t.noTimetable.length ? { answer: NO_DIRECT } : {}),
       ...flaggedTripsWarning(answered),
-      routes, note: 'Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips.', source: SOURCE,
+      routes, note: `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`, source: SOURCE,
     };
   },
   combined_frequency: async (args) => {

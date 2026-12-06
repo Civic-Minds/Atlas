@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { splitTimetable, type Timetable } from '../../shared/timetable';
 import type { AtlasStore } from '../../shared/mcpStore';
+import { TRIP_TIME_ONE_WAY } from '../mcp/tripTimeText';
 
 // CIV-3205: trip_time and combined_frequency answer from the published timetable through the store, as the hosted server reads it.
 const days = { Weekday: '20261202', Saturday: '20261205', Sunday: null };
@@ -52,6 +53,15 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
     expect(only9.routes.map(r => r.route)).toEqual(['9']);
     const sat = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Saturday' }) as { routes: Array<{ route: string }> };
     expect(sat.routes.map(r => r.route)).toEqual(['10']);
+  });
+  it('says one call covers one direction, in the description and in every answer (CIV-4326, #2222)', async () => {
+    const h = await withStore(true);
+    const { TOOLS } = await import('../mcp/toolDefs');
+    expect(TOOLS.find(t => t.name === 'trip_time')?.description).toContain(TRIP_TIME_ONE_WAY);
+    const there = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday' }) as { note: string };
+    const back = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Bravo', to_stop: 'Alpha', day: 'Weekday' }) as { note: string };
+    expect(there.note).toContain(TRIP_TIME_ONE_WAY);
+    expect(back.note).toContain(TRIP_TIME_ONE_WAY);
   });
   it('says there is no direct trip the other way round', async () => {
     const h = await withStore(true);
