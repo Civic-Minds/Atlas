@@ -1,9 +1,9 @@
 #!/usr/bin/env npx tsx
 /** Audit every candidate transition using the pipeline's exact terminal/shape source. */
-import { agencyIdPickFrom } from '../../pipeline/filterGtfs.js';
+import { auditProcessOptions } from './auditShared.js';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { processGtfsBuffer, type EdgeTransitionAuditRecord, type ProcessOptions } from '../../pipeline/process-core.js';
+import { processGtfsBuffer, type EdgeTransitionAuditRecord } from '../../pipeline/process-core.js';
 import { computePeriodSustainedWithEdgeTransitionGap, forCrossMidnightWindow, medianHeadwayInWindow } from '../../pipeline/headway-utils.js';
 import { TIME_PERIODS, type PeriodKey } from '../../shared/config.js';
 
@@ -30,21 +30,6 @@ type Candidate = {
 
 function featureKey(value: Pick<Candidate, 'agency' | 'routeId' | 'directionId' | 'day' | 'headsign' | 'routeVariant' | 'period'>): string {
   return [value.agency, value.routeId, value.directionId, value.day, value.headsign ?? '', value.routeVariant ?? '', value.period].join('|');
-}
-
-function processOptions(slug: string): ProcessOptions {
-  const sourcePath = resolve(root, 'config/agencies', `${slug}.json`);
-  const source = existsSync(sourcePath) ? JSON.parse(readFileSync(sourcePath, 'utf8')) as Record<string, unknown> : {};
-  return {
-    slug,
-    force: true,
-    edgeTransitionAudit: true,
-    agencyId: agencyIdPickFrom(source.agencyId),
-    preprocess: typeof source.preprocess === 'string' || Array.isArray(source.preprocess) ? source.preprocess as ProcessOptions['preprocess'] : undefined,
-    excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
-    excludeTripHeadsigns: Array.isArray(source.excludeTripHeadsigns) ? source.excludeTripHeadsigns as string[] : undefined,
-    mergeEquivalentShapeVariants: source.mergeEquivalentShapeVariants === true,
-  };
 }
 
 async function fetchBuffer(url: string): Promise<Buffer> {
@@ -136,7 +121,7 @@ async function main() {
       featureCount = typeof saved?.featureCount === 'number' ? saved.featureCount : null;
     } else {
       process.stdout.write(`Auditing ${slug}...\n`);
-      const result = await processGtfsBuffer(await fetchBuffer(agency.feedUrl ?? agency.mdbFeedUrl!), undefined, processOptions(slug));
+      const result = await processGtfsBuffer(await fetchBuffer(agency.feedUrl ?? agency.mdbFeedUrl!), undefined, auditProcessOptions(slug));
       auditRecords = result.edgeTransitionAudit ?? [];
       feedVersion = result.feedVersion;
       featureCount = result.featureCount;

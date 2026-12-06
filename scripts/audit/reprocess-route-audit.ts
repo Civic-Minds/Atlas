@@ -7,11 +7,10 @@
  *   npm run audit:reprocess -- --slugs=go,ttc
  *   npm run audit:reprocess -- --out-dir=tmp/route-accuracy-reprocess-2026-09-26 --resume
  */
-import { agencyIdPickFrom } from '../../pipeline/filterGtfs.js';
+import { auditProcessOptions } from './auditShared.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { processGtfsBuffer } from '../../pipeline/process-core.js';
-import type { ProcessOptions } from '../../pipeline/process-core.js';
 
 type Agency = {
   slug: string;
@@ -37,23 +36,6 @@ async function fetchFeed(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-function processOptions(slug: string): ProcessOptions {
-  const sourcePath = resolve(root, 'config/agencies', `${slug}.json`);
-  const source = existsSync(sourcePath)
-    ? JSON.parse(readFileSync(sourcePath, 'utf8')) as Record<string, unknown>
-    : {};
-  return {
-    slug,
-    force: true,
-    edgeTransitionAudit: true,
-    agencyId: agencyIdPickFrom(source.agencyId),
-    preprocess: typeof source.preprocess === 'string' || Array.isArray(source.preprocess) ? source.preprocess as ProcessOptions['preprocess'] : undefined,
-    excludeRouteShortNames: Array.isArray(source.excludeRouteShortNames) ? source.excludeRouteShortNames as string[] : undefined,
-    excludeTripHeadsigns: Array.isArray(source.excludeTripHeadsigns) ? source.excludeTripHeadsigns as string[] : undefined,
-    mergeEquivalentShapeVariants: source.mergeEquivalentShapeVariants === true,
-  };
-}
-
 async function main() {
   if (agencies.length === 0) throw new Error('No eligible agencies found');
   mkdirSync(outDir, { recursive: true });
@@ -74,7 +56,7 @@ async function main() {
     try {
       const feedUrl = agency.feedUrl || agency.mdbFeedUrl!;
       const buffer = await fetchFeed(feedUrl);
-      const result = await processGtfsBuffer(buffer, message => process.stdout.write(`  ${message}\n`), processOptions(agency.slug));
+      const result = await processGtfsBuffer(buffer, message => process.stdout.write(`  ${message}\n`), auditProcessOptions(agency.slug));
       writeFileSync(resolve(outDir, `${agency.slug}.json`), result.geojson);
       writeFileSync(resolve(outDir, `${agency.slug}.edge-transition-audit.json`), `${JSON.stringify(result.edgeTransitionAudit ?? [], null, 2)}\n`);
       manifest.set(agency.slug, { slug: agency.slug, name: agency.name, feedUrl, startedAt, completedAt: new Date().toISOString(), status: 'ok', featureCount: result.featureCount, feedVersion: result.feedVersion, feedExpiry: result.feedExpiry, feedQuality: result.feedQuality, edgeTransitionAuditCount: result.edgeTransitionAudit?.length ?? 0 });
