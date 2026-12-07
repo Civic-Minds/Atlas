@@ -120,6 +120,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(merge('admin/validated', 'CIV-6').status).toBe(0);
     expect(git('log', '-1', '--format=%B')).toContain('Validated: n/a - merge of admin/validated; its commits carry the validation');
   });
+
   it('never removes a chat home named in the chat list, and removes a short-lived worktree (CIV-4362)', () => {
     writeFileSync(join(dir, 'chats.md'), '- Newchat (`Chat: New`), worktree `newchat`.\n');
     for (const [name, b] of [['newchat', 'admin/home'], ['s4362', 'admin/temp']]) {
@@ -137,5 +138,25 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     const temp = merge('admin/temp', 'CIV-8', '--yes');
     expect(temp.status, temp.stdout + temp.stderr).toBe(0);
     expect(existsSync(join(dir, 's4362'))).toBe(false);
+  });
+
+  it('runs the source-reading guard tests when the branch touches shared/ or workers/, not for src/ alone (CIV-4361)', () => {
+    write('shared/__tests__/valueGuard.test.ts', 'guard\n');
+    write('shared/rules/__tests__/rulesBoundary.test.ts', 'boundary\n');
+    commit('guards');
+    git('switch', '-q', '-c', 'admin/src-only');
+    write('src/x.ts', 'export const x = 5;\n');
+    commit('src only');
+    git('switch', '-q', 'main');
+    expect(merge('admin/src-only', 'CIV-9').status).toBe(0);
+    expect(readFileSync(join(dir, 'ran.log'), 'utf8')).not.toContain('valueGuard');
+    git('switch', '-q', '-c', 'admin/shared');
+    write('shared/y.ts', 'export const y = 1;\n');
+    commit('shared change');
+    git('switch', '-q', 'main');
+    const r = merge('admin/shared', 'CIV-10');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
+      .toContain('vitest run shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
   });
 });
