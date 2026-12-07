@@ -13,7 +13,9 @@ import { rankNetworkStretches, rankRouteStretches, type SlowStretch } from '../.
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
 import { liveFiles } from '../../local-api/liveFiles';
 import { liveAgencyFor, liveBand } from './liveTools';
-import type { Args } from './toolHelpers';
+import { validThrough, type Args } from './toolHelpers';
+import * as data from './atlasData';
+import { routeName } from './routeName';
 
 
 const SPEED_SOURCE = "Atlas Live's recordings of where vehicles were, on recorded weekdays: past service, not how the route is running right now.";
@@ -39,6 +41,17 @@ async function speedRoutes(slug: string): Promise<string[]> {
     .filter(r => r.length > 0)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
+
+type LiveAgency = Awaited<ReturnType<typeof liveAgencyFor>>;
+/**
+ * #2239 (CIV-4377): Speed files are named by Live's route id (Hamilton's "5789"); each with its rider-facing short name
+ * ("11") and long name from the agency's routes (routeIdNames), so a route is asked for and shown as every other tool does.
+ */
+async function speedRouteNames(a: LiveAgency, ids: readonly string[]) {
+  const names = await data.routeIdNames(a).catch(() => new Map<string, { name: string; longName: string | null; mode: string }>());
+  return ids.map(id => { const n = names.get(id); return { id, shortName: n?.name ?? id, name: n?.name ?? id, longName: n?.longName ?? null, mode: n?.mode ?? '' }; });
+}
+const speedLabel = (a: LiveAgency, r: { shortName: string; longName: string | null }) => routeName(a, r.shortName, r.longName);
 
 async function readSpeedFile(slug: string, route: string): Promise<SpeedFile | null> {
   try {
@@ -67,14 +80,14 @@ const measuredText = (band: DaytimePeriodKey | null) => (band
   : `Each stretch at its slowest part of the day (${DAYTIME_PERIOD_KEYS.map(k => periodWithHours(k)).join(', ')}), slowest first.`);
 
 /** The agency, or the answer saying Atlas has no Speed figures for it. */
-async function speedAgency(q: unknown, found?: { slug: string; name: string }) {
+async function speedAgency(q: unknown, found?: LiveAgency) {
   const a = found ?? await liveAgencyFor(q);
   const routes = await speedRoutes(a.slug);
   if (routes.length) return { a, routes };
   const note = !LIVE_ARCHIVE_SLUGS.includes(a.slug)
     ? `Atlas does not record Live data for ${a.name}, so it has no figures for how fast its routes actually ran. It has the published schedule (trip_time).`
     : `Atlas records Live data for ${a.name} but has no speed figures for it yet. It has the published schedule (trip_time).`;
-  return { none: { agency: a.name, speed: null, note } };
+  return { none: { agency: a.name, speed: null, note, scheduleValidThrough: validThrough(a) } };
 }
 
 export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
@@ -85,18 +98,21 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     if ('none' in got) return got.none;
     const { a, routes } = got;
     const want = String(route ?? '').trim().toLowerCase();
-    const id = routes.find(r => r.toLowerCase() === want) ?? routes.find(r => want.startsWith(`${r.toLowerCase()} `));
-    if (!id) return { agency: a.name, speed: null, routesWithFigures: routes, note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.` };
+    const named = await speedRouteNames(a, routes);
+    // The rider-facing name first (findRoute, as route_frequency reads it), then Live's own id, which older answers gave.
+    const hit = data.findRoute(named, want) ?? named.find(r => r.id.toLowerCase() === want) ?? named.find(r => want.startsWith(`${r.id.toLowerCase()} `));
+    const id = hit?.id;
+    if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`, scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);
-    if (!f) return { agency: a.name, route: id, speed: null, note: `Atlas has no speed figures for route ${id} yet.` };
+    if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: `Atlas has no speed figures for route ${id} yet.`, scheduleValidThrough: validThrough(a) };
     const { slowest, notMeasured } = rankRouteStretches(f.stretches, band);
     return {
-      agency: a.name, route: f.route, weekdays: weekdaysOf(f), measured: measuredText(band),
+      agency: a.name, route: hit.shortName, name: speedLabel(a, hit), weekdays: weekdaysOf(f), measured: measuredText(band),
       stretches: { total: f.stretches.length, withFigure: slowest.length, withoutFigure: notMeasured.length },
       slowest: slowest.slice(0, n).map(s => row(f, s)),
       ...(slowest.length > n ? { more: `${slowest.length - n} more stretches with a figure; ask with a higher limit (at most ${SPEED_LIST_MAX}).` } : {}),
       ...(notMeasured.length ? { withoutFigure: notMeasured.slice(0, n).map(s => ({ direction: directionName(f, s.directionId), from: s.fromName, to: s.toName, why: s.reason })) } : {}),
-      definitions: SPEED_DEFINITIONS, source: SPEED_SOURCE,
+      definitions: SPEED_DEFINITIONS, scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
     };
   },
   network_slow_spots: async ({ agency: q, period: p, limit }) => {
@@ -107,15 +123,16 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const net = await readNetworkFile(a.slug);
     if (!net || !net.routes.length) {
       const got = await speedAgency(q, a);
-      return 'none' in got ? got.none : { agency: a.name, speed: null, note: `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).` };
+      return 'none' in got ? got.none : { agency: a.name, speed: null, note: `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).`, scheduleValidThrough: validThrough(a) };
     }
     const byRoute = new Map(net.routes.map(r => [r.route, r]));
+    const named = new Map((await speedRouteNames(a, net.routes.map(r => r.route))).map(r => [r.id, r]));
     const ranked = rankNetworkStretches(net.routes.map(r => ({ route: r.route, stretches: r.stretches })), band);
     return {
       agency: a.name, routesWithFigures: net.routes.length, weekdays: weekdaysOf(net),
       measured: measuredText(band), stretchesWithFigure: ranked.length,
-      slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; return { route: s.route, ...(r.title ? { name: r.title } : {}), ...row(r, s) }; }),
-      definitions: SPEED_DEFINITIONS, source: SPEED_SOURCE,
+      slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s) }; }),
+      definitions: SPEED_DEFINITIONS, scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
       note: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',
     };
   },

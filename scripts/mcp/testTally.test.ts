@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildTally, readLogTallies } from './testTally';
-import { MCP_TEST_TALLY } from '../../shared/mcpTestTally';
+import { barOf, buildTally, readLogTallies } from './testTally';
+import { MCP_APP_NAMING_BAR, MCP_TEST_TALLY } from '../../shared/mcpTestTally';
 
 const lines = (rows: unknown[]) => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
 
@@ -41,8 +41,8 @@ describe('MCP test tally (CIV-4221)', () => {
   it('counts every question asked, and passes and fails only where they were recorded', () => {
     const t = buildTally(reports(), LOG);
     const claude = t.apps.find(a => a.app === 'Claude Code')!;
-    expect(claude).toEqual({ app: 'Claude Code', questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07' });
-    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01' });
+    expect(claude).toEqual({ app: 'Claude Code', questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07', bankGraded: 0, bankRight: 0, meetsBar: false });
+    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01', bankGraded: 0, bankRight: 0, meetsBar: false });
     expect(t.notCounted.map(n => n.file).sort()).toEqual(['2026-11-28-z-locked-void', '2026-12-01-calls.jsonl']);
   });
 
@@ -59,5 +59,30 @@ describe('MCP test tally (CIV-4221)', () => {
       // The Scored column (CIV-4221) is the days' scored questions added up, never a separate count.
       expect(days.reduce((n, d) => n + d.scored, 0)).toBe(a.scored);
     }
+  });
+
+  it('counts each bank question once per Atlas Studio version, the later grade winning (CIV-3199)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tally-bank-'));
+    const round = (name: string, version: string | null, ids: string[], scores: Record<string, string | null>) => {
+      writeFileSync(join(dir, `${name}.jsonl`), lines(ids.map(() => ({ type: 'result' }))));
+      writeFileSync(join(dir, `${name}.meta.json`), JSON.stringify({ client: 'codex', serverVersion: version }));
+      writeFileSync(join(dir, `${name}.ids.json`), JSON.stringify(ids));
+      writeFileSync(join(dir, `${name}.scores.json`), JSON.stringify(scores));
+    };
+    round('2026-12-08-a', '0.34.0', ['F1', 'F2', 'P1'], { 1: 'pass', 2: 'fail', 3: null });
+    round('2026-12-09-b', '0.34.0', ['F2', 'C1'], { 1: 'pass', 2: 'pass' }); // F2 again on the same version: one pair
+    round('2026-12-10-c', '0.35.0', ['F1'], { 1: 'fail' }); // F1 on a new version: a new pair
+    round('2026-12-10-d', null, ['H1'], { 1: 'pass' }); // no version recorded: not counted for the bar
+    round('2026-12-11-e', '0.35.0', [null as unknown as string, 'C2'], { 1: 'pass', 2: 'fail' }); // a question not in the bank keeps its place
+    const codex = buildTally(dir, '').apps.find(a => a.app === 'Codex')!;
+    expect(codex).toMatchObject({ scored: 8, passed: 5, failed: 3, bankGraded: 5, bankRight: 3, meetsBar: false });
+  });
+
+  it('meets the bar only at 300 different graded questions with 9 in 10 right (CIV-3199)', () => {
+    const pairs = (n: number, right: number) => new Map(Array.from({ length: n }, (_, i) => [`Q${i}@1`, i < right ? 'pass' : 'fail'] as [string, 'pass' | 'fail']));
+    expect(MCP_APP_NAMING_BAR).toEqual({ questions: 300, rightShare: 0.9 });
+    expect(barOf(pairs(300, 270)).meetsBar).toBe(true);
+    expect(barOf(pairs(300, 269)).meetsBar).toBe(false);
+    expect(barOf(pairs(299, 299)).meetsBar).toBe(false);
   });
 });

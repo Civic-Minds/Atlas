@@ -170,6 +170,7 @@ run "$heavy" npm run typecheck:workers
 run "$heavy" npm run check:unused
 run "$heavy" npm run check:agency-index
 run "$heavy" npm run check:agency-exceptions
+run "$heavy" npm run check:line-counts
 run "$heavy" node scripts/audit/check-duplicates.mjs
 if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -q '^src/'; then
   run "$checks" vitest run src/components/ui/__tests__ src/content/__tests__

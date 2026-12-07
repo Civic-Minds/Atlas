@@ -9,14 +9,15 @@ import { nearestPointKm, placePoints, thinPlacePoints } from '../../../shared/ag
 import { placesNamed } from '../places';
 import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
+import { branchNamesStop } from '../../../shared/format';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M } from '../../../shared/rules/limits';
 import { placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
-import { isNightRoute } from './night';
-import { findRoute, routeIdNames, routeList, routeWithRows } from './routes';
+import { isNightRoute, runsThroughNight } from './night';
+import { allNightServiceOf, findRoute, routeIdNames, routeList, routeWithRows } from './routes';
 import { store } from './state';
 
 type CatalogAgency = McpAgency;
@@ -48,14 +49,29 @@ export function stopsNamed<S extends { name: string }>(stops: S[], parts: string
   return stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
 }
 
+/**
+ * #2242 (CIV-4380): where some stops are named exactly the place ("Harvard"), only those; else every stop whose name holds
+ * the place ("Harvard St @ Beacon St" and "Harvard Ave" read as Harvard Square's seeds and gave about 70 routes).
+ */
+export function wholeNameFirst<S extends { name: string }>(named: S[], place: string): S[] {
+  const want = stopMatchText(place);
+  const exact = named.filter(s => stopMatchText(s.name) === want);
+  return exact.length ? exact : named;
+}
+
 /** The stops a place names: every stop whose name holds each part, else the closest pair on each street of a corner. routes_near and on_demand_zones both place a corner this way. */
 export async function placeStops(agency: CatalogAgency, place: string) {
   const parts = placeParts(place);
   const stops = await stopsOf(agency);
-  const named = stopsNamed(stops, parts);
+  const named = wholeNameFirst(stopsNamed(stops, parts), place);
   const corner = named.length ? null : cornerSeeds(stops, parts);
   return { stops, seeds: corner ? corner.stops : named, corner };
 }
+
+// #2243 (CIV-4381): an all-night route (Staten Island Ferry) says it runs all night, as route_frequency does, where its
+// span leaves first and last blank on purpose (#1867).
+const weekdayServiceOf = async (agency: CatalogAgency, w: Awaited<ReturnType<typeof routeList>>[number]) =>
+  runsThroughNight(w.night) ? allNightServiceOf(agency, w) : w.span;
 
 export async function routesNear(agency: CatalogAgency, place: string, metres = NEARBY_ROUTES_RADIUS_M) {
   const weekday = new Map((await routeList(agency, 'Weekday')).map(r => [r.name, r]));
@@ -76,7 +92,7 @@ export async function routesNear(agency: CatalogAgency, place: string, metres = 
     }
   }
   const info = new Map([...routeNames.values()].map(v => [v.name, v]));
-  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: [...byRoute.entries()].map(([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? w.span : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
+  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: (await Promise.all([...byRoute.entries()].map(async ([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? await weekdayServiceOf(agency, w) : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }))).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
 }
 
 /** How many different stop names a place may match before stopFrequency asks which one is meant. */
@@ -98,7 +114,12 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   if (!seeds.length) seeds = cornerSeeds(stops, parts)?.stops ?? [];
   const names = [...new Set(seeds.map(s => s.name))];
   if (!names.length) return { matched: null, choices: [] as string[] };
-  const exact = names.filter(n => stopMatchText(n) === stopMatchText(place));
+  // #2231 (CIV-4369): a name typed as listed picks that stop, even where the folded text matches two names (SEPTA's "69th
+  // St Transit Center" and "69th Street Transit Center" both fold to "69th street transit center"). Folded text
+  // decides only when the typed name isn't one listed.
+  const typed = place.trim().replace(/\s+/g, ' ').toLowerCase();
+  const listed = names.filter(n => n.trim().replace(/\s+/g, ' ').toLowerCase() === typed);
+  const exact = listed.length === 1 ? listed : names.filter(n => stopMatchText(n) === stopMatchText(place));
   if (names.length > 1 && exact.length !== 1) return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
   const name = names.length === 1 ? names[0] : exact[0];
   return { matched: name, at: seeds.filter(s => s.name === name) };
@@ -139,7 +160,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
   const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
   const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties })) as unknown as GeoJSON.Feature[] } };
-  const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
+  const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; loopsBackHere?: true; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
   for (const period of PERIOD_KEYS) {
     const label = periodWithHours(period);
     for (const sr of buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set(at.map(s => s.id)) }, routesByAgency: { [agency.slug]: routeIds }, layers, day, period })) {
@@ -149,7 +170,9 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
       if (line != null) r.allDestinations[label] = headwayEvery(line);
       for (const b of sr.branches) {
         const key = `${b.directionId}::${b.headsign ?? ''}`;
-        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: towardsName(b.headsign, sr.shortName, sr.longName), direction: b.directionId, periods: {} }).get(key)!;
+        // #2233: a headsign naming this stop is a loop back here, so the row names no destination and says so.
+        const here = branchNamesStop(b.headsign, sr.shortName, sr.longName, name);
+        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: here ? null : towardsName(b.headsign, sr.shortName, sr.longName), ...(here ? { loopsBackHere: true } : {}), direction: b.directionId, periods: {} }).get(key)!;
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
@@ -174,6 +197,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
     reads: stopId
       ? `Departures at stop ${at[0].id} (${name}) only, toward each destination.`
       : `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
+    ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.` } : {}),
     ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({

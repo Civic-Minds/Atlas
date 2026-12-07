@@ -170,7 +170,7 @@ function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowV
   const range = ownBusesRange(d, ctx, number, plainWords);
   const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
   const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);
-  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway);
+  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway, edgeWaitColour(number, words));
   return {
     displayH: number.displayH,
     headway: words.rowNoRegular ? undefined : number.displayH ?? undefined,
@@ -286,7 +286,8 @@ function rowWords(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumbe
   const { period, hoveredHour, noRegularService } = ctx;
   const { variantH, trips, directionH, allDayH, uneven, pooledH, nightRow, nightH, displayH } = number;
   // #934 and D6: the main stretch's row names a late start, an early end or one gap inside
-  // steady service, in place of a long wait or "limited"; the dot keeps the filter's colour.
+  // steady service, in place of a long wait or "limited"; the dot keeps the filter's colour unless that wait is over an hour
+  // (CIV-4318, edgeWaitColour).
   // A period that is one gap between a few departures (#955) has no cadence to word.
   const edgeText = !nightRow && hoveredHour == null && variantH === undefined && allDayH == null ? trips.partPeriod : undefined;
   // #962: a row whose number would be its unsteady direction's worst wait reads no regular service.
@@ -342,12 +343,24 @@ function rowShownNumbers(
   return { shownHeadway, shownThen, trunkHeadway };
 }
 
+/**
+ * CIV-4318 (#2205, Ryan's pick 1, 2026-12-06): "A card row with an until or from time, whose longest wait in the period is over
+ * an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Before, the colour followed
+ * the line and painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM). Card only: the
+ * map line, the filter and dimming keep their values. The longest wait is the row's number (displayH) under its words.
+ */
+function edgeWaitColour(number: RowNumber, words: RowWords): number | undefined {
+  const wait = number.displayH;
+  return words.edgeText != null && !words.rowNoRegular && typeof wait === 'number' && wait > PERIOD_COVERAGE_MAX_HEADWAY ? wait : undefined;
+}
+
 /** Step 3: the row's colour (the dot's filter headway) and whether the frequency filter dims it. */
 function rowColour(
   d: ShapeProperties,
   ctx: RouteCardRowContext,
   rowNoRegular: boolean,
   shownHeadway: number | undefined,
+  edgeWait?: number,
 ): { colorHeadway: number | null | undefined; dimmed: boolean } {
   const { period, hoveredHour, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
@@ -358,5 +371,5 @@ function rowColour(
   const dotHeadway = ctx.sectionColours && typeof branchFilterHeadway === 'number' && shownHeadway != null
     ? Math.max(branchFilterHeadway, shownHeadway)
     : branchFilterHeadway;
-  return { colorHeadway: hoveredHour == null && !rowNoRegular ? dotHeadway : undefined, dimmed };
+  return { colorHeadway: hoveredHour == null && !rowNoRegular ? edgeWait ?? dotHeadway : undefined, dimmed };
 }

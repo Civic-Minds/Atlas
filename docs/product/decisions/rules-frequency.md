@@ -74,6 +74,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: a route card row whose period wait is over an hour and that has fewer than 4 of its own trips in the period (`MIN_CARD_ROW_DEPARTURES`) reads "Irregular", on every row, branch rows included (#1827). A row whose words say when its service starts or stops ("every 60 min until 5:14 PM") keeps its number. Card wording only; the map colour and the filter are unchanged.
   - Why: 2 or 3 trips are not a pattern a rider can plan around, even when evenly spaced.
   - Source: Ryan, 2026-11-24, on CIV-2232: "1" to "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular", then "1" to "Apply the 4-trip minimum only when the card has no 'from …' or 'until …' words"
+- **A card row with an until or from time and a wait over an hour takes that wait's colour**
+  - What: "A card row with an until or from time, whose longest wait in the period is over an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Card only; the map line, the filter and dimming are unchanged, so on those rows the card colour can differ from the line's.
+  - Why: the buses'-spacing colour painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM).
+  - Source: [decision log](2026-12.md#2026-12-06--a-card-row-with-an-until-or-from-time-and-a-wait-over-an-hour-takes-that-waits-colour-civ-4318-2205) (2026-12-06, CIV-4318)
 - **"Hide irregular routes" also hides the lines whose card reads "Irregular" in the period**
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.

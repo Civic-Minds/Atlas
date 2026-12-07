@@ -6,11 +6,11 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1153 config exceptions across 365 agencies (70 with reason, link and date); 37 in code.
+1155 config exceptions across 366 agencies (72 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 214 | 214 | 65 | 65 | 59 |
+| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 60 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 4 | 463 | 0 | 0 | 0 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
@@ -52,7 +52,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Equivalent shape variants merged (all modes) | `mergeEquivalentShapeVariantsAllModes` | 3 | 3 | 0 | 0 | 0 |
 | Equivalent shape variants merged (route types) | `mergeEquivalentShapeVariantsRouteTypes` | 2 | 3 | 0 | 0 | 0 |
 | Single-trip shapes pooled | `poolSingleTripShapes` | 2 | 2 | 0 | 0 | 0 |
-| Long shape jumps kept | `keepLongShapeJumps` | 1 | 1 | 0 | 0 | 0 |
+| Long shape jumps kept | `keepLongShapeJumps` | 2 | 2 | 1 | 1 | 1 |
 | Clustered jump repair skipped | `skipClusteredJumpRepair` | 1 | 1 | 0 | 0 | 0 |
 | Feed with no end date accepted | `noFeedEnd` | 57 | 57 | 0 | 0 | 0 |
 | Feed with no end date accepted (one version) | `noFeedEndFor` | 11 | 11 | 0 | 0 | 0 |
@@ -196,6 +196,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | gatra | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file. The only feed (Trillium, mdb-418) ended 20250420; no newer sou… | CIV-3245 | 2026-11-30 |
 | glensfallstransit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gocomo | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| gost | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | Intercity coach, added hidden as the intercity rule says until it is checked. | CIV-3762 | 2026-12-07 |
 | grasse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | grenoble | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | guadalajara | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a… | CIV-3712 | 2026-12-01 |
@@ -1393,6 +1394,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
+| gost | — | The southbound shape's second point is Chatsworth, 12.7 km from the Owen Sound terminal, so the jump guard cut it to one point and southbound drew nothing. Kep… | CIV-3762 | 2026-12-07 |
 | rct | — | — | — | — |
 
 ## Clustered jump repair skipped (`skipClusteredJumpRepair`)

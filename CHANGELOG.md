@@ -6,7 +6,22 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
+- **Atlas Studio answers for a stop named exactly as it lists it, such as SEPTA's "69th St Transit Center"**: a stop whose name differs from another only by "St" and "Street" kept getting the list of choices back (#2231).
+- **Every Atlas Studio answer about an agency now gives its schedule end date, including the Live answers (how a route ran or is running now) and on-demand zones**: these answers gave none, so they couldn't say whether the schedule they compare against had ended.
+- **Atlas Studio's speed answers take and show routes by the numbers riders use (Hamilton's 10 B-Line, not "5780")**: they listed Hamilton's routes by internal numbers and refused route 10 (#2239).
+- **Atlas Studio's speed answers (how fast a route ran, a network's slowest stretches) now give the agency's schedule end date**: they were the only figures without it, so an answer couldn't say how current the schedule behind it is (#2246).
+- **Atlas Studio's trip times read the station a name means**: CTA Clark/Lake to O'Hare said 8 minutes by stopping at Damen-O'Hare, and Calgary's Brentwood Station found no CTrain trip because the station is named Brentwood LRT Station (#2241).
+- **Atlas Studio's trip answers name the stops they read even when no direct trip joins them (Calgary's Brentwood Station to City Hall)**: the stop lists came back empty, so nobody could tell whether the stops had matched at all (#2244).
+- **Atlas Studio's trip answers no longer list a platform as the destination because its trains go there (TTC Union Station to Vaughan Metropolitan Centre)**: Union Station's platform "towards Vaughan Metropolitan Centre" was read as a Vaughan stop (#2245).
+- **Atlas Studio's routes near a place start from the station the place names**: asked for routes near Harvard (MBTA), it also counted every stop on Harvard St and Harvard Ave and listed about 60 routes (#2242).
+- **Atlas Studio's routes near a place say when a route runs all night**: the Staten Island Ferry came back with blank first and last weekday trips instead of "Runs all night", as the route's own answer gives (#2243).
+- **Atlas Studio no longer lists a stop as a destination of its own routes (RFTA BG, CL, CM and MV at Rubey Park)**: a loop's sign names the stop it returns to, and the answer read that as where the route goes (#2233).
+- **Atlas Studio now flags a route's longest wait when it is longer than every figure it shows, even past an hour (Metro-North Hudson)**: a 66-minute wait beside "every 23–62 min" went unflagged because both sat in the slowest grade (#2232).
+- **Atlas Studio's agency rankings say when a ranked agency's schedule has ended or ends soon (Red Deer Transit)**: an agency whose schedule had ended was ranked with no word of it, so its figures read as current (#2238).
+- **Atlas Studio's agency rankings no longer file exo as "rail only"**: an agency made of several feeds counted as rail when any one of them ran trains, so exo's buses ranked among the rail operators (#2237).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
+- **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).
 - **Atlas Studio no longer places a car behind the stop it says the car last passed, or names one stop as both its last and next (TTC 504, 506)**: the last stop passed came from GPS and the next stop from the Live map's card, and nothing checked one against the other.
 - **Atlas Studio says when someone over its daily limit can ask again, and lets them ask for more from inside their AI app or on a short page**: the answer only said "try again later", with no time and no way to ask for a higher limit.
 - **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
