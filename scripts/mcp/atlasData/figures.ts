@@ -102,6 +102,17 @@ export function minutesInShownText(shown: string, { ranges = false, gaps = false
   return gaps ? [...every, ...[...shown.matchAll(/(\d+(?:\.\d+)?) min gap/g)].map(m => Number(m[1]))] : every;
 }
 
+/**
+ * #1952 (CIV-4390): whether the route list's words (`shown`, as route_frequency gives them) reach "every N or better":
+ * some "every" figure at or under N, a range by its busiest end ("every 5–16 min" meets 15). "Irregular", a trip count,
+ * "no service" and a slower figure ("every 18 min from 3:42 PM" for 15) don't.
+ */
+export function shownMeets(shown: string | null | undefined, every: number): boolean {
+  if (!shown) return false;
+  const mins = minutesInShownText(shown);
+  return mins.length > 0 && Math.min(...mins) <= every;
+}
+
 /** A wait longer than every figure shown, where the shown text says service starts or stops in the period: the wait to the period's edge counted (settled rule 3). */
 export function edgeWait(shown: string | null, waitMinutes: number | null): boolean {
   if (!shown || waitMinutes == null || !/\b(until|from)\b/.test(shown)) return false;
@@ -131,7 +142,11 @@ export function waitAboveShown(shown: string | null, waitMinutes: number | null)
   const shownMins = minutesInShownText(shown, { ranges: true, gaps: true });
   if (!shownMins.length) return false;
   const grade = (m: number) => headwayGradeOn(m, PUBLIC_TIER_MAXES) ?? Infinity;
-  return grade(waitMinutes) > grade(Math.max(...shownMins));
+  const top = Math.max(...shownMins);
+  // #2232: past the slowest public grade every wait is the same grade, so one longer than any shown figure counts too
+  // (Metro-North Hudson: waitMinutes 66 beside "every 23–62 min").
+  if (grade(waitMinutes) === Infinity && grade(top) === Infinity) return waitMinutes > top;
+  return grade(waitMinutes) > grade(top);
 }
 
 /**

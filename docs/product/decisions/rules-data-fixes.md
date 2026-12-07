@@ -7,7 +7,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: a wrong number on the map costs more trust than a missing one.
   - Source: Ryan, standing rule (data integrity first: "never show wrong or misleading info"); [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md) (Why this matters)
 - **A row's trip count counts every trip of the row, wherever it ends**
-  - What: a row's whole-day trip count adds its trips that end without reaching its end stop (running at least two thirds of its line); a trip reaching another row's end stop stays with that row (CIV-1069). Hour counts read the main stretch's measuring stop where the row serves it, else the end stop (CIV-3513); first/last times and frequencies still read the end stop.
+  - What: a row's whole-day trip count adds its trips that end without reaching its end stop (running at least two thirds of its line); a trip reaching another row's end stop stays with that row (CIV-1069). Hour counts read the main stretch's measuring stop where the row serves it, else the end stop (CIV-3513); the route card reads first/last times and frequencies at the map's measuring stop too (CIV-3676, 2026-12-01). Elsewhere (lists, stop cards, agency pages, Atlas Studio) they still read the end stop. Whether those follow the main-stretch rule (2026-12-06, CIV-4247) is open: CIV-4165 Phase 4.
   - Why: RTD FreeRide showed 255 of 296 weekday trips; 41 end at Union Station Loop.
   - Source: [decision log](2026-11.md#2026-11-26--a-rows-trip-count-counts-every-trip-of-the-row-wherever-it-ends-civ-2233-1776) (2026-11-26, CIV-2233, #1776)
 - **A route is booked when its boarding stops are booked**

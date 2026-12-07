@@ -6,9 +6,19 @@
 import tally from './data/mcp-test-tally.json';
 
 export type TallyApp = 'Claude Code' | 'Gemini' | 'Codex';
-/** One app's rounds together. `scored` = passed + failed; 0 means no round of this app recorded a result. */
-export interface TallyRow { app: TallyApp; questions: number; scored: number; passed: number; failed: number; lastRound: string }
-export interface TallyDay extends Omit<TallyRow, 'lastRound'> { date: string }
+/**
+ * CIV-3199 (live-studio-mcp.md): an AI app is named on cards, pages and help only once it has this many different graded
+ * bank questions with at least this share right. Each question counts once per Atlas Studio version (Ryan, 2026-12-06:
+ * "it can be asked in different rounds but only on different versions of the MCP").
+ */
+export const MCP_APP_NAMING_BAR = { questions: 300, rightShare: 0.9 } as const;
+
+/**
+ * One app's rounds together. `scored` = passed + failed (every graded answer); 0 means no round of this app recorded a
+ * result. `bankGraded`/`bankRight`: distinct (bank question, version) pairs graded and right, which the bar counts.
+ */
+export interface TallyRow { app: TallyApp; questions: number; scored: number; passed: number; failed: number; lastRound: string; bankGraded: number; bankRight: number; meetsBar: boolean }
+export interface TallyDay extends Omit<TallyRow, 'lastRound' | 'bankGraded' | 'bankRight' | 'meetsBar'> { date: string }
 export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: { file: string; why: string }[] }
 
 export const MCP_TEST_TALLY = tally as McpTestTally;
