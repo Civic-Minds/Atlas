@@ -202,6 +202,10 @@ build() {
       fi
       return 4
     fi
+    # CIV-4424: the union driver keeps both branches' decision entries in branch order; put the month logs back newest first.
+    if [ -f scripts/docs/sortDecisions.mjs ] && ! node scripts/docs/sortDecisions.mjs --check >/dev/null 2>&1; then
+      node scripts/docs/sortDecisions.mjs >/dev/null && git add -- 'docs/product/decisions/[0-9][0-9][0-9][0-9]-[0-9][0-9].md' && git commit --quiet --amend --no-edit
+    fi
     SHA[$i]="$(git rev-parse --short=7 HEAD)"
     done_+=("$i")
   done
