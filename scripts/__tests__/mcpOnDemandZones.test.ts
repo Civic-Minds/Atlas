@@ -89,3 +89,48 @@ describe('on_demand_zones finds an on-demand-only agency by the city it serves (
     expect(onDemandOnlyInPlace(services, 'falls')?.slug).toBe('ride-tft');
   });
 });
+
+// #2247 (CIV-4385): Edmonton's ~100 zones in one answer, several with no hours. Zones that read the same are one entry,
+// the answer lists at most ON_DEMAND_ZONES_MAX entries, and a zone with no hours says Atlas has none.
+describe('on_demand_zones with many zones (#2247)', () => {
+  it('lists zones that read the same once, with all their names', async () => {
+    const { groupedZones } = await import('../mcp/onDemandTools');
+    const same = { service: 'On Demand', serviceHours: ['Mon–Fri 5 AM–1 AM'] };
+    const r = groupedZones([{ zone: 'A', ...same }, { zone: 'B', ...same }, { zone: 'C', service: 'On Demand', noHours: 'x' }]);
+    expect(r.zoneCount).toBe(3);
+    expect(r.zones).toEqual([{ zones: ['A', 'B'], ...same }, { zone: 'C', service: 'On Demand', noHours: 'x' }]);
+    expect(r).not.toHaveProperty('more');
+  });
+
+  it('lists at most ON_DEMAND_ZONES_MAX entries and counts the zones left', async () => {
+    const { groupedZones } = await import('../mcp/onDemandTools');
+    const { ON_DEMAND_ZONES_MAX } = await import('../../shared/rules/limits');
+    const list = Array.from({ length: ON_DEMAND_ZONES_MAX + 5 }, (_, i) => ({ zone: `Z${i}`, serviceHours: [`${i}`] }));
+    const r = groupedZones(list);
+    expect(r.zones).toHaveLength(ON_DEMAND_ZONES_MAX);
+    expect(r.more).toMatch(/^5 more zones/);
+  });
+
+  it('says Atlas has no hours for a zone the agency gives none for', async () => {
+    const index = files['v/v1/index.json'] as { services: Array<{ area: { zoneMetadata: Record<string, unknown> } }> };
+    const geo = files['v/v1/agencies/hamilton.json'] as { features: unknown[] };
+    const saved = [JSON.stringify(index), JSON.stringify(geo)];
+    geo.features.push({ type: 'Feature', properties: { areaName: 'West' }, geometry: { type: 'Polygon', coordinates: square(9) } });
+    vi.stubGlobal('fetch', async (url: string) => {
+      const key = url.replace('https://od.test/', '');
+      return key in files ? new Response(JSON.stringify(files[key])) : new Response('', { status: 404 });
+    });
+    try {
+      const { onDemandHandlers, useOnDemandBase } = await import('../mcp/onDemandTools');
+      useOnDemandBase('https://od.test', true);
+      const r = await onDemandHandlers.on_demand_zones({ agency: 'Hamilton' }) as { zones: Array<Record<string, unknown>> };
+      const west = r.zones.find(z => z.zone === 'West')!;
+      expect(west.noHours).toMatch(/Atlas has no hours for this zone/);
+      expect(r.zones.find(z => z.zone === 'East')).not.toHaveProperty('noHours');
+    } finally {
+      vi.unstubAllGlobals();
+      files['v/v1/index.json'] = JSON.parse(saved[0]);
+      files['v/v1/agencies/hamilton.json'] = JSON.parse(saved[1]);
+    }
+  });
+});

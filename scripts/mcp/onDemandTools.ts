@@ -10,7 +10,7 @@ import { ON_DEMAND_PREFIX, ON_DEMAND_SCHEMA_VERSION, type OnDemandGeometry, type
 import { formatOnDemandHoursLines, localDateIn, onDemandZonesInEffect, resolveOnDemandZone, type OnDemandServiceDetails } from '../../shared/onDemandAvailability';
 import { metresBetween } from '../../shared/geoDistance';
 import { insideRings } from '../../shared/sharePreview';
-import { MCP_POINTER_RECHECK_MS, NEARBY_ROUTES_RADIUS_M } from '../../shared/rules/limits';
+import { MCP_POINTER_RECHECK_MS, NEARBY_ROUTES_RADIUS_M, ON_DEMAND_ZONES_MAX } from '../../shared/rules/limits';
 import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupSentence } from '../../shared/noticeCopy';
 import { ON_DEMAND_NOT_MAPPED } from '../../src/data/onDemandCoverage';
 import * as data from './atlasData';
@@ -72,6 +72,9 @@ function metresFrom(point: { lat: number; lon: number }, g: GeoJSON.Geometry | n
   return best;
 }
 
+/** #2247 (CIV-4385): a zone the agency publishes no hours for says so, rather than leaving the hours out. */
+const NO_HOURS = "Atlas has no hours for this zone: the agency's zone map and page give none. Say so; don't guess them.";
+
 /** One zone as the map's zone card words it. */
 function zoneText(service: OnDemandServiceDetails, areaName: string | undefined) {
   const z = resolveOnDemandZone(service, areaName);
@@ -81,11 +84,32 @@ function zoneText(service: OnDemandServiceDetails, areaName: string | undefined)
     service: z.serviceName ?? null,
     serviceHours: hours.length ? hours : z.serviceHours ?? null,
     ...(z.hoursNote ? { hoursNote: z.hoursNote } : {}),
+    ...(!hours.length && !z.serviceHours && !z.hoursNote ? { noHours: NO_HOURS } : {}),
     ...(z.eligibility ? { eligibility: z.eligibility } : {}),
     pickup: onDemandPickupSentence(service, areaName),
     tripRules: z.tripRules ?? null,
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+}
+
+/**
+ * #2247 (CIV-4385): zones with the same service, hours and rules listed once with all their names (Edmonton's ~100 zones),
+ * at most ON_DEMAND_ZONES_MAX entries; the rest are counted and asked for by place.
+ */
+export function groupedZones(list: ReadonlyArray<Record<string, unknown>>) {
+  const groups = new Map<string, { names: string[]; details: Record<string, unknown> }>();
+  for (const { zone, ...details } of list) {
+    const k = JSON.stringify(details);
+    const g = groups.get(k) ?? groups.set(k, { names: [], details }).get(k)!;
+    if (zone != null) g.names.push(String(zone));
+  }
+  const entries = [...groups.values()].map(g => (g.names.length > 1 ? { zones: g.names, ...g.details } : { ...(g.names.length ? { zone: g.names[0] } : {}), ...g.details }));
+  const shown = entries.slice(0, ON_DEMAND_ZONES_MAX);
+  const left = entries.slice(ON_DEMAND_ZONES_MAX).reduce((n, e) => n + ('zones' in e ? (e.zones as string[]).length : 1), 0);
+  return {
+    zoneCount: list.length, zones: shown,
+    ...(left ? { more: `${left} more zones not listed here; ask with a place to get the zones there.` } : {}),
+  };
 }
 
 /**
@@ -127,15 +151,15 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     const areaName = (f: GeoJSON.Feature) => (f.properties as { areaName?: string } | null)?.areaName;
     // A zone drawn in several pieces is listed once.
     const once = <T extends { f: GeoJSON.Feature }>(list: T[]) => list.filter((x, i) => list.findIndex(y => areaName(y.f) === areaName(x.f)) === i);
-    const all = () => once(zones.map(f => ({ f }))).map(({ f }) => zoneText(service, areaName(f)));
-    if (place == null || String(place).trim() === '') return { ...base, zones: all() };
+    const all = () => groupedZones(once(zones.map(f => ({ f }))).map(({ f }) => zoneText(service, areaName(f))));
+    if (place == null || String(place).trim() === '') return { ...base, ...all() };
 
     const within = metres != null ? Number(metres) : NEARBY_ROUTES_RADIUS_M;
     if (!catalogAgency || !(await data.availableAgencies()).some(a => a.slug === catalogAgency.slug)) {
-      return { ...base, place, zones: all(), note: `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.` };
+      return { ...base, place, ...all(), note: `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.` };
     }
     const { seeds, corner } = await data.placeStops(catalogAgency, String(place));
-    if (!seeds.length) return { ...base, place, zones: all(), note: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.' };
+    if (!seeds.length) return { ...base, place, ...all(), note: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.' };
     const near = zones.map(f => {
       const d = Math.min(...seeds.map(s => metresFrom({ lat: s.lat, lon: s.lon }, f.geometry) ?? Infinity));
       return { f, d };
@@ -143,7 +167,8 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     const nearOnce = once(near);
     return {
       ...base, place, matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within,
-      zones: nearOnce.map(({ f, d }) => ({ ...zoneText(service, areaName(f)), covers: d === 0, ...(d > 0 ? { metresAway: Math.round(d) } : {}) })),
+      ...(nearOnce.length > ON_DEMAND_ZONES_MAX ? { more: `${nearOnce.length - ON_DEMAND_ZONES_MAX} more zones within ${within} m not listed here; ask with a smaller distance.` } : {}),
+      zones: nearOnce.slice(0, ON_DEMAND_ZONES_MAX).map(({ f, d }) => ({ ...zoneText(service, areaName(f)), covers: d === 0, ...(d > 0 ? { metresAway: Math.round(d) } : {}) })),
       ...(near.length ? {} : { note: `No on-demand zone of ${name} covers that place or comes within ${within} m. Ask without a place for all its zones.` }),
     };
   },
