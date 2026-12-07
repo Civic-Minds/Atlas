@@ -29,10 +29,10 @@
     "Portland, Maine"
   ],
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-2642/latest.zip",
-  "lastFeedCheckAt": "20261203",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20270102",
+  "expiredFeedCheckExpiry": "20270106",
   "feedQuality": {
     "status": "degraded",
     "score": 65,
@@ -48,7 +48,7 @@
       "feedExpiry": "20261105"
     },
     "checkedAt": "2026-10-07",
-    "scoredAt": "2026-12-03"
+    "scoredAt": "2026-12-07"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
@@ -57,5 +57,5 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://gtfs.gptd.cadavl.com/GPTD/GTFS/GTFS_GPTD.zip",
-  "refusedFeedSha256": "cb740df4ac6414e7840132b6337f239fad617affcc877b8ffdbbcdab0bd18465"
+  "refusedFeedSha256": "9fd42827ce07029944e14ae6a4aa1a167a5f4b4c575c7053090c7bb1373249da"
 }

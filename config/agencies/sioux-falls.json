@@ -8,9 +8,9 @@
     -96.7354
   ],
   "feedUrl": "https://s3.amazonaws.com/etatransit.gtfs/siouxareametro.etaspot.net/gtfs.zip",
-  "lastFeedExpiry": "20271117",
-  "lastFeedVersion": "108",
-  "lastRefreshedAt": "2026-11-23",
+  "lastFeedExpiry": "20271207",
+  "lastFeedVersion": "109",
+  "lastRefreshedAt": "2026-12-07",
   "region": "South Dakota",
   "mdbFeedUrl": "https://s3.amazonaws.com/etatransit.gtfs/siouxareametro.etaspot.net/gtfs.zip",
   "bbox": [
@@ -23,11 +23,11 @@
     "Sioux Falls, South Dakota"
   ],
   "timezone": "America/Chicago",
-  "lastRawArchiveKey": "20271117-f4b5f425c8489d3d",
-  "lastFeedCheckAt": "20261130",
+  "lastRawArchiveKey": "20271207-e44a59a57eba1568",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20271117",
+  "expiredFeedCheckExpiry": "20271207",
   "feedQuality": {
     "status": "healthy",
     "score": 100,
@@ -38,14 +38,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 24,
-      "feedExpiry": "20271117",
+      "feedExpiry": "20271207",
       "routeCount": 9,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-07"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -53,11 +53,11 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://s3.amazonaws.com/etatransit.gtfs/siouxareametro.etaspot.net/gtfs.zip",
-  "lastPeekedExpiry": "20271117",
-  "lastServiceWeek": "e7f25840f4dad1b5",
-  "feedObtainedAt": "20261123",
+  "lastPeekedExpiry": "20271207",
+  "lastServiceWeek": "d497a65f6497d00d",
+  "feedObtainedAt": "20261207",
   "lastFeedStart": "20240916",
-  "lastFeedContentKey": "a3add6d20f604eb9",
-  "lastTimetableKey": "61168348c426fd1e",
-  "timetableChangedAt": "20261123"
+  "lastFeedContentKey": "9b08bcd4bf904384",
+  "lastTimetableKey": "26aeccaf67c9d6a9",
+  "timetableChangedAt": "20261207"
 }

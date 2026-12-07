@@ -42,7 +42,7 @@
     "Camden, New Jersey",
     "Reading, Pennsylvania"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270220",
@@ -65,7 +65,8 @@
       "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-04",
+    "scoredAt": "2026-12-07"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
@@ -146,5 +147,6 @@
       "issue": "https://github.com/Civic-Minds/Atlas/issues/2195",
       "date": "2026-12-05"
     }
-  }
+  },
+  "refusedFeedSha256": "78504ca97cb1a06c7722bb82a8bfa5a9019a440e9a71815e4cdc9e5b5a4c2798"
 }

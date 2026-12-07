@@ -17,7 +17,7 @@
   "lastFeedExpiry": "20270123",
   "lastFeedVersion": "20260726-20270123",
   "region": "California",
-  "lastRefreshedAt": "2026-11-02",
+  "lastRefreshedAt": "2026-12-07",
   "cities": [
     "Stockton, California",
     "Lodi, California",
@@ -26,11 +26,11 @@
     "Modesto, California"
   ],
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-886/latest.zip",
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270123",
-  "timezone": "America/Juneau",
+  "timezone": "America/Los_Angeles",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://sjrtd.com/RTD-GTFS/RTD-GTFS.zip",
   "lastPeekedExpiry": "20270123",
@@ -51,7 +51,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-07"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -61,5 +61,7 @@
   "feedObtainedAt": "20260720",
   "lastFeedStart": "20260726",
   "lastTimetableKey": "5f6408a517868531",
-  "timetableChangedAt": "20260720"
+  "timetableChangedAt": "20260720",
+  "lastRawArchiveKey": "20270123-da05992023bfeaf8",
+  "lastFeedContentKey": "41ad9b40a382757b"
 }

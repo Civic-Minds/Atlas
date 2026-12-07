@@ -32,35 +32,37 @@
       ]
     }
   ],
-  "lastFeedExpiry": "20270103",
-  "lastFeedVersion": "1/20261115 19:18:20/20261116 04:00:00",
+  "lastFeedExpiry": "20270502",
+  "lastFeedVersion": "1/20261203 14:57:08/20261204 04:00:00",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-733/latest.zip",
-  "lastRefreshedAt": "2026-11-16",
+  "lastRefreshedAt": "2026-12-07",
   "cities": [
     "Kingston, Ontario"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
-  "expiredFeedCheckExpiry": "20271115",
+  "expiredFeedCheckExpiry": "20271203",
   "feedQuality": {
-    "status": "healthy",
-    "score": 100,
-    "reasons": [],
+    "status": "review",
+    "score": 90,
+    "reasons": [
+      "1 minor schedule issue found while reading the feed."
+    ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 0,
+      "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 141,
-      "feedExpiry": "20270103",
+      "feedExpiry": "20270502",
       "routeCount": 26,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-07"
   },
   "timezone": "America/Toronto",
   "feedRefreshStatus": "current",
@@ -69,14 +71,14 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://api.cityofkingston.ca/gtfs/gtfs.zip",
-  "lastPeekedExpiry": "20271115",
-  "lastServiceWeek": "4cb7dfbd4088e828",
-  "feedObtainedAt": "20261116",
-  "lastFeedStart": "20261114",
-  "lastRawArchiveKey": "20271115-d9ac3c697d060b79",
-  "lastFeedContentKey": "953cc9dd232e01c3",
-  "lastTimetableKey": "ff122969440fa42c",
-  "timetableChangedAt": "20261116",
+  "lastPeekedExpiry": "20271203",
+  "lastServiceWeek": "ab064904dec7ab04",
+  "feedObtainedAt": "20261207",
+  "lastFeedStart": "20261202",
+  "lastRawArchiveKey": "20271203-324ca7ed855f4d25",
+  "lastFeedContentKey": "971e758722a9139c",
+  "lastTimetableKey": "32a0722082a41125",
+  "timetableChangedAt": "20261207",
   "shows": {
     "liveMap": "mac"
   },

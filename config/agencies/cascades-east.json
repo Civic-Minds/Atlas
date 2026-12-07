@@ -22,7 +22,7 @@
   "cities": [
     "Bend, Oregon"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20271231",
@@ -50,7 +50,8 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-04",
+    "scoredAt": "2026-12-07"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -62,5 +63,6 @@
   "lastRawArchiveKey": "20261230-12cb9f821fb51015",
   "lastFeedContentKey": "e0ec3b18b2adf513",
   "lastTimetableKey": "4bf6e9fe4c21bd6c",
-  "timetableChangedAt": "20261130"
+  "timetableChangedAt": "20261130",
+  "refusedFeedSha256": "32dcb97a3768bbf06a7f5f5512d4a459cd8c7731c57c74a33b315420eada7430"
 }

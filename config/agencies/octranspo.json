@@ -21,8 +21,8 @@
   "feedUrl": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
   "mdbFeedUrl": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
   "lastFeedExpiry": "20261219",
-  "lastFeedVersion": "S1000530",
-  "lastRefreshedAt": "2026-11-30",
+  "lastFeedVersion": "S1000531",
+  "lastRefreshedAt": "2026-12-07",
   "cities": [
     "Nepean, Ontario",
     "Orléans, Ontario",
@@ -34,7 +34,7 @@
     "Hull, Quebec",
     "Gatineau, Quebec"
   ],
-  "lastFeedCheckAt": "20261130",
+  "lastFeedCheckAt": "20261207",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20261220",
@@ -58,7 +58,7 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04"
+    "checkedAt": "2026-12-07"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -67,11 +67,11 @@
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
   "lastPeekedExpiry": "20261220",
-  "lastServiceWeek": "48da54d1706377c0",
-  "feedObtainedAt": "20261130",
-  "lastFeedStart": "20261127",
-  "lastRawArchiveKey": "20261220-d22f8c7e4eb34a3b",
-  "lastFeedContentKey": "23b6c5c68d433656",
+  "lastServiceWeek": "c1a5c7c25ed7cc67",
+  "feedObtainedAt": "20261207",
+  "lastFeedStart": "20261206",
+  "lastRawArchiveKey": "20261220-b148a8f81216f740",
+  "lastFeedContentKey": "358848c6ed534b7a",
   "modeOverrides": [
     {
       "routeType": 0,
@@ -99,6 +99,6 @@
     "credit": "Contains information licensed under the Open Government Licence – City of Ottawa.",
     "checkedOn": "2026-11-26"
   },
-  "lastTimetableKey": "9c234caf486d97cf",
-  "timetableChangedAt": "20261130"
+  "lastTimetableKey": "e72c6481b5b2f12f",
+  "timetableChangedAt": "20261207"
 }
