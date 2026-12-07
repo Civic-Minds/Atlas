@@ -51,6 +51,8 @@ export interface StopDataPublishContext {
   drawnPatternStops: () => Array<{ stopId: string; t: number }>;
   stopGrade: (stopId: string) => string | null;
   readStop: (stopId: string) => ReturnType<typeof stopReading>;
+  /** CIV-3943: adds stop values at the stops only the row's absorbed patterns serve; takes the drawn stations. */
+  absorbedStopValues: (drawnStations: ReadonlySet<string>) => void;
   /** Receives the drawn stops' every-gap grades (CIV-152) once built. */
   setPublishedStopTiers: (stopTiers: Record<string, string>) => void;
 }
@@ -67,7 +69,7 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
   const {
     feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
     departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
-    poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+    poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues,
   } = ctx;
   // Step 2: project all stops onto this feature's specific shape, then filter to stops
   // within MAX_STOP_DEV_DEG of the shape (excludes stops from other headsign branches).
@@ -122,6 +124,7 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
     feature.properties.stopPeriodHeadways = stopPeriodHeadways;
   }
   if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
+  absorbedStopValues(new Set(onShape.map(p => childToParent.get(p.stopId) ?? p.stopId)));
   // CIV-1959 B2 (ATLAS_PIECE_READING=1, off by default): each piece's one reading, for the map's stretch colour. A parallel
   // field: no stop's own published value above changes. Stops that break off, or already read the piece value, have no entry.
   if (pieceReading && departurePooled && ownMember) {

@@ -9,6 +9,7 @@
     "kingston": {
       "liveMap": "mac"
     },
+    "gost": "mac",
     "mta-flint": {
       "default": "public",
       "mcp": "nowhere"

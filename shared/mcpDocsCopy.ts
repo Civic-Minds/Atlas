@@ -145,7 +145,8 @@ export const MCP_DOCS = {
   tests: {
     heading: 'Test rounds',
     intro: 'How many questions each AI app has been asked in our test rounds, and how many passed where the round was scored. Counted from the saved rounds after each one.',
-    app: 'AI app', questions: 'Questions', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
+    // "Scored" (CIV-4221, 2026-12-05): how many of the questions were graded, so the pass rate reads against them. Ryan approved the word (2026-12-06, picked 1).
+    app: 'AI app', questions: 'Questions', scored: 'Scored', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
     notScored: 'Not scored',
     scoring: 'Most rounds so far were checked by reading the answers, with no pass or fail saved per question. From now on each round saves one, so the rates fill in.',
   },

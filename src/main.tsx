@@ -8,6 +8,7 @@ import AboutDocsPage from './pages/AboutDocsPage';
 import AboutPage from './pages/AboutPage';
 import PlannersPage from './pages/PlannersPage';
 import ResearchersPage from './pages/ResearchersPage';
+import ProductPage from './pages/ProductPage';
 import AiAssistantPage from './pages/AiAssistantPage';
 import ChangelogPage from './pages/ChangelogPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -147,6 +148,8 @@ ReactDOM.createRoot(rootElement).render(
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpSetup} element={<McpSetupPage />} />}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.analytics} element={<AnalyticsPage />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioCoverage} element={<StudioCoveragePage />} />}
+          {/* CIV-4301: Live's product page shows where Live shows. */}
+          {FEATURES.live && <Route path={FEATURE_ROUTES.liveProduct} element={<ProductPage />} />}
           {/* CIV-4187: the Status page's old address keeps working. */}
           {FEATURES.studio && <Route path={STUDIO_COVERAGE_OLD_PATH} element={<Navigate to={FEATURE_ROUTES.studioCoverage} replace />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioVehicles} element={<Navigate to={FEATURE_ROUTES.studio} replace />} />}

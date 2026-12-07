@@ -10,6 +10,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where every stop on a route card's shared stretch reads slower than the card's "Shared stretch" row (the stops' combined trips failed the evenness test), the row reads as a range like its stops, from its own number to the slowest stop ("every 15–28 min"), by the one range rule. The row's number itself, the map colour and the filter don't change.
   - Why: one street gave two answers; the card said "every 15" over a 28-minute wait the stops counted.
   - Source: [decision log](2026-12.md#2026-12-01--the-route-cards-shared-stretch-row-reads-like-its-stops-civ-3491-2007) (2026-12-01, CIV-3491, #2007)
+- **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
+  - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
+  - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
+  - Source: [decision log](2026-12.md#2026-12-07--a-route-card-row-shows-its-own-wait-only-where-it-has-its-own-number-and-runs-at-most-half-its-stretchs-trips-civ-4280) (2026-12-07, CIV-4280; supersedes the 2026-12-06 CIV-4202 wording)
 - **Two trips a minute apart are one chance to board, except on a steady stream**
   - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
   - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.
@@ -45,7 +49,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **The main shared stretch is read as one, and each branch on its own from where it splits off; branches count only when they run steadily**
   - What: a route's main shared stretch is read as one part, and each branch as another from where it splits off from the main stretch; on the map a slower branch keeps its own colour (where section colours show). A branch counts in a period only if it runs steadily through it; stray trips and bursts never set the value.
   - Source: Ryan, 2026-12-06, "main shared stretvh should be treated as one and then branches as another where they split off from main stretch and I have said this already many times" (picked "1" on CIV-4247); [decision log](2026-12.md) (2026-12-06, CIV-4247). Supersedes "the slower one decides" in this rule's old heading (superseded by 2026-12-06 / CIV-4247).
-  - Still as before until Ryan says otherwise: on the public map, which has no section colours yet, a route's single filter value is still its slower branch's ([FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rule 3; beta and dev read the trunk, CIV-1830).
+  - Still as before until Ryan says otherwise: on the public map, which has no section colours yet, a route's single filter value is still its slower branch's ([FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rule 3; beta and dev read the trunk, CIV-1830). The 2026-12-06 entry keeps this too ("0 changes on the public map"), so it does not conflict with the rule above.
   - Why: a straggler or a rare short turn is not service a rider can plan around.
   - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 1, 3 and 5
   - Agency exception (King County Metro only): a side stretch the agency config names (`quietTails`) never counts for its route's figure, steady or not, and keeps its own row. Only KCM 7's Prentice St stretch is named, so route 7's midday reads its main stretch (about every 10), not the Prentice St stretch's every 30. No other agency has one.
@@ -74,6 +78,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: a route card row whose period wait is over an hour and that has fewer than 4 of its own trips in the period (`MIN_CARD_ROW_DEPARTURES`) reads "Irregular", on every row, branch rows included (#1827). A row whose words say when its service starts or stops ("every 60 min until 5:14 PM") keeps its number. Card wording only; the map colour and the filter are unchanged.
   - Why: 2 or 3 trips are not a pattern a rider can plan around, even when evenly spaced.
   - Source: Ryan, 2026-11-24, on CIV-2232: "1" to "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular", then "1" to "Apply the 4-trip minimum only when the card has no 'from …' or 'until …' words"
+- **A card row with an until or from time and a wait over an hour takes that wait's colour**
+  - What: "A card row with an until or from time, whose longest wait in the period is over an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Card only; the map line, the filter and dimming are unchanged, so on those rows the card colour can differ from the line's.
+  - Why: the buses'-spacing colour painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM).
+  - Source: [decision log](2026-12.md#2026-12-06--a-card-row-with-an-until-or-from-time-and-a-wait-over-an-hour-takes-that-waits-colour-civ-4318-2205) (2026-12-06, CIV-4318)
 - **"Hide irregular routes" also hides the lines whose card reads "Irregular" in the period**
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.

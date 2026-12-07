@@ -425,9 +425,11 @@ function Usage() {
 const TT = C.tests;
 /** CIV-4221: per AI app, the questions asked in test rounds and, where a round was scored, how many passed. */
 const scoredCell = (r: TallyRow, value: string) => (r.scored ? value : <span className="text-[var(--text-muted)]">{TT.notScored}</span>);
-const testColumns: DataTableColumn<TallyRow>[] = [
+/** The pass rate reads against Scored, not Questions (CIV-4221: "649 asked" beside "69%" read as 69% of all 649). */
+export const testColumns: DataTableColumn<TallyRow>[] = [
   { key: 'app', header: TT.app, rowHeader: true, cell: r => <span className="font-semibold text-[var(--text-primary)]">{r.app}</span> },
   { key: 'questions', header: TT.questions, cell: r => countText(r.questions) },
+  { key: 'scored', header: TT.scored, cell: r => scoredCell(r, countText(r.scored)) },
   { key: 'passed', header: TT.passed, cell: r => scoredCell(r, countText(r.passed)) },
   { key: 'failed', header: TT.failed, cell: r => scoredCell(r, countText(r.failed)) },
   { key: 'rate', header: TT.rate, cell: r => scoredCell(r, percentText(r.passed / r.scored)) },

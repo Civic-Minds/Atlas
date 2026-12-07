@@ -76,6 +76,8 @@ export const STUDIO_COVERAGE_PATH = '/studio/status';
 export const STUDIO_COVERAGE_OLD_PATH = '/studio/coverage';
 /** CIV-3254: the feature page for Atlas Studio for AI assistants (the hosted MCP). Hidden until the tool opens to the public (FEATURES.aiAssistant). */
 export const STUDIO_AI_PATH = '/studio/ai';
+/** CIV-4301: Live's product page, shown where Live shows (FEATURES.live). Studio's waits on the vehicle-count name. */
+export const LIVE_PRODUCT_PATH = '/products/live';
 
 /** CIV-1872: the local-only home page listing every local-only page; the "Internal" tag beside the Atlas name opens it. Dev server only. */
 export const INTERNAL_PATH = '/internal';

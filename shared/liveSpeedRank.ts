@@ -59,19 +59,39 @@ export function stretchFigure(s: RankableStretch, period?: DaytimePeriodKey | nu
   };
 }
 
+/**
+ * CIV-4234 (#2199; Ryan, 2026-12-07, picked 1: "Slow spots leave out any stretch that starts or ends at a line's first or
+ * last stop"): vehicles wait at a line's ends, so those stretches read slow whatever the street does. A line's ends, per
+ * direction, are read from the route's own stretches: a stop a stretch leaves from but none arrives at is a first stop, and
+ * one a stretch arrives at but none leaves from is a last stop. Every stretch counts, with a figure or not.
+ */
+export function lineEndStops(stretches: readonly RankableStretch[]): Set<string> {
+  const from = new Set<string>(), to = new Set<string>();
+  for (const s of stretches) { from.add(`${s.directionId}|${s.fromStopId}`); to.add(`${s.directionId}|${s.toStopId}`); }
+  return new Set([...[...from].filter(k => !to.has(k)), ...[...to].filter(k => !from.has(k))]);
+}
+
+/** CIV-4234: a route's stretches with any that starts or ends at a line end left out. */
+export function awayFromLineEnds<T extends RankableStretch>(stretches: readonly T[]): T[] {
+  const ends = lineEndStops(stretches);
+  return stretches.filter(s => !ends.has(`${s.directionId}|${s.fromStopId}`) && !ends.has(`${s.directionId}|${s.toStopId}`));
+}
+
 /** Slowest first; equal speeds keep the stretch with more trips first, then route order. */
 export function slowestFirst<T extends { kmh: number; trips: number }>(rows: readonly T[]): T[] {
   return rows.map((r, i) => ({ r, i })).sort((a, b) => a.r.kmh - b.r.kmh || b.r.trips - a.r.trips || a.i - b.i).map(x => x.r);
 }
 
-/** A route's measured stretches, slowest first, and the ones with no figure and why. */
+/** A route's measured stretches, slowest first, and the ones with no figure and why; stretches at a line end are left out (CIV-4234). */
 export function rankRouteStretches(stretches: readonly RankableStretch[], period?: DaytimePeriodKey | null): {
   slowest: SlowStretch[];
   notMeasured: Array<{ directionId: number; fromName: string; toName: string; reason: string }>;
+  atLineEnds: number;
 } {
   const measured: SlowStretch[] = [];
   const notMeasured: Array<{ directionId: number; fromName: string; toName: string; reason: string }> = [];
-  for (const s of stretches) {
+  const kept = awayFromLineEnds(stretches);
+  for (const s of kept) {
     const fig = stretchFigure(s, period);
     if (fig) { measured.push(fig); continue; }
     notMeasured.push({
@@ -79,14 +99,14 @@ export function rankRouteStretches(stretches: readonly RankableStretch[], period
       reason: SPEED_NOT_MEASURED_TEXT[s.notMeasured ?? 'slot'],
     });
   }
-  return { slowest: slowestFirst(measured), notMeasured };
+  return { slowest: slowestFirst(measured), notMeasured, atLineEnds: stretches.length - kept.length };
 }
 
-/** Across routes: every measured stretch with its route, slowest first. */
+/** Across routes: every measured stretch with its route, slowest first, leaving out stretches at a line end (CIV-4234). */
 export function rankNetworkStretches<R>(routes: ReadonlyArray<{ route: R; stretches: readonly RankableStretch[] }>, period?: DaytimePeriodKey | null): Array<SlowStretch & { route: R }> {
   const rows: Array<SlowStretch & { route: R }> = [];
   for (const { route, stretches } of routes) {
-    for (const s of stretches) {
+    for (const s of awayFromLineEnds(stretches)) {
       const fig = stretchFigure(s, period);
       if (fig) rows.push({ ...fig, route });
     }

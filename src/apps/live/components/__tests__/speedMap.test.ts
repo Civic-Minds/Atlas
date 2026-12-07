@@ -56,7 +56,10 @@ describe("Studio's Speed map (CIV-4074)", () => {
 
   it("CIV-4074 slowest stretches: the MCP's ranking, slowest first, carrying the stuck time of the same part of the day", () => {
     const slot = { minPerTrip: 1.5, share: 0.3, trips: 20 };
-    const f = file([stretch('a', 0, 18), stretch('b', 1, 7, { stuck: { amPeak: null, midday: slot, pmPeak: null, evening: null } }), stretch('c', 0, 11)]);
+    const ranked = [stretch('a', 0, 18), stretch('b', 1, 7, { stuck: { amPeak: null, midday: slot, pmPeak: null, evening: null } }), stretch('c', 0, 11)];
+    // CIV-4234: a line end's stretches are left out, so each ranked one sits between a stretch in and a stretch out.
+    const ends = ranked.flatMap(s => [stretch(`in-${s.fromStopId}`, s.directionId, 1, { toStopId: s.fromStopId }), stretch(s.toStopId, s.directionId, 1, { toStopId: `out-${s.toStopId}` })]);
+    const f = file([...ranked, ...ends]);
     const rows = rankRouteStretches(f.stretches, 'midday').slowest;
     expect(rows.map(r => r.fromStopId)).toEqual(['b', 'c', 'a']);
     expect(rows[0].stuck).toEqual({ minPerTrip: 1.5, share: 0.3 });
