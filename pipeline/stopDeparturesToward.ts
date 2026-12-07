@@ -8,6 +8,8 @@
  */
 import { PERIOD_MINUTES as PERIODS, type PeriodKey } from '../shared/config.js';
 import { periodHeadwayInWindow } from './headway-utils.js';
+import { departuresInWindow } from './headway/windows.js';
+import type { PeriodEdge } from '../shared/periodEdge.js';
 import type { TripVisit } from './tripSets.js';
 
 type Visit = TripVisit & { seq: number };
@@ -82,4 +84,50 @@ export function createStopDeparturesToward(
     }
     return Object.keys(out).length > 0 ? out : null;
   };
+}
+
+/** [first, last, count]: a row's own departures at one stop in one period, first and last in GTFS minutes. */
+export type StopPeriodEdge = [number, number, number];
+
+function periodSpans(departures: readonly number[]): Partial<Record<PeriodKey, StopPeriodEdge>> {
+  const out: Partial<Record<PeriodKey, StopPeriodEdge>> = {};
+  for (const pk of Object.keys(PERIODS) as PeriodKey[]) {
+    const t = departuresInWindow([...departures].sort((a, b) => a - b), PERIODS[pk].start, PERIODS[pk].end, false);
+    if (t.length > 0) out[pk] = [t[0], t[t.length - 1], t.length];
+  }
+  return out;
+}
+
+/** Whether the stop card's words at a stop would differ from the measuring stop's: the trip count, the hours the trips run in, or a plain late start's first bus or early end's last bus. */
+function wordsDiffer(span: StopPeriodEdge, ref: StopPeriodEdge | undefined, edge: PeriodEdge | undefined): boolean {
+  if (!ref || span[2] !== ref[2]) return true;
+  const hour = (minutes: number) => Math.floor(minutes / 60);
+  if (hour(span[0]) !== hour(ref[0]) || hour(span[1]) !== hour(ref[1])) return true;
+  if (!edge || edge.then != null || edge.before != null) return false;
+  return (edge.from != null && span[0] !== ref[0]) || (edge.until != null && span[1] !== ref[1]);
+}
+
+/**
+ * CIV-4437 (#2272): per stop and period, the row's own departures there (first, last, count), for the stop card's and the
+ * MCP's from / until words and trip counts at any stop, which otherwise read the row's measuring stop. Display only: no
+ * figure reads it. Sparse: written only where the stop's words would differ from the measuring stop's (wordsDiffer: Metro
+ * Transit Gold line toward Woodbury, Late, "every 30 until": its last bus leaves Etna St at 12:26 AM, Tamarack Rd at 12:40 AM).
+ */
+export function stopPeriodEdges(
+  depsAtStop: ReadonlyMap<string, readonly number[]>,
+  measuringStop: string,
+  measuringEdges: Partial<Record<PeriodKey, PeriodEdge>>,
+  stopIds: readonly string[],
+): Record<string, Partial<Record<PeriodKey, StopPeriodEdge>>> | null {
+  const atMeasuring = periodSpans(depsAtStop.get(measuringStop) ?? []);
+  const out: Record<string, Partial<Record<PeriodKey, StopPeriodEdge>>> = {};
+  for (const stopId of stopIds) {
+    if (stopId === measuringStop) continue;
+    const deps = depsAtStop.get(stopId);
+    if (!deps || deps.length === 0) continue;
+    for (const [pk, span] of Object.entries(periodSpans(deps)) as [PeriodKey, StopPeriodEdge][]) {
+      if (wordsDiffer(span, atMeasuring[pk], measuringEdges[pk])) (out[stopId] ??= {})[pk] = span;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
 }

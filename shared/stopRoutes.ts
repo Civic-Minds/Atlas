@@ -386,12 +386,12 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           ...(overnight ? { overnightCard: true as const } : {}),
           ...(p.stopValuesOwnDestination === true ? { ownDestinationStop: true as const } : {}),
           // The card's Overnight row has no part-period words (DECISIONS 2026-10-31), so neither does the stop's.
-          ...(words && !overnight ? { periodText: words } : {}),
+          ...(words && !overnight ? { periodText: rowOwnEdgeTextAtStop(p, period, matchingStopId, words) ?? words } : {}),
           ...(words && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
           stopId: matchingStopId,
           // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
           ...(period !== 'all' && typeof p.stopPeriodDeparturesToward?.[matchingStopId]?.[period] === 'number' ? { toward: p.stopPeriodDeparturesToward[matchingStopId][period] as number } : {}),
-          ...(period !== 'all' ? { tripsText: keptRowWords(p, period, noNumberRowLabel({ nightView: false })) } : {}),
+          ...(period !== 'all' ? { tripsText: keptRowWords(p, period, noNumberRowLabel({ nightView: false }), stopPeriodEdge(p, matchingStopId, period)) } : {}),
           dirKey,
           patterns,
           served: servedPatterns,
@@ -546,6 +546,26 @@ export function rowOwnEdgeText(p: ShapeProperties, period: TimePeriod): string |
     return own && (own.from != null || own.until != null) ? periodEdgeText(own) : undefined;
   }
   return lastStopEdgeText(p, period);
+}
+
+/** CIV-4437 (#2272): the row's own departures at a stop in a period, [first, last, count], where they differ from its measuring stop's. */
+function stopPeriodEdge(p: ShapeProperties, stopId: string, period: TimePeriod): [number, number, number] | undefined {
+  return period === 'all' ? undefined : p.stopPeriodEdges?.[stopId]?.[period];
+}
+
+/**
+ * CIV-4437 (#2272): a row's words that are its measuring stop's own late start or early end (rowOwnEdgeText, or the route
+ * card's part-period words where they say the same), read at another stop with that stop's own first or last departure:
+ * Metro Transit Gold line toward Woodbury at Tamarack Rd, Late, reads "every 30 min until 12:40 AM", its last bus there, not
+ * 12:26 AM, its last at the measuring stop. Only words equal to the measuring stop's plain edge move; a slow start or end
+ * (before / then) keeps them, as its time is not a first or last bus. Undefined: no change at this stop.
+ */
+function rowOwnEdgeTextAtStop(p: ShapeProperties, period: TimePeriod, stopId: string, shown: string): string | undefined {
+  const atStop = stopPeriodEdge(p, stopId, period);
+  const own = atStop && period !== 'all' ? measuringStopEdges(p)?.[period] : undefined;
+  if (!atStop || !own || own.then != null || own.before != null || (own.from == null) === (own.until == null)) return undefined;
+  if (shown !== periodEdgeText(own)) return undefined;
+  return periodEdgeText(own.from != null ? { ...own, from: atStop[0] } : { ...own, until: atStop[1] });
 }
 
 const measuringStopEdges = (p: ShapeProperties) => (p as { rowMeasuringStopEdge?: ShapeProperties['rowPeriodEdge'] }).rowMeasuringStopEdge;
