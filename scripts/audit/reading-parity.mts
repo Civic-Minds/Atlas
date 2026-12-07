@@ -1,7 +1,7 @@
 // CIV-3616: route card vs hour chart over whole release agency files (read-only). Usage:
 //   tsx scripts/audit/reading-parity.mts <agency.json>...            print the disagreements and a count per agency
 //   tsx scripts/audit/reading-parity.mts --fixture <out.json> <agency.json>...
-//       also write the baseline test's fixture (gzipped JSON): the weekday features (properties only) of every route that
+//       also write the baseline test's fixture (gzipped JSON): the features, every day (CIV-3534 Phase 4), (properties only) of every route that
 //       disagrees, so the test re-reads exactly the routes in its baseline.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -18,7 +18,7 @@ for (const file of inputs) {
   const slug = basename(file, '.json');
   const j = JSON.parse(readFileSync(file, 'utf8')) as { features: GeoJSON.Feature[] };
   normalizeRouteFilterFeatures(j.features as never);
-  const props = j.features.map(f => f.properties as ShapeProperties).filter(p => p.day === 'Weekday');
+  const props = j.features.map(f => f.properties as ShapeProperties);
   const found = cardChartDisagreements(slug, props);
   console.log(`${slug}: ${found.length} direction-periods where the chart differs from the card`);
   for (const d of found) console.log(`  ${d.key}: card ${d.card}, chart ${JSON.stringify(d.hours)}`);
