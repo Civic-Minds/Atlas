@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route lists, agency pages and Atlas Studio give a route's wait on its main shared stretch, as the route card does, not at the end of the line**: the end of the line could count morning-rush buses as midday (MTA QM20 read "every 15" for an hourly service) and missed buses that turn off before it (CIV-4165, #2253).
+- **A route's first and last bus are when the first and last buses that run the whole route leave their first stop**: a bus that stops short no longer sets the last bus (King County Metro 7 read 4:06 AM for a trip ending short of downtown) (CIV-4165).
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
 - **Atlas Studio answers for a stop named exactly as it lists it, such as SEPTA's "69th St Transit Center"**: a stop whose name differs from another only by "St" and "Street" kept getting the list of choices back (#2231).
 - **Every Atlas Studio answer about an agency now gives its schedule end date, including the Live answers (how a route ran or is running now) and on-demand zones**: these answers gave none, so they couldn't say whether the schedule they compare against had ended.

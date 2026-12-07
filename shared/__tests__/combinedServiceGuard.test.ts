@@ -63,7 +63,7 @@ describe('combined service guard (CIV-1092)', () => {
 
   it('the module itself holds each method', () => {
     const text = files.find(f => f.rel === MODULE)!.text;
-    for (const name of ['combinedWait', 'pooledReading', 'averageRiderWait', 'collapseBunched', 'pooledListIsEven']) {
+    for (const name of ['combinedPerMinute', 'pooledReading', 'averageRiderWait', 'collapseBunched', 'pooledListIsEven']) {
       expect(text).toMatch(new RegExp(`export (function|const) ${name}\\b`));
     }
   });
