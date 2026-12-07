@@ -4,6 +4,7 @@
  * MCP page (/internal/mcp) and Studio's AI page (CIV-4220).
  */
 import tally from './data/mcp-test-tally.json';
+import { joinList } from './overflowText';
 
 export type TallyApp = 'Claude Code' | 'Gemini' | 'Codex';
 /**
@@ -22,3 +23,42 @@ export interface TallyDay extends Omit<TallyRow, 'lastRound' | 'bankGraded' | 'b
 export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: { file: string; why: string }[] }
 
 export const MCP_TEST_TALLY = tally as McpTestTally;
+
+/** A round passes with at least 9 in 10 of its scored questions passing (CIV-4236, Ryan picked 1 on 2026-12-05; no partial grade). */
+export const ROUND_PASS_SHARE = 0.9;
+
+/**
+ * CIV-4287 (Ryan, 2026-12-06: "Whichever ones have reached a certain amount of testing", "300 with 9 in 10 right"): an AI
+ * app is named on cards, pages and help only once it has 300 graded questions with at least 9 in 10 right. Each question
+ * counts once per MCP version ("it can be asked in different rounds but only on different versions of the MCP"), so the
+ * app does not work this out: the named apps come from the test tally (CIV-3199, which records the MCP version on every
+ * answer) once it reports them. Until then no app is named.
+ */
+export const NAMED_MIN_GRADED = 300;
+export const NAMED_AI_APPS: readonly TallyApp[] = [];
+export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY, named: readonly TallyApp[] = NAMED_AI_APPS): TallyRow[] {
+  return t.apps.filter(row => named.includes(row.app));
+}
+
+/**
+ * CIV-4287 (Ryan, 2026-12-06: "we support Claude and idk what else right now should we not have a list that these cards
+ * can pull from of which ones we support instead"): the one list of AI apps Atlas Studio supports. Every AI card, help
+ * page and link reads its app names from here (supportedAiApps), never typing one. `ai` is the AI's own name, for cards;
+ * `app` is the app a tester adds the link in, for the setup page. An app shows only once appsForStudioPage lists it.
+ */
+export interface SupportedAiApp { tally: TallyApp; ai: string; app: string }
+export const AI_APPS: readonly SupportedAiApp[] = [
+  { tally: 'Claude Code', ai: 'Claude', app: 'Claude Code' },
+  { tally: 'Gemini', ai: 'Gemini', app: 'Gemini CLI' },
+  { tally: 'Codex', ai: 'Codex', app: 'Codex CLI' },
+];
+export function supportedAiApps(listed: readonly TallyRow[] = appsForStudioPage()): readonly SupportedAiApp[] {
+  return AI_APPS.filter(a => listed.some(row => row.app === a.tally));
+}
+
+/** Until an app qualifies, the wording says "your AI app" (CIV-4287, Ryan 2026-12-06). */
+export const YOUR_AI_APP = 'your AI app';
+/** The named AIs joined for a sentence ("Claude or Gemini"), or "your AI app" while none qualifies. */
+export function namedAiText(apps: readonly string[] = supportedAiApps().map(a => a.ai), conjunction: 'and' | 'or' = 'or'): string {
+  return apps.length ? joinList(apps, { conjunction }) : YOUR_AI_APP;
+}

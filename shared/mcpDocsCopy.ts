@@ -3,16 +3,21 @@ import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
+import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from './mcpTestTally';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
  */
+/** Where a tester's private link goes in every setup command and step on the page (never a real link). CIV-4245 step 3: built
+ * on the shared address. Not asked for: the words "<your key>". */
+const MCP_LINK = mcpTesterLink('<your key>');
+
 export const MCP_DOCS = {
   title: 'MCP',
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
   contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
-  intro: 'The Atlas Studio MCP lets Claude answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.',
+  intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
   answers: {
     heading: 'What it answers',
     items: [
@@ -29,7 +34,7 @@ export const MCP_DOCS = {
   },
   tools: {
     heading: 'Tools',
-    intro: 'Every tool, as the MCP describes it to Claude.',
+    intro: 'Every tool, as the MCP describes it to an AI app.',
     // Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1: Tool | What it answers | Live.
     name: 'Tool', answers: 'What it answers', live: 'Live',
     liveTag: 'Live',
@@ -51,11 +56,11 @@ export const MCP_DOCS = {
     heading: 'Connect it',
     // Ryan, 2026-11-22: "I don't want people downloading MCP atlas though i only want them using the hosted version":
     // the page gives the hosted setup only.
-    hosted: 'Testers use the hosted server through a private link made for each of them. They add it in Claude as a custom connector.',
-    // Ryan, 2026-11-22: "how was elias able to add it to his claude code with a line of code". Not asked for: these words.
-    hostedCode: 'In Claude Code, the same link is one command, with nothing to install:',
-    // CIV-4245 step 3: the placeholder link is built on the shared address. Not asked for: the words "<your key>".
-    hostedLink: mcpTesterLink('<your key>'),
+    hosted: 'Testers use the hosted server through a private link made for each of them.',
+    // CIV-4287, Ryan 2026-12-05: "i think these would be more like help pages than the current mcp page u know": each
+    // app's steps moved to the setup help page (MCP_SETUP). Not asked for: these words.
+    // CIV-4287: names only the apps the setup page shows (MCP_SETUP_APPS), never a typed list.
+    setupLink: (apps: readonly string[]) => `Steps for adding it to ${namedAiText(apps, 'and')}`,
   },
   testers: {
     heading: 'Testers',
@@ -157,3 +162,57 @@ export const MCP_DOCS = {
     none: 'No calls yet.',
   },
 } as const;
+
+/** One AI app on the setup help page: who can add the MCP there, then its steps or the one command or config to paste. */
+export interface McpSetupApp {
+  id: string;
+  /** The app's name in the MCP test tally; its shown name comes from AI_APPS, and it shows only once supportedAiApps lists it. */
+  tallyApp: TallyApp;
+  who?: string;
+  steps?: readonly string[];
+  note?: string;
+  code?: string;
+}
+
+/**
+ * CIV-4287: the words on the MCP setup help page (/internal/mcp/setup). Ryan, 2026-12-05: "Do we need to add instructions
+ * for claude etc for how to add atlas studio mcp to them eventually" / "and cli too" / "for all the ais", then "i think
+ * these would be more like help pages than the current mcp page u know". 2026-12-06: "Why are there instructions for ones
+ * we haven't tested yet", then "Yes but once we test them in meant lol not all at once but eventually we need to test
+ * them all": an app is listed only once the test tally lists it, by the same filter as Studio's AI page (CIV-4220).
+ * New UI text, waiting on his word-for-word OK. Not asked for: these words and the name atlas-studio.
+ */
+export const MCP_SETUP = {
+  title: 'Connect the MCP',
+  contentsTitle: 'Apps',
+  intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; run the command for yours to add the link.',
+  // CIV-4287: while no app qualifies to be named (300 graded with 9 in 10 right), the page gives one step for any app.
+  // Not asked for: these words (Editorial to approve).
+  introNoneNamed: 'Each tester has a private link. Add it in your AI app’s settings as a connector or server.',
+  link: MCP_LINK,
+  apps: [
+    {
+      id: 'claude-code', tallyApp: 'Claude Code',
+      who: 'Nothing to install. This adds it for every project on your computer.',
+      note: 'Run:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}`,
+    },
+    { id: 'codex', tallyApp: 'Codex', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+    // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
+    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
+    {
+      id: 'gemini', tallyApp: 'Gemini',
+      who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
+      note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}`,
+    },
+  ] as const satisfies readonly McpSetupApp[],
+  keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
+  back: 'Back to the MCP page',
+};
+
+/** The setup page's apps: those the supported list holds (supportedAiApps, CIV-4287), in MCP_SETUP's order, each named from it. */
+export function mcpSetupApps(supported: readonly SupportedAiApp[] = supportedAiApps()): readonly (McpSetupApp & { name: string })[] {
+  return MCP_SETUP.apps.flatMap(app => {
+    const listed = supported.find(a => a.tally === app.tallyApp);
+    return listed ? [{ ...app, name: listed.app }] : [];
+  });
+}
