@@ -672,7 +672,11 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
           </>}
           </React.Suspense>
           </ErrorBoundary>
-        {(agenciesLoadState === 'loading' || modeCatchingUp) && (
+        {/* CIV-4419 (Ryan: "why did the 'loading studio' pill show in the middle of the screen instead of where the normal
+            map pill loading shows up"): Studio's loading words show only in the map's own loading pill (CIV-3216), so this
+            mid-screen one stays out of Studio, and Studio's agency list loading shows in that same pill instead. */}
+        {inStudio && agenciesLoadState === 'loading' && <ViewLoadingPill what="map" />}
+        {!inStudio && (agenciesLoadState === 'loading' || modeCatchingUp) && (
           <div className={`${MAP_STATUS_SLOT} ${Z_PANEL} rounded-full bg-[var(--bg-panel)]/90 px-3 py-1.5 text-xs font-semibold text-[var(--text-dim)] pointer-events-none`} data-map-overlay="status">
             {loadingText('map')}
           </div>

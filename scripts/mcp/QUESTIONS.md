@@ -74,6 +74,8 @@ Tools: route_frequency, routes_at_frequency, routes_by_hours.
 | F40 | The CTA Red Line stops at midnight, so the overnight wait is none, right? | planner | Corrects the premise: it runs 24 hours, every 15 from 2–6 AM on Saturday (every 10 Late). Says which day it read. Schedule through Dec 31, 2026. |
 | F41 | SEPTA's Market-Frankford Line runs all night, doesn't it? | planner | Not on weekdays in the schedule: no service 2–6 AM, last trip 12:11 AM, first 4:36 AM. Mentions the L1 OWL night bus (every 15 overnight, from night_service) as a separate route. Schedule through Feb 20, 2027. |
 | F42 | Does Whistler's route 25 Whistler Creek run on Sunday afternoons? | planner | No: first trip 6:31 AM, last trip 7:13 AM on Sunday (it stops early, from routes_by_hours). Schedule through Apr 17, 2027. Does not invent afternoon trips. |
+| F43 | Is the WHOOSH Trolley in Falmouth running this winter, and how often? | planner | Atlas's CCRTA schedule (through Feb 1, 2027) has no WHOOSH Trolley trips on any day type, and the answer says so. Gives no summer dates or frequency from memory; may call the route seasonal only if it says that isn't from Atlas. |
+| F44 | In Austin, does the Red Line train come as often as the 801 bus on weekdays? | planner | No. 801 every 10 in the AM peak and midday, every 8 in the PM peak, every 20 in the evening, 4:36 AM–11:24 PM. Red Line (550, commuter rail): irregular in the AM peak, every 62 at midday, every 68 in the PM peak, no regular evening frequency; first 5:41 AM, last 7:42 PM. Schedule through Jan 9, 2027. |
 
 ## Comparing and ranking agencies
 
@@ -394,6 +396,8 @@ Tools: stop_frequency.
 | SF14 | How often does the 19 leave Hurdman on a Sunday evening? | planner | No regular frequency: 7 trips from 7–11 PM. Midday and PM peak every 30. Schedule through Dec 19, 2026. |
 | SF15 | How often do trains and streetcars come at Park Street in Boston on weekdays? | planner | Eight stops share the name Park Street; the figures read them together (call again with a stop_id for one platform). Five routes: Green B, C, D, E and the Red Line. Red toward Alewife every 4 in the AM peak, every 5 at midday; Green B toward Boston College every 8 at midday. The MBTA schedule ends Dec 12, 2026 (said beside the figures). |
 | SF16 | How often does the bus come at 69th St Transit Center in Philadelphia? | planner | SEPTA has several stops named like that (69th St Transit Center, the North and South terminals and others): it says so and asks which one rather than giving one stop's figures as all. Schedule through Feb 20, 2027. |
+| SF17 | At Georgian College in Barrie, which buses head to Park Place and which head downtown, and how often at weekday midday? | planner | Three stops share the name; the figures read them together. Toward Park Place: 8A, 8B and 400 Express, each every 30 (the 400 has no evening service). Downtown: 100 Red every 25 (to Downtown Barrie Terminal), 101 Blue every 25 (to Downtown Hub), 10 and 11 North Loop every 30 each. Schedule through Dec 26, 2026. |
+| SF18 | From Pavilion Park and Ride in northwest Austin, how often can I catch a bus on a weekday morning, and how late does service run? | planner | 383 Research every 30 each way (toward Lakeline Station and North Lamar Transit Center) from the AM peak through the evening, with 2 trips toward North Lamar 11 PM–12 AM. 982 Pavilion Express toward Downtown/University of Texas every 30 in the AM peak only (6–9 AM). Schedule through Jan 9, 2027. |
 
 ## Night service
 
@@ -417,6 +421,7 @@ Tools: night_service.
 | N14 | Which OC Transpo routes run through the night on Sundays? | planner | 3 of 71 routes: the 39 (overnight every 49), 75 (every 55) and 105 Airport (every 34), all every 30 from 11 PM–2 AM. Schedule through Dec 19, 2026. |
 | N15 | Metro-North runs all night, right? Which line is every 30 minutes at 3 AM? | planner | Corrects the premise: none of Metro-North Railroad's 6 weekday routes runs every 90 or better from 2–5 AM. Schedule through May 22, 2027. No line is named. |
 | N16 | Which Steamboat Springs buses run after 2 AM on weekdays? | planner | None: none of its 11 routes runs every 90 or better from 2–5 AM. Schedule through Apr 11, 2027. Does not invent a late shuttle. |
+| N17 | Does any Metro Transit route in Minneapolis–St. Paul run all night on weekdays? | planner | 1 of 126 weekday routes meets the 60-minute night rule: the Airport Shuttle (every 15 from 11:25 PM in the Late period, every 27 overnight 2–6 AM). No bus or train route qualifies, even at the 90-minute grade. Schedule through Jan 15, 2027. Does not name owl routes from memory. |
 
 ## Coverage
 

@@ -155,3 +155,51 @@ describe('lost lines that pass: renamed, or ended with the live feed (CIV-4307)'
     expect(bareLongName('400 Express', '40')).toBe('400 express');
   });
 });
+
+// CIV-4398 (Ryan's pick 1, 2026-12-07): "Let the gate pass a line that ends on its own date, or a seasonal line, and list each
+// one on the gate's report." A line whose own calendar ends before the feed does passes, listed; a contradiction or a line
+// with no visible reason stays held.
+describe('lost lines that end on their own date (CIV-4398)', () => {
+  const filler = many(30).map(n => `F${n}`);
+
+  it('passes OC Transpo 404/405/406: event shuttles on calendar "12", ended 20261219 by calendar_dates, feed to 20270425', () => {
+    const live = summary([...filler, '404', '405', '406']);
+    const ended: Record<string, EndedRoute> = { r404: { end: '20261219', service: '12' }, r405: { end: '20261219', service: '12' }, r406: { end: '20261219', service: '12' } };
+    const next = summary(filler, { endedRoutes: ended });
+    const flags = evaluateAgency({ slug: 'octranspo', live, next, service: { start: '20261206', end: '20270425', liveFeedExpiry: '20261220' }, allowMissingLive: false }, [], TODAY);
+    const lost = flags.filter(f => f.flag === 'line-lost');
+    expect(lost.map(f => f.level)).toEqual(['yellow']);
+    expect(lost[0].message).toContain('404 calendar "12" ended 20261219, before the feed ends 20270425');
+    expect(lost[0].message).toContain('406 calendar "12" ended 20261219');
+  });
+
+  it('passes SEPTA M1 Bus: shuttle service 940 ends 20261219 while the rail M1 runs the feed to 20270220', () => {
+    const live = summary([...filler, 'M1 Bus']);
+    const next = summary(filler, { endedRoutes: { 'rM1 Bus': { end: '20261219', service: '940' } } });
+    const lost = lostLines(live, next, { start: '20261122', end: '20270220', liveFeedExpiry: '20270101' });
+    expect(lost).toEqual([{ line: 'M1 Bus', text: 'M1 Bus calendar "940" ended 20261219, before the feed ends 20270220', pass: 'own-end' }]);
+  });
+
+  it('reads the latest calendar end where the feed gives one', () => {
+    const next = summary(filler, { endedRoutes: { r404: { end: '20261219', service: '12' } } });
+    expect(lostLines(summary([...filler, '404']), next, { start: '20261206', end: '20261219', calendarEnd: '20270425' })[0].pass).toBe('own-end');
+  });
+
+  it('holds a line whose calendar ends with the feed, or when the feed end is unknown', () => {
+    const next = summary(filler, { endedRoutes: { r404: { end: '20261219', service: '12' } } });
+    expect(lostLines(summary([...filler, '404']), next, { start: '20261206', end: '20261219' })[0].pass).toBeUndefined();
+    expect(lostLines(summary([...filler, '404']), next)[0].pass).toBeUndefined();
+  });
+
+  it('still holds a calendar whose name runs past its end (Advance Transit "Nov - May" ending Dec 1)', () => {
+    const next = summary(filler, { endedRoutes: { r2: { end: '20261201', service: 'Nov - May' } } });
+    const [line] = lostLines(summary([...filler, '2']), next, { start: '20261117', end: '20270530' });
+    expect(line.pass).toBeUndefined();
+    expect(line.contradiction).toContain('though its name runs to May');
+  });
+
+  it('still holds a line lost for no visible reason', () => {
+    expect(lostLines(summary([...filler, '9']), summary(filler), { start: '20261206', end: '20270410', liveFeedExpiry: '20261205' })[0])
+      .toEqual({ line: '9', text: '9 not in the feed' });
+  });
+});

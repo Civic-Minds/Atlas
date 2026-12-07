@@ -47,6 +47,26 @@ describe('labelConvergingOrigins', () => {
     expect(new Set(stray.trips.filter(t => t.shape_id === 'E').map(t => t.route_variant))).toEqual(new Set(['from Stop pg1']));
   });
 
+  it('names a row from its first stop riders can use, never a yard or layover, with the agency setting (CIV-4022, LA Metro 210)', () => {
+    const trunk = ids(20);
+    const build = (skip: boolean, stopIds: string[][], names: Record<string, string>) => {
+      const g = feed(stopIds.map((stops, i) => ({ shape: String.fromCharCode(65 + i), stops, trips: 10 })), [...new Set(stopIds.flat())].map(id => ({ id })));
+      for (const s of g.stops) if (names[s.stop_id]) s.stop_name = names[s.stop_id];
+      // The yard is closed to riders on every trip.
+      for (const st of g.stopTimes) if (st.stop_id === 'yard') Object.assign(st, { pickup_type: '1', drop_off_type: '1' });
+      if (skip) g.skipClosedLastStops = true;
+      labelConvergingOrigins(g);
+      return new Set(g.trips.map(t => t.route_variant));
+    };
+    const lines = [['lay', 'a2', 'a3', 'a4', ...trunk], ['yard', 'b2', 'b3', 'b4', ...trunk]];
+    const names = { lay: 'Cahuenga / Yucca Layover' };
+    expect(build(true, lines, names)).toEqual(new Set(['from Stop a2', 'from Stop b2']));
+    // Without the agency setting the names are the feed's first stops, as before.
+    expect(build(false, lines, names)).toEqual(new Set(['from Cahuenga / Yucca Layover', 'from Stop yard']));
+    // The rows stay apart: where both first open stops read the same name, each keeps its own first stop's name.
+    expect(build(true, lines, { ...names, a2: 'Main / 1st', b2: 'Main / 1st' })).toEqual(new Set(['from Cahuenga / Yucca Layover', 'from Stop yard']));
+  });
+
   it('leaves a feed alone when the origins are platforms of one station, when the destinations differ, when a pattern is thin, or when a trip already has a variant', () => {
     const trunk = ids(20);
     const platforms = feed([{ shape: 'A', stops: ['p1', ...trunk], trips: 10 }, { shape: 'B', stops: ['p2', ...trunk], trips: 10 }],

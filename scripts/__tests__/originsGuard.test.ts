@@ -7,7 +7,7 @@ import {
 } from '../../shared/rules/paths';
 import { LIVE_CLOUD_ORIGIN } from '../../shared/liveCloud';
 import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../shared/mcpTesters';
-import { MCP_DOCS } from '../../shared/mcpDocsCopy';
+import { MCP_SETUP } from '../../shared/mcpDocsCopy';
 
 // CIV-4279: every Atlas origin is typed once, in shared/rules/paths.ts. Code imports it; files that can't import are
 // checked here to match it. (Absorbs the old LIVE_READ_URL check; MCP_URL is also kept in mcpDailyDeploy.test.ts.)
@@ -84,7 +84,7 @@ describe('one source for every Atlas origin (CIV-4279)', () => {
   // CIV-4245 step 3: every MCP link, real or placeholder, is built on MCP_ORIGIN by mcpTesterLink.
   it('MCP links are built on the shared address', () => {
     expect(mcpTesterLink('abc')).toBe(`${MCP_ORIGIN}/t/abc/mcp`);
-    expect(MCP_DOCS.connect.hostedLink.startsWith(`${MCP_ORIGIN}/t/`)).toBe(true);
+    expect(MCP_SETUP.link.startsWith(`${MCP_ORIGIN}/t/`)).toBe(true);
     expect(read('workers/atlas-mcp/src/index.ts')).toContain('link: mcpTesterLink(token,');
   });
 

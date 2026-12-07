@@ -38,7 +38,8 @@ function listLowEnd(features: Props[], period: TimePeriod): number | null {
   if (features.length === 0) return null;
   const copies = features.map(f => ({ properties: { ...f } }));
   normalizeRouteFilterFeatures(copies);
-  const low = routeListLowEnd(copies.map(c => c.properties) as unknown as ShapeProperties[], period);
+  // CIV-4165: History keeps the reading each week was published with (the rows as published), so stored weeks don't jump.
+  const low = routeListLowEnd(copies.map(c => c.properties) as unknown as ShapeProperties[], period, 'published');
   return low != null && Number.isFinite(low) ? low : null;
 }
 

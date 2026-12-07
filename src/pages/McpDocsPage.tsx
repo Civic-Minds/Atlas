@@ -4,7 +4,7 @@ import { dateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
-import { STORY_CHART_PANEL } from './pageStyles';
+import { LINK, STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
@@ -13,7 +13,9 @@ import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
 import Tag from '../components/ui/Tag';
-import CopyButton from '../components/ui/CopyButton';
+import CodeBlock, { CODE } from '../components/ui/CodeBlock';
+import AppLink from '../components/ui/AppLink';
+import { MCP_SETUP_PATH } from '../../shared/rules/paths';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
@@ -21,7 +23,7 @@ import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
 import { TOOLS, TOOL_SUMMARIES, SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { LIVE_TOOLS } from '../../scripts/mcp/liveTools';
-import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
+import { MCP_DOCS as C, mcpSetupApps } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
 import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
 import { tabTitle } from '../../shared/pageNames';
@@ -31,17 +33,6 @@ import { truncateAtWord } from '../../shared/seoText';
  * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list is
  * read from the tool definitions the server sends Claude, each with its plain summary (TOOL_SUMMARIES), so it can't drift; the words are in shared/mcpDocsCopy.ts.
  */
-
-/** A command or config block to paste elsewhere, with the shared copy button (CIV-2117). Long commands wrap onto more
- * lines (Ryan, 2026-11-22: "should the text wrap"), so the copy button stays in view instead of sitting past a scroll. */
-function CodeBlock({ text }: { text: string }) {
-  return (
-    <div className="relative mt-3">
-      <pre className={`${CODE} whitespace-pre-wrap break-all pr-20`}><code>{text}</code></pre>
-      <CopyButton text={text} className="absolute right-2 top-2" />
-    </div>
-  );
-}
 
 // The "On this page" menu names each section in one word (Ryan, 2026-11-22); the section keeps its full heading.
 const SECTIONS = [
@@ -61,7 +52,6 @@ const PARAGRAPH = PAGE_LEAD;
 // Ryan, 2026-11-22: the testers table's headers and cells all start on their top line (a wrapped header's second line
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
 const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
-const CODE = 'overflow-x-auto rounded-lg border border-[var(--border-primary)] bg-[var(--bg-panel)] p-3 text-xs leading-5 text-[var(--text-primary)]';
 
 function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
   return (
@@ -499,8 +489,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-connect">
         <p className={PARAGRAPH}>{C.connect.hosted}</p>
-        <p className={PARAGRAPH}>{C.connect.hostedCode}</p>
-        <CodeBlock text={`claude mcp add --transport http atlas-studio ${C.connect.hostedLink}`} />
+        <p className={PARAGRAPH}><AppLink to={MCP_SETUP_PATH} className={LINK}>{C.connect.setupLink(mcpSetupApps().map(app => app.name))}</AppLink></p>
       </Section>
 
       <Section id="mcp-testers">

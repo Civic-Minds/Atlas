@@ -169,8 +169,10 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     // window wait as "every N" (MBTA 23 Sunday overnight to Ashmont: every 196). A sparse main
     // stretch leaves the direction without a value, a sparse tail drops out.
     const sparse = (s: Stretch | null | undefined) => s != null && key === 'overnight' && isSparseOvernightWindow(s.times);
-    // #1665 (rule 11): the filter value always reads every piece, so the slowest decides it, as with B1 off. A shared
-    // trunk may set the direction's headline number (B1), never the filter: it never makes the whole route pass.
+    // CIV-4165 (Ryan, 2026-12-06: "main shared stretch should be treated as one and then branches as another where they
+    // split off from main stretch"): with a real shared core (B1's trunk), the filter value reads the trunk alone, as the
+    // headline does; each branch keeps its own row and colour. No trunk (a hub): every piece, the slowest decides (#1665).
+    // The branches stay in `pieces` so a branch row keeps its own "until HH:MM" (tailEdge, below); they just don't count.
     const pieces = [d.main, ...d.tails]
       .map((st, i) => ({ st, stretch: (i === 0 ? 'main' : i - 1) as 'main' | number, p: i === 0 ? main[key] : handover[key][i - 1] ? turnTaking(tails[i - 1][key]) : tails[i - 1][key] }))
       .filter(({ st, p }, i) => p.counts && (i === 0 ? runs && !sparse(d.main) : !sparse(st)));
@@ -179,8 +181,12 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     // that run on: 504C's replacement bus ends at 0:53 in Late (to 2 AM) and read 61 for the whole route. A handover tail (#1072)
     // still counts. Its row keeps its "until 0:53" (edgeOnly, below).
     const isEdgeOnly = ({ st, stretch, p }: (typeof pieces)[number]) => stretch !== 'main' && !handover[key][stretch] && edgeOnlyReading(st.times, start, end, p);
-    const countingStretches = pieces.filter(c => !isEdgeOnly(c));
-    const edgeOnly = pieces.filter(isEdgeOnly)
+    const countingStretches = pieces.filter(c => !isEdgeOnly(c) && (!trunkOnly || c.stretch === 'main'));
+    // With a trunk, every branch is left out of the value, so any branch may name its own edge on its row, not only an
+    // edge-only one; the one with an edge whose wait is longest names it.
+    // A branch read as its own setter would have been (CIV-3694 edge waits included), so it says what it said when it set the value.
+    const tailEdgeOf = (c: (typeof pieces)[number]) => (trunkOnly ? periodEdgeWithEdgeWaits : periodEdge)(c.st.times, start, end, filterOf(c.p));
+    const edgeOnly = pieces.filter(c => (trunkOnly ? c.stretch !== 'main' && tailEdgeOf(c) != null : isEdgeOnly(c)))
       .reduce<(typeof pieces)[number] | null>((worst, c) => (worst == null || (filterOf(c.p) ?? 0) > (filterOf(worst.p) ?? 0) ? c : worst), null);
     const counting = countingStretches.map(c => c.p);
     const values = counting.map(filterOf).filter((v): v is number => v != null);
@@ -213,7 +219,7 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
       const edge = periodEdgeWithEdgeWaits((setterAt?.st ?? d.main).times, start, end, period[key].filterValue);
       // #1749: where the pieces that set the value have no edge, the slowest tail left out for its wait to the edge still names
       // when it stops or starts, on its own row (#1276), as it did when it set the value (CIV-1241's words, unchanged).
-      const tailEdge = !edge && edgeOnly ? periodEdge(edgeOnly.st.times, start, end, filterOf(edgeOnly.p)) : null;
+      const tailEdge = !edge && edgeOnly ? tailEdgeOf(edgeOnly) : null;
       period[key].edge = edge ? { ...edge, stretch: setterAt?.stretch ?? 'main' } : tailEdge && { ...tailEdge, stretch: edgeOnly!.stretch };
     } else {
       const slowest = partial();

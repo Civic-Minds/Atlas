@@ -20,7 +20,7 @@ On the public site:
 - **Compare mode**: Two synced maps side by side, each with its own day and time (desktop and tablet).
 - **Phone bottom sheet**: Route and stop cards open as a bottom sheet on phones.
 
-On the beta site only ([beta.transitatlas.fyi](https://beta.transitatlas.fyi)):
+Only on the beta site, [beta.transitatlas.fyi](https://beta.transitatlas.fyi):
 
 - **History**: How a route's frequency changed across archived schedule periods, for a handful of agencies with usable archives.
 - **On-demand zones**: On-demand service areas and an On-demand filter.
@@ -29,7 +29,7 @@ In development (not on either site yet):
 
 - **Live**: Pages showing how a route actually ran against its schedule, from recorded vehicle locations.
 - **Night**: A research view of overnight service.
-- **Atlas Studio**: Tools for transit agencies, plus an MCP server at https://mcp.transitatlas.fyi that lets AI assistants answer questions from Atlas's schedules. Open to invited testers only.
+- **Atlas Studio**: Tools for transit agencies, plus an MCP server at [mcp.transitatlas.fyi](https://mcp.transitatlas.fyi) that lets AI assistants answer questions from Atlas's schedules. Open to invited testers only.
 
 ## Stack
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, React Router, IndexedDB caching

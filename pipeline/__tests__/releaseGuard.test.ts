@@ -158,11 +158,14 @@ describe('tile rules fingerprint', () => {
   // with 5 still accepted until the first version-6 release is published (the CIV-3213 rebuild batch).
   // CIV-4128 moved STRETCH_SHADOW_KEYS from tripSets to tripSetShadow; prepareAgencyRoutesForTiles only changes
   // its import path, and the dry run compared identical tiles: hash only.
+  // CIV-4408 (#2230) reads a direction's period coverage at its main stretch where that stretch runs steadily through the
+  // period, which changes worstDirectionPeriodCoverageHeadway in tiles (21 route-periods on Dec 6 data): version 7, with 6
+  // still accepted until the first version-7 release is published.
   // worstDirection.ts names its under-3-hours midday reading check MIDDAY_READING_MAX_WAIT (same 3 * 60, same <): hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
-      version: 6,
-      fingerprint: '477a9d9727fa31e02e9dcadedfca338fc6a0f2e09c39c077ace0c3ca9645db01',
+      version: 7,
+      fingerprint: '4c10ac706e6dd571f40990dd345ef4598bc1e0d0dc633ad980e8ad5a76362fe0',
     });
   });
 });

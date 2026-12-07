@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { departureMerge, collapseBunched, combinedPerMinute, combinedWait, pooledReading, averageRiderWait, gapFitsMean, gapFitsValue, pooledListIsEven, type WindowReaders } from '../combinedService';
+import { departureMerge, collapseBunched, combinedPerMinute, pooledReading, averageRiderWait, gapFitsMean, gapFitsValue, pooledListIsEven, type WindowReaders } from '../combinedService';
 
 const every = (from: number, to: number, step: number) => { const out: number[] = []; for (let t = from; t <= to; t += step) out.push(t); return out; };
 
-describe('combinedWait: adding published frequencies', () => {
-  it('two every-30 branches are every 15; an every-20 and an every-60 are every 15', () => {
-    expect(combinedWait([30, 30])).toBe(15);
-    expect(combinedWait([20, 60])).toBe(15);
-  });
-  it('never under 1, null for no service', () => {
-    expect(combinedWait([1, 1, 1])).toBe(1);
-    expect(combinedWait([])).toBeNull();
-  });
-  it('combinedPerMinute is the unrounded sum the hour chart stacks', () => {
+describe('combinedPerMinute: adding published frequencies', () => {
+  it('is the unrounded sum the hour chart stacks', () => {
     expect(combinedPerMinute([30, 60])).toBeCloseTo(0.05);
   });
 });

@@ -43,7 +43,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
   // #2190: no trips counted after the route's last boarding, the time serviceSpan gives as its last trip.
-  const lastBoarding = routeRuns(r.rows as never, undefined)?.last;
+  const lastBoarding = routeRuns(r.rows as never, undefined, 'all')?.last;
   const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, lastBoarding);
   // #2204 (CIV-4253): a period that holds both the night's last trips and the next morning's first (Overnight 2–6 AM) says
   // which is which, so its count doesn't read as service after the last trip (TTC 504 Saturday: 18 in the 2 AM hour, all

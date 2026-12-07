@@ -4,6 +4,7 @@ import { headwayEveryList } from '../headwayText';
 import { joinList } from '../overflowText';
 import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
+import { NAMED_MIN_GRADED, ROUND_PASS_SHARE } from '../mcpTestTally';
 import { LATE_ABOVE_MIN } from '../rules/live';
 
 /**
@@ -25,7 +26,7 @@ export const ABOUT_RESEARCH_HEADING = `Explore Our ${PAGE_NAMES.research}`;
 
 // ---- For Transit Planners and For Researchers pages (CIV-1793): Ryan's words, 2026-11-16, word for word ----
 /** One feature card's words: a title of about five words (title case) and two sentences that never name Atlas. */
-export type FeatureCardCopy = { title: string; text: string; /** Shows the Beta tag beside the title. */ beta?: boolean };
+export type FeatureCardCopy = { title: string; text: string; /** Shows the Beta tag beside the title. */ beta?: boolean; /** A word in `text` shown in italics, as Ryan wrote it. */ emphasis?: string };
 
 /** The About page's headline (CIV-1206 D), a sentence, so it stays sentence case. */
 export const ABOUT_HEADLINE = 'Find the transit service that actually runs.';
@@ -84,13 +85,25 @@ export const AI_ASSISTANT_COPY = {
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
     example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered that the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
     covers: { title: 'What It Can Answer', text: 'How often each route runs at each time of day and the routes near a corner or station. Where Atlas has the data, it answers how a route has changed over the years and the vehicles it needs. Where Atlas records live positions, it also says where vehicles are running close together or far apart right now.' },
-    hosted: { title: 'Nothing to Install', text: 'It runs on Atlas’s own server. You add one private link to Claude as a custom connector, or to Claude Code with one command.' },
+    // CIV-4287: Ryan wrote this card's text and approved it word for word on 2026-12-07, with "existing" in italics; the title
+    // is Editorial's, with no install or download angle (CIV-4406).
+    hosted: { title: 'Works with Your AI Tools', text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' },
     privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
   } satisfies Record<string, FeatureCardCopy>,
   coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),
+  /**
+   * CIV-4220 (Ryan, 2026-12-05: "should we list what AIs it works with based on what we have tested"): the AI apps it has
+   * been tested with, each with its questions asked, read from the CIV-4221 tally (MCP_TEST_TALLY), never typed here.
+   * Proposed wording, waiting on Ryan's OK. CIV-4287: shown only once an app qualifies; the last sentence states that bar.
+   */
+  tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
+    title: 'Tested in These AI Apps',
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. We list an AI app here once it gets at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right across ${NAMED_MIN_GRADED} different questions.`,
+  }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
-  aboutCard: { title: 'Ask Atlas From Your AI Assistant', text: 'Ask Claude how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
+  // CIV-4287, Ryan 2026-12-05 on this card: "only claude/" (the help pages cover every AI app). Not asked for: the new words.
+  aboutCard: { title: 'Ask Atlas From Your AI Assistant', text: 'Ask your AI assistant how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
 };
 
 /**
