@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { named } from './tripData';
+import { named, namedByWords } from './tripData';
 import type { McpStop } from '../../shared/mcpStore';
 
 // #2010: a typed place matches whole words of a stop's name, never part of a word.
@@ -20,5 +20,26 @@ describe('trip stops by name (#2010)', () => {
     expect(named(stops, 'Finch Station').map(s => s.id)).toEqual(['4']);
     expect(named(stops, 'Dufferin Station').map(s => s.id)).toEqual(['5']);
     expect(named(stops, 'finch go bus terminal').map(s => s.id)).toEqual(['1']);
+  });
+});
+
+// #2241 (CIV-4379): CTA "O'Hare" matched Damen-O'Hare too, which trips reach first, so trip_time said 8 minutes.
+describe('a stop named exactly the query comes first (#2241)', () => {
+  const cta = [stop('1', "Damen-O'Hare"), stop('2', "O'Hare"), stop('3', "Harlem-O'Hare"), stop('4', 'Clark/Lake')];
+  it('reads only the stops named exactly the query, else every whole-word match', () => {
+    expect(named(cta, "O'Hare").map(s => s.id)).toEqual(['2']);
+    expect(named(cta, 'Damen').map(s => s.id)).toEqual(['1']);
+    expect(named(stops, 'Finch').map(s => s.id)).toEqual(['1', '4']);
+  });
+});
+
+// CIV-4379: Calgary "Brentwood Station" reads "Brentwood LRT Station" by its words, in any order.
+describe('stops by every word of the query (CIV-4379)', () => {
+  const calgary = [stop('1', 'SB 31 ST NW @ S. of Brentwood Station'), stop('2', 'Brentwood LRT Station'), stop('3', 'Brentwood Village Mall')];
+  it('matches each word as a whole word, in any order', () => {
+    expect(named(calgary, 'Brentwood Station').map(s => s.id)).toEqual(['1']);
+    expect(namedByWords(calgary, 'Brentwood Station').map(s => s.id)).toEqual(['1', '2']);
+    expect(namedByWords(calgary, 'Station Brent').map(s => s.id)).toEqual([]);
+    expect(namedByWords(calgary, '').map(s => s.id)).toEqual([]);
   });
 });
