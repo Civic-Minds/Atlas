@@ -34,3 +34,13 @@ describe('frequent_coverage', () => {
     expect(r.countries[0].metros.length).toBe(coverageMetros.countries.find(c => c.country === 'canada')!.metros.length);
   });
 });
+
+describe("frequent_coverage's description names the served run's hours (#2282)", () => {
+  it('gives the weekday window from the coverage file, not period names it does not read', async () => {
+    const { TOOLS } = await import('../mcp/toolDefs');
+    const { timeRange } = await import('../../shared/timeText');
+    const d = TOOLS.find(t => t.name === 'frequent_coverage')!.description;
+    expect(d).toContain(timeRange(coverageMetros.start, coverageMetros.end));
+    expect(d).not.toMatch(/peak|midday/i);
+  });
+});

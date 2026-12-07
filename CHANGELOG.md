@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give the right hours for the coverage figures (weekdays, 7 AM–7 PM)**: the tool said AM peak, midday and PM peak, which aren't the hours the figures read.
 - **Atlas Studio's AI tools give each side of a schedule change as its frequency grade (Hamilton 01 King, AM peak: every 15 to every 20)**: they gave the waits, 15 to 16 minutes, so a real grade change read as no change.
 - **A stop's direction (Northbound, Westbound and so on) is kept only where its buses actually head that way**: a place name starting with a compass word, like North Berkeley BART, was read as a direction, so thousands of stops pointed the wrong way (#2226).
 - **What's New marks lines that improve a feature already out with an Updated tag**: they read apart from new launches, which keep their New tag.
