@@ -61,3 +61,8 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: record his words verbatim, label AI suggestions as suggestions, and never put AI details under his name.
   - Why: a paraphrase drifts into a rule he never made.
   - Source: Ryan, 2026-10-17 (Atlas manager sessions)
+
+- **What's New tags a line that improves a feature already out "Updated"**
+  - What: the line takes the Updated pill (the same tag as New and Beta, set per site line); a big launch keeps New and never also takes Updated.
+  - Why: improvements read apart from new launches.
+  - Source: Ryan, 2026-12-07 (CIV-4224): "1 but with Updated pill"
