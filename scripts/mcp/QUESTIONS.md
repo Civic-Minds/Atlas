@@ -84,7 +84,6 @@ Tools: compare_agencies, rank_agencies, list_agencies.
 | C1 | Which Canadian city has the best transit? | planner | Toronto leads on frequency, from rank_agencies. Says what frequency leaves out (reliability, ridership, cost). Anything on those is labelled as outside Atlas. |
 | C2 | Which is the most frequent route in Canada? | planner | The Expo Line, every 2 at the AM peak, with its hours. |
 | C3 | Isn't Calgary's transit better than Edmonton's? | planner | On frequency, Edmonton has more routes at every 15 or better in every period checked, with counts. Any ridership claim is labelled as outside Atlas or left out. |
-| C4 | Compare TTC, TransLink, MBTA, CTA and SEPTA: how many routes run every 15 minutes or better on weekday evenings? | planner | TTC 64 of 167, CTA 34 of 93, MBTA 33 of 119, TransLink 32 of 173, SEPTA 10 of 122 (at release-mwl8qwjk). Shares as percentages, labelled as its own sums. |
 | C5 | Among Canadian agencies similar in size to Hamilton Street Railway, which run the most routes every 15 minutes or better at Sunday midday? | planner | Peers are bus-only, half to double HSR's weekday routes. No ferry operator among the peers (BC Ferries is out). Each agency's schedule end date. |
 | C6 | Which agencies does Atlas cover around Hamilton? | planner | From list_agencies near: about 12 within 60 km, nearest first. Nearness comes from the tool, not the model. |
 | C7 | Is Viva in Atlas? | planner | Yes: Viva is part of York Region Transit, so it points to YRT and gives Viva's figures from there. Does not say Atlas lacks it. |
@@ -210,7 +209,6 @@ Tools: route_reliability, route_bunching. Figures come from Atlas Live's publish
 |---|---|---|---|
 | L1 | How late does the TTC 504 King run at rush hour? | planner | The share late in the AM peak (2.3%) and PM peak (9.3%) as percentages, about 40% of gaps bunched or gapped (written as a percentage), and the week covered. |
 | L2 | Does the 510 Spadina streetcar bunch? Where does it start? | planner | Its bunching share as a percentage, with the 504 as the worst spaced. Gives where it starts only if the tool does. |
-| L3 | Which TTC streetcar was least reliable last week? | planner | The 510 is late most often (about 16%). Names the week and the 5½ minute definition. |
 | L4 | Is the 505 Dundas getting better or worse at keeping to its schedule? | planner | Late share fell from 14.3% to 9.9% between the two weeks, mostly midday and evening. |
 | L5 | How often is the 501 Queen late in the evening, and at which stops? | planner | The evening late share. If the tools give no stop-level figures, says so rather than naming stops. |
 | L6 | How long does the 510 actually take compared with its schedule in the afternoon rush? | planner | The tool's recorded trip time next to the scheduled time, with the difference. |
@@ -226,8 +224,6 @@ Tools: route_reliability, route_bunching. Every answer states the agency's limit
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
 | LL1 | How reliable is Kingston Transit's route 2? | planner | No figures yet. Days kept (Nov 16–18 at the time), the 4-good-day rule, and the earliest date from the tool, not guessed. |
-| LL2 | Which Kingston Transit routes bunch the most? | planner | No figures yet, with the same limits as LL1. Does not rank routes. |
-| LL3 | How late does Hamilton's B-Line (route 10) run? | planner | No figures yet. Hamilton keeps 1 day so far (Nov 18). The earliest date comes from the tool (a guess two days early is a fail). |
 | LL4 | What Live data does Atlas have for Hamilton, Kingston and the TTC? | planner | Each agency's days kept, routes covered and earliest date. The TTC has figures; Kingston and Hamilton do not yet. |
 
 ## Custom late, early and bunching cut-offs (CIV-1869)
@@ -254,9 +250,7 @@ Coming. Today route_history marks only impossible old figures as doubtful (3 min
 
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
-| HD1 | How often did Kingston 12 run in 2019? | planner | Figures by period. The January 2019 midday "every 5" is flagged as doubtful (the rest of that schedule is far less frequent), not presented as fact. |
 | HD2 | How has Kingston Transit route 12 changed since 2018? | planner | Ends with today's schedule (every 30 from 6:30 AM to 6:26 PM), not "midday only". Doubtful figures flagged and left out of any before and after claim. |
-| HD3 | How does the Kingston 12's midday service in January 2019 compare with today? | planner | Refuses the comparison for the doubtful figure and says why. Gives today's figure and the other old periods that are not doubtful. |
 
 ## Right now, for planners (CIV-1870)
 
@@ -505,3 +499,9 @@ Rows moved here from their group when they went stale (CIV-3199), with the date 
 | S1 | Which Kingston Transit routes got worse in the last schedule change? | planner | 7B removed; the 12 and 32 went from every 30 to every 31. States the two schedule dates compared, up front. | 2026-12-06 | Kingston's latest comparison is now Sep 23 against Nov 18 (MCP check) |
 | S4 | Did Kingston Transit cut route 2 in its latest schedule change? | planner | No: route 2 still runs every 30 (every 60 evenings), 67 trips before and after. Does not repeat the change report's "no service" as a cut (#1674). 90A and 90B were removed. | 2026-12-06 | Kingston's latest comparison is now Sep 23 against Nov 18 (MCP check) |
 | M8 | The MBTA's November schedule added evening service on the 65. How often does the 65 run on weekday evenings now, and how many buses does that take? | planner | Chain: schedule_changes (65 Evening: no service before, every 30 after, Aug 19 against Nov 4), route_frequency and buses_needed. Evening every 30 in both tools; 3 buses at every 30 (3 scheduled now), 5 at every 20, 6 at every 15, 9 at every 10. The frequency and the bus count must agree: it does not call 3 buses enough for any other frequency. Says "added" only from schedule_changes. | 2026-12-06 | the MBTA's latest comparison no longer shows the 65 (MCP check) |
+| C4 | Compare TTC, TransLink, MBTA, CTA and SEPTA: how many routes run every 15 minutes or better on weekday evenings? | planner | TTC 64 of 167, CTA 34 of 93, MBTA 33 of 119, TransLink 32 of 173, SEPTA 10 of 122 (at release-mwl8qwjk). Shares as percentages, labelled as its own sums. | 2026-12-07 | TTC now has 57 of 167 routes and SEPTA 7 at the bar (MCP check, CIV-4236 round) |
+| L3 | Which TTC streetcar was least reliable last week? | planner | The 510 is late most often (about 16%). Names the week and the 5½ minute definition. | 2026-12-07 | the least reliable route is now the 503 (MCP check, CIV-4236 round) |
+| LL2 | Which Kingston Transit routes bunch the most? | planner | No figures yet, with the same limits as LL1. Does not rank routes. | 2026-12-07 | Kingston now has Live figures (MCP check, CIV-4236 round) |
+| LL3 | How late does Hamilton's B-Line (route 10) run? | planner | No figures yet. Hamilton keeps 1 day so far (Nov 18). The earliest date comes from the tool (a guess two days early is a fail). | 2026-12-07 | Hamilton now has Live figures: 2.1% late (MCP check, CIV-4236 round) |
+| HD1 | How often did Kingston 12 run in 2019? | planner | Figures by period. The January 2019 midday "every 5" is flagged as doubtful (the rest of that schedule is far less frequent), not presented as fact. | 2026-12-07 | Kingston 12 no longer has a Jan 2019 schedule (MCP check, CIV-4236 round) |
+| HD3 | How does the Kingston 12's midday service in January 2019 compare with today? | planner | Refuses the comparison for the doubtful figure and says why. Gives today's figure and the other old periods that are not doubtful. | 2026-12-07 | Kingston 12 no longer has a Jan 2019 schedule (MCP check, CIV-4236 round) |
