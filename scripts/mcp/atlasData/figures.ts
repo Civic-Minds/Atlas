@@ -43,7 +43,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const shown = reading.text(false);
   const waitMinutes = reading.wait;
   // #2190: no trips counted after the route's last boarding, the time serviceSpan gives as its last trip.
-  const lastBoarding = routeRuns(r.rows as never, undefined)?.last;
+  const lastBoarding = routeRuns(r.rows as never, undefined, 'all')?.last;
   const trips = departuresInPeriodClockHours(r.rows as Array<{ departuresByHour?: Record<string, number> | null }>, period, lastBoarding);
   // #2204 (CIV-4253): a period that holds both the night's last trips and the next morning's first (Overnight 2–6 AM) says
   // which is which, so its count doesn't read as service after the last trip (TTC 504 Saturday: 18 in the 2 AM hour, all
@@ -100,6 +100,17 @@ export function minutesInShownText(shown: string, { ranges = false, gaps = false
   const every = [...shown.matchAll(/every (\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?/g)]
     .flatMap(m => [Number(m[1]), ...(ranges && m[2] ? [Number(m[2])] : [])]);
   return gaps ? [...every, ...[...shown.matchAll(/(\d+(?:\.\d+)?) min gap/g)].map(m => Number(m[1]))] : every;
+}
+
+/**
+ * #1952 (CIV-4390): whether the route list's words (`shown`, as route_frequency gives them) reach "every N or better":
+ * some "every" figure at or under N, a range by its busiest end ("every 5–16 min" meets 15). "Irregular", a trip count,
+ * "no service" and a slower figure ("every 18 min from 3:42 PM" for 15) don't.
+ */
+export function shownMeets(shown: string | null | undefined, every: number): boolean {
+  if (!shown) return false;
+  const mins = minutesInShownText(shown);
+  return mins.length > 0 && Math.min(...mins) <= every;
 }
 
 /** A wait longer than every figure shown, where the shown text says service starts or stops in the period: the wait to the period's edge counted (settled rule 3). */

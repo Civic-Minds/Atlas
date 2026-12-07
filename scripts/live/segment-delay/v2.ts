@@ -3,7 +3,8 @@ import { haversineM, projectOntoShape } from '../../../shared/shapeProjection.js
 import { SEGMENT_DEFAULTS, bandForHour, classifyTripStops, isTurnBack, median, segmentKey, type TripStopStatus, type TimeBand } from '../../../shared/segmentDelay.js';
 import { routeEmptyMinutes, MIN_SCHEDULED_TRIPS } from '../../../shared/feedOutages.js';
 import { stationOrLoop } from '../../../shared/mainStretch.js';
-import { hourOf, serviceDayStart } from './setup.js';
+import { LIVE, hourOf, serviceDayStart } from './setup.js';
+import { tripOutcomeOf } from '../../../shared/routeMetrics.js';
 import { activeServices, patternFor, patterns, stopsById, timesByTrip, tripById, trips, tripsPerShape } from './gtfs.js';
 import { feedSorted, holds, nearCarhouse, outages, passagesAt, scheduleKeyForDate, serviceDateOf, shortTurnEvents, snapshotQuality, snapshotTimes, tripOffRoute, tripOutcomes, tripPings, unlistedRuns, vehicleRuns } from './runs.js';
 import { dates, nextStop, segGeom, terminalStops } from './headways.js';
@@ -164,7 +165,8 @@ for (const { svcDate, trip, base } of tripInstanceList) {
   if (statuses.every(st => st === 'not_seen')) tripsNotSeen++;
   tripOutcomes.push({
     date: svcDate, directionId: Number(trip.direction_id), startHour: hourOf(scheduledT[0]),
-    outcome: statuses.every(st => st === 'not_seen') ? 'not_seen' : statuses.every(st => st === 'feed_gap' || st === 'unlisted_cover' || st === 'not_seen') ? 'unknown' : 'seen',
+    // CIV-4235: with the agency's liveDeliveredNeedsTimedStop setting (TTC), a trip counts as run only after a timed stop.
+    outcome: tripOutcomeOf(statuses, { needsTimedStop: LIVE.deliveredNeedsTimedStop }),
   });
   if (statuses.every(st => st === 'unlisted_cover')) tripsUnlistedCover++;
   if (firstPing == null && statuses.every(st => st === 'feed_gap')) tripsFeedGap++;

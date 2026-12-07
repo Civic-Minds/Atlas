@@ -7,7 +7,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: a wrong number on the map costs more trust than a missing one.
   - Source: Ryan, standing rule (data integrity first: "never show wrong or misleading info"); [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md) (Why this matters)
 - **A row's trip count counts every trip of the row, wherever it ends**
-  - What: a row's whole-day trip count adds its trips that end without reaching its end stop (running at least two thirds of its line); a trip reaching another row's end stop stays with that row (CIV-1069). Hour counts read the main stretch's measuring stop where the row serves it, else the end stop (CIV-3513); first/last times and frequencies still read the end stop.
+  - What: a row's whole-day trip count adds its trips that end without reaching its end stop (running at least two thirds of its line); a trip reaching another row's end stop stays with that row (CIV-1069). Hour counts read the main stretch's measuring stop where the row serves it, else the end stop (CIV-3513); the route card reads first/last times and frequencies at the map's measuring stop too (CIV-3676, 2026-12-01). Elsewhere (lists, stop cards, agency pages, Atlas Studio) they still read the end stop. Whether those follow the main-stretch rule (2026-12-06, CIV-4247) is open: CIV-4165 Phase 4.
   - Why: RTD FreeRide showed 255 of 296 weekday trips; 41 end at Union Station Loop.
   - Source: [decision log](2026-11.md#2026-11-26--a-rows-trip-count-counts-every-trip-of-the-row-wherever-it-ends-civ-2233-1776) (2026-11-26, CIV-2233, #1776)
 - **A route is booked when its boarding stops are booked**
@@ -38,6 +38,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the first agency of a country with no live agency stays on --dry-run until Ryan authorizes the country launch.
   - Why: hiding an agency does not stop a real write to the live bucket.
   - Source: [ADDING_AGENCIES.md](../../data/ADDING_AGENCIES.md), [countryLaunchGate.ts](../../../pipeline/countryLaunchGate.ts) (the gate is enforced in code); Metz, 2026-07-19
+- **The release gate lets through a lost line that ends on its own date, or a seasonal line, and lists each**
+  - What: "Let the gate pass a line that ends on its own date, or a seasonal line, and list each one on the gate's report." A line whose own calendar ends before the feed does passes; so does a line missing from the new feed whose own service ended before its live feed did. A renamed line, or one that ended with a live feed that ran out a week or more before the new one, passes as before (CIV-4307). A line lost for no visible reason, or whose calendar name runs past its end, stays held.
+  - Why: event shuttles, temporary shuttles and seasonal lines held whole feeds back (OC Transpo 404-406, SEPTA M1 Bus, UTA 667).
+  - Source: [decision log](2026-12.md#2026-12-07--the-release-gate-lets-through-a-lost-line-that-ends-on-its-own-date-or-a-seasonal-line-civ-4398) (2026-12-07, CIV-4398); [releaseDiffChecks.ts](../../../pipeline/releaseDiffChecks.ts) lostLines
 - **R2 writes need an explicit go**
   - What: refresh, process, build-pmtiles, publish-data-release and reprocess with --write each need a fresh yes; a past write or a clean validation is not approval.
   - Why: data goes public with no deploy gate; Metz went live unapproved in 2026-07.

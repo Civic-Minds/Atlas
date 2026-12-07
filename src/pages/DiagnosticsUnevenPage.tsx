@@ -1,7 +1,7 @@
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { AGENCY_COLUMN } from '../../shared/noticeCopy';
 import { countText } from '../../shared/numberText';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAgencies } from '../hooks/useAgencies';
 import type { ShapeProperties } from '../hooks/useAgencyData';
 import { isRiderMeaningfulGap } from '../../shared/routeCardUneven';
@@ -81,14 +81,15 @@ function extractRows(slug: string, agencyName: string, fc: GeoJSON.FeatureCollec
  * made that reset fire mid-load, silently dropping most of the 670 agencies even though the
  * loaded counter reported them all done -- hence the plain fetch loop below instead.
  */
-function useUnevenRows(agencies: Agency[]) {
+export function useUnevenRows(agencies: Agency[]) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loadedCount, setLoadedCount] = useState(0);
-  const cancelled = useRef(false);
 
   useEffect(() => {
     if (agencies.length === 0) return;
-    cancelled.current = false;
+    // #2252: each run has its own flag. One shared ref let StrictMode's second run clear the first run's cancel, so both
+    // runs' workers added every agency's rows (duplicate keys) and counted each agency twice.
+    const cancelled = { current: false };
     setRows([]);
     setLoadedCount(0);
     const queue = [...agencies];
@@ -183,7 +184,7 @@ export default function DiagnosticsUnevenPage() {
             <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>Nothing flagged — no direction has a gap materially bigger than its own normal spacing.</p>
           ) : (
             <PageTable>
-              <DataTable variant="ruled" layout="page" caption={page.title} columns={tableColumns} rows={sorted} rowKey={row => row.key} sort={sort} onSort={toggleSort} />
+              <DataTable layout="page" caption={page.title} columns={tableColumns} rows={sorted} rowKey={row => row.key} sort={sort} onSort={toggleSort} />
             </PageTable>
           )}
         </PageSection>

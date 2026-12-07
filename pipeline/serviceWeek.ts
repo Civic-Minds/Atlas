@@ -12,7 +12,7 @@ import { detectReferenceDate } from './transit-calendar.js';
 import { getActiveServiceIds } from './activeServiceIds.js';
 import { calendarFromNextServiceDates } from './serviceDates.js';
 import { readWeekOf } from './readWeek.js';
-import { endedServiceByRoute, laterServiceByRoute } from './seasonalPause.js';
+import { endedServiceByRoute, laterServiceByRoute, lastServiceByRoute } from './seasonalPause.js';
 import { nearDuplicateTripIds } from './nearDuplicateTrips.js';
 import { labelOriginRowVariants } from './originRows.js';
 import { weekdayNoTripPeriods } from './noTripPeriods.js';
@@ -80,6 +80,11 @@ export function readServiceWeek(
       resuming: resumingRoutes,
     })
     : {};
+  // CIV-4398: every route's last service date in the feed, so a later release gate can tell a line whose own service
+  // ended (a seasonal line) from one lost for no visible reason.
+  const routeLastDates = riderWeek && !gtfs.calendarSynthesized
+    ? lastServiceByRoute({ calendar: gtfs.calendar ?? [], calendarDates: gtfs.calendarDates ?? [], trips: gtfs.trips ?? [] })
+    : {};
   if (riderWeek) {
     gtfs = { ...gtfs, calendar: riderWeek.calendar, calendarDates: [] };
     const { dates } = riderWeek.week;
@@ -144,5 +149,5 @@ export function readServiceWeek(
   const analyzed = analyze(raw);
   options?.onAnalysisResults?.(analyzed);
 
-  return { gtfs, feedCalendar, feedCalendarDates, riderWeek, resumingRoutes, endedRoutes, refDate, activeServiceIdsByCalendarDay, noTripPeriodsByRoute, activeServiceIdsByDay, shapes, weekdayServiceDays, analyzed };
+  return { gtfs, feedCalendar, feedCalendarDates, riderWeek, resumingRoutes, endedRoutes, routeLastDates, refDate, activeServiceIdsByCalendarDay, noTripPeriodsByRoute, activeServiceIdsByDay, shapes, weekdayServiceDays, analyzed };
 }

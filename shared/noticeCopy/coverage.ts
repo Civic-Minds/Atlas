@@ -55,7 +55,7 @@ export const COVERAGE_TEXT = {
 } as const;
 
 /** CIV-1890: the About menu inside Studio, in place of the public atlas's text. Ryan OK'd it as written on 2026-11-21: "1 for now" (provisional). */
-export const STUDIO_ABOUT_LEAD = 'Studio is Atlas’s workspace for planners: see how routes ran against their schedule, how many vehicles a route needs, and what changed between schedules.';
+export const STUDIO_ABOUT_LEAD = 'Studio is Atlas’s workspace for planners. See how routes ran against their schedule, how many vehicles a route needs, and what changed between schedules.';
 
 /**
  * #1751 (Ryan, 2026-11-23, "Yes"): the info panel's Measurements page, under its Data heading, holds Live's definitions (the

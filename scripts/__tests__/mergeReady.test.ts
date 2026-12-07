@@ -35,7 +35,10 @@ beforeEach(() => {
   // Stand-in check runners: log what they were asked to run, pass unless the command names "fail-me".
   for (const name of ['run-checks.sh', 'run-heavy.sh']) {
     const p = join(tools, name);
-    writeFileSync(p, `#!/bin/bash\necho "$*" >> "${join(dir, 'ran.log')}"\ncase "$*" in *fail-me*) exit 1;; esac\nexit 0\n`);
+    // Each run also logs where main points (CIV-4404), and a command naming "move-main" moves main, as another chat might.
+    writeFileSync(p, `#!/bin/bash\necho "$*" >> "${join(dir, 'ran.log')}"\ngit rev-parse main >> "${join(dir, 'main.log')}"\n`
+      + `case "$*" in *move-main*) git update-ref refs/heads/main "$(git commit-tree -p main -m moved main^{tree})";; esac\n`
+      + `case "$*" in *fail-me*) exit 1;; esac\nexit 0\n`);
     chmodSync(p, 0o755);
   }
   git('init', '-q', '-b', 'main');
@@ -109,7 +112,39 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     const r = merge('admin/fails', 'CIV-5');
     expect(r.status).toBe(5);
     expect(git('rev-parse', 'HEAD')).toBe(head);
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
     expect(git('branch', '--list', 'admin/fails')).not.toBe('');
+    // main never held the failing merge, not even while the checks ran (CIV-4404).
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+  });
+
+  it('keeps main where it was while the checks run, and moves it only once they pass (CIV-4404)', () => {
+    git('switch', '-q', '-c', 'admin/checked');
+    write('src/x.ts', 'export const x = 6;\n');
+    commit('change x');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/checked', 'CIV-11');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('rev-parse', 'main^1')).toBe(head);
+    expect(git('log', '-1', '--format=%s')).toBe('Merge admin/checked (CIV-11)');
+  });
+
+  it('leaves main alone when something else moved it during the checks (CIV-4404)', () => {
+    git('switch', '-q', '-c', 'admin/raced');
+    write('src/move-main.ts', 'export const z = 1;\n');
+    commit('a file whose related-tests run moves main');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/raced', 'CIV-12');
+    expect(r.status, r.stdout + r.stderr).toBe(7);
+    expect(r.stderr).toContain('main moved while the checks ran');
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('rev-parse', 'main^1')).toBe(head);
+    expect(git('log', '-1', '--format=%s')).toBe('moved');
+    expect(git('branch', '--list', 'admin/raced')).not.toBe('');
   });
 
   it('carries a Validated line when the branch commits have one', () => {
@@ -158,5 +193,68 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
       .toContain('vitest run shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
+  });
+});
+
+// CIV-4423: several branches merged as one batch, checked once.
+describe('merge-ready.sh --batch (CIV-4423)', { timeout: 120_000 }, () => {
+  const branchWith = (name: string, file: string, text: string) => {
+    git('switch', '-q', '-c', name, 'main');
+    write(file, text);
+    commit(`${name} change`);
+    git('switch', '-q', 'main');
+  };
+  const batch = (lines: string[]) => {
+    const f = join(dir, 'batch.txt');
+    writeFileSync(f, ['# branch|CIV|summary|area|validated', ...lines, ''].join('\n'));
+    return merge('--batch', f);
+  };
+  const typechecks = () => readFileSync(join(dir, 'ran.log'), 'utf8').split('\n').filter(l => l === 'npm run -s typecheck').length;
+
+  it('merges every branch, runs the checks once on the union, and prints one Linear line per branch', () => {
+    branchWith('admin/a', 'src/a.ts', 'export const a = 1;\n');
+    branchWith('admin/b', 'shared/b.ts', 'export const b = 1;\n');
+    const head = git('rev-parse', 'HEAD');
+    const r = batch(['admin/a|CIV-21|a is 1|src/', 'admin/b|CIV-22||shared/']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(typechecks()).toBe(1);
+    expect(readFileSync(join(dir, 'ran.log'), 'utf8')).toContain('vitest related shared/b.ts src/a.ts --run');
+    expect(git('log', '--first-parent', '--format=%s', `${head}..main`).split('\n'))
+      .toEqual(['Merge admin/b (CIV-22)', 'Merge admin/a (CIV-21: a is 1)']);
+    expect(git('branch', '--list', 'admin/a', 'admin/b')).toBe('');
+    expect(r.stdout).toMatch(/Linear \(CIV-21\): Ready to Ship, merged [0-9a-f]{7}\.\nLinear \(CIV-22\): Ready to Ship, merged [0-9a-f]{7}\./);
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+  });
+
+  it('finds the failing branch, merges the rest, and names the one left out', () => {
+    branchWith('admin/a', 'src/a.ts', 'export const a = 1;\n');
+    branchWith('admin/bad', 'src/fail-me.ts', 'export const y = 1;\n');
+    branchWith('admin/c', 'src/c.ts', 'export const c = 1;\n');
+    const head = git('rev-parse', 'HEAD');
+    const r = batch(['admin/a|CIV-31', 'admin/bad|CIV-32', 'admin/c|CIV-33']);
+    expect(r.status, r.stdout + r.stderr).toBe(5);
+    expect(r.stdout).toContain('admin/bad (CIV-32) breaks the batch');
+    expect(r.stderr).toContain('FAILED: admin/bad (CIV-32) does not pass the checks');
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('log', '--first-parent', '--format=%s', `${head}..main`).split('\n'))
+      .toEqual(['Merge admin/c (CIV-33)', 'Merge admin/a (CIV-31)']);
+    expect(git('branch', '--list', 'admin/bad')).not.toBe('');
+    expect(git('branch', '--list', 'admin/a', 'admin/c')).toBe('');
+    expect(r.stdout).toMatch(/Linear \(CIV-31\)[^\n]*\nLinear \(CIV-33\)/);
+    expect(r.stdout).not.toContain('Linear (CIV-32)');
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+  });
+
+  it('stops before any check on a conflict between two batch branches, and names the pair', () => {
+    branchWith('admin/x1', 'src/x.ts', 'export const x = 10;\n');
+    branchWith('admin/x2', 'src/x.ts', 'export const x = 20;\n');
+    const head = git('rev-parse', 'HEAD');
+    const r = batch(['admin/x1|CIV-41', 'admin/x2|CIV-42']);
+    expect(r.status, r.stdout + r.stderr).toBe(4);
+    expect(r.stderr).toContain('Merge conflict between admin/x2 and admin/x1 in: src/x.ts');
+    expect(existsSync(join(dir, 'ran.log'))).toBe(false);
+    expect(git('rev-parse', 'main')).toBe(head);
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('branch', '--list', 'admin/x1')).not.toBe('');
   });
 });

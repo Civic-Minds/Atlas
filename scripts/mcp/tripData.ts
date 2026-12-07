@@ -115,26 +115,31 @@ export async function routeFirstDeparture(slug: string, routeIds: readonly strin
  * station), from the published timetable, so both servers give stop_frequency's every-route reading. Null when the agency
  * has no timetable yet or no departures there.
  */
-export async function departuresAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null): Promise<StopDepartures[] | null> {
+export async function departuresAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null, onlyRoutes?: readonly string[] | null): Promise<StopDepartures[] | null> {
   const store = currentStore();
   const index = (await store.timetableIndex?.(slug)) ?? null;
   if (!index || !store.timetableShard) return null;
   const want = stopMatchText(stopName);
   // #2181: with a stop ID, only that one stop (one side of the street), not every stop of its name.
-  const places = [...new Set(((await store.stops(slug)) ?? []).filter(s => stopId ? s.id === stopId : stopMatchText(s.name) === want).map(placeOf))];
+  const at = ((await store.stops(slug)) ?? []).filter(s => stopId ? s.id === stopId : stopMatchText(s.name) === want);
+  const places = [...new Set(at.map(placeOf))];
+  // #2227: a place is the parent station, which can hold other platforms (TTC Union's streetcar platform sits under the
+  // station with the subway), so only the matched stops' own routes count; #2228: with a route asked for, only that route.
+  const routes = new Set(onlyRoutes ?? at.flatMap(s => s.routeIds));
+  const routeIds = routes.size ? routes : null;
   const shards = [...new Set(places.map(p => shardFor(index, p)))];
   if (!places.length || shards.length > MAX_SHARD_READS) return null;
   const loaded = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(slug, n)) ?? {}] as const)));
   const visitsAt = (p: string) => loaded.get(shardFor(index, p))?.[p];
   const out = places.map(p => {
-    const deps = departuresFrom(index, visitsAt, [p], day);
+    const deps = departuresFrom(index, visitsAt, [p], day, routeIds);
     return { towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) };
   }).filter(e => e.starts.length);
   return out.length ? out : null;
 }
 
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
-export function allRoutesReading(stops: readonly StopDepartures[]) {
+export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false) {
   return {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los
@@ -142,7 +147,8 @@ export function allRoutesReading(stops: readonly StopDepartures[]) {
       towards: s.towards,
       periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
-    rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
+    // #2228: with a route asked for, the reading is that route's alone, and says so.
+    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
   };
 }
 

@@ -4,7 +4,7 @@ import SiteFooter, { footerGroups } from '../SiteFooter';
 import { FEATURE_ROUTES, FEATURES } from '../../../shared/config';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../../shared/pageNames';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH } from '../../../shared/pagePaths';
-import { LIVE_PATH, STUDIO_PATH } from '../../../shared/rules/paths';
+import { LIVE_PRODUCT_PATH, STUDIO_PATH } from '../../../shared/rules/paths';
 import { LIVE_MAP_TITLE } from '../../../shared/liveWording';
 
 // A mutable copy of the flags, so each test can turn Studio and Live on (local) or off (public).
@@ -40,7 +40,7 @@ describe('SiteFooter', () => {
     expect(footerGroups()).toEqual([
       { title: FOOTER_HEADINGS.explore, links: [{ href: '/', label: PAGE_NAMES.map }] },
       { title: FOOTER_HEADINGS.learn, links: [{ href: DOCS_PATH, label: PAGE_NAMES.docs }, { href: FEATURE_ROUTES.research, label: PAGE_NAMES.research }] },
-      { title: FOOTER_HEADINGS.product, links: [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }, { href: LIVE_PATH, label: LIVE_MAP_TITLE }] },
+      { title: FOOTER_HEADINGS.product, links: [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }, { href: LIVE_PRODUCT_PATH, label: LIVE_MAP_TITLE }] },
       { title: FOOTER_HEADINGS.atlas, links: [{ href: ABOUT_PATH, label: PAGE_NAMES.about }, { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies }] },
     ]);
     render(<SiteFooter />);

@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1158 config exceptions across 367 agencies (75 with reason, link and date); 37 in code.
+1166 config exceptions across 370 agencies (83 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Time zone corrected | `timezoneOverride` | 5 | 5 | 0 | 0 | 0 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
 | Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
+| Destination skips a closed layover stop | `lastOpenStopNames` | 3 | 3 | 3 | 3 | 3 |
 | Direction headsign set | `directionHeadsigns` | 1 | 1 | 0 | 0 | 0 |
 | Direction labels set | `directionLabels` | 2 | 3 | 0 | 0 | 0 |
 | Direction route pairs | `directionRoutePairs` | 1 | 1 | 0 | 0 | 0 |
@@ -38,6 +39,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
 | Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
+| Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Stop card shows its own destination's wait | `stopValuesOwnDestination` | 1 | 1 | 1 | 1 | 1 |
@@ -59,6 +61,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Weekend events skipped for service dates | `nextServiceDatesSkipWeekendEvents` | 1 | 1 | 0 | 0 | 0 |
 | Expired feed pinned | `expiredFeedPin` | 1 | 2 | 0 | 0 | 0 |
 | Feed kept by hand | `manualFeedSource` | 3 | 3 | 0 | 0 | 0 |
+| Live: a trip counts as run only after a timed stop | `liveDeliveredNeedsTimedStop` | 1 | 1 | 1 | 1 | 1 |
 
 ## In code
 
@@ -1233,6 +1236,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | ulster-county | — | — | — | — |
 | windsor | — | — | — | — |
 
+## Destination skips a closed layover stop (`lastOpenStopNames`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| duluth-transit | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| lacmta | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| sbmtd | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+
 ## Direction headsign set (`directionHeadsigns`)
 
 | Agency | Entry | Reason | Link | Date |
@@ -1297,6 +1308,15 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | brampton | 31 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
 | brampton | 50 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
 | brampton | 511 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+
+## Unrated tie goes to more trips (`unratedTieMoreTrips`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| cdta | — | CDTA had a slot where an unrated thin pattern drew the line over a busier one (#2195 sample). With the setting, the row showing more trips draws it. | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| cttransit | — | CT Transit had the most slots where an unrated thin pattern drew the line over a busier one (10 in the #2195 sample). With the setting, the row showing more tr… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| lacmta | — | LA Metro 66 Saturday to 8th / Western drew a 2-trip shape (660455) and dropped the 5-trip one (660458): neither had a headway, so the first read kept the line.… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| septa | — | SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the lin… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
 
 ## Converging origins read together (`convergingOriginRows`)
 
@@ -1504,3 +1524,9 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | brantford | — | — | — | — |
 | cobourg | — | — | — | — |
 | fred-transit | — | — | — | — |
+
+## Live: a trip counts as run only after a timed stop (`liveDeliveredNeedsTimedStop`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| ttc | — | Live's service-delivered figure counts a trip as run only when its vehicle passed at least one timed stop: TTC trip numbers that only sent GPS reports were cou… | CIV-4235 | 2026-12-06 |

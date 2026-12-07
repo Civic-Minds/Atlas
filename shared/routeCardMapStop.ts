@@ -45,6 +45,9 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
     maxGapByPeriod: longest,
     headwayByPeriodSustained: sustained,
     stretchRowPeriods: covered,
+    // CIV-4411: CIV-4280's own-wait rule still reads the row's own trips (NJT 165 Saturday to Westwood: own every 30, stretch every 10).
+    ...(p.headwayByPeriod ? { ownHeadwayByPeriod: p.headwayByPeriod } : {}),
+    ...(p.departuresByHour ? { ownDeparturesByHour: p.departuresByHour } : {}),
     ...(stretch.departuresByHour ? { departuresByHour: stretch.departuresByHour } : {}),
     ...(typeof stretch.trips === 'number' ? { departuresInDay: stretch.trips } : {}),
     ...(stretch.span ? { departureSpan: stretch.span } : {}),

@@ -227,7 +227,7 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
             <div>
               <h2 id="why-heading" className={STORY_HEADING}>Coverage and frequency do different jobs.</h2>
               <p className={STORY_PARAGRAPH}>
-                Coverage asks: can transit reach my neighbourhood? Frequency asks: how long will I wait once it does? A route can be useful for coverage without coming often enough to be useful for a spontaneous trip.
+                Coverage asks whether transit can reach my neighbourhood. Frequency asks how long I will wait once it does. A route can be useful for coverage without coming often enough to be useful for a spontaneous trip.
               </p>
               <p className={STORY_PARAGRAPH}>
                 Planners often run more service where many people travel, while keeping less-frequent routes so more places stay connected. Good networks need both, but they serve different purposes.

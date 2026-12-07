@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, ABOUT_QUESTIONS, ABOUT_RESEARCH_HEADING, AI_ASSISTANT_COPY, DATA_SOURCE_TITLE,
-  PLANNERS_COPY, RESEARCHERS_COPY, dataSourceText,
+  LIVE_PRODUCT_COPY, PLANNERS_COPY, RESEARCHERS_COPY, dataSourceText,
 } from '../../../shared/noticeCopy';
 import { FEATURE_NAMES, PAGE_NAMES } from '../../../shared/pageNames';
 import { LIVE_MAP_TITLE } from '../../../shared/liveWording';
@@ -45,10 +45,12 @@ const CARD_STRINGS: Record<string, string> = {
   ...Object.fromEntries(ABOUT_QUESTIONS.flatMap((q, i) => [[`ABOUT_QUESTIONS.${i}.title`, q.title], [`ABOUT_QUESTIONS.${i}.body`, q.body]])),
   'PLANNERS_COPY.intro': PLANNERS_COPY.intro, 'PLANNERS_COPY.demo': PLANNERS_COPY.demo, 'RESEARCHERS_COPY.demo': RESEARCHERS_COPY.demo,
   'AI_ASSISTANT_COPY.intro': AI_ASSISTANT_COPY.intro, 'AI_ASSISTANT_COPY.access': AI_ASSISTANT_COPY.access,
+  'LIVE_PRODUCT_COPY.intro': LIVE_PRODUCT_COPY.intro, 'LIVE_PRODUCT_COPY.demo': LIVE_PRODUCT_COPY.demo,
   ...Object.fromEntries(Object.entries({
     ...Object.fromEntries(Object.entries(PLANNERS_COPY.cards).map(([k, c]) => [`PLANNERS_COPY.cards.${k}`, c])),
     ...Object.fromEntries(Object.entries(RESEARCHERS_COPY.cards).map(([k, c]) => [`RESEARCHERS_COPY.cards.${k}`, c])),
     ...Object.fromEntries(Object.entries(AI_ASSISTANT_COPY.cards).map(([k, c]) => [`AI_ASSISTANT_COPY.cards.${k}`, c])),
+    ...Object.fromEntries(Object.entries(LIVE_PRODUCT_COPY.cards).map(([k, c]) => [`LIVE_PRODUCT_COPY.cards.${k}`, c])),
     'AI_ASSISTANT_COPY.coverage': AI_ASSISTANT_COPY.coverage('100', 'two agencies'),
   }).flatMap(([key, c]) => [[`${key}.title`, c.title], [`${key}.text`, c.text]])),
   'AI_ASSISTANT_COPY.aboutCard.title': AI_ASSISTANT_COPY.aboutCard.title,
@@ -64,7 +66,9 @@ const JARGON = /\b(headways?|span|gtfs|bunch(?:ed|ing)|connectors?|mcp|api|endpo
 const PENDING_NAMES: string[] = [];
 const PENDING_JARGON = [
   'AI_ASSISTANT_COPY.cards.hosted.text: connector', // CIV-4287
+  'LIVE_PRODUCT_COPY.cards.gaps.title: bunching', // not pending: Ryan approved it word for word (CIV-4301, 2026-12-06)
 ];
+
 describe('marketing card words (CIV-4304)', () => {
   it('takes every page and feature name from shared/pageNames.ts, never typing one', () => {
     const typed = typedLiterals(readFileSync(join(ROOT, CARDS_FILE), 'utf8'));
@@ -85,5 +89,12 @@ describe('marketing card words (CIV-4304)', () => {
     expect(namesIn('Every Agency on One Map')).toEqual([]);
     expect(typedLiterals("const a = `Explore Our ${PAGE_NAMES.research}`; // Research\nconst b = 'x';")).toEqual(['Explore Our  ', 'x']);
     expect('every 10 min headway'.match(JARGON)).toEqual(['headway']);
+  });
+});
+
+// Ryan, 2026-12-07 (CIV-4364): "like just no : or ; in themarketing cards". A clock time ("7:37 AM") is not a colon.
+describe('marketing cards have no colons or semicolons (CIV-4364)', () => {
+  it.each(Object.entries(CARD_STRINGS))('%s', (_key, text) => {
+    expect(String(text).replace(/\d:\d\d/g, '')).not.toMatch(/[:;]/);
   });
 });

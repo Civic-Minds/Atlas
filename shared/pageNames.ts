@@ -49,6 +49,8 @@ export const PAGE_NAMES = {
   studioCoverage: 'Status',
   /** CIV-3254: the AI assistant feature page, Strategy's name ("Atlas Studio for AI assistants", the roadmap's), in title case. Proposed, waiting on Ryan's OK. */
   aiAssistant: 'Atlas Studio for AI Assistants',
+  /** CIV-4301: Live's product page, named as Ryan's approved opening names it ("Atlas Live shows where vehicles are right now…"). */
+  liveProduct: 'Atlas Live',
 } as const;
 
 /** Map features' names, for card and help text that names them (CIV-4304): the same words as their buttons and tags. */

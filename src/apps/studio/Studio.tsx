@@ -10,7 +10,7 @@ import ModeTab from '../../components/ModeTab';
 import { ModeTabsProvider } from '../../components/ModeTabLabel';
 import { AGENCY_COLUMN } from '../../../shared/noticeCopy';
 import { agencyNames } from '../../../shared/agencyName';
-import { getSavedStudioAgency, saveStudioAgency, studioAgencyInView } from '../../utils/studioAgency';
+import { getSavedStudioAgency, saveStudioAgency, studioAgencyAtMap } from '../../utils/studioAgency';
 import { useSidebarFrame } from '../../context/SidebarFrame';
 import { PAGE_NAMES, tabTitle } from '../../../shared/pageNames';
 import { STUDIO_LEGACY_PARAMS, STUDIO_MANIFEST_DEV_URL, STUDIO_PAGES, parseStudioPath, studioAgencyFrom, studioAgencyListFrom, studioLegacyLocation, studioPageFor, studioPath, type StudioLocation, type StudioPageKey } from '../../../shared/studioAgencies';
@@ -96,7 +96,8 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // Opening a page with no agency in the address: the agency the map is on, when a Studio page has it, before the
   // remembered one (Ryan: "when I open Live in Studio and my screen is on Toronto does it force me over to Hamilton").
   const listedAnywhere = useMemo(() => new Set([...(listOf(liveList) ?? []), ...(listOf(fleetList) ?? [])]), [liveList, fleetList]); // eslint-disable-line react-hooks/exhaustive-deps
-  const inView = legacy?.agency ?? loc.agency ? null : studioAgencyInView(search, agencyCatalog, listedAnywhere);
+  // CIV-4420: a map on an agency no Studio page lists (Calgary) opens on that agency and its no-data note, never the remembered one.
+  const inView = legacy?.agency ?? loc.agency ? null : studioAgencyAtMap(search, agencyCatalog, listedAnywhere);
   const wantedAgency = legacy?.agency ?? loc.agency ?? inView ?? getSavedStudioAgency();
   const page = studioPageFor(loc.page, wantedAgency, { live: listOf(liveList), fleet: listOf(fleetList), schedules: listOf(fleetList) });
   const pageAgencies = page ? listOf(page === 'live' ? liveList : fleetList) : null;
@@ -105,7 +106,8 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   const liveWithData = listOf(liveData);
   const lacksLiveData = page === 'live' && !!loc.page && !!wantedAgency && !!liveWithData && liveWithData.length > 0
     && !liveWithData.includes(wantedAgency) && !vehiclesOnly.includes(wantedAgency) && !!pageAgencies?.includes(wantedAgency);
-  const noData = !!(page && wantedAgency && pageAgencies && pageAgencies.length > 0 && !pageAgencies.includes(wantedAgency) && loc.page) || lacksLiveData;
+  // CIV-4420: an empty list (the page's file missing) is no data for the agency either, never the default agency in its place.
+  const noData = !!(page && wantedAgency && pageAgencies && !pageAgencies.includes(wantedAgency) && loc.page) || lacksLiveData;
   // The cities the note offers: the page's own, and on Live only those with figures.
   const withData = page === 'live' ? liveWithData : pageAgencies;
   const slug = noData ? wantedAgency! : studioAgencyFrom(wantedAgency, pageAgencies);
@@ -149,16 +151,20 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   const mapFrame = useMemo(() => ({ frameKey: studioFrameKey(v.slug, v.route), framedMemory }), [v.slug, v.route]);
   const pickPage = (k: StudioPageKey) => {
     // Closing keeps the agency: /studio opens on the one Studio was last on (CIV-1883).
-    if (k === page && !closed) { saveStudioAgency(slug); go({ page: null, route: null }); return; }
+    // CIV-4420: only an agency the page lists is remembered, as below; a no-data agency (Calgary) is not.
+    if (k === page && !closed) { if (pageAgencies?.includes(slug)) saveStudioAgency(slug); go({ page: null, route: null }); return; }
     // A page switch carries the open route across (Ryan, CIV-1925: Live on the 504 opens Fleet on the 504) and keeps the map
     // where it is, as the main map's mode tabs do: the new page's view counts as framed when the map already shows this
     // agency. A new agency (or a first open) still frames.
     const keep = closed ? null : route;
     // #1763 (Ryan: "The map should keep the same position and zoom across Studio's screens unless the user moves it"):
     // opening a page from Studio's main menu while the map is already on this agency counts as framed too, so the map stays.
-    const onAgency = closed && studioAgencyInView(window.location.search, agencyCatalog, listedAnywhere) === slug;
-    if (onAgency || framedMemory.current?.startsWith(`${slug}:`)) framedMemory.current = studioFrameKey(slug, keep);
-    go({ page: k, agency: slug, route: keep });
+    // CIV-4420 (#2268): opened from Studio's menu over an agency no page lists (Calgary), the page opens on that agency and its
+    // no-data note; slug there is the list's fallback (YRT), which moved the map to Newmarket.
+    const target = closed && inView ? inView : slug;
+    const onAgency = closed && studioAgencyAtMap(window.location.search, agencyCatalog, listedAnywhere) === target;
+    if (onAgency || framedMemory.current?.startsWith(`${target}:`)) framedMemory.current = studioFrameKey(target, keep);
+    go({ page: k, agency: target, route: keep });
   };
   // Remember the agency when it is the one asked for, never a fallback another page's list swapped in.
   useEffect(() => { if (active && page && slug && slug === wantedAgency && pageAgencies?.includes(slug)) saveStudioAgency(slug); }, [active, page, slug, wantedAgency, pageAgencies]);
