@@ -21,6 +21,25 @@ describe('ViewLoadingPill', () => {
     expect(screen.getByTestId('pill').textContent).toBe('');
   });
 
+  // CIV-4419: Studio's code and its agency list can load at once; both share the one pill, and one finishing leaves the other.
+  it('keeps the other loading words when one of two finishes', () => {
+    const studio = <ViewLoadingPill key="studio" what={PAGE_NAMES.studio} />;
+    const map = <ViewLoadingPill key="map" what="map" />;
+    const { rerender } = render(<PageMapOverlayProvider>{studio}{map}<PillWords /></PageMapOverlayProvider>);
+    expect(screen.getByTestId('pill').textContent).toBe(loadingText('map'));
+    rerender(<PageMapOverlayProvider>{studio}<PillWords /></PageMapOverlayProvider>);
+    expect(screen.getByTestId('pill').textContent).toBe(loadingText(PAGE_NAMES.studio));
+    rerender(<PageMapOverlayProvider>{map}<PillWords /></PageMapOverlayProvider>);
+    expect(screen.getByTestId('pill').textContent).toBe(loadingText('map'));
+    rerender(<PageMapOverlayProvider><PillWords /></PageMapOverlayProvider>);
+    expect(screen.getByTestId('pill').textContent).toBe('');
+  });
+
+  it("puts Studio's agency-list loading in the map's own pill", () => {
+    const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');
+    expect(app).toContain(`{inStudio && agenciesLoadState === 'loading' && <ViewLoadingPill what="map" />}`);
+  });
+
   // CIV-4419: Studio shows no second, mid-screen loading pill beside the map's own one.
   it('keeps the mid-screen loading pill out of Studio', () => {
     const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');
