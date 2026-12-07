@@ -355,6 +355,20 @@ describe('stops a place names (#1773)', () => {
   });
 });
 
+// #2242 (CIV-4380): routes_near MBTA "Harvard" seeded from Harvard St and Harvard Ave stops, not Harvard station.
+describe('a place that is a stop\'s whole name (#2242)', () => {
+  it('reads only the stops named exactly the place, and every stop holding it otherwise', async () => {
+    const { stopsNamed, wholeNameFirst } = await import('../mcp/atlasData/stopsNear');
+    const { placeParts } = await import('../../shared/stopNameText');
+    const stops = [{ name: 'Harvard' }, { name: 'Harvard St @ Beacon St' }, { name: 'Harvard Ave @ Brighton Ave' }, { name: 'Harvard' }, { name: 'Central' }];
+    const seeds = (place: string) => wholeNameFirst(stopsNamed(stops, placeParts(place)), place).map(s => s.name);
+    expect(seeds('Harvard')).toEqual(['Harvard', 'Harvard']);
+    expect(seeds('harvard')).toEqual(['Harvard', 'Harvard']);
+    expect(seeds('Harvard St')).toEqual(['Harvard St @ Beacon St']);
+    expect(seeds('Harvard Ave')).toEqual(['Harvard Ave @ Brighton Ave']);
+  });
+});
+
 describe('route lookup (CIV-1864)', () => {
   it('uses the map search rule after exact names and lines: leading zeros, numbers, names, rail first', async () => {
     const { findRoute } = await import('../mcp/atlasData');

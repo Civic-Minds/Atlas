@@ -48,11 +48,21 @@ export function stopsNamed<S extends { name: string }>(stops: S[], parts: string
   return stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
 }
 
+/**
+ * #2242 (CIV-4380): where some stops are named exactly the place ("Harvard"), only those; else every stop whose name holds
+ * the place ("Harvard St @ Beacon St" and "Harvard Ave" read as Harvard Square's seeds and gave about 70 routes).
+ */
+export function wholeNameFirst<S extends { name: string }>(named: S[], place: string): S[] {
+  const want = stopMatchText(place);
+  const exact = named.filter(s => stopMatchText(s.name) === want);
+  return exact.length ? exact : named;
+}
+
 /** The stops a place names: every stop whose name holds each part, else the closest pair on each street of a corner. routes_near and on_demand_zones both place a corner this way. */
 export async function placeStops(agency: CatalogAgency, place: string) {
   const parts = placeParts(place);
   const stops = await stopsOf(agency);
-  const named = stopsNamed(stops, parts);
+  const named = wholeNameFirst(stopsNamed(stops, parts), place);
   const corner = named.length ? null : cornerSeeds(stops, parts);
   return { stops, seeds: corner ? corner.stops : named, corner };
 }
