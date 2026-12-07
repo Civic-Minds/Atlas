@@ -50,7 +50,7 @@ const AGENCY_TABLE_PERIODS = joinList([PERIOD_LABELS.amPeak, PERIOD_LABELS.midda
 /** The night hours the Night Service page grades (2–5 AM), from the pipeline's own window. */
 const NIGHT_HOURS = NIGHT_HOURS_LABEL;
 /** The research pages, counted and named from RESEARCH so the page can't drift from the /research index (CIV-1610, CIV-1440). */
-const RESEARCH_VIEWS = `${countText(RESEARCH.length)} focused ${plural(RESEARCH.length, 'view')}, ${joinList(RESEARCH.map(entry => entry.title.toLowerCase()))}`;
+const RESEARCH_VIEWS = `${countText(RESEARCH.length)} focused ${plural(RESEARCH.length, 'view')} (${joinList(RESEARCH.map(entry => entry.title.toLowerCase()))})`;
 /** How a route is rated (FREQUENCY_RULES rules 2-4, D1): the Frequency section and the glossary's "Route rating" both read this (CIV-1440). */
 // CIV-3574 (#2046): public keeps the slower steady branch deciding (FREQUENCY_RULES rule 3, D1); only section colours read the shared stretch alone.
 const ROUTE_RATING_SHARED = 'A route’s line colour and filter result come from its slowest direction. In each direction, Atlas reads the shared stretch, where all of its branches run, and each branch that runs steadily through the time period, and the slowest of them sets the result. A branch that doesn’t run steadily through the period is left out. Where the branches share no common stretch, as at a hub, the slowest one counts.';
@@ -348,7 +348,7 @@ export default function AboutDocsPage() {
               <div><dt className="font-bold text-[var(--text-primary)]">Part-time</dt><dd>{HIDE_PART_TIME_SETTING.description}</dd></div>
               <div><dt className="font-bold text-[var(--text-primary)]">Occasional</dt><dd>{HIDE_ONE_OFF_SETTING.description}</dd></div>
             </dl>
-            <p>Two filters, both on by default, decide which of these routes the map shows. {HIDE_ONE_OFF_SETTING.label} hides occasional service ({inParens(HIDE_ONE_OFF_SETTING.description)}). {HIDE_PART_TIME_SETTING.label} hides part-time service ({inParens(HIDE_PART_TIME_SETTING.description)}). A part-time route you choose to show is still judged by the frequency filter, on the selected period’s frequency. Periods outside its operation remain empty rather than inheriting a value from across the day.</p>
+            <p>Two filters, both on by default, decide which of these routes the map shows. “{HIDE_ONE_OFF_SETTING.label}” hides occasional service ({inParens(HIDE_ONE_OFF_SETTING.description)}). “{HIDE_PART_TIME_SETTING.label}” hides part-time service ({inParens(HIDE_PART_TIME_SETTING.description)}). A part-time route you choose to show is still judged by the frequency filter, on the selected period’s frequency. Periods outside its operation remain empty rather than inheriting a value from across the day.</p>
             <p>Routes with only a few trips in a period read “{IRREGULAR_PERIOD_SHORT_LABEL}” instead of a frequency, and route cards name each pattern, such as “Rush hour only”. Each filter links to a list of the routes it hides.</p>
           </Section>
 
