@@ -130,7 +130,8 @@ export default function DiagnosticsPerformancePage() {
     { label: 'Captured', value: new Date().toLocaleTimeString() },
   ];
   const factColumns: DataTableColumn<(typeof facts)[number]>[] = [
-    { key: 'label', header: 'This Page', rowHeader: true, width: 16, className: 'font-normal', cell: f => f.label },
+    // The section is titled This Page, so its label column doesn't say it again on screen (CIV-4346).
+    { key: 'label', header: <span className="sr-only">This Page</span>, rowHeader: true, width: 16, className: 'font-normal', cell: f => f.label },
     { key: 'value', header: 'Value', cell: f => f.value },
   ];
   const metricColumns: DataTableColumn<PerformanceMetric>[] = [
