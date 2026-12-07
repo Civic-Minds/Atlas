@@ -136,17 +136,28 @@ describe('card piece rules catch hand-built copies', () => {
 });
 
 // #1671 (Ryan, 2026-11-22: "On the Diagnostics pages the text looks different/smaller than other pages and the tables look
-// different too"): the internal docs-style pages read alike: their lead line is PAGE_LEAD and every table is the ruled DataTable.
-describe('internal pages share one text and table style (#1671)', () => {
-  const INTERNAL_PAGES = ['DiagnosticsUnevenPage.tsx', 'DiagnosticsPerformancePage.tsx', 'McpDocsPage.tsx'];
+// different too"): the internal docs-style pages read alike: their lead line is PAGE_LEAD, not a hand-set size.
+// CIV-4346 (Ryan, 2026-12-06: "I wonder if this can be more condensed bc this doesnt look like the standard chart style we
+// use on those agency pages", then "Look at the other tables on this page too"; Q2 "restyle both" Diagnostics pages, picked
+// 1): every table on these pages is the agency pages' table, the default variant in the page layout, never the ruled one.
+const INTERNAL_PAGES = ['DiagnosticsUnevenPage.tsx', 'DiagnosticsPerformancePage.tsx', 'McpDocsPage.tsx'];
+describe('internal pages share one text and table style (#1671, CIV-4346)', () => {
   for (const name of INTERNAL_PAGES) {
     const text = readFileSync(join(SRC, 'pages', name), 'utf8');
     it(`${name}: no hand-set text size on a paragraph`, () => {
       expect(text.match(/<p className="[^"]*\btext-(xs|sm|base|lg)\b/g) ?? []).toEqual([]);
     });
-    it(`${name}: every DataTable is the ruled variant`, () => {
+    it(`${name}: every DataTable is the agency pages' table (default variant, page layout; the MCP page's words-only Tools table fills)`, () => {
       const tables = text.match(/<DataTable\b[^>]*>/g) ?? [];
-      expect(tables.filter(t => !/variant="ruled"/.test(t))).toEqual([]);
+      expect(tables.length).toBeGreaterThan(0);
+      expect(tables.filter(t => /variant=/.test(t) || !/layout="(page|fill)"/.test(t))).toEqual([]);
     });
   }
+});
+
+describe('the MCP page uses the agency pages\' table style (CIV-4346)', () => {
+  const text = readFileSync(join(SRC, 'pages', 'McpDocsPage.tsx'), 'utf8');
+  it('tool names are plain text, not code', () => {
+    expect(text).not.toMatch(/<code className="text-xs/);
+  });
 });

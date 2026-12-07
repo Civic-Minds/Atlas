@@ -255,7 +255,7 @@ export default function FrequentServiceStoryMap({ agencies, stage, frequencyMinu
         <div className="order-first border-b border-[var(--border-primary)] p-5 sm:absolute sm:left-5 sm:top-5 sm:z-10 sm:w-[calc(100%-2.5rem)] sm:max-w-md sm:rounded-2xl sm:border-0 sm:bg-[var(--bg-app)]/90 sm:backdrop-blur">
           {stage === 0 && <>
             <h2 id="network-story-heading" className="text-3xl font-black tracking-tight">Start with the whole network.</h2>
-            <p className="mt-4 text-base leading-7 text-[var(--text-muted)]">This is coverage: every weekday route that reaches somewhere, whether it comes often or not.</p>
+            <p className="mt-4 text-base leading-7 text-[var(--text-muted)]">This is coverage. It shows every weekday route that reaches somewhere, whether it comes often or not.</p>
           </>}
           {stage === 1 && <>
             <h2 className="text-3xl font-black tracking-tight">Remove part-time routes.</h2>

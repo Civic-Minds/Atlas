@@ -13,7 +13,7 @@ export const NIGHT_HOURS_LABEL = hourRange(STRETCH_NIGHT_START_MIN / 60 - 24, ST
 /** CIV-1329: the loosest grade the Overnight mode counts; 90 is the Night Service page's alone. */
 export const OVERNIGHT_NIGHT_GRADE: NightServiceFrequency = 60;
 
-type NightFlags = { nightService30?: unknown; nightService60?: unknown; nightService90?: unknown; nightService?: unknown };
+export type NightFlags = { nightService30?: unknown; nightService60?: unknown; nightService90?: unknown; nightService?: unknown };
 
 /**
  * A row's best night grade, or null when it does not run through the night. The grades come from one verdict
@@ -70,9 +70,10 @@ export function tileNightServiceExpr(): unknown[] {
  * route's every-direction verdict; rows without stretch data are graded one by one, so this is where their directions
  * are combined.
  */
-export function routeRunsThroughNight(rows: ReadonlyArray<NightFlags & { directionId?: unknown }>): boolean {
+export function routeRunsThroughNight(rows: ReadonlyArray<NightFlags & { directionId?: unknown }>, grade: NightServiceFrequency = OVERNIGHT_NIGHT_GRADE): boolean {
   if (rows.length === 0) return false;
+  // CIV-4368 (#2230): at a grade (the Night page and night_service list routes at 90 or better), every direction too.
   const byDirection = new Map<unknown, boolean>();
-  for (const row of rows) byDirection.set(row.directionId ?? null, (byDirection.get(row.directionId ?? null) ?? false) || rowRunsThroughNight(row));
+  for (const row of rows) byDirection.set(row.directionId ?? null, (byDirection.get(row.directionId ?? null) ?? false) || rowPassesNightGrade(row, grade));
   return [...byDirection.values()].every(Boolean);
 }
