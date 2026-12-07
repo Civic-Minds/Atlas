@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Stop cards and Atlas Studio no longer give another stop's "until" or "from" time**: a row read the time at the stop the route is measured at, so Metro Transit's Gold Line at Tamarack Rd said "until 12:26 AM" where its last bus passes at 12:40 AM ([#2272](https://github.com/Civic-Minds/Atlas/issues/2272)).
 - **Atlas Studio's AI tools no longer say a route has no departures at a stop and then list its departures**: a line named by its long name in one place and its number in another (Metro Transit's Gold Line, 905) was counted as two routes ([#2272](https://github.com/Civic-Minds/Atlas/issues/2272)).
 - **Route lists, agency pages and Atlas Studio give a route's wait on its main shared stretch, as the route card does, not at the end of the line**: the end of the line could count morning-rush buses as midday (MTA QM20 read "every 15" for an hourly service) and missed buses that turn off before it (CIV-4165, #2253).
 - **A route's first and last bus are when the first and last buses that run the whole route leave their first stop**: a bus that stops short no longer sets the last bus (King County Metro 7 read 4:06 AM for a trip ending short of downtown) (CIV-4165).
