@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A stop's direction (Northbound, Westbound and so on) is kept only where its buses actually head that way**: a place name starting with a compass word, like North Berkeley BART, was read as a direction, so thousands of stops pointed the wrong way (#2226).
 - **A route whose main stretch runs steadily is no longer marked down for one branch's long gap (SEPTA T5 weekday overnight read "Irregular" beside a main stretch every 32)**: a branch that doesn't run steadily through a period no longer sets the route's figure (#2230).
 - **Stop cards read a destination's own departures, so a split destination no longer reads about half as often as it runs (LA Metro 108 toward Passons / Slauson, Sunday AM peak: every 43, runs every 20)**: a destination served by several patterns read only part of its trips, and a bus bound elsewhere is never counted for it (CIV-3852).
 - **Atlas Studio's AI tools say when a route isn't in the current schedule, or which days it runs, instead of only "no route matching"**: a seasonal route out of season (CCRTA's WHOOSH Trolley) read as if it didn't exist ([#2273](https://github.com/Civic-Minds/Atlas/issues/2273)).
