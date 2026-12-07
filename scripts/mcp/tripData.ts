@@ -180,6 +180,9 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
   const want = new Set(routes.map(r => r.trim().toLowerCase()));
   const byRoute = new Map<string, Array<{ start: number; minutes: number; flagged?: true; flaggedLegs?: Array<{ minutes: number; km: number }> }>>();
   const from: string[] = [], to: string[] = [], ends: string[] = [], noTimetable: string[] = [];
+  // #2244 (CIV-4382): the stops matched, kept even where no trip joins them, so an answer with no direct trip still says
+  // which stops it read (Calgary's Brentwood to City Hall gave two empty lists).
+  const matchedFrom: string[] = [], matchedTo: string[] = [];
   let readOn: string | null = null, reads = 0;
   for (const { a, stops, index, longNames } of loaded) {
     if (!index) { noTimetable.push(a.label); continue; }
@@ -193,6 +196,7 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
       if (gf.length && gt.length) { f.push(...gf); t.push(...gt); }
     }
     if (!f.length || !t.length) continue;
+    matchedFrom.push(...f.map(s => s.name)); matchedTo.push(...t.map(s => s.name));
     const fromPlaces = new Set(f.map(placeOf)), toPlaces = new Set(t.map(placeOf));
     const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardFor(index, p)))];
     reads += shards.length;
@@ -209,5 +213,6 @@ export async function tripTimes(agencies: readonly TripAgency[], fromQuery: stri
     const label = (route: string) => routeLabels({ shortName: route, longName: longNames.get(route) ?? null, agencySlug: a.slug, agencyName: a.name }).text;
     for (const r of runs) { const n = many ? withAgency(a.label, label(r.route)) : label(r.route); (byRoute.get(n) ?? byRoute.set(n, []).get(n)!).push({ start: r.start, minutes: r.minutes, ...(r.flagged ? { flagged: true as const } : {}), ...(r.flaggedLegs ? { flaggedLegs: r.flaggedLegs } : {}) }); }
   }
-  return { from: [...new Set(from)].slice(0, 8), to: [...new Set(to)].slice(0, 8), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
+  const listed = (names: string[], matched: string[]) => [...new Set(names.length ? names : matched)].slice(0, 8);
+  return { from: listed(from, matchedFrom), to: listed(to, matchedTo), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
 }
