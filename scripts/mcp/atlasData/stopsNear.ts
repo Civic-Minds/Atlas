@@ -165,6 +165,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   return {
     matched: name,
     stopsRead: at.length,
+    // #2228: the route ids read (the route asked for, or every route at the stop), so the every-route reading uses the same.
+    routeIdsRead: [...routeIds],
     ...(withoutDepartures.length ? {
       servedWithoutDepartures: withoutDepartures,
       servedWithoutDeparturesNote: `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
