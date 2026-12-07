@@ -98,6 +98,35 @@ describe('compare-dry-runs (CIV-3951)', () => {
     expect(notes[0]).toMatch(/no period-figures\.json/);
   });
 
+  // CIV-4357: the stops-meta files ride in the agency JSON artifact's stops-meta/ folder; the compare counts each stop's
+  // direction tag added, dropped or flipped, and never reads a stops-meta file as an agency's route file.
+  it('CIV-4357: counts stop direction tags added, dropped and flipped from the stops-meta files', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cmp-dry-dir-'));
+    const side = (name: string, stops: Array<{ id: string; direction?: string }>) => {
+      const dir = join(root, name);
+      mkdirSync(join(dir, 'agencies', 'stops-meta'), { recursive: true });
+      writeFileSync(join(dir, 'agencies', 'ripta.json'), JSON.stringify({ features: [row({ tier: '15' })] }));
+      writeFileSync(join(dir, 'agencies', 'stops-meta', 'ripta-stops-meta.json'), JSON.stringify({ stops }));
+      return readSide(dir);
+    };
+    const base = side('base', [{ id: 'a', direction: 'Northbound' }, { id: 'b' }, { id: 'c', direction: 'Eastbound' }, { id: 'd', direction: 'Westbound' }]);
+    const change = side('change', [{ id: 'a' }, { id: 'b', direction: 'Southbound' }, { id: 'c', direction: 'Westbound' }, { id: 'd', direction: 'Westbound' }]);
+    expect([...base.agencies.keys()]).toEqual(['ripta']);
+    const { diffs, compared } = compareSides(base, change);
+    expect(compared).toBe(1);
+    expect(diffs.map(d => [d.kind, d.where, d.what, d.base, d.change])).toEqual([
+      ['stop directions', 'stop a', 'tag dropped', 'Northbound', '-'],
+      ['stop directions', 'stop b', 'tag added', '-', 'Southbound'],
+      ['stop directions', 'stop c', 'tag flipped', 'Eastbound', 'Westbound'],
+    ]);
+  });
+
+  it('CIV-4357: says so when a side has no stops-meta files', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cmp-dry-nodir-'));
+    const { notes } = compareSides(agencySide(root, 'base', { features: [row({})] }), agencySide(root, 'change', { features: [row({})] }));
+    expect(notes.join(' ')).toMatch(/stop direction tags were not compared/);
+  });
+
   // CIV-4240: load-time stamps (normalizeRouteFilterFeatures) never reach the agency JSON, so each side stamps its own
   // copies with its own code; the compare must read those as they are, or a change to a stamp reads as no change.
   const agencySide = (root: string, name: string, fc: Record<string, unknown>) => {
