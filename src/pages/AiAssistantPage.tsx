@@ -21,9 +21,10 @@ const { cards } = AI_ASSISTANT_COPY;
 export default function AiAssistantPage() {
   const tiers = useHeadwayTiers();
   const coverage = AI_ASSISTANT_COPY.coverage(coverageAgenciesText(), countOf(redistributionExcludedSlugs().length, 'agency', 'agencies'));
-  // CIV-4220: the AI apps tested so far and their questions asked, named as the tally names them (the app the questions
-  // were asked in, e.g. Claude Code), from the CIV-4221 tally; another app only after a round passes (appsForStudioPage).
-  const tested = AI_ASSISTANT_COPY.tested(appsForStudioPage().map(a => ({ app: a.app, questions: countOf(a.questions, 'question') })));
+  // CIV-4220: the AI apps tested, named as the tally names them, from the CIV-4221 tally. CIV-4287: an app is named only
+  // once it qualifies (appsForStudioPage: 300 graded, 9 in 10 right); with none, the card stays off.
+  const testedApps = appsForStudioPage();
+  const tested = testedApps.length ? AI_ASSISTANT_COPY.tested(testedApps.map(a => ({ app: a.app, questions: countOf(a.questions, 'question') }))) : null;
   const [cAsk, cExample, cCovers, cCoverage, cTested, cHosted, cPrivacy, cAccess] = featureCardColours(tiers, [false, false, false, false, false, false, false, false]);
   return (
     <PageShell variant="wide">
@@ -34,7 +35,7 @@ export default function AiAssistantPage() {
         <FeatureCard title={cards.example.title} color={cExample} picture={null} flip><p>{cards.example.text}</p></FeatureCard>
         <FeatureCard title={cards.covers.title} color={cCovers} picture={null}><p>{cards.covers.text}</p></FeatureCard>
         <FeatureCard title={coverage.title} color={cCoverage} picture={null} flip><p>{coverage.text}</p></FeatureCard>
-        <FeatureCard title={tested.title} color={cTested} picture={null}><p>{tested.text}</p></FeatureCard>
+        {tested && <FeatureCard title={tested.title} color={cTested} picture={null}><p>{tested.text}</p></FeatureCard>}
         <FeatureCard title={cards.hosted.title} color={cHosted} picture={null} flip><p>{cards.hosted.text}</p></FeatureCard>
         <FeatureCard title={cards.privacy.title} color={cPrivacy} picture={null}><p>{cards.privacy.text}</p></FeatureCard>
       </div>

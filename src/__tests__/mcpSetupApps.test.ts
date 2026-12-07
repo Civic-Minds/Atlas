@@ -3,22 +3,33 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MCP_DOCS, MCP_SETUP, mcpSetupApps } from '../../shared/mcpDocsCopy';
 import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy/marketingCards';
-import { AI_APPS, appsForStudioPage, MCP_TEST_TALLY, supportedAiApps, type McpTestTally } from '../../shared/mcpTestTally';
+import { AI_APPS, appsForStudioPage, MCP_TEST_TALLY, namedAiText, supportedAiApps, YOUR_AI_APP, type McpTestTally } from '../../shared/mcpTestTally';
 
 // CIV-4287 (Ryan, 2026-12-06: "should we not have a list that these cards can pull from of which ones we support
-// instead"): one list of supported AI apps (AI_APPS, shown once the test tally lists them); the setup page, the MCP page
+// instead"): one list of supported AI apps (AI_APPS, named only once one qualifies: 300 graded, 9 in 10 right); the setup page, the MCP page
 // and the AI page's cards read their app names from it.
 describe('the supported AI apps list (CIV-4287)', () => {
-  const tallied = (app: 'Codex', passed: number): McpTestTally => ({ ...MCP_TEST_TALLY, days: [{ date: '2026-12-07', app, questions: 12, scored: 12, passed, failed: 12 - passed }] });
+  const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, questions: scored, scored, passed, failed: scored - passed, lastRound: '' });
+  const withApps = (...apps: ReturnType<typeof row>[]): McpTestTally => ({ ...MCP_TEST_TALLY, apps });
 
-  it('holds the apps the tally lists, by the AI page filter (CIV-4220)', () => {
-    const listed = appsForStudioPage().map(row => row.app);
+  it('holds the apps that qualify to be named', () => {
+    const listed = appsForStudioPage().map(r => r.app);
     expect(supportedAiApps().map(a => a.tally)).toEqual(AI_APPS.map(a => a.tally).filter(app => listed.includes(app)));
   });
 
-  it('adds an app only once one of its rounds passes', () => {
-    expect(supportedAiApps(appsForStudioPage(tallied('Codex', 5))).map(a => a.tally)).not.toContain('Codex');
-    expect(supportedAiApps(appsForStudioPage(tallied('Codex', 12))).map(a => a.tally)).toContain('Codex');
+  // Ryan, 2026-12-06: "300 with 9 in 10 right".
+  it('names an app only at 300 graded questions with at least 9 in 10 right', () => {
+    expect(appsForStudioPage(withApps(row('Codex', 299, 299)))).toEqual([]);
+    expect(appsForStudioPage(withApps(row('Codex', 300, 269)))).toEqual([]);
+    expect(appsForStudioPage(withApps(row('Codex', 300, 270))).map(r => r.app)).toEqual(['Codex']);
+  });
+
+  it('names no app today, so cards and help say "your AI app"', () => {
+    expect(supportedAiApps()).toEqual([]);
+    expect(namedAiText()).toBe(YOUR_AI_APP);
+    expect(AI_ASSISTANT_COPY.cards.hosted.text).toContain(YOUR_AI_APP);
+    expect(MCP_DOCS.intro).toContain(YOUR_AI_APP);
+    expect(MCP_DOCS.connect.setupLink([])).toContain(YOUR_AI_APP);
   });
 
   it('the setup page shows exactly the supported apps, named from the list', () => {

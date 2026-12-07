@@ -39,7 +39,8 @@ export default function McpSetupPage() {
   return (
     <DocsPageLayout contents={{ title: S.contentsTitle, items: CONTENTS }}>
       <PageTitle>{S.title}</PageTitle>
-      <p className={PARAGRAPH}>{S.intro}</p>
+      <p className={PARAGRAPH}>{APPS.length ? S.intro : S.introNoneNamed}</p>
+      {APPS.length === 0 && <CodeBlock text={S.link} />}
       <p className={PARAGRAPH}>{S.keepPrivate}</p>
       {APPS.map(app => <AppSteps key={app.id} app={app} />)}
       <p className={`${PARAGRAPH} mt-12`}><AppLink to={MCP_DOCS_PATH} className={LINK}>{S.back}</AppLink></p>

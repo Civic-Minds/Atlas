@@ -4,6 +4,7 @@
  * MCP page (/internal/mcp) and Studio's AI page (CIV-4220).
  */
 import tally from './data/mcp-test-tally.json';
+import { joinList } from './overflowText';
 
 export type TallyApp = 'Claude Code' | 'Gemini' | 'Codex';
 /** One app's rounds together. `scored` = passed + failed; 0 means no round of this app recorded a result. */
@@ -17,14 +18,15 @@ export const MCP_TEST_TALLY = tally as McpTestTally;
 export const ROUND_PASS_SHARE = 0.9;
 
 /**
- * CIV-4220: the apps listed on Studio's AI page. Ryan, 2026-12-05: "1: list Claude and Gemini now, add ChatGPT only after
- * Atlas is connected in ChatGPT and a test round passes." The two he listed are listed; any other app only after one of
- * its scored rounds passes.
+ * CIV-4287 (Ryan, 2026-12-06: "Whichever ones have reached a certain amount of testing", "I think one full test round is
+ * low", "300 with 9 in 10 right"): an AI app is named on cards, pages and help only once it has 300 graded questions with
+ * at least 9 in 10 passing, across all its rounds. Replaces CIV-4220's "Claude and Gemini now" list.
  */
-export const LISTED_FROM_THE_START: readonly TallyApp[] = ['Claude Code', 'Gemini'];
-export const roundPassed = (d: Pick<TallyDay, 'scored' | 'passed'>) => d.scored > 0 && d.passed / d.scored >= ROUND_PASS_SHARE;
+export const NAMED_MIN_GRADED = 300;
+export const qualifiesToBeNamed = (row: Pick<TallyRow, 'scored' | 'passed'>) =>
+  row.scored >= NAMED_MIN_GRADED && row.passed / row.scored >= ROUND_PASS_SHARE;
 export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] {
-  return t.apps.filter(a => LISTED_FROM_THE_START.includes(a.app) || t.days.some(d => d.app === a.app && roundPassed(d)));
+  return t.apps.filter(qualifiesToBeNamed);
 }
 
 /**
@@ -41,4 +43,11 @@ export const AI_APPS: readonly SupportedAiApp[] = [
 ];
 export function supportedAiApps(listed: readonly TallyRow[] = appsForStudioPage()): readonly SupportedAiApp[] {
   return AI_APPS.filter(a => listed.some(row => row.app === a.tally));
+}
+
+/** Until an app qualifies, the wording says "your AI app" (CIV-4287, Ryan 2026-12-06). */
+export const YOUR_AI_APP = 'your AI app';
+/** The named AIs joined for a sentence ("Claude or Gemini"), or "your AI app" while none qualifies. */
+export function namedAiText(apps: readonly string[] = supportedAiApps().map(a => a.ai), conjunction: 'and' | 'or' = 'or'): string {
+  return apps.length ? joinList(apps, { conjunction }) : YOUR_AI_APP;
 }

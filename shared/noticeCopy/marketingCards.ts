@@ -4,7 +4,7 @@ import { headwayEveryList } from '../headwayText';
 import { joinList } from '../overflowText';
 import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
-import { supportedAiApps } from '../mcpTestTally';
+import { NAMED_MIN_GRADED, namedAiText, ROUND_PASS_SHARE } from '../mcpTestTally';
 
 /**
  * Every marketing-style card's words, in one file (CIV-4304, Ryan 2026-12-06: "should we centralize the wording we use in
@@ -84,20 +84,20 @@ export const AI_ASSISTANT_COPY = {
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
     example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered: the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
     covers: { title: 'Schedules and Live Readings', text: 'How often each route runs at each time of day and the routes near a corner or station; how a route has changed over the years and the vehicles it needs, where Atlas has them. Where Atlas records live positions, it also says where vehicles are bunched or far apart right now.' },
-    // CIV-4287 (Ryan, 2026-12-06 on this card: "this one is not very user frieldly language too"): plain words, the apps read
-    // from the supported list (supportedAiApps), never typed. Not asked for: the new words.
-    hosted: { title: 'Nothing to Install', text: `Atlas runs it for you, so there’s nothing to download. Add your own link to ${joinList(supportedAiApps().map(a => a.ai), { conjunction: 'or' })} and start asking.` },
+    // CIV-4287 (Ryan, 2026-12-06 on this card: "this one is not very user frieldly language too"): plain words; an app is
+    // named only once it qualifies (namedAiText), "your AI app" until then. Not asked for: the new words (Editorial to approve).
+    hosted: { title: 'Nothing to Install', text: `Atlas runs it for you, so there’s nothing to download. Add your own link to ${namedAiText()} and start asking.` },
     privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
   } satisfies Record<string, FeatureCardCopy>,
   coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),
   /**
    * CIV-4220 (Ryan, 2026-12-05: "should we list what AIs it works with based on what we have tested"): the AI apps it has
    * been tested with, each with its questions asked, read from the CIV-4221 tally (MCP_TEST_TALLY), never typed here.
-   * Proposed wording, waiting on Ryan's OK.
+   * Proposed wording, waiting on Ryan's OK. CIV-4287: shown only once an app qualifies; the last sentence states that bar.
    */
   tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
     title: 'Tested in These AI Apps',
-    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. Other AI apps are added here once one of their test rounds passes.`,
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. An AI app is added here once ${NAMED_MIN_GRADED} of its answers have been graded, with at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right.`,
   }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */

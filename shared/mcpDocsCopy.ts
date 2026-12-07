@@ -3,8 +3,7 @@ import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
-import { supportedAiApps, type SupportedAiApp, type TallyApp } from './mcpTestTally';
-import { joinList } from './overflowText';
+import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from './mcpTestTally';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
  * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
@@ -18,7 +17,7 @@ export const MCP_DOCS = {
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
   contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
-  intro: `The Atlas Studio MCP lets ${joinList(supportedAiApps().map(a => a.ai), { conjunction: 'or' })} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
+  intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
   answers: {
     heading: 'What it answers',
     items: [
@@ -61,7 +60,7 @@ export const MCP_DOCS = {
     // CIV-4287, Ryan 2026-12-05: "i think these would be more like help pages than the current mcp page u know": each
     // app's steps moved to the setup help page (MCP_SETUP). Not asked for: these words.
     // CIV-4287: names only the apps the setup page shows (MCP_SETUP_APPS), never a typed list.
-    setupLink: (apps: readonly string[]) => `Steps for adding it to ${joinList(apps)}`,
+    setupLink: (apps: readonly string[]) => `Steps for adding it to ${namedAiText(apps, 'and')}`,
   },
   testers: {
     heading: 'Testers',
@@ -187,6 +186,9 @@ export const MCP_SETUP = {
   title: 'Connect the MCP',
   contentsTitle: 'Apps',
   intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; run the command for yours to add the link.',
+  // CIV-4287: while no app qualifies to be named (300 graded with 9 in 10 right), the page gives one step for any app.
+  // Not asked for: these words (Editorial to approve).
+  introNoneNamed: 'Each tester has a private link. Add it to your AI app as a remote MCP server:',
   link: MCP_LINK,
   apps: [
     {
