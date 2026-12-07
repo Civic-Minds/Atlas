@@ -300,8 +300,10 @@ function ownDeparturesIn(d: ShapeProperties, period: Exclude<TimePeriod, 'all'>)
  */
 export function rowOwnPeriodNumber(d: ShapeProperties, period: TimePeriod): number | null {
   if (period === 'all' || period === 'overnight' || d.noOwnServiceByPeriod?.includes(period)) return null;
-  if (ownDeparturesIn(d, period) < MIN_SCHEDULE_DEPARTURES) return null;
-  const hw = d.headwayByPeriod?.[period];
+  // CIV-4411: on the route card the row reads at its map stop (readCardAtMapStop); its own figures are kept on the own* fields.
+  const own = { departuresByHour: d.ownDeparturesByHour ?? d.departuresByHour } as ShapeProperties;
+  if (ownDeparturesIn(own, period) < MIN_SCHEDULE_DEPARTURES) return null;
+  const hw = (d.ownHeadwayByPeriod ?? d.headwayByPeriod)?.[period];
   return typeof hw === 'number' ? hw : null;
 }
 
