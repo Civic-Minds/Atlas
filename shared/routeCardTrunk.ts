@@ -1,5 +1,5 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
-import { periodKeyForHour, type PeriodKey } from './config';
+import { periodKeyForHour, toGtfsHour, type PeriodKey } from './config';
 import { branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
 import { hasDirectionPeriodService } from './effectiveHeadway';
 import { MIN_SHARED_STOPS_FOR_TRUNK, sharedStopIds, sharesOrderedTrunk } from './routeBranchGeometry';
@@ -303,7 +303,7 @@ export function trunkSparklineByHour(
  * before it starts has its "before" wait or none.
  */
 export function sharedReadingInHour(shared: SharedStretchReading, h: number): number | null {
-  const hourStart = (h < 6 ? h + 24 : h) * 60;
+  const hourStart = toGtfsHour(h) * 60;
   const edge = shared.edge;
   return edge?.until != null && hourStart >= edge.until ? edge.then ?? null
     : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null

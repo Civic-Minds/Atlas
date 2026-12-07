@@ -3,7 +3,7 @@ import { useColorMode } from '../../hooks/useColorMode';
 import { headwayBandLabel, headwayTierLabel } from '../../utils/headwayText';
 import { MAP_BADGE, MAP_BADGE_LABEL } from '../../styles';
 import MapKey from '../ui/MapKey';
-import type { FrequentServiceFrequency } from '../../../shared/frequentService';
+import { FREQUENT_GRADES, type FrequentServiceFrequency } from '../../../shared/frequentService';
 import { NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
 import { MAP_COLOURS_LABEL } from '../../../shared/noticeCopy';
 
@@ -21,8 +21,8 @@ export default function ResearchLegend({ view, frequentFrequency, nightFrequency
         ? NIGHT_GRADES.filter(grade => grade <= nightFrequency)
           .map(grade => ({ color: getNightServiceTierColor(grade, mode), label: <span className={MAP_BADGE_LABEL}>{headwayTierLabel(grade)}</span> }))
         : [
-          { color: getTierColor('15', mode), label: <span className={MAP_BADGE_LABEL}>{headwayTierLabel(15)}</span> },
-          ...(frequentFrequency === 30 ? [{ color: getTierColor('30', mode), label: <span className={MAP_BADGE_LABEL}>{headwayBandLabel(16, 30)}</span> }] : []),
+          { color: getTierColor('15', mode), label: <span className={MAP_BADGE_LABEL}>{headwayTierLabel(FREQUENT_GRADES[0])}</span> },
+          ...(frequentFrequency === FREQUENT_GRADES[1] ? [{ color: getTierColor('30', mode), label: <span className={MAP_BADGE_LABEL}>{headwayBandLabel(FREQUENT_GRADES[0] + 1, FREQUENT_GRADES[1])}</span> }] : []),
         ]} />
     </div>
   );
