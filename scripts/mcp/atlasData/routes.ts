@@ -45,6 +45,21 @@ export async function routeInOtherFileNote(agency: CatalogAgency, route: string,
   return `${agency.name}'s own file has no route "${route}" on ${day}. ${where} ${joinList(having.map(h => h.name))} ${having.length > 1 ? 'have' : 'has'} a route "${route}": if it's the one meant, call again with that agency.`;
 }
 
+/**
+ * #2273 (CIV-4431): the answer when a route isn't found on the day asked. A route that runs on other days says which; one
+ * on no day of the current schedule says so with its end date, as a seasonal route (CCRTA's WHOOSH Trolley, summer only)
+ * or an ended one isn't in it, rather than reading as a route that doesn't exist.
+ */
+export async function routeNotFoundNote(agency: CatalogAgency, route: string, day: DayType, validThrough: string | null): Promise<string> {
+  const other = await routeInOtherFileNote(agency, route, day);
+  if (other) return other;
+  const days: DayType[] = [];
+  for (const d of DAY_TYPES) if (d !== day && findRoute(await routeList(agency, d), route)) days.push(d);
+  if (days.length) return `${agency.name} has no route matching "${route}" on ${day}. It runs on ${joinList(days)}: call again with one of those days.`;
+  const through = validThrough ? ` (valid through ${validThrough})` : '';
+  return `${agency.name}'s current schedule${through} has no route matching "${route}" on any day. A route that runs only in another season, or has ended, isn't in it, so Atlas has no figure for it now.`;
+}
+
 export interface RouteRows { key: string; name: string; shortName: string; longName: string | null; mode: string; rows: ShapeProperties[] }
 
 async function lines(slug: string): Promise<Feature[]> {
