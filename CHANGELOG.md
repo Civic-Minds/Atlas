@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A stop card no longer lists a route as heading to the stop you're looking at (RFTA's BG at Rubey Park)**: trips that loop back to the stop read as their destination; the card now uses the same rule as Atlas Studio (#2233).
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
 - **Atlas Studio answers for a stop named exactly as it lists it, such as SEPTA's "69th St Transit Center"**: a stop whose name differs from another only by "St" and "Street" kept getting the list of choices back (#2231).
 - **Every Atlas Studio answer about an agency now gives its schedule end date, including the Live answers (how a route ran or is running now) and on-demand zones**: these answers gave none, so they couldn't say whether the schedule they compare against had ended.
