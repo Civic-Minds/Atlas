@@ -3,6 +3,7 @@ import { DAYTIME_PERIOD_KEYS } from './rules/periods.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from './pmtilesProps.js';
 import { MIN_SCHEDULE_DEPARTURES } from './rules/frequency.js';
 import { ownDeparturesInPeriod } from './ownDepartures.js';
+import { directionStretch, type MainStretch } from './measuringStop.js';
 
 /** #899: the longest midday wait at which a direction still runs at midday (the longest all-day threshold). */
 export const ALL_DAY_MIDDAY_MAX_WAIT = 120;
@@ -41,6 +42,14 @@ function routeGroupName(props: WorstDirectionFeature['properties']): string | un
   if (props.routeShortName) return props.routeShortName;
   const routeId = props.routeId;
   return routeId != null && routeId !== '' ? `id:${String(routeId)}` : undefined;
+}
+
+/** CIV-4408: the main stretch's longest gap in the period where it runs steadily there (a figure, not Irregular); else null. */
+function mainStretchCoverage(props: WorstDirectionFeature['properties'] | undefined, period: PeriodKey): number | null {
+  const main = directionStretch<MainStretch>(props as { stretchMeta?: { main?: MainStretch | null } | null } | undefined);
+  // Through the whole window: a late start or early end (edge) means it doesn't, and its gaps alone would miss the hole.
+  if (main?.period?.[period] == null || main.noRegular?.includes(period) || main.edge?.[period]) return null;
+  return main.maxGap?.[period] ?? null;
 }
 
 function maxNum(a: number | undefined, b: number): number {
@@ -282,6 +291,12 @@ export function stampWorstDirectionHeadways(features: WorstDirectionFeature[]): 
         const siblings = group.filter(f => f.properties.directionId === direction);
         // Mixed old/new artifacts cannot establish a complete bound.
         if (siblings.some(f => f.properties.periodCoverageHeadway === undefined)) return null;
+        // CIV-4408 (#2230, the CIV-4247 rule Ryan OK'd 2026-12-07: "A branch counts in a period only if it runs steadily
+        // through it. Stray trips and bursts never set the value."): where the direction's main stretch runs steadily in
+        // the period, its longest gap is the direction's coverage, so a branch with a hole in the window never sets it
+        // (SEPTA T5 weekday Overnight: Elmwood-Island's 139-minute hole read 139 beside a main stretch every 32).
+        const mainGap = mainStretchCoverage(siblings[0]?.properties, period);
+        if (mainGap != null) return mainGap;
         const pool = selectDirectionCoveragePool(dirMap?.get(direction)?.get(period) ?? []);
         const poolWaits = pool.map(c => c.coverage).filter((v): v is number => v != null);
         // The pool's members that report a coverage value speak for it. A member without one (a
