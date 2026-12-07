@@ -34,7 +34,21 @@ describe('meetingFromRoutes', () => {
     for (let s = 1; s <= 40; s++) {
       const all = routes(s, 30);
       for (const period of PERIOD_KEYS) for (const every of [10, 15, 20, 30, 60]) {
-        expect(meetingFromRoutes(all, period, every)).toEqual(oldBlock(all, period, every));
+        const { best: _best, ...rest } = meetingFromRoutes(all, period, every);
+        expect(rest).toEqual(oldBlock(all, period, every));
+      }
+    }
+  });
+
+  it('names the most frequent running route(s), ties included, for an answer where none meets (CIV-4325, #2218)', () => {
+    for (let s = 1; s <= 40; s++) {
+      const all = routes(s, 30);
+      for (const period of PERIOD_KEYS) {
+        const { best } = meetingFromRoutes(all, period, 5);
+        const waits = all.map(r => r.figures[period].waitMinutes).filter((w): w is number => w != null);
+        if (!waits.length) { expect(best).toEqual([]); continue; }
+        expect(best.length).toBe(waits.filter(w => w === Math.min(...waits)).length);
+        for (const b of best) expect(b.waitMinutes).toBe(Math.min(...waits));
       }
     }
   });

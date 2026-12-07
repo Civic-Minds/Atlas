@@ -53,6 +53,8 @@ export interface StopDataPublishContext {
   /** #2109 (CIV-3852): the departures that go to this row's destination, per stop and period (stopDeparturesToward.ts). */
   stopDeparturesToward: (stopIds: readonly string[], published: PeriodHw) => PeriodHw | null;
   readStop: (stopId: string) => ReturnType<typeof stopReading>;
+  /** CIV-3943: adds stop values at the stops only the row's absorbed patterns serve; takes the drawn stations. */
+  absorbedStopValues: (drawnStations: ReadonlySet<string>) => void;
   /** Receives the drawn stops' every-gap grades (CIV-152) once built. */
   setPublishedStopTiers: (stopTiers: Record<string, string>) => void;
 }
@@ -69,7 +71,7 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
   const {
     feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
     departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
-    poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+    poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues,
   } = ctx;
   // Step 2: project all stops onto this feature's specific shape, then filter to stops
   // within MAX_STOP_DEV_DEG of the shape (excludes stops from other headsign branches).
@@ -124,6 +126,7 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
     feature.properties.stopPeriodHeadways = stopPeriodHeadways;
   }
   if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
+  absorbedStopValues(new Set(onShape.map(p => childToParent.get(p.stopId) ?? p.stopId)));
   // #2109 (CIV-3852): the stop card's sole destination row reads the departures that go to its destination.
   const towardStops = ctx.stopDeparturesToward(onShape.map(p => p.stopId), stopPeriodHeadways);
   if (towardStops) feature.properties.stopPeriodDeparturesToward = towardStops;

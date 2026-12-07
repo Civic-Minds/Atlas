@@ -140,11 +140,37 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
   return own ? { ...value, displayH: own.every, headway: own.every, shownHeadway: own.every, edgeText: own.words, headwayLabel: own.words } : value;
 }
 
+/**
+ * CIV-4201 (#2191, Ryan 2026-12-06, picked "1" on the review page: "Show a range, XP1 only: 'every 28–32 min'"; he turned down a
+ * single 32 on accuracy: "This is not overstating though because a range states both"). The routes, keyed agency::route short
+ * name, whose card rows read their stretch's spacing to their own buses' spacing where the stretch reads faster. CARTA XP1 only.
+ */
+export const OWN_BUSES_RANGE_ROUTES: ReadonlySet<string> = new Set(['carta::XP1']);
+export const OWN_BUSES_RANGE_RULE = 'CIV-4201 (#2191): CARTA XP1 rows read their stretch to their own buses';
+
+/**
+ * CIV-4201: on a route in OWN_BUSES_RANGE_ROUTES, a row whose number is its stretch's spacing (XP1 "to James Island", weekday AM
+ * peak: 28, read mid-line where two short trips pass) while its own buses run steadily slower (headwayByPeriod 32, at James
+ * Island) reads both: "every 28–32 min". The number, the colour and the map keep the stretch's 28.
+ */
+function ownBusesRange(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumber, words: RowWords): { low: number; high: number } | undefined {
+  const { period } = ctx;
+  if (period === 'all' || period === 'overnight' || ctx.hoveredHour != null || ctx.stretchValues === false) return undefined;
+  if (d.agencySlug == null || !OWN_BUSES_RANGE_ROUTES.has(`${d.agencySlug}::${d.routeShortName}`)) return undefined;
+  if (words.rowNoRegular || words.edgeText != null || number.uneven != null || number.nightRow) return undefined;
+  const key = period as PeriodKey;
+  const own = d.headwayByPeriod?.[key];
+  const low = number.displayH;
+  return typeof own === 'number' && typeof low === 'number' && d.headwayByPeriodSustained?.[key] === true && own > low ? { low, high: own } : undefined;
+}
+
 function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
   const number = rowNumber(d, ctx);
-  const words = rowWords(d, ctx, number);
-  const shown = rowShownNumbers(number, words, ctx);
-  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway);
+  const plainWords = rowWords(d, ctx, number);
+  const range = ownBusesRange(d, ctx, number, plainWords);
+  const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
+  const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);
+  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway, edgeWaitColour(number, words));
   return {
     displayH: number.displayH,
     headway: words.rowNoRegular ? undefined : number.displayH ?? undefined,
@@ -260,7 +286,8 @@ function rowWords(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumbe
   const { period, hoveredHour, noRegularService } = ctx;
   const { variantH, trips, directionH, allDayH, uneven, pooledH, nightRow, nightH, displayH } = number;
   // #934 and D6: the main stretch's row names a late start, an early end or one gap inside
-  // steady service, in place of a long wait or "limited"; the dot keeps the filter's colour.
+  // steady service, in place of a long wait or "limited"; the dot keeps the filter's colour unless that wait is over an hour
+  // (CIV-4318, edgeWaitColour).
   // A period that is one gap between a few departures (#955) has no cadence to word.
   const edgeText = !nightRow && hoveredHour == null && variantH === undefined && allDayH == null ? trips.partPeriod : undefined;
   // #962: a row whose number would be its unsteady direction's worst wait reads no regular service.
@@ -316,12 +343,24 @@ function rowShownNumbers(
   return { shownHeadway, shownThen, trunkHeadway };
 }
 
+/**
+ * CIV-4318 (#2205, Ryan's pick 1, 2026-12-06): "A card row with an until or from time, whose longest wait in the period is over
+ * an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Before, the colour followed
+ * the line and painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM). Card only: the
+ * map line, the filter and dimming keep their values. The longest wait is the row's number (displayH) under its words.
+ */
+function edgeWaitColour(number: RowNumber, words: RowWords): number | undefined {
+  const wait = number.displayH;
+  return words.edgeText != null && !words.rowNoRegular && typeof wait === 'number' && wait > PERIOD_COVERAGE_MAX_HEADWAY ? wait : undefined;
+}
+
 /** Step 3: the row's colour (the dot's filter headway) and whether the frequency filter dims it. */
 function rowColour(
   d: ShapeProperties,
   ctx: RouteCardRowContext,
   rowNoRegular: boolean,
   shownHeadway: number | undefined,
+  edgeWait?: number,
 ): { colorHeadway: number | null | undefined; dimmed: boolean } {
   const { period, hoveredHour, maxHeadway } = ctx;
   // Dimming and colour follow the one frequency rule (worst direction decides),
@@ -332,5 +371,5 @@ function rowColour(
   const dotHeadway = ctx.sectionColours && typeof branchFilterHeadway === 'number' && shownHeadway != null
     ? Math.max(branchFilterHeadway, shownHeadway)
     : branchFilterHeadway;
-  return { colorHeadway: hoveredHour == null && !rowNoRegular ? dotHeadway : undefined, dimmed };
+  return { colorHeadway: hoveredHour == null && !rowNoRegular ? edgeWait ?? dotHeadway : undefined, dimmed };
 }

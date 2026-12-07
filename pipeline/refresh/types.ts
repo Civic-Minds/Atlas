@@ -83,6 +83,8 @@ export interface AgencyEntry {
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
+  /** CIV-4235: Live counts a trip as run only when its vehicle passed a timed stop (scripts/live/live-agency-config.ts). */
+  liveDeliveredNeedsTimedStop?: boolean;
   referenceDateFromRunDate?: boolean;
   skipBlockTripHeadways?: boolean;
   nextServiceDatesFeedUrls?: string[];

@@ -6,11 +6,11 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1145 config exceptions across 365 agencies (62 with reason, link and date); 36 in code.
+1159 config exceptions across 367 agencies (76 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 214 | 214 | 65 | 65 | 59 |
+| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 60 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 4 | 463 | 0 | 0 | 0 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
@@ -28,7 +28,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Stop ids from stop codes | `stopIdsFromCodes` | 1 | 1 | 0 | 0 | 0 |
 | Time zone corrected | `timezoneOverride` | 5 | 5 | 0 | 0 | 0 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
-| Headsign from the last stop | `headsignFromLastStop` | 7 | 7 | 0 | 0 | 0 |
+| Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
 | Direction headsign set | `directionHeadsigns` | 1 | 1 | 0 | 0 | 0 |
 | Direction labels set | `directionLabels` | 2 | 3 | 0 | 0 | 0 |
 | Direction route pairs | `directionRoutePairs` | 1 | 1 | 0 | 0 | 0 |
@@ -37,8 +37,11 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End section read apart | `endSectionRows` | 2 | 2 | 2 | 2 | 1 |
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
+| Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
+| Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
+| Stop card shows its own destination's wait | `stopValuesOwnDestination` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
 | Reference stop set | `refStopOverrides` | 1 | 1 | 1 | 1 | 0 |
 | Seconds-precision routes | `secondsRoutes` | 1 | 2 | 0 | 0 | 0 |
@@ -50,13 +53,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Equivalent shape variants merged (all modes) | `mergeEquivalentShapeVariantsAllModes` | 3 | 3 | 0 | 0 | 0 |
 | Equivalent shape variants merged (route types) | `mergeEquivalentShapeVariantsRouteTypes` | 2 | 3 | 0 | 0 | 0 |
 | Single-trip shapes pooled | `poolSingleTripShapes` | 2 | 2 | 0 | 0 | 0 |
-| Long shape jumps kept | `keepLongShapeJumps` | 1 | 1 | 0 | 0 | 0 |
+| Long shape jumps kept | `keepLongShapeJumps` | 2 | 2 | 1 | 1 | 1 |
 | Clustered jump repair skipped | `skipClusteredJumpRepair` | 1 | 1 | 0 | 0 | 0 |
 | Feed with no end date accepted | `noFeedEnd` | 57 | 57 | 0 | 0 | 0 |
 | Feed with no end date accepted (one version) | `noFeedEndFor` | 11 | 11 | 0 | 0 | 0 |
 | Weekend events skipped for service dates | `nextServiceDatesSkipWeekendEvents` | 1 | 1 | 0 | 0 | 0 |
 | Expired feed pinned | `expiredFeedPin` | 1 | 2 | 0 | 0 | 0 |
 | Feed kept by hand | `manualFeedSource` | 3 | 3 | 0 | 0 | 0 |
+| Live: a trip counts as run only after a timed stop | `liveDeliveredNeedsTimedStop` | 1 | 1 | 1 | 1 | 1 |
 
 ## In code
 
@@ -74,6 +78,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | ttc | `shared/liveDashboard.ts` | adds a note on route 510 that first-stop delay is less exact | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | leaves route 510's first 4 stops (direction 1) out of delay ranking | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | holds route 509 weekly figures during bus replacement of streetcars | diversion Spadina Avenue to Union Station; its dates live once, in LIVE_DIVERSIONS (shared/liveDashboard.ts) | CIV-3478 | 2026-11-23 |
+| carta | `shared/routeCardRowValue.ts` | XP1's card rows read their stretch's spacing to their own buses' as a range where the stretch reads faster | XP1 to James Island read every 28 mid-line while its buses reach James Island every 32 (Ryan's CIV-4201 pick: a range, XP1 only) | #2191 | 2026-12-06 |
 | octranspo | `shared/routeCardModel.ts` | shows the Shared stretch line only in a route card direction that splits | a one-destination direction's line repeated its only row (Ryan's CIV-3965 pick 1: OC Transpo only; every agency is CIV-4206) | CIV-3965 | 2026-12-05 |
 | rideon | `shared/routeBranch.ts` | derives Orange/Blue branch for Ride On route FLASH from the headsign | Ride On publishes Flash Orange and Flash Blue under one GTFS route record | — | — |
 | barrie | `shared/routeVariants.ts` | excludes Barrie 8A and 8B from branch-variant folding | Barrie 8A and 8B are separate routes sharing only two end stops | CIV-115 | — |
@@ -192,6 +197,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | gatra | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file. The only feed (Trillium, mdb-418) ended 20250420; no newer sou… | CIV-3245 | 2026-11-30 |
 | glensfallstransit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gocomo | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| gost | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | Intercity coach, added hidden as the intercity rule says until it is checked. | CIV-3762 | 2026-12-07 |
 | grasse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | grenoble | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | guadalajara | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3712 (2026-12-01): mdb-3632 also carries Puerto Vallarta (PV, PVMT), Lagos de Moreno (LGM) and Tepatitlán (TEP); agencyId excludes them. Processing needs a… | CIV-3712 | 2026-12-01 |
@@ -1219,6 +1225,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | citilink-fw | — | — | — | — |
 | codiac | — | — | — | — |
 | crawford | — | — | — | — |
+| ladot | — | Headsigns are only a direction ("Southbound"), so cards read "to Southbound"; they read the last stop instead (Ryan picked 1, 2026-12-05). | https://linear.app/civic-minds/issue/CIV-4020 | 2026-12-05 |
 | mont-tremblant | — | — | — | — |
 | rtcsnv | — | — | — | — |
 | ulster-county | — | — | — | — |
@@ -1279,6 +1286,25 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 |---|---|---|---|---|
 | kingcountymetro | routeShortName 7, stopId 7960 | CIV-4083 (#2040, Ryan 2026-12-05 picked option 1: "Fix it for King County Metro only"): the Prentice St stretch toward Rainier Beach runs every 30 midday while… | CIV-4083 | 2026-12-05 |
 
+## Branch lines under a no-number trunk (`branchLinesUnderNoNumberTrunk`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| brampton | 1 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+| brampton | 5 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+| brampton | 31 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+| brampton | 50 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+| brampton | 511 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+
+## Unrated tie goes to more trips (`unratedTieMoreTrips`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| cdta | — | CDTA had a slot where an unrated thin pattern drew the line over a busier one (#2195 sample). With the setting, the row showing more trips draws it. | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| cttransit | — | CT Transit had the most slots where an unrated thin pattern drew the line over a busier one (10 in the #2195 sample). With the setting, the row showing more tr… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| lacmta | — | LA Metro 66 Saturday to 8th / Western drew a 2-trip shape (660455) and dropped the 5-trip one (660458): neither had a headway, so the first read kept the line.… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| septa | — | SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the lin… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+
 ## Converging origins read together (`convergingOriginRows`)
 
 | Agency | Entry | Reason | Link | Date |
@@ -1290,6 +1316,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | sfmta | routeShortName 38, directionId 1 | Inbound to Transit Center runs from 48th Ave & Point Lobos (all the owl trips), from V.A. Hospital (6 AM to 8:30 PM only) and from Geary & 32nd Ave; each origi… | CIV-3964 | 2026-12-05 |
+
+## Stop card shows its own destination's wait (`stopValuesOwnDestination`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| njt | — | Stop cards show the stop's own wait for one destination, even when shorter than the route card's (NJ Transit only; Ryan picked 1). | CIV-3928 | 2026-12-05 |
 
 ## Main stretch by visits (`mainStretchByVisits`)
 
@@ -1372,6 +1404,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
+| gost | — | The southbound shape's second point is Chatsworth, 12.7 km from the Owen Sound terminal, so the jump guard cut it to one point and southbound drew nothing. Kep… | CIV-3762 | 2026-12-07 |
 | rct | — | — | — | — |
 
 ## Clustered jump repair skipped (`skipClusteredJumpRepair`)
@@ -1478,3 +1511,9 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | brantford | — | — | — | — |
 | cobourg | — | — | — | — |
 | fred-transit | — | — | — | — |
+
+## Live: a trip counts as run only after a timed stop (`liveDeliveredNeedsTimedStop`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| ttc | — | Live's service-delivered figure counts a trip as run only when its vehicle passed at least one timed stop: TTC trip numbers that only sent GPS reports were cou… | CIV-4235 | 2026-12-06 |

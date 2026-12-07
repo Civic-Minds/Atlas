@@ -28,6 +28,8 @@ export interface ArtifactSummary {
   routeSignatures: string[];
   /** CIV-3961: each line's route ids, so a seasonal pause (resumingRoutes, keyed by route id) can be read per line. */
   lineRouteIds?: Record<string, string[]>;
+  /** CIV-4307: each line's route long name, so a line whose short name changed (40 to 40x) is read as renamed, not lost. */
+  lineLongNames?: Record<string, string>;
   /**
    * Routes with trips in the feed but none in the read week, and the first later date each runs (CIV-1076).
    * A route live has that is missing here but listed is a seasonal pause, not a loss.
@@ -147,6 +149,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
   const routeDayRows = new Map<string, Record<string, unknown>[]>();
   const spans: Record<string, [number, number]> = {};
   const lineRouteIds: Record<string, Set<string>> = {};
+  const lineLongNames: Record<string, string> = {};
   let lonSum = 0;
   let latSum = 0;
   let points = 0;
@@ -156,6 +159,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     // CIV-3961: keyed by line, not route id (the name stays: every map below is per line now).
     const routeId = lineKeyOf(p);
     (lineRouteIds[routeId] ??= new Set()).add(String(p.routeId));
+    if (typeof p.routeLongName === 'string' && p.routeLongName.trim() && !lineLongNames[routeId]) lineLongNames[routeId] = p.routeLongName.trim();
     if (typeof p.day === 'string' && p.day in dayFeatures) dayFeatures[p.day]++;
     modes.add(gateModeName(p, slug));
     const ends = lineEndpoints(feature.geometry);
@@ -209,6 +213,7 @@ export function summarizeArtifact(geojson: string, stopsJson: string | null, slu
     contentHash: createHash('sha256').update(JSON.stringify(features)).digest('hex'),
     routeSignatures: [...signatures].sort(),
     lineRouteIds: Object.fromEntries(Object.entries(lineRouteIds).map(([line, ids]) => [line, [...ids].sort()])),
+    ...(Object.keys(lineLongNames).length ? { lineLongNames } : {}),
     ...(parsed.resumingRoutes && Object.keys(parsed.resumingRoutes).length ? { resumingRoutes: parsed.resumingRoutes } : {}),
     ...(parsed.endedRoutes && Object.keys(parsed.endedRoutes).length ? { endedRoutes: parsed.endedRoutes } : {}),
     weekdayHeadways: Object.fromEntries(Object.entries(headways).map(([id, values]) => [id, median(values)])),

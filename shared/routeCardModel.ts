@@ -233,18 +233,21 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     // must be visible. The trunk is one line, always shown (no 0.65 rule), and each branch is its own line from its piece:
     // a reading, "every N until HH:MM" for a tail, or the no-number words (noNumberRowLabel) for a piece with too few or uneven trips. A branch the card hid for the period (#1115)
     // gets its line back. The main stretch's own row stays (it names a destination) and the trunk line is left out only when that row already reads the same number.
-    const { slotFeatures, hasSlot, pieces } = work.branch
+    // CIV-3777 (Brampton only, feature branchLinesUnderNoNumberTrunk): where the trunk has no number, the branches still read their own lines;
+    // the trunk gets no line of its own.
+    const rowBranch = work.rowBranch;
+    const { slotFeatures, hasSlot, pieces } = rowBranch
       ?? { slotFeatures: [] as ShapeProperties[], hasSlot: (_index: number) => false, pieces: null };
     if (pieces) {
       // Branch pieces always give a trunk reading; a stamp that says none (a release that disagrees) never blanks the line.
-      const trunkValue = (headline ?? work.headline)!.headway;
+      const trunkValue = pieces.trunk.t === 'limited' ? null : (headline ?? work.headline)!.headway;
       // The trunk is one line, always shown, unless a main row already reads exactly that number (Ryan, CIV-995 Q2: not twice).
       const mainRowIsTrunk = pieces.trunk.t === 'reading' && rows.some(row => {
         if (row.feature.stretchRole !== 'main' || row.night) return false;
         const v = row.display(null).value;
         return !v.isLimited && !v.headwayLabel && (v.trunkHeadway ?? v.headway) === trunkValue;
       });
-      shared = mainRowIsTrunk ? null : {
+      shared = trunkValue == null ? shared : mainRowIsTrunk ? null : {
         label: SHARED_STRETCH_LABEL,
         headway: trunkValue,
         ...(pieces.trunk.t === 'tail' ? { edgeText: tailText(pieces.trunk), edgeEvery: pieces.trunk.every } : (() => {

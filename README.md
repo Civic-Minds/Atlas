@@ -20,17 +20,25 @@ On the public site:
 - **Compare mode**: Two synced maps side by side, each with its own day and time (desktop and tablet).
 - **Phone bottom sheet**: Route and stop cards open as a bottom sheet on phones.
 
-Beta only (not on the public site):
+On the beta site only ([beta.transitatlas.fyi](https://beta.transitatlas.fyi)):
 
 - **History**: How a route's frequency changed across archived schedule periods, for a handful of agencies with usable archives.
 - **On-demand zones**: On-demand service areas and an On-demand filter.
 
+In development (not on either site yet):
+
+- **Live**: Pages showing how a route actually ran against its schedule, from recorded vehicle locations.
+- **Night**: A research view of overnight service.
+- **Atlas Studio**: Tools for transit agencies, plus an MCP server at https://mcp.transitatlas.fyi that lets AI assistants answer questions from Atlas's schedules. Open to invited testers only.
+
 ## Stack
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, React Router, IndexedDB caching
-- **Mapping**: MapLibre GL JS, deck.gl, PMTiles
+- **Mapping**: MapLibre GL JS, deck.gl, PMTiles, CARTO base map
 - **Pipeline**: Node.js / tsx, JSZip, PapaParse, GTFS-Realtime protobuf bindings, Tippecanoe
-- **Infrastructure**: Vercel (hosting), Cloudflare R2 (public map artifacts, private GTFS and history archives, retained GTFS-RT snapshots), Cloudflare Workers (legacy background GTFS-RT archiver), GitHub Actions (weekly feed refresh, Mondays)
-- **Analytics**: Google Analytics 4 for privacy-conscious feature usage measurement, Vercel Web Analytics and Speed Insights for page views and real-user performance
+- **Infrastructure**: Vercel (hosting; the site updates once a day from `main`), Cloudflare R2 (public map artifacts, private GTFS and history archives, retained GTFS-RT snapshots), Cloudflare Workers (Atlas Studio MCP server, daily deploy trigger, GTFS-RT recorder), Cloudflare D1 (MCP tester links and usage), GitHub Actions (weekly feed refresh on Mondays, daily feed checks and Live report refreshes)
+- **Analytics**: Umami and Google Analytics 4 for privacy-conscious feature usage measurement, Vercel Web Analytics and Speed Insights for page views and real-user performance
+- **Error reporting**: Sentry
+- **Automation**: Anthropic API (bug triage and feed checks)
 - **Testing**: Vitest
 
 ## Mentions

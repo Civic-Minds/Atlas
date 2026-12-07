@@ -12,7 +12,7 @@ import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../../shared/routeM
 import { joinList } from '../../../shared/overflowText';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
 import { periodFigure, serviceSpan } from './figures';
-import { isNightRoute, nightGradeOf } from './night';
+import { allNightService, isNightRoute, nightGradeOf } from './night';
 import { daySummaries, loaded, store, summaries } from './state';
 
 type Feature = McpFeature;
@@ -165,6 +165,14 @@ export async function daysRunningEveryHour(agency: CatalogAgency, s: Pick<RouteS
   return out;
 }
 
+/**
+ * #1867: an all-night route's service, as route_frequency gives it: "Runs all night" with its Overnight figure, and "Runs
+ * 24 hours" with the days where every hour has service. #2243 (CIV-4381): routes_near gives the same, not blank times.
+ */
+export async function allNightServiceOf(agency: CatalogAgency, s: Pick<RouteSummary, 'key' | 'name' | 'figures' | 'span' | 'night'>) {
+  return allNightService(s, isNightRoute(s) ? [] : await daysRunningEveryHour(agency, s));
+}
+
 export const parseDay = (day: unknown): DayType => (DAY_TYPES as readonly string[]).find(d => d.toLowerCase() === String(day ?? 'Weekday').toLowerCase()) as DayType ?? 'Weekday';
 export const parsePeriod = (period: unknown): PeriodKey | null => {
   const q = String(period ?? '').toLowerCase().replace(/[\s_-]/g, '');
@@ -255,7 +263,10 @@ export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKe
   const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
   const running = figures.filter(f => f.waitMinutes != null);
   const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
-  return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, leftOut: figures.filter(f => leftOutByRule(f, every)) };
+  // CIV-4325 (#2218): the most frequent running route(s), ties included, so an answer with none meeting can still name the best.
+  const bestWait = running.length ? Math.min(...running.map(f => f.waitMinutes as number)) : null;
+  const best = running.filter(f => f.waitMinutes === bestWait);
+  return { routesOnDay: all.length, routesRunningInPeriod: running.length, meeting, best, leftOut: figures.filter(f => leftOutByRule(f, every)) };
 }
 
 /** The routes at or under `every` minutes in a period on a day, best first. */

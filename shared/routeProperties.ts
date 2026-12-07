@@ -103,6 +103,11 @@ export interface RouteProperties {
   /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */
   stopPeriodDeparturesToward?: Record<string, HeadwayByPeriod>;
   /**
+   * CIV-3928 (NJ Transit only, agency config stopValuesOwnDestination): the row's stop values come from the read-only pool
+   * and count only the buses going to its own destination, so the stop card shows them as the row's figure. Absent elsewhere.
+   */
+  stopValuesOwnDestination?: boolean;
+  /**
    * CIV-1959 B2 (pipeline ATLAS_PIECE_READING=1, agency JSON only): per stop and period, the reading of the piece the stop
    * belongs to, only where the stop takes the piece's reading and its own value in stopPeriodHeadways differs. The map's
    * stretch colour reads this first; the stop card and stopPeriodHeadways keep the stop's own value.
@@ -113,6 +118,11 @@ export interface RouteProperties {
    * period (a reading, a part-period tail, or too few or uneven trips for a number). Only the cards read it, behind BRANCH_READINGS_ENABLED.
    */
   pieceReadings?: PieceReadings;
+  /**
+   * CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): where the direction's main stretch has no number,
+   * the route card still gives each branch its own line from pieceReadings (#2086). Absent elsewhere.
+   */
+  branchLinesUnderNoNumberTrunk?: boolean;
   stopOrder?: string[];
   /** #1719: the row's real end stop where stopOrder (all-day stops only) ends short of it (an agency's branchEnds); read by the MCP's branches. */
   endStopId?: string;

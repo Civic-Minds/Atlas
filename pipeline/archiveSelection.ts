@@ -436,13 +436,36 @@ export interface ReprocessCandidate extends ShowsEntry {
  * Whether reprocess-derived-artifacts picks up an agency. Hidden agencies are
  * skipped by default; includeHidden (only allowed together with --only-slug)
  * lets a named hidden agency be corrected in R2 while it stays hidden. Staged
- * and pmtilesPending agencies are never picked up.
+ * and pmtilesPending agencies are never picked up. A never-refreshed agency (no
+ * expiry or refresh marker) is skipped too, unless includeUnrefreshed: CIV-4317,
+ * a dry run's feed-switch step builds an agency the change adds (only with
+ * --only-slug, never with --write; see includeUnrefreshedArgError).
  */
-export function isReprocessTarget(agency: ReprocessCandidate, options: { includeHidden?: boolean } = {}): boolean {
+export function isReprocessTarget(agency: ReprocessCandidate, options: { includeHidden?: boolean; includeUnrefreshed?: boolean } = {}): boolean {
   return !agency.pmtilesPending
     && (agencyShowsPublicly(agency) || options.includeHidden === true)
     && !agency.staged
-    && (!!agency.lastFeedExpiry || !!agency.lastRefreshedAt);
+    && (!!agency.lastFeedExpiry || !!agency.lastRefreshedAt || options.includeUnrefreshed === true);
+}
+
+/**
+ * CIV-4317: --include-unrefreshed is for dry runs of agencies named explicitly. A never-refreshed agency has no live
+ * data for reprocess to correct, so writing it would skip process's first-publish path.
+ */
+export function includeUnrefreshedArgError(includeUnrefreshed: boolean, onlySlugs: string[], write: boolean): string | null {
+  if (!includeUnrefreshed) return null;
+  if (onlySlugs.length === 0) return '--include-unrefreshed requires --only-slug <slug> (it only applies to agencies named explicitly)';
+  if (write) return '--include-unrefreshed is dry-run only: it never runs with --write';
+  return null;
+}
+
+/**
+ * CIV-4317: the release gate's missing-live rule for a reprocess. An agency a change adds has no live artifacts, so a dry
+ * run with --include-unrefreshed (named agencies only, never --write) has nothing to check a drop against and builds it;
+ * every other reprocess still refuses an agency whose live artifacts cannot be read.
+ */
+export function reprocessAllowsMissingLive(includeUnrefreshed: boolean, write: boolean): boolean {
+  return includeUnrefreshed && !write;
 }
 
 /**

@@ -1,4 +1,4 @@
-name: Rebuild data release
+name: "Data: rebuild and publish"
 
 # Heavy full rebuild of every agency's derived data (a shared process-core change), run on a
 # GitHub runner instead of a laptop. Manual, or a dry run called by dryrun-tag.yml (a pushed dryrun/ tag, CIV-3949);
@@ -284,9 +284,11 @@ jobs:
             grep -E ': (downloaded|could not download)' tmp/feed-switch/log.txt | sed 's/^/- /' || true
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Each switched agency alone, on its new feed, hidden ones included (the full reprocess skips hidden agencies).
+      # Each switched agency alone, on its new feed, hidden ones included (the full reprocess skips hidden agencies),
+      # and an agency the change adds, which has never been refreshed (CIV-4317).
       # Its output and gate report go to tmp/feed-switch/out before the full reprocess starts its own folders.
       - name: Reprocess each feed switch on its new feed (dry run)
+        id: feedswitch
         if: steps.feeds.outputs.slugs != ''
         continue-on-error: true
         env:
@@ -304,7 +306,10 @@ jobs:
         run: |
           args=()
           for slug in $SLUGS; do args+=(--only-slug "$slug"); done
-          npx tsx pipeline/reprocess-derived-artifacts.ts "${args[@]}" --include-hidden || echo "::warning::A feed switch was refused or failed; see its report in the feed switch artifact."
+          # CIV-4355 (#2225): a feed switch that isn't built leaves the change unproven, so it fails the run (Fail on real errors
+          # below) instead of a warning on a green run.
+          rc=0
+          npx tsx pipeline/reprocess-derived-artifacts.ts "${args[@]}" --include-hidden --include-unrefreshed || rc=$?
           mkdir -p tmp/feed-switch/out
           [ -d tmp/derived-reprocess ] && mv tmp/derived-reprocess tmp/feed-switch/out/derived
           [ -d tmp/release-diff ] && mv tmp/release-diff tmp/feed-switch/out/release-diff
@@ -318,6 +323,17 @@ jobs:
           else:
               print('No feed switch report was written; see the log.')
           PY2
+          FEED_SWITCH_EXIT=$rc python3 - <<'PY3'
+          import json, os
+          p = 'tmp/feed-switch/out/derived/report.json'
+          rows = json.load(open(p)).get('agencies', []) if os.path.exists(p) else []
+          bad = [f"{r['slug']} ({r.get('status', '')}: {r.get('reason', '')})" for r in rows if r.get('status') != 'processed']
+          if not bad and (not os.path.exists(p) or os.environ.get('FEED_SWITCH_EXIT', '0') != '0'):
+              bad = ['the feed switch reprocess wrote no report or exited with an error']
+          if bad:
+              print(f"::error::Feed switch not built: {'; '.join(bad)}")
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"refused={'; '.join(bad).replace(chr(10), ' ')}\n")
+          PY3
 
       # reprocess-derived-artifacts exits 1 when any agency is refused (expired or older-than-live
       # zip, or a release gate flag), which is a normal outcome. The step records the exit code
@@ -546,6 +562,12 @@ jobs:
             slug="$(basename "$dir")"
             [ -f "$dir$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
           done
+          # CIV-4317: a feed switch the full reprocess skips (hidden, or new in the change) comes from its own step's output.
+          for dir in tmp/feed-switch/out/derived/*/; do
+            [ -d "$dir" ] || continue
+            slug="$(basename "$dir")"
+            [ -f "$dir$slug.json" ] && [ ! -f "tmp/agency-json/$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
+          done
           # CIV-4240: stamp the copies as the app loads them, with this side's own code, so the dry-run compare sees a
           # change to load-time stamps (a base built before this script existed is stamped by the compare instead).
           if [ -f scripts/audit/normalize-agency-json.ts ]; then
@@ -565,11 +587,13 @@ jobs:
 
       # Last, so the tile build and the report upload always happen first.
       - name: Fail on real errors
-        if: always() && steps.summary.outputs.fatal != ''
+        if: always() && (steps.summary.outputs.fatal != '' || steps.feedswitch.outputs.refused != '')
         env:
           FATAL: ${{ steps.summary.outputs.fatal }}
+          FEED_SWITCH_REFUSED: ${{ steps.feedswitch.outputs.refused }}
         run: |
-          echo "Real error: $FATAL"
+          [ -n "$FATAL" ] && echo "Real error: $FATAL"
+          [ -n "$FEED_SWITCH_REFUSED" ] && echo "Feed switch not built, so this dry run doesn't prove the change: $FEED_SWITCH_REFUSED"
           exit 1
 
   # ---------------------------------------------------------------------------------------
@@ -798,7 +822,11 @@ jobs:
           git rev-parse HEAD > tmp/rebuild-state/sha.txt
           # The stamps change config/agencies; the index and catalogs are generated from it (not committed).
           # A failed build must not lose the stamps themselves.
-          npm run build:agency-data || echo "::warning::index/catalog rebuild failed; the stamp PR may fail check:agency-index"
+          # CIV-4355 (#2225): the stamps are still saved, and the run ends red (last step) instead of a warning on a green run.
+          if ! npm run build:agency-data; then
+            echo "::error::index/catalog rebuild failed; the stamp PR may fail check:agency-index"
+            echo "index_failed=true" >> "$GITHUB_OUTPUT"
+          fi
           git add -A
           git diff --cached --binary > tmp/rebuild-state/stamps.patch
           git reset --quiet
@@ -1080,3 +1108,9 @@ jobs:
             tmp/release-diff/*.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Fail when the index rebuild failed
+        if: always() && steps.stamps.outputs.index_failed == 'true'
+        run: |
+          echo "The index/catalog rebuild failed after the reprocess (see the Save the stamped files step); its stamps were saved and the rest of the run went on."
+          exit 1

@@ -310,5 +310,13 @@
       "from": "6523",
       "to": "5511"
     }
-  ]
+  ],
+  "liveDeliveredNeedsTimedStop": true,
+  "exceptionNotes": {
+    "liveDeliveredNeedsTimedStop": {
+      "reason": "Live's service-delivered figure counts a trip as run only when its vehicle passed at least one timed stop: TTC trip numbers that only sent GPS reports were counted as run (504 read 100%).",
+      "issue": "CIV-4235",
+      "date": "2026-12-06"
+    }
+  }
 }

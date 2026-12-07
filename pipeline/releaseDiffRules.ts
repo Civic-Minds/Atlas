@@ -91,6 +91,15 @@ export const DAY_SHRUNK_RATIO = 0.65;
 export const DAY_SHRUNK_MIN_LIVE = 5;
 /** Route-signature overlap (Jaccard) at or above which two agencies count as near-identical. */
 export const DUPLICATE_SIMILARITY = 0.9;
+/** CIV-4307: a renamed line's ends are within this many metres of the old line's (Sonoma County Transit 40 to 40x). */
+export const RENAME_END_METERS = 300;
+/**
+ * CIV-4307: a line missing from the new feed passes as ended with the live feed only when the new feed starts at least
+ * this many days after the live feed's expiry. A feed that takes over the next day (UTA, 20261205 to 20261206) is a
+ * routine handover, where a dropped line may be a partial zip, so it stays held as before; a gap of a week or more
+ * means the old timetable ran out and the agency published a new one (Sonoma County Transit, 17 days).
+ */
+export const LIVE_END_GAP_DAYS = 7;
 /** Both agencies need at least this many routes before near-identity is judged. */
 export const DUPLICATE_MIN_ROUTES = 3;
 

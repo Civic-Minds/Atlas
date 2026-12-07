@@ -16,7 +16,7 @@
 # CIV-3490 (Ryan, 2026-11-30: "Should it not auto deploy at the same time as the pushes?", picked 1): the atlas-live-read
 # Worker (Studio's and the test site's Live reads) deploys in this run too, at the same commit, so it never needs a hand
 # redeploy. It runs even when the MCP deploy fails, and fails the run if it fails itself.
-name: Vercel daily deploy
+name: "Site: daily deploy"
 
 # CIV-3277: no `schedule:` here. GitHub ran this repo's crons 7-11 hours late, so the Cloudflare Worker
 # workers/daily-deploy-cron starts this workflow at 10:05 UTC through workflow_dispatch.
@@ -42,6 +42,10 @@ env:
   MCP_URL: https://mcp.transitatlas.fyi
   # atlas-live-read's address, as shared/liveCloud.ts LIVE_CLOUD_ORIGIN has it (a guard test keeps the two equal, CIV-3658).
   LIVE_READ_URL: https://atlas-live-read.rhanna-334.workers.dev
+  # CIV-4335: the same MCP Worker on workers.dev (shared/rules/paths.ts MCP_WORKERS_DEV_ORIGIN, kept equal by originsGuard).
+  # Cloudflare's Bot Fight Mode challenges some GitHub runner addresses on the custom domain (403), and on the Free plan no
+  # rule can skip it, so the checks below fall back to this address, which the zone's bot protection doesn't cover.
+  MCP_WORKER_URL: https://atlas-studio-mcp.rhanna-334.workers.dev
   # The MCP smoke check fails below this many agencies (527 served on 2026-11-27).
   MIN_AGENCIES: 500
 
@@ -144,9 +148,11 @@ jobs:
           BUILD_SHA: ${{ steps.site.outputs.sha }}
         run: |
           for i in $(seq 1 12); do
-            body=$(curl -fsS "$MCP_URL/health?check=1" || true)
-            echo "$body"
-            if node -e 'const b=JSON.parse(process.argv[1]||"{}"); process.exit(b.build===process.env.BUILD_SHA && b.agencies>=Number(process.env.MIN_AGENCIES) ? 0 : 1)' "$body"; then exit 0; fi
+            for origin in "$MCP_URL" "$MCP_WORKER_URL"; do
+              body=$(curl -fsS "$origin/health?check=1" || true)
+              echo "$origin: $body"
+              if node -e 'const b=JSON.parse(process.argv[1]||"{}"); process.exit(b.build===process.env.BUILD_SHA && b.agencies>=Number(process.env.MIN_AGENCIES) ? 0 : 1)' "$body"; then exit 0; fi
+            done
             sleep 10
           done
           echo "::error::The hosted MCP did not answer with $BUILD_SHA and at least $MIN_AGENCIES agencies."
@@ -192,7 +198,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SITE_SHA: ${{ steps.site.outputs.sha }}
         run: |
-          build_of() { curl -fsS "$1/health?check=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).build??""))}catch{}})' || true; }
+          build_one() { curl -fsS "$1/health?check=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).build??""))}catch{}})' || true; }
+          # The MCP falls back to its workers.dev address when Bot Fight Mode challenges the runner (CIV-4335).
+          build_of() { b=$(build_one "$1"); if [ -z "$b" ] && [ "$1" = "$MCP_URL" ]; then b=$(build_one "$MCP_WORKER_URL"); fi; printf '%s' "$b"; }
           drift=0
           for piece in "hosted MCP|$MCP_URL" "atlas-live-read|$LIVE_READ_URL"; do
             name="${piece%%|*}"; built=$(build_of "${piece#*|}")

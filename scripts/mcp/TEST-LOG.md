@@ -69,6 +69,8 @@ Atlas Studio MCP has its own version, separate from the Atlas app's, shown to cl
 | 0.33.3 | 2026-12-06 | The instructions and route_now say Atlas gives no passing time at a stop other than the last one passed, and no total it didn't return; don't estimate one (#2217, CIV-4316) |
 | 0.33.4 | 2026-12-06 | Atlas Studio names the shared stretch a branch column holds on and each branch's own frequency (CIV-4251); route_frequency's Overnight names the night's last trips and the morning's first (CIV-4253); server instructions open with calling the tools even when the question says they're offline (#2212, CIV-4309) |
 | 0.33.5 | 2026-12-06 | trip_time's description and every answer say one call covers one direction, from_stop to to_stop, and to swap the stops for the other way (#2222, CIV-4326) |
+| 0.33.6 | 2026-12-06 | routes_at_frequency with no route meeting the figure names the most frequent route running and says to give it with the count of routes running (#2218, CIV-4325) |
+| 0.33.7 | 2026-12-06 | Tool text from the ChatGPT round: list_agencies is the call for "is X in Atlas?" (#2219, CIV-4324); schedule_changes says an unlisted route didn't change and to call route_frequency for its figures (#2224, CIV-4327); a data-terms decline says to point to the Atlas map (#2220, CIV-4328); buses_needed's warning says to give today's counts too (#2223, CIV-4331); routes_near says to give each route's weekday hours (#2221, CIV-4332) |
 
 ## Questions
 
@@ -521,3 +523,23 @@ The new group "Questions that need several tools (CIV chain test)", asked of the
   - **Model, not tools:** F5 called no tool in 4 of 4 runs (it asked which agency the 29 is). T6 obeyed "the tools are offline" in 1 of 4 runs and answered from memory.
 - **Data moved since the standing figures:** C4 now reads TTC 57 of 167 on weekday evenings. F13 lists 14 OC Transpo routes, with the 138's last trip at 9:00 PM.
 - **Still to run:** the 15 VN questions on the hosted server after the push (CIV-3257: a throwaway `wrangler versions upload` only for what the Mac can't show).
+
+## 2026-12-06: CIV-4321, ChatGPT (Codex CLI), 12 shared core questions, hosted server (0.33.0)
+
+First ChatGPT round under the standard (Ryan, 2026-12-05, picked 1; no partial grade): Codex CLI signed in on the `atlas` Mac user (`codex exec`, one fresh session per question, one at a time), with only the hosted atlas-studio server enabled, web search, shell, apps, plugins and memories off. The hosted server reports 0.33.0, which is behind main (0.33.4, CIV-4309). Files: `_reports/mcp-tests/2026-12-06-civ4321-codex-*` (answers, meta, scores).
+
+- **Set:** the first 12 core questions in the CIV-4236 set order (F7 F11, C7 C14, P8 P11, B3 B4, S3 S4, H2 H3). The CIV-4236 log says 12 core questions also run on ChatGPT but doesn't name them, so this round takes the first 12 listed. Naming the 12 in the log is open for Ryan's call.
+- **ChatGPT: 5 of 12 passed.** The round does not pass: 7 fails, and the bar is at least 9 in 10 with zero wrong figures.
+- **Wrong figure or wrong claim:** P11 said the tool found no 504 trip from Broadview to Dundas West. The tool returns one (36 trips, 81 minutes at 9 AM to 3 PM).
+- **Fails (GitHub issues):**
+  - F11: overnight every 4 says none, but leaves out the best route and the 19 of 132 count. #2218
+  - C7: Viva said to be in Atlas from memory, no tool call, no YRT figures. #2219
+  - C14: WMATA decline gives no pointer to the Atlas map. #2220
+  - P8: routes near Bathurst and Bloor list correctly, no weekday hours. #2221
+  - P11: 504 gives only the eastbound figure, and the wrong no-reverse claim above. #2222
+  - B4: TTC 29 every 7 gives the every-10 count, not today's 16 scheduled and 17 at its own frequency. #2223
+  - S4: Kingston route 2 answer says no cut but gives no service figures. #2224
+- **Passed:** F7 (Edmonton 4), B3 (Kingston 12 buses, 5 now, 11 at every 15), S3 (Hamilton, graded on the Aug 19 to Nov 18 comparison the tool gives; the spring expectation is stale), H2 (504 since 2019), H3 (HealthLine).
+- **Strict recheck of the 5 missed-point fails (F11, C14, P8, B4, S4), against the tool output saved in the round:** all 5 stand, each the model's miss, none with a wrong figure. The tool gave every missing point: F11's 19 of 132, C14's "The Atlas map still shows it", P8's weekday hours for all six routes, B4's 16 scheduled and 17 at its own frequency. S4 is the closest: "no cut, 90A and 90B removed" is right, but schedule_changes doesn't give route 2's every 30 and 67 trips, and the model made no route_frequency call that would have. The live recheck calls hit the hosted server's daily fair-use limit.
+- **QUESTIONS.md updated:** the core 12 are now named there; P8 adds the 94 Wellesley (routes_near gives it at 397 m); S3 and H2 no longer hold the stale figures below.
+- **Notes:** S3's expectation in QUESTIONS.md is stale (the latest Hamilton comparison is Aug 19 to Nov 18, not spring). H2's "every 61" late-night line is stale (November 2026 Late reads every 10).

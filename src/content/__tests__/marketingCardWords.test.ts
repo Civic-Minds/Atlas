@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, ABOUT_QUESTIONS, ABOUT_RESEARCH_HEADING, AI_ASSISTANT_COPY, DATA_SOURCE_TITLE,
-  PLANNERS_COPY, RESEARCHERS_COPY, dataSourceText,
+  LIVE_PRODUCT_COPY, PLANNERS_COPY, RESEARCHERS_COPY, dataSourceText,
 } from '../../../shared/noticeCopy';
 import { FEATURE_NAMES, PAGE_NAMES } from '../../../shared/pageNames';
 import { LIVE_MAP_TITLE } from '../../../shared/liveWording';
@@ -45,10 +45,12 @@ const CARD_STRINGS: Record<string, string> = {
   ...Object.fromEntries(ABOUT_QUESTIONS.flatMap((q, i) => [[`ABOUT_QUESTIONS.${i}.title`, q.title], [`ABOUT_QUESTIONS.${i}.body`, q.body]])),
   'PLANNERS_COPY.intro': PLANNERS_COPY.intro, 'PLANNERS_COPY.demo': PLANNERS_COPY.demo, 'RESEARCHERS_COPY.demo': RESEARCHERS_COPY.demo,
   'AI_ASSISTANT_COPY.intro': AI_ASSISTANT_COPY.intro, 'AI_ASSISTANT_COPY.access': AI_ASSISTANT_COPY.access,
+  'LIVE_PRODUCT_COPY.intro': LIVE_PRODUCT_COPY.intro, 'LIVE_PRODUCT_COPY.demo': LIVE_PRODUCT_COPY.demo,
   ...Object.fromEntries(Object.entries({
     ...Object.fromEntries(Object.entries(PLANNERS_COPY.cards).map(([k, c]) => [`PLANNERS_COPY.cards.${k}`, c])),
     ...Object.fromEntries(Object.entries(RESEARCHERS_COPY.cards).map(([k, c]) => [`RESEARCHERS_COPY.cards.${k}`, c])),
     ...Object.fromEntries(Object.entries(AI_ASSISTANT_COPY.cards).map(([k, c]) => [`AI_ASSISTANT_COPY.cards.${k}`, c])),
+    ...Object.fromEntries(Object.entries(LIVE_PRODUCT_COPY.cards).map(([k, c]) => [`LIVE_PRODUCT_COPY.cards.${k}`, c])),
     'AI_ASSISTANT_COPY.coverage': AI_ASSISTANT_COPY.coverage('100', 'two agencies'),
   }).flatMap(([key, c]) => [[`${key}.title`, c.title], [`${key}.text`, c.text]])),
   'AI_ASSISTANT_COPY.aboutCard.title': AI_ASSISTANT_COPY.aboutCard.title,
@@ -60,17 +62,11 @@ const CARD_STRINGS: Record<string, string> = {
 /** Words a rider wouldn't know, from setup and transit planning. */
 const JARGON = /\b(headways?|span|gtfs|bunch(?:ed|ing)|connectors?|mcp|api|endpoints?|pmtiles|geojson|cadence|deadhead)\b/gi;
 
-/** On the page today, reworded in CIV-4304's review page (or CIV-4287's, marked). Must match exactly. */
-const PENDING_NAMES = ['Schedules and Live Readings: Live'];
+/** On the page today, still waiting on its own review (CIV-4287). Must match exactly. */
+const PENDING_NAMES: string[] = [];
 const PENDING_JARGON = [
-  'AI_ASSISTANT_COPY.cards.covers.text: bunched',
   'AI_ASSISTANT_COPY.cards.hosted.text: connector', // CIV-4287
-  'PLANNERS_COPY.cards.beforeAfter.text: span',
-  'PLANNERS_COPY.cards.dayTime.text: headways',
-  'PLANNERS_COPY.cards.dayTime.text: span',
-  'PLANNERS_COPY.cards.dayTime.title: span',
-  'PLANNERS_COPY.cards.frequency.text: headway',
-  'dataSourceText: gtfs',
+  'LIVE_PRODUCT_COPY.cards.gaps.title: bunching', // not pending: Ryan approved it word for word (CIV-4301, 2026-12-06)
 ];
 
 describe('marketing card words (CIV-4304)', () => {

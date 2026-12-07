@@ -29,7 +29,7 @@ import { type FeedQuality } from '../shared/feedQuality.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
-import { runFeatureDedupe } from './featureDedupe.js';
+import { runFeatureDedupe, type AbsorbedPatterns } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
 import { type BranchReadCorrection } from './branchReadCorrections.js';
@@ -45,10 +45,12 @@ import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor
 import { NIGHT_GRADES } from '../shared/nightService.js';
 import { hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes } from './terminalReadings.js';
 import { applyRowPeriodValues } from './rowPeriodValues.js';
+import { makeAbsorbedStopValues } from './absorbedStopValues.js';
 import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
 import { createBranchPools } from './branchPools.js';
 import { assembleResult } from './resultAssembly.js';
+import { markBranchLinesUnderNoNumberTrunk } from './branchLinesUnderNoNumberTrunk.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
@@ -85,6 +87,12 @@ export interface ProcessOptions extends GtfsTransformOptions {
   endTailRows?: EndTailRow[];
   /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
   quietTails?: QuietTailRow[];
+  /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
+  branchLinesUnderNoNumberTrunk?: string[];
+  /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
+  stopValuesOwnDestination?: boolean;
+  /** #2195: dedupe gives an unrated tie to the pattern whose row shows more trips (pipeline/featureDedupe.ts). */
+  unratedTieMoreTrips?: boolean;
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period, night included (pipeline/convergingOrigins.ts). */
@@ -288,7 +296,7 @@ export async function processGtfsBuffer(
   });
   const {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
-    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
+    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
     mondayMorningByGroup, stretchVisitsByGroup, stretchTripHeadsign, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds,
   } = stopDepIndex;
@@ -333,9 +341,13 @@ export async function processGtfsBuffer(
 
   const maplessStopSequence = new Map<GeoJsonFeature, string[]>();
 
-  // Feature → the shapeId it was actually built from, so the per-stop headway
-  // resolution loop below can pool departures scoped to that exact physical path.
+  // Feature → the shapeId it was built from, so the per-stop headway loop below pools departures on that exact path.
   const featureShapeId = new Map<GeoJsonFeature, string>();
+  // CIV-3943: each row's absorbed patterns' shapes (filled by runFeatureDedupe), and a row's own stops before those patterns'
+  // stops join its stop values: the stretch stamp reads a row's stops from stopPeriodCoverageHeadways, and the absorbed stops
+  // must not move a row's stretch role, piece reading or route values.
+  const absorbedShapesOf = new Map<GeoJsonFeature, AbsorbedPatterns>();
+  const ownCoverageStopsOf = new Map<GeoJsonFeature, string[]>();
   // #897: a feature's own overnight value withheld as a sparse window (Step 5 still weighs it).
   const sparseOvernightBranchHw = new Map<GeoJsonFeature, number>();
   // Feature → its stop-map group name (routeGroupName), which differs from the displayed
@@ -383,36 +395,12 @@ export async function processGtfsBuffer(
   // Feature dedupe (featureDedupe.ts): one feature per slot, its branch ID and full line, then the pool headsign sets.
   // It fills the feature maps and sets above, and the eligible-headsign sets, in place.
   const features = runFeatureDedupe({
-    results,
-    gtfs,
-    options,
-    routeById,
-    stopsById,
-    stopTimesByTripId,
-    shapeById,
-    headsignDisplayShape,
-    headsignDisplayShapeByDay,
-    routeDirToHeadsign,
-    routeDirToDisplayShape,
-    dayPickShapes,
-    representativeWeekday,
-    weekdayCounts,
-    metricHeadsign,
-    featureMetricHeadsign,
-    routeBaseFares,
-    addsToSharedPool,
-    readsRushPool,
-    maplessStopSequence,
-    featureShapeId,
-    sparseOvernightBranchHw,
-    featureGroupName,
-    featureBranchTripCount,
-    partialWeekdayFeatures,
-    rushHourOnlyFeatures,
-    featureStopHeadwaySlots,
-    sharedEligibleHeadsigns,
-    rushEligibleHeadsigns,
-    readOnlyEligibleHeadsigns,
+    results, gtfs, options, routeById, stopsById, stopTimesByTripId, shapeById, headsignDisplayShape,
+    headsignDisplayShapeByDay, routeDirToHeadsign, routeDirToDisplayShape, dayPickShapes, representativeWeekday,
+    weekdayCounts, metricHeadsign, featureMetricHeadsign, routeBaseFares, addsToSharedPool, readsRushPool,
+    maplessStopSequence, featureShapeId, absorbedShapesOf, sparseOvernightBranchHw, featureGroupName,
+    featureBranchTripCount, partialWeekdayFeatures, rushHourOnlyFeatures, featureStopHeadwaySlots,
+    sharedEligibleHeadsigns, rushEligibleHeadsigns, readOnlyEligibleHeadsigns,
   });
 
   // Extract stops for clickable stations
@@ -691,7 +679,7 @@ export async function processGtfsBuffer(
       allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
       allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
       platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
-      rushPeriodOverlay, siblingRushOverlay, coverageStops,
+      rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues,
     } = rowStopValues;
     // The line readers, the stop-grade tier settle and the published stop grades (rowHeadline.ts, CIV-4156). The stop data
     // publish below writes the grades through the readers' setter, so terminalReadsSibling reads the same value.
@@ -707,10 +695,15 @@ export async function processGtfsBuffer(
     // CIV-3920 (#2138): the night-only test and the published stop data live in stopDataPublish.ts (CIV-4116).
     const nightOnlyLine = isNightOnlyLine({ allStopHw, stopMap, runsNightOnly });
     const stopListHw = stopListHwFor(nightOnlyLine, allStopPeriodHw, allStopHw);
+    // CIV-3943: stop values at the stops only the slot's absorbed patterns serve (absorbedStopValues.ts).
+    const absorbedStopValues = makeAbsorbedStopValues({
+      feature, day, shortName, isMapless, absorbedShapesOf, featureShapeId, stopDepsByShapeRoute, departuresOf, childToParent,
+      ownCoverageStopsOf, computeStopValues,
+    });
     const publishStopData = () => publishStopDataFor({
       feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
       departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
-      poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop,
+      poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues,
       stopDeparturesToward: (stopIds, published) => stopDeparturesToward(gKey, featureMetricHeadsign(feature), stopIds, published),
       setPublishedStopTiers: lineReaders.setPublishedStopTiers,
     });
@@ -778,7 +771,11 @@ export async function processGtfsBuffer(
     for (const k of READ_ONLY_POOL_STOP_FIELDS) {
       if (k in pooledStopValues) props[k] = pooledStopValues[k];
     }
+    if (options?.stopValuesOwnDestination) props.stopValuesOwnDestination = true;
   }
+
+  // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
+  markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);
 
   // Everything after the row pass (resultAssembly.ts): the closing row steps, the stretch shadow pass, corridors, centre,
   // stops index, running times, feed quality and the result.
@@ -786,7 +783,7 @@ export async function processGtfsBuffer(
     onStatus, gtfs, options, features, routeById, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup,
     stopDepsByHeadsignGroup, stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign,
     branchIndex, firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
-    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, sharedPatternKey, featureShapeId, sharedPatternsOf, childToParent,
+    partialWeekdayFeatures, rowNightStops, rowRunsAtNight, sharedPatternKey, featureShapeId, sharedPatternsOf, childToParent, ownCoverageStopsOf,
     shapeFilterForPhase1, week, validation, directionSplit, stopFeatures, stopsMeta, stopTimesByTripId, addOffEndTripsToDayCounts,
   });
 }

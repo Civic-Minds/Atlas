@@ -10,7 +10,7 @@ describe('For Transit Planners page (CIV-1320)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'For Transit Planners' })).toBeInTheDocument();
     for (const name of [
       'See Frequency, Not Just Routes',
-      'Service by Day, Time and Span',
+      'Service by Day and Time',
       'Every Agency on One Map',
       'Before and After a Schedule Change',
       'Vehicles Needed at Every Frequency',

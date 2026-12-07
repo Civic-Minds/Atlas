@@ -9,7 +9,7 @@
 # - results are never committed here; every artifact keeps for 1 day only;
 # - right after a run, download its artifacts, copy the findings into Atlas-Editorial
 #   (research/canada-transit-coverage-2026-09/), then delete the artifacts (gh run delete or the run page).
-name: Coverage grid
+name: "Research: US and Canada coverage grid"
 
 on:
   workflow_dispatch:

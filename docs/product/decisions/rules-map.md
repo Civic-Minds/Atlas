@@ -46,6 +46,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: each row's "every N" line, its "until" and "from" times and the hour chart's bars read the stretch's measuring stop (shared/measuringStop.ts), the stop the map grades, not the row's own last stop. A destination row the card showed at its last stop that this reading would drop stays in its direction, reading its trips at the map's stop and the hours they run in, in the stop card's words ("2 trips from 7–9 PM", stopRunsOnlyText, bold, grey dot); with no trips there it reads "Irregular". Only the route card (and Live's rows, which read it) changes; route lists, stop cards, filters and agency pages keep the published row. Guard: routeCardMapStopGuard.
   - Why: KCM 7 toward Downtown Seattle, PM peak: the map grades every 8; the card read "every 11 min until 5:51 PM, then every 19 min" at a stop 9 of 32 buses never reach. Ryan: "Should they not measure the same things". Rows that would go (MBTA 67 "to Turkey Hill" on weekday evenings, 2 buses) stay so a branch never vanishes from the card.
   - Source: [decision log](2026-12.md#2026-12-03--a-route-card-reads-at-the-maps-stop-and-keeps-a-row-that-would-go-reading-2-trips-from-79-pm-civ-3676) (2026-12-01 and 2026-12-03, CIV-3676)
+  - Exception, CARTA XP1 only (CIV-4201, #2191, 2026-12-06): a row whose map's-stop number is faster than its own buses' steady spacing reads both as a range, "to James Island" weekday AM peak "every 28–32 min"; the number and colour stay 28. Ryan: "Show a range, XP1 only". Source: [decision log](2026-12.md).
 - **A route card's hour chart shows the card's own number for a direction with branches**
   - What: for a direction with two or more branches, each hour's bar and hover number in the card's hour chart and full-day chart read the card's "Shared stretch" number for that hour's period (with its "until" or "from" wording), not the branches' waits added together. Where the card shows no shared number, each hour's bar counts the trips that really pass the main stretch that hour (SFMTA 38 toward Transit Center overnight reads every 30, not 30 and 30 added to every 15); an hour with none falls back to adding the branches' waits.
   - Why: what a screen shows must match the card (CIV-1447); OC Transpo 40 drew 4 trips an hour beside the card's "every 30".
@@ -132,6 +133,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where an agency setting (originOwnTripRows) names a route direction, each "from X" row reads only its own trips in every period, says "No trips" where it doesn't run, and is on the Night card only with its own night trips. Only Muni 38 toward Transit Center. Card rows only; no frequency rule, map colour or filter change.
   - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
   - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
+- **Brampton: each branch gets its own line where the shared stretch has no number**
+  - What: on the routes an agency setting (branchLinesUnderNoNumberTrunk) lists, a direction whose shared stretch has no number for the period still gives each branch its own line from its own trips, and the shared stretch gets no line of its own. Only Brampton routes 1, 5, 31, 50 and 511 (10 cards), listed by route so no other route's data changes. Card lines only; no frequency rule, map colour or filter change.
+  - Why: route 1A buses run up Coventry Rd about every 32 min, but the route 1 card only said "to Queen East · Irregular".
+  - Source: Ryan, 2026-12-05 (CIV-3777, #2086): "1" (Brampton only)
 - **A named direction's end sections each get a row with their own wait**
   - What: where an agency setting (endSectionRows) names a route-direction-day, each section its trains end on draws its own "to X" row reading its own piece of the line; a piece with no figure reads "Irregular". The hour chart is unchanged. Only GO Lakeshore West toward Aldershot on weekdays. Card rows only; no frequency rule, map colour or filter change.
   - Why: the card read "to Confederation GO: every 30" for a stop 3 trains a day reach.
@@ -160,6 +165,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: an agency with an expired feed is never hidden without Ryan's explicit yes.
   - Why: people can still find the agency, and the notice tells them the schedule may be old.
   - Source: [VISUAL.md](../../style/VISUAL.md) (Agencies), [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md)
+- **SEPTA, LA Metro, CT Transit and CDTA: with neither kind of trip rated, the kind with more trips draws the line**
+  - What: "When neither kind of trip has a rating, the row shows the kind with more trips, unless that kind's line ends at a stop the other kind never reaches, or two of its own trips arrive less than 3 minutes apart." Agency setting `unratedTieMoreTrips`; every other agency keeps the pattern read first.
+  - Why: SEPTA 130 Saturday drew a 2-trip branch and dropped the 6-trip one; across every agency the rule moved 13 rated headlines, so it stays agency-level.
+  - Source: [decision log](2026-12.md) (2026-12-06, CIV-4218, #2195)
 - **The History route chart needs 3 dates**
   - What: a History route card draws its chart only when 3 or more dates have a value in the period; with 1 or 2 the chart is left out and the rows below stay. The chart itself follows CIV-1026: a line through every snapshot, dots by priority (first and latest, then each year's last, then other changes) at least 24 px apart, the latest value labelled, expand for the wide view.
   - Why: with two dates the chart repeats the two rows below it.

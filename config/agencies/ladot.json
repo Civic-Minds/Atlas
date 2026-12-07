@@ -37,6 +37,14 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20991231",
   "timezone": "America/Los_Angeles",
+  "headsignFromLastStop": true,
+  "exceptionNotes": {
+    "headsignFromLastStop": {
+      "reason": "Headsigns are only a direction (\"Southbound\"), so cards read \"to Southbound\"; they read the last stop instead (Ryan picked 1, 2026-12-05).",
+      "issue": "https://linear.app/civic-minds/issue/CIV-4020",
+      "date": "2026-12-05"
+    }
+  },
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-1210/latest.zip",
   "feedQuality": {

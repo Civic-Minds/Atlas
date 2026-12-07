@@ -1,4 +1,4 @@
-name: Refresh GTFS feeds
+name: "Feeds: download new feeds"
 
 on:
   schedule:

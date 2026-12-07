@@ -1,4 +1,4 @@
-name: CI
+name: "Checks: tests on every push"
 
 on:
   push:

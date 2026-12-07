@@ -71,6 +71,12 @@ export interface AgencyFeedConfig {
   endTailRows?: EndTailRow[];
   /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
   quietTails?: QuietTailRow[];
+  /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
+  branchLinesUnderNoNumberTrunk?: string[];
+  /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
+  stopValuesOwnDestination?: boolean;
+  /** #2195: dedupe gives an unrated tie to the pattern whose row shows more trips (pipeline/featureDedupe.ts). */
+  unratedTieMoreTrips?: boolean;
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period (pipeline/convergingOrigins.ts). */
@@ -199,6 +205,9 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     branchReadCorrections: agency.branchReadCorrections,
     endTailRows: agency.endTailRows,
     quietTails: agency.quietTails,
+    branchLinesUnderNoNumberTrunk: agency.branchLinesUnderNoNumberTrunk,
+    stopValuesOwnDestination: agency.stopValuesOwnDestination,
+    unratedTieMoreTrips: agency.unratedTieMoreTrips,
     convergingOriginRows: agency.convergingOriginRows,
     originOwnTripRows: agency.originOwnTripRows,
     mainStretchByVisits: agency.mainStretchByVisits,

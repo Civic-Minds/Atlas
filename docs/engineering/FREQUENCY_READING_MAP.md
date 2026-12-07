@@ -65,7 +65,7 @@ It is read only: no code changed. The counts come from release-mwvbser2 (552 age
 | Place | What it works out | Uses |
 |---|---|---|
 | `atlasData.ts` `periodFigure` / `summarize` (`route_frequency`) | `waitMinutes`, `shown` and `filter` | `routeListFilterDisplay`, `routeListDisplay`, `routeFilterReading` (three readings in one answer) |
-| `routes_at_frequency`, `compare_agencies`, `rank_agencies` | Pass/fail at a grade | `filter` (= the map's grade) |
+| `routes_at_frequency`, `compare_agencies`, `rank_agencies` | Pass/fail at a grade | `filter` (= the map's grade); `routes_at_frequency` also needs `shown` to meet the figure, else lists the route under `shownSlowerThanAsked` (#1952, CIV-4390) |
 | `hourlyFrequency` | Raw `headwayByHour` per row, not merged | Not the chart's model |
 | `schedule_changes` (`pipeline/feedCompare.ts` `periodFigures`) | Each side's figure | `routeWaitMinutes(routeListFilterDisplay)` |
 | `stop_frequency`, `combined_frequency` | Stop rows; a pooled reading from departure times | `buildStopRoutes`; `stopPools.pooledReadingInWindow` |

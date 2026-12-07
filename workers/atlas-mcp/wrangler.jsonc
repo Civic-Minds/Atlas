@@ -43,8 +43,11 @@
   "services": [{ "binding": "LIVE_READ", "service": "atlas-live-read" }],
   "ratelimits": [
     // 30 calls a minute per tester, per Cloudflare location (approximate). The namespace id is a placeholder.
-    { "name": "TESTER_LIMIT", "namespace_id": "184001", "simple": { "limit": 30, "period": 60 } }
+    { "name": "TESTER_LIMIT", "namespace_id": "184001", "simple": { "limit": 30, "period": 60 } },
+    // CIV-4354: requests for more use (the request_more_use tool and the /more page): 3 a minute per link, past the daily cap.
+    { "name": "REQUEST_MORE_LIMIT", "namespace_id": "184002", "simple": { "limit": 3, "period": 60 } }
   ]
   // Secret, set with `wrangler secret put ADMIN_TOKEN` (locally in .dev.vars): ADMIN_TOKEN guards /admin/*.
+  // Secret LINEAR_API_KEY_MCP_REQUESTS (CIV-4354): files each request for more use (the request_more_use tool and the /more/<ref> form) as a Linear item for Ryan; unset, the form says it couldn't be sent.
   // Local testing only: MCP_DATA_BASE (in .dev.vars) points the data reader at a folder served over HTTP.
 }

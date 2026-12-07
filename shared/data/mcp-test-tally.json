@@ -2,11 +2,14 @@
  "apps": [
   {
    "app": "Claude Code",
-   "questions": 649,
-   "scored": 35,
-   "passed": 24,
-   "failed": 11,
-   "lastRound": "2026-11-28"
+   "questions": 761,
+   "scored": 141,
+   "passed": 125,
+   "failed": 16,
+   "lastRound": "2026-12-06",
+   "bankGraded": 53,
+   "bankRight": 49,
+   "meetsBar": false
   },
   {
    "app": "Gemini",
@@ -14,10 +17,40 @@
    "scored": 0,
    "passed": 0,
    "failed": 0,
-   "lastRound": "2026-11-18"
+   "lastRound": "2026-11-18",
+   "bankGraded": 0,
+   "bankRight": 0,
+   "meetsBar": false
+  },
+  {
+   "app": "Codex",
+   "questions": 12,
+   "scored": 12,
+   "passed": 5,
+   "failed": 7,
+   "lastRound": "2026-12-06",
+   "bankGraded": 12,
+   "bankRight": 5,
+   "meetsBar": false
   }
  ],
  "days": [
+  {
+   "date": "2026-12-06",
+   "app": "Claude Code",
+   "questions": 112,
+   "scored": 106,
+   "passed": 101,
+   "failed": 5
+  },
+  {
+   "date": "2026-12-06",
+   "app": "Codex",
+   "questions": 12,
+   "scored": 12,
+   "passed": 5,
+   "failed": 7
+  },
   {
    "date": "2026-11-28",
    "app": "Claude Code",

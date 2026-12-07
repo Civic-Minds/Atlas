@@ -43,6 +43,8 @@ describe('network_history (CIV-3206)', () => {
   });
   it('says the agency has no figures for a day its old schedules never stored, rather than counting zero routes', async () => {
     const h = await handlers();
+    // #2235: the newest year's routesRunning is History's count, which can be smaller than today's route list.
+    expect(((await h.network_history({ agency: 'Fixture Transit', period: 'Midday', every: 10 })) as { note: string }).note).toMatch(/fewer routes than run today/);
     expect(await h.network_history({ agency: 'Fixture Transit', period: 'Midday', every: 10, day: 'Saturday' })).toMatchObject({ history: null, yearsWithHistory: [2019, 2021, 2024], note: expect.stringMatching(/no Saturday figures.*it has Weekday ones/) });
   });
   it('says when History has no data for the agency', async () => {

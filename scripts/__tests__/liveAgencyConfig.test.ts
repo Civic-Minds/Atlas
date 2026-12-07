@@ -29,6 +29,11 @@ describe('liveAgencyConfig', () => {
     expect(() => liveAgencyConfig('x', undefined)).toThrow(/timezone/);
     expect(() => liveAgencyConfig('x', 'Mars/Olympus')).toThrow();
   });
+  it('counts a trip as run only after a timed stop for the TTC alone (CIV-4235)', () => {
+    expect(loadLiveAgencyConfig('ttc').deliveredNeedsTimedStop).toBe(true);
+    for (const slug of ['kingston', 'hamilton', 'mbta']) expect(loadLiveAgencyConfig(slug).deliveredNeedsTimedStop).toBe(false);
+    expect(liveAgencyConfig('ttc', 'America/Toronto').deliveredNeedsTimedStop).toBe(false); // read from the config file, not the slug
+  });
   it('loads the timezone from config/agencies', () => {
     expect(loadLiveAgencyConfig('ttc').timeZone).toBe('America/Toronto');
     expect(loadLiveAgencyConfig('kingston').timeZone).toBe('America/Toronto');
