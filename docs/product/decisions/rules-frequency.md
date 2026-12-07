@@ -14,6 +14,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "A stop's destination row uses the buses that really go to that destination, but only when that wait is at least a fifth shorter (e.g. every 20 instead of every 25 or longer)." A bus bound elsewhere never counts toward the row.
   - Why: a split destination read about half as often as it runs (LA Metro 108 toward Passons / Slauson, Sunday AM peak: every 43, really every 20).
   - Source: [decision log](2026-12.md#2026-12-07--a-stops-destination-row-reads-the-buses-that-really-go-there-when-that-wait-is-at-least-a-fifth-shorter-civ-3852-2206) (2026-12-07, CIV-3852, #2206)
+- **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
+  - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
+  - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
+  - Source: [decision log](2026-12.md#2026-12-07--a-route-card-row-shows-its-own-wait-only-where-it-has-its-own-number-and-runs-at-most-half-its-stretchs-trips-civ-4280) (2026-12-07, CIV-4280; supersedes the 2026-12-06 CIV-4202 wording)
 - **Two trips a minute apart are one chance to board, except on a steady stream**
   - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
   - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.

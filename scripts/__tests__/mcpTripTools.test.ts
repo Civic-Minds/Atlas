@@ -151,6 +151,14 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r9']))?.[0].starts).toEqual([600, 610]);
     expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r10']))?.[0].starts).toEqual([610]);
   });
+  it('says the reading is only this route when a route is asked for, every route otherwise (#2228)', async () => {
+    await withStore(true);
+    const trips = await import('../mcp/tripData');
+    const deps = (await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday'))!;
+    expect(trips.allRoutesReading(deps, true).rule).toMatch(/^Only this route, /);
+    expect(trips.allRoutesReading(deps, true).rule).not.toMatch(/Every route/);
+    expect(trips.allRoutesReading(deps).rule).toMatch(/^Every route leaving this stop together, /);
+  });
   it('reads only the routes of the stops matched, not every platform under their station (#2227)', async () => {
     // A streetcar platform and a subway platform share parent station A; the subway (r10) doesn't stop at the streetcar one.
     const data = await import('../mcp/atlasData');
