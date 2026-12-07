@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { routeCardRowValue } from '../../../shared/routeCardRowValue';
+import { routeFilterColourHeadway } from '../../../shared/routeHeadwayFilter';
 import { buildSectionColourFeatures, tierOfHeadway } from '../sectionColours';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
@@ -83,6 +84,28 @@ describe('routeCardRowValue (CIV-992)', () => {
   });
   it('CIV-1251: no row reads the shared-stretch range, with or without such words', () => {
     expect(routeCardRowValue(oc84(false), pm).trunkHeadway).toBeUndefined();
+  });
+
+  // CIV-4318 (#2205, Ryan's pick 1): SFMTA 38 from V.A. Hospital, weekday evening: "every 24 min until 9:22 PM", its longest
+  // wait 98 min. The dot took the line's every-15 colour; a row with until / from words whose longest wait is over an hour now
+  // takes its colour from that wait. Its words stay.
+  const sf38 = (wait: number) => ({
+    ...oc84(false), routeId: '38', routeShortName: '38', headsign: 'Transit Center', tier: '15', headway: 15,
+    headwayByPeriod: { pmPeak: wait }, headsignMinStopHeadwayByPeriod: { pmPeak: 15 },
+    stretchPeriodEdge: { pmPeak: { until: 1282, every: 24 } },
+  }) as unknown as ShapeProperties;
+
+  it('CIV-4318: an until row whose longest wait is over an hour takes its colour from that wait', () => {
+    const row = routeCardRowValue(sf38(98), pm);
+    expect(row.edgeText).toBe('every 24 min until 9:22 PM');
+    expect(row.headwayLabel).toBe('every 24 min until 9:22 PM');
+    expect(row.headway).toBe(98);
+    expect(row.colorHeadway).toBe(98);
+  });
+  it('CIV-4318: an until row whose longest wait is an hour or less keeps the line colour', () => {
+    const row = routeCardRowValue(oc84(true), pm);
+    expect(row.edgeText).toBe('every 60 min until 5:05 PM');
+    expect(row.colorHeadway).toBe(routeFilterColourHeadway(oc84(true), 'pmPeak'));
   });
 });
 
