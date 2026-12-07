@@ -15,7 +15,7 @@ export const expiredFeedSentence = (agencyName: string, expDateStr?: string): st
   `${scheduleEndedSentence(agencyName, expDateStr)} Times shown may be out of date.`;
 /** CIV-4443 (Ryan picked 1): a schedule over 90 days ended shows no times; the card says it ended, with the same sentence as N2. */
 export const scheduleEndedNoFiguresNotice = (agencyName: string, expDateStr?: string): string =>
-  `${scheduleEndedSentence(agencyName, expDateStr)} Atlas no longer shows its times until the agency publishes a new schedule.`;
+  `${scheduleEndedSentence(agencyName, expDateStr)} Times will show again when the agency publishes a new schedule.`;
 
 export function expiredFeedNotice(agencyName: string, expDateStr?: string, manualFeedSource = false): string {
   // N3 (Ryan): the kept-by-hand detail is in its explainer (E1's MANUAL_FEED piece, N76), not the notice.
