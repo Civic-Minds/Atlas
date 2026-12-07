@@ -60,7 +60,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(git('branch', '--list', 'admin/clean')).toBe('');
     expect(r.stdout).toMatch(/Linear \(CIV-1\): Ready to Ship, merged [0-9a-f]{7}\./);
     const ran = readFileSync(join(dir, 'ran.log'), 'utf8');
-    for (const c of ['npm run -s typecheck', 'npm run typecheck:workers', 'npm run check:unused', 'npm run check:agency-index', 'npm run check:agency-exceptions', 'check-duplicates.mjs', 'src/components/ui/__tests__', 'vitest related src/x.ts --run']) {
+    for (const c of ['npm run -s typecheck', 'npm run typecheck:workers', 'npm run check:unused', 'npm run check:agency-index', 'npm run check:agency-exceptions', 'npm run check:line-counts', 'check-duplicates.mjs', 'src/components/ui/__tests__', 'vitest related src/x.ts --run']) {
       expect(ran).toContain(c);
     }
   });
