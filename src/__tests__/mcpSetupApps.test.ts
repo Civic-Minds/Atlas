@@ -9,7 +9,7 @@ import { AI_APPS, appsForStudioPage, MCP_TEST_TALLY, namedAiText, supportedAiApp
 // instead"): one list of supported AI apps (AI_APPS, named only once one qualifies: 300 graded, 9 in 10 right); the setup page, the MCP page
 // and the AI page's cards read their app names from it.
 describe('the supported AI apps list (CIV-4287)', () => {
-  const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, questions: scored, scored, passed, failed: scored - passed, lastRound: '' });
+  const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, questions: scored, scored, passed, failed: scored - passed, lastRound: '', bankGraded: scored, bankRight: passed, meetsBar: false });
   const withApps = (...apps: ReturnType<typeof row>[]): McpTestTally => ({ ...MCP_TEST_TALLY, apps });
 
   it('holds the apps that qualify to be named', () => {

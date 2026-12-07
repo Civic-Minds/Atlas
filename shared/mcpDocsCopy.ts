@@ -189,7 +189,7 @@ export const MCP_SETUP = {
   intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; run the command for yours to add the link.',
   // CIV-4287: while no app qualifies to be named (300 graded with 9 in 10 right), the page gives one step for any app.
   // Not asked for: these words (Editorial to approve).
-  introNoneNamed: 'Each tester has a private link. Add it to your AI app as a remote MCP server:',
+  introNoneNamed: 'Each tester has a private link. Add it in your AI app’s settings as a connector or server.',
   link: MCP_LINK,
   apps: [
     {

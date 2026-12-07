@@ -85,9 +85,9 @@ export const AI_ASSISTANT_COPY = {
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
     example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered: the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
     covers: { title: 'What It Can Answer', text: 'How often each route runs at each time of day and the routes near a corner or station; how a route has changed over the years and the vehicles it needs, where Atlas has them. Where Atlas records live positions, it also says where vehicles are running close together or far apart right now.' },
-    // CIV-4287: Ryan wrote this card's text and approved it word for word on 2026-12-07, with "existing" in italics. The
-    // title stays until Editorial settles one with no install or download angle (CIV-4406).
-    hosted: { title: 'Nothing to Install', text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' },
+    // CIV-4287: Ryan wrote this card's text and approved it word for word on 2026-12-07, with "existing" in italics; the title
+    // is Editorial's, with no install or download angle (CIV-4406).
+    hosted: { title: 'Works with Your AI Tools', text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' },
     privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
   } satisfies Record<string, FeatureCardCopy>,
   coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),
@@ -98,7 +98,7 @@ export const AI_ASSISTANT_COPY = {
    */
   tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
     title: 'Tested in These AI Apps',
-    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. An AI app is added here once it has answered ${NAMED_MIN_GRADED} different questions with at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right.`,
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. We list an AI app here once it gets at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right across ${NAMED_MIN_GRADED} different questions.`,
   }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
