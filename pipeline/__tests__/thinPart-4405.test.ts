@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { decodeStopRuns } from '../../shared/stopRuns';
+import { THIN_PART } from '../pieceParams';
+import { thinEnds, directionStretches } from '../stretchDirections';
+import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
+import { stopPeriodValues, stopPeriodReads, type DirectionTrip } from '../tripSets';
+
+// CIV-4405 (Ryan's pick 1): an end part of a route that runs clearly less often than the rest of the same line gets its
+// own figure and map colour, like a branch. NYCT B16 toward Fort Hamilton: 59 stops, the Dahill Rd end (27 stops) and the
+// Shore Rd end (10 stops) run less often than the busy middle.
+
+const KM_PER_STOP = 0.5;
+const coords = new Map<string, [number, number]>();
+const stopIds = Array.from({ length: 59 }, (_, i) => {
+  const id = `s${i}`;
+  coords.set(id, [47 + (i * KM_PER_STOP) / 111.19, -122]);
+  return id;
+});
+const coord = (id: string) => coords.get(id);
+
+/** A trip serving the given stop indexes; it is at stop i `i` minutes after `atZero` (so every stop's times are the same grid shifted). */
+const trip = (id: string, atZero: number, indexes: readonly number[]): DirectionTrip => ({
+  tripId: id,
+  visits: indexes.map(i => ({ stopId: stopIds[i], minutes: atZero + i })),
+});
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+/** Each variant trip skips its own pair of stops, so no two share a pattern and none is a regular pattern of its own. */
+const skipping = (stops: readonly number[], n: number, a: readonly number[], b: readonly number[]) =>
+  stops.filter(s => s !== a[n % a.length] && s !== b[Math.floor(n / a.length) % b.length]);
+
+/** Full trips every 30 (Dahill end reads 30); the Shore end (stops 49-58) adds trips every 30 offset by 10 and 20 (reads 10); the middle (27-48) adds trips at the odd 5-minute slots (reads 5). */
+function b16Like(): DirectionTrip[] {
+  const out: DirectionTrip[] = [];
+  let n = 0;
+  // Service starts at 04:00, before the AM peak, as real service does: a start inside a period would make later stops look thin.
+  for (let t = 240; t <= 1200; t += 30) {
+    out.push(trip(`f${t}`, t, range(0, 58)));
+    for (const off of [10, 20]) {
+      out.push(trip(`v${t + off}`, t + off, skipping(range(27, 58), n, range(28, 37), range(40, 47))));
+      n++;
+    }
+    for (const off of [5, 15, 25]) {
+      out.push(trip(`m${t + off}`, t + off, skipping(range(27, 48), n, range(28, 37), range(40, 47))));
+      n++;
+    }
+  }
+  return out;
+}
+
+describe('a thin end part gets its own section (CIV-4405)', () => {
+  const d = directionStretches('b16::0::Weekday', b16Like(), coord);
+  const midday = (s: NonNullable<typeof d.main>) => stretchPeriods(s).midday;
+
+  it('the busy middle keeps the route figure; each thin end is a tail of its own', () => {
+    expect(d.main!.stops).toEqual(stopIds.slice(27, 49));
+    expect(stretchFilterValue(midday(d.main!))).toBe(5);
+    expect(d.tails.map(t => [t.stops.length, t.position, t.thin])).toEqual([[27, 'before', true], [10, 'after', true]]);
+    expect(d.tails.map(t => stretchFilterValue(midday(t)))).toEqual([30, 10]);
+  });
+
+  it('neither thin tail votes for the direction', () => {
+    expect(midday(d.main!).counts).toBe(true);
+    for (const t of d.tails) expect(midday(t).counts).toBe(false);
+  });
+
+  it('the main stretch keeps a reference stop inside itself', () => {
+    expect(d.main!.stops).toContain(d.main!.refStop);
+    for (const t of d.tails) expect(t.stops).toContain(t.refStop);
+  });
+
+  it('an even route is not split', () => {
+    const even = directionStretches('even::0::Weekday', range(0, 200).map(k => trip(`e${k}`, 240 + k * 5, range(0, 58))), coord);
+    expect(even.main!.stops).toEqual(stopIds);
+    expect(even.tails).toEqual([]);
+  });
+});
+
+describe('thinEnds size and ratio rules (CIV-4405)', () => {
+  const stops = Array.from({ length: 30 }, (_, i) => `s${i}`);
+  const km = (run: readonly string[]) => run.length * 0.5;
+  /** Reads per stop for one period: `busy` everywhere, `slow` at the stops in `slowAt`. */
+  const reads = (busy: number, slow: number, slowAt: (i: number) => boolean) =>
+    stops.map((_, i) => ({ midday: slowAt(i) ? slow : busy }));
+  const ends = (n: number) => (i: number) => i < n || i >= stops.length - n;
+
+  it('uses the shared piece size and a 1.5 ratio', () => {
+    expect(THIN_PART).toEqual({ minStops: 5, minKm: 1, ratio: 1.5 });
+  });
+
+  it('splits both ends at the ratio exactly', () => {
+    expect(thinEnds(stops, reads(10, 15, ends(6)), km)).toEqual({ head: 6, foot: 6, middleRuns: 0 });
+  });
+
+  it('does not split below the ratio (1.4)', () => {
+    expect(thinEnds(stops, reads(10, 14, ends(6)), km)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
+  });
+
+  it('does not split a thin end of 4 stops', () => {
+    expect(thinEnds(stops, reads(10, 30, i => i < 4), km)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
+  });
+
+  it('does not split a thin end under 1 km', () => {
+    expect(thinEnds(stops, reads(10, 30, ends(6)), run => run.length * 0.15)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
+  });
+
+  it('splits only the end that is big enough', () => {
+    expect(thinEnds(stops, reads(10, 30, i => i < 6 || i >= 28), km)).toEqual({ head: 6, foot: 0, middleRuns: 0 });
+  });
+
+  it('does not split when the busier part left is too short', () => {
+    expect(thinEnds(stops, reads(10, 30, i => i < 14 || i >= 18), km)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
+  });
+
+  it('leaves a thin run in the middle alone and counts it', () => {
+    expect(thinEnds(stops, reads(10, 30, i => i >= 10 && i < 20), km)).toEqual({ head: 0, foot: 0, middleRuns: 1 });
+  });
+
+  it('a stop thin in any one daytime period counts, so the section is the same in every period', () => {
+    const r = stops.map((_, i) => ({ amPeak: i < 6 ? 30 : 10, midday: 10, pmPeak: 10 }));
+    expect(thinEnds(stops, r, km)).toEqual({ head: 6, foot: 0, middleRuns: 0 });
+  });
+
+  it('a stop no trip passes is not thin', () => {
+    expect(thinEnds(stops, stops.map((_, i) => ({ midday: i < 6 ? null : 10 })), km)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
+  });
+});
+
+describe('stopPeriodValues is unchanged by the shared helper (CIV-4405)', () => {
+  it('encodes exactly the helper reads for every period', () => {
+    const d = directionStretches('b16::0::Weekday', b16Like(), coord);
+    const line = d.main!.stops;
+    const encoded = stopPeriodValues(line, d.throughTimesAlong!);
+    const reads = stopPeriodReads(line, d.throughTimesAlong!, ['amPeak', 'midday', 'pmPeak', 'evening', 'late', 'overnight']);
+    for (const key of ['amPeak', 'midday', 'pmPeak', 'evening', 'late', 'overnight'] as const) {
+      expect(decodeStopRuns(encoded[key])).toEqual(reads.map(r => r[key]));
+    }
+  });
+});

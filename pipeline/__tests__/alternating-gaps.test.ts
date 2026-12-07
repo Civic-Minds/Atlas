@@ -169,9 +169,11 @@ describe('real routes with alternating gaps (#772)', () => {
     // 30. The long gaps take half the time, not most of it, so the mean (40) stands at Woodrow. CIV-1161/CIV-1204:
     // the headline reads the rider's wait over the main stretch's boarding stops, 60 (the median of 133 stops), and the
     // direction runs through midday, so that wait stands.
+    // CIV-4405: toward Frayser an end part runs clearly less often than the rest, so it is split off as its own section and
+    // the direction's figure is the busier part's (40, was 60).
     expect(await headlines('mata-42-sunday', 'mata', 'Sunday')).toEqual({
       '0 AIRWAYS TRANSIT': 60,
-      '1 FRAYSER at WOODROW': 60,
+      '1 FRAYSER at WOODROW': 40,
     });
   });
 
