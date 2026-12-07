@@ -107,7 +107,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
   stop_now: async ({ agency: q, stop, route, count, bunched_within_min, gapped_factor }) => {
     const { cutoffs, custom } = cutoffsFrom({ bunched_within_min, gapped_factor });
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     if (!isLiveEligibleSlug(a.slug)) return { agency: a.name, live: null, note: `Atlas Live doesn't cover ${a.name}, so it has no live arrivals there. It has the published schedule (stop_frequency).` };
     const m = await data.matchStopPlace(a, String(stop ?? ''));
     if (m.matched === null) return m.choices.length
@@ -183,7 +183,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
   // trip" (CIV-2939), from the same recorder count Fleet reads (shared/liveNetworkCount.ts), by the same freshness rule.
   network_now: async ({ agency: q }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     // The agencies Fleet's count is served for (atlas-live-read /live/network-count): recorded, and shown on Live (not Kingston).
     const feed = RECORDING_SLUGS.includes(a.slug) && liveAgencyCoverage(a.slug).hasVehicles ? liveRecorderFeed(a.slug) : null;
     if (!LIVE_ARCHIVE_SLUGS.includes(a.slug)) return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).` };
@@ -216,7 +216,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
   route_now: async ({ agency: q, route, bunched_within_min, gapped_factor }) => {
     const { cutoffs, custom } = cutoffsFrom({ bunched_within_min, gapped_factor });
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     if (!LIVE_ARCHIVE_SLUGS.includes(a.slug)) return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no figures for how its routes are running. It has the published schedule (route_frequency).` };
     // #1621: an agency whose recording is paused has no readings at all, which isn't a quiet half hour.
     if (!RECORDING_SLUGS.includes(a.slug)) return { agency: a.name, live: null, note: `Atlas's recording of ${a.name}'s vehicles is paused, so it has no current readings and no figures for right now. Offer the published schedule (route_frequency), or a recorded week only if route_reliability has one.` };

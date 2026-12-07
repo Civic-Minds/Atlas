@@ -11,8 +11,8 @@
  */
 
 export { currentStore, forget, useStore } from './atlasData/state';
-export { SERVICE_OPERATORS, agencyNotOnThisServer, availableAgencies, coveredAgencies, creditsFor, excludedAgencies, excludedAgencyNote, excludedCatalog, findAgency, formerNames, hasEveryWord, hasWholeWords, hasWordsAt, heldNamed, notOnThisServerNote, operatorNamed, parentNamed, publicAgencies, shortNames, timeZoneOf } from './atlasData/catalog';
-export { type AgencyEntry, ROUTES_IN_OTHER_FILES, type RouteRows, allNightServiceOf, daysRunningEveryHour, entryRoutesMeeting, figurePasses, findAgencyEntry, findRoute, leftOutByRule, otherExactMatches, parseDay, parsePeriod, routeIdNames, routeInOtherFileNote, routeList, routeNotFoundNote, routeWithRows, routesByHours, routesMeeting, routesOn, runsOneDirection, sameNameRoutes, summarize } from './atlasData/routes';
+export { AgencyChoiceError, SERVICE_OPERATORS, agencyNotOnThisServer, availableAgencies, closestAgencies, coveredAgencies, creditsFor, excludedAgencies, excludedAgencyNote, excludedCatalog, findAgency, formerNames, hasEveryWord, hasWholeWords, hasWordsAt, heldNamed, noAgencyMatching, notOnThisServerNote, operatorNamed, parentNamed, publicAgencies, shortNames, timeZoneOf } from './atlasData/catalog';
+export { type AgencyEntry, ROUTES_IN_OTHER_FILES, type RouteRows, runsRouteNamed, allNightServiceOf, daysRunningEveryHour, entryRoutesMeeting, figurePasses, findAgencyEntry, findRoute, leftOutByRule, otherExactMatches, parseDay, parsePeriod, routeIdNames, routeInOtherFileNote, routeList, routeNotFoundNote, routeWithRows, routesByHours, routesMeeting, routesOn, runsOneDirection, sameNameRoutes, summarize } from './atlasData/routes';
 export { allNightService, isNightRoute, runsThroughNight } from './atlasData/night';
 export { edgeBehindWait, edgeWait, periodFigure, periodForAnswer, serviceClockMinutes, serviceSpan, shownMeets, someTripsText, waitAboveShown, waitBelowShown, withTimetableFirst } from './atlasData/figures';
 export { parseClock, periodsIn, startsInWindow, windowHas } from './atlasData/timeWindows';

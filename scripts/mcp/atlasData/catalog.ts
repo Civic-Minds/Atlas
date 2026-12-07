@@ -1,4 +1,5 @@
 import { groupAgencies } from '../../../shared/agencyGroups';
+import { closestByName, hasAllNameWords } from '../../../shared/agencyNameMatch';
 import type { McpAgency } from '../../../shared/mcpStore';
 import { andOthers, joinList } from '../../../shared/overflowText';
 import { PARENT_AGENCIES } from '../../../shared/parentAgencyList';
@@ -155,8 +156,8 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   // #1806: a parent agency's name finds the parent, never one of its feeds silently ("exo" is not exo's trains alone).
   const parent = parentNamed(query, list);
   if (parent?.members.length === 1) return parent.members[0];
-  if (parent && parent.members.length > 1) throw new Error(`${parent.name} is split across several feeds here: ${parent.members.map(a => a.name).join('; ')}. Call again with one of them.`);
-  const several = (hits: CatalogAgency[]) => new Error(`"${query}" matches several agencies: ${hits.slice(0, 6).map(a => a.name).join('; ')}${hits.length > 6 ? '; …' : ''}. Call again with the full name.`);
+  if (parent && parent.members.length > 1) throw new AgencyChoiceError(`${parent.name} is split across several feeds here: ${parent.members.map(a => a.name).join('; ')}. Call again with one of them.`, parent.members);
+  const several = (hits: CatalogAgency[]) => new AgencyChoiceError(`"${query}" matches several agencies: ${hits.slice(0, 6).map(a => a.name).join('; ')}${hits.length > 6 ? '; …' : ''}. Call again with the full name.`, hits);
   // #1869: a name, short name, id or bracketed name that two agencies answer to is asked about, never settled by one of
   // them ("RTC" is RTC Québec's id and "Regional Transportation Commission of Southern Nevada (RTC)").
   const bracketed = (a: CatalogAgency) => /\(([^()]+)\)\s*$/.exec(a.name)?.[1].trim().toLowerCase();
@@ -169,7 +170,7 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   await refuseExcluded(q, true);
   const op = operatorNamed(query, list);
   if (op?.members.length === 1) return op.members[0];
-  if (op) throw new Error(`${op.name} runs several agencies here: ${op.members.map(a => a.name).join('; ')}. Call again with one of them.`);
+  if (op) throw new AgencyChoiceError(`${op.name} runs several agencies here: ${op.members.map(a => a.name).join('; ')}. Call again with one of them.`, op.members);
   // #1676: a name inside another agency's name ("Sound Transit" in "Owen Sound Transit") must not win silently. The
   // best match starts with the words asked, then has them at a word's start, then anywhere; a tie is asked about.
   const named = (a: CatalogAgency) => a.name.toLowerCase();
@@ -190,7 +191,43 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
     if (hits.length > 1) throw several(hits);
   }
   await refuseExcluded(q, false);
+  // CIV-4445: last, every word typed in any order, accents and punctuation aside ("Denver RTD" is "RTD (Denver)", "MTA
+  // NYCT Bus Manhattan" is "MTA NYCT Bus (Manhattan)"); a tie is asked about, as above.
+  // Its own names before its places, so "MTA NYCT Bus Manhattan" is the Manhattan buses, not the subway that serves Manhattan.
+  // #2297: then the same with a mode word left over, for a name typed with its mode ("NJ Transit Bus").
+  for (const [withPlaces, modesOptional] of [[false, false], [true, false], [false, true], [true, true]] as const) {
+    const worded = list.filter(a => hasAllNameWords(matchNamesOf(a, meta, withPlaces), query, modesOptional));
+    if (worded.length === 1) return worded[0];
+    if (worded.length > 1) throw several(worded);
+  }
   return null;
+}
+
+/**
+ * CIV-4445: a name that answers to several agencies (a parent's feeds, an operator's agencies, a shared short name),
+ * with them, so a tool given a route too can keep the one that runs it (needAgency).
+ */
+export class AgencyChoiceError extends Error {
+  constructor(message: string, readonly candidates: CatalogAgency[]) { super(message); }
+}
+
+/** Every name an agency answers to: its name, short name, id, places and former names (CIV-4445). */
+function matchNamesOf(a: CatalogAgency, meta: Awaited<ReturnType<typeof store.meta>>, withPlaces = true): string[] {
+  const m = meta.get(a.slug);
+  return [a.name, m?.shortName ?? '', a.slug.replace(/-/g, ' '), ...(m?.formerNames ?? []), ...(withPlaces ? a.cities ?? [] : [])].filter(Boolean);
+}
+
+/** CIV-4445: the one way every tool says a name matched no agency, with the closest few it may have meant. */
+export async function noAgencyMatching(query: unknown, list?: CatalogAgency[]): Promise<Error> {
+  const near = await closestAgencies(String(query ?? ''), list);
+  return new Error(`No agency matching "${query}" has data here.${near.length ? ` Closest: ${near.map(x => x.name).join('; ')}.` : ''} Use find_route or list_agencies to search.`);
+}
+
+/** The few agencies closest to a name that matched none, best first (CIV-4445): for "no agency matching" and find_route. */
+export async function closestAgencies(query: string, list?: CatalogAgency[], limit = 3): Promise<CatalogAgency[]> {
+  list ??= await availableAgencies();
+  const meta = await store.meta();
+  return closestByName(list, a => matchNamesOf(a, meta), a => a.name, query, limit);
 }
 
 /**

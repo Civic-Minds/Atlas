@@ -139,7 +139,7 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
         ?? onDemandOnlyInPlace(r.index.services, query);
     const name = catalogAgency?.name ?? entry?.agency?.name;
     if (!entry || (!entry.public && !BETA)) {
-      if (!name) throw new Error(`No agency matches "${query}". Use list_agencies to search.`);
+      if (!name) throw await data.noAgencyMatching(query, await data.publicAgencies());
       const unmapped = catalogAgency && ON_DEMAND_NOT_MAPPED[catalogAgency.slug];
       return { agency: name, zones: [], note: unmapped ? `${ON_DEMAND_NOT_MAPPED_NOTE} Atlas has no outline or hours for it.` : `Atlas has no on-demand zones for ${name}.` };
     }

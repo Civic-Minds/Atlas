@@ -152,12 +152,24 @@ export function withScheduleWarning<T extends Record<string, (args: Args) => unk
 }
 export const SOURCE = "Atlas's published schedule data for this agency.";
 
-export async function needAgency(q: unknown) {
-  const a = await data.findAgency(String(q ?? ''));
+/**
+ * The agency a tool was asked about. CIV-4445: a name that answers to several (MTA New York's feeds, "Valley Metro") is
+ * settled by the route asked, when exactly one of them runs a route by that name; a name that matches none says the
+ * closest few, as find_route lists them.
+ */
+export async function needAgency(q: unknown, route?: unknown) {
+  let a;
+  try { a = await data.findAgency(String(q ?? '')); } catch (e) {
+    const r = typeof route === 'string' || typeof route === 'number' ? String(route).trim() : '';
+    if (!(e instanceof data.AgencyChoiceError) || !r) throw e;
+    const running = (await Promise.all(e.candidates.map(async c => (await data.runsRouteNamed(c, r)) ? c : null))).filter(c => c !== null);
+    if (running.length !== 1) throw e;
+    return running[0];
+  }
   if (!a) {
     const elsewhere = await data.agencyNotOnThisServer(String(q ?? ''));
     if (elsewhere) throw new Error(await data.notOnThisServerNote([elsewhere.name]));
-    throw new Error(`No agency matching "${q}" has data here. Use list_agencies to search.`);
+    throw await data.noAgencyMatching(q);
   }
   return a;
 }

@@ -1,0 +1,62 @@
+/**
+ * CIV-4445: how a name someone types is read against an agency's names, for every MCP tool (findAgency) and find_route.
+ * Case, accents, punctuation and word order don't matter ("Denver RTD" is "RTD (Denver)", "MTA NYCT Bus Manhattan" is
+ * "MTA NYCT Bus (Manhattan)"), and a few spelled-out names read as the short form an agency's feeds use. A typed name
+ * matches only when every word of it is one of the agency's words, so a looser match never picks an agency silently.
+ */
+import { MODE_DEFINITIONS } from './rules/modes';
+
+/** Spelled-out names and the word an agency's own names use instead, longest first (the logged misses, CIV-4433). */
+export const AGENCY_NAME_PHRASES: ReadonlyArray<readonly [string, string]> = [
+  ['new york city transit', 'nyct'],
+  ['new york city', 'nyct'],
+  ['nyc', 'nyct'],
+  ['societe de transport de montreal', 'stm'],
+  ['saint', 'st'],
+  ['and', ''],
+];
+
+/** Words that say what an agency is, not which: never enough on their own to suggest one. */
+const GENERIC_WORDS = new Set(['transit', 'transportation', 'transport', 'authority', 'regional', 'region', 'county', 'city', 'area',
+  'district', 'system', 'bus', 'buses', 'service', 'services', 'metro', 'metropolitan', 'public', 'the', 'of', 'de', 'du', 'la', 'le', 'des']);
+
+/** A name as plain lowercase words: accents and punctuation dropped, the phrases above read as their short form. */
+export function nameWords(text: string): string[] {
+  let s = ` ${text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  for (const [long, short] of AGENCY_NAME_PHRASES) s = s.split(` ${long} `).join(short ? ` ${short} ` : ' ');
+  return s.trim().split(/\s+/).filter(Boolean);
+}
+
+/** #2297: the words of Atlas's mode labels ("bus", "light rail"), with plurals: a mode typed after an agency's name. */
+const MODE_WORDS: ReadonlySet<string> = new Set(MODE_DEFINITIONS.flatMap(m => nameWords(m.label)).flatMap(w => [w, `${w}s`, `${w}es`]));
+
+/**
+ * True when every word typed is one of the agency's words (its names, places and former names together). With
+ * `modesOptional`, a mode word the agency's names lack may be left over ("NJ Transit Bus" is "NJ Transit", #2297), as long
+ * as some other word matches.
+ */
+export function hasAllNameWords(names: readonly string[], query: string, modesOptional = false): boolean {
+  const q = nameWords(query);
+  if (!q.length) return false;
+  const have = new Set(names.flatMap(nameWords));
+  if (!modesOptional) return q.every(w => have.has(w));
+  return q.some(w => have.has(w) && !MODE_WORDS.has(w)) && q.every(w => have.has(w) || MODE_WORDS.has(w));
+}
+
+/**
+ * The share of the typed words an agency has, counting only words that say which agency (0 when none of those match).
+ * Ranks find_route's closest matches and the suggestions in "no agency matching".
+ */
+export function nameWordScore(names: readonly string[], query: string): number {
+  const q = [...new Set(nameWords(query))];
+  const have = new Set(names.flatMap(nameWords));
+  const telling = q.filter(w => !GENERIC_WORDS.has(w));
+  if (!telling.some(w => have.has(w) || [...have].some(h => h.length > 3 && w.length > 3 && (h.startsWith(w) || w.startsWith(h))))) return 0;
+  return q.filter(w => have.has(w)).length / q.length + telling.filter(w => [...have].some(h => h !== w && h.length > 3 && w.length > 3 && (h.startsWith(w) || w.startsWith(h)))).length / (2 * q.length);
+}
+
+/** The few items closest to the name typed, best first, ties by shorter name; none that share no telling word. */
+export function closestByName<T>(items: readonly T[], namesOf: (x: T) => readonly string[], labelOf: (x: T) => string, query: string, limit = 3): T[] {
+  return items.map(x => ({ x, s: nameWordScore(namesOf(x), query) })).filter(e => e.s > 0)
+    .sort((a, b) => b.s - a.s || labelOf(a.x).length - labelOf(b.x).length).slice(0, limit).map(e => e.x);
+}
