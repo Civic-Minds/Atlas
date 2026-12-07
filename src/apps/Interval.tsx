@@ -295,7 +295,6 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
     hideSpan: hideSpan && !bustangView,
     hideLimitedService: hideLimitedService && !bustangView,
     livePollingOnly,
-    showCorridors: false,
     showCorridorBand: false,
     hoveredBranch,
   });
@@ -318,7 +317,6 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
     hideSpan,
     hideLimitedService,
     livePollingOnly,
-    showCorridors: false,
     showCorridorBand: false,
     hoveredBranch,
   });

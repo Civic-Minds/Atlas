@@ -190,7 +190,6 @@ export function useSelectedRouteOutOfFilter({ selectedRoute, frequentServiceView
       hideSpan,
       hideLimitedService,
       livePollingOnly,
-      showCorridors: false,
       showCorridorBand: false,
       selectedRoute: null,
     }, routesForStop);
