@@ -107,3 +107,42 @@ describe('network_slow_spots (CIV-4073)', () => {
     expect(await h.network_slow_spots({ agency: 'TTC' })).toMatchObject({ speed: null, note: expect.stringMatching(/no speed figures|does not record/) });
   });
 });
+
+// #2239 (CIV-4377): Hamilton's Speed files are named by Live's route ids ("5789" is the 11 Parkdale, "5780" the 10 B-Line);
+// the tools take and give the rider-facing route, as every other tool does, and still take the id.
+describe('speed tools name routes as riders do (#2239)', () => {
+  async function hamilton() {
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'hsr', name: 'Hamilton Street Railway', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { hsr: { shortName: 'HSR', parentAgency: null } }, files: {} });
+    data.useStore({ ...base, routeNames: async (slug: string) => (slug === 'hsr' ? [['5789', '11', 'Parkdale', 'bus'], ['5780', '10', 'B-Line', 'bus']] : null) } as never);
+    const files = [{ ...file('5789', [stretch('A', 'B', kmh(18, 15, 14, 20))]), agency: 'hsr' }, { ...file('5780', [stretch('X', 'Y', kmh(8.2, 9, 10, 11))]), agency: 'hsr' }];
+    const texts = new Map<string, string>(files.map(f => [speedFileName('hsr', f.route), JSON.stringify(f)]));
+    texts.set(speedNetworkFileName('hsr'), JSON.stringify(speedNetworkFile('hsr', files)));
+    setLiveFilesSource({ list: async () => [...texts.keys()], read: async n => texts.get(n) ?? null, stamp: async () => 'run1' });
+    return (await import('../mcp/tools')).handlers;
+  }
+
+  it('route_speed takes route 10 and gives its name; the id still works', async () => {
+    const h = await hamilton();
+    const res = await h.route_speed({ agency: 'Hamilton Street Railway', route: '10' }) as { route: string; name: string; slowest: Array<Record<string, unknown>> };
+    expect(res.route).toBe('10');
+    expect(res.name).toMatch(/10/);
+    expect(res.slowest[0]).toMatchObject({ from: 'X St' });
+    expect(await h.route_speed({ agency: 'Hamilton Street Railway', route: '5789' })).toMatchObject({ route: '11' });
+  });
+
+  it("lists the routes it has by their riders' names", async () => {
+    const h = await hamilton();
+    const res = await h.route_speed({ agency: 'Hamilton Street Railway', route: '99' }) as { routesWithFigures: string[] };
+    expect(res.routesWithFigures.join(' ')).not.toMatch(/57\d\d/);
+    expect(res.routesWithFigures).toHaveLength(2);
+  });
+
+  it('network_slow_spots gives each stretch its rider-facing route', async () => {
+    const h = await hamilton();
+    const res = await h.network_slow_spots({ agency: 'Hamilton Street Railway' }) as { slowest: Array<{ route: string; name?: string }> };
+    expect(res.slowest.map(s => s.route)).toEqual(['10', '11']);
+    expect(res.slowest.every(s => s.name && !/57\d\d/.test(s.name))).toBe(true);
+  });
+});

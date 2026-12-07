@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's speed answers take and show routes by the numbers riders use (Hamilton's 10 B-Line, not "5780")**: they listed Hamilton's routes by internal numbers and refused route 10 (#2239).
 - **Atlas Studio's speed answers (how fast a route ran, a network's slowest stretches) now give the agency's schedule end date**: they were the only figures without it, so an answer couldn't say how current the schedule behind it is (#2246).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
 - **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).
