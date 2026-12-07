@@ -68,17 +68,6 @@ async function unknownRegion(reg: string): Promise<{ regionNote: string } | null
   return all.some(a => sameRegion(a.region, reg)) ? null : { regionNote: `Atlas has no agency in a state or province named "${reg}". Give its full name or its short form, such as "Ontario" or "ON".` };
 }
 
-/**
- * #1952: a route the map's filter counts as every N or better while its own list words say Irregular, or give nothing
- * that often (YRT 004 "every 18 min from 3:42 PM" in an every-15 list). Both figures and the disagreement, no cause.
- */
-export function shownDisagrees(shown: string | null | undefined, every: number): { warning?: string } {
-  if (!shown || shown === 'no service') return {};
-  const mins = [...shown.matchAll(/every (\d+(?:\.\d+)?)/g)].map(m => Number(m[1]));
-  if (mins.length && Math.min(...mins) <= every) return {};
-  return { warning: `The map's filter counts this route as ${headwayOrBetter(every)}, but its route list shows "${shown}". Give both and say they disagree, with no cause.` };
-}
-
 export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   ...liveHandlers,
   // CIV-4073: route_speed and network_slow_spots, from Live's Speed files.
@@ -301,8 +290,13 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const a = await needAgency(q);
     const { key, dayType, now } = await periodOrNow(a, p, d);
     const minutes = Number(n);
-    const res = await data.routesMeeting(a, dayType, key, minutes);
-    return { agency: a.name, ...(now ? nowBlock(now, res.routesRunningInPeriod === 0) : {}), day: dayType, period: periodWithHours(key), every: minutes, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, routesOnDay: res.routesOnDay, routesRunningInPeriod: res.routesRunningInPeriod, meeting: res.meeting.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes, ...shownDisagrees(m.shown, minutes) })), ...(!res.meeting.length && !res.leftOut.length && res.best.length ? { mostFrequentRunning: res.best.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes })), noneMeetingNote: `No route meets ${headwayOrBetter(minutes)} in this part of the day. Say so, then give the most frequent route running (mostFrequentRunning) and how many routes run at all (routesRunningInPeriod of routesOnDay).` } : {}), ...(res.leftOut.length ? { leftOutByRule: res.leftOut.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), shown: m.shown, waitMinutes: m.waitMinutes })), leftOutNote: `These routes' typical wait is ${headwayOrBetter(minutes)}, but some of their waits in this part of the day run longer, so the map's every-${minutes} filter leaves them out. Name them when you answer.` } : {}), mapLink: mapLink({ agencies: [a.slug], day: dayType, period: key, every: minutes }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    const all = await data.routesMeeting(a, dayType, key, minutes);
+    // #1952 (CIV-4390): a route counts only where its shown figure (route_frequency's) also meets the figure asked; one the
+    // map's filter passes while its shown says Irregular or slower (TTC 87 Sunday evening, YRT 004 weekday PM peak) is
+    // listed apart, never as meeting.
+    const shownSlower = all.meeting.filter(m => !data.shownMeets(m.shown, minutes));
+    const res = { ...all, meeting: all.meeting.filter(m => data.shownMeets(m.shown, minutes)) };
+    return { agency: a.name, ...(now ? nowBlock(now, res.routesRunningInPeriod === 0) : {}), day: dayType, period: periodWithHours(key), every: minutes, figure: `waitMinutes is ${FIGURE_LABELS.typical}`, routesOnDay: res.routesOnDay, routesRunningInPeriod: res.routesRunningInPeriod, meeting: res.meeting.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes })), ...(shownSlower.length ? { shownSlowerThanAsked: shownSlower.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), shown: m.shown, waitMinutes: m.waitMinutes })), shownSlowerNote: `Not counted as ${headwayOrBetter(minutes)}: the map's every-${minutes} filter keeps these routes, but their route list shows "Irregular" or nothing that often. If you name them, give what "shown" says.` } : {}), ...(!res.meeting.length && !res.leftOut.length && !shownSlower.length && res.best.length ? { mostFrequentRunning: res.best.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), mode: m.mode, shown: m.shown, waitMinutes: m.waitMinutes })), noneMeetingNote: `No route meets ${headwayOrBetter(minutes)} in this part of the day. Say so, then give the most frequent route running (mostFrequentRunning) and how many routes run at all (routesRunningInPeriod of routesOnDay).` } : {}), ...(res.leftOut.length ? { leftOutByRule: res.leftOut.map(m => ({ route: m.route, name: mapLabel(a, m.route, m.longName), shown: m.shown, waitMinutes: m.waitMinutes })), leftOutNote: `These routes' typical wait is ${headwayOrBetter(minutes)}, but some of their waits in this part of the day run longer, so the map's every-${minutes} filter leaves them out. Name them when you answer.` } : {}), mapLink: mapLink({ agencies: [a.slug], day: dayType, period: key, every: minutes }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   compare_agencies: async ({ agencies, period: p, every: n, day: d, vs_day: vd, vs_period: vp }) => {
     // #1700: an agency left out by its data terms is a note beside the others' rows, not the whole answer.
@@ -413,9 +407,12 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       ? { agency: a.name, stop, matched: null, choices: res.choices, ...(res.more ? { more: res.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
       : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.', scheduleValidThrough: validThrough(a) };
     // CIV-2089, CIV-3264 (#1971): how often any route leaves the stop, from the published timetable on both servers.
-    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId).catch(() => null);
-    const allRoutes = departures ? trips.allRoutesReading(departures) : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
-    return { agency: a.name, day: dayType, ...res, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    // #2228: with a route asked for, the every-route reading is that route's alone; it's kept out of the answer itself.
+    const { routeIdsRead, ...shown } = res;
+    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId, 'routeNotFound' in res ? null : routeIdsRead).catch(() => null);
+    const oneRoute = route != null && String(route).trim() !== '' && !('routeNotFound' in res);
+    const allRoutes = departures ? trips.allRoutesReading(departures, oneRoute) :'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
+    return { agency: a.name, day: dayType, ...shown, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());

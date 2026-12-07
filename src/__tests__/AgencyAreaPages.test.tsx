@@ -166,7 +166,7 @@ describe('AgencyPage intro place, notes and headings', () => {
     view(<AgencyPage data={d} />);
     expect(screen.queryByRole('link', { name: 'Toronto' })).toBeNull();
     expect(screen.getByRole('link', { name: 'University of Michigan Transit Services' }).getAttribute('href')).toBe('https://example.org');
-    expect(screen.getByText(/Agency website:/)).toBeTruthy();
+    expect(screen.getByText(/The agency’s website is/)).toBeTruthy();
     expect(screen.getByText(/Based on the agency’s published schedule\./)).toBeTruthy();
   });
 

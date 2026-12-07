@@ -20,6 +20,21 @@ import { isNightRoute, runsThroughNight } from './night';
 import { allNightServiceOf, findRoute, routeIdNames, routeList, routeWithRows } from './routes';
 import { store } from './state';
 
+type StopRowBranch = ReturnType<typeof buildStopRoutes>[number]['branches'][number];
+/**
+ * One destination's words for one period in stop_frequency. CIV-3966: a row with no number reads its trips ("2 trips
+ * from 9–11 AM") or "Irregular", as the stop card shows it. #2138 (CIV-4389): an Overnight row with no night figure
+ * still reads its trips, as route_frequency and allRoutes give Overnight, but never "Irregular" for a row with no trips
+ * at the stop then (night-verdict data keeps those rows).
+ */
+export function stopRowText(b: Pick<StopRowBranch, 'periodText' | 'overnightCard' | 'tripsText'>, hw: number | null, low: number | null): string | null {
+  if (b.periodText) return b.periodText;
+  if (hw != null) return frequencyWithLowText(hw, low, 'about');
+  const none = noNumberRowLabel({ nightView: false });
+  if (b.overnightCard) return b.tripsText && b.tripsText !== none ? b.tripsText : null;
+  return b.tripsText ?? none;
+}
+
 type CatalogAgency = McpAgency;
 
 /** How far apart the nearest stops on each street of a corner may be (YRT's Finch GO Bus Terminal is 330 m from its nearest Yonge St stop). */
@@ -176,8 +191,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
-        // CIV-3966: a row with no number for the period reads its trips ("2 trips from 9–11 AM") or "Irregular", as the stop card shows it.
-        const text = b.periodText ?? (hw != null ? frequencyWithLowText(hw, low, 'about') : b.overnightCard ? null : b.tripsText ?? noNumberRowLabel({ nightView: false }));
+        const text = stopRowText(b, hw, low);
         if (text) d.periods[label] = b.sharedEdge ? `${text}; ${b.sharedEdge.text}` : text;
       }
     }
@@ -188,6 +202,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   return {
     matched: name,
     stopsRead: at.length,
+    // #2228: the route ids read (the route asked for, or every route at the stop), so the every-route reading uses the same.
+    routeIdsRead: [...routeIds],
     ...(withoutDepartures.length ? {
       servedWithoutDepartures: withoutDepartures,
       servedWithoutDeparturesNote: `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,

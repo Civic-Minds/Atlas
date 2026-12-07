@@ -43,6 +43,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   endTailRows: 'End tail read apart',
   quietTails: 'Side stretch left out of the route figure',
   branchLinesUnderNoNumberTrunk: 'Branch lines under a no-number trunk',
+  unratedTieMoreTrips: 'Unrated tie goes to more trips',
   convergingOriginRows: 'Converging origins read together',
   originOwnTripRows: 'Origin read from its own trips',
   stopValuesOwnDestination: 'Stop card shows its own destination\'s wait',
@@ -64,6 +65,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   nextServiceDatesSkipWeekendEvents: 'Weekend events skipped for service dates',
   expiredFeedPin: 'Expired feed pinned',
   manualFeedSource: 'Feed kept by hand',
+  liveDeliveredNeedsTimedStop: 'Live: a trip counts as run only after a timed stop',
 };
 
 /** Config keys that describe or run an agency rather than fix it; listed so an unknown key fails the check. */

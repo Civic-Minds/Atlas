@@ -165,6 +165,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: an agency with an expired feed is never hidden without Ryan's explicit yes.
   - Why: people can still find the agency, and the notice tells them the schedule may be old.
   - Source: [VISUAL.md](../../style/VISUAL.md) (Agencies), [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md)
+- **SEPTA, LA Metro, CT Transit and CDTA: with neither kind of trip rated, the kind with more trips draws the line**
+  - What: "When neither kind of trip has a rating, the row shows the kind with more trips, unless that kind's line ends at a stop the other kind never reaches, or two of its own trips arrive less than 3 minutes apart." Agency setting `unratedTieMoreTrips`; every other agency keeps the pattern read first.
+  - Why: SEPTA 130 Saturday drew a 2-trip branch and dropped the 6-trip one; across every agency the rule moved 13 rated headlines, so it stays agency-level.
+  - Source: [decision log](2026-12.md) (2026-12-06, CIV-4218, #2195)
 - **The History route chart needs 3 dates**
   - What: a History route card draws its chart only when 3 or more dates have a value in the period; with 1 or 2 the chart is left out and the rows below stay. The chart itself follows CIV-1026: a line through every snapshot, dots by priority (first and latest, then each year's last, then other changes) at least 24 px apart, the latest value labelled, expand for the wide view.
   - Why: with two dates the chart repeats the two rows below it.

@@ -294,6 +294,17 @@ function ownDeparturesIn(d: ShapeProperties, period: Exclude<TimePeriod, 'all'>)
   return totalDepartures(Object.entries(d.departuresByHour ?? {}).filter(([h]) => isHourInPeriod(Number(h), period)).map(([, n]) => n));
 }
 
+/**
+ * CIV-4280: the row's own number for a period, from its own trips only (the pipeline's period headway, which it gives only with
+ * MIN_SCHEDULE_DEPARTURES or more of the row's own departures in the period); null where the row has no number of its own.
+ */
+export function rowOwnPeriodNumber(d: ShapeProperties, period: TimePeriod): number | null {
+  if (period === 'all' || period === 'overnight' || d.noOwnServiceByPeriod?.includes(period)) return null;
+  if (ownDeparturesIn(d, period) < MIN_SCHEDULE_DEPARTURES) return null;
+  const hw = d.headwayByPeriod?.[period];
+  return typeof hw === 'number' ? hw : null;
+}
+
 export function rowOwnTripsEven(d: ShapeProperties, period: TimePeriod): boolean {
   if (period === 'all' || period === 'overnight') return false;
   const trips = ownDeparturesIn(d, period);

@@ -107,9 +107,9 @@ export const LIVE_EXTRA_WAIT_INTRO = `How much longer riders wait than scheduled
 
 export const LIVE_NOTHING_LINKED = 'Nothing measured here is linked to it';
 
-export const LIVE_LESS_EXACT_HERE = 'Less exact here: vehicles report their location less often';
+export const LIVE_LESS_EXACT_HERE = 'Less exact here, as vehicles report their location less often';
 
-export const LIVE_FEW_MEASUREMENTS = 'Few measurements: treat with care.';
+export const LIVE_FEW_MEASUREMENTS = 'Few measurements. Treat with care.';
 
 export const LIVE_NO_DEPARTURES_IN_PERIOD = 'No departures in this part of the day.';
 
