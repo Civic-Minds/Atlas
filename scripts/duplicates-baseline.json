@@ -12,10 +12,7 @@
     "pipeline/refresh/types.ts <> pipeline/restore-active-feeds.ts": 11,
     "scripts/audit/audit-edge-gap-amounts.ts <> scripts/audit/audit-edge-gap-impact.ts": 15,
     "pipeline/transit-phase2.ts <> pipeline/transit-phase2.ts": 13,
-    "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13,
-    "pipeline/agencyFeeds.ts <> pipeline/preprocess/run.ts": 10,
-    "pipeline/shape-selection.ts <> pipeline/synthesize-directions.ts": 10,
-    "pipeline/synthesize-directions.ts <> pipeline/synthesize-directions.ts": 10
+    "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13
   },
   "functions": {
     "pipeline/backfill-bart-trip-duration.ts#sanitizeLabel = scripts/feeds/backfill-timezone-from-archive.ts#sanitizeLabel": 2,

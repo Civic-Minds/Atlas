@@ -91,6 +91,8 @@ export interface AgencyFeedConfig {
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
+  /** CIV-4022: see GtfsTransformOptions.lastOpenStopNames. */
+  lastOpenStopNames?: boolean;
   /** CIV-1551: see GtfsTransformOptions.routeNumberFromLongName. */
   routeNumberFromLongName?: boolean;
   /** CIV-2999: see GtfsTransformOptions.headsignFromLastStop. */
@@ -184,6 +186,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     excludeRouteShortNames: agency.excludeRouteShortNames,
     routeNumberFromLongName: agency.routeNumberFromLongName,
     headsignFromLastStop: agency.headsignFromLastStop,
+    lastOpenStopNames: agency.lastOpenStopNames,
     stopIdsFromCodes: agency.stopIdsFromCodes,
     stopRenames: agency.stopRenames,
     stopTimeFixes: agency.stopTimeFixes,
