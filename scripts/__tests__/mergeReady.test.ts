@@ -35,7 +35,10 @@ beforeEach(() => {
   // Stand-in check runners: log what they were asked to run, pass unless the command names "fail-me".
   for (const name of ['run-checks.sh', 'run-heavy.sh']) {
     const p = join(tools, name);
-    writeFileSync(p, `#!/bin/bash\necho "$*" >> "${join(dir, 'ran.log')}"\ncase "$*" in *fail-me*) exit 1;; esac\nexit 0\n`);
+    // Each run also logs where main points (CIV-4404), and a command naming "move-main" moves main, as another chat might.
+    writeFileSync(p, `#!/bin/bash\necho "$*" >> "${join(dir, 'ran.log')}"\ngit rev-parse main >> "${join(dir, 'main.log')}"\n`
+      + `case "$*" in *move-main*) git update-ref refs/heads/main "$(git commit-tree -p main -m moved main^{tree})";; esac\n`
+      + `case "$*" in *fail-me*) exit 1;; esac\nexit 0\n`);
     chmodSync(p, 0o755);
   }
   git('init', '-q', '-b', 'main');
@@ -109,7 +112,39 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     const r = merge('admin/fails', 'CIV-5');
     expect(r.status).toBe(5);
     expect(git('rev-parse', 'HEAD')).toBe(head);
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
     expect(git('branch', '--list', 'admin/fails')).not.toBe('');
+    // main never held the failing merge, not even while the checks ran (CIV-4404).
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+  });
+
+  it('keeps main where it was while the checks run, and moves it only once they pass (CIV-4404)', () => {
+    git('switch', '-q', '-c', 'admin/checked');
+    write('src/x.ts', 'export const x = 6;\n');
+    commit('change x');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/checked', 'CIV-11');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(new Set(readFileSync(join(dir, 'main.log'), 'utf8').trim().split('\n'))).toEqual(new Set([head]));
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('rev-parse', 'main^1')).toBe(head);
+    expect(git('log', '-1', '--format=%s')).toBe('Merge admin/checked (CIV-11)');
+  });
+
+  it('leaves main alone when something else moved it during the checks (CIV-4404)', () => {
+    git('switch', '-q', '-c', 'admin/raced');
+    write('src/move-main.ts', 'export const z = 1;\n');
+    commit('a file whose related-tests run moves main');
+    git('switch', '-q', 'main');
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/raced', 'CIV-12');
+    expect(r.status, r.stdout + r.stderr).toBe(7);
+    expect(r.stderr).toContain('main moved while the checks ran');
+    expect(git('symbolic-ref', '--short', 'HEAD')).toBe('main');
+    expect(git('rev-parse', 'main^1')).toBe(head);
+    expect(git('log', '-1', '--format=%s')).toBe('moved');
+    expect(git('branch', '--list', 'admin/raced')).not.toBe('');
   });
 
   it('carries a Validated line when the branch commits have one', () => {
