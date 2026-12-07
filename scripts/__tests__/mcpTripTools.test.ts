@@ -69,6 +69,27 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
     expect(res.routes).toEqual([]);
     expect(res.answer).toMatch(/No scheduled trip/);
   });
+  it('retries with every word of a name when the phrase finds no trip (CIV-4379: Calgary Brentwood Station)', async () => {
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    // "Alpha Station" as a phrase finds only the bus stop at B, with no trip from C; by its words it also finds A, which route 10 reaches.
+    const renamed = [{ ...stops[0], name: 'Alpha LRT Station' }, stops[1], { ...stops[2], name: 'S. of Alpha Station' }];
+    data.useStore({ ...base, stops: async () => renamed, timetableIndex: async () => index, timetableShard: async (_s, n) => shards[n].places });
+    const h = (await import('../mcp/tools')).handlers;
+    const res = await h.trip_time({ agency: 'Fixture Transit', from_stop: 'Charlie Ave', to_stop: 'Alpha Station', day: 'Weekday' }) as { answer?: string; to: string[] };
+    expect(res.answer ?? '').not.toMatch(/No scheduled trip/);
+    expect(res.to).toContain('Alpha LRT Station');
+  });
+
+  it('names the stops it read when no trip joins them (#2244, CIV-4382)', async () => {
+    const h = await withStore(true);
+    for (const tool of ['trip_time', 'combined_frequency'] as const) {
+      const res = await h[tool]({ agency: 'Fixture Transit', from_stop: 'Bravo', to_stop: 'Alpha', day: 'Weekday' }) as { answer?: string; from: string[]; to: string[] };
+      expect(res.answer, tool).toMatch(/No scheduled trip/);
+      expect([res.from, res.to], tool).toEqual([['Bravo St'], ['Alpha Station']]);
+    }
+  });
   it('combined_frequency counts the routes together, with two departures a minute or less apart as one', async () => {
     const h = await withStore(true);
     const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { trips: number; departures: number }; eachRoute: Record<string, { trips: number }> }>; leaveTogether: Array<{ tripsListed: number; departuresCountedAsOne: number; departures: number }> };
@@ -123,6 +144,26 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     const [midday] = Object.entries(all.stops[0].periods);
     expect(midday[0]).toMatch(/^Midday/);
     expect((midday[1] as { departures: number }).departures).toBe(2); // 10:10 on both routes counts once
+  });
+  it('with a route asked for, reads only that route (#2228)', async () => {
+    await withStore(true);
+    const trips = await import('../mcp/tripData');
+    expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r9']))?.[0].starts).toEqual([600, 610]);
+    expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r10']))?.[0].starts).toEqual([610]);
+  });
+  it('reads only the routes of the stops matched, not every platform under their station (#2227)', async () => {
+    // A streetcar platform and a subway platform share parent station A; the subway (r10) doesn't stop at the streetcar one.
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    const platforms = [
+      { id: 'A-car', name: 'Alpha Streetcar Platform', lat: 43.65, lon: -79.38, routeIds: ['r9'], parent: 'A' },
+      { id: 'A-sub', name: 'Alpha Subway Platform', lat: 43.65, lon: -79.38, routeIds: ['r10'], parent: 'A' },
+    ];
+    data.useStore({ ...base, stops: async () => platforms, timetableIndex: async () => index, timetableShard: async (_s, n) => shards[n].places });
+    const trips = await import('../mcp/tripData');
+    expect((await trips.departuresAtStop('fx', 'Alpha Streetcar Platform', 'Weekday'))?.[0].starts).toEqual([600, 610]);
+    expect((await trips.departuresAtStop('fx', 'Alpha Subway Platform', 'Weekday'))?.[0].starts).toEqual([610]);
   });
   it('is null where the agency has no timetable yet, so the answer says Atlas has no departure times', async () => {
     await withStore(false);

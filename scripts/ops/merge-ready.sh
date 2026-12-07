@@ -12,7 +12,8 @@
 #   3. Merges with --no-ff ("Merge <branch> (<CIV-ID>: <summary>)"). The commit-msg hook's pipeline gate wants a
 #      "Validated:" line: --validated gives it; without it, a branch whose own commits carry one gets
 #      "Validated: n/a - merge of <branch>; its commits carry the validation".
-#   4. Runs the MANAGER.md §5 merge checks, the UI guard suites when the branch touches src/, and the tests related
+#   4. Runs the MANAGER.md §5 merge checks, the UI guard suites when the branch touches src/, the source-reading guard
+#      tests (names with Guard, rulesBoundary, Parity or Copies) when it touches workers/ or shared/, and the tests related
 #      to the branch's files, through run-checks.sh / run-heavy.sh (vitest runs with CI=true there, so a missing
 #      snapshot fails). A failing check undoes the merge (main goes back to where it was) and stops.
 #   5. Deletes the branch (and a short-lived worktree holding it; chat homes stay and are named).
@@ -21,7 +22,7 @@
 # It never pushes. --check-only stops after step 2.
 set -uo pipefail
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 branch="" civ="" summary="" area="" validated="" yes=0 check_only=0
 while [ $# -gt 0 ]; do
@@ -169,9 +170,20 @@ run "$heavy" npm run typecheck:workers
 run "$heavy" npm run check:unused
 run "$heavy" npm run check:agency-index
 run "$heavy" npm run check:agency-exceptions
+run "$heavy" npm run check:line-counts
 run "$heavy" node scripts/audit/check-duplicates.mjs
 if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -q '^src/'; then
   run "$checks" vitest run src/components/ui/__tests__ src/content/__tests__
+fi
+# Source-reading guard tests (CIV-4361): they read files as text, so `vitest related` never finds them. Any change
+# under workers/ or shared/ runs every test file named as a guard (…Guard, …guard, rulesBoundary, …Parity, …Copies).
+if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -qE '^(workers|shared)/'; then
+  guards=()
+  while IFS= read -r f; do guards+=("$f"); done \
+    < <(git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies)[^/]*\.test\.tsx?$')
+  if [ ${#guards[@]} -gt 0 ]; then
+    run "$checks" vitest run "${guards[@]}"
+  fi
 fi
 code=()
 for f in ${changed[@]+"${changed[@]}"}; do
@@ -196,7 +208,14 @@ else
 fi
 
 # ---- Step 5: delete the branch -------------------------------------------------------------------
-homes=" live history studio data ux data2 admin bundle "
+# Chat homes are never removed (CIV-4362): every worktree named in the chat list (chats-linear.md, "worktree `name`"),
+# plus this built-in list in case the file is missing or a name is added there later than here.
+chats_file="${ATLAS_CHATS_FILE:-$HOME/Developer/Agents/on-demand/atlas/chats-linear.md}"
+homes=" live live2 history studio data data2 ux admin mcp bundle "
+if [ -r "$chats_file" ]; then
+  while IFS= read -r h; do homes+="$h "; done \
+    < <(grep -oE 'worktree `[A-Za-z0-9._-]+`' "$chats_file" | sed -E 's/^worktree `(.*)`$/\1/')
+fi
 wt="$(git worktree list --porcelain | awk -v b="refs/heads/$branch" '/^worktree /{p=substr($0,10)} $0=="branch "b{print p}')"
 if [ -n "$wt" ]; then
   name="$(basename "$wt")"

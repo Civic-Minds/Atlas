@@ -65,6 +65,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   nextServiceDatesSkipWeekendEvents: 'Weekend events skipped for service dates',
   expiredFeedPin: 'Expired feed pinned',
   manualFeedSource: 'Feed kept by hand',
+  liveDeliveredNeedsTimedStop: 'Live: a trip counts as run only after a timed stop',
 };
 
 /** Config keys that describe or run an agency rather than fix it; listed so an unknown key fails the check. */

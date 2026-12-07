@@ -5,6 +5,7 @@ import { directionBranchFallback, isRedundantWithRouteName } from './headsignDis
 import { headwayAbout, headwayAmount } from './headwayText';
 import { countOf } from './overflowText';
 import { feedPlaceName, nameCase } from './nameCase';
+import { stopMatchText } from './stopNameText';
 import { ROUTE_TYPE, VIRTUAL_LRT_MODE } from './rules/modes';
 export { cleanHeadsign, getRouteLabel };
 // Name casing lives in nameCase.ts (CIV-1001); these keep the older import path working.
@@ -201,6 +202,15 @@ export function branchPlaceName(headsign: string | null | undefined, shortName: 
 export function branchRepeatsRouteName(headsign: string | null | undefined, shortName: string, longName: string | null): boolean {
   const raw = cleanedBranchHeadsign(headsign, shortName, longName);
   return !!raw && isRedundantWithRouteName(raw, shortName, longName ?? '');
+}
+
+/**
+ * #2233: the headsign, once cleaned, names the stop being read (RFTA's BG at Rubey Park, "Rubey Park"): a loop that comes
+ * back here, so it names no other destination for a rider at this stop.
+ */
+export function branchNamesStop(headsign: string | null | undefined, shortName: string, longName: string | null, stopName: string): boolean {
+  const place = branchPlaceName(headsign, shortName, longName);
+  return !!place && !!stopName.trim() && stopMatchText(place) === stopMatchText(stopName);
 }
 
 export function formatBranchLabel(

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { adherenceReport, delayBuildup, stopDelayStats, type RunDelays } from '../stopDelay';
 import { headwayBandStat } from '../segmentDelay';
 import { stopBunching, stopGapsRow } from '../bunching';
-import { dayHealth, delivered, goodDates, goodDayTotals, limitCounts, snapshotsPerDate, HEALTHY_DAY_SHARE, MIN_SAME_TYPE_DAYS, keepGoodDays, runTimeStat, weekSplit, type RunTimeRow, type TripOutcome } from '../routeMetrics';
+import { dayHealth, delivered, goodDates, goodDayTotals, limitCounts, snapshotsPerDate, HEALTHY_DAY_SHARE, MIN_SAME_TYPE_DAYS, keepGoodDays, runTimeStat, tripOutcomeOf, weekSplit, type RunTimeRow, type TripOutcome } from '../routeMetrics';
 
 const row = (sched: number, actual: number): RunTimeRow => ({ date: 'd', directionId: 0, startHour: 8, schedSec: sched * 60, actualSec: actual * 60 });
 
@@ -12,6 +12,36 @@ describe('runTimeStat', () => {
     expect(runTimeStat(rows)).toMatchObject({ n: 10, scheduledMin: 22, typicalMin: 27, overMin: 5 });
     expect(runTimeStat(rows)!.p90Min).toBeGreaterThanOrEqual(27);
     expect(runTimeStat([])).toBeNull();
+  });
+});
+
+describe('tripOutcomeOf (CIV-4235)', () => {
+  const gpsOnly = ['timing_gap', 'joined_late', 'stopped_reporting'];
+  it('counts a trip that only sent GPS reports as run by default (every agency but the TTC)', () => {
+    expect(tripOutcomeOf(gpsOnly)).toBe('seen');
+    expect(tripOutcomeOf(['ran', 'timing_gap'])).toBe('seen');
+  });
+  it('with the TTC setting, counts a trip as run only after a timed stop', () => {
+    expect(tripOutcomeOf(['timing_gap', 'joined_late', 'stopped_reporting', 'stopped_reporting'], { needsTimedStop: true })).toBe('not_seen');
+    expect(tripOutcomeOf(['timing_gap', 'ran', 'stopped_reporting'], { needsTimedStop: true })).toBe('seen');
+    // No timed stop while the feed was down along the trip: unknown, not missed.
+    expect(tripOutcomeOf(['timing_gap', 'feed_gap', 'feed_gap'], { needsTimedStop: true })).toBe('unknown');
+  });
+  it('with the TTC setting, also counts a trip whose vehicle covered at least half its route (Ryan\'s pick)', () => {
+    // 504 Nov 1-16 sample: a 504C replacement bus reporting along most of its trip with no timed stop ran.
+    expect(tripOutcomeOf(['timing_gap', 'timing_gap', 'timing_gap', 'stopped_reporting'], { needsTimedStop: true })).toBe('seen');
+    // Exactly half counts.
+    expect(tripOutcomeOf(['joined_late', 'joined_late', 'timing_gap', 'timing_gap'], { needsTimedStop: true })).toBe('seen');
+    // A bus that only pinged near one end (out of service, deadheading) did not run the trip.
+    expect(tripOutcomeOf(['timing_gap', 'stopped_reporting', 'stopped_reporting', 'stopped_reporting', 'stopped_reporting'], { needsTimedStop: true })).toBe('not_seen');
+    // Under half, with the feed down along the rest: unknown.
+    expect(tripOutcomeOf(['timing_gap', 'feed_gap', 'feed_gap', 'feed_gap'], { needsTimedStop: true })).toBe('unknown');
+  });
+  it('leaves never-reported and unknown trips as they were either way', () => {
+    for (const needsTimedStop of [false, true]) {
+      expect(tripOutcomeOf(['not_seen', 'not_seen'], { needsTimedStop })).toBe('not_seen');
+      expect(tripOutcomeOf(['feed_gap', 'unlisted_cover'], { needsTimedStop })).toBe('unknown');
+    }
   });
 });
 
