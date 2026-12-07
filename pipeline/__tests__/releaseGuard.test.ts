@@ -165,10 +165,13 @@ describe('tile rules fingerprint', () => {
   // period, which changes worstDirectionPeriodCoverageHeadway in tiles (21 route-periods on Dec 6 data): version 7, with 6
   // still accepted until the first version-7 release is published.
   // worstDirection.ts names its under-3-hours midday reading check MIDDAY_READING_MAX_WAIT (same 3 * 60, same <): hash only.
+  // CIV-3748 adds the srv_<period> keys (a steady card row's own number) and a filter clause that reads them first. No
+  // version bump, as for CIV-238: no existing tile value changes, older tiles lack the keys and evaluate exactly as before,
+  // and older apps ignore them. Hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: '4c10ac706e6dd571f40990dd345ef4598bc1e0d0dc633ad980e8ad5a76362fe0',
+      fingerprint: '1034c079b0a7956f2e77e4b8b1cf6d417dbab8f9ca4637b634d1c65343244204',
     });
   });
 });
