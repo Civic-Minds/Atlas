@@ -255,7 +255,8 @@ export interface LostLine {
   contradiction?: string;
   /**
    * CIV-4307: why the gate passes this line (renamed, or its live feed ended before this one starts); CIV-4398: or its own
-   * calendar ends before the feed does ('own-end'). Listed, not held.
+   * calendar ends before the feed does ('own-end'), or its own live service ended before its live feed did ('seasonal').
+   * Listed, not held.
    */
   pass?: string;
 }
@@ -333,8 +334,15 @@ export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?
     if (renamed) { out.push({ line, text: `${line} renamed ${renamed} (same name, same ends)`, pass: 'renamed' }); continue; }
     const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
     if (!last) {
+      // CIV-4398: a seasonal line: its own service in the live feed ended before that feed did, and before this one starts
+      // (UTA 667, a summer shuttle, at a next-day handover). Read from the live artifact's routeLastDates; older artifacts
+      // lack it, so their lines stay held.
+      const liveLast = ids.map(id => live.routeLastDates?.[id]).filter((d): d is string => !!d).sort().at(-1);
+      const seasonal = !!liveLast && !!liveEnd && !!start && daysBetween(liveLast, liveEnd) > 0 && daysBetween(liveLast, start) > 0;
       out.push(liveEndedFirst
         ? { line, text: `${line} ended with the live feed on ${liveEnd}, before this feed starts ${start}`, pass: 'ended' }
+        : seasonal
+        ? { line, text: `${line} seasonal: its service ended ${liveLast}, before the live feed ended ${liveEnd}`, pass: 'seasonal' }
         : { line, text: `${line} not in the feed` });
       continue;
     }

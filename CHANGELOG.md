@@ -6,7 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
-- **A feed switch is no longer held for a line whose own schedule ends before the feed does (OC Transpo 404–406 event shuttles, SEPTA M1 Bus shuttle)**: the data check counted them as lost lines and held the whole new timetable back for review (#2249, #2250).
+- **A feed switch is no longer held for a line whose own schedule ends before the feed does, or a seasonal line whose service ended before its old timetable ran out (OC Transpo 404–406 event shuttles, SEPTA M1 Bus shuttle, UTA 667)**: the data check counted them as lost lines and held the whole new timetable back for review (#2249, #2250, #2251).
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
 - **Atlas Studio answers for a stop named exactly as it lists it, such as SEPTA's "69th St Transit Center"**: a stop whose name differs from another only by "St" and "Street" kept getting the list of choices back (#2231).
 - **Every Atlas Studio answer about an agency now gives its schedule end date, including the Live answers (how a route ran or is running now) and on-demand zones**: these answers gave none, so they couldn't say whether the schedule they compare against had ended.
