@@ -87,7 +87,7 @@ export default function AreaPage({ data: dataProp }: { data?: AreaPageData }) {
           <AgencyGroupSection data={data} barNote={AREA_BAR_NOTE} />
 
           <p className="mt-12 text-sm leading-6 text-[var(--text-dim)]">
-            Area: {data.area.officialName} ({data.area.type === 'CMA' ? 'Statistics Canada census metropolitan area' : 'US Census metropolitan statistical area'}). {areaDatesText(data)}
+            This area is {data.area.officialName}, a {data.area.type === 'CMA' ? 'Statistics Canada census metropolitan area' : 'US Census metropolitan statistical area'}. {areaDatesText(data)}
           </p>
     </DocsPageLayout>
   );

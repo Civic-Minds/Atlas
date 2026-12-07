@@ -420,7 +420,7 @@ export const LIVE_STATUS_LABEL = 'Status';
 export const THIS_WEEK_COLUMN = 'This week';
 
 /** The route pages' "Along the route" section intro. */
-export const LIVE_ALONG_ROUTE_INTRO = 'Each stop coloured twice, over the whole day: how late cars typically leave it, and how often the gaps between cars are too close or too far apart. Hover or tap a stop for its figures.';
+export const LIVE_ALONG_ROUTE_INTRO = 'Each stop is coloured twice over the whole day, by how late cars typically leave it and by how often the gaps between cars are too close or too far apart. Hover or tap a stop for its figures.';
 
 /** The Overview's line above the direction and time-of-day pills. */
 export const LIVE_DIRECTION_PICK_NOTE = 'The direction you pick changes everything below. The figures above are the whole week, both directions.';
@@ -442,7 +442,7 @@ export const LIVE_RUN_TIME_INTRO = 'How long the trip takes against the schedule
 /** The Live charts' axis titles, marks and captions. */
 export const MINUTES_LATE_AXIS = 'Minutes late';
 
-export const LIVE_BUILDUP_CHART_CAPTION = 'How late vehicles usually leave each stop: above the line is late, below is early.';
+export const LIVE_BUILDUP_CHART_CAPTION = 'How late vehicles usually leave each stop. Above the line is late, below is early.';
 
 export const SHARE_OF_GAPS_AXIS = 'Share of gaps';
 
