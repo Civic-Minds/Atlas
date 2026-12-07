@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route lists, agency pages and Atlas Studio give a route's wait on its main shared stretch, as the route card does, not at the end of the line**: the end of the line could count morning-rush buses as midday (MTA QM20 read "every 15" for an hourly service) and missed buses that turn off before it (CIV-4165, #2253).
+- **A route's first and last bus are when the first and last buses that run the whole route leave their first stop**: a bus that stops short no longer sets the last bus (King County Metro 7 read 4:06 AM for a trip ending short of downtown) (CIV-4165).
 - **Site wording drops most colons (Docs, Live, Studio, the AI assistant and planners pages, research stories, agency and area pages)**: labels and sentences read as full sentences instead, following the new style rule. Field labels such as a research page's Method fields keep theirs.
 - **Night Service and Atlas Studio list a route as running through the night only when it does in every direction (SEPTA T5)**: one direction running at night was enough, so a route whose Overnight read Irregular was listed as every 60 or better (#2230).
 - **The slowest-stretches lists (Atlas Studio's speed answers and Studio's Slowest stretches) leave out stretches at either end of a line, and say so**: vehicles wait at a line's ends, so those stretches topped the list as slow spots whatever the street does (#2199).
@@ -35,6 +37,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio says when someone over its daily limit can ask again, and lets them ask for more from inside their AI app or on a short page**: the answer only said "try again later", with no time and no way to ask for a higher limit.
 - **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
 - **TTC Live reliability no longer counts a trip as run when its vehicle never passed a timed stop**: the 504 read 100% delivered with none missed, because trip numbers that only sent GPS reports counted as run (#2200).
+- **A route with a shared main stretch is graded by that stretch, not its slowest branch**: a route running every 8 on its main stretch with a branch every 16 was filtered as every 16; each branch keeps its own row (CIV-4165, CIV-4247).
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
 - **Atlas Studio names the most frequent route running when no route meets the frequency asked for**: asked which Chicago routes run every 4 minutes at 3 AM, an answer said none without the best one or how many run at all (#2218).
 - **Atlas Studio tells assistants to give the figures it already returned**: in a ChatGPT test, answers left out a route's weekday hours, today's bus counts, the Atlas map pointer and a route's own figures, and one said whether Viva is in Atlas from memory (#2219, #2220, #2221, #2223, #2224).

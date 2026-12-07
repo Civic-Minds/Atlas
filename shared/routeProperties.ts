@@ -66,6 +66,9 @@ export interface RouteProperties {
    * written before the window, CIV-1812). The route's last time reads this.
    */
   tripStartLast?: number | null;
+  /** CIV-4165: tripStartFirst/Last over only the trips running this row's whole line, first stop to last (pipeline/fullRouteBoardings). */
+  fullTripFirst?: number | null;
+  fullTripLast?: number | null;
   routeShortName: string | null;
   routeLongName: string | null;
   routeVariant?: string | null;

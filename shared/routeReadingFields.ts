@@ -54,5 +54,25 @@ export function setStretches<M, T>(props: Record<string, unknown>, stretches: { 
   props.stretchMeta = stretches;
 }
 
+/** A row that may carry its first and last boardings (pipeline/process-core.ts; CIV-2229, #1791, CIV-4165). */
+export type WithBoardings = { tripStartFirst?: number | null; tripStartLast?: number | null; fullTripFirst?: number | null; fullTripLast?: number | null };
+
+/** 'full': only buses that run the row's whole line (CIV-4165); 'all': every trip of the route direction's day (#2190). */
+export type BoardingReading = 'full' | 'all';
+
+/**
+ * CIV-4165 (Ryan, 2026-12-07, picked 1): the row's first bus, read where it leaves its first stop, counting only buses that
+ * run the whole route. Data from before the full-route field reads every trip's start (tripStartFirst). Undefined when the
+ * row carries neither; null when its first trip leaves before the day window.
+ */
+export function boardingFirst(row: WithBoardings, reading: BoardingReading = 'full'): number | null | undefined {
+  return reading === 'full' && row.fullTripFirst !== undefined ? row.fullTripFirst : row.tripStartFirst;
+}
+
+/** The row's last bus, as boardingFirst reads its first. */
+export function boardingLast(row: WithBoardings, reading: BoardingReading = 'full'): number | null | undefined {
+  return reading === 'full' && row.fullTripLast !== undefined ? row.fullTripLast : row.tripStartLast;
+}
+
 /** The filter's number for a row in a period (the map's frequency filter and colour): shared/routeHeadwayFilter.ts. */
 export { routeFilterHeadway as filterHeadway } from './routeHeadwayFilter.js';
