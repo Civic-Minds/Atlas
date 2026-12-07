@@ -1,0 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+// CIV-4355 (#2225): a dry run whose feed switch wasn't built, or a publish whose index rebuild failed, ends red instead of a
+// warning on a green run (proof run 47703677151 refused gost and still went green).
+const wf = readFileSync('.github/workflows/rebuild-release.yml', 'utf8');
+const code = wf.split('\n').filter(line => !line.trim().startsWith('#')).join('\n');
+const step = (name: string) => code.slice(code.indexOf(`- name: ${name}`)).split(/\n {6}- name: /)[0];
+
+describe('rebuild workflow failures end red (CIV-4355)', () => {
+  it('turns no failure into a bare warning', () => {
+    expect(code).not.toMatch(/\|\|\s*echo\s+"?::warning/);
+  });
+  it('fails the dry run when a feed switch is not built', () => {
+    const feed = step('Reprocess each feed switch on its new feed (dry run)');
+    expect(feed).toMatch(/id: feedswitch/);
+    expect(feed).toMatch(/refused=/);
+    expect(step('Fail on real errors')).toMatch(/if: always\(\) && \(steps\.summary\.outputs\.fatal != '' \|\| steps\.feedswitch\.outputs\.refused != ''\)/);
+  });
+  it('saves the stamps, then fails the publish run, when the index rebuild fails', () => {
+    expect(step('Save the stamped files')).toMatch(/index_failed=true/);
+    const last = code.slice(code.lastIndexOf('\n      - name: '));
+    expect(last).toMatch(/Fail when the index rebuild failed[\s\S]*steps\.stamps\.outputs\.index_failed == 'true'[\s\S]*exit 1/);
+  });
+});
