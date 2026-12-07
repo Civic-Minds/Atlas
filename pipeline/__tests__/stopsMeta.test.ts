@@ -100,6 +100,22 @@ describe('buildStopsMeta', () => {
     expect(buildStopsMeta(gtfs).stops.find(s => s.id === 'E')!.direction).toBe('Eastbound');
   });
 
+  it('reads a renamed trip\'s direction from the feed\'s headsign, not a last stop that starts with a compass word (CIV-4020)', () => {
+    // RTC "Deuce on The Strip Southbound" renamed "South Strip Transit Terminal"; Citilink "91" renamed "West Wind Apartments (SB)".
+    const gtfs = feed({
+      routes: [{ route_id: 'r', route_short_name: '91', route_type: '3' }],
+      trips: [
+        { route_id: 'r', service_id: 's', trip_id: 't1', trip_headsign: 'West Wind Apartments (SB)', feed_headsign: '91' },
+        { route_id: 'r', service_id: 's', trip_id: 't2', trip_headsign: 'South Strip Transit Terminal', feed_headsign: 'Southbound' },
+      ],
+      stops: [stop('H', 'Leesburg after tracks (NB)'), stop('I', 'Las Vegas at Caesars Palace')],
+      stopTimes: [st('t1', 'H'), st('t2', 'I')],
+    });
+    const meta = buildStopsMeta(gtfs);
+    expect(meta.stops.find(s => s.id === 'H')!.direction).toBeUndefined();
+    expect(meta.stops.find(s => s.id === 'I')!.direction).toBe('Southbound');
+  });
+
   it('exports official names verbatim and skips unserved stops', () => {
     const gtfs = feed({
       routes: [{ route_id: 'r', route_short_name: '1', route_type: '1' }],

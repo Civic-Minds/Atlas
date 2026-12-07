@@ -61,7 +61,8 @@ export function buildStopsMeta(gtfs: GtfsData): StopsMetaFile {
   for (const t of gtfs.trips ?? []) {
     tripInfo.set(t.trip_id, {
       route: routeShortName.get(t.route_id),
-      dir: headsignDirection(t.trip_headsign),
+      // CIV-4020: the feed's own headsign where headsignFromLastStop renamed the trip (its direction word is gone).
+      dir: headsignDirection(t.feed_headsign ?? t.trip_headsign),
     });
   }
 

@@ -6,6 +6,10 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
+- **Atlas Studio no longer places a car behind the stop it says the car last passed, or names one stop as both its last and next (TTC 504, 506)**: the last stop passed came from GPS and the next stop from the Live map's card, and nothing checked one against the other.
+- **Atlas Studio says when someone over its daily limit can ask again, and lets them ask for more from inside their AI app or on a short page**: the answer only said "try again later", with no time and no way to ask for a higher limit.
+- **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
 - **Atlas Studio names the most frequent route running when no route meets the frequency asked for**: asked which Chicago routes run every 4 minutes at 3 AM, an answer said none without the best one or how many run at all (#2218).
 - **Atlas Studio tells assistants to give the figures it already returned**: in a ChatGPT test, answers left out a route's weekday hours, today's bus counts, the Atlas map pointer and a route's own figures, and one said whether Viva is in Atlas from memory (#2219, #2220, #2221, #2223, #2224).
@@ -15,6 +19,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio no longer says it has no Live data for Kingston Transit when asked how many vehicles are out**: the count tool said Atlas doesn't record Kingston while its other Live tools gave Kingston's recorded weeks (#2214).
 - **CARTA XP1's card no longer says its buses to James Island come every 28 in the morning rush when they reach James Island every 32**: the row now reads "every 28–32 min", both waits riders get along the line (#2191).
 - **A feed switch is no longer held for a route that was only renamed or had already ended (Sonoma County Transit 40 to 40x, 66X)**: the data check counted both as lost lines, which held the new timetable back for review (#2211).
+- **LADOT/DASH cards name the stop where the bus ends its trip, not "to Southbound" (DASH D: "to 23rd St & Grand Ave")**: LADOT's feed gives most trips only a direction as their destination (CIV-4020).
 - **Atlas Studio's stop answer finds a route asked for by its ID, instead of saying it isn't there and listing it anyway (MBTA Newburyport/Rockport Line at Beverly)**: the stop lookup matched only route names, not IDs (#2207).
 - **Typing in search no longer redraws the whole map on every key**: the map now waits for the search to settle, and a map check that ran right after each key waits for a free moment (#2188).
 - **Route cards say Irregular where the map draws no line for a route, instead of a number (TransLink 134 late, "every 59")**: the card printed its own count of a few scattered trips as a steady wait the map and filter didn't recognise (CIV-4255).

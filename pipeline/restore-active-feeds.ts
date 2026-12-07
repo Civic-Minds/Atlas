@@ -14,7 +14,7 @@ import { resolve } from 'node:path';
 import './loadEnv.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import JSZip from 'jszip';
-import { parseCsv } from './parseGtfs.js';
+import { zipCsvRows } from './zipRows.js';
 import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
 import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
@@ -88,13 +88,7 @@ const today = todayUtcYmd().replace(/-/g, '');
 async function readFeedInfo(body: Buffer): Promise<FeedInfo> {
   try {
     const zip = await JSZip.loadAsync(body);
-    const findEntry = (name: string) => zip.file(name) ?? zip.file(
-      Object.keys(zip.files).find(file => file.endsWith(`/${name}`) && !zip.files[file].dir) ?? '',
-    );
-    const rows = async (name: string): Promise<Array<Record<string, string>>> => {
-      const entry = findEntry(name);
-      return entry ? parseCsv<Record<string, string>>(await entry.async('text')) : [];
-    };
+    const rows = (name: string) => zipCsvRows(zip, name);
     const feedInfo = (await rows('feed_info.txt'))[0] ?? {};
     // #1768: only services some trip runs on, as processing records them.
     const { calendar, calendarDates } = calendarWithTrips(await rows('calendar.txt'), await rows('calendar_dates.txt'), (await rows('trips.txt')).map(t => t.service_id));

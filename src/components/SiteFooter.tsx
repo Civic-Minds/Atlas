@@ -5,7 +5,9 @@ import AtlasLogo from './AtlasLogo';
 import { ATLAS_BYLINE, FOOTER_LINKS_LABEL, LEGAL_LINKS_LABEL, SITE_FOOTER_LABEL } from '../../shared/noticeCopy';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../shared/pageNames';
 import { ABOUT_HOME_PATH } from './SiteHeader';
-import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH, PLANNERS_PATH, PRIVACY_PATH, RESEARCHERS_PATH, TERMS_PATH } from '../../shared/pagePaths';
+import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH, PRIVACY_PATH, TERMS_PATH } from '../../shared/pagePaths';
+import { LIVE_PATH, STUDIO_PATH } from '../../shared/rules/paths';
+import { LIVE_MAP_TITLE } from '../../shared/liveWording';
 
 type FooterLink = { href: string; label: string };
 
@@ -18,22 +20,18 @@ const GRID_COLS: Record<number, string> = {
   4: 'sm:grid-cols-[1fr_auto_auto_auto_auto] sm:gap-x-10 lg:gap-x-20',
 };
 const SPAN_COLS: Record<number, string> = { 3: 'sm:col-span-3', 4: 'sm:col-span-4' };
-// The legal row (up to three links) sits under the last three link columns from 640px up.
-const LEGAL_START: Record<number, readonly [string, string, string]> = {
-  3: ['sm:col-start-1', 'sm:col-start-2', 'sm:col-start-3'],
-  4: ['sm:col-start-2', 'sm:col-start-3', 'sm:col-start-4'],
-};
 
 // Only pages that exist in this deployment are linked (these routes are feature-gated in main.tsx); a column with no
-// links isn't shown, so public, where For Planners is off, keeps three columns.
+// links isn't shown, so public, where Studio and Live are off, keeps Explore, Learn and Atlas.
+// CIV-4300 (Ryan, 2026-12-06): "Explore could have Map under it. then product shouldnt rlly have for planners or for
+// researchers under it bc those arent the product lol Live/Studio etc are. then under atlas can have about and Agencies."
+// Learn stays as it was (Ryan left it untouched); What's New moved to the bottom row beside Terms and Privacy (Ryan picked 1);
+// For Planners and For Researchers stay out (CIV-4352 decides later).
 export function footerGroups(): { title: string; links: FooterLink[] }[] {
   const groups = [
     {
       title: FOOTER_HEADINGS.explore,
-      links: [
-        { href: '/', label: PAGE_NAMES.map },
-        { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies },
-      ],
+      links: [{ href: '/', label: PAGE_NAMES.map }],
     },
     {
       title: FOOTER_HEADINGS.learn,
@@ -43,20 +41,18 @@ export function footerGroups(): { title: string; links: FooterLink[] }[] {
       ],
     },
     {
-      // CIV-1699: For Planners now, Studio later.
+      // Each shows where its own feature shows (local only today).
       title: FOOTER_HEADINGS.product,
       links: [
-        // CIV-1320: beta only for now (Ryan: "The beta can").
-        ...(FEATURES.plannersLink ? [{ href: PLANNERS_PATH, label: PAGE_NAMES.plannersLink }] : []),
-        // CIV-1709: local only, like For Planners.
-        ...(FEATURES.researchersLink ? [{ href: RESEARCHERS_PATH, label: PAGE_NAMES.researchers }] : []),
+        ...(FEATURES.studio ? [{ href: STUDIO_PATH, label: PAGE_NAMES.studio }] : []),
+        ...(FEATURES.live ? [{ href: LIVE_PATH, label: LIVE_MAP_TITLE }] : []),
       ],
     },
     {
       title: FOOTER_HEADINGS.atlas,
       links: [
         { href: ABOUT_PATH, label: PAGE_NAMES.about },
-        { href: CHANGELOG_PATH, label: PAGE_NAMES.whatsNew },
+        { href: AGENCY_INDEX_PATH, label: PAGE_NAMES.agencies },
       ],
     },
   ];
@@ -67,7 +63,6 @@ export function footerGroups(): { title: string; links: FooterLink[] }[] {
 export default function SiteFooter() {
   const groups = footerGroups();
   const columns = GRID_COLS[groups.length] ? groups.length : 3;
-  const [legal1, legal2, legal3] = LEGAL_START[columns];
   return (
     <footer className="mt-8 pt-5 sm:[html[data-consent-prompt]_&]:pb-28 text-sm text-[var(--text-dim)]" aria-label={SITE_FOOTER_LABEL}>
       <div className={`grid grid-cols-3 gap-x-4 gap-y-6 ${GRID_COLS[columns]}`}>
@@ -89,11 +84,12 @@ export default function SiteFooter() {
           ))}
         </nav>
         <span className="order-1 col-span-3 -mt-4 sm:order-none sm:col-span-1 sm:mt-0">© {new Date().getFullYear()} Civic Minds.</span>
-        <nav className={`col-span-3 ${SPAN_COLS[columns]} grid grid-cols-subgrid`} aria-label={LEGAL_LINKS_LABEL}>
-          {/* CIV-1630 (Ryan, option 1): "Beta · Terms · Privacy", on the public site only; beta doesn't link to itself. */}
-          {ATLAS_MODE === 'public' && <a className={`col-start-1 ${legal1} justify-self-start whitespace-nowrap ${LINK}`} href={BETA_SITE_URL}>{PAGE_NAMES.betaLink}</a>}
-          <AppLink className={`col-start-2 ${legal2} justify-self-start whitespace-nowrap ${LINK}`} to={TERMS_PATH}>{PAGE_NAMES.termsLink}</AppLink>
-          <AppLink className={`col-start-3 ${legal3} justify-self-start whitespace-nowrap ${LINK}`} to={PRIVACY_PATH}>{PAGE_NAMES.privacyLink}</AppLink>
+        <nav className={`col-span-3 ${SPAN_COLS[columns]} flex flex-wrap gap-x-8 gap-y-1`} aria-label={LEGAL_LINKS_LABEL}>
+          {/* CIV-1630 (Ryan, option 1): "Beta" on the public site only; beta doesn't link to itself. CIV-4300 (Ryan, picked 1): What's New sits beside Terms and Privacy. */}
+          {ATLAS_MODE === 'public' && <a className={`whitespace-nowrap ${LINK}`} href={BETA_SITE_URL}>{PAGE_NAMES.betaLink}</a>}
+          <AppLink className={`whitespace-nowrap ${LINK}`} to={CHANGELOG_PATH}>{PAGE_NAMES.whatsNew}</AppLink>
+          <AppLink className={`whitespace-nowrap ${LINK}`} to={TERMS_PATH}>{PAGE_NAMES.termsLink}</AppLink>
+          <AppLink className={`whitespace-nowrap ${LINK}`} to={PRIVACY_PATH}>{PAGE_NAMES.privacyLink}</AppLink>
         </nav>
       </div>
     </footer>

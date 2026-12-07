@@ -60,17 +60,9 @@ const CARD_STRINGS: Record<string, string> = {
 /** Words a rider wouldn't know, from setup and transit planning. */
 const JARGON = /\b(headways?|span|gtfs|bunch(?:ed|ing)|connectors?|mcp|api|endpoints?|pmtiles|geojson|cadence|deadhead)\b/gi;
 
-/** On the page today, reworded in CIV-4304's review page (or CIV-4287's, marked). Must match exactly. */
-const PENDING_NAMES = ['Schedules and Live Readings: Live'];
-const PENDING_JARGON = [
-  'AI_ASSISTANT_COPY.cards.covers.text: bunched',
-  'PLANNERS_COPY.cards.beforeAfter.text: span',
-  'PLANNERS_COPY.cards.dayTime.text: headways',
-  'PLANNERS_COPY.cards.dayTime.text: span',
-  'PLANNERS_COPY.cards.dayTime.title: span',
-  'PLANNERS_COPY.cards.frequency.text: headway',
-  'dataSourceText: gtfs',
-];
+/** On the page today, still waiting on review. Must match exactly. */
+const PENDING_NAMES: string[] = [];
+const PENDING_JARGON: string[] = [];
 
 describe('marketing card words (CIV-4304)', () => {
   it('takes every page and feature name from shared/pageNames.ts, never typing one', () => {
