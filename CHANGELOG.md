@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio shows its loading words only in the map's own loading pill, at the bottom right**: a second loading pill also showed in the middle of the map while Studio opened ([#2267](https://github.com/Civic-Minds/Atlas/issues/2267)).
 - **Site wording drops most colons (Docs, Live, Studio, the AI assistant and planners pages, research stories, agency and area pages)**: labels and sentences read as full sentences instead, following the new style rule. Field labels such as a research page's Method fields keep theirs.
 - **Night Service and Atlas Studio list a route as running through the night only when it does in every direction (SEPTA T5)**: one direction running at night was enough, so a route whose Overnight read Irregular was listed as every 60 or better (#2230).
 - **The slowest-stretches lists (Atlas Studio's speed answers and Studio's Slowest stretches) leave out stretches at either end of a line, and say so**: vehicles wait at a line's ends, so those stretches topped the list as slow spots whatever the street does (#2199).

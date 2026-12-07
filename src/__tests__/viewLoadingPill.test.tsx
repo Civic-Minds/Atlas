@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PageMapOverlayProvider, usePageMapOverlay } from '../context/PageMapOverlay';
@@ -17,5 +19,12 @@ describe('ViewLoadingPill', () => {
     expect(container.querySelector('[data-panel]')).toBeNull();
     rerender(<PageMapOverlayProvider><PillWords /></PageMapOverlayProvider>);
     expect(screen.getByTestId('pill').textContent).toBe('');
+  });
+
+  // CIV-4419: Studio shows no second, mid-screen loading pill beside the map's own one.
+  it('keeps the mid-screen loading pill out of Studio', () => {
+    const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');
+    const beforeStatusPill = app.slice(0, app.indexOf('${MAP_STATUS_SLOT}'));
+    expect(beforeStatusPill.slice(beforeStatusPill.lastIndexOf('{!'))).toMatch(/^\{!inStudio && \(agenciesLoadState === 'loading' \|\| modeCatchingUp\) && \(/);
   });
 });
