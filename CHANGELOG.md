@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's trip times read the station a name means**: CTA Clark/Lake to O'Hare said 8 minutes by stopping at Damen-O'Hare, and Calgary's Brentwood Station found no CTrain trip because the station is named Brentwood LRT Station (#2241).
 - **Atlas Studio's trip answers name the stops they read even when no direct trip joins them (Calgary's Brentwood Station to City Hall)**: the stop lists came back empty, so nobody could tell whether the stops had matched at all (#2244).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
 - **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).
