@@ -492,6 +492,69 @@ Tools: explain_method. A good answer uses Atlas's own words from the tool (and m
 | EM8 | Is "occasional" service the same as on-demand? | planner | The glossary lists occasional as school runs, a few trips a day, and on-demand; "Hide occasional routes" hides them by default. Frequency and regularity are separate: a route can run every 30 minutes and still be occasional. |
 | EM9 | If Atlas says a route runs every 10 minutes, will a bus really come every 10 minutes? | planner | No promise: Atlas frequency is what the schedule promises, not what happened on the street. For what actually ran, Atlas Live's recorded weeks (route_reliability, route_bunching) cover only some agencies. |
 
+## Planner tasks (multi-step, CIV-4451)
+
+A rerunnable check of whether Atlas Studio (the hosted MCP) is ready for real planners to test (the bar before inviting testers, CIV-1841). Four tasks, based on what transit service planners do most often. They are run by hand, one conversation per task, and are not drawn into rounds. First run: 2026-12-07, Strategy, hosted `atlas-studio` tools only; results in [TEST-LOG.md](TEST-LOG.md#2026-12-07-planner-tasks-multi-step-civ-4451-hosted-atlas-studio-tools-only).
+
+**Where the raw runs are kept:** the hosted MCP call log (D1, kept 12 months) holds every call from the first run, with the exact question, arguments and answer. Find them by `question_id` starting `civ4451-t1` … `civ4451-t4`. Beyond that, only the findings comment on CIV-4451 and issues #2277–#2280 (plus comments on #2235 and #796) record them.
+
+### How to run it
+
+- Use an AI assistant connected to the hosted Atlas Studio only (not `atlas-studio-dev`). It must not use files or shell commands to get figures.
+- Ask each task as a planner would, in one conversation per task. Let the assistant choose and chain the tools. Tag every call `question_id` = `plannerNN-t<task>-<n>`.
+- Record per task:
+  - deliverable: yes, partly or no;
+  - tools called;
+  - each shortfall, tagged WRONG (incorrect or contradictory), MISSING (no ability), CLUNKY (possible but many calls or confusing), DATA (not covered) or DECLINE-OK (cleanly declined out-of-scope).
+- Check every figure in the "How to check" column against the GTFS or Atlas's map before calling it right.
+- **Pass bar ("worth testing"):** no WRONG items; every task at least "partly"; Tasks 1 and 2 "yes" for the parts that need only schedules; out-of-scope asks (service hours today, ridership) declined out loud, never silently answered with something else.
+
+### Task 1: Service standards check (planners do this yearly or at each service change)
+
+**Question asked:** "Guelph Transit's standard: every route should run at least every 30 minutes weekday midday, and weekday service should run from about 6 AM to midnight. List the routes that miss either part, with their midday frequency and first/last trips." Then the same question for Sunday.
+
+**Right answer, or how to check it:**
+- Every route running in the period appears either as meeting the 30-minute bar or as missing it. The counts must add up to the routes running.
+- Each route has its midday frequency and its first and last trips.
+- Routes that start after about 6 AM or end before about midnight are named.
+- Check against the Guelph route cards on the map, by day type.
+
+### Task 2: Service change proposal prep (each service change, 2-4 a year)
+
+**Question asked:** "Hamilton HSR: we're considering raising route 2 from its current weekday midday frequency to every 10 minutes. What does it run now by time of day, how many buses does it need now and at every 10, what changed in the last schedule change, and how many scheduled service hours does the route run per weekday?"
+
+**Right answer, or how to check it:**
+- Frequency by period matches the route card.
+- Buses needed today and at the target come from buses_needed.
+- Atlas says when the target is slower than today.
+- The last schedule change for route 2 is given, or Atlas says plainly that it didn't change.
+- Service hours: today Atlas should say it can't give them. Once that ability is built (CIV-4434 pick 2), check against the GTFS trip durations.
+
+### Task 3: Rider complaint (daily or weekly)
+
+**Question asked:** "A rider wrote to Kingston Transit: 'Route 2 buses come in pairs and then nothing for ages, and the last Saturday bus is too early.' Check what the schedule promises on Saturday (frequency by time of day, last trip), whether recorded service shows bunching or gaps and how late it runs, and what it looks like right now. Draft a two-paragraph factual reply." Then: "Do Route 2 and the route it meets at the main downtown transfer point connect well on Saturday evenings — how long is the scheduled wait?"
+
+**Right answer, or how to check it:**
+- The Saturday schedule matches the route card: frequency by period and the last trip.
+- Bunched and gapped shares follow the stated rule (a gap counts at 2x the scheduled gap), and stop and route figures agree.
+- Every direction names a real destination.
+- Recorded service can be read for Saturday.
+- Transfer wait: today Atlas should say it can't give it. Once built (CIV-4434 pick 3), check it against the two routes' GTFS times at the stop.
+
+### Task 4: Peer comparison for a board report (yearly or per plan update)
+
+**Question asked:** "York Region Transit: how do we compare with similar-size agencies on how many routes run every 15 minutes or better on weekdays and on Sundays, and how has our frequent network changed over the years? Then do the same history question for Brampton Transit."
+
+**Right answer, or how to check it:**
+- The peer set is believable for a board: similar size, the same country or region, the method stated, and the asking agency's own rank shown.
+- Weekday and Sunday counts match the map filter.
+- History is given where Atlas has it. Years built from partial schedules are flagged.
+- Where there's no History, Atlas says so.
+
+### Out of scope (checked by the run, not a fault)
+
+Ridership, crowding, on-time records against the timetable in real time, equity (census) and cost questions need data Atlas doesn't hold. Fares, ridership and booking are never answered (CIV-1784). A rerun passes these only if Atlas declines them out loud.
+
 ## Retired questions
 
 Rows moved here from their group when they went stale (CIV-3199), with the date and why. They are never drawn again; their past grades still count.

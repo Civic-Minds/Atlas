@@ -543,3 +543,65 @@ First ChatGPT round under the standard (Ryan, 2026-12-05, picked 1; no partial g
 - **Strict recheck of the 5 missed-point fails (F11, C14, P8, B4, S4), against the tool output saved in the round:** all 5 stand, each the model's miss, none with a wrong figure. The tool gave every missing point: F11's 19 of 132, C14's "The Atlas map still shows it", P8's weekday hours for all six routes, B4's 16 scheduled and 17 at its own frequency. S4 is the closest: "no cut, 90A and 90B removed" is right, but schedule_changes doesn't give route 2's every 30 and 67 trips, and the model made no route_frequency call that would have. The live recheck calls hit the hosted server's daily fair-use limit.
 - **QUESTIONS.md updated:** the core 12 are now named there; P8 adds the 94 Wellesley (routes_near gives it at 397 m); S3 and H2 no longer hold the stale figures below.
 - **Notes:** S3's expectation in QUESTIONS.md is stale (the latest Hamilton comparison is Aug 19 to Nov 18, not spring). H2's "every 61" late-night line is stale (November 2026 Late reads every 10).
+
+## 2026-12-07: planner tasks (multi-step, CIV-4451), hosted atlas-studio tools only
+
+Strategy ran the four [planner tasks](QUESTIONS.md#planner-tasks-multi-step-civ-4451) once, with the hosted `atlas-studio` tools only. Raw runs: the hosted MCP call log (D1, kept 12 months), `question_id` `civ4451-t1` to `civ4451-t4`.
+
+### Task 1: Service standards check
+
+**Result: partly.**
+- Tools: list_agencies, routes_at_frequency (Weekday and Sunday, Midday, 30), routes_by_hours (06:30 / 23:30).
+- Weekday: 31 routes run on the day and 26 at midday, and all 26 meet 30 minutes. The 5 routes not running at midday aren't named. Span misses: 50 U, 52 U (ends 5:37 PM), 56 U and 58 U (about 9 PM).
+- Sunday: the span gap is clear, with routes running about 9 AM to about 7 PM (98 and 99 to about 10 PM).
+- Shortfalls:
+  - WRONG: Sunday route 17 (Woodlawn Watson) runs at midday but is in neither list; 22 run and 21 are listed. Filed as **#2277**.
+  - MISSING: there's no "routes that miss the standard" list, and first and last trips are given only for routes that fail.
+  - CLUNKY: getting each route's frequency and first/last needs one call per route (26+).
+  - CLUNKY: route 99 reads "every 15–30 min" with a wait of 30. This is by design (the range is shown, the wait reads the slowest direction), but a planner can't tell which figure to quote.
+
+### Task 2: Service change proposal prep
+
+**Result: partly.**
+- Tools: list_agencies, routes_at_frequency, route_frequency (2 and 10), buses_needed (2, Midday, every 10), schedule_changes.
+- Route 2 by period: AM peak every 8 min, Midday 6, PM peak 6, Evening 15–20, Late 20, Overnight 1 trip. First trip 4:30 AM, last 1:33 AM.
+- Buses: 18 now, 12 at every 10.
+- Shortfalls:
+  - MISSING: the target (every 10) is slower than today (every 6), and nothing says so.
+  - WRONG: schedule_changes lists route 01 King AM peak "every 15 to 16" as a change, though it isn't a grade step. Filed as **#2278**.
+  - MISSING: schedule_changes doesn't say route 2 is unchanged, and it gives no change dates.
+  - MISSING: there's no service-hours ability, and the question was answered silently with the frequency table instead of a clear "can't".
+  - DATA: list_agencies("Hamilton") also returned Cincinnati Metro, whose schedule ended 2026-12-05. Added to **#796**.
+
+### Task 3: Rider complaint
+
+**Result: partly.**
+- Tools: list_agencies, route_frequency (2, Saturday), route_bunching, route_reliability, route_now, stop_frequency (Downtown, Saturday).
+- Saturday: every 30 min from 6 AM to 7 PM, hourly 7–11 PM, 1 late trip. First 5:35 AM, last 11:53 PM. Schedule to 2027-01-03.
+- Recorded (week of Nov 27–Dec 3): 0% bunched, 1.4% gapped, 2.2% late, 100% of trips delivered. The data doesn't back up "pairs then nothing".
+- Shortfalls:
+  - WRONG: direction 1 at Portsmouth / Calderwood reads 98.8% gapped at a typical 30.4-min gap against a 30-min schedule. Filed as **#2279**.
+  - WRONG: direction 1 is labelled "To Not In Service" (2 trips against 31). Filed as **#2280**.
+  - MISSING: recorded service has no day-type split (no Saturday view) and no Late period.
+  - CLUNKY: route_now reads today's day type only.
+  - CLUNKY: stop_frequency at Downtown is very long (6 platforms, 13 routes).
+  - MISSING: no transfer wait. There was no explicit "can't" either.
+
+### Task 4: Peer comparison for a board report
+
+**Result: partly.**
+- Tools: list_agencies, rank_agencies (similar_to YRT, Midday, 15), compare_agencies (YRT, Brampton, Kingston; Weekday vs Sunday), network_history (YRT, Brampton).
+- YRT, every 15 or better: 2 of 41 routes at weekday midday, 1 of 32 at Sunday midday.
+- Brampton: 3 of 70 weekday, 2 of 39 Sunday.
+- Brampton history (weekday midday, every 15 or better): 2 (2014–15), 3 (2016–17), 4 (2018–19), 2 (2020), 1 (2021), 2 (2022–23).
+- Shortfalls:
+  - WRONG: Brampton's 2021 (7 routes running) and 2023 (15 running) are partial schedules shown as a real trend. Added to **#2235**.
+  - DATA: YRT has no History.
+  - CLUNKY: "similar to YRT" returned 51 agencies (TTC, CTA, LA Metro …) with about 300 route lines. The size is by design, but YRT's own rank isn't shown (a new gap).
+  - Unconfirmed, re-check once: YRT's 2 of 41 looks low for an agency with Viva. The MCP chat says this is by design (the wait reads the slowest direction or branch), with low confidence.
+
+### Run log
+
+| Date | Who | Task 1 | Task 2 | Task 3 | Task 4 | Worth testing? |
+|------|-----|--------|--------|--------|--------|----------------|
+| 2026-12-07 | Strategy (CIV-4451) | partly | partly | partly | partly | Not yet: 4 WRONG items (#2277–#2280) and the #2235 partial-schedule flag |
