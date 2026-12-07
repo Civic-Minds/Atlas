@@ -4,7 +4,7 @@ import { headwayEveryList } from '../headwayText';
 import { joinList } from '../overflowText';
 import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
-import { LATE_LIMIT_TEXT } from '../liveWording';
+import { LATE_ABOVE_MIN } from '../rules/live';
 
 /**
  * Every marketing-style card's words, in one file (CIV-4304, Ryan 2026-12-06: "should we centralize the wording we use in
@@ -95,15 +95,15 @@ export const AI_ASSISTANT_COPY = {
 
 /**
  * CIV-4301: Live's product page. Ryan approved every line word for word on 2026-12-06 ("the rest as written"; the opening
- * replaces the colon version: "I don't like : for the most part"). The late limit is the site's one wording of Late
- * (LATE_LIMIT_TEXT, E9), never retyped. Studio's page waits on the vehicle-count tool's name (CIV-4304).
+ * replaces the colon version: "I don't like : for the most part"). The late limit is the shared number (LATE_ABOVE_MIN),
+ * written the way he approved it ("5.5 minutes"), never retyped. Studio's page waits on the vehicle-count tool's name (CIV-4304).
  */
 export const LIVE_PRODUCT_COPY = {
   intro: `${PAGE_NAMES.liveProduct} shows where vehicles are right now, and where service runs late or bunches up.`,
   cards: {
     now: { title: 'Where Vehicles Are Right Now', text: 'The map shows each vehicle from the agency’s own live data, with the stop it just passed and the next one. Open a route to see how far apart its vehicles are.' },
     gaps: { title: 'Bunching and Long Gaps', text: 'Live shows where two vehicles run together and where a long gap opens behind them. People wait longest in those gaps, so that is where service feels worst.' },
-    week: { title: 'How a Route Did This Week', text: `Each route’s page shows how many trips ran late this week against last week, and at which hours. Late means ${LATE_LIMIT_TEXT} behind schedule.` },
+    week: { title: 'How a Route Did This Week', text: `Each route’s page shows how many trips ran late this week against last week, and at which hours. Late means more than ${LATE_ABOVE_MIN} minutes behind schedule.` },
   } satisfies Record<string, FeatureCardCopy>,
   demo: 'We’ll walk through your agency’s live service with you and show where people wait longest.',
 };

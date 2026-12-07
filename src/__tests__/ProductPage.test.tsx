@@ -18,6 +18,10 @@ describe('Live product page (CIV-4301)', () => {
     expect(LIVE_PRODUCT_COPY.intro).toBe('Atlas Live shows where vehicles are right now, and where service runs late or bunches up.');
   });
 
+  it('says how late is Late in his words, from the shared limit', () => {
+    expect(LIVE_PRODUCT_COPY.cards.week.text).toBe('Each route’s page shows how many trips ran late this week against last week, and at which hours. Late means more than 5.5 minutes behind schedule.');
+  });
+
   it('alternates the picture side of every card', () => {
     const { container } = render(<ProductPage />);
     const sides = [...container.querySelectorAll('[data-picture-side]')].map(c => c.getAttribute('data-picture-side'));
