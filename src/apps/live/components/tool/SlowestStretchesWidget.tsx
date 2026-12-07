@@ -28,6 +28,8 @@ export default function SlowestStretchesWidget({ rows, onPick }: {
           </li>
         ))}
       </ul>
+      {/* CIV-4234: stretches at a line end are left out of the ranking (shared/liveSpeedRank.ts), and the list says why. */}
+      <p className="m-0 mt-1 text-xs leading-4 text-[var(--text-dim)]">{W.slowestLineEndNote}</p>
     </Widget>
   );
 }

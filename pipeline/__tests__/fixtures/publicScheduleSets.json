@@ -1,6 +1,7 @@
 {
 "_about": "Captured before schedules moved onto the shows setting (CIV-4187): what the hidden-in-production and beta-only flags gave every public output. The guard test recomputes each from the setting and expects the same.",
 "nonPublicMap": {
+"gost": "mac",
 "southportlandme": "mac",
 "hocts": "mac",
 "glensfallstransit": "mac",
@@ -5596,6 +5597,7 @@
 "orillia",
 "midland",
 "owen-sound",
+"gost",
 "north-bay",
 "ontario-northland",
 "temiskaming",

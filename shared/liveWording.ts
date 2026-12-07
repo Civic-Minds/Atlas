@@ -397,6 +397,8 @@ export const STUDIO_LIVE_PENDING = {
   stuckRedLight: (share: number): string => `${percentText(share)} of it at a red light just before a stop`,
   /** CIV-4074 (PENDING RYAN'S OK): the route card's section of its slowest stretches. */
   slowestTitle: 'Slowest stretches',
+  /** CIV-4234 (Ryan, 2026-12-07, picked 1): shown with every slowest-stretches list, the MCP's and Studio's, word for word. */
+  slowestLineEndNote: 'Stretches at the end of a line are left out because buses wait there',
 } as const;
 
 /**

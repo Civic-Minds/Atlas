@@ -75,3 +75,17 @@ describe('isNightRoute, one verdict for every tool', () => {
     expect(isNightRoute({ figures: figures('no service', 'some trips (5), but no regular frequency', 'no service'), night: null } as never)).toBe(false);
   });
 });
+
+// #2243 (CIV-4381): routes_near gave the Staten Island Ferry (runs all night) a blank first and last weekday trip, the span
+// left blank on purpose (#1867), without route_frequency's "Runs all night" line. Both now read one function.
+describe('routes_near and route_frequency give an all-night route the same service (#2243)', () => {
+  it('both read allNightServiceOf for a route that runs through the night', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const near = readFileSync(join(import.meta.dirname, '../mcp/atlasData/stopsNear.ts'), 'utf8');
+    const tools = readFileSync(join(import.meta.dirname, '../mcp/tools.ts'), 'utf8');
+    expect(near).toMatch(/runsThroughNight\(w\.night\) \? allNightServiceOf\(agency, w\) : w\.span/);
+    expect(near).toMatch(/weekdayService: w \? await weekdayServiceOf\(agency, w\)/);
+    expect(tools).toMatch(/service: allNight \? await data\.allNightServiceOf\(a, found\)/);
+  });
+});

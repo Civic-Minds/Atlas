@@ -71,3 +71,5 @@ export const EARTH_RADIUS_KM = EARTH_RADIUS_M / 1000;
 /** route_speed and network_slow_spots (CIV-4073): stretches listed when no limit is asked for, and at most. */
 export const SPEED_LIST_DEFAULT = 10;
 export const SPEED_LIST_MAX = 50;
+/** on_demand_zones (#2247, CIV-4385): the most zone entries one answer lists, zones with the same hours and rules counted as one entry; the rest are asked for by place. */
+export const ON_DEMAND_ZONES_MAX = 20;
