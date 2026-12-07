@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's on-demand answer for a service drawn only as stops (Ride CK) gives the service and its stops, and one not on the map says so**: both answered an empty list with no word why (#2240).
 - **Atlas Studio's on-demand answers stay short for agencies with many zones (Edmonton), and say when Atlas has no hours for a zone**: zones that read the same are listed once with all their names, at most 20 entries, and zones with no published hours no longer just leave them out (#2247).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
 - **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).

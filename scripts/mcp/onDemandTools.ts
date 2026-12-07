@@ -148,6 +148,12 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     const service = onDemandZonesInEffect({ ...(entry.area as Omit<OnDemandServiceDetails, 'features'>), features: geometry.features, stopFeatures: geometry.stopFeatures }, localDateIn(timeZone)) as OnDemandServiceDetails & { features: GeoJSON.Feature[]; sourceUrl?: string };
     const zones = service.features as GeoJSON.Feature[];
     const base = { agency: name, ...(entry.public ? {} : { beta: BETA_SERVICE_ROLLOUT_NOTICE }), sourceUrl: service.sourceUrl ?? entry.area.sourceUrl, source: SOURCE };
+    // #2240 (CIV-4378): a service with no zone outline is either drawn as its stops alone (Ride CK), answered with the
+    // map card's service wording and stop count, or not on the map at all, which says so in the map's own words.
+    if (!zones.length) {
+      if (!service.stopFeatures?.length) return { ...base, zones: [], note: ON_DEMAND_NOT_MAPPED_NOTE };
+      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones([zoneText(service, undefined)]), note: 'This service has no zone outline: the map draws it as its pickup stops, counted in pickup.' };
+    }
     const areaName = (f: GeoJSON.Feature) => (f.properties as { areaName?: string } | null)?.areaName;
     // A zone drawn in several pieces is listed once.
     const once = <T extends { f: GeoJSON.Feature }>(list: T[]) => list.filter((x, i) => list.findIndex(y => areaName(y.f) === areaName(x.f)) === i);

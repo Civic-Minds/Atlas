@@ -134,3 +134,39 @@ describe('on_demand_zones with many zones (#2247)', () => {
     }
   });
 });
+
+// #2240 (CIV-4378): Ride CK has no zone outline, only stops, and answered an empty list with no word why.
+describe('on_demand_zones for a service with no zone outline (#2240)', () => {
+  async function withGeometry(features: unknown[], stopFeatures: unknown[]) {
+    const geo = files['v/v1/agencies/hamilton.json'] as Record<string, unknown>;
+    const saved = JSON.stringify(geo);
+    files['v/v1/agencies/hamilton.json'] = { slug: 'hamilton', features, stopFeatures };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const key = url.replace('https://od.test/', '');
+      return key in files ? new Response(JSON.stringify(files[key])) : new Response('', { status: 404 });
+    });
+    try {
+      const { onDemandHandlers, useOnDemandBase } = await import('../mcp/onDemandTools');
+      useOnDemandBase('https://od.test', true);
+      return await onDemandHandlers.on_demand_zones({ agency: 'Hamilton' }) as Record<string, any>;
+    } finally {
+      vi.unstubAllGlobals();
+      files['v/v1/agencies/hamilton.json'] = JSON.parse(saved);
+    }
+  }
+
+  it('drawn only as stops: the service entry, its stops counted, and why there is no zone', async () => {
+    const stop = { type: 'Feature', properties: { stopId: 's1', stopName: 'Stop 1' }, geometry: { type: 'Point', coordinates: [0.5, 0.5] } };
+    const r = await withGeometry([], [stop]);
+    expect(r.zones).toHaveLength(1);
+    expect(r.zones[0]).toMatchObject({ service: 'Trans-Cab' });
+    expect(r.note).toMatch(/no zone outline/);
+  });
+
+  it('neither outline nor stops: says it is not on the map yet, in the map card\'s words', async () => {
+    const { ON_DEMAND_NOT_MAPPED_NOTE } = await import('../../shared/noticeCopy');
+    const r = await withGeometry([], []);
+    expect(r.zones).toEqual([]);
+    expect(r.note).toBe(ON_DEMAND_NOT_MAPPED_NOTE);
+  });
+});
