@@ -5,7 +5,8 @@
  * the note above it), the GitHub issue titles and the nightly copy of Linear answers when present. Each hit gives the
  * source file:line (or issue / item ID) and the line itself, so a chat quotes his words rather than paraphrasing them.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 
@@ -85,6 +86,25 @@ const walk = (dir: string, keep: (f: string) => boolean, out: string[] = []): st
 /** Where the cached copies live (GitHub issue titles, Linear answers): outside git, refreshed by find-rule --refresh. */
 export const FIND_RULE_CACHE = join(homedir(), '.cache', 'atlas-find-rule');
 
+/** The GitHub issue titles' copy and how old it may get before a run refreshes it (CIV-4412: no scheduler needed). */
+export const ISSUES_FILE = join(FIND_RULE_CACHE, 'github-issues.json');
+const ISSUES_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+export const issuesStale = (mtimeMs: number | null, now: number): boolean => mtimeMs == null || now - mtimeMs > ISSUES_MAX_AGE_MS;
+
+/**
+ * When the titles' copy is missing or over a day old, starts a refresh in the background (gh, read-only) and returns at
+ * once: this run reads the copy it has, the next one the fresh copy. The copy is written whole, then moved into place.
+ */
+export function refreshIssuesIfStale(now = Date.now()): boolean {
+  const mtime = existsSync(ISSUES_FILE) ? statSync(ISSUES_FILE).mtimeMs : null;
+  if (!issuesStale(mtime, now)) return false;
+  mkdirSync(FIND_RULE_CACHE, { recursive: true });
+  const tmp = `${ISSUES_FILE}.tmp`;
+  const cmd = `gh issue list --repo Civic-Minds/Atlas --state all --limit 3000 --json number,title,state > "${tmp}" && mv "${tmp}" "${ISSUES_FILE}"`;
+  spawn('/bin/sh', ['-c', cmd], { detached: true, stdio: 'ignore' }).unref();
+  return true;
+}
+
 /** Every source on this Mac, read fresh each run (a few MB of text; well under a second). */
 export function loadChunks(repo: string, home = homedir()): Chunk[] {
   const chunks: Chunk[] = [];
@@ -99,8 +119,7 @@ export function loadChunks(repo: string, home = homedir()): Chunk[] {
     for (const f of walk(join(projects, p, 'memory'), md)) chunks.push(...markdownChunks('memory', show(f), readFileSync(f, 'utf8')));
   }
   for (const f of walk(join(repo, 'shared'), p => p.endsWith('.ts') && !p.includes('__tests__') && !p.endsWith('.test.ts'))) chunks.push(...sharedChunks(show(f), readFileSync(f, 'utf8')));
-  const issues = join(FIND_RULE_CACHE, 'github-issues.json');
-  if (existsSync(issues)) for (const i of JSON.parse(readFileSync(issues, 'utf8')) as Array<{ number: number; title: string; state: string }>) {
+  if (existsSync(ISSUES_FILE)) for (const i of JSON.parse(readFileSync(ISSUES_FILE, 'utf8')) as Array<{ number: number; title: string; state: string }>) {
     chunks.push({ kind: 'issues', file: `#${i.number}`, line: 0, text: `${i.title} (${i.state.toLowerCase()})` });
   }
   const linear = join(FIND_RULE_CACHE, 'linear-answers.md');
