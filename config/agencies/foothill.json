@@ -63,5 +63,41 @@
   "lastRawArchiveKey": "20270710-87a2cb0ee2ea01a5",
   "lastFeedContentKey": "c9076178be33a234",
   "lastTimetableKey": "1703fe5d2eb48f15",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "headsignRenames": [
+    {
+      "routeId": "20707",
+      "from": "West: Silver Streak DTLA via Cal Poly P",
+      "to": "West: Silver Streak DTLA via Cal Poly Pomona"
+    },
+    {
+      "routeId": "20493",
+      "from": "East: Rowland Heights via PuenteHillsMal",
+      "to": "East: Rowland Heights via Puente Hills Mall"
+    },
+    {
+      "routeId": "10482",
+      "from": "East: Pomona via Golden Springs EB: Pomona via Gol",
+      "to": "East: Pomona via Golden Springs"
+    }
+  ],
+  "stopRenames": [
+    {
+      "stopId": "2035-a2",
+      "from": "Montebello Blvd and The Shops at Montebe",
+      "to": "Montebello Blvd and The Shops at Montebello"
+    }
+  ],
+  "exceptionNotes": {
+    "headsignRenames": {
+      "reason": "The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of its own headsign.",
+      "issue": "CIV-4351",
+      "date": "2026-12-07"
+    },
+    "stopRenames": {
+      "reason": "The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked).",
+      "issue": "CIV-4351",
+      "date": "2026-12-07"
+    }
+  }
 }
