@@ -14,7 +14,8 @@ import { AGENCIES_PARAM } from '../../src/utils/shareUrlState';
 import { buildRouteKey } from '../../shared/routeKey';
 import { isoDate } from '../../shared/dateText';
 import { noEndDateValidThrough } from '../../shared/agencyPages';
-import { FEED_EXPIRING_DAYS } from '../../shared/rules/limits';
+import { FEED_EXPIRING_DAYS, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
+import { endedScheduleHidden } from '../../shared/feedAvailability';
 import { PERIODS } from './toolDefs';
 import { MINUTES_PER_DAY } from '../../shared/rules/periods';
 
@@ -45,9 +46,28 @@ export const validThrough = (a: { lastFeedExpiry?: string | null; noFeedEnd?: bo
  * CIV-2081: an answer whose schedule ends within FEED_EXPIRING_DAYS (scheduleValidThrough, YYYY-MM-DD) carries a
  * warning beside it, and one whose schedule has already ended says so (#1955), so the figures aren't read as lasting. Every tool's answer passes through here on both servers.
  */
+/** CIV-4443 (Ryan picked 1): whether a schedule end date (YYYY-MM-DD) is over ENDED_SCHEDULE_HIDE_DAYS days ended on `today`: the same test as the map and the cards (shared/feedAvailability). */
+export const endedLongIso = (end: unknown, today = new Date().toISOString().slice(0, 10)): boolean =>
+  typeof end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(end) && endedScheduleHidden(end.replace(/-/g, ''), today.replace(/-/g, ''));
+/** What an answer says in place of figures for an agency whose schedule has been over ENDED_SCHEDULE_HIDE_DAYS days ended. */
+export const figuresHiddenNote = (end: string): string =>
+  `This schedule ended on ${end}, over ${ENDED_SCHEDULE_HIDE_DAYS} days ago. Atlas no longer shows its figures until the agency publishes a new schedule; say so, and give no frequency or headway for this agency.`;
+const KEPT_WHEN_HIDDEN = ['agency', 'route', 'place', 'stop', 'day', 'period', 'scheduleValidThrough', 'source'];
+/** An answer for an ended-long agency without its figures: only what it was asked about, the end date and the note. */
+function withoutFigures(answer: object, end: string): object {
+  const kept = Object.fromEntries(Object.entries(answer).filter(([k]) => KEPT_WHEN_HIDDEN.includes(k)));
+  return { ...kept, scheduleEnded: figuresHiddenNote(end), figuresHidden: true };
+}
+
 export function scheduleEndsSoon(result: unknown, today = new Date().toISOString().slice(0, 10)): unknown {
+  const rows = (result as { agencies?: unknown } | null)?.agencies;
+  if (Array.isArray(rows) && rows.some(r => endedLongIso((r as { scheduleValidThrough?: unknown })?.scheduleValidThrough, today))) {
+    return { ...(result as object), agencies: rows.map(r => { const e = (r as { scheduleValidThrough?: unknown })?.scheduleValidThrough; return endedLongIso(e, today) ? withoutFigures(r as object, e as string) : r; }) };
+  }
   const end = (result as { scheduleValidThrough?: unknown } | null)?.scheduleValidThrough;
   if (typeof end !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(end)) return result;
+  // CIV-4443: over 90 days ended, no figures at all; a compare answer hides each such agency's own row the same way.
+  if (endedLongIso(end, today)) return withoutFigures(result as object, end);
   // #1955: a schedule that has already ended (Moose Jaw, 2024-03-31) said nothing, so its figures read as current.
   if (end < today) return { ...(result as object), scheduleEnded: `This schedule ended on ${end}. Atlas has no current figures for this agency until it publishes a new schedule; say so first, and give these figures only as the ended schedule's.` };
   const days = Math.round((Date.parse(end) - Date.parse(today)) / 86_400_000);
