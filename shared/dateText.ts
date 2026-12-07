@@ -63,10 +63,17 @@ export function dateRange(first: string, last: string): string {
   return a.month === b.month ? `${start}–${b.day}` : `${start}–${SHORT_MONTHS[b.month - 1]} ${b.day}`;
 }
 
-/** "Nov 22, 2026, 1:20 AM": a timestamp in this computer's time zone, from shortDate and clockTime; null when it isn't one. */
-export function dateTimeText(value: string | null | undefined): string | null {
+/** "Nov 22, 2026": a timestamp's day in this computer's time zone; null when it isn't one (CIV-4346: a date-only column). */
+export function localDayText(value: string | null | undefined): string | null {
   const d = value ? new Date(value) : null;
   if (!d || Number.isNaN(d.getTime())) return null;
-  const day = shortDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
-  return day ? `${day}, ${clockTime(d.getHours() * 60 + d.getMinutes())}` : null;
+  return shortDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+}
+
+/** "Nov 22, 2026, 1:20 AM": a timestamp in this computer's time zone, from localDayText and clockTime; null when it isn't one. */
+export function dateTimeText(value: string | null | undefined): string | null {
+  const day = localDayText(value);
+  if (!day) return null;
+  const d = new Date(value!);
+  return `${day}, ${clockTime(d.getHours() * 60 + d.getMinutes())}`;
 }

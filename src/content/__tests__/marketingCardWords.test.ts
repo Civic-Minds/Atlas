@@ -90,3 +90,10 @@ describe('marketing card words (CIV-4304)', () => {
     expect('every 10 min headway'.match(JARGON)).toEqual(['headway']);
   });
 });
+
+// Ryan, 2026-12-07 (CIV-4364): "like just no : or ; in themarketing cards". A clock time ("7:37 AM") is not a colon.
+describe('marketing cards have no colons or semicolons (CIV-4364)', () => {
+  it.each(Object.entries(CARD_STRINGS))('%s', (_key, text) => {
+    expect(String(text).replace(/\d:\d\d/g, '')).not.toMatch(/[:;]/);
+  });
+});

@@ -44,7 +44,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: Ryan: ""delays start" and "behind schedule" sounds fucking stupid in a professional product"; then "Ideally those would all be 1 word though" / "Lateness might work"; "Delay" implies a baseline the picked method doesn't have.
   - Source: [decision log](2026-11.md#2026-11-25--lives-timetable-measures-read-schedule-adherence-and-typical-deviation-delay-is-kept-for-the-clear-street-measure-civ-2924-supersedes-civ-1602s-delays-start) (2026-11-25, CIV-2924; 2026-11-26, CIV-2917; 2026-11-27, CIV-2924)
 - **The slowest-stretches lists leave out any stretch at a line end**
-  - What: the MCP's route_speed and network_slow_spots and Studio's Slowest stretches list leave out any stretch that starts or ends at a line's first or last stop (per direction, from the route's own stretches), at any speed, and show "Stretches at the end of a line are left out because buses wait there". The Speed map still colours every stretch.
+  - What: the MCP's route_speed and network_slow_spots and Studio's Slowest stretches list leave out any stretch that starts or ends at a line's first or last stop (per direction, from the route's own stretches), at any speed, and show "Stretches at the end of a line are left out because buses wait there". Studio's Speed map shows those stretches in its no-figure colour (Ryan, 2026-12-07: "grey out line-end stretches on Studio's Speed map too").
   - Why: vehicles wait at a line's ends, so those stretches read slow whatever the street does (#2199); Ryan picked "1", "Leave out stretches at a line end, any speed".
   - Source: [decision log](2026-12.md) (2026-12-07, CIV-4234)
 - **Speed's minimums are starting values, to be checked**
