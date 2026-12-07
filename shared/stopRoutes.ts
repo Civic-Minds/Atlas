@@ -18,6 +18,7 @@ import type { PeriodKey } from './config';
 import { frequencyShown } from './frequencyDisplay';
 import { stretchRowWithoutOwnTrips } from './ownDepartures';
 import { keptRowWords } from './keptRowWords';
+import { rowStretch } from './measuringStop';
 
 /**
  * The stop card's routes and destination rows, and the rule for the frequency each row shows (CIV-997). One
@@ -357,6 +358,15 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
         ? p.stopPeriodRangeLows?.[matchingStopId]?.[period] ?? undefined : undefined;
       const standIn = headlineStandIn(p);
       const newHeadway = service.value ?? standIn;
+      // #2272 (CIV-4430): a main or tail row's "from/until" time read at its stretch's measuring stop (the CIV-3745 edge the
+      // part-period and own-edge words both take) is that stop's clock time. At another station's stop it is wrong (Metro Transit 905 at Tamarack Rd:
+      // "every 30 min until 12:26 AM" where the last bus passes at 12:40 AM), so there a row with a number keeps only the
+      // number. Part-period words (#1228), last-stop words (#1904) and trip counts (CIV-3966) are untouched; real per-stop
+      // times are CIV-4437.
+      const refStop = rowStretch(p)?.refStop;
+      const msEdge = period === 'all' ? undefined : measuringStopEdges(p)?.[period as PeriodKey];
+      const measuringStopTime = periodText != null && msEdge != null && (msEdge.from != null || msEdge.until != null);
+      const words = periodText && !(measuringStopTime && refStop != null && !siblingIds.has(refStop) && newHeadway != null) ? periodText : undefined;
       const existing = entry.branches.get(branchKey);
       const patterns = (existing?.patterns ?? 0) + 1;
       const servedPatterns = (existing?.served ?? 0) + served;
@@ -376,8 +386,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           ...(overnight ? { overnightCard: true as const } : {}),
           ...(p.stopValuesOwnDestination === true ? { ownDestinationStop: true as const } : {}),
           // The card's Overnight row has no part-period words (DECISIONS 2026-10-31), so neither does the stop's.
-          ...(periodText && !overnight ? { periodText } : {}),
-          ...(periodText && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
+          ...(words && !overnight ? { periodText: words } : {}),
+          ...(words && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
           stopId: matchingStopId,
           // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
           ...(period !== 'all' && typeof p.stopPeriodDeparturesToward?.[matchingStopId]?.[period] === 'number' ? { toward: p.stopPeriodDeparturesToward[matchingStopId][period] as number } : {}),
