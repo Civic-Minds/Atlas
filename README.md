@@ -20,7 +20,7 @@ On the public site:
 - **Compare mode**: Two synced maps side by side, each with its own day and time (desktop and tablet).
 - **Phone bottom sheet**: Route and stop cards open as a bottom sheet on phones.
 
-On the beta site only ([beta.transitatlas.fyi](https://beta.transitatlas.fyi)):
+Only on the beta site, [beta.transitatlas.fyi](https://beta.transitatlas.fyi):
 
 - **History**: How a route's frequency changed across archived schedule periods, for a handful of agencies with usable archives.
 - **On-demand zones**: On-demand service areas and an On-demand filter.
