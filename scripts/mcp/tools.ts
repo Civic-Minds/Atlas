@@ -413,9 +413,11 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       ? { agency: a.name, stop, matched: null, choices: res.choices, ...(res.more ? { more: res.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
       : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.', scheduleValidThrough: validThrough(a) };
     // CIV-2089, CIV-3264 (#1971): how often any route leaves the stop, from the published timetable on both servers.
-    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId).catch(() => null);
+    // #2228: with a route asked for, the every-route reading is that route's alone; it's kept out of the answer itself.
+    const { routeIdsRead, ...shown } = res;
+    const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId, 'routeNotFound' in res ? null : routeIdsRead).catch(() => null);
     const allRoutes = departures ? trips.allRoutesReading(departures) : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
-    return { agency: a.name, day: dayType, ...res, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    return { agency: a.name, day: dayType, ...shown, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());

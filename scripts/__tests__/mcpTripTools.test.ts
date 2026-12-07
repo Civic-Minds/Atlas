@@ -145,6 +145,26 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     expect(midday[0]).toMatch(/^Midday/);
     expect((midday[1] as { departures: number }).departures).toBe(2); // 10:10 on both routes counts once
   });
+  it('with a route asked for, reads only that route (#2228)', async () => {
+    await withStore(true);
+    const trips = await import('../mcp/tripData');
+    expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r9']))?.[0].starts).toEqual([600, 610]);
+    expect((await trips.departuresAtStop('fx', 'Alpha Station', 'Weekday', null, ['r10']))?.[0].starts).toEqual([610]);
+  });
+  it('reads only the routes of the stops matched, not every platform under their station (#2227)', async () => {
+    // A streetcar platform and a subway platform share parent station A; the subway (r10) doesn't stop at the streetcar one.
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    const platforms = [
+      { id: 'A-car', name: 'Alpha Streetcar Platform', lat: 43.65, lon: -79.38, routeIds: ['r9'], parent: 'A' },
+      { id: 'A-sub', name: 'Alpha Subway Platform', lat: 43.65, lon: -79.38, routeIds: ['r10'], parent: 'A' },
+    ];
+    data.useStore({ ...base, stops: async () => platforms, timetableIndex: async () => index, timetableShard: async (_s, n) => shards[n].places });
+    const trips = await import('../mcp/tripData');
+    expect((await trips.departuresAtStop('fx', 'Alpha Streetcar Platform', 'Weekday'))?.[0].starts).toEqual([600, 610]);
+    expect((await trips.departuresAtStop('fx', 'Alpha Subway Platform', 'Weekday'))?.[0].starts).toEqual([610]);
+  });
   it('is null where the agency has no timetable yet, so the answer says Atlas has no departure times', async () => {
     await withStore(false);
     const trips = await import('../mcp/tripData');
