@@ -12,13 +12,17 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { McpTestTally, TallyApp, TallyDay, TallyRow } from '../../shared/mcpTestTally';
+import { MCP_APP_NAMING_BAR, type McpTestTally, type TallyApp, type TallyDay, type TallyRow } from '../../shared/mcpTestTally';
 
 /** TEST-LOG tallies are read only for sections dated before scores files began, so a round is never counted twice. */
 export const SCORES_FILES_FROM = '2026-12-06';
 
 type Verdict = 'pass' | 'fail' | null;
-interface Chat { date: string; app: TallyApp; questions: number; verdicts: Verdict[] }
+/**
+ * CIV-3199: a round drawn from the bank keeps its question IDs in order in `<round>.ids.json` (["F7", "C14", ...]), so
+ * scores "1", "2", ... are bank questions; the Atlas Studio version comes from the round's meta file (serverVersion).
+ */
+interface Chat { date: string; app: TallyApp; questions: number; verdicts: Verdict[]; graded: { id: string; version: string; verdict: 'pass' | 'fail' }[]; /** Bank IDs asked, graded or not. */ asked: string[]; version: string | null }
 
 const readJson = (p: string): unknown => JSON.parse(readFileSync(p, 'utf8'));
 const jsonLines = (p: string): Record<string, unknown>[] => readFileSync(p, 'utf8').split('\n').flatMap(l => {
@@ -60,6 +64,29 @@ function scoresOf(path: string): Verdict[] {
   return Object.values(s).map(v => (v === 'pass' || v === 'fail' ? v : null));
 }
 
+const versionOf = (meta: { serverVersion?: unknown } | null) => (typeof meta?.serverVersion === 'string' && meta.serverVersion ? meta.serverVersion : null);
+
+/**
+ * CIV-3199: the bank IDs a round asked, in order, from `<round>.ids.json` (none for rounds from before the bank). A
+ * question not in the bank is null there, so the rest keep their places beside the scores.
+ */
+function idsOf(prefix: string): (string | null)[] {
+  if (!existsSync(`${prefix}.ids.json`)) return [];
+  const ids = readJson(`${prefix}.ids.json`);
+  return Array.isArray(ids) ? ids.map(id => (typeof id === 'string' ? id : null)) : [];
+}
+export const askedOf = (prefix: string): string[] => idsOf(prefix).filter((id): id is string => id !== null);
+
+/** CIV-3199: each graded answer of a bank round, as (bank ID, Atlas Studio version, pass or fail). */
+export function gradedOf(prefix: string, verdicts: Verdict[], meta: { serverVersion?: unknown } | null): Chat['graded'] {
+  const version = versionOf(meta);
+  if (!version) return [];
+  return idsOf(prefix).flatMap((id, i) => {
+    const verdict = verdicts[i];
+    return id && verdict ? [{ id, version, verdict }] : [];
+  });
+}
+
 const DATE = /^(\d{4}-\d{2}-\d{2})/;
 
 export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTally['notCounted'] } {
@@ -73,24 +100,26 @@ export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTall
       // A round kept as one chat per question (2026-11-28): every <id>.jsonl is one chat. A void run is left out.
       if (/-void$/.test(name)) { notCounted.push({ file: name, why: 'void run' }); continue; }
       const files = readdirSync(path).filter(f => f.endsWith('.jsonl'));
-      const meta = existsSync(`${path}.meta.json`) ? readJson(`${path}.meta.json`) as { client?: string } : null;
+      const meta = existsSync(`${path}.meta.json`) ? readJson(`${path}.meta.json`) as { client?: string; serverVersion?: unknown } : null;
       const lines = files.flatMap(f => jsonLines(join(path, f)));
       const app = appOf(name, meta, lines);
       const questions = files.map(f => questionsIn(jsonLines(join(path, f)), null) ?? 0).reduce((a, b) => a + b, 0);
       if (!app || !questions) { notCounted.push({ file: name, why: app ? 'no questions' : 'app not recorded' }); continue; }
-      chats.push({ date, app, questions, verdicts: scoresOf(`${path}.scores.json`) });
+      const verdicts = scoresOf(`${path}.scores.json`);
+      chats.push({ date, app, questions, verdicts, graded: gradedOf(path, verdicts, meta), asked: askedOf(path), version: versionOf(meta) });
       continue;
     }
     if (!name.endsWith('.jsonl')) continue;
     const prefix = path.slice(0, -'.jsonl'.length);
     const lines = jsonLines(path);
-    const meta = existsSync(`${prefix}.meta.json`) ? readJson(`${prefix}.meta.json`) as { client?: string } : null;
+    const meta = existsSync(`${prefix}.meta.json`) ? readJson(`${prefix}.meta.json`) as { client?: string; serverVersion?: unknown } : null;
     const summary = existsSync(`${prefix}-summary.json`) ? readJson(`${prefix}-summary.json`) : null;
     const questions = questionsIn(lines, Array.isArray(summary) ? summary.length : null);
     if (!questions) { notCounted.push({ file: name, why: 'no questions (tool calls only)' }); continue; }
     const app = appOf(name, meta, lines);
     if (!app) { notCounted.push({ file: name, why: 'app not recorded' }); continue; }
-    chats.push({ date, app, questions, verdicts: scoresOf(`${prefix}.scores.json`) });
+    const verdicts = scoresOf(`${prefix}.scores.json`);
+    chats.push({ date, app, questions, verdicts, graded: gradedOf(prefix, verdicts, meta), asked: askedOf(prefix), version: versionOf(meta) });
   }
   return { chats, notCounted };
 }
@@ -110,6 +139,14 @@ export function readLogTallies(log: string): { date: string; app: TallyApp; pass
     if (m) out.push({ date, app, passed: Number(m[1]), failed: Number(m[2]) - Number(m[1]) });
   }
   return out;
+}
+
+/** CIV-3199: distinct (bank question, version) pairs graded and right, and whether the app has met the naming bar. */
+export function barOf(m: Map<string, 'pass' | 'fail'> | undefined): Pick<TallyRow, 'bankGraded' | 'bankRight' | 'meetsBar'> {
+  const bankGraded = m?.size ?? 0;
+  const bankRight = m ? [...m.values()].filter(v => v === 'pass').length : 0;
+  const meetsBar = bankGraded >= MCP_APP_NAMING_BAR.questions && bankRight >= bankGraded * MCP_APP_NAMING_BAR.rightShare;
+  return { bankGraded, bankRight, meetsBar };
 }
 
 export function buildTally(dir: string, log: string): McpTestTally {
@@ -134,9 +171,16 @@ export function buildTally(dir: string, log: string): McpTestTally {
   }
   for (const d of days.values()) d.scored = d.passed + d.failed;
   const dayList = [...days.values()].sort((a, b) => b.date.localeCompare(a.date) || a.app.localeCompare(b.app));
+  // CIV-3199: each bank question counts once per Atlas Studio version; a later grade of the same pair replaces the earlier.
+  const pairs = new Map<TallyApp, Map<string, 'pass' | 'fail'>>();
+  for (const c of chats) {
+    const m = pairs.get(c.app) ?? new Map<string, 'pass' | 'fail'>();
+    for (const g of c.graded) m.set(`${g.id}@${g.version}`, g.verdict);
+    pairs.set(c.app, m);
+  }
   const apps = new Map<TallyApp, TallyRow>();
   for (const d of dayList) {
-    const a = apps.get(d.app) ?? { app: d.app, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date };
+    const a = apps.get(d.app) ?? { app: d.app, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
     a.questions += d.questions; a.scored += d.scored; a.passed += d.passed; a.failed += d.failed;
     if (d.date > a.lastRound) a.lastRound = d.date;
     apps.set(d.app, a);
