@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route whose main stretch runs steadily is no longer marked down for one branch's long gap (SEPTA T5 weekday overnight read "Irregular" beside a main stretch every 32)**: a branch that doesn't run steadily through a period no longer sets the route's figure (#2230).
 - **Route lists, agency pages and Atlas Studio give a route's wait on its main shared stretch, as the route card does, not at the end of the line**: the end of the line could count morning-rush buses as midday (MTA QM20 read "every 15" for an hourly service) and missed buses that turn off before it (CIV-4165, #2253).
 - **A route's first and last bus are when the first and last buses that run the whole route leave their first stop**: a bus that stops short no longer sets the last bus (King County Metro 7 read 4:06 AM for a trip ending short of downtown) (CIV-4165).
 - **A stop card no longer lists a route as heading to the stop you're looking at (RFTA's BG at Rubey Park)**: trips that loop back to the stop read as their destination; the card now uses the same rule as Atlas Studio (#2233).
