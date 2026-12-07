@@ -22,6 +22,7 @@ import { countText, percentText } from '../../shared/numberText';
 import Pill from '../components/ui/Pill';
 import { CHART_TEXT, useActivePart } from '../components/charts/useActivePart';
 import { clockTime, hourTime, timeRange } from '../../shared/timeText';
+import { PERIOD_MINUTES } from '../../shared/rules/periods';
 import { FREQUENT_SERVICE_STORY } from '../../shared/researchStories';
 import { DevPlaceholder, devPlaceholder } from '../content/devPlaceholder';
 
@@ -376,7 +377,7 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
                 );
               })}
             </div>
-            <p className="mt-6 text-xs leading-5 text-[var(--text-dim)]">Routes the main map draws at each setting at midday, {hourTime(9)} to {hourTime(15)}, on a weekday and on a Sunday. Each city is its main local transit agency. New York counts its subway and buses together.</p>
+            <p className="mt-6 text-xs leading-5 text-[var(--text-dim)]">Routes the main map draws at each setting at midday, {clockTime(PERIOD_MINUTES.midday.start)} to {clockTime(PERIOD_MINUTES.midday.end)}, on a weekday and on a Sunday. Each city is its main local transit agency. New York counts its subway and buses together.</p>
             <ChartTableDetails id={weekendTableId} caption={WEEKEND_HEADING} columns={WEEKEND_COLUMNS} rows={frequentWeekendCities} rowKey={city => city.city} />
           </section>
 

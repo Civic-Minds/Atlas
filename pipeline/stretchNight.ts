@@ -4,6 +4,7 @@
  */
 import { MINUTES_PER_DAY, PERIOD_MINUTES, asNextNight } from '../shared/config.js';
 import { NIGHT_MIDPOINT_MIN, STRETCH_NIGHT_END_MIN, STRETCH_NIGHT_START_MIN } from '../shared/rules/periods.js';
+import { OVERNIGHT_NIGHT_GRADE } from '../shared/nightService.js';
 import { clockTimes } from './headway-utils.js';
 import type { DirectionStretches, DirectionTrip, NextMorning, NightHandover, Stretch } from './tripSets.js';
 
@@ -203,7 +204,7 @@ export function directionNightVerdict(d: DirectionStretches, gap: number): Night
  * #1267: the longest Overnight value; a direction that passes only above it has none (Night Service's 60 grade).
  * CIV-1329 (Ryan, 2026-11-04): the 90 grade is the Night Service page's only, so the Overnight view stays at 60.
  */
-export const NIGHT_OVERNIGHT_MAX_VALUE = 60;
+export const NIGHT_OVERNIGHT_MAX_VALUE: number = OVERNIGHT_NIGHT_GRADE;
 
 export function directionNightValue(d: DirectionStretches, wholeDirection = false): number | null {
   const stretches = [d.main, ...d.tails.filter(t => !t.byTrips), ...(wholeDirection ? [] : [d.night?.main, ...(d.night?.tails ?? [])])];

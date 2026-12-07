@@ -4,7 +4,7 @@ import type { DayType } from '../../../../shared/dayTypes';
 import { frequentServiceBand, frequentServiceFeatureKey, frequentServiceQueryKey, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../../../shared/frequentService';
 import { effectiveMode } from '../../../../shared/modes';
 import { clipToStopIds } from '../../../../shared/lineClip';
-import { rowNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../../../shared/nightService';
+import { NIGHT_GRADE_STRICTEST, rowNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../../../shared/nightService';
 
 type MapRef = React.RefObject<maplibregl.Map | null>;
 
@@ -60,7 +60,7 @@ export function selectNightServiceFeatures(
     // A route that runs at night on only part of it draws just the stops it serves (the part is set at the
     // loosest grade the route passes, 60 or 90).
     const p = feature.properties as Record<string, any> | null;
-    if (nightServiceFrequency === 30 || p?.nightServicePartOfRoute !== true || !Array.isArray(p.nightServiceStops)) return [feature];
+    if (nightServiceFrequency === NIGHT_GRADE_STRICTEST || p?.nightServicePartOfRoute !== true || !Array.isArray(p.nightServiceStops)) return [feature];
     const pieces = clipToStopIds((feature.geometry as GeoJSON.LineString).coordinates, p.stopOrder, p.stopPositions, p.nightServiceStops);
     if (!pieces) return [feature];
     return pieces.map(coordinates => ({ ...feature, geometry: { type: 'LineString', coordinates } }));
