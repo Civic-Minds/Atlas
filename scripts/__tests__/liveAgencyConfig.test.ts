@@ -73,3 +73,10 @@ describe('loadTrafficSignals (CIV-4173)', () => {
     expect(loadTrafficSignals('kingston')).toBeNull();
   });
 });
+
+describe("Live leaves out the agency's excluded headsigns (#2279, #2280)", () => {
+  it("reads Kingston's \"Not In Service\" from its config, trimmed and in lower case; an agency without any excludes none", () => {
+    expect([...loadLiveAgencyConfig('kingston').excludedHeadsigns]).toEqual(['not in service']);
+    expect(liveAgencyConfig('ttc', 'America/Toronto').excludedHeadsigns.size).toBe(0);
+  });
+});
