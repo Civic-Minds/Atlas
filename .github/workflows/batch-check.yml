@@ -1,0 +1,99 @@
+name: "Batch check: full suite before a main push"
+
+# CIV-4414 (Ryan, 2026-12-07: "Sure then"): the full suite and every pre-push check run here instead of on the Mac.
+# The manager pushes the batch's commit to a check branch (git push origin HEAD:refs/heads/check/<sha>); the tests run
+# split across machines next to the other checks, and on a pass the commit gets a "Batch check" status, which the
+# pre-push hook reads before it lets main go up. The check branch deletes itself when the run ends. Vercel never builds
+# it (scripts/vercel-ignore-build.sh skips every branch but main), and ci.yml runs on main only, so nothing else starts.
+
+on:
+  push:
+    branches: ['check/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: batch-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (part ${{ matrix.shard }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run this part of the full suite
+        run: npx vitest run --shard=${{ matrix.shard }}/4
+
+  checks:
+    name: Type checks and source checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Type check (app, api, pipeline, MCP worker)
+        run: npm run -s typecheck
+      - name: Type check the other workers
+        run: npm run typecheck:workers
+      - name: Unused files and exports
+        run: npm run check:unused
+      - name: config/agencies generates the index and catalogs
+        run: npm run check:agency-index
+      - name: Source file sizes
+        run: npm run check:line-counts
+      - name: Copied code
+        run: node scripts/audit/check-duplicates.mjs
+
+  vercel-build:
+    name: Build as Vercel does (.vercelignore applied, public and beta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Build a copy without the .vercelignore files
+        run: npm run check:vercel
+
+  record:
+    name: Record the result on the commit
+    needs: [tests, checks, vercel-build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      statuses: write
+    steps:
+      - name: Set the Batch check status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ (needs.tests.result == 'success' && needs.checks.result == 'success' && needs['vercel-build'].result == 'success') && 'success' || 'failure' }}
+        run: |
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -f state="$STATE" \
+            -f context="Batch check" \
+            -f description="Full suite and pre-push checks: $STATE" \
+            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Delete the check branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${GITHUB_REF_NAME}" || true

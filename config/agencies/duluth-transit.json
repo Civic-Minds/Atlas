@@ -25,6 +25,7 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270327",
   "timezone": "America/Chicago",
+  "lastOpenStopNames": true,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://files.mobilitydatabase.org/mdb-301/latest.zip",
   "lastPeekedExpiry": "20270327",
@@ -59,5 +60,12 @@
   "lastTimetableKey": "dd16e8e698b36314",
   "timetableChangedAt": "20261130",
   "lastRawArchiveKey": "20270327-c8a1efd8a2236478",
-  "lastFeedContentKey": "e08eddfcf1e3008f"
+  "lastFeedContentKey": "e08eddfcf1e3008f",
+  "exceptionNotes": {
+    "lastOpenStopNames": {
+      "reason": "Trips end at a layover or garage stop closed to riders, so cards read \"to Division 13 Layover\"-style names; they read the last stop riders can use instead (Ryan picked 1).",
+      "issue": "https://linear.app/civic-minds/issue/CIV-4022",
+      "date": "2026-12-06"
+    }
+  }
 }

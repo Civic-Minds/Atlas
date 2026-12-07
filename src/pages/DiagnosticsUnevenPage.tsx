@@ -184,7 +184,7 @@ export default function DiagnosticsUnevenPage() {
             <p className={`mt-6 ${PAGE_SECTION_NOTE}`}>Nothing flagged — no direction has a gap materially bigger than its own normal spacing.</p>
           ) : (
             <PageTable>
-              <DataTable variant="ruled" layout="page" caption={page.title} columns={tableColumns} rows={sorted} rowKey={row => row.key} sort={sort} onSort={toggleSort} />
+              <DataTable layout="page" caption={page.title} columns={tableColumns} rows={sorted} rowKey={row => row.key} sort={sort} onSort={toggleSort} />
             </PageTable>
           )}
         </PageSection>

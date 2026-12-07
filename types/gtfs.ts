@@ -27,6 +27,11 @@ export interface GtfsTrip {
     shape_id?: string;
     /** Optional agency/feed-specific branch or variant identifier. */
     route_variant?: string;
+    /**
+     * Set by the pipeline (CIV-4022), never read from a feed: the trip's filled-in headsign names its last open stop, not
+     * its own last stop (a closed layover), so it joins the pattern that already carries that name.
+     */
+    headsign_past_layover?: boolean;
 }
 
 export interface GtfsStop {
@@ -151,6 +156,8 @@ export interface GtfsFeedInfo {
 }
 
 export interface GtfsData {
+    /** CIV-4022 (agency-level, the agency's `lastOpenStopNames`): a trip is named after its last stop riders can use, not a closed layover. Set by the pipeline. */
+    skipClosedLastStops?: boolean;
     /** Routes whose direction_id was synthesized from shapes/headsigns (no direction_id in the feed). */
     synthesizedDirectionRouteIds?: Set<string>;
     /** Routes with no direction_id in the feed whose directions were read from stop order (CIV-1500); treated as the feed's. */

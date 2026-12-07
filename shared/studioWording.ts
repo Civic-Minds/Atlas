@@ -10,6 +10,7 @@ import { countText } from './numberText';
 import { PERIOD_IN_SENTENCE } from './periodWords';
 import type { PeriodKey } from './rules/periods';
 import { PAGE_NAMES } from './pageNames';
+import { agencyNames, fitAgencyName, type AgencyNameInput } from './agencyName';
 import { vehiclesWord } from './modeVehicles';
 import { agencyInSentence } from './agencyArticle';
 
@@ -109,10 +110,18 @@ export const STUDIO_REDESIGN_TEXT = {
 
 /**
  * Fleet's one heading line (CIV-3319: Ryan, 2026-12-01, picked 1, "Vehicles — 194 routes"): the mode word, then the live
- * route count. It replaces the route-count caption, "Vehicles needed" and the chart's own heading.
+ * route count. It replaces the route-count caption, "Vehicles needed" and the chart's own heading. CIV-4420 (Editorial):
+ * it names the agency it shows, "York Region Transit buses — 86 routes": the agency's name (fleetAgencyName), the mode
+ * word in lower case, then the route count.
  */
-export const fleetHeading = (modes: readonly number[] | undefined, routes: number) =>
-  `${vehiclesWord(modes).replace(/^\p{Ll}/u, c => c.toUpperCase())} — ${STUDIO_REDESIGN_TEXT.fleetCaption(routes)}`;
+export const fleetHeading = (agency: string, modes: readonly number[] | undefined, routes: number) =>
+  `${agency} ${vehiclesWord(modes)} — ${STUDIO_REDESIGN_TEXT.fleetCaption(routes)}`;
+
+/** CIV-4420: the name Fleet's heading gives: the agency's full name, or its short name where the full one runs past the one length rule. */
+export const fleetAgencyName = (agency: AgencyNameInput): string => {
+  const names = agencyNames(agency);
+  return fitAgencyName(names.full, names.name).text;
+};
 
 /** Fleet's network view heading in sentence case: "Vehicles needed" (CIV-3056: Ryan, 2026-11-26, picked 1 on #1745). */
 export const fleetNetworkTitle = (modes: readonly number[] | undefined) => `${vehiclesWord(modes).replace(/^\p{Ll}/u, c => c.toUpperCase())} needed`;

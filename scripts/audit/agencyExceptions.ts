@@ -34,6 +34,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   timezoneOverride: 'Time zone corrected',
   referenceDateFromRunDate: 'Reference date from the run date',
   headsignFromLastStop: 'Headsign from the last stop',
+  lastOpenStopNames: 'Destination skips a closed layover stop',
   directionHeadsigns: 'Direction headsign set',
   directionLabels: 'Direction labels set',
   directionRoutePairs: 'Direction route pairs',

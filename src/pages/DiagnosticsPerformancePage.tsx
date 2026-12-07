@@ -130,7 +130,8 @@ export default function DiagnosticsPerformancePage() {
     { label: 'Captured', value: new Date().toLocaleTimeString() },
   ];
   const factColumns: DataTableColumn<(typeof facts)[number]>[] = [
-    { key: 'label', header: 'This Page', rowHeader: true, width: 16, className: 'font-normal', cell: f => f.label },
+    // The section is titled This Page, so its label column doesn't say it again on screen (CIV-4346).
+    { key: 'label', header: <span className="sr-only">This Page</span>, rowHeader: true, width: 16, className: 'font-normal', cell: f => f.label },
     { key: 'value', header: 'Value', cell: f => f.value },
   ];
   const metricColumns: DataTableColumn<PerformanceMetric>[] = [
@@ -150,12 +151,12 @@ export default function DiagnosticsPerformancePage() {
       </div>
       <PageSection id="performance-page" title="This Page">
         <PageTable>
-          <DataTable variant="ruled" layout="page" caption="This Page" columns={factColumns} rows={facts} rowKey={f => f.label} />
+          <DataTable layout="page" caption="This Page" columns={factColumns} rows={facts} rowKey={f => f.label} />
         </PageTable>
       </PageSection>
       <PageSection id="performance-metrics-heading" title="Timings" intro="Use the reload button for a fresh navigation measurement. These timings are local browser measurements; production also reports Vercel Speed Insights. Good and Rating use Google’s Core Web Vitals thresholds.">
         <PageTable>
-          <DataTable variant="ruled" layout="page" caption="Timings" columns={metricColumns} rows={rows} rowKey={m => m.label} />
+          <DataTable layout="page" caption="Timings" columns={metricColumns} rows={rows} rowKey={m => m.label} />
         </PageTable>
       </PageSection>
     </DocsPageLayout>
