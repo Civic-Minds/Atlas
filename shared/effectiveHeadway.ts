@@ -7,7 +7,7 @@ import { copyPeriodEdge } from './periodEdge';
 import { directionStretch } from './measuringStop';
 import { frequencyShown, frequencyWithLowText, type FrequencyShownOptions } from './frequencyDisplay';
 import { LIMITED_SERVICE_LABEL, IRREGULAR_PERIOD_SHORT_LABEL } from './noticeCopy';
-import { routeCardLowestHeadway, routeCardRange, type RouteCardRange } from './routeListRange';
+import { routeCardLowestHeadway, routeCardRange, type RangeReading, type RouteCardRange } from './routeListRange';
 import { headwayEvery, withOneGap } from './headwayText';
 import { tierOfHeadway } from './colors';
 import { routeCardDisplayHeadway, hasDirectionPeriodService, rowIrregularInPeriod, rowTooFewInPeriod } from './rowHeadwayRules';
@@ -348,14 +348,14 @@ function widenToMapWait(display: RouteListDisplay, card: RouteCardRange, wait: n
  * card showing no number keeps the shared value. Null when there is no lower number. History stores this (CIV-1227) and
  * applies the same rule when it shows a row.
  */
-export function routeListLowEnd(features: readonly ShapeProperties[], period: TimePeriod): number | null {
+export function routeListLowEnd(features: readonly ShapeProperties[], period: TimePeriod, reading: RangeReading = 'mainStretch'): number | null {
   const { headway, shared } = routeListCadence(features, period);
-  return lowEndBelow(features, period, headway, shared);
+  return lowEndBelow(features, period, headway, shared, reading);
 }
 
-function lowEndBelow(features: readonly ShapeProperties[], period: TimePeriod, headway: number | null, shared: number | null | undefined): number | null {
+function lowEndBelow(features: readonly ShapeProperties[], period: TimePeriod, headway: number | null, shared: number | null | undefined, reading: RangeReading = 'mainStretch'): number | null {
   if (shared == null || headway == null) return null;
-  const lowest = routeCardLowestHeadway(features, period);
+  const lowest = routeCardLowestHeadway(features, period, reading);
   const low = lowest === undefined ? shared : lowest;
   return low < headway ? low : null;
 }

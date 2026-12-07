@@ -205,7 +205,9 @@ export function rowStretchRunByOthers(d: ShapeProperties, directionFeatures: rea
 export function rowStretchTripShare(d: ShapeProperties, period: TimePeriod): number | null {
   if (period === 'all' || (d.stretchRole !== 'main' && d.stretchRole !== 'tail')) return null;
   const stretch = rowStretch(d);
-  if (!stretch?.departuresByHour || !d.departuresByHour) return null;
+  // CIV-4411: the row's own trips, kept by readCardAtMapStop when it swaps in the stretch's.
+  const ownByHour = d.ownDeparturesByHour ?? d.departuresByHour;
+  if (!stretch?.departuresByHour || !ownByHour) return null;
   const total = departuresInPeriodClockHours([stretch], period);
-  return total > 0 ? Math.min(1, departuresInPeriodClockHours([d], period) / total) : null;
+  return total > 0 ? Math.min(1, departuresInPeriodClockHours([{ departuresByHour: ownByHour }], period) / total) : null;
 }

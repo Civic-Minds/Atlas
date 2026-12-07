@@ -32,6 +32,7 @@ import { dropNoLocationStopTimes } from './noLocationStops.js';
 import { runFeatureDedupe, type AbsorbedPatterns } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
+import { applyFullRouteBoardings } from './fullRouteBoardings.js';
 import { type BranchReadCorrection } from './branchReadCorrections.js';
 import { type EndTailRow } from './endTailRows.js';
 import { type QuietTailRow } from './quietTails.js';
@@ -425,7 +426,7 @@ export async function processGtfsBuffer(
 
   // The stop_times pass (stopDepartureIndex.ts): routes by stop, every stop departure list and twin, and each trip's start.
   // It runs after the feature dedupe has filled the eligible-headsign sets the pool member keys read.
-  const { frequencyTemplateTripIds, tripStartsByGroup, lastStartsByGroup, addTripStart } = runStopTimesPass({
+  const { frequencyTemplateTripIds, tripStartsByGroup, lastStartsByGroup, tripStartEntriesByGroup, addTripStart } = runStopTimesPass({
     ...stopDepIndex, gtfs, tripById, routesByStop, childToParent, sharedMemberKey, rushMemberKey, readOnlyMemberKey,
   });
 
@@ -773,6 +774,8 @@ export async function processGtfsBuffer(
     }
     if (options?.stopValuesOwnDestination) props.stopValuesOwnDestination = true;
   }
+  // CIV-4165: each row's first/last boarding over only the trips running its whole line (needs the stopOrder set above).
+  applyFullRouteBoardings(featureStopHeadwaySlots, tripStartEntriesByGroup, stopTimesByTripId, childToParent);
 
   // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
   markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);

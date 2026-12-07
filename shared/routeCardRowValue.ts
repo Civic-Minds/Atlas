@@ -7,6 +7,7 @@ import { rowOwnPeriodNumber, rowStretchHourValue, rowTrips, unsteadyDirectionFal
 import { hasRegularServiceInPeriod, isOneGapRow, rowStretchTripShare, variantRowHeadway, type RouteContract } from './stretchCard';
 import { rowRunsThroughNight } from './nightService';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from './periodEligibility';
+import { periodEdgeLongestWait } from './periodEdgeWords';
 import { MIN_SCHEDULE_DEPARTURES, ROW_OWN_WAIT_MAX_TRIP_SHARE } from './rules/frequency';
 import type { PeriodKey } from './config';
 
@@ -191,7 +192,7 @@ function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowV
   const range = ownBusesRange(d, ctx, number, plainWords);
   const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
   const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);
-  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway, edgeWaitColour(number, words));
+  const colour = rowColour(d, ctx, words.rowNoRegular, shown.shownHeadway, edgeWaitColour(number, words, ctx.period));
   return {
     displayH: number.displayH,
     headway: words.rowNoRegular ? undefined : number.displayH ?? undefined,
@@ -368,11 +369,16 @@ function rowShownNumbers(
  * CIV-4318 (#2205, Ryan's pick 1, 2026-12-06): "A card row with an until or from time, whose longest wait in the period is over
  * an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Before, the colour followed
  * the line and painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM). Card only: the
- * map line, the filter and dimming keep their values. The longest wait is the row's number (displayH) under its words.
+ * map line, the filter and dimming keep their values. The longest wait is read from the edge the words name (periodEdgeLongestWait:
+ * the period's start to the first bus, or the last bus to its end), or the row's number where that is longer. The row's number
+ * alone missed it: under "from"/"until" words it is often the buses' spacing (927D's 10), so 927D kept the top colour.
  */
-function edgeWaitColour(number: RowNumber, words: RowWords): number | undefined {
-  const wait = number.displayH;
-  return words.edgeText != null && !words.rowNoRegular && typeof wait === 'number' && wait > PERIOD_COVERAGE_MAX_HEADWAY ? wait : undefined;
+function edgeWaitColour(number: RowNumber, words: RowWords, period: TimePeriod): number | undefined {
+  if (words.edgeText == null || words.rowNoRegular || period === 'all') return undefined;
+  const edge = number.trips.partPeriodEdge;
+  const edgeWait = edge != null && number.trips.partPeriod === words.edgeText ? periodEdgeLongestWait(edge, period as PeriodKey) : 0;
+  const wait = Math.max(edgeWait, typeof number.displayH === 'number' ? number.displayH : 0);
+  return wait > PERIOD_COVERAGE_MAX_HEADWAY ? wait : undefined;
 }
 
 /** Step 3: the row's colour (the dot's filter headway) and whether the frequency filter dims it. */

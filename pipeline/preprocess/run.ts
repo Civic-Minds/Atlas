@@ -62,6 +62,8 @@ export interface GtfsTransformOptions {
   routeNumberFromLongName?: boolean;
   /** CIV-2999: a trip headsign that is a street and a direction word ("101 Rainbow Northbound") reads its last stop instead (RTC); CIV-3797: so does a code headsign ("22"). */
   headsignFromLastStop?: boolean;
+  /** CIV-4022: a trip is never named after a last stop closed to riders (a layover or garage: LA Metro, Duluth, Santa Barbara). */
+  lastOpenStopNames?: boolean;
   /** CIV-3976: read stops by stop_code, for an agency switching its stop_ids to its codes (WMATA; transforms/stop-ids-from-codes.ts). */
   stopIdsFromCodes?: boolean;
   /** CIV-3021: the agency's hand-checked stop renames (transforms/stop-renames.ts). */
@@ -331,6 +333,8 @@ export function normalizeGtfs(
   const bays = mergeTerminalBays(gtfs);
   gtfs = bays.gtfs;
   if (bays.mergedTrips > 0) onStatus?.(`Terminal bays: ${bays.mergedTrips} trips of ${bays.mergedPatterns} pattern(s) end at the other bay of their terminal (#754)`);
+  // CIV-4022: agency-level, before the headsigns are filled from last stops; read again in phase 1 and shape selection.
+  if (options?.lastOpenStopNames) gtfs = { ...gtfs, skipClosedLastStops: true };
   gtfs = synthesizeTripHeadsigns(gtfs);
   {
     // CIV-3799: again once the empty headsigns are filled from last stops: Dayton 1's unnamed trips read "DREXEL" beside the
