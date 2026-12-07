@@ -139,7 +139,7 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
 }
 
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
-export function allRoutesReading(stops: readonly StopDepartures[]) {
+export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false) {
   return {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los
@@ -147,7 +147,8 @@ export function allRoutesReading(stops: readonly StopDepartures[]) {
       towards: s.towards,
       periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
-    rule: `Every route leaving this stop together, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
+    // #2228: with a route asked for, the reading is that route's alone, and says so.
+    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since a rider waits at one.`,
   };
 }
 

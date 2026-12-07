@@ -252,7 +252,7 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
 
           <p className="mt-12 text-sm leading-6 text-[var(--text-dim)]">
             {agencyDatesText(agency, data!.releaseDate)}
-            {agency.websiteUrl && <> Agency website: <a className={LINK} href={agency.websiteUrl} rel="noopener noreferrer">{data!.title ?? agencyTitle(agency)}</a>.</>}
+            {agency.websiteUrl && <> The agency’s website is <a className={LINK} href={agency.websiteUrl} rel="noopener noreferrer">{data!.title ?? agencyTitle(agency)}</a>.</>}
           </p>
     </DocsPageLayout>
   );

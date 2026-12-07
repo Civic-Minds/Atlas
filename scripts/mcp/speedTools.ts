@@ -11,6 +11,7 @@ import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from '../../shared/rules/p
 import { SPEED_FILE_SCHEMA, SPEED_FILE_SUFFIX, speedFileName, speedNetworkFileName, type SpeedFile, type SpeedNetworkFile } from '../../shared/liveSpeed';
 import { rankNetworkStretches, rankRouteStretches, type SlowStretch } from '../../shared/liveSpeedRank';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
+import { STUDIO_LIVE_PENDING } from '../../shared/liveWording';
 import { liveFiles } from '../../local-api/liveFiles';
 import { liveAgencyFor, liveBand } from './liveTools';
 import { validThrough, type Args } from './toolHelpers';
@@ -105,10 +106,12 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`, scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);
     if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: `Atlas has no speed figures for route ${id} yet.`, scheduleValidThrough: validThrough(a) };
-    const { slowest, notMeasured } = rankRouteStretches(f.stretches, band);
+    const { slowest, notMeasured, atLineEnds } = rankRouteStretches(f.stretches, band);
     return {
       agency: a.name, route: hit.shortName, name: speedLabel(a, hit), weekdays: weekdaysOf(f), measured: measuredText(band),
-      stretches: { total: f.stretches.length, withFigure: slowest.length, withoutFigure: notMeasured.length },
+      stretches: { total: f.stretches.length, withFigure: slowest.length, withoutFigure: notMeasured.length, atLineEnds },
+      // CIV-4234: the list leaves out stretches at a line end, and says why, as Studio's list does.
+      lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
       slowest: slowest.slice(0, n).map(s => row(f, s)),
       ...(slowest.length > n ? { more: `${slowest.length - n} more stretches with a figure; ask with a higher limit (at most ${SPEED_LIST_MAX}).` } : {}),
       ...(notMeasured.length ? { withoutFigure: notMeasured.slice(0, n).map(s => ({ direction: directionName(f, s.directionId), from: s.fromName, to: s.toName, why: s.reason })) } : {}),
@@ -130,7 +133,7 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const ranked = rankNetworkStretches(net.routes.map(r => ({ route: r.route, stretches: r.stretches })), band);
     return {
       agency: a.name, routesWithFigures: net.routes.length, weekdays: weekdaysOf(net),
-      measured: measuredText(band), stretchesWithFigure: ranked.length,
+      measured: measuredText(band), stretchesWithFigure: ranked.length, lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
       slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s) }; }),
       definitions: SPEED_DEFINITIONS, scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
       note: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',

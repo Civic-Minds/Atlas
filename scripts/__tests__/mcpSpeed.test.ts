@@ -10,8 +10,20 @@ const trips = (n: number) => ({ amPeak: n, midday: n, pmPeak: n, evening: n });
 function stretch(from: string, to: string, speeds: ReturnType<typeof kmh>, extra: Partial<SpeedFileStretch> = {}): SpeedFileStretch {
   return { fromStopId: from, toStopId: to, fromName: `${from} St`, toName: `${to} St`, directionId: 0, metres: 812.4, kmh: speeds, trips: trips(20), weekdays: 10, totalTrips: 80, coordinates: [], ...extra };
 }
+// CIV-4234: the lists leave out stretches at a line end, so each fixture gets one stretch into its first stop and one out of
+// its last, per direction, and the stretches a test ranks sit between them.
+function withLineEnds(stretches: SpeedFileStretch[]): SpeedFileStretch[] {
+  const pads: SpeedFileStretch[] = [];
+  for (const d of new Set(stretches.map(s => s.directionId))) {
+    const own = stretches.filter(s => s.directionId === d);
+    const from = new Set(own.map(s => s.fromStopId)), to = new Set(own.map(s => s.toStopId));
+    for (const f of from) if (!to.has(f)) pads.push(stretch(`first${d}`, f, kmh(1, 1, 1, 1), { directionId: d }));
+    for (const t of to) if (!from.has(t)) pads.push(stretch(t, `last${d}`, kmh(1, 1, 1, 1), { directionId: d }));
+  }
+  return [...stretches, ...pads];
+}
 function file(route: string, stretches: SpeedFileStretch[]): SpeedFile {
-  return { schema: SPEED_FILE_SCHEMA, agency: 'ttc', route, generatedAt: '2026-12-04T00:00:00Z', timeZone: 'America/Toronto', dates: ['2026-11-23', '2026-11-24', '2026-12-03'], directionLabels: { 0: 'to Kipling' }, stretches };
+  return { schema: SPEED_FILE_SCHEMA, agency: 'ttc', route, generatedAt: '2026-12-04T00:00:00Z', timeZone: 'America/Toronto', dates: ['2026-11-23', '2026-11-24', '2026-12-03'], directionLabels: { 0: 'to Kipling' }, stretches: withLineEnds(stretches) };
 }
 
 let reads = 0;
@@ -29,6 +41,27 @@ async function setup(files: SpeedFile[], { network = true, titles = {} as Record
 beforeEach(() => { delete process.env.LIVE_SEGMENTS_DIR; });
 afterEach(() => setLiveFilesSource(null));
 
+describe('slowest stretches leave out a line end (CIV-4234, #2199)', () => {
+  it('reads a line end from the stretches, per direction', async () => {
+    const { lineEndStops } = await import('../../shared/liveSpeedRank');
+    const ends = lineEndStops([stretch('A', 'B', kmh(1, 1, 1, 1)), stretch('B', 'C', kmh(1, 1, 1, 1)), stretch('C', 'B', kmh(1, 1, 1, 1), { directionId: 1 })]);
+    expect([...ends].sort()).toEqual(['0|A', '0|C', '1|B', '1|C']);
+  });
+  it('route_speed and network_slow_spots leave out any stretch touching a line end, at any speed, and say why', async () => {
+    const { STUDIO_LIVE_PENDING } = await import('../../shared/liveWording');
+    // Raw stretches, not file(): A and D are this line's ends; A to B is the slowest, and still left out.
+    const raw = { ...file('7', []), stretches: [stretch('A', 'B', kmh(2, 2, 2, 2)), stretch('B', 'C', kmh(9, 9, 9, 9)), stretch('C', 'D', kmh(3, 3, 3, 3))] };
+    const h = await setup([raw]);
+    const route = await h.route_speed({ agency: 'TTC', route: '7' }) as { slowest: Array<Record<string, unknown>>; stretches: Record<string, number>; lineEnds: string };
+    expect(route.slowest.map(s => s.from)).toEqual(['B St']);
+    expect(route.stretches).toMatchObject({ total: 3, withFigure: 1, atLineEnds: 2 });
+    expect(route.lineEnds).toBe(STUDIO_LIVE_PENDING.slowestLineEndNote);
+    const net = await h.network_slow_spots({ agency: 'TTC' }) as { slowest: Array<Record<string, unknown>>; lineEnds: string };
+    expect(net.slowest.map(s => s.from)).toEqual(['B St']);
+    expect(net.lineEnds).toBe(STUDIO_LIVE_PENDING.slowestLineEndNote);
+  });
+});
+
 describe('route_speed (CIV-4073)', () => {
   it("ranks a route's stretches slowest first, each at its slowest part of the day", async () => {
     const h = await setup([file('7', [stretch('A', 'B', kmh(18, 15.5, 12.1, 20)), stretch('B', 'C', kmh(9.4, 11, 10, null)), stretch('C', 'D', kmh(25, 24, 23, 26))])]);
@@ -36,7 +69,7 @@ describe('route_speed (CIV-4073)', () => {
     expect(res.slowest.map(s => s.from)).toEqual(['B St', 'A St', 'C St']);
     expect(res.slowest[0]).toMatchObject({ direction: 'to Kipling', to: 'C St', kmh: 9.4, trips: 20, metres: 812, partOfDay: expect.stringMatching(/^AM peak/i) });
     expect(res.weekdays).toEqual({ count: 3, from: '2026-11-23', to: '2026-12-03' });
-    expect(res.stretches).toEqual({ total: 3, withFigure: 3, withoutFigure: 0 });
+    expect(res.stretches).toEqual({ total: 5, withFigure: 3, withoutFigure: 0, atLineEnds: 2 });
   });
 
   it('gives one part of the day when asked, and says why a stretch has no figure', async () => {
