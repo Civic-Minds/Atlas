@@ -150,12 +150,12 @@ export default function DiagnosticsPerformancePage() {
       </div>
       <PageSection id="performance-page" title="This Page">
         <PageTable>
-          <DataTable variant="ruled" layout="page" caption="This Page" columns={factColumns} rows={facts} rowKey={f => f.label} />
+          <DataTable layout="page" caption="This Page" columns={factColumns} rows={facts} rowKey={f => f.label} />
         </PageTable>
       </PageSection>
       <PageSection id="performance-metrics-heading" title="Timings" intro="Use the reload button for a fresh navigation measurement. These timings are local browser measurements; production also reports Vercel Speed Insights. Good and Rating use Google’s Core Web Vitals thresholds.">
         <PageTable>
-          <DataTable variant="ruled" layout="page" caption="Timings" columns={metricColumns} rows={rows} rowKey={m => m.label} />
+          <DataTable layout="page" caption="Timings" columns={metricColumns} rows={rows} rowKey={m => m.label} />
         </PageTable>
       </PageSection>
     </DocsPageLayout>
