@@ -281,7 +281,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: PERIOD_KEYS.map(p => data.periodForAnswer(found.figures[p])),
       runsAllNight: allNight,
-      service: allNight ? data.allNightService(found, data.isNightRoute(found) ? [] : await data.daysRunningEveryHour(a, found)) : await (async () => { const f = await trips.routeFirstDeparture(a.slug, found.routeIds, dayType); return data.withTimetableFirst(found.span, f.first, f.mayBeNightTail, f.dayFirst); })(),
+      service: allNight ? await data.allNightServiceOf(a, found) : await (async () => { const f = await trips.routeFirstDeparture(a.slug, found.routeIds, dayType); return data.withTimetableFirst(found.span, f.first, f.mayBeNightTail, f.dayFirst); })(),
       branches: await data.branchesOf(a, dayType, r),
       branchesNote: 'Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a "via" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin.',
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
