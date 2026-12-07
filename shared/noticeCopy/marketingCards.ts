@@ -4,7 +4,7 @@ import { headwayEveryList } from '../headwayText';
 import { joinList } from '../overflowText';
 import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
-import { NAMED_MIN_GRADED, namedAiText, ROUND_PASS_SHARE } from '../mcpTestTally';
+import { NAMED_MIN_GRADED, ROUND_PASS_SHARE } from '../mcpTestTally';
 
 /**
  * Every marketing-style card's words, in one file (CIV-4304, Ryan 2026-12-06: "should we centralize the wording we use in
@@ -25,7 +25,7 @@ export const ABOUT_RESEARCH_HEADING = `Explore Our ${PAGE_NAMES.research}`;
 
 // ---- For Transit Planners and For Researchers pages (CIV-1793): Ryan's words, 2026-11-16, word for word ----
 /** One feature card's words: a title of about five words (title case) and two sentences that never name Atlas. */
-export type FeatureCardCopy = { title: string; text: string; /** Shows the Beta tag beside the title. */ beta?: boolean };
+export type FeatureCardCopy = { title: string; text: string; /** Shows the Beta tag beside the title. */ beta?: boolean; /** A word in `text` shown in italics, as Ryan wrote it. */ emphasis?: string };
 
 /** The About page's headline (CIV-1206 D), a sentence, so it stays sentence case. */
 export const ABOUT_HEADLINE = 'Find the transit service that actually runs.';
@@ -84,9 +84,9 @@ export const AI_ASSISTANT_COPY = {
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
     example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered: the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
     covers: { title: 'What It Can Answer', text: 'How often each route runs at each time of day and the routes near a corner or station; how a route has changed over the years and the vehicles it needs, where Atlas has them. Where Atlas records live positions, it also says where vehicles are running close together or far apart right now.' },
-    // CIV-4287 (Ryan, 2026-12-06 on this card: "this one is not very user frieldly language too"): plain words; an app is
-    // named only once it qualifies (namedAiText), "your AI app" until then. Not asked for: the new words (Editorial to approve).
-    hosted: { title: 'Nothing to Install', text: `Atlas runs it for you, so there’s nothing to download. Add your own link to ${namedAiText()} and start asking.` },
+    // CIV-4287: Ryan wrote this card's text and approved it word for word on 2026-12-07, with "existing" in italics. The
+    // title stays until Editorial settles one with no install or download angle (CIV-4406).
+    hosted: { title: 'Nothing to Install', text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' },
     privacy: { title: 'Your Questions', text: 'Atlas keeps the questions asked through the tool, and deletes yours if you ask.' },
   } satisfies Record<string, FeatureCardCopy>,
   coverage: (agencies: string, excluded: string): FeatureCardCopy => ({ title: 'Every Agency on the Map, With a Few Exceptions', text: `It answers for the ${agencies} agencies on the Atlas map, except ${excluded} whose data terms don’t allow Atlas to pass their data on to other tools.` }),

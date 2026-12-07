@@ -1,7 +1,7 @@
 import PageShell from '../components/ui/PageShell';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { AI_ASSISTANT_COPY } from '../../shared/noticeCopy';
+import { AI_ASSISTANT_COPY, type FeatureCardCopy } from '../../shared/noticeCopy';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
@@ -17,6 +17,13 @@ import { PageHero } from '../components/FeaturePageSections';
  * the shared Request a demo card as the one ask. Every word is in AI_ASSISTANT_COPY, proposed and waiting on Ryan's OK.
  */
 const { cards } = AI_ASSISTANT_COPY;
+
+/** A card's text with its `emphasis` word in italics (CIV-4287: Ryan's own card text italicises "existing"). */
+function CardText({ text, emphasis }: FeatureCardCopy) {
+  const at = emphasis ? text.indexOf(emphasis) : -1;
+  if (!emphasis || at < 0) return <p>{text}</p>;
+  return <p>{text.slice(0, at)}<em>{emphasis}</em>{text.slice(at + emphasis.length)}</p>;
+}
 
 export default function AiAssistantPage() {
   const tiers = useHeadwayTiers();
@@ -36,7 +43,7 @@ export default function AiAssistantPage() {
         <FeatureCard title={cards.covers.title} color={cCovers} picture={null}><p>{cards.covers.text}</p></FeatureCard>
         <FeatureCard title={coverage.title} color={cCoverage} picture={null} flip><p>{coverage.text}</p></FeatureCard>
         {tested && <FeatureCard title={tested.title} color={cTested} picture={null}><p>{tested.text}</p></FeatureCard>}
-        <FeatureCard title={cards.hosted.title} color={cHosted} picture={null} flip><p>{cards.hosted.text}</p></FeatureCard>
+        <FeatureCard title={cards.hosted.title} color={cHosted} picture={null} flip><CardText {...cards.hosted} /></FeatureCard>
         <FeatureCard title={cards.privacy.title} color={cPrivacy} picture={null}><p>{cards.privacy.text}</p></FeatureCard>
       </div>
       <div className="pb-16 sm:pb-20">

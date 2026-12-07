@@ -27,7 +27,8 @@ describe('the supported AI apps list (CIV-4287)', () => {
   it('names no app today, so cards and help say "your AI app"', () => {
     expect(supportedAiApps()).toEqual([]);
     expect(namedAiText()).toBe(YOUR_AI_APP);
-    expect(AI_ASSISTANT_COPY.cards.hosted.text).toContain(YOUR_AI_APP);
+    // CIV-4287: the hosted card is Ryan's own text (2026-12-07, word for word, "existing" in italics) and names no app.
+    expect(AI_ASSISTANT_COPY.cards.hosted).toMatchObject({ text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' });
     expect(MCP_DOCS.intro).toContain(YOUR_AI_APP);
     expect(MCP_DOCS.connect.setupLink([])).toContain(YOUR_AI_APP);
   });
