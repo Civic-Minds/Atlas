@@ -553,7 +553,7 @@ Strategy ran the four [planner tasks](QUESTIONS.md#planner-tasks-multi-step-civ-
 **Result: partly.**
 - Tools: list_agencies, routes_at_frequency (Weekday and Sunday, Midday, 30), routes_by_hours (06:30 / 23:30).
 - Weekday: 31 routes run on the day and 26 at midday, and all 26 meet 30 minutes. The 5 routes not running at midday aren't named. Span misses: 50 U, 52 U (ends 5:37 PM), 56 U and 58 U (about 9 PM).
-- Sunday: the span gap is clear, with routes running about 9 AM to about 7 PM (98 and 99 to about 10 PM).
+- Sunday: routes run about 9 AM to about 7 PM (98 and 99 to about 10 PM). Against the invented 6 AM–midnight bar that's a gap. Against Guelph's own Sunday hours (base 9:15 AM–6:45 PM, core 7:15 AM–10:15 PM) it matches the base routes; whether the core routes start by 7:15 AM is unchecked.
 - Shortfalls:
   - WRONG: Sunday route 17 (Woodlawn Watson) runs at midday but is in neither list; 22 run and 21 are listed. Filed as **#2277**.
   - MISSING: there's no "routes that miss the standard" list, and first and last trips are given only for routes that fail.
