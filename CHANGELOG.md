@@ -6,7 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
-- **Stops whose trips head to a place like South Strip Transit Terminal or West Wind Apartments no longer get a Southbound or Westbound tag**: a place name starting with a compass word was read as a direction (#2226).
+- **A stop's direction (Northbound, Westbound and so on) is kept only where its buses actually head that way**: a place name starting with a compass word, like North Berkeley BART, was read as a direction, so thousands of stops pointed the wrong way (#2226).
 - **The slowest-stretches lists (Atlas Studio's speed answers and Studio's Slowest stretches) leave out stretches at either end of a line, and say so**: vehicles wait at a line's ends, so those stretches topped the list as slow spots whatever the street does (#2199).
 - **A route card destination row that runs a small share of its stretch's buses shows its own wait (NJ Transit 165 Saturday morning to Westwood: every 30, not every 10)**: it read the whole stretch's figure, promising far more buses than go there.
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).

@@ -73,3 +73,8 @@ export const SPEED_LIST_DEFAULT = 10;
 export const SPEED_LIST_MAX = 50;
 /** on_demand_zones (#2247, CIV-4385): the most zone entries one answer lists, zones with the same hours and rules counted as one entry; the rest are asked for by place. */
 export const ON_DEMAND_ZONES_MAX = 20;
+/**
+ * Stop direction tags (CIV-4357, Ryan 2026-12-07, picked "Check each stop's label against where its buses actually head, and keep
+ * it only if at least half go that way"): the share of a stop's departures that must head the tagged way for the tag to stay.
+ */
+export const STOP_DIRECTION_BEARING_SHARE = 0.5;
