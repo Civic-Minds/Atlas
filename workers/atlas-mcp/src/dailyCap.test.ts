@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dailyCapFor } from './dailyCap';
+import { MCP_LINK_KINDS, MCP_LINK_KIND_KEPT } from '../../../shared/mcpLinks';
+import { dailyCapFor, overDailyCap } from './dailyCap';
 
 describe('daily call cap per link', () => {
   const env = { DAILY_CALL_CAP: '300' };
@@ -17,5 +18,27 @@ describe('daily call cap per link', () => {
       expect(text).not.toMatch(/TESTER_DAILY_CAPS/);
     }
     expect(readFileSync(new URL('./index.ts', import.meta.url), 'utf8')).toContain('dailyCapFor(tester.dailyCap, env)');
+    expect(readFileSync(new URL('./index.ts', import.meta.url), 'utf8')).toContain('overDailyCap(tester, env)');
+  });
+  it('lets Internal links skip the daily cap, shared or their own (CIV-4347)', () => {
+    expect(overDailyCap({ kind: MCP_LINK_KIND_KEPT, dailyCap: null, used: 100_000 }, env)).toBe(false);
+    expect(overDailyCap({ kind: MCP_LINK_KIND_KEPT, dailyCap: 5000, used: 5000 }, env)).toBe(false);
+  });
+  it('holds every other kind of link to its cap (CIV-4347)', () => {
+    for (const kind of MCP_LINK_KINDS.filter(k => k !== MCP_LINK_KIND_KEPT)) {
+      expect(overDailyCap({ kind, dailyCap: null, used: 299 }, env)).toBe(false);
+      expect(overDailyCap({ kind, dailyCap: null, used: 300 }, env)).toBe(true);
+      expect(overDailyCap({ kind, dailyCap: 2000, used: 1999 }, env)).toBe(false);
+      expect(overDailyCap({ kind, dailyCap: 2000, used: 2000 }, env)).toBe(true);
+    }
+    expect(overDailyCap({ kind: null, dailyCap: null, used: 300 }, env)).toBe(true);
+  });
+  it('checks the 30-a-minute limit before the daily cap, so Internal links keep it (CIV-4347)', () => {
+    const src = readFileSync(new URL('./index.ts', import.meta.url), 'utf8');
+    const minute = src.indexOf('env.TESTER_LIMIT.limit({ key: tester.name })');
+    const daily = src.indexOf('overDailyCap(tester, env)');
+    expect(minute).toBeGreaterThan(-1);
+    expect(daily).toBeGreaterThan(minute);
+    expect(src).toContain('SELECT t.name, t.kind, t.daily_cap');
   });
 });

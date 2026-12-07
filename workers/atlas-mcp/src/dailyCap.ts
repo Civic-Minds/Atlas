@@ -1,3 +1,5 @@
+import { MCP_LINK_KIND_KEPT } from '../../../shared/mcpLinks';
+
 /**
  * Calls a day per link: the link's own cap (testers.daily_cap, set on the MCP page), or DAILY_CALL_CAP for everyone else.
  * CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"): this replaces the old
@@ -8,4 +10,14 @@ export interface CapEnv { DAILY_CALL_CAP: string }
 export function dailyCapFor(own: number | null | undefined, env: CapEnv): number {
   const mine = Number(own);
   return own != null && Number.isFinite(mine) && mine > 0 ? mine : Number(env.DAILY_CALL_CAP);
+}
+
+/**
+ * Whether a link has used up its calls for the day. CIV-4347 (Ryan, 2026-12-06, picked "letting Internal links skip the
+ * daily limit"): Internal links (the kind set on the MCP page) skip both the shared and their own daily cap; they keep
+ * the 30-a-minute limit, which is checked before this.
+ */
+export function overDailyCap(link: { kind: string | null | undefined; dailyCap: number | null | undefined; used: number }, env: CapEnv): boolean {
+  if (link.kind === MCP_LINK_KIND_KEPT) return false;
+  return link.used >= dailyCapFor(link.dailyCap, env);
 }
