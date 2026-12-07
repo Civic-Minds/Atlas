@@ -161,10 +161,11 @@ describe('tile rules fingerprint', () => {
   // CIV-4408 (#2230) reads a direction's period coverage at its main stretch where that stretch runs steadily through the
   // period, which changes worstDirectionPeriodCoverageHeadway in tiles (21 route-periods on Dec 6 data): version 7, with 6
   // still accepted until the first version-7 release is published.
+  // worstDirection.ts names its under-3-hours midday reading check MIDDAY_READING_MAX_WAIT (same 3 * 60, same <): hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: 'e1efe246bbd5125995b19c75b6fc6af42a2c871640d9f2e6cfee7a83a386fbbe',
+      fingerprint: '4c10ac706e6dd571f40990dd345ef4598bc1e0d0dc633ad980e8ad5a76362fe0',
     });
   });
 });

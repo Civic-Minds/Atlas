@@ -4,7 +4,7 @@ import { headwayBandLabel, headwayTierLabel } from '../../utils/headwayText';
 import { MAP_BADGE, MAP_BADGE_LABEL } from '../../styles';
 import MapKey from '../ui/MapKey';
 import { FREQUENT_GRADES, type FrequentServiceFrequency } from '../../../shared/frequentService';
-import { NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
+import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
 import { MAP_COLOURS_LABEL } from '../../../shared/noticeCopy';
 
 /**
@@ -12,7 +12,7 @@ import { MAP_COLOURS_LABEL } from '../../../shared/noticeCopy';
  * (the one placement rule for every view's legend). Night has one colour; Frequent Service has one
  * for 15 min and, in its 30 min view, a second for the 16 to 30 min routes.
  */
-export default function ResearchLegend({ view, frequentFrequency, nightFrequency = 60 }: { view: 'night' | 'frequent'; frequentFrequency: FrequentServiceFrequency; nightFrequency?: NightServiceFrequency }) {
+export default function ResearchLegend({ view, frequentFrequency, nightFrequency = DEFAULT_NIGHT_GRADE }: { view: 'night' | 'frequent'; frequentFrequency: FrequentServiceFrequency; nightFrequency?: NightServiceFrequency }) {
   const mode = useColorMode();
   return (
     <div className={`${MAP_BADGE} h-8 max-sm:h-[32px]`} role="group" aria-label={MAP_COLOURS_LABEL}>

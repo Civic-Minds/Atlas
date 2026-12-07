@@ -24,6 +24,8 @@ import MapExportDialog from '../MapExportDialog';
 import { mapDrawsOnDemand, mapViewKind } from '../../../shared/viewLayers';
 import { useOnDemandStatus } from '../../hooks/useOnDemandData';
 import { FEATURES } from '../../../shared/config';
+import { DEFAULT_FREQUENT_GRADE } from '../../../shared/frequentService';
+import { DEFAULT_NIGHT_GRADE } from '../../../shared/nightService';
 import { DEFAULT_EXPORT_TITLE, ON_DEMAND_AREAS_FAILED } from '../../../shared/noticeCopy';
 import { FOOTER_NOTICE_MEDIA_QUERY, PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import type { MapCanvasProps } from './map/mapCanvasProps';
@@ -100,10 +102,10 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
   selectedOnDemandSlug = null,
   selectedOnDemandZoneId = null,
   nightServiceView = false,
-  nightServiceFrequency = 60,
+  nightServiceFrequency = DEFAULT_NIGHT_GRADE,
   frequentServiceView = false,
   frequentServiceDays = ['Weekday'],
-  frequentServiceFrequency = 15,
+  frequentServiceFrequency = DEFAULT_FREQUENT_GRADE,
   frequentServiceWindow = 'daytime',
   selectedModes = new Set(),
   selectedAgencies,

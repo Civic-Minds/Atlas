@@ -12,7 +12,7 @@ import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
 import { branchNamesStop } from '../../../shared/format';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
-import { NEARBY_ROUTES_RADIUS_M } from '../../../shared/rules/limits';
+import { NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
 import { placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
@@ -88,7 +88,7 @@ export async function placeStops(agency: CatalogAgency, place: string) {
 const weekdayServiceOf = async (agency: CatalogAgency, w: Awaited<ReturnType<typeof routeList>>[number]) =>
   runsThroughNight(w.night) ? allNightServiceOf(agency, w) : w.span;
 
-export async function routesNear(agency: CatalogAgency, place: string, metres = NEARBY_ROUTES_RADIUS_M) {
+export async function routesNear(agency: CatalogAgency, place: string, metres = NEARBY_SEARCH_METERS) {
   const weekday = new Map((await routeList(agency, 'Weekday')).map(r => [r.name, r]));
   const { stops, seeds, corner } = await placeStops(agency, place);
   const near = stops.filter(s => seeds.some(t => withinMetres({ lat: s.lat, lon: s.lon }, { lat: t.lat, lon: t.lon }, metres)));

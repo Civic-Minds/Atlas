@@ -51,8 +51,8 @@ import { useSlowConnection } from './utils/slowConnection';
 import { withFeedQualityToday } from '../shared/feedQuality';
 import { trackEvent } from './lib/analytics';
 import { markAtlasOnce } from './lib/performance';
-import { type FrequentServiceFrequency, type FrequentServiceWindow } from '../shared/frequentService';
-import type { NightServiceFrequency } from '../shared/nightService';
+import { DEFAULT_FREQUENT_GRADE, type FrequentServiceFrequency, type FrequentServiceWindow } from '../shared/frequentService';
+import { DEFAULT_NIGHT_GRADE, type NightServiceFrequency } from '../shared/nightService';
 const ResearchPage = React.lazy(() => import('./apps/ResearchPage'));
 import { applyOnDemand } from './lib/onDemandLoader';
 import { useOnDemandData } from './hooks/useOnDemandData';
@@ -155,7 +155,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const [selectedMapAgencySlug, setSelectedMapAgencySlug] = useState<string | null>(null);
   const [pendingLiveRoute, setPendingLiveRoute] = useState<{ slug: string; routeShortName: string } | null>(null);
   const [pendingNightRoute, setPendingNightRoute] = useState<{ slug: string; routeId: string; frequency: NightServiceFrequency } | null>(null);
-  const [nightServiceFrequency, setNightServiceFrequency] = useState<NightServiceFrequency>(() => readUrlParam(currentSearch(), NIGHT_URL.frequency) ?? 60);
+  const [nightServiceFrequency, setNightServiceFrequency] = useState<NightServiceFrequency>(() => readUrlParam(currentSearch(), NIGHT_URL.frequency) ?? DEFAULT_NIGHT_GRADE);
   const [pendingHistoryRoute, setPendingHistoryRoute] = useState<{ slug: string; routeShortName: string } | null>(null);
   const [headerPortalEl, setHeaderPortalEl] = useState<Element | null>(null);
   const headerPortalRef = useCallback((el: HTMLDivElement | null) => { setHeaderPortalEl(el); }, []);
@@ -286,7 +286,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const handleUserMoveMap = useCallback(() => setUserMovedMap(true), []);
   const [frequentLink] = useState(() => readLink(currentSearch(), FREQUENT_URL));
   const [frequentServiceDays, setFrequentServiceDays] = useState<DayType[]>(() => frequentLink.days ?? ['Weekday']);
-  const [frequentServiceFrequency, setFrequentServiceFrequency] = useState<FrequentServiceFrequency>(() => frequentLink.frequency ?? 15);
+  const [frequentServiceFrequency, setFrequentServiceFrequency] = useState<FrequentServiceFrequency>(() => frequentLink.frequency ?? DEFAULT_FREQUENT_GRADE);
   const [frequentServiceWindow, setFrequentServiceWindow] = useState<FrequentServiceWindow>(() => frequentLink.window ?? 'daytime');
 
   useEffect(() => {

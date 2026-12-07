@@ -5,7 +5,7 @@ import { headwayAmount } from '../../../shared/headwayText';
 import { MAX_CONNECTION_WINDOW } from '../../../shared/connections';
 import { FREQUENT_GRADES } from '../../../shared/frequentService';
 import { NIGHT_GRADES } from '../../../shared/nightService';
-import { DEFAULT_MAX_HEADWAY, MAP_ZOOM_HEADWAY_STEPS, NEARBY_ROUTES_RADIUS_M, NO_HEADWAY_LIMIT } from '../../../shared/rules/limits';
+import { DEFAULT_MAX_HEADWAY, MAP_ZOOM_HEADWAY_STEPS, NEARBY_SEARCH_METERS, NO_HEADWAY_LIMIT } from '../../../shared/rules/limits';
 
 /**
  * CIV-1814: text and numbers that were typed by hand now come from one home each. Every value here is the text the
@@ -18,7 +18,7 @@ describe('shared copy keeps the text the screens showed (CIV-1814)', () => {
   });
 
   it('builds the sentences that hold a number from the number’s home', () => {
-    expect(NEARBY_ROUTES_RADIUS_M).toBe(500);
+    expect(NEARBY_SEARCH_METERS).toBe(500);
     expect(NO_ROUTES_NEARBY).toBe('No routes within 200 m.');
     expect(noLocalRouteWithinText(headwayAmount(MAX_CONNECTION_WINDOW))).toBe('No local route within 60 min.');
     expect(notWithinLead(headwayAmount(MAX_CONNECTION_WINDOW))).toBe('Not within 60 min: ');

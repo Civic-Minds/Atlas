@@ -18,7 +18,7 @@ import { modesForView } from '../../../shared/viewLayers';
 import { DAY_TYPES, type DayType } from '../../../shared/dayTypes';
 import { CONNECTION_WINDOWS } from '../../../shared/connections';
 import { FREQUENT_GRADES, FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../../shared/frequentService';
-import { NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
+import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '../../../shared/nightService';
 import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import LegendItem from '../ui/LegendItem';
@@ -269,7 +269,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   researchWindow = 'daytime',
   setResearchWindow,
   nightServiceMode = false,
-  nightServiceFrequency = 60,
+  nightServiceFrequency = DEFAULT_NIGHT_GRADE,
   setNightServiceFrequency,
   variant = 'full',
   historyDayPicker: historyDayPickerOn = FEATURES.historyDayPicker,
