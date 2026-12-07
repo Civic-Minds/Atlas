@@ -18,15 +18,16 @@ export const MCP_TEST_TALLY = tally as McpTestTally;
 export const ROUND_PASS_SHARE = 0.9;
 
 /**
- * CIV-4287 (Ryan, 2026-12-06: "Whichever ones have reached a certain amount of testing", "I think one full test round is
- * low", "300 with 9 in 10 right"): an AI app is named on cards, pages and help only once it has 300 graded questions with
- * at least 9 in 10 passing, across all its rounds. Replaces CIV-4220's "Claude and Gemini now" list.
+ * CIV-4287 (Ryan, 2026-12-06: "Whichever ones have reached a certain amount of testing", "300 with 9 in 10 right"): an AI
+ * app is named on cards, pages and help only once it has 300 graded questions with at least 9 in 10 right. Each question
+ * counts once per MCP version ("it can be asked in different rounds but only on different versions of the MCP"), so the
+ * app does not work this out: the named apps come from the test tally (CIV-3199, which records the MCP version on every
+ * answer) once it reports them. Until then no app is named.
  */
 export const NAMED_MIN_GRADED = 300;
-export const qualifiesToBeNamed = (row: Pick<TallyRow, 'scored' | 'passed'>) =>
-  row.scored >= NAMED_MIN_GRADED && row.passed / row.scored >= ROUND_PASS_SHARE;
-export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] {
-  return t.apps.filter(qualifiesToBeNamed);
+export const NAMED_AI_APPS: readonly TallyApp[] = [];
+export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY, named: readonly TallyApp[] = NAMED_AI_APPS): TallyRow[] {
+  return t.apps.filter(row => named.includes(row.app));
 }
 
 /**

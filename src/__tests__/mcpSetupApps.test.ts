@@ -17,11 +17,11 @@ describe('the supported AI apps list (CIV-4287)', () => {
     expect(supportedAiApps().map(a => a.tally)).toEqual(AI_APPS.map(a => a.tally).filter(app => listed.includes(app)));
   });
 
-  // Ryan, 2026-12-06: "300 with 9 in 10 right".
-  it('names an app only at 300 graded questions with at least 9 in 10 right', () => {
-    expect(appsForStudioPage(withApps(row('Codex', 299, 299)))).toEqual([]);
-    expect(appsForStudioPage(withApps(row('Codex', 300, 269)))).toEqual([]);
-    expect(appsForStudioPage(withApps(row('Codex', 300, 270))).map(r => r.app)).toEqual(['Codex']);
+  // Ryan, 2026-12-06: "300 with 9 in 10 right", each question once per MCP version: the tally (CIV-3199) decides, not the app.
+  it('names only the apps the tally reports as qualifying, whatever their raw counts', () => {
+    const t = withApps(row('Claude Code', 900, 900), row('Codex', 12, 5));
+    expect(appsForStudioPage(t)).toEqual([]);
+    expect(appsForStudioPage(t, ['Codex']).map(r => r.app)).toEqual(['Codex']);
   });
 
   it('names no app today, so cards and help say "your AI app"', () => {

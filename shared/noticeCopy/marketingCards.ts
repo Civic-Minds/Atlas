@@ -97,7 +97,7 @@ export const AI_ASSISTANT_COPY = {
    */
   tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
     title: 'Tested in These AI Apps',
-    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. An AI app is added here once ${NAMED_MIN_GRADED} of its answers have been graded, with at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right.`,
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. An AI app is added here once it has answered ${NAMED_MIN_GRADED} different questions with at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right.`,
   }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
