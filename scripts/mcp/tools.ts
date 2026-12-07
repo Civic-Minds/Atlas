@@ -439,7 +439,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       agency: a.name, day: dayType, period: periodWithHours(key), every: minutes,
       figure: gradeFigure("Each route's figure is", 'routes_at_frequency'),
       yearsWithHistory: net.years, years,
-      note: "Only the years listed: Atlas's History has no schedule for this agency in other years. routesRunning counts the routes with service in this part of the day that year. A route carried from an older schedule hadn't changed since. Route numbers can change between years, so a route that leaves one year and one that joins may be the same service. For today's schedule use routes_at_frequency; its figure can differ.",
+      note: "Only the years listed: Atlas's History has no schedule for this agency in other years. routesRunning counts the routes with service in this part of the day that year. A route carried from an older schedule hadn't changed since. The newest year counts only the routes History holds a schedule for in that year, so it can list fewer routes than run today (#2235): give its routesRunning as History's count, never as the agency's route total. Route numbers can change between years, so a route that leaves one year and one that joins may be the same service. For today's schedule use routes_at_frequency; its figure can differ.",
       scheduleValidThrough: validThrough(a), source: "Atlas's History data.",
     };
   },
