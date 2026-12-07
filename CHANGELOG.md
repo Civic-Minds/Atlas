@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
+- **Atlas Studio answers for a stop named exactly as it lists it, such as SEPTA's "69th St Transit Center"**: a stop whose name differs from another only by "St" and "Street" kept getting the list of choices back (#2231).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
 - **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).
 - **Atlas Studio no longer places a car behind the stop it says the car last passed, or names one stop as both its last and next (TTC 504, 506)**: the last stop passed came from GPS and the next stop from the Live map's card, and nothing checked one against the other.

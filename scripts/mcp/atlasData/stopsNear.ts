@@ -98,7 +98,12 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   if (!seeds.length) seeds = cornerSeeds(stops, parts)?.stops ?? [];
   const names = [...new Set(seeds.map(s => s.name))];
   if (!names.length) return { matched: null, choices: [] as string[] };
-  const exact = names.filter(n => stopMatchText(n) === stopMatchText(place));
+  // #2231 (CIV-4369): a name typed as listed picks that stop, even where the folded text matches two names (SEPTA's "69th
+  // St Transit Center" and "69th Street Transit Center" both fold to "69th street transit center"). Folded text
+  // decides only when the typed name isn't one listed.
+  const typed = place.trim().replace(/\s+/g, ' ').toLowerCase();
+  const listed = names.filter(n => n.trim().replace(/\s+/g, ' ').toLowerCase() === typed);
+  const exact = listed.length === 1 ? listed : names.filter(n => stopMatchText(n) === stopMatchText(place));
   if (names.length > 1 && exact.length !== 1) return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
   const name = names.length === 1 ? names[0] : exact[0];
   return { matched: name, at: seeds.filter(s => s.name === name) };
