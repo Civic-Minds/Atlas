@@ -29,7 +29,7 @@ In development (not on either site yet):
 
 - **Live**: Pages showing how a route actually ran against its schedule, from recorded vehicle locations.
 - **Night**: A research view of overnight service.
-- **Atlas Studio**: Tools for transit agencies, plus an MCP server at https://mcp.transitatlas.fyi that lets AI assistants answer questions from Atlas's schedules. Open to invited testers only.
+- **Atlas Studio**: Tools for transit agencies, plus an MCP server at [mcp.transitatlas.fyi](https://mcp.transitatlas.fyi) that lets AI assistants answer questions from Atlas's schedules. Open to invited testers only.
 
 ## Stack
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, React Router, IndexedDB caching
