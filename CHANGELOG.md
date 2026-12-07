@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Night Service and Atlas Studio list a route as running through the night only when it does in every direction (SEPTA T5)**: one direction running at night was enough, so a route whose Overnight read Irregular was listed as every 60 or better (#2230).
 - **The slowest-stretches lists (Atlas Studio's speed answers and Studio's Slowest stretches) leave out stretches at either end of a line, and say so**: vehicles wait at a line's ends, so those stretches topped the list as slow spots whatever the street does (#2199).
 - **A route card destination row that runs a small share of its stretch's buses shows its own wait (NJ Transit 165 Saturday morning to Westwood: every 30, not every 10)**: it read the whole stretch's figure, promising far more buses than go there.
 - **Atlas Studio says its History count for the newest year covers only the routes History has a schedule for that year (Kingston Transit)**: it gave 7 of 10 routes every 30 at midday beside today's 21 of 26, with nothing saying why they differ (#2235).
