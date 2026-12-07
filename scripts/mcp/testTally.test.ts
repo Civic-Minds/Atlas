@@ -73,8 +73,9 @@ describe('MCP test tally (CIV-4221)', () => {
     round('2026-12-09-b', '0.34.0', ['F2', 'C1'], { 1: 'pass', 2: 'pass' }); // F2 again on the same version: one pair
     round('2026-12-10-c', '0.35.0', ['F1'], { 1: 'fail' }); // F1 on a new version: a new pair
     round('2026-12-10-d', null, ['H1'], { 1: 'pass' }); // no version recorded: not counted for the bar
+    round('2026-12-11-e', '0.35.0', [null as unknown as string, 'C2'], { 1: 'pass', 2: 'fail' }); // a question not in the bank keeps its place
     const codex = buildTally(dir, '').apps.find(a => a.app === 'Codex')!;
-    expect(codex).toMatchObject({ scored: 6, passed: 4, failed: 2, bankGraded: 4, bankRight: 3, meetsBar: false });
+    expect(codex).toMatchObject({ scored: 8, passed: 5, failed: 3, bankGraded: 5, bankRight: 3, meetsBar: false });
   });
 
   it('meets the bar only at 300 different graded questions with 9 in 10 right (CIV-3199)', () => {

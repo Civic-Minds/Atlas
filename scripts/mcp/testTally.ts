@@ -66,20 +66,24 @@ function scoresOf(path: string): Verdict[] {
 
 const versionOf = (meta: { serverVersion?: unknown } | null) => (typeof meta?.serverVersion === 'string' && meta.serverVersion ? meta.serverVersion : null);
 
-/** CIV-3199: the bank IDs a round asked, in order, from `<round>.ids.json` (none for rounds from before the bank). */
-export function askedOf(prefix: string): string[] {
+/**
+ * CIV-3199: the bank IDs a round asked, in order, from `<round>.ids.json` (none for rounds from before the bank). A
+ * question not in the bank is null there, so the rest keep their places beside the scores.
+ */
+function idsOf(prefix: string): (string | null)[] {
   if (!existsSync(`${prefix}.ids.json`)) return [];
   const ids = readJson(`${prefix}.ids.json`);
-  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+  return Array.isArray(ids) ? ids.map(id => (typeof id === 'string' ? id : null)) : [];
 }
+export const askedOf = (prefix: string): string[] => idsOf(prefix).filter((id): id is string => id !== null);
 
 /** CIV-3199: each graded answer of a bank round, as (bank ID, Atlas Studio version, pass or fail). */
 export function gradedOf(prefix: string, verdicts: Verdict[], meta: { serverVersion?: unknown } | null): Chat['graded'] {
   const version = versionOf(meta);
   if (!version) return [];
-  return askedOf(prefix).flatMap((id, i) => {
+  return idsOf(prefix).flatMap((id, i) => {
     const verdict = verdicts[i];
-    return verdict ? [{ id, version, verdict }] : [];
+    return id && verdict ? [{ id, version, verdict }] : [];
   });
 }
 

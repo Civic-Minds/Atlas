@@ -7,8 +7,8 @@
    "passed": 125,
    "failed": 16,
    "lastRound": "2026-12-06",
-   "bankGraded": 0,
-   "bankRight": 0,
+   "bankGraded": 53,
+   "bankRight": 49,
    "meetsBar": false
   },
   {
@@ -29,8 +29,8 @@
    "passed": 5,
    "failed": 7,
    "lastRound": "2026-12-06",
-   "bankGraded": 0,
-   "bankRight": 0,
+   "bankGraded": 12,
+   "bankRight": 5,
    "meetsBar": false
   }
  ],
