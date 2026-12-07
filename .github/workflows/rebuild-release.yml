@@ -552,21 +552,24 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # Every reprocessed agency's route-feature file (<slug>.json only, not the stops, trips or
-      # timetable files), kept 2 days, so a release-wide check can read card data from a dry run.
+      # Every reprocessed agency's route-feature file (<slug>.json, plus <slug>-stops-meta.json since CIV-4357; not the
+      # stops, trips or timetable files), kept 2 days, so a release-wide check can read card data from a dry run.
       - name: Collect every agency's route JSON
         if: always()
         run: |
-          mkdir -p tmp/agency-json
+          mkdir -p tmp/agency-json/stops-meta
           for dir in tmp/derived-reprocess/*/; do
             slug="$(basename "$dir")"
             [ -f "$dir$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
+            # CIV-4357: each stop's direction tag, so the dry-run compare can count tags added, dropped or flipped.
+            [ -f "$dir$slug-stops-meta.json" ] && cp "$dir$slug-stops-meta.json" "tmp/agency-json/stops-meta/$slug-stops-meta.json"
           done
           # CIV-4317: a feed switch the full reprocess skips (hidden, or new in the change) comes from its own step's output.
           for dir in tmp/feed-switch/out/derived/*/; do
             [ -d "$dir" ] || continue
             slug="$(basename "$dir")"
             [ -f "$dir$slug.json" ] && [ ! -f "tmp/agency-json/$slug.json" ] && cp "$dir$slug.json" "tmp/agency-json/$slug.json"
+            [ -f "$dir$slug-stops-meta.json" ] && [ ! -f "tmp/agency-json/stops-meta/$slug-stops-meta.json" ] && cp "$dir$slug-stops-meta.json" "tmp/agency-json/stops-meta/$slug-stops-meta.json"
           done
           # CIV-4240: stamp the copies as the app loads them, with this side's own code, so the dry-run compare sees a
           # change to load-time stamps (a base built before this script existed is stamped by the compare instead).
@@ -580,7 +583,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: rebuild-all-agency-json-${{ github.run_id }}${{ inputs.artifact_suffix && format('-{0}', inputs.artifact_suffix) || '' }}
-          path: tmp/agency-json/*.json
+          path: |
+            tmp/agency-json/*.json
+            tmp/agency-json/stops-meta/*.json
           if-no-files-found: warn
           retention-days: 2
           compression-level: 9

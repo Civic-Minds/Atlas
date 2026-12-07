@@ -247,7 +247,7 @@ export default function AirportStoryMap({ day, hour, night, zoom, colorMode, chi
     // The Frequent service story's sizes (#1310): pinned at top-16 below lg, top-24 from lg.
     <figure className="flex h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-8rem)] min-h-0 flex-col overflow-hidden border-y border-[var(--border-primary)] bg-[var(--bg-panel)] sm:rounded-[2rem] sm:border">
       <div className="relative min-h-0 flex-1 bg-[var(--bg-app)]">
-        <div ref={box} className="h-full w-full" role="img" aria-label={`Airports with a ride downtown within the hour at ${hourTime(hour)}: ${count} of ${AIRPORTS.length}`} />
+        <div ref={box} className="h-full w-full" role="img" aria-label={`${count} of ${AIRPORTS.length} airports with a ride downtown within the hour at ${hourTime(hour)}`} />
         <div className="absolute left-5 top-5 z-10 w-[calc(100%-2.5rem)] max-w-md rounded-2xl bg-[var(--bg-app)]/90 p-5 backdrop-blur">
           {children}
         </div>

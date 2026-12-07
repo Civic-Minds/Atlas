@@ -3,9 +3,9 @@
  * combining rule lives here, each as its own method, and a guard test (combinedServiceGuard) fails if departures or
  * waits are combined anywhere else. The methods today:
  *
- * - combinedWait: adds up published frequencies (two every-30 branches = every 15). The route card's Combined row
- *   reads it (shared/routeCardTrunk.ts); the hour chart's stack reads its unrounded sum, combinedPerMinute
- *   (HeadwaySparkline). The map reads neither.
+ * - combinedPerMinute: adds up published frequencies, unrounded (two every-30 branches give 1/15 a minute). The hour
+ *   chart's stack reads it (HeadwaySparkline). Nothing turns the sum back into a route's wait: a shared part reads its own
+ *   departures (the pipeline's main stretch, CIV-4164, CIV-4165). The map reads neither.
  * - addTripsToWait / hourlyCombinedWait: the same adding from an hour's trip counts, unrounded, for the route chart's
  *   patterns (src/utils/servicePatterns.ts, CIV-4257).
  * - pooledReading: merges real departures, counts two within BUNCHED_DEPARTURE_MINUTES as one (not on a steady stream,
@@ -71,20 +71,11 @@ export function tallyDepartures(counts: number[], day: number, departures: numbe
   counts[day] = totalDepartures([counts[day], departures]);
 }
 
-// ---- combinedWait: adding published frequencies ----
+// ---- combinedPerMinute: adding published frequencies ----
 
 /** Trips a minute that branches each every h_i minutes give together: Σ(1/h_i), unrounded. */
 export function combinedPerMinute(waits: readonly number[]): number {
   return waits.reduce((sum, wait) => sum + 1 / wait, 0);
-}
-
-/**
- * Branches that share a stretch, each every h_i minutes, together run every 1 / Σ(1/h_i). Whole minutes, at least 1;
- * null when the waits add up to no service. Callers decide which waits count.
- */
-export function combinedWait(waits: readonly number[]): number | null {
-  const perMinute = combinedPerMinute(waits);
-  return perMinute > 0 ? Math.max(1, Math.round(1 / perMinute)) : null;
 }
 
 /** CIV-4257: a wait of `wait` minutes joined by `trips` more trips in the same hour: 60 / (60/wait + trips), unrounded. */

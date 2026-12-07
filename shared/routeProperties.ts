@@ -66,6 +66,9 @@ export interface RouteProperties {
    * written before the window, CIV-1812). The route's last time reads this.
    */
   tripStartLast?: number | null;
+  /** CIV-4165: tripStartFirst/Last over only the trips running this row's whole line, first stop to last (pipeline/fullRouteBoardings). */
+  fullTripFirst?: number | null;
+  fullTripLast?: number | null;
   routeShortName: string | null;
   routeLongName: string | null;
   routeVariant?: string | null;
@@ -100,6 +103,8 @@ export interface RouteProperties {
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
+  /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */
+  stopPeriodDeparturesToward?: Record<string, HeadwayByPeriod>;
   /**
    * CIV-3928 (NJ Transit only, agency config stopValuesOwnDestination): the row's stop values come from the read-only pool
    * and count only the buses going to its own destination, so the stop card shows them as the row's figure. Absent elsewhere.
@@ -195,6 +200,9 @@ export interface RouteProperties {
   stretchRole?: 'main' | 'tail' | 'variant';
   /** CIV-995 (b): the periods in which every one of the row's own trips is counted at its stretch's reference stop (trip ids); only there does the card read the stretch's values. */
   stretchRowPeriods?: PeriodKey[];
+  /** CIV-4411: the row's own period waits and trips by hour, kept by readCardAtMapStop when it swaps in its stretch's, so CIV-4280's own-wait rule still reads the row's own trips. Card-side only, never published. */
+  ownHeadwayByPeriod?: HeadwayByPeriod;
+  ownDeparturesByHour?: Record<number, number>;
   /** CIV-3808 (agency setting convergingOriginRows only): this row is one origin of a direction whose origins each read their own trips, so a stretch another origin's row runs does not stand in for it (rowStretchRunByOthers). */
   originRowOwnTrips?: true;
   /** CIV-3964 (agency setting originOwnTripRows only): this origin row stays on the card in every period of a day it runs, and reads "No trips" where its own trips do not run (its borrowed period values are cleared). */

@@ -6,15 +6,15 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1159 config exceptions across 367 agencies (76 with reason, link and date); 37 in code.
+1171 config exceptions across 370 agencies (88 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
 | Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 60 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
-| Stop renamed | `stopRenames` | 4 | 463 | 0 | 0 | 0 |
+| Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
-| Headsign renamed | `headsignRenames` | 2 | 7 | 0 | 0 | 0 |
+| Headsign renamed | `headsignRenames` | 3 | 15 | 8 | 8 | 8 |
 | Same-number routes told apart | `sameNameRoutes` | 11 | 45 | 0 | 0 | 0 |
 | Route split into lines | `routeSplits` | 1 | 1 | 0 | 0 | 0 |
 | Trip split | `tripSplits` | 1 | 1 | 0 | 0 | 0 |
@@ -29,6 +29,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Time zone corrected | `timezoneOverride` | 5 | 5 | 0 | 0 | 0 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
 | Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
+| Destination skips a closed layover stop | `lastOpenStopNames` | 3 | 3 | 3 | 3 | 3 |
 | Direction headsign set | `directionHeadsigns` | 1 | 1 | 0 | 0 | 0 |
 | Direction labels set | `directionLabels` | 2 | 3 | 0 | 0 | 0 |
 | Direction route pairs | `directionRoutePairs` | 1 | 1 | 0 | 0 | 0 |
@@ -450,6 +451,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
+| foothill | stopId 2035-a2, from Montebello Blvd and The Shops at Montebe, to Montebello Blvd and The… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). | CIV-4351 | 2026-12-07 |
 | godurham | stopId 6611, from Ben Franklin Blvd at Medical Park Dr (WB, to Ben Franklin Blvd at Medic… | — | — | — |
 | godurham | stopId 6717, from Ben Franklin Blvd at William Penn Pl (NB, to Ben Franklin Blvd at Willi… | — | — | — |
 | godurham | stopId 6726, from Ben Franklin Blvd at William Penn Pl (SB, to Ben Franklin Blvd at Willi… | — | — | — |
@@ -1014,6 +1016,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
+| foothill | routeId 20707, from West: Silver Streak DTLA via Cal Poly P, to West: Silver Streak DTLA … | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 20493, from East: Rowland Heights via PuenteHillsMal, to East: Rowland Heights vi… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 10482, from East: Pomona via Golden Springs EB: Pomona via Gol, to East: Pomona v… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 10289, from East: Pomona MtSac/CalPoly Pomona, to East: Pomona MtSac/Cal Poly Pom… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 10486, from East: Pomona MtSac/ CalPoly Pomona, to East: Pomona MtSac/ Cal Poly P… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 20295, from North: San Dimas via CalPoly, to North: San Dimas via Cal Poly | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 20295, from South: Mt. Sac Transit via CalPoly, to South: Mt. Sac Transit via Cal… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
+| foothill | routeId 20707, from East:Silver Streak Montclair via CalPoly, to East:Silver Streak Montc… | The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of i… | CIV-4351 | 2026-12-07 |
 | kingcountymetro | routeId 100451, from Issaquah Highlands Park & Ride Issaquah Transit Center, to Issaquah … | — | — | — |
 | sfmta | routeId 8, from Fisherman`s Wharf, to Fisherman's Wharf | — | — | — |
 | sfmta | routeId 28, from Fisherman`s Wharf, to Fisherman's Wharf | — | — | — |
@@ -1230,6 +1240,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | rtcsnv | — | — | — | — |
 | ulster-county | — | — | — | — |
 | windsor | — | — | — | — |
+
+## Destination skips a closed layover stop (`lastOpenStopNames`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| duluth-transit | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| lacmta | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| sbmtd | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
 
 ## Direction headsign set (`directionHeadsigns`)
 

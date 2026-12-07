@@ -62,10 +62,9 @@ const CARD_STRINGS: Record<string, string> = {
 /** Words a rider wouldn't know, from setup and transit planning. */
 const JARGON = /\b(headways?|span|gtfs|bunch(?:ed|ing)|connectors?|mcp|api|endpoints?|pmtiles|geojson|cadence|deadhead)\b/gi;
 
-/** On the page today, still waiting on its own review (CIV-4287). Must match exactly. */
+/** On the page today, still waiting on review. Must match exactly. */
 const PENDING_NAMES: string[] = [];
 const PENDING_JARGON = [
-  'AI_ASSISTANT_COPY.cards.hosted.text: connector', // CIV-4287
   'LIVE_PRODUCT_COPY.cards.gaps.title: bunching', // not pending: Ryan approved it word for word (CIV-4301, 2026-12-06)
 ];
 
@@ -89,5 +88,12 @@ describe('marketing card words (CIV-4304)', () => {
     expect(namesIn('Every Agency on One Map')).toEqual([]);
     expect(typedLiterals("const a = `Explore Our ${PAGE_NAMES.research}`; // Research\nconst b = 'x';")).toEqual(['Explore Our  ', 'x']);
     expect('every 10 min headway'.match(JARGON)).toEqual(['headway']);
+  });
+});
+
+// Ryan, 2026-12-07 (CIV-4364): "like just no : or ; in themarketing cards". A clock time ("7:37 AM") is not a colon.
+describe('marketing cards have no colons or semicolons (CIV-4364)', () => {
+  it.each(Object.entries(CARD_STRINGS))('%s', (_key, text) => {
+    expect(String(text).replace(/\d:\d\d/g, '')).not.toMatch(/[:;]/);
   });
 });

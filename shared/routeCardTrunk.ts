@@ -1,5 +1,5 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
-import { periodKeyForHour, type PeriodKey } from './config';
+import { periodKeyForHour, toGtfsHour, type PeriodKey } from './config';
 import { branchDisplayPeriodHeadway, buildRouteServiceSummary } from './routeFacts';
 import { hasDirectionPeriodService } from './effectiveHeadway';
 import { MIN_SHARED_STOPS_FOR_TRUNK, sharedStopIds, sharesOrderedTrunk } from './routeBranchGeometry';
@@ -8,7 +8,7 @@ import { rowTrips } from './rowTrips';
 import { SHARED_STRETCH_RATIO, stretchRowsFromMeta, trunkBeatsBranches } from './stretchCard';
 import { hourHasService } from './periodActiveRanges';
 import { rowIrregularInPeriod } from './effectiveHeadway';
-import { combinedWait, totalDepartures } from './combinedService';
+import { totalDepartures } from './combinedService';
 import type { SharedStretchReading } from './hourChartModel';
 import { headwayInHour, hourlyHeadways, mainStretch } from './routeReadingFields';
 import { THIN_HOUR_MAX_DEPARTURES } from './rules/frequency';
@@ -83,13 +83,17 @@ function isLimitedBranch(d: ShapeProperties, period?: TimePeriod): boolean {
     || /drop[- ]?offs?\s+only/i.test(d.headsign ?? '');
 }
 
+/**
+ * CIV-4164: the shared part's wait for a period, read from the pipeline's main stretch (the Shared stretch row's own source),
+ * never the branches' waits added up. Null where no counted branch carries a main stretch with a regular value in the period.
+ */
 export function groupTrunkHeadway(branches: ShapeProperties[], period: string): number | null {
-  const values = branches
-    .filter(d => !isLimitedBranch(d, period as TimePeriod))
-    .map(d => branchDisplayPeriodHeadway(d, period as TimePeriod))
-    .filter((v): v is number => v != null && v > 0);
-  if (values.length === 0) return null;
-  return combinedWait(values);
+  const counted = branches.filter(d => !isLimitedBranch(d, period as TimePeriod));
+  for (const d of counted) {
+    const main = stretchRowsFromMeta(d, period as TimePeriod).find(r => r.role === 'main');
+    if (main) return main.value != null && main.value > 0 ? main.value : null;
+  }
+  return null;
 }
 
 /** Shared on-shape stops in the order used by the first branch, restricted to real, non-limited
@@ -299,7 +303,7 @@ export function trunkSparklineByHour(
  * before it starts has its "before" wait or none.
  */
 export function sharedReadingInHour(shared: SharedStretchReading, h: number): number | null {
-  const hourStart = (h < 6 ? h + 24 : h) * 60;
+  const hourStart = toGtfsHour(h) * 60;
   const edge = shared.edge;
   return edge?.until != null && hourStart >= edge.until ? edge.then ?? null
     : edge?.from != null && hourStart + 60 <= edge.from ? edge.before ?? null

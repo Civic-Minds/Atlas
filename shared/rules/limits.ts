@@ -49,9 +49,10 @@ export const MAP_ZOOM_HEADWAY_STEPS: ReadonlyArray<readonly [zoom: number, maxHe
 ];
 export const MAP_ZOOM_DEFAULT_MAX_HEADWAY = 10;
 
-/** Atlas Studio's routes_near and on_demand_zones default distance, in metres. The map's Near you panel uses the stop card's
- * NEARBY_ROUTES_METERS (shared/connections, CIV-4007). */
-export const NEARBY_ROUTES_RADIUS_M = 500;
+/** The search distance around a place, in metres: Atlas Studio's routes_near and on_demand_zones default, and the stops
+ * Near you gathers before its list rule. Not the "Nearby routes" list's own distance, which is NEARBY_ROUTES_METERS
+ * (shared/connections, CIV-4007): Near you and the stop card list only routes within that. */
+export const NEARBY_SEARCH_METERS = 500;
 /** A feed whose schedule ends within this many days counts as expiring: the expiring-feeds check peeks at it, and the MCP warns beside its figures (CIV-2081). */
 export const FEED_EXPIRING_DAYS = 7;
 /** The most agencies one rank_agencies answer lists: each reads a file, and the hosted MCP's plan allows 50 reads a call, shared with the parent agencies' route-name files (30 went over on the live pilot, 2026-11-22; 20 fits). */

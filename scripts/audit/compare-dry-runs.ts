@@ -8,7 +8,8 @@
  * A side is a folder holding that side's two dry-run artifacts, downloaded as they were uploaded:
  *   report/   rebuild-report-dry-run-<run>-<side>: derived-reprocess/{report,period-figures,trips-summary,build-settings}.json
  *             and release-diff/*.json
- *   agencies/ rebuild-all-agency-json-<run>-<side>: <slug>.json for every processed agency
+ *   agencies/ rebuild-all-agency-json-<run>-<side>: <slug>.json for every processed agency, and (CIV-4357)
+ *             stops-meta/<slug>-stops-meta.json, each stop's routes and direction tag
  * Files are found by name anywhere under the side, so a flatter download works too.
  *
  * Kinds:
@@ -19,6 +20,7 @@
  * - Stop figures: each stop's all-day figure, tier and period figures on each route row.
  * - Card rows (CIV-4009): every other field of a route row that changed (stretch roles and pieces, named rows, the measuring
  *   stop...), one line per row naming the fields, so a change to how the card builds its rows never reads as "0 changed".
+ * - Stop directions (CIV-4357): each stop's direction tag (Northbound...) in the stops-meta file, added, dropped or flipped.
  * - Release gate: each agency's dry-run verdict (processed, refused, failed) and its red and yellow flags.
  *
  * Run:
@@ -32,8 +34,8 @@ import { normalizeAgencyCollection } from './normalize-agency-json.js';
 
 export const EXAMPLES_PER_KIND = 20;
 
-export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'release gate';
-export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'card rows', 'release gate'];
+export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'release gate'];
 
 export interface Diff {
   kind: Kind;
@@ -100,6 +102,25 @@ export function diffAgencyRows(slug: string, base: readonly Feature[], change: r
     }
   }
   for (const [key, bp] of b) if (!c.has(key)) out.push({ kind: 'map colours', slug, where: rowName(bp), what: 'row', base: `tier ${show(bp.tier)}`, change: 'none' });
+  return out;
+}
+
+export interface StopsMetaLike { stops?: Array<{ id: string; name?: string; direction?: string }> }
+const STOPS_META_SUFFIX = '-stops-meta.json';
+
+/** CIV-4357: one agency's stop direction tags, base against change: a tag added, dropped or flipped. */
+export function diffStopDirections(slug: string, base: StopsMetaLike, change: StopsMetaLike): Diff[] {
+  const tags = (f: StopsMetaLike) => new Map((f.stops ?? []).map(s => [s.id, s]));
+  const b = tags(base);
+  const c = tags(change);
+  const out: Diff[] = [];
+  for (const id of new Set([...b.keys(), ...c.keys()])) {
+    const bs = b.get(id);
+    const cs = c.get(id);
+    if (!bs || !cs || bs.direction === cs.direction) continue;
+    const what = bs.direction == null ? 'tag added' : cs.direction == null ? 'tag dropped' : 'tag flipped';
+    out.push({ kind: 'stop directions', slug, where: `stop ${id}${cs.name ? ` (${cs.name})` : ''}`, what, base: bs.direction ?? '-', change: cs.direction ?? '-' });
+  }
   return out;
 }
 
@@ -228,6 +249,8 @@ const NOT_AGENCY = new Set(['report.json', 'period-figures.json', 'trips-summary
 export interface Side {
   dir: string;
   agencies: Map<string, string>;
+  /** CIV-4357: <slug>-stops-meta.json files, by slug. */
+  stopsMeta: Map<string, string>;
   periodFigures: Summary | null;
   tripsSummary: TripsSummaryLike | null;
   report: GateReport | null;
@@ -240,8 +263,10 @@ export function readSide(dir: string): Side {
   // The report artifact also holds mcp-release/report.json: the reprocess's own files come first.
   const named = (name: string) => files.find(f => basename(f) === name && f.includes('/derived-reprocess/')) ?? files.find(f => basename(f) === name && !f.includes('/mcp-release/'));
   const agencies = new Map<string, string>();
+  const stopsMeta = new Map<string, string>();
   for (const f of files) {
     const name = basename(f);
+    if (name.endsWith(STOPS_META_SUFFIX)) { stopsMeta.set(name.slice(0, -STOPS_META_SUFFIX.length), f); continue; }
     // The agency JSON artifact holds <slug>.json only; gate files sit in a release-diff folder.
     if (!name.endsWith('.json') || NOT_AGENCY.has(name) || f.includes('/release-diff/')) continue;
     agencies.set(name.slice(0, -'.json'.length), f);
@@ -250,6 +275,7 @@ export function readSide(dir: string): Side {
   return {
     dir,
     agencies,
+    stopsMeta,
     periodFigures: readJson<Summary>(named('period-figures.json')),
     tripsSummary: readJson<TripsSummaryLike>(named('trips-summary.json')),
     report: readJson<GateReport>(named('report.json')),
@@ -288,6 +314,11 @@ export function compareSides(base: Side, change: Side): { diffs: Diff[]; compare
   }
   for (const side of ['base', 'change'] as const) {
     if (stampedHere[side]) notes.push(`**Warning:** ${n(stampedHere[side], 'agency file', 'agency files')} on the ${side} side came unstamped (built before CIV-4240), so this compare stamped them with its own code: a change to load-time stamps (worst direction, steady row figures) does not show for them.`);
+  }
+  const metaBoth = [...change.stopsMeta.keys()].filter(slug => base.stopsMeta.has(slug)).sort();
+  if (metaBoth.length === 0) notes.push('Stop directions: one side has no stops-meta files (a side built before CIV-4357), so stop direction tags were not compared.');
+  for (const slug of metaBoth) {
+    append(diffs, diffStopDirections(slug, readJson<StopsMetaLike>(base.stopsMeta.get(slug))!, readJson<StopsMetaLike>(change.stopsMeta.get(slug))!));
   }
   append(diffs, diffTripsFiles(base.tripsSummary, change.tripsSummary));
   append(diffs, diffGate(base, change));

@@ -91,6 +91,8 @@ export interface AgencyFeedConfig {
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
+  /** CIV-4022: see GtfsTransformOptions.lastOpenStopNames. */
+  lastOpenStopNames?: boolean;
   /** CIV-1551: see GtfsTransformOptions.routeNumberFromLongName. */
   routeNumberFromLongName?: boolean;
   /** CIV-2999: see GtfsTransformOptions.headsignFromLastStop. */
@@ -184,6 +186,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     excludeRouteShortNames: agency.excludeRouteShortNames,
     routeNumberFromLongName: agency.routeNumberFromLongName,
     headsignFromLastStop: agency.headsignFromLastStop,
+    lastOpenStopNames: agency.lastOpenStopNames,
     stopIdsFromCodes: agency.stopIdsFromCodes,
     stopRenames: agency.stopRenames,
     stopTimeFixes: agency.stopTimeFixes,
@@ -270,7 +273,7 @@ export async function loadSupplementalFeeds(
   return feeds;
 }
 
-type FeatureCollection = { type: string; features: unknown[]; runningTimes?: Record<string, unknown>; runningTimePatterns?: Record<string, unknown>; resumingRoutes?: Record<string, string>; endedRoutes?: Record<string, EndedRoute> };
+type FeatureCollection = { type: string; features: unknown[]; runningTimes?: Record<string, unknown>; runningTimePatterns?: Record<string, unknown>; resumingRoutes?: Record<string, string>; endedRoutes?: Record<string, EndedRoute>; routeLastDates?: Record<string, string> };
 type StopsMeta = { generatedAt: string; stopCount: number; stops: unknown[] };
 
 /**
@@ -313,6 +316,8 @@ export async function processAgencyFeeds(
   const resumingRoutes: Record<string, string> = { ...(primaryCollection.resumingRoutes ?? {}) };
   // CIV-3974: routes with no service this week or later, and the calendar that served each last; the main feed's win.
   const endedRoutes: Record<string, EndedRoute> = { ...(primaryCollection.endedRoutes ?? {}) };
+  // CIV-4398: each route's last service date; a route in several feeds keeps its latest.
+  const routeLastDates: Record<string, string> = { ...(primaryCollection.routeLastDates ?? {}) };
   // CIV-1275: direction-split merges (#1285) of every feed, so History can fold the halves' old keys.
   const directionSplits = [...(primary.directionSplits ?? [])];
   const corridorFeatures = (JSON.parse(primary.corridorsGeojson) as FeatureCollection).features;
@@ -349,6 +354,7 @@ export async function processAgencyFeeds(
     Object.assign(runningTimePatterns, suppCollection.runningTimePatterns ?? {});
     for (const [id, date] of Object.entries(suppCollection.resumingRoutes ?? {})) resumingRoutes[id] ??= date;
     for (const [id, ended] of Object.entries(suppCollection.endedRoutes ?? {})) endedRoutes[id] ??= ended;
+    for (const [id, date] of Object.entries(suppCollection.routeLastDates ?? {})) if (date > (routeLastDates[id] ?? '')) routeLastDates[id] = date;
     directionSplits.push(...(supp.directionSplits ?? []));
     corridorFeatures.push(...(JSON.parse(supp.corridorsGeojson) as FeatureCollection).features);
     Object.assign(stopsIndex, JSON.parse(supp.stopsJson));
@@ -377,7 +383,7 @@ export async function processAgencyFeeds(
 
   return {
     ...primary,
-    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features, runningTimes, ...(Object.keys(runningTimePatterns).length ? { runningTimePatterns } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(Object.keys(endedRoutes).length ? { endedRoutes } : {}), ...(directionSplits.length ? { directionSplits } : {}) }),
+    geojson: JSON.stringify({ type: 'FeatureCollection', atlasSchemaVersion: ROUTE_ARTIFACT_SCHEMA_VERSION, features, runningTimes, ...(Object.keys(runningTimePatterns).length ? { runningTimePatterns } : {}), ...(Object.keys(resumingRoutes).length ? { resumingRoutes } : {}), ...(Object.keys(endedRoutes).length ? { endedRoutes } : {}), ...(Object.keys(routeLastDates).length ? { routeLastDates } : {}), ...(directionSplits.length ? { directionSplits } : {}) }),
     corridorsGeojson: JSON.stringify({ type: 'FeatureCollection', features: corridorFeatures }),
     stopsJson: JSON.stringify(stopsIndex),
     tripsJson: JSON.stringify(tripsIndex),

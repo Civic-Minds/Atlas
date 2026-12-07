@@ -6,6 +6,13 @@ import { periodShapeGap } from './headwayText';
 import { routeCardDirectionOrder } from './routeCardRoute';
 import { rowOwnTripsEven } from './rowTrips';
 import { tierOfHeadway } from './colors';
+import { readCardAtMapStop } from './routeCardMapStop';
+
+/**
+ * CIV-4165 (Ryan, 2026-12-07, picked 1): lists read each row at its stretch's measuring stop, as the route card does
+ * (readCardAtMapStop, CIV-3676), not at the row's end stop. History's stored low ends keep the published rows ('published').
+ */
+export type RangeReading = 'mainStretch' | 'published';
 
 /** The lowest and highest numbers the route card shows for a period. */
 export interface RouteCardRange {
@@ -38,15 +45,15 @@ export interface RouteCardRange {
  * 13–23" and "every 13–25" make "every 13–25". The card's stretch values included (CIV-995 Q3, Ryan 2026-11-13: lists
  * follow the card; History's stored low ends read this too). Undefined when the card shows no number.
  */
-export function routeCardRange(features: readonly ShapeProperties[], period: TimePeriod): RouteCardRange | undefined {
+export function routeCardRange(features: readonly ShapeProperties[], period: TimePeriod, reading: RangeReading = 'mainStretch'): RouteCardRange | undefined {
   // Lists call this once per route feature (the search suggestions) and per period: one card per route-day-period, keyed
   // by the route's first and last feature objects (the layer's own, so a new layer is a new key).
   const first = features[0];
   if (!first) return undefined;
-  const key = `${period}|${features.length}`;
+  const key = `${period}|${features.length}|${reading}`;
   const byLast = rangeCache.get(first)?.get(features[features.length - 1]);
   if (byLast?.has(key)) return byLast.get(key) ?? undefined;
-  const range = cardRange(features, period);
+  const range = cardRange(reading === 'mainStretch' ? features.map(readCardAtMapStop) : features, period);
   let byFirst = rangeCache.get(first);
   if (!byFirst) { byFirst = new WeakMap(); rangeCache.set(first, byFirst); }
   let entry = byFirst.get(features[features.length - 1]);
@@ -56,8 +63,8 @@ export function routeCardRange(features: readonly ShapeProperties[], period: Tim
 }
 
 /** #1231: the lowest number the route card shows (routeCardRange's low end). */
-export function routeCardLowestHeadway(features: readonly ShapeProperties[], period: TimePeriod): number | undefined {
-  return routeCardRange(features, period)?.low;
+export function routeCardLowestHeadway(features: readonly ShapeProperties[], period: TimePeriod, reading: RangeReading = 'mainStretch'): number | undefined {
+  return routeCardRange(features, period, reading)?.low;
 }
 
 const rangeCache = new WeakMap<ShapeProperties, WeakMap<ShapeProperties, Map<string, RouteCardRange | null>>>();

@@ -10,7 +10,7 @@ import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
-import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
+import { NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
@@ -257,7 +257,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const dayType = now && args.day == null ? now.day : data.parseDay(args.day);
     const list = await data.routeList(a, dayType);
     const found = data.findRoute(list, String(args.route ?? ''));
-    if (!found) throw new Error(await data.routeInOtherFileNote(a, String(args.route ?? ''), dayType) ?? `${a.name} has no route matching "${args.route}" on ${dayType}.`);
+    if (!found) throw new Error(await data.routeNotFoundNote(a, String(args.route ?? ''), dayType, validThrough(a)));
     const also = data.otherExactMatches(list, String(args.route ?? ''), found);
     const r = await data.routeWithRows(a, dayType, found);
     const sameRoutes = await data.sameNameRoutes(a, dayType, r);
@@ -387,7 +387,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   },
   routes_near: async ({ agency: q, place, metres, when }) => {
     const a = await needAgency(q);
-    const res = await data.routesNear(a, String(place ?? ''), metres != null ? Number(metres) : NEARBY_ROUTES_RADIUS_M);
+    const res = await data.routesNear(a, String(place ?? ''), metres != null ? Number(metres) : NEARBY_SEARCH_METERS);
     if (!res.matchedStops.length) return { agency: a.name, place, routes: [], note: 'No stop name matches every part of that place. Try a station or a street name as the stops are named.', scheduleValidThrough: validThrough(a) };
     if (!isNow(when)) return { agency: a.name, place, ...res, scheduleValidThrough: validThrough(a), source: SOURCE };
     // when "now" (#1627): each route's service in the current part of the day, on today's day type.

@@ -10,7 +10,7 @@ import { ON_DEMAND_PREFIX, ON_DEMAND_SCHEMA_VERSION, type OnDemandGeometry, type
 import { formatOnDemandHoursLines, localDateIn, onDemandZonesInEffect, resolveOnDemandZone, type OnDemandServiceDetails } from '../../shared/onDemandAvailability';
 import { metresBetween } from '../../shared/geoDistance';
 import { insideRings } from '../../shared/sharePreview';
-import { MCP_POINTER_RECHECK_MS, NEARBY_ROUTES_RADIUS_M, ON_DEMAND_ZONES_MAX } from '../../shared/rules/limits';
+import { MCP_POINTER_RECHECK_MS, NEARBY_SEARCH_METERS, ON_DEMAND_ZONES_MAX } from '../../shared/rules/limits';
 import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupSentence } from '../../shared/noticeCopy';
 import { ON_DEMAND_NOT_MAPPED } from '../../src/data/onDemandCoverage';
 import * as data from './atlasData';
@@ -160,7 +160,7 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     const all = () => groupedZones(once(zones.map(f => ({ f }))).map(({ f }) => zoneText(service, areaName(f))));
     if (place == null || String(place).trim() === '') return { ...base, ...all() };
 
-    const within = metres != null ? Number(metres) : NEARBY_ROUTES_RADIUS_M;
+    const within = metres != null ? Number(metres) : NEARBY_SEARCH_METERS;
     if (!catalogAgency || !(await data.availableAgencies()).some(a => a.slug === catalogAgency.slug)) {
       return { ...base, place, ...all(), note: `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.` };
     }

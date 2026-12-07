@@ -2,6 +2,7 @@ import { MIN_TRIPS } from './convergingOrigins.js';
 import type { GtfsData, GtfsRoute } from '../types/gtfs.js';
 import { resolveDisplayHeadsign } from '../shared/headsignDisplay.js';
 import { haversineDistance } from './utils.js';
+import { lastOpenStopByTrip } from './lastOpenStop.js';
 import type { GeoJsonFeature } from './geojson-types.js';
 import type { DayType } from '../shared/dayTypes.js';
 import { totalDepartures } from '../shared/combinedService.js';
@@ -168,17 +169,7 @@ export function buildShapeSelectionContext(
   agencySlug?: string,
   keepOriginShapes: ReadonlySet<string> = new Set(),
 ): ShapeSelectionContext {
-  const lastStopByTrip = new Map<string, string>();
-  const maxSeqByTrip = new Map<string, number>();
-  for (const st of gtfs.stopTimes ?? []) {
-    const seq = parseInt(st.stop_sequence);
-    if (Number.isNaN(seq)) continue;
-    const currentMax = maxSeqByTrip.get(st.trip_id) ?? -1;
-    if (seq > currentMax) {
-      maxSeqByTrip.set(st.trip_id, seq);
-      lastStopByTrip.set(st.trip_id, st.stop_id);
-    }
-  }
+  const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops, gtfs.stops);
 
   const stopNameById = new Map((gtfs.stops ?? []).map(s => [s.stop_id, s.stop_name]));
   const shapeCounts = new Map<string, Map<string, number>>();

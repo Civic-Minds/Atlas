@@ -114,3 +114,21 @@ describe("an agency's routes in other agencies' files (#1911)", () => {
     expect(await data.routeInOtherFileNote(cat[3] as unknown as Parameters<typeof data.routeInOtherFileNote>[0], '556', 'Weekday')).toBeNull();
   });
 });
+
+describe('a route not found on the day asked (#2273)', () => {
+  const ccrta = { slug: 'ccrta', name: 'Cape Cod Regional Transit Authority (CCRTA)' };
+  const byDay: Record<string, string[]> = { Weekday: ['Sealine'], Saturday: ['Sealine', 'Flex'], Sunday: [] };
+  const st = { ...store, catalog: async () => [ccrta], available: async () => new Set(['ccrta']), summaries: async (_slug: string, day: string) => (byDay[day] ?? []).map(n => ({ shortName: n, name: n, longName: null, mode: 'Bus' })) } as unknown as AtlasStore;
+  const a = ccrta as unknown as Parameters<typeof data.routeNotFoundNote>[0];
+
+  it('says a seasonal route is in no day of the current schedule, with its end date, not that no such route exists', async () => {
+    data.useStore(st);
+    const note = await data.routeNotFoundNote(a, 'WHOOSH Trolley', 'Weekday', '2027-02-01');
+    expect(note).toBe(`Cape Cod Regional Transit Authority (CCRTA)'s current schedule (valid through 2027-02-01) has no route matching "WHOOSH Trolley" on any day. A route that runs only in another season, or has ended, isn't in it, so Atlas has no figure for it now.`);
+  });
+
+  it('names the days a route does run when it is not on the day asked', async () => {
+    data.useStore(st);
+    expect(await data.routeNotFoundNote(a, 'Flex', 'Weekday', '2027-02-01')).toMatch(/no route matching "Flex" on Weekday\. It runs on Saturday: call again/);
+  });
+});

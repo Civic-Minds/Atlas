@@ -1,6 +1,7 @@
 import { MIN_UNSUSTAINED_EXCESS_MINUTES, MIN_UNSUSTAINED_RATIO } from '../../shared/unevenGap.js';
 import { PERIOD_MINUTES as PERIODS, type PeriodKey } from '../../shared/config.js';
 import { MIN_SCHEDULE_DEPARTURES } from '../../shared/rules/frequency.js';
+import { FREQUENT_GRADES } from '../../shared/frequentService.js';
 import {
   FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN,
   RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, RESEARCH_FREQUENT_SERVICE_START_MIN,
@@ -118,7 +119,7 @@ export function nightServiceDepartureTimes(
 // pmPeak (7am cuts into amPeak's 6am start; 7pm lands exactly on pmPeak's own end).
 // The windows themselves are in shared/rules/periods.ts (rules audit, move 4).
 export { FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN };
-export const FREQUENT_SERVICE_MAX_GAP_MINUTES = 15;
+export const FREQUENT_SERVICE_MAX_GAP_MINUTES: number = FREQUENT_GRADES[0];
 
 export { RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, RESEARCH_FREQUENT_SERVICE_START_MIN };
 
@@ -131,10 +132,10 @@ export type ResearchFrequentServiceFlags = {
 
 export function computeResearchFrequentService(departureTimes: number[]): ResearchFrequentServiceFlags {
   return {
-    daytime15: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, 15),
-    daytime30: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, 30),
-    extended15: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, 15),
-    extended30: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, 30),
+    daytime15: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, FREQUENT_GRADES[0]),
+    daytime30: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_DAYTIME_END_MIN, FREQUENT_GRADES[1]),
+    extended15: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, FREQUENT_GRADES[0]),
+    extended30: hasSustainedServiceInWindow(departureTimes, RESEARCH_FREQUENT_SERVICE_START_MIN, RESEARCH_FREQUENT_SERVICE_EXTENDED_END_MIN, FREQUENT_GRADES[1]),
   };
 }
 

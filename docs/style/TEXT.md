@@ -65,6 +65,12 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
 - Plain words a non-expert understands at once.
 - Canadian spelling: colour, centre, catalogue, analyse. Words ending in -ize keep the z (normalize). Ryan, CIV-1610. (checked)
 - No comma before the "and" or "or" that ends a list: "morning, evening or overnight". Ryan, CIV-1610. (checked)
+- No colons in site wording, for the most part (Ryan, 2026-12-06, CIV-4364: "I don't like : for the most part"). Write a full sentence or put the parts on separate lines instead ("2 min lost", not "Time lost: 2 min").
+  - Marketing cards have none at all, and no semicolons either (Ryan, 2026-12-07: "like just no : or ; in themarketing cards ideally in other places its not the end of the world esp in the docs page"). (checked: `marketingCardWords.test.ts`)
+  - Elsewhere a colon is a light fault, not a hard one; the Docs page above all may keep one where it reads better.
+  - These keep their colon. Browser tabs ("Docs: Data, Frequency and Methods | Transit Atlas"), a clock time that leads a line ("2 PM: 8 of 167 trips left the end of the line late") and a field label before its value or list (a research page's Method fields such as "Date updated:" and "Corrections:", an exported map's "Source:" line, "Not within 60 min:" before a list of routes).
+  - A bold label that leads a line of prose ends with a full stop instead ("**Headway.** The time between…").
+  - New wording follows this now; the colons already on the site were rewritten in the CIV-4364 pass.
 - No "what Atlas isn't" disclaimers (not a trip planner, live alerts, doesn't replace, can be wrong): say what Atlas does. Legal pages excepted. Ryan, CIV-1733, CIV-1792. (checked)
   - Status notes tied to specific data are fine and say so plainly (e.g. 'is still being verified'); the rule targets general 'Atlas isn't / can be wrong' lines, above all next to a sales or demo ask. Ryan, 2026-11-17.
 - Feature card titles are about the same length, about five words (Ryan, CIV-1793: "The titles should be relatively the same amount of words"). (checked: at most 7, `featureCardCopy.test.tsx`)

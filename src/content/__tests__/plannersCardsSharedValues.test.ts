@@ -5,7 +5,7 @@ import { joinList } from '../../../shared/overflowText';
 // CIV-1814 item 61: the Planners cards build the grade list and the days from the shared sources; the words stay as Ryan has them.
 describe('Planners cards read the shared grades and days', () => {
   it('frequency card: unchanged words', () => {
-    expect(PLANNERS_COPY.cards.frequency.text).toBe('Every route is coloured by how often it comes: every 10, 15, 20, 30 or 60 min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.');
+    expect(PLANNERS_COPY.cards.frequency.text).toBe('Every route is coloured by how often it comes, every 10, 15, 20, 30 or 60 min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.');
   });
 
   it('day and time card: unchanged words', () => {

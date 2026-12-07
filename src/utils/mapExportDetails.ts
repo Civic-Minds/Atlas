@@ -8,8 +8,8 @@ import { PERIOD_LABELS } from '../hooks/useIntervalStats';
 import { FILTER_MODES } from '../../shared/modes';
 import { joinList } from '../../shared/overflowText';
 import { regionSlug } from '../../shared/pagePaths';
-import { FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import { NIGHT_GRADES, type NightServiceFrequency } from '../../shared/nightService';
+import { FREQUENT_GRADES, FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
+import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '../../shared/nightService';
 import { withRouteWord } from '../../shared/format';
 import { agencyNames } from '../../shared/agencyName';
 import { agencyInSentence } from '../../shared/agencyArticle';
@@ -131,16 +131,16 @@ export function keyCandidates(state: Pick<MapExportState, 'view' | 'colorMode' |
     case 'frequency':
       return getHeadwayTiers(state.colorMode).map(tier => ({ color: tier.color, label: tier.label }));
     case 'frequent-service':
-      return state.frequentServiceFrequency === 15
-        ? [{ color: getTierColor('15', state.colorMode), label: headwayTierLabel(15) }]
+      return state.frequentServiceFrequency === FREQUENT_GRADES[0]
+        ? [{ color: getTierColor('15', state.colorMode), label: headwayTierLabel(FREQUENT_GRADES[0]) }]
         : [
-          { color: getTierColor('15', state.colorMode), label: headwayTierLabel(15) },
-          { color: getTierColor('30', state.colorMode), label: headwayBandLabel(16, 30) },
+          { color: getTierColor('15', state.colorMode), label: headwayTierLabel(FREQUENT_GRADES[0]) },
+          { color: getTierColor('30', state.colorMode), label: headwayBandLabel(FREQUENT_GRADES[0] + 1, FREQUENT_GRADES[1]) },
         ];
     case 'night':
       // CIV-1329: one shade per night grade up to the one selected (30 darker, 90 lighter); only the drawn ones are kept.
       return NIGHT_GRADES
-        .filter(grade => grade <= (state.nightServiceFrequency ?? 60))
+        .filter(grade => grade <= (state.nightServiceFrequency ?? DEFAULT_NIGHT_GRADE))
         .map(grade => ({ color: getNightServiceTierColor(grade, state.colorMode), label: headwayTierLabel(grade) }));
     default:
       return [];

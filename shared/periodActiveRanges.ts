@@ -2,6 +2,7 @@ import type { ShapeProperties } from './cardTypes';
 import { headwayAboutMinutes } from './headwayText';
 import { directionStretch } from './measuringStop';
 import { headwayInHour, type WithHours } from './routeReadingFields';
+import { TIME_PERIODS } from './rules/periods';
 
 type HourFields = Pick<ShapeProperties, 'maxGapByHour' | 'departuresByHour'> & WithHours;
 
@@ -10,7 +11,8 @@ type HourFields = Pick<ShapeProperties, 'maxGapByHour' | 'departuresByHour'> & W
  * them (forCrossMidnightWindow): TTC 100's 5:34 AM first trip runs in the period, so the card never says "no scheduled
  * trips from 2-6 AM" for it. Rule 5 (D8) still keeps such first trips from counting as service through the period.
  */
-const morningHour = (hour: number): number | null => (hour >= 26 ? hour - 24 : null);
+const OVERNIGHT_START_HOUR = TIME_PERIODS.find(p => p.key === 'overnight')!.startHour;
+const morningHour = (hour: number): number | null => (hour >= OVERNIGHT_START_HOUR ? hour - 24 : null);
 const departuresAt = (d: Partial<HourFields>, hour: number): number => {
   const morning = morningHour(hour);
   return (d.departuresByHour?.[hour] ?? 0) + (morning != null ? d.departuresByHour?.[morning] ?? 0 : 0);
