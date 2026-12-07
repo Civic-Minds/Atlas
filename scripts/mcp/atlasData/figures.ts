@@ -131,7 +131,11 @@ export function waitAboveShown(shown: string | null, waitMinutes: number | null)
   const shownMins = minutesInShownText(shown, { ranges: true, gaps: true });
   if (!shownMins.length) return false;
   const grade = (m: number) => headwayGradeOn(m, PUBLIC_TIER_MAXES) ?? Infinity;
-  return grade(waitMinutes) > grade(Math.max(...shownMins));
+  const top = Math.max(...shownMins);
+  // #2232: past the slowest public grade every wait is the same grade, so one longer than any shown figure counts too
+  // (Metro-North Hudson: waitMinutes 66 beside "every 23–62 min").
+  if (grade(waitMinutes) === Infinity && grade(top) === Infinity) return waitMinutes > top;
+  return grade(waitMinutes) > grade(top);
 }
 
 /**

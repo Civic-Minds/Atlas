@@ -478,10 +478,13 @@ describe('waitAboveShown (#1787)', () => {
     expect(waitAboveShown('every 10 min', 60)).toBe(true);
     expect(waitAboveShown('every 10–60 min', 81)).toBe(true);
     expect(waitAboveShown('every 10 min', 13)).toBe(true);
+    // #2232: Metro-North Hudson, past the slowest grade a longer wait than any shown figure still counts.
+    expect(waitAboveShown('every 23–62 min', 66)).toBe(true);
   });
   it('leaves a wait the shown words cover, or one in the same grade', () => {
     expect(waitAboveShown('every 10–60 min', 55)).toBe(false);
     expect(waitAboveShown('every 30 min, with one 60 min gap', 60)).toBe(false);
+    expect(waitAboveShown('every 23–62 min', 62)).toBe(false);
     expect(waitAboveShown('every 45 min', 50)).toBe(false);
     expect(waitAboveShown('no service', 60)).toBe(false);
     expect(waitAboveShown(null, 60)).toBe(false);
