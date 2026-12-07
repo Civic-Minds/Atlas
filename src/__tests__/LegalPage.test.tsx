@@ -13,7 +13,7 @@ describe('LegalPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Go to Atlas' })).toHaveAttribute('href', '/');
-    expect(screen.getByText('Last updated December 5, 2026.')).toBeTruthy();
+    expect(screen.getByText('Last updated December 7, 2026.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Analytics' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Location' })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'hey@ryanisnota.pro' })).toHaveLength(3);
