@@ -158,6 +158,12 @@ export function routeNow(input: {
   directions: readonly NowDirection[];
   nowSec: number;
   cutoffs?: Cutoffs;
+  /**
+   * CIV-4314, CIV-4350: each vehicle's next stop (or the stop it's at) as the Live map's card names it. A vehicle's last
+   * stop passed is then the latest one it passed before that stop on its line, so route_now never puts a car behind its
+   * own last stop passed, or names one stop as both its last passed and its next.
+   */
+  nextStopOf?: (vehicleId: string) => string | null | undefined;
 }): RouteNow {
   const c = input.cutoffs ?? DEFAULT_CUTOFFS;
   const from = input.nowSec - NOW_WINDOW_MIN * 60;
@@ -203,9 +209,13 @@ export function routeNow(input: {
       // CIV-3242: its latest stop passed, and how far that stop is from its line's end, to put the line's vehicles in
       // order. Measured back from the end, so branches and short turns that start in different places but end at the same
       // terminal line up (504 trips to Dundas West from Broadview and from Distillery).
-      const last = best.passages.reduce<(typeof best.passages)[number] | null>((m, x) => (!m || x.t > m.t ? x : m), null);
+      const alongOf = (stopId: string) => best.pattern.stops.find(s => s.stopId === stopId)?.along ?? 0;
+      const nextName = input.nextStopOf?.(run.id)?.trim();
+      const next = nextName ? best.pattern.stops.find(s => stopNames.get(s.stopId) === nextName) : undefined;
+      const before = next ? best.passages.filter(x => alongOf(x.stopId) < next.along) : best.passages;
+      const last = before.reduce<(typeof best.passages)[number] | null>((m, x) => (!m || x.t > m.t ? x : m), null);
       const end = best.pattern.stops.at(-1)?.along ?? 0;
-      const along = last ? (best.pattern.stops.find(s => s.stopId === last.stopId)?.along ?? 0) - end : -Infinity;
+      const along = last ? alongOf(last.stopId) - end : -Infinity;
       lasts.get(best.dir)!.push({ vehicleId: run.id, stop: last ? stopNames.get(last.stopId) ?? null : null, passedAt: last?.t ?? null, moving: best.moving, along });
     }
   }

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio no longer places a car behind the stop it says the car last passed, or names one stop as both its last and next (TTC 504, 506)**: the last stop passed came from GPS and the next stop from the Live map's card, and nothing checked one against the other.
 - **Atlas Studio says when someone over its daily limit can ask again, and lets them ask for more from inside their AI app or on a short page**: the answer only said "try again later", with no time and no way to ask for a higher limit.
 - **The footer now puts Map under Explore, Studio and Live under Product, and About and Agencies under Atlas, with What's New beside Terms and Privacy**: Product holds the products, not the pages written for planners and researchers.
 - **Atlas Studio says a trip time covers one direction and how to get the other way**: asked for a trip each way, an assistant checked one direction and said the other had no trip (#2222).
