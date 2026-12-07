@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1152 config exceptions across 365 agencies (69 with reason, link and date); 37 in code.
+1155 config exceptions across 367 agencies (72 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Time zone corrected | `timezoneOverride` | 5 | 5 | 0 | 0 | 0 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
 | Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
+| Destination skips a closed layover stop | `lastOpenStopNames` | 3 | 3 | 3 | 3 | 3 |
 | Direction headsign set | `directionHeadsigns` | 1 | 1 | 0 | 0 | 0 |
 | Direction labels set | `directionLabels` | 2 | 3 | 0 | 0 | 0 |
 | Direction route pairs | `directionRoutePairs` | 1 | 1 | 0 | 0 | 0 |
@@ -1227,6 +1228,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | rtcsnv | — | — | — | — |
 | ulster-county | — | — | — | — |
 | windsor | — | — | — | — |
+
+## Destination skips a closed layover stop (`lastOpenStopNames`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| duluth-transit | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| lacmta | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
+| sbmtd | — | Trips end at a layover or garage stop closed to riders, so cards read "to Division 13 Layover"-style names; they read the last stop riders can use instead (Rya… | https://linear.app/civic-minds/issue/CIV-4022 | 2026-12-06 |
 
 ## Direction headsign set (`directionHeadsigns`)
 

@@ -89,12 +89,12 @@ export interface AgencyFeedConfig {
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
+  /** CIV-4022: see GtfsTransformOptions.lastOpenStopNames. */
+  lastOpenStopNames?: boolean;
   /** CIV-1551: see GtfsTransformOptions.routeNumberFromLongName. */
   routeNumberFromLongName?: boolean;
   /** CIV-2999: see GtfsTransformOptions.headsignFromLastStop. */
   headsignFromLastStop?: boolean;
-  /** CIV-4022: see GtfsTransformOptions.lastOpenStopNames. */
-  lastOpenStopNames?: boolean;
   /** CIV-3976: see GtfsTransformOptions.stopIdsFromCodes. */
   stopIdsFromCodes?: boolean;
   /** CIV-3021: see GtfsTransformOptions.stopRenames. */
