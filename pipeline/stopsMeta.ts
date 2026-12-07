@@ -19,6 +19,7 @@
  */
 import type { GtfsData } from '../types/gtfs.js';
 import { STOP_DIRECTION_BEARING_SHARE } from '../shared/rules/limits.js';
+import { totalDepartures } from '../shared/combinedService.js';
 
 export interface StopMetaEntry {
   code: string | null;
@@ -143,7 +144,7 @@ export function buildStopsMeta(gtfs: GtfsData): StopsMetaFile {
     // CIV-4357: keep the tag only where at least STOP_DIRECTION_BEARING_SHARE of the stop's departures head that way.
     if (direction) {
       const h = headings.get(stop.stop_id);
-      const departures = h ? [...h.values()].reduce((n, c) => n + c, 0) : 0;
+      const departures = h ? totalDepartures([...h.values()]) : 0;
       if (departures === 0 || (h!.get(direction) ?? 0) / departures < STOP_DIRECTION_BEARING_SHARE) direction = null;
     }
 
