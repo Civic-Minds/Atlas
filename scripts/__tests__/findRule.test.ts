@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hitLine, markdownChunks, search, sharedChunks, stem, termsOf } from '../ops/findRule';
+import { hitLine, issuesStale, markdownChunks, search, sharedChunks, stem, termsOf } from '../ops/findRule';
 
 // CIV-4412: the plain look-up chats run before asking Ryan or building a copy.
 describe('find-rule', () => {
@@ -30,5 +30,12 @@ describe('find-rule', () => {
 
   it('finds nothing when too few of the words are there', () => {
     expect(search(rules, 'night bus timetable colours')).toEqual([]);
+  });
+
+  it('refreshes the issue titles when the copy is missing or over a day old', () => {
+    const now = Date.parse('2026-12-07T12:00:00Z');
+    expect(issuesStale(null, now)).toBe(true);
+    expect(issuesStale(now - 23 * 3600_000, now)).toBe(false);
+    expect(issuesStale(now - 25 * 3600_000, now)).toBe(true);
   });
 });
