@@ -241,7 +241,10 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     // A route Atlas Live doesn't record has no readings at all, which is not the same as a recorded route with no vehicles on it.
     if (!routeIsRecorded(a.slug, routeIds)) return { agency: a.name, route: routeName(a, s.name, s.longName), live: null, note: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).` };
     const snapshots = await source.snapshots(a.slug, now - NOW_WINDOW_MIN * 60, now);
-    const r = routeNow({ snapshots, routeIds, directions, nowSec: now, cutoffs });
+    // CIV-3242: each vehicle's number and next stop as the Live map's vehicle card shows them, from the map's own reader.
+    // CIV-4314, CIV-4350: read first, so each vehicle's last stop passed comes before the next stop the map gives it.
+    const mapVehicles = new Map((await readLiveVehicles(a.slug) ?? []).map(v => [v.id, v]));
+    const r = routeNow({ snapshots, routeIds, directions, nowSec: now, cutoffs, nextStopOf: id => mapVehicles.get(id)?.nextStop });
     // CIV-3173: the Live map card's own reading, from the same recordings, where Live has the route's analysis.
     const analysis = await routeAnalysis(a.slug, s.shortName || s.name);
     const ids = new Set(routeIds);
@@ -262,8 +265,6 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const scheduledFor = (directionId: number, label: string) => (routeKey && period ? liveScheduledRows(fc, routeKey, day, period, directionId, overrides, label).map(x => ({ label: x.label, value: x.value })) : []);
 
     // The reading's day and time in the agency's time zone ("Mon, Nov 16, 6:01 PM"), so an answer never reads as today's when it isn't.
-    // CIV-3242: each vehicle's number and next stop as the Live map's vehicle card shows them, from the map's own reader.
-    const mapVehicles = new Map((await readLiveVehicles(a.slug) ?? []).map(v => [v.id, v]));
     // Each vehicle goes under the direction the map's card gives it (its trip's, from the timetable) where that is one of
     // route_now's, so a car that has just turned at a terminal is never listed under the way it came. Turned cars go to
     // the back of their new direction's line, where they start. The map card's count (vehiclesNow, the Live core's) also

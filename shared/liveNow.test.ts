@@ -127,3 +127,36 @@ describe('each stretch lists its own stops (#1970, CIV-3263)', () => {
     expect(d.noneSeen[0].stopNames).toEqual(['South 1', 'South 2', 'South 3']);
   });
 });
+
+describe('a vehicle\'s last stop passed comes before the next stop the Live map gives it (CIV-4314, CIV-4350)', () => {
+  // The readings from 2026-12-06 6:25-6:32 PM: 504 car 4501 eastbound listed "At Roncesvalles at Marion St South Side"
+  // with "Queen St West at Roncesvalles East Side" as its last stop passed, and 506 cars 4601 and 4524 with one stop
+  // (Gerrard at Alton Ave, Gerrard at Sumach St) as both their last stop passed and their next stop.
+  const names = ['Roncesvalles at Howard Park', 'Roncesvalles at Galley', 'Roncesvalles at Marion St South Side', 'Queen St West at Roncesvalles East Side', 'Queen St West at Triller', 'Queen St West at Jameson'];
+  const line: NowDirection = { directionId: 0, label: 'East', patterns: [trunk.map((st, i) => ({ ...st, name: names[i] }))] };
+  // 200 s after setting off at one stop a minute, the GPS has the car past the fourth stop (1,200 m), as on the corner.
+  const reading = (nextStop?: string | null) => routeNow({ snapshots: snaps([['4501', NOW - 200, 'n']]), routeIds: ['504'], directions: [line], nowSec: NOW, ...(nextStop !== undefined ? { nextStopOf: () => nextStop } : {}) }).directions[0].lastPassedNow[0];
+
+  it('never puts a car behind its own last stop passed (504 car 4501 at Marion)', () => {
+    expect(reading().stop).toBe('Queen St West at Roncesvalles East Side'); // the GPS alone
+    expect(reading('Roncesvalles at Marion St South Side').stop).toBe('Roncesvalles at Galley');
+  });
+
+  it('never names one stop as both the last passed and the next (506 cars 4601, 4524)', () => {
+    const x = reading('Queen St West at Roncesvalles East Side');
+    expect(x.stop).toBe('Roncesvalles at Marion St South Side');
+    expect(x.passedAt).not.toBeNull();
+  });
+
+  it('keeps the latest stop passed when the map\'s next stop is ahead of it, not on the line, or not given', () => {
+    expect(reading('Queen St West at Triller').stop).toBe('Queen St West at Roncesvalles East Side');
+    expect(reading('Dundas West Station').stop).toBe('Queen St West at Roncesvalles East Side');
+    expect(reading(null).stop).toBe('Queen St West at Roncesvalles East Side');
+  });
+
+  it('says no stop passed rather than one past the next stop, when it passed none before it', () => {
+    const x = reading('Roncesvalles at Howard Park');
+    expect(x.stop).toBeNull();
+    expect(x.passedAt).toBeNull();
+  });
+});
