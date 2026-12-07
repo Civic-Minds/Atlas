@@ -31,6 +31,21 @@ describe('headsignDirection', () => {
     expect(headsignDirection('Finch Station')).toBeNull();
     expect(headsignDirection(undefined)).toBeNull();
   });
+  // #2226 (CIV-4357): RTC Southern Nevada, Citilink and Windsor headsigns that are place names, not directions.
+  it('reads a place name starting with a compass word as no direction', () => {
+    expect(headsignDirection('South Strip Transit Terminal')).toBeNull();
+    expect(headsignDirection('West Wind Apartments')).toBeNull();
+    expect(headsignDirection('East End Terminal')).toBeNull();
+    expect(headsignDirection('Northgate Mall')).toBeNull();
+  });
+  it('still reads a bare compass word used as a prefix', () => {
+    expect(headsignDirection('North 510')).toBe('Northbound');
+    expect(headsignDirection('South: Union Station')).toBe('Southbound');
+    expect(headsignDirection('West to Kipling Station')).toBe('Westbound');
+    expect(headsignDirection('East')).toBe('Eastbound');
+    expect(headsignDirection('Southbound')).toBe('Southbound');
+    expect(headsignDirection('SB')).toBe('Southbound');
+  });
 });
 
 describe('nameSuffixDirection', () => {

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Stops whose trips head to a place like South Strip Transit Terminal or West Wind Apartments no longer get a Southbound or Westbound tag**: a place name starting with a compass word was read as a direction (#2226).
 - **The For Transit Planners, For Researchers and AI pages say "how often it comes" and "first and last trips" instead of headway, span and GTFS**: the cards used planning words most readers don't know.
 - **A route card row that says a route starts or stops partway through a period, with a wait over an hour, now takes that wait's colour (TTC 927D midday, SFMTA 38 evening)**: its colour followed the buses' spacing and painted hours with no bus (#2205).
 - **Atlas Studio no longer places a car behind the stop it says the car last passed, or names one stop as both its last and next (TTC 504, 506)**: the last stop passed came from GPS and the next stop from the Live map's card, and nothing checked one against the other.

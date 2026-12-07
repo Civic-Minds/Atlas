@@ -39,10 +39,22 @@ const DIR_WORD: Record<string, StopMetaEntry['direction']> = {
 
 const DIRECTION_AGREEMENT = 0.9;
 
-/** Direction word at the start of a headsign: "East - 10 ...", "Northbound to ...", "NB via ..." */
+const COMPASS_WORDS = Object.keys(DIR_WORD).filter(w => w.length > 2).join('|');
+const COMPASS_ABBRS = Object.keys(DIR_WORD).filter(w => w.length === 2).join('|');
+/**
+ * Direction word at the start of a headsign: "East - 10 ...", "North 510", "Northbound to ...", "NB via ...".
+ * #2226 (CIV-4357): a bare compass word counts only as a prefix, followed by a dash or other separator, a route
+ * number, "to"/"via"/"towards" or nothing, never as the first word of a place name ("South Strip Transit Terminal",
+ * "West Wind Apartments", "East End Terminal").
+ */
+const HEADSIGN_DIRECTION = new RegExp(
+  `^(?:(${COMPASS_WORDS})bound\\b|(${COMPASS_ABBRS})\\b|(${COMPASS_WORDS})(?=\\s*(?:$|[-–—:/,(]|\\d|(?:to|via|towards?)\\b)))`,
+  'i',
+);
 export function headsignDirection(headsign: string | undefined): StopMetaEntry['direction'] | null {
-  const m = /^(north|south|east|west|nb|sb|eb|wb)(?:bound)?\b/i.exec((headsign ?? '').trim());
-  return m ? DIR_WORD[m[1].toLowerCase()] : null;
+  const m = HEADSIGN_DIRECTION.exec((headsign ?? '').trim());
+  const word = m && (m[1] ?? m[2] ?? m[3]);
+  return word ? DIR_WORD[word.toLowerCase()] : null;
 }
 
 /** Side-of-street suffix in an official stop name: "... at X St South Side" */
