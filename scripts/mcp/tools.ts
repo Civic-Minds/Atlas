@@ -201,8 +201,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       if (!g.parent) return { slug: home.slug, name: home.name, region: home.region, country: home.country, partOf: home.partOf, kind: home.kind, hasRail: home.railRoutes > 0, weekdayRoutes: home.weekdayRoutes, members: [home] };
       const weekday = new Set<string>();
       for (const m of g.members) for (const l of await data.rankLabels(m.slug, 'Weekday')) weekday.add(labelKey(l));
+      // #2237 (CIV-4375): a parent is rail or ferry only when every feed is, as kindOfAgency reads one feed's routes (CIV-2025);
+      // exo's train feed beside its bus feeds made it "rail only" with 222 weekday routes.
       const kinds = g.members.map(m => m.kind);
-      return { slug: g.slug, name: g.parent.name, region: home.region, country: home.country, partOf: null, kind: kinds.includes('rail') ? 'rail' as const : kinds.every(k => k === 'ferry') ? 'ferry' as const : 'bus' as const, hasRail: g.members.some(m => m.railRoutes > 0), weekdayRoutes: weekday.size, members: g.members };
+      return { slug: g.slug, name: g.parent.name, region: home.region, country: home.country, partOf: null, kind: kinds.every(k => k === 'rail') ? 'rail' as const : kinds.every(k => k === 'ferry') ? 'ferry' as const : 'bus' as const, hasRail: g.members.some(m => m.railRoutes > 0), weekdayRoutes: weekday.size, members: g.members };
     }));
     if (args.similar_to != null) {
       const a = await needAgency(args.similar_to);
