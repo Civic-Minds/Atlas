@@ -279,6 +279,8 @@ export const SOURCES_CREDITS_HEADING = 'Licences and attributions.';
 export const SOURCES_ON_SCREEN_CHIP = 'On my screen';
 
 export const NEW_TAG = 'New';
+/** What's New tag on a line that improves a feature already out (CIV-4224). */
+export const UPDATED_TAG = 'Updated';
 
 export const DRAFT_TAG = 'Draft';
 
