@@ -64,9 +64,14 @@ export interface LiveAgencyConfig {
   directionLabels: 'headsignFirstWordBound' | 'mostCommonHeadsign';
   shortName: string;
   unscheduledTripId: RegExp | null;
+  /** CIV-4235: a trip counts as run only when its vehicle passed a timed stop (config/agencies/<slug>.json liveDeliveredNeedsTimedStop; TTC only). */
+  deliveredNeedsTimedStop: boolean;
 }
 
-export function liveAgencyConfig(slug: string, timeZone: string | undefined): LiveAgencyConfig {
+/** The settings read from config/agencies/<slug>.json besides the timezone. */
+export interface LiveAgencyJsonSettings { liveDeliveredNeedsTimedStop?: boolean }
+
+export function liveAgencyConfig(slug: string, timeZone: string | undefined, settings: LiveAgencyJsonSettings = {}): LiveAgencyConfig {
   if (!timeZone) throw new Error(`live agency ${slug}: no timezone (set "timezone" in config/agencies/${slug}.json)`);
   // Throws on an unknown zone, so a typo fails loudly instead of silently using UTC.
   new Intl.DateTimeFormat('en-CA', { timeZone });
@@ -83,6 +88,7 @@ export function liveAgencyConfig(slug: string, timeZone: string | undefined): Li
     directionLabels: x.directionLabels ?? 'mostCommonHeadsign',
     shortName: x.shortName ?? slug,
     unscheduledTripId: x.unscheduledTripId ?? null,
+    deliveredNeedsTimedStop: settings.liveDeliveredNeedsTimedStop === true,
   };
 }
 
