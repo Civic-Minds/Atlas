@@ -79,6 +79,31 @@
       "routeId": "10482",
       "from": "East: Pomona via Golden Springs EB: Pomona via Gol",
       "to": "East: Pomona via Golden Springs"
+    },
+    {
+      "routeId": "10289",
+      "from": "East: Pomona MtSac/CalPoly Pomona",
+      "to": "East: Pomona MtSac/Cal Poly Pomona"
+    },
+    {
+      "routeId": "10486",
+      "from": "East: Pomona MtSac/ CalPoly Pomona",
+      "to": "East: Pomona MtSac/ Cal Poly Pomona"
+    },
+    {
+      "routeId": "20295",
+      "from": "North: San Dimas via CalPoly",
+      "to": "North: San Dimas via Cal Poly"
+    },
+    {
+      "routeId": "20295",
+      "from": "South: Mt. Sac Transit via CalPoly",
+      "to": "South: Mt. Sac Transit via Cal Poly"
+    },
+    {
+      "routeId": "20707",
+      "from": "East:Silver Streak Montclair via CalPoly",
+      "to": "East:Silver Streak Montclair via Cal Poly"
     }
   ],
   "stopRenames": [
@@ -90,7 +115,7 @@
   ],
   "exceptionNotes": {
     "headsignRenames": {
-      "reason": "The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of its own headsign.",
+      "reason": "The feed cuts names at 40 characters; each entry restores the rest from text the same feed publishes elsewhere (hand-checked). 482 also repeats a cut copy of its own headsign. CIV-4436 (2026-12-07): five headsigns on 289, 486, 295 and 707 write \"CalPoly\"; they take Foothill's own \"Cal Poly\" spelling (its other headsigns and stops), within this one agency.",
       "issue": "CIV-4351",
       "date": "2026-12-07"
     },
