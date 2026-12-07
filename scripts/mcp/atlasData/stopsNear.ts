@@ -176,9 +176,13 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
   const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties })) as unknown as GeoJSON.Feature[] } };
   const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; loopsBackHere?: true; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
+  // #2272 (CIV-4430): every name a route with rows here goes by (its number and its long name), so a route the stop's
+  // route list names by its long name (Metro Transit's "METRO Gold Line", rows as 905) isn't also listed as having none.
+  const named = new Set<string>();
   for (const period of PERIOD_KEYS) {
     const label = periodWithHours(period);
     for (const sr of buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set(at.map(s => s.id)) }, routesByAgency: { [agency.slug]: routeIds }, layers, day, period })) {
+      named.add(sr.shortName); if (sr.longName) named.add(sr.longName);
       const r = routes.get(sr.shortName) ?? routes.set(sr.shortName, { route: sr.shortName, name: mapRouteName(agency, sr.shortName, sr.longName), destinations: new Map(), allDestinations: {} }).get(sr.shortName)!;
       if (sr.noNumber) { r.allDestinations[label] = sr.noNumber.text; continue; }
       const line = stopRouteLineHeadway(sr.branches, period);
@@ -198,7 +202,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   }
   // #2209: routes that serve the stop but have no departure row here (often their trips end at this stop: MBTA 16 and 8 at
   // Mt Vernon St opp South Point Dr) are named, so an empty list doesn't read as "no route stops here".
-  const withoutDepartures = [...atNames].filter((n): n is string => !!n && !routes.has(n)).sort((x, y) => compareRouteNumber(x, y));
+  const withoutDepartures = [...atNames].filter((n): n is string => !!n && !named.has(n)).sort((x, y) => compareRouteNumber(x, y));
   return {
     matched: name,
     stopsRead: at.length,
