@@ -124,6 +124,13 @@ export const RANGE_HOLE_MIN_GAPS = 3;
  * card row read from its own trips shows a number only with at least this many of them in the period. Card wording only.
  */
 export const MIN_CARD_ROW_DEPARTURES = 4;
+
+/**
+ * CIV-4280 (Ryan, 2026-12-07, "1": "Show the row's own wait only where the row has its own number and runs at most half of its
+ * stretch's trips in that period."): a route card destination row shows its own buses'
+ * wait in place of its stretch's only where its own trips are at most this share of the stretch's trips in the period.
+ */
+export const ROW_OWN_WAIT_MAX_TRIP_SHARE = 0.5;
 /** CIV-1411: a slow start's steady run must cover at least this many departures (#571: 4 after an allowance). */
 export const SLOW_START_MIN_DEPARTURES = 4;
 /** CIV-1411: no gap in a steady run is over this many times its typical gap. */

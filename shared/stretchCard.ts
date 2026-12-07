@@ -197,3 +197,15 @@ export function rowStretchRunByOthers(d: ShapeProperties, directionFeatures: rea
   // CIV-4138 (#2146 card side): hours read as isHourInPeriod does, so a stretch or row keying 5 AM as 5 counts it in Overnight.
   return departuresInPeriodClockHours([stretch], period) > departuresInPeriodClockHours([d], period);
 }
+
+/**
+ * CIV-4280: the share of its stretch's departures in the period that are the row's own (row / stretch, at most 1), or null where
+ * the row has no stretch or the data has no departures to compare.
+ */
+export function rowStretchTripShare(d: ShapeProperties, period: TimePeriod): number | null {
+  if (period === 'all' || (d.stretchRole !== 'main' && d.stretchRole !== 'tail')) return null;
+  const stretch = rowStretch(d);
+  if (!stretch?.departuresByHour || !d.departuresByHour) return null;
+  const total = departuresInPeriodClockHours([stretch], period);
+  return total > 0 ? Math.min(1, departuresInPeriodClockHours([d], period) / total) : null;
+}
