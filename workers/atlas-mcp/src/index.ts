@@ -21,7 +21,7 @@ import { linkToken } from './linkToken';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
-import { dailyCapFor } from './dailyCap';
+import { dailyCapFor, overDailyCap } from './dailyCap';
 import { DAY_MS, freeingCallOffset, freesUpAt, isRef, limitText, refOf, requestMoreUrl, retryAfterSeconds } from './limitMessage';
 import { LinearClient } from '../../../scripts/agents/lib/linear';
 import { deleteAnsweredEmails, parseRequest, REQUEST_MORE_COPY, REQUEST_MORE_TOOL, REQUEST_MORE_TOOL_NAME, requestPage, requestToolText, submitRequest, type RequestLink } from './requestMore';
@@ -141,7 +141,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
 }
 
 /** A tester behind a link, with their calls in the last 24 hours. */
-type Tester = { name: string; used: number; dailyCap: number | null; /** CIV-4354: the link's reference for the request-more form. */ ref: string };
+type Tester = { name: string; used: number; dailyCap: number | null; /** CIV-4347: Internal links skip the daily cap. */ kind: string | null; /** CIV-4354: the link's reference for the request-more form. */ ref: string };
 
 type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: { name?: string; arguments?: Record<string, unknown>; protocolVersion?: string; clientInfo?: { name?: string } } };
 
@@ -206,8 +206,9 @@ async function callTool(id: unknown, params: NonNullable<JsonRpc['params']>, env
   // Said as a tool result, not a bare HTTP error, so the assistant can tell the person plainly.
   const limited = (message: string, retryAfter: string) => json({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: message }], isError: true } }, 200, { 'Retry-After': retryAfter });
   if (!success) return limited('Too many requests in a short time. Wait a minute and try again.', '60');
-  const cap = dailyCapFor(tester.dailyCap, env);
-  if (tester.used >= cap) {
+  // CIV-4347: Internal links skip the daily cap (the 30-a-minute limit above still holds).
+  if (overDailyCap(tester, env)) {
+    const cap = dailyCapFor(tester.dailyCap, env);
     // CIV-4354: how long until it can be used again (the counted call whose ageing out brings the count under the cap),
     // the request tool, and the page as the fallback.
     const freeAt = await freeingCallTime(env.DB, tester.name, freeingCallOffset(tester.used, cap));
@@ -257,8 +258,8 @@ async function testerFor(token: string, env: Env): Promise<Tester | null> {
   // One round trip: who the link belongs to, and how many calls they made in the last 24 hours (the daily cap reads it).
   const since = new Date(Date.now() - DAY_MS).toISOString();
   const hash = await sha256(token);
-  const row = await env.DB.prepare('SELECT t.name, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, hash).first<{ name: string; used: number; daily_cap: number | null }>();
-  return row ? { name: row.name, used: row.used, dailyCap: row.daily_cap, ref: refOf(hash) } : null;
+  const row = await env.DB.prepare('SELECT t.name, t.kind, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS used FROM testers t WHERE t.token_hash = ? AND t.revoked_at IS NULL').bind(since, hash).first<{ name: string; kind: string | null; used: number; daily_cap: number | null }>();
+  return row ? { name: row.name, used: row.used, dailyCap: row.daily_cap, kind: row.kind, ref: refOf(hash) } : null;
 }
 
 /**
