@@ -18,7 +18,7 @@ import { tripHandlers } from './tripTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
-import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure } from './toolHelpers';
+import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { redistributionExclusion } from '../../shared/rules/redistribution';
@@ -245,7 +245,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const shown = await Promise.all(counted.slice(0, limit).map(async ({ a, routesOnDay, meeting }) => {
       const labels = new Map(await Promise.all(a.members.map(async m => [m.slug, await data.rankLabels(m.slug, dayType)] as const)));
       const end = a.members.map(m => ends.get(m.slug)).filter((x): x is string => !!x).sort()[0] ?? null;
-      return { agency: a.name, region: a.region, ...(a.partOf ? { partOf: a.partOf } : {}), kind: kindText(a), scheduleValidThrough: end, weekdayRoutes: a.weekdayRoutes, routesOnDay, routesMeeting: meeting.length, routes: meeting.map(r => { const l = labels.get(r.slug)![r.i]; return `${mapLabel(a.members.find(m => m.slug === r.slug)!, l[0], l[1])} (${headwayEvery(r.wait)})`; }) };
+      return { agency: a.name, region: a.region, ...(a.partOf ? { partOf: a.partOf } : {}), kind: kindText(a),
+        // #2238 (CIV-4376): each agency's schedule says when it has ended or ends soon, as a one-agency answer does (Red Deer
+        // Transit ranked with a schedule that ended the day before).
+        ...(scheduleEndsSoon({ scheduleValidThrough: end }) as { scheduleValidThrough: string | null }), weekdayRoutes: a.weekdayRoutes, routesOnDay, routesMeeting: meeting.length, routes: meeting.map(r => { const l = labels.get(r.slug)![r.i]; return `${mapLabel(a.members.find(m => m.slug === r.slug)!, l[0], l[1])} (${headwayEvery(r.wait)})`; }) };
     }));
     // #1700: a region or country with agencies left out by their data terms says so (Yukon's only agency is left out,
     // so its ranking was empty with no reason).
