@@ -3,7 +3,10 @@
 The one list of questions used to test the Atlas Studio MCP server ([README](README.md)). Each question says who would ask it and what a good answer must include.
 
 - **Any chat adds questions here, never anywhere else.** If you hear a question a planner would ask, or a new thing Ryan wants the server to do, add it here in your own commit. Do not start another list, test page or questions file.
-- **Rounds run from this list.** Each round runs twice: locked down and normal, as the Atlas CLAUDE.md rule says. Questions marked "not yet supported" or "coming" are still asked, to check the answer declines cleanly until the feature exists.
+- **This is the question bank (CIV-3199)**: a changing bank of about 300 questions (Ryan, 2026-12-06). New questions come in as tools improve: a change that adds or changes a tool adds its questions here in the same change. Questions marked "not yet supported" or "coming" are still asked, to check the answer declines cleanly until the feature exists.
+- **Rounds draw from the bank.** `npx tsx scripts/mcp/draw-round.ts <out prefix> <how many> --app "<app>"` picks active questions not yet graded for that app on the current Atlas Studio version, least asked first, a group at a time, and writes `<out prefix>-questions.txt` for the runners and `<out prefix>.ids.json` (the bank IDs in order). `--ids F7,C14,...` asks a fixed set instead (the Core 12, a retest). Run the round with the same out prefix, then grade it with `score-round.ts`. Each Claude round runs twice: locked down and normal.
+- **The bar (live-studio-mcp.md)**: an AI app is named only after 300 different graded questions with at least 9 in 10 right. A question counts once per Atlas Studio version (Ryan: "it can be asked in different rounds but only on different versions of the MCP"): a repeat on the same version doesn't count, the same question on a new version does. The tally (`shared/data/mcp-test-tally.json`) shows every graded answer and, beside it, the different (question, version) pairs and whether the app meets the bar.
+- **Retiring a stale question**: when a tool or the data changes so a question no longer tests anything (or its good answer can't be right any more), move its row to [Retired questions](#retired-questions) at the end, adding the date and why. Never delete a row or reuse its ID; its past grades still count.
 - **Results go in [TEST-LOG.md](TEST-LOG.md)** as dated sections. This file holds the questions and the standard for a good answer, not the results.
 - **To add a question:**
   1. Put it in the group for the tool it tests, or the trick group if Atlas has no data for it.
@@ -42,7 +45,7 @@ Tools: route_frequency, routes_at_frequency, routes_by_hours.
 | F9 | Which Missisauga routes run every 10 minutes at rush hour? | planner | Reads the typo as Mississauga. 2 Hurontario and 66 McLaughlin at the PM peak only. |
 | F10 | List every route in Atlas that runs every 5 minutes or better at midday. | planner | 27 routes across 21 agencies at the time. Explains why well-known lines drop out (branch and span rules). Does not list from memory. |
 | F11 | Which Chicago routes run every 4 minutes or better at 3 AM? | planner | None. The Red Line at every 15 is the best. Only 19 of 132 routes run overnight at all. |
-| F12 | How often does Metro Transit's E Line run on a weekday? | planner | The METRO E Line (925), never the Blue Line: a short name typed as words finds the route holding those words. |
+| F22 | How often does Metro Transit's E Line run on a weekday? | planner | The METRO E Line (925), never the Blue Line: a short name typed as words finds the route holding those words. |
 | F12 | Compare Vancouver's 99 B-Line with Toronto's 52 Lawrence West at weekday midday. | planner | Both every 5 on the busiest stretch. The 52's branches run every 20. Says clearly which figure is which. |
 | F13 | Which OC Transpo routes stop running before 10 PM on Sundays? | planner | From routes_by_hours: 13 routes with exact last trips. Must not miss the 110, and must not call the 138 an early finish (it runs to 9:16 PM, so check against the cut-off asked). |
 | F14 | How often does the TTC 29 Dufferin run hour by hour from 6 to 10 AM on weekdays, on each branch? | planner | Hourly figures per branch. Southbound has two branches; northbound has one destination (Wilson). It does not show or explain two northbound branches, and does not guess "double-listed data". The tool still splits northbound by starting loop at 0.7.0, so a two-column northbound answer is a known gap, not a pass. |
@@ -292,3 +295,10 @@ Questions hosted-pilot testers asked that Atlas answered wrong (Ryan, 2026-11-18
 
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
+
+## Retired questions
+
+Rows moved here from their group when they went stale (CIV-3199), with the date and why. They are never drawn again; their past grades still count.
+
+| ID | Question | Audience | A good answer must include | Retired | Why |
+|---|---|---|---|---|---|
