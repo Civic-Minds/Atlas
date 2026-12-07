@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -23,7 +23,7 @@ const write = (file: string, text: string) => {
 const commit = (msg: string) => { git('add', '-A'); git('commit', '-q', '-m', msg); };
 const merge = (...args: string[]) => spawnSync('bash', [SCRIPT, ...args], {
   // Own lock per test, so a real merge holding /tmp/atlas-merge-ready.lock doesn't make these runs refuse.
-  cwd: repo, env: { ...ENV, ATLAS_TOOLS_DIR: tools, MERGE_READY_LOCK: join(dir, 'merge-ready.lock') }, encoding: 'utf8',
+  cwd: repo, env: { ...ENV, ATLAS_TOOLS_DIR: tools, MERGE_READY_LOCK: join(dir, 'merge-ready.lock'), ATLAS_CHATS_FILE: join(dir, 'chats.md') }, encoding: 'utf8',
 });
 
 beforeEach(() => {
@@ -119,5 +119,23 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     git('switch', '-q', 'main');
     expect(merge('admin/validated', 'CIV-6').status).toBe(0);
     expect(git('log', '-1', '--format=%B')).toContain('Validated: n/a - merge of admin/validated; its commits carry the validation');
+  });
+  it('never removes a chat home named in the chat list, and removes a short-lived worktree (CIV-4362)', () => {
+    writeFileSync(join(dir, 'chats.md'), '- Newchat (`Chat: New`), worktree `newchat`.\n');
+    for (const [name, b] of [['newchat', 'admin/home'], ['s4362', 'admin/temp']]) {
+      git('branch', b);
+      git('worktree', 'add', '-q', join(dir, name), b);
+      writeFileSync(join(dir, name, 'docs', `${name}.md`), `${name}\n`);
+      execFileSync('git', ['add', '-A'], { cwd: join(dir, name), env: ENV });
+      execFileSync('git', ['commit', '-q', '-m', name], { cwd: join(dir, name), env: ENV });
+    }
+    const home = merge('admin/home', 'CIV-7');
+    expect(home.status, home.stdout + home.stderr).toBe(0);
+    expect(home.stdout).toContain('chat home newchat');
+    expect(existsSync(join(dir, 'newchat'))).toBe(true);
+    expect(git('branch', '--list', 'admin/home')).not.toBe('');
+    const temp = merge('admin/temp', 'CIV-8', '--yes');
+    expect(temp.status, temp.stdout + temp.stderr).toBe(0);
+    expect(existsSync(join(dir, 's4362'))).toBe(false);
   });
 });

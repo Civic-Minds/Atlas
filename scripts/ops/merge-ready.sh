@@ -196,7 +196,14 @@ else
 fi
 
 # ---- Step 5: delete the branch -------------------------------------------------------------------
-homes=" live history studio data ux data2 admin bundle "
+# Chat homes are never removed (CIV-4362): every worktree named in the chat list (chats-linear.md, "worktree `name`"),
+# plus this built-in list in case the file is missing or a name is added there later than here.
+chats_file="${ATLAS_CHATS_FILE:-$HOME/Developer/Agents/on-demand/atlas/chats-linear.md}"
+homes=" live live2 history studio data data2 ux admin mcp bundle "
+if [ -r "$chats_file" ]; then
+  while IFS= read -r h; do homes+="$h "; done \
+    < <(grep -oE 'worktree `[A-Za-z0-9._-]+`' "$chats_file" | sed -E 's/^worktree `(.*)`$/\1/')
+fi
 wt="$(git worktree list --porcelain | awk -v b="refs/heads/$branch" '/^worktree /{p=substr($0,10)} $0=="branch "b{print p}')"
 if [ -n "$wt" ]; then
   name="$(basename "$wt")"
