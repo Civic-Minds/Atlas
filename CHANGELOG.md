@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Data saver offer on a slow connection opens in the panel under the search bar**: it no longer floats over the map beside the agency pill.
 - **A stop's direction (Northbound, Westbound and so on) is kept only where its buses actually head that way**: a place name starting with a compass word, like North Berkeley BART, was read as a direction, so thousands of stops pointed the wrong way (#2226).
 - **What's New marks lines that improve a feature already out with an Updated tag**: they read apart from new launches, which keep their New tag.
 - **A route whose main stretch runs steadily is no longer marked down for one branch's long gap (SEPTA T5 weekday overnight read "Irregular" beside a main stretch every 32)**: a branch that doesn't run steadily through a period no longer sets the route's figure (#2230).

@@ -46,7 +46,7 @@ import { syncUrlParams } from './utils/syncUrlParams';
 import { APP_URL, FREQUENT_URL, MAP_URL, NIGHT_URL, currentSearch, linkUpdate, readLink, readUrlParam, urlParamUpdate } from './utils/urlSchema';
 import { AGENCY_CARD_PARAM, parseAgencyCardParam } from './utils/shareUrlState';
 import AppUpdateBanner from './components/AppUpdateBanner';
-import SlowConnectionPrompt, { readSlowPromptAnswered, rememberSlowPromptAnswered } from './components/SlowConnectionPrompt';
+import { readSlowPromptAnswered, rememberSlowPromptAnswered, type SlowPromptChoice } from './components/SlowConnectionPrompt';
 import { useSlowConnection } from './utils/slowConnection';
 import { withFeedQualityToday } from '../shared/feedQuality';
 import { trackEvent } from './lib/analytics';
@@ -214,6 +214,11 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const slowConnection = useSlowConnection(FEATURES.slowConnectionPrompt);
   const [slowAnswered, setSlowAnswered] = useState(readSlowPromptAnswered);
   const showSlowPrompt = slowConnection && !dataSaver && !slowAnswered;
+  // CIV-4467: the prompt is a card in the panel under the search bar (SidebarControls), not a pill over the map.
+  const slowPrompt = useMemo<SlowPromptChoice | null>(() => (showSlowPrompt ? {
+    onAccept: () => { setDataSaver(true); setSlowAnswered(true); rememberSlowPromptAnswered(); },
+    onDecline: () => { setSlowAnswered(true); rememberSlowPromptAnswered(); },
+  } : null), [showSlowPrompt, setDataSaver]);
 
   const visibleAgencies = useMemo(
     () => hideLowQuality
@@ -525,12 +530,6 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
         appLinksOpen={appLinksOpen} setAppLinksOpen={setAppLinksOpen} moreMenuPortalRef={moreMenuPortalRef}
         headerPortalRef={headerPortalRef} toggleInfo={toggleInfo}
       />
-      {showSlowPrompt && (
-        <SlowConnectionPrompt
-          onAccept={() => { setDataSaver(true); setSlowAnswered(true); rememberSlowPromptAnswered(); }}
-          onDecline={() => { setSlowAnswered(true); rememberSlowPromptAnswered(); }}
-        />
-      )}
       {FEATURES.updateBanner && !showSlowPrompt && <AppUpdateBanner />}
 
       <main className="absolute inset-0 overflow-hidden">
@@ -622,6 +621,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
               setShowMapLegend={setShowMapLegend}
               dataSaver={dataSaver}
               slowConnectionActive={showSlowPrompt}
+              slowPrompt={slowPrompt}
               setDataSaver={setDataSaver}
             />
             {historyOn && (historyOpened || inHistory) && (

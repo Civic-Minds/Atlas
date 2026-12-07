@@ -1,3 +1,4 @@
+import type { SlowPromptChoice } from '../../components/SlowConnectionPrompt';
 import React from 'react';
 import type { DayType } from '../../hooks/useIntervalStats';
 import type { Agency } from '../../App';
@@ -123,5 +124,7 @@ export interface IntervalProps {
   dataSaver: boolean;
   /** CIV-98: a slow connection was detected and the visitor has not answered the prompt; loads like Data saver without changing the setting. */
   slowConnectionActive?: boolean;
+  /** CIV-4467: the Data saver prompt, shown as a card in the panel under the search bar while open. */
+  slowPrompt?: SlowPromptChoice | null;
   setDataSaver: (v: boolean | ((prev: boolean) => boolean)) => void;
 }

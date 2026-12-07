@@ -1,6 +1,5 @@
-import { Z_HEADER, MAP_PROMPT_SLOT } from '../styles';
-import { MapPromptPill } from './AnalyticsConsent';
-import { usePromptFlag } from '../hooks/usePromptFlag';
+import Panel, { PanelBody } from './ui/Panel';
+import { PROMPT_BUTTON } from './AnalyticsConsent';
 import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../../shared/noticeCopy';
 
 const ANSWERED_KEY = 'atlas_slow_connection_answered';
@@ -13,25 +12,25 @@ export function rememberSlowPromptAnswered(): void {
   try { sessionStorage.setItem(ANSWERED_KEY, 'true'); } catch { /* the answer lasts only for this page then */ }
 }
 
-/** The prompt's pill (the analytics prompt's shared MapPromptPill). */
-export function SlowConnectionPill({ className = '', onAccept, onDecline }: { className?: string; onAccept: () => void; onDecline: () => void }) {
-  return (
-    <MapPromptPill
-      role="status"
-      wrapOnPhones
-      className={className}
-      label={SLOW_CONNECTION_PROMPT}
-      message={SLOW_CONNECTION_PROMPT}
-      actions={[{ label: SLOW_CONNECTION_ACCEPT, onClick: onAccept }, { label: SLOW_CONNECTION_DECLINE, onClick: onDecline }]}
-    />
-  );
-}
+/** What the map passes down while the prompt is open (null once answered or never needed). */
+export interface SlowPromptChoice { onAccept: () => void; onDecline: () => void }
 
 /**
  * CIV-98: offered, never applied silently. While it shows, the map already loads like Data saver.
- * CIV-2004 (Ryan chose 1): in the prompts' one centred slot (MAP_PROMPT_SLOT), as the analytics prompt and the update notice.
+ * CIV-4467 (Ryan, 2026-12-07: "what if instead of this we tried using the panel design under the search bar?"): the
+ * prompt is a card in the panel under the search bar (SidebarControls, the shared Panel), on phones and desktop alike,
+ * no longer a floating pill over the map (CIV-2004, CIV-3071). Same words and buttons.
  */
-export default function SlowConnectionPrompt({ onAccept, onDecline }: { onAccept: () => void; onDecline: () => void }) {
-  usePromptFlag(true);
-  return <SlowConnectionPill className={`${MAP_PROMPT_SLOT} ${Z_HEADER}`} onAccept={onAccept} onDecline={onDecline} />;
+export default function SlowConnectionPanel({ onAccept, onDecline }: SlowPromptChoice) {
+  return (
+    <Panel sidebarSurface enter role="status" aria-label={SLOW_CONNECTION_PROMPT} data-slow-connection-prompt="true">
+      <PanelBody className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[var(--text-muted)]">
+        <span>{SLOW_CONNECTION_PROMPT}</span>
+        <span className="flex gap-3">
+          <button type="button" onClick={onAccept} className={PROMPT_BUTTON}>{SLOW_CONNECTION_ACCEPT}</button>
+          <button type="button" onClick={onDecline} className={PROMPT_BUTTON}>{SLOW_CONNECTION_DECLINE}</button>
+        </span>
+      </PanelBody>
+    </Panel>
+  );
 }
