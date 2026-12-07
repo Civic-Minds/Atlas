@@ -36,6 +36,23 @@ import type { ProcessOptions } from './process-core.js';
  */
 export const MIN_THIN_REPLACING_DEPARTURES = 8;
 
+/**
+ * CIV-4218 (Ryan, 2026-12-06, "1" to the rule word for word, the 3-minute number included): in an unrated tie, a pattern
+ * two of whose own trips arrive less than this many minutes apart does not take the slot on trip count.
+ */
+export const UNRATED_TIE_CLOSE_TRIPS_MINUTES = 3;
+
+/** CIV-4218: the shortest gap in minutes between two of a pattern's own trips, null with fewer than two. */
+export function closestTripsMinutes(times: readonly number[]): number | null {
+  const sorted = [...times].sort((a, b) => a - b);
+  let best: number | null = null;
+  for (let i = 1; i < sorted.length; i++) {
+    const gap = sorted[i] - sorted[i - 1];
+    if (best == null || gap < best) best = gap;
+  }
+  return best;
+}
+
 /** What dedupe knows about a pattern, candidate or incumbent. */
 export interface DedupePattern {
   /** Drawn as a LineString (a route shape), not a mapless Point. */
@@ -48,6 +65,10 @@ export interface DedupePattern {
   departures: number;
   /** #2195: the trips the row shows for the day (departuresInDay), read only by the unratedTieMoreTrips tie-break. */
   dayDepartures?: number;
+  /** CIV-4218: the pattern's stops in order (its shape's trips, or the mapless sequence), read only by the unratedTieMoreTrips tie-break. */
+  stops?: readonly string[];
+  /** CIV-4218: the shortest gap in minutes between two of the pattern's own trips (its times), null with fewer than two; read only by the unratedTieMoreTrips tie-break. */
+  closestTripsMinutes?: number | null;
   /** Any departure 09:00-19:00. */
   hasDaytime: boolean;
   /** A period value in the AM peak, midday, PM peak or evening (#746). */
@@ -99,6 +120,12 @@ export function isSameLine(a: number[][] | undefined, b: number[][] | undefined)
 /** #844: a midday headway close enough to another pattern's headway to be the same service. */
 function readsAsSameService(midday: number | null, other: number | null): boolean {
   return midday != null && other != null && midday <= other * SAME_SERVICE_HEADWAY_RATIO;
+}
+
+/** CIV-4218: the pattern's line ends at a stop the other pattern never reaches (false when either's stops are unknown). */
+function endsOffOther(pattern: DedupePattern, other: DedupePattern): boolean {
+  if (!pattern.stops?.length || !other.stops?.length) return false;
+  return !other.stops.includes(pattern.stops[pattern.stops.length - 1]);
 }
 
 /** #746: the pattern has a period value somewhere in the day (AM peak to evening). */
@@ -257,9 +284,14 @@ export function explainDedupe(
   // more trips holds the slot, whichever arrives first (SEPTA 130 Saturday drew 2 trips and dropped 6); an
   // equal count keeps the incumbent. Agency-level: across every agency it moved 13 rated headlines (dry run
   // 47589731123). Elsewhere the incumbent keeps an unrated tie, as before.
+  // CIV-4218 (Ryan, 2026-12-06, word for word): "When neither kind of trip has a rating, the row shows the kind with more trips,
+  // unless that kind's line ends at a stop the other kind never reaches, or two of its own trips arrive less than 3 minutes apart."
+  // Either exception leaves the tie to the incumbent, as without the setting.
   if (neitherRated && rules?.unratedTieMoreTrips) {
     const trips = (p: DedupePattern) => p.dayDepartures ?? p.departures;
-    return { decision: trips(candidate) > trips(incumbent) ? 'replace' : 'keep', reason: 'headway' };
+    if (trips(candidate) > trips(incumbent) && !endsOffOther(candidate, incumbent)
+      && !((candidate.closestTripsMinutes ?? Infinity) < UNRATED_TIE_CLOSE_TRIPS_MINUTES)) return { decision: 'replace', reason: 'headway' };
+    return { decision: 'keep', reason: 'headway' };
   }
   const keepsOnHeadway = candidate.dedupeHeadway == null
     || (incumbent.dedupeHeadway != null && incumbent.dedupeHeadway <= candidate.dedupeHeadway);
@@ -433,6 +465,11 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
       headway: newHeadway,
       departures: new Set(result.times).size,
       dayDepartures: countDayDepartures(result.times),
+      // CIV-4218: read only by the unratedTieMoreTrips tie-break, so worked out only where the agency has it on.
+      ...(options?.unratedTieMoreTrips ? {
+        stops: hasRouteShape && shapeId ? stopSequenceOfShape(result.route, result.dir, shapeId) : maplessSequence,
+        closestTripsMinutes: closestTripsMinutes(result.times),
+      } : {}),
       hasDaytime: result.times.some(t => t >= HEADLINE_WINDOWS.midday.start && t < HEADLINE_WINDOWS.pmPeak.end),
       runsInDay: runsInDay(initialPeriodHeadways),
       runsMidday: initialPeriodHeadways.midday != null,
