@@ -233,13 +233,17 @@ export function tripsBetween(index: TimetableIndex, visitsAt: (place: string) =>
   return runs.sort((x, y) => x.start - y.start);
 }
 
-/** Every departure from the places on the day type: each trip's first visit there that has a later stop to go to. */
-export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) => readonly number[] | undefined, places: Iterable<string>, day: DayType): Array<{ start: number; headsign: string | null; route: string | null }> {
+/**
+ * Every departure from the places on the day type: each trip's first visit there that has a later stop to go to. With
+ * `routeIds`, only trips on those routes (#2227, #2228: a platform's own routes, or the one route asked for).
+ */
+export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) => readonly number[] | undefined, places: Iterable<string>, day: DayType, routeIds?: ReadonlySet<string> | null): Array<{ start: number; headsign: string | null; route: string | null }> {
   const bit = DAY_BIT[day];
   const first = new Map<number, Visit>();
   for (const p of places) for (const v of visitsOf(visitsAt(p))) {
     const t = index.trips[v.trip];
     if (!t || (t[2] & bit) === 0 || v.pos >= t[3] - 1) continue;
+    if (routeIds && !routeIds.has(index.routes[t[0]]?.[0] ?? '')) continue;
     if (!first.has(v.trip) || v.pos < first.get(v.trip)!.pos) first.set(v.trip, v);
   }
   return [...first.entries()].map(([trip, v]) => { const h = index.trips[trip][1]; return { start: v.dep, headsign: h >= 0 ? index.headsigns[h] : null, route: index.routes[index.trips[trip][0]]?.[1] ?? null }; }).sort((a, b) => a.start - b.start);

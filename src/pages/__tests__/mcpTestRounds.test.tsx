@@ -4,12 +4,14 @@ import DataTable from '../../components/ui/DataTable';
 import { testColumns } from '../McpDocsPage';
 import { MCP_DOCS } from '../../../shared/mcpDocsCopy';
 import { countText, percentText } from '../../../shared/numberText';
-import type { TallyRow } from '../../../shared/mcpTestTally';
+import { MCP_TEST_TALLY, type TallyApp, type TallyRow } from '../../../shared/mcpTestTally';
 
 const TT = MCP_DOCS.tests;
+/** CIV-3199: the bank counts (not shown in this table) come from the shared tally, never typed here. */
+const bankOf = (app: TallyApp) => { const r = MCP_TEST_TALLY.apps.find(a => a.app === app); return { bankGraded: r?.bankGraded ?? 0, bankRight: r?.bankRight ?? 0, meetsBar: r?.meetsBar ?? false }; };
 const ROWS: TallyRow[] = [
-  { app: 'Claude Code', questions: 50, scored: 10, passed: 7, failed: 3, lastRound: '2026-11-28' },
-  { app: 'Gemini', questions: 20, scored: 0, passed: 0, failed: 0, lastRound: '2026-11-18' },
+  { app: 'Claude Code', questions: 50, scored: 10, passed: 7, failed: 3, lastRound: '2026-11-28', ...bankOf('Claude Code') },
+  { app: 'Gemini', questions: 20, scored: 0, passed: 0, failed: 0, lastRound: '2026-11-18', ...bankOf('Gemini') },
 ];
 
 function table() {

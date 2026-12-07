@@ -3,11 +3,11 @@ import { featurePassesHeadwayFilter, routeFilterColourHeadway } from './routeHea
 import { routeCardDisplayLimited } from './effectiveHeadway';
 import { frequencyText } from './frequencyDisplay';
 import { branchDisplayHourHeadway } from './routeFacts';
-import { rowStretchHourValue, rowTrips, unsteadyDirectionFallback } from './rowTrips';
-import { hasRegularServiceInPeriod, isOneGapRow, variantRowHeadway, type RouteContract } from './stretchCard';
+import { rowOwnPeriodNumber, rowStretchHourValue, rowTrips, unsteadyDirectionFallback } from './rowTrips';
+import { hasRegularServiceInPeriod, isOneGapRow, rowStretchTripShare, variantRowHeadway, type RouteContract } from './stretchCard';
 import { rowRunsThroughNight } from './nightService';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from './periodEligibility';
-import { MIN_SCHEDULE_DEPARTURES } from './rules/frequency';
+import { MIN_SCHEDULE_DEPARTURES, ROW_OWN_WAIT_MAX_TRIP_SHARE } from './rules/frequency';
 import type { PeriodKey } from './config';
 
 /** The card-level facts every row of the route card reads (CIV-992). */
@@ -164,9 +164,30 @@ function ownBusesRange(d: ShapeProperties, ctx: RouteCardRowContext, number: Row
   return typeof own === 'number' && typeof low === 'number' && d.headwayByPeriodSustained?.[key] === true && own > low ? { low, high: own } : undefined;
 }
 
+/**
+ * CIV-4280 (Ryan, 2026-12-07, "1", superseding the 2026-12-06 wording; see ROW_OWN_WAIT_MAX_TRIP_SHARE): a destination row that runs
+ * clearly fewer of its stretch's trips (ROW_OWN_WAIT_MAX_TRIP_SHARE or less of them in the period) shows its own buses' wait where
+ * it has a number of its own and that wait is longer than the shared one (NJT 165 Saturday morning to Westwood: every 30, not the
+ * stretch's every 10). A figure swap only: a row reading words or no regular service keeps them, and a row with no number of its
+ * own (too few trips) keeps the shared figure.
+ */
+function ownWaitSwap(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumber, words: RowWords): number | undefined {
+  const { period } = ctx;
+  if (period === 'all' || period === 'overnight' || ctx.hoveredHour != null || ctx.stretchValues === false) return undefined;
+  if (words.rowNoRegular || words.edgeText != null || number.nightRow || number.variantH !== undefined || number.allDayH != null || number.uneven != null || number.pooledH !== undefined) return undefined;
+  const shared = number.displayH;
+  const own = rowOwnPeriodNumber(d, period);
+  if (typeof shared !== 'number' || own == null || own <= shared) return undefined;
+  const share = rowStretchTripShare(d, period);
+  return share != null && share <= ROW_OWN_WAIT_MAX_TRIP_SHARE ? own : undefined;
+}
+
 function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowValue {
-  const number = rowNumber(d, ctx);
-  const plainWords = rowWords(d, ctx, number);
+  const unswapped = rowNumber(d, ctx);
+  const plainWords0 = rowWords(d, ctx, unswapped);
+  const swap = ownWaitSwap(d, ctx, unswapped, plainWords0);
+  const number = swap != null ? { ...unswapped, displayH: swap } : unswapped;
+  const plainWords = swap != null ? { ...plainWords0, headwayLabel: undefined } : plainWords0;
   const range = ownBusesRange(d, ctx, number, plainWords);
   const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
   const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);

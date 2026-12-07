@@ -48,6 +48,26 @@ export function runTimeStat(rows: readonly RunTimeRow[]): RunTimeStat | null {
 export type TripOutcomeKind = 'seen' | 'not_seen' | 'unknown';
 export interface TripOutcome { date: string; directionId: number; outcome: TripOutcomeKind }
 
+/**
+ * One trip's outcome from its per-stop statuses (shared/segmentTripStatus.ts). Nobody reporting its number is not seen;
+ * nobody reporting while the feed was down or unlisted cars ran is unknown; anything else is seen. With
+ * `needsTimedStop` (an agency setting, config/agencies/<slug>.json liveDeliveredNeedsTimedStop, CIV-4235: TTC only) a
+ * trip counts as run only when its vehicle passed a timed stop or covered at least half its route (Ryan's pick): a trip
+ * number that only sent a few GPS reports is not seen, or unknown where the feed was down along it.
+ */
+/** CIV-4235 (Ryan's pick): the vehicle was reporting along at least half the trip's stops (timed or not). */
+function coversHalfRoute(statuses: readonly string[]): boolean {
+  const along = statuses.filter(st => st === 'ran' || st === 'timing_gap').length;
+  return statuses.length > 0 && along * 2 >= statuses.length;
+}
+
+export function tripOutcomeOf(statuses: readonly string[], opts: { needsTimedStop?: boolean } = {}): TripOutcomeKind {
+  if (statuses.every(st => st === 'not_seen')) return 'not_seen';
+  if (statuses.every(st => st === 'feed_gap' || st === 'unlisted_cover' || st === 'not_seen')) return 'unknown';
+  if (opts.needsTimedStop && !statuses.includes('ran') && !coversHalfRoute(statuses)) return statuses.includes('feed_gap') ? 'unknown' : 'not_seen';
+  return 'seen';
+}
+
 export interface Delivered {
   seen: number;
   notSeen: number;

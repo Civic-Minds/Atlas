@@ -355,6 +355,20 @@ describe('stops a place names (#1773)', () => {
   });
 });
 
+// #2242 (CIV-4380): routes_near MBTA "Harvard" seeded from Harvard St and Harvard Ave stops, not Harvard station.
+describe('a place that is a stop\'s whole name (#2242)', () => {
+  it('reads only the stops named exactly the place, and every stop holding it otherwise', async () => {
+    const { stopsNamed, wholeNameFirst } = await import('../mcp/atlasData/stopsNear');
+    const { placeParts } = await import('../../shared/stopNameText');
+    const stops = [{ name: 'Harvard' }, { name: 'Harvard St @ Beacon St' }, { name: 'Harvard Ave @ Brighton Ave' }, { name: 'Harvard' }, { name: 'Central' }];
+    const seeds = (place: string) => wholeNameFirst(stopsNamed(stops, placeParts(place)), place).map(s => s.name);
+    expect(seeds('Harvard')).toEqual(['Harvard', 'Harvard']);
+    expect(seeds('harvard')).toEqual(['Harvard', 'Harvard']);
+    expect(seeds('Harvard St')).toEqual(['Harvard St @ Beacon St']);
+    expect(seeds('Harvard Ave')).toEqual(['Harvard Ave @ Brighton Ave']);
+  });
+});
+
 describe('route lookup (CIV-1864)', () => {
   it('uses the map search rule after exact names and lines: leading zeros, numbers, names, rail first', async () => {
     const { findRoute } = await import('../mcp/atlasData');
@@ -464,10 +478,13 @@ describe('waitAboveShown (#1787)', () => {
     expect(waitAboveShown('every 10 min', 60)).toBe(true);
     expect(waitAboveShown('every 10–60 min', 81)).toBe(true);
     expect(waitAboveShown('every 10 min', 13)).toBe(true);
+    // #2232: Metro-North Hudson, past the slowest grade a longer wait than any shown figure still counts.
+    expect(waitAboveShown('every 23–62 min', 66)).toBe(true);
   });
   it('leaves a wait the shown words cover, or one in the same grade', () => {
     expect(waitAboveShown('every 10–60 min', 55)).toBe(false);
     expect(waitAboveShown('every 30 min, with one 60 min gap', 60)).toBe(false);
+    expect(waitAboveShown('every 23–62 min', 62)).toBe(false);
     expect(waitAboveShown('every 45 min', 50)).toBe(false);
     expect(waitAboveShown('no service', 60)).toBe(false);
     expect(waitAboveShown(null, 60)).toBe(false);

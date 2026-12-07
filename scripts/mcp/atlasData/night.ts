@@ -3,14 +3,19 @@ import { formatPeriodRange } from '../../../shared/config';
 import { DAY_TYPES, dayPlural, type DayType } from '../../../shared/rules/days';
 import { joinList } from '../../../shared/overflowText';
 import { DAYTIME_PERIOD_KEYS } from '../../../shared/rules/periods';
-import { OVERNIGHT_NIGHT_GRADE, routeNightGrade, rowPassesNightGrade, type NightServiceFrequency } from '../../../shared/nightService';
+import { NIGHT_GRADE_WIDEST, OVERNIGHT_NIGHT_GRADE, routeNightGrade, routeRunsThroughNight, rowPassesNightGrade, type NightFlags, type NightServiceFrequency } from '../../../shared/nightService';
 import type { RouteRows } from './routes';
 
 /** A route's summary: what the list tools read, made with the same functions route_frequency uses. */
-/** CIV-2080: the Night Service page's rule: the route's rows that pass at 90 or better, graded as its list grades them. */
+/**
+ * CIV-2080: the Night Service page's rule: the route's rows that pass at 90 or better, graded as its list grades them.
+ * CIV-4368 (#2230, the settled CIV-1331 rule): only when every direction has such a row; one direction alone (SEPTA T5)
+ * is not night service.
+ */
 export function nightGradeOf(rows: RouteRows['rows']): NightServiceFrequency | null {
-  const lit = (rows as unknown as Array<Record<string, unknown>>).filter(row => rowPassesNightGrade(row, 90));
-  return lit.length ? routeNightGrade(lit) : null;
+  const all = rows as unknown as Array<NightFlags & { directionId?: unknown }>;
+  if (!routeRunsThroughNight(all, NIGHT_GRADE_WIDEST)) return null;
+  return routeNightGrade(all.filter(row => rowPassesNightGrade(row, NIGHT_GRADE_WIDEST)));
 }
 
 /** #1867: whether a route runs all night, by the Night Service rule night_service lists routes by (its night grade at the Overnight view's 60). */
