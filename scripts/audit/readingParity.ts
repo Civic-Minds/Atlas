@@ -3,6 +3,7 @@
  * weekday route, direction and period, a direction whose branches share a trunk shows one "Shared stretch" figure on
  * the card (or its main row's, CIV-995 Q2); each hour of that period on the chart should read the same figure (CIV-3515,
  * CIV-1447 "lists must match the card"). Returns the disagreeing direction-periods with the hours that differ.
+ * CIV-4402: rows are read at the map's stop first (readCardAtMapStop, CIV-3676), as the card shows them, not at each row's end stop.
  *
  * Read-only. Used by the parity baseline test (scripts/__tests__/readingParity.test.ts, over a committed fixture) and by
  * `tsx scripts/audit/reading-parity.mts <agency json>...` over a whole release.
@@ -12,6 +13,7 @@ import { SPARKLINE_HOURS, TIME_PERIODS, periodKeyForHour } from '../../shared/co
 import { buildDirectionGroups } from '../../shared/routeCardDirectionGroups';
 import { buildRouteCardModel, directionReadings } from '../../shared/routeCardRows';
 import { routeCardDirectionOrder } from '../../shared/routeCardRoute';
+import { readCardAtMapStop } from '../../shared/routeCardMapStop';
 import type { SharedStretchReading } from '../../shared/hourChartModel';
 import { shouldShowTrunkSummary, thinHourHeadway } from '../../shared/routeCardTrunk';
 
@@ -49,7 +51,7 @@ export function cardChartDisagreements(slug: string, features: readonly ShapePro
   for (const p of features) {
     if (p.day !== 'Weekday') continue;
     const id = String(p.routeId);
-    (byRoute.get(id) ?? byRoute.set(id, []).get(id)!).push(p);
+    (byRoute.get(id) ?? byRoute.set(id, []).get(id)!).push(readCardAtMapStop(p));
   }
   const out: ReadingDisagreement[] = [];
   for (const [routeId, feats] of [...byRoute].sort(([a], [b]) => a.localeCompare(b))) {
