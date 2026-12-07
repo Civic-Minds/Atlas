@@ -43,3 +43,17 @@ describe('stops by every word of the query (CIV-4379)', () => {
     expect(namedByWords(calgary, '').map(s => s.id)).toEqual([]);
   });
 });
+
+// #2245 (CIV-4383): a platform's "towards" clause names where its trains go, so it never matches the destination.
+describe('a platform named towards a place is not at that place (#2245)', () => {
+  const ttc = [
+    stop('13815', 'Union Station - Northbound Platform Towards Vaughan Metropolitan Centre'),
+    stop('15662', 'Vaughan Metropolitan Centre Station - Subway Platform'),
+    stop('15663', 'Vaughan Metropolitan Centre Station - Southbound Platform'),
+  ];
+  it('matches the place before "towards", never the destination after it', () => {
+    expect(named(ttc, 'Vaughan Metropolitan Centre').map(s => s.id)).toEqual(['15662', '15663']);
+    expect(namedByWords(ttc, 'Vaughan Metropolitan Centre').map(s => s.id)).toEqual(['15662', '15663']);
+    expect(named(ttc, 'Union Station').map(s => s.id)).toEqual(['13815']);
+  });
+});

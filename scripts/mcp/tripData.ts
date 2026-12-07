@@ -63,18 +63,21 @@ export function withAgency(label: string, route: string): string {
 
 const placeOf = (s: McpStop) => s.parent ?? s.id;
 type StopMatch = (stops: McpStop[], query: string) => McpStop[];
+// #2245 (CIV-4383): a platform's "towards" clause names where its trains go, not where it is: TTC's "Union Station -
+// Northbound Platform Towards Vaughan Metropolitan Centre" matched a trip to Vaughan Metropolitan Centre.
+const placeText = (name: string) => ` ${stopMatchText(name).replace(/ towards? .*$/, '')} `;
 // Whole words only (#2010): "Finch" matched "Martin Grove Rd / Goldfinch Pl". #2241 (CIV-4379): stops named exactly the
 // query come first, so CTA "O'Hare" reads O'Hare, not Damen-O'Hare (reached first, so every trip ended there at 8 min).
 export const named: StopMatch = (stops, query) => {
   const want = stopMatchText(query), q = ` ${want} `;
   const exact = stops.filter(s => stopMatchText(s.name) === want);
-  return exact.length ? exact : stops.filter(s => ` ${stopMatchText(s.name)} `.includes(q));
+  return exact.length ? exact : stops.filter(s => placeText(s.name).includes(q));
 };
 // CIV-4379: every word of the query as a whole word, in any order: Calgary "Brentwood Station" reads "Brentwood LRT
 // Station", which the phrase match misses (it found only a bus stop "S. of Brentwood Station", with no CTrain trip).
 export const namedByWords: StopMatch = (stops, query) => {
   const words = stopMatchText(query).split(' ').filter(Boolean);
-  return words.length ? stops.filter(s => { const n = ` ${stopMatchText(s.name)} `; return words.every(w => n.includes(` ${w} `)); }) : [];
+  return words.length ? stops.filter(s => { const n = placeText(s.name); return words.every(w => n.includes(` ${w} `)); }) : [];
 };
 const near = (stops: McpStop[], points: ReadonlyArray<{ lat: number; lon: number }>) => stops.filter(s => points.some(p => metresBetween(p, { lat: s.lat, lon: s.lon }) <= SAME_PLACE_METRES));
 
