@@ -12,7 +12,7 @@ import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../../shared/routeM
 import { joinList } from '../../../shared/overflowText';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
 import { periodFigure, serviceSpan } from './figures';
-import { isNightRoute, nightGradeOf } from './night';
+import { allNightService, isNightRoute, nightGradeOf } from './night';
 import { daySummaries, loaded, store, summaries } from './state';
 
 type Feature = McpFeature;
@@ -163,6 +163,14 @@ export async function daysRunningEveryHour(agency: CatalogAgency, s: Pick<RouteS
     if (on && runsEveryHour((await routeWithRows(agency, day, on)).rows as never)) out.push(day);
   }
   return out;
+}
+
+/**
+ * #1867: an all-night route's service, as route_frequency gives it: "Runs all night" with its Overnight figure, and "Runs
+ * 24 hours" with the days where every hour has service. #2243 (CIV-4381): routes_near gives the same, not blank times.
+ */
+export async function allNightServiceOf(agency: CatalogAgency, s: Pick<RouteSummary, 'key' | 'name' | 'figures' | 'span' | 'night'>) {
+  return allNightService(s, isNightRoute(s) ? [] : await daysRunningEveryHour(agency, s));
 }
 
 export const parseDay = (day: unknown): DayType => (DAY_TYPES as readonly string[]).find(d => d.toLowerCase() === String(day ?? 'Weekday').toLowerCase()) as DayType ?? 'Weekday';

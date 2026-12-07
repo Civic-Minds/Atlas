@@ -15,8 +15,8 @@ import { NEARBY_ROUTES_RADIUS_M } from '../../../shared/rules/limits';
 import { placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
-import { isNightRoute } from './night';
-import { findRoute, routeIdNames, routeList, routeWithRows } from './routes';
+import { isNightRoute, runsThroughNight } from './night';
+import { allNightServiceOf, findRoute, routeIdNames, routeList, routeWithRows } from './routes';
 import { store } from './state';
 
 type CatalogAgency = McpAgency;
@@ -67,6 +67,11 @@ export async function placeStops(agency: CatalogAgency, place: string) {
   return { stops, seeds: corner ? corner.stops : named, corner };
 }
 
+// #2243 (CIV-4381): an all-night route (Staten Island Ferry) says it runs all night, as route_frequency does, where its
+// span leaves first and last blank on purpose (#1867).
+const weekdayServiceOf = async (agency: CatalogAgency, w: Awaited<ReturnType<typeof routeList>>[number]) =>
+  runsThroughNight(w.night) ? allNightServiceOf(agency, w) : w.span;
+
 export async function routesNear(agency: CatalogAgency, place: string, metres = NEARBY_ROUTES_RADIUS_M) {
   const weekday = new Map((await routeList(agency, 'Weekday')).map(r => [r.name, r]));
   const { stops, seeds, corner } = await placeStops(agency, place);
@@ -86,7 +91,7 @@ export async function routesNear(agency: CatalogAgency, place: string, metres = 
     }
   }
   const info = new Map([...routeNames.values()].map(v => [v.name, v]));
-  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: [...byRoute.entries()].map(([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? w.span : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
+  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: (await Promise.all([...byRoute.entries()].map(async ([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? await weekdayServiceOf(agency, w) : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }))).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
 }
 
 /** How many different stop names a place may match before stopFrequency asks which one is meant. */
