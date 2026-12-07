@@ -71,10 +71,14 @@ export function lineEndStops(stretches: readonly RankableStretch[]): Set<string>
   return new Set([...[...from].filter(k => !to.has(k)), ...[...to].filter(k => !from.has(k))]);
 }
 
+/** CIV-4234: whether a stretch starts or ends at one of the line ends lineEndStops found. */
+export const touchesLineEnd = (s: Pick<RankableStretch, 'directionId' | 'fromStopId' | 'toStopId'>, ends: ReadonlySet<string>): boolean =>
+  ends.has(`${s.directionId}|${s.fromStopId}`) || ends.has(`${s.directionId}|${s.toStopId}`);
+
 /** CIV-4234: a route's stretches with any that starts or ends at a line end left out. */
 export function awayFromLineEnds<T extends RankableStretch>(stretches: readonly T[]): T[] {
   const ends = lineEndStops(stretches);
-  return stretches.filter(s => !ends.has(`${s.directionId}|${s.fromStopId}`) && !ends.has(`${s.directionId}|${s.toStopId}`));
+  return stretches.filter(s => !touchesLineEnd(s, ends));
 }
 
 /** Slowest first; equal speeds keep the stretch with more trips first, then route order. */
