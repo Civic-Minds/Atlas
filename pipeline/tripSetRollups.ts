@@ -184,7 +184,9 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     const countingStretches = pieces.filter(c => !isEdgeOnly(c) && (!trunkOnly || c.stretch === 'main'));
     // With a trunk, every branch is left out of the value, so any branch may name its own edge on its row, not only an
     // edge-only one; the one with an edge whose wait is longest names it.
-    const edgeOnly = pieces.filter(c => (trunkOnly ? c.stretch !== 'main' && periodEdge(c.st.times, start, end, filterOf(c.p)) != null : isEdgeOnly(c)))
+    // A branch read as its own setter would have been (CIV-3694 edge waits included), so it says what it said when it set the value.
+    const tailEdgeOf = (c: (typeof pieces)[number]) => (trunkOnly ? periodEdgeWithEdgeWaits : periodEdge)(c.st.times, start, end, filterOf(c.p));
+    const edgeOnly = pieces.filter(c => (trunkOnly ? c.stretch !== 'main' && tailEdgeOf(c) != null : isEdgeOnly(c)))
       .reduce<(typeof pieces)[number] | null>((worst, c) => (worst == null || (filterOf(c.p) ?? 0) > (filterOf(worst.p) ?? 0) ? c : worst), null);
     const counting = countingStretches.map(c => c.p);
     const values = counting.map(filterOf).filter((v): v is number => v != null);
@@ -217,7 +219,7 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
       const edge = periodEdgeWithEdgeWaits((setterAt?.st ?? d.main).times, start, end, period[key].filterValue);
       // #1749: where the pieces that set the value have no edge, the slowest tail left out for its wait to the edge still names
       // when it stops or starts, on its own row (#1276), as it did when it set the value (CIV-1241's words, unchanged).
-      const tailEdge = !edge && edgeOnly ? periodEdge(edgeOnly.st.times, start, end, filterOf(edgeOnly.p)) : null;
+      const tailEdge = !edge && edgeOnly ? tailEdgeOf(edgeOnly) : null;
       period[key].edge = edge ? { ...edge, stretch: setterAt?.stretch ?? 'main' } : tailEdge && { ...tailEdge, stretch: edgeOnly!.stretch };
     } else {
       const slowest = partial();
