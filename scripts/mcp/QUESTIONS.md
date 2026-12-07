@@ -511,9 +511,16 @@ A rerunnable check of whether Atlas Studio (the hosted MCP) is ready for real pl
 
 ### Task 1: Service standards check (planners do this yearly or at each service change)
 
-**Question asked:** "Guelph Transit's standard: every route should run at least every 30 minutes weekday midday, and weekday service should run from about 6 AM to midnight. List the routes that miss either part, with their midday frequency and first/last trips." Then the same question for Sunday.
+**Question for reruns (Guelph's published standard, corrected 2026-12-07):**
+> "Guelph Transit's council-approved service standard says base routes (3–25) and core routes (90 series) run at least every 30 minutes from the start of service to 10 PM, seven days a week. Monday to Saturday service runs generally 5:45 AM to 12:15 AM. On Sundays, base routes run 9:15 AM to 6:45 PM and core routes 7:15 AM to 10:15 PM. Community, industrial and university routes are 'based on demand' and not held to it. List the base and core routes that miss the standard on a weekday and on Sunday, with each route's figure and first and last trips."
+
+The source is the *Guelph Transit Future Ready Action Plan* (City of Guelph, council-approved 2021), Section 6.1, pp. 41–44: https://guelph.ca/wp-content/uploads/GuelphTransitFutureReadyActionPlan.pdf. Re-check it before each rerun, since the hours may have changed since 2021.
+
+**Question asked in the first run (2026-12-07, superseded):** "Guelph Transit's standard: every route should run at least every 30 minutes weekday midday, and weekday service should run from about 6 AM to midnight…", then the same for Sunday. That standard was an **invented example**, not Guelph's. Against Guelph's real Sunday hours (base routes 9:15 AM–6:45 PM), the "Sunday span gap" the first run found is service as designed, not a miss. A later summary shown to Ryan called it "every 15 min from 6 AM to midnight" and "the city's standard"; both were wrong.
 
 **Right answer, or how to check it:**
+- Only base and core routes are tested. Community, industrial and university routes are left out and named as not held to the standard.
+- "Until 10 PM" doesn't match Atlas's time-of-day periods exactly. The answer must say which periods it tested and how it handled the period that 10 PM falls inside.
 - Every route running in the period appears either as meeting the 30-minute bar or as missing it. The counts must add up to the routes running.
 - Each route has its midday frequency and its first and last trips.
 - Routes that start after about 6 AM or end before about midnight are named.
