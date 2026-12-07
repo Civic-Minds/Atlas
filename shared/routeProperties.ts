@@ -103,6 +103,8 @@ export interface RouteProperties {
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
+  /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */
+  stopPeriodDeparturesToward?: Record<string, HeadwayByPeriod>;
   /**
    * CIV-3928 (NJ Transit only, agency config stopValuesOwnDestination): the row's stop values come from the read-only pool
    * and count only the buses going to its own destination, so the stop card shows them as the row's figure. Absent elsewhere.

@@ -240,6 +240,9 @@ function stopRowSkipReason(
   return null;
 }
 
+/** CIV-3852: a destination's own departures at a stop replace the row's figure only when they come at most this share of its wait. */
+const TOWARD_MORE_OFTEN_BY = 0.8;
+
 /** Every route that serves the stop (or its siblings) in the day and period, with one branch per direction and destination. */
 export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePeriodBitsByAgency, layers, day, period, branchReadings = BRANCH_READINGS_ENABLED }: {
   siblingIdsByAgency: Record<string, Set<string>>;
@@ -252,7 +255,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   /** CIV-1959 B3: a stop on a branch shows its piece's reading, tail words or the no-number words. */
   branchReadings?: boolean;
 }): StopRoute[] {
-  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; served: number; overnightCard?: true; ownDestinationStop?: true; rangeLow?: number; poolsWithWords?: true; tripsText?: string };
+  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; served: number; overnightCard?: true; ownDestinationStop?: true; rangeLow?: number; poolsWithWords?: true; tripsText?: string; toward?: number };
 
   const routeMap = new Map<string, { shortName: string; label: RouteLabel; longName: string; agencyName: string; agencySlug: string; routeType?: number; branches: Map<string, Branch> }>();
   // Pooled values at shared stops (CIV-82), so the stop card agrees with the map and route card.
@@ -376,6 +379,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           ...(periodText && !overnight ? { periodText } : {}),
           ...(periodText && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
           stopId: matchingStopId,
+          // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
+          ...(period !== 'all' && typeof p.stopPeriodDeparturesToward?.[matchingStopId]?.[period] === 'number' ? { toward: p.stopPeriodDeparturesToward[matchingStopId][period] as number } : {}),
           ...(period !== 'all' ? { tripsText: keptRowWords(p, period, noNumberRowLabel({ nightView: false })) } : {}),
           dirKey,
           patterns,
@@ -418,7 +423,15 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   for (const entry of routeMap.values()) {
     for (const b of entry.branches.values()) {
       const only = headsignsAtStop.get(b.dirKey);
-      if (b.patterns > 1 && !b.periodText && !b.overnightCard && only?.size === 1 && only.has(b.headsign ?? '')) b.rowHeadway = null;
+      // A row whose destination's departures at the stop come at least a fifth more often than its own figure reads them (LA Metro 108
+      // toward Passons / Slauson, Sunday AM peak: 9 trips every 20 at the stop, the row's own pattern value 43), where the data
+      // carries them, sole destination or not; a smaller gap is only two ways of counting the same trips.
+      if (b.toward != null && !b.periodText && !b.overnightCard && b.rowHeadway != null && b.toward <= b.rowHeadway * TOWARD_MORE_OFTEN_BY) b.rowHeadway = b.toward;
+      if (b.patterns > 1 && !b.periodText && !b.overnightCard && only?.size === 1 && only.has(b.headsign ?? '')) {
+        // #2109 (CIV-3852): only the departures that go to this destination where the data says which those are (short turns
+        // before it left out); older data reads every trip at the stop.
+        b.rowHeadway = b.toward ?? null;
+      }
     }
   }
   // CIV-3861: a destination none of whose patterns has trips at the stop in the period gets no row (Ryan, 2026-11-03: a route

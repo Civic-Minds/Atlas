@@ -301,6 +301,13 @@ exports[`card rows read their value, gap and words from the same trips (CIV-1069
 }
 `;
 
+exports[`card rows read their value, gap and words from the same trips (CIV-1069) > lacmta-78-108-toward: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
+{
+  "borrowed": [],
+  "holes": [],
+}
+`;
+
 exports[`card rows read their value, gap and words from the same trips (CIV-1069) > lacmta-92-layover: no number from fewer than 3 own departures, and no plain number beside a gap of half the period or more 1`] = `
 {
   "borrowed": [],

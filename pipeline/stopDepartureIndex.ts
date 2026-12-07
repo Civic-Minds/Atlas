@@ -253,7 +253,14 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
   // The same membership as stopDepsByGroup (inGroup, chained ends, frequency expansion); parent
   // stations left out, as patterns are read on the stops the trips list.
   const stretchVisitsByGroup = new Map<string, Map<string, Array<TripVisit & { seq: number }>>>();
-  const addStretchVisit = (gKey: string, tripKey: string, visit: TripVisit & { seq: number }) => {
+  // #2109 (CIV-3852): each trip's headsign, beside its visits, for stopDeparturesToward.
+  const stretchTripHeadsign = new Map<string, Map<string, string | null>>();
+  const addStretchVisit = (gKey: string, tripKey: string, visit: TripVisit & { seq: number }, headsign?: string | null) => {
+    if (headsign !== undefined) {
+      let heads = stretchTripHeadsign.get(gKey);
+      if (!heads) { heads = new Map(); stretchTripHeadsign.set(gKey, heads); }
+      if (!heads.has(tripKey)) heads.set(tripKey, headsign);
+    }
     let trips = stretchVisitsByGroup.get(gKey);
     if (!trips) { trips = new Map(); stretchVisitsByGroup.set(gKey, trips); }
     let visits = trips.get(tripKey);
@@ -315,7 +322,7 @@ export function createStopDepIndex(ctx: StopDepIndexContext) {
   return {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
     serviceIdMaxMinute, stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, departureTwin,
-    boardableStopsByShape, markBoardable, stopDepsByGroupNight, mondayMorningByGroup, mondayServiceIds, stretchVisitsByGroup, addStretchVisit,
+    boardableStopsByShape, markBoardable, stopDepsByGroupNight, mondayMorningByGroup, mondayServiceIds, stretchVisitsByGroup, stretchTripHeadsign, addStretchVisit,
     stopDepsByHeadsignGroupNight, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds, isTripFinalStop,
   };
@@ -463,7 +470,7 @@ export function runStopTimesPass(ctx: StopTimesPassContext) {
             // direction map counts (TTC 63 runs as two trips joined at Ossington, so dropping
             // that stop from the pattern left the two halves sharing no stop).
             if (grp.inGroup) {
-              addStretchVisit(gKey, st.trip_id, { stopId: st.stop_id, minutes: mins, seq: Number(st.stop_sequence), overnightOnly: night || undefined, counted: chainedEnd === undefined ? undefined : false, final: isTripFinalStop(st.trip_id, st.stop_sequence) || undefined });
+              addStretchVisit(gKey, st.trip_id, { stopId: st.stop_id, minutes: mins, seq: Number(st.stop_sequence), overnightOnly: night || undefined, counted: chainedEnd === undefined ? undefined : false, final: isTripFinalStop(st.trip_id, st.stop_sequence) || undefined  }, grp.headsign);
             }
             // Propagate to parent station so it also gets headways (only count first visit to parent per trip)
             const parentVisitKey = parentId ? `${grp.dayType}:${parentId}` : null;
@@ -683,7 +690,7 @@ export function runFrequencyExpansion(ctx: FrequencyExpansionContext) {
             if (st === visits[0]) addTripStart(grp, mins, tripId);
             if (grp.inGroup) {
               const night = mins < SERVICE_DAY_CUTOFF_MIN && (serviceIdMaxMinute.get(grp.serviceId) ?? Infinity) < SERVICE_DAY_CUTOFF_MIN;
-              addStretchVisit(`${grp.shortName}::${grp.dirId}::${grp.dayType}`, `${tripId}@${offset}`, { stopId: st.stop_id, minutes: mins, seq: Number(st.stop_sequence), overnightOnly: night || undefined, final: isTripFinalStop(tripId, st.stop_sequence) || undefined });
+              addStretchVisit(`${grp.shortName}::${grp.dirId}::${grp.dayType}`, `${tripId}@${offset}`, { stopId: st.stop_id, minutes: mins, seq: Number(st.stop_sequence), overnightOnly: night || undefined, final: isTripFinalStop(tripId, st.stop_sequence) || undefined }, grp.headsign);
             }
             if (countParent) addFrequencyDeparture(grp, parentId!, mins, pickupAllowed);
             else if (parentId && pickupAllowed && grp.shapeId && grp.inShape) markBoardable(`${grp.shapeId}::${grp.dayType}`, parentId);

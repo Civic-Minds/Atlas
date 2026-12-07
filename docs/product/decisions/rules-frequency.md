@@ -10,6 +10,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where every stop on a route card's shared stretch reads slower than the card's "Shared stretch" row (the stops' combined trips failed the evenness test), the row reads as a range like its stops, from its own number to the slowest stop ("every 15–28 min"), by the one range rule. The row's number itself, the map colour and the filter don't change.
   - Why: one street gave two answers; the card said "every 15" over a 28-minute wait the stops counted.
   - Source: [decision log](2026-12.md#2026-12-01--the-route-cards-shared-stretch-row-reads-like-its-stops-civ-3491-2007) (2026-12-01, CIV-3491, #2007)
+- **A stop's destination row reads the buses that really go there, when that is at least a fifth shorter**
+  - What: "A stop's destination row uses the buses that really go to that destination, but only when that wait is at least a fifth shorter (e.g. every 20 instead of every 25 or longer)." A bus bound elsewhere never counts toward the row.
+  - Why: a split destination read about half as often as it runs (LA Metro 108 toward Passons / Slauson, Sunday AM peak: every 43, really every 20).
+  - Source: [decision log](2026-12.md#2026-12-07--a-stops-destination-row-reads-the-buses-that-really-go-there-when-that-wait-is-at-least-a-fifth-shorter-civ-3852-2206) (2026-12-07, CIV-3852, #2206)
 - **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
   - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
   - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
