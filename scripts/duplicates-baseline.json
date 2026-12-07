@@ -5,7 +5,6 @@
     "pipeline/process-core.ts <> pipeline/rowPeriodValues.ts": 32,
     "scripts/poc/burlington-rt.ts <> scripts/poc/hamilton-rt.ts": 32,
     "pipeline/backfill-mbta-history.ts <> pipeline/backfill-norta-history.ts": 30,
-    "pipeline/featureDedupe.ts <> pipeline/process-core.ts": 30,
     "pipeline/historyBuildCurrent.ts <> pipeline/historyBuildCurrent.ts": 21,
     "pipeline/reprocess-derived-artifacts.ts <> pipeline/restore-active-feeds.ts": 17,
     "pipeline/geometry.ts <> pipeline/geometry.ts": 16,

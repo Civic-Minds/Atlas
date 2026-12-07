@@ -61,6 +61,8 @@ export interface StretchShadowContext {
   featureShapeId: Map<GeoJsonFeature, string>;
   sharedPatternsOf: (poolKey: string) => SharedStretchPattern[];
   childToParent: Map<string, string>;
+  /** CIV-3943: a row's own stops before its absorbed patterns' stops joined its stop values; the stretch stamp reads these. */
+  ownCoverageStopsOf: Map<GeoJsonFeature, string[]>;
 }
 
 export function runStretchShadowPass(ctx: StretchShadowContext): void {
@@ -69,7 +71,7 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
     stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign, branchIndex,
     firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
     partialWeekdayFeatures, rowNightStops, rowRunsAtNight, headlineBeforeRiderWait, sharedPatternKey, featureShapeId,
-    sharedPatternsOf, childToParent,
+    sharedPatternsOf, childToParent, ownCoverageStopsOf,
   } = ctx;
   // Frequency focus step 3, shadow only: the stretch selector's values beside today's, for the
   // report. Nothing reads them, and tiles leave them out. Routes with no direction_id in the feed
@@ -134,7 +136,7 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
     stampStretchShadow(features, stretchesByKey, feature => {
       const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
       return slot ? { group: slot.shortName, dirId: slot.dirId, day: slot.day } : null;
-    }, feature => Object.keys((feature.properties.stopPeriodCoverageHeadways as Record<string, unknown> | undefined) ?? {}), feature => {
+    }, feature => ownCoverageStopsOf.get(feature as GeoJsonFeature) ?? Object.keys((feature.properties.stopPeriodCoverageHeadways as Record<string, unknown> | undefined) ?? {}), feature => {
       // CIV-995 (b): the row's own trips, its headsign group's trip ids (the key the pool lift reads, tripsByHsKey).
       const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
       const headsign = featureMetricHeadsign(feature as GeoJsonFeature);

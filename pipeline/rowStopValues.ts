@@ -396,6 +396,6 @@ export function computeRowStopValues(ctx: RowStopContext) {
     allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
     allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
     platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
-    rushPeriodOverlay, siblingRushOverlay, coverageStops,
+    rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues,
   };
 }

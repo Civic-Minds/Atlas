@@ -270,6 +270,8 @@ export interface FeatureDedupeContext {
   readsRushPool: (feature: GeoJsonFeature) => boolean;
   maplessStopSequence: Map<GeoJsonFeature, string[]>;
   featureShapeId: Map<GeoJsonFeature, string>;
+  /** CIV-3943: each row's absorbed patterns (shape id and the headsigns the slot took it under), and the drawn shape's headsigns, filled here. */
+  absorbedShapesOf: Map<GeoJsonFeature, AbsorbedPatterns>;
   sparseOvernightBranchHw: Map<GeoJsonFeature, number>;
   featureGroupName: Map<GeoJsonFeature, string>;
   featureBranchTripCount: Map<GeoJsonFeature, number>;
@@ -285,6 +287,9 @@ export interface FeatureDedupeContext {
  * Builds one route feature per dedupe slot (moved from process-core, CIV-4151). Returns the features;
  * the maps and sets in ctx are filled in place, so every later reader in process-core sees the same objects.
  */
+/** CIV-3943: a row's absorbed patterns, each with the headsigns its slot took it under, and the drawn shape's headsigns. */
+export type AbsorbedPatterns = { shapes: { shapeId: string; headsigns: string[] }[]; drawnHeadsigns: string[] };
+
 export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
   const {
     results,
@@ -308,6 +313,7 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
     readsRushPool,
     maplessStopSequence,
     featureShapeId,
+    absorbedShapesOf,
     sparseOvernightBranchHw,
     featureGroupName,
     featureBranchTripCount,
@@ -333,6 +339,9 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
   // rush-hour-only counts, as GO KI's Kitchener trains do) with their stop sequences, to give the kept
   // row a display-only full line. The colours along it count only the trains that run there, per period.
   const fullLineCandidates = new Map<string, Set<string>>();
+  // CIV-3943: the headsigns each candidate shape came into its slot under, so an absorbed pattern's stops read only the
+  // trips signed for the row's destination, never another row's trips that happen to run the same shape.
+  const slotShapeHeadsigns = new Map<string, Map<string, Set<string>>>();
   const dedupeKeyRoute = new Map<string, { routeId: string; dir: string | number }>();
   /** CIV-1719: the shape drawing each dedupe slot, to tell two legs of one route apart. */
   const dedupedShapeId = new Map<string, string>();
@@ -416,6 +425,13 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
       const list = fullLineCandidates.get(dedupeKey) ?? new Set<string>();
       list.add(shapeId);
       fullLineCandidates.set(dedupeKey, list);
+      // The trip index's own headsign key (metricHeadsign of the cleaned headsign), as the weekday lookups above read it.
+      const tripHeadsign = cleanedForDedup ? metricHeadsign(result.route, cleanedForDedup, result.routeVariant, result.dir) : null;
+      if (tripHeadsign) {
+        const byShape = slotShapeHeadsigns.get(dedupeKey) ?? new Map<string, Set<string>>();
+        byShape.set(shapeId, (byShape.get(shapeId) ?? new Set<string>()).add(tripHeadsign));
+        slotShapeHeadsigns.set(dedupeKey, byShape);
+      }
       dedupeKeyRoute.set(dedupeKey, { routeId: result.route, dir: result.dir });
     }
     // CIV-1719 (#1546), CIV-1723 (#1550): of two legs of one route (one ends where the other
@@ -542,6 +558,19 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
     feature.properties.fullLine = points.map(([lat, lon]) => [Math.round(lon * 100000) / 100000, Math.round(lat * 100000) / 100000]);
     feature.properties.fullStopOrder = projected.map(p => p.stopId);
     feature.properties.fullStopPositions = projected.map(p => Math.round(p.t * 10000) / 10000);
+  }
+  // CIV-3943 (#2149, option 1): the other rated patterns each row's slot absorbed (a branch or an extension under the same
+  // destination). Their stops off the drawn shape get stop values on the row (absorbedStopValues in process-core), so the stop
+  // card lists the route there; the row's drawn line, stop list and every row figure stay its own.
+  for (const [dedupeKey, feature] of dedupedFeatures) {
+    const keptShape = featureShapeId.get(feature);
+    const shapes = fullLineCandidates.get(dedupeKey);
+    if (!keptShape || !shapes || shapes.size < 2) continue;
+    const headsignsOf = (shapeId: string) => [...(slotShapeHeadsigns.get(dedupeKey)?.get(shapeId) ?? [])].sort();
+    absorbedShapesOf.set(feature, {
+      shapes: [...shapes].filter(shapeId => shapeId !== keptShape).sort().map(shapeId => ({ shapeId, headsigns: headsignsOf(shapeId) })),
+      drawnHeadsigns: headsignsOf(keptShape),
+    });
   }
   const features = [...dedupedFeatures.values()];
 
