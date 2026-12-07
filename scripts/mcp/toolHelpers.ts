@@ -115,9 +115,20 @@ export function withMapLinkTags(value: unknown, client: McpClient): unknown {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withMapLinkTags(v, client)]));
   return value;
 }
+/**
+ * CIV-4391 (#2246): an answer about one agency that gives no schedule end date of its own (the Live tools, on-demand
+ * zones) gets the agency's, read as the tool read the agency, so every answer says how current the schedule behind it is.
+ */
+export async function withAgencyScheduleEnd(result: unknown, args: Args): Promise<unknown> {
+  if (!result || typeof result !== 'object' || Array.isArray(result) || 'scheduleValidThrough' in result) return result;
+  if (typeof args.agency !== 'string' || !args.agency.trim()) return result;
+  const a = await data.findAgency(args.agency, await data.publicAgencies()).catch(() => null);
+  return a ? { ...result, scheduleValidThrough: validThrough(a) } : result;
+}
+
 /** Every tool's answer, with the schedule-ending warning (CIV-2081) and any credit a feed publisher requires (#1694). */
 export function withScheduleWarning<T extends Record<string, (args: Args) => unknown | Promise<unknown>>>(handlers: T): T {
-  return Object.fromEntries(Object.entries(handlers).map(([name, h]) => [name, async (args: Args) => withFeedCredits(scheduleEndsSoon(await h(args)))])) as T;
+  return Object.fromEntries(Object.entries(handlers).map(([name, h]) => [name, async (args: Args) => withFeedCredits(scheduleEndsSoon(await withAgencyScheduleEnd(await h(args), args)))])) as T;
 }
 export const SOURCE = "Atlas's published schedule data for this agency.";
 
