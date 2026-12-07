@@ -54,7 +54,7 @@ describe('destinations in normal case (CIV-2915)', () => {
     expect(mcp).toMatch(/const towards = rowTowards\(row, r\.shortName, r\.longName\)/);
     expect(mcp).toMatch(/towards: g\.headsigns\.size === 1 \? towardsName\(\[\.\.\.g\.headsigns\]\[0\], r\.shortName, r\.longName\)/);
     expect(mcp).toMatch(/to: placeOrNull\(b\.to\)/);
-    expect(mcp).toMatch(/towards: towardsName\(b\.headsign, sr\.shortName, sr\.longName\)/);
+    expect(mcp).toMatch(/towards: (?:here \? null : )?towardsName\(b\.headsign, sr\.shortName, sr\.longName\)/);
     // stop_frequency's every-route destinations, one reading for both servers since CIV-3264; #2184: cleaned with each
     // departure's own route before counting.
     const trip = readFileSync(resolve(__dirname, '../../../scripts/mcp/tripData.ts'), 'utf8');
