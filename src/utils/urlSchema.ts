@@ -1,6 +1,7 @@
 import { PERIOD_KEYS } from '../../shared/config';
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
 import type { DayType, TimePeriod } from '../hooks/useIntervalStats';
+import { NOW_PERIOD, type PeriodSetting } from './nowPeriod';
 import { DAY_TYPES } from '../../shared/dayTypes';
 import type { DashboardBand } from '../../shared/liveDashboard';
 import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, type NightServiceFrequency } from '../../shared/nightService';
@@ -75,9 +76,10 @@ export const MAP_URL = {
    * (CIV-239): an old p=all link reads as absent and opens on the current period, as History does. */
   period: {
     key: 'p', aliases: ['period'], presence: 'nonEmpty',
-    parse: raw => ((PERIOD_KEYS as readonly string[]).includes(raw) ? raw as TimePeriod : undefined),
+    // CIV-4422: p=now is the Time picker's Now, which follows the clock.
+    parse: raw => (raw === NOW_PERIOD || (PERIOD_KEYS as readonly string[]).includes(raw) ? raw as PeriodSetting : undefined),
     serialize: value => value,
-  } satisfies UrlParam<TimePeriod>,
+  } satisfies UrlParam<PeriodSetting>,
   day: {
     key: 'day', aliases: ['d'], presence: 'nonEmpty',
     parse: raw => ((DAY_TYPES as readonly string[]).includes(raw) ? raw as DayType : undefined),
@@ -122,7 +124,12 @@ export const MAP_URL = {
  */
 export const HISTORY_VIEW_URL = {
   headway: MAP_URL.headway,
-  period: MAP_URL.period,
+  /** The map's key; History has no Now yet (CIV-4422), so p=now reads as absent and opens on History's own default. */
+  period: {
+    key: 'p', aliases: ['period'], presence: 'nonEmpty',
+    parse: raw => ((PERIOD_KEYS as readonly string[]).includes(raw) ? raw as TimePeriod : undefined),
+    serialize: value => value,
+  } satisfies UrlParam<TimePeriod>,
   /**
    * CIV-1425: History's own day (Weekday, Saturday, Sunday), read and written only while the day picker flag is on.
    * Its own key, not the map's `day`, so a History link never changes the map's day. Always written, like the map's

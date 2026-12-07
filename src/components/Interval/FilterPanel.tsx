@@ -11,6 +11,7 @@ import { AVAILABLE_FILTER_MODES } from '../../utils/shareUrlState';
 import type { DayType } from '../../../shared/dayTypes';
 import type { TimePeriod } from '../../hooks/useIntervalStats';
 import { DayPicker, FrequencyPicker, PeriodPicker, PickerSection } from './pickers';
+import type { NowPeriodChoice } from '../../utils/nowPeriod';
 import { FEATURES, R2_PUBLIC_URL } from '../../../shared/config';
 import { plural } from '../../../shared/overflowText';
 import type { Agency } from '../../App';
@@ -71,6 +72,8 @@ interface FilterPanelProps {
   setDay?: (d: any) => void;
   period?: string;
   setPeriod?: (p: any) => void;
+  /** CIV-4422: the Time picker's Now choice (the main map's settings). */
+  periodNow?: NowPeriodChoice;
   agencies?: Agency[];
   allAgencies?: Agency[];
   selectedAgencies?: Set<string>;
@@ -162,6 +165,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   setDay,
   period,
   setPeriod,
+  periodNow,
   agencies,
   allAgencies,
   selectedAgencies,
@@ -617,7 +621,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 <div className="block sm:hidden pb-4">
                   <PickerSection title={FREQUENCY_LABEL} className="px-5 pt-4 pb-3"><FrequencyPicker value={maxHeadway} onChange={max => setMaxHeadway?.(max)} /></PickerSection>
                   <PickerSection title={DAY_LABEL} className="px-5 pt-2 pb-3"><DayPicker fill value={day as DayType} onChange={d => setDay?.(d)} /></PickerSection>
-                  <PickerSection title={TIME_LABEL} className="px-5 pt-2 pb-3"><PeriodPicker withHours value={period as TimePeriod} onChange={p => setPeriod?.(p)} /></PickerSection>
+                  <PickerSection title={TIME_LABEL} className="px-5 pt-2 pb-3"><PeriodPicker withHours value={period as TimePeriod} onChange={p => setPeriod?.(p)} now={periodNow} /></PickerSection>
 
                   {compare?.side && (
                     <div className="px-5 pt-2 pb-3">

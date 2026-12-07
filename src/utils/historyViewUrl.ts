@@ -1,4 +1,4 @@
-import { getNowPeriodForTimezone } from '../components/Interval/FilterChips';
+import { getNowPeriodForTimezone } from './nowPeriod';
 import { type TimePeriod } from '../hooks/useIntervalStats';
 import { type HistoryView } from './historyYearMap';
 import { FEATURES } from '../../shared/config';

@@ -44,6 +44,7 @@ import { useViewportBounds, useMapErrorsCard, useMergedSearch, useResearchCounts
 import { MapFooterRow } from './intervalView/MapFooterRow';
 import { SelectionCards } from './intervalView/SelectionCards';
 import { HeaderControls } from './intervalView/HeaderControls';
+import { NOW_PERIOD } from '../utils/nowPeriod';
 import { CompareMapPanes } from './intervalView/CompareMapPanes';
 
 function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQuery, onStatsChange, resetViewKey, showUi = true, showSelectionUi = false, showRouteLayers = true, liveRoutesOnly = false, filterToAgencies = false, agencyFilterSlugs = null, focusAgencySlugs = null, onHistoryRouteClick, onInfoOpen, selectedAgencySlug, setSelectedAgencySlug, onAgencyCardClose, historyView, onMapDismiss, externalPanelOpen = false, pendingLiveRoute, onPendingLiveRouteHandled, pendingNightRoute, onPendingNightRouteHandled, bustangView = false, pendingBustangRoute, connectionsBar = null, onPendingBustangRouteHandled, routeCardExtra, stopCardExtra, fallbackMapBounds = null, searchFocused = false, setSearchFocused, hideFilterPanel = false, studioFilters = false, pageView = false, day, setDay, onLayersChange, onViewportAgencySlugsChange, onCentreAgencySlugsChange, onUserMoveMap, onSelectedMapAgencyChange, onSelectionActiveChange, onLiveRouteSelected, onCompareActiveChange, headerPortalContainer, viewTabsPortalContainer, compareTabElsewhere, moreMenuPortalContainer, onMoreMenuDone, nightServiceView = false, nightServiceFrequency = DEFAULT_NIGHT_GRADE, setNightServiceFrequency, frequentServiceView = false, frequentServiceDays = ['Weekday'], frequentServiceFrequency = DEFAULT_FREQUENT_GRADE, frequentServiceWindow = 'daytime', setFrequentServiceDays, setFrequentServiceFrequency, setFrequentServiceWindow, showMapContext = false, showMatchPercentage = false, sidebarLeft, searchBarWidth, searchEnterRef, analyticsApp = 'frequency', hideLowQuality, setHideLowQuality, feedQualityEnabled = false, showMapLegend, setShowMapLegend, dataSaver, slowConnectionActive = false, setDataSaver, exportEnabled = false, exportTitle = DEFAULT_EXPORT_TITLE }: IntervalProps) {
@@ -148,7 +149,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
     selectedAgencies, setSelectedAgenciesByUser,
     agencyUrlRuleRef, agencySelectionUserChangedRef,
     selectedModes, setSelectedModes,
-    period, setPeriod,
+    period, setPeriod, periodSetting, setPeriodNow,
     hideSpan, setHideSpan,
     hideLimitedService, setHideLimitedService,
     livePollingOnly, setLivePollingOnly,
@@ -382,8 +383,10 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   useSelectionLinkSync({ selectedRoute, selectedStop, pageView, handedToLiveRef, stopBackTargetState, disambiguationRoutes, setDisambiguationRoutes, pendingRouteChooser, setPendingRouteChooser, selectedAgencySlug, onDemandStopAgencySlug, showUi, showSelectionUi, layers, failedSlugs });
 
   // Sync filter state (maxHeadway, period) to URL for active view persistence (refresh/share).
-  useFilterUrlSync({ maxHeadway, period });
-  useLinkPathRewrite({ pathname, showUi, showSelectionUi, maxHeadway, period, hideSpan, hideLimitedService, selectedRoute, selectedStop, selectedOnDemandSelection, agencies, selectedAgencies, selectedModes, compareActive, compareSide });
+  useFilterUrlSync({ maxHeadway, periodSetting });
+  // CIV-4422: the map's Time pickers offer Now (History and Compare keep their own periods).
+  const periodNow = useMemo(() => ({ active: periodSetting === NOW_PERIOD, pick: setPeriodNow }), [periodSetting, setPeriodNow]);
+  useLinkPathRewrite({ pathname, showUi, showSelectionUi, maxHeadway, periodSetting, hideSpan, hideLimitedService, selectedRoute, selectedStop, selectedOnDemandSelection, agencies, selectedAgencies, selectedModes, compareActive, compareSide });
 
   // Search-result hover → highlight that route on the map, fading the rest
   const [hoveredSearchRoute, setHoveredSearchRoute] = useState<string | null>(null);
@@ -397,7 +400,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   const filterPanelProps = {
     lightMode, setLightMode, hideSpan, hideLimitedService, setHideSpan, setHideLimitedService, livePollingOnly,
     setLivePollingOnly, onInfoOpen, maxHeadway, setMaxHeadway, selectedModes, setSelectedModes, day, setDay, period,
-    setPeriod, agencies, allAgencies, selectedAgencies, bounds, hideLowQuality, setHideLowQuality, feedQualityEnabled,
+    setPeriod, periodNow, agencies, allAgencies, selectedAgencies, bounds, hideLowQuality, setHideLowQuality, feedQualityEnabled,
     showMapLegend, setShowMapLegend, dataSaver, setDataSaver,
     limitedServiceRouteCount: isLoading ? null : stats?.limitedService ?? null,
     inFrequency: showUi,
@@ -475,7 +478,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
         headerPortalContainer={headerPortalContainer} showUi={showUi} hideFilterPanel={hideFilterPanel} nightServiceView={nightServiceView} historyView={historyView}
         connectionsBar={connectionsBar} studioFilters={studioFilters} selectedModes={selectedModes} setSelectedModes={setSelectedModes} allAgencies={allAgencies}
         agencies={agencies} selectedAgencies={selectedAgencies} setSelectedAgenciesByUser={setSelectedAgenciesByUser} bounds={bounds} maxHeadway={maxHeadway}
-        setMaxHeadway={setMaxHeadway} day={day} setDay={setDay} period={period} setPeriod={setPeriod} frequentServiceView={frequentServiceView}
+        setMaxHeadway={setMaxHeadway} day={day} setDay={setDay} period={period} setPeriod={setPeriod} periodNow={periodNow} frequentServiceView={frequentServiceView}
         frequentServiceDays={frequentServiceDays} setFrequentServiceDays={setFrequentServiceDays} frequentServiceFrequency={frequentServiceFrequency}
         setFrequentServiceFrequency={setFrequentServiceFrequency} frequentServiceWindow={frequentServiceWindow} setFrequentServiceWindow={setFrequentServiceWindow}
         nightServiceFrequency={nightServiceFrequency} setNightServiceFrequency={setNightServiceFrequency} compareActive={compareActive}

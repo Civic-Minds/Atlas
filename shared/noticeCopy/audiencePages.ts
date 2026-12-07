@@ -45,6 +45,12 @@ export const DAY_LABEL = 'Day';
 
 export const TIME_LABEL = 'Time';
 
+/** CIV-4422 (Editorial, 2026-12-07): the Time menus' Now choice, which follows the clock. Its menu row, its hint, and the
+ *  chip once picked ("Now · Midday": the period name follows the clock). */
+export const NOW_PERIOD_LABEL = 'Now';
+export const NOW_PERIOD_HINT = 'Follows the clock, using the published schedule.';
+export const nowPeriodChipLabel = (periodName: string) => `${NOW_PERIOD_LABEL} · ${periodName}`;
+
 export const MODE_LABEL = 'Mode';
 
 /** The full-day frequency chart's axis unit (CIV-1311, Ryan's wording 2026-11-03). */

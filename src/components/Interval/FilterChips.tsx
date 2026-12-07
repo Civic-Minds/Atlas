@@ -4,9 +4,9 @@ import { AgencyRegionSection } from '../ui/AgencyList';
 import Pill from '../ui/Pill';
 import PillGroup from '../ui/PillGroup';
 import type { Agency } from '../../App';
-import { PERIOD_KEYS } from '../../hooks/useIntervalStats';
+import { PERIOD_KEYS, PERIOD_LABELS } from '../../hooks/useIntervalStats';
 import type { TimePeriod, ViewportBounds } from '../../hooks/useIntervalStats';
-import { FEATURES, periodKeyForHour } from '../../../shared/config';
+import { FEATURES } from '../../../shared/config';
 import { COMPACT_TOP_BAR_QUERY } from '../ModeTabLabel';
 import { FOLD_OUTLINE_OPEN, FOLD_OUTLINE_SHUT, ModeCollapse } from '../ModeTransition';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -22,12 +22,13 @@ import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '.
 import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import LegendItem from '../ui/LegendItem';
-import { DayPicker, FrequencyPicker, PeriodChoice, PeriodPicker, PickerSection, useFrequencyOptions } from './pickers';
+import { DayPicker, FrequencyPicker, NowPeriodHint, NowPeriodRow, PeriodChoice, PeriodPicker, PickerSection, useFrequencyOptions } from './pickers';
+import { NOW_PERIOD, type NowPeriodChoice } from '../../utils/nowPeriod';
 import { SideBadge } from '../ui/SideBadge';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
 import { capitalizeFirst, headwayAmount, headwayOrBetter } from '../../utils/headwayText';
-import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, MORE_FILTERS_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../../shared/noticeCopy';
+import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, MORE_FILTERS_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, nowPeriodChipLabel, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../../shared/noticeCopy';
 import { metresText } from '../../../shared/unitText';
 import SearchBox from '../ui/SearchBox';
 import { topBarChipClass } from '../ui/topBarChip';
@@ -43,6 +44,8 @@ interface FilterChipsProps {
   setDay: (d: DayType) => void;
   period: TimePeriod;
   setPeriod: (p: TimePeriod) => void;
+  /** CIV-4422: the Time menu's Now choice (the main map's; History and Compare have none). */
+  periodNow?: NowPeriodChoice;
   agencies: Agency[];
   selectedAgencies: Set<string>;
   setSelectedAgencies: React.Dispatch<React.SetStateAction<Set<string>>>;
@@ -97,28 +100,6 @@ const Dot = ChipDot;
 
 const MODES = filterModeOptions(FEATURES.onDemand);
 
-
-/**
- * Same as getNowPeriod, but for the current hour where a specific agency
- * actually operates rather than the viewer's own browser-local clock — see
- * #245 (a viewer in Toronto opening a UK/Mexico agency at 11pm local landed on
- * "late/overnight" even when it was mid-afternoon where that agency runs).
- * Falls back to local time when no IANA timezone is known for the agency
- * (most agencies processed before this field existed, or no agency in view
- * yet) — same neutral behavior as getNowPeriod.
- */
-export function getNowPeriodForTimezone(timezone?: string | null, now: Date = new Date()): TimePeriod {
-  if (!timezone) return periodKeyForHour(now.getHours()) ?? 'all';
-  try {
-    const hourStr = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: timezone }).format(now);
-    // "24" at midnight in some locales/environments -- normalize to 0.
-    const hour = parseInt(hourStr, 10) % 24;
-    return periodKeyForHour(hour) ?? 'all';
-  } catch {
-    // Invalid/unrecognized IANA name (bad upstream agency_timezone value) -- don't crash the app over it.
-    return periodKeyForHour(now.getHours()) ?? 'all';
-  }
-}
 
 type ChipId = 'frequency' | 'day' | 'period' | 'mode' | 'agencies' | 'compact' | 'trip';
 
@@ -257,6 +238,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   setDay,
   period,
   setPeriod,
+  periodNow,
   agencies,
   selectedAgencies,
   setSelectedAgencies,
@@ -393,8 +375,11 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   );
 
   const periodChip = (className: string) => (
-    <ChipMenu className={className} label={TIME_LABEL} active open={openChip === 'period'} onToggle={() => toggle('period')} panelClassName="w-56">
-          <ChipOptions value={period} onPick={p => { setPeriod(p as TimePeriod); setOpenChip(null); }} options={PERIOD_KEYS.map(p => ({ key: p, label: <PeriodChoice period={p} /> }))} />
+    // CIV-4422: with Now picked the chip reads "Now · Midday", and the menu leads with Now and its hint.
+    <ChipMenu className={className} label={periodNow?.active && period !== 'all' ? nowPeriodChipLabel(PERIOD_LABELS[period]) : TIME_LABEL} active open={openChip === 'period'} onToggle={() => toggle('period')} panelClassName="w-56">
+          <ChipOptions value={periodNow?.active ? NOW_PERIOD : period} onPick={p => { if (p === NOW_PERIOD) periodNow?.pick(); else setPeriod(p as TimePeriod); setOpenChip(null); }}
+            options={[...(periodNow ? [{ key: NOW_PERIOD, label: <NowPeriodRow period={period} /> }] : []), ...PERIOD_KEYS.map(p => ({ key: p, label: <PeriodChoice period={p} /> }))]} />
+          {periodNow && <NowPeriodHint className="px-3 pt-1 pb-2" />}
     </ChipMenu>
   );
 
@@ -448,7 +433,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
       {/* Day */}
       <PickerSection title={DAY_LABEL}><DayPicker value={day} onChange={setDay} /></PickerSection>
       {/* Time */}
-      <PickerSection title={TIME_LABEL}><PeriodPicker value={period} onChange={setPeriod} /></PickerSection>
+      <PickerSection title={TIME_LABEL}><PeriodPicker value={period} onChange={setPeriod} now={periodNow} /></PickerSection>
       {/* Mode */}
       <div>
         <p className={`${CARD_SECTION} mb-1.5`}>{MODE_LABEL}</p>
