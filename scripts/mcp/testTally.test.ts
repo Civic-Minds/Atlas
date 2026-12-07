@@ -56,6 +56,8 @@ describe('MCP test tally (CIV-4221)', () => {
       expect(a.scored).toBeLessThanOrEqual(a.questions);
       const days = MCP_TEST_TALLY.days.filter(d => d.app === a.app);
       expect(days.reduce((n, d) => n + d.questions, 0)).toBe(a.questions);
+      // The Scored column (CIV-4221) is the days' scored questions added up, never a separate count.
+      expect(days.reduce((n, d) => n + d.scored, 0)).toBe(a.scored);
     }
   });
 });
