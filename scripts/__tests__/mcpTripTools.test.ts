@@ -69,6 +69,14 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
     expect(res.routes).toEqual([]);
     expect(res.answer).toMatch(/No scheduled trip/);
   });
+  it('names the stops it read when no trip joins them (#2244, CIV-4382)', async () => {
+    const h = await withStore(true);
+    for (const tool of ['trip_time', 'combined_frequency'] as const) {
+      const res = await h[tool]({ agency: 'Fixture Transit', from_stop: 'Bravo', to_stop: 'Alpha', day: 'Weekday' }) as { answer?: string; from: string[]; to: string[] };
+      expect(res.answer, tool).toMatch(/No scheduled trip/);
+      expect([res.from, res.to], tool).toEqual([['Bravo St'], ['Alpha Station']]);
+    }
+  });
   it('combined_frequency counts the routes together, with two departures a minute or less apart as one', async () => {
     const h = await withStore(true);
     const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { trips: number; departures: number }; eachRoute: Record<string, { trips: number }> }>; leaveTogether: Array<{ tripsListed: number; departuresCountedAsOne: number; departures: number }> };
