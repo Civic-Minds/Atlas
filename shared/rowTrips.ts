@@ -1,7 +1,7 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { PERIOD_COVERAGE_MAX_HEADWAY, periodFilterValue } from './periodEligibility';
 import { routeCardDisplayHeadway, infrequentRowNoCadence, rowCarriesStretchWords } from './rowHeadwayRules';
-import { periodEdgeText, routeCardPeriodShapeEvery, routeCardPeriodShapeGap, routeCardPeriodShapeThen, routeCardPeriodShapeText, rowReadsPeriodEdge } from './periodEdgeWords';
+import { periodEdgeText, routeCardPeriodShapeEdge, routeCardPeriodShapeEvery, routeCardPeriodShapeGap, routeCardPeriodShapeThen, routeCardPeriodShapeText, rowReadsPeriodEdge } from './periodEdgeWords';
 import { headwayPeriodShape } from './headwayText';
 import { isOneGapRow } from './routeContract';
 import { rowStretchReading, SHARED_STRETCH_RATIO, type StretchRowReading } from './stretchCard';
@@ -24,6 +24,8 @@ export interface RowTrips {
   partPeriodEvery?: number;
   /** #1771: the later number the words name ("…, then every 6 min"), where they name one. */
   partPeriodThen?: number;
+  /** CIV-4318: the late start or early end `partPeriod` words, where its words are one (its longest wait sets the row's colour). */
+  partPeriodEdge?: PeriodEdge;
   /** The headsign runs under three times itself in the period: its value is other headsigns' (CTA 77 Belmont & Octavia). */
   noOwnService: boolean;
   /** #773, as #962: the row's only number was a full-window wait over PERIOD_COVERAGE_MAX_HEADWAY, so it reads no regular service. */
@@ -135,6 +137,8 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   let partPeriodThen = partPeriod != null ? routeCardPeriodShapeThen(d, period) : undefined;
   // CIV-2171: the gap the words name, if any, for the one-hour cap below.
   let partPeriodGap = partPeriod != null ? routeCardPeriodShapeGap(d, period) : undefined;
+  // CIV-4318: the edge behind the words, kept only while the words are still that edge's (checked at the end).
+  let edgeSource: PeriodEdge | undefined = partPeriod != null ? routeCardPeriodShapeEdge(d, period) : undefined;
   // CIV-995 (b): a main or tail row reads its stretch's own values (every trip at the stretch's stop) where the stretch runs
   // through the period: its cadence, steadiness and longest gap. Elsewhere, and on older data, the row's own trips. The
   // shared and pooled rows' comparison (ownTrips) and the stop card (stretch: false) keep reading the row's own trips.
@@ -184,7 +188,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // hides the edge. The value stays what it was, so the colour and the filter are unchanged (CIV-1411: card wording only).
   if (opts.branchReadings && !opts.ownTrips && !partPeriod && !filterReading && value != null) {
     const own = d.rowPeriodEdge?.[key];
-    if (own && (own.from != null || own.until != null)) { partPeriod = periodEdgeText(own); partPeriodEvery = own.every; partPeriodThen = own.then ?? undefined; partPeriodGap = undefined; }
+    if (own && (own.from != null || own.until != null)) { partPeriod = periodEdgeText(own); partPeriodEvery = own.every; partPeriodThen = own.then ?? undefined; partPeriodGap = undefined; edgeSource = own; }
     // D6 (settled): the row's own steady service with one gap in it keeps the card's usual words, "every 28 min, with one 55 min gap".
     const gap = !partPeriod ? d.rowPeriodGap?.[key] : undefined;
     if (gap && gap.gap >= gap.every * ROW_GAP_WORDS_RATIO) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
@@ -241,12 +245,14 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // own, or on data without the slot's period (public tails: it lives in the sections file), takes its stretch's gap.
   const fromSlot = typeof slotGap === 'number' && (value == null || typeof slotValue !== 'number' || value === slotValue);
   const ownGap = d.maxGapByPeriod?.[key];
+  const partPeriodEdge = partPeriod != null && edgeSource != null && periodEdgeText(edgeSource) === partPeriod ? edgeSource : undefined;
   return {
     value,
     longestGap: stretch ? stretch.longestGap : fromSlot ? slotGap : typeof ownGap === 'number' ? ownGap : null,
     partPeriod,
     ...(partPeriodEvery != null ? { partPeriodEvery } : {}),
     ...(partPeriodThen != null ? { partPeriodThen } : {}),
+    ...(partPeriodEdge != null ? { partPeriodEdge } : {}),
     noOwnService: false,
     ...(waitNotCadence ? { waitNotCadence } : {}),
     ...(range ? { range } : {}),
