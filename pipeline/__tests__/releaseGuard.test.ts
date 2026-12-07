@@ -158,10 +158,11 @@ describe('tile rules fingerprint', () => {
   // with 5 still accepted until the first version-6 release is published (the CIV-3213 rebuild batch).
   // CIV-4128 moved STRETCH_SHADOW_KEYS from tripSets to tripSetShadow; prepareAgencyRoutesForTiles only changes
   // its import path, and the dry run compared identical tiles: hash only.
+  // worstDirection.ts names its under-3-hours midday reading check MIDDAY_READING_MAX_WAIT (same 3 * 60, same <): hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 6,
-      fingerprint: '68c24dccd0b1d81d77d208751a9caf4516d1f265e3664dc0a819cd3beef1d9b4',
+      fingerprint: '477a9d9727fa31e02e9dcadedfca338fc6a0f2e09c39c077ace0c3ca9645db01',
     });
   });
 });

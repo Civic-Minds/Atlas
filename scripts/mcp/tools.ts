@@ -10,7 +10,7 @@ import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
-import { NEARBY_ROUTES_RADIUS_M, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
+import { NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX } from '../../shared/rules/limits';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
@@ -387,7 +387,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   },
   routes_near: async ({ agency: q, place, metres, when }) => {
     const a = await needAgency(q);
-    const res = await data.routesNear(a, String(place ?? ''), metres != null ? Number(metres) : NEARBY_ROUTES_RADIUS_M);
+    const res = await data.routesNear(a, String(place ?? ''), metres != null ? Number(metres) : NEARBY_SEARCH_METERS);
     if (!res.matchedStops.length) return { agency: a.name, place, routes: [], note: 'No stop name matches every part of that place. Try a station or a street name as the stops are named.', scheduleValidThrough: validThrough(a) };
     if (!isNow(when)) return { agency: a.name, place, ...res, scheduleValidThrough: validThrough(a), source: SOURCE };
     // when "now" (#1627): each route's service in the current part of the day, on today's day type.

@@ -9,7 +9,7 @@ import { FILTER_MODES } from '../../shared/modes';
 import { joinList } from '../../shared/overflowText';
 import { regionSlug } from '../../shared/pagePaths';
 import { FREQUENT_GRADES, FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import { NIGHT_GRADES, type NightServiceFrequency } from '../../shared/nightService';
+import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '../../shared/nightService';
 import { withRouteWord } from '../../shared/format';
 import { agencyNames } from '../../shared/agencyName';
 import { agencyInSentence } from '../../shared/agencyArticle';
@@ -140,7 +140,7 @@ export function keyCandidates(state: Pick<MapExportState, 'view' | 'colorMode' |
     case 'night':
       // CIV-1329: one shade per night grade up to the one selected (30 darker, 90 lighter); only the drawn ones are kept.
       return NIGHT_GRADES
-        .filter(grade => grade <= (state.nightServiceFrequency ?? 60))
+        .filter(grade => grade <= (state.nightServiceFrequency ?? DEFAULT_NIGHT_GRADE))
         .map(grade => ({ color: getNightServiceTierColor(grade, state.colorMode), label: headwayTierLabel(grade) }));
     default:
       return [];

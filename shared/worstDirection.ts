@@ -6,6 +6,8 @@ import { ownDeparturesInPeriod } from './ownDepartures.js';
 
 /** #899: the longest midday wait at which a direction still runs at midday (the longest all-day threshold). */
 export const ALL_DAY_MIDDAY_MAX_WAIT = 120;
+/** A direction has a real midday reading only when its midday wait is under this (3 hours; MBTA 354). */
+export const MIDDAY_READING_MAX_WAIT = 3 * 60;
 
 export type WorstDirectionFeature = {
   properties: {
@@ -326,7 +328,7 @@ export function stampWorstDirectionHeadways(features: WorstDirectionFeature[]): 
         // judged by the sustained and coverage rules as before (GO 94 to Pickering: 09:35, 11:40,
         // then hourly, a 125 wait). A reading from two trips at the edge of the window does not
         // count: MBTA 354's AM run leaves at 09:10 and 09:40, then nothing until 16:00 (wait 320).
-        const hasReading = dirList.map((direction, i) => waits[i] != null && waits[i]! < 3 * 60 && group.some(f =>
+        const hasReading = dirList.map((direction, i) => waits[i] != null && waits[i]! < MIDDAY_READING_MAX_WAIT && group.some(f =>
           f.properties.directionId === direction && f.properties.headwayByPeriod?.midday != null));
         const runs = waits.map((v, i) => hasReading[i] || (v != null && v <= ALL_DAY_MIDDAY_MAX_WAIT));
         if (complete && runs.some(Boolean) && !runs.every(Boolean)) {

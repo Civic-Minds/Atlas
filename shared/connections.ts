@@ -14,7 +14,8 @@ import { compareRouteNumber } from './sortCompare';
 /** "Nearby" (Ryan, 2026-11-03): within 400 m in a straight line by default. Labelled by distance, never "connects". */
 export const NEARBY_METERS = 400;
 /** The stop card's "Nearby routes" distance (CIV-3338, Ryan 2026-11-30: "from Union Station I wouldn't say the 504 or 501 are
- * nearby", then "1"): 200 m. The connections tools keep NEARBY_METERS. */
+ * nearby", then "1"): 200 m, also Near you's list (CIV-3356). The connections tools keep NEARBY_METERS; Studio's search
+ * default is NEARBY_SEARCH_METERS (shared/rules/limits). */
 export const NEARBY_ROUTES_METERS = 200;
 /** The most routes the stop card's "Nearby routes" list shows, most frequent first (CIV-3338, Ryan 2026-12-01: "Feel like 10 is
  * too many", then "5 I think"). */

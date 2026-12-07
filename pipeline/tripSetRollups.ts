@@ -9,7 +9,7 @@ import { edgeWaitFailMask } from './edgeWaits.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { ALL_DAY_MIN_COVERAGE, MIN_SCHEDULE_DEPARTURES } from './scheduleShapeRules.js';
 import { computeHeadwayStats } from './headwayStats.js';
-import { ALL_DAY_MIDDAY_MAX_WAIT } from '../shared/worstDirection.js';
+import { ALL_DAY_MIDDAY_MAX_WAIT, MIDDAY_READING_MAX_WAIT } from '../shared/worstDirection.js';
 import { departuresInWindow, computeResearchFrequentService, forCrossMidnightWindow, hasSustainedFrequentService, isSparseOvernightWindow, isSustainedHeadway, medianHeadwayInWindow } from './headway-utils.js';
 import { headlineTrunk, trunkLongEnough } from './pieces.js';
 import { directionNightVerdict, directionNightValue } from './stretchNight.js';
@@ -278,7 +278,7 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
   // ALL_DAY_MIDDAY_MAX_WAIT, means the direction runs at midday (GO 88 Saturday: 90 and 95 at
   // Durham College, though 182 at King St on the local main stretch).
   const middayWait = d.midday899 ? d.midday899.wait : main.midday.coverage;
-  const middayHasReading = (d.midday899 ? d.midday899.hasReading : main.midday.headway != null) && middayWait != null && middayWait < 3 * 60;
+  const middayHasReading = (d.midday899 ? d.midday899.hasReading : main.midday.headway != null) && middayWait != null && middayWait < MIDDAY_READING_MAX_WAIT;
   const middayRuns = middayHasReading || (middayWait != null && middayWait <= ALL_DAY_MIDDAY_MAX_WAIT);
   // Limited (#720): a direction whose main stretch does not run at midday by that rule has no
   // all-day value: rush-hour-only (OC Transpo 226) or evening-only service, and a median that

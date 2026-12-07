@@ -16,6 +16,7 @@ export const KIND_REASONS: Record<RuleKind, string> = {
   'colour': "a colour typed by hand: a one-use local palette (export theme, context ramps, story maps, debug) or a copy of a CSS token MapLibre can't read (move 8 left these)",
   'min-sample': "a minimum sample of 30 typed by hand (step 2, Live thresholds)",
   'earth-radius': "the earth's radius typed by hand (step 7, limits)",
+  'colour-copy': "a colour from shared/rules/colours.ts typed again in a stylesheet or a Tailwind [#hex] class (CIV-1814 sweep)",
 };
 
 export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
@@ -51,6 +52,8 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'src/components/Interval/map/useContextLayer.ts': { 'colour': 1 },
   'src/components/ModeTransition.tsx': { 'colour': 1 },
   'src/components/PageContents.tsx': { 'colour': 1 },
+  // The stylesheet's theme tokens repeat rules colours that CSS can't import; seeded 2026-12-07 when .css joined the scan.
+  'src/styles/index.css': { 'colour-copy': 41 },
   'shared/freeChildFares.ts': { 'scale-array': 2 },
   'src/utils/contextLayer.ts': { 'colour': 3 },
   'src/utils/mapExport.ts': { 'colour': 2 },

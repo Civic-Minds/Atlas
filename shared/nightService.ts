@@ -7,6 +7,8 @@ export type NightServiceFrequency = (typeof NIGHT_GRADES)[number];
 /** The strictest and loosest grades (30 and 90), named so screens don't retype them (CIV-3743). */
 export const NIGHT_GRADE_STRICTEST: NightServiceFrequency = NIGHT_GRADES[0];
 export const NIGHT_GRADE_WIDEST: NightServiceFrequency = NIGHT_GRADES[NIGHT_GRADES.length - 1];
+/** The grade the Night Service page and its map open at, and the one a link leaves out (60). */
+export const DEFAULT_NIGHT_GRADE: NightServiceFrequency = 60;
 /** The night hours the grades read, "2–5 AM" (docs/style/TEXT.md's time format), from the pipeline's own window. */
 export const NIGHT_HOURS_LABEL = hourRange(STRETCH_NIGHT_START_MIN / 60 - 24, STRETCH_NIGHT_END_MIN / 60 - 24);
 
