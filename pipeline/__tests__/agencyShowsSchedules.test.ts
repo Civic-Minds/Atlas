@@ -51,10 +51,15 @@ describe('(a) the old fields are gone', () => {
   });
 });
 
+/** The agencies the fixture was captured with. One added since is held to (b2) until the fixture is refreshed on purpose. */
+const known = new Set([...Object.keys(main.nonPublicMap), ...main.visibleDev, ...main.visiblePublic, ...main.visiblePreview]);
+const captured = index.agencies.filter(a => known.has(a.slug));
+const added = index.agencies.filter(a => !known.has(a.slug));
+
 describe('(b) every public set equals what the old fields gave', () => {
-  const pick = (f: (a: Entry) => boolean) => slugs(index.agencies.filter(f));
+  const pick = (f: (a: Entry) => boolean) => slugs(captured.filter(f));
   it('which agencies the map shows, by build', () => {
-    expect(Object.fromEntries(index.agencies.map(a => [a.slug, agencyShowsValueOf(a, 'map')]).filter(([, w]) => w !== 'public'))).toEqual(main.nonPublicMap);
+    expect(Object.fromEntries(captured.map(a => [a.slug, agencyShowsValueOf(a, 'map')]).filter(([, w]) => w !== 'public'))).toEqual(main.nonPublicMap);
     expect(pick(a => isAgencyVisibleInBrowser(a, { mode: 'public' }))).toEqual(main.visiblePublic);
     expect(pick(a => isAgencyVisibleInBrowser(a, { mode: 'preview' }))).toEqual(main.visiblePreview);
     expect(pick(a => isAgencyVisibleInBrowser(a, { mode: 'beta' }))).toEqual(main.visiblePreview);
@@ -71,19 +76,34 @@ describe('(b) every public set equals what the old fields gave', () => {
     }
   });
   it('the public agencies file, the hidden-routes list, feeds counted, tiles, launch gate and reprocess sets', () => {
-    expect(buildAgencyIndex(index.agencies as never).agencies.map(a => a.slug)).toEqual(main.feedAvailable.slice().sort((a, b) => a.localeCompare(b)));
+    expect(buildAgencyIndex(captured as never).agencies.map(a => a.slug)).toEqual(main.feedAvailable.slice().sort((a, b) => a.localeCompare(b)));
     expect(pick(a => isProductionVisibleFeed(a))).toEqual(main.feedAvailable);
     expect(pick(a => isBuiltIntoTiles(a))).toEqual(main.builtIntoTiles);
     expect(pick(a => isAgencyLiveInProduction(a))).toEqual(main.liveInProduction);
-    expect([...new Set(index.agencies.filter(a => isAgencyLiveInProduction(a)).map(a => countryForRegion(a.region as string)).filter(Boolean))].sort()).toEqual(main.liveCountries);
+    expect([...new Set(captured.filter(a => isAgencyLiveInProduction(a)).map(a => countryForRegion(a.region as string)).filter(Boolean))].sort()).toEqual(main.liveCountries);
     expect(pick(a => isReprocessTarget(a))).toEqual(main.reprocessDefault);
     expect(pick(a => isReprocessTarget(a, { includeHidden: true }))).toEqual(main.reprocessIncludeHidden);
   });
   it('the agency page lists for the public and the beta builds, and the MCP catalog', () => {
-    const pages = (betaBuild: boolean) => AGENCY_PAGE_DATA.agencies.filter(a => agencyShowsOf(a, 'agencyPages', agencyPagesWhere(betaBuild))).map(a => a.slug);
+    const pages = (betaBuild: boolean) => AGENCY_PAGE_DATA.agencies.filter(a => known.has(a.slug) && agencyShowsOf(a, 'agencyPages', agencyPagesWhere(betaBuild))).map(a => a.slug);
     expect(pages(false)).toEqual(main.agencyPagesPublic);
     expect(pages(true)).toEqual(main.agencyPagesBeta);
     expect(pick(a => agencyShows(a.slug, 'map', 'public'))).toEqual(main.mcpAgencies); // the MCP stores' catalog is the public map's agencies; which of them it answers for is the mcp setting (mcpRedistribution.test.ts)
+  });
+});
+
+describe('(b2) an agency added since the fixture was captured stays off everything public', () => {
+  it('not on the public map, feeds counted, tiles, launch gate, agency pages or the MCP; refresh the fixture on purpose to publish one', () => {
+    const publicPages = new Set(AGENCY_PAGE_DATA.agencies.filter(a => agencyShowsOf(a, 'agencyPages', agencyPagesWhere(false))).map(a => a.slug));
+    for (const a of added) {
+      expect(agencyShowsValueOf(a, 'map'), a.slug).not.toBe('public');
+      expect(isAgencyVisibleInBrowser(a, { mode: 'public' }), a.slug).toBe(false);
+      expect(agencyShows(a.slug, 'map', 'public'), a.slug).toBe(false);
+      expect(isProductionVisibleFeed(a), a.slug).toBe(false);
+      expect(isBuiltIntoTiles(a), a.slug).toBe(false);
+      expect(isAgencyLiveInProduction(a), a.slug).toBe(false);
+      expect(publicPages.has(a.slug), a.slug).toBe(false);
+    }
   });
   it('a preview-only agency loads from the beta bucket; a hidden-on-the-Mac one is not preview-only', () => {
     expect(agencyPreviewOnly({ slug: 'metz' })).toBe(true);
