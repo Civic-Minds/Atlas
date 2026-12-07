@@ -253,7 +253,10 @@ export interface LostLine {
   line: string;
   text: string;
   contradiction?: string;
-  /** CIV-4307: why the gate passes this line (renamed, or its live feed ended before this one starts); listed, not held. */
+  /**
+   * CIV-4307: why the gate passes this line (renamed, or its live feed ended before this one starts); CIV-4398: or its own
+   * calendar ends before the feed does ('own-end'). Listed, not held.
+   */
   pass?: string;
 }
 
@@ -321,6 +324,7 @@ export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?
   // ran ended with it (Sonoma 66X); a next-day handover stays held.
   const liveEnd = service?.liveFeedExpiry, start = service?.start;
   const liveEndedFirst = !!liveEnd && !!start && daysBetween(liveEnd, start) >= LIVE_END_GAP_DAYS;
+  const feedEnd = service?.calendarEnd ?? service?.end ?? null;
   const out: LostLine[] = [];
   for (const line of missing) {
     const ids = live.lineRouteIds?.[line] ?? [line];
@@ -336,7 +340,13 @@ export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?
     }
     const outlives = calendarNameOutlivesEnd(last.name ?? last.service, last.end);
     const text = `${line} calendar "${last.name ?? last.service}" ended ${last.end}`;
-    out.push(outlives ? { line, text: `${text}, though its name runs to ${outlives}`, contradiction: `${text}, though its name runs to ${outlives}` } : { line, text });
+    if (outlives) { out.push({ line, text: `${text}, though its name runs to ${outlives}`, contradiction: `${text}, though its name runs to ${outlives}` }); continue; }
+    // CIV-4398 (Ryan's pick 1, 2026-12-07): "Let the gate pass a line that ends on its own date, or a seasonal line, and list
+    // each one on the gate's report." A line whose own calendar ends before the feed does ended on its own date (OC Transpo
+    // 404-406 event shuttles, calendar "12" to 20261219; SEPTA M1 Bus shuttle 940 to 20261219 in a feed to 20270220). With
+    // the feed's end unknown, it stays held.
+    const ownEnd = !!feedEnd && daysBetween(last.end, feedEnd) > 0;
+    out.push(ownEnd ? { line, text: `${text}, before the feed ends ${feedEnd}`, pass: 'own-end' } : { line, text });
   }
   return out;
 }
