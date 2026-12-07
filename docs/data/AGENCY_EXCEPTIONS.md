@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1152 config exceptions across 365 agencies (69 with reason, link and date); 37 in code.
+1153 config exceptions across 365 agencies (70 with reason, link and date); 37 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
