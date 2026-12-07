@@ -74,6 +74,8 @@ import {
   matchesExpiredFeedPin,
   type ExpiredFeedPin,
   includeHiddenArgError,
+  includeUnrefreshedArgError,
+  reprocessAllowsMissingLive,
   isReprocessTarget,
   parseSkipSlugs,
   partitionSkippedSlugs,
@@ -201,7 +203,7 @@ const studioFailTest = new Set((process.env.ATLAS_STUDIO_VEHICLES_FAIL_TEST ?? '
 const localArchiveDir = process.env.ATLAS_LOCAL_ARCHIVE_DIR
   ? resolve(process.env.ATLAS_LOCAL_ARCHIVE_DIR)
   : null;
-assertKnownFlags(process.argv.slice(2), { '--write': 'flag', '--include-hidden': 'flag', '--i-am-launching-country': 'flag', '--allow-drop': 'flag', '--allow': 'value', '--only-slug': 'value', '--skip-slug': 'value', '--run-prefix': 'value', '--shard': 'value', '--merge-shards': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
+assertKnownFlags(process.argv.slice(2), { '--write': 'flag', '--include-hidden': 'flag', '--include-unrefreshed': 'flag', '--i-am-launching-country': 'flag', '--allow-drop': 'flag', '--allow': 'value', '--only-slug': 'value', '--skip-slug': 'value', '--run-prefix': 'value', '--shard': 'value', '--merge-shards': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
 const writeToR2 = process.argv.includes('--write');
 // CIV-522: with --run-prefix atlas/runs/<run id>, --write puts each agency's files under that prefix
 // and leaves the top-level files alone; promote-run-artifacts copies them up once the release is public.
@@ -211,6 +213,8 @@ const todayYmd = pipelineRunDateYmd(); // #1523/#1537: the run's one Toronto dat
 const onlySlugs = process.argv.flatMap((arg, i, all) => (arg === '--only-slug' && all[i + 1] ? [all[i + 1]] : []));
 const concurrency = Math.max(1, Number(process.env.REPROCESS_CONCURRENCY ?? 2));
 const includeHidden = process.argv.includes('--include-hidden');
+// CIV-4317: a dry run's feed-switch step builds an agency the change adds, which has never been refreshed.
+const includeUnrefreshed = process.argv.includes('--include-unrefreshed');
 const skipArgs = parseSkipSlugs(process.argv.slice(2));
 const forceCountryLaunch = process.argv.includes(COUNTRY_LAUNCH_FLAG);
 // CIV-1110: --shard i/n processes every n-th target and saves its results; --merge-shards n gates and writes them.
@@ -218,7 +222,7 @@ const shard = parseShardArg(process.argv.slice(2));
 const mergeShards = parseMergeShardsArg(process.argv.slice(2));
 
 function shouldProcess(agency: Agency): boolean {
-  return isReprocessTarget(agency, { includeHidden });
+  return isReprocessTarget(agency, { includeHidden, includeUnrefreshed });
 }
 
 async function selectArchiveKey(agency: Agency): Promise<{ key: string; reason: string; uploaded?: string | null } | null> {
@@ -409,7 +413,7 @@ async function gateProcessedRows(rows: ReportRow[], registry: Agency[]): Promise
     getLive,
     registry: registry as Array<{ slug: string; center?: number[]; bbox?: number[] }>,
     todayYmd: slug => agencyTodayYmd(registry.find(a => a.slug === slug) ?? {}),
-    allowMissingLive: false,
+    allowMissingLive: reprocessAllowsMissingLive(includeUnrefreshed, writeToR2),
   });
   const result = applyOverrides(flags, overrides);
   const report = buildGateReport(gateRunId(writeToR2 ? 'reprocess' : 'reprocess-dry'), 'reprocess-derived-artifacts', processed.map(row => row.slug), overrides, result);
@@ -460,7 +464,7 @@ async function publishRow(row: ReportRow, agency: Agency, registry: Agency[]): P
 }
 
 async function main(): Promise<void> {
-  const argError = includeHiddenArgError(includeHidden, onlySlugs);
+  const argError = includeHiddenArgError(includeHidden, onlySlugs) ?? includeUnrefreshedArgError(includeUnrefreshed, onlySlugs, writeToR2);
   if (argError) throw new Error(argError);
   // CIV-3793: on a Mac, the publish job's switches from the repo variables; in a workflow, the job env's.
   applyPublishFlags();
