@@ -46,7 +46,8 @@ function agreesByRule(branches: ShapeProperties[], hour: number, value: number, 
 }
 
 /** One agency's route features, every day (a release agency file's `properties`, already normalized). */
-export function cardChartDisagreements(slug: string, features: readonly ShapeProperties[]): ReadingDisagreement[] {
+/** `checked` (optional) collects every route id the audit compared, agreeing or not, for the test fixture. */
+export function cardChartDisagreements(slug: string, features: readonly ShapeProperties[], checked?: Set<string>): ReadingDisagreement[] {
   // CIV-3534 Phase 4: every service day, not only weekdays; each route is read per day, as the card reads one day at a time.
   const byRoute = new Map<string, ShapeProperties[]>();
   for (const p of features) {
@@ -73,6 +74,7 @@ export function cardChartDisagreements(slug: string, features: readonly ShapePro
         if (group.realTier.length < 2 || !shouldShowTrunkSummary(group.realTier, period)) continue;
         const shown = model.groups.find(g => g.dirId === group.dirId);
         if (!shown) continue;
+        checked?.add(routeId);
         const mainValue = shown.rows.find(r => r.feature.stretchRole === 'main')?.display(null).value;
         const card = shown.shared
           ? shown.shared.edgeEvery ?? shown.shared.headway
