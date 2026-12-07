@@ -510,7 +510,7 @@ export function directionStretches(
   let thinMiddleRuns = 0;
   if (main && main.stops.length > 0) {
     const stops = main.stops;
-    const found = thinEnds(stops, stopPeriodReads(stops, throughTimesAlong, THIN_PERIODS), run => runKm(run, stopCoord));
+    const found = thinEnds(stops, stopPeriodReads(stops, throughTimesAlong, THIN_PERIODS, undefined, undefined, true), run => runKm(run, stopCoord));
     thinMiddleRuns = found.middleRuns;
     const { head, foot } = found;
     const rest = stops.slice(head, stops.length - foot);

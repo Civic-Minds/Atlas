@@ -252,12 +252,8 @@ describe('route values from the selector (shadow fields)', () => {
     // Oracle at the full route's middle stop (California & Lincoln): direction 1's last evening
     // bus is 19:42, before the 21:00 midpoint; the evening trips run only Logan Square - Foster.
     const r = await run('cta-93-sunday');
-    // CIV-4405: the full route's stops are the main stretch plus its thin end parts.
-    const d93 = r.stretches.get('93::1::Sunday')!;
-    expect(d93.main!.stops.length + d93.tails.filter(t => t.thin).reduce((n, t) => n + t.stops.length, 0)).toBeGreaterThan(70);
-    // CIV-4405: the main stretch is now the busier middle part, which the evening short turn runs on, so the route reads 114
-    // in the evening (was none). Flagged for Ryan's review of the thin-part rule's side effects.
-    expect(row(r, '93', 'Sunday').routeFilterHeadwayByPeriod.evening).toBe(114);
+    expect(r.stretches.get('93::1::Sunday')!.main!.stops.length).toBeGreaterThan(70);
+    expect(row(r, '93', 'Sunday').routeFilterHeadwayByPeriod.evening).toBeNull();
   });
 
   it('CTA 36 Saturday PM: every 12, not the #602 29', async () => {

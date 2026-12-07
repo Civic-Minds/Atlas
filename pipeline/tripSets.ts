@@ -187,10 +187,10 @@ export function stopPeriodValues(stops: readonly string[], throughTimesAlong: No
 
 /**
  * The numbers stopPeriodValues encodes: per stop, per requested period, the stop's section colour value (null where no
- * trip passes). Exported for CIV-4405's thin-part split, which reads daytime keys only (asking for 'overnight' adds the
+ * trip passes); with `spacing`, the stop's typical spacing instead (CIV-4405). Exported for CIV-4405's thin-part split, which reads daytime keys only (asking for 'overnight' adds the
  * night verdict per stop, which is the costly part).
  */
-export function stopPeriodReads(stops: readonly string[], throughTimesAlong: NonNullable<DirectionStretches['throughTimesAlong']>, keys: readonly PeriodKey[], handoverAt?: (stopId: string) => NightHandover | undefined, nextDaysAt?: (stopId: string) => ReadonlyArray<NextMorning>): Array<Record<PeriodKey, number | null>> {
+export function stopPeriodReads(stops: readonly string[], throughTimesAlong: NonNullable<DirectionStretches['throughTimesAlong']>, keys: readonly PeriodKey[], handoverAt?: (stopId: string) => NightHandover | undefined, nextDaysAt?: (stopId: string) => ReadonlyArray<NextMorning>, spacing = false): Array<Record<PeriodKey, number | null>> {
   const reads = throughTimesAlong(stops);
   const wantNight = keys.includes('overnight');
   const perStop = stops.map((stop, i) => {
@@ -203,6 +203,9 @@ export function stopPeriodReads(stops: readonly string[], throughTimesAlong: Non
   });
   const value = (p: (typeof perStop)[number], key: PeriodKey) => {
     if (!p) return null;
+    // CIV-4405: the thin-part rule compares how far apart buses come ("1.5 times further apart"): the stop's typical spacing,
+    // never a wait to the window's edge, which makes stops later along the line look thin when service starts inside a period.
+    if (spacing && key !== 'overnight') return p.periods[key].counts ? p.periods[key].headway ?? null : null;
     if (key !== 'overnight') return stretchFilterValue(p.periods[key]);
     if (p.night != null) return p.night;
     return p.wait === undefined ? stretchFilterValue(p.periods[key]) : p.wait;
