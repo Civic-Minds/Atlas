@@ -472,6 +472,15 @@ describe('schedule_changes never says "no service" for a route that still runs (
   });
 });
 
+describe('schedule_changes gives each side as its map grade (#2278)', () => {
+  it('Hamilton 01 AM peak, 15 then 16 minutes, reads every 15 to every 20 with the waits beside it', async () => {
+    const { mapGradeOf, scheduleSideText } = await import('../mcp/tools');
+    expect([15, 16, 5, 90].map(mapGradeOf)).toEqual([15, 20, 10, 90]);
+    expect([scheduleSideText(mapGradeOf(15), true), scheduleSideText(mapGradeOf(16), true)]).toEqual(['every 15 min', 'every 20 min']);
+    expect(scheduleSideText(mapGradeOf(null), false)).toBe('no service');
+  });
+});
+
 describe('waitAboveShown (#1787)', () => {
   it('flags a wait in a slower public grade than anything shown', () => {
     // RTD 31 weekday: AM peak waitMinutes 60 beside "every 10 min"; PM peak 81 beside "every 10–60 min".
