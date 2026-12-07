@@ -9,6 +9,7 @@ import { nearestPointKm, placePoints, thinPlacePoints } from '../../../shared/ag
 import { placesNamed } from '../places';
 import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
+import { branchNamesStop } from '../../../shared/format';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import { NEARBY_ROUTES_RADIUS_M } from '../../../shared/rules/limits';
@@ -139,7 +140,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
   const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
   const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties })) as unknown as GeoJSON.Feature[] } };
-  const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
+  const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; loopsBackHere?: true; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
   for (const period of PERIOD_KEYS) {
     const label = periodWithHours(period);
     for (const sr of buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set(at.map(s => s.id)) }, routesByAgency: { [agency.slug]: routeIds }, layers, day, period })) {
@@ -149,7 +150,9 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
       if (line != null) r.allDestinations[label] = headwayEvery(line);
       for (const b of sr.branches) {
         const key = `${b.directionId}::${b.headsign ?? ''}`;
-        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: towardsName(b.headsign, sr.shortName, sr.longName), direction: b.directionId, periods: {} }).get(key)!;
+        // #2233: a headsign naming this stop is a loop back here, so the row names no destination and says so.
+        const here = branchNamesStop(b.headsign, sr.shortName, sr.longName, name);
+        const d = r.destinations.get(key) ?? r.destinations.set(key, { towards: here ? null : towardsName(b.headsign, sr.shortName, sr.longName), ...(here ? { loopsBackHere: true } : {}), direction: b.directionId, periods: {} }).get(key)!;
         const hw = stopRowHeadway(b, period);
         // #1667: a shared stop whose combined trips aren't even reads as a range, its sparse low end to the longest gap.
         const low = hw != null ? stopRowRangeLow(b, period) : null;
@@ -174,6 +177,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
     reads: stopId
       ? `Departures at stop ${at[0].id} (${name}) only, toward each destination.`
       : `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
+    ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.` } : {}),
     ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
