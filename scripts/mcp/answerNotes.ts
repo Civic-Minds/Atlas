@@ -6,6 +6,8 @@
  */
 import { headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
 import { STUDIO_TARGETS } from '../../shared/studioVehicles';
+import { LIVE_STALE_SEC } from '../../shared/rules/live';
+import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
 
 interface NamedRoute { name: string; mode: string }
 
@@ -54,9 +56,6 @@ export const MCP_ANSWER_NOTES = {
   noStopMatch: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.',
   routeNotHere: (wanted: string | null, name: string, servingHere: readonly string[]) => `Route ${wanted} doesn't stop at ${name}${servingHere.length ? `; the routes that do are ${servingHere.join(', ')}` : ''}. Atlas gives no figure for ${wanted} here: say it doesn't stop here, and give no other route's figure as ${wanted}'s.`,
 
-  // route_now and the other Live tools
-  noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
-
   // route_history and network_history
   noHistory: "Atlas's History has no data for this agency.",
   noHistoryRoute: (routes: number | undefined, route: unknown) => `Atlas's History has ${routes} routes for this agency, none matching "${route}".`,
@@ -73,4 +72,68 @@ export const MCP_ANSWER_NOTES = {
   noComparison: 'Atlas has not built a schedule comparison for this agency.',
   staleComparison: 'This comparison is between schedules as of those dates. The agency may have changed its schedule since, so before saying a route was removed or cut, check route_frequency for today\'s schedule.',
   changesHowToRead: "before and after are Atlas's frequency grades: the route's slower direction and quietest part, as the map colours it. waitMinutes gives the typical waits behind them: a small change in wait can cross into the next grade. tripsPerDay is the route's trips that day. A big grade change with about the same trips usually means one long gap or a branch end, not a cut: check route_frequency's 'shown' before calling it one.",
+
+  // liveNowTools.ts
+  liveNotCovered: (a: { name: string }) => `Atlas Live doesn't cover ${a.name}, so it has no live arrivals there. It has the published schedule (stop_frequency).`,
+  liveUnreadable: (a: { name: string }) => `Atlas couldn't read ${a.name}'s live arrivals just now, so it has no figure for right now. Offer the published schedule (stop_frequency).`,
+  noArrivals: (wanted: { name: string } | null | undefined) => `The agency's live predictions show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.`,
+  stopNowReading: 'Give the time of the reading with the figures. For bunching and gaps along the whole route now, use route_now.',
+  vehiclesNotRecorded: (a: { name: string }) => `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).`,
+  vehiclesPaused: (a: { name: string }) => `Atlas's recording of ${a.name}'s vehicles is paused, so it has no count of vehicles out now. Offer a recorded week only if route_reliability has one, or the published schedule (buses_needed).`,
+  noNetworkCount: (a: { name: string }) => `Atlas records ${a.name}'s vehicles, but it has no network-wide count of vehicles out now for it. For one route right now use route_now; for past weeks, route_reliability and route_bunching.`,
+  vehiclesUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet, so it has no count for right now.`,
+  noVehicleCount: (a: { name: string }, asOf: string | null | undefined) => `Atlas has no current count of ${a.name}'s vehicles${asOf ? ` (the latest is from ${asOf}, too old to call current)` : ''}, so it has no figure for right now.`,
+  vehiclesNowReading: 'Give the time of the reading with the figure. For how one route is running now (gaps, bunching), use route_now; for the vehicles the schedule needs, buses_needed.',
+  routesNotRecorded: (a: { name: string }) => `Atlas does not record Live data for ${a.name}, so it has no figures for how its routes are running. It has the published schedule (route_frequency).`,
+  routesPaused: (a: { name: string }) => `Atlas's recording of ${a.name}'s vehicles is paused, so it has no current readings and no figures for right now. Offer the published schedule (route_frequency), or a recorded week only if route_reliability has one.`,
+  routesServerUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet. Offer the latest recorded week (route_reliability, route_bunching).`,
+  routesUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but can't read its current recordings yet, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
+  noStopList: (s: { name: string }) => `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.`,
+  routeNotRecorded: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).`,
+  noRouteReading: (asOf: string | null | undefined) => `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
+  routeNowReading: 'Give the time of the reading with every figure. These figures cover the last half hour only; for how the route usually runs, use route_reliability or route_bunching.',
+
+  // liveTools.ts
+  liveRoutesOnly: (a: { name: string }, route: unknown) => `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`,
+  noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
+  noLiveRanking: 'Atlas has no ranking of recorded routes for this agency.',
+  bunchingStart: 'startShare is the share of bunched or gapped gaps where the route starts; formsAt is the stretch where it forms (pattern "forms") or rises most; risePoints is how many percentage points it rises across that stretch.',
+
+  // atlasData/stopsNear.ts
+  within: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`,
+  servedWithoutDepartures: (withoutDepartures: readonly string[]) => `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
+  otherStops: 'These stops also match the words asked for. Name them, and ask which one is meant if the question could mean another.',
+  loopsBackHere: (name: string) => `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.`,
+  eachStop: (at: { length: number }) => `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.`,
+
+  // coverageTools.ts
+  coverageCountries: (COUNTRY_LABEL: Readonly<Record<string, string>>) => `Atlas has coverage figures for ${Object.values(COUNTRY_LABEL).join(' and ')} only.`,
+  noCoverage: (q: string) => `Atlas has no coverage figure for ${q}. It has one only for the metros in its coverage table (whichMetros below); say so rather than estimating.`,
+  coverageRun: 'Give the date and the rule with the figures: they come from one coverage run, not a live calculation.',
+
+  // docsTools.ts
+  docsWords: "Atlas's own words from its Docs page. Quote or follow them when explaining a figure; don't add a cause they don't give.",
+
+  // nightTools.ts
+  noNightGrades: "Atlas's published files for this agency don't carry night grades yet. Use routes_at_frequency with period late or overnight instead.",
+  noNightRoute: (a: { name: string }, every: number, day: string) => `No ${a.name} route runs ${headwayOrBetter(every)} from ${NIGHT_HOURS_LABEL} on a ${day.toLowerCase()}.`,
+
+  // onDemandTools.ts
+  noZoneOutline: 'This service has no zone outline: the map draws it as its pickup stops, counted in pickup.',
+  cantPlace: (place: unknown, name: string | undefined) => `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.`,
+  noPlaceZones: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.',
+  noZoneNear: (name: string | undefined, within: number) => `No on-demand zone of ${name} covers that place or comes within ${within} m. Ask without a place for all its zones.`,
+
+  // speedTools.ts
+  speedRoutesOnly: (a: { name: string }, route: unknown) => `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`,
+  noSpeedRoute: (id: unknown) => `Atlas has no speed figures for route ${id} yet.`,
+  noNetworkSpeed: (a: { name: string }) => `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).`,
+  speedWeekdays: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',
+
+  // toolHelpers.ts
+  nowNoService: (n: { next: { label: string } }) => `No scheduled service in this part of the day now. The next part of the day is ${n.next.label}; ask about it for the next service.`,
+
+  // tripTools.ts
+  tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`,
+  tripDepartures: 'Departures from the first stop on trips that go on to the second.',
 } as const;

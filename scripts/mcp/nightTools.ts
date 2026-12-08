@@ -12,6 +12,7 @@ import { nightRuleText } from '../../src/content/researchRules';
 import { headwayOrBetter } from '../../shared/headwayText';
 import * as data from './atlasData';
 import { needAgency, SOURCE, validThrough, type Args } from './toolHelpers';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 const LATE_PERIODS = ['late', 'overnight'] as const;
 
@@ -23,7 +24,7 @@ export const nightHandlers: Record<string, (args: Args) => unknown | Promise<unk
     if (!NIGHT_GRADES.includes(every)) throw new Error(`every takes ${NIGHT_GRADES.join(', ')}: the Night Service page's grades.`);
     const list = await data.routeList(a, day);
     if (list.length && list.every(r => r.night === undefined)) {
-      return { agency: a.name, day, routes: [], note: "Atlas's published files for this agency don't carry night grades yet. Use routes_at_frequency with period late or overnight instead.", scheduleValidThrough: validThrough(a) };
+      return { agency: a.name, day, routes: [], note: MCP_ANSWER_NOTES.noNightGrades, scheduleValidThrough: validThrough(a) };
     }
     const routes = list.filter(r => r.night != null && r.night <= every)
       .sort((x, y) => x.night! - y.night! || compareRouteNumber(x.name, y.name, x.longName, y.longName))
@@ -35,7 +36,7 @@ export const nightHandlers: Record<string, (args: Args) => unknown | Promise<unk
       agency: a.name, day, rule: nightRuleText(every),
       periods: Object.fromEntries(LATE_PERIODS.map(k => [k, periodWithHours(k)])),
       routesRunningThroughNight: routes.length, routesOnDay: list.length, routes,
-      ...(routes.length ? {} : { note: `No ${a.name} route runs ${headwayOrBetter(every)} from ${NIGHT_HOURS_LABEL} on a ${day.toLowerCase()}.` }),
+      ...(routes.length ? {} : { note: MCP_ANSWER_NOTES.noNightRoute(a, every, day) }),
       scheduleValidThrough: validThrough(a), source: SOURCE,
     };
   },
