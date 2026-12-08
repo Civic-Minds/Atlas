@@ -19,6 +19,8 @@ app are logged, and a round stopped by an app's quota picks up where it left off
 Writes <out>.jsonl (one line per answered question: q, question, app, tools, answer, secs, stderr), <out>.meta.json (what
 was tested) and <out>.scores.json (every question unscored, for score-round.ts), then rebuilds the test tally. A question
 an app refuses for quota isn't written, so --resume asks it again; the run stops there with exit code 3.
+A blank answer with no quota message is asked up to 3 times; if it stays blank it isn't written either, the run
+goes on, prints BLANK ANSWER for it and ends with exit code 4, and --resume asks just those (CIV-4506, #2311).
 
 `run-round.py proxy --log <file> (--hosted | -- <server command>)` is the stdio bridge agy launches: it forwards to the
 hosted link or a local server and appends each tools/call to <file>, since agy's own output lists no tool calls.
@@ -138,6 +140,19 @@ def ask_agy(q: str, ctx: dict):
 
 
 ASK = {'claude': ask_claude, 'codex': ask_codex, 'agy': ask_agy}
+BLANK_TRIES = 3  # CIV-4506 (#2311): a blank answer with no error is asked again, then fails loudly
+
+
+def ask_until_answered(app: str, q: str, ctx: dict, secrets: list[str], pause: float = 5):
+    """Asks up to BLANK_TRIES times while the answer comes back blank. Returns (tools, answer, raw, err, tries);
+    answer stays blank only when every try was blank (or the app is out of quota, which is never retried)."""
+    for tries in range(1, BLANK_TRIES + 1):
+        tools, answer, raw, err = ASK[app](q, ctx)
+        raw, err = redact(raw or '', secrets), redact(err or '', secrets)
+        answer = redact(answer, secrets) if isinstance(answer, str) else None
+        if (answer and answer.strip()) or QUOTA.search(raw + err): break
+        if tries < BLANK_TRIES: time.sleep(pause)
+    return tools, answer, raw, err, tries
 
 
 def setup(args, out: str, dry: bool):
@@ -230,20 +245,29 @@ def run(args) -> int:
         if not os.path.exists(out + '.meta.json'):
             json.dump(meta(), open(out + '.meta.json', 'w'), indent=1)
         start_scores(out, len(qs))
+        blanks = []
         with open(log_path, 'a') as log:
             for i, q in enumerate(qs, 1):
                 if i in done: continue
                 t = time.time()
-                tools, answer, raw, err = ASK[args.app](q, ctx)
-                raw, err, answer = redact(raw, secrets), redact(err, secrets), redact(answer, secrets) if answer else answer
-                if not answer and QUOTA.search(raw + err):
+                tools, answer, raw, err, tries = ask_until_answered(args.app, q, ctx, secrets)
+                if not (answer and answer.strip()) and QUOTA.search(raw + err):
                     print(f'{i}/{len(qs)} stopped: the app is out of quota. Rerun with --resume when it resets.', flush=True)
                     return 3
+                if not (answer and answer.strip()):
+                    # Not logged, so --resume asks it again; the run ends with exit 4 and the list.
+                    blanks.append(i)
+                    tail = (err.strip() or raw.strip())[-300:] or 'no output at all'
+                    print(f'{i}/{len(qs)} BLANK ANSWER: {args.app} gave no answer in {tries} tries, nothing logged. Last output: {tail}', file=sys.stderr, flush=True)
+                    continue
                 log.write(json.dumps({'q': i, 'question': q, 'app': args.app, 'tools': tools, 'answer': answer, 'secs': round(time.time() - t), 'stderr': err[-800:]}) + '\n'); log.flush()
                 print(f'{i}/{len(qs)} {round(time.time() - t)}s tools={[x.get("name") for x in tools]}', flush=True)
     finally:
         for c in cleanups: c()
     if not args.no_tally: subprocess.run(['npx', 'tsx', 'scripts/mcp/build-test-tally.ts'], cwd=REPO)
+    if blanks:
+        print(f'FAILED: {len(blanks)} blank answer(s), questions {blanks}. Rerun with --resume to ask only those.', file=sys.stderr, flush=True)
+        return 4
     return 0
 
 
