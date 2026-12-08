@@ -10,7 +10,7 @@ import type { GtfsData, AnalysisResult, RawRouteDepartures } from '../types/gtfs
 import { prefixGtfsIds } from './supplementalIds.js';
 import { mergeDirectionSplitRoutes, type DirectionSplit } from './directionSplitRoutes.js';
 import { TIER_MAXES } from '../shared/rules/frequency.js';
-import { normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
+import { applyStopTimeFixes, normalizeGtfs, type GtfsPreprocess, type GtfsPreprocessSetting, type GtfsTransformOptions } from './preprocess/run.js';
 import { type ConvergingOriginRow, type OriginOwnTripRow } from './convergingOrigins.js';
 import { chooseStopMap } from './stopMapChoice.js';
 import { validateGtfs, type ValidationReport } from './validation.js';
@@ -226,13 +226,15 @@ export async function processGtfsBuffer(
   let gtfs = await parseGtfsZip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, onStatus, { keepLongShapeJumps: options?.keepLongShapeJumps, skipClusteredJumpRepair: options?.skipClusteredJumpRepair, agencySlug: options?.slug, secondsRoutes: options?.secondsRoutes });
   // A supplemental feed whose ids would collide with the main feed's (NJ Transit rail): see supplementalIds.ts.
   if (options?.idPrefix) gtfs = prefixGtfsIds(gtfs, options.idPrefix);
+  // CIV-4521: the agency's stop time fixes once, here, so the 0,0 step below and everything after read the same fixed times.
+  gtfs = applyStopTimeFixes(gtfs, options?.stopTimeFixes, onStatus);
   // CIV-3558: stop times at a stop placed at 0,0 are left out before anything reads them (headsigns from the last stop, directions, shapes, counts) (noLocationStops.ts).
-  const noLocation = dropNoLocationStopTimes(gtfs, options?.stopTimeFixes);
+  const noLocation = dropNoLocationStopTimes(gtfs);
   if (noLocation.dropped > 0) {
     onStatus?.(`Left out ${noLocation.dropped} stop time(s) at ${noLocation.stopIds.length} stop(s) placed at 0,0; ${noLocation.oneTripWindows} frequency window(s) kept at one trip (CIV-3558), ${noLocation.movedWindows} moved to the first stop left (#2140).`);
     gtfs = noLocation.gtfs;
   }
-  gtfs = normalizeGtfs(gtfs, options, onStatus);
+  gtfs = normalizeGtfs(gtfs, options && { ...options, stopTimeFixes: undefined }, onStatus);
 
   const validation = validateGtfs(gtfs, options?.slug ?? 'feed');
   if (validation.errors > 0) {
