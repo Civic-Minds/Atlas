@@ -6,6 +6,6 @@ export const TOOL_GROUPS: Record<ToolGroup, readonly string[]> = {
   find: ['list_agencies', 'find_route', 'routes_near', 'compare_agencies', 'rank_agencies', 'on_demand_zones', 'explain_method'],
   schedules: ['route_frequency', 'routes_at_frequency', 'routes_by_hours', 'stop_frequency', 'trip_time', 'combined_frequency', 'night_service', 'frequent_coverage'],
   changes: ['route_history', 'network_history', 'schedule_changes'],
-  planning: ['buses_needed'],
+  planning: ['buses_needed', 'service_amounts'],
   live: ['route_now', 'stop_now', 'network_now', 'route_reliability', 'route_bunching', 'route_speed', 'network_slow_spots'],
 };

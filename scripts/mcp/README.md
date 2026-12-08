@@ -47,3 +47,15 @@ The tools read through one async store (`shared/mcpStore.ts`). This local server
 - **Testing.** The MCP chat runs the questions in [QUESTIONS.md](QUESTIONS.md) itself in fresh headless chats and logs the results in [TEST-LOG.md](TEST-LOG.md).
 - **Public agencies only.** It answers only for agencies in `public/data/catalog-public.json`.
 - **Schedule changes.** These come from Studio's comparison files in the release, ranked by the shared rule (`shared/frequencyChange.ts`).
+
+## Service amounts (CIV-4446)
+
+The ask: "scheduled vehicle-hours, km, trips and span by day type, per route and agency. For agencies and researchers. Schedules only. Must not over-count 'every X minutes' feeds." Design reviewed by Strategy, 2026-12-07.
+
+- **Where it's worked out.** In processing, from the same trips the map reads (`processGtfsBuffer`, the map's day types and representative dates), written into the release beside the route summaries. The MCP only reads it, as `buses_needed` reads its file; no tool works it out live.
+- **Trips.** Each departure once. A frequencies.txt row is expanded once by `pipeline/frequencyTemplates.ts` (overlapping rows merged there), and its template trip is not counted again; a row marked as one exact trip counts as one. A guard test compares a frequencies feed's count against the same service written as plain trips.
+- **Trip-hours.** Each trip's first departure to its last arrival, summed: scheduled time in service only, where a train counts as one vehicle. GTFS has no layover or trips to and from the garage, so every answer names the gap with an agency's published revenue hours, which include layover. Wording: an interim line (`SERVICE_AMOUNTS_IN_SERVICE_NOTE`, scripts/mcp/tools.ts) until Editorial gives the one-line "in-service hours only" sentence.
+- **Km.** Each trip measured along its shape's geometry between its first and last stop; shape_dist_traveled only where its units are checked. A trip with no shape is counted in a "no distance" line, never guessed.
+- **Span.** A route's span is the route card's `serviceSpan` with `withTimetableFirst` (the MCP's `routeServiceSpan`). An agency's span is its earliest first trip to its latest last trip, never a sum.
+- **Per route and per agency.** The agency total is the sum of the routes it lists, on the representative date it names, overall and by mode; routes not counted are named, so the total equals the routes listed. Agencies split across feeds use the agency list's grouping.
+- **Before building.** The figures for one frequencies feed (Grand Valley Transit) and one plain feed match a hand sum from stop_times exactly; an agency's published service hours are a sanity check only.
