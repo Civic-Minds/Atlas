@@ -109,20 +109,12 @@ export function getAgencyCatalogUrl(mode: AtlasMode = ATLAS_MODE): string {
 // Beta-only features that used to read FEATURES.beta ("any non-public build") because they had no flag
 // of their own. Each has its own name now so it can graduate alone; until one is changed on purpose,
 // every one of them is exactly BETA_BUILD, so what each build shows has not changed.
-// Saved Settings: hide-low-quality, persistent legend and data saver, remembered between visits. On in every build since
-// Ryan's OK for the public site (CIV-2213, 2026-11-24).
-export const PERSISTED_SETTINGS_ENABLED = true;
-// The "a new version is available" banner. On in every build since Ryan's OK for the public site (CIV-2180).
-export const UPDATE_BANNER_ENABLED = true;
 // CIV-98: on a slow connection the map loads fewer networks and offers to turn on Data saver for good, in the analytics
 // prompt's place (Ryan, 2026-11-20: "The same lace the analytics one goes right"). Beta, preview and dev; off on public.
 export const SLOW_CONNECTION_PROMPT_ENABLED = BETA_BUILD;
 // The map-context readout and the match percentage in the map's status badge.
 export const MAP_CONTEXT_ENABLED = BETA_BUILD;
 export const MATCH_PERCENTAGE_ENABLED = BETA_BUILD;
-// Feed-quality notes on the route and agency cards. On in every build since Ryan's OK for the public site (CIV-2215,
-// 2026-11-24).
-export const FEED_QUALITY_ENABLED = true;
 // The "Outdated" choice in the agency list filter.
 export const OUTDATED_FILTER_ENABLED = BETA_BUILD;
 // Entries marked beta-only in "What's new".
@@ -187,12 +179,9 @@ export const FEATURES = {
   segmentColours: SEGMENT_COLOURS_ENABLED,
   trunkFilter: TRUNK_FILTER_ENABLED,
   contextLayer: CONTEXT_LAYER_ENABLED,
-  persistedSettings: PERSISTED_SETTINGS_ENABLED,
-  updateBanner: UPDATE_BANNER_ENABLED,
   slowConnectionPrompt: SLOW_CONNECTION_PROMPT_ENABLED,
   mapContext: MAP_CONTEXT_ENABLED,
   matchPercentage: MATCH_PERCENTAGE_ENABLED,
-  feedQuality: FEED_QUALITY_ENABLED,
   outdatedFilter: OUTDATED_FILTER_ENABLED,
   whatsNewBetaItems: WHATS_NEW_BETA_ITEMS_ENABLED,
   routeVariants: ROUTE_VARIANTS_ENABLED,

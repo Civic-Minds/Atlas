@@ -12,7 +12,7 @@ import type { DayType } from '../../../shared/dayTypes';
 import type { TimePeriod } from '../../hooks/useIntervalStats';
 import { DayPicker, FrequencyPicker, PeriodPicker, PickerSection } from './pickers';
 import type { MapFilterControls } from './mapFilterControls';
-import { FEATURES, R2_PUBLIC_URL } from '../../../shared/config';
+import { R2_PUBLIC_URL } from '../../../shared/config';
 import { plural } from '../../../shared/overflowText';
 import type { Agency } from '../../App';
 import { routeLabels } from '../../../shared/format';
@@ -68,7 +68,6 @@ interface FilterPanelProps extends Partial<MapFilterControls> {
   bounds?: any;
   hideLowQuality?: boolean;
   setHideLowQuality?: (v: boolean | ((prev: boolean) => boolean)) => void;
-  feedQualityEnabled?: boolean;
   showMapLegend: boolean;
   setShowMapLegend: (v: boolean | ((prev: boolean) => boolean)) => void;
   dataSaver: boolean;
@@ -147,7 +146,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   allAgencies,
   hideLowQuality = false,
   setHideLowQuality,
-  feedQualityEnabled = false,
   showMapLegend,
   setShowMapLegend,
   dataSaver,
@@ -286,10 +284,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       id: 'limited',
       ...HIDE_PART_TIME_SETTING,
     },
-    ...(feedQualityEnabled ? [{
+    {
       id: 'quality',
       ...HIDE_DEGRADED_FEEDS_SETTING,
-    }] : []),
+    },
   ];
 
   return (
@@ -479,8 +477,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 </div>
               </div>
 
-              {FEATURES.persistedSettings && (
-                <>
+              <>
                   <div className="px-5 pt-4 pb-1">
                     <p className={CARD_NOTE}>{SETTINGS_SECTION_MAP}</p>
                   </div>
@@ -496,7 +493,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     </div>
                   </div>
                 </>
-              )}
 
               {contextLayerAvailable() && setContextMetric && (
                 <div className="px-5 pb-3">
@@ -518,8 +514,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 </div>
               )}
 
-              {FEATURES.persistedSettings && (
-                <>
+              <>
                   <div className="px-5 pt-4 pb-1">
                     <p className={CARD_NOTE}>{SETTINGS_SECTION_DATA}</p>
                   </div>
@@ -535,7 +530,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     </div>
                   </div>
                 </>
-              )}
 
               {/* Filters */}
               {routesShown && (<>
