@@ -2,18 +2,18 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { processAgencyFeeds } from '../../pipeline/agencyFeeds';
-import { buildStopRoutes } from '../stopRoutes';
-import { periodEdgeText } from '../effectiveHeadway';
-import { keptRowWords } from '../keptRowWords';
-import { noNumberRowLabel } from '../noticeCopy';
-import type { ShapeProperties } from '../cardTypes';
-import { attachStopEdges, emptyAgencyStopEdges, type AgencyStopEdges } from '../stopEdges';
+import { processAgencyFeeds } from '../agencyFeeds';
+import { buildStopRoutes } from '../../shared/stopRoutes';
+import { periodEdgeText } from '../../shared/effectiveHeadway';
+import { keptRowWords } from '../../shared/keptRowWords';
+import { noNumberRowLabel } from '../../shared/noticeCopy';
+import type { ShapeProperties } from '../../shared/cardTypes';
+import { attachStopEdges, emptyAgencyStopEdges, type AgencyStopEdges } from '../../shared/stopEdges';
 
 // CIV-4437 (#2272): stop cards and the MCP give a row's from / until words and trip counts at the stop itself, not at the row's
 // measuring stop. Metro Transit Gold line (route 905), real feed 1796316386 (route 905 only), read on 2026-12-07.
 async function fixtureZip(): Promise<Buffer> {
-  const dir = resolve(__dirname, '../../pipeline/__tests__/fixtures/metrotransit-905-edges');
+  const dir = resolve(__dirname, 'fixtures/metrotransit-905-edges');
   const zip = new JSZip();
   for (const file of readdirSync(dir)) zip.file(file, readFileSync(resolve(dir, file)));
   return zip.generateAsync({ type: 'nodebuffer' });
