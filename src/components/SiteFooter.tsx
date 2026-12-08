@@ -59,6 +59,21 @@ export function footerGroups(): { title: string; links: FooterLink[] }[] {
   return groups.filter(group => group.links.length > 0);
 }
 
+/**
+ * CIV-4495: the bottom row's links, one cell per link column so each sits under its column. CIV-1630 (Ryan, option 1):
+ * "Beta" on the public site only; beta doesn't link to itself. CIV-4300 (Ryan, picked 1): What's New sits in this row.
+ */
+export function legalCells(columnCount: number): { href: string; label: string; external?: boolean }[][] {
+  const cells: { href: string; label: string; external?: boolean }[][] = Array.from({ length: columnCount }, () => []);
+  cells[0].push(
+    ...(ATLAS_MODE === 'public' ? [{ href: BETA_SITE_URL, label: PAGE_NAMES.betaLink, external: true }] : []),
+    { href: CHANGELOG_PATH, label: PAGE_NAMES.whatsNew },
+  );
+  cells[Math.max(1, columnCount - 2)].push({ href: TERMS_PATH, label: PAGE_NAMES.termsLink });
+  cells[columnCount - 1].push({ href: PRIVACY_PATH, label: PAGE_NAMES.privacyLink });
+  return cells;
+}
+
 /** The shared page footer; its logo opens the About home page, like the header's (#1509). */
 export default function SiteFooter() {
   const groups = footerGroups();
@@ -84,12 +99,16 @@ export default function SiteFooter() {
           ))}
         </nav>
         <span className="order-1 col-span-3 -mt-4 sm:order-none sm:col-span-1 sm:mt-0">© {new Date().getFullYear()} Civic Minds.</span>
-        <nav className={`col-span-3 ${SPAN_COLS[columns]} flex flex-wrap gap-x-8 gap-y-1`} aria-label={LEGAL_LINKS_LABEL}>
-          {/* CIV-1630 (Ryan, option 1): "Beta" on the public site only; beta doesn't link to itself. CIV-4300 (Ryan, picked 1): What's New sits beside Terms and Privacy. */}
-          {ATLAS_MODE === 'public' && <a className={`whitespace-nowrap ${LINK}`} href={BETA_SITE_URL}>{PAGE_NAMES.betaLink}</a>}
-          <AppLink className={`whitespace-nowrap ${LINK}`} to={CHANGELOG_PATH}>{PAGE_NAMES.whatsNew}</AppLink>
-          <AppLink className={`whitespace-nowrap ${LINK}`} to={TERMS_PATH}>{PAGE_NAMES.termsLink}</AppLink>
-          <AppLink className={`whitespace-nowrap ${LINK}`} to={PRIVACY_PATH}>{PAGE_NAMES.privacyLink}</AppLink>
+        {/* CIV-4495: the bottom row lines up with the link columns: What's New (and Beta) under the first column, Terms
+            under the column before Atlas (Product, or Learn where Product isn't shown) and Privacy under Atlas. */}
+        <nav className={`col-span-3 ${SPAN_COLS[columns]} grid grid-cols-subgrid gap-y-1`} aria-label={LEGAL_LINKS_LABEL}>
+          {legalCells(groups.length).map((cell, i) => (
+            <div key={i} className="flex flex-wrap gap-x-8 gap-y-1">
+              {cell.map(link => link.external
+                ? <a key={link.href} className={`whitespace-nowrap ${LINK}`} href={link.href}>{link.label}</a>
+                : <AppLink key={link.href} className={`whitespace-nowrap ${LINK}`} to={link.href}>{link.label}</AppLink>)}
+            </div>
+          ))}
         </nav>
       </div>
     </footer>

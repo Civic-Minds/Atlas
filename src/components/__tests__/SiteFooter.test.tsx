@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import SiteFooter, { footerGroups } from '../SiteFooter';
+import SiteFooter, { footerGroups, legalCells } from '../SiteFooter';
 import { FEATURE_ROUTES, FEATURES } from '../../../shared/config';
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../../shared/pageNames';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH } from '../../../shared/pagePaths';
@@ -64,4 +64,13 @@ describe('SiteFooter', () => {
     render(<SiteFooter />);
     expect(screen.queryByText(FOOTER_HEADINGS.product)).toBeNull();
   });
+
+  // CIV-4495: the bottom row lines up with the columns: Terms under Product, Privacy under Atlas, What's New kept in the row.
+  it('puts Terms under Product and Privacy under Atlas, with What\'s New under the first column (CIV-4495)', () => {
+    const labels = (n: number) => legalCells(n).map(cell => cell.map(l => l.label).filter(l => l !== PAGE_NAMES.betaLink));
+    expect(labels(4)).toEqual([[PAGE_NAMES.whatsNew], [], [PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
+    // Public has no Product column: Terms sits under the column before Atlas.
+    expect(labels(3)).toEqual([[PAGE_NAMES.whatsNew], [PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
+  });
 });
+

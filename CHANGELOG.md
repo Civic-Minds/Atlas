@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The footer's bottom row lines up with the link columns above it**: What's New sits under the first column, Terms and Privacy under the last two.
 - **Atlas Studio's AI tools label a stop's figure for one route as that route's, never "all routes" (RIPTA 20 at TF Green Airport)**: the one-route reading still went out under the all-routes name, so an assistant could quote the wrong figure.
 - **A brief hiccup in Atlas Studio's AI tools no longer holds back a whole day's schedule update**: the publish check asked them only once which data they read; it now asks up to three times, 30 seconds apart, before holding the update.
 - **Atlas Studio's AI tools give the right hours for the coverage figures (weekdays, 7 AM–7 PM)**: the tool said AM peak, midday and PM peak, which aren't the hours the figures read.
