@@ -520,7 +520,14 @@ export function directionStretches(
     const stops = main.stops;
     const found = thinEnds(stops, stopPeriodReads(stops, throughTimesAlong, THIN_PERIODS, undefined, undefined, true), run => runKm(run, stopCoord));
     thinMiddleRuns = found.middleRuns;
-    const { head, foot } = found;
+    // An end part that every trip of the busier part also serves does not run less often, whatever its spacing reads:
+    // it is split off only when fewer trips pass it (Summit Stage X Flyer read thin beside a stop where its 12 trips come
+    // in pairs, and its figure went from 19 to 59).
+    const tripCounts = throughTimesAlong(stops).map(s => s.tripCount);
+    const most = (from: number, to: number) => Math.max(0, ...tripCounts.slice(from, to));
+    const busier = most(found.head, stops.length - found.foot);
+    const head = found.head > 0 && most(0, found.head) < busier ? found.head : 0;
+    const foot = found.foot > 0 && most(stops.length - found.foot, stops.length) < busier ? found.foot : 0;
     const rest = stops.slice(head, stops.length - foot);
     if (head > 0 || foot > 0) {
       const part = (run: readonly string[], position: 'before' | 'after'): Stretch =>

@@ -74,6 +74,21 @@ describe('a thin end part gets its own section (CIV-4405)', () => {
     expect(r.allDay).toBeLessThan(10);
   });
 
+  it('an end every trip serves is never split off, however its spacing reads (Summit Stage X Flyer 19, not 59)', () => {
+    // Every trip runs the whole line; at stops 0-28 they come in pairs (a few minutes apart), from stop 29 on they are evenly
+    // spaced, so the even end reads sparser by spacing alone.
+    const trips: DirectionTrip[] = [];
+    for (let t = 240; t <= 1200; t += 60) {
+      trips.push(trip(`a${t}`, t, range(0, 58)));
+      trips.push({ tripId: `b${t}`, visits: range(0, 58).map(i => ({ stopId: stopIds[i], minutes: t + i + (i < 29 ? 3 : 30) })) });
+    }
+    const paired = directionStretches('x::0::Weekday', trips, coord);
+    const reads = stopPeriodReads(paired.main!.stops, paired.throughTimesAlong!, ['amPeak', 'midday', 'pmPeak'], undefined, undefined, true);
+    expect(thinEnds(paired.main!.stops, reads, run => run.length * KM_PER_STOP)).not.toEqual({ head: 0, foot: 0, middleRuns: 0 });
+    expect(paired.main!.stops).toEqual(stopIds);
+    expect(paired.tails.filter(t => t.thin)).toEqual([]);
+  });
+
   it('the main stretch keeps a reference stop inside itself', () => {
     expect(d.main!.stops).toContain(d.main!.refStop);
     for (const t of d.tails) expect(t.stops).toContain(t.refStop);
