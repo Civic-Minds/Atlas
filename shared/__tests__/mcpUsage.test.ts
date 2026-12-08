@@ -32,3 +32,15 @@ describe('MCP usage per day', () => {
     expect(fillDays([])).toEqual([]);
   });
 });
+
+// CIV-4622: friendly names for the call log's client names.
+describe('MCP client names', () => {
+  it('names a known client from the AI app list and counts every check client as one', async () => {
+    const { mcpClientAppName, mcpClientKey, MCP_CHECKS_KEY, AI_APPS } = await import('../mcpTestTally');
+    expect(mcpClientAppName('claude-code')).toBe(AI_APPS.find(a => a.tally === 'Claude Code')!.app);
+    expect(mcpClientAppName('mystery-client')).toBeNull();
+    expect(['check', 'chk', 'civ4418-grader'].map(mcpClientKey)).toEqual([MCP_CHECKS_KEY, MCP_CHECKS_KEY, MCP_CHECKS_KEY]);
+    expect(mcpClientKey('mystery-client')).toBe('mystery-client');
+    expect(mcpClientKey(null)).toBeNull();
+  });
+});

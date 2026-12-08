@@ -6,7 +6,7 @@ import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
-import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
+import { MCP_CHECKS_KEY, MCP_TEST_TALLY, mcpClientAppName, mcpClientKey, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
 import { dateRange, localDayText } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
@@ -407,6 +407,12 @@ export const testColumns: DataTableColumn<TallyRow>[] = [
 ];
 
 const CL = C.calls;
+/** CIV-4622: an app's friendly name with its raw client name beside it, muted; a client with no friendly name shows just the raw one. */
+function clientCell(t: McpCallTotal) {
+  if (t.key == null) return CL.unknownApp;
+  const name = t.key === MCP_CHECKS_KEY ? CL.checksApp : mcpClientAppName(t.key);
+  return name && name !== t.key ? <>{name}{t.key !== MCP_CHECKS_KEY && <span className="text-[var(--text-muted)]"> · {t.key}</span>}</> : t.key;
+}
 /** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
 function Calls() {
   const [res, setRes] = useState<McpCallsResponse | null>(null);
@@ -419,7 +425,7 @@ function Calls() {
   if (!groups.length) return <p className={PARAGRAPH}>{CL.none}</p>;
   const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
   const appColumns: DataTableColumn<McpCallTotal>[] = [
-    { key: 'app', header: CL.app, rowHeader: true, className: 'font-normal', cell: t => t.key ?? CL.unknownApp },
+    { key: 'app', header: CL.app, rowHeader: true, className: 'font-normal', cell: clientCell },
     { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
     { key: 'errors', header: CL.errors, cell: t => countText(t.errors) },
     { key: 'rate', header: CL.errorRate, cell: rate },
@@ -437,7 +443,7 @@ function Calls() {
       <p className={PARAGRAPH}>{CL.intro}</p>
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
-      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
       <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
     </>
   );

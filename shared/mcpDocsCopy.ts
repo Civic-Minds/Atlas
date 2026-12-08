@@ -141,6 +141,8 @@ export const MCP_DOCS = {
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
     unknownApp: 'Before app tracking',
+    // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
+    checksApp: 'Atlas checks',
     ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
     none: 'No calls yet.',
   },
