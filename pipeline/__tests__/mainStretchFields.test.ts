@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { type DirectionTrip } from '../tripSets';
 import { stampStretchShadow } from '../tripSetShadow';
 import { directionStretches } from '../stretchDirections';
-import { directionHourly } from '../../shared/measuringStop';
-import { MAIN_STRETCH_HOURLY_FIELD } from '../../shared/routeReadingFields';
+import { directionHourly, directionStretch } from '../../shared/measuringStop';
+import { MAIN_STRETCH_FIRST_FIELD, MAIN_STRETCH_HOURLY_FIELD, MAIN_STRETCH_LAST_FIELD } from '../../shared/routeReadingFields';
 
 const every = (from: number, to: number, step: number) => { const out: number[] = []; for (let m = from; m <= to; m += step) out.push(m); return out; };
 
@@ -11,7 +11,7 @@ const every = (from: number, to: number, step: number) => { const out: number[] 
  * CIV-4561 (CIV-3534 Phase 4): every row of a direction with a main stretch carries that stretch's values as their own
  * fields, beside the existing ones. Fixture: a trunk every 10 with two branches every 20 off it.
  */
-describe('main-stretch row fields (CIV-4561)', () => {
+describe('main-stretch row fields (CIV-4561, CIV-4562)', () => {
   const coords = new Map<string, [number, number]>();
   const trunk = Array.from({ length: 10 }, (_, i) => `t${i}`);
   const east = Array.from({ length: 6 }, (_, i) => `e${i}`);
@@ -47,6 +47,19 @@ describe('main-stretch row fields (CIV-4561)', () => {
     for (const p of rows) expect(p[MAIN_STRETCH_HOURLY_FIELD]).toEqual(directionHourly(p));
     // The trunk runs every 10 (two branches every 20, offset): its busy hours read 10.
     expect(Object.values(rows[0][MAIN_STRETCH_HOURLY_FIELD] as Record<number, number>)).toContain(10);
+  });
+
+  it('CIV-4562: each row carries the main stretch\'s first and last departure at its reference stop', () => {
+    const { rows } = stamp();
+    for (const p of rows) {
+      const span = directionStretch(p)?.span;
+      expect(span?.first).toBeTypeOf('number');
+      expect(p[MAIN_STRETCH_FIRST_FIELD]).toBe(span?.first);
+      expect(p[MAIN_STRETCH_LAST_FIELD]).toBe(span?.last);
+    }
+    // Read at the trunk's reference stop, 5 minutes in (t5): the first east trip (6:00 start) and the last (22:00 start).
+    expect(directionStretch(rows[0])?.refStop).toBe('t5');
+    expect([rows[0][MAIN_STRETCH_FIRST_FIELD], rows[0][MAIN_STRETCH_LAST_FIELD]]).toEqual([365, 1325]);
   });
 
   it('adds the field only: stamping again gives the same rows, and no row gains headwayByHour from it', () => {

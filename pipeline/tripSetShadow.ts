@@ -20,7 +20,7 @@ import {
 } from './stretchPeriods.js';
 import { PERIOD_KEYS, type PeriodKey } from '../shared/config.js';
 import type { StretchRowValues } from '../shared/routeProperties.js';
-import { MAIN_STRETCH_HOURLY_FIELD, mainStretchHourlyValue, type WithHours } from '../shared/routeReadingFields.js';
+import { MAIN_STRETCH_FIRST_FIELD, MAIN_STRETCH_HOURLY_FIELD, MAIN_STRETCH_LAST_FIELD, mainStretchHourlyValue, mainStretchSpanValues, type WithHours } from '../shared/routeReadingFields.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
 import { endSectionSlot, withEndSections, type EndSectionTrips } from './endSectionRows.js';
 import { branchReadingsFromEnv, directionPieceReadings, pieceReadingsForFeature, nameUnnamedPiece, piecePeriodTreatments, busiestStop } from './pieces.js';
@@ -294,6 +294,10 @@ export function stampStretchShadow(
     const mainHourly = mainStretchHourlyValue(p as WithHours);
     if (mainHourly) p[MAIN_STRETCH_HOURLY_FIELD] = mainHourly;
     else delete p[MAIN_STRETCH_HOURLY_FIELD];
+    // CIV-4562 (CIV-3534 Phase 4): the main stretch's first and last departure as their own fields, added the same way.
+    const mainSpan = mainStretchSpanValues(p as Parameters<typeof mainStretchSpanValues>[0]);
+    if (mainSpan) { p[MAIN_STRETCH_FIRST_FIELD] = mainSpan.first; p[MAIN_STRETCH_LAST_FIELD] = mainSpan.last; }
+    else { delete p[MAIN_STRETCH_FIRST_FIELD]; delete p[MAIN_STRETCH_LAST_FIELD]; }
     // CIV-1959 B3 (ATLAS_BRANCH_READINGS=1, off by default): the direction's pieces and what each shows per period. A new field
     // only; nothing above or below changes with it set.
     if (branchReadings) {
