@@ -134,12 +134,15 @@ export function filterGtfsByExcludedShortNames(gtfs: GtfsData, excludeShortNames
   };
 }
 
+/** How excludeTripHeadsigns compares a headsign: the whole text, trimmed, any case. */
+const headsignKey = (headsign: string | undefined | null) => (headsign ?? '').trim().toLowerCase();
+
 /** Remove trips whose headsign explicitly says they are not passenger service. */
 export function filterGtfsByExcludedTripHeadsigns(gtfs: GtfsData, excludedHeadsigns: string[]): GtfsData {
-  const excluded = new Set(excludedHeadsigns.map(headsign => headsign.trim().toLowerCase()));
+  const excluded = new Set(excludedHeadsigns.map(headsignKey));
   const excludedTripIds = new Set(
     (gtfs.trips ?? [])
-      .filter(trip => excluded.has((trip.trip_headsign ?? '').trim().toLowerCase()))
+      .filter(trip => excluded.has(headsignKey(trip.trip_headsign)))
       .map(trip => trip.trip_id),
   );
   if (excludedTripIds.size === 0) return gtfs;
@@ -180,4 +183,26 @@ export function filterGtfsByRouteTypes(gtfs: GtfsData, routeTypes: number[]): Gt
     shapes: (gtfs.shapes ?? []).filter(s => shapeIds.has(s.id)),
     frequencies: (gtfs.frequencies ?? []).filter(f => tripIds.has(f.trip_id)),
   };
+}
+
+/**
+ * CIV-4491: the words in a headsign that say the trip carries no passengers. Only these two: Strategy's sweep of 157 feeds
+ * found the broader garage, deadhead and drop-off words on real passenger trips (RFTA, NJ Transit, York Region).
+ */
+const NON_PASSENGER_HEADSIGN_WORDS = ['not in service', 'out of service'] as const;
+
+/**
+ * CIV-4491: headsigns saying a trip carries no passengers that the agency's excludeTripHeadsigns doesn't cover, with how many
+ * trips carry each, most first. For a warning only; nothing is removed.
+ */
+export function uncoveredNonPassengerHeadsigns(gtfs: GtfsData, excludedHeadsigns: readonly string[] = []): { headsign: string; trips: number }[] {
+  const excluded = new Set(excludedHeadsigns.map(headsignKey));
+  const counts = new Map<string, number>();
+  for (const trip of gtfs.trips ?? []) {
+    const key = headsignKey(trip.trip_headsign);
+    if (excluded.has(key) || !NON_PASSENGER_HEADSIGN_WORDS.some(words => key.includes(words))) continue;
+    const headsign = (trip.trip_headsign ?? '').trim();
+    counts.set(headsign, (counts.get(headsign) ?? 0) + 1);
+  }
+  return [...counts].map(([headsign, trips]) => ({ headsign, trips })).sort((a, b) => b.trips - a.trips || a.headsign.localeCompare(b.headsign));
 }
