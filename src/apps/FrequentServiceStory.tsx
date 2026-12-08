@@ -10,7 +10,7 @@ import DotPairs, { DotPairKey } from '../components/charts/DotPairs';
 import RankedBars from '../components/charts/RankedBars';
 import ResearchMethod from '../components/research/ResearchMethod';
 import ResearchHeader from '../components/research/ResearchHeader';
-import { frequentCoverageWindows, frequentServiceCoverageUpdated, frequentServiceDefinitionSample, frequentServiceStoryResearchRecord, frequentServiceStoryStats, frequentWeekendCities, frequentWeekendFetched } from '../data/frequentServiceStory';
+import { frequentCoverageWindows, frequentServiceCoverageUpdated, frequentServiceDefinitionSample, frequentServiceStoryResearchRecord, frequentServiceStoryStats, frequentWeekendCities, frequentWeekendFetched, frequentCoverageWalkMinutes, frequentCoverageFifteen, frequentCoverageThirty } from '../data/frequentServiceStory';
 import FrequentServiceMapPile from '../components/FrequentServiceMapPile';
 import FrequentServiceStoryMap from '../components/FrequentServiceStoryMap';
 import PageShell from '../components/ui/PageShell';
@@ -23,7 +23,7 @@ import Pill from '../components/ui/Pill';
 import { CHART_TEXT, useActivePart } from '../components/charts/useActivePart';
 import { clockTime, hourTime, timeRange } from '../../shared/timeText';
 import { PERIOD_MINUTES } from '../../shared/rules/periods';
-import { FREQUENT_SERVICE_STORY } from '../../shared/researchStories';
+import { FREQUENT_SERVICE_STORY, frequentCoverageText } from '../../shared/researchStories';
 import { LARGEST_COUNT, WIPED_OUT_MIN_POPULATION } from '../data/frequentCoverageMetrosRule';
 
 /** The hero's in-page jump buttons (Explore the research, See the method): one pill, so the two match. */
@@ -60,19 +60,14 @@ const CITY_COLUMNS: DataTableColumn<CoverageCityRow>[] = [
   { key: 'thirty', header: headwayAmount(30), cell: row => percentText(row.thirtyMinute), width: 5 },
 ];
 /** A city chart row's accessible name: "Toronto: 15 min 45%, 30 min 74%". */
-/**
- * CIV-1577: the city chart's wording, OK'd word for word by Ryan (2026-12-07, via Questions; the caption reworded after his
- * "1 but less repetitive?"). Its "every 15 minutes" and "15-minute service" forms are his approved words, listed in styleGuard's APPROVED_TEXT. "A fifth" is the rule's WIPED_OUT_MIN_THIRTY (0.2). Toronto's figures follow the hours picker.
- */
+/** CIV-4529: the coverage section's words (shared/researchStories.ts), with the walk and waits from the coverage file. */
+const COVERAGE_TEXT = frequentCoverageText({ walk: frequentCoverageWalkMinutes, fifteen: frequentCoverageFifteen, thirty: frequentCoverageThirty, largest: LARGEST_COUNT, minPopulation: WIPED_OUT_MIN_POPULATION });
+/** CIV-1577: Toronto's figures follow the hours picker. */
 const coverageCitiesParagraph = (w: (typeof frequentCoverageWindows)[number]) => {
   const toronto = w.countries.flatMap(country => country.metros).find(metro => metro.runName === 'Toronto');
   if (!toronto) throw new Error(`frequent-coverage-metros.json has no Toronto for ${w.key}`);
-  return `In Toronto, ${percentText(toronto.fifteenMinute)} of people live within a 10-minute walk of service every 15 minutes or better, and ${percentText(toronto.thirtyMinute)} at every 30. In some cities the threshold is the whole difference: nobody lives near 15-minute service, but a fifth or more live near 30-minute service.`;
+  return COVERAGE_TEXT.cities(percentText(toronto.fifteenMinute), percentText(toronto.thirtyMinute));
 };
-const COVERAGE_CITIES_CHART_NAME = 'People within a 10-minute walk of frequent service, by city';
-const COVERAGE_NONE_AT_FIFTEEN = 'Nobody near 15-minute service';
-const COVERAGE_CITIES_CAPTION = `The ${LARGEST_COUNT} largest metro areas in each country, plus other metro areas over ${countText(WIPED_OUT_MIN_POPULATION)} people where nobody lives near 15-minute service but a fifth or more live near 30-minute service.`;
-const COVERAGE_CITIES_TABLE_CAPTION = 'People within a 10-minute walk of frequent service, by city';
 
 const coverageSentence = (name: string, fifteen: number, thirty: number) =>
   `${name}: ${headwayAmount(15)} ${percentText(fifteen)}, ${headwayAmount(30)} ${percentText(thirty)}`;
@@ -300,11 +295,9 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
               (left-1/2, -translate-x-1/2), up to max-w-6xl with a 1rem gutter; its paragraphs keep their max-w-2xl. */}
           <section aria-labelledby="population-heading" className={`relative left-1/2 w-[calc(100vw-2rem)] max-w-6xl -translate-x-1/2 ${STORY_CHART_PANEL} p-6 sm:p-10`}>
             <div className="max-w-2xl">
-              <h2 id="population-heading" className={STORY_HEADING}>The threshold changes who can rely on the network.</h2>
-              <p className={STORY_PARAGRAPH}>
-                We applied the same test to Atlas route data and population geography: a 10-minute walk to the frequent part of a route at that threshold on weekdays from {clockTime(coverageWindow.start)} to {clockTime(coverageWindow.end)}. The stricter 15-minute threshold reaches far fewer people than the broader 30-minute threshold.
-              </p>
-              <p className={STORY_PARAGRAPH}>The practical difference is large: 30-minute service reaches about {coverageWindow.interpretation.canadaThirtyToFifteenRatio} times as many people in Canada and {coverageWindow.interpretation.unitedStatesThirtyToFifteenRatio} times as many in the United States as 15-minute service.</p>
+              <h2 id="population-heading" className={STORY_HEADING}>{COVERAGE_TEXT.heading}</h2>
+              <p className={STORY_PARAGRAPH}>{COVERAGE_TEXT.method(coverageWindow.start, coverageWindow.end)}</p>
+              <p className={STORY_PARAGRAPH}>{COVERAGE_TEXT.ratios(coverageWindow.interpretation.canadaThirtyToFifteenRatio, coverageWindow.interpretation.unitedStatesThirtyToFifteenRatio)}</p>
               <p className={STORY_PARAGRAPH}>{coverageCitiesParagraph(coverageWindow)}</p>
             </div>
             <div className="mt-8 flex gap-1.5" role="group" aria-label="Weekday hours">
@@ -325,7 +318,7 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
                   return (
                     <div key={country.country}>
                       <DotPairs
-                        label={`${COVERAGE_CITIES_CHART_NAME}, ${country.label}`}
+                        label={`${COVERAGE_TEXT.chartName}, ${country.label}`}
                         details={coverageDetails}
                         firstHeader={headwayAmount(15)}
                         secondHeader={headwayAmount(30)}
@@ -339,18 +332,18 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
                         }]}
                       />
                       {noneAtFifteen.length > 0 && (
-                        <p className={`mt-4 ${CHART_TEXT}`}><span className="font-bold">{COVERAGE_NONE_AT_FIFTEEN}</span>: {joinList(noneAtFifteen.map(metro => metro.name))}</p>
+                        <p className={`mt-4 ${CHART_TEXT}`}><span className="font-bold">{COVERAGE_TEXT.noneAtFifteen}</span>: {joinList(noneAtFifteen.map(metro => metro.name))}</p>
                       )}
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-6 text-xs leading-5 text-[var(--text-dim)]">{COVERAGE_CITIES_CAPTION}</p>
-              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">Canada is higher at both thresholds in this analysis, but the countries use different population vintages and geographies, so the comparison is descriptive rather than a ranking.</p>
-              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">Each country’s percentages use the same population base at both thresholds. Canada uses 2021 Statistics Canada dissemination areas; the United States uses 2020 Census block groups.</p>
-              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">Date updated: {longDate(frequentServiceCoverageUpdated)}.</p>
-              <ChartTableDetails id={coverageTableId} caption="Population within a ten-minute walk of frequent transit by headway threshold" columns={COVERAGE_COLUMNS} rows={coverageWindow.stats} rowKey={row => row.country} />
-              <ChartTableDetails id={citiesTableId} caption={COVERAGE_CITIES_TABLE_CAPTION} columns={CITY_COLUMNS} rows={coverageCityRows(coverageWindow)} rowKey={row => row.id} />
+              <p className="mt-6 text-xs leading-5 text-[var(--text-dim)]">{COVERAGE_TEXT.caption}</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">{COVERAGE_TEXT.countryNote}</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">{COVERAGE_TEXT.baseNote}</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-dim)]">{COVERAGE_TEXT.updated(longDate(frequentServiceCoverageUpdated))}</p>
+              <ChartTableDetails id={coverageTableId} caption={COVERAGE_TEXT.nationalTableCaption} columns={COVERAGE_COLUMNS} rows={coverageWindow.stats} rowKey={row => row.country} />
+              <ChartTableDetails id={citiesTableId} caption={COVERAGE_TEXT.citiesTableCaption} columns={CITY_COLUMNS} rows={coverageCityRows(coverageWindow)} rowKey={row => row.id} />
             </div>
           </section>
 

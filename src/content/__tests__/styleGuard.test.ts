@@ -224,17 +224,17 @@ const APPROVED_TEXT: Record<string, string[]> = {
   'src/apps/FrequentServiceStory.tsx': [
     '“every 15 minutes or better”', '“every 15–20 minutes”', 'between October 30 and November 3', 'Between October 30 and November 3',
     'A 15-minute route', 'a 15-minute corridor', '15- and 30-minute service',
-    // CIV-1179: the coverage section's prose as it shipped on main before the 2026-11-14 revert.
-    'a 10-minute walk', 'The stricter 15-minute threshold', 'the broader 30-minute threshold', '30-minute service reaches', 'as 15-minute service',
     // Ryan's CIV-1495 #6 wording, word for word (2026-11-15): the TTC's name for its network.
     'The TTC’s own 10-minute network',
-    // CIV-1577: the city chart's paragraph, list label and caption, approved word for word by Ryan (2026-12-07).
-    'of service every 15 minutes or better', 'nobody lives near 15-minute service', 'live near 30-minute service', 'Nobody near 15-minute service',
     // CIV-1603 section 3 intro and method line, approved word for word by Ryan (2026-11-21).
     'routes run every 15 minutes or better at weekday midday', 'at every 15 or every 30 minutes or better at midday', 'shared stretch runs every 15 minutes counts',
   ],
   // The frequent-service story's cited sentences (shared/researchStories.ts, CIV-1626).
   'shared/researchStories.ts': [
+    // CIV-4529: the Frequent service story's coverage section, moved here word for word: CIV-1179's prose as it shipped, and
+    // CIV-1577's city chart (Ryan's word-for-word OK, 2026-12-07). The walk and waits are the coverage file's values.
+    'a ${walk}-minute walk', 'The stricter ${fifteen}-minute threshold', 'the broader ${thirty}-minute threshold', '${thirty}-minute service reaches', 'as ${fifteen}-minute service',
+    'of service every ${fifteen} minutes or better', 'nobody lives near ${fifteen}-minute service', 'live near ${thirty}-minute service', 'Nobody near ${fifteen}-minute service',
     // Jarrett Walker's own words, quoted (Ryan approved, 2026-11-15).
     '“around every 15 minutes all day.”',
     // CIV-1626 (Ryan approved word for word, 2026-11-17): two study sentences, the text after each link.
