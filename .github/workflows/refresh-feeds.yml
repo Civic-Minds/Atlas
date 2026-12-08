@@ -187,6 +187,8 @@ jobs:
             Automated weekly GTFS refresh metadata.
 
             This PR preserves successful feed metadata and records agencies that retained their last good artifact because their current feeds were unavailable or expired.
+
+            Never close this pull request because it conflicts: it holds the only copy of this week's feed versions and dates (the 12-07 run lost 208 agencies' that way, CIV-4641). The run rebuilds it on main itself; by hand, run `node .github/scripts/rebase-refresh-pr.mjs automation/weekly-gtfs-refresh --push` from a clean checkout.
           branch: automation/weekly-gtfs-refresh
           delete-branch: true
           labels: data-quality,pipeline
@@ -329,8 +331,26 @@ jobs:
             [[ "$pair" =~ ^[a-z0-9-]+:[a-z-]+$ ]] || { echo "Bad allow value: $pair (expected <slug>:<flag>)"; exit 1; }
             allow_args+=(--allow "$pair")
           done
+          # CIV-4641: the 12-07 publish stopped because the hosted MCP hadn't said which releases it reads, and the step
+          # said to run the daily deploy first; nobody did, so 208 agencies' new data never went live. Do it here: on that
+          # refusal, run the daily deploy, wait for it, and publish once more. Any other refusal still stops the step.
+          set -o pipefail
+          if npm run publish-data-release -- "${allow_args[@]}" 2>&1 | tee publish.log; then exit 0; fi
+          grep -q 'Run the daily deploy (vercel-daily-deploy.yml)' publish.log || exit 1
+          echo "::warning::The live code wasn't ready for this release; running the daily deploy, then publishing again."
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run vercel-daily-deploy.yml --ref main
+          run_id=''
+          for _ in $(seq 1 20); do
+            sleep 15
+            run_id=$(gh run list --workflow vercel-daily-deploy.yml --event workflow_dispatch --limit 5 --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$since\")][0].databaseId // empty")
+            [ -n "$run_id" ] && break
+          done
+          [ -n "$run_id" ] || { echo "::error::The daily deploy didn't start; publish by hand after it runs."; exit 1; }
+          timeout 45m gh run watch "$run_id" --exit-status --interval 60 > /dev/null || { echo "::error::The daily deploy (run $run_id) didn't finish green; publish by hand after it does."; exit 1; }
           npm run publish-data-release -- "${allow_args[@]}"
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALLOW_INPUT: ${{ inputs.allow }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
@@ -392,6 +412,35 @@ jobs:
       # CIV-3971: it reads the release through the R2 API (GitHub runners get HTTP 403 from the public URL, so it had
       # failed on every run without anyone seeing). An agency new to a check gets a comment on the issue, and a run that
       # can't make the report says so on the issue and as an error on the run, instead of failing quietly.
+      # CIV-4641 (Atlas-Internal#1320): main moves while the refresh runs for hours, so its pull request can conflict
+      # and never merge (PR #2275 was closed, and 208 agencies' feed versions and dates never reached main). Check it
+      # at the end of the run; on a conflict, rebuild the branch on current main key by key (rebase-refresh-pr.mjs),
+      # rerun CI and turn auto-merge back on. A merged or closed pull request is left alone.
+      - name: Keep the refresh pull request mergeable
+        if: ${{ !cancelled() && steps.refresh-pr.outputs.pull-request-number != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.refresh-pr.outputs.pull-request-number }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            state=$(gh pr view "$PR_NUMBER" --json state,mergeable --jq '.state + " " + .mergeable')
+            case "$state" in
+              MERGED*|CLOSED*) echo "Refresh pull request is $state."; exit 0 ;;
+              *CONFLICTING)
+                dir="$RUNNER_TEMP/refresh-pr-$attempt"
+                git worktree add --quiet --detach "$dir" HEAD
+                (cd "$dir" && node "$GITHUB_WORKSPACE/.github/scripts/rebase-refresh-pr.mjs" automation/weekly-gtfs-refresh --push)
+                git worktree remove --force "$dir"
+                gh workflow run ci.yml --ref automation/weekly-gtfs-refresh
+                bash .github/scripts/cancel-bot-pr-ci.sh automation/weekly-gtfs-refresh
+                gh pr merge "$PR_NUMBER" --auto --squash || true ;;
+              *MERGEABLE) echo "Refresh pull request is mergeable; auto-merge finishes it."; exit 0 ;;
+            esac
+            sleep 30
+          done
+          echo "::warning::Refresh pull request #$PR_NUMBER still isn't mergeable: rebuild it with .github/scripts/rebase-refresh-pr.mjs, never close it (its feed versions and dates exist nowhere else)."
+
       - name: Update the data check report
         if: ${{ (!cancelled()) && env.MODE == 'write' }}
         continue-on-error: true
