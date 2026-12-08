@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1171 config exceptions across 370 agencies (90 with reason, link and date); 38 in code.
+1172 config exceptions across 371 agencies (91 with reason, link and date); 38 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Trips left out by headsign | `excludeTripHeadsigns` | 10 | 12 | 0 | 0 | 0 |
 | Routes read as on-demand | `onDemandRoutes` | 1 | 1 | 0 | 0 | 0 |
 | Correction notice on cards | `correctionNotices` | 11 | 11 | 2 | 2 | 2 |
-| Feed preprocessing fix | `preprocess` | 14 | 15 | 0 | 0 | 0 |
+| Feed preprocessing fix | `preprocess` | 15 | 16 | 1 | 1 | 1 |
 | Stop time corrected | `stopTimeFixes` | 3 | 8 | 0 | 0 | 0 |
 | Stop position corrected | `stopCoordinateFixes` | 2 | 3 | 0 | 0 | 0 |
 | Stop ids from stop codes | `stopIdsFromCodes` | 1 | 1 | 0 | 0 | 0 |
@@ -1173,6 +1173,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | cta | cta-loop-directions | — | — | — |
 | eugene-ltd | eugene-emx-patterns | — | — | — |
 | eugene-ltd | interpolate-untimed-stops | — | — | — |
+| evansville | interpolate-untimed-stops | The feed times only each trip's first and last stop, so every stop between them was dropped (stops 373 to 0) | CIV-4443 | 2026-12-07 |
 | london | london-route-names | — | — | — |
 | lynx | interpolate-untimed-stops | — | — | — |
 | metrolink | metrolink-shapes | — | — | — |
