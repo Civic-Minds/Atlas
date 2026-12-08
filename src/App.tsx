@@ -34,7 +34,9 @@ import { preloadHistory } from './utils/historyConfig';
 import { historyAgencyToOpen, historyRouteSearchPlaceholder } from './utils/historyOpen';
 import { useHistoryRouteLink } from './hooks/useHistoryRouteLink';
 import { type HistoryView } from './utils/historyYearMap';
-import { encodeHistoryView, historyDayPickerShown, historyDefaultView, historyEffectiveView, parseHistoryView } from './utils/historyViewUrl';
+import { encodeHistoryView, historyDayPickerShown, historyDefaultView, historyEffectiveView, historyPeriodSetting, parseHistoryView } from './utils/historyViewUrl';
+import { NOW_PERIOD, useNowPeriod } from './utils/nowPeriod';
+import type { TimePeriod } from './hooks/useIntervalStats';
 import { openingDay, saveDayPref } from './utils/openingDay';
 import historyAgencyList from '../shared/data/history-agencies.json';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -281,8 +283,18 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // CIV-1646: an open agency whose History data has no weekend values hides the Day chip and keeps History on Weekday.
   const [historyOpenAgencyWeekend, setHistoryOpenAgencyWeekend] = useState<boolean | null>(null);
   const historyDayShown = historyDayPickerShown(historyOpenAgencyWeekend);
-  const historyViewShown = useMemo(() => historyEffectiveView(historyView, historyDayShown), [historyView, historyDayShown]);
-  const historyViewControl = useMemo(() => ({ view: historyViewShown, setView: setHistoryViewSavingDay, dayShown: historyDayShown }), [historyViewShown, setHistoryViewSavingDay, historyDayShown]);
+  // CIV-4422: History's Time opens on Now (p=now, or no p), which follows the clock, as the map's does; picking a period holds it.
+  const [historyFollowsNow, setHistoryFollowsNow] = useState(() => (
+    !window.location.pathname.startsWith(HISTORY_PATH) || historyPeriodSetting(window.location.search) === NOW_PERIOD
+  ));
+  const historyPeriod = useNowPeriod(historyFollowsNow ? NOW_PERIOD : historyView.period);
+  const historyViewShown = useMemo(() => historyEffectiveView({ ...historyView, period: historyPeriod }, historyDayShown), [historyView, historyPeriod, historyDayShown]);
+  const setHistoryPeriod = useCallback((period: TimePeriod) => {
+    setHistoryFollowsNow(false);
+    setHistoryViewSavingDay({ ...historyView, period });
+  }, [historyView, setHistoryViewSavingDay]);
+  const historyPeriodNow = useMemo(() => ({ active: historyFollowsNow, pick: () => setHistoryFollowsNow(true) }), [historyFollowsNow]);
+  const historyViewControl = useMemo(() => ({ view: historyViewShown, setView: setHistoryViewSavingDay, dayShown: historyDayShown, setPeriod: setHistoryPeriod, periodNow: historyPeriodNow }), [historyViewShown, setHistoryViewSavingDay, historyDayShown, setHistoryPeriod, historyPeriodNow]);
   const handleUserMoveMap = useCallback(() => setUserMovedMap(true), []);
   const [frequentLink] = useState(() => readLink(currentSearch(), FREQUENT_URL));
   const [frequentServiceDays, setFrequentServiceDays] = useState<DayType[]>(() => frequentLink.days ?? ['Weekday']);
@@ -312,8 +324,8 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   const historyMapFilterOn = inHistory && !historyEasing;
   // History's Frequency and Time live in the link as the map's h/p while History is open (historyViewUrl).
   useEffect(() => {
-    if (inHistory) syncUrlParams(encodeHistoryView(historyView, historyDayShown));
-  }, [inHistory, historyView, historyDayShown]);
+    if (inHistory) syncUrlParams(encodeHistoryView({ ...historyView, period: historyPeriod }, historyDayShown, historyFollowsNow));
+  }, [inHistory, historyView, historyPeriod, historyDayShown, historyFollowsNow]);
   // The open agency card in the link (CIV-919); History never carries it.
   useEffect(() => {
     syncUrlParams({ [AGENCY_CARD_PARAM]: inHistory ? null : selectedAgencySlug });

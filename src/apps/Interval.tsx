@@ -304,7 +304,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
 
   // Side B runs the shared filter with its own day, time and frequency. With compare off it gets
   // no layers, so the extra pass costs nothing.
-  const { compareA, compareB } = useCompareSides({ day, period, maxHeadway, compareSide });
+  const { compareA, compareB } = useCompareSides({ day, period, periodFollowsNow: periodSetting === NOW_PERIOD, maxHeadway, compareSide });
   const compareStats = useIntervalStats(compareActive ? layers : EMPTY_LAYERS, {
     query,
     maxHeadway: compareB.maxHeadway,
@@ -430,7 +430,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
 
       <CompareMapPanes
         compareView={compareView} compareActive={compareActive} compareA={compareA} compareB={compareB} compareSide={compareSide} compareLinked={compareLinked} setCompareLinked={setCompareLinked} setCompareSide={setCompareSide}
-        sharedMapProps={sharedMapProps} compareStats={compareStats} setDay={setDay} setPeriod={setPeriod} setMaxHeadway={setMaxHeadway}
+        sharedMapProps={sharedMapProps} compareStats={compareStats} setDay={setDay} setPeriod={setPeriod} setPeriodNow={setPeriodNow} setMaxHeadway={setMaxHeadway}
         filteredLayers={filteredLayers} mapFilteredLayers={mapFilteredLayers} mapMaxHeadway={mapMaxHeadway} period={period} q={q} day={day} hideSpan={hideSpan} bustangView={bustangView}
         matchesQuery={matchesQuery} routesForStop={routesForStop} tileFilter={tileFilter} liveMapRoute={liveMapRoute} focusRoutes={focusRoutes}
         onBoundsChange={onBoundsChange} onBoundsChangeB={onBoundsChangeB} onUserMoveMap={onUserMoveMap} showMapContext={showMapContext} exportEnabled={exportEnabled} pageView={pageView}

@@ -1,6 +1,6 @@
 import { PERIOD_KEYS } from '../../shared/config';
 import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
-import type { DayType, TimePeriod } from '../hooks/useIntervalStats';
+import type { DayType } from '../hooks/useIntervalStats';
 import { NOW_PERIOD, type PeriodSetting } from './nowPeriod';
 import { DAY_TYPES } from '../../shared/dayTypes';
 import type { DashboardBand } from '../../shared/liveDashboard';
@@ -124,12 +124,8 @@ export const MAP_URL = {
  */
 export const HISTORY_VIEW_URL = {
   headway: MAP_URL.headway,
-  /** The map's key; History has no Now yet (CIV-4422), so p=now reads as absent and opens on History's own default. */
-  period: {
-    key: 'p', aliases: ['period'], presence: 'nonEmpty',
-    parse: raw => ((PERIOD_KEYS as readonly string[]).includes(raw) ? raw as TimePeriod : undefined),
-    serialize: value => value,
-  } satisfies UrlParam<TimePeriod>,
+  /** The map's key and values, p=now included: History's Time offers Now as the map's does (CIV-4422). */
+  period: MAP_URL.period,
   /**
    * CIV-1425: History's own day (Weekday, Saturday, Sunday), read and written only while the day picker flag is on.
    * Its own key, not the map's `day`, so a History link never changes the map's day. Always written, like the map's
@@ -194,8 +190,8 @@ export const LIVE_ROUTE_URL = {
   /** Explore's day and band, cleared when the route page opens without them. */
   day: oneOf<'all' | 'weekday' | 'weekend'>('day', ['weekday', 'weekend'], 'all'),
   /** CIV-1451: a time period only, never All day (the map has none, CIV-1097). Always written; an old band=all link, or none,
-   * opens on the agency's current period, as the map does. The Live map shares it. */
-  band: oneOf<DashboardBand>('band', LIVE_BAND_IDS, null),
+   * opens on the agency's current period, as the map does. The Live map shares it. CIV-4422: band=now is Explore's Now. */
+  band: oneOf<DashboardBand | typeof NOW_PERIOD>('band', [...LIVE_BAND_IDS, NOW_PERIOD], null),
 } as const;
 
 /** A Live agency page: its routes table's sort. */

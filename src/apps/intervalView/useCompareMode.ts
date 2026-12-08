@@ -10,6 +10,7 @@ import { modeFadeIn, useChangedSince, useMapDrawn, useReadyOrTimeout, useModeEas
 import { COMPARE_PATH, compareStepForPathChange } from '../../utils/appGate';
 import { DAY_TYPES, type DayType as DayTypeName } from '../../../shared/dayTypes';
 import { syncUrlParams } from '../../utils/syncUrlParams';
+import { NOW_PERIOD, useNowPeriod } from '../../utils/nowPeriod';
 import { compareAddress, encodeCompareSideParams, parseCompareSideParams } from '../../utils/shareUrlState';
 import type { IntervalProps } from './intervalProps';
 
@@ -63,14 +64,20 @@ export function useCompareState({ searchParams, pathname, compareAvailable, day,
   return { compareSide, setCompareSide, compareActive, compareLinked, setCompareLinked };
 }
 
-export function useCompareSides({ day, period, maxHeadway, compareSide }: {
+export function useCompareSides({ day, period, periodFollowsNow = false, maxHeadway, compareSide }: {
   day: DayType;
   period: TimePeriod;
+  /** CIV-4422: map A's Time is on Now. */
+  periodFollowsNow?: boolean;
   maxHeadway: number;
   compareSide: CompareSide | null;
 }) {
-  const compareA: CompareSide = useMemo(() => ({ day, period, maxHeadway }), [day, period, maxHeadway]);
-  const compareB = compareSide ?? compareA;
+  const compareA: CompareSide = useMemo(() => ({ day, period, maxHeadway, followsNow: periodFollowsNow }), [day, period, maxHeadway, periodFollowsNow]);
+  // CIV-4422: side B on Now reads the period it is now, kept current as the clock moves (the map's own helper).
+  const periodB = useNowPeriod(compareSide?.followsNow ? NOW_PERIOD : compareSide?.period ?? period);
+  const compareB = useMemo(() => (
+    compareSide?.followsNow ? { ...compareSide, period: periodB } : compareSide ?? compareA
+  ), [compareSide, periodB, compareA]);
   return { compareA, compareB };
 }
 

@@ -9,7 +9,7 @@ import { DAY_TYPES, type DayType } from '../../../shared/dayTypes';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey, type TimePeriod } from '../../hooks/useIntervalStats';
 import { formatPeriodRange } from '../../../shared/config';
 import { NOW_PERIOD_HINT, NOW_PERIOD_LABEL } from '../../../shared/noticeCopy';
-import type { NowPeriodChoice } from '../../utils/nowPeriod';
+import { NOW_PERIOD, type NowPeriodChoice } from '../../utils/nowPeriod';
 
 /**
  * The frequency, day and time pickers every filter surface uses (the Frequency / Day / Time dropdowns, the phone filter panel,
@@ -93,6 +93,12 @@ export function NowPeriodHint({ className = '' }: { className?: string }) {
 
 /** A Time dropdown's choices for a top-bar menu (StudioMenu options): each period's row and its plain name. */
 export const periodMenuOptions = (keys: readonly PeriodKey[]) => keys.map(k => [k, <PeriodChoice key={k} period={k} />, PERIOD_LABELS[k]] as const);
+
+/** CIV-4422: a top-bar Time menu's choices with Now first, showing the period it is now (`nowPeriod`), as the map's Time menu does. */
+export const periodMenuOptionsWithNow = (keys: readonly PeriodKey[], nowPeriod: TimePeriod) => [
+  [NOW_PERIOD, <NowPeriodRow key={NOW_PERIOD} period={nowPeriod} />, NOW_PERIOD_LABEL] as const,
+  ...periodMenuOptions(keys),
+];
 
 /**
  * The time periods. There is no All day (CIV-239). `withHours` adds each period's hours after its name, as the desktop

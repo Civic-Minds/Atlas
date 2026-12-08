@@ -13,7 +13,7 @@ import type { IntervalProps } from './intervalProps';
 import { useCompareView } from './useCompareMode';
 import { useConnectionsBar } from './useRouteHandoffs';
 
-export function CompareMapPanes({ compareView, compareActive, compareA, compareB, compareSide, compareLinked, setCompareLinked, setCompareSide, sharedMapProps, compareStats, setDay, setPeriod, setMaxHeadway, filteredLayers, mapFilteredLayers, mapMaxHeadway, period, q, day, hideSpan, bustangView, matchesQuery, routesForStop, tileFilter, liveMapRoute, focusRoutes, onBoundsChange, onBoundsChangeB, onUserMoveMap, showMapContext, exportEnabled, pageView, initialMapCenter, onDemandAllowed, searchParams, setContextYear, setMapContextOpen, setMapContextAgencyCount, setMapContextRouteCount, setDrawnSlugKey, setIsTilesLoading, setIsBasemapLoading, setPhoneMapErrors, setMapA, setMapB }: {
+export function CompareMapPanes({ compareView, compareActive, compareA, compareB, compareSide, compareLinked, setCompareLinked, setCompareSide, sharedMapProps, compareStats, setDay, setPeriod, setPeriodNow, setMaxHeadway, filteredLayers, mapFilteredLayers, mapMaxHeadway, period, q, day, hideSpan, bustangView, matchesQuery, routesForStop, tileFilter, liveMapRoute, focusRoutes, onBoundsChange, onBoundsChangeB, onUserMoveMap, showMapContext, exportEnabled, pageView, initialMapCenter, onDemandAllowed, searchParams, setContextYear, setMapContextOpen, setMapContextAgencyCount, setMapContextRouteCount, setDrawnSlugKey, setIsTilesLoading, setIsBasemapLoading, setPhoneMapErrors, setMapA, setMapB }: {
   compareView: ReturnType<typeof useCompareView>;
   compareActive: boolean;
   compareA: CompareSide;
@@ -26,6 +26,8 @@ export function CompareMapPanes({ compareView, compareActive, compareA, compareB
   compareStats: ReturnType<typeof useIntervalStats>;
   setDay: IntervalProps['setDay'];
   setPeriod: (period: TimePeriod) => void;
+  /** CIV-4422: map A's Time back on Now. */
+  setPeriodNow: () => void;
   setMaxHeadway: (maxHeadway: number) => void;
   filteredLayers: ReturnType<typeof useIntervalStats>['filteredLayers'];
   mapFilteredLayers: ReturnType<typeof useIntervalStats>['mapFilteredLayers'];
@@ -75,7 +77,7 @@ export function CompareMapPanes({ compareView, compareActive, compareA, compareB
                 side="A"
                 settings={compareA}
                 labelSettings={shownLabelA}
-                onChange={next => { setDay(next.day); setPeriod(next.period); setMaxHeadway(next.maxHeadway); }}
+                onChange={next => { setDay(next.day); if (next.followsNow) setPeriodNow(); else setPeriod(next.period); setMaxHeadway(next.maxHeadway); }}
                 counts={shownCountA}
               />
             </CompareSideSlot>

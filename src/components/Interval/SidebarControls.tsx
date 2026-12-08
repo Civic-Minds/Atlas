@@ -611,7 +611,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
             back={routeBack}
             maxHeadway={sideB!.maxHeadway}
             period={sideB!.period}
-            setPeriod={next => setCompareSideB?.({ ...sideB!, period: next })}
+            setPeriod={next => setCompareSideB?.({ ...sideB!, period: next, followsNow: false })}
             directionGroups={directionGroupsB}
             hideSpan={hideSpan}
             routeIsStale={routeIsStale}
