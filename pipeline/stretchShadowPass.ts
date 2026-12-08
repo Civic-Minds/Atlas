@@ -45,6 +45,8 @@ export interface StretchShadowContext {
   directionMidday899: (key: string) => { wait: number | null; hasReading: boolean };
   nightHandoverAt: (day: string, stopId: string, route: string) => NightHandover | undefined;
   nextDaysAt: (route: string, dirId: string | number, day: string, stopId: string) => NextMorning[];
+  /** CIV-4514: the morning after a day at a stop, as the rows read it (nightReaders). */
+  nextMorningAt: (route: string, dirId: string | number, day: string, stopId: string, own: readonly number[], headsign?: string | null) => readonly number[];
   featureMetricHeadsign: (feature: GeoJsonFeature) => string | null;
   /** The headsign-key trip indexes, built on first use by processGtfs's buildBranchIndex. */
   branchIndex: () => { tripsByHsKey: Map<string, string[]>; weekdayTripsByHsKey: Map<string, Array<[string, string]>> };
@@ -77,7 +79,7 @@ export function staleRefStopOverrides<O extends { routeShortName: string; direct
 export function runStretchShadowPass(ctx: StretchShadowContext): void {
   const {
     gtfs, options, features, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup, stopDepsByHeadsignGroup,
-    stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, featureMetricHeadsign, branchIndex,
+    stopDepsBySharedMember, directionMidday899, nightHandoverAt, nextDaysAt, nextMorningAt, featureMetricHeadsign, branchIndex,
     firstDepartureByTripId, lastDepartureByTripId, frequencyTemplateTripIds, rowOwnLists, withheldOvernightFeatures,
     partialWeekdayFeatures, rowNightStops, rowRunsAtNight, headlineBeforeRiderWait, sharedPatternKey, featureShapeId,
     sharedPatternsOf, childToParent, ownCoverageStopsOf,
@@ -166,7 +168,7 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
       return ids ? { ids, span, frequencyTrip: id => frequencyTemplateTripIds.has(id) } : null;
     }, stopId => (gtfs.stops ?? []).find(s => s.stop_id === stopId)?.stop_name, process.env.ATLAS_PIECE_NAMING_LOG === '1'
       ? info => console.log('PIECENAME\t' + JSON.stringify({ agency: options?.slug, ...info }))
-      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows), endSectionTrips(options?.endSectionRows));
+      : undefined, endTailKeys(options?.endTailRows), endSectionKeys(options?.endSectionRows), endSectionTrips(options?.endSectionRows), nextMorningAt);
     // CIV-3745 (#2078): a main or tail row's own late start or early end read at its measuring stop (shared/measuringStop.ts),
     // by the same rule as rowPeriodEdge (which reads the row's last stop), for the stop card and the MCP's stop_frequency. KCM 7
     // toward Downtown, weekday PM peak: 9 of its 32 buses end before the last stop, which read "every 11 min until 5:51 PM, then
