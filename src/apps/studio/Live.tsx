@@ -9,7 +9,7 @@ import PanelEmpty from '../../components/ui/PanelEmpty';
 import { MapNote } from '../../components/ui/MapNote';
 import { STUDIO_MAP_MEASURES, type MapMeasure } from '../live/components/routeMapModel';
 import { periodMenuOptionsWithNow, timeChipLabel } from '../../components/Interval/pickers';
-import { useStudioTimeSetting } from './useStudioTime';
+import { studioTimeSetting, type StudioTime } from './useStudioTime';
 import { LIVE_BAND_KEYS, useLiveBand, type LiveBandSetting } from '../live/components/liveBandNow';
 import { NOW_PERIOD } from '../../utils/nowPeriod';
 import WidgetPanel from '../live/components/tool/WidgetPanel';
@@ -43,7 +43,7 @@ import { findLiveRouteRow, liveRouteNumber } from '../../../shared/liveAgency';
  * time of day, the direction and the picked stop or stretch.
  */
 
-export interface LiveProps {
+export interface LiveProps extends StudioTime {
   slug: string;
   route: string | null;
   setRoute: (r: string | null) => void;
@@ -65,11 +65,11 @@ export default function Live({ vehiclesOnly, frameTo, ...props }: LiveProps) {
   return <LiveWithFigures {...props} />;
 }
 
-function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'vehiclesOnly' | 'frameTo'>) {
+function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPortal, frameStyle, time, setTime }: Omit<LiveProps, 'vehiclesOnly' | 'frameTo'>) {
   const agencyName = useLiveAgencyName(slug);
   const { agencies } = useAgencies();
   // CIV-4422: Time opens on Now, which follows the clock (Late and Overnight read as Evening, liveBandNow); picking a band holds it.
-  const [bandSetting, setBand] = useStudioTimeSetting<DashboardBand>(LIVE_BAND_KEYS);
+  const [bandSetting, setBand] = studioTimeSetting<DashboardBand>({ time, setTime }, LIVE_BAND_KEYS);
   const band = useLiveBand(bandSetting, agencies.find(a => a.slug === slug)?.timezone);
   if (state.kind !== 'done' || state.data.status !== 'ready') {
     return (
@@ -84,7 +84,7 @@ function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPorta
   return <Ready slug={slug} agencyName={agencyName} s={state.data.summary} route={route} setRoute={setRoute} band={band} bandSetting={bandSetting} setBand={setBand} agencyMenu={agencyMenu} headerPortal={headerPortal} frameStyle={frameStyle} />;
 }
 
-function Ready({ slug, agencyName, s, route, setRoute, band, bandSetting, setBand, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'route' | 'state' | 'vehiclesOnly' | 'frameTo'> & {
+function Ready({ slug, agencyName, s, route, setRoute, band, bandSetting, setBand, agencyMenu, headerPortal, frameStyle }: Omit<LiveProps, 'route' | 'state' | 'vehiclesOnly' | 'frameTo' | 'time' | 'setTime'> & {
   agencyName: string; s: Parameters<typeof useLiveBody>[0]['s']; route: string | null; band: DashboardBand; bandSetting: LiveBandSetting; setBand: (b: LiveBandSetting) => void;
 }) {
   const [measure, setMeasure] = useState<MapMeasure | null>(null);

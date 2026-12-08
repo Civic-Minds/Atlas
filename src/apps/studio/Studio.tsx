@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import StudioChips from './StudioChips';
 import { StudioSettingsProvider, type StudioGeneralSettings } from './StudioSettings';
@@ -28,6 +28,9 @@ import { useDevFile } from './useDevFile';
 import { MODE_EASE, useModeLeaving } from '../../components/ModeTransition';
 import { FEATURES } from '../../../shared/config';
 import { StudioMapFrameProvider, studioFrameKey } from '../../context/StudioMapFrame';
+import { MAP_URL, currentSearch, readUrlParam, urlParamUpdate } from '../../utils/urlSchema';
+import { syncUrlParams } from '../../utils/syncUrlParams';
+import { NOW_PERIOD, type PeriodSetting } from '../../utils/nowPeriod';
 
 /**
  * Atlas Studio (CIV-1828), a view of the main map as History is: App's top bar, its app tabs (Studio's pages in place of
@@ -136,6 +139,11 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // Closing the panel or leaving Studio fades the page out the way it came in (useModeLeaving, as the main map's modes leave,
   // CIV-1921): for that ease the page keeps showing what it showed, with no chips, while the address has already moved on.
   const open = active && !closed;
+  // CIV-4422: Studio's Time choice (Fleet, Live) is the frame's, in the link as p (CIV-1925: pages never touch the address):
+  // it opens on the link's p, Now when there is none, and a page with Time writes p=now or the period picked.
+  const [time, setTime] = useState<PeriodSetting | string>(() => readUrlParam(currentSearch(), MAP_URL.period) ?? NOW_PERIOD);
+  const timePage = page === 'fleet' || page === 'schedules' || page === 'live';
+  useEffect(() => { if (open && timePage) syncUrlParams(urlParamUpdate(MAP_URL.period, time as PeriodSetting)); }, [open, timePage, time]);
   const leaving = useModeLeaving(open, FEATURES.modeTransitions);
   // CIV-2054: where the no-data note moves the map: the city's Live bounds ([west, south, east, north]), else its catalog area.
   const noDataFrame = useMemo((): [number, number][] | null => {
@@ -198,13 +206,13 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
             <StudioNoData pageName={v.page ? STUDIO_PAGE_NAMES[v.page] : STUDIO_PAGE_NAMES.live} agencyName={v.fullAgency} rows={v.noDataRows} frameTo={v.noDataFrame} liveCities={v.page === 'live' || !v.page ? agencyCatalog : undefined} onPick={s => go({ agency: s, route: null })} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
           )}
           {!v.noData && v.page === 'fleet' && v.slug && (
-            <Fleet key={v.slug} slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
+            <Fleet key={v.slug} slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
           )}
           {!v.noData && v.page === 'schedules' && v.slug && (
-            <Fleet key={v.slug} view="schedules" slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
+            <Fleet key={v.slug} view="schedules" slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
           )}
           {!v.noData && v.page === 'live' && v.slug && (
-            <Live key={v.slug} slug={v.slug} vehiclesOnly={vehiclesOnly.includes(v.slug)} frameTo={v.noDataFrame} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
+            <Live key={v.slug} slug={v.slug} vehiclesOnly={vehiclesOnly.includes(v.slug)} frameTo={v.noDataFrame} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
           )}
         </div>
       )}

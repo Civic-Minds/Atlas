@@ -17,7 +17,7 @@ import { usePageMapOverlay, type MapPick } from '../../context/PageMapOverlay';
 import { useStudioMapFrame } from '../../context/StudioMapFrame';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
 import { periodMenuOptionsWithNow, timeChipLabel } from '../../components/Interval/pickers';
-import { useStudioTimeSetting } from './useStudioTime';
+import { studioTimeSetting, type StudioTime } from './useStudioTime';
 import { PAGE_NAMES } from '../../../shared/pageNames';
 import { capitalizeFirst } from '../../../shared/headwayText';
 import { dateRange, shortDate } from '../../../shared/dateText';
@@ -241,7 +241,7 @@ function FleetMapKey({ beforeDate, afterDate }: { beforeDate: string; afterDate:
 /** Which of the two pages this is. */
 export type FleetView = 'fleet' | 'schedules';
 
-export interface FleetProps {
+export interface FleetProps extends StudioTime {
   /** Fleet, or the Schedules page that shares its map and data. */
   view?: FleetView;
   slug: string;
@@ -256,7 +256,7 @@ export interface FleetProps {
   frameStyle: React.CSSProperties;
 }
 
-export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, agencyMenu, headerPortal, frameStyle }: FleetProps) {
+export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, agencyMenu, headerPortal, frameStyle, time, setTime }: FleetProps) {
   const file = useDevFile<StudioBeforeAfterFile>(studioBeforeAfterDevUrl(slug));
   const vehicles = useDevFile<StudioVehiclesFile>(studioVehiclesDevUrl(slug));
   // CIV-3767 (#2084): Fleet opens on the agency's current time of day, as Studio Live does (the map's own clock), not always
@@ -264,7 +264,7 @@ export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, a
   const { agencies } = useAgencies();
   // CIV-4422: Time opens on Now, which follows the clock; Now lists only times of day with figures, so outside them it reads
   // midday, then the first it has. Picking a time of day holds it.
-  const [periodSetting, setPeriod] = useStudioTimeSetting<PeriodKey>(PERIOD_KEYS);
+  const [periodSetting, setPeriod] = studioTimeSetting<PeriodKey>({ time, setTime }, PERIOD_KEYS);
   // CIV-1868: a route written differently in the two schedules is one changed route (the MCP's pairing).
   const ready = useMemo(() => (file && file !== 'missing' ? pairedStudioFile(file) : null), [file]);
   // The times of day either file has figures for.
