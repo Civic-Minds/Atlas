@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { barOf, buildTally, readLogTallies } from './testTally';
+import { barOf, buildTally, readLogTallies, roundsByApp } from './testTally';
 import { MCP_APP_NAMING_BAR, MCP_TEST_TALLY } from '../../shared/mcpTestTally';
 
 const lines = (rows: unknown[]) => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
@@ -41,8 +41,8 @@ describe('MCP test tally (CIV-4221)', () => {
   it('counts every question asked, and passes and fails only where they were recorded', () => {
     const t = buildTally(reports(), LOG);
     const claude = t.apps.find(a => a.app === 'Claude Code')!;
-    expect(claude).toEqual({ app: 'Claude Code', questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07', bankGraded: 0, bankRight: 0, meetsBar: false });
-    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01', bankGraded: 0, bankRight: 0, meetsBar: false });
+    expect(claude).toEqual({ app: 'Claude Code', rounds: 3, questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07', bankGraded: 0, bankRight: 0, meetsBar: false });
+    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', rounds: 0, questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01', bankGraded: 0, bankRight: 0, meetsBar: false });
     expect(t.notCounted.map(n => n.file).sort()).toEqual(['2026-11-28-z-locked-void', '2026-12-01-calls.jsonl']);
   });
 
@@ -86,3 +86,12 @@ describe('MCP test tally (CIV-4221)', () => {
     expect(barOf(pairs(299, 299)).meetsBar).toBe(false);
   });
 });
+
+describe('test rounds per AI app (CIV-4494)', () => {
+  it('counts each dated test-log section once for each app its heading names', () => {
+    const log = ['## Versions', '## 2026-11-17: final round, on 0.6.0, Claude', '## 2026-11-18: Claude both ways and Gemini',
+      '## 2026-11-18: shared calculations, golden comparison', '### 2026-11-19: a Codex note, not a round', '## 2026-12-06: Codex round'].join('\n');
+    expect(Object.fromEntries(roundsByApp(log))).toEqual({ 'Claude Code': 2, Gemini: 1, Codex: 1 });
+  });
+});
+

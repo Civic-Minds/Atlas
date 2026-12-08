@@ -149,6 +149,20 @@ export function barOf(m: Map<string, 'pass' | 'fail'> | undefined): Pick<TallyRo
   return { bankGraded, bankRight, meetsBar };
 }
 
+/**
+ * CIV-4494 (Ryan: "should we list the numbr of rounds we have done for each too"): test rounds per AI app, one per dated
+ * TEST-LOG.md section ("## 2026-11-17: ...") for each app its heading names. A section naming no app (a hand or golden
+ * check) is no AI app's round.
+ */
+export function roundsByApp(log: string): Map<TallyApp, number> {
+  const rounds = new Map<TallyApp, number>();
+  for (const line of log.split('\n')) {
+    if (!/^## \d{4}-\d{2}-\d{2}\b/.test(line)) continue;
+    for (const [re, app] of LOG_APPS) if (re.test(line)) rounds.set(app, (rounds.get(app) ?? 0) + 1);
+  }
+  return rounds;
+}
+
 export function buildTally(dir: string, log: string): McpTestTally {
   const { chats, notCounted } = readChats(dir);
   const days = new Map<string, TallyDay>();
@@ -179,8 +193,9 @@ export function buildTally(dir: string, log: string): McpTestTally {
     pairs.set(c.app, m);
   }
   const apps = new Map<TallyApp, TallyRow>();
+  const rounds = roundsByApp(log);
   for (const d of dayList) {
-    const a = apps.get(d.app) ?? { app: d.app, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
+    const a = apps.get(d.app) ?? { app: d.app, rounds: rounds.get(d.app) ?? 0, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
     a.questions += d.questions; a.scored += d.scored; a.passed += d.passed; a.failed += d.failed;
     if (d.date > a.lastRound) a.lastRound = d.date;
     apps.set(d.app, a);

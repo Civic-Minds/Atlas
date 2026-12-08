@@ -18,8 +18,8 @@ export const MCP_APP_NAMING_BAR = { questions: 300, rightShare: 0.9 } as const;
  * One app's rounds together. `scored` = passed + failed (every graded answer); 0 means no round of this app recorded a
  * result. `bankGraded`/`bankRight`: distinct (bank question, version) pairs graded and right, which the bar counts.
  */
-export interface TallyRow { app: TallyApp; questions: number; scored: number; passed: number; failed: number; lastRound: string; bankGraded: number; bankRight: number; meetsBar: boolean }
-export interface TallyDay extends Omit<TallyRow, 'lastRound' | 'bankGraded' | 'bankRight' | 'meetsBar'> { date: string }
+export interface TallyRow { app: TallyApp; /** Test rounds in TEST-LOG.md that name the app (CIV-4494). */ rounds: number; questions: number; scored: number; passed: number; failed: number; lastRound: string; bankGraded: number; bankRight: number; meetsBar: boolean }
+export interface TallyDay extends Omit<TallyRow, 'rounds' | 'lastRound' | 'bankGraded' | 'bankRight' | 'meetsBar'> { date: string }
 export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: { file: string; why: string }[] }
 
 export const MCP_TEST_TALLY = tally as McpTestTally;

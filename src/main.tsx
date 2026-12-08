@@ -50,6 +50,7 @@ const InternalHomePage = import.meta.env.DEV ? React.lazy(() => import('./pages/
 const StudioCoveragePage = import.meta.env.DEV ? React.lazy(() => import('./pages/StudioCoveragePage')) : () => null;
 const McpDocsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpDocsPage')) : () => null;
 const McpSetupPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpSetupPage')) : () => null;
+const McpToolsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpToolsPage')) : () => null;
 const AnalyticsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/AnalyticsPage')) : () => null;
 // The diagnostics pages are maintainer-only (#1518): the same DEV check as Studio keeps them out of built bundles entirely.
 const DiagnosticsUnevenPage = import.meta.env.DEV ? React.lazy(() => import('./pages/DiagnosticsUnevenPage')) : () => null;
@@ -146,6 +147,8 @@ ReactDOM.createRoot(rootElement).render(
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpDocs} element={<McpDocsPage />} />}
           {/* CIV-4287: each AI app's steps for adding the MCP, linked from the MCP page. */}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpSetup} element={<McpSetupPage />} />}
+          {/* CIV-4535: the MCP's tool list, linked from the MCP page. */}
+          {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpTools} element={<McpToolsPage />} />}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.analytics} element={<AnalyticsPage />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioCoverage} element={<StudioCoveragePage />} />}
           {/* CIV-4301: Live's product page shows where Live shows. */}

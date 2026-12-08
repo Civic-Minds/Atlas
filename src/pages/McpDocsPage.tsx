@@ -4,7 +4,7 @@ import { dateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
-import { LINK, STORY_CHART_PANEL } from './pageStyles';
+import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
@@ -12,39 +12,34 @@ import { dateRange, localDayText } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
-import Tag from '../components/ui/Tag';
 import CodeBlock, { CODE } from '../components/ui/CodeBlock';
-import AppLink from '../components/ui/AppLink';
-import { MCP_SETUP_PATH } from '../../shared/rules/paths';
+import { MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
+import LinkCard from '../components/ui/LinkCard';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
-import { TOOLS, TOOL_SUMMARIES, SERVER_VERSION } from '../../scripts/mcp/toolDefs';
-import { LIVE_TOOLS } from '../../scripts/mcp/liveTools';
-import { MCP_DOCS as C, mcpSetupApps } from '../../shared/mcpDocsCopy';
+import { SERVER_VERSION } from '../../scripts/mcp/toolDefs';
+import { MCP_DOCS as C, MCP_TESTERS_SECTION_ID } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
-import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
 import { tabTitle } from '../../shared/pageNames';
 import { truncateAtWord } from '../../shared/seoText';
 
 /**
- * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list is
- * read from the tool definitions the server sends Claude, each with its plain summary (TOOL_SUMMARIES), so it can't drift; the words are in shared/mcpDocsCopy.ts.
+ * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list and
+ * the setup steps are their own pages (CIV-4535), each one link card here; the words are in shared/mcpDocsCopy.ts.
  */
 
-// The "On this page" menu names each section in one word (Ryan, 2026-11-22); the section keeps its full heading.
+// The "On this page" menu and each section heading are the same one word (Ryan, 2026-11-22; CIV-4535, Editorial's list).
 const SECTIONS = [
-  { id: 'mcp-answers', label: C.contents.answers, heading: C.answers.heading },
-  { id: 'mcp-tools', label: C.contents.tools, heading: C.tools.heading },
-  { id: 'mcp-freshness', label: C.contents.freshness, heading: C.freshness.heading },
-  { id: 'mcp-connect', label: C.contents.connect, heading: C.connect.heading },
-  { id: 'mcp-testers', label: C.contents.testers, heading: C.testers.heading },
-  { id: 'mcp-agency', label: C.contents.agency, heading: C.agency.heading },
-  { id: 'mcp-usage', label: C.contents.usage, heading: C.usage.heading },
-  { id: 'mcp-rounds', label: C.contents.tests, heading: C.tests.heading },
-  { id: 'mcp-calls', label: C.contents.calls, heading: C.calls.heading },
+  { id: 'mcp-answers', label: C.contents.answers },
+  { id: 'mcp-freshness', label: C.contents.freshness },
+  { id: MCP_TESTERS_SECTION_ID, label: C.contents.testers },
+  { id: 'mcp-agency', label: C.contents.agency },
+  { id: 'mcp-usage', label: C.contents.usage },
+  { id: 'mcp-rounds', label: C.contents.tests },
+  { id: 'mcp-calls', label: C.contents.calls },
 ] as const;
 
 // #1671: the same lead style as the other internal pages.
@@ -56,30 +51,17 @@ const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-m
 function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
   return (
     <section className="mt-12" aria-labelledby={id}>
-      <SectionTitle id={id}>{SECTIONS.find(s => s.id === id)!.heading}</SectionTitle>
+      <SectionTitle id={id}>{SECTIONS.find(s => s.id === id)!.label}</SectionTitle>
       {children}
     </section>
   );
 }
 
-type ToolRow = (typeof TOOLS)[number];
-const GROUP_ORDER = Object.keys(TOOL_GROUPS) as ToolGroup[];
-const groupOf = (name: string) => GROUP_ORDER.find(g => TOOL_GROUPS[g].includes(name));
-/** The tools in group order (each group in its listed order); a tool with no group goes last, so none is ever dropped. */
-const GROUPED_TOOLS: readonly ToolRow[] = [
-  ...GROUP_ORDER.flatMap(g => TOOL_GROUPS[g].map(name => TOOLS.find(t => t.name === name)).filter((t): t is ToolRow => !!t)),
-  ...TOOLS.filter(t => !groupOf(t.name)),
-];
-/** A group's label sits above its first tool. */
-const toolGroupLabel = (t: ToolRow) => {
-  const g = groupOf(t.name);
-  return g && TOOL_GROUPS[g].find(name => TOOLS.some(x => x.name === name)) === t.name ? C.tools.groups[g] : null;
-};
-/** The Tools table (Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1). */
-const toolColumns: DataTableColumn<ToolRow>[] = [
-  { key: 'tool', header: C.tools.name, rowHeader: true, className: 'font-normal', cell: t => <>{t.title} <span className="text-[var(--text-muted)]">{t.name}</span></> },
-  { key: 'answers', header: C.tools.answers, align: 'left', cell: t => TOOL_SUMMARIES[t.name] },
-  { key: 'live', header: C.tools.live, align: 'left', width: PAGE_FIGURE_COLUMN_REM, cell: t => (LIVE_TOOLS.includes(t.name) ? <Tag size="inline">{C.tools.liveTag}</Tag> : null) },
+/** CIV-4535 B: Editorial's freshness table (Data | How current). */
+type FreshnessRow = (typeof C.freshness.rows)[number];
+const freshnessColumns: DataTableColumn<FreshnessRow>[] = [
+  { key: 'data', header: C.freshness.data, rowHeader: true, className: 'font-normal', cell: r => r.data },
+  { key: 'current', header: C.freshness.current, align: 'left', cell: r => r.current },
 ];
 
 const T = C.testers;
@@ -369,7 +351,7 @@ function AgencyCalls() {
   return (
     <>
       <p className={PARAGRAPH}>{AG.intro(MCP_AGENCY_CALLS_SHOWN)}</p>
-      <div className="mt-4"><ScrollX><DataTable layout="page" alignTop columns={columns} rows={calls} rowKey={c => c.id} caption={AG.heading} /></ScrollX></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" alignTop columns={columns} rows={calls} rowKey={c => c.id} caption={C.contents.agency} /></ScrollX></div>
     </>
   );
 }
@@ -417,6 +399,7 @@ const scoredCell = (r: TallyRow, value: string) => (r.scored ? value : <span cla
 /** The pass rate reads against Scored, not Questions (CIV-4221: "649 asked" beside "69%" read as 69% of all 649). */
 export const testColumns: DataTableColumn<TallyRow>[] = [
   { key: 'app', header: TT.app, rowHeader: true, className: 'font-normal', cell: r => r.app },
+  { key: 'rounds', header: TT.rounds, cell: r => countText(r.rounds) },
   { key: 'questions', header: TT.questions, cell: r => countText(r.questions) },
   { key: 'scored', header: TT.scored, cell: r => scoredCell(r, countText(r.scored)) },
   { key: 'passed', header: TT.passed, cell: r => scoredCell(r, countText(r.passed)) },
@@ -467,32 +450,30 @@ export default function McpDocsPage() {
   return (
     // CIV-4346: the data pages' wide layout, as the agency pages use, so the tables get their width instead of the reading
     // column (where they clipped and scrolled). Wide has no "On this page" menu; that loss is in the question to Ryan.
-    <DocsPageLayout width="wide">
-      <PageTitle>{C.title}</PageTitle>
+    // Ryan (CIV-4535): "i liked the sidebar table of contents": the reading layout with its menu, not the wide one.
+    <DocsPageLayout contents={{ items: SECTIONS }}>
+      {/* CIV-4535 B: the server version beside the page title. */}
+      <div className="flex flex-wrap items-baseline gap-x-4">
+        <PageTitle>{C.title}</PageTitle>
+        <span className="text-sm text-[var(--text-muted)]">{C.freshness.version(SERVER_VERSION)}</span>
+      </div>
       <p className={PARAGRAPH}>{C.intro}</p>
+      {/* CIV-4535 A and C (Ryan picked 1, then a separate tools page): Tools and Connect are one link card each. */}
+      <div className="mt-6 grid gap-2 sm:grid-cols-2">
+        <LinkCard href={MCP_TOOLS_PATH} icon="chevron">{C.contents.tools}</LinkCard>
+        <LinkCard href={MCP_SETUP_PATH} icon="chevron">{C.contents.connect}</LinkCard>
+      </div>
 
       <Section id="mcp-answers">
         <ul className={LIST}>{C.answers.items.map(item => <li key={item}>{item}</li>)}</ul>
         <p className={PARAGRAPH}>{C.answers.outside}</p>
       </Section>
 
-      <Section id="mcp-tools">
-        <p className={PARAGRAPH}>{C.tools.intro}</p>
-        <div className="mt-4"><ScrollX><DataTable layout="fill" columns={toolColumns} rows={GROUPED_TOOLS} rowKey={t => t.name} caption={C.tools.heading} rowGroupLabel={toolGroupLabel} /></ScrollX></div>
-        <p className={PARAGRAPH}>{C.tools.liveNote}</p>
-      </Section>
-
       <Section id="mcp-freshness">
-        <ul className={LIST}>{C.freshness.items.map(item => <li key={item}>{item}</li>)}</ul>
-        <p className={PARAGRAPH}>{C.freshness.version(SERVER_VERSION)}</p>
+        <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>
       </Section>
 
-      <Section id="mcp-connect">
-        <p className={PARAGRAPH}>{C.connect.hosted}</p>
-        <p className={PARAGRAPH}><AppLink to={MCP_SETUP_PATH} className={LINK}>{C.connect.setupLink(mcpSetupApps().map(app => app.name))}</AppLink></p>
-      </Section>
-
-      <Section id="mcp-testers">
+      <Section id={MCP_TESTERS_SECTION_ID}>
         <Testers />
       </Section>
 
@@ -506,7 +487,7 @@ export default function McpDocsPage() {
 
       <Section id="mcp-rounds">
         <p className={PARAGRAPH}>{TT.intro}</p>
-        <div className="mt-4"><ScrollX><DataTable layout="page" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={TT.heading} /></ScrollX></div>
+        <div className="mt-4"><ScrollX><DataTable layout="page" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={C.contents.tests} /></ScrollX></div>
         <p className={PARAGRAPH}>{TT.scoring}</p>
       </Section>
 
