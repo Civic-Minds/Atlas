@@ -9,7 +9,7 @@ import { AI_APPS, appsForStudioPage, MCP_TEST_TALLY, namedAiText, supportedAiApp
 // instead"): one list of supported AI apps (AI_APPS, named only once one qualifies: 300 graded, 9 in 10 right); the setup page, the MCP page
 // and the AI page's cards read their app names from it.
 describe('the supported AI apps list (CIV-4287)', () => {
-  const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, questions: scored, scored, passed, failed: scored - passed, lastRound: '', bankGraded: scored, bankRight: passed, meetsBar: false });
+  const row = (app: 'Claude Code' | 'Gemini' | 'Codex', scored: number, passed: number) => ({ app, rounds: 1, questions: scored, scored, passed, failed: scored - passed, lastRound: '', bankGraded: scored, bankRight: passed, meetsBar: false });
   const withApps = (...apps: ReturnType<typeof row>[]): McpTestTally => ({ ...MCP_TEST_TALLY, apps });
 
   it('holds the apps that qualify to be named', () => {
@@ -30,7 +30,14 @@ describe('the supported AI apps list (CIV-4287)', () => {
     // CIV-4287: the hosted card is Ryan's own text (2026-12-07, word for word, "existing" in italics) and names no app.
     expect(AI_ASSISTANT_COPY.cards.hosted).toMatchObject({ text: 'Add Atlas to your existing workplace AI solutions and better understand your data in minutes.', emphasis: 'existing' });
     expect(MCP_DOCS.intro).toContain(YOUR_AI_APP);
-    expect(MCP_DOCS.connect.setupLink([])).toContain(YOUR_AI_APP);
+  });
+
+  // CIV-4494 (Ryan: "this page is not complete"): the setup page gives full steps for every app the test tally lists.
+  it('gives every tested app its steps, each with one command to run', () => {
+    const tested = mcpSetupApps(supportedAiApps(MCP_TEST_TALLY.apps));
+    expect(tested.map(app => app.tallyApp)).toEqual(MCP_SETUP.apps.filter(a => MCP_TEST_TALLY.apps.some(r => r.app === a.tallyApp)).map(a => a.tallyApp));
+    expect(tested.length).toBeGreaterThan(0);
+    for (const app of tested) expect(app.steps.filter(step => 'code' in step).length).toBe(1);
   });
 
   it('the setup page shows exactly the supported apps, named from the list', () => {

@@ -13,7 +13,7 @@
     "dev:all": "VITE_ATLAS_MODE=dev VITE_LIVE_ENABLED=false vite",
     "dev:live": "VITE_ATLAS_MODE=dev VITE_LIVE_ENABLED=true vite",
     "live:publish": "npx tsx scripts/live/live-publish.ts",
-    "dev:api": "npx tsx api-dev-server.ts",
+    "dev:api": "npx tsx watch --clear-screen=false api-dev-server.ts",
     "live": "bash scripts/live/live.sh",
     "live:check": "npx tsx scripts/live/live-check.ts",
     "live:analyze": "bash scripts/live/live-analyze.sh",

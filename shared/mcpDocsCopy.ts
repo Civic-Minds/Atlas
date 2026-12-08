@@ -14,12 +14,12 @@ const MCP_LINK = mcpTesterLink('<your key>');
 
 export const MCP_DOCS = {
   title: 'MCP',
-  // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". Not asked for: the five words.
+  // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
+  // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
   contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
   answers: {
-    heading: 'What it answers',
     items: [
       'How often a route runs in each part of the day, with its first and last trips and its branches.',
       'Which routes run every N min or better, in one agency or across several, and how agencies rank.',
@@ -32,36 +32,30 @@ export const MCP_DOCS = {
     ],
     outside: 'It has no ridership, crowding or reasons for a change. When a tool has no figure, the answer says so.',
   },
+  // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
   tools: {
-    heading: 'Tools',
-    intro: 'Every tool, as the MCP describes it to an AI app.',
-    // Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1: Tool | What it answers | Live.
-    name: 'Tool', answers: 'What it answers', live: 'Live',
-    liveTag: 'Live',
+    // CIV-4535: the rows are plain summaries, not what the AI receives. Not asked for: these words.
+    intro: 'Every tool the MCP has, grouped, each with a plain summary of what it answers. The AI app reads each tool’s own, longer description, not these.',
+    // Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1; CIV-4535 drops the Live column.
+    name: 'Tool', answers: 'What it answers',
     // Ryan, 2026-11-22: "For the tools should we group them together at all on the page too"; on the options, "1" (one
     // table, a group label above each set of rows). Group names as proposed: Find, Schedules, Changes, Planning, Live.
     groups: { find: 'Find', schedules: 'Schedules', changes: 'Changes', planning: 'Planning', live: 'Live' },
-    liveNote: 'Tools marked Live answer from Live’s recordings.',
+    // Not asked for: "Other", for a tool no group lists yet (none today).
+    other: 'Other',
+    back: 'Back to the MCP page',
   },
+  // CIV-4535 B: Editorial's table, word for word; the server version sits beside the page title.
   freshness: {
-    heading: 'How fresh the data is',
-    items: [
-      'The hosted server follows each published release by itself, within a minute of it going live.',
-      'Every answer gives the hours it covers and the date the agency’s schedule runs to.',
-      'Gaps and bunching right now come from the last half hour of Live’s recordings; reliability and bunching history cover past weeks.',
+    data: 'Data', current: 'How current',
+    rows: [
+      { data: 'Schedules', current: 'Within a minute of each release. Every answer gives its hours and the date the schedule runs to.' },
+      { data: 'Live now', current: 'The last half hour of Live’s recordings.' },
+      { data: 'Live past', current: 'Past weeks of Live’s recordings.' },
     ],
     version: (v: string) => `Server version ${v}.`,
   },
-  connect: {
-    heading: 'Connect it',
-    // Ryan, 2026-11-22: "I don't want people downloading MCP atlas though i only want them using the hosted version":
-    // the page gives the hosted setup only.
-    hosted: 'Testers use the hosted server through a private link made for each of them.',
-    // CIV-4287, Ryan 2026-12-05: "i think these would be more like help pages than the current mcp page u know": each
-    // app's steps moved to the setup help page (MCP_SETUP). Not asked for: these words.
-    // CIV-4287: names only the apps the setup page shows (MCP_SETUP_APPS), never a typed list.
-    setupLink: (apps: readonly string[]) => `Steps for adding it to ${namedAiText(apps, 'and')}`,
-  },
+  // CIV-4535 C (Ryan picked 1): Tools and Connect are one link card each, to their own pages, named by contents.
   testers: {
     heading: 'Testers',
     intro: 'Who has a link to the hosted server, and how much they have used it. Choose a name to see their latest questions.',
@@ -117,7 +111,6 @@ export const MCP_DOCS = {
   // CIV-4237 (Ryan: "seeing what a transit agency employee actually used the MCP for would be useful (in a non-deceptive
   // way)"). Not asked for: these words and the column names.
   agency: {
-    heading: 'Agency calls',
     intro: (shown: number) => `The latest ${countText(shown)} calls from Agency links: what was asked, the tool and the answer given.`,
     none: 'No calls from Agency links yet.',
     when: 'When', link: 'Link', question: 'Question', tool: 'Tool', answer: 'Answer',
@@ -142,17 +135,15 @@ export const MCP_DOCS = {
   // tested w each and the pass/fail rate if we rlly wanted", picked 1). Not asked for: these words, the Pass rate and Last round
   // columns, "Not scored", and the line on how a round gets scored.
   tests: {
-    heading: 'Test rounds',
-    intro: 'How many questions each AI app has been asked in our test rounds, and how many passed where the round was scored. Counted from the saved rounds after each one.',
+    intro: 'How many test rounds each AI app has had, how many questions it was asked, and how many passed where the round was scored. Counted from the test log and the saved rounds after each one.',
     // "Scored" (CIV-4221, 2026-12-05): how many of the questions were graded, so the pass rate reads against them. Ryan approved the word (2026-12-06, picked 1).
-    app: 'AI app', questions: 'Questions', scored: 'Scored', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
+    app: 'AI app', rounds: 'Rounds', questions: 'Questions', scored: 'Scored', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
     notScored: 'Not scored',
     scoring: 'Most rounds so far were checked by reading the answers, with no pass or fail saved per question. From now on each round saves one, so the rates fill in.',
   },
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
   // per tool, error rate, slowest tools). Not asked for: these words and the column names.
   calls: {
-    heading: 'Every call',
     intro: 'Every tool call to the hosted server and to this Mac’s local server, all time: by the app that made it, and by tool, slowest on average first.',
     unavailable: 'Neither call log can be read: the admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
@@ -169,9 +160,8 @@ export interface McpSetupApp {
   /** The app's name in the MCP test tally; its shown name comes from AI_APPS, and it shows only once supportedAiApps lists it. */
   tallyApp: TallyApp;
   who?: string;
-  steps?: readonly string[];
-  note?: string;
-  code?: string;
+  /** Start to finish; a step with code shows the command to run under its words. */
+  steps: readonly { text: string; code?: string }[];
 }
 
 /**
@@ -182,27 +172,61 @@ export interface McpSetupApp {
  * them all": an app is listed only once the test tally lists it, by the same filter as Studio's AI page (CIV-4220).
  * New UI text, waiting on his word-for-word OK. Not asked for: these words and the name atlas-studio.
  */
+/** The MCP page's Testers section id, which the setup page links to (CIV-4494). */
+export const MCP_TESTERS_SECTION_ID = 'mcp-testers';
+
 export const MCP_SETUP = {
-  title: 'Connect the MCP',
+  // CIV-4535: Editorial's heading list ("Connect the MCP" → "Connect"), the same word as the MCP page's card.
+  title: MCP_DOCS.contents.connect,
   contentsTitle: 'Apps',
-  intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; run the command for yours to add the link.',
-  // CIV-4287: while no app qualifies to be named (300 graded with 9 in 10 right), the page gives one step for any app.
+  intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; follow the steps for yours.',
+  // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
-  introNoneNamed: 'Each tester has a private link. Add it in your AI app’s settings as a connector or server.',
+  purpose: 'This page is what a tester reads to add Atlas Studio to their AI app. Send it with their private link.',
+  // CIV-4535: Editorial's one-word headings ("What to do" → Invite, "Steps for the tester" → Setup).
+  todoHeading: 'Invite',
+  todo: [
+    'Make the tester a private link in the Testers list on the MCP page.',
+    'Send them this page and their link.',
+    'They add the link in their AI app, as the steps below say, then ask it a question about a route.',
+  ],
+  stepsHeading: 'Setup',
+  testersLink: 'Testers list',
   link: MCP_LINK,
+  // CIV-4494 (Ryan: "this page is not complete"): every tested app gets its steps from start to finish. Not asked for:
+  // these words (Editorial to approve).
   apps: [
     {
       id: 'claude-code', tallyApp: 'Claude Code',
-      who: 'Nothing to install. This adds it for every project on your computer.',
-      note: 'Run:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}`,
+      who: 'Nothing else to install. This adds it for every project on your computer.',
+      steps: [
+        { text: 'Open a terminal.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}` },
+        { text: 'Start Claude Code and type /mcp. Atlas Studio should show as connected.' },
+        { text: 'Ask it about a route, such as how often it runs at midday.' },
+      ],
     },
-    { id: 'codex', tallyApp: 'Codex', note: 'Run:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+    {
+      id: 'codex', tallyApp: 'Codex',
+      who: 'Nothing else to install. This adds it for every project on your computer.',
+      steps: [
+        { text: 'Open a terminal.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
+        { text: 'Start Codex and type /mcp. Atlas Studio should be in the list.' },
+        { text: 'Ask it about a route, such as how often it runs at midday.' },
+      ],
+    },
     // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
     // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
     {
       id: 'gemini', tallyApp: 'Gemini',
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
-      note: 'Run:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}`,
+      steps: [
+        { text: 'Open a terminal.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}` },
+        { text: 'Start Gemini CLI and type /mcp. Atlas Studio should show as connected.' },
+        { text: 'Ask it about a route, such as how often it runs at midday.' },
+      ],
     },
   ] as const satisfies readonly McpSetupApp[],
   keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',

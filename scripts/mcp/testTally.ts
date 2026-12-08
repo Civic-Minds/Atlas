@@ -22,7 +22,7 @@ type Verdict = 'pass' | 'fail' | null;
  * CIV-3199: a round drawn from the bank keeps its question IDs in order in `<round>.ids.json` (["F7", "C14", ...]), so
  * scores "1", "2", ... are bank questions; the Atlas Studio version comes from the round's meta file (serverVersion).
  */
-interface Chat { date: string; app: TallyApp; questions: number; verdicts: Verdict[]; graded: { id: string; version: string; verdict: 'pass' | 'fail' }[]; /** Bank IDs asked, graded or not. */ asked: string[]; version: string | null }
+interface Chat { date: string; /** The round it belongs to (roundOf). */ round: string; app: TallyApp; questions: number; verdicts: Verdict[]; graded: { id: string; version: string; verdict: 'pass' | 'fail' }[]; /** Bank IDs asked, graded or not. */ asked: string[]; version: string | null }
 
 const readJson = (p: string): unknown => JSON.parse(readFileSync(p, 'utf8'));
 const jsonLines = (p: string): Record<string, unknown>[] => readFileSync(p, 'utf8').split('\n').flatMap(l => {
@@ -106,7 +106,7 @@ export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTall
       const questions = files.map(f => questionsIn(jsonLines(join(path, f)), null) ?? 0).reduce((a, b) => a + b, 0);
       if (!app || !questions) { notCounted.push({ file: name, why: app ? 'no questions' : 'app not recorded' }); continue; }
       const verdicts = scoresOf(`${path}.scores.json`);
-      chats.push({ date, app, questions, verdicts, graded: gradedOf(path, verdicts, meta), asked: askedOf(path), version: versionOf(meta) });
+      chats.push({ date, round: roundOf(name), app, questions, verdicts, graded: gradedOf(path, verdicts, meta), asked: askedOf(path), version: versionOf(meta) });
       continue;
     }
     if (!name.endsWith('.jsonl')) continue;
@@ -119,7 +119,7 @@ export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTall
     const app = appOf(name, meta, lines);
     if (!app) { notCounted.push({ file: name, why: 'app not recorded' }); continue; }
     const verdicts = scoresOf(`${prefix}.scores.json`);
-    chats.push({ date, app, questions, verdicts, graded: gradedOf(prefix, verdicts, meta), asked: askedOf(prefix), version: versionOf(meta) });
+    chats.push({ date, round: roundOf(name), app, questions, verdicts, graded: gradedOf(prefix, verdicts, meta), asked: askedOf(prefix), version: versionOf(meta) });
   }
   return { chats, notCounted };
 }
@@ -147,6 +147,18 @@ export function barOf(m: Map<string, 'pass' | 'fail'> | undefined): Pick<TallyRo
   const bankRight = m ? [...m.values()].filter(v => v === 'pass').length : 0;
   const meetsBar = bankGraded >= MCP_APP_NAMING_BAR.questions && bankRight >= bankGraded * MCP_APP_NAMING_BAR.rightShare;
   return { bankGraded, bankRight, meetsBar };
+}
+
+/**
+ * CIV-4494 (Ryan: "should we list the numbr of rounds we have done for each too"; the manager: "Ryan reads the number as
+ * the truth"): the round a saved chat belongs to. A round's chats share its dated name and differ only by a chat number,
+ * (chain-M3), the locked or normal run, a core or extra half, a rerun of its fails, a repeat run (branch-T6-run2), and the app: 2026-11-21-breaker-r4-locked-12 and 2026-11-21-breaker-r4-normal are both
+ * round 2026-11-21-breaker-r4. Counted from the saved chats, which name the app for every round; TEST-LOG.md doesn't
+ * (15 of its 32 dated sections name none), so the first count from it read short.
+ */
+export function roundOf(name: string): string {
+  return name.replace(/\.jsonl$/, '').replace(/-run\d+$/, '').replace(/-M?\d+$/, '').replace(/-rerun$/, '')
+    .replace(/-(locked|normal|core|extra)$/, '').replace(/-(branch|hosted)-T\d+$/, '').replace(/-(claude|gemini|codex|agy)$/, '');
 }
 
 export function buildTally(dir: string, log: string): McpTestTally {
@@ -179,8 +191,10 @@ export function buildTally(dir: string, log: string): McpTestTally {
     pairs.set(c.app, m);
   }
   const apps = new Map<TallyApp, TallyRow>();
+  const rounds = new Map<TallyApp, number>();
+  for (const app of new Set(chats.map(c => c.app))) rounds.set(app, new Set(chats.filter(c => c.app === app).map(c => c.round)).size);
   for (const d of dayList) {
-    const a = apps.get(d.app) ?? { app: d.app, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
+    const a = apps.get(d.app) ?? { app: d.app, rounds: rounds.get(d.app) ?? 0, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
     a.questions += d.questions; a.scored += d.scored; a.passed += d.passed; a.failed += d.failed;
     if (d.date > a.lastRound) a.lastRound = d.date;
     apps.set(d.app, a);

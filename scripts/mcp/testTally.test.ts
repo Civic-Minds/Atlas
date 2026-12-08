@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { barOf, buildTally, readLogTallies } from './testTally';
+import { barOf, buildTally, readLogTallies, roundOf } from './testTally';
 import { MCP_APP_NAMING_BAR, MCP_TEST_TALLY } from '../../shared/mcpTestTally';
 
 const lines = (rows: unknown[]) => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
@@ -41,8 +41,8 @@ describe('MCP test tally (CIV-4221)', () => {
   it('counts every question asked, and passes and fails only where they were recorded', () => {
     const t = buildTally(reports(), LOG);
     const claude = t.apps.find(a => a.app === 'Claude Code')!;
-    expect(claude).toEqual({ app: 'Claude Code', questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07', bankGraded: 0, bankRight: 0, meetsBar: false });
-    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01', bankGraded: 0, bankRight: 0, meetsBar: false });
+    expect(claude).toEqual({ app: 'Claude Code', rounds: 2, questions: 5, scored: 4, passed: 2, failed: 2, lastRound: '2026-12-07', bankGraded: 0, bankRight: 0, meetsBar: false });
+    expect(t.apps.find(a => a.app === 'Gemini')).toEqual({ app: 'Gemini', rounds: 1, questions: 2, scored: 0, passed: 0, failed: 0, lastRound: '2026-12-01', bankGraded: 0, bankRight: 0, meetsBar: false });
     expect(t.notCounted.map(n => n.file).sort()).toEqual(['2026-11-28-z-locked-void', '2026-12-01-calls.jsonl']);
   });
 
@@ -86,3 +86,31 @@ describe('MCP test tally (CIV-4221)', () => {
     expect(barOf(pairs(299, 299)).meetsBar).toBe(false);
   });
 });
+
+describe('test rounds per AI app (CIV-4494)', () => {
+  it('groups a round\'s chats by their shared dated name', () => {
+    for (const name of ['2026-11-21-breaker-r4-locked-12', '2026-11-21-breaker-r4-locked', '2026-11-21-breaker-r4-normal']) expect(roundOf(name)).toBe('2026-11-21-breaker-r4');
+    expect(roundOf('2026-11-21-breaker-3')).toBe('2026-11-21-breaker');
+    expect(roundOf('2026-11-20-1969-claude-locked')).toBe('2026-11-20-1969');
+    expect(roundOf('2026-11-17-final-round-gemini')).toBe('2026-11-17-final-round');
+    expect(roundOf('2026-11-21-chain-M10')).toBe('2026-11-21-chain');
+    expect(roundOf('2026-12-07-r1-gemini-core')).toBe(roundOf('2026-12-07-r1-gemini-extra'));
+    expect(roundOf('2026-12-07-x-claude-locked.jsonl')).toBe('2026-12-07-x');
+    expect(roundOf('2026-12-08-r3-claude-rerun')).toBe(roundOf('2026-12-08-r3-claude'));
+    expect(roundOf('2026-12-06-civ4309-claude-branch-T6-run2')).toBe(roundOf('2026-12-06-civ4309-claude-hosted-T6-run1'));
+    expect(roundOf('2026-12-07-civ4236-agy')).toBe(roundOf('2026-12-07-civ4236-claude-locked'));
+  });
+
+  it('counts each app\'s rounds from its saved chats, one per round however many chats it has', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tally-rounds-'));
+    const chat = (name: string) => {
+      writeFileSync(join(dir, `${name}.jsonl`), lines([{ type: 'result' }]));
+      writeFileSync(join(dir, `${name}.meta.json`), JSON.stringify({ client: 'claude-code sonnet' }));
+    };
+    for (const n of [1, 2, 3]) chat(`2026-12-01-r1-claude-locked-${n}`);
+    chat('2026-12-01-r1-claude-normal');
+    chat('2026-12-02-r2-claude-locked');
+    expect(buildTally(dir, '').apps.find(a => a.app === 'Claude Code')).toMatchObject({ rounds: 2, questions: 5 });
+  });
+});
+
