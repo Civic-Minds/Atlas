@@ -165,6 +165,19 @@ describe('speed tools name routes as riders do (#2239)', () => {
     expect(await h.route_speed({ agency: 'Hamilton Street Railway', route: '5789' })).toMatchObject({ route: '11' });
   });
 
+  it('a route with no figures is never answered with another route whose number contains it (#2322: 29 is not the 929)', async () => {
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'hsr', name: 'Hamilton Street Railway', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { hsr: { shortName: 'HSR', parentAgency: null } }, files: {} });
+    data.useStore({ ...base, routeNames: async (slug: string) => (slug === 'hsr' ? [['r29', '29', 'Dufferin', 'bus'], ['r929', '929', 'Dufferin Express', 'bus']] : null) } as never);
+    const f = { ...file('r929', [stretch('A', 'B', kmh(18, 15, 14, 20))]), agency: 'hsr' };
+    const texts = new Map<string, string>([[speedFileName('hsr', 'r929'), JSON.stringify(f)], [speedNetworkFileName('hsr'), JSON.stringify(speedNetworkFile('hsr', [f]))]]);
+    setLiveFilesSource({ list: async () => [...texts.keys()], read: async n => texts.get(n) ?? null, stamp: async () => 'run1' });
+    const h = (await import('../mcp/tools')).handlers;
+    expect(await h.route_speed({ agency: 'Hamilton Street Railway', route: '29' })).toMatchObject({ speed: null });
+    expect(await h.route_speed({ agency: 'Hamilton Street Railway', route: '929' })).toMatchObject({ route: '929' });
+  });
+
   it("lists the routes it has by their riders' names", async () => {
     const h = await hamilton();
     const res = await h.route_speed({ agency: 'Hamilton Street Railway', route: '99' }) as { routesWithFigures: string[] };

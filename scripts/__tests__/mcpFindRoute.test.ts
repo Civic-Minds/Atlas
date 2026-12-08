@@ -53,6 +53,14 @@ describe('agency names read the same in every tool (CIV-4445)', () => {
     expect((await data.findAgency('NJ Transit Rail'))?.slug).toBe('fr-njt');
   });
 
+  it('list_agencies finds a name the route tools resolve (#2297, CIV-4515)', async () => {
+    data.useStore(store);
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.list_agencies({ query: 'NJ Transit Bus' }) as { matches: number; agencies: string[] };
+    expect(res.matches).toBe(1);
+    expect(res.agencies[0]).toMatch(/NJ Transit/);
+  });
+
   it('settles a name that answers to several agencies by the route asked, when one runs it', async () => {
     data.useStore(store);
     expect((await needAgency('MTA New York', 'M15')).slug).toBe('fr-bus-manhattan');

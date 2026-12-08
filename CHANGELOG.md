@@ -6,6 +6,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
+- **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.
 - **Atlas Studio's AI tools no longer link to an agency's on-demand page**: that page is where riders book, and Atlas gives no booking information.
 - **Atlas Studio's AI tools say a total of buses needed across routes is the assistant's own sum, counted once per group of routes sharing buses**: an assistant added Kingston's routes one by one and gave the sum as Atlas's figure.
 - **Atlas Studio's AI tools label a stop's figure for one route as that route's, never "all routes" (RIPTA 20 at TF Green Airport)**: the one-route reading still went out under the all-routes name, so an assistant could quote the wrong figure.

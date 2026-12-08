@@ -616,3 +616,14 @@ Standard round: 30 drawn for Claude Code (locked headless, each question a fresh
 | Gemini | 28 | 24 | 4 | 13 (quota, resets in about 5.6 days; #2311) | S3 left out the comparison (#2310); OD2 left out the pickup rules (#2308); T24 booking link (#2307, tool gave the agency's page); EM3 left out "median gap is the typical wait" (#2309) |
 
 Fixed on fix/civ-4418-round1: on_demand_zones no longer returns the agency page link or says "how to book" (#2307); buses_needed says a total across groups is the assistant's own sum, one per group (#2304). The rest are answers leaving out what the tools gave. 15 must-includes brought up to date in QUESTIONS.md (OD12, LL4, M7, HD2, S6, P21, C24, B6, S3, P11, H2, SP9, C17, F6, CC4).
+
+## 2026-12-07: overnight round 2 (CIV-4418), atlas-studio-dev on local main 109205525, graded by Strategy
+
+30 new questions for Claude Code plus round 1's 4 fails (locked headless, fresh chat each). Graded by Strategy against atlas-studio-dev. Files: `_reports/mcp-tests/2026-12-07-r2-*`.
+
+| Set | Graded | Pass | Fail | Fails |
+|-----|--------|------|------|-------|
+| New 30 | 30 | 20 | 10 | Unlabelled own estimate: F44, P17, M6 (#2304). Claim the tool's rows contradict: C27 (#2318), CC3 (#2319), LL1 (#2320). Missed must-include: OD1, HD2, SP11 (#2321). How-to-pay info: T20 (#2307). |
+| Reruns | 4 | 2 | 2 | B6 and SN3 now pass; L8 (#2305) and T28 (#2212) still fail. |
+
+Fixed on fix/civ-4418-round2: server instructions now say an assistant's own ratio, sum or walking time is labelled as its own; summary claims are checked against every row; notes on what Atlas lacks are passed on; and no booking, paying or riding information, even from memory. route_speed "29" no longer answers with the 929 (#2322). list_agencies finds "NJ Transit Bus" (#2297). 9 must-includes brought up to date (M6, LL1, HD2, CC3, SN4, SN7, SP6, L8, SF9).
