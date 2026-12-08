@@ -3,6 +3,7 @@
  * shared/liveReliability.ts. Each answer states what Live has recorded for the agency (shared/liveCoverage.ts).
  */
 import { PERIOD_LABELS, periodWithHours } from '../../shared/config';
+import { DAY_TYPES, dayInSentence, dayPlural } from '../../shared/rules/days';
 import { ALL_DAY_LABEL } from './allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
@@ -12,8 +13,8 @@ import { RELIABILITY_BANDS, reliabilityDefinitionText } from '../../shared/liveR
 import { type Args } from './toolHelpers';
 import { cutoffsFrom, figuresAtCutoffs, type CutoffCounts, type Cutoffs } from '../../shared/liveCutoffs';
 
-// #2329: headways.ts reads every recorded day, so route_bunching names no day type of its own.
-const BUNCHING_DAYS = 'Every day of each recorded week, weekdays and weekends together; Atlas has no weekday-only bunching figure.';
+// #2329 (CIV-4552): headways.ts reads every recorded day, so route_bunching names every day type, in the shared day words.
+const BUNCHING_DAYS = `Every day of each recorded week: ${DAY_TYPES.map(dayPlural).join(', ')} together. Atlas has no ${dayInSentence('Weekday')}-only bunching figure.`;
 const LIVE_SOURCE = "Atlas Live's recordings of where vehicles were, matched to the timetable: past service, not how the route is running right now.";
 /** The meaning of every Live figure, worded from the shared rules (shared/rules/live.ts), at the agency's own on-time window (CIV-2222). */
 const liveDefinitions = (slug: string) => ({
