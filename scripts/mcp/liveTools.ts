@@ -7,7 +7,7 @@ import { ALL_DAY_LABEL } from './allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
-import { coverageLimits } from '../../shared/liveCoverage';
+import { coverageLimits, routeIsRecorded } from '../../shared/liveCoverage';
 import { RELIABILITY_BANDS, reliabilityDefinitionText } from '../../shared/liveReliability';
 import { type Args } from './toolHelpers';
 import { cutoffsFrom, figuresAtCutoffs, type CutoffCounts, type Cutoffs } from '../../shared/liveCutoffs';
@@ -51,7 +51,14 @@ async function liveAgency(a: { slug: string; name: string }) {
 async function liveRoute(a: { slug: string; name: string }, m: { routes: string[] }, route: unknown, limits?: string[]) {
   const q = String(route ?? '').trim().toLowerCase();
   const id = m.routes.find(r => r.toLowerCase() === q) ?? m.routes.find(r => q.startsWith(`${r.toLowerCase()} `));
-  if (!id) return { none: { agency: a.name, live: null, routesWithFigures: m.routes, note: `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`, ...(limits ? { limits } : {}) } };
+  if (!id) {
+    // CIV-4555: a route Live records but has no figures for is held back by the quality check, or has none yet; only a
+    // route it doesn't record at all is "not one of them" (the limits line lists what it records).
+    const held = (await liveReader().ranking(a.slug))?.held.find(h => h.route.toLowerCase() === q);
+    if (held) return { none: { agency: a.name, route: held.route, live: null, held: true, ...(held.reason ? { note: held.reason } : {}), ...(limits ? { limits } : {}) } };
+    if (q && routeIsRecorded(a.slug, [String(route).trim()])) return { none: { agency: a.name, live: null, note: `Atlas has no Live figures for route ${String(route).trim()} yet.`, ...(limits ? { limits } : {}) } };
+    return { none: { agency: a.name, live: null, routesWithFigures: m.routes, note: `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`, ...(limits ? { limits } : {}) } };
+  }
   const file = await liveReader().route(a.slug, id);
   if (!file) return { none: { agency: a.name, live: null, note: `Atlas has no Live figures for route ${id} yet.` } };
   return { file };
@@ -88,7 +95,7 @@ export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       const r = await liveReader().ranking(a.slug);
       if (!r) return { agency: a.name, ranking: null, note: 'Atlas has no ranking of recorded routes for this agency.' };
       const routes = [...r.routes].sort((x, y) => (y.lateShare ?? -1) - (x.lateShare ?? -1)).map(x => ({ route: x.route, name: x.titleLabel, lateShare: x.lateShare, lateShareLastWeek: x.lateLastWeek, departures: x.lateN, bunchedOrGappedShare: x.bunchingShare, deliveredShare: x.deliveredShare }));
-      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, held: r.held.map(h => h.route), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
+      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, held: r.held.map(h => ({ route: h.route, ...(h.reason ? { reason: h.reason } : {}) })), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
     }
     const f = await liveRoute(a, live.manifest, route, live.limits);
     if ('none' in f) return f.none;

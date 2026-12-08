@@ -281,6 +281,29 @@ describe('Live tools (CIV-1860)', () => {
     expect(other.routesWithFigures).toEqual(['504', '510']);
     await expect(handlers.route_reliability({ agency: 'TTC', route: '504', period: 'Noonish' })).rejects.toThrow(/Part of the day/);
   });
+
+  it('#2332: a recorded route the quality check holds back says so, with its reason, never "not one of them"', async () => {
+    const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
+    const { handlers } = await import('../mcp/tools');
+    const reason = 'Buses are replacing its streetcars between Spadina Avenue and Union Station until December 19, and the schedule Atlas compares with doesn’t show the change. Its delays cannot be measured against the schedule.';
+    useLiveReader({
+      manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-11-10', to: '2026-11-16' }, lastWeek: null, routes: ['504'] } : null),
+      ranking: async () => ({ generatedAt: 'x', covered: ['504'], held: [{ route: '509', reason }, { route: '505' }], routes: [{ route: '504', titleLabel: '504 King', lateShare: 0.07, lateN: 3000, lateLastWeek: null, bunchingShare: 0.3, bunchedShare: 0.2, gappedShare: 0.1, deliveredShare: 0.98 }] }),
+      route: async () => null, coverage: async () => null,
+    });
+    const r509 = await handlers.route_reliability({ agency: 'TTC', route: '509' }) as Record<string, unknown>;
+    expect(r509).toMatchObject({ route: '509', live: null, held: true, note: reason });
+    expect(r509).not.toHaveProperty('routesWithFigures');
+    const r505 = await handlers.route_bunching({ agency: 'TTC', route: '505' }) as Record<string, unknown>;
+    expect(r505).toMatchObject({ route: '505', held: true });
+    expect(String(r505.note ?? '')).not.toMatch(/not one of/);
+    const net = await handlers.route_reliability({ agency: 'TTC' }) as { held: unknown[] };
+    expect(net.held).toEqual([{ route: '509', reason }, { route: '505' }]);
+    // A route Live doesn't record at all still lists the routes with figures.
+    const r29 = await handlers.route_reliability({ agency: 'TTC', route: '29' }) as { note: string };
+    expect(r29.note).toMatch(/not one of them/);
+    useLiveReader(publishedLiveReader);
+  });
 });
 
 describe('Live files in the private bucket (CIV-1860)', () => {
