@@ -67,7 +67,7 @@ export function DayPicker({ value, onChange, fill = false }: { value: DayType; o
 }
 
 /** A time period's row in a Time dropdown: its name and its hours, the same in the main map's chip and Studio's (CIV-1925). */
-export function PeriodChoice({ period }: { period: PeriodKey }) {
+function PeriodChoice({ period }: { period: PeriodKey }) {
   return (
     <span className="flex w-full items-center justify-between gap-3">
       <span className="whitespace-nowrap">{PERIOD_LABELS[period]}</span>
@@ -77,7 +77,7 @@ export function PeriodChoice({ period }: { period: PeriodKey }) {
 }
 
 /** CIV-4422: the Now row in a Time dropdown: "Now", with the period it is now where the other rows show their hours. */
-export function NowPeriodRow({ period }: { period: TimePeriod }) {
+function NowPeriodRow({ period }: { period: TimePeriod }) {
   return (
     <span className="flex w-full items-center justify-between gap-3">
       <span className="whitespace-nowrap">{NOW_PERIOD_LABEL}</span>
@@ -96,37 +96,37 @@ export function NowPeriodHint({ className = '' }: { className?: string }) {
   return <p className={`text-xs text-[var(--text-muted)] ${className}`}>{NOW_PERIOD_HINT}</p>;
 }
 
-/** A Time dropdown's choices for a top-bar menu (StudioMenu options): each period's row and its plain name. */
-export const periodMenuOptions = (keys: readonly PeriodKey[]) => keys.map(k => [k, <PeriodChoice key={k} period={k} />, PERIOD_LABELS[k]] as const);
-
-/** CIV-4422: a top-bar Time menu's choices with Now first, showing the period it is now (`nowPeriod`), as the map's Time menu does. */
-export const periodMenuOptionsWithNow = (keys: readonly PeriodKey[], nowPeriod: TimePeriod) => [
-  [NOW_PERIOD, <NowPeriodRow key={NOW_PERIOD} period={nowPeriod} />, NOW_PERIOD_LABEL] as const,
-  ...periodMenuOptions(keys),
-];
+/**
+ * CIV-4508: the one list of choices every Time picker reads (the map's chip and phone pills, History's, both Compare maps',
+ * Studio's menus, Live's Explore): Now first when the picker offers it (`nowPeriod`, the period it is now), then each period.
+ * Each is [key, its dropdown row (the period's hours, or Now's period), its plain name]; StudioMenu takes the list as is.
+ */
+export function periodChoices(keys: readonly PeriodKey[], nowPeriod?: TimePeriod) {
+  return [
+    ...(nowPeriod !== undefined ? [[NOW_PERIOD, <NowPeriodRow key={NOW_PERIOD} period={nowPeriod} />, NOW_PERIOD_LABEL] as const] : []),
+    ...keys.map(k => [k, <PeriodChoice key={k} period={k} />, PERIOD_LABELS[k]] as const),
+  ];
+}
 
 /**
  * The time periods. There is no All day (CIV-239). `withHours` adds each period's hours after its name, as the desktop
  * Time menu shows them (CIV-3796: the phone showed "Late" with no hours).
  */
 export function PeriodPicker({ value, onChange, withHours = false, now }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean; now?: NowPeriodChoice }) {
-  const options: PeriodKey[] = [...PERIOD_KEYS];
   return (
     <>
     <div className="flex flex-wrap gap-1">
-      {now && (
+      {periodChoices(PERIOD_KEYS, now ? value : undefined).map(([key, , name]) => {
         // CIV-4422: Now first, with the period it is now where the others show their hours.
-        <Pill size="segment" onClick={now.pick} selected={now.active}>
-          {NOW_PERIOD_LABEL}
-          {withHours && value !== 'all' && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{PERIOD_LABELS[value]}</span>}
-        </Pill>
-      )}
-      {options.map(p => (
-        <Pill size="segment" key={p} onClick={() => onChange(p)} selected={!now?.active && value === p}>
-          {PERIOD_LABELS[p]}
-          {withHours && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{formatPeriodRange(p)}</span>}
-        </Pill>
-      ))}
+        const isNow = key === NOW_PERIOD;
+        const extra = !withHours ? null : isNow ? (value !== 'all' ? PERIOD_LABELS[value] : null) : formatPeriodRange(key as PeriodKey);
+        return (
+          <Pill size="segment" key={key} onClick={isNow ? now!.pick : () => onChange(key as PeriodKey)} selected={isNow ? !!now?.active : !now?.active && value === key}>
+            {name}
+            {extra && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{extra}</span>}
+          </Pill>
+        );
+      })}
     </div>
     {now && <NowPeriodHint className="mt-1.5" />}
     </>

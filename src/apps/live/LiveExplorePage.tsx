@@ -36,13 +36,14 @@ import DeliveredSection from './components/sections/DeliveredSection';
 import ExtraWaitSection from './components/sections/ExtraWaitSection';
 import BunchingSection from './components/sections/BunchingSection';
 import BuildupSection from './components/sections/BuildupSection';
-import { PERIOD_BANDS_ONLY, DAYS, dirsOf, mins } from './components/sections/figures';
-import { useLiveBand, type LiveBandSetting } from './components/liveBandNow';
+import { DAYS, dirsOf, mins } from './components/sections/figures';
+import { LIVE_BAND_KEYS, useLiveBand, type LiveBandSetting } from './components/liveBandNow';
+import { periodChoices } from '../../components/Interval/pickers';
 import { NOW_PERIOD } from '../../utils/nowPeriod';
 import { useAgencies } from '../../hooks/useAgencies';
 import { BOUNDARY, FullAnalysisSections, type FullAnalysisPart, RouteReportHeader, withNiceNames } from './LiveRoutePage';
 import { ALONG_ROUTE_TITLE, BOTH_DIRECTIONS_LABEL, BUNCHING_FORMS_TITLE, DELAY_LEGEND_TITLE, DELAY_STARTS_TITLE, DIRECTION_LABEL, EXTRA_WAIT_LABEL, GAPS_OFF_SCHEDULE_LABEL, GROWS_LABEL, LATE_BY_HOUR_TITLE, LATE_LABEL, LATE_STOPS_TITLE, LINKED_LABEL, LINKED_TO_TITLE, NOT_LINKED_LABEL, NOT_MEASURED_LABEL, NOT_MEASURED_VALUE, OPEN_LIVE_LABEL, SERVICE_DELIVERED_TITLE, TIME_OF_DAY_LABEL, TOO_CLOSE_LABEL, TOO_FAR_LABEL, TRIP_TIME_LABEL, TYPICAL_ADDED, METHOD_TITLE } from '../../../shared/liveWording';
-import { NOW_PERIOD_LABEL, LIVE_LESS_EXACT_HERE, LIVE_METHOD_DRAW_ERROR, LIVE_NOTHING_LINKED, loadingText, DAY_LABEL, FILTERS_LABEL } from '../../../shared/noticeCopy';
+import { LIVE_LESS_EXACT_HERE, LIVE_METHOD_DRAW_ERROR, LIVE_NOTHING_LINKED, loadingText, DAY_LABEL, FILTERS_LABEL } from '../../../shared/noticeCopy';
 import { percentText, countText } from '../../../shared/numberText';
 import { LIVE_PATH } from '../../../shared/pagePaths';
 import ReportTopicTabs, { type ReportTopic } from './components/ReportTopicTabs';
@@ -343,7 +344,7 @@ export default function LiveExplorePage() {
       <div className={`mt-6 ${PILL_ROW}`} role="group" aria-label={FILTERS_LABEL}>
         <Group label={DIRECTION_LABEL} value={dir == null ? 'both' : String(dir)} onChange={v => setDir(v === 'both' ? null : Number(v))}
           options={[['both', BOTH_DIRECTIONS_LABEL], ...dirsOf(v3, null).map(d => [String(d), v3.directionLabels[String(d)]] as const)]} />
-        <Group label={TIME_OF_DAY_LABEL} value={bandSetting} onChange={v => setBand(v as LiveBandSetting)} options={[[NOW_PERIOD, NOW_PERIOD_LABEL], ...PERIOD_BANDS_ONLY]} />
+        <Group label={TIME_OF_DAY_LABEL} value={bandSetting} onChange={v => setBand(v as LiveBandSetting)} options={periodChoices(LIVE_BAND_KEYS, band).map(([key, , name]) => [key, name] as [string, string])} />
       </div>
 
       <ReportTopicTabs topics={topics} open={openTopic} setOpen={setOpenTopic} label={routeTitle || title} />
