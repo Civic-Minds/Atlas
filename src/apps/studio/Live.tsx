@@ -8,7 +8,7 @@ import StudioPanel from '../../components/ui/WidePanel';
 import PanelEmpty from '../../components/ui/PanelEmpty';
 import { MapNote } from '../../components/ui/MapNote';
 import { STUDIO_MAP_MEASURES, type MapMeasure } from '../live/components/routeMapModel';
-import { periodMenuOptionsWithNow, timeChipLabel } from '../../components/Interval/pickers';
+import { periodChoices, timeChipLabel } from '../../components/Interval/pickers';
 import { useStudioTimeSetting, type StudioTime } from './useStudioTime';
 import { LIVE_BAND_KEYS, useLiveBand, type LiveBandSetting } from '../live/components/liveBandNow';
 import { NOW_PERIOD } from '../../utils/nowPeriod';
@@ -130,7 +130,7 @@ function Ready({ slug, agencyName, s, route, setRoute, band, bandSetting, setBan
     agencyMenu,
     // CIV-2001 (Ryan chose 1): no Route chip; the top bar's search box finds a route (StudioSearch.tsx). Supersedes CIV-1878's pick.
     directionMenu,
-    { key: 'band', label: timeChipLabel(bandSetting === NOW_PERIOD, band), value: bandSetting, options: periodMenuOptionsWithNow(LIVE_BAND_KEYS, band), onPick: k => setBand(k as LiveBandSetting), panelClassName: 'w-56' },
+    { key: 'band', label: timeChipLabel(bandSetting === NOW_PERIOD, band), value: bandSetting, options: periodChoices(LIVE_BAND_KEYS, band), onPick: k => setBand(k as LiveBandSetting), panelClassName: 'w-56' },
   ];
 
   // CIV-1828 (Ryan picked option A with B's chart: "in A the chart is bad in B the chart is good"): Right now first with
