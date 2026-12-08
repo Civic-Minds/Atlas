@@ -20,7 +20,7 @@ const PARAGRAPH = PAGE_LEAD;
 const STEPS = 'mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
 const sectionId = (app: SetupApp) => `setup-${app.id}`;
 // CIV-4494 (Ryan: "this page is not complete"): every app the test tally lists has been tested, so each gets its steps
-// (CIV-4287: "once we test them"); naming an app elsewhere still waits on the bar (NAMED_AI_APPS).
+// (CIV-4287: "once we test them"); naming an app elsewhere still waits on the bar (appsForStudioPage).
 const APPS = mcpSetupApps(supportedAiApps(MCP_TEST_TALLY.apps));
 const TODO_ID = 'setup-todo';
 const STEPS_ID = 'setup-steps';

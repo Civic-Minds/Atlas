@@ -24,20 +24,15 @@ export interface McpTestTally { apps: TallyRow[]; days: TallyDay[]; notCounted: 
 
 export const MCP_TEST_TALLY = tally as McpTestTally;
 
-/** A round passes with at least 9 in 10 of its scored questions passing (CIV-4236, Ryan picked 1 on 2026-12-05; no partial grade). */
-export const ROUND_PASS_SHARE = 0.9;
-
 /**
  * CIV-4287 (Ryan, 2026-12-06: "Whichever ones have reached a certain amount of testing", "300 with 9 in 10 right"): an AI
  * app is named on cards, pages and help only once it has 300 graded questions with at least 9 in 10 right. Each question
  * counts once per MCP version ("it can be asked in different rounds but only on different versions of the MCP"), so the
- * app does not work this out: the named apps come from the test tally (CIV-3199, which records the MCP version on every
- * answer) once it reports them. Until then no app is named.
+ * app does not work this out: the generated tally (CIV-3199) reports it as meetsBar, and that is the one answer every
+ * card, page and help reads (CIV-4220). Until an app meets it no app is named.
  */
-export const NAMED_MIN_GRADED = 300;
-export const NAMED_AI_APPS: readonly TallyApp[] = [];
-export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY, named: readonly TallyApp[] = NAMED_AI_APPS): TallyRow[] {
-  return t.apps.filter(row => named.includes(row.app));
+export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] {
+  return t.apps.filter(row => row.meetsBar);
 }
 
 /**
