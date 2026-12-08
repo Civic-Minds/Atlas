@@ -52,6 +52,10 @@ export const MCP_ANSWER_NOTES = {
   stopIdNotFound: (agency: string, stopId: string | null) => `${agency} has no stop with ID ${stopId}. Ask by the stop's name instead.`,
   severalStops: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.',
   noStopMatch: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.',
+  routeNotHere: (wanted: string | null, name: string, servingHere: readonly string[]) => `Route ${wanted} doesn't stop at ${name}${servingHere.length ? `; the routes that do are ${servingHere.join(', ')}` : ''}. Atlas gives no figure for ${wanted} here: say it doesn't stop here, and give no other route's figure as ${wanted}'s.`,
+
+  // route_now and the other Live tools
+  noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
 
   // route_history and network_history
   noHistory: "Atlas's History has no data for this agency.",
