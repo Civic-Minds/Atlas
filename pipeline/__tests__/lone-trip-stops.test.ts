@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyLoneTripStops } from '../loneTripStops';
+import { buildStopsIndex } from '../stopFeatures';
+import type { GtfsData } from '../../types/gtfs';
+import type { GeoJsonFeature } from '../geojson-types';
 import { WEEKDAYS, type RawRouteDepartures } from '../../types/gtfs';
 
 // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first or
@@ -40,5 +43,14 @@ describe('applyLoneTripStops', () => {
     applyLoneTripStops([[main, slot], [saturday, { ...slot, day: 'Saturday' }]], lone, stopTimes);
     expect(main.properties.stopLoneDepartures).toEqual({ S1: [282], S2: [290] });
     expect(saturday.properties.stopLoneDepartures).toBeUndefined();
+  });
+});
+
+describe('a stop only lone trips serve is in the stops index (#2323)', () => {
+  it('lists it, so it gets a dot on the map and a stop card', () => {
+    const row = { type: 'Feature', geometry: null, properties: { stopOrder: ['S1', 'S2'], stopLoneDepartures: { S2: [282], LONE: [290] } } };
+    const stop = (stop_id: string) => ({ stop_id, stop_name: `Stop ${stop_id}`, stop_lat: '44.2', stop_lon: '-76.5' });
+    const gtfs = { stops: [stop('S1'), stop('S2'), stop('LONE'), stop('UNUSED')] } as unknown as GtfsData;
+    expect(Object.keys(buildStopsIndex([row] as unknown as GeoJsonFeature[], gtfs)).sort()).toEqual(['LONE', 'S1', 'S2']);
   });
 });
