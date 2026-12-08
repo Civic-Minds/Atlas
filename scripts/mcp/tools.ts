@@ -12,7 +12,9 @@ import * as data from './atlasData';
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { publicTierOf } from '../../shared/rules/frequency';
-import { NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
+import { FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
+import { closestByName } from '../../shared/agencyNameMatch';
+import { DAY_TYPES } from '../../shared/rules/days';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
@@ -92,6 +94,40 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   ...docsHandlers,
   // CIV-3205: trip_time and combined_frequency from the published timetable, on both servers.
   ...tripHandlers,
+  // CIV-4445: the agencies (and their routes) a name that didn't settle may mean, closest first, read by the same matcher
+  // every tool uses (findAgency): the one it settles on, the several it answers to, or the closest few when none.
+  find_route: async ({ agency, route }) => {
+    const q = String(agency ?? '').trim(), r = String(route ?? '').trim();
+    if (!q) throw new Error('Give the agency name as asked (and the route, if one was named).');
+    let found: Awaited<ReturnType<typeof data.closestAgencies>>, how: string;
+    try {
+      const a = await data.findAgency(q);
+      [found, how] = a ? [[a], 'matches one agency'] : [await data.closestAgencies(q), 'matches no agency here; these are the closest'];
+    } catch (e) {
+      if (!(e instanceof data.AgencyChoiceError)) throw e;
+      [found, how] = [e.candidates, 'matches several agencies'];
+    }
+    if (r && found.length > 1) {
+      const running = (await Promise.all(found.map(async a => (await data.runsRouteNamed(a, r)) ? a : null))).filter(a => a !== null);
+      if (running.length) [found, how] = [running, running.length === 1 ? `matches one agency that runs a route named "${r}"` : how];
+    }
+    const matches = await Promise.all(found.slice(0, FIND_ROUTE_SHOWN).map(async a => {
+      if (!r) return { agency: a.name, region: a.region ?? null };
+      const seen = new Map<string, data.RouteSummary>();
+      for (const day of DAY_TYPES) for (const x of await data.routeList(a, day).catch(() => [])) if (!seen.has(x.key)) seen.set(x.key, x);
+      const all = [...seen.values()];
+      const best = data.findRoute(all, r);
+      const near = closestByName(all, x => [x.shortName, x.longName ?? ''], x => x.shortName, r, FIND_ROUTE_SHOWN);
+      const routes = [...new Set([...(best ? [best] : []), ...near])].slice(0, FIND_ROUTE_SHOWN)
+        .map(x => ({ route: x.shortName || x.name, name: mapLabel(a, x.shortName || x.name, x.longName), mode: x.mode }));
+      return { agency: a.name, region: a.region ?? null, routes };
+    }));
+    return {
+      asked: { agency: q, ...(r ? { route: r } : {}) }, result: `"${q}" ${how}.`, matches,
+      ...(found.length > FIND_ROUTE_SHOWN ? { more: found.length - FIND_ROUTE_SHOWN } : {}),
+      note: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
+    };
+  },
   list_agencies: async ({ query, region, country, near, km, include_parts }) => {
     if (near != null) {
       const res = await data.agenciesNear(String(near), km != null ? Number(km) : 60);
@@ -274,7 +310,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     };
   },
   route_frequency: async (args) => {
-    const a = await needAgency(args.agency);
+    const a = await needAgency(args.agency, args.route);
     // from_time "now" (#1627): the hour from the agency's current time, on today's day type.
     const { w, now } = await windowOrNow(a, args);
     const dayType = now && args.day == null ? now.day : data.parseDay(args.day);
@@ -370,7 +406,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return { ...(now ? { ...nowBlock(now), ...(zones.length > 1 ? { nowZones: `These agencies keep different time zones (${zones.join(', ')}); "now" is ${rows[0].agency}'s.` } : {}) } : {}), day: dayType, period: periodWithHours(key), every: minutes, ...(vs ? { vs: { day: vs.dayType, period: periodWithHours(vs.key) }, vsNote: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first.' } : {}), agencies: rows.map(({ slugs: _slugs, ...row }) => row), ...(sameNotes.length ? { sameAgencyNote: sameNotes.join(' ') } : {}), ...(leftOut.length ? { leftOutAgencies: leftOut.join(' ') } : {}), mapLink: mapLink({ agencies: rows.flatMap(r => r.slugs), day: dayType, period: key, every: minutes }), source: SOURCE };
   },
   buses_needed: async (args) => {
-    const a = await needAgency(args.agency);
+    const a = await needAgency(args.agency, args.route);
     // period "now" (#1627): the agency's current part of the day. The figures are for a representative weekday.
     const { key, now } = await periodOrNow(a, args.period, null);
     const nowInfo = now ? { ...nowBlock(now), ...(now.day !== 'Weekday' ? { nowDayNote: `It's ${now.day} there now, but buses-needed figures are for a weekday.` } : {}) } : {};
@@ -420,7 +456,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return { agency: a.name, place, ...nowBlock(now, routes.every(r => r.now === 'no service')), ...res, routes, scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   stop_frequency: async ({ agency: q, stop, stop_id, route, day: d }) => {
-    const a = await needAgency(q);
+    const a = await needAgency(q, route);
     const dayType = data.parseDay(d);
     const stopId = stop_id != null && String(stop_id).trim() ? String(stop_id).trim() : null;
     if (!stopId && !String(stop ?? '').trim()) return { agency: a.name, matched: null, note: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).' };
@@ -442,7 +478,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   },
   route_history: async ({ agency: q, route, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}".`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const dayType = data.parseDay(d);
     const h = await data.routeHistory(a, String(route ?? ''), dayType);
     if (!h) return { agency: a.name, history: null, note: "Atlas's History has no data for this agency." };
@@ -453,7 +489,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   // CIV-3206: the agency-wide History view, year by year, by History's own frequency limit.
   network_history: async ({ agency: q, period: p, every: n, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}".`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const key = needPeriod(p);
     const dayType = data.parseDay(d);
     const minutes = Number(n);
@@ -482,7 +518,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   },
   schedule_changes: async ({ agency: q, offset, limit }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-    if (!a) throw new Error(`No agency matches "${q}".`);
+    if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const file = await data.scheduleComparison(a.slug);
     if (!file) return { agency: a.name, comparison: null, note: 'Atlas has not built a schedule comparison for this agency.' };
     const changes = data.frequencyChanges(file);

@@ -30,7 +30,7 @@ const liveWeeks = (m: { thisWeek: { from: string; to: string } | null; lastWeek:
 /** Any public agency, whether or not its route files are on hand: Live figures don't need them. */
 export async function liveAgencyFor(q: unknown) {
   const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
-  if (!a) throw new Error(`No agency matches "${q}". Use list_agencies to search.`);
+  if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
   return a;
 }
 async function liveAgency(a: { slug: string; name: string }) {

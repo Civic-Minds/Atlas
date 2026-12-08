@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1172 config exceptions across 371 agencies (91 with reason, link and date); 38 in code.
+1172 config exceptions across 371 agencies (91 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -77,6 +77,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | piercetransit | `scripts/mcp/atlasData/routes.ts` | named as host file of ST Express buses | ST Express buses live in Pierce Transit's schedule file | #1911 | — |
 | rtd-denver | `scripts/mcp/atlasData/routes.ts` | pairs each Limited (0L, 3L, 15L, 169L) with its local route in route_frequency's sameNameRoutes and keeps Boulder SKIP apart from route 0 | the Limiteds have their own long names and SKIP shares route 0's "Broadway" | #2186 | 2026-12-05 |
 | soundtransit | `scripts/mcp/atlasData/routes.ts` | tells MCP that Sound Transit's ST Express buses are in other agencies' files | some of an agency's routes are in other agencies' schedule files | #1911 | — |
+| stm | `shared/agencyNameMatch.ts` | reads "Société de transport de Montréal" as STM when an MCP tool is given an agency name | a logged MCP miss typed STM's full French name, which none of its feed or config names hold; no config field carries other names to the MCP | CIV-4445 | 2026-12-07 |
 | ttc | `shared/liveDashboard.ts` | adds a note on route 510 that first-stop delay is less exact | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | leaves route 510's first 4 stops (direction 1) out of delay ranking | streetcars report location less often in the Union Station tunnel | — | — |
 | ttc | `shared/liveDashboard.ts` | holds route 509 weekly figures during bus replacement of streetcars | diversion Spadina Avenue to Union Station; its dates live once, in LIVE_DIVERSIONS (shared/liveDashboard.ts) | CIV-3478 | 2026-11-23 |

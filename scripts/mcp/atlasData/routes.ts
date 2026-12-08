@@ -144,6 +144,20 @@ export function otherExactMatches<R extends Pick<RouteRows, 'shortName' | 'name'
   return routes.filter(r => r !== picked && r.name !== picked.name && [r.shortName, r.name, r.longName ?? ''].map(n => n.toLowerCase()).includes(q));
 }
 
+/**
+ * CIV-4445: whether an agency runs a route by this exact name or number (short name, name, long name or id, any case),
+ * on any day. Only an exact name settles which of several agencies was meant; findRoute's looser search does not.
+ */
+export async function runsRouteNamed(agency: CatalogAgency, route: string): Promise<boolean> {
+  const q = route.trim().toLowerCase();
+  if (!q) return false;
+  for (const day of DAY_TYPES) {
+    const list = await routeList(agency, day).catch(() => []);
+    if (list.some(r => [r.shortName, r.name, r.longName ?? ''].some(n => n.toLowerCase() === q) || r.key.toLowerCase() === q || r.key.toLowerCase() === `id:${q}`)) return true;
+  }
+  return false;
+}
+
 export function findRoute<R extends Pick<RouteRows, 'shortName' | 'name' | 'longName' | 'mode'>>(routes: R[], query: string): R | null {
   const q = query.trim().toLowerCase();
   const names = (r: R) => [r.shortName, r.name, r.longName ?? ''].map(n => n.toLowerCase());
