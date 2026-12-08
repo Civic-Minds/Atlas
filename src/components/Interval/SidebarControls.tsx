@@ -440,7 +440,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   // On phones the search box is too narrow to size panels from (#695, #698): search results
   // take the full screen width, and route and stop cards keep a fixed width.
   const matchSearchBarWidth = !!searchBarWidth && !isPhone;
-  const phonePanelWidth = isPhone && !searchFocused ? 'max-sm:w-44' : '';
+  // CIV-4467: the Data saver card on its own takes the panel's full phone width, as search results do (a 44 is cramped for it).
+  const phonePanelWidth = isPhone && !searchFocused && (panelRoute || panelStop || !showSlowPrompt) ? 'max-sm:w-44' : '';
   const sheetSubject = selectedRoute ?? (currentStop as { stopId?: string } | null)?.stopId ?? null;
   const { expanded: sheetExpanded, handle: sheetHandle } = useBottomSheet(sheetSubject);
 
