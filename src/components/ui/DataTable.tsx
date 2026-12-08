@@ -38,6 +38,8 @@ export interface DataTableColumn<T> {
 
 type SortValue = string | number | null;
 
+/** Times written with their unit ("905 ms", "1.8 s", "12 min") sort by their length, whatever the unit. */
+const TIME_UNIT_MS: Record<string, number> = { ms: 1, s: 1000, sec: 1000, secs: 1000, min: 60_000, mins: 60_000, h: 3_600_000, hr: 3_600_000, hrs: 3_600_000, hour: 3_600_000, hours: 3_600_000 };
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /**
@@ -48,8 +50,8 @@ export function cellSortValue(value: unknown): SortValue {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value !== 'string') return null;
   const text = value.trim();
-  const figure = /^[-−]?\d[\d,]*(\.\d+)?/.exec(text);
-  if (figure) return Number(figure[0].replace(/,/g, '').replace('−', '-'));
+  const figure = /^([-−]?\d[\d,]*(?:\.\d+)?)\s*([a-z]+)?/i.exec(text);
+  if (figure) return Number(figure[1].replace(/,/g, '').replace('−', '-')) * (TIME_UNIT_MS[figure[2]?.toLowerCase() ?? ''] ?? 1);
   const date = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:, (\d{4}))?\b/.exec(text);
   const month = date ? MONTHS.indexOf(date[1].toLowerCase()) : -1;
   if (date && month >= 0) return new Date(date[3] ? Number(date[3]) : new Date().getFullYear(), month, Number(date[2])).getTime();
@@ -213,7 +215,12 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
     const col = columns[i];
     const values = new Map<string, SortValue>();
     if (col.sortValue) { for (const r of givenRows) values.set(String(rowKey(r)), cellSortValue(col.sortValue(r) ?? null)); return values; }
-    bodyRef.current?.querySelectorAll<HTMLTableRowElement>(':scope > tr[data-sort-key]').forEach(tr => values.set(tr.dataset.sortKey!, cellSortValue(tr.cells[i]?.textContent ?? null)));
+    // The names column (row headers, or the first column) sorts as names, 1, 2, 10 then A to Z, never as figures.
+    const names = col.rowHeader || i === 0;
+    bodyRef.current?.querySelectorAll<HTMLTableRowElement>(':scope > tr[data-sort-key]').forEach(tr => {
+      const text = tr.cells[i]?.textContent?.trim() ?? '';
+      values.set(tr.dataset.sortKey!, names ? (/[\p{L}\p{N}]/u.test(text) ? text : null) : cellSortValue(text));
+    });
     return values;
   };
   useLayoutEffect(() => {

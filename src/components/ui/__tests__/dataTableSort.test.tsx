@@ -26,9 +26,10 @@ describe('DataTable sortable headers', () => {
 // CIV-4628 (Ryan picked 1: every table sorts when you click a column header): a table the page doesn't sort sorts itself.
 describe('cellSortValue reads figures, units, percentages and dates (CIV-4628)', () => {
   it('reads what a cell shows', () => {
-    expect([cellSortValue('5,000'), cellSortValue('4%'), cellSortValue('12 min'), cellSortValue('—'), cellSortValue('Cara')]).toEqual([5000, 4, 12, null, 'Cara']);
+    expect([cellSortValue('5,000'), cellSortValue('4%'), cellSortValue('12 min'), cellSortValue('—'), cellSortValue('Cara')]).toEqual([5000, 4, 720000, null, 'Cara']);
     expect((cellSortValue('Dec 4') as number) > (cellSortValue('Nov 18') as number)).toBe(true);
     expect(cellSortValue('Nov 18, 2025')).toBe(new Date(2025, 10, 18).getTime());
+    expect([cellSortValue('905 ms'), cellSortValue('1.8 s'), cellSortValue('2 min')]).toEqual([905, 1800, 120000]);
   });
 });
 
@@ -69,6 +70,13 @@ describe('DataTable sorts itself when the page gives no onSort (CIV-4628)', () =
     expect(names()).toEqual(['abe', 'Cara', 'Bo']);
     expect(screen.queryByRole('button', { name: /Off/ })).toBeNull();
     expect(screen.getAllByRole('columnheader').at(-1)!.querySelector('button')).toBeNull();
+  });
+
+  it('the names column sorts as names, 1, 2, 10 first, never largest number first', () => {
+    const routes = [{ id: 'a', n: '10 Downtown' }, { id: 'b', n: '2 Bowness' }, { id: 'c', n: '1 Crowfoot' }];
+    render(<DataTable rows={routes} rowKey={r => r.id} columns={[{ key: 'n', header: 'Route', rowHeader: true, cell: r => <span>{r.n}</span> }]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Route/ }));
+    expect(screen.getAllByRole('rowheader').map(c => c.textContent)).toEqual(['1 Crowfoot', '2 Bowness', '10 Downtown']);
   });
 
   it('a grouped table keeps its order and has no sort buttons', () => {
