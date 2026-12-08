@@ -5,7 +5,9 @@
  * lists, and the live data pointer. Finds:
  *   - a write run whose publish step failed, or was skipped after the build went ahead;
  *   - a bot data pull request closed without merging, or open and conflicting;
- *   - a live data release older than the weekly refresh allows (a publish that never ran).
+ *   - a live data release older than the weekly refresh allows (a publish that never ran);
+ *   - on-demand zone config changed on main after the live beta on-demand release was built, a day after the change
+ *     (the daily deploy publishes it, CIV-4640; a failed publish there only prints an error).
  * Prints each problem and exits 1 when there is any, so the scheduled check fails; the workflow then files an issue.
  *
  *   node .github/scripts/check-data-landed.mjs            # GH_TOKEN and GITHUB_REPOSITORY from the environment
@@ -26,6 +28,16 @@ export const DATA_WORKFLOWS = [
 ];
 /** Branches whose pull requests carry a data run's config (feed versions and dates) or its pages. */
 export const DATA_BRANCHES = ['automation/weekly-gtfs-refresh', 'automation/reprocess-metadata', 'automation/agency-pages'];
+
+/**
+ * The on-demand beta release (CIV-4640): where it lives and the config it is built from. Copies of shared values a guard
+ * test keeps equal (DEFAULT_BETA_R2_PUBLIC_URL, ON_DEMAND_PREFIX), since this plain script can't import the TypeScript.
+ */
+export const ON_DEMAND_BETA_URL = 'https://pub-5f1c48f86b024c42a8d174a4a5dd69ca.r2.dev';
+export const ON_DEMAND_PREFIX = 'atlas/on-demand';
+export const ON_DEMAND_CONFIG_DIR = 'config/on-demand';
+/** A change waits for the next daily deploy (10:05 UTC), so it is flagged only once it is older than a day and a bit. */
+export const ON_DEMAND_GRACE_HOURS = 26;
 
 const hoursSince = (iso, now) => (now - Date.parse(iso)) / 3_600_000;
 
@@ -64,6 +76,13 @@ export function releaseProblem(pointer, now) {
   return days > MAX_RELEASE_AGE_DAYS ? `The live data release ${pointer.releaseId} is ${Math.floor(days)} days old: no refresh has gone live in over ${MAX_RELEASE_AGE_DAYS} days.` : null;
 }
 
+/** The on-demand release's problem, or null: `changedAt` is main's last commit to the zone config. Exported for the test. */
+export function onDemandProblem(manifest, changedAt, now) {
+  if (!manifest?.generatedAt) return `The on-demand beta release (${ON_DEMAND_PREFIX}/manifest.json) could not be read.`;
+  if (!changedAt || Date.parse(changedAt) <= Date.parse(manifest.generatedAt) || hoursSince(changedAt, now) < ON_DEMAND_GRACE_HOURS) return null;
+  return `On-demand zone config changed on main at ${changedAt}, but the live beta release ${manifest.version} was built at ${manifest.generatedAt}: the daily deploy's on-demand publish hasn't put it live (CIV-4640).`;
+}
+
 const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
 async function main() {
@@ -87,6 +106,10 @@ async function main() {
   }
   const rp = releaseProblem(pointer, now);
   if (rp) problems.push(rp);
+  const onDemand = await fetch(`${ON_DEMAND_BETA_URL}/${ON_DEMAND_PREFIX}/manifest.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const changedAt = gh('api', `repos/${repo}/commits?sha=main&path=${ON_DEMAND_CONFIG_DIR}&per_page=1`)[0]?.commit?.committer?.date ?? null;
+  const op = onDemandProblem(onDemand, changedAt, now);
+  if (op) problems.push(op);
   const body = problems.map(p => `- ${p}`).join('\n');
   if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `problems<<EOF\n${body}\nEOF\n`, { flag: 'a' });
   if (!problems.length) { console.log('Every data run in the last day went live, and the live release is current.'); return; }
