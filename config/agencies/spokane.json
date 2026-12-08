@@ -64,14 +64,14 @@
   "shows": {
     "default": "public",
     "liveMap": "mac",
-    "liveAnalysis": "nowhere",
-    "mcp": "nowhere"
+    "liveAnalysis": "mac",
+    "mcp": "mac"
   },
   "exceptionNotes": {
     "shows": {
-      "reason": "Its data terms bar sharing with other tools without its consent, so the MCP and Live analysis leave it out; its Live map shows on the Mac only (the reason: shared/rules/redistribution.ts).",
+      "reason": "Its data terms bar sharing with other tools without its consent, so the hosted MCP and Live analysis leave it out; the MCP, Live analysis and Live map show on the Mac only, for the demo (CIV-4067) (the reason: shared/rules/redistribution.ts).",
       "issue": "#2301",
-      "date": "2026-11-22"
+      "date": "2026-12-07"
     }
   }
 }
