@@ -30,7 +30,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import { basename, join, resolve } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
-import { isRecordingNow, RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
+import { isRecordingNow, MAC_ONLY_ANALYSIS_SLUGS, RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
 import { LIVE_V2_BUCKET, snapshotsPerDay } from '../../shared/liveArchiveDay';
 import { LIVE_V2_PREFIX } from '../../shared/liveSlots';
 import { staleAgencies, thinRecorderDays, watchDates, watchReport } from '../studioLiveWatch';
@@ -144,7 +144,10 @@ let agencyStart = Date.now(), agenciesDone = 0;
 const minutes = () => Math.round((Date.now() - agencyStart) / 60000);
 const reasons = { push: (r: string) => appendFileSync(log, `\n${r} [${minutes()} min]\n`) };
 // #1810: only agencies recorded now; a paused one (Halifax, Montréal) has no new positions and keeps its last files.
-for (const slug of LIVE_ARCHIVE_SLUGS.filter(s => isRecordingNow(s) && (!only || only.includes(s)))) {
+// CIV-4212: plus the agencies whose Live analysis shows on the Mac only (Spokane): built here into the private bucket like
+// the rest, read only by the Mac's readers (MAC_ONLY_ANALYSIS_SLUGS); their names stay in the private log as every agency's do.
+const building = [...LIVE_ARCHIVE_SLUGS.filter(isRecordingNow), ...MAC_ONLY_ANALYSIS_SLUGS];
+for (const slug of building.filter(s => !only || only.includes(s))) {
   agencyStart = Date.now();
   currentSlug = slug;
   try {

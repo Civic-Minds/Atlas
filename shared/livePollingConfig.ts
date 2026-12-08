@@ -1,4 +1,5 @@
-import { LIVE_ARCHIVE_TRIP_FEEDS, LIVE_MAP_ARCHIVE_FEEDS } from './liveArchiveFeeds.js';
+import { LIVE_ARCHIVE_TRIP_FEEDS, LIVE_MAP_ARCHIVE_FEEDS, LIVE_RECORDER_ONLY_FEEDS } from './liveArchiveFeeds.js';
+import { agencyShows } from './agencyShows.js';
 import scheduledHeadways from './data/live-scheduled-headways.json' with { type: 'json' };
 import { LIVE_TTC_ANALYSED_ROUTES } from './rules/live.js';
 
@@ -97,6 +98,8 @@ export const LIVE_AGENCY_TIMEZONES: Record<string, string> = {
   drt: 'America/Toronto',
   brampton: 'America/Toronto',
   translink: 'America/Vancouver',
+  // CIV-4212: recorder only, its Live analysis on the Mac only (its config's zone); a public reader refuses it before the zone.
+  spokane: 'America/Los_Angeles',
   stm: 'America/Montreal',
   sfmta: 'America/Los_Angeles',
   lacmta: 'America/Los_Angeles',
@@ -493,7 +496,9 @@ export function liveFollowsRoute(slug: string, routeShortName: string): boolean 
   const polled = getPolledRoute(slug, routeShortName);
   if (polled) return isLiveEligibleRoute(polled);
   if (liveShowsAnalysedRoute(slug, routeShortName)) return true;
-  return liveMapArchiveFeed(slug)?.positions.routeFilterSource === '.+';
+  if (liveMapArchiveFeed(slug)?.positions.routeFilterSource === '.+') return true;
+  // CIV-4212: a recorder-only agency that keeps its whole feed (Spokane), where its Live analysis shows (the Mac only today).
+  return LIVE_RECORDER_ONLY_FEEDS.some(f => f.slug === slug && f.routeFilterSource === '.+') && agencyShows(slug, 'liveAnalysis');
 }
 
 /** Every city on the Live map, the one list Studio's Live reads too (CIV-2046): polled routes plus the archiver's map feeds. */

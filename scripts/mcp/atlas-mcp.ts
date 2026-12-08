@@ -52,6 +52,20 @@ else await useCurrentData().catch(e => console.error(`Atlas Studio MCP: ${(e as 
 }
 // route_now (CIV-1870) reads the Live recorder's snapshots (the hosted server adds it too).
 const { liveNowHandlers } = await import('./liveNowTools');
+// CIV-4212: route_now's vehicles for an agency whose Live map shows on the Mac only (Spokane), which the public cloud reader
+// refuses: the local API's own read of the recorder's snapshots (local-api/live-vehicles.ts fromRecorder), on this Mac only.
+{
+  const { useLocalVehicles } = await import('./liveStopData');
+  const { fromRecorder } = await import('../../local-api/live-vehicles');
+  const { agencyShows } = await import('../../shared/agencyShows');
+  useLocalVehicles(async slug => {
+    if (!agencyShows(slug, 'liveMap')) return null;
+    const res = await fromRecorder(slug);
+    if (!res?.ok) return null;
+    const body = (await res.json()) as { vehicles?: import('./liveStopData').LiveMapVehicle[] };
+    return Array.isArray(body.vehicles) ? body.vehicles : null;
+  });
+}
 const { onDemandHandlers, useOnDemandBase } = await import('./onDemandTools');
 // ATLAS_ON_DEMAND_BASE: read the on-demand zones from another bucket (ATLAS_ON_DEMAND_BETA=0: promoted services only).
 if (process.env.ATLAS_ON_DEMAND_BASE) useOnDemandBase(process.env.ATLAS_ON_DEMAND_BASE, process.env.ATLAS_ON_DEMAND_BETA !== '0');
