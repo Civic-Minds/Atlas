@@ -1,6 +1,6 @@
 import type { GtfsData } from '../../types/gtfs.js';
 import { dropFeedSeconds } from '../parseGtfs.js';
-import { type AgencyIdPick, agencyIdPickLabel, filterGtfsByAgencyId, filterGtfsByAgencyName, filterGtfsByExcludedShortNames, filterGtfsByExcludedTripHeadsigns, filterGtfsByRouteTypes } from '../filterGtfs.js';
+import { type AgencyIdPick, agencyIdPickLabel, filterGtfsByAgencyId, filterGtfsByAgencyName, filterGtfsByExcludedShortNames, filterGtfsByExcludedTripHeadsigns, filterGtfsByRouteTypes, uncoveredNonPassengerHeadsigns } from '../filterGtfs.js';
 import { synthesizeMissingDirections, synthesizeTripHeadsigns } from '../synthesize-directions.js';
 import { mergeLetterSuffixBranches } from '../transforms/letter-suffix-branches.js';
 import { mergeNrtDayNightRoutes, sanitizeNrtFeed } from '../transforms/nrt-day-night.js';
@@ -195,6 +195,12 @@ export function normalizeGtfs(
   }
   if (options?.excludeRouteShortNames?.length) {
     gtfs = filterGtfsByExcludedShortNames(gtfs, options.excludeRouteShortNames);
+  }
+  // CIV-4491: warn (no change) when headsigns say "not in service" or "out of service" and excludeTripHeadsigns misses them.
+  const uncoveredHeadsigns = uncoveredNonPassengerHeadsigns(gtfs, options?.excludeTripHeadsigns);
+  if (uncoveredHeadsigns.length) {
+    const trips = uncoveredHeadsigns.reduce((sum, h) => sum + h.trips, 0);
+    onStatus?.(`Headsign check: ${trips} trip(s) say they carry no passengers but excludeTripHeadsigns doesn't list them, kept (CIV-4491): ${uncoveredHeadsigns.map(h => `"${h.headsign}" (${h.trips})`).join(', ')}`);
   }
   if (options?.excludeTripHeadsigns?.length) {
     const before = gtfs.trips?.length ?? 0;
