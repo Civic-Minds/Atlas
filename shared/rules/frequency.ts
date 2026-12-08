@@ -25,6 +25,8 @@ export const PUBLIC_TIER_MAXES: number[] = [10, 15, 20, 30, 60];
 const FINER_TIER_MAXES = [5, 8];
 /** INTERNAL: the one grading scale, every mode: the release gate, TIER_RANK, the near-miss shares, audits. */
 export const TIER_MAXES: number[] = [...FINER_TIER_MAXES, ...PUBLIC_TIER_MAXES];
+/** SHOWN: "frequent" is every 15 minutes or better: the frequent-service mode's default grade and the top of the near-miss frequent share (CIV-4531). */
+export const FREQUENT_MINUTES = 15;
 
 /** A headway's grade on a scale: the first grade at or above it, or null past the last (Infrequent). */
 export function headwayGradeOn(headway: number, tiers: readonly number[]): number | null {
@@ -47,7 +49,7 @@ export const nearMissGrace = (tier: number): number => Math.max(GRACE_MINUTES, M
 /** The share of a sample's gaps that may be near misses: 10% on the 5–15 min tiers, 5% on the 20–60 min tiers. */
 export const VIOLATION_PERCENT = 0.05;
 /** INTERNAL: the tiers at or under this many minutes take the frequent share (10%); the rest take VIOLATION_PERCENT. */
-const FREQUENT_SHARE_TIER_MAX = 15;
+const FREQUENT_SHARE_TIER_MAX = FREQUENT_MINUTES;
 const FREQUENT_VIOLATION_PERCENT = 0.10;
 export const VIOLATION_PERCENT_BY_TIER: Readonly<Record<number, number>> = Object.fromEntries(
   TIER_MAXES.map(t => [t, t <= FREQUENT_SHARE_TIER_MAX ? FREQUENT_VIOLATION_PERCENT : VIOLATION_PERCENT]),
