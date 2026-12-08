@@ -77,13 +77,17 @@ export const RESEARCHERS_COPY = {
  */
 /** The schedule end date Atlas's answer quoted in the AI assistant page's example (TTC, November 28, 2026). */
 const AI_EXAMPLE_SCHEDULE_END = '20261221';
+/** The example question, asked once on the Ask card and quoted on the Real Answer card. */
+const AI_EXAMPLE_QUESTION = 'How often does the 504 run on Sunday mornings?';
+/** Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure. */
+const AI_EXAMPLE_ANSWER = `the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.`;
 
 export const AI_ASSISTANT_COPY = {
   intro: 'Ask your AI assistant how often a route runs, and it answers with Atlas’s own figures from the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
   cards: {
-    ask: { title: 'Ask in Your Own Words', text: 'Ask the way you’d ask a colleague, such as “How often does the 504 run on Sunday mornings?” The answer gives the figures and says where they come from.' },
+    ask: { title: 'Ask in Your Own Words', text: `Ask the way you’d ask a colleague, such as “${AI_EXAMPLE_QUESTION}” The answer gives the figures and says where they come from.` },
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
-    example: { title: 'A Real Answer', text: `Asked “How often does the 504 run on Sunday mornings?”, it answered that the first trip leaves at 7:37 AM, and from 9 AM each branch runs every 10 minutes, with a streetcar every 5 minutes on the busiest part of the route, from the schedule valid through ${longDate(AI_EXAMPLE_SCHEDULE_END)}.` },
+    example: { title: 'A Real Answer', text: `Asked “${AI_EXAMPLE_QUESTION}”, it answered that ${AI_EXAMPLE_ANSWER}` },
     covers: { title: 'What It Can Answer', text: 'How often each route runs at each time of day and the routes near a corner or station. Where Atlas has the data, it answers how a route has changed over the years and the vehicles it needs. Where Atlas records live positions, it also says where vehicles are running close together or far apart right now.' },
     // CIV-4287: Ryan wrote this card's text and approved it word for word on 2026-12-07, with "existing" in italics; the title
     // is Editorial's, with no install or download angle (CIV-4406).
@@ -100,6 +104,8 @@ export const AI_ASSISTANT_COPY = {
     title: 'Tested in These AI Apps',
     text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. We list an AI app here once it gets at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right across ${NAMED_MIN_GRADED} different questions.`,
   }),
+  /** CIV-4543: the real answer alone, for the product page's Ask card, which already asks the question. */
+  exampleAnswer: `It answered that ${AI_EXAMPLE_ANSWER}`,
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
   // CIV-4287, Ryan 2026-12-05 on this card: "only claude/" (the help pages cover every AI app). Not asked for: the new words.
@@ -108,15 +114,15 @@ export const AI_ASSISTANT_COPY = {
 
 /**
  * CIV-4543: the MCP's product page in Product's plan (comment 5c937023): seven cards down to five, every word from
- * AI_ASSISTANT_COPY. The dated real answer folds into Ask in Your Own Words as its example; the coverage line closes What
+ * AI_ASSISTANT_COPY. The dated real answer folds into Ask in Your Own Words as its example, without asking the question twice; the coverage line closes What
  * It Can Answer; the tested card shows only once an app qualifies (CIV-4287). No new headings (Editorial).
  */
 export const mcpProductCopy = (coverage: FeatureCardCopy, tested: FeatureCardCopy | null) => {
-  const { ask, example, covers, hosted, privacy } = AI_ASSISTANT_COPY.cards;
+  const { ask, covers, hosted, privacy } = AI_ASSISTANT_COPY.cards;
   return {
     intro: AI_ASSISTANT_COPY.intro,
     cards: [
-      { title: ask.title, text: `${ask.text} ${example.text}` },
+      { title: ask.title, text: `${ask.text} ${AI_ASSISTANT_COPY.exampleAnswer}` },
       { title: covers.title, text: `${covers.text} ${coverage.text}` },
       hosted,
       ...(tested ? [tested] : []),

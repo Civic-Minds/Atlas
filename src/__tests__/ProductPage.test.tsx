@@ -67,10 +67,12 @@ describe('MCP product page (CIV-4543)', () => {
     expect(screen.getByText(AI_ASSISTANT_COPY.access)).toBeInTheDocument();
   });
   it('folds the real answer into Ask in Your Own Words and the coverage line into What It Can Answer', () => {
-    const { ask, example, covers } = AI_ASSISTANT_COPY.cards;
+    const { ask, covers } = AI_ASSISTANT_COPY.cards;
     const copy = mcpProductCopy({ title: 'x', text: 'COVERAGE' }, null);
     expect(copy.cards.map(c => c.title)).toEqual([ask.title, covers.title, AI_ASSISTANT_COPY.cards.hosted.title, AI_ASSISTANT_COPY.cards.privacy.title]);
-    expect(copy.cards[0].text).toBe(`${ask.text} ${example.text}`);
+    expect(copy.cards[0].text).toBe(`${ask.text} ${AI_ASSISTANT_COPY.exampleAnswer}`);
+    expect(copy.cards[0].text.split('How often does the 504 run on Sunday mornings?')).toHaveLength(2);
+    expect(copy.cards[0].text).toContain('It answered that the first trip leaves at 7:37 AM');
     expect(copy.cards[1].text).toBe(`${covers.text} COVERAGE`);
     expect(mcpProductCopy({ title: 'x', text: 'y' }, { title: 'T', text: 't' }).cards[3].title).toBe('T');
   });
