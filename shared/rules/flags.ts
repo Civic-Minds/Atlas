@@ -31,6 +31,11 @@ export const UNEVEN_BANNER_ENABLED = envFlag('VITE_UNEVEN_BANNER_ENABLED');
 // switch, because the MCP, the agency pages and schedule_changes run in Node, where no VITE_ variable exists. They read the switch as off and gave
 // the card's old figures ("every 237" for B35's Sunday midday Limited branch, which runs every 12 from 12:57 PM), so they disagreed with the live card.
 export const BRANCH_READINGS_ENABLED = true;
+// CIV-4166 (CIV-3534 Phase 4): a route row's hourly waits are read from its direction's main stretch (stretchMeta.main),
+// the Dec 7 rule ("every number Atlas gives... the hour-by-hour bars... read on the route's main shared stretch"), in
+// shared/routeReadingFields.ts. Off until Ryan's go for the Phase 4 batch. A constant, not an env switch, for the #1825
+// reason above: the MCP and agency pages run in Node and must read what the cards read.
+export const MAIN_STRETCH_READINGS_ENABLED = false;
 export type AtlasMode = 'public' | 'preview' | 'beta' | 'dev';
 
 function getAtlasMode(): AtlasMode {
