@@ -110,6 +110,21 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
   );
 }
 
+/** CIV-4618: the figures the links table no longer shows, as one compact line at the top of the card, under the table's own labels. */
+function LinkFigures({ tester }: { tester: McpTester }) {
+  const figures: [string, string][] = [
+    [T.since, localDayText(tester.created_at) ?? MISSING_VALUE],
+    [T.calls, countText(tester.calls)],
+    [T.questions, tester.questions == null ? MISSING_VALUE : countText(tester.questions)],
+    [T.questionsLastWeek, tester.questions_7d == null ? MISSING_VALUE : countText(tester.questions_7d)],
+  ];
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-xs">
+      {figures.map(([label, value]) => <div key={label} className="flex gap-1.5"><dt className="text-[var(--text-muted)]">{label}</dt><dd className="text-[var(--text-primary)]">{value}</dd></div>)}
+    </dl>
+  );
+}
+
 /** CIV-4237: an Internal link's full link with the Copy button, or, where it wasn't kept, a box to paste it into. */
 function FullLink({ tester, onSaved }: { tester: McpTester; onSaved: () => void }) {
   const F = T.fullLink;
@@ -261,14 +276,11 @@ function Testers() {
   if (testers === 'unavailable') return <p className={PARAGRAPH}>{T.unavailable}</p>;
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
   if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
+  // CIV-4618 (Ryan: "bc we have the card open then we dont need *all* this shown in this table"): the table keeps Name, the
+  // last 7 days and Status; the other figures are at the top of the link's card.
   const testerColumns: DataTableColumn<McpTester>[] = [
     { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
-    { key: 'since', header: T.since, align: 'left', cell: t => localDayText(t.created_at) ?? MISSING_VALUE },
-    { key: 'calls', header: T.calls, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls },
     { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
-    { key: 'questions', header: T.questions, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions ?? MISSING_VALUE },
-    { key: 'questionsLastWeek', header: T.questionsLastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : countText(MCP_DAILY_CALL_CAP_DEFAULT)) },
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
@@ -308,6 +320,7 @@ function Testers() {
       {openLink && (
         <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
           <div className="mt-4">
+            <LinkFigures tester={openLink} />
             <FullLink tester={openLink} onSaved={refresh} />
             <LinkSettings tester={openLink} onSaved={refresh} />
             <LinkRows tester={openLink} onSaved={refresh} />

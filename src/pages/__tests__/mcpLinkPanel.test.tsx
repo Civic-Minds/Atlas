@@ -1,0 +1,51 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import McpDocsPage from '../McpDocsPage';
+import { MCP_DOCS } from '../../../shared/mcpDocsCopy';
+import { type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
+
+const T = MCP_DOCS.testers;
+const link = (name: string, kind: McpTester['kind'], extra: Partial<McpTester> = {}): McpTester => ({ name, created_at: '2026-11-01T10:00:00Z', revoked_at: null, calls: 12, calls_7d: 5, questions: 6, questions_7d: 2, daily_cap: null, kind, rows: [], full_link: null, ...extra });
+const TESTERS: McpTester[] = [
+  link('MCP chat', 'internal', { daily_cap: 2000 }),
+  link('MCP check', 'internal'),
+  link('Toronto planner', 'agency'),
+  link('A tester', 'tester'),
+];
+const NOW = new Date();
+const at = (minutesAgo: number) => new Date(NOW.getTime() - minutesAgo * 60_000).toISOString();
+const CALLS: McpTesterCall[] = [
+  { id: 1, at: at(1), tool: 'route_history', question: 'How often does the 504 run?', question_id: 'q1', ok: 1, ms: 5 },
+  { id: 2, at: at(2), tool: 'route_history', question: 'How often does the 504 run?', question_id: 'q1', ok: 1, ms: 5 },
+  { id: 3, at: at(3), tool: 'list_agencies', question: 'How often does the 504 run?', question_id: 'q1', ok: 0, ms: 5 },
+  { id: 4, at: at(60), tool: 'find_route', question: 'Which route is busiest?', question_id: 'q2', ok: 1, ms: 5 },
+];
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const u = String(url);
+    const body = u.includes('?name=') ? { available: true, calls: CALLS } : u.includes('usage=1') ? { available: false } : u.includes('calls=1') || u.includes('agencyCalls=1') ? { calls: [], hosted: null, local: null } : { available: true, testers: TESTERS };
+    return new Response(JSON.stringify(body), { status: 200 });
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+async function renderPage() {
+  render(<MemoryRouter><McpDocsPage /></MemoryRouter>);
+  await screen.findByRole('button', { name: 'MCP chat' });
+}
+const openCard = async (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  return within(await screen.findByRole('dialog'));
+};
+
+describe('Links table columns (CIV-4618)', () => {
+  it('shows only Name, Calls in the last 7 days and Status, and the other figures in the link card', async () => {
+    await renderPage();
+    const headers = [...screen.getByRole('button', { name: 'MCP chat' }).closest('table')!.querySelectorAll('thead th')].map(th => th.textContent);
+    expect(headers).toEqual([T.name, T.lastWeek, T.status]);
+    const card = await openCard('MCP check');
+    for (const label of [T.since, T.calls, T.questions, T.questionsLastWeek]) expect(card.getAllByText(label).length).toBeGreaterThan(0);
+  });
+});
