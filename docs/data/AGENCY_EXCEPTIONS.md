@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1173 config exceptions across 372 agencies (92 with reason, link and date); 39 in code.
+1174 config exceptions across 372 agencies (93 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Stop time corrected | `stopTimeFixes` | 3 | 8 | 0 | 0 | 0 |
 | Stop position corrected | `stopCoordinateFixes` | 2 | 3 | 0 | 0 | 0 |
 | Stop ids from stop codes | `stopIdsFromCodes` | 1 | 1 | 0 | 0 | 0 |
-| Time zone corrected | `timezoneOverride` | 5 | 5 | 0 | 0 | 0 |
+| Time zone corrected | `timezoneOverride` | 6 | 6 | 1 | 1 | 1 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
 | Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
 | Destination skips a closed layover stop | `lastOpenStopNames` | 3 | 3 | 3 | 3 | 3 |
@@ -1217,6 +1217,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
+| brampton | America/Toronto | Its feed writes America/New_York (the same clock); Atlas uses America/Toronto, the zone Live always used for Brampton, now that Live reads zones from the agenc… | CIV-4526 | 2026-12-08 |
 | gold-coast | America/Los_Angeles | — | — | — |
 | hiawathaland | America/Chicago | — | — | — |
 | jump-around-carson | America/Los_Angeles | — | — | — |
