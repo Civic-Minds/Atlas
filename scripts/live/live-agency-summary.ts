@@ -65,7 +65,8 @@ export function writeAgencySummary(agency: string, gtfs: string, out: string): s
     if (!v3 || v3.schema !== 3) { missing.push(route); continue; }
     const r = byShort.get(route) ?? byId.get(route);
     // CIV-2000: the quality check runs on every build; a held route is listed with its name and swap rate (Studio lists it).
-    if (qualityHold(v3, liveRouteKey(agency, route))) { held.push({ route, mode: Number(r?.route_type ?? 3), longName: r?.route_long_name || null, swapRate: v3.swaps.rate }); continue; }
+    const hold = qualityHold(v3, liveRouteKey(agency, route));
+    if (hold) { held.push({ route, mode: Number(r?.route_type ?? 3), longName: r?.route_long_name || null, swapRate: v3.swaps.rate, reason: hold }); continue; }
     // CIV-1896: named by the route's own number (Hamilton's files are keyed by route_id 5687, its riders know it as 01).
     const shortName = r?.route_short_name || route;
     // The route card's title rule (until the one route-label helper, UI step 9, reaches this branch).

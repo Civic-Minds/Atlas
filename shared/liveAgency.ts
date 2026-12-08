@@ -67,7 +67,9 @@ export interface AgencyRouteRow {
 }
 
 /** A route the quality check holds back (CIV-2000): listed, never counted in the network's figures. */
-export interface AgencyHeldRoute { route: string; mode?: number; longName?: string | null; swapRate?: number }
+export interface AgencyHeldRoute { route: string; mode?: number; longName?: string | null; swapRate?: number;
+  /** CIV-4555: why the quality check holds it back, qualityHold's sentence (the MCP gives it). Older files and hand holds: absent. */
+  reason?: string }
 
 export interface AgencyHotspotStop { route: string; routeLabel: string; stopId: string; name: string; directionId: number; direction: string; lateShare: number; medianMin: number; p90Min: number; n: number; lat?: number; lon?: number }
 export interface AgencyHotspotStretch { route: string; routeLabel: string; directionId: number; direction: string; fromStopId: string; toStopId: string; fromName: string; toName: string; value: number; n: number; from?: [number, number]; to?: [number, number];
@@ -251,7 +253,7 @@ export function agencySummary(input: {
     generatedAt: input.generatedAt ?? new Date().toISOString(),
     totalRoutes: input.totalRoutes,
     covered: routes.map(r => r.route),
-    held: (input.held ?? []).map(h => ({ route: h.route, ...(h.mode != null ? { mode: h.mode, longName: h.longName ?? null } : {}), ...(h.swapRate != null ? { swapRate: h.swapRate } : {}) })),
+    held: (input.held ?? []).map(h => ({ route: h.route, ...(h.mode != null ? { mode: h.mode, longName: h.longName ?? null } : {}), ...(h.swapRate != null ? { swapRate: h.swapRate } : {}), ...(h.reason ? { reason: h.reason } : {}) })),
     weekly,
     daily: weekly ? networkDaily(routes, weekly.thisWeek.healthyDates) : { late: [], delivered: [], tripTime: [], extraWait: [], bunching: [] },
     routes: rows,
