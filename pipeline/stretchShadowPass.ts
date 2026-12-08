@@ -27,6 +27,7 @@ import { rowStretch } from '../shared/measuringStop.js';
 import { branchReadingsFromEnv, headlineFromTrunkFromEnv } from './pieces.js';
 import { noOwnServicePeriods } from './noOwnService.js';
 import { gatedRiderWait, ownEdgesAtStop } from './stretchPeriods.js';
+import { stopPeriodEdges } from './stopDeparturesToward.js';
 import { directionStretches } from './stretchDirections.js';
 import { originRowWithoutNight } from './convergingOrigins.js';
 import type { ProcessOptions } from './process-core.js';
@@ -175,14 +176,20 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
       for (const feature of features) {
         const p = feature.properties as Record<string, unknown>;
         delete p.rowMeasuringStopEdge;
+        delete p.stopPeriodEdges;
         if (p.stretchRole !== 'main' && p.stretchRole !== 'tail') continue;
         const refStop = rowStretch<{ refStop: string }, { refStop: string }>(p as Parameters<typeof rowStretch<{ refStop: string }, { refStop: string }>>[0])?.refStop;
         const slot = featureStopHeadwaySlots.get(feature as GeoJsonFeature);
         const headsign = featureMetricHeadsign(feature as GeoJsonFeature);
         if (!refStop || !slot || !headsign) continue;
-        const own = stopDepsByHeadsignGroup.get(`${slot.shortName}::${slot.dirId}::${slot.day}::${headsign}`)?.get(refStop);
-        if (!own || own.length === 0) continue;
-        p.rowMeasuringStopEdge = ownEdgesAtStop(own);
+        const ownByStop = stopDepsByHeadsignGroup.get(`${slot.shortName}::${slot.dirId}::${slot.day}::${headsign}`);
+        const own = ownByStop?.get(refStop);
+        if (!ownByStop || !own || own.length === 0) continue;
+        const measuringEdges = ownEdgesAtStop(own);
+        p.rowMeasuringStopEdge = measuringEdges;
+        // CIV-4437 (#2272): the same own departures at the row's other stops, where the stop card's words there would differ.
+        const edges = stopPeriodEdges(ownByStop, refStop, measuringEdges, Object.keys((p.stopHeadways as Record<string, unknown> | undefined) ?? {}));
+        if (edges) p.stopPeriodEdges = edges;
       }
     }
     // #1514: the named route-periods take the branch-read value, only ever longer (applyBranchReadCorrections' guard).

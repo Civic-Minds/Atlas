@@ -10,6 +10,7 @@ import { placesNamed } from '../places';
 import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
 import { branchNamesStop } from '../../../shared/format';
+import { attachStopEdges } from '../../../shared/stopEdges';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import { NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
@@ -176,7 +177,10 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   // Only the stop's routes' rows, through routeWithRows, so the hosted split store (no whole route file) answers too.
   const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
   const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
-  const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties })) as unknown as GeoJSON.Feature[] } };
+  // CIV-4437: each row's own first / last / count at these stops, from the agency's stop-edges file; with none the rows' own times read.
+  const edgesFile = await store.stopEdges?.(agency.slug).catch(() => null);
+  const features = attachStopEdges(rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties: properties as unknown as Record<string, unknown> })), edgesFile, at.map(s => s.id));
+  const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: features as unknown as GeoJSON.Feature[] } };
   const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; loopsBackHere?: true; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
   // #2272 (CIV-4430): every name a route with rows here goes by (its number and its long name), so a route the stop's
   // route list names by its long name (Metro Transit's "METRO Gold Line", rows as 905) isn't also listed as having none.

@@ -9,7 +9,8 @@
  *   report/   rebuild-report-dry-run-<run>-<side>: derived-reprocess/{report,period-figures,trips-summary,build-settings}.json
  *             and release-diff/*.json
  *   agencies/ rebuild-all-agency-json-<run>-<side>: <slug>.json for every processed agency, and (CIV-4357)
- *             stops-meta/<slug>-stops-meta.json, each stop's routes and direction tag
+ *             stops-meta/<slug>-stops-meta.json, each stop's routes and direction tag, and (CIV-4437)
+ *             stop-edges/<slug>-stop-edges.json, each row's first / last / count at its stops
  * Files are found by name anywhere under the side, so a flatter download works too.
  *
  * Kinds:
@@ -23,6 +24,9 @@
  * - Card rows (CIV-4009): every other field of a route row that changed (stretch roles and pieces, named rows, the measuring
  *   stop...), one line per row naming the fields, so a change to how the card builds its rows never reads as "0 changed".
  * - Stop directions (CIV-4357): each stop's direction tag (Northbound...) in the stops-meta file, added, dropped or flipped.
+ * - Stop edges (CIV-4437): each stop's per-row first / last / count entries in the stop-edges file, added, dropped or changed.
+ * - Sizes: the route files' and the stop-edges files' bytes, raw and gzip, base against change, overall and the three agencies
+ *   that grew most, so the map download can be checked as unchanged and the new file's weight read.
  * - Release gate: each agency's dry-run verdict (processed, refused, failed) and its red and yellow flags.
  *
  * Run:
@@ -31,6 +35,7 @@
  * and the summary says a change to the overlay code itself won't show.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
@@ -39,8 +44,8 @@ import { diffOverlays, loadOverlayFn, overlayShapes, type OverlayFn } from './ov
 
 export const EXAMPLES_PER_KIND = 20;
 
-export type Kind = 'headways' | 'map colours' | 'map overlays' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'release gate';
-export const KINDS: Kind[] = ['headways', 'map colours', 'map overlays', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'release gate'];
+export type Kind = 'headways' | 'map colours' | 'map overlays' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'stop edges' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'map overlays', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'stop edges', 'release gate'];
 
 export interface Diff {
   kind: Kind;
@@ -112,6 +117,50 @@ export function diffAgencyRows(slug: string, base: readonly Feature[], change: r
 
 export interface StopsMetaLike { stops?: Array<{ id: string; name?: string; direction?: string }> }
 const STOPS_META_SUFFIX = '-stops-meta.json';
+const STOP_EDGES_SUFFIX = '-stop-edges.json';
+
+/** CIV-4437: the stop-edges file as published (shared/stopEdges.ts): stop id -> row key -> period -> [first, last, count]. */
+export interface StopEdgesLike { edges?: Record<string, Record<string, Record<string, readonly number[]>>> }
+
+/** One line per stop whose edges entries (row, period) were added, dropped or changed; the example names how many. */
+export function diffStopEdges(slug: string, base: StopEdgesLike, change: StopEdgesLike): Diff[] {
+  const out: Diff[] = [];
+  const a = base.edges ?? {};
+  const b = change.edges ?? {};
+  for (const stopId of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+    let added = 0, dropped = 0, changed = 0;
+    const rows = new Set([...Object.keys(a[stopId] ?? {}), ...Object.keys(b[stopId] ?? {})]);
+    for (const row of rows) {
+      const x = a[stopId]?.[row] ?? {};
+      const y = b[stopId]?.[row] ?? {};
+      for (const period of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        if (x[period] == null) added++;
+        else if (y[period] == null) dropped++;
+        else if (x[period].join() !== y[period].join()) changed++;
+      }
+    }
+    if (added + dropped + changed === 0) continue;
+    const parts = [added && `${added} added`, dropped && `${dropped} dropped`, changed && `${changed} changed`].filter(Boolean).join(', ');
+    out.push({ kind: 'stop edges', slug, where: `stop ${stopId}`, what: 'entries', base: `${Object.values(a[stopId] ?? {}).reduce((s, r) => s + Object.keys(r).length, 0)}`, change: `${Object.values(b[stopId] ?? {}).reduce((s, r) => s + Object.keys(r).length, 0)} (${parts})` });
+  }
+  return out;
+}
+
+const gzipBytes = (path: string) => gzipSync(readFileSync(path), { level: 6 }).length;
+const pct = (from: number, to: number) => (from === 0 ? (to === 0 ? '0%' : 'new') : `${to >= from ? '+' : ''}${(((to - from) / from) * 100).toFixed(1)}%`);
+
+/** Bytes, raw and gzip, of one kind of file on both sides: overall and the three agencies that grew most in gzip. */
+export function sizeLines(label: string, base: Map<string, string>, change: Map<string, string>): string[] {
+  const slugs = [...change.keys()].filter(s => base.has(s));
+  if (slugs.length === 0) return [];
+  const rows = slugs.map(slug => ({ slug, b: [statSync(base.get(slug)!).size, gzipBytes(base.get(slug)!)], c: [statSync(change.get(slug)!).size, gzipBytes(change.get(slug)!)] }));
+  const sum = (i: 0 | 1, side: 'b' | 'c') => rows.reduce((s, r) => s + r[side][i], 0);
+  const out = [`${label}: raw ${sum(0, 'b')} -> ${sum(0, 'c')} bytes (${pct(sum(0, 'b'), sum(0, 'c'))}), gzip ${sum(1, 'b')} -> ${sum(1, 'c')} (${pct(sum(1, 'b'), sum(1, 'c'))}), ${slugs.length} agencies.`];
+  for (const r of [...rows].sort((x, y) => (y.c[1] - y.b[1]) - (x.c[1] - x.b[1])).slice(0, 3)) {
+    if (r.c[0] !== r.b[0]) out.push(`  ${r.slug}: raw ${pct(r.b[0], r.c[0])}, gzip ${pct(r.b[1], r.c[1])}`);
+  }
+  return out;
+}
 
 /** CIV-4357: one agency's stop direction tags, base against change: a tag added, dropped or flipped. */
 export function diffStopDirections(slug: string, base: StopsMetaLike, change: StopsMetaLike): Diff[] {
@@ -209,7 +258,7 @@ export function cardRowFieldCounts(diffs: readonly Diff[]): Array<[string, numbe
 }
 
 /** The summary: agencies changed outside the target first, then counts by kind, then up to 20 examples of each. */
-export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly string[]; compared: number; notes?: readonly string[] }): string {
+export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly string[]; compared: number; notes?: readonly string[]; sizes?: readonly string[] }): string {
   const target = new Set(opts.target ?? []);
   const agencies = [...new Set(diffs.map(d => d.slug))].sort();
   const outside = agencies.filter(s => !target.has(s));
@@ -221,6 +270,7 @@ export function renderSummary(diffs: readonly Diff[], opts: { target?: readonly 
     : `**${n(agencies.length, 'agency', 'agencies')} changed** (no target named). ${n(opts.compared, 'agency', 'agencies')} compared.`);
   if (target.size && outside.length) lines.push('', `Outside the target: ${outside.join(', ')}`);
   for (const note of opts.notes ?? []) lines.push('', note);
+  if (opts.sizes?.length) lines.push('', '### Sizes (CIV-4437)', '', ...opts.sizes.map(l => (l.startsWith('  ') ? `- ${l.trim()}` : `**${l}**`)));
   lines.push('', '| Kind | Agencies | Changes |', '|---|---|---|');
   for (const kind of KINDS) {
     const sel = diffs.filter(d => d.kind === kind);
@@ -256,6 +306,8 @@ export interface Side {
   agencies: Map<string, string>;
   /** CIV-4357: <slug>-stops-meta.json files, by slug. */
   stopsMeta: Map<string, string>;
+  /** CIV-4437: <slug>-stop-edges.json files, by slug. */
+  stopEdges: Map<string, string>;
   periodFigures: Summary | null;
   tripsSummary: TripsSummaryLike | null;
   report: GateReport | null;
@@ -269,8 +321,10 @@ export function readSide(dir: string): Side {
   const named = (name: string) => files.find(f => basename(f) === name && f.includes('/derived-reprocess/')) ?? files.find(f => basename(f) === name && !f.includes('/mcp-release/'));
   const agencies = new Map<string, string>();
   const stopsMeta = new Map<string, string>();
+  const stopEdges = new Map<string, string>();
   for (const f of files) {
     const name = basename(f);
+    if (name.endsWith(STOP_EDGES_SUFFIX)) { stopEdges.set(name.slice(0, -STOP_EDGES_SUFFIX.length), f); continue; }
     if (name.endsWith(STOPS_META_SUFFIX)) { stopsMeta.set(name.slice(0, -STOPS_META_SUFFIX.length), f); continue; }
     // The agency JSON artifact holds <slug>.json only; gate files sit in a release-diff folder.
     if (!name.endsWith('.json') || NOT_AGENCY.has(name) || f.includes('/release-diff/')) continue;
@@ -281,6 +335,7 @@ export function readSide(dir: string): Side {
     dir,
     agencies,
     stopsMeta,
+    stopEdges,
     periodFigures: readJson<Summary>(named('period-figures.json')),
     tripsSummary: readJson<TripsSummaryLike>(named('trips-summary.json')),
     report: readJson<GateReport>(named('report.json')),
@@ -294,7 +349,7 @@ function append<T>(to: T[], list: readonly T[]): void {
   for (const x of list) to.push(x);
 }
 
-export function compareSides(base: Side, change: Side, overlays?: { base: OverlayFn; change: OverlayFn; sameCode?: boolean }): { diffs: Diff[]; compared: number; notes: string[] } {
+export function compareSides(base: Side, change: Side, overlays?: { base: OverlayFn; change: OverlayFn; sameCode?: boolean }): { diffs: Diff[]; compared: number; notes: string[]; sizes: string[] } {
   const notes: string[] = [];
   const diffs: Diff[] = [];
   if (base.periodFigures && change.periodFigures) {
@@ -338,13 +393,20 @@ export function compareSides(base: Side, change: Side, overlays?: { base: Overla
   for (const slug of metaBoth) {
     append(diffs, diffStopDirections(slug, readJson<StopsMetaLike>(base.stopsMeta.get(slug))!, readJson<StopsMetaLike>(change.stopsMeta.get(slug))!));
   }
+  // CIV-4437: the stop-edges files, a side without them (built before) is only noted when the other side has them.
+  const edgesBoth = [...change.stopEdges.keys()].filter(slug => base.stopEdges.has(slug)).sort();
+  if (edgesBoth.length === 0 && (base.stopEdges.size > 0 || change.stopEdges.size > 0)) notes.push('Stop edges: only one side has stop-edges files, so their content was not compared.');
+  for (const slug of edgesBoth) {
+    append(diffs, diffStopEdges(slug, readJson<StopEdgesLike>(base.stopEdges.get(slug))!, readJson<StopEdgesLike>(change.stopEdges.get(slug))!));
+  }
+  const sizes = [...sizeLines('Route files (the map download)', base.agencies, change.agencies), ...sizeLines('Stop-edges files (fetched when a stop card opens)', base.stopEdges, change.stopEdges)];
   append(diffs, diffTripsFiles(base.tripsSummary, change.tripsSummary));
   append(diffs, diffGate(base, change));
   if (base.settingsDir && change.settingsDir) {
     const check = runDateCheck(sideRunDate(base.settingsDir), sideRunDate(change.settingsDir));
     if (check.error) notes.push(`**Warning:** ${check.error}`);
   }
-  return { diffs, compared: both.length, notes };
+  return { diffs, compared: both.length, notes, sizes };
 }
 
 async function main(): Promise<void> {
@@ -356,12 +418,12 @@ async function main(): Promise<void> {
   const baseSrc = arg('base-src');
   const changeFn = await loadOverlayFn();
   const overlays = { base: baseSrc ? await loadOverlayFn(resolve(baseSrc)) : changeFn, change: changeFn, sameCode: !baseSrc };
-  const { diffs, compared, notes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)), overlays);
-  const summary = renderSummary(diffs, { target, compared, notes });
+  const { diffs, compared, notes, sizes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)), overlays);
+  const summary = renderSummary(diffs, { target, compared, notes, sizes });
   const out = arg('out');
   const json = arg('json');
   if (out) writeFileSync(resolve(out), summary);
-  if (json) writeFileSync(resolve(json), JSON.stringify({ target, compared, notes, diffs }));
+  if (json) writeFileSync(resolve(json), JSON.stringify({ target, compared, notes, sizes, diffs }));
   console.log(summary);
   // In a workflow, an annotation on the run page as well as the summary.
   if (compared === 0 && process.env.GITHUB_ACTIONS) console.log(`::warning title=Dry-run compare::${EMPTY_WARNING}`);

@@ -30,14 +30,25 @@ export function tripsAtMapStop(feature: ShapeProperties, period: TimePeriod): nu
 }
 
 /**
- * What a kept row reads: its trips and the hours they run in, in the stop card's words (CIV-3421, Ryan 2026-11-30: "2 trips
- * from 7-9 but bolded same style as every 29 until 804 etc"), or the card's no-number word where there are none.
+ * CIV-4437 (#2272): a stop's own trips in a period (stopPeriodEdges: first, last, count) as one run of hours, from its first
+ * trip's hour to its last's, for the hour words; the count is the stop's.
  */
-export function keptRowWords(feature: ShapeProperties, period: TimePeriod, noNumberWord: string): string {
-  const trips = tripsAtMapStop(feature, period);
+function stopHours([first, last]: readonly [number, number, number]): Record<number, number> {
+  const out: Record<number, number> = {};
+  for (let hour = Math.floor(first / 60); hour <= Math.floor(last / 60); hour++) out[hour] = 1;
+  return out;
+}
+
+/**
+ * What a kept row reads: its trips and the hours they run in, in the stop card's words (CIV-3421, Ryan 2026-11-30: "2 trips
+ * from 7-9 but bolded same style as every 29 until 804 etc"), or the card's no-number word where there are none. `atStop`: the
+ * row's own trips at the stop card's stop where they differ from the map stop's (CIV-4437).
+ */
+export function keptRowWords(feature: ShapeProperties, period: TimePeriod, noNumberWord: string, atStop?: readonly [number, number, number]): string {
+  const trips = atStop ? atStop[2] : tripsAtMapStop(feature, period);
   const bounds = TIME_PERIODS.find(p => p.key === period);
   if (!trips || !bounds) return noNumberWord;
-  const ranges = periodTripRanges([{ departuresByHour: byHourAtMapStop(feature) }], bounds.startHour, bounds.endHour);
+  const ranges = periodTripRanges([{ departuresByHour: atStop ? stopHours(atStop) : byHourAtMapStop(feature) }], bounds.startHour, bounds.endHour);
   const hours = joinList(ranges.map(([start, end]) => formatPeriodRangeLong(start, end)));
   return hours ? stopRunsOnlyText(hours, trips) : noNumberWord;
 }

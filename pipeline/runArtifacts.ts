@@ -11,7 +11,7 @@
 
 /** The files each agency publishes, as `${slug}${suffix}.json`. */
 // CIV-3205: '-timetable' is read only by the MCP release build, never by the map.
-export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections', '-timetable'] as const;
+export const AGENCY_ARTIFACT_SUFFIXES = ['', '-stops', '-corridors', '-trips', '-stops-meta', '-sections', '-stop-edges', '-timetable'] as const;
 
 /**
  * CIV-3205: the timetable files (about 0.9 GB for every agency) go up to R2 only when ATLAS_TIMETABLE_UPLOAD=1, so

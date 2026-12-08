@@ -8,6 +8,7 @@ import type { AgencyDataLicense } from './agencyCatalog';
 import type { NightServiceFrequency } from './nightService';
 import type { RouteFilterReading } from './routeHeadwayFilter';
 import type { DayType } from './rules/days';
+import type { AgencyStopEdges } from './stopEdges';
 import type { PeriodKey } from './config';
 import type { StudioBeforeAfterFile } from './studioBeforeAfter';
 import type { StudioVehiclesFile } from './studioVehicles';
@@ -95,6 +96,8 @@ export interface AtlasStore {
   timetableIndex?(slug: string): Promise<TimetableIndex | null>;
   /** One shard of that timetable: each place's visits, by place id. */
   timetableShard?(slug: string, shard: number): Promise<Record<string, number[]> | null>;
+  /** CIV-4437: each row's per-stop first / last / count (shared/stopEdges.ts), or null when none was built: the stop words then read the rows' own times. */
+  stopEdges?(slug: string): Promise<AgencyStopEdges | null>;
   /** An agency's route summaries on one day. */
   summaries?(slug: string, day: DayType): Promise<RouteSummary[] | null>;
   /** One route's rows on a day, already normalised as the map normalises them. */
