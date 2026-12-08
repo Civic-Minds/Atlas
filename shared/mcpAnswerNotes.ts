@@ -55,7 +55,7 @@ export const MCP_ANSWER_NOTES = {
 
   // route_history and network_history
   noHistory: "Atlas's History has no data for this agency.",
-  noHistoryRoute: (routes: number, route: unknown) => `Atlas's History has ${routes} routes for this agency, none matching "${route}".`,
+  noHistoryRoute: (routes: number | undefined, route: unknown) => `Atlas's History has ${routes} routes for this agency, none matching "${route}".`,
   // #1951: the note gave a cause (the edge-of-period rule) that didn't hold for TTC 504 Late, which runs every 10 until 2 AM.
   routeHistory: 'Each schedule is one Atlas kept from that time; a part of the day with no figure is left out. Older schedules may lack weekend figures. A History figure for the current schedule can differ from route_frequency\'s for the same part of the day: give both and say they disagree, with no cause.',
   networkNotPublished: "Atlas's History has this agency, but its whole-network view isn't published yet. Use route_history for each route asked about.",
