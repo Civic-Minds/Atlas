@@ -55,6 +55,8 @@ export const MAP_ZOOM_DEFAULT_MAX_HEADWAY = 10;
 export const NEARBY_SEARCH_METERS = 500;
 /** A feed whose schedule ends within this many days counts as expiring: the expiring-feeds check peeks at it, and the MCP warns beside its figures (CIV-2081). */
 export const FEED_EXPIRING_DAYS = 7;
+/** A schedule that has been over this many days ended shows no figures anywhere (map, cards, agency page, MCP); the agency stays listed (Ryan picked 1, "u wanna show incorrect info for what reason i really dont understand", CIV-4443, 2026-12-07). Exactly this many days after the end date still shows them. */
+export const ENDED_SCHEDULE_HIDE_DAYS = 90;
 /** The most agencies one rank_agencies answer lists: each reads a file, and the hosted MCP's plan allows 50 reads a call, shared with the parent agencies' route-name files (30 went over on the live pilot, 2026-11-22; 20 fits). */
 export const RANK_AGENCIES_MAX = 20;
 /** How often the MCP servers re-read a published release's pointer (the data release, the on-demand zones). */

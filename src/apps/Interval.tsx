@@ -7,6 +7,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useViewportLoadGate } from '../hooks/useViewportLoadGate';
 import { centreAgencySlugs, useAgencyData, viewportAgencySlugs } from '../hooks/useAgencyData';
 import { useIntervalStats } from '../hooks/useIntervalStats';
+import { longEndedSlugs, slugsWithFigures } from '../../shared/feedAvailability';
 import { useNearbyRoutes } from '../hooks/useNearbyRoutes';
 import { PersistentMapLegend } from '../components/Interval/PersistentMapLegend';
 import { contextLayerAvailable } from '../components/Interval/map/useContextLayer';
@@ -283,10 +284,18 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   // runs a few trips a day, so a saved frequency, span or limited-service filter would hide the very routes the view is
   // about. The saved filters themselves stay as they are.
   const mapMaxHeadway = bustangView ? Infinity : maxHeadway;
+  // CIV-4443 (Ryan picked 1): an agency whose schedule has been over 90 days ended stays listed but its lines aren't drawn or counted.
+  const drawnAgencies = useMemo(() => slugsWithFigures(selectedAgencies, allAgencies ?? agencies), [selectedAgencies, allAgencies, agencies]);
+  // The night and frequent-service overlays draw from the loaded layers, and a focus view names its agencies: both leave long-ended agencies out too.
+  const longEnded = useMemo(() => longEndedSlugs(allAgencies ?? agencies), [allAgencies, agencies]);
+  const overlayLayers = useMemo(() => (nightServiceView || frequentServiceView) && longEnded.size > 0
+    ? Object.fromEntries(Object.entries(layers).filter(([slug]) => !longEnded.has(slug.replace(/-corridors$/, '')))) as typeof layers
+    : layers, [layers, longEnded, nightServiceView, frequentServiceView]);
+  const drawnFocusSlugs = useMemo(() => focusAgencySlugs && longEnded.size > 0 ? focusAgencySlugs.filter(slug => !longEnded.has(slug)) : focusAgencySlugs, [focusAgencySlugs, longEnded]);
   const { stats, searchMatches, searchMatchResults: loadedRouteMatches, searchStopMatchResults: loadedStopMatches, matchesQuery, q, filteredLayers, mapFilteredLayers, routesForStop, tileFilter } = useIntervalStats(layers, {
     query,
     maxHeadway: mapMaxHeadway,
-    agencies: selectedAgencies,
+    agencies: drawnAgencies,
     modes: selectedModes,
     day,
     period,
@@ -308,7 +317,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   const compareStats = useIntervalStats(compareActive ? layers : EMPTY_LAYERS, {
     query,
     maxHeadway: compareB.maxHeadway,
-    agencies: selectedAgencies,
+    agencies: drawnAgencies,
     modes: selectedModes,
     day: compareB.day,
     period: compareB.period,
@@ -344,7 +353,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
     return undefined;
   }, [selectedRoute, nightServiceView, bustangView, nightListRoute, nearYouRoute, userLocation, mapA]);
 
-  const { researchCounts, researchEmptyNotice } = useResearchCounts({ nightServiceView, nightServiceFrequency, frequentServiceView, frequentServiceDays, frequentServiceFrequency, frequentServiceWindow, selectedModes, layers, agencies, isLoading });
+  const { researchCounts, researchEmptyNotice } = useResearchCounts({ nightServiceView, nightServiceFrequency, frequentServiceView, frequentServiceDays, frequentServiceFrequency, frequentServiceWindow, selectedModes, layers: overlayLayers, agencies, isLoading });
 
   const selectedRouteOutOfFilter = useSelectedRouteOutOfFilter({ selectedRoute, frequentServiceView, nightServiceView, bustangView, maxHeadway, period, day, layers, selectedAgencies, selectedModes, hideSpan, hideLimitedService, livePollingOnly, routesForStop });
 
@@ -409,9 +418,9 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   };
   // The map's and the comparison map's; each still passes its own layers, day, filters and callbacks.
   const sharedMapProps = {
-    contextMetric, agencies, layers, selectedRoute, highlightRoutes, hoveredSearchRoute, hoveredBranch,
+    contextMetric, agencies, layers: overlayLayers, selectedRoute, highlightRoutes, hoveredSearchRoute, hoveredBranch,
     setSelectedRoute, selectedStop, setSelectedStop, setDisambiguationRoutes, lightMode, resetViewKey, areaFocus,
-    onLocate, mapContextOpen, mapContextView, showRouteLayers, liveRoutesOnly, filterToAgencies, agencyFilterSlugs, focusAgencySlugs,
+    onLocate, mapContextOpen, mapContextView, showRouteLayers, liveRoutesOnly, filterToAgencies, agencyFilterSlugs, focusAgencySlugs: drawnFocusSlugs,
     onHistoryRouteClick, selectedAgencySlug, setSelectedAgencySlug, selectedOnDemandZoneId, nightServiceView,
     nightServiceFrequency, exportTitle, frequentServiceView, frequentServiceDays, frequentServiceFrequency,
     frequentServiceWindow, selectedModes, selectedAgencies, initialMapCenter, initialMapBounds, setQuery,

@@ -11,8 +11,10 @@ describe('schedule ending soon', () => {
   });
 
   it('says when the schedule has already ended (#1955)', () => {
-    const r = scheduleEndsSoon({ scheduleValidThrough: '2024-03-31' }, today) as { scheduleEnded?: string; scheduleEndsSoon?: string };
-    expect(r.scheduleEnded).toMatch(/^This schedule ended on 2024-03-31\./);
+    // CIV-4443: kept with its figures until 90 days after the end; 2026-09-01 is 81 days before `today`.
+    const r = scheduleEndsSoon({ scheduleValidThrough: '2026-09-01', rows: [1] }, today) as { scheduleEnded?: string; scheduleEndsSoon?: string; rows?: number[] };
+    expect(r.rows).toEqual([1]);
+    expect(r.scheduleEnded).toMatch(/^This schedule ended on 2026-09-01\./);
     expect(r.scheduleEndsSoon).toBeUndefined();
     expect((scheduleEndsSoon({ scheduleValidThrough: '2026-11-20' }, today) as { scheduleEnded?: string }).scheduleEnded).toBeTruthy();
   });

@@ -169,10 +169,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: at Muni (sfmta), 28R, 14R, 5R, 9R, 1X, 30X and 38R, and at RTD (rtd-denver), 0L, 3L, 15L and 169L, are not folded into their base route as branches; each has its own card and the base route's card shows only its own trips. Other agencies are unchanged: lettered routes are added agency by agency, after a check that the agency runs them as their own service (own name, own stops, own timetable).
   - Why: the 28 card listed the 28R Rapid as if they were one route, and the 28R had no card of its own; the Denver 15 card read "Includes variants 15, 15L".
   - Source: [decision log](2026-12.md#2026-12-05--munis-rapid-and-express-routes-28r-14r-5r-9r-1x-30x-38r-each-get-their-own-card-muni-only-for-now-civ-3994) (2026-12-05, CIV-3994; 2026-12-05, CIV-4163: "1", Denver only)
-- **Expired feeds stay visible with a notice**
-  - What: an agency with an expired feed is never hidden without Ryan's explicit yes.
-  - Why: people can still find the agency, and the notice tells them the schedule may be old.
-  - Source: [VISUAL.md](../../style/VISUAL.md) (Agencies), [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md)
+- **Expired feeds stay visible with a notice; over 90 days ended, figures are hidden**
+  - What: an agency with an expired feed stays listed with a notice. Once its schedule has been over 90 days ended (the 91st day on), the map draws and counts none of its lines, and cards, its agency page and Atlas Studio give no frequency figures, only that the schedule ended; Atlas Studio leaves it out of rankings with a note. The agency itself stays listed. (Updated 2026-12-07, CIV-4443: Ryan's "1". The old wording was "never hidden without Ryan's explicit yes".)
+  - Why: people can still find the agency, a few days late keeps its figures, and two-year-old timetables stop passing as today's service.
+  - Source: [decision log](2026-12.md#2026-12-07--a-schedule-over-90-days-ended-shows-no-figures-the-agency-stays-listed-civ-4443) (2026-12-07, CIV-4443: "1"), [VISUAL.md](../../style/VISUAL.md) (Agencies), [DATA_PRINCIPLES.md](../../data/DATA_PRINCIPLES.md)
 - **SEPTA, LA Metro, CT Transit and CDTA: with neither kind of trip rated, the kind with more trips draws the line**
   - What: "When neither kind of trip has a rating, the row shows the kind with more trips, unless that kind's line ends at a stop the other kind never reaches, or two of its own trips arrive less than 3 minutes apart." Agency setting `unratedTieMoreTrips`; every other agency keeps the pattern read first.
   - Why: SEPTA 130 Saturday drew a 2-trip branch and dropped the 6-trip one; across every agency the rule moved 13 rated headlines, so it stays agency-level.

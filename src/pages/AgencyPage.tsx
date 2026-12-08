@@ -45,7 +45,9 @@ import { applySeoToDocument, seoOrigin } from '../lib/seoDom';
 import { readEmbeddedJson } from '../lib/embeddedData';
 import { LINK, UNDERLINED_LINK } from './pageStyles';
 import { FrequencyBar, RouteNameCell } from './pageParts';
-import { AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../../shared/noticeCopy';
+import { endedScheduleHidden, agencyTodayYmd } from '../../shared/feedAvailability';
+import { shortDate } from '../../shared/dateText';
+import { scheduleEndedNoFiguresNotice, AGENCY_PAGE_NOT_FOUND_TITLE, NO_FREQUENCY_PAGE_BODY, IRREGULAR_PERIOD_SHORT_LABEL, MAP_LINK, VIEW_ON_MAP, SEE_ALL_AGENCIES, ROUTES_FREQUENCY_HEADING, ROUTE_COLUMN, SERVICES_HEADING } from '../../shared/noticeCopy';
 import { periodShapeParts } from '../utils/headwayText';
 
 /** Read this page's numbers from the JSON the prerender embedded next to the app root. */
@@ -76,11 +78,12 @@ function LinkedNames({ items, others, counted }: { items: ReadonlyArray<{ name: 
  * link always names the page it opens (#1283). Connecting agencies named in it are links when they have a page.
  * An agency with no regular midday service says so after it (CIV-965).
  */
-function Intro({ data }: { data: AgencyPageData }) {
+function Intro({ data, figuresHidden }: { data: AgencyPageData; figuresHidden: boolean }) {
   const { intro, introLead, place, places, connections } = data;
   const sentence = 'mt-4 max-w-2xl text-base leading-7 text-[var(--text-muted)]';
   const placeAt = introLead.length;
-  const noMidday = data.agency.routes.length > 0 && data.agency.routes.every(r => r.midday == null)
+  // CIV-4443: a long-ended schedule states no frequency, so the midday remark goes too.
+  const noMidday = !figuresHidden && data.agency.routes.length > 0 && data.agency.routes.every(r => r.midday == null)
     ? ` ${noMiddayIntroSentence(data.agency.routes.length)}`
     : '';
   if (!intro.startsWith(introLead) || !intro.startsWith(place, placeAt)) return <p className={sentence}>{intro}{noMidday}</p>;
@@ -175,6 +178,7 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
   }
 
   const stats = agencyStats(agency);
+  const figuresHidden = !agency.noFeedEnd && endedScheduleHidden(agency.validThrough?.replace(/-/g, ''), agencyTodayYmd(agency));
   const nearby = data!.nearby;
 
   return (
@@ -192,8 +196,15 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
             </div>
             <ArrowLink className="shrink-0 whitespace-nowrap" href={data!.mapHref ?? agencyMapHref(agency)}>{VIEW_ON_MAP}</ArrowLink>
           </div>
-          <Intro data={data!} />
+          <Intro data={data!} figuresHidden={figuresHidden} />
 
+          {figuresHidden ? (
+            // CIV-4443 (Ryan picked 1): a schedule over 90 days ended shows no frequencies, only that it ended; the agency stays listed.
+            <section className="mt-14" aria-labelledby="routes-heading">
+              <SectionTitle id="routes-heading">{ROUTES_FREQUENCY_HEADING}</SectionTitle>
+              <p className="mt-3 text-base leading-7 text-[var(--text-muted)]" data-testid="agency-schedule-ended">{scheduleEndedNoFiguresNotice(agency.name, shortDate(agency.validThrough) ?? undefined)}</p>
+            </section>
+          ) : (
           <section className="mt-14" aria-labelledby="routes-heading">
             <SectionTitle id="routes-heading">{ROUTES_FREQUENCY_HEADING}</SectionTitle>
             <p className="mt-3 text-base font-bold">Weekday midday frequency, by route</p>
@@ -221,6 +232,7 @@ export default function AgencyPage({ data: dataProp }: { data?: AgencyPageData }
               </div>
             ))}
           </section>
+          )}
 
           {'services' in data! && (
             // CIV-1277 (Ryan, 2026-11-02): a parent agency lists its members under "Services".

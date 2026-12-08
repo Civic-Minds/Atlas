@@ -34,7 +34,8 @@ import { dirIdNum } from '../../../../shared/routeCardTrunk';
 import { buildDirectionGroups } from '../../../../shared/routeCardDirectionGroups';
 import { patternChartsFor, type PublishedRunningTimePatterns } from '../../../utils/servicePatterns';
 import type { VariantFamily } from '../../../../shared/routeVariants';
-import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, OVERNIGHT_PART_OF_ROUTE } from '../../../../shared/noticeCopy';
+import { explainerFor, FIRST_LAST_TRIP_ALLOWANCE_HINT, OVERNIGHT_PART_OF_ROUTE, scheduleEndedNoFiguresNotice } from '../../../../shared/noticeCopy';
+import { scheduleEndedLong } from '../../../../shared/feedAvailability';
 import type { RouteLabel } from '../../../../shared/routeFacts';
 import { directionBranchFallback } from '../../../../shared/headsignDisplay';
 import type { LiveRowGap } from '../../../../shared/liveWording';
@@ -170,6 +171,8 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
   const [hoveredHour, setHoveredHour] = React.useState<number | null>(null);
   const reportRef = React.useRef<CardReportButtonHandle>(null);
   const agencySlug = cardAgencySlug(currentRoute, routeSlug);
+  // CIV-4443 (Ryan picked 1): a schedule over 90 days ended shows no figures, only that it ended.
+  const figuresHidden = !!routeAgency && scheduleEndedLong(routeAgency);
   const { agencyDisplayName, listingEndedDate, listingEnded, routeOverrideNote, noticeAgency } = cardAgencyFacts({ currentRoute, routeSlug: agencySlug, routeAgency, routeIsStale });
   // The card's rows, built once (CIV-987): every part below reads this model.
   const model = useRouteCardModel({ currentRoute, directionGroups, agencyFeatures, period, maxHeadway, nightView, stableColors, hideSpan });
@@ -299,7 +302,9 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
           />
         </div>
       </SidebarCardHeaderBlock>
-      {(<>
+      {figuresHidden ? (
+        <p className={`${CARD_NOTICE} mb-3`} data-testid="route-card-schedule-ended">{scheduleEndedNoFiguresNotice(routeAgency?.name ?? 'This agency', expDateStr || undefined)}</p>
+      ) : (<>
       {patternLabel && (
         <p className={`${CARD_NOTE} -mt-1 mb-3 truncate`} data-testid="route-pattern-label">{patternLabel}</p>
       )}

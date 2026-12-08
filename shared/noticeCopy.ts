@@ -10,6 +10,7 @@
 
 export {
   expiredFeedNotice,
+  scheduleEndedNoFiguresNotice,
   keepRangeTogether,
   selectedRouteFilterNotice,
   periodServiceNotice,
