@@ -90,7 +90,8 @@
     },
     "checkedAt": "2026-12-04"
   },
-  "timezone": "America/New_York",
+  "timezone": "America/Toronto",
+  "timezoneOverride": "America/Toronto",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.arcgis.com/sharing/rest/content/items/a355aabd5a8c490186bdce559c9c75fb/data",
   "lastPeekedExpiry": "20261220",
