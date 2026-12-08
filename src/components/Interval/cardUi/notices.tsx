@@ -61,6 +61,8 @@ export function CorrectedDataNotice({ agency, overrideNote, onInfoOpen, on }: { 
         helpTopic: explainerFor(on === 'route' ? 'N5' : 'N22'),
         agencyName: agency.name,
         overrideNote,
+        // CIV-4175: the agency's issue for this correction (one per agency; the first where a config lists several).
+        issueUrl: agency.issueUrl ?? agency.issueUrls?.[0],
       })}
     />
   );

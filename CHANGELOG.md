@@ -11,6 +11,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The footer's bottom row lines up with the link columns above it**: What's New sits under the first column, Terms and Privacy under the last two.
 - **Atlas Studio's AI tools label a stop's figure for one route as that route's, never "all routes" (RIPTA 20 at TF Green Airport)**: the one-route reading still went out under the all-routes name, so an assistant could quote the wrong figure.
 - **A brief hiccup in Atlas Studio's AI tools no longer holds back a whole day's schedule update**: the publish check asked them only once which data they read; it now asks up to three times, 30 seconds apart, before holding the update.
+- **Where Atlas corrected an agency's schedule, Learn more links the technical details**: the panel under "report it below" opens that agency's public issue describing the fix.
 - **Atlas Studio's AI tools give the right hours for the coverage figures (weekdays, 7 AM–7 PM)**: the tool said AM peak, midday and PM peak, which aren't the hours the figures read.
 - **Atlas Studio's AI tools give the same first trip when listing routes by their hours as for one route (Pittsburgh Regional Transit 1: 4:30 AM, not "during the 5 AM hour")**: the list missed trips before 5 AM, so it named the wrong first trip and listed routes that start earlier than asked.
 - **Atlas Studio's AI tools give each side of a schedule change as its frequency grade (Hamilton 01 King, AM peak: every 15 to every 20)**: they gave the waits, 15 to 16 minutes, so a real grade change read as no change.
