@@ -35,8 +35,8 @@
     "spokane": {
       "default": "public",
       "liveMap": "mac",
-      "liveAnalysis": "nowhere",
-      "mcp": "nowhere"
+      "liveAnalysis": "mac",
+      "mcp": "mac"
     },
     "cherriots": {
       "default": "public",

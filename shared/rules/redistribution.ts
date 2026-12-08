@@ -61,12 +61,25 @@ export const REDISTRIBUTION_REASONS: Readonly<Record<string, string>> = {
 
 const GENERIC_REASON = 'Its data terms don’t allow sharing its data with other tools.';
 
-/** The slugs the MCP leaves out for their data terms (their MCP setting is "nowhere"), for counts. */
-export const redistributionExcludedSlugs = (): string[] => agencySlugsWithValue('mcp', 'nowhere');
+/**
+ * The slugs the MCP leaves out for their data terms, for counts: MCP setting "nowhere", or a terms agency opened on the Mac
+ * only for a demo (CIV-4067: Spokane, "mac"), which the hosted MCP still refuses.
+ */
+export const redistributionExcludedSlugs = (): string[] => [
+  ...agencySlugsWithValue('mcp', 'nowhere'),
+  ...agencySlugsWithValue('mcp', 'mac').filter(slug => slug in REDISTRIBUTION_REASONS),
+];
 
-/** The exclusion for an agency whose MCP setting is "nowhere", or undefined (a "mac" or "preview" setting is not a terms exclusion). */
-export const redistributionExclusion = (slug: string): RedistributionExclusion | undefined =>
-  agencyShowsValue(slug, 'mcp') === 'nowhere' ? { slug, reason: REDISTRIBUTION_REASONS[slug] ?? GENERIC_REASON } : undefined;
+/**
+ * The exclusion for an agency left out for its data terms where this process runs, or undefined. "nowhere" is out everywhere;
+ * a terms agency set to "mac" (CIV-4067) is out wherever the MCP setting doesn't show it (the hosted server), with its reason,
+ * and answered on the Mac. Any other "mac" or "preview" setting is not a terms exclusion.
+ */
+export const redistributionExclusion = (slug: string, where?: ShowsWhere): RedistributionExclusion | undefined => {
+  const word = agencyShowsValue(slug, 'mcp');
+  const termsHeld = word === 'nowhere' || (word === 'mac' && slug in REDISTRIBUTION_REASONS && !agencyShows(slug, 'mcp', where));
+  return termsHeld ? { slug, reason: REDISTRIBUTION_REASONS[slug] ?? GENERIC_REASON } : undefined;
+};
 
 /** True when the MCP may answer for an agency where this process runs (the hosted server and the pipeline are "public", the local dev MCP "mac"). */
 export const mayRedistribute = (slug: string, where?: ShowsWhere): boolean => agencyShows(slug, 'mcp', where);
