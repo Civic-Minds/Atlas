@@ -11,7 +11,7 @@ import { routeRuns, runsEveryHour } from '../../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../../shared/routeMatch';
 import { joinList } from '../../../shared/overflowText';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
-import { periodFigure, serviceSpan } from './figures';
+import { periodFigure, serviceClockMinutes, serviceSpan } from './figures';
 import { allNightService, isNightRoute, nightGradeOf } from './night';
 import { daySummaries, loaded, store, summaries } from './state';
 
@@ -237,14 +237,17 @@ export function runsOneDirection(r: Pick<RouteRows, 'rows'>): boolean {
  * Routes by their hours on a day: those whose last trip leaves before `endsBefore`, or whose first leaves after
  * `startsAfter` (minutes; the last trip of the night after midnight counts as 24:00 and later). Each with its first and last trips.
  */
-export async function routesByHours(agency: CatalogAgency, day: DayType, endsBefore: number | null, startsAfter: number | null) {
+export async function routesByHours(agency: CatalogAgency, day: DayType, endsBefore: number | null, startsAfter: number | null, spanOf: (r: RouteSummary) => Promise<RouteSummary['span']> = async r => r.span) {
   const out: Array<{ route: string; name: string | null; first: string | null; last: string | null }> = [];
   for (const r of await routeList(agency, day)) {
     if (!r.bounds) continue;
-    const { first, last } = r.bounds;
+    // CIV-4464: the first trip as route_frequency gives it (spanOf: the timetable's first departure, so a trip before Atlas's
+    // 5 AM day start counts: PRT 1 at 4:30 AM, Mason Transit 21 at 3:25 AM), and the filter reads that time.
+    const span = await spanOf(r);
+    const exactFirst = span?.first != null ? serviceClockMinutes(span.first) : null;
+    const first = exactFirst ?? r.bounds.first, last = r.bounds.last;
     if (endsBefore != null && !(last != null && last < endsBefore)) continue;
     if (startsAfter != null && !(first != null && first > startsAfter)) continue;
-    const span = r.span;
     out.push({ route: r.name, name: mapRouteName(agency, r.name, r.longName), first: span?.first ?? null, last: span?.last ?? null });
   }
   return out.sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name));

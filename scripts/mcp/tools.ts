@@ -6,6 +6,7 @@
  */
 import { PERIOD_KEYS, PERIOD_LABELS, periodWithHours } from '../../shared/config';
 import { clockTime } from '../../shared/timeText';
+import type { DayType } from '../../shared/rules/days';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
@@ -73,6 +74,15 @@ async function unknownRegion(reg: string): Promise<{ regionNote: string } | null
   if (!reg) return null;
   const all = [...await data.publicAgencies(), ...await data.excludedCatalog()];
   return all.some(a => sameRegion(a.region, reg)) ? null : { regionNote: `Atlas has no agency in a state or province named "${reg}". Give its full name or its short form, such as "Ontario" or "ON".` };
+}
+
+/**
+ * CIV-4464: a route's first and last trips with the timetable's first departure (withTimetableFirst, CIV-3571). The one
+ * path route_frequency and routes_by_hours both read, so they give the same first trip.
+ */
+export async function routeServiceSpan<S extends { first: string | null }>(slug: string, r: { span: S | null; routeIds: readonly string[] }, day: DayType): Promise<S | null> {
+  const f = await trips.routeFirstDeparture(slug, r.routeIds, day);
+  return data.withTimetableFirst(r.span, f.first, f.mayBeNightTail, f.dayFirst);
 }
 
 export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
@@ -282,7 +292,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: PERIOD_KEYS.map(p => data.periodForAnswer(found.figures[p])),
       runsAllNight: allNight,
-      service: allNight ? await data.allNightServiceOf(a, found) : await (async () => { const f = await trips.routeFirstDeparture(a.slug, found.routeIds, dayType); return data.withTimetableFirst(found.span, f.first, f.mayBeNightTail, f.dayFirst); })(),
+      service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
       branches: await data.branchesOf(a, dayType, r),
       branchesNote: 'Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a "via" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin.',
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
@@ -458,7 +468,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const endsBefore = args.ends_before != null ? data.parseClock(args.ends_before) : null;
     const startsAfter = args.starts_after != null ? data.parseClock(args.starts_after) : null;
     if (endsBefore == null && startsAfter == null) throw new Error('Give ends_before or starts_after as a clock time, such as "22:00".');
-    const routes = await data.routesByHours(a, dayType, endsBefore, startsAfter);
+    const routes = await data.routesByHours(a, dayType, endsBefore, startsAfter, r => routeServiceSpan(a.slug, r, dayType));
     return { agency: a.name, day: dayType, ...(endsBefore != null ? { endsBefore: clockTime(endsBefore) } : {}), ...(startsAfter != null ? { startsAfter: clockTime(startsAfter) } : {}), routesOnDay: (await data.routeList(a, dayType)).length, count: routes.length, routes, note: 'A last trip after midnight counts as that night, not as early.', scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   schedule_changes: async ({ agency: q, offset, limit }) => {
