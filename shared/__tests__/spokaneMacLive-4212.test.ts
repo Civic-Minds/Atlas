@@ -86,3 +86,16 @@ describe("route_now's vehicles for an agency the cloud reader refuses (CIV-4212)
     data.useLocalVehicles(null);
   });
 });
+
+// CIV-4559 (#2301): Spokane stays out of every public tool until it gives written permission, Studio included, so a public
+// reader that starts reading a place later can't show it by default.
+describe('Spokane is Mac-only in every tool (CIV-4559)', () => {
+  it('shows on the Mac, and nowhere public, for the MCP, Live analysis, Live map and Studio', async () => {
+    vi.resetModules();
+    const { agencyShows } = await import('../agencyShows');
+    for (const place of ['mcp', 'liveAnalysis', 'liveMap', 'studio'] as const) {
+      expect(agencyShows('spokane', place, 'public'), place).toBe(false);
+      expect(agencyShows('spokane', place, 'mac'), place).toBe(true);
+    }
+  });
+});
