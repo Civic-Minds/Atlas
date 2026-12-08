@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give an agency's scheduled service: trips, trip-hours, km and first-to-last span by day, per route and in total**: for agencies and researchers, counting each "every X minutes" departure once and saying it leaves out layover.
 - **Atlas Studio's AI tools give the right hours for the coverage figures (weekdays, 7 AM–7 PM)**: the tool said AM peak, midday and PM peak, which aren't the hours the figures read.
 - **Atlas Studio's AI tools give the same first trip when listing routes by their hours as for one route (Pittsburgh Regional Transit 1: 4:30 AM, not "during the 5 AM hour")**: the list missed trips before 5 AM, so it named the wrong first trip and listed routes that start earlier than asked.
 - **Atlas Studio's AI tools give each side of a schedule change as its frequency grade (Hamilton 01 King, AM peak: every 15 to every 20)**: they gave the waits, 15 to 16 minutes, so a real grade change read as no change.

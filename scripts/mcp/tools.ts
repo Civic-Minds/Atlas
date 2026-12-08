@@ -80,6 +80,11 @@ async function unknownRegion(reg: string): Promise<{ regionNote: string } | null
  * CIV-4464: a route's first and last trips with the timetable's first departure (withTimetableFirst, CIV-3571). The one
  * path route_frequency and routes_by_hours both read, so they give the same first trip.
  */
+/**
+ * CIV-4446: what service_amounts' trip-hours leave out. Interim wording: Editorial's one line replaces it (placeholder).
+ */
+export const SERVICE_AMOUNTS_IN_SERVICE_NOTE = 'Trip-hours count scheduled time in service only. An agency\'s published revenue hours also include layover at the ends of the line, so they run higher; Atlas has no figure for layover or trips to and from the garage.';
+
 export async function routeServiceSpan<S extends { first: string | null }>(slug: string, r: { span: S | null; routeIds: readonly string[] }, day: DayType): Promise<S | null> {
   const f = await trips.routeFirstDeparture(slug, r.routeIds, day);
   return data.withTimetableFirst(r.span, f.first, f.mayBeNightTail, f.dayFirst);
@@ -362,6 +367,45 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     }));
     const zones = now ? [...new Set(await Promise.all(rows.map(async r => (await data.timeZoneOf(r.slugs[0])) ?? now.timeZone)))] : [];
     return { ...(now ? { ...nowBlock(now), ...(zones.length > 1 ? { nowZones: `These agencies keep different time zones (${zones.join(', ')}); "now" is ${rows[0].agency}'s.` } : {}) } : {}), day: dayType, period: periodWithHours(key), every: minutes, ...(vs ? { vs: { day: vs.dayType, period: periodWithHours(vs.key) }, vsNote: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first.' } : {}), agencies: rows.map(({ slugs: _slugs, ...row }) => row), ...(sameNotes.length ? { sameAgencyNote: sameNotes.join(' ') } : {}), ...(leftOut.length ? { leftOutAgencies: leftOut.join(' ') } : {}), mapLink: mapLink({ agencies: rows.flatMap(r => r.slugs), day: dayType, period: key, every: minutes }), source: SOURCE };
+  },
+  // CIV-4446: scheduled service amounts (trips, trip-hours, km, span) per route and for the agency, from the timetable.
+  service_amounts: async (args) => {
+    const a = await needAgency(args.agency);
+    const dayType = data.parseDay(args.day);
+    const amounts = await trips.serviceAmounts(a.slug, dayType);
+    if (!amounts) return { agency: a.name, day: dayType, serviceAmounts: null, note: `Atlas has not built service amounts for ${a.name} yet: they come with its next schedule rebuild.`, source: SOURCE };
+    const all = await data.routeList(a, dayType);
+    const asked = args.route != null ? data.findRoute(all, String(args.route)) : null;
+    if (args.route != null && !asked) throw new Error(await data.routeNotFoundNote(a, String(args.route), dayType, validThrough(a)));
+    const hours = (minutes: number) => Math.round(minutes / 6) / 10;
+    const rows: Array<{ route: string; name: string; mode: string; trips: number; tripHours: number; km: number; tripsWithoutKm?: number; first: string | null; last: string | null; firstMin: number | null; lastMin: number | null; minutes: number }> = [];
+    const notCounted: string[] = [];
+    for (const r of asked ? [asked] : all) {
+      const parts = r.routeIds.map(id => amounts.byRoute.get(id)).filter(x => x != null);
+      if (!parts.length) { notCounted.push(mapLabel(a, r.name, r.longName)); continue; }
+      const sum = parts.reduce((s, p) => ({ trips: s.trips + p.trips, tripMinutes: s.tripMinutes + p.tripMinutes, km: s.km + p.km, tripsWithoutKm: s.tripsWithoutKm + p.tripsWithoutKm }));
+      const span = await routeServiceSpan(a.slug, r, dayType);
+      rows.push({ route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, trips: sum.trips, tripHours: hours(sum.tripMinutes), km: Math.round(sum.km), ...(sum.tripsWithoutKm ? { tripsWithoutKm: sum.tripsWithoutKm } : {}), first: span?.first ?? null, last: span?.last ?? null,
+        firstMin: (span?.first != null ? data.serviceClockMinutes(span.first) : null) ?? r.bounds?.first ?? null, lastMin: (span?.last != null ? data.serviceClockMinutes(span.last) : null) ?? r.bounds?.last ?? null, minutes: sum.tripMinutes });
+    }
+    const total = (list: typeof rows) => ({ routes: list.length, trips: list.reduce((s, x) => s + x.trips, 0), tripHours: hours(list.reduce((s, x) => s + x.minutes, 0)), km: list.reduce((s, x) => s + x.km, 0) });
+    const firsts = rows.map(x => x.firstMin).filter((x): x is number => x != null), lasts = rows.map(x => x.lastMin).filter((x): x is number => x != null);
+    const modes = [...new Set(rows.map(x => x.mode))];
+    const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
+    return {
+      agency: a.name, day: dayType, readOn: amounts.date,
+      figures: 'Scheduled service on that date: trips (each departure once), trip-hours (each trip from its first departure to its last arrival, a train counting as one vehicle) and km along each trip\'s shape.',
+      inServiceNote: SERVICE_AMOUNTS_IN_SERVICE_NOTE,
+      ...(asked ? {} : {
+        agencyTotal: { ...total(rows), span: firsts.length && lasts.length ? { first: data.serviceClock(Math.min(...firsts)), last: data.serviceClock(Math.max(...lasts)) } : null, ...(modes.length > 1 ? { byMode: modes.map(m => ({ mode: m, ...total(rows.filter(x => x.mode === m)) })) } : {}) },
+        totalNote: 'The agency total is the sum of the routes listed here; its span runs from the earliest first trip to the latest last trip.',
+        ...(notCounted.length ? { routesNotCounted: notCounted, notCountedNote: 'These routes are on the map that day but have no trips in Atlas\'s timetable, so they are not in the total.' } : {}),
+      }),
+      routes: rows.slice(from, from + size).map(({ firstMin: _f, lastMin: _l, minutes: _m, ...x }) => x),
+      ...(rows.some(x => x.tripsWithoutKm) ? { kmNote: 'tripsWithoutKm are trips with no shape to measure; their km is not in the figure.' } : {}),
+      ...(from + size < rows.length ? { more: `Call again with offset ${from + size} for the next ${Math.min(size, rows.length - from - size)} routes.` } : {}),
+      scheduleValidThrough: validThrough(a), source: SOURCE,
+    };
   },
   buses_needed: async (args) => {
     const a = await needAgency(args.agency);

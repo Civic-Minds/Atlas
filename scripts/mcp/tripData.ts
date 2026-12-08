@@ -9,7 +9,7 @@ import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, shardFor, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../../shared/timetable';
 import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
@@ -252,4 +252,14 @@ async function tripTimesBy(named: StopMatch, loaded: LoadedAgency[], agencies: r
   }
   const listed = (names: string[], matched: string[]) => [...new Set(names.length ? names : matched)].slice(0, 8);
   return { from: listed(from, matchedFrom), to: listed(to, matchedTo), readOn, byRoute, scheduleEnds: ends.sort()[0] ?? null, noDirectTrip: !byRoute.size, noTimetable };
+}
+
+/**
+ * CIV-4446: each route's scheduled trips, trip minutes and km on a day type (serviceAmountsOf), with the calendar date the
+ * day type was read on. Null when the agency has no timetable, or one released before service amounts.
+ */
+export async function serviceAmounts(slug: string, day: DayType): Promise<{ date: string | null; byRoute: Map<string, RouteServiceAmount> } | null> {
+  const index = (await currentStore().timetableIndex?.(slug)) ?? null;
+  const byRoute = index ? serviceAmountsOf(index, day) : null;
+  return index && byRoute ? { date: index.days[day], byRoute } : null;
 }
