@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useOpenPath } from './AppLink';
 
 export interface DataTableColumn<T> {
@@ -12,8 +12,16 @@ export interface DataTableColumn<T> {
   rowHeader?: boolean;
   /** Fixed layout only: width in rem. Defaults to FIXED_FIRST_COLUMN_REM for the first column, FIXED_COLUMN_REM for the rest. */
   width?: number;
-  /** The header sorts the table (with the table's `sort` and `onSort`). */
+  /**
+   * With the table's `sort` and `onSort`: the header sorts the table. Without them (CIV-4628) every column whose value can
+   * be read sorts by itself; `false` turns that off for this column.
+   */
   sortable?: boolean;
+  /**
+   * CIV-4628: the value a click on this header sorts by, when the cell isn't plain text or a number (a link, a button).
+   * Numbers sort largest first, words A to Z; a second click turns it round; empty values always go last.
+   */
+  sortValue?: (row: T) => string | number | null | undefined;
   /** With `narrowFit`: leave this column out below the sm breakpoint (its figure can go in `rowTitle`). */
   narrowHide?: boolean;
   /**
@@ -26,6 +34,28 @@ export interface DataTableColumn<T> {
    * figure columns are right-aligned. The first column is always left-aligned.
    */
   align?: 'left';
+}
+
+type SortValue = string | number | null;
+
+/** CIV-4628: a cell's value for sorting: a number, a figure written as text ("5,000"), words, or null when it has neither. */
+export function cellSortValue(value: unknown): SortValue {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  if (/^[-−]?\d[\d,]*(\.\d+)?$/.test(text)) return Number(text.replace(/,/g, '').replace('−', '-'));
+  return /[\p{L}\p{N}]/u.test(text) ? text : null;
+}
+
+/** CIV-4628: rows in a column's order: numbers largest first, then words A to Z, empty values last; ties keep the incoming order. */
+export function sortRows<T>(rows: readonly T[], value: (row: T) => SortValue, reversed: boolean): T[] {
+  const rank = (v: SortValue) => (v == null ? 2 : typeof v === 'number' ? 0 : 1);
+  return rows.map((row, i) => ({ row, i, v: value(row) })).sort((a, b) => {
+    const ra = rank(a.v), rb = rank(b.v);
+    if (ra !== rb || ra === 2) return ra - rb || a.i - b.i;
+    const order = typeof a.v === 'number' ? (b.v as number) - a.v : (a.v as string).localeCompare(b.v as string, undefined, { numeric: true, sensitivity: 'base' });
+    return (reversed ? -order : order) || a.i - b.i;
+  }).map(x => x.row);
 }
 
 /** Which column the rows are sorted by. `reversed` is the second click: the table's own default order turned round. */
@@ -128,7 +158,11 @@ interface DataTableProps<T> {
   alignTop?: boolean;
   /** Current sort, for the sortable columns' arrow and aria-sort. */
   sort?: DataTableSort;
-  /** Called with a sortable column's key when its header is clicked (or Enter / Space on it). */
+  /**
+   * Called with a sortable column's key when its header is clicked (or Enter / Space on it). Without it the table sorts
+   * itself (CIV-4628, Ryan picked 1: every table sorts when you click a column header), except a table with
+   * `rowGroupLabel`, whose groups would break apart.
+   */
   onSort?: (key: string) => void;
 }
 
@@ -157,8 +191,17 @@ export type DataTableLayout = 'content' | 'fixed' | 'fill' | 'page';
 const SELECTION_ROW = 'bg-[var(--selection-active-bg)] shadow-[inset_2px_0_0_var(--selection-active-border)]';
 
 /** Plain data table. Wrap it in an overflow-x-auto element where it may be wider than its container. */
-export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort, onSort }: DataTableProps<T>) {
+export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
   const openPath = useOpenPath();
+  // CIV-4628: a table the page doesn't sort sorts itself by any column whose values can be read.
+  const [ownSort, setOwnSort] = useState<DataTableSort | null>(null);
+  const self = !givenOnSort && !rowGroupLabel;
+  const valueOf = (col: DataTableColumn<T>) => (row: T): SortValue => (col.sortValue ? cellSortValue(col.sortValue(row) ?? null) : cellSortValue(col.cell(row)));
+  const sortableCols = new Set(self ? columns.filter(c => c.sortable !== false && givenRows.some(r => valueOf(c)(r) != null)).map(c => c.key) : columns.filter(c => c.sortable).map(c => c.key));
+  const sort = self ? ownSort ?? undefined : givenSort;
+  const onSort = self ? (key: string) => setOwnSort(s => (s?.key === key ? { key, reversed: !s.reversed } : { key, reversed: false })) : givenOnSort;
+  const sortCol = self && ownSort ? columns.find(c => c.key === ownSort.key && sortableCols.has(c.key)) : undefined;
+  const rows = sortCol ? sortRows(givenRows, valueOf(sortCol), ownSort!.reversed) : givenRows;
   const fixed = layout !== 'content';
   const fill = layout === 'fill';
   const v = VARIANTS[variant];
@@ -207,7 +250,7 @@ export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact
       <thead className={v.thead}>
         <tr className={v.headRow}>
           {columns.map((col, i) => (
-            col.sortable && onSort ? (
+            sortableCols.has(col.key) && onSort ? (
               <th key={col.key} scope="col" className={`${v.th}${cellPad(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`} aria-sort={sort?.key === col.key ? (sort.reversed ? 'ascending' : 'descending') : 'none'}>
                 {/* In a `page` table a figure column's header ends at the column's right edge and may wrap, so its arrow goes
                     before the words, in the line of text, and takes no room until the column is sorted. */}
@@ -224,7 +267,8 @@ export default function DataTable<T>({ columns, rows, rowKey, variant = 'compact
                 ) : (
                 <button type="button" onClick={() => onSort(col.key)} className={`inline-flex items-center gap-1 font-[inherit] hover:underline${end ? ' text-left' : ''}`}>
                   {col.header}
-                  <span aria-hidden="true" className={`text-[0.7em] ${sort?.key === col.key ? '' : 'invisible'}`}>{sort?.key === col.key && sort.reversed ? '▲' : '▼'}</span>
+                  {/* A self-sorting table keeps no room for the arrow until it sorts, so its headers stay as wide as before. */}
+                  {(!self || sort?.key === col.key) && <span aria-hidden="true" className={`text-[0.7em] ${sort?.key === col.key ? '' : 'invisible'}`}>{sort?.key === col.key && sort.reversed ? '▲' : '▼'}</span>}
                 </button>
                 )}
               </th>

@@ -22,3 +22,46 @@ describe('DataTable sortable headers', () => {
     expect(screen.getByRole('columnheader', { name: /Value/ }).getAttribute('aria-sort')).toBe('ascending');
   });
 });
+
+// CIV-4628 (Ryan picked 1: every table sorts when you click a column header): a table the page doesn't sort sorts itself.
+describe('DataTable sorts itself when the page gives no onSort (CIV-4628)', () => {
+  const people = [{ id: 'x', name: 'Cara', calls: '1,200', link: 'b' }, { id: 'y', name: 'abe', calls: '30', link: 'a' }, { id: 'z', name: 'Bo', calls: '—', link: 'c' }];
+  const names = () => screen.getAllByRole('row').slice(1).map(r => r.querySelector('td,th')!.textContent);
+  const table = () => render(<DataTable rows={people} rowKey={r => r.id} columns={[
+    { key: 'name', header: 'Name', cell: r => r.name },
+    { key: 'calls', header: 'Calls', cell: r => r.calls },
+    { key: 'open', header: 'Open', cell: r => <a href={`#${r.link}`}>{r.link}</a> },
+    { key: 'link', header: 'Link', cell: r => <a href={`#${r.link}`}>{r.link}</a>, sortValue: r => r.link },
+    { key: 'off', header: 'Off', sortable: false, cell: r => r.name },
+  ]} />);
+
+  it('words sort A to Z, then turn round on a second click', () => {
+    table();
+    expect(names()).toEqual(['Cara', 'abe', 'Bo']);
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }));
+    expect(names()).toEqual(['abe', 'Bo', 'Cara']);
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }));
+    expect(names()).toEqual(['Cara', 'Bo', 'abe']);
+  });
+
+  it('figures written as text sort largest first, with an empty value last either way', () => {
+    table();
+    fireEvent.click(screen.getByRole('button', { name: /Calls/ }));
+    expect(names()).toEqual(['Cara', 'abe', 'Bo']);
+    fireEvent.click(screen.getByRole('button', { name: /Calls/ }));
+    expect(names()).toEqual(['abe', 'Cara', 'Bo']);
+  });
+
+  it('a cell that is not text sorts only with sortValue, and sortable: false turns a column off', () => {
+    table();
+    expect(screen.queryByRole('button', { name: /Open/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Off/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Link/ }));
+    expect(names()).toEqual(['abe', 'Cara', 'Bo']);
+  });
+
+  it('a grouped table keeps its order and has no sort buttons', () => {
+    render(<DataTable rows={people} rowKey={r => r.id} rowGroupLabel={r => (r.id === 'x' ? 'Group' : null)} columns={[{ key: 'name', header: 'Name', cell: r => r.name }]} />);
+    expect(screen.queryByRole('button', { name: /Name/ })).toBeNull();
+  });
+});
