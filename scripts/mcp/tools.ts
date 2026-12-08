@@ -24,6 +24,7 @@ import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowA
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { redistributionExclusion } from '../../shared/rules/redistribution';
+import { totalDepartures } from '../../shared/combinedService';
 import { STUDIO_TARGETS, groupAtTarget } from '../../shared/studioVehicles';
 import { routeName } from './routeName';
 
@@ -378,17 +379,19 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const asked = args.route != null ? data.findRoute(all, String(args.route)) : null;
     if (args.route != null && !asked) throw new Error(await data.routeNotFoundNote(a, String(args.route), dayType, validThrough(a)));
     const hours = (minutes: number) => Math.round(minutes / 6) / 10;
+    const addUp = (xs: number[]) => xs.reduce((n, x) => n + x, 0);
     const rows: Array<{ route: string; name: string; mode: string; trips: number; tripHours: number; km: number; tripsWithoutKm?: number; first: string | null; last: string | null; firstMin: number | null; lastMin: number | null; minutes: number }> = [];
     const notCounted: string[] = [];
     for (const r of asked ? [asked] : all) {
       const parts = r.routeIds.map(id => amounts.byRoute.get(id)).filter(x => x != null);
       if (!parts.length) { notCounted.push(mapLabel(a, r.name, r.longName)); continue; }
-      const sum = parts.reduce((s, p) => ({ trips: s.trips + p.trips, tripMinutes: s.tripMinutes + p.tripMinutes, km: s.km + p.km, tripsWithoutKm: s.tripsWithoutKm + p.tripsWithoutKm }));
+      // A route's trips across its route ids go through combinedService's totalDepartures (CIV-3616 guard).
+      const sum = { trips: totalDepartures(parts.map(p => p.trips)), tripMinutes: addUp(parts.map(p => p.tripMinutes)), km: addUp(parts.map(p => p.km)), tripsWithoutKm: totalDepartures(parts.map(p => p.tripsWithoutKm)) };
       const span = await routeServiceSpan(a.slug, r, dayType);
       rows.push({ route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, trips: sum.trips, tripHours: hours(sum.tripMinutes), km: Math.round(sum.km), ...(sum.tripsWithoutKm ? { tripsWithoutKm: sum.tripsWithoutKm } : {}), first: span?.first ?? null, last: span?.last ?? null,
         firstMin: (span?.first != null ? data.serviceClockMinutes(span.first) : null) ?? r.bounds?.first ?? null, lastMin: (span?.last != null ? data.serviceClockMinutes(span.last) : null) ?? r.bounds?.last ?? null, minutes: sum.tripMinutes });
     }
-    const total = (list: typeof rows) => ({ routes: list.length, trips: list.reduce((s, x) => s + x.trips, 0), tripHours: hours(list.reduce((s, x) => s + x.minutes, 0)), km: list.reduce((s, x) => s + x.km, 0) });
+    const total = (list: typeof rows) => ({ routes: list.length, trips: totalDepartures(list.map(x => x.trips)), tripHours: hours(addUp(list.map(x => x.minutes))), km: addUp(list.map(x => x.km)) });
     const firsts = rows.map(x => x.firstMin).filter((x): x is number => x != null), lasts = rows.map(x => x.lastMin).filter((x): x is number => x != null);
     const modes = [...new Set(rows.map(x => x.mode))];
     const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
