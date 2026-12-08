@@ -49,6 +49,13 @@ describe('service amounts (CIV-4446)', () => {
     expect(km).toBeCloseTo(loop.total / 1000, 1);
   });
 
+  it('a loop whose first stop sits a few metres nearer the closing segment still reads its whole length (Grand Junction R1)', () => {
+    const loop = shapeFromLatLon([[43.7, -79.4], [43.71, -79.4], [43.71, -79.39], [43.7, -79.39], [43.7, -79.4]]);
+    const start = { lat: 43.70002, lon: -79.39995 }; // about 2 m from the closing segment, 4 m from the opening one
+    const km = kmAlongShape(loop, [start, { lat: 43.71, lon: -79.39 }, start]);
+    expect(km).toBeGreaterThan(loop.total / 1000 - 0.1);
+  });
+
   it('an index released before service amounts gives none', () => {
     expect(serviceAmountsOf({ routes: [['f', 'F']], trips: [[0, -1, 1, 2, 480]] }, 'Weekday')).toBeNull();
   });
