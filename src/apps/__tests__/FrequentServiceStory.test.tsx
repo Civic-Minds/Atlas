@@ -5,6 +5,7 @@ vi.mock('../../lib/maplibreWorker', () => ({}));
 import FrequentServiceStory from '../FrequentServiceStory';
 import { frequentCoverageWindows, frequentServiceDefinitionSample, frequentServiceStoryResearchRecord, frequentServiceStoryStats, frequentWeekendCities } from '../../data/frequentServiceStory';
 import recheck from '../../data/definition-recheck-2026-10-30.json';
+import { WIPED_OUT_MIN_THIRTY } from '../../data/frequentCoverageMetrosRule';
 
 const agencies = [{ slug: 'ttc', name: 'Toronto Transit Commission' }] as any;
 
@@ -171,5 +172,18 @@ describe('FrequentServiceStory', () => {
     expect(screen.getByRole('button', { name: `Toronto, ${toronto.sunday15} routes on Sundays` })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '≤30 min' }));
     expect(screen.getByRole('button', { name: `Toronto, ${toronto.sunday30} routes on Sundays` })).toBeInTheDocument();
+  });
+
+  it('CIV-1577: the city chart reads Ryan’s OK’d wording, and Toronto’s figures follow the hours picker', () => {
+    render(<FrequentServiceStory agencies={agencies} onExploreMap={() => {}} />);
+    // "a fifth or more" in the paragraph and caption is the rule's 30-minute floor.
+    expect(WIPED_OUT_MIN_THIRTY).toBe(0.2);
+    expect(screen.getByText('In Toronto, 59% of people live within a 10-minute walk of service every 15 min or better, and 79% at every 30. In some cities the threshold is the whole difference: nobody lives near service every 15 min, but a fifth or more live near service every 30 min.')).toBeInTheDocument();
+    expect(screen.getByText('The 10 largest metro areas in each country, plus other metro areas over 250,000 people where nobody lives near service every 15 min but a fifth or more live near service every 30 min.')).toBeInTheDocument();
+    expect(screen.getAllByText('Nobody near service every 15 min').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Placeholder/i)).not.toBeInTheDocument();
+    const group = screen.getByRole('group', { name: 'Weekday hours' });
+    fireEvent.click(Array.from(group.querySelectorAll('button')).find(b => b.textContent === '7 AM–10 PM')!);
+    expect(screen.getByText(/^In Toronto, 56% of people .* and 75% at every 30\./)).toBeInTheDocument();
   });
 });
