@@ -60,7 +60,7 @@ function rowStretchSlot(row: ShapeProperties) {
 
 /** A row's hourly waits as route_frequency reads them: at its stretch's stop (rowStretchSlot), else its own. */
 function rowHourlyWaits(row: ShapeProperties): Record<string, number | null> | undefined {
-  const own = hourlyHeadways(row) as Record<string, number | null> | undefined;
+  const own = hourlyHeadways(row, 'row') as Record<string, number | null> | undefined;
   const slot = rowStretchSlot(row);
   return slot ? Object.fromEntries(Object.keys(own ?? slot.hourly).map(h => [h, slot.hourly[Number(h)] ?? null])) : own;
 }

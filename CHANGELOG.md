@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route's hour-by-hour waits read on its main shared stretch, as its headline figure does (TTC 29 Dufferin)**: the hourly bars and every figure built from them read the route's own row, so a branched route's hours could disagree with the figure the main stretch sets.
 - **Every route line no longer stays thin and pale after a search with nothing selected**: a search result hovered as the search was cleared kept its highlight, fading the whole map until the next map click.
 - **Atlas Studio's AI tools say plainly when a route asked about doesn't stop at a stop, and name the routes that do (TTC 504 at Union Station Streetcar Platform)**: the answer listed no routes beside another line's figures, which an assistant could quote as the route's.
 - **Atlas Studio's AI tools say a recorded route's Live figures are held back, and why, instead of calling it unrecorded (TTC 505, 509)**: the route answer said 505 wasn't a Live route while the limits line listed it as recorded, and the network answer listed held routes with no reason.

@@ -28,8 +28,8 @@ describe('route reading accessors return today\'s field reads (CIV-3641)', () =>
 
   it('hourly waits: the field, and each hour of it (routePattern.ts, periodActiveRanges.ts, routeCardTrunk.ts)', () => {
     for (const r of rows) {
-      expect(hourlyHeadways(r)).toEqual(r.headwayByHour ?? undefined);
-      for (let h = 0; h < 30; h++) expect(headwayInHour(r, h)).toBe(r.headwayByHour?.[h]);
+      expect(hourlyHeadways(r, 'row')).toEqual(r.headwayByHour ?? undefined);
+      for (let h = 0; h < 30; h++) expect(headwayInHour(r, h, 'row')).toBe(r.headwayByHour?.[h]);
     }
   });
 
@@ -46,15 +46,15 @@ describe('route reading accessors return today\'s field reads (CIV-3641)', () =>
     }
   });
 
-  it('CIV-4166: the main-stretch flag is off, and the default reading is today\'s field read', () => {
-    expect(MAIN_STRETCH_READINGS_ENABLED).toBe(false);
+  it('CIV-3534 Phase 4 (Ryan picked 1): the main-stretch flag is on, and the default reading is the main stretch', () => {
+    expect(MAIN_STRETCH_READINGS_ENABLED).toBe(true);
     for (const r of rows) {
-      expect(hourlyHeadways(r)).toEqual(hourlyHeadways(r, 'row'));
-      for (let h = 0; h < 30; h++) expect(headwayInHour(r, h)).toBe(headwayInHour(r, h, 'row'));
+      expect(hourlyHeadways(r)).toEqual(hourlyHeadways(r, 'mainStretch'));
+      for (let h = 0; h < 30; h++) expect(headwayInHour(r, h)).toBe(headwayInHour(r, h, 'mainStretch'));
     }
     for (const list of Object.values(fixture)) {
       const reading = routeReading(list as unknown as ShapeProperties[], 'midday');
-      expect(reading.hours).toEqual(list.map(r => r.headwayByHour ?? undefined));
+      expect(reading.hours).toEqual(list.map(r => hourlyHeadways(r, 'mainStretch')));
     }
   });
 
