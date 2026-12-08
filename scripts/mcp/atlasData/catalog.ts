@@ -211,6 +211,17 @@ export class AgencyChoiceError extends Error {
   constructor(message: string, readonly candidates: CatalogAgency[]) { super(message); }
 }
 
+/** CIV-4523: every agency findAgency's matcher names for the words asked: its one match, or each of a tie it would ask
+ * about. Empty when it finds none (or the name is held back by data terms, which list_agencies reports on its own). */
+export async function agenciesMatching(query: string, list?: CatalogAgency[]): Promise<CatalogAgency[]> {
+  try {
+    const a = await findAgency(query, list);
+    return a ? [a] : [];
+  } catch (e) {
+    return e instanceof AgencyChoiceError ? e.candidates : [];
+  }
+}
+
 /** Every name an agency answers to: its name, short name, id, places and former names (CIV-4445). */
 function matchNamesOf(a: CatalogAgency, meta: Awaited<ReturnType<typeof store.meta>>, withPlaces = true): string[] {
   const m = meta.get(a.slug);

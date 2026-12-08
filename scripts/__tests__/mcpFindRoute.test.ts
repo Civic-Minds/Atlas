@@ -61,6 +61,15 @@ describe('agency names read the same in every tool (CIV-4445)', () => {
     expect(res.agencies[0]).toMatch(/NJ Transit/);
   });
 
+  it('list_agencies lists each agency the route tools would ask about, never "no match" (CIV-4523)', async () => {
+    data.useStore(store);
+    expect((await data.agenciesMatching('Valley Metro Bus')).map(a => a.slug).sort()).toEqual(['fr-vm-phoenix', 'fr-vm-roanoke']);
+    expect(await data.agenciesMatching('Nowhere Transit')).toEqual([]);
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.list_agencies({ query: 'Valley Metro Bus' }) as { matches: number; agencies: string[] };
+    expect(res.matches).toBe(2);
+  });
+
   it('settles a name that answers to several agencies by the route asked, when one runs it', async () => {
     data.useStore(store);
     expect((await needAgency('MTA New York', 'M15')).slug).toBe('fr-bus-manhattan');
