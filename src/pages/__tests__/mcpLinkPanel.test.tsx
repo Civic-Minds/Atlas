@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import McpDocsPage from '../McpDocsPage';
 import { MCP_DOCS } from '../../../shared/mcpDocsCopy';
-import { type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
+import { MCP_DAILY_CALL_CAP_DEFAULT, type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
 
 const T = MCP_DOCS.testers;
 const link = (name: string, kind: McpTester['kind'], extra: Partial<McpTester> = {}): McpTester => ({ name, created_at: '2026-11-01T10:00:00Z', revoked_at: null, calls: 12, calls_7d: 5, questions: 6, questions_7d: 2, daily_cap: null, kind, rows: [], full_link: null, ...extra });
@@ -73,5 +73,20 @@ describe('Retention line under the tabs (CIV-4619)', () => {
     expect(line.textContent).toBe(T.kindKeeps('internal'));
     fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.getByText(T.kindKeeps('agency'))).toBeTruthy();
+  });
+});
+
+describe('MCP link card settings grid (CIV-4617)', () => {
+  it('puts the type pills, the calls-a-day box and Save in one row, on the same grid as Extra access and Rename', async () => {
+    await renderPage();
+    const card = await openCard('MCP check');
+    const save = card.getByRole('button', { name: T.settings.save });
+    const settingsRow = save.closest('form')!;
+    expect(within(settingsRow).getByRole('group', { name: T.kind })).toBeTruthy();
+    expect(within(settingsRow).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
+    const grids = [settingsRow, card.getByRole('button', { name: T.rows.add }).closest('form')!, card.getByRole('button', { name: T.rename.button }).closest('form')!];
+    const columns = grids.map(g => (g as HTMLElement).style.gridTemplateColumns);
+    expect(new Set(columns).size).toBe(1);
+    expect(columns[0]).toMatch(/^\d/);
   });
 });

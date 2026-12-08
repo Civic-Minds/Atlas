@@ -83,6 +83,24 @@ async function changeLink(c: McpLinkChange): Promise<{ ok: boolean; link?: strin
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
 const ACTION = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50';
 const SMALL_LABEL = 'flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]';
+/**
+ * CIV-4617: the link card's settings share one grid: a label column of one width, then the controls in one row, so the pills,
+ * the calls-a-day box, Extra access and Rename line up.
+ */
+const FORM_LABEL_REM = 8;
+function FormRow({ label, onSubmit, children }: { label: string; onSubmit?: (e: React.FormEvent) => void; children: React.ReactNode }) {
+  const body = (
+    <>
+      <span className="text-xs text-[var(--text-muted)]">{label}</span>
+      <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+    </>
+  );
+  const cls = 'mt-3 grid items-center gap-x-3';
+  const style = { gridTemplateColumns: `${FORM_LABEL_REM}rem minmax(0, 1fr)` };
+  return onSubmit ? <form className={cls} style={style} onSubmit={onSubmit}>{body}</form> : <div className={cls} style={style}>{body}</div>;
+}
+/** The text boxes in those rows: one width, so they start and end in the same place. */
+const FORM_INPUT = `${FIELD} w-56 flex-none`;
 const kindOf = (t: McpTester): McpLinkKind => t.kind ?? MCP_LINK_KIND_DEFAULT;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
 
@@ -104,12 +122,12 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
     if (r.ok) onSaved();
   };
   return (
-    <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+    <FormRow label={T.kind} onSubmit={e => { e.preventDefault(); void save(); }}>
       <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
       <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
       <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
       {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
-    </form>
+    </FormRow>
   );
 }
 
@@ -182,12 +200,12 @@ function LinkRows({ tester, onSaved }: { tester: McpTester; onSaved: () => void 
           <p className={PARAGRAPH}>{R.stored}</p>
         </>
       )}
-      <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
-        <input type="text" value={city} onChange={e => setCity(e.target.value)} aria-label={R.city} placeholder={R.city} maxLength={MCP_ROW_CITY_MAX} className={`${FIELD} max-w-xs`} />
+      <FormRow label={R.city} onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
+        <input type="text" value={city} onChange={e => setCity(e.target.value)} aria-label={R.city} maxLength={MCP_ROW_CITY_MAX} className={FORM_INPUT} />
         {MCP_DATA_KINDS.map(k => <label key={k} className={SMALL_LABEL}><input type="checkbox" checked={kinds.includes(k)} onChange={() => toggle(k)} />{R.dataKinds[k]}</label>)}
         <button type="submit" className={ACTION} disabled={state === 'busy' || !city.trim() || !kinds.length}>{R.add}</button>
         {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{R.failed}</span>}
-      </form>
+      </FormRow>
     </div>
   );
 }
@@ -206,11 +224,11 @@ function RenameLink({ tester, onRenamed }: { tester: McpTester; onRenamed: (to: 
     if (r.ok) { setTo(''); onRenamed(next); }
   };
   return (
-    <form className="mt-3 flex max-w-md items-center gap-2" onSubmit={e => { e.preventDefault(); void rename(); }}>
-      <input type="text" value={to} onChange={e => setTo(e.target.value)} aria-label={N.label} placeholder={N.label} maxLength={60} className={FIELD} />
+    <FormRow label={N.label} onSubmit={e => { e.preventDefault(); void rename(); }}>
+      <input type="text" value={to} onChange={e => setTo(e.target.value)} aria-label={N.label} maxLength={60} className={FORM_INPUT} />
       <button type="submit" className={ACTION} disabled={state === 'busy' || !to.trim()}>{N.button}</button>
       {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{N.failed}</span>}
-    </form>
+    </FormRow>
   );
 }
 
