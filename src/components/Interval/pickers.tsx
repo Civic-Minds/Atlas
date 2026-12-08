@@ -8,6 +8,8 @@ import { useColorMode } from '../../hooks/useColorMode';
 import { DAY_TYPES, type DayType } from '../../../shared/dayTypes';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey, type TimePeriod } from '../../hooks/useIntervalStats';
 import { formatPeriodRange } from '../../../shared/config';
+import { NOW_PERIOD_HINT, NOW_PERIOD_LABEL } from '../../../shared/noticeCopy';
+import type { NowPeriodChoice } from '../../utils/nowPeriod';
 
 /**
  * The frequency, day and time pickers every filter surface uses (the Frequency / Day / Time dropdowns, the phone filter panel,
@@ -74,6 +76,21 @@ export function PeriodChoice({ period }: { period: PeriodKey }) {
   );
 }
 
+/** CIV-4422: the Now row in a Time dropdown: "Now", with the period it is now where the other rows show their hours. */
+export function NowPeriodRow({ period }: { period: TimePeriod }) {
+  return (
+    <span className="flex w-full items-center justify-between gap-3">
+      <span className="whitespace-nowrap">{NOW_PERIOD_LABEL}</span>
+      {period !== 'all' && <span className="text-xs opacity-70 shrink-0 whitespace-nowrap">{PERIOD_LABELS[period]}</span>}
+    </span>
+  );
+}
+
+/** CIV-4422: the line under a Time menu that offers Now. */
+export function NowPeriodHint({ className = '' }: { className?: string }) {
+  return <p className={`text-xs text-[var(--text-muted)] ${className}`}>{NOW_PERIOD_HINT}</p>;
+}
+
 /** A Time dropdown's choices for a top-bar menu (StudioMenu options): each period's row and its plain name. */
 export const periodMenuOptions = (keys: readonly PeriodKey[]) => keys.map(k => [k, <PeriodChoice key={k} period={k} />, PERIOD_LABELS[k]] as const);
 
@@ -81,16 +98,26 @@ export const periodMenuOptions = (keys: readonly PeriodKey[]) => keys.map(k => [
  * The time periods. There is no All day (CIV-239). `withHours` adds each period's hours after its name, as the desktop
  * Time menu shows them (CIV-3796: the phone showed "Late" with no hours).
  */
-export function PeriodPicker({ value, onChange, withHours = false }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean }) {
+export function PeriodPicker({ value, onChange, withHours = false, now }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean; now?: NowPeriodChoice }) {
   const options: PeriodKey[] = [...PERIOD_KEYS];
   return (
+    <>
     <div className="flex flex-wrap gap-1">
+      {now && (
+        // CIV-4422: Now first, with the period it is now where the others show their hours.
+        <Pill size="segment" onClick={now.pick} selected={now.active}>
+          {NOW_PERIOD_LABEL}
+          {withHours && value !== 'all' && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{PERIOD_LABELS[value]}</span>}
+        </Pill>
+      )}
       {options.map(p => (
-        <Pill size="segment" key={p} onClick={() => onChange(p)} selected={value === p}>
+        <Pill size="segment" key={p} onClick={() => onChange(p)} selected={!now?.active && value === p}>
           {PERIOD_LABELS[p]}
           {withHours && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{formatPeriodRange(p)}</span>}
         </Pill>
       ))}
     </div>
+    {now && <NowPeriodHint className="mt-1.5" />}
+    </>
   );
 }

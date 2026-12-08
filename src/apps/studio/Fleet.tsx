@@ -35,7 +35,7 @@ import SplitBar from '../../components/charts/SplitBar';
 import DataTable from '../../components/ui/DataTable';
 import { countText } from '../../../shared/numberText';
 import { useAgencies } from '../../hooks/useAgencies';
-import { getNowPeriodForTimezone } from '../../components/Interval/FilterChips';
+import { getNowPeriodForTimezone } from '../../utils/nowPeriod';
 import { CountSparkline, HeadwaySparkline } from '../../components/Interval/HeadwaySparkline';
 import { HOUR_TO_PERIOD, periodValuesByHour } from '../../../shared/sparklinePeriods';
 import { hourChartMaxFreq } from '../../../shared/hourChartModel';

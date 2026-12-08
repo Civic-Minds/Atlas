@@ -1,5 +1,5 @@
 import type { DashboardBand } from '../../../../shared/liveDashboard';
-import { getNowPeriodForTimezone } from '../../../components/Interval/FilterChips';
+import { getNowPeriodForTimezone } from '../../../utils/nowPeriod';
 import { PERIOD_BANDS_ONLY } from './sections/figures';
 
 /**
