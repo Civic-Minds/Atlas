@@ -89,6 +89,20 @@ describe('a thin end part gets its own section (CIV-4405)', () => {
     expect(paired.tails.filter(t => t.thin)).toEqual([]);
   });
 
+  it('extra trips over a few stops of the busier part never make an end every trip serves thin (Summit Stage X Flyer, dry run 4)', () => {
+    // As above, plus two short trips over stops 5-14 only, so those stops count more trips than the even end. Every whole-line
+    // trip still serves the end: it is not split off.
+    const trips: DirectionTrip[] = [];
+    for (let t = 240; t <= 1200; t += 60) {
+      trips.push(trip(`a${t}`, t, range(0, 58)));
+      trips.push({ tripId: `b${t}`, visits: range(0, 58).map(i => ({ stopId: stopIds[i], minutes: t + i + (i < 29 ? 3 : 30) })) });
+      if (t <= 300) trips.push({ tripId: `c${t}`, visits: range(5, 15).map(i => ({ stopId: stopIds[i], minutes: t + i + 15 })) });
+    }
+    const extra = directionStretches('x::0::Weekday', trips, coord);
+    expect(extra.main!.stops).toEqual(stopIds);
+    expect(extra.tails.filter(t => t.thin)).toEqual([]);
+  });
+
   it('the main stretch keeps a reference stop inside itself', () => {
     expect(d.main!.stops).toContain(d.main!.refStop);
     for (const t of d.tails) expect(t.stops).toContain(t.refStop);
