@@ -32,7 +32,7 @@ import { SIDEBAR_CARD_BODY } from './cardUi';
 import SlowConnectionPanel, { SlowConnectionBody, type SlowPromptChoice } from '../SlowConnectionPrompt';
 import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useFadePresence } from '../../hooks/useFadePresence';
-import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet, BOTTOM_SHEET_FIT_CONTENT } from '../ui/BottomSheet';
+import { bottomSheetFrameClass, BottomSheetGrip, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet, BOTTOM_SHEET_FIT_CONTENT } from '../ui/BottomSheet';
 import { chooserRouteRow } from '../../utils/chooserRoutes';
 import { searchGroupHeadLabel } from '../../../shared/noticeCopy';
 import { useSuggestedRoutes } from './sidebar/useSuggestedRoutes';
@@ -480,7 +480,9 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
       {showSlowPrompt && !isPhone && <SlowConnectionPanel onAccept={slowPrompt!.onAccept} onDecline={slowPrompt!.onDecline} />}
       {promptSheet && (
         <div className={bottomSheetBodyClass(false, BOTTOM_SHEET_FIT_CONTENT)}>
-          <SlowConnectionBody onAccept={slowPrompt!.onAccept} onDecline={slowPrompt!.onDecline} className="pt-4 pb-2" />
+          {/* CIV-4467: the same bar as route and stop sheets, so it reads as the phone's sheet, not a floating card. */}
+          <div className="flex justify-center pt-2.5 pb-2"><BottomSheetGrip /></div>
+          <SlowConnectionBody onAccept={slowPrompt!.onAccept} onDecline={slowPrompt!.onDecline} className="pb-2" />
         </div>
       )}
       {searchFocused && query === '' && (
