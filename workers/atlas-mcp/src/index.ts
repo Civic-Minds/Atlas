@@ -8,15 +8,10 @@
  */
 import { cloudLiveFiles, setLiveFilesSource } from '../../../local-api/liveFiles';
 import * as data from '../../../scripts/mcp/atlasData';
-import { TOOLS, handlers as scheduleHandlers, INSTRUCTIONS, SERVER_VERSION, LIVE_TOOLS } from '../../../scripts/mcp/tools';
-import { liveNowHandlers } from '../../../scripts/mcp/liveNowTools';
-import { withScheduleWarning, withMapLinkTags, mcpClientFrom, MCP_CLIENTS, type McpClient } from '../../../scripts/mcp/toolHelpers';
-import { onDemandHandlers } from '../../../scripts/mcp/onDemandTools';
-import { nightHandlers } from '../../../scripts/mcp/nightTools';
-import { coverageHandlers } from '../../../scripts/mcp/coverageTools';
+import { INSTRUCTIONS, SERVER_VERSION, LIVE_TOOLS } from '../../../scripts/mcp/tools';
+import { withMapLinkTags, mcpClientFrom, MCP_CLIENTS, type McpClient } from '../../../scripts/mcp/toolHelpers';
+import { serverHandlers as handlers, SERVER_TOOLS } from '../../../scripts/mcp/serverTools';
 
-/** Every tool the hosted server answers: the shared ones plus route_now (CIV-1870), which the local server also adds. */
-const handlers = withScheduleWarning({ ...scheduleHandlers, ...liveNowHandlers, ...onDemandHandlers, ...nightHandlers, ...coverageHandlers });
 import { linkToken } from './linkToken';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
@@ -183,7 +178,7 @@ async function handleMcp(request: Request, env: TestEnv, ctx: ExecutionContext, 
     }
     case 'ping': return rpcResult(id, {});
     // CIV-4354: the hosted server adds the request tool (the Mac's own server has no limit to ask past).
-    case 'tools/list': return rpcResult(id, { tools: [...TOOLS.filter(t => t.name in handlers && served(t.name, env)), REQUEST_MORE_TOOL] });
+    case 'tools/list': return rpcResult(id, { tools: [...SERVER_TOOLS.filter(t => served(t.name, env)), REQUEST_MORE_TOOL] });
     case 'tools/call': {
       useLiveBucket(env);
       const session = request.headers.get(SESSION_HEADER);
