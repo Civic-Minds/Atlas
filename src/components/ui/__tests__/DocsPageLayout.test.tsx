@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import DocsPageLayout from '../DocsPageLayout';
 
-vi.mock('../PageShell', () => ({ default: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
+const shellProps: Array<Record<string, unknown>> = [];
+vi.mock('../PageShell', () => ({ default: ({ children, ...props }: { children: ReactNode }) => { shellProps.push(props); return <main>{children}</main>; } }));
 
 describe('DocsPageLayout contents menu (#1717)', () => {
   it('shows the "On this page" menu when it has entries', () => {
@@ -23,5 +24,12 @@ describe('DocsPageLayout contents menu (#1717)', () => {
     render(<DocsPageLayout width="wide" contents={{ items: [{ id: 'a', label: 'A' }] }}><p>Text</p></DocsPageLayout>);
     expect(screen.getByRole('navigation', { name: 'On this page' })).toBeTruthy();
     expect(screen.getByText('Text')).toBeTruthy();
+  });
+
+  // CIV-4614 (Ryan: "I never asked for it to be wider"): the menu doesn't widen the page past the other wide pages.
+  it('a wide page with the menu keeps the usual width', () => {
+    shellProps.length = 0;
+    render(<DocsPageLayout width="wide" contents={{ items: [{ id: 'a', label: 'A' }] }}><p>Text</p></DocsPageLayout>);
+    expect(shellProps.at(-1)?.maxWidth).toBeUndefined();
   });
 });

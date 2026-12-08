@@ -24,8 +24,8 @@ type Props = {
   | {
       /**
        * Data pages (agency, area, agencies index): full-width content in the roomier landing-page gutter. With `contents`
-       * (CIV-4535, Ryan: "i liked the sidebar table of contents"), the same side menu as reading pages, and a wider column
-       * so the tables keep the room the menu takes.
+       * (CIV-4535, Ryan: "i liked the sidebar table of contents"), the same side menu as reading pages, in the same column
+       * width (CIV-4614, Ryan: "I never asked for it to be wider"); wide tables scroll in ScrollX.
        */
       width: 'wide';
       contents?: { title?: string; items: readonly ContentsItem[] };
@@ -43,7 +43,7 @@ export default function DocsPageLayout({ width = 'reading', contents, articleCla
     const article = <article className={`pb-16 pt-10 sm:pt-14 ${articleClassName}`.trim()}>{children}</article>;
     if (!menu) return <PageShell variant="wide" method={method}>{article}</PageShell>;
     return (
-      <PageShell variant="wide" maxWidth="max-w-screen-2xl" method={method}>
+      <PageShell variant="wide" method={method}>
         <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:items-start">
           <div className="pt-10 sm:pt-14"><PageContents title={menu.title} items={menu.items} /></div>
           {article}
