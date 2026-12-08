@@ -115,9 +115,14 @@ describe('thinEnds size and ratio rules (CIV-4405)', () => {
     expect(thinEnds(stops, reads(10, 30, i => i >= 10 && i < 20), km)).toEqual({ head: 0, foot: 0, middleRuns: 1 });
   });
 
-  it('a stop thin in any one daytime period counts, so the section is the same in every period', () => {
-    const r = stops.map((_, i) => ({ amPeak: i < 6 ? 30 : 10, midday: 10, pmPeak: 10 }));
+  it('a stop thin in every daytime period with a read counts', () => {
+    const r = stops.map((_, i) => ({ amPeak: i < 6 ? 30 : 10, midday: i < 6 ? 20 : 10, pmPeak: i < 6 ? null : 10 }));
     expect(thinEnds(stops, r, km)).toEqual({ head: 6, foot: 0, middleRuns: 0 });
+  });
+
+  it('a stop thin in one period only is not thin (FX3: a peak overlay; DDOT 3: service starting inside the AM window)', () => {
+    const r = stops.map((_, i) => ({ amPeak: i < 6 ? 30 : 10, midday: 10, pmPeak: 10 }));
+    expect(thinEnds(stops, r, km)).toEqual({ head: 0, foot: 0, middleRuns: 0 });
   });
 
   it('a stop no trip passes is not thin', () => {

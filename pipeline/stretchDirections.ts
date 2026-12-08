@@ -78,7 +78,7 @@ const THIN_PERIODS: readonly PeriodKey[] = DAYTIME_PERIODS.filter(k => k !== 'ev
 /**
  * CIV-4405: the thin end parts of a main stretch, from each stop's per-period reads (stopPeriodReads, THIN_PERIODS). A stop is
  * thin in a period when its read is at least THIN_PART.ratio times the lowest read on the stretch that period, and thin overall
- * when thin in any period. An end run of thin stops is split off when it is THIN_PART.minStops stops and THIN_PART.minKm long,
+ * when thin in every period where it has a read. An end run of thin stops is split off when it is THIN_PART.minStops stops and THIN_PART.minKm long,
  * and only when the busier part left is that long too. `head` and `foot` are the stops split off at each end (0: none);
  * `middleRuns` counts thin runs in the middle, which stay as they are.
  */
@@ -87,13 +87,21 @@ export function thinEnds(
   reads: ReadonlyArray<Partial<Record<PeriodKey, number | null>>>,
   kmOf: (run: readonly string[]) => number | null,
 ): { head: number; foot: number; middleRuns: number } {
-  const thin = stops.map(() => false);
+  const thinIn = stops.map(() => 0);
+  const readIn = stops.map(() => 0);
   for (const period of THIN_PERIODS) {
     const values = reads.map(r => r[period] ?? null);
     const best = values.reduce<number | null>((lo, v) => (v != null && (lo == null || v < lo) ? v : lo), null);
     if (best == null || best <= 0) continue;
-    values.forEach((v, i) => { if (v != null && v >= THIN_PART.ratio * best) thin[i] = true; });
+    values.forEach((v, i) => {
+      if (v == null) return;
+      readIn[i]++;
+      if (v >= THIN_PART.ratio * best) thinIn[i]++;
+    });
   }
+  // Thin in every period that has a read: a part thin in one period only (an extra peak overlay, service starting inside the
+  // window) is not a part that runs clearly less often, and splitting it would move every other period's figure too.
+  const thin = stops.map((_, i) => readIn[i] > 0 && thinIn[i] === readIn[i]);
   const big = (run: readonly string[]) => run.length >= THIN_PART.minStops && (kmOf(run) ?? 0) >= THIN_PART.minKm;
   let lead = 0;
   while (lead < stops.length && thin[lead]) lead++;
@@ -504,7 +512,7 @@ export function directionStretches(
   // busier part is split off as a tail of its own (`thin`), so it gets its own figure and map colour, as a branch does.
   // NYCT B16 toward Fort Hamilton, weekday AM: the route read every 5 while its Dahill Rd end ran every 12 and Shore Rd end every 9.
   // A stop is thin in a period when its through-read is at least THIN_PART.ratio times the best (lowest) stop of the main
-  // stretch in that period; thin in any of the periods makes it thin, so the section is the same in every period. A run of
+  // stretch in that period; it must be thin in every period where it has a read, so the section is the same in every period. A run of
   // thin stops at an end is split off when it is THIN_PART.minStops long and THIN_PART.minKm, and only when the busier part
   // left is that long too. Thin runs in the middle of the stretch stay as they are (counted in thinMiddleRuns).
   let thinMiddleRuns = 0;
