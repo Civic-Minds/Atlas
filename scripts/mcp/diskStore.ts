@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { basename, dirname, join, resolve } from 'node:path';
 import { parentAgency } from '../../shared/parentAgencyList';
 import type { StudioBeforeAfterFile } from '../../shared/studioBeforeAfter';
+import type { AgencyStopEdges } from '../../shared/stopEdges';
 import { studioVehiclesFileName, type StudioVehiclesFile } from '../../shared/studioVehicles';
 import { buildHistoryNetwork } from './historyNetwork';
 import { placeCoords, splitTimetable, type Timetable, type TimetableIndex, type TimetableShard } from '../../shared/timetable';
@@ -63,7 +64,7 @@ export function routeFiles({ releaseCache = true }: { releaseCache?: boolean } =
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
       if (nested) add(name, join(dir, name, `${name}.json`));
-      else if (/^[a-z0-9-]+\.json$/.test(name) && !/-(stops|corridors|trips|stops-meta|sections|shape-anomalies)\.json$/.test(name)) add(name.slice(0, -5), join(dir, name));
+      else if (/^[a-z0-9-]+\.json$/.test(name) && !/-(stops|corridors|trips|stops-meta|sections|stop-edges|shape-anomalies)\.json$/.test(name)) add(name.slice(0, -5), join(dir, name));
     }
   }
   return out;
@@ -166,6 +167,10 @@ export function diskStore({ releaseCache = true }: { releaseCache?: boolean } = 
     async vehicles(slug) {
       const file = studioFile(studioVehiclesFileName(slug));
       return file ? JSON.parse(readFileSync(file, 'utf8')) as StudioVehiclesFile : null;
+    },
+    async stopEdges(slug) {
+      const file = routeFiles({ releaseCache }).get(slug)?.replace(/\.json$/, '-stop-edges.json');
+      return file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) as AgencyStopEdges : null;
     },
     async timetableIndex(slug) { return (await timetableOf(slug))?.index ?? null; },
     async timetableShard(slug, n) { return (await timetableOf(slug))?.shards[n]?.places ?? null; },

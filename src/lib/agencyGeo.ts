@@ -2,6 +2,7 @@
 import { idbGet, idbSet, idbPruneStale } from './idbCache';
 import { BETA_R2_PUBLIC_URL, FEATURES, getAgencyArtifactUrls, R2_PUBLIC_URL } from '../../shared/config';
 import { applyAgencySections, type AgencySections } from '../../shared/agencySections';
+import type { AgencyStopEdges } from '../../shared/stopEdges';
 import { withVersionParam } from './versionedUrl';
 import { CACHE_BUILD } from '../../shared/cacheBuild';
 import { normalizeRouteFilterFeatures } from '../../shared/routeHeadwayFilter';
@@ -182,6 +183,30 @@ export async function attachAgencySections(data: GeoJSON.FeatureCollection, sect
     data.features = applyAgencySections(data.features, await r.json() as AgencySections);
   } catch { /* the colours fall back to route-level values */ }
   return data;
+}
+
+/**
+ * CIV-4437: an agency's per-stop edges file (shared/stopEdges.ts), fetched the first time one of its stop cards opens and
+ * kept for the session. Null when it can't be read (a missing file, a failed fetch): the card then reads the rows' own times.
+ * A failure is not kept, so the next card tries again.
+ */
+const stopEdgesCache = new Map<string, Promise<AgencyStopEdges | null>>();
+export function fetchAgencyStopEdges(agency: Pick<AgencyGeoSource, 'slug' | 'previewOnly'>): Promise<AgencyStopEdges | null> {
+  let pending = stopEdgesCache.get(agency.slug);
+  if (!pending) {
+    pending = (async () => {
+      const release = await resolveDataRelease(agency.previewOnly ? BETA_R2_PUBLIC_URL : R2_PUBLIC_URL);
+      const url = release
+        ? dataReleaseAgencyUrl(release, `${agency.slug}-stop-edges`, agency.previewOnly)
+        : getAgencyArtifactUrls(agency.slug, { previewOnly: agency.previewOnly }).stopEdgesUrl;
+      const r = await fetch(withVersionParam(url, release?.releaseId ?? await resolveAgencyDataVersion()), { cache: 'default', signal: agencyFetchSignal() });
+      if (!r.ok) return null;
+      const file = await r.json() as AgencyStopEdges;
+      return file && file.version === 1 && file.edges ? file : null;
+    })().catch(() => { stopEdgesCache.delete(agency.slug); return null; });
+    stopEdgesCache.set(agency.slug, pending);
+  }
+  return pending;
 }
 
 export function getCachedAgencyGeo(slug: string): GeoJSON.FeatureCollection | undefined {

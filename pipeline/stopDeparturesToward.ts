@@ -10,6 +10,7 @@ import { PERIOD_MINUTES as PERIODS, type PeriodKey } from '../shared/config.js';
 import { periodHeadwayInWindow } from './headway-utils.js';
 import { departuresInWindow } from './headway/windows.js';
 import type { PeriodEdge } from '../shared/periodEdge.js';
+import type { StopPeriodEdge } from '../shared/stopEdges.js';
 import type { TripVisit } from './tripSets.js';
 
 type Visit = TripVisit & { seq: number };
@@ -86,8 +87,7 @@ export function createStopDeparturesToward(
   };
 }
 
-/** [first, last, count]: a row's own departures at one stop in one period, first and last in GTFS minutes. */
-export type StopPeriodEdge = [number, number, number];
+export type { StopPeriodEdge };
 
 function periodSpans(departures: readonly number[]): Partial<Record<PeriodKey, StopPeriodEdge>> {
   const out: Partial<Record<PeriodKey, StopPeriodEdge>> = {};

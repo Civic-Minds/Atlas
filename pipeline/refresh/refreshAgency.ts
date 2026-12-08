@@ -278,7 +278,7 @@ export async function refreshAgency(
   }
   if (primary.supplementalFeatureCounts.length) writeLog('\n    ');
 
-  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, timetableJson, sectionsJson, featureCount } = primary;
+  const { geojson, corridorsGeojson, stopsJson, tripsJson, stopsMetaJson, timetableJson, sectionsJson, stopEdgesJson, featureCount } = primary;
   const { feedExpiry, feedVersion, timezone } = primary;
   agency.feedQuality = primary.feedQuality;
   agency.timezone = resolveAgencyTimezone(timezone, agency);
@@ -356,6 +356,7 @@ export async function refreshAgency(
     r2Put(`atlas/${agency.slug}-trips.json`, tripsJson),
     r2Put(`atlas/${agency.slug}-stops-meta.json`, stopsMetaJson),
     r2Put(`atlas/${agency.slug}-sections.json`, sectionsJson),
+    r2Put(`atlas/${agency.slug}-stop-edges.json`, stopEdgesJson),
   ];
   // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
   if (timetableUploadOn()) uploads.push(r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson));

@@ -33,6 +33,7 @@ import type { DirectionRoutePairs } from './transforms/direction-route-pairs.js'
 import { processGtfsBuffer, type GtfsPreprocessSetting, type ProcessOptions, type ProcessResult } from './process-core.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { extractAgencySections } from '../shared/agencySections.js';
+import { extractStopEdges } from '../shared/stopEdges.js';
 import { applyOnDemandRoutes } from './onDemandRoutes.js';
 import type { EndedRoute } from './seasonalPause.js';
 import { stampDirectionReadings } from './directionReadingStamp.js';
@@ -173,6 +174,8 @@ export interface AgencyFeedResult extends ProcessResult {
   featureSources: Array<{ url: string | null; count: number }>;
   /** CIV-321: the beta section colours' fields, moved off the route features (`{slug}-sections.json`). */
   sectionsJson: string;
+  /** CIV-4437: each row's per-stop first / last / count, moved off the route features (`{slug}-stop-edges.json`). */
+  stopEdgesJson: string;
 }
 
 /** The single ProcessOptions builder, so the main feed and every supplemental get identical options. */
@@ -376,6 +379,8 @@ export async function processAgencyFeeds(
   if (onDemandChanged > 0) onProgress?.(`On-demand routes: ${onDemandChanged} features carry no timetable values (#1119, booked routes #1828)`);
   // CIV-321: one pass over the merged list, so supplemental features' keys number on from the main feed's.
   const sections = extractAgencySections(features as Array<{ geometry?: { type?: string } | null; properties?: Record<string, unknown> | null }>);
+  // CIV-4437: the per-stop edges go to their own file, the same pass and keys.
+  const stopEdges = extractStopEdges(features as Array<{ geometry?: { type?: string } | null; properties?: Record<string, unknown> | null }>);
   // CIV-3885 (refactor P4-b): each direction's card headline, stamped last, on the merged rows exactly as the agency file
   // is written (supplemental feeds and on-demand changes included), so it equals what the app works out from that file.
   const { stamped, skippedRoutes } = stampDirectionReadings(features as never, agency.slug, { directionLabels: agency.directionLabels, directionHeadsigns: agency.directionHeadsigns });
@@ -394,6 +399,7 @@ export async function processAgencyFeeds(
     supplementalFeatureCounts,
     featureSources,
     sectionsJson: JSON.stringify(sections),
+    stopEdgesJson: JSON.stringify(stopEdges),
     noTripPeriodsByRoute: Object.fromEntries(Object.entries(noTripPeriodsByRoute).filter(([routeId]) => !sharedRouteIds.has(routeId))),
   };
 }

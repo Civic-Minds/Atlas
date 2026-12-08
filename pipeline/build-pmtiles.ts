@@ -13,6 +13,7 @@ import { simplifyLine } from './geometry.js';
 import { isBuiltIntoTiles } from './pmtilesCoverage.js';
 import { assertRouteArtifactSchema, ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION } from '../shared/artifactSchema.js';
 import { emptyAgencySections } from '../shared/agencySections.js';
+import { emptyAgencyStopEdges } from '../shared/stopEdges.js';
 import { currentCodeVersion, RELEASE_STAMP_FIELD } from './releaseGuard.js';
 import { planSearchIndex, readReleaseAgencies, uploadSearchIndex } from './searchIndex.js';
 import { consumeDataRefreshMarker, dataRefreshGuardError, readDataRefreshMarker } from './dataRefreshMarker.js';
@@ -188,6 +189,7 @@ async function main() {
     const stopsUrl = isStaged ? stagedUrl('-stops') : agency.stopsUrl || arts.stopsUrl;
     const corridorsUrl = isStaged ? stagedUrl('-corridors') : agency.corridorsUrl || arts.corridorsUrl;
     const sectionsUrl = isStaged ? stagedUrl('-sections') : arts.sectionsUrl;
+    const stopEdgesUrl = isStaged ? stagedUrl('-stop-edges') : arts.stopEdgesUrl;
     const missingStaged = (fileUrl: string) => { if (isStaged) failedRouteFetches.push(`${slug}: ${fileUrl} (staged)`); };
     console.log(`Processing agency: ${slug}...`);
 
@@ -276,6 +278,25 @@ async function main() {
         // No sections file published yet: the release still carries an empty one (#1192).
         if (!isStaged) {
           fs.writeFileSync(path.join(releaseAgencyDir, `${slug}-sections.json`), JSON.stringify({ ...emptyAgencySections(), [RELEASE_STAMP_FIELD]: releaseId }));
+        }
+      }
+    }
+
+    // 5. Stop edges (CIV-4437): each row's per-stop first / last / count, fetched when a stop card opens. Stamped like the
+    // sections file; an agency not processed since then gets an empty one, so the app and the MCP never request a file the
+    // release lacks (the readers use the rows' own times).
+    {
+      const localPath = localPreviewDir ? path.join(localPreviewDir, slug, `${slug}-stop-edges.json`) : null;
+      const data = localPath && fs.existsSync(localPath)
+        ? JSON.parse(fs.readFileSync(localPath, 'utf8')) as Record<string, unknown>
+        : await fetchJson(stopEdgesUrl, 5, !isStaged) as unknown as Record<string, unknown> | null;
+      if (data && data.edges) {
+        data[RELEASE_STAMP_FIELD] = releaseId;
+        fs.writeFileSync(path.join(releaseAgencyDir, `${slug}-stop-edges.json`), JSON.stringify(data));
+      } else if (!data) {
+        missingStaged(stopEdgesUrl);
+        if (!isStaged) {
+          fs.writeFileSync(path.join(releaseAgencyDir, `${slug}-stop-edges.json`), JSON.stringify({ ...emptyAgencyStopEdges(), [RELEASE_STAMP_FIELD]: releaseId }));
         }
       }
     }

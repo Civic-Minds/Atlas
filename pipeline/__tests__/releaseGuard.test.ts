@@ -141,6 +141,8 @@ describe('tile rules fingerprint', () => {
   // for #899: older tiles lack the key and evaluate on their 30/60 flags, and older apps ignore it. Hash only.
   // CIV-1579 adds the tv_<period> keys (the trunk's filter value, shadow: nothing reads them yet). No version bump, as for
   // #710: older tiles lack the keys and older apps ignore them; rv_ and every other tile value are unchanged. Hash only.
+  // CIV-4437 makes build-pmtiles copy the per-stop edges file into the release (a sidecar the stop card fetches). No tile
+  // property changes: hash only.
   // CIV-1811 moves the daytime period list into shared/rules/periods.ts; worstDirection.ts now imports it instead of
   // typing it. Same four keys, no tile value changes (checked against the previous tree): hash only.
   // CIV-1822: the beta and dev filter reads tv_ (TRUNK_FILTER_ENABLED). No version bump: the tiles are unchanged, tiles
@@ -171,7 +173,7 @@ describe('tile rules fingerprint', () => {
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: '1034c079b0a7956f2e77e4b8b1cf6d417dbab8f9ca4637b634d1c65343244204',
+      fingerprint: '47701f5aa5bc78585ade0e64872f56d3d1e09abf3f72e9e9e55df60903b96db8',
     });
   });
 });

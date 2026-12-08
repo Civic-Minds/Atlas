@@ -117,6 +117,9 @@ for (const slug of sampleAgencySlugs()) {
   // CIV-321: the beta sections file is optional, but one copied into the release must be this release's.
   const sections = await fetchJson(`${manifest.agencyPrefix}/${slug}-sections.json`);
   if (sections) agencyStamps[`${slug}-sections`] = sections[RELEASE_STAMP_FIELD];
+  // CIV-4437: the per-stop edges file, likewise this release's when copied in.
+  const stopEdges = await fetchJson(`${manifest.agencyPrefix}/${slug}-stop-edges.json`);
+  if (stopEdges) agencyStamps[`${slug}-stop-edges`] = stopEdges[RELEASE_STAMP_FIELD];
 }
 
 const error = releasePublishError({

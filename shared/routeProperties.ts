@@ -188,7 +188,7 @@ export interface RouteProperties {
   rowMeasuringStopEdge?: Partial<Record<PeriodKey, PeriodEdge>>;
   /**
    * CIV-4437 (#2272): per stop and period, the row's own departures there as [first, last, count] (GTFS minutes), where the card's words
-   * there differ from its measuring stop's: the stop card's and MCP's from / until words and trip counts at that stop. Display only, agency JSON only. Sparse.
+   * there differ from its measuring stop's: the stop card's and MCP's from / until words and trip counts at that stop. Display only. Not in the published route file: it lives in `{slug}-stop-edges.json` (shared/stopEdges.ts) and is put back on the rows when a stop card opens. Sparse.
    */
   stopPeriodEdges?: Record<string, Partial<Record<PeriodKey, [number, number, number]>>>;
   /** CIV-1959 follow-up (ATLAS_BRANCH_READINGS=1): the row's own steady service with one gap in it (D6, like stretchPeriodGap), read from its own departures. Card wording only, behind the branch-readings switch. */
