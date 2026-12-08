@@ -4,7 +4,8 @@
  * Worker calls it through its service binding (useLiveStopFetch); the local server over HTTP.
  */
 import type { LiveStopResult } from '../../shared/computeLiveStop';
-import { liveCloudServesVehicles, liveCloudUrl, liveCloudVehiclesUrl } from '../../shared/liveCloud';
+import { liveCloudServesVehicles } from '../../shared/liveAccess';
+import { liveCloudUrl, liveCloudVehiclesUrl } from '../../shared/liveCloud';
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 let doFetch: Fetch = (url, init) => fetch(url, init);

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import worker from './index';
-import { liveCloudServes, liveCloudServesVehicles } from '../../../shared/liveCloud';
+import { liveCloudServes, liveCloudServesVehicles, RECORDER_SLUGS } from '../../../shared/liveAccess';
 import { LIVE_SNAPSHOT_V2_SCHEMA_VERSION } from '../../../shared/liveContract';
 import { LIVE_POLLING_ROUTES } from '../../../shared/livePollingConfig';
-import { RECORDER_SLUGS } from '../../../shared/liveArchiveFeeds';
 import { agencyShows } from '../../../shared/agencyShows';
 
 // CIV-2914 (manager's condition, CIV-1716): the public Live reader never serves an analysis-only agency, whatever its

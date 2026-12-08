@@ -2,9 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agencyShows, agencyShowsDefault, agencyShowsValue, showsWhereOfMode } from '../agencyShows';
-import { LIVE_ARCHIVE_SLUGS } from '../liveCoverage';
-import { RECORDING_SLUGS, RECORDER_SLUGS, liveFeedStatus, isRecordingNow } from '../liveArchiveFeeds';
-import { liveCloudServes, liveCloudServesVehicles } from '../liveCloud';
+import { LIVE_ARCHIVE_SLUGS, RECORDING_SLUGS, RECORDER_SLUGS, liveFeedStatus, isRecordingNow, liveCloudServes, liveCloudServesVehicles } from '../liveAccess';
 import { routeIsRecorded } from '../liveCoverage';
 import { LIVE_AGENCY_SLUGS } from '../livePollingConfig';
 import { FOCUS_AGENCY_SLUGS } from '../rules/focus';
@@ -119,13 +117,13 @@ describe('(c) the Mac build', () => {
     expect(shows.showsWhere()).toBe('mac');
     expect(shows.agencyShows('spokane', 'liveMap')).toBe(true);
     const cov = await import('../liveCoverage');
-    const feeds = await import('../liveArchiveFeeds');
-    expect([...cov.LIVE_ARCHIVE_SLUGS].sort()).toEqual([...main.LIVE_ARCHIVE_SLUGS, 'spokane'].sort());
+    const feeds = await import('../liveAccess');
+    expect([...feeds.LIVE_ARCHIVE_SLUGS].sort()).toEqual([...main.LIVE_ARCHIVE_SLUGS, 'spokane'].sort());
     expect([...feeds.RECORDING_SLUGS].sort()).toEqual([...main.RECORDING_SLUGS, 'spokane'].sort());
     // CIV-4067: Live analysis is "mac", so the Mac build lists Spokane as recorded; the public cloud reader below still refuses it.
     expect(feeds.liveFeedStatus('spokane')).toEqual({ status: 'recording' });
     expect(cov.routeIsRecorded('spokane', ['1', '4', '9'])).toBe(true);
     // The public cloud reader asks as "public" whatever runs it.
-    expect((await import('../liveCloud')).liveCloudServes('spokane')).toBe(false);
+    expect((await import('../liveAccess')).liveCloudServes('spokane')).toBe(false);
   });
 });

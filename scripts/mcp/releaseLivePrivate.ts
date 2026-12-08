@@ -20,7 +20,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
-import { LIVE_ARCHIVE_SLUGS, liveCoverage, liveFiguresReady } from '../../shared/liveCoverage';
+import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
+import { liveCoverage, liveFiguresReady } from '../../shared/liveCoverage';
 import { LIVE_ARCHIVE_BUCKET_BY_SLUG, DEFAULT_LIVE_ARCHIVE_BUCKET, LIVE_MIN_DAYS_TO_SHOW } from '../../shared/rules/live';
 import { analyseArchivedAgency, LiveBuildFailed } from '../live/liveArchiveAnalysis';
 import { LIVE_V2_BUCKET, onRecorder, snapshotsPerDay } from '../../shared/liveArchiveDay';

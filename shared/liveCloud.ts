@@ -3,8 +3,6 @@
  * the read-only atlas-live-read Worker (workers/atlas-live-read), so /apps/live needs nothing running on the Mac. One place
  * for the URL and the origins it answers.
  */
-import { RECORDER_SLUGS } from './liveArchiveFeeds.js';
-import { agencyShows } from './agencyShows.js';
 import { LIVE_READ_ORIGIN } from './rules/paths.js';
 
 /** The Worker's address (workers.dev). */
@@ -28,14 +26,6 @@ const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+\.)*transitatlas\.fyi|http:\/\/(l
 
 /** The origin to echo in Access-Control-Allow-Origin, or null for any other caller. */
 export const liveVehiclesCorsOrigin = (origin: string | null): string | null => (origin && ALLOWED_ORIGIN.test(origin) ? origin : null);
-
-/**
- * CIV-2914, CIV-4076, CIV-4187: the agencies the public cloud reader answers for: the recorder's agencies (RECORDER_SLUGS)
- * whose `liveMap` setting shows publicly. The reader is public, so it asks as "public" whatever runs this code.
- */
-export const liveCloudServes = (slug: string): boolean => RECORDER_SLUGS.includes(slug) && agencyShows(slug, 'liveMap', 'public');
-/** Vehicles: the same list (every agency it serves is on the recorder). */
-export const liveCloudServesVehicles = liveCloudServes;
 
 /** The cloud reader's URLs for a route's Live files (CIV-2914), in place of the local API's /api/live-*. */
 /** The Live analysis reads atlas-live-read serves besides vehicles (CIV-2914). */

@@ -10,7 +10,7 @@ import { SPEED_LIST_DEFAULT, SPEED_LIST_MAX } from '../../shared/rules/limits';
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from '../../shared/rules/periods';
 import { SPEED_FILE_SCHEMA, SPEED_FILE_SUFFIX, speedFileName, speedNetworkFileName, type SpeedFile, type SpeedNetworkFile } from '../../shared/liveSpeed';
 import { rankNetworkStretches, rankRouteStretches, type SlowStretch } from '../../shared/liveSpeedRank';
-import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveCoverage';
+import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
 import { STUDIO_LIVE_PENDING } from '../../shared/liveWording';
 import { liveFiles } from '../../local-api/liveFiles';
 import { liveAgencyFor, liveBand } from './liveTools';

@@ -10,7 +10,7 @@
  * in the v1 shape, so the analysis after it is unchanged.
  */
 import { DEFAULT_LIVE_ARCHIVE_BUCKET, livePaceSec } from './rules/live.js';
-import { RECORDER_SLUGS } from './liveArchiveFeeds.js';
+import { RECORDER_SLUGS } from './liveAccess.js';
 import { liveSlotKey, slotsBack } from './liveSlots.js';
 import { parseSnapshot } from './liveSource.js';
 import type { LiveSnapshotV2 } from './liveContract.js';

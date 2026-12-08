@@ -22,7 +22,7 @@ describe("route_now's read-only token (CIV-1870)", () => {
 
 describe('Live time zones (#1612)', () => {
   it('gives every agency Live records a time zone, so route_now can read its clock', async () => {
-    const { LIVE_ARCHIVE_SLUGS } = await import('../../shared/liveCoverage');
+    const { LIVE_ARCHIVE_SLUGS } = await import('../../shared/liveAccess');
     const { LIVE_AGENCY_TIMEZONES } = await import('../../shared/livePollingConfig');
     expect(LIVE_ARCHIVE_SLUGS.filter(s => !LIVE_AGENCY_TIMEZONES[s])).toEqual([]);
   });
@@ -30,8 +30,8 @@ describe('Live time zones (#1612)', () => {
 
 describe('route_now for an agency whose recording is paused (#1621)', () => {
   it('says recording is paused instead of reporting a quiet half hour', async () => {
-    const { RECORDING_SLUGS } = await import('../../shared/liveArchiveFeeds');
-    const { LIVE_ARCHIVE_SLUGS } = await import('../../shared/liveCoverage');
+    const { RECORDING_SLUGS } = await import('../../shared/liveAccess');
+    const { LIVE_ARCHIVE_SLUGS } = await import('../../shared/liveAccess');
     const paused = LIVE_ARCHIVE_SLUGS.find(s => !RECORDING_SLUGS.includes(s));
     if (!paused) return; // every archive agency is recording: nothing to check
     const data = await import('../mcp/atlasData');
