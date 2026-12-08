@@ -1,6 +1,7 @@
 {
   "slug": "timmins",
   "officialName": "Timmins Transit",
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/2293",
   "websiteUrl": "https://www.timmins.ca/our_services/timmins_transit",
   "region": "Ontario",
   "center": [

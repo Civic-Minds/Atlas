@@ -1,6 +1,7 @@
 {
   "slug": "saskatoon",
   "officialName": "Saskatoon Transit",
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/2292",
   "websiteUrl": "http://transit.saskatoon.ca",
   "center": [
     52.1286,

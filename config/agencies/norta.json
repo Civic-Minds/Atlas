@@ -1,6 +1,7 @@
 {
   "slug": "norta",
   "officialName": "New Orleans Regional Transit Authority",
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/2291",
   "commonName": "NORTA",
   "websiteUrl": "http://www.norta.com/",
   "center": [
@@ -17,7 +18,6 @@
     {
       "type": "excludedNonRevenueTrips",
       "routeShortNames": [
-        "12",
         "47",
         "48"
       ]
@@ -76,6 +76,11 @@
       "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
       "issue": "#1693",
       "date": "2026-11-22"
+    },
+    "correctionNotices": {
+      "reason": "Routes 47 and 48 run Not in Service trips; Atlas leaves them out and the card says so.",
+      "issue": "#2291",
+      "date": "2026-12-07"
     }
   }
 }

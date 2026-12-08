@@ -2,6 +2,7 @@
   "slug": "westcat",
   "officialName": "WestCAT",
   "nameQualifier": "Pinole",
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/2295",
   "displayArea": "Pinole",
   "websiteUrl": "http://www.westcat.org/",
   "center": [
