@@ -8,7 +8,9 @@ Transit data is published agency by agency as GTFS feeds, so planners can't easi
 
 ## Features
 
-On the public site:
+### Public
+
+On transitatlas.fyi.
 
 - **Frequency map**: Every route is coloured by a frequency tier worked out per direction from the feed's departure times. A route only earns a tier when every direction passes. Predictable part-time service stays separate from genuinely irregular routes.
 - **Filters**: By agency, mode (bus, rail, ferry and so on), frequency, day (weekday, Saturday, Sunday) and time of day. One setting hides one-off routes such as school runs.
@@ -20,12 +22,16 @@ On the public site:
 - **Compare mode**: Two synced maps side by side, each with its own day and time (desktop and tablet).
 - **Phone bottom sheet**: Route and stop cards open as a bottom sheet on phones.
 
-Only on the beta site, [beta.transitatlas.fyi](https://beta.transitatlas.fyi):
+### Beta
+
+On [beta.transitatlas.fyi](https://beta.transitatlas.fyi) only.
 
 - **History**: How a route's frequency changed across archived schedule periods, for a handful of agencies with usable archives.
 - **On-demand zones**: On-demand service areas and an On-demand filter.
 
-In development (not on either site yet):
+### Developer
+
+Not on either site yet.
 
 - **Live**: Pages showing how a route actually ran against its schedule, from recorded vehicle locations.
 - **Night**: A research view of overnight service.
