@@ -65,6 +65,15 @@ export interface StretchShadowContext {
   ownCoverageStopsOf: Map<GeoJsonFeature, string[]>;
 }
 
+/** CIV-4428: refStopOverrides whose route and direction no longer appear in the feed, or whose stop is gone. */
+export function staleRefStopOverrides<O extends { routeShortName: string; directionId: number; stopId: string }>(
+  overrides: readonly O[] | undefined, groupKeys: Iterable<string>, stopsById: ReadonlyMap<string, unknown>,
+): O[] {
+  if (!overrides?.length) return [];
+  const routeDirs = new Set([...groupKeys].map(k => k.split('::').slice(0, 2).join('::')));
+  return overrides.filter(o => !routeDirs.has(`${o.routeShortName}::${o.directionId}`) || !stopsById.has(o.stopId));
+}
+
 export function runStretchShadowPass(ctx: StretchShadowContext): void {
   const {
     gtfs, options, features, featureStopHeadwaySlots, stretchVisitsByGroup, stopsById, stopDepsByGroup, stopDepsByHeadsignGroup,
@@ -86,6 +95,9 @@ export function runStretchShadowPass(ctx: StretchShadowContext): void {
     // CIV-1959 B1: ATLAS_HEADLINE_FROM_TRUNK=1, off by default (pipeline/pieces.ts).
     const headlineFromTrunk = headlineFromTrunkFromEnv();
     const branchReadRollups = new Map<string, ReturnType<typeof rollupDirection>>();
+    // CIV-4428: an override keyed by a route id ("id:2976") silently stops matching when a feed renumbers its routes.
+    const staleOverrides = staleRefStopOverrides(options?.refStopOverrides, stretchVisitsByGroup.keys(), stopsById);
+    if (staleOverrides.length) console.warn(`Reference stop overrides (${options?.slug}): ${staleOverrides.length} no longer match the feed, left unused: ${staleOverrides.map(o => `${o.routeShortName} dir ${o.directionId} at ${o.stopId}`).join(', ')}`);
     for (const [gKey, trips] of stretchVisitsByGroup) {
       const day = gKey.slice(gKey.lastIndexOf('::') + 2);
       const groupRoute = gKey.slice(0, gKey.indexOf('::'));
