@@ -1,5 +1,5 @@
 import { groupAgencies } from '../../../shared/agencyGroups';
-import { closestByName, hasAllNameWords } from '../../../shared/agencyNameMatch';
+import { closestByName, hasAllNameWords, modesLeftOver } from '../../../shared/agencyNameMatch';
 import type { McpAgency } from '../../../shared/mcpStore';
 import { andOthers, joinList } from '../../../shared/overflowText';
 import { PARENT_AGENCIES } from '../../../shared/parentAgencyList';
@@ -211,15 +211,33 @@ export class AgencyChoiceError extends Error {
   constructor(message: string, readonly candidates: CatalogAgency[]) { super(message); }
 }
 
-/** CIV-4523: every agency findAgency's matcher names for the words asked: its one match, or each of a tie it would ask
- * about. Empty when it finds none (or the name is held back by data terms, which list_agencies reports on its own). */
-export async function agenciesMatching(query: string, list?: CatalogAgency[]): Promise<CatalogAgency[]> {
+/**
+ * CIV-4523: every agency findAgency's matcher names for the words asked: its one match, or each of a tie it would ask
+ * about. A mode typed that the agency's names lack ("County Transit Rail") keeps only agencies running that mode, by
+ * `modesOf` (the mode labels of an agency's routes; null where Atlas can't tell, and then the name alone decides). `otherMode` is the one agency the name
+ * found when it runs none of the modes typed. Empty when the matcher finds none (or the name is held back by data terms,
+ * which list_agencies reports on its own).
+ */
+export async function agenciesMatching(query: string, list?: CatalogAgency[], modesOf?: (slug: string) => ReadonlySet<string> | null): Promise<{ agencies: CatalogAgency[]; otherMode?: CatalogAgency }> {
+  list ??= await availableAgencies();
+  let found: CatalogAgency[];
   try {
     const a = await findAgency(query, list);
-    return a ? [a] : [];
+    found = a ? [a] : [];
   } catch (e) {
-    return e instanceof AgencyChoiceError ? e.candidates : [];
+    found = e instanceof AgencyChoiceError ? e.candidates : [];
   }
+  if (!modesOf || !found.length) return { agencies: found };
+  const meta = await store.meta();
+  const runsModeAsked = (a: CatalogAgency) => {
+    const asked = modesLeftOver(matchNamesOf(a, meta, true), query);
+    if (!asked.length) return true;
+    const runs = modesOf(a.slug);
+    // Where Atlas can't tell an agency's modes, the name alone decides.
+    return !runs?.size || asked.every(labels => labels.some(l => runs.has(l)));
+  };
+  const agencies = found.filter(runsModeAsked);
+  return { agencies, ...(found.length === 1 && !agencies.length ? { otherMode: found[0] } : {}) };
 }
 
 /** Every name an agency answers to: its name, short name, id, places and former names (CIV-4445). */
