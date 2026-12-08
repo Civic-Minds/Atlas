@@ -25,8 +25,13 @@ type StretchHours = { departuresByHour?: Record<string, number> | null; span?: R
 export function departuresInPeriod(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string): number {
   const p = TIME_PERIODS.find(t => t.key === period);
   if (!p) return 0;
+  return departuresInHours(rows, h => h >= p.startHour && h < p.endHour);
+}
+
+/** CIV-4518: the one reader of departuresByHour's hour keys; each period count says only which hours it keeps. */
+function departuresInHours(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, keep: (hour: number) => boolean): number {
   return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
-    .filter(([h]) => +h >= p.startHour && +h < p.endHour).map(([, c]) => c)));
+    .filter(([h]) => keep(+h)).map(([, c]) => c)));
 }
 
 /**
@@ -40,8 +45,7 @@ export function departuresInPeriodClockHours(rows: ReadonlyArray<{ departuresByH
   // service a rider can board, the same cut routeRuns makes for the bar (Caltrain Express weekday: last boarding 6:22 PM,
   // two end-stop arrivals at 7:2x read "some trips (2)" in Evening).
   const lastHour = lastBoarding != null ? Math.floor(lastBoarding / 60) : null;
-  return totalDepartures(rows.flatMap(row => Object.entries(row.departuresByHour ?? {})
-    .filter(([h]) => isHourInPeriod(+h, period) && (lastHour == null || +h <= lastHour)).map(([, c]) => c)));
+  return departuresInHours(rows, h => isHourInPeriod(h, period) && (lastHour == null || h <= lastHour));
 }
 
 /** The Night Service verdict: a route runs through the night when any of its rows runs its Overnight period (routeRunsByPeriod). */
