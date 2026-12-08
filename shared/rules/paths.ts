@@ -111,6 +111,8 @@ export const LIVE_READ_ORIGIN = 'https://atlas-live-read.rhanna-334.workers.dev'
 /** The public data bucket's origin, and the beta bucket's (the defaults when no env setting names another). */
 export const DEFAULT_R2_PUBLIC_URL = 'https://data.transitatlas.fyi';
 export const DEFAULT_BETA_R2_PUBLIC_URL = 'https://pub-5f1c48f86b024c42a8d174a4a5dd69ca.r2.dev';
+/** The beta bucket's name: the staging bucket the beta site and the on-demand beta release read (CIV-4640). */
+export const BETA_R2_BUCKET = 'atlas-staging';
 
 /** The data release pointer the app reads, and the data version the browsers' caches follow (keys in the bucket). */
 export const RELEASE_POINTER_KEY = 'atlas/release.json';

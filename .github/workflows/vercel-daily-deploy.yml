@@ -185,6 +185,32 @@ jobs:
         working-directory: workers/daily-deploy-cron
         run: npx --yes wrangler@4.164.0 deploy -c wrangler.jsonc
 
+      # CIV-4640 (Ryan picked 1 on CIV-4639, "add the step to the daily automatic update"; the one-week bar, CIV-3490): the
+      # on-demand zones' beta release goes live here, so a new zone needs no hand publish. The beta release lives in the
+      # staging bucket, which only a .env.staging can name (pipeline/loadEnv.ts refuses a staging run without one), so the
+      # step writes one from the same R2 write key the refresh uses. A red gate flag holds back only that service and the
+      # script carries its live version; an unchanged release uploads nothing. A failure is reported and fails nothing else.
+      - name: Publish the on-demand zones' beta release
+        if: ${{ !cancelled() && !inputs.check_only && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          read -r beta_bucket beta_url < <(npx tsx -e "import('./shared/rules/paths.ts').then(m => console.log(m.BETA_R2_BUCKET, m.DEFAULT_BETA_R2_PUBLIC_URL))")
+          [ -n "$beta_bucket" ] && [ -n "$beta_url" ] || { echo "::error::Couldn't read the beta bucket from shared/rules/paths.ts."; exit 1; }
+          umask 077
+          {
+            echo "R2_ACCOUNT_ID=$R2_ACCOUNT_ID"
+            echo "R2_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID"
+            echo "R2_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY"
+            echo "R2_BUCKET_NAME=$beta_bucket"
+            echo "R2_PUBLIC_URL=$beta_url"
+          } > .env.staging
+          npm run -s publish-on-demand -- --write || { echo "::error::The on-demand beta publish failed; new zones won't show on beta until it runs."; rm -f .env.staging; exit 1; }
+          rm -f .env.staging
+
       - name: Stay running while Vercel starts the build (the ignored build step checks for this run)
         if: ${{ always() && !inputs.check_only }}
         run: sleep 600
