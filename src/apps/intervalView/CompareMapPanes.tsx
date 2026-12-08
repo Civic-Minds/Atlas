@@ -146,7 +146,8 @@ export function CompareMapPanes({ compareView, compareActive, compareA, compareB
             <CompareSideSlot side="B" className={modeFadeWhen(compareTransitions, compareSideBShown)}>
               <CompareSideBar
                 side="B"
-                settings={compareSide!}
+                // CIV-4422: the resolved side B, so on Now its chip names the period it is now (compareSide holds 'all' then).
+                settings={compareB}
                 labelSettings={shownLabelB}
                 onChange={setCompareSide}
                 counts={shownCountB}

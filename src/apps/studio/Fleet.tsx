@@ -16,7 +16,8 @@ import CardRouteList from '../../components/Interval/CardRouteList';
 import { usePageMapOverlay, type MapPick } from '../../context/PageMapOverlay';
 import { useStudioMapFrame } from '../../context/StudioMapFrame';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
-import { periodMenuOptionsWithNow } from '../../components/Interval/pickers';
+import { periodMenuOptionsWithNow, timeChipLabel } from '../../components/Interval/pickers';
+import { useStudioTimeSetting } from './useStudioTime';
 import { PAGE_NAMES } from '../../../shared/pageNames';
 import { capitalizeFirst } from '../../../shared/headwayText';
 import { dateRange, shortDate } from '../../../shared/dateText';
@@ -263,7 +264,7 @@ export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, a
   const { agencies } = useAgencies();
   // CIV-4422: Time opens on Now, which follows the clock; Now lists only times of day with figures, so outside them it reads
   // midday, then the first it has. Picking a time of day holds it.
-  const [periodSetting, setPeriod] = useState<PeriodKey | typeof NOW_PERIOD>(NOW_PERIOD);
+  const [periodSetting, setPeriod] = useStudioTimeSetting<PeriodKey>(PERIOD_KEYS);
   // CIV-1868: a route written differently in the two schedules is one changed route (the MCP's pairing).
   const ready = useMemo(() => (file && file !== 'missing' ? pairedStudioFile(file) : null), [file]);
   // The times of day either file has figures for.
@@ -277,7 +278,7 @@ export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, a
   const menus: (StudioMenu | null)[] = [
     agencyMenu,
     // CIV-2001 (Ryan chose 1): no Route chip; the top bar's search box finds a route (StudioSearch.tsx).
-    periods.length ? { key: 'period', label: TIME_LABEL, value: periodSetting, options: periodMenuOptionsWithNow(periods, period), onPick: k => setPeriod(k as PeriodKey | typeof NOW_PERIOD), panelClassName: 'w-56' } : null,
+    periods.length ? { key: 'period', label: timeChipLabel(periodSetting === NOW_PERIOD, period), value: periodSetting, options: periodMenuOptionsWithNow(periods, period), onPick: k => setPeriod(k as PeriodKey | typeof NOW_PERIOD), panelClassName: 'w-56' } : null,
   ];
   return (
     <>
