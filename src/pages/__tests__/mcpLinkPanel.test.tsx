@@ -63,3 +63,15 @@ describe('One links table with a tab per kind (CIV-4620)', () => {
     expect(screen.getByRole('button', { name: T.newLink.heading })).toBeTruthy();
   });
 });
+
+describe('Retention line under the tabs (CIV-4619)', () => {
+  it('shows the selected kind\'s retention text on one plain line', async () => {
+    await renderPage();
+    const line = screen.getByText(T.kindKeeps('internal'));
+    expect(line.tagName).toBe('P');
+    expect(line.className).not.toMatch(/font-(bold|black|semibold|medium)/);
+    expect(line.textContent).toBe(T.kindKeeps('internal'));
+    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    expect(screen.getByText(T.kindKeeps('agency'))).toBeTruthy();
+  });
+});

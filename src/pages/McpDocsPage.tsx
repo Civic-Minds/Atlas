@@ -299,6 +299,8 @@ function Testers() {
       <p className={PARAGRAPH}>{T.intro}</p>
       <div className="mt-6">
         <PillGroup outlined label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
+        {/* CIV-4619 (Ryan: "why not put these on one line with the retention policy beside it not bolded"): the kind is the tab, so the line is just its retention text. */}
+        <p className={PARAGRAPH}>{T.kindKeeps(shown.kind)}</p>
         <div className="mt-4"><ScrollX>
           <DataTable layout="page" alignTop columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
         </ScrollX></div>
