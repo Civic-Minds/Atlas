@@ -16,6 +16,7 @@ import { countText, decimalText } from './numberText';
 import { headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
+import { clockTime } from './timeText';
 
 export interface ResearchStoryText {
   /** The page's address. */
@@ -86,6 +87,30 @@ export const FREQUENT_SERVICE_STORY: ResearchStoryText = {
     { before: 'In Montréal, a ', link: '2024 study', href: 'https://tram.mcgill.ca/Research/Publications/STM_Elasticity_COVID.pdf', after: ' of 169 bus routes found that 10% fewer weekday trips meant 13% fewer riders, and the STM’s “10-Minute Max” frequent network shrank from 31 routes to 8 before it was dropped in January 2023.' },
   ],
 };
+
+/**
+ * CIV-4529: the Frequent service story's coverage section, word for word as it shipped (CIV-1179 prose; CIV-1577 city chart,
+ * Ryan's word-for-word OK 2026-12-07). The walk and the two waits come from the coverage file (src/data/frequent-coverage-
+ * metros.json source), the city rule's counts from src/data/frequentCoverageMetrosRule.ts, the figures from the runs.
+ */
+export const frequentCoverageText = ({ walk, fifteen, thirty, largest, minPopulation }: { walk: number; fifteen: number; thirty: number; largest: number; minPopulation: number }) => ({
+  heading: 'The threshold changes who can rely on the network.',
+  method: (start: number, end: number) =>
+    `We applied the same test to Atlas route data and population geography: a ${walk}-minute walk to the frequent part of a route at that threshold on weekdays from ${clockTime(start)} to ${clockTime(end)}. The stricter ${fifteen}-minute threshold reaches far fewer people than the broader ${thirty}-minute threshold.`,
+  ratios: (canada: string, unitedStates: string) =>
+    `The practical difference is large: ${thirty}-minute service reaches about ${canada} times as many people in Canada and ${unitedStates} times as many in the United States as ${fifteen}-minute service.`,
+  /** Toronto's two shares, already written as percents. "A fifth" is the city rule's WIPED_OUT_MIN_THIRTY (0.2). */
+  cities: (torontoFifteen: string, torontoThirty: string) =>
+    `In Toronto, ${torontoFifteen} of people live within a ${walk}-minute walk of service every ${fifteen} minutes or better, and ${torontoThirty} at every ${thirty}. In some cities the threshold is the whole difference: nobody lives near ${fifteen}-minute service, but a fifth or more live near ${thirty}-minute service.`,
+  chartName: `People within a ${walk}-minute walk of frequent service, by city`,
+  noneAtFifteen: `Nobody near ${fifteen}-minute service`,
+  caption: `The ${largest} largest metro areas in each country, plus other metro areas over ${countText(minPopulation)} people where nobody lives near ${fifteen}-minute service but a fifth or more live near ${thirty}-minute service.`,
+  countryNote: 'Canada is higher at both thresholds in this analysis, but the countries use different population vintages and geographies, so the comparison is descriptive rather than a ranking.',
+  baseNote: 'Each country’s percentages use the same population base at both thresholds. Canada uses 2021 Statistics Canada dissemination areas; the United States uses 2020 Census block groups.',
+  updated: (date: string | null) => `Date updated: ${date ?? ''}.`,
+  nationalTableCaption: 'Population within a ten-minute walk of frequent transit by headway threshold',
+  citiesTableCaption: `People within a ${walk}-minute walk of frequent service, by city`,
+});
 
 const FREE_CHILD_FARES_TITLE = 'Free child fares';
 

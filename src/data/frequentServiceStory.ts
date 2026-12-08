@@ -129,6 +129,10 @@ const thirtyToFifteenRatio = (row: CoverageCountryData) => decimalText(row.thirt
 
 export const frequentServiceCoverageUpdated = '2026-11-23';
 
+/** CIV-4529: the coverage runs' walk and their two waits (15 and 30 min), from the coverage file, for the section's text. */
+export const frequentCoverageWalkMinutes = coverageMetros.source.walkMinutes;
+export const [frequentCoverageFifteen, frequentCoverageThirty] = coverageMetros.source.thresholds as [number, number];
+
 /**
  * CIV-2013: one entry per window, the default first. Per window: the national table (stats), the "about N times as many"
  * ratios and the city chart's countries. The chart, per country: the 10 largest metros, plus every other metro over 250,000
