@@ -12,6 +12,8 @@ import { decimalText } from '../../shared/numberText';
 import type { Args } from './toolHelpers';
 
 const coverageMetros = coverageFile.windows[0];
+/** #2282: the weekday hours the served run reads (7 AM–7 PM), from the file, for the answer and the tool's description. */
+export const COVERAGE_WEEKDAY_HOURS = timeRange(coverageMetros.start, coverageMetros.end);
 const COUNTRY_LABEL: Record<string, string> = { canada: 'Canada', us: 'United States' };
 const percent = (share: number) => `${decimalText(share * 100, 1)}%`;
 const countryOf = (q: string) => coverageMetros.countries.find(c => [c.country, COUNTRY_LABEL[c.country]].some(n => stopMatchText(n) === stopMatchText(q)) || (c.country === 'us' && /^(usa|u\.?s\.?|united states of america)$/i.test(q.trim())));
@@ -20,7 +22,7 @@ const SOURCE = {
   // The run's date, as the file's source gives it (the chart's frequentServiceCoverageUpdated is the same date).
   figuresAsOf: /\d{4}-\d{2}-\d{2}/.exec(coverageMetros.run)?.[0] ?? null,
   run: coverageMetros.run,
-  weekdayHours: timeRange(coverageMetros.start, coverageMetros.end),
+  weekdayHours: COVERAGE_WEEKDAY_HOURS,
   rule: coverageFile.source.rule,
   whichMetros: coverageFile.source.metros,
 };
