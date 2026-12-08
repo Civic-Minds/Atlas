@@ -141,6 +141,29 @@ export function liveCodePublishError(manifest: ReleaseManifest, health: unknown,
   return null;
 }
 
+/** How many times the publish step asks the hosted MCP's /health before refusing, and how long it waits between asks. */
+export const MCP_HEALTH_TRIES = 3;
+export const MCP_HEALTH_RETRY_MS = 30_000;
+
+/**
+ * The hosted MCP's /health answer, asked up to `tries` times `waitMs` apart while it gives none (null: no answer,
+ * an error status or unreadable JSON). One blip at the end of a 2.5-hour refresh held a whole release (run 47890821056).
+ * Any answer is returned as is, so an older MCP that answers without `accepts` still refuses at once; if every ask
+ * fails it returns null and liveCodePublishError still refuses.
+ */
+export async function readMcpHealth(
+  ask: () => Promise<unknown>,
+  tries = MCP_HEALTH_TRIES,
+  waitMs = MCP_HEALTH_RETRY_MS,
+  wait: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
+): Promise<unknown> {
+  for (let attempt = 1; ; attempt++) {
+    const health = await ask();
+    if (health != null || attempt >= tries) return health ?? null;
+    await wait(waitMs);
+  }
+}
+
 /** Slugs in the public browser catalog, the agencies production users can open. */
 export function publicCatalogSlugs(agencies: Array<Record<string, unknown>>): string[] {
   return buildAgencyCatalog(agencies, 'public').agencies.map(agency => agency.slug);
