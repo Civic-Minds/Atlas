@@ -101,7 +101,14 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const want = String(route ?? '').trim().toLowerCase();
     const named = await speedRouteNames(a, routes);
     // The rider-facing name first (findRoute, as route_frequency reads it), then Live's own id, which older answers gave.
-    const hit = data.findRoute(named, want) ?? named.find(r => r.id.toLowerCase() === want) ?? named.find(r => want.startsWith(`${r.id.toLowerCase()} `));
+    // #2322: the route is found among all the agency's routes first, so "29" is the 29 even when only the 929 has speed
+    // figures; a substring hit in the speed-only list ("29" inside "929") never stands in for it.
+    const allNames = await data.routeIdNames(a).catch(() => new Map<string, { name: string; longName: string | null; mode: string }>());
+    const everyRoute = [...new Map([...allNames.values()].map(n => [n.name, { shortName: n.name, name: n.name, longName: n.longName, mode: n.mode, routeIds: [] as string[] }])).values()];
+    const asked = data.findRoute(everyRoute, want);
+    const hit = asked
+      ? named.find(r => r.shortName === asked.shortName) ?? null
+      : data.findRoute(named, want) ?? named.find(r => r.id.toLowerCase() === want) ?? named.find(r => want.startsWith(`${r.id.toLowerCase()} `));
     const id = hit?.id;
     if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`, scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);

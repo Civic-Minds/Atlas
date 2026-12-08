@@ -175,7 +175,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
         && (!reg || g.members.some(a => sameRegion(a.region, reg)))
         && (!ctry || data.sameCountry(countryForRegion(home.region), ctry));
     };
-    const hitGroups = entries.filter(matches);
+    const byWords = entries.filter(matches);
+    // #2297 (CIV-4515): a name the route tools resolve ("NJ Transit Bus" is NJ Transit) finds it here too, never "no match".
+    const resolved = !byWords.length && q ? await data.findAgency(String(query), all).catch(() => null) : null;
+    const hitGroups = resolved ? entries.filter(g => g.members.includes(resolved) && (!reg || g.members.some(a => sameRegion(a.region, reg))) && (!ctry || data.sameCountry(countryForRegion(groupHome(g).region), ctry))) : byWords;
     const earliest = (xs: Array<string | null>) => xs.filter((x): x is string => !!x).sort()[0] ?? null;
     // CIV-2081: when its schedule runs out (the earliest of a parent's feeds). #1905: no "schedule added" date: Atlas records
     // when it last refreshed an agency, not when the schedule changed, so an old schedule read as new.
