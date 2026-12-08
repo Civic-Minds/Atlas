@@ -54,6 +54,9 @@ describe('on_demand_zones', () => {
     // Ryan, 2026-11-24: no booking info. A release published before the removal still carries bookingInfo; the answer drops it.
     expect(r.zones[0]).not.toHaveProperty('booking');
     expect(JSON.stringify(r)).not.toContain('Call to book');
+    // #2307: nor the agency's page, which is where riders book.
+    expect(r).not.toHaveProperty('sourceUrl');
+    expect(JSON.stringify(r)).not.toContain('https://example.test');
     expect(r.zones[0].serviceHours[0]).toMatch(/^Mon–Fri 6 AM–10 PM$/);
   });
 
