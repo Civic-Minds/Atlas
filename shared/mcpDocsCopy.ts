@@ -139,7 +139,7 @@ export const MCP_DOCS = {
     unavailable: 'Neither call log can be read: the admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
-    unknownApp: 'Not recorded',
+    unknownApp: 'Before app tracking',
     ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
     none: 'No calls yet.',
   },
