@@ -317,21 +317,38 @@ fi
 
 # ---- Step 5: delete the branches -----------------------------------------------------------------
 # Chat homes are never removed (CIV-4362): every worktree named in the chat list (chats-linear.md, "worktree `name`"),
-# plus this built-in list in case the file is missing or a name is added there later than here.
+# plus this built-in list in case the file is missing or a name is added there later than here. CIV-4568: and a worktree
+# is removed only when it was made for the branch (named after it, or carrying its item number, as admin2-2121 for
+# fix/gh-2121-... or rev4165 for review/civ-4165-...); any other worktree is a home (admin2, admin-b, ux-new ...)
+# whatever the list says, and a clean home is switched to a fresh branch from main so the merged branch can go.
 chats_file="${ATLAS_CHATS_FILE:-$HOME/Developer/Agents/on-demand/atlas/chats-linear.md}"
 homes=" live live2 history studio data data2 ux admin mcp bundle "
 if [ -r "$chats_file" ]; then
   while IFS= read -r h; do homes+="$h "; done \
     < <(grep -oE 'worktree `[A-Za-z0-9._-]+`' "$chats_file" | sed -E 's/^worktree `(.*)`$/\1/')
 fi
+# CIV-4568: a worktree made for this branch: its name is the branch's last part or the branch with / as -, or it
+# carries one of the branch's item numbers (3+ digits).
+made_for_branch() {
+  local name="$1" b="$2" n
+  [ "$name" = "${b##*/}" ] || [ "$name" = "${b//\//-}" ] && return 0
+  for n in $(grep -oE '[0-9]{3,}' <<<"$b"); do [[ "$name" == *"$n"* ]] && return 0; done
+  return 1
+}
 for i in "${todo[@]}"; do
   b="${B[$i]}"; wt_left=""
   wt="$(git worktree list --porcelain | awk -v b="refs/heads/$b" '/^worktree /{p=substr($0,10)} $0=="branch "b{print p}')"
   if [ -n "$wt" ]; then
     name="$(basename "$wt")"
-    if [[ "$homes" == *" $name "* ]]; then
-      echo "Branch $b is checked out in chat home $name: that chat switches to a fresh branch, then: git branch -d $b"
-      wt_left="$name"
+    if [[ "$homes" == *" $name "* ]] || ! made_for_branch "$name" "$b"; then
+      fresh="$name/next-$(git rev-parse --short main)"
+      if [ -z "$(git -C "$wt" status --porcelain)" ] && ! git show-ref -q --verify "refs/heads/$fresh" \
+        && git -C "$wt" switch -q -c "$fresh" main; then
+        echo "Chat home $name had $b checked out: switched it to $fresh (from main)."
+      else
+        echo "Branch $b is checked out in chat home $name: that chat switches to a fresh branch, then: git branch -d $b"
+        wt_left="$name"
+      fi
     elif git worktree remove "$wt"; then
       echo "Removed short-lived worktree $wt."
     else

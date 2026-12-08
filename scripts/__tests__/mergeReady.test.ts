@@ -158,7 +158,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
 
   it('never removes a chat home named in the chat list, and removes a short-lived worktree (CIV-4362)', () => {
     writeFileSync(join(dir, 'chats.md'), '- Newchat (`Chat: New`), worktree `newchat`.\n');
-    for (const [name, b] of [['newchat', 'admin/home'], ['s4362', 'admin/temp']]) {
+    for (const [name, b] of [['newchat', 'admin/home'], ['s4362', 'admin/civ-4362-temp']]) {
       git('branch', b);
       git('worktree', 'add', '-q', join(dir, name), b);
       writeFileSync(join(dir, name, 'docs', `${name}.md`), `${name}\n`);
@@ -167,12 +167,37 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     }
     const home = merge('admin/home', 'CIV-7');
     expect(home.status, home.stdout + home.stderr).toBe(0);
-    expect(home.stdout).toContain('chat home newchat');
+    expect(home.stdout).toContain('Chat home newchat had admin/home checked out');
     expect(existsSync(join(dir, 'newchat'))).toBe(true);
-    expect(git('branch', '--list', 'admin/home')).not.toBe('');
-    const temp = merge('admin/temp', 'CIV-8', '--yes');
+    expect(git('branch', '--list', 'admin/home')).toBe('');
+    const temp = merge('admin/civ-4362-temp', 'CIV-8', '--yes');
     expect(temp.status, temp.stdout + temp.stderr).toBe(0);
     expect(existsSync(join(dir, 's4362'))).toBe(false);
+  });
+
+  it('keeps a home that is not on the chat list (admin2) and removes only worktrees made for the branch (CIV-4568)', () => {
+    writeFileSync(join(dir, 'chats.md'), '');
+    for (const [name, b] of [['admin2', 'fix/civ-4556-rank'], ['admin2-2121', 'fix/gh-2121-origin'], ['dirtyhome', 'fix/civ-4557-x']]) {
+      git('branch', b);
+      git('worktree', 'add', '-q', join(dir, name), b);
+      writeFileSync(join(dir, name, 'docs', `${name}.md`), `${name}\n`);
+      execFileSync('git', ['add', '-A'], { cwd: join(dir, name), env: ENV });
+      execFileSync('git', ['commit', '-q', '-m', name], { cwd: join(dir, name), env: ENV });
+    }
+    const home = merge('fix/civ-4556-rank', 'CIV-9', '--yes');
+    expect(home.status, home.stdout + home.stderr).toBe(0);
+    expect(existsSync(join(dir, 'admin2'))).toBe(true);
+    expect(execFileSync('git', ['branch', '--show-current'], { cwd: join(dir, 'admin2'), env: ENV, encoding: 'utf8' }).trim()).toMatch(/^admin2\/next-/);
+    expect(git('branch', '--list', 'fix/civ-4556-rank')).toBe('');
+    const temp = merge('fix/gh-2121-origin', 'CIV-10', '--yes');
+    expect(temp.status, temp.stdout + temp.stderr).toBe(0);
+    expect(existsSync(join(dir, 'admin2-2121'))).toBe(false);
+    // A home with uncommitted work keeps its branch: nothing is switched or removed.
+    writeFileSync(join(dir, 'dirtyhome', 'docs', 'wip.md'), 'wip\n');
+    const dirty = merge('fix/civ-4557-x', 'CIV-11', '--yes');
+    expect(dirty.status, dirty.stdout + dirty.stderr).toBe(0);
+    expect(existsSync(join(dir, 'dirtyhome', 'docs', 'wip.md'))).toBe(true);
+    expect(git('branch', '--list', 'fix/civ-4557-x')).not.toBe('');
   });
 
   it('runs the source-reading guard tests when the branch touches shared/ or workers/, not for src/ alone (CIV-4361)', () => {
