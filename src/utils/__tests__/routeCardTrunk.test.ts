@@ -4,13 +4,13 @@ import {
   groupTrunkHeadway,
   shouldShowTrunkSummary,
   trunkSparklineByHour,
-  headsignTrunkHeadway,
   sparklineSourceDirections,
   sharedStopIdsForBranches,
   stretchSharedGap,
   stretchSharedHeadway,
   thinHourHeadway,
 } from '../../../shared/routeCardTrunk';
+import { buildRouteServiceSummary } from '../../../shared/routeFacts';
 import { headwayRangeShown } from '../headwayText';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
 
@@ -206,7 +206,7 @@ describe('routeCardTrunk', () => {
       ...hsrWestBranches[0],
       headsignMinStopHeadwayByPeriod: { pmPeak: 12, evening: 15 },
     };
-    expect(headsignTrunkHeadway(branch, 'pmPeak')).toBe(12);
+    expect(buildRouteServiceSummary(branch).shared.byHeadsignPeriod?.pmPeak).toBe(12);
     // CIV-4165: one branch with no main stretch has no trunk value (was 30, its own wait); never the headsign minimum.
     expect(groupTrunkHeadway([branch], 'pmPeak')).toBeNull();
   });

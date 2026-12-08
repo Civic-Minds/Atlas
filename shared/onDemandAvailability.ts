@@ -262,11 +262,6 @@ export function onDemandHoursConfirmed(service: OnDemandServiceDetails, areaName
   return names.every(name => !!resolveOnDemandZone(service, name).availability?.[day]);
 }
 
-/** 4.5 → "4:30 AM"; 26 → "2 AM" (next day); 24 → "12 AM" (CIV-1095). */
-export function formatOnDemandClock(hour: number): string {
-  return clockTime(hour * 60);
-}
-
 /** Service that runs round the clock (Ryan, CIV-1095 Q2): "24 hours", not "12 AM–12 AM". */
 export const ROUND_THE_CLOCK_HOURS = '24 hours';
 
