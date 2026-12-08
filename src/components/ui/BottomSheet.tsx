@@ -59,7 +59,12 @@ export function BottomSheetHandle({ expanded, handle }: { expanded: boolean; han
       onPointerCancel={handle.onPointerCancel}
       className="sticky top-0 z-10 -mx-4 mb-1 flex w-[calc(100%+2rem)] touch-none justify-center bg-[var(--bg-panel)] pt-2.5 pb-2"
     >
-      <span className="h-1 w-10 rounded-full bg-[var(--border-primary)]" />
+      <BottomSheetGrip />
     </button>
   );
+}
+
+/** The handle's bar on its own, for a sheet that only fits its content and has nothing to drag open (CIV-4467). */
+export function BottomSheetGrip() {
+  return <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[var(--border-primary)]" />;
 }
