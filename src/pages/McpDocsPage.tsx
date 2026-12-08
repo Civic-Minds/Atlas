@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText } from '../../shared/dateText';
-import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
@@ -103,7 +103,7 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
   return (
     <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
       <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
-      <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={S.shared} className={`${FIELD} w-24 flex-none`} /></label>
+      <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
       <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
       {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
     </form>
@@ -268,7 +268,7 @@ function Testers() {
     { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'questions', header: T.questions, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions ?? MISSING_VALUE },
     { key: 'questionsLastWeek', header: T.questionsLastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
+    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : countText(MCP_DAILY_CALL_CAP_DEFAULT)) },
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [

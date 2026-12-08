@@ -65,7 +65,7 @@ export const MCP_DOCS = {
     confirmStop: (name: string) => `Stop ${name}’s link? It stops working at once and can’t be turned back on.`,
     stopFailed: 'The link wasn’t stopped.',
     // CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"). Not asked for: these words.
-    settings: { dailyCap: 'Calls a day', shared: 'Shared', save: 'Save', failed: 'Not saved.' },
+    settings: { dailyCap: 'Calls a day', save: 'Save', failed: 'Not saved.' },
     // CIV-4237 (CIV-4228's plan; Ryan: "Then group them by internal external etc too maybe idk"). Not asked for: these
     // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
     kind: 'Kind',

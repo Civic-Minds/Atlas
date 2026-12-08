@@ -22,6 +22,8 @@ export const MCP_TESTER_CALLS_SHOWN = 50;
 export interface McpTester { name: string; created_at: string; revoked_at: string | null; calls: number; /** Calls in the last 7 days (CIV-2063); missing from a server deployed before it. */ calls_7d?: number; /** Distinct question IDs, all time and in the last 7 days; missing from a server deployed before them. */ questions?: number; questions_7d?: number; /** CIV-4222: the link's own daily cap (null: the shared one); missing before it. */ daily_cap?: number | null; /** CIV-4237: the link's kind, its rows, and an Internal link's full link (null until stored); missing before it. */ kind?: McpLinkKind; rows?: McpLinkRow[]; full_link?: string | null }
 export interface McpTesterCall { id: number; at: string; tool: string; question: string | null; question_id?: string | null; ok: number; ms: number }
 
+/** CIV-4626: the calls a day a link gets when it has no cap of its own; the deploy configs' DAILY_CALL_CAP says the same (guard: dailyCap.test.ts). */
+export const MCP_DAILY_CALL_CAP_DEFAULT = 300;
 /** The MCP page's usage chart: the days it can show, ending today (UTC). The local API reads the longest. */
 export const MCP_USAGE_DAY_CHOICES = [7, 14, 28] as const;
 export type McpUsageDayChoice = typeof MCP_USAGE_DAY_CHOICES[number];

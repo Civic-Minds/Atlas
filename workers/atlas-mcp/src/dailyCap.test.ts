@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MCP_LINK_KINDS, MCP_LINK_KIND_KEPT } from '../../../shared/mcpLinks';
+import { MCP_DAILY_CALL_CAP_DEFAULT } from '../../../shared/mcpTesters';
 import { dailyCapFor, overDailyCap } from './dailyCap';
 
 describe('daily call cap per link', () => {
@@ -14,7 +15,7 @@ describe('daily call cap per link', () => {
   it('keeps the shared cap in both deploy configs and reads each link\'s own from its record', () => {
     for (const f of ['wrangler.jsonc', 'wrangler.pilot-test.jsonc']) {
       const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-      expect(text).toMatch(/"DAILY_CALL_CAP": "300"/);
+      expect(text).toContain(`"DAILY_CALL_CAP": "${MCP_DAILY_CALL_CAP_DEFAULT}"`);
       expect(text).not.toMatch(/TESTER_DAILY_CAPS/);
     }
     expect(readFileSync(new URL('./index.ts', import.meta.url), 'utf8')).toContain('dailyCapFor(tester.dailyCap, env)');
