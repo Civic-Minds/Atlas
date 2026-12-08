@@ -14,9 +14,9 @@ async function asRunning(where: 'public' | 'mac') {
   shows.setShowsWhere(where);
   return {
     polling: await import('../livePollingConfig'),
-    feeds: await import('../liveArchiveFeeds'),
-    coverage: await import('../liveCoverage'),
-    cloud: await import('../liveCloud'),
+    feeds: await import('../liveAccess'),
+    coverage: await import('../liveAccess'),
+    cloud: await import('../liveAccess'),
   };
 }
 

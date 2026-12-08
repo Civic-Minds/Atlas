@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { accountFrom, compareCrons, expectedPrefixes, formatAge, parseWranglerToml, workersToCheck } from './audit-live-state';
-import { RECORDER_SLUGS } from '../../shared/liveArchiveFeeds';
+import { RECORDER_SLUGS } from '../../shared/liveAccess';
 
 describe('parseWranglerToml', () => {
   it('reads name, bucket and crons, ignoring comments', () => {

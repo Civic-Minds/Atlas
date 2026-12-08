@@ -3,7 +3,8 @@
  * 2026-11-18: "Then just have it mention the limits right now if applicable for each one"). Pure: the caller passes the
  * service dates found in the archive; the release step lists them, and the MCP's Live tools read the result.
  */
-import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS, RECORDER_SLUGS } from './liveArchiveFeeds.ts';
+import { LIVE_ARCHIVE_POSITION_FEEDS, LIVE_ARCHIVE_TRIP_FEEDS } from './liveArchiveFeeds.ts';
+import { RECORDER_SLUGS } from './liveAccess.ts';
 import { liveRecorderFeed } from './liveRecorderFeeds.ts';
 import { LIVE_MIN_DAYS_TO_SHOW } from './rules/live.ts';
 import { agencyShows } from './agencyShows.ts';
@@ -81,10 +82,6 @@ export function liveCoverage(slug: string, snapshotsByDate: ReadonlyMap<string, 
     archiveOnly: Boolean(pos?.archiveOnly ?? trip?.archiveOnly),
   };
 }
-
-/** Every agency Live's archivers know, each once: the v1 archive feeds and the cloud recorder (#1801: YRT, DRT and
- *  Brampton record only there, and read as "not recorded" without it). */
-export const LIVE_ARCHIVE_SLUGS: readonly string[] = [...new Set([...LIVE_ARCHIVE_POSITION_FEEDS.map(f => f.slug), ...LIVE_ARCHIVE_TRIP_FEEDS.map(f => f.slug), ...RECORDER_SLUGS])].filter(s => agencyShows(s, 'liveAnalysis')); // CIV-4071, CIV-4187: an agency whose Live analysis isn't shown here stays off the list.
 
 /**
  * Whether a route's Live analysis has enough to state figures: this week has at least LIVE_MIN_DAYS_TO_SHOW good
