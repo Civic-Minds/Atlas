@@ -222,9 +222,15 @@ export function sameNameMatches<T extends { name: string; longName?: string | nu
   const rule = SAME_STREET_ROUTES[slug];
   const paired = new Set(rule?.groups.find(g => g.includes(r.name)) ?? []);
   const apart = new Set(rule?.apart.flatMap(g => (g.includes(r.name) ? g : [])) ?? []);
-  return list.filter(o => o.name !== r.name && !apart.has(o.name)
-    && (paired.has(o.name) || (!!name && (o.longName ?? '').trim().toLowerCase() === name)));
+  const sameLong = (o: T) => !!name && (o.longName ?? '').trim().toLowerCase() === name;
+  // #2317 (CIV-4516): a long name most of a network shares (LA Metro's "Metro Local Line" on about 95 routes) is a label,
+  // not a street, so it pairs no routes.
+  const byName = list.filter(sameLong).length <= SAME_NAME_MAX_ROUTES;
+  return list.filter(o => o.name !== r.name && !apart.has(o.name) && (paired.has(o.name) || (byName && sameLong(o))));
 }
+
+/** #2317: more routes than this sharing one long name means the name is a network label ("Metro Local Line"), not a street. */
+export const SAME_NAME_MAX_ROUTES = 4;
 
 /**
  * Agency-level exceptions to sameNameRoutes' same-long-name match (route short names). `groups`: routes on the same street

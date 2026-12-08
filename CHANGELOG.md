@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools no longer list routes as sharing a street because of a network-wide name (LA Metro 2 beside about 95 "Metro Local Line" routes)**: an assistant could add their service to the route asked about.
 - **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
 - **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.
 - **Atlas Studio's AI tools no longer link to an agency's on-demand page**: that page is where riders book, and Atlas gives no booking information.

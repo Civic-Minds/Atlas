@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameNameMatches } from '../mcp/atlasData/routes';
+import { SAME_NAME_MAX_ROUTES, sameNameMatches } from '../mcp/atlasData/routes';
 
 // #2186 (CIV-4178): route_frequency's sameNameRoutes for RTD route 0 listed only SKIP (Boulder's Broadway) and missed 0L.
 const rtd = [
@@ -27,5 +27,12 @@ describe('sameNameMatches', () => {
     // The RTD exceptions are RTD's only: another agency's 0 and SKIP named "Broadway" still match.
     expect(names('other', '0')).toEqual(['SKIP']);
     expect(names('other', '0L')).toEqual([]);
+  });
+
+  it('pairs no routes by a long name most of the network shares (#2317: LA Metro "Metro Local Line")', () => {
+    const la = Array.from({ length: SAME_NAME_MAX_ROUTES + 1 }, (_, i) => ({ name: String(i + 2), longName: 'Metro Local Line' }));
+    expect(names('lametro', '2', la)).toEqual([]);
+    // Up to the limit, a shared long name is still one street's routes.
+    expect(names('lametro', '2', la.slice(0, SAME_NAME_MAX_ROUTES))).toHaveLength(SAME_NAME_MAX_ROUTES - 1);
   });
 });
