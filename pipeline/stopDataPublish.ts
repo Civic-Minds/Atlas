@@ -42,6 +42,8 @@ export interface StopDataPublishContext {
     worstWaitPeriodHw: PeriodHw;
     rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
   };
+  /** #2271 (CIV-4429): stops where the row's trips only arrive (rowStopValues.ts): no published stop value. */
+  arrivalOnlyStops: ReadonlySet<string>;
   rushPeriodOverlay: Map<string, Partial<Record<PeriodKey, number>>>;
   siblingRushOverlay: Map<string, Partial<Record<PeriodKey, number>>>;
   pieceReading: boolean;
@@ -74,7 +76,7 @@ export function stopListHw(nightOnly: boolean, allStopPeriodHw: PeriodHw, allSto
 export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoint[]; stopHeadways: Record<string, number> } | null {
   const {
     feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
-    departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+    departureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
     poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues, headsignMap,
   } = ctx;
   // Step 2: project all stops onto this feature's specific shape, then filter to stops
@@ -106,6 +108,11 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
   for (const { stopId } of onShape) {
     if (departureValues.allStopHw[stopId] != null) publishedStopHeadways[stopId] = departureValues.allStopHw[stopId];
   }
+  // #2271 (CIV-4429): the drawn stops where the row's trips only arrive (their last stop), for the stop card and the MCP
+  // only: they list no destination there. The map's values above and dropOffOnlyStops stay as they were, so the
+  // overlay, headways and colours read the line as before.
+  const arriveOnly = onShape.map(p => p.stopId).filter(stopId => arrivalOnlyStops.has(stopId));
+  if (arriveOnly.length > 0) feature.properties.arriveOnlyStops = arriveOnly;
   if (!nightOnlyLine || Object.keys(publishedStopHeadways).length > 0) feature.properties.stopHeadways = publishedStopHeadways;
 
   // Per-stop period headways for on-shape stops — used by Corridors to show
