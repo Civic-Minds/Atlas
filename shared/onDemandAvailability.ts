@@ -1,7 +1,7 @@
 import type * as GeoJSON from 'geojson';
 import { type DayType } from './dayTypes.js';
 import { TIME_PERIODS, type PeriodKey } from './config.js';
-import { clockTime, timeRange } from './timeText.js';
+import { timeRange } from './timeText.js';
 import { DAY_TYPES, SHORT_DAY_LABELS } from './rules/days.js';
 
 export type OnDemandPeriod = 'all' | PeriodKey;
