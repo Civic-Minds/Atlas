@@ -46,8 +46,10 @@ jobs:
 
       - name: Serve the build
         run: |
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 2; done
+          # serve -s answers every path with no file of its own from index.html, as the site's rewrites do; vite preview
+          # gave 404 on every page but home (run 47972814247).
+          npx --yes serve@14 -s dist -l tcp://127.0.0.1:4173 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/apps/frequency > /dev/null && exit 0; sleep 2; done
           echo "The preview server did not start"; cat preview.log; exit 1
 
       - name: Lighthouse and axe
