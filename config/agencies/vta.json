@@ -23,7 +23,7 @@
   "correctionNotices": [
     {
       "type": "excludedNonRevenueTrips",
-      "routeShortNames": [
+      "routeIds": [
         "914"
       ]
     }
