@@ -1,4 +1,5 @@
 import { countText, decimalText } from './numberText';
+import { backLinkLabel } from './backLinks';
 import { HEADER_TAG_INTERNAL } from './siteMode';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
@@ -12,8 +13,11 @@ import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from
  * on the shared address. Not asked for: the words "<your key>". */
 const MCP_LINK = mcpTesterLink('<your key>');
 
+/** The MCP page's name: its title, and where its subpages' back links return to (shared/backLinks rule). */
+const MCP_DOCS_TITLE = 'MCP';
+
 export const MCP_DOCS = {
-  title: 'MCP',
+  title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
   contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
@@ -43,7 +47,7 @@ export const MCP_DOCS = {
     groups: { find: 'Find', schedules: 'Schedules', changes: 'Changes', planning: 'Planning', live: 'Live' },
     // Not asked for: "Other", for a tool no group lists yet (none today).
     other: 'Other',
-    back: 'Back to the MCP page',
+    back: backLinkLabel(MCP_DOCS_TITLE),
   },
   // CIV-4535 B: Editorial's table, word for word; the server version sits beside the page title.
   freshness: {
@@ -174,15 +178,17 @@ export interface McpSetupApp {
  */
 /** The MCP page's Testers section id, which the setup page links to (CIV-4494). */
 export const MCP_TESTERS_SECTION_ID = 'mcp-testers';
+/** The name each setup command gives the server, which the AI app then lists it by (Editorial, CIV-4494: the steps name it as shown). */
+const MCP_SERVER_NAME = 'atlas-studio';
 
 export const MCP_SETUP = {
   // CIV-4535: Editorial's heading list ("Connect the MCP" → "Connect"), the same word as the MCP page's card.
   title: MCP_DOCS.contents.connect,
   contentsTitle: 'Apps',
-  intro: 'Each tester has a private link. These are the AI apps Atlas Studio has been tested in; follow the steps for yours.',
+  intro: 'Each tester has a private link. These are the AI apps Atlas Studio MCP has been tested in; follow the steps for yours.',
   // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
-  purpose: 'This page is what a tester reads to add Atlas Studio to their AI app. Send it with their private link.',
+  purpose: 'This page is what a tester reads to add Atlas Studio MCP to their AI app. Send it with their private link.',
   // CIV-4535: Editorial's one-word headings ("What to do" → Invite, "Steps for the tester" → Setup).
   todoHeading: 'Invite',
   todo: [
@@ -201,8 +207,8 @@ export const MCP_SETUP = {
       who: 'Nothing else to install. This adds it for every project on your computer.',
       steps: [
         { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `claude mcp add --transport http --scope user atlas-studio ${MCP_LINK}` },
-        { text: 'Start Claude Code and type /mcp. Atlas Studio should show as connected.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: `Start Claude Code and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
         { text: 'Ask it about a route, such as how often it runs at midday.' },
       ],
     },
@@ -211,8 +217,8 @@ export const MCP_SETUP = {
       who: 'Nothing else to install. This adds it for every project on your computer.',
       steps: [
         { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `codex mcp add atlas-studio --url ${MCP_LINK}` },
-        { text: 'Start Codex and type /mcp. Atlas Studio should be in the list.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `codex mcp add ${MCP_SERVER_NAME} --url ${MCP_LINK}` },
+        { text: `Start Codex and type /mcp. ${MCP_SERVER_NAME} should be in the list.` },
         { text: 'Ask it about a route, such as how often it runs at midday.' },
       ],
     },
@@ -223,14 +229,14 @@ export const MCP_SETUP = {
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
       steps: [
         { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `gemini mcp add --transport http atlas-studio ${MCP_LINK}` },
-        { text: 'Start Gemini CLI and type /mcp. Atlas Studio should show as connected.' },
+        { text: 'Run this, with your private link in place of the one shown:', code: `gemini mcp add --transport http ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: `Start Gemini CLI and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
         { text: 'Ask it about a route, such as how often it runs at midday.' },
       ],
     },
   ] as const satisfies readonly McpSetupApp[],
   keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
-  back: 'Back to the MCP page',
+  back: backLinkLabel(MCP_DOCS_TITLE),
 };
 
 /** The setup page's apps: those the supported list holds (supportedAiApps, CIV-4287), in MCP_SETUP's order, each named from it. */
