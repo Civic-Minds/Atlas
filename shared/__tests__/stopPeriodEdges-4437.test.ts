@@ -77,11 +77,12 @@ describe('Metro Transit Gold line, weekday Late: words read at the stop (CIV-443
     expect(Object.keys(edgesFile.edges).length).toBeGreaterThan(0);
   });
 
-  // Fallback: no file (missing, or the fetch failed), an empty file, or a stop the file has no entry for: the row's own times.
-  it('with no file, or no entry for the stop, the card reads the row\'s own times (the measuring stop\'s)', () => {
+  // Fallback: no file (missing, or the fetch failed) or an empty file: CIV-4430's rule, so another station's stop keeps only
+  // the number (no measuring-stop time); the measuring stop itself keeps the row's own words.
+  it('with no file, another stop keeps only the number and the measuring stop reads the row\'s own times', () => {
     const own = periodEdgeText({ until: 24 * 60 + 26, every: 30 });
-    expect(stopRow('57438', 'GOLD Woodbury', null)?.periodText).toBe(own);
-    expect(stopRow('57438', 'GOLD Woodbury', emptyAgencyStopEdges())?.periodText).toBe(own);
+    expect(stopRow('57438', 'GOLD Woodbury', null)?.periodText).toBeUndefined();
+    expect(stopRow('57438', 'GOLD Woodbury', emptyAgencyStopEdges())?.periodText).toBeUndefined();
     expect(stopRow('57426', 'GOLD Woodbury')?.periodText).toBe(own);
     expect(attachStopEdges(fc.features, null, ['57438']).every(f => (f.properties as { stopPeriodEdges?: unknown }).stopPeriodEdges === undefined)).toBe(true);
   });

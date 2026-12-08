@@ -386,7 +386,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           ...(overnight ? { overnightCard: true as const } : {}),
           ...(p.stopValuesOwnDestination === true ? { ownDestinationStop: true as const } : {}),
           // The card's Overnight row has no part-period words (DECISIONS 2026-10-31), so neither does the stop's.
-          ...(words && !overnight ? { periodText: rowOwnEdgeTextAtStop(p, period, matchingStopId, words) ?? words } : {}),
+          // CIV-4437: the stop's own first / last bus where the stop-edges file has it; else CIV-4430's rule (words above).
+          ...(!overnight && (words ?? periodText) ? { periodText: (periodText ? rowOwnEdgeTextAtStop(p, period, matchingStopId, periodText) : undefined) ?? words } : {}),
           ...(words && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
           stopId: matchingStopId,
           // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
