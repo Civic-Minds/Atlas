@@ -296,12 +296,17 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
     // Get all routeIds served by any sibling stop in this agency directly from currentStop.routesByAgency
     const routeIds = routesByAgency[slug] || new Set<string>();
 
-    for (const f of fc.features) {
+    // #2121: a row kept only by its own trips at the stop (ownAtStop below) is read after every other feature, and only
+    // where its destination has no row yet: it adds a row, never replaces or joins one.
+    const queue = [...fc.features];
+    const late = new Set<unknown>();
+    for (const f of queue) {
       const p = f.properties as unknown as ShapeProperties;
       if (stopRowSkipReason(p, period, { routeIds, day }) != null) continue;
       const dirKey = `${slug}::${p.routeId}::${(p as any).directionId ?? 0}`;
-      if ((p as any).stopId == null) (directionFeaturesByKey.get(dirKey) ?? directionFeaturesByKey.set(dirKey, []).get(dirKey)!).push(p);
-      if ([...siblingIds].some(sId => p.stopHeadways?.[sId] != null)) {
+      // A late feature's direction list and headsign were recorded on its first pass.
+      if (!late.has(f) && (p as any).stopId == null) (directionFeaturesByKey.get(dirKey) ?? directionFeaturesByKey.set(dirKey, []).get(dirKey)!).push(p);
+      if (!late.has(f) && [...siblingIds].some(sId => p.stopHeadways?.[sId] != null)) {
         (headsignsAtStop.get(dirKey) ?? headsignsAtStop.set(dirKey, new Set()).get(dirKey)!).add(p.headsign ?? '');
       }
       // #934: a direction the route only runs on one side of the period shows the route card's
@@ -325,10 +330,13 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       // #2121: every agency counts the row's own trips at this stop (stopOwnDepartures), not at their
       // origin: RIPTA 60's W Main Rd trips pass stop 1340 at 06:46, 07:46 and 08:56, but the first leaves its origin before 6.
       // A row kept that way needs its own value there too, so it never reads the stop's pooled one.
-      const ownAtStop = period !== 'all' && period !== 'overnight' && branchDisplayPeriodHeadway(p, period) == null
-        && stretchRowWithoutOwnTrips(p, period as PeriodKey) && keptByOwnTripsAtStop(p, period as PeriodKey, siblingIds);
+      // Only a row the origin count would leave off reads them: a row the card already shows keeps its number (GO 27
+      // Meadowvale GO at stop 00019, weekday AM, already on the card at the stop's 15, never turns 24).
       const keepLine = !periodText && branchReadings && keepsLineWithoutWords(p, period);
-      if (stopRowSkipReason(p, period, { routeIds, day, periodText, keepLine, trips, siblingIds }) != null) continue;
+      const skip = stopRowSkipReason(p, period, { routeIds, day, periodText, keepLine, trips, siblingIds });
+      if (skip != null) continue;
+      const ownAtStop = stopRowSkipReason(p, period, { routeIds, day, periodText, keepLine, trips }) === 'ownless-row';
+      if (ownAtStop && !late.has(f)) { late.add(f); queue.push(f); continue; }
 
       // Only include features whose shape actually covers any of the sibling stops.
       // CIV-3734 (#2076, Ryan picked "1"): a station's card is the same whichever platform was clicked. Among the station's
@@ -366,6 +374,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       }
       const entry = routeMap.get(routeShortName)!;
       const branchKey = `${dirId}::${p.headsign ?? ''}`;
+      if (late.has(f) && entry.branches.has(branchKey)) continue;
       // CIV-1764: Overnight reads the route card's Overnight row (the night verdict) where the data carries it, as the card does.
       const overnight = period === 'overnight' && p.directionFilterHeadwayByPeriod !== undefined ? routeOvernight(slug, fc, p) : null;
       // Prefer stop-specific headway over feature headway; keep the best (lowest) when deduping.
