@@ -1,6 +1,7 @@
 {
   "slug": "vta",
   "officialName": "Santa Clara Valley Transportation Authority",
+  "issueUrl": "https://github.com/Civic-Minds/Atlas/issues/2294",
   "commonName": "VTA",
   "shortName": "VTA",
   "websiteUrl": "https://www.vta.org",
