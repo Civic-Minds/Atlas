@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio's AI tools find the on-demand zones beside a place from either zone's name (Edmonton: asking about Keswick now includes Glenridding Ravine)**: only zones near stops named for the place counted, so the match worked one way only.
+- **Atlas Studio's AI tools say when the map's frequency filter keeps a route slower than its History figure (Kingston 12 PM peak: every 30, kept at ≤60)**: History called its figure the map's grade while the map's filter put the route a tier lower, so the two read as a contradiction.
 - **Atlas Studio's AI tools no longer list routes as sharing a street because of a network-wide name (LA Metro 2 beside about 95 "Metro Local Line" routes)**: an assistant could add their service to the route asked about.
 - **Atlas Studio's AI tools no longer give another route's figures at a stop the asked route doesn't serve (TTC 504 at Union's streetcar platform)**: the stop's reading fell back to every route there, Line 1 included.
 - **Atlas Studio's AI tools name the other stops that match a stop name ("69th St Transit Center" and its North and South Terminals)**: an assistant answered for one stop without saying others matched.
