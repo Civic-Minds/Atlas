@@ -1,0 +1,51 @@
+name: "Data: check refreshed data went live"
+
+# CIV-4642 (Ryan, 2026-12-08: "need to make sure this does not happen again"): the 12-07 weekly refresh built 208 agencies'
+# data that never went live (its publish stopped, its config pull request was closed), and nothing said so for a day.
+# Every day this fails, and files one issue in Atlas-Internal, when a data run's publish failed or was skipped, a data
+# pull request was closed unmerged or is stuck conflicting, or the live release is older than the weekly refresh allows.
+# Read-only (.github/scripts/check-data-landed.mjs).
+
+on:
+  schedule:
+    # Mid-afternoon UTC: after the weekly Sunday refresh and the 10:05 UTC daily deploy.
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: data-landed-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Check the last day's data runs went live
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/check-data-landed.mjs
+
+      - name: File or update the issue
+        if: ${{ failure() && steps.check.outputs.problems != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
+          GH_REPO: Civic-Minds/Atlas-Internal
+          PROBLEMS: ${{ steps.check.outputs.problems }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Refreshed data didn't go live"
+          body=$(printf 'The daily check found data that was built and gated but is not live (CIV-4642):\n\n%s\n\nCheck run: %s\n\nRefreshed feed versions and dates exist only in the open config pull request: never close one because it conflicts.' "$PROBLEMS" "$RUN_URL")
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
