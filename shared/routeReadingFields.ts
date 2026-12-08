@@ -9,19 +9,32 @@
  * The route-reading guard (src/utils/__tests__/routeReadingGuard.test.ts) allows only these two files to name the fields.
  */
 import type { HeadwayByHour } from './routeProperties.js';
-import { directionStretch } from './measuringStop.js';
+import { directionHourly, directionStretch, type MainStretch } from './measuringStop.js';
+import { MAIN_STRETCH_READINGS_ENABLED } from './rules/flags.js';
 
 /** The property name of a row's published hourly waits, for a script that copies the field whole (build-headway-filter-fixture.ts). */
 export const HOURLY_FIELD = 'headwayByHour' as const;
 
-/** A row that may carry published hourly waits (for readers' own parameter types). */
-export type WithHours = { headwayByHour?: HeadwayByHour | null };
+/** A row that may carry published hourly waits, and its direction's main-stretch hours (for readers' own parameter types). */
+export type WithHours = {
+  headwayByHour?: HeadwayByHour | null;
+  stretchMeta?: { main?: Pick<MainStretch, 'rows' | 'hourly'> | null } | null;
+};
 
 /** A row that may carry stretch readings, typed by its readers' own main and tail shapes. */
 export type WithStretches<M, T = M> = { stretchMeta?: { main?: M | null; tails?: T[] } | null };
 
+/**
+ * CIV-4166 (CIV-3534 Phase 4): where a row's hourly waits are read. 'row': the row's own published waits (today).
+ * 'mainStretch': its direction's main-stretch waits (measuringStop's directionHourly), falling back to the row's own on
+ * data without stretches. The default follows MAIN_STRETCH_READINGS_ENABLED (shared/rules/flags.ts), off until Ryan's go.
+ */
+export type FieldReading = 'row' | 'mainStretch';
+const DEFAULT_FIELD_READING: FieldReading = MAIN_STRETCH_READINGS_ENABLED ? 'mainStretch' : 'row';
+
 /** The row's typical wait in each clock hour, as published (undefined when the row has none). */
-export function hourlyHeadways(row: WithHours): HeadwayByHour | undefined {
+export function hourlyHeadways(row: WithHours, reading: FieldReading = DEFAULT_FIELD_READING): HeadwayByHour | undefined {
+  if (reading === 'mainStretch') return directionHourly(row) ?? row.headwayByHour ?? undefined;
   return row.headwayByHour ?? undefined;
 }
 
@@ -31,7 +44,8 @@ export function withHourlyHeadways<T extends WithHours>(row: T, hourly: HeadwayB
 }
 
 /** The row's typical wait in one clock hour (undefined when not published for that hour). */
-export function headwayInHour(row: WithHours, hour: number): number | null | undefined {
+export function headwayInHour(row: WithHours, hour: number, reading: FieldReading = DEFAULT_FIELD_READING): number | null | undefined {
+  if (reading === 'mainStretch') return hourlyHeadways(row, reading)?.[hour];
   return row.headwayByHour?.[hour];
 }
 
