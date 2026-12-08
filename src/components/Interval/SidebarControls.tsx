@@ -29,6 +29,7 @@ import { FEATURES } from '../../../shared/config';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { compareAgencyName, compareRouteNumber } from '../../utils/sortCompare';
 import { SIDEBAR_CARD_BODY } from './cardUi';
+import SlowConnectionPanel, { type SlowPromptChoice } from '../SlowConnectionPrompt';
 import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useFadePresence } from '../../hooks/useFadePresence';
 import { bottomSheetFrameClass, BottomSheetHandle, bottomSheetBodyClass, useBottomSheet } from '../ui/BottomSheet';
@@ -40,6 +41,8 @@ import { useStopCardData } from './sidebar/useStopCardData';
 import { useSearchDisplay } from './sidebar/useSearchDisplay';
 
 interface SidebarControlsProps {
+  /** CIV-4467: the Data saver prompt, a card at the top of this panel while open. */
+  slowPrompt?: SlowPromptChoice | null;
   query: string;
   setQuery: (q: string) => void;
   searchFocused: boolean;
@@ -116,6 +119,7 @@ export interface StopCardExtraInput {
 const COMPARE_SHEET_HEIGHT = 'h-[calc(50dvh-108px)]';
 
 export const SidebarControls: React.FC<SidebarControlsProps> = ({
+  slowPrompt = null,
   query,
   setQuery,
   searchFocused,
@@ -418,8 +422,11 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
     return () => { resize.disconnect(); mutation.disconnect(); };
   }, [checkScroll, scrollBody]);
 
+  // CIV-4467: the Data saver prompt sits in this panel, above a card; it steps aside while search is open.
+  const showSlowPrompt = !!slowPrompt && !searchFocused;
   const hasContent = !!(
-    panelStop
+    showSlowPrompt
+    || panelStop
     || panelRoute
     || hasSearchResults
     || disambiguationRoutes
@@ -433,7 +440,8 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
   // On phones the search box is too narrow to size panels from (#695, #698): search results
   // take the full screen width, and route and stop cards keep a fixed width.
   const matchSearchBarWidth = !!searchBarWidth && !isPhone;
-  const phonePanelWidth = isPhone && !searchFocused ? 'max-sm:w-44' : '';
+  // CIV-4467: the Data saver card on its own takes the panel's full phone width, as search results do (a 44 is cramped for it).
+  const phonePanelWidth = isPhone && !searchFocused && (panelRoute || panelStop || !showSlowPrompt) ? 'max-sm:w-44' : '';
   const sheetSubject = selectedRoute ?? (currentStop as { stopId?: string } | null)?.stopId ?? null;
   const { expanded: sheetExpanded, handle: sheetHandle } = useBottomSheet(sheetSubject);
 
@@ -467,6 +475,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
         ...(compareActive && compareTop == null && matchSearchBarWidth ? { maxWidth: compareSearchMaxWidth(sidebarLeft ?? 0) } : {}),
       }}
     >
+      {showSlowPrompt && !sheetMode && <SlowConnectionPanel onAccept={slowPrompt!.onAccept} onDecline={slowPrompt!.onDecline} />}
       {searchFocused && query === '' && (
         <SearchSuggestionsPanel
           recentSearches={recentSearches}

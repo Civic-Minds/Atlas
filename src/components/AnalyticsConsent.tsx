@@ -60,7 +60,7 @@ export default function AnalyticsConsent() {
   return <>{showPrompt && <ConsentPill className={`${MAP_PROMPT_SLOT} ${Z_HEADER}`} choose={choose} />}{showSettings && <Controls onClose={() => setShowSettings(false)} />}</>;
 }
 
-const PROMPT_BUTTON = 'shrink-0 text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-border)]';
+export const PROMPT_BUTTON ='shrink-0 text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-border)]';
 
 /** A map prompt as one pill: its sentence, then its buttons. The analytics prompt and Data saver (CIV-98) share it, in MAP_PROMPT_SLOT. */
 export function MapPromptPill({ className = '', label, message, actions, role = 'dialog', wrapOnPhones = false }: { className?: string; label: string; message: string; actions: ReadonlyArray<{ label: string; onClick: () => void }>; role?: 'dialog' | 'status'; /** A sentence too long for one line on a phone wraps there, its buttons on the last line. */ wrapOnPhones?: boolean }) {
