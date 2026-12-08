@@ -17,6 +17,7 @@ import { liveAgencyFor, liveBand } from './liveTools';
 import { validThrough, type Args } from './toolHelpers';
 import * as data from './atlasData';
 import { routeName } from './routeName';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 
 const SPEED_SOURCE = "Atlas Live's recordings of where vehicles were, on recorded weekdays: past service, not how the route is running right now.";
@@ -117,9 +118,9 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
       ? named.find(r => r.shortName === asked.shortName) ?? null
       : data.findRoute(named, want) ?? named.find(r => r.id.toLowerCase() === want) ?? named.find(r => want.startsWith(`${r.id.toLowerCase()} `));
     const id = hit?.id;
-    if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`, scheduleValidThrough: validThrough(a) };
+    if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: MCP_ANSWER_NOTES.speedRoutesOnly(a, route), scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);
-    if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: `Atlas has no speed figures for route ${id} yet.`, scheduleValidThrough: validThrough(a) };
+    if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: MCP_ANSWER_NOTES.noSpeedRoute(id), scheduleValidThrough: validThrough(a) };
     const { slowest, notMeasured, atLineEnds } = rankRouteStretches(f.stretches, band, f.minWeekdays);
     return {
       agency: a.name, route: hit.shortName, name: speedLabel(a, hit), weekdays: weekdaysOf(f), measured: measuredText(band),
@@ -140,7 +141,7 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     const net = await readNetworkFile(a.slug);
     if (!net || !net.routes.length) {
       const got = await speedAgency(q, a);
-      return 'none' in got ? got.none : { agency: a.name, speed: null, note: `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).`, scheduleValidThrough: validThrough(a) };
+      return 'none' in got ? got.none : { agency: a.name, speed: null, note: MCP_ANSWER_NOTES.noNetworkSpeed(a), scheduleValidThrough: validThrough(a) };
     }
     const byRoute = new Map(net.routes.map(r => [r.route, r]));
     const named = new Map((await speedRouteNames(a, net.routes.map(r => r.route))).map(r => [r.id, r]));
@@ -150,7 +151,7 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
       measured: measuredText(band), stretchesWithFigure: ranked.length, lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
       slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s, net.minWeekdays) }; }),
       definitions: definitionsFor(net.minWeekdays), scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
-      note: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',
+      note: MCP_ANSWER_NOTES.speedWeekdays,
     };
   },
 };

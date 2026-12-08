@@ -15,6 +15,7 @@ import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupS
 import { ON_DEMAND_NOT_MAPPED } from '../../src/data/onDemandCoverage';
 import * as data from './atlasData';
 import type { Args } from './toolHelpers';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 // The beta bucket's release, beta-only services included and each answer marked as beta (manager, 2026-11-21, option 1:
 // the pilot is invite-only and no on-demand zone is public yet). Revisit when on-demand goes public (CIV-2078).
@@ -160,7 +161,7 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     // map card's service wording and stop count, or not on the map at all, which says so in the map's own words.
     if (!zones.length) {
       if (!service.stopFeatures?.length) return { ...base, zones: [], note: ON_DEMAND_NOT_MAPPED_NOTE };
-      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones([zoneText(service, undefined)]), note: 'This service has no zone outline: the map draws it as its pickup stops, counted in pickup.' };
+      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones([zoneText(service, undefined)]), note: MCP_ANSWER_NOTES.noZoneOutline };
     }
     const areaName = (f: GeoJSON.Feature) => (f.properties as { areaName?: string } | null)?.areaName;
     // A zone drawn in several pieces is listed once.
@@ -170,10 +171,10 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
 
     const within = metres != null ? Number(metres) : NEARBY_SEARCH_METERS;
     if (!catalogAgency || !(await data.availableAgencies()).some(a => a.slug === catalogAgency.slug)) {
-      return { ...base, place, ...all(), note: `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.` };
+      return { ...base, place, ...all(), note: MCP_ANSWER_NOTES.cantPlace(place, name) };
     }
     const { seeds, corner } = await data.placeStops(catalogAgency, String(place));
-    if (!seeds.length) return { ...base, place, ...all(), note: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.' };
+    if (!seeds.length) return { ...base, place, ...all(), note: MCP_ANSWER_NOTES.noPlaceZones };
     // #2327 (CIV-4550): a zone named for the place counts as the place too, so the zones beside it are found from either
     // name ("Glenridding Ravine" found Keswick, but "Keswick" missed Glenridding Ravine, whose stops are farther off).
     const named = zones.filter(f => { const n = areaName(f); return n != null && data.hasWordsAt(n, String(place)); });
@@ -187,7 +188,7 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
       ...base, place, matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within,
       ...(nearOnce.length > ON_DEMAND_ZONES_MAX ? { more: `${nearOnce.length - ON_DEMAND_ZONES_MAX} more zones within ${within} m not listed here; ask with a smaller distance.` } : {}),
       zones: nearOnce.slice(0, ON_DEMAND_ZONES_MAX).map(({ f, d }) => ({ ...zoneText(service, areaName(f)), covers: d === 0, ...(d > 0 ? { metresAway: Math.round(d) } : {}) })),
-      ...(near.length ? {} : { note: `No on-demand zone of ${name} covers that place or comes within ${within} m. Ask without a place for all its zones.` }),
+      ...(near.length ? {} : { note: MCP_ANSWER_NOTES.noZoneNear(name, within) }),
     };
   },
 };
