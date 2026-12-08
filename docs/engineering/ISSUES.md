@@ -9,7 +9,7 @@
 - **Body:** one-sentence summary, then `**Expected:**` and `**Actual:**`, then detail ([Standard format](#format)).
 - **Never:** "Linear:" lines, tracker status, chat quotes, or local file paths.
 
-Rules for **all AI agents** (Claude, Grok, Gemini, Codex) filing issues in `Civic-Minds/Atlas`. GitHub Issues is the bug tracker; Linear (team Civic Minds, project Atlas) is the AI-managed to-do list, not a place to file bugs.
+Rules for **all AI agents** (Claude, Grok, Gemini, Codex) filing issues in the private `Civic-Minds/Atlas-Internal` (issues moved there from `Civic-Minds/Atlas` on 2026-12-08, CIV-4572; old links redirect for org members). Every `gh issue` command takes `--repo Civic-Minds/Atlas-Internal` (or `GH_REPO=Civic-Minds/Atlas-Internal`), and a fix commit closes its issue with `Fixes Civic-Minds/Atlas-Internal#N`: a bare `#N` would point at the code repo, which has no issues. GitHub Issues is the bug tracker; Linear (team Civic Minds, project Atlas) is the AI-managed to-do list, not a place to file bugs.
 
 ## General rules
 
@@ -320,14 +320,14 @@ Post real findings as issue comments while investigating, not just at close time
 |------|------|
 | 1 | Fix the bug (code and/or data reprocess as needed) |
 | 2 | Update `CHANGELOG.md` **`[Unreleased]`** first |
-| 3 | Commit with a short grouped summary + one `Closes #N` line **per issue** |
+| 3 | Commit with a short grouped summary + one `Closes Civic-Minds/Atlas-Internal#N` line **per issue** |
 | 4 | Merge the PR into `main` — GitHub auto-closes linked issues |
 
-**Do not** use issue ranges (`Closes #80-84` does not work). List each number:
+**Do not** use issue ranges (`Closes Civic-Minds/Atlas-Internal#80-84` does not work). List each number:
 
 ```
-Closes #80
-Closes #81
+Closes Civic-Minds/Atlas-Internal#80
+Closes Civic-Minds/Atlas-Internal#81
 ```
 
 **Commit message shape** — one subject, optional grouped body bullets, then `Closes` lines. Do **not** write a per-issue "how we fixed it" paragraph in the commit; that detail belongs in `CHANGELOG.md`.
@@ -340,11 +340,11 @@ fix: GRTC directions, map badge filter, RGRTA ranges, BusPlus casing
 - Per-headsign trunk headways for route-card ranges
 - BusPlus branding in titleCase
 
-Closes #80
-Closes #81
-Closes #82
-Closes #83
-Closes #84
+Closes Civic-Minds/Atlas-Internal#80
+Closes Civic-Minds/Atlas-Internal#81
+Closes Civic-Minds/Atlas-Internal#82
+Closes Civic-Minds/Atlas-Internal#83
+Closes Civic-Minds/Atlas-Internal#84
 ```
 
 **CHANGELOG vs commit:** Group related fixes in one changelog bullet (or a few). Issue numbers only need to appear in the commit footer for auto-close — not repeated in every changelog line.
@@ -363,7 +363,7 @@ Closes #84
 **Standard issues (bugs, features):**
 1. Create issue describing the problem (`gh issue create`)
 2. Fix later (could be same session or weeks later)
-3. Changelog entry → commit with `Closes #XX` → PR into `main`
+3. Changelog entry → commit with `Closes Civic-Minds/Atlas-Internal#XX` → PR into `main`
 4. GitHub auto-closes on merge
 
 **Data override issues:**
@@ -373,8 +373,8 @@ The override is **not** a frontend hack. A feed-specific normalization rule (or 
 1. Create the GitHub issue (`data override` label) documenting what upstream got wrong
 2. Add the corrective preprocessing/configuration plus a plain-language `overrideNote` to `config/agencies/{slug}.json`, then regenerate `index.json`
 3. Refresh the agency through the release flow so its agency data and map tiles are rebuilt without the bad routes and go live together: see [MAP_UPDATES.md](../data/MAP_UPDATES.md#manual-feed-refreshes) (`npm run refresh-release -- <slug>`).
-4. Changelog + **commit with `Closes #N`**
-5. **When upstream publishes a new GTFS file:** the next refresh or processing run that sees the new feed clears `overrideNote` (and `issueUrl`) from the agency config (the card stops linking until you re-verify). Any corrective preprocessing/configuration remains so bad data does not silently reappear while you check. If the bad data is still there, file a **new** issue, restore `overrideNote`, and commit with `Closes #N`. If upstream fixed it, remove the corrective override too.
+4. Changelog + **commit with `Closes Civic-Minds/Atlas-Internal#N`**
+5. **When upstream publishes a new GTFS file:** the next refresh or processing run that sees the new feed clears `overrideNote` (and `issueUrl`) from the agency config (the card stops linking until you re-verify). Any corrective preprocessing/configuration remains so bad data does not silently reappear while you check. If the bad data is still there, file a **new** issue, restore `overrideNote`, and commit with `Closes Civic-Minds/Atlas-Internal#N`. If upstream fixed it, remove the corrective override too.
 
 ### Data-quality review history
 
@@ -398,7 +398,7 @@ Civic-Minds org-level custom Issue Fields — **not** GitHub Projects (there is 
 - Read the field/option definitions: `gh api orgs/Civic-Minds/issue-fields` — returns each field's `id` and its `single_select` `options` (each with its own `id` and `name`).
 - Set them with a raw JSON body (mixing `-f`/`-F` flags for array elements does not work reliably):
   ```bash
-  cat <<'EOF' | gh api repos/Civic-Minds/Atlas/issues/<N> --method PATCH --input -
+  cat <<'EOF' | gh api repos/Civic-Minds/Atlas-Internal/issues/<N> --method PATCH --input -
   {
     "issue_field_values": [
       { "field_id": 39256322, "value": "Medium" },
@@ -418,7 +418,7 @@ Civic-Minds org-level custom Issue Fields — **not** GitHub Projects (there is 
 | `gh issue view` / `gh issue list` | Yes |
 | `gh issue edit` / `comment` / `close` | Yes (confirmed 2026-07-16 — previously thought blocked; that was stale) |
 
-Prefer commit-based auto-close for normal bug fixes (still the standard workflow above) — `gh issue close` is fine for issue hygiene (e.g. closing something already fixed on `main` but never linked to a `Closes #N` commit), just don't use it to skip the changelog → commit → auto-close flow for new fixes.
+Prefer commit-based auto-close for normal bug fixes (still the standard workflow above) — `gh issue close` is fine for issue hygiene (e.g. closing something already fixed on `main` but never linked to a `Closes Civic-Minds/Atlas-Internal#N` commit), just don't use it to skip the changelog → commit → auto-close flow for new fixes.
 
 ---
 
