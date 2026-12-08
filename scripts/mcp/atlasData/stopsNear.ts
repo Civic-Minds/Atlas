@@ -13,6 +13,7 @@ import { branchNamesStop } from '../../../shared/format';
 import { attachStopEdges } from '../../../shared/stopEdges';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
+import { MCP_ANSWER_NOTES } from '../answerNotes';
 import { NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
 import { placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
@@ -232,7 +233,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
     ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.` } : {}),
     ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
-    ...(servingHere ? { routeNotHere: wanted, routeNotHereNote: `Route ${wanted} doesn't stop at ${name}${servingHere.length ? `; the routes that do are ${servingHere.join(', ')}` : ''}. Atlas gives no figure for ${wanted} here: say it doesn't stop here, and give no other route's figure as ${wanted}'s.` } : {}),
+    ...(servingHere ? { routeNotHere: wanted, routeNotHereNote: MCP_ANSWER_NOTES.routeNotHere(wanted, name, servingHere) } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
       route: r.route, name: r.name,
       destinations: [...r.destinations.values()].sort((a, b) => a.direction - b.direction),

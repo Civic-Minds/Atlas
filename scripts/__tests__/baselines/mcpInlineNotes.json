@@ -1,0 +1,16 @@
+{
+  "about": "CIV-4524: answer notes (note, ...Note, howToRead) typed inline in scripts/mcp, per file. Moving one into scripts/mcp/answerNotes.ts lowers its count; a new inline note fails.",
+  "counts": {
+    "scripts/mcp/atlasData/stopsNear.ts": 5,
+    "scripts/mcp/coverageTools.ts": 3,
+    "scripts/mcp/docsTools.ts": 1,
+    "scripts/mcp/liveNowTools.ts": 20,
+    "scripts/mcp/liveTools.ts": 3,
+    "scripts/mcp/nightTools.ts": 2,
+    "scripts/mcp/onDemandTools.ts": 4,
+    "scripts/mcp/speedTools.ts": 4,
+    "scripts/mcp/toolHelpers.ts": 1,
+    "scripts/mcp/tools.ts": 5,
+    "scripts/mcp/tripTools.ts": 2
+  }
+}

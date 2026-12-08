@@ -11,6 +11,7 @@ import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
 import { coverageLimits, routeIsRecorded } from '../../shared/liveCoverage';
 import { RELIABILITY_BANDS, reliabilityDefinitionText } from '../../shared/liveReliability';
 import { type Args } from './toolHelpers';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 import { cutoffsFrom, figuresAtCutoffs, type CutoffCounts, type Cutoffs } from '../../shared/liveCutoffs';
 
 // #2329 (CIV-4552): headways.ts reads every recorded day, so route_bunching names every day type, in the shared day words.
@@ -57,11 +58,11 @@ async function liveRoute(a: { slug: string; name: string }, m: { routes: string[
     // route it doesn't record at all is "not one of them" (the limits line lists what it records).
     const held = (await liveReader().ranking(a.slug))?.held.find(h => h.route.toLowerCase() === q);
     if (held) return { none: { agency: a.name, route: held.route, live: null, held: true, ...(held.reason ? { note: held.reason } : {}), ...(limits ? { limits } : {}) } };
-    if (q && routeIsRecorded(a.slug, [String(route).trim()])) return { none: { agency: a.name, live: null, note: `Atlas has no Live figures for route ${String(route).trim()} yet.`, ...(limits ? { limits } : {}) } };
+    if (q && routeIsRecorded(a.slug, [String(route).trim()])) return { none: { agency: a.name, live: null, note: MCP_ANSWER_NOTES.noLiveRoute(String(route).trim()), ...(limits ? { limits } : {}) } };
     return { none: { agency: a.name, live: null, routesWithFigures: m.routes, note: `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`, ...(limits ? { limits } : {}) } };
   }
   const file = await liveReader().route(a.slug, id);
-  if (!file) return { none: { agency: a.name, live: null, note: `Atlas has no Live figures for route ${id} yet.` } };
+  if (!file) return { none: { agency: a.name, live: null, note: MCP_ANSWER_NOTES.noLiveRoute(id) } };
   return { file };
 }
 
