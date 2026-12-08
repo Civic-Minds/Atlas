@@ -5,6 +5,7 @@ import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
 import { DAY_TO_TYPE, RawRouteDepartures } from '../../types/gtfs';
 import { EDGE_GAP_AMOUNT_RULES, gtfsZips, readGtfsZip, serviceWindow } from './auditFeeds';
 import { TIER_MAXES, nearMissGrace } from '../../shared/rules/frequency';
+import { median } from '../../shared/segmentStats';
 
 const archives = gtfsZips(GTFS_FILES_DIR);
 
@@ -50,13 +51,6 @@ for (const tier of TIER_MAXES) {
 }
 
 const increment = (record: Record<string, number>, key: string) => { record[key] = (record[key] ?? 0) + 1; };
-
-const median = (values: number[]): number | null => {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
-};
 
 const quantiles = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
