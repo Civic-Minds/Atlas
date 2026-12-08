@@ -19,7 +19,7 @@ type Props = {
        * so the text lines up with the menu pages.
        */
       width?: 'reading';
-      contents?: { title?: string; items: readonly ContentsItem[] };
+      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[] };
     }
   | {
       /**
@@ -28,7 +28,7 @@ type Props = {
        * width (CIV-4614, Ryan: "I never asked for it to be wider"); wide tables scroll in ScrollX.
        */
       width: 'wide';
-      contents?: { title?: string; items: readonly ContentsItem[] };
+      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[] };
     }
 );
 
@@ -45,7 +45,7 @@ export default function DocsPageLayout({ width = 'reading', contents, articleCla
     return (
       <PageShell variant="wide" method={method}>
         <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:items-start">
-          <div className="pt-10 sm:pt-14"><PageContents title={menu.title} items={menu.items} /></div>
+          <div className="pt-10 sm:pt-14"><PageContents title={menu.title} items={menu.items} links={menu.links} /></div>
           {article}
         </div>
       </PageShell>
@@ -54,7 +54,7 @@ export default function DocsPageLayout({ width = 'reading', contents, articleCla
   return (
     <PageShell>
       <div className="mt-10 lg:grid lg:grid-cols-[12rem_minmax(0,42rem)] lg:gap-12 lg:items-start">
-        {menu && <PageContents title={menu.title} items={menu.items} />}
+        {menu && <PageContents title={menu.title} items={menu.items} links={menu.links} />}
         <article className={`space-y-8 ${menu ? '' : 'lg:col-start-2'} ${articleClassName}`.replace(/\s+/g, ' ').trim()}>
           {children}
           {method && <section data-research-method className="mt-10 border-t border-[var(--border-primary)] pt-8">{method}</section>}

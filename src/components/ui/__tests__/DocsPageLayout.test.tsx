@@ -32,4 +32,12 @@ describe('DocsPageLayout contents menu (#1717)', () => {
     render(<DocsPageLayout width="wide" contents={{ items: [{ id: 'a', label: 'A' }] }}><p>Text</p></DocsPageLayout>);
     expect(shellProps.at(-1)?.maxWidth).toBeUndefined();
   });
+
+  // CIV-4614 (Ryan: "add a line below the last link in the table of contents then add these below it w the arrow beside them").
+  it('lists page links under a line below the section links, each with an arrow', () => {
+    const { container } = render(<DocsPageLayout width="wide" contents={{ items: [{ id: 'a', label: 'A' }], links: [{ href: '/internal/mcp/tools', label: 'Tools' }, { href: '/internal/mcp/setup', label: 'Connect' }] }}><p>Text</p></DocsPageLayout>);
+    const box = container.querySelector('[data-contents-links]')!;
+    expect(box.className).toMatch(/\bborder-t\b/);
+    expect([...box.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href'), !!a.querySelector('svg')])).toEqual([['Tools', '/internal/mcp/tools', true], ['Connect', '/internal/mcp/setup', true]]);
+  });
 });

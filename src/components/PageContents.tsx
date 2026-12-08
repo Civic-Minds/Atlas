@@ -1,10 +1,13 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import AppLink from './ui/AppLink';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { ON_THIS_PAGE_LABEL } from '../../shared/noticeCopy';
 import { STICK_BELOW_HEADER } from '../styles';
 
 type PageContentsItem = { id: string; label: string };
+/** A link to another page, listed under a line below the section links (CIV-4614), each with the in-Atlas › arrow. */
+type PageContentsLink = { href: string; label: string };
 
 /**
  * The reading line, in px from the top of the window: a section counts as being read once its top passes it. It sits
@@ -81,7 +84,7 @@ function useActiveSection(ids: readonly string[]): [string | null, (id: string) 
   return [active, select];
 }
 
-export default function PageContents({ items, title }: { items: readonly PageContentsItem[]; title?: string }) {
+export default function PageContents({ items, title, links }: { items: readonly PageContentsItem[]; title?: string; links?: readonly PageContentsLink[] }) {
   // Show the page title above the list once the real heading has scrolled up out of view.
   const [titleVisible, setTitleVisible] = useState(false);
   useEffect(() => {
@@ -177,6 +180,16 @@ export default function PageContents({ items, title }: { items: readonly PageCon
             </a>
           ))}
         </div>
+        {links && links.length > 0 && (
+          <div data-contents-links className="mt-3 space-y-2 border-t border-[var(--border-primary)] pt-3 text-sm">
+            {links.map(link => (
+              <AppLink key={link.href} to={link.href} className="flex items-center gap-1 text-[var(--accent)] hover:underline">
+                {link.label}
+                <ChevronRight aria-hidden className="h-3 w-3 shrink-0" />
+              </AppLink>
+            ))}
+          </div>
+        )}
       </details>
     </nav>
   );
