@@ -22,10 +22,12 @@ describe('route_now stops in order (CIV-3234)', () => {
     const live = await import('../mcp/liveNowData');
     live.useNowSource({ snapshots: async () => [{ capturedAt: NOW - 30, vehicles: [{ id: 'v1', r: '511', tripId: 't1', d: 0, lat: 43.64, lon: -79.43, t: NOW - 30 }] }] });
     const { liveNowHandlers } = await import('../mcp/liveNowTools');
-    const res = await liveNowHandlers.route_now({ agency: 'TTC', route: '511' }) as { live?: null; note?: string; directions?: Array<{ stopsInOrder?: string[]; otherPatterns?: number }> };
+    const res = await liveNowHandlers.route_now({ agency: 'TTC', route: '511' }) as { live?: null; note?: string; directions?: Array<{ stopsInOrder?: string[]; otherPatterns?: number }>; definitions?: Record<string, string> };
     expect(res.live, res.note).not.toBeNull();
     expect(res.directions![0].stopsInOrder).toEqual(longest(0).map(id => `Stop ${id}`));
     expect(res.directions![0].otherPatterns).toBe(1);
+    // #2325: a stop's scheduled gap is told apart from route_frequency's one figure for the route.
+    expect(res.definitions!.scheduledGapMin).toMatch(/route_frequency/);
     // The first import of the MCP data layer takes 5-7 s on a loaded Mac (nice'd runs), past vitest's 5 s default.
   }, 30_000);
 });

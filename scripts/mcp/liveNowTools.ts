@@ -320,6 +320,8 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       definitions: {
         bunched: bunchedText(cutoffs.bunchedWithinMin),
         gapped: `${gappedText(cutoffs.gappedFactor)} Each stop's scheduled gap is Atlas's own for this period (branches that share a stop count together).`,
+        // #2325: TTC 504 at 1-2 AM read scheduled gaps of 6, 8 and 11 min here and "every 10" in route_frequency.
+        scheduledGapMin: "The gap scheduled at that stop in this part of the day, so it can differ from stop to stop and from route_frequency's one figure for the route (its typical wait). Give route_frequency's figure as how often the route runs and these as the gaps at each stop; they are not two answers to the same question.",
         ...NOW_MEANING,
         ...(custom.length ? { cutoffs: 'Bunched and gapped here use the cut-offs asked for; say so beside each figure.' } : {}),
       },
