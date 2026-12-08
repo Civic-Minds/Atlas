@@ -4,6 +4,11 @@ import { THIN_PART } from '../pieceParams';
 import { thinEnds, directionStretches } from '../stretchDirections';
 import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
 import { stopPeriodValues, stopPeriodReads, type DirectionTrip } from '../tripSets';
+import { rollupDirection } from '../tripSetRollups';
+
+/** A stretch's own all-day value: the direction rolled up with that stretch alone. */
+const stretchesAllDay = (main: NonNullable<ReturnType<typeof directionStretches>['main']>) =>
+  rollupDirection({ key: 'b16::0::Weekday', main, tails: [], regularPatternCount: 1, variantTripCount: 0 })!.allDay;
 
 // CIV-4405 (Ryan's pick 1): an end part of a route that runs clearly less often than the rest of the same line gets its
 // own figure and map colour, like a branch. NYCT B16 toward Fort Hamilton: 59 stops, the Dahill Rd end (27 stops) and the
@@ -61,6 +66,12 @@ describe('a thin end part gets its own section (CIV-4405)', () => {
   it('neither thin tail votes for the direction', () => {
     expect(midday(d.main!).counts).toBe(true);
     for (const t of d.tails) expect(midday(t).counts).toBe(false);
+  });
+
+  it("the direction's all-day value is the busier part's, never a thin end's (cttransit 52 Saturday read 60, not 30)", () => {
+    const r = rollupDirection(d)!;
+    expect(r.allDay).toBe(stretchesAllDay(d.main!));
+    expect(r.allDay).toBeLessThan(10);
   });
 
   it('the main stretch keeps a reference stop inside itself', () => {

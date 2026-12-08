@@ -268,7 +268,9 @@ export function rollupDirection(dIn: DirectionStretches): DirectionRollup | null
     const t = st.times.filter(x => x >= grading.start && x <= grading.end);
     return t.length >= 2 && (Math.max(...t) - Math.min(...t)) / (grading.end - grading.start) >= ALL_DAY_MIN_COVERAGE;
   };
-  const allDayTails = d.tails.filter((t, i) => (overnightFallback
+  // CIV-4405: a thin part of the main stretch never sets the route's figure ("The route's figure stays the busier part's"),
+  // so it takes no part in the all-day value or Frequent Service either (cttransit 52 Saturday read its thin end's 60, not 30).
+  const allDayTails = d.tails.filter((t, i) => !t.thin && (overnightFallback
     ? tails[i].overnight.countsSettled
     : tails[i].midday.countsSettled && spansWindow(t)));
   const allDayOf = (st: Stretch) => {
