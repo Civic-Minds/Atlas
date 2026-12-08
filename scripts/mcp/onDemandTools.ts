@@ -72,6 +72,14 @@ function metresFrom(point: { lat: number; lon: number }, g: GeoJSON.Geometry | n
   return best;
 }
 
+/** The metres between two zones' outlines (0 when they touch or overlap), measured from each outline's corners. */
+function metresBetweenZones(a: GeoJSON.Geometry | null, b: GeoJSON.Geometry | null): number {
+  const corners = (g: GeoJSON.Geometry | null) => polygonsOf(g).flat(2).map(([lon, lat]) => ({ lat, lon }));
+  let best = Infinity;
+  for (const [from, to] of [[a, b], [b, a]] as const) for (const c of corners(from)) best = Math.min(best, metresFrom(c, to) ?? Infinity);
+  return best;
+}
+
 /** #2247 (CIV-4385): a zone the agency publishes no hours for says so, rather than leaving the hours out. */
 const NO_HOURS = "Atlas has no hours for this zone: the agency's zone map and page give none. Say so; don't guess them.";
 
@@ -166,8 +174,12 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     }
     const { seeds, corner } = await data.placeStops(catalogAgency, String(place));
     if (!seeds.length) return { ...base, place, ...all(), note: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.' };
+    // #2327 (CIV-4550): a zone named for the place counts as the place too, so the zones beside it are found from either
+    // name ("Glenridding Ravine" found Keswick, but "Keswick" missed Glenridding Ravine, whose stops are farther off).
+    const named = zones.filter(f => { const n = areaName(f); return n != null && data.hasWordsAt(n, String(place)); });
     const near = zones.map(f => {
-      const d = Math.min(...seeds.map(s => metresFrom({ lat: s.lat, lon: s.lon }, f.geometry) ?? Infinity));
+      const fromStops = Math.min(...seeds.map(s => metresFrom({ lat: s.lat, lon: s.lon }, f.geometry) ?? Infinity));
+      const d = named.includes(f) ? 0 : Math.min(fromStops, ...named.map(z => metresBetweenZones(z.geometry, f.geometry)));
       return { f, d };
     }).filter(x => x.d <= within).sort((a, b) => a.d - b.d);
     const nearOnce = once(near);

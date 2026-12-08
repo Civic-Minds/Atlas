@@ -10,7 +10,7 @@ vi.mock('../mcp/atlasData', () => {
     findAgency: async (q: string, list: Array<{ slug: string; name: string }>) => list.find(a => a.name.toLowerCase().includes(q.toLowerCase()) || a.slug === q) ?? null,
     placeStops: async (_a: unknown, place: string) => ({
       stops: [],
-      seeds: place === 'Inside' ? [{ name: 'Inside Stop', lat: 0.5, lon: 0.5 }] : place === 'Near' ? [{ name: 'Near Stop', lat: 0.5, lon: 1.002 }] : place === 'Far' ? [{ name: 'Far Stop', lat: 0.5, lon: 2 }] : [],
+      seeds: place === 'Inside' ? [{ name: 'Inside Stop', lat: 0.5, lon: 0.5 }] : place === 'Near' ? [{ name: 'Near Stop', lat: 0.5, lon: 1.002 }] : place === 'Far' ? [{ name: 'Far Stop', lat: 0.5, lon: 2 }] : place === 'Keswick' ? [{ name: 'Keswick Stop', lat: 0.5, lon: 0.1 }] : [],
       corner: null,
     }),
   };
@@ -67,6 +67,23 @@ describe('on_demand_zones', () => {
     expect(near.metresAway).toBeGreaterThan(100);
     expect(near.metresAway).toBeLessThan(500);
     expect((await call({ agency: 'Hamilton', place: 'Far' })).zones).toEqual([]);
+  });
+
+  it('counts a zone named for the place, and the zones beside it, from either name (#2327)', async () => {
+    const geometry = files['v/v1/agencies/hamilton.json'];
+    files['v/v1/agencies/hamilton.json'] = { slug: 'hamilton', features: [
+      { type: 'Feature', properties: { areaName: 'Keswick' }, geometry: { type: 'Polygon', coordinates: square(0) } },
+      // About 330 m east of Keswick's zone, but over 500 m from its stop.
+      { type: 'Feature', properties: { areaName: 'Ravine' }, geometry: { type: 'Polygon', coordinates: [[[1.003, 0], [2, 0], [2, 1], [1.003, 1], [1.003, 0]]] } },
+    ] };
+    try {
+      const zones = (await call({ agency: 'Hamilton', place: 'Keswick' })).zones;
+      expect(zones.map((z: { zone: string }) => z.zone)).toEqual(['Keswick', 'Ravine']);
+      expect(zones[1].metresAway).toBeGreaterThan(300);
+      expect(zones[1].metresAway).toBeLessThan(500);
+    } finally {
+      files['v/v1/agencies/hamilton.json'] = geometry;
+    }
   });
 
   it('says plainly when an agency has no zones', async () => {
