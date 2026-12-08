@@ -530,6 +530,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const oneRoute = route != null && String(route).trim() !== '' && !('routeNotFound' in res);
     // #2300 (CIV-4486): a one-route reading goes out as thisRoute, never under the every-route key.
     const reading = departures ? trips.allRoutesReading(departures, oneRoute)
+      : 'routeNotHereNote' in res && res.routeNotHereNote ? res.routeNotHereNote
       : oneRoute ? 'Atlas has no departure times yet for this route at this stop. Give the route\'s figures above.'
       : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
     return { agency: a.name, day: dayType, ...shown, [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
