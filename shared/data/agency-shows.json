@@ -36,7 +36,8 @@
       "default": "public",
       "liveMap": "mac",
       "liveAnalysis": "mac",
-      "mcp": "mac"
+      "mcp": "mac",
+      "studio": "mac"
     },
     "cherriots": {
       "default": "public",
