@@ -173,14 +173,20 @@ function listRangeShown({ shown, ownNumbers }: { shown: number[]; ownNumbers: Ar
  * map's hide-irregular setting and the card read one value. A line that isn't a card row of its own is never in it.
  */
 export function cardIrregularLines(features: readonly ShapeProperties[], period: TimePeriod): Set<ShapeProperties> {
-  const out = new Set<ShapeProperties>();
-  if (period === 'all' || features.length === 0) return out;
+  return new Set(cardRowLines(features, period).filter(r => r.irregular).map(r => r.feature));
+}
+
+/**
+ * The lines that are a route card row of their own in the period, each with whether the row reads "Irregular", read from
+ * the card's own model (cardIrregularLines; CIV-3748's steady rows). A line that isn't a card row of its own is not listed.
+ */
+export function cardRowLines(features: readonly ShapeProperties[], period: TimePeriod): Array<{ feature: ShapeProperties; irregular: boolean }> {
+  if (period === 'all' || features.length === 0) return [];
   const directions = routeCardDirectionOrder(features, period);
   const route = { routeShortName: directions[0]?.routeShortName ?? null, routeLongName: directions[0]?.routeLongName ?? null, directions };
   const model = buildRouteCardModel({
     ...route, directionGroups: buildDirectionGroups(route, period), agencyFeatures: undefined,
     period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false,
   });
-  for (const group of model.groups) for (const row of group.rows) if (row.display(null).value.rowNoRegular) out.add(row.feature);
-  return out;
+  return model.groups.flatMap(group => group.rows.map(row => ({ feature: row.feature, irregular: row.display(null).value.rowNoRegular })));
 }

@@ -207,8 +207,10 @@ export interface RouteProperties {
   originRowOwnTrips?: true;
   /** CIV-3964 (agency setting originOwnTripRows only): this origin row stays on the card in every period of a day it runs, and reads "No trips" where its own trips do not run (its borrowed period values are cleared). */
   originRowStays?: true;
-  /** CIV-3748 (shadow; nothing reads it): per period, whether the row's own trips pass the stretch selector's tests (enough trips in a schedule, steady through the period's midpoint). */
+  /** CIV-3748: per period, whether the row's own trips pass the stretch selector's tests (enough trips in a schedule, steady through the period's midpoint). */
   rowSteadyByPeriod?: Partial<Record<PeriodKey, boolean>>;
+  /** CIV-3748 (Ryan 2026-12-05, "1"): per period, the number a card row that would read "Irregular" shows because its own trips run steadily, the slower of its own wait and the route's; the map colours the line at it (tiles: srv_). Stamped by stampSteadyRowHeadways. */
+  steadyRowHeadwayByPeriod?: Partial<Record<PeriodKey, number>>;
   /** CIV-3748 (shadow; nothing reads it): why the route-day has no stretch figure: it runs on some weekdays only, one direction has no stretch, no direction has one, or it runs on demand or by booking (its timetable is a placeholder). */
   routeNoFigureReason?: 'partialWeekday' | 'directionWithoutStretch' | 'noStretch' | 'onDemand';
   /** CIV-1588: on a variant row, per period in which every one of its trips runs the main stretch, the main stretch's steadiness (its rows.consistent). */

@@ -19,6 +19,8 @@ const PERIOD_FLAT_PREFIXES = [
   ['routeTrunkHeadwayByPeriod', 'tv'],
   // CIV-238: the grades a period fails once its first and last waits count (a bit mask, pipeline/edgeWaits.ts).
   ['routeEdgeWaitFailByPeriod', 'ewf'],
+  // CIV-3748: a steady card row's own number per period (shared/steadyCardRows.ts), read first by tileEffectiveHeadwayExpr.
+  ['steadyRowHeadwayByPeriod', 'srv'],
 ] as const;
 
 // MVT (the format tippecanoe/PMTiles serialize to) has no null value type -- a property written
@@ -82,7 +84,7 @@ export const TILE_ROUTE_SCALAR_KEYS: readonly string[] = [
   'bookingRequired',
 ];
 
-export const TILE_ROUTE_FLAT_KEY = /^(pch|wdpch|hps|msph|wdph|hph|pws|rv|rr|tv|ewf)_/;
+export const TILE_ROUTE_FLAT_KEY = /^(pch|wdpch|hps|msph|wdph|hph|pws|rv|rr|tv|ewf|srv)_/;
 
 /** The route properties that go into tiles: the allowed scalars plus the flat period keys. */
 export function pickTileRouteProperties(props: Record<string, unknown>): Record<string, unknown> {

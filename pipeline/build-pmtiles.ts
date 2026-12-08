@@ -82,7 +82,7 @@ export function buildOverviewRoutes(routes: Feature[]): Feature[] {
           'edgeGapAllowance',
           'routeHasIrregularDirection', 'worstDirectionMiddayCap', 'routeAllDayHeadway', 'routeMiddayCap', 'headway', 'minStopHeadway', 'worstDirectionHeadway',
         ].includes(key)
-        || /^(pch|wdpch|hps|msph|wdph|hph|pws|rv|rr)_/.test(key)
+        || /^(pch|wdpch|hps|msph|wdph|hph|pws|rv|rr|srv)_/.test(key)
       )),
     ),
     geometry: feature.geometry?.type === 'LineString'

@@ -136,8 +136,12 @@ export function tileEffectiveHeadwayExpr(period?: PeriodFilter, trunk: boolean =
     const stretchValue = trunk
       ? ['case', ['has', `tv_${period}`], ['get', `tv_${period}`], ['get', `rv_${period}`]]
       : ['get', `rv_${period}`];
+    // CIV-3748 (Ryan 2026-12-05, "1"): a card row whose own trips run steadily where it would read "Irregular" shows the
+    // slower of its own and the route's wait (srv_, shared/steadyCardRows.ts); its line is coloured at that same number.
     const value = [
       'case',
+      ['has', `srv_${period}`],
+      ['get', `srv_${period}`],
       ['has', `rv_${period}`],
       ['case',
         ['==', ['get', 'tier'], 'span'], NO_PERIOD_SERVICE_TILE_VALUE,
