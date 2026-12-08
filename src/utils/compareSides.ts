@@ -9,6 +9,8 @@ export interface CompareSide {
   period: TimePeriod;
   /** Frequency threshold in minutes; Infinity shows every route. */
   maxHeadway: number;
+  /** CIV-4422: the side's Time is on Now: `period` is the period it is now and follows the clock; the link says now. */
+  followsNow?: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ export interface CompareSide {
  * as A's and can then be changed on B alone.
  */
 export function defaultCompareSide(a: CompareSide): CompareSide {
-  return { day: a.day === 'Saturday' ? 'Sunday' : 'Saturday', period: a.period, maxHeadway: a.maxHeadway };
+  return { day: a.day === 'Saturday' ? 'Sunday' : 'Saturday', period: a.period, maxHeadway: a.maxHeadway, followsNow: a.followsNow };
 }
 
 /** "Saturday midday", "Weekday AM peak", "Sunday, all day". */

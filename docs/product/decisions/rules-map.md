@@ -3,7 +3,7 @@
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
 - **The map's Time menu opens on Now, which follows the clock**
-  - What: the Time menu leads with Now and opens on it; Now moves with the clock (after midnight and before 6 AM it is the previous service day's Late or Overnight). The link says p=now, and a picked period goes in the link instead, so a shared link opens on what was chosen. A link with no period opens on Now.
+  - What: every Time picker (the map, History, both Compare maps, Live's Explore, Studio's Fleet and Live) leads with Now and opens on it; Now moves with the clock (after midnight and before 6 AM it is the previous service day's Late or Overnight). The link says p=now, and a picked period goes in the link instead, so a shared link opens on what was chosen. A link with no period opens on Now.
   - Why: "default opens on now ... then in the url it says now as a property ... then if u change it then the url shared link reflects that".
   - Source: [decision log](2026-12.md) (2026-12-07, CIV-4422)
 - **The stop card's header is the stop name and agency, not the direction**

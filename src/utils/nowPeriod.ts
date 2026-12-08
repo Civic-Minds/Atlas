@@ -51,6 +51,20 @@ export function useNowPeriod(setting: PeriodSetting, timezone?: string | null): 
   return setting === NOW_PERIOD ? clockPeriod : setting;
 }
 
+/** The period, or `fallback` where a picker's list lacks it (Live's bands stop at Evening; Fleet lists periods with figures). */
+export function periodWithin<K extends string>(period: TimePeriod, keys: readonly K[], fallback: K): K {
+  return (keys as readonly string[]).includes(period) ? period as K : fallback;
+}
+
+/**
+ * CIV-4422: useNowPeriod for a picker that lists only some periods (Studio Fleet, Live): while on Now, the period it is now
+ * when the list has it, else `fallback`; otherwise the period picked.
+ */
+export function useNowPeriodWithin<K extends string>(setting: K | typeof NOW_PERIOD, keys: readonly K[], fallback: K, timezone?: string | null): K {
+  const clock = useNowPeriod(setting === NOW_PERIOD ? NOW_PERIOD : 'all', timezone);
+  return setting === NOW_PERIOD ? periodWithin(clock, keys, fallback) : setting;
+}
+
 /** A Time picker's Now choice, for pickers that offer it: whether it is picked, and the call that picks it. */
 export interface NowPeriodChoice {
   active: boolean;

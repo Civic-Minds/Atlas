@@ -29,8 +29,8 @@ describe('the Time pickers\' Now (CIV-4422)', () => {
     }
   });
 
-  it('History has no Now yet: p=now reads as absent there', () => {
-    expect(readUrlParam('?p=now', HISTORY_VIEW_URL.period)).toBeUndefined();
+  it('History reads p=now as its Now, as the map does', () => {
+    expect(readUrlParam('?p=now', HISTORY_VIEW_URL.period)).toBe(NOW_PERIOD);
     expect(readUrlParam('?p=midday', HISTORY_VIEW_URL.period)).toBe('midday');
   });
 

@@ -15,6 +15,7 @@
  * the agency catalog loads after the map mounts. Unknown or removed slugs simply never
  * match, so they are ignored.
  */
+import { NOW_PERIOD } from './nowPeriod';
 import { AREA_INDEX, AREA_PARAM, areaMatchingSelection, lookupArea, type AreaIndex } from '../../shared/areaIndex';
 import { FEATURES } from '../../shared/config';
 import { filterModeOptions } from '../../shared/modes';
@@ -182,6 +183,8 @@ export interface CompareSideParams<Day extends string = string, Period extends s
   day: Day;
   period: Period;
   maxHeadway: number;
+  /** CIV-4422: cp=now, side B's Time on Now; `period` is then the fallback until the clock is read. */
+  followsNow?: boolean;
 }
 
 /** Frequency value from a URL (`h` or `ch`): a positive number of minutes, or "all" for no limit. */
@@ -204,13 +207,13 @@ export function parseCompareSideParams<Day extends string, Period extends string
   const cp = sp.get(COMPARE_PERIOD_PARAM);
   const period = cp && (options.periods as readonly string[]).includes(cp) ? cp as Period : options.allPeriod;
   const maxHeadway = parseHeadwayValue(sp.get(COMPARE_HEADWAY_PARAM)) ?? options.fallbackHeadway;
-  return { day: day as Day, period, maxHeadway };
+  return { day: day as Day, period, maxHeadway, ...(cp === NOW_PERIOD ? { followsNow: true } : {}) };
 }
 
 /** URL params for side B; all null when compare is off. */
 export function encodeCompareSideParams(side: CompareSideParams | null): Record<'cday' | 'cp' | 'ch', string | null> {
   if (!side) return { cday: null, cp: null, ch: null };
-  return { cday: side.day, cp: side.period, ch: encodeHeadwayValue(side.maxHeadway) };
+  return { cday: side.day, cp: side.followsNow ? NOW_PERIOD : side.period, ch: encodeHeadwayValue(side.maxHeadway) };
 }
 
 /**

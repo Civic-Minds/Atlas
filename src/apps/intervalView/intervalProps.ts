@@ -4,6 +4,8 @@ import type { DayType } from '../../hooks/useIntervalStats';
 import type { Agency } from '../../App';
 import type { OpenInfoFn } from '../../components/InfoPanel';
 import type { HistoryView } from '../../utils/historyYearMap';
+import type { NowPeriodChoice } from '../../utils/nowPeriod';
+import type { TimePeriod } from '../../hooks/useIntervalStats';
 import { type FrequentServiceFrequency, type FrequentServiceWindow } from '../../../shared/frequentService';
 import { type NightServiceFrequency } from '../../../shared/nightService';
 import type { StopCardExtraInput } from '../../components/Interval/SidebarControls';
@@ -37,7 +39,7 @@ export interface IntervalProps {
   setSelectedAgencySlug?: (slug: string | null) => void;
   onAgencyCardClose?: () => void;
   /** History mode: the top bar shows History's own Frequency and Time chips, held by App, not the map's (CIV-389, CIV-392). */
-  historyView?: { view: HistoryView; setView: (view: HistoryView) => void; dayShown?: boolean };
+  historyView?: { view: HistoryView; setView: (view: HistoryView) => void; dayShown?: boolean; setPeriod?: (period: TimePeriod) => void; periodNow?: NowPeriodChoice };
   /** The map's selection was cleared by the user (empty-map click or Escape); another view's panel (History) closes with it (#1031). */
   onMapDismiss?: () => void;
   /** Another view's panel is open over the map (History), so Escape has something to close. */
