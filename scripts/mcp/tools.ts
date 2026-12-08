@@ -229,6 +229,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const dayType = data.parseDay(args.day), key = needPeriod(args.period), minutes = Number(args.every);
     let lo = args.min_routes != null ? Number(args.min_routes) : 0, hi = args.max_routes != null ? Number(args.max_routes) : Infinity;
     let like: string | null = null;
+    let selfSlug: string | null = null;
     let kind: 'bus' | 'rail' | 'ferry' | null = args.kind === 'bus' || args.kind === 'rail' || args.kind === 'ferry' ? args.kind : null;
     // #1949: kind follows kindOfAgency (CIV-2025: rail and ferry only when every weekday route is), so a "bus" agency can
     // run some rail; its label says so instead of "buses only".
@@ -260,6 +261,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       if (!self) throw new Error(`${a.name} is not in the index.`);
       kind ??= self.kind;
       like = `${self.name}: ${self.weekdayRoutes} weekday routes, ${kindText(self)}`;
+      selfSlug = self.slug;
       lo = Math.ceil(self.weekdayRoutes / 2); hi = self.weekdayRoutes * 2;
     }
     const reg = String(args.region ?? '').trim().toLowerCase(), ctry = String(args.country ?? '').trim();
@@ -295,10 +297,15 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // RANK_AGENCIES_MAX at most (CIV chain test, 2026-11-21: limit 100 failed with "Too many subrequests").
     const asked = args.limit != null ? Number(args.limit) : 15;
     const limit = Math.min(asked, RANK_AGENCIES_MAX);
+    // #2333 (CIV-4556): each agency's own place, ties sharing it ("3rd, tied with 2 others"), read from the counts alone so
+    // no extra file is read; an agency asked about (similar_to) that falls past the cap gets its place too.
+    const placeOf = (n: number) => ({ rank: 1 + counted.filter(c => c.meeting.length > n).length, tiedWith: counted.filter(c => c.meeting.length === n).length - 1 });
+    const selfAt = selfSlug ? counted.findIndex(c => c.a.slug === selfSlug) : -1;
+    const askedAgency = selfAt >= limit ? { agency: counted[selfAt].a.name, ...placeOf(counted[selfAt].meeting.length), routesMeeting: counted[selfAt].meeting.length, routesOnDay: counted[selfAt].routesOnDay } : null;
     const shown = await Promise.all(counted.slice(0, limit).map(async ({ a, routesOnDay, meeting }) => {
       const labels = new Map(await Promise.all(a.members.map(async m => [m.slug, await data.rankLabels(m.slug, dayType)] as const)));
       const end = a.members.map(m => ends.get(m.slug)).filter((x): x is string => !!x).sort()[0] ?? null;
-      return { agency: a.name, region: a.region, ...(a.partOf ? { partOf: a.partOf } : {}), kind: kindText(a),
+      return { ...placeOf(meeting.length), agency: a.name, region: a.region, ...(a.partOf ? { partOf: a.partOf } : {}), kind: kindText(a),
         // #2238 (CIV-4376): each agency's schedule says when it has ended or ends soon, as a one-agency answer does (Red Deer
         // Transit ranked with a schedule that ended the day before).
         ...(scheduleEndsSoon({ scheduleValidThrough: end }) as { scheduleValidThrough: string | null }), weekdayRoutes: a.weekdayRoutes, routesOnDay, routesMeeting: meeting.length, routes: meeting.map(r => { const l = labels.get(r.slug)![r.i]; return `${mapLabel(a.members.find(m => m.slug === r.slug)!, l[0], l[1])} (${headwayEvery(r.wait)})`; }) };
@@ -309,7 +316,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return {
       day: dayType, period: periodWithHours(key), every: minutes,
       ...(like ? { peersOf: like } : {}), ...(kind ? { kind: KIND_FILTER_TEXT[kind] } : {}), ...(parts ? { listed: 'each feed of a larger agency on its own' } : {}), sizeRange: `${lo}–${hi === Infinity ? 'any' : hi} weekday routes`,
-      agenciesCompared: counted.length, ranking: shown, ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most; narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
+      agenciesCompared: counted.length, ranking: shown, ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
     };
   },
   route_frequency: async (args) => {

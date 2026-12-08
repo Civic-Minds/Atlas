@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give each agency's place in a ranking, ties included, and an agency asked about gets its place even past the top 20**: the ranking stopped at 20 with no way to say where any other agency stood.
 - **Atlas Studio's AI tools no longer list routes as sharing a street because of a network-wide name (LA Metro 2 beside about 95 "Metro Local Line" routes)**: an assistant could add their service to the route asked about.
 - **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
 - **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.
