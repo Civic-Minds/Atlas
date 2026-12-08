@@ -59,3 +59,7 @@ The ask: "scheduled vehicle-hours, km, trips and span by day type, per route and
 - **Span.** A route's span is the route card's `serviceSpan` with `withTimetableFirst` (the MCP's `routeServiceSpan`). An agency's span is its earliest first trip to its latest last trip, never a sum.
 - **Per route and per agency.** The agency total is the sum of the routes it lists, on the representative date it names, overall and by mode; routes not counted are named, so the total equals the routes listed. Agencies split across feeds use the agency list's grouping.
 - **Before building.** The figures for one frequencies feed (Grand Valley Transit) and one plain feed match a hand sum from stop_times exactly; an agency's published service hours are a sanity check only.
+
+## Test rounds (CIV-4522)
+
+`python3 scripts/mcp/run-round.py --app claude|codex|agy --server hosted|local --questions <round>-questions.txt --out <reports dir>/<round>` asks each question in a fresh chat, logs every app's tool calls, and writes the round's log, meta and scores files for `score-round.ts` and the tally. After a quota stop (exit code 3), rerun with `--resume`. `--dry-run` prints the plan without running anything. The hosted tester link is read from `~/.config/atlas-studio/mcp-chat.json` and never goes on a command line or into a log. `--help` lists the rest.

@@ -1,7 +1,7 @@
 /**
  * CIV-3199: draws a test round from the question bank and writes it for the runners.
  * usage: npx tsx scripts/mcp/draw-round.ts <out prefix> <how many> --app "Claude Code" [--version 0.33.7] [--seed 1] [--ids F7,C14]
- *   <out prefix>-questions.txt  one question a line (run-round.py, run-codex.py, run-agy.py read it)
+ *   <out prefix>-questions.txt  one question a line (scripts/mcp/run-round.py reads it)
  *   <out prefix>.ids.json       the bank IDs in the same order, so score "1" is the first ID (the tally reads it)
  * Run the round with the same out prefix, so its meta file (the Atlas Studio version) sits beside these.
  * --ids asks those questions as given (the Core 12, a retest); otherwise the draw skips questions already graded for the

@@ -47,7 +47,7 @@ function questionsIn(lines: Record<string, unknown>[], summaryLength: number | n
   if (summaryLength !== null) return summaryLength;
   const results = lines.filter(l => l.type === 'result').length;
   if (results) return results;
-  // run-agy.py and run-codex.py: one line per question, numbered in q.
+  // run-round.py (and the older run-agy.py and run-codex.py): one line per question, numbered in q.
   const asked = lines.filter(l => typeof l.question === 'string' && typeof l.q === 'number').length;
   if (asked) return asked;
   const typed = lines.filter(l => {
