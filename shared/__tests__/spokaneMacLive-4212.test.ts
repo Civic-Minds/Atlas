@@ -52,6 +52,18 @@ describe('Spokane Live on the Mac only (CIV-4212)', () => {
   });
 });
 
+describe('the Live pointer names Spokane files only where its analysis shows (CIV-4212)', () => {
+  const pointer = { agencies: { spokane: { run: 'r1', files: ['spokane-25-speed.json'] }, ttc: { run: 'r1', files: ['ttc-504-speed.json'] } } };
+  for (const [where, names] of [['public', ['ttc-504-speed.json']], ['mac', ['spokane-25-speed.json', 'ttc-504-speed.json']]] as const) {
+    it(`as ${where}`, async () => {
+      vi.resetModules();
+      (await import('../agencyShows')).setShowsWhere(where);
+      const { pointerFiles } = await import('../../local-api/liveFiles');
+      expect([...pointerFiles(pointer as never).keys()].sort()).toEqual(names);
+    });
+  }
+});
+
 describe("route_now's vehicles for an agency the cloud reader refuses (CIV-4212)", () => {
   it('the hosted path (no local reader) asks the cloud reader, which refuses Spokane', async () => {
     vi.resetModules();
