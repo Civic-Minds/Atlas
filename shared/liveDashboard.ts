@@ -59,18 +59,6 @@ export interface RunTimeStretch { fromStopId: string; toStopId: string; fromName
 export function runTimeStretchLabel(s: RunTimeStretch | undefined, nice: (name: string) => string = x => x): string | null {
   return s ? `${TRIP_TIME_LABEL} over ${countOf(s.stops, 'stop')}, ${nice(s.fromName)} to ${nice(s.toName)}, all trips` : null;
 }
-/**
- * The run-time tile's subject, so it never reads as the whole route: "over 7 stops, Humber Loop to Park Lawn".
- * Both directions share the tile, so both are named: "over 5–7 stops: Humber Loop to Park Lawn; Park Lawn to Stephen Dr".
- */
-export function runTimeTileStretch(stretch: Record<string, RunTimeStretch> | undefined, nice: (name: string) => string = x => x): string | null {
-  const dirs = Object.keys(stretch ?? {}).sort();
-  if (!stretch || !dirs.length) return null;
-  const counts = [...new Set(dirs.map(d => stretch[d].stops))].sort((a, b) => a - b);
-  const n = counts.length > 1 ? `${counts[0]}–${counts[counts.length - 1]} stops` : countOf(counts[0], 'stop');
-  const ends = dirs.map(d => `${nice(stretch[d].fromName)} to ${nice(stretch[d].toName)}`);
-  return dirs.length === 1 ? `over ${n}, ${ends[0]}` : `over ${n}: ${ends.join('; ')}`;
-}
 export interface RunTimeBranch { fromStopId: string; toStopId: string; fromName: string; toName: string; stops: number; all: RunTimeFigures; /** By time of day (older files: absent, all day only). */ bands?: Partial<Record<DashboardBand, RunTimeFigures | null>>; byHour: Array<{ hour: number } & RunTimeFigures> }
 /** A direction's name from the file ("Eastbound"), or the shared fallback ("Direction 1" for direction 0) where the file has none. */
 export const directionLabel = (v3: LiveV3, d: number): string => v3.directionLabels[String(d)] ?? directionBranchFallback(d);
@@ -249,8 +237,8 @@ export function activeDiversion(v3: LiveV3, routeKey: string): LiveDiversion | n
  * Calibrated on the 10 streetcars: 512 has 15% swaps (held), the rest 0-6%; 501's 35% unlisted runs stay shown.
  */
 export const QUALITY_MAX_SWAP_RATE = 0.1;
-export const QUALITY_MIN_TIMEPOINT_DEPARTURES = 300;
-export const QUALITY_MAX_UNLISTED_SHARE = 0.5;
+const QUALITY_MIN_TIMEPOINT_DEPARTURES = 300;
+const QUALITY_MAX_UNLISTED_SHARE = 0.5;
 /** Which quality check a route fails (CIV-2000), with the fact behind it: the one sentence qualityHold and Studio's line share. */
 export type QualityFail = { kind: 'diversion' | 'swaps' | 'fewDepartures' | 'noStopTimes' | 'unlisted'; fact: string };
 /** `routeKey`: liveRouteKey(agency, route), for the diversions list. */
@@ -285,7 +273,7 @@ export function qualityHold(v3: LiveV3, routeKey: string): string | null {
  * the stop's scheduled trip numbers: a swapped trip number still counts, and a thin week only means fewer gaps. A route
  * with no stop times has no scheduled gaps, and one run mostly under unlisted trip numbers would leave most vehicles out.
  */
-export const gapsTrusted = (f: QualityFail): boolean => f.kind === 'swaps' || f.kind === 'fewDepartures';
+const gapsTrusted = (f: QualityFail): boolean => f.kind === 'swaps' || f.kind === 'fewDepartures';
 
 /** Studio's one line on a held route (CIV-2000): what is shown and why. PENDING RYAN'S OK. */
 export function heldRouteLine(v3: LiveV3, routeKey: string): string | null {
