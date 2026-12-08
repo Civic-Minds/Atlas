@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say when the map's frequency filter keeps a route slower than its History figure (Kingston 12 PM peak: every 30, kept at ≤60)**: History called its figure the map's grade while the map's filter put the route a tier lower, so the two read as a contradiction.
 - **Atlas Studio's AI tools no longer list routes as sharing a street because of a network-wide name (LA Metro 2 beside about 95 "Metro Local Line" routes)**: an assistant could add their service to the route asked about.
 - **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
 - **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.

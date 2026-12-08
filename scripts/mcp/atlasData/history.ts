@@ -10,6 +10,9 @@ import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
 import { findRoute, routeList } from './routes';
 import { store } from './state';
+import type { PeriodFigure } from '../../../shared/mcpStore';
+import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
+import { periodForAnswer } from './figures';
 
 type CatalogAgency = McpAgency;
 
@@ -82,6 +85,20 @@ export function historyRouteIndex(names: Array<[string, string | null]>, query: 
 }
 
 /** A route's History: each schedule Atlas has kept, oldest first, with its value in each period, read as History reads it. */
+/**
+ * Today's row in route_history, one part of the day: the wait, and, #2331 (CIV-4554), the tier the map's filter keeps the
+ * route at where that is slower than the wait's own tier (Kingston 12 PM peak: every 30, kept at ≤60), so the figure and
+ * the map's filter don't read as a contradiction.
+ */
+export function todayHistoryCell(f: PeriodFigure): string | null {
+  if (f.waitMinutes == null) return f.shown === 'no service' ? 'no service' : null;
+  const keptAt = periodForAnswer(f).filter?.keptAt ?? null;
+  const ownTier = PUBLIC_TIER_MAXES.find(t => f.waitMinutes! <= t) ?? null;
+  return keptAt != null && (ownTier == null || keptAt > ownTier)
+    ? `${headwayEvery(f.waitMinutes)} (the map's frequency filter keeps it at ≤${keptAt} min)`
+    : headwayEvery(f.waitMinutes);
+}
+
 export async function routeHistory(agency: CatalogAgency, routeQuery: string, day: DayType) {
   const slug = agency.slug;
   const names = await store.historyIndex(slug);
@@ -115,7 +132,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
     try {
       const today = findRoute(await routeList(agency, day), route.routeShortName);
       if (today) {
-        const cells = PERIOD_KEYS.flatMap(k => { const f = today.figures[k]; return f.waitMinutes != null ? [[PERIOD_LABELS[k], headwayEvery(f.waitMinutes)]] : f.shown === 'no service' ? [[PERIOD_LABELS[k], 'no service']] : []; });
+        const cells = PERIOD_KEYS.flatMap(k => { const text = todayHistoryCell(today.figures[k]); return text ? [[PERIOD_LABELS[k], text]] : []; });
         const through = agency.lastFeedExpiry && !agency.noFeedEnd ? `, runs to ${agency.lastFeedExpiry.slice(0, 4)}-${agency.lastFeedExpiry.slice(4, 6)}-${agency.lastFeedExpiry.slice(6, 8)}` : '';
         todayWait = Object.fromEntries(PERIOD_KEYS.flatMap(k => today.figures[k].waitMinutes != null ? [[k, today.figures[k].waitMinutes!]] : []));
         current = { schedule: `Today's schedule on Atlas's map (History's newest is ${newest.label}${through})`, ...Object.fromEntries(cells) };
