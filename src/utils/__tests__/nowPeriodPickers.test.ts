@@ -53,3 +53,14 @@ describe('Now on pickers that list only some periods (CIV-4422)', () => {
     expect(liveBandNow(null, at(12))).toBe('midday');
   });
 });
+
+describe('Time chip label (CIV-4422 critic)', () => {
+  it('names Now and the period on Now, else reads Time', async () => {
+    const { timeChipLabel } = await import('../../components/Interval/pickers');
+    const { TIME_LABEL, nowPeriodChipLabel } = await import('../../../shared/noticeCopy');
+    const { PERIOD_LABELS } = await import('../../hooks/useIntervalStats');
+    expect(timeChipLabel(true, 'evening')).toBe(nowPeriodChipLabel(PERIOD_LABELS.evening));
+    expect(timeChipLabel(false, 'evening')).toBe(TIME_LABEL);
+    expect(timeChipLabel(true, 'all')).toBe(TIME_LABEL);
+  });
+});

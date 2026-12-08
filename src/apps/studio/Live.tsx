@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { MEASURE_LABEL, TIME_LABEL } from '../../../shared/noticeCopy';
+import { MEASURE_LABEL } from '../../../shared/noticeCopy';
 import ViewLoadingPanel from '../../components/ViewLoadingPanel';
 import { RouteTitleName } from '../../components/RouteRowName';
 import { PanelBody } from '../../components/ui/Panel';
@@ -8,7 +8,8 @@ import StudioPanel from '../../components/ui/WidePanel';
 import PanelEmpty from '../../components/ui/PanelEmpty';
 import { MapNote } from '../../components/ui/MapNote';
 import { STUDIO_MAP_MEASURES, type MapMeasure } from '../live/components/routeMapModel';
-import { periodMenuOptionsWithNow } from '../../components/Interval/pickers';
+import { periodMenuOptionsWithNow, timeChipLabel } from '../../components/Interval/pickers';
+import { useStudioTimeSetting } from './useStudioTime';
 import { LIVE_BAND_KEYS, useLiveBand, type LiveBandSetting } from '../live/components/liveBandNow';
 import { NOW_PERIOD } from '../../utils/nowPeriod';
 import WidgetPanel from '../live/components/tool/WidgetPanel';
@@ -68,7 +69,7 @@ function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPorta
   const agencyName = useLiveAgencyName(slug);
   const { agencies } = useAgencies();
   // CIV-4422: Time opens on Now, which follows the clock (Late and Overnight read as Evening, liveBandNow); picking a band holds it.
-  const [bandSetting, setBand] = useState<LiveBandSetting>(NOW_PERIOD);
+  const [bandSetting, setBand] = useStudioTimeSetting<DashboardBand>(LIVE_BAND_KEYS);
   const band = useLiveBand(bandSetting, agencies.find(a => a.slug === slug)?.timezone);
   if (state.kind !== 'done' || state.data.status !== 'ready') {
     return (
@@ -129,7 +130,7 @@ function Ready({ slug, agencyName, s, route, setRoute, band, bandSetting, setBan
     agencyMenu,
     // CIV-2001 (Ryan chose 1): no Route chip; the top bar's search box finds a route (StudioSearch.tsx). Supersedes CIV-1878's pick.
     directionMenu,
-    { key: 'band', label: TIME_LABEL, value: bandSetting, options: periodMenuOptionsWithNow(LIVE_BAND_KEYS, band), onPick: k => setBand(k as LiveBandSetting), panelClassName: 'w-56' },
+    { key: 'band', label: timeChipLabel(bandSetting === NOW_PERIOD, band), value: bandSetting, options: periodMenuOptionsWithNow(LIVE_BAND_KEYS, band), onPick: k => setBand(k as LiveBandSetting), panelClassName: 'w-56' },
   ];
 
   // CIV-1828 (Ryan picked option A with B's chart: "in A the chart is bad in B the chart is good"): Right now first with

@@ -4,7 +4,7 @@ import { AgencyRegionSection } from '../ui/AgencyList';
 import Pill from '../ui/Pill';
 import PillGroup from '../ui/PillGroup';
 import type { Agency } from '../../App';
-import { PERIOD_KEYS, PERIOD_LABELS } from '../../hooks/useIntervalStats';
+import { PERIOD_KEYS } from '../../hooks/useIntervalStats';
 import type { TimePeriod, ViewportBounds } from '../../hooks/useIntervalStats';
 import { FEATURES } from '../../../shared/config';
 import { COMPACT_TOP_BAR_QUERY } from '../ModeTabLabel';
@@ -22,14 +22,14 @@ import { DEFAULT_NIGHT_GRADE, NIGHT_GRADES, type NightServiceFrequency } from '.
 import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import LegendItem from '../ui/LegendItem';
-import { DayPicker, FrequencyPicker, NowPeriodHint, NowPeriodRow, PeriodChoice, PeriodPicker, PickerSection, useFrequencyOptions } from './pickers';
+import { DayPicker, FrequencyPicker, NowPeriodHint, NowPeriodRow, PeriodChoice, PeriodPicker, PickerSection, timeChipLabel, useFrequencyOptions } from './pickers';
 import { NOW_PERIOD } from '../../utils/nowPeriod';
 import type { MapFilterControls } from './mapFilterControls';
 import { SideBadge } from '../ui/SideBadge';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
 import { capitalizeFirst, headwayAmount, headwayOrBetter } from '../../utils/headwayText';
-import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, MORE_FILTERS_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, nowPeriodChipLabel, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../../shared/noticeCopy';
+import { SEARCH_ANY_PLACEHOLDER, DAY_LABEL, MORE_FILTERS_LABEL, FREQUENCY_LABEL, MODE_LABEL, NO_AGENCIES_IN_VIEW, TIME_LABEL, ON_DEMAND_PARTIAL_COVERAGE, OTHER_REGION_LABEL, AGENCIES_FILTER_LABEL, FILTERS_BOTH_MAPS_LABEL, OVERNIGHT_FREQUENCY_LABEL, SELECT_ALL_LABEL, SELECT_NONE_LABEL, SIDE_LABEL, CONNECTION_ARRIVING_LABEL, CONNECTION_LEAVING_LABEL, TIME_WINDOW_LABEL, WAIT_LABEL, WALK_LABEL } from '../../../shared/noticeCopy';
 import { metresText } from '../../../shared/unitText';
 import SearchBox from '../ui/SearchBox';
 import { topBarChipClass } from '../ui/topBarChip';
@@ -363,7 +363,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 
   const periodChip = (className: string) => (
     // CIV-4422: with Now picked the chip reads "Now · Midday", and the menu leads with Now and its hint.
-    <ChipMenu className={className} label={periodNow?.active && period !== 'all' ? nowPeriodChipLabel(PERIOD_LABELS[period]) : TIME_LABEL} active open={openChip === 'period'} onToggle={() => toggle('period')} panelClassName="w-56">
+    <ChipMenu className={className} label={timeChipLabel(!!periodNow?.active, period)} active open={openChip === 'period'} onToggle={() => toggle('period')} panelClassName="w-56">
           <ChipOptions value={periodNow?.active ? NOW_PERIOD : period} onPick={p => { if (p === NOW_PERIOD) periodNow?.pick(); else setPeriod(p as TimePeriod); setOpenChip(null); }}
             options={[...(periodNow ? [{ key: NOW_PERIOD, label: <NowPeriodRow period={period} /> }] : []), ...PERIOD_KEYS.map(p => ({ key: p, label: <PeriodChoice period={p} /> }))]} />
           {periodNow && <NowPeriodHint className="px-3 pt-1 pb-2" />}

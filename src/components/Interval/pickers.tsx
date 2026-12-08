@@ -8,7 +8,7 @@ import { useColorMode } from '../../hooks/useColorMode';
 import { DAY_TYPES, type DayType } from '../../../shared/dayTypes';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey, type TimePeriod } from '../../hooks/useIntervalStats';
 import { formatPeriodRange } from '../../../shared/config';
-import { NOW_PERIOD_HINT, NOW_PERIOD_LABEL } from '../../../shared/noticeCopy';
+import { NOW_PERIOD_HINT, NOW_PERIOD_LABEL, TIME_LABEL, nowPeriodChipLabel } from '../../../shared/noticeCopy';
 import { NOW_PERIOD, type NowPeriodChoice } from '../../utils/nowPeriod';
 
 /**
@@ -84,6 +84,11 @@ export function NowPeriodRow({ period }: { period: TimePeriod }) {
       {period !== 'all' && <span className="text-xs opacity-70 shrink-0 whitespace-nowrap">{PERIOD_LABELS[period]}</span>}
     </span>
   );
+}
+
+/** CIV-4422: a Time chip's label: "Now · Midday" while on Now, else "Time" (the map's chip, Compare's, Studio's). */
+export function timeChipLabel(nowActive: boolean, period: TimePeriod): string {
+  return nowActive && period !== 'all' ? nowPeriodChipLabel(PERIOD_LABELS[period]) : TIME_LABEL;
 }
 
 /** CIV-4422: the line under a Time menu that offers Now. */
