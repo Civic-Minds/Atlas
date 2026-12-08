@@ -120,6 +120,8 @@ export function stampStretchShadow(
   endSectionKeys?: ReadonlySet<string>,
   /** CIV-4198: of those, the direction-days whose rows choose which trips a section reads (endSectionRows `trips`). */
   endSectionTrips?: ReadonlyMap<string, EndSectionTrips>,
+  /** CIV-4514 (#2316): the morning after a day at a stop (the row pass's nextMorningAt), so a stretch's hour counts and span run on into the night as its rows' do. */
+  nextMorningAt?: (route: string, dirId: string | number, day: string, stopId: string, own: readonly number[], headsign?: string | null) => readonly number[],
 ): void {
   // CIV-3802: a named direction-day gets an end section for each pattern that runs on past its main stretch.
   const byKey = endSectionKeys && endSectionKeys.size > 0 ? endSectionStretches(byKeyIn, features, slotOf, stopsOf, endSectionKeys, endSectionTrips) : byKeyIn;
@@ -290,7 +292,8 @@ export function stampStretchShadow(
       else delete p.stretchCovers;
       if (!endSlot) delete p.stretchNamedRow;
     }
-    p.stretchMeta = featureStretchMeta(stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined, rowsOf);
+    p.stretchMeta = featureStretchMeta(stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined, rowsOf,
+      nextMorningAt ? (stopId, own) => nextMorningAt(slot.group, slot.dirId, slot.day, stopId, own) : undefined);
     // CIV-4561 (CIV-3534 Phase 4): the main stretch's hourly series as its own field, added beside the others; nothing reads it yet.
     const mainHourly = mainStretchHourlyValue(p as WithHours);
     if (mainHourly) p[MAIN_STRETCH_HOURLY_FIELD] = mainHourly;

@@ -37,7 +37,7 @@ function departuresInHours(rows: ReadonlyArray<{ departuresByHour?: Record<strin
 /**
  * #2146: the same count with each hour read as isHourInPeriod reads it, so a row keying its early departures as clock hours
  * (5, not 29) counts them in Overnight (CTA Brown Line weekday at Kimball: 26:1, 28:2, 5:4 read 3, now 7). The MCP's period figure uses it;
- * departuresInPeriod keeps the literal reading for the card until the card side is reviewed.
+ * departuresInPeriod (no card caller) keeps the literal reading.
  */
 export function departuresInPeriodClockHours(rows: ReadonlyArray<{ departuresByHour?: Record<string, number> | null }>, period: string, lastBoarding?: number): number {
   if (!TIME_PERIODS.some(t => t.key === period)) return 0;

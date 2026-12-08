@@ -3,7 +3,7 @@
  * process-core.ts in CIV-4121 with no change to any value.
  */
 import { PERIOD_MINUTES as PERIODS, periodKeyForHour, SPARKLINE_HOURS, type PeriodKey, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodSustained } from '../shared/config.js';
-import { computeHourHeadways, computeHourMaxGaps, computeHourDepartureCounts, withNextMorning, countDayDepartures, computeDepartureSpan, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, headsignOverlapMinHeadway, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway } from './headway-utils.js';
+import { computeHourHeadways, computeHourMaxGaps, hourReadingWithNextMorning, countDayDepartures, type DepartureSpan, hasDepartureInClockHour, computePeriodHeadways, computePeriodMaxGaps, computePeriodSustained, computeResearchFrequentService, headsignOverlapMinHeadway, periodHeadwayInWindow, sparseOvernightHeadway, resolveTerminalPeriodHeadway } from './headway-utils.js';
 import type { GeoJsonFeature } from './geojson-types.js';
 import { computePeriodCoverageHeadways, departuresInWindow } from './headway-utils.js';
 import { decidePeriod, type PeriodValue } from './routeGrading.js';
@@ -354,10 +354,10 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
     const terminalDepartureList = terminalScopedTimes ?? (terminalStopId ? terminalReadTimes(terminalStopId) ?? [] : undefined);
     // CIV-3934 (#2147): the counts and the span run on into the next morning's night trips (withNextMorning); the day
     // total (departuresInDay) stays the day's own list.
-    const terminalNightList = terminalDepartureList && terminalStopId
-      ? withNextMorning(terminalDepartureList, nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList, featureHeadsign))
-      : terminalDepartureList;
-    const terminalHourDepartures = terminalNightList ? computeHourDepartureCounts(terminalNightList, SPARKLINE_HOURS) : undefined;
+    const terminalNight = terminalDepartureList
+      ? hourReadingWithNextMorning(terminalDepartureList, terminalStopId ? nextMorningAt(shortName, dirId, day, terminalStopId, terminalDepartureList, featureHeadsign) : [])
+      : undefined;
+    const terminalHourDepartures = terminalNight?.byHour;
     const terminalHourIsBranchScoped = !!headsignTerminalHourHw;
     const branchHourHw = feature.properties.headwayByHour as HeadwayByHour | undefined;
     if (branchHourHw) {
@@ -392,7 +392,7 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
         // trips each way against the feed's 33): the end-stop list and the row's own list read it about 30 min apart.
         feature.properties.departuresByHour = terminalHourDepartures;
         feature.properties.departuresInDay = countDayDepartures(terminalDepartureList);
-        feature.properties.departureSpan = computeDepartureSpan(terminalNightList!, SPARKLINE_HOURS);
+        feature.properties.departureSpan = terminalNight!.span;
       } else {
         // #1873: the merged hours, plus the row's own trips outside them (a night trip written before 5 AM).
         const hourTotal = (byHour: Record<number, number> | undefined) => totalDepartures(Object.values(byHour ?? {}));
@@ -407,7 +407,7 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
       if (terminalHourDepartures) {
         feature.properties.departuresByHour = terminalHourDepartures;
         feature.properties.departuresInDay = terminalDepartureList ? countDayDepartures(terminalDepartureList) : undefined;
-        feature.properties.departureSpan = terminalNightList ? computeDepartureSpan(terminalNightList, SPARKLINE_HOURS) : undefined;
+        feature.properties.departureSpan = terminalNight?.span;
       }
     }
 }
