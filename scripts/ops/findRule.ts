@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
+import { ISSUES_REPO } from '../agents/lib/github';
 
 export type SourceKind = 'rules' | 'decisions' | 'docs' | 'agents' | 'memory' | 'shared' | 'issues' | 'linear';
 
@@ -100,7 +101,7 @@ export function refreshIssuesIfStale(now = Date.now()): boolean {
   if (!issuesStale(mtime, now)) return false;
   mkdirSync(FIND_RULE_CACHE, { recursive: true });
   const tmp = `${ISSUES_FILE}.tmp`;
-  const cmd = `gh issue list --repo Civic-Minds/Atlas --state all --limit 3000 --json number,title,state > "${tmp}" && mv "${tmp}" "${ISSUES_FILE}"`;
+  const cmd = `gh issue list --repo ${ISSUES_REPO} --state all --limit 3000 --json number,title,state > "${tmp}" && mv "${tmp}" "${ISSUES_FILE}"`;
   spawn('/bin/sh', ['-c', cmd], { detached: true, stdio: 'ignore' }).unref();
   return true;
 }
