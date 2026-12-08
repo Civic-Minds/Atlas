@@ -159,7 +159,8 @@ describe('what the rush-hour-only trips still never change (#720)', () => {
     expect(trunkControl.stopPeriodHeadways['8128'].pmPeak).toBe(19);
     expect(trunk).toMatchObject({ headway: trunkControl.headway, tier: trunkControl.tier, serviceClass: trunkControl.serviceClass });
     expect(trunk.headwayByPeriod).toEqual(trunkControl.headwayByPeriod);
-  });
+  // Processes the 105 fixture twice (with and without the Fairfax trips): about 5.4s locally, so the 5s default timed out on CI.
+  }, 20_000);
 
   it('CDTA 233 to Pearl & Hudson stays 385 and gains no stop values', async () => {
     const rows = (await fixtureRows('cdta-233')).filter(p => p.day === 'Weekday');
