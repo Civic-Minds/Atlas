@@ -17,7 +17,7 @@ import type { DayType } from './dayTypes';
 import type { PeriodKey } from './config';
 import { frequencyShown } from './frequencyDisplay';
 import { ownDeparturesInPeriod, stretchRowWithoutOwnTrips } from './ownDepartures';
-import { keptRowWords } from './keptRowWords';
+import { keptRowWords, loneTripWords } from './keptRowWords';
 import { rowStretch } from './measuringStop';
 
 /**
@@ -258,6 +258,9 @@ function stopRowSkipReason(
 /** CIV-3852: a destination's own departures at a stop replace the row's figure only when they come at most this share of its wait. */
 const TOWARD_MORE_OFTEN_BY = 0.8;
 
+/** CIV-4537: one route direction's destination, the unit a stop's lone trips are counted under. */
+const loneKey = (slug: string, p: ShapeProperties) => `${slug}::${p.routeId}::${(p as any).directionId ?? 0}::${p.headsign ?? ''}`;
+
 /** Every route that serves the stop (or its siblings) in the day and period, with one branch per direction and destination. */
 export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePeriodBitsByAgency, layers, day, period, branchReadings = BRANCH_READINGS_ENABLED }: {
   siblingIdsByAgency: Record<string, Set<string>>;
@@ -290,6 +293,28 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
     return overnightByRoute.get(key)!;
   };
 
+
+  // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first or
+  // last trip and at its stops"): each route direction's lone trips at the stop (RouteProperties.stopLoneDepartures), by
+  // destination. They count in a row's trip words below; never in a figure.
+  const lone = new Map<string, { slug: string; p: ShapeProperties; stopId: string; minutes: Set<number> }>();
+  if (period !== 'all') {
+    for (const [slug, fc] of Object.entries(layers)) {
+      const siblingIds = siblingIdsByAgency[slug] || new Set<string>();
+      const routeIds = routesByAgency[slug] || new Set<string>();
+      for (const f of fc.features) {
+        const p = f.properties as unknown as ShapeProperties;
+        if (!p.stopLoneDepartures || stopRowSkipReason(p, period, { routeIds, day }) != null) continue;
+        for (const sId of [...siblingIds].sort()) {
+          const minutes = p.stopLoneDepartures[sId];
+          if (!minutes?.length) continue;
+          const key = loneKey(slug, p);
+          const entry = lone.get(key) ?? lone.set(key, { slug, p, stopId: sId, minutes: new Set() }).get(key)!;
+          for (const m of minutes) entry.minutes.add(m);
+        }
+      }
+    }
+  }
 
   for (const [slug, fc] of Object.entries(layers)) {
     const siblingIds = siblingIdsByAgency[slug] || new Set<string>();
@@ -430,7 +455,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           stopId: matchingStopId,
           // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
           ...(period !== 'all' && typeof p.stopPeriodDeparturesToward?.[matchingStopId]?.[period] === 'number' ? { toward: p.stopPeriodDeparturesToward[matchingStopId][period] as number } : {}),
-          ...(period !== 'all' ? { tripsText: keptRowWords(p, period, noNumberRowLabel({ nightView: false }), stopPeriodEdge(p, matchingStopId, period)) } : {}),
+          ...(period !== 'all' ? { tripsText: keptRowWords(p, period, noNumberRowLabel({ nightView: false }), stopPeriodEdge(p, matchingStopId, period), [...(lone.get(loneKey(slug, p))?.minutes ?? [])]) } : {}),
           dirKey,
           patterns,
           served: servedPatterns,
@@ -439,6 +464,37 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
         });
       }
     }
+  }
+  // CIV-4537: a stop whose only service for a route's direction is lone trips has no row above; it gets one with no figure that
+  // reads those trips ("1 trip from 4–5 AM"), unless the period has none of them.
+  for (const { slug, p, stopId, minutes } of lone.values()) {
+    const dirId = (p as any).directionId ?? 0;
+    const facts = buildRouteFacts(p, slug);
+    const existing = routeMap.get(facts.shortName);
+    if (existing && [...existing.branches.values()].some(b => b.directionId === dirId)) continue;
+    const words = loneTripWords([...minutes], period, noNumberRowLabel({ nightView: false }));
+    if (words === noNumberRowLabel({ nightView: false })) continue;
+    const entry = existing ?? routeMap.set(facts.shortName, {
+      shortName: facts.shortName,
+      label: facts.label,
+      longName: facts.longName || '',
+      agencyName: agencyNames(facts.agencyName).name,
+      agencySlug: slug,
+      routeType: facts.routeType,
+      branches: new Map(),
+    }).get(facts.shortName)!;
+    entry.branches.set(`${dirId}::${p.headsign ?? ''}`, {
+      rKey: facts.key,
+      headsign: p.headsign ?? null,
+      service: { value: null, provenance: 'none' },
+      rowHeadway: null,
+      directionId: dirId,
+      stopId,
+      tripsText: words,
+      dirKey: `${slug}::${p.routeId}::${dirId}`,
+      patterns: 1,
+      served: 1,
+    });
   }
   // CIV-1251 row 8: the Shared stretch row's time where the route card shows it (routeCardSharedStretchEdge, the card's own
   // decision), at a stop on the shared stretch (two or more of the direction's destinations serve it), so the same time is

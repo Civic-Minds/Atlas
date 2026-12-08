@@ -104,6 +104,12 @@ export interface RouteProperties {
    * (buildStopRoutes) and the MCP, which list no destination there; the map reads stopHeadways and dropOffOnlyStops. */
   arriveOnlyStops?: string[];
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
+  /**
+   * CIV-4537: per stop, the minutes of day of the trips that run alone on their pattern that day in this row's route, direction
+   * and day (and headsign where rows split by it). They never set a route figure; the stop card counts them in its trip words
+   * ("1 trip from 4–5 AM"). Sparse: only where such a trip serves the stop.
+   */
+  stopLoneDepartures?: Record<string, number[]>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
   /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */

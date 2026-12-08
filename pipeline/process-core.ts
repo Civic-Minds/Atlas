@@ -29,6 +29,7 @@ import { type FeedQuality } from '../shared/feedQuality.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
+import { applyLoneTripStops } from './loneTripStops.js';
 import { runFeatureDedupe, type AbsorbedPatterns } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
@@ -778,6 +779,8 @@ export async function processGtfsBuffer(
   }
   // CIV-4165: each row's first/last boarding over only the trips running its whole line (needs the stopOrder set above).
   applyFullRouteBoardings(featureStopHeadwaySlots, tripStartEntriesByGroup, stopTimesByTripId, childToParent);
+  // CIV-4537: a trip alone on its pattern that day, at the stops it serves (loneTripStops.ts); no route figure reads it.
+  applyLoneTripStops(featureStopHeadwaySlots, week.loneGroups, stopTimesByTripId);
 
   // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
   markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeRawDepartures } from '../transit-phase1';
-import type { GtfsData } from '../../types/gtfs';
+import type { GtfsData, RawRouteDepartures } from '../../types/gtfs';
 
 function gtfsTime(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`;
@@ -66,6 +66,33 @@ describe('computeRawDepartures', () => {
 
     it('keeps them when the direction\'s other pattern is one stray trip (BARTA 18 Sunday)', () => {
       expect(monday(feed(1))).toEqual(['BTC']);
+    });
+  });
+
+  describe('a trip alone on its pattern beside a timetabled pattern (#720, CIV-4537)', () => {
+    const feed = () => {
+      const trips = [
+        ...[0, 1, 2, 3].map(i => ({ route_id: '2', service_id: 'wd', trip_id: `m${i}`, trip_headsign: 'Bus Terminal', direction_id: '0', shape_id: 'main' })),
+        { route_id: '2', service_id: 'wd', trip_id: 'early', trip_headsign: 'B - Bus Terminal', direction_id: '0', shape_id: 'early-shape' },
+      ];
+      const times: Record<string, number> = { m0: 480, m1: 540, m2: 600, m3: 660, early: 282 };
+      const stopTimes = trips.map(trip => ({
+        trip_id: trip.trip_id, arrival_time: gtfsTime(times[trip.trip_id]), departure_time: gtfsTime(times[trip.trip_id]), stop_id: 'origin', stop_sequence: '1',
+      }));
+      return {
+        agencies: [], routes: [{ route_id: '2', route_short_name: '2', route_type: '3' }], trips,
+        stops: [{ stop_id: 'origin', stop_name: 'Origin', stop_lat: '43', stop_lon: '-79' }], stopTimes,
+        calendar: [{ service_id: 'wd', monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '0', sunday: '0', start_date: '20260101', end_date: '20261231' }],
+        calendarDates: [], shapes: [],
+      } as GtfsData;
+    };
+
+    it('stays out of the result and goes flagged lone, with its trip, to the stop display', () => {
+      const loneGroups: RawRouteDepartures[] = [];
+      const monday = computeRawDepartures(feed(), '20260105', undefined, undefined, { loneGroups }).filter(r => r.day === 'Monday');
+      expect(monday.map(r => r.shapeId)).toEqual(['main']);
+      const lone = loneGroups.filter(r => r.day === 'Monday');
+      expect(lone.map(r => [r.lone, r.shapeId, r.departureTimes, r.loneTripIds])).toEqual([[true, 'early-shape', [282], ['early']]]);
     });
   });
 });
