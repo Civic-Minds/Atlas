@@ -12,6 +12,14 @@
   "lastFeedVersion": "20240618",
   "lastRefreshedAt": "20260811",
   "region": "Indiana",
+  "preprocess": "interpolate-untimed-stops",
+  "exceptionNotes": {
+    "preprocess": {
+      "reason": "The feed times only each trip's first and last stop, so every stop between them was dropped (stops 373 to 0)",
+      "issue": "CIV-4443",
+      "date": "2026-12-07"
+    }
+  },
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-50043/latest.zip",
   "bbox": [
     37.9235,
