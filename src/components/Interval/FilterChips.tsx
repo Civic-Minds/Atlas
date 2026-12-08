@@ -23,7 +23,8 @@ import { useColorMode } from '../../hooks/useColorMode';
 import ArrowLink from '../ui/ArrowLink';
 import LegendItem from '../ui/LegendItem';
 import { DayPicker, FrequencyPicker, NowPeriodHint, NowPeriodRow, PeriodChoice, PeriodPicker, PickerSection, useFrequencyOptions } from './pickers';
-import { NOW_PERIOD, type NowPeriodChoice } from '../../utils/nowPeriod';
+import { NOW_PERIOD } from '../../utils/nowPeriod';
+import type { MapFilterControls } from './mapFilterControls';
 import { SideBadge } from '../ui/SideBadge';
 import PanelEmpty from '../ui/PanelEmpty';
 import AgencyName from '../ui/AgencyName';
@@ -35,21 +36,7 @@ import { topBarChipClass } from '../ui/topBarChip';
 import { CHIP_PANEL, ChipDot, ChipMenu, ChipOptions, chipRowClass, useChipRow } from './ChipMenu';
 
 
-interface FilterChipsProps {
-  maxHeadway: number;
-  setMaxHeadway: (h: number) => void;
-  selectedModes: Set<number>;
-  setSelectedModes: React.Dispatch<React.SetStateAction<Set<number>>>;
-  day: DayType;
-  setDay: (d: DayType) => void;
-  period: TimePeriod;
-  setPeriod: (p: TimePeriod) => void;
-  /** CIV-4422: the Time menu's Now choice (the main map's; History and Compare have none). */
-  periodNow?: NowPeriodChoice;
-  agencies: Agency[];
-  selectedAgencies: Set<string>;
-  setSelectedAgencies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  bounds: ViewportBounds | null;
+interface FilterChipsProps extends MapFilterControls {
   researchMode?: boolean;
   researchDays?: DayType[];
   setResearchDays?: (days: DayType[]) => void;
