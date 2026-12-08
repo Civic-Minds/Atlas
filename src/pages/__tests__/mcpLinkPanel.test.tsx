@@ -49,3 +49,17 @@ describe('Links table columns (CIV-4618)', () => {
     for (const label of [T.since, T.calls, T.questions, T.questionsLastWeek]) expect(card.getAllByText(label).length).toBeGreaterThan(0);
   });
 });
+
+describe('One links table with a tab per kind (CIV-4620)', () => {
+  it('shows one table, with a tab per kind that has links and its count, and switches the rows', async () => {
+    await renderPage();
+    const labels = [T.kindHeading(T.kinds.internal, 2), T.kindHeading(T.kinds.tester, 1), T.kindHeading(T.kinds.agency, 1)];
+    for (const label of labels) expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    const names = () => [...screen.getByRole('button', { name: 'MCP chat' }).closest('table')!.querySelectorAll('tbody th')].map(c => c.textContent);
+    expect(names()).toEqual(['MCP chat', 'MCP check']);
+    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    expect(screen.queryByRole('button', { name: 'MCP chat' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Toronto planner' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: T.newLink.heading })).toBeTruthy();
+  });
+});

@@ -252,6 +252,7 @@ function NewLink({ onMade }: { onMade: () => void }) {
 function Testers() {
   const [testers, setTesters] = useState<McpTester[] | null | 'unavailable'>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [kindTab, setKindTab] = useState<McpLinkKind | null>(null);
   const [calls, setCalls] = useState<McpTesterCall[] | null>(null);
   const [stopping, setStopping] = useState<string | null>(null);
   const [stopError, setStopError] = useState(false);
@@ -288,33 +289,20 @@ function Testers() {
     { key: 'question', header: T.question, align: 'left', cell: c => c.question ?? T.noQuestion },
     { key: 'tool', header: T.tool, align: 'left', cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
   ];
-  // CIV-4237 (Ryan: "Then group them by internal external etc too maybe idk", then "can we grou pthese ... based on
-  // internal external etc thought i alr asked for this"): an Internal heading, then an External one holding a table per
-  // other kind (Agency, Tester), read from each link's kind on its record, never from its name. A kind with no links is left out.
-  const tableOf = (kind: McpLinkKind) => {
-    const links = testers.filter(t => kindOf(t) === kind);
-    return links.length ? { kind, links } : null;
-  };
-  // CIV-4346 (Ryan: "how are there 5 external and 5 testers what"): one heading per kind, each count once; no "External"
-  // heading over a single kind that only repeated it. The kind is the link's own record (CIV-4237), never its name.
-  const groups = MCP_LINK_KINDS.map(tableOf).filter(g => g != null);
-  const table = (g: { kind: McpLinkKind; links: McpTester[] }) => (
-    <div className="mt-4"><ScrollX>
-      <DataTable layout="page" alignTop columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]} />
-      </ScrollX>
-    </div>
-  );
+  // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
+  // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
+  const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) })).filter(g => g.links.length);
+  const shown = groups.find(g => g.kind === kindTab) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
-      {groups.map(g => (
-        <div key={g.kind} className="mt-6">
-          <SubsectionTitle>{T.kindHeading(T.kinds[g.kind], g.links.length)}</SubsectionTitle>
-          <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
-          {table(g)}
-        </div>
-      ))}
+      <div className="mt-6">
+        <PillGroup outlined label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
+        <div className="mt-4"><ScrollX>
+          <DataTable layout="page" alignTop columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
+        </ScrollX></div>
+      </div>
       {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
           much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
       {openLink && (
