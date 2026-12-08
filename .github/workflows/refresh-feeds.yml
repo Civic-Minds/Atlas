@@ -324,6 +324,7 @@ jobs:
       # Only make the new PMTiles release public after every derived data
       # artifact, including History, has rebuilt successfully.
       - name: Publish verified data release
+        id: publish
         if: env.MODE == 'write'
         run: |
           allow_args=()
@@ -331,32 +332,36 @@ jobs:
             [[ "$pair" =~ ^[a-z0-9-]+:[a-z-]+$ ]] || { echo "Bad allow value: $pair (expected <slug>:<flag>)"; exit 1; }
             allow_args+=(--allow "$pair")
           done
-          # CIV-4641: the 12-07 publish stopped because the hosted MCP hadn't said which releases it reads, and the step
-          # said to run the daily deploy first; nobody did, so 208 agencies' new data never went live. Do it here: on that
-          # refusal, run the daily deploy, wait for it, and publish once more. Any other refusal still stops the step.
+          # CIV-4641: the 12-07 publish stopped because the hosted MCP hadn't said which releases it reads, and asked for the
+          # daily deploy first; nobody published after it, so 208 agencies' new data never went live. On that one refusal,
+          # save what the publish needs as a pending release (uploaded below); the next daily deploy publishes it
+          # (publish-pending-release.yml), so no deploy runs outside its window. The step still fails: the data isn't live yet.
           set -o pipefail
           if npm run publish-data-release -- "${allow_args[@]}" 2>&1 | tee publish.log; then exit 0; fi
           grep -q 'Run the daily deploy (vercel-daily-deploy.yml)' publish.log || exit 1
-          echo "::warning::The live code wasn't ready for this release; running the daily deploy, then publishing again."
-          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run vercel-daily-deploy.yml --ref main
-          run_id=''
-          for _ in $(seq 1 20); do
-            sleep 15
-            run_id=$(gh run list --workflow vercel-daily-deploy.yml --event workflow_dispatch --limit 5 --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$since\")][0].databaseId // empty")
-            [ -n "$run_id" ] && break
-          done
-          [ -n "$run_id" ] || { echo "::error::The daily deploy didn't start; publish by hand after it runs."; exit 1; }
-          timeout 45m gh run watch "$run_id" --exit-status --interval 60 > /dev/null || { echo "::error::The daily deploy (run $run_id) didn't finish green; publish by hand after it does."; exit 1; }
-          npm run publish-data-release -- "${allow_args[@]}"
+          mkdir -p tmp/pending-release
+          cp tmp/atlas-release-manifest.json public/data/index.json tmp/pending-release/
+          tar -czf tmp/pending-release/config-agencies.tgz config/agencies
+          printf '%s\n' "$ALLOW_INPUT" > tmp/pending-release/allow.txt
+          git rev-parse HEAD > tmp/pending-release/sha.txt
+          echo "pending=true" >> "$GITHUB_OUTPUT"
+          echo "::error::The live code wasn't ready for this release. Saved as a pending release: the next daily deploy publishes it (publish-pending-release.yml)."
+          exit 1
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALLOW_INPUT: ${{ inputs.allow }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      - name: Save the pending release for the daily deploy
+        if: ${{ failure() && steps.publish.outputs.pending == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pending-release
+          path: tmp/pending-release
+          retention-days: 7
 
       # publish-data-release has just regenerated shared/data/agency-pages*.json from the new
       # release (read-only against the public R2 URL, no extra secrets). Agency pages are
