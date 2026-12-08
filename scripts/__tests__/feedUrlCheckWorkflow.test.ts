@@ -6,6 +6,19 @@ import { describe, expect, it } from 'vitest';
 // URL input reaches the shell only through an environment variable (never pasted into the script, where it could run code).
 const wf = readFileSync('.github/workflows/feed-url-check.yml', 'utf8');
 const code = wf.split('\n').filter(line => !line.trim().startsWith('#')).join('\n');
+const indent = (line: string) => line.length - line.trimStart().length;
+/** A key's block: the lines under its line, up to the next line indented no deeper (read line by line, no backtracking regex). */
+function inputBlock(key: string): string[] {
+  const lines = code.split('\n');
+  const at = lines.findIndex(line => line.trim() === `${key}:`);
+  if (at < 0) return [];
+  const block: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    if (line.trim() && indent(line) <= indent(lines[at])) break;
+    block.push(line.trim());
+  }
+  return block;
+}
 
 describe('feed URL check workflow (CIV-4443)', () => {
   it('runs only by hand', () => {
@@ -19,7 +32,7 @@ describe('feed URL check workflow (CIV-4443)', () => {
     expect(code).not.toMatch(/contents: write|git (commit|push)|wrangler|\br2\b/i);
   });
   it('keeps the file only when asked, for 3 days', () => {
-    expect(code).toMatch(/upload:\n(?:\s+.*\n)*?\s+default: false/);
+    expect(inputBlock('upload')).toContain('default: false');
     const step = code.slice(code.indexOf('upload-artifact') - 200);
     expect(step).toMatch(/if: inputs\.upload/);
     expect(step).toMatch(/retention-days: 3/);
