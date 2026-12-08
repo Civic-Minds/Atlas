@@ -125,6 +125,9 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     if (m.matched === null) return m.choices.length
       ? { agency: a.name, stop, matched: null, choices: m.choices, ...(m.more ? { more: m.more } : {}), note: MCP_ANSWER_NOTES.severalStops }
       : { agency: a.name, stop, matched: null, note: MCP_ANSWER_NOTES.noStopMatch };
+    // #2326 (CIV-4549): other stops whose names hold every word asked for are named, as stop_frequency names them, so one
+    // terminal's arrivals (SEPTA 69th St Transit Center) never read as the whole station's.
+    const others = m.alsoNamed ? { otherStopsNamedAlike: m.alsoNamed, otherStopsNote: MCP_ANSWER_NOTES.otherStops } : {};
     const n = Math.max(1, Math.min(STOP_NOW_MAX_ARRIVALS, count != null ? Math.round(Number(count)) || STOP_NOW_DEFAULT_ARRIVALS : STOP_NOW_DEFAULT_ARRIVALS));
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug] ?? (await data.timeZoneOf(a.slug)) ?? 'UTC';
     const now = nowSec();
@@ -151,7 +154,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       }
     }
     const read = await Promise.all(sides.map(async s => ({ s, live: await readLiveStop(a.slug, s.id) })));
-    if (read.every(r => !r.live)) return { agency: a.name, stop: m.matched, live: null, note: MCP_ANSWER_NOTES.liveUnreadable(a) };
+    if (read.every(r => !r.live)) return { agency: a.name, stop: m.matched, ...others, live: null, note: MCP_ANSWER_NOTES.liveUnreadable(a) };
     const clockAt = (sec: number) => clockTime(localClock(sec, timeZone).minutes);
     const sidesOut = read.flatMap(({ s, live }) => {
       if (!live) return [];
@@ -174,9 +177,9 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         }),
       }];
     });
-    if (!sidesOut.length) return { agency: a.name, stop: m.matched, asOf: clockAt(now), live: null, note: MCP_ANSWER_NOTES.noArrivals(wanted) };
+    if (!sidesOut.length) return { agency: a.name, stop: m.matched, ...others, asOf: clockAt(now), live: null, note: MCP_ANSWER_NOTES.noArrivals(wanted) };
     return {
-      agency: a.name, stop: m.matched, asOf: localStamp(now, timeZone), timeZone,
+      agency: a.name, stop: m.matched, ...others, asOf: localStamp(now, timeZone), timeZone,
       scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
       sides: sidesOut,
       definitions: {
