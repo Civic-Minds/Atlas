@@ -13,7 +13,7 @@ import { FREQUENT_SERVICE_TITLE } from './frequentService';
 import { SITE_NAME, tabTitle } from './pageNames';
 import { titleCase } from './titleCase';
 import { countText, decimalText } from './numberText';
-import { headwayOrBetter } from './headwayText';
+import { headwayEveryList, headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
 import { clockTime } from './timeText';
@@ -101,7 +101,7 @@ export const frequentCoverageText = ({ walk, fifteen, thirty, largest, minPopula
     `The practical difference is large: ${thirty}-minute service reaches about ${canada} times as many people in Canada and ${unitedStates} times as many in the United States as ${fifteen}-minute service.`,
   /** Toronto's two shares, already written as percents. "A fifth" is the city rule's WIPED_OUT_MIN_THIRTY (0.2). */
   cities: (torontoFifteen: string, torontoThirty: string) =>
-    `In Toronto, ${torontoFifteen} of people live within a ${walk}-minute walk of service every ${fifteen} minutes or better, and ${torontoThirty} at every ${thirty}. In some cities the threshold is the whole difference: nobody lives near ${fifteen}-minute service, but a fifth or more live near ${thirty}-minute service.`,
+    `In Toronto, ${torontoFifteen} of people live within a ${walk}-minute walk of service ${headwayEveryList([fifteen])} minutes or better, and ${torontoThirty} at ${headwayEveryList([thirty])}. In some cities the threshold is the whole difference: nobody lives near ${fifteen}-minute service, but a fifth or more live near ${thirty}-minute service.`,
   chartName: `People within a ${walk}-minute walk of frequent service, by city`,
   noneAtFifteen: `Nobody near ${fifteen}-minute service`,
   caption: `The ${largest} largest metro areas in each country, plus other metro areas over ${countText(minPopulation)} people where nobody lives near ${fifteen}-minute service but a fifth or more live near ${thirty}-minute service.`,
