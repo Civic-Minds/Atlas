@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// CIV-4584: the MCP modules are imported once at the top, while vitest collects the file, which no test timeout covers.
+// Imported inside a test, their first load took 5-30 s on a loaded Mac and timed the test out; the clock is fixed by
+// ATLAS_MCP_NOW_AT, read on each call, so nothing here depends on load or the time of day.
+import * as data from '../mcp/atlasData';
+import { memoryStore } from '../../shared/mcpMemoryStore';
+import * as live from '../mcp/liveNowData';
+import { liveNowHandlers } from '../mcp/liveNowTools';
 
 // CIV-3234: route_now lists each direction's stops in order, so an assistant can place a stop against a stretch.
 const NOW = 1_796_230_800; // Wed Dec 2 2026, 12:00 PM in Toronto
@@ -16,18 +23,13 @@ afterEach(() => { delete process.env.ATLAS_MCP_NOW_AT; });
 describe('route_now stops in order (CIV-3234)', () => {
   it("gives each direction's longest pattern, first stop to last", async () => {
     process.env.ATLAS_MCP_NOW_AT = String(NOW);
-    const data = await import('../mcp/atlasData');
-    const { memoryStore } = await import('../../shared/mcpMemoryStore');
     data.useStore(memoryStore({ catalog: [{ slug: 'ttc', name: 'Toronto Transit Commission', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { ttc: { shortName: 'TTC', parentAgency: null, timezone: 'America/Toronto' } }, files: { ttc: [...lines, ...points] as never } }));
-    const live = await import('../mcp/liveNowData');
     live.useNowSource({ snapshots: async () => [{ capturedAt: NOW - 30, vehicles: [{ id: 'v1', r: '511', tripId: 't1', d: 0, lat: 43.64, lon: -79.43, t: NOW - 30 }] }] });
-    const { liveNowHandlers } = await import('../mcp/liveNowTools');
     const res = await liveNowHandlers.route_now({ agency: 'TTC', route: '511' }) as { live?: null; note?: string; directions?: Array<{ stopsInOrder?: string[]; otherPatterns?: number }>; definitions?: Record<string, string> };
     expect(res.live, res.note).not.toBeNull();
     expect(res.directions![0].stopsInOrder).toEqual(longest(0).map(id => `Stop ${id}`));
     expect(res.directions![0].otherPatterns).toBe(1);
     // #2325: a stop's scheduled gap is told apart from route_frequency's one figure for the route.
     expect(res.definitions!.scheduledGapMin).toMatch(/route_frequency/);
-    // The first import of the MCP data layer takes 5-7 s on a loaded Mac (nice'd runs), past vitest's 5 s default.
-  }, 30_000);
+  });
 });
