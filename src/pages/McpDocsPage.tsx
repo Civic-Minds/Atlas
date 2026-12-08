@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
-import { dateTimeText } from '../../shared/dateText';
+import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
@@ -63,6 +63,9 @@ const freshnessColumns: DataTableColumn<FreshnessRow>[] = [
 ];
 
 const T = C.testers;
+/** The link card's call log: a compact When and a narrow Tool, so Question gets the rest. */
+const CALL_WHEN_REM = 9;
+const CALL_TOOL_REM = 11;
 const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 /**
@@ -285,9 +288,10 @@ function Testers() {
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
-    { key: 'when', header: T.when, cell: c => when(c.at) },
-    { key: 'question', header: T.question, align: 'left', cell: c => c.question ?? T.noQuestion },
-    { key: 'tool', header: T.tool, align: 'left', cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
+    // CIV-4616 (Ryan, twice: "should the question not be the widest column here"): Question takes the width, When is compact.
+    { key: 'when', header: T.when, width: CALL_WHEN_REM, cell: c => <span className="whitespace-nowrap">{recentDateTimeText(c.at) ?? MISSING_VALUE}</span> },
+    { key: 'question', header: T.question, align: 'left', grow: true, cell: c => c.question ?? T.noQuestion },
+    { key: 'tool', header: T.tool, align: 'left', width: CALL_TOOL_REM, cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
