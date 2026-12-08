@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **A brief hiccup in Atlas Studio's AI tools no longer holds back a whole day's schedule update**: the publish check asked them only once which data they read; it now asks up to three times, 30 seconds apart, before holding the update.
 - **Atlas Studio's AI tools give the right hours for the coverage figures (weekdays, 7 AM–7 PM)**: the tool said AM peak, midday and PM peak, which aren't the hours the figures read.
+- **Atlas Studio's AI tools give the same first trip when listing routes by their hours as for one route (Pittsburgh Regional Transit 1: 4:30 AM, not "during the 5 AM hour")**: the list missed trips before 5 AM, so it named the wrong first trip and listed routes that start earlier than asked.
 - **Atlas Studio's AI tools give each side of a schedule change as its frequency grade (Hamilton 01 King, AM peak: every 15 to every 20)**: they gave the waits, 15 to 16 minutes, so a real grade change read as no change.
 - **Live's gaps and bunching leave out trips that carry no riders (Kingston 2 read 98.8% gapped at Portsmouth / Calderwood, with a direction named "To Not In Service")**: Live counted the agency's Not In Service trips in its timetable, which the map already leaves out.
 - **A stop's direction (Northbound, Westbound and so on) is kept only where its buses actually head that way**: a place name starting with a compass word, like North Berkeley BART, was read as a direction, so thousands of stops pointed the wrong way (#2226).
