@@ -136,6 +136,27 @@ export function onDemandOnlyInPlace(services: readonly OnDemandIndexEntry[], que
   return hits[0];
 }
 
+/**
+ * #1192: the on-demand-only agencies (no fixed-route schedule, so no catalog entry) a name or place asked about matches, read
+ * from the same on-demand release on_demand_zones reads, so list_agencies and find_route never call one "not in Atlas"
+ * (Airdrie Hello To Go, Chandler Flex). Matched where a word starts in its name, short name, service name or places.
+ * Empty when the release can't be read, so the lookups answer as before.
+ */
+export async function onDemandOnlyAgencies(query: string): Promise<Array<{ slug: string; name: string; region: string | null }>> {
+  const q = query.trim();
+  if (!q) return [];
+  const r = await release().catch(() => null);
+  if (!r) return [];
+  const names = (s: OnDemandIndexEntry) => {
+    const a = s.agency as { cities?: unknown; displayArea?: unknown; shortName?: unknown } & { slug: string; name: string };
+    const cities = Array.isArray(a.cities) ? a.cities.map(c => String(c).split(',')[0].trim()) : [];
+    return [a.name, a.slug, s.slug, ...(typeof a.shortName === 'string' ? [a.shortName] : []), ...(s.area?.serviceName ? [String(s.area.serviceName)] : []), ...cities, ...(typeof a.displayArea === 'string' ? [a.displayArea] : [])];
+  };
+  return r.index.services
+    .filter(s => s.agency && (s.public || BETA) && names(s).some(n => data.hasWordsAt(n, q)))
+    .map(s => ({ slug: s.agency!.slug, name: s.agency!.name, region: typeof s.agency!.region === 'string' ? s.agency!.region : null }));
+}
+
 export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   on_demand_zones: async ({ agency: q, place, metres }) => {
     const query = String(q ?? '').trim();

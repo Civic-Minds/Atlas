@@ -20,6 +20,7 @@ import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
 import { tripHandlers } from './tripTools';
 import { transferHandlers } from './transferTools';
+import { onDemandOnlyAgencies } from './onDemandTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
@@ -109,6 +110,9 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     let found: Awaited<ReturnType<typeof data.closestAgencies>>, how: string;
     try {
       const a = await data.findAgency(q);
+      // #1192: an on-demand-only service (no fixed routes) is in Atlas too: name it rather than the closest other agencies.
+      const onDemand = a ? [] : await onDemandOnlyAgencies(q);
+      if (onDemand.length) return { asked: { agency: q, ...(r ? { route: r } : {}) }, result: `"${q}" ${MCP_ANSWER_NOTES.onDemandOnlyFound}`, matches: onDemand.slice(0, FIND_ROUTE_SHOWN).map(x => ({ agency: x.name, region: x.region, onDemandOnly: true })), note: MCP_ANSWER_NOTES.onDemandOnly };
       [found, how] = a ? [[a], 'matches one agency'] : [await data.closestAgencies(q), 'matches no agency here; these are the closest'];
     } catch (e) {
       if (!(e instanceof data.AgencyChoiceError)) throw e;
@@ -192,6 +196,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const hits = hitGroups.map(g => ({ name: agencyGroupName(g, a => a.name), region: groupHome(g).region, end: earliest(g.members.map(m => validThrough(m))), parts: g.parent ? g.members : null }));
     // include_parts (#1625): a parent agency's feeds too, each with its own schedule end, as rank_agencies lists them.
     const parts = include_parts === true ? Object.fromEntries(hits.slice(0, 40).filter(h => h.parts).map(h => [h.name, h.parts!.map(m => `${m.name} | ${validThrough(m) ?? ''}`)])) : null;
+    // #1192: on-demand-only services (no fixed-route schedule) the name or place matches, from the on-demand release.
+    const onDemand = q ? (await onDemandOnlyAgencies(String(query))).filter(a => (!reg || sameRegion(a.region, reg)) && (!ctry || data.sameCountry(countryForRegion(a.region), ctry))) : [];
+    const onDemandRows = onDemand.slice(0, 40).map(a => `${a.name} | ${a.region ?? ''} | on-demand only`);
+    if (!hits.length && onDemand.length) return { matches: onDemand.length, agencies: onDemandRows, columns: 'name | region | on-demand only (no fixed-route schedule)', note: MCP_ANSWER_NOTES.onDemandOnly };
     if (!hits.length && q) {
       const excluded = await data.excludedAgencyNote(q);
       if (excluded) return { matches: 0, note: excluded };
@@ -227,7 +235,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // CIV-4443 (Ryan picked 1): a listed agency whose schedule has been over 90 days ended says so; Atlas gives no figures for it.
     const endedLong = hits.filter(h => endedLongIso(h.end)).slice(0, 40);
     const endedNote = endedLong.length ? { endedSchedules: `${endedLong.map(h => `${h.name} (ended ${h.end})`).join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLong.length === 1 ? 'it' : 'them'} until a new schedule is published.` } : {};
-    return { matches: hits.length, ...othersNote, ...heldNote, ...endedNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: `${operator.name} runs ${operator.members.map(a => a.name).join(' and ')}; Atlas lists each as its own agency.` } : {}), ...(hits.length > 40 ? { note: 'First 40 shown; narrow the filter for the rest.' } : {}) };
+    const onDemandNote = onDemand.length ? { onDemandOnly: onDemandRows, onDemandOnlyNote: MCP_ANSWER_NOTES.onDemandOnly } : {};
+    return { matches: hits.length, ...onDemandNote, ...othersNote, ...heldNote, ...endedNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: `${operator.name} runs ${operator.members.map(a => a.name).join(' and ')}; Atlas lists each as its own agency.` } : {}), ...(hits.length > 40 ? { note: 'First 40 shown; narrow the filter for the rest.' } : {}) };
   },
   rank_agencies: async (args) => {
     const feeds = await data.rankAgencies();

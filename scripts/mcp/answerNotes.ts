@@ -137,6 +137,10 @@ export const MCP_ANSWER_NOTES = {
   tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`,
   tripDepartures: 'Departures from the first stop on trips that go on to the second.',
 
+  // list_agencies and find_route (#1192): an on-demand-only service, with zones but no fixed routes
+  onDemandOnlyFound: 'is an on-demand service Atlas has, with no fixed routes or schedule.',
+  onDemandOnly: 'These are on-demand services Atlas has (rides by request in a zone), with no fixed routes or schedule: Atlas has their zones, hours and trip rules through on_demand_zones, and no route figures.',
+
   // transfer_waits (CIV-4433: new wording, pending Ryan's OK)
   transferReading: (from: string, to: string) => `Scheduled waits at this stop: for each ${from} trip arriving here, the minutes until the next ${to} trip leaves, grouped by the part of the day the ${from} trip arrives in. typicalWait is the middle wait; noLaterDeparture counts arrivals with no ${to} trip later that day. From the published schedule only: no walking time between stops of this name is added, and Atlas doesn't know whether a connection is held. For the other direction, call again with the routes swapped.`,
   transferStopChoices: 'No stop has exactly this name. These are the closest: ask which one is meant, or call again with one of them.',
