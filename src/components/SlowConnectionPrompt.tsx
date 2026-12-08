@@ -26,7 +26,8 @@ export default function SlowConnectionPanel({ onAccept, onDecline }: SlowPromptC
   return (
     <Panel sidebarSurface enter role="status" aria-label={SLOW_CONNECTION_PROMPT} data-slow-connection-prompt="true">
       {/* CIV-4467 (Ryan: "make sure it looks similar to the other font/text etc"): the cards' own body and text style. */}
-      <div className={`${SIDEBAR_CARD_BODY} flex flex-wrap items-baseline gap-x-3 gap-y-1`}>
+      {/* Phones: the sentence on its own line and the buttons under it, a card rather than the old one-line pill. */}
+      <div className={`${SIDEBAR_CARD_BODY} flex flex-wrap items-baseline gap-x-3 gap-y-1 max-sm:flex-col max-sm:items-start max-sm:gap-y-2`}>
         <p className={`${CARD_BODY_TEXT} m-0`}>{SLOW_CONNECTION_PROMPT}</p>
         <span className={`${CARD_BODY_TEXT} flex gap-3`}>
           <button type="button" onClick={onAccept} className={PROMPT_BUTTON}>{SLOW_CONNECTION_ACCEPT}</button>
