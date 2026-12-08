@@ -11,7 +11,8 @@ import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
  * each shown wherever its product shows and opened from the footer's Product column. Laid out like For Planners and For
  * Researchers from the same shared parts: the hero, feature cards in the frequency tints with alternating sides, "Where
  * the Data Comes From" and the shared Request a demo card. Live's words are LIVE_PRODUCT_COPY, approved by Ryan; Studio's
- * are STUDIO_PRODUCT_COPY, Editorial's on CIV-4304. No pictures until the pages have their own.
+ * are STUDIO_PRODUCT_COPY, Editorial's on CIV-4304 (its demo line too), with the vehicle-count tool's heading PAGE_NAMES.studioVehicles,
+ * "Fleet" (Editorial's pick, CIV-4287). No pictures until the pages have their own.
  */
 const PRODUCTS = {
   live: { title: PAGE_NAMES.liveProduct, copy: LIVE_PRODUCT_COPY },

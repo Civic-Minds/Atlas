@@ -135,5 +135,5 @@ export const STUDIO_PRODUCT_COPY = {
     slowest: { title: 'Slowest Stretches', text: 'See where a route’s vehicles slow down, stretch by stretch and by time of day, from their recorded trips.' },
     ai: { title: 'Ask Your AI Assistant', text: AI_ASSISTANT_COPY.cards.hosted.text, emphasis: AI_ASSISTANT_COPY.cards.hosted.emphasis },
   } satisfies Record<string, FeatureCardCopy>,
-  demo: 'We’ll walk through your agency’s schedules and fleet with you and show what each tool finds.',
+  demo: 'We’ll walk through your agency’s schedules with you and show how many vehicles each route needs and where they lose time.',
 };
