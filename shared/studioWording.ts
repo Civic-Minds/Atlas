@@ -14,7 +14,7 @@ import { agencyNames, fitAgencyName, type AgencyNameInput } from './agencyName';
 import { vehiclesWord } from './modeVehicles';
 import { agencyInSentence } from './agencyArticle';
 
-/** "Routes": the route list's heading on the map page and the group's routes row under Buses Needed. */
+/** "Routes": the route list's heading on the map page and the group's routes row on Fleet (PAGE_NAMES.studioVehicles). */
 const ROUTES = 'Routes';
 
 /** The page menu's entries (CIV-1828): Live (Ryan and Strategy, 2026-11-17), and Fleet, from PAGE_NAMES (CIV-4528). */
