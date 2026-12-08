@@ -1,11 +1,11 @@
 /**
  * CIV-4524: the Atlas Studio MCP's answer notes (the note, ...Note and howToRead fields its tools return), in one place,
- * as the site's words are in shared/noticeCopy. Every string is word for word what the tools sent before the move: a
- * wording change is a visible change and needs Ryan. The guard in shared/__tests__/mcpAnswerNotesGuard.test.ts keeps new
+ * as the site's words are in shared/noticeCopy (MCP-only, so it lives beside the tools). Every string is word for word what the tools sent before the move: a
+ * wording change is a visible change and needs Ryan. The guard in scripts/mcp/answerNotesGuard.test.ts keeps new
  * notes from being typed inline in scripts/mcp.
  */
-import { headwayEveryList, headwayOrBetter } from './headwayText';
-import { STUDIO_TARGETS } from './studioVehicles';
+import { headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
+import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 
 interface NamedRoute { name: string; mode: string }
 

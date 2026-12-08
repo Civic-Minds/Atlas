@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { expectOnlyShrinks } from './onlyShrinks';
-import { MCP_ANSWER_NOTES } from '../mcpAnswerNotes';
+import { expectOnlyShrinks } from '../../shared/__tests__/onlyShrinks';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
-// CIV-4524: the MCP tools' answer notes (note, ...Note and howToRead fields) live in shared/mcpAnswerNotes.ts. A note typed
+// CIV-4524: the MCP tools' answer notes (note, ...Note and howToRead fields) live in scripts/mcp/answerNotes.ts. A note typed
 // inline in scripts/mcp as a string or template literal counts here, per file; the count can only shrink, so a new note
 // goes in the module. list_agencies' notes stay inline while CIV-4523 is open in scripts/mcp/tools.ts.
 const root = join(__dirname, '../..');
@@ -17,7 +17,7 @@ function sources(dir: string): string[] {
     if (name === 'node_modules' || name === '__tests__' || name.startsWith('.')) continue;
     const path = join(dir, name);
     if (statSync(path).isDirectory()) out.push(...sources(path));
-    else if (/\.ts$/.test(name) && !/\.test\.ts$/.test(name) && !name.endsWith('.d.ts')) out.push(path);
+    else if (name !== 'answerNotes.ts' && /\.ts$/.test(name) && !/\.test\.ts$/.test(name) && !name.endsWith('.d.ts')) out.push(path);
   }
   return out;
 }
@@ -41,12 +41,12 @@ describe('MCP answer notes guard (CIV-4524)', () => {
 
   it('inline answer notes in scripts/mcp only shrink', () => {
     const found = Object.fromEntries(files.map(f => [f.rel, inlineNotes(f.text)]));
-    expectOnlyShrinks('mcpInlineNotes', found, { about: 'CIV-4524: answer notes (note, ...Note, howToRead) typed inline in scripts/mcp, per file. Moving one into shared/mcpAnswerNotes.ts lowers its count; a new inline note fails.' });
+    expectOnlyShrinks('mcpInlineNotes', found, { about: 'CIV-4524: answer notes (note, ...Note, howToRead) typed inline in scripts/mcp, per file. Moving one into scripts/mcp/answerNotes.ts lowers its count; a new inline note fails.' });
   });
 
   it('tools.ts reads its notes from the module', () => {
     const tools = files.find(f => f.rel === 'scripts/mcp/tools.ts')!.text;
-    expect(tools).toMatch(/import \{ MCP_ANSWER_NOTES \} from '..\/..\/shared\/mcpAnswerNotes'/);
+    expect(tools).toMatch(/import \{ MCP_ANSWER_NOTES \} from '.\/answerNotes'/);
     expect(MCP_ANSWER_NOTES.busesHowToRead).toContain('say the total is your sum, not an Atlas figure.');
   });
 });

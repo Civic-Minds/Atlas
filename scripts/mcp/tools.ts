@@ -29,7 +29,7 @@ import { redistributionExclusion } from '../../shared/rules/redistribution';
 import { totalDepartures } from '../../shared/combinedService';
 import { STUDIO_TARGETS, groupAtTarget } from '../../shared/studioVehicles';
 import { routeName } from './routeName';
-import { MCP_ANSWER_NOTES } from '../../shared/mcpAnswerNotes';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 /** CIV-3508: a route as the map and cards label it (scripts/mcp/routeName.ts). */
 export const mapLabel = routeName;
