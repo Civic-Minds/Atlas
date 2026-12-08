@@ -234,7 +234,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
     // CIV-4529: the Frequent service story's coverage section, moved here word for word: CIV-1179's prose as it shipped, and
     // CIV-1577's city chart (Ryan's word-for-word OK, 2026-12-07). The walk and waits are the coverage file's values.
     'a ${walk}-minute walk', 'The stricter ${fifteen}-minute threshold', 'the broader ${thirty}-minute threshold', '${thirty}-minute service reaches', 'as ${fifteen}-minute service',
-    'of service every ${fifteen} minutes or better', 'nobody lives near ${fifteen}-minute service', 'live near ${thirty}-minute service', 'Nobody near ${fifteen}-minute service',
+    'nobody lives near ${fifteen}-minute service', 'live near ${thirty}-minute service', 'Nobody near ${fifteen}-minute service',
     // Jarrett Walker's own words, quoted (Ryan approved, 2026-11-15).
     '“around every 15 minutes all day.”',
     // CIV-1626 (Ryan approved word for word, 2026-11-17): two study sentences, the text after each link.
