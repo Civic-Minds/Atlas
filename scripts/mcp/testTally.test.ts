@@ -96,6 +96,9 @@ describe('test rounds per AI app (CIV-4494)', () => {
     expect(roundOf('2026-11-21-chain-M10')).toBe('2026-11-21-chain');
     expect(roundOf('2026-12-07-r1-gemini-core')).toBe(roundOf('2026-12-07-r1-gemini-extra'));
     expect(roundOf('2026-12-07-x-claude-locked.jsonl')).toBe('2026-12-07-x');
+    expect(roundOf('2026-12-08-r3-claude-rerun')).toBe(roundOf('2026-12-08-r3-claude'));
+    expect(roundOf('2026-12-06-civ4309-claude-branch-T6-run2')).toBe(roundOf('2026-12-06-civ4309-claude-hosted-T6-run1'));
+    expect(roundOf('2026-12-07-civ4236-agy')).toBe(roundOf('2026-12-07-civ4236-claude-locked'));
   });
 
   it('counts each app\'s rounds from its saved chats, one per round however many chats it has', () => {

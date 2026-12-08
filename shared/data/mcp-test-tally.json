@@ -2,7 +2,7 @@
  "apps": [
   {
    "app": "Claude Code",
-   "rounds": 43,
+   "rounds": 36,
    "questions": 931,
    "scored": 311,
    "passed": 254,

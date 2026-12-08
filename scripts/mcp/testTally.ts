@@ -152,12 +152,13 @@ export function barOf(m: Map<string, 'pass' | 'fail'> | undefined): Pick<TallyRo
 /**
  * CIV-4494 (Ryan: "should we list the numbr of rounds we have done for each too"; the manager: "Ryan reads the number as
  * the truth"): the round a saved chat belongs to. A round's chats share its dated name and differ only by a chat number,
- * (chain-M3), the locked or normal run, a core or extra half, and the app: 2026-11-21-breaker-r4-locked-12 and 2026-11-21-breaker-r4-normal are both
+ * (chain-M3), the locked or normal run, a core or extra half, a rerun of its fails, a repeat run (branch-T6-run2), and the app: 2026-11-21-breaker-r4-locked-12 and 2026-11-21-breaker-r4-normal are both
  * round 2026-11-21-breaker-r4. Counted from the saved chats, which name the app for every round; TEST-LOG.md doesn't
  * (15 of its 32 dated sections name none), so the first count from it read short.
  */
 export function roundOf(name: string): string {
-  return name.replace(/\.jsonl$/, '').replace(/-M?\d+$/, '').replace(/-(locked|normal|core|extra)$/, '').replace(/-(claude|gemini|codex)$/, '');
+  return name.replace(/\.jsonl$/, '').replace(/-run\d+$/, '').replace(/-M?\d+$/, '').replace(/-rerun$/, '')
+    .replace(/-(locked|normal|core|extra)$/, '').replace(/-(branch|hosted)-T\d+$/, '').replace(/-(claude|gemini|codex|agy)$/, '');
 }
 
 export function buildTally(dir: string, log: string): McpTestTally {
