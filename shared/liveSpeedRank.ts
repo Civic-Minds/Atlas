@@ -27,10 +27,13 @@ export interface SlowStretch {
   stuck?: { minPerTrip: number; share: number; redLightShare?: number };
 }
 
+/** The weekdays reason for a given minimum (CIV-4488: a demo minimum, speedMinWeekdays, says its own number). */
+export function speedFewWeekdaysText(minWeekdays: number): string { return `recorded on fewer than ${minWeekdays} weekdays`; }
+
 /** Why a stretch, or one part of the day on it, has no figure: the plain words, from the one set of minimums. */
 export const SPEED_NOT_MEASURED_TEXT = {
   length: `shorter than ${metresText(SPEED_MINIMUMS.stretchM)}`,
-  weekdays: `recorded on fewer than ${SPEED_MINIMUMS.weekdays} weekdays`,
+  weekdays: speedFewWeekdaysText(SPEED_MINIMUMS.weekdays),
   trips: `fewer than ${SPEED_MINIMUMS.trips} recorded weekday trips`,
   slot: `fewer than ${SPEED_MINIMUMS.tripsPerSlot} recorded trips in this part of the day`,
 } as const;
@@ -87,7 +90,7 @@ export function slowestFirst<T extends { kmh: number; trips: number }>(rows: rea
 }
 
 /** A route's measured stretches, slowest first, and the ones with no figure and why; stretches at a line end are left out (CIV-4234). */
-export function rankRouteStretches(stretches: readonly RankableStretch[], period?: DaytimePeriodKey | null): {
+export function rankRouteStretches(stretches: readonly RankableStretch[], period?: DaytimePeriodKey | null, minWeekdays?: number): {
   slowest: SlowStretch[];
   notMeasured: Array<{ directionId: number; fromName: string; toName: string; reason: string }>;
   atLineEnds: number;
@@ -100,7 +103,7 @@ export function rankRouteStretches(stretches: readonly RankableStretch[], period
     if (fig) { measured.push(fig); continue; }
     notMeasured.push({
       directionId: s.directionId, fromName: nameOf(s, 'from'), toName: nameOf(s, 'to'),
-      reason: SPEED_NOT_MEASURED_TEXT[s.notMeasured ?? 'slot'],
+      reason: s.notMeasured === 'weekdays' && minWeekdays != null ? speedFewWeekdaysText(minWeekdays) : SPEED_NOT_MEASURED_TEXT[s.notMeasured ?? 'slot'],
     });
   }
   return { slowest: slowestFirst(measured), notMeasured, atLineEnds: stretches.length - kept.length };

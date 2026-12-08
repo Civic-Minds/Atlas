@@ -51,6 +51,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: Speed shows a stretch's average speed (total distance over total time of its recorded weekday trips, per time-of-day slot) only when the stretch is at least 400 m long, has at least 7 weekdays recorded, at least 30 trips in total and at least 10 trips in that slot; below any of them it shows no figure ("Not measured"). The numbers live in SPEED_MINIMUMS (shared/rules/live.ts).
   - Why: 400 m, 30 and 10 are untested prototype guesses and 7 weekdays is Strategy's proposal; Ryan took them as starting values, to be tested on TTC, HSR and MBTA routes, with counts of how many stretches go blank, before anything ships.
   - Source: [decision log](2026-11.md#2026-11-26--speeds-minimums-starting-values-checked-after-the-first-build-civ-2919) (2026-11-26, CIV-2919)
+- **Spokane's Speed demo: 4 weekdays on Ryan's Mac, until it has 7**
+  - What: for the Spokane demo on Ryan's Mac only, Speed shows a Spokane stretch once it has 4 recorded weekdays instead of 7; the other minimums (400 m, 30 trips in total, 10 in that part of the day) stay, and every Spokane figure says how many weekdays it rests on ("based on 4 weekdays"). Everywhere else the minimum stays 7, and the hosted MCP and the public site never show Spokane. It ends on its own once a Spokane route has 7 recorded weekdays (about Dec 15). The number lives in SPEED_DEMO_MIN_WEEKDAYS (shared/rules/live.ts, speedMinWeekdays).
+  - Why: a Spokane Transit meeting may come before Spokane has 7 recorded weekdays.
+  - Source: [decision log](2026-12.md#2026-12-08--spokanes-speed-demo-uses-4-recorded-weekdays-on-ryans-mac-until-it-has-7-civ-4488) (2026-12-08, CIV-4488)
 - **Studio is split by time: now, past, plan**
   - What: Live and Fleet (now) stay map panels; Performance (past) and Schedules (plan) are full pages. Live's weekly late figures move into Performance, so no figure shows in two places.
   - Why: trip time showed in three places and lateness in two.

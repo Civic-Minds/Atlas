@@ -23,9 +23,14 @@ const SPEED_SOURCE = "Atlas Live's recordings of where vehicles were, on recorde
 const SPEED_DEFINITIONS = {
   kmh: 'Average speed in km/h over the stretch in that part of the day: the total distance over the total time of the recorded weekday trips, from leaving the stretch\'s first stop to reaching its last, so time stopped at stops along the way counts.',
   stretch: `A stretch is consecutive stops joined until it is at least ${SPEED_MINIMUMS.stretchM} m long.`,
-  minimums: `A figure needs a stretch recorded on at least ${SPEED_MINIMUMS.weekdays} weekdays with at least ${SPEED_MINIMUMS.trips} trips in all, and at least ${SPEED_MINIMUMS.tripsPerSlot} trips in that part of the day; below that Atlas gives no figure.`,
+  minimums: minimumsText(SPEED_MINIMUMS.weekdays),
   trips: 'trips is how many recorded weekday trips the figure counts.',
 };
+function minimumsText(weekdays: number): string {
+  return `A figure needs a stretch recorded on at least ${weekdays} weekdays with at least ${SPEED_MINIMUMS.trips} trips in all, and at least ${SPEED_MINIMUMS.tripsPerSlot} trips in that part of the day; below that Atlas gives no figure.`;
+}
+/** CIV-4488: under a Mac-only demo weekdays minimum (the file's minWeekdays), the minimums say its number. */
+const definitionsFor = (minWeekdays?: number) => (minWeekdays == null ? SPEED_DEFINITIONS : { ...SPEED_DEFINITIONS, minimums: minimumsText(minWeekdays) });
 
 function listLimit(limit: unknown): number {
   const n = limit == null || limit === '' ? SPEED_LIST_DEFAULT : Math.floor(Number(limit));
@@ -72,9 +77,11 @@ async function readNetworkFile(slug: string): Promise<SpeedNetworkFile | null> {
 
 const weekdaysOf = (f: { dates: string[] }) => ({ count: f.dates.length, from: f.dates[0] ?? null, to: f.dates.at(-1) ?? null });
 const directionName = (f: Pick<SpeedFile, 'directionLabels'>, d: number) => f.directionLabels?.[String(d)] ?? `direction ${d}`;
-const row = (f: Pick<SpeedFile, 'directionLabels'>, s: SlowStretch) => ({
+// CIV-4488: under a demo weekdays minimum every figure says how many weekdays it rests on ("based on 4 weekdays").
+const row = (f: Pick<SpeedFile, 'directionLabels'>, s: SlowStretch, minWeekdays?: number) => ({
   direction: directionName(f, s.directionId), from: s.fromName, to: s.toName, metres: Math.round(s.metres),
   partOfDay: periodWithHours(s.period), kmh: s.kmh, trips: s.trips,
+  ...(minWeekdays != null ? { basedOn: STUDIO_LIVE_PENDING.speedBasedOnWeekdays(s.weekdays) } : {}),
 });
 const measuredText = (band: DaytimePeriodKey | null) => (band
   ? `${periodWithHours(band)}, slowest first.`
@@ -113,16 +120,16 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`, scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);
     if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: `Atlas has no speed figures for route ${id} yet.`, scheduleValidThrough: validThrough(a) };
-    const { slowest, notMeasured, atLineEnds } = rankRouteStretches(f.stretches, band);
+    const { slowest, notMeasured, atLineEnds } = rankRouteStretches(f.stretches, band, f.minWeekdays);
     return {
       agency: a.name, route: hit.shortName, name: speedLabel(a, hit), weekdays: weekdaysOf(f), measured: measuredText(band),
       stretches: { total: f.stretches.length, withFigure: slowest.length, withoutFigure: notMeasured.length, atLineEnds },
       // CIV-4234: the list leaves out stretches at a line end, and says why, as Studio's list does.
       lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
-      slowest: slowest.slice(0, n).map(s => row(f, s)),
+      slowest: slowest.slice(0, n).map(s => row(f, s, f.minWeekdays)),
       ...(slowest.length > n ? { more: `${slowest.length - n} more stretches with a figure; ask with a higher limit (at most ${SPEED_LIST_MAX}).` } : {}),
       ...(notMeasured.length ? { withoutFigure: notMeasured.slice(0, n).map(s => ({ direction: directionName(f, s.directionId), from: s.fromName, to: s.toName, why: s.reason })) } : {}),
-      definitions: SPEED_DEFINITIONS, scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
+      definitions: definitionsFor(f.minWeekdays), scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
     };
   },
   network_slow_spots: async ({ agency: q, period: p, limit }) => {
@@ -141,8 +148,8 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
     return {
       agency: a.name, routesWithFigures: net.routes.length, weekdays: weekdaysOf(net),
       measured: measuredText(band), stretchesWithFigure: ranked.length, lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
-      slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s) }; }),
-      definitions: SPEED_DEFINITIONS, scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
+      slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s, net.minWeekdays) }; }),
+      definitions: definitionsFor(net.minWeekdays), scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
       note: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',
     };
   },

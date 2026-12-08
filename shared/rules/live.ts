@@ -303,6 +303,24 @@ export const SPEED_MINIMUMS = {
 } as const;
 
 /**
+ * CIV-4488 (Ryan, 2026-12-08, picked 1): "For the Spokane demo on Ryan's Mac only, Speed shows a Spokane stretch once it
+ * has 4 recorded weekdays instead of 7. The other minimums (400 m, 30 trips in total, 10 trips in that part of the day)
+ * stay. Every Spokane figure says how many weekdays it rests on ("based on 4 weekdays"). Everywhere else the minimum stays
+ * 7. This ends when Spokane has 7 recorded weekdays, about Dec 15." Only Mac-only agencies may be listed
+ * (liveSpeedDemo-4488.test.ts); the hosted MCP and the public site never read them.
+ */
+export const SPEED_DEMO_MIN_WEEKDAYS: Readonly<Record<string, number>> = { spokane: 4 };
+
+/**
+ * The weekdays a stretch needs before Speed shows it: SPEED_MINIMUMS.weekdays, or an agency's demo minimum while it has fewer
+ * recorded weekdays than that. Ends on its own: once `recordedWeekdays` reaches SPEED_MINIMUMS.weekdays, the usual minimum.
+ */
+export function speedMinWeekdays(slug: string, recordedWeekdays: number): number {
+  const demo = SPEED_DEMO_MIN_WEEKDAYS[slug];
+  return demo != null && recordedWeekdays < SPEED_MINIMUMS.weekdays ? demo : SPEED_MINIMUMS.weekdays;
+}
+
+/**
  * CIV-4070 M4: stuck time, the minutes per trip a vehicle stood still between stops on a Speed stretch, and the share of
  * trips that got stuck there. Trial (Ryan 2026-12-05, CIV-4075): results reviewed at the trial follow-up in the 2026-12-05 decision entry (docs/product/decisions/2026-12.md).
  * A vehicle is stuck when it moves less than `stillM` along the route for at least `minSec`, centred more than `nearStopM`
