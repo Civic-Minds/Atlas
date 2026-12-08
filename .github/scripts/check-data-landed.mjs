@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * CIV-4642 (Ryan: "need to make sure this does not happen again"; the 12-07 refresh, Atlas-Internal#1320): a refresh or
+ * rebuild that built gated data which hasn't gone live is flagged the same day. Read-only: GitHub's run and pull request
+ * lists, and the live data pointer. Finds:
+ *   - a write run whose publish step failed, or was skipped after the build went ahead;
+ *   - a bot data pull request closed without merging, or open and conflicting;
+ *   - a live data release older than the weekly refresh allows (a publish that never ran).
+ * Prints each problem and exits 1 when there is any, so the scheduled check fails; the workflow then files an issue.
+ *
+ *   node .github/scripts/check-data-landed.mjs            # GH_TOKEN and GITHUB_REPOSITORY from the environment
+ */
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+/** How far back runs and pull requests are read: a day, with slack for a run that started late. */
+export const LOOKBACK_HOURS = 36;
+/** A conflicting pull request open this long is flagged (the run's own rebuild gets the first try, CIV-4641). */
+export const CONFLICT_GRACE_HOURS = 3;
+/** The weekly refresh publishes every 7 days; a live release older than this means a publish didn't run. */
+export const MAX_RELEASE_AGE_DAYS = 8;
+/** The data workflows, the step that makes their release live, and the step only their no-write mode runs. */
+export const DATA_WORKFLOWS = [
+  { file: 'refresh-feeds.yml', publish: 'Publish verified data release', noWrite: 'Summarize the no-write run' },
+  { file: 'rebuild-release.yml', publish: 'Publish the verified data release', noWrite: null },
+];
+/** Branches whose pull requests carry a data run's config (feed versions and dates) or its pages. */
+export const DATA_BRANCHES = ['automation/weekly-gtfs-refresh', 'automation/reprocess-metadata', 'automation/agency-pages'];
+
+const hoursSince = (iso, now) => (now - Date.parse(iso)) / 3_600_000;
+
+/**
+ * A run's problem, or null. `steps` are every job's steps of the run; `liveSince` is when the live release was built.
+ * A release built after the run started is that run's (published later from a pending release, CIV-4641) or newer, so
+ * the run's data is live or superseded. Exported for the test.
+ */
+export function runProblem(workflow, run, steps, liveSince = null) {
+  if (run.status !== 'completed') return null;
+  if (liveSince && Date.parse(liveSince) >= Date.parse(run.created_at)) return null;
+  const publish = steps.find(s => s.name === workflow.publish);
+  if (!publish) return null;
+  const noWrite = workflow.noWrite ? steps.find(s => s.name === workflow.noWrite) : null;
+  if (noWrite && noWrite.conclusion === 'success') return null; // a no-write run publishes nothing by design
+  if (publish.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the publish step failed, so its data isn't live (a refresh refused only for the live code publishes after the next daily deploy). ${run.html_url}`;
+  if (publish.conclusion === 'skipped' && run.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the run failed before its publish step, so its data isn't live. ${run.html_url}`;
+  return null;
+}
+
+/** A data pull request's problem, or null. Exported for the test. */
+export function prProblem(pr, now) {
+  if (pr.state === 'CLOSED' && !pr.mergedAt && hoursSince(pr.closedAt, now) <= LOOKBACK_HOURS) {
+    return `Pull request #${pr.number} (${pr.headRefName}) was closed without merging: the feed versions and dates it carried aren't on main. ${pr.url}`;
+  }
+  if (pr.state === 'OPEN' && pr.mergeable === 'CONFLICTING' && hoursSince(pr.createdAt, now) >= CONFLICT_GRACE_HOURS) {
+    return `Pull request #${pr.number} (${pr.headRefName}) conflicts with main and can't merge. Rebuild it with .github/scripts/rebase-refresh-pr.mjs; don't close it. ${pr.url}`;
+  }
+  return null;
+}
+
+/** The live release's problem, or null. Exported for the test. */
+export function releaseProblem(pointer, now) {
+  if (!pointer?.generatedAt) return 'The live data pointer (atlas/release.json) could not be read.';
+  const days = hoursSince(pointer.generatedAt, now) / 24;
+  return days > MAX_RELEASE_AGE_DAYS ? `The live data release ${pointer.releaseId} is ${Math.floor(days)} days old: no refresh has gone live in over ${MAX_RELEASE_AGE_DAYS} days.` : null;
+}
+
+const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+
+async function main() {
+  const repo = process.env.GITHUB_REPOSITORY ?? 'Civic-Minds/Atlas';
+  const now = Date.now();
+  const since = new Date(now - LOOKBACK_HOURS * 3_600_000).toISOString();
+  const problems = [];
+  const base = (process.env.R2_PUBLIC_URL || 'https://data.transitatlas.fyi').replace(/\/$/, '');
+  const pointer = await fetch(`${base}/atlas/release.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  for (const wf of DATA_WORKFLOWS) {
+    const runs = gh('api', `repos/${repo}/actions/workflows/${wf.file}/runs?created=>=${since}&per_page=50`).workflow_runs ?? [];
+    for (const run of runs) {
+      const jobs = gh('api', `repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs ?? [];
+      const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []), pointer?.generatedAt ?? null);
+      if (p) problems.push(p);
+    }
+  }
+  for (const branch of DATA_BRANCHES) {
+    const prs = gh('pr', 'list', '--repo', repo, '--head', branch, '--state', 'all', '--limit', '10', '--json', 'number,state,mergedAt,closedAt,createdAt,mergeable,headRefName,url');
+    for (const pr of prs) { const p = prProblem(pr, now); if (p) problems.push(p); }
+  }
+  const rp = releaseProblem(pointer, now);
+  if (rp) problems.push(rp);
+  const body = problems.map(p => `- ${p}`).join('\n');
+  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `problems<<EOF\n${body}\nEOF\n`, { flag: 'a' });
+  if (!problems.length) { console.log('Every data run in the last day went live, and the live release is current.'); return; }
+  console.log(`Data that hasn't gone live:\n${body}`);
+  process.exitCode = 1;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();
