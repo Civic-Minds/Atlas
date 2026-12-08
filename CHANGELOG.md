@@ -8,6 +8,10 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Atlas Studio's AI tools find the on-demand zones beside a place from either zone's name (Edmonton: asking about Keswick now includes Glenridding Ravine)**: only zones near stops named for the place counted, so the match worked one way only.
 - **Atlas Studio's AI tools no longer list routes as sharing a street because of a network-wide name (LA Metro 2 beside about 95 "Metro Local Line" routes)**: an assistant could add their service to the route asked about.
+- **Atlas Studio's AI tools no longer give another route's figures at a stop the asked route doesn't serve (TTC 504 at Union's streetcar platform)**: the stop's reading fell back to every route there, Line 1 included.
+- **Atlas Studio's AI tools name the other stops that match a stop name ("69th St Transit Center" and its North and South Terminals)**: an assistant answered for one stop without saying others matched.
+- **Atlas Studio's AI tools give a city's frequent-service coverage beside its country's other metros**: an assistant compared cities from memory and missed the highest.
+- **Atlas Studio's AI tools say route bunching counts every day of the recorded week**: an assistant called the figures weekday-only.
 - **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
 - **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.
 - **Atlas Studio's AI tools no longer link to an agency's on-demand page**: that page is where riders book, and Atlas gives no booking information.

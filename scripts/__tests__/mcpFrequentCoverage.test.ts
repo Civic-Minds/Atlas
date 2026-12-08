@@ -28,6 +28,14 @@ describe('frequent_coverage', () => {
     expect(r.note).toMatch(/no coverage figure for Lethbridge/);
   });
 
+  it("gives a city's country total and other metros to compare with (#2328)", async () => {
+    const r = await call({ city: 'Toronto' });
+    const canada = coverageMetros.countries.find(c => c.country === 'canada')!;
+    expect(r.comparison).toHaveLength(1);
+    expect(r.comparison[0]).toMatchObject({ country: 'Canada', metrosCounted: canada.metroCount });
+    expect(r.comparison[0].metros).toHaveLength(canada.metros.length);
+  });
+
   it('lists a whole country', async () => {
     const r = await call({ country: 'Canada' });
     expect(r.countries).toHaveLength(1);

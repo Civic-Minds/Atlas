@@ -627,3 +627,14 @@ Fixed on fix/civ-4418-round1: on_demand_zones no longer returns the agency page 
 | Reruns | 4 | 2 | 2 | B6 and SN3 now pass; L8 (#2305) and T28 (#2212) still fail. |
 
 Fixed on fix/civ-4418-round2: server instructions now say an assistant's own ratio, sum or walking time is labelled as its own; summary claims are checked against every row; notes on what Atlas lacks are passed on; and no booking, paying or riding information, even from memory. route_speed "29" no longer answers with the 929 (#2322). list_agencies finds "NJ Transit Bus" (#2297). 9 must-includes brought up to date (M6, LL1, HD2, CC3, SN4, SN7, SP6, L8, SF9).
+
+## 2026-12-08: overnight round 3 (CIV-4418), atlas-studio-dev on local main e756954, graded by Strategy
+
+30 new questions for Claude Code plus round 2's 12 fails and hard cases (locked headless, fresh chat each). Graded by Strategy (three Opus graders) against atlas-studio-dev. Files: `_reports/mcp-tests/2026-12-08-r3-*`. Strategy's headline said 14/30; its per-question grades give 17/30, which is what is scored.
+
+| Set | Graded | Pass | Fail | Fails |
+|-----|--------|------|------|-------|
+| New 30 | 30 | 17 | 13 | Unlabelled own ratio or fact: FC7, B14, T27. Tool didn't give it: FC7 (#2328), SF16 (#2326), OD6 (#2327), CC5 (#2329). Missed what the tool gave: N2, L9, EM4, P5. Wrong figure: H9. Hours missing: SP7. MCP contradiction: M3 (#2325). |
+| Reruns | 12 | 8 | 4 | F44 unlabelled own time gaps; M6 wrong count and unlabelled ratio; CC3 wrong "only" claim; L8 left out no Live recordings for the 29. |
+
+Fixed on fix/civ-4418-round3: server instructions now name comparison words (half, twice, 1 in 7, an hour earlier) and facts from memory as the assistant's own, ask for past-service labels, network counts, the latest week and clock hours. C10 and SP7 must-includes brought up to date.
