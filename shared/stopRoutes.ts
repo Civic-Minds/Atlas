@@ -471,7 +471,9 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
     const dirId = (p as any).directionId ?? 0;
     const facts = buildRouteFacts(p, slug);
     const existing = routeMap.get(facts.shortName);
-    if (existing && [...existing.branches.values()].some(b => b.directionId === dirId)) continue;
+    // Only a row with trips here counts: a served-0 row is dropped below, which took the lone trips with it (Kingston 2's
+    // 4:42 AM at St. Lawrence College read "Irregular" overnight).
+    if (existing && [...existing.branches.values()].some(b => b.directionId === dirId && b.served > 0)) continue;
     const words = loneTripWords([...minutes], period, noNumberRowLabel({ nightView: false }));
     if (words === noNumberRowLabel({ nightView: false })) continue;
     const entry = existing ?? routeMap.set(facts.shortName, {

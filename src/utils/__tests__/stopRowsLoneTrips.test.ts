@@ -3,11 +3,13 @@ import { buildStopRoutes, stopRowHeadway } from '../../../shared/stopRoutes';
 import { loneTripWords, withLoneTrips } from '../../../shared/keptRowWords';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import ttc29json from './fixtures/ttc-29-weekday.json';
+import kingston2json from './fixtures/kingston-2-weekday.json';
 
 // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first or
 // last trip and at its stops"): the stop card counts a lone trip in its trip words, and a stop only lone trips serve gets a row
 // with no figure that reads "N trips from X-Y" (the existing words, stopRunsOnlyText).
 const ttc29 = ttc29json as unknown as GeoJSON.FeatureCollection;
+const kingston2 = kingston2json as unknown as GeoJSON.FeatureCollection;
 const noNumber = noNumberRowLabel({ nightView: false });
 
 const withLone = (stopId: string, minutes: number[]) => {
@@ -55,6 +57,16 @@ describe('a stop the route already has a row at (CIV-4537)', () => {
     }
     const counts = (texts: (string | undefined)[]) => texts.reduce((n, t) => n + Number(/^(\d+) trips? from/.exec(t ?? '')?.[1] ?? 0), 0);
     expect(counts(read(after))).toBe(counts(before) + 1);
+  });
+
+  it('shows the lone trips where the route row has no trips in the period (Kingston 2 at St. Lawrence College, 4:42 AM)', () => {
+    // Dry-run data (2026-12-08): the direction's row at S02070 has no overnight trips, so it is dropped; the lone trip keeps one.
+    const rows = buildStopRoutes({
+      siblingIdsByAgency: { kingston: new Set(['S02070']) }, routesByAgency: { kingston: new Set(['2']) },
+      layers: { kingston: kingston2 }, day: 'Weekday', period: 'overnight',
+    }).flatMap(r => r.branches);
+    expect(rows.map(b => b.tripsText)).toEqual([loneTripWords([282, 375], 'overnight', noNumber)]);
+    expect(rows[0].tripsText).toMatch(/^1 trip from /);
   });
 
   it('counts a lone trip in its hour; with none the hours are unchanged', () => {
