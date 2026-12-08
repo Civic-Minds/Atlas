@@ -605,3 +605,14 @@ Strategy ran the four [planner tasks](QUESTIONS.md#planner-tasks-multi-step-civ-
 | Date | Who | Task 1 | Task 2 | Task 3 | Task 4 | Worth testing? |
 |------|-----|--------|--------|--------|--------|----------------|
 | 2026-12-07 | Strategy (CIV-4451) | partly | partly | partly | partly | Not yet: 4 WRONG items (#2277–#2280) and the #2235 partial-schedule flag |
+
+## 2026-12-07: overnight round 1 (CIV-4418), atlas-studio-dev on local main f654ddf26, graded by Strategy
+
+Standard round: 30 drawn for Claude Code (locked headless, each question a fresh chat; run-round.py no longer resumes), the Core 12 less retired S4 plus 30 extra for Gemini (agy, fresh chat each). Graded by Strategy against atlas-studio-dev, not by the MCP chat. Files: `_reports/mcp-tests/2026-12-07-r1-*`.
+
+| App | Graded | Pass | Fail | Not run | Fails |
+|-----|--------|------|------|---------|-------|
+| Claude Code | 30 | 26 | 4 | 0 | B6 own sum given as Atlas's (#2304); SN3 wrong "runs latest" claim and unlabelled estimate (#2303); L8 dropped the no-Live-data line (#2305); T28 trap answered from memory (#2212 reopened) |
+| Gemini | 28 | 24 | 4 | 13 (quota, resets in about 5.6 days; #2311) | S3 left out the comparison (#2310); OD2 left out the pickup rules (#2308); T24 booking link (#2307, tool gave the agency's page); EM3 left out "median gap is the typical wait" (#2309) |
+
+Fixed on fix/civ-4418-round1: on_demand_zones no longer returns the agency page link or says "how to book" (#2307); buses_needed says a total across groups is the assistant's own sum, one per group (#2304). The rest are answers leaving out what the tools gave. 15 must-includes brought up to date in QUESTIONS.md (OD12, LL4, M7, HD2, S6, P21, C24, B6, S3, P11, H2, SP9, C17, F6, CC4).
