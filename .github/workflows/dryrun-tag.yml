@@ -201,7 +201,9 @@ jobs:
             target="$(grep -v '^[[:space:]]*#' dryrun-target.txt | tr -s '[:space:]' ',' | sed 's/^,//; s/,$//')"
           fi
           echo "Target: ${target:-none named}"
-          npx tsx scripts/audit/compare-dry-runs.ts --base=tmp/compare/base --change=tmp/compare/change \
+          # CIV-4519: the base commit's own overlay code draws the base side's map overlays.
+          git worktree add --detach tmp/base-src "$BASE"
+          npx tsx scripts/audit/compare-dry-runs.ts --base=tmp/compare/base --change=tmp/compare/change --base-src=tmp/base-src \
             ${target:+--target="$target"} --out=tmp/compare/summary.md --json=tmp/compare/diffs.json
           cat tmp/compare/summary.md >> "$GITHUB_STEP_SUMMARY"
 

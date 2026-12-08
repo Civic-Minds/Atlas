@@ -15,6 +15,8 @@
  * Kinds:
  * - Headways: the map and filter figures, direction figures and card headlines, as diff-period-figures.ts reads them.
  * - Map colours: each route row's tier.
+ * - Map overlays (CIV-4519): the stretches the max-headway filter draws on a row that doesn't fully meet it, per period
+ *   and setting, each side drawn by its own code (overlayDiffs.ts).
  * - Trip counts: each route row's departures in the day, and each agency's trips file.
  * - Night values: each route row's night flags (all night, every 30, 60, 90).
  * - Stop figures: each stop's all-day figure, tier and period figures on each route row.
@@ -24,18 +26,21 @@
  * - Release gate: each agency's dry-run verdict (processed, refused, failed) and its red and yellow flags.
  *
  * Run:
- *   npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]
+ *   npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--base-src=<base checkout>] [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]
+ * --base-src: the base commit's checkout, whose overlay code draws the base side; without it this checkout's draws both,
+ * and the summary says a change to the overlay code itself won't show.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
 import { normalizeAgencyCollection } from './normalize-agency-json.js';
+import { diffOverlays, loadOverlayFn, overlayShapes, type OverlayFn } from './overlayDiffs.js';
 
 export const EXAMPLES_PER_KIND = 20;
 
-export type Kind = 'headways' | 'map colours' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'release gate';
-export const KINDS: Kind[] = ['headways', 'map colours', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'release gate'];
+export type Kind = 'headways' | 'map colours' | 'map overlays' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'map overlays', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'release gate'];
 
 export interface Diff {
   kind: Kind;
@@ -289,7 +294,7 @@ function append<T>(to: T[], list: readonly T[]): void {
   for (const x of list) to.push(x);
 }
 
-export function compareSides(base: Side, change: Side): { diffs: Diff[]; compared: number; notes: string[] } {
+export function compareSides(base: Side, change: Side, overlays?: { base: OverlayFn; change: OverlayFn; sameCode?: boolean }): { diffs: Diff[]; compared: number; notes: string[] } {
   const notes: string[] = [];
   const diffs: Diff[] = [];
   if (base.periodFigures && change.periodFigures) {
@@ -307,11 +312,24 @@ export function compareSides(base: Side, change: Side): { diffs: Diff[]; compare
   const read = (path: string, side: 'base' | 'change') => {
     const fc = JSON.parse(readFileSync(path, 'utf8')) as { features?: Feature[] };
     if (normalizeAgencyCollection(fc as Parameters<typeof normalizeAgencyCollection>[0])) stampedHere[side]++;
-    return fc.features ?? [];
+    return fc;
   };
+  const overlayFailed: string[] = [];
   for (const slug of both) {
-    append(diffs, diffAgencyRows(slug, read(base.agencies.get(slug)!, 'base'), read(change.agencies.get(slug)!, 'change')));
+    const b = read(base.agencies.get(slug)!, 'base');
+    const c = read(change.agencies.get(slug)!, 'change');
+    append(diffs, diffAgencyRows(slug, b.features ?? [], c.features ?? []));
+    if (!overlays) continue;
+    try {
+      const geo = (fc: typeof b) => ({ type: 'FeatureCollection', features: fc.features ?? [] }) as GeoJSON.FeatureCollection;
+      append(diffs, diffOverlays(slug, overlayShapes(overlays.base, slug, geo(b)), overlayShapes(overlays.change, slug, geo(c))));
+    } catch {
+      overlayFailed.push(slug);
+    }
   }
+  if (!overlays) notes.push('Map overlays: not compared (no overlay code given).');
+  else if (overlays.sameCode) notes.push('Map overlays: both sides drawn with this checkout\'s code (no --base-src), so a change to the overlay code itself does not show.');
+  if (overlayFailed.length) notes.push(`**Warning:** map overlays could not be drawn for ${overlayFailed.join(', ')}.`);
   for (const side of ['base', 'change'] as const) {
     if (stampedHere[side]) notes.push(`**Warning:** ${n(stampedHere[side], 'agency file', 'agency files')} on the ${side} side came unstamped (built before CIV-4240), so this compare stamped them with its own code: a change to load-time stamps (worst direction, steady row figures) does not show for them.`);
   }
@@ -329,13 +347,16 @@ export function compareSides(base: Side, change: Side): { diffs: Diff[]; compare
   return { diffs, compared: both.length, notes };
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const arg = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const baseDir = arg('base');
   const changeDir = arg('change');
-  if (!baseDir || !changeDir) throw new Error('Usage: npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]');
+  if (!baseDir || !changeDir) throw new Error('Usage: npx tsx scripts/audit/compare-dry-runs.ts --base=<dir> --change=<dir> [--base-src=<base checkout>] [--target=slug,slug] [--out=<file.md>] [--json=<file.json>]');
   const target = (arg('target') ?? '').split(/[\s,]+/).filter(Boolean);
-  const { diffs, compared, notes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)));
+  const baseSrc = arg('base-src');
+  const changeFn = await loadOverlayFn();
+  const overlays = { base: baseSrc ? await loadOverlayFn(resolve(baseSrc)) : changeFn, change: changeFn, sameCode: !baseSrc };
+  const { diffs, compared, notes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)), overlays);
   const summary = renderSummary(diffs, { target, compared, notes });
   const out = arg('out');
   const json = arg('json');
@@ -346,4 +367,4 @@ function main(): void {
   if (compared === 0 && process.env.GITHUB_ACTIONS) console.log(`::warning title=Dry-run compare::${EMPTY_WARNING}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
