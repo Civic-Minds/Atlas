@@ -78,3 +78,33 @@ describe('buses_needed on the hosted server (CIV-1977)', () => {
     expect(await data.busesNeeded('fixture', '1', 'pmPeak')).toMatchObject({ cached: true, olderSchedule: false, groups: [{ routes: ['01'], scheduled: 20 }] });
   });
 });
+
+describe('buses_needed counts a route in its own vehicles (#2302, CIV-4497)', () => {
+  it('calls a subway line\'s vehicles trains, keeping the field names', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { ROUTE_TYPE } = await import('../../shared/rules/modes');
+    const fx = JSON.parse(readFileSync(join(import.meta.dirname, '../../src/utils/__tests__/fixtures/ttc-29-weekday.json'), 'utf8')) as { features: Array<{ properties: Record<string, unknown> }> };
+    const features = fx.features.map(f => ({ ...f, properties: { ...f.properties, routeType: ROUTE_TYPE.SUBWAY }, geometry: { type: 'LineString', coordinates: [[0, 0], [0, 1]] } }));
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const vehicles = ({ feed: 'f.zip', referenceDate: '2026-11-17', periods: { amPeak: [{ routes: ['29'], scheduled: 56, implied: 64, runningMin: 600, layoverMin: 60, atTarget: { 10: 16 } }] } });
+    data.useStore(memoryStore({ catalog: [{ slug: 'subway', name: 'Subway Fixture', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { subway: { shortName: 'SF', parentAgency: null } }, files: { subway: features as never }, vehicles: { subway: vehicles as never } }));
+    const { handlers } = await import('../mcp/tools');
+    const res = await handlers.buses_needed({ agency: 'Subway Fixture', route: '29', period: 'AM peak' }) as Record<string, unknown> & { groups: Array<Record<string, unknown>> };
+    expect(res.vehicles).toBe('trains');
+    expect(res.groups[0]).toMatchObject({ routesSharingBuses: ['29'], scheduledNow: 56, neededAtCurrentFrequency: 64 });
+    const text = [res.howToRead, res.targetsNote, res.source].join(' ');
+    expect(text).toMatch(/trains/);
+    expect(text.replace(/"Buses"|routesSharingBuses/g, '')).not.toMatch(/\bbus(es)?\b/i);
+  });
+
+  it('reads the word from the shared mode list, "vehicles" when modes are mixed or unknown', async () => {
+    const { vehiclesWordForLabels, MODE_VEHICLES } = await import('../../shared/modeVehicles');
+    const { modeLabel } = await import('../../shared/modes');
+    const { ROUTE_TYPE } = await import('../../shared/rules/modes');
+    expect(vehiclesWordForLabels([modeLabel(ROUTE_TYPE.SUBWAY)])).toBe(MODE_VEHICLES[ROUTE_TYPE.SUBWAY]);
+    expect(vehiclesWordForLabels([modeLabel(ROUTE_TYPE.BUS)])).toBe(MODE_VEHICLES[ROUTE_TYPE.BUS]);
+    expect(vehiclesWordForLabels([modeLabel(ROUTE_TYPE.BUS), modeLabel(ROUTE_TYPE.SUBWAY)])).toBe('vehicles');
+    expect(vehiclesWordForLabels(['Not a mode'])).toBe('vehicles');
+  });
+});

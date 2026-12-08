@@ -47,6 +47,6 @@ describe('MCP answer notes guard (CIV-4524)', () => {
   it('tools.ts reads its notes from the module', () => {
     const tools = files.find(f => f.rel === 'scripts/mcp/tools.ts')!.text;
     expect(tools).toMatch(/import \{ MCP_ANSWER_NOTES \} from '.\/answerNotes'/);
-    expect(MCP_ANSWER_NOTES.busesHowToRead).toContain('say the total is your sum, not an Atlas figure.');
+    expect(MCP_ANSWER_NOTES.busesHowToRead('buses')).toContain('say the total is your sum, not an Atlas figure.');
   });
 });
