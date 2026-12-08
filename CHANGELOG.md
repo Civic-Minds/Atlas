@@ -20,6 +20,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's AI tools no longer link to an agency's on-demand page**: that page is where riders book, and Atlas gives no booking information.
 - **Atlas Studio's AI tools say a total of buses needed across routes is the assistant's own sum, counted once per group of routes sharing buses**: an assistant added Kingston's routes one by one and gave the sum as Atlas's figure.
 - **The footer's bottom row lines up with the link columns above it**: What's New sits under the first column, Terms and Privacy under the last two.
+- **Studio has its own product page, and its vehicle-count tool is now called Fleet**: the page lists Fleet, Schedules, Slowest Stretches and the AI assistant, opened from the footer wherever Studio shows.
 - **Atlas Studio's AI tools label a stop's figure for one route as that route's, never "all routes" (RIPTA 20 at TF Green Airport)**: the one-route reading still went out under the all-routes name, so an assistant could quote the wrong figure.
 - **A brief hiccup in Atlas Studio's AI tools no longer holds back a whole day's schedule update**: the publish check asked them only once which data they read; it now asks up to three times, 30 seconds apart, before holding the update.
 - **Atlas Studio's AI tools give an agency's scheduled service: trips, trip-hours, km and first-to-last span by day, per route and in total**: for agencies and researchers, counting each "every X minutes" departure once and saying it leaves out layover.
