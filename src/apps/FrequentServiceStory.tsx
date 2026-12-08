@@ -16,7 +16,7 @@ import FrequentServiceStoryMap from '../components/FrequentServiceStoryMap';
 import PageShell from '../components/ui/PageShell';
 import { STORY_CHART_PANEL, STORY_HEADING, STORY_PARAGRAPH, UNDERLINED_LINK } from '../pages/pageStyles';
 import type { Agency } from '../App';
-import { headwayAmount, headwayEvery, headwayFilterLabel, headwayOrBetter } from '../../shared/headwayText';
+import { headwayAmount, headwayFilterLabel, headwayOrBetter } from '../../shared/headwayText';
 import { countOf, joinList } from '../../shared/overflowText';
 import { countText, percentText } from '../../shared/numberText';
 import Pill from '../components/ui/Pill';
@@ -62,16 +62,16 @@ const CITY_COLUMNS: DataTableColumn<CoverageCityRow>[] = [
 /** A city chart row's accessible name: "Toronto: 15 min 45%, 30 min 74%". */
 /**
  * CIV-1577: the city chart's wording, OK'd word for word by Ryan (2026-12-07, via Questions; the caption reworded after his
- * "1 but less repetitive?"), with "every 15 minutes" and "15-minute service" written the style guide's way (TEXT.md: "every N min"). "A fifth" is the rule's WIPED_OUT_MIN_THIRTY (0.2). Toronto's figures follow the hours picker.
+ * "1 but less repetitive?"). Its "every 15 minutes" and "15-minute service" forms are his approved words, listed in styleGuard's APPROVED_TEXT. "A fifth" is the rule's WIPED_OUT_MIN_THIRTY (0.2). Toronto's figures follow the hours picker.
  */
 const coverageCitiesParagraph = (w: (typeof frequentCoverageWindows)[number]) => {
   const toronto = w.countries.flatMap(country => country.metros).find(metro => metro.runName === 'Toronto');
   if (!toronto) throw new Error(`frequent-coverage-metros.json has no Toronto for ${w.key}`);
-  return `In Toronto, ${percentText(toronto.fifteenMinute)} of people live within a 10-minute walk of service ${headwayOrBetter(15)}, and ${percentText(toronto.thirtyMinute)} at every 30. In some cities the threshold is the whole difference: nobody lives near service ${headwayEvery(15)}, but a fifth or more live near service ${headwayEvery(30)}.`;
+  return `In Toronto, ${percentText(toronto.fifteenMinute)} of people live within a 10-minute walk of service every 15 minutes or better, and ${percentText(toronto.thirtyMinute)} at every 30. In some cities the threshold is the whole difference: nobody lives near 15-minute service, but a fifth or more live near 30-minute service.`;
 };
 const COVERAGE_CITIES_CHART_NAME = 'People within a 10-minute walk of frequent service, by city';
-const COVERAGE_NONE_AT_FIFTEEN = `Nobody near service ${headwayEvery(15)}`;
-const COVERAGE_CITIES_CAPTION = `The ${LARGEST_COUNT} largest metro areas in each country, plus other metro areas over ${countText(WIPED_OUT_MIN_POPULATION)} people where nobody lives near service ${headwayEvery(15)} but a fifth or more live near service ${headwayEvery(30)}.`;
+const COVERAGE_NONE_AT_FIFTEEN = 'Nobody near 15-minute service';
+const COVERAGE_CITIES_CAPTION = `The ${LARGEST_COUNT} largest metro areas in each country, plus other metro areas over ${countText(WIPED_OUT_MIN_POPULATION)} people where nobody lives near 15-minute service but a fifth or more live near 30-minute service.`;
 const COVERAGE_CITIES_TABLE_CAPTION = 'People within a 10-minute walk of frequent service, by city';
 
 const coverageSentence = (name: string, fifteen: number, thirty: number) =>
