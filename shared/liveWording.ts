@@ -388,6 +388,8 @@ export const STUDIO_LIVE_PENDING = {
   /** CIV-4074 (PENDING RYAN'S OK): a picked stretch's speed for the time of day, and its sample. */
   speedLine: (kmh: number): string => `Vehicles average ${speedText(Math.round(kmh))}`,
   speedSample: (trips: number, weekdays: number): string => `Based on ${countOf(trips, 'trip')} over ${countOf(weekdays, 'weekday')}`,
+  /** CIV-4488 (Ryan, 2026-12-08, his words): every figure under a demo weekdays minimum (SPEED_DEMO_MIN_WEEKDAYS) says how many weekdays it rests on. */
+  speedBasedOnWeekdays: (weekdays: number): string => `based on ${countOf(weekdays, 'weekday')}`,
   /** CIV-4074 (PENDING RYAN'S OK): the Stuck measure pill (each stretch coloured by minutes vehicles stood still between stops). */
   stuckPill: 'Stuck',
   /** CIV-4074 (PENDING RYAN'S OK): a stretch's stuck time for the time of day: minutes per trip, then the share of trips. */

@@ -159,6 +159,8 @@ export interface SpeedFile {
   dates: string[];
   directionLabels: Record<string, string>;
   stretches: SpeedFileStretch[];
+  /** CIV-4488: the weekdays minimum these figures used, written only when it is a demo minimum below SPEED_MINIMUMS.weekdays (speedMinWeekdays). */
+  minWeekdays?: number;
 }
 
 export const SPEED_FILE_SCHEMA = 1 as const;
@@ -179,6 +181,8 @@ export interface SpeedNetworkFile {
   timeZone: string;
   /** Every weekday service date any route's figures count. */
   dates: string[];
+  /** CIV-4488: as SpeedFile.minWeekdays, the lowest any route's figures used; absent when every route used SPEED_MINIMUMS.weekdays. */
+  minWeekdays?: number;
   routes: Array<{
     route: string;
     /** The route's name as the agency summary gives it, where it has one. */
@@ -197,6 +201,7 @@ export const speedNetworkFileName = (slug: string) => `${slug}${SPEED_NETWORK_FI
 export function speedNetworkFile(agency: string, files: readonly SpeedFile[], titleOf: (route: string) => string | undefined = () => undefined, generatedAt = new Date().toISOString()): SpeedNetworkFile {
   const routes: SpeedNetworkFile['routes'] = [];
   const dates = new Set<string>();
+  const demoMins = files.flatMap(f => (f.minWeekdays != null ? [f.minWeekdays] : []));
   for (const f of [...files].sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true }))) {
     const stretches = f.stretches.filter(s => !s.notMeasured).map(({ coordinates: _drop, ...s }) => s);
     if (!stretches.length) continue;
@@ -204,7 +209,7 @@ export function speedNetworkFile(agency: string, files: readonly SpeedFile[], ti
     const title = titleOf(f.route);
     routes.push({ route: f.route, ...(title ? { title } : {}), directionLabels: f.directionLabels, stretches });
   }
-  return { schema: SPEED_FILE_SCHEMA, agency, generatedAt, timeZone: files[0]?.timeZone ?? '', dates: [...dates].sort(), routes };
+  return { schema: SPEED_FILE_SCHEMA, agency, generatedAt, timeZone: files[0]?.timeZone ?? '', dates: [...dates].sort(), ...(demoMins.length ? { minWeekdays: Math.min(...demoMins) } : {}), routes };
 }
 
 /**
@@ -214,6 +219,8 @@ export function speedNetworkFile(agency: string, files: readonly SpeedFile[], ti
 export function summarizeSpeed(
   stretches: readonly SpeedStretch[], traversals: readonly SpeedTraversal[], hourOf: (epochSec: number) => number,
   stuck: StuckOpts | null = STUCK_TIME.enabled ? STUCK_TIME : null,
+  /** CIV-4488: the weekdays a stretch needs (speedMinWeekdays); SPEED_MINIMUMS.weekdays everywhere but a Mac-only demo. */
+  minWeekdays: number = SPEED_MINIMUMS.weekdays,
 ): SpeedStretchSummary[] {
   const byKey = new Map<string, SpeedTraversal[]>();
   const allByKey = new Map<string, SpeedTraversal[]>();
@@ -236,7 +243,7 @@ export function summarizeSpeed(
     }
     const trips = Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => [k, slotSec[k].length])) as Record<DaytimePeriodKey, number>;
     const notMeasured = s.metres < SPEED_MINIMUMS.stretchM ? 'length' as const
-      : weekdays < SPEED_MINIMUMS.weekdays ? 'weekdays' as const
+      : weekdays < minWeekdays ? 'weekdays' as const
       : list.length < SPEED_MINIMUMS.trips ? 'trips' as const : undefined;
     const kmh = Object.fromEntries(DAYTIME_PERIOD_KEYS.map(k => {
       const secs = slotSec[k];
