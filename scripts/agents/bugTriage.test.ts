@@ -76,7 +76,7 @@ describe('texts', () => {
   it('match comment names the issue and the marker', () => {
     const text = matchComment({ ...base, match_github: [1999] }, issue);
     expect(text).toContain('#2200');
-    expect(text).toContain('#1999');
+    expect(text).toContain('Civic-Minds/Atlas-Internal#1999');
     expect(text).toContain(marker(2200));
   });
 

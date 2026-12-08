@@ -142,6 +142,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUES_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
         run: |
           report=$(ls -t tmp/release-diff/refresh-*.json 2>/dev/null | head -1)
           if [ -z "$report" ]; then echo "No release gate report from this refresh."; exit 0; fi
@@ -232,7 +233,8 @@ jobs:
         if: env.MODE == 'write'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
+          GH_REPO: Civic-Minds/Atlas-Internal
         run: |
           body="$RUNNER_TEMP/stale-feeds.md"
           npx tsx scripts/audit/report-stale-feeds.ts > "$body"
@@ -259,7 +261,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
+          GH_REPO: Civic-Minds/Atlas-Internal
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_LINK_FINDER }}
         run: npx tsx scripts/audit/find-expired-feed-links.ts
 
@@ -394,7 +397,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 45
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
+          GH_REPO: Civic-Minds/Atlas-Internal
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}

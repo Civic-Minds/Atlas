@@ -110,7 +110,7 @@ async function main(): Promise<void> {
   }
 
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
+  const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
     .find(i => !i.pull_request && i.title === UPTIME_ISSUE_TITLE) ?? null;
   const action = issueAction(failures.map(f => f.name), open ? open.body ?? '' : null);
   const body = issueBody(failures, runUrl);
