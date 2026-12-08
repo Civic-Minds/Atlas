@@ -1,4 +1,5 @@
-import Panel, { PanelBody } from './ui/Panel';
+import Panel from './ui/Panel';
+import { SIDEBAR_CARD_BODY } from './Interval/cardUi';
 import { PROMPT_BUTTON } from './AnalyticsConsent';
 import { SLOW_CONNECTION_ACCEPT, SLOW_CONNECTION_DECLINE, SLOW_CONNECTION_PROMPT } from '../../shared/noticeCopy';
 
@@ -24,13 +25,14 @@ export interface SlowPromptChoice { onAccept: () => void; onDecline: () => void 
 export default function SlowConnectionPanel({ onAccept, onDecline }: SlowPromptChoice) {
   return (
     <Panel sidebarSurface enter role="status" aria-label={SLOW_CONNECTION_PROMPT} data-slow-connection-prompt="true">
-      <PanelBody className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[var(--text-muted)]">
+      {/* The cards' own body, so it has their padding. */}
+      <div className={`${SIDEBAR_CARD_BODY} flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[var(--text-muted)]`}>
         <span>{SLOW_CONNECTION_PROMPT}</span>
         <span className="flex gap-3">
           <button type="button" onClick={onAccept} className={PROMPT_BUTTON}>{SLOW_CONNECTION_ACCEPT}</button>
           <button type="button" onClick={onDecline} className={PROMPT_BUTTON}>{SLOW_CONNECTION_DECLINE}</button>
         </span>
-      </PanelBody>
+      </div>
     </Panel>
   );
 }
