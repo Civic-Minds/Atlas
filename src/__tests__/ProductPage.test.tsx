@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'fs';
+import { join } from 'path';
 import ProductPage from '../pages/ProductPage';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { AI_ASSISTANT_COPY, DATA_SOURCE_TITLE, LIVE_PRODUCT_COPY, mcpProductCopy, PLANNERS_COPY, STUDIO_PRODUCT_COPY } from '../../shared/noticeCopy';
@@ -66,6 +68,16 @@ describe('MCP product page (CIV-4543)', () => {
     expect(screen.getByText(AI_ASSISTANT_COPY.intro)).toBeInTheDocument();
     expect(screen.getByText(AI_ASSISTANT_COPY.access)).toBeInTheDocument();
   });
+  it('shows real map pictures on Ask in Your Own Words and What It Can Answer only, and the files exist', () => {
+    const { container } = render(<ProductPage product="mcp" />);
+    const sources = [...container.querySelectorAll('source, img')].map(e => e.getAttribute('srcset') ?? e.getAttribute('src') ?? '');
+    const bases = new Set(sources.map(s => s.replace(/-(desktop|phone)-(light|dark)\.webp.*$/, '')).filter(Boolean));
+    expect([...bases].sort()).toEqual(['/assets/planners/card-mcp-ask', '/assets/planners/card-mcp-covers']);
+    for (const b of bases) for (const v of ['desktop-light', 'desktop-dark', 'phone-light', 'phone-dark']) {
+      expect(existsSync(join(__dirname, '../../public', `${b}-${v}.webp`))).toBe(true);
+    }
+  });
+
   it('folds the real answer into Ask in Your Own Words and the coverage line into What It Can Answer', () => {
     const { ask, covers } = AI_ASSISTANT_COPY.cards;
     const copy = mcpProductCopy({ title: 'x', text: 'COVERAGE' }, null);

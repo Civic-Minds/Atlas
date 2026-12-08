@@ -8,7 +8,7 @@ import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
 import { appsForStudioPage } from '../../shared/mcpTestTally';
-import FeatureCard, { featureCardColours, FeatureCardText } from '../components/FeatureCard';
+import FeatureCard, { featureCardAsset, featureCardColours, FeatureCardText } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
@@ -19,8 +19,9 @@ import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
  * the Data Comes From" and the shared Request a demo card. Live's words are LIVE_PRODUCT_COPY, approved by Ryan; Studio's
  * are STUDIO_PRODUCT_COPY, Editorial's on CIV-4304 (its demo line too), with the vehicle-count tool's heading PAGE_NAMES.studioVehicles,
  * "Fleet" (Editorial's pick, CIV-4287). CIV-4543: the hosted MCP's page is the third, in AI_ASSISTANT_COPY's words
- * (mcpProductCopy); its coverage counts and tested apps come from their shared sources. No pictures until the pages have
- * their own.
+ * (mcpProductCopy); its coverage counts and tested apps come from their shared sources. Its Ask and What It Can Answer
+ * cards have real map pictures (scripts/planner-pictures/capture.mts); every other card keeps the empty picture area until it
+ * has its own.
  */
 type ProductCopy = { intro: string; cards: readonly FeatureCardCopy[]; demo: string };
 
@@ -31,6 +32,12 @@ function mcpCopy(): ProductCopy {
   const tested = testedApps.length ? AI_ASSISTANT_COPY.tested(testedApps.map(a => ({ app: a.app, questions: countOf(a.questions, 'question') }))) : null;
   return mcpProductCopy(coverage, tested);
 }
+
+/** CIV-4543: the MCP cards with a real map picture, by title (the card's words are AI_ASSISTANT_COPY's). */
+const MCP_PICTURES: ReadonlyMap<string, string> = new Map([
+  [AI_ASSISTANT_COPY.cards.ask.title, featureCardAsset('card-mcp-ask')],
+  [AI_ASSISTANT_COPY.cards.covers.title, featureCardAsset('card-mcp-covers')],
+]);
 
 const PRODUCTS = {
   live: { title: PAGE_NAMES.liveProduct, copy: (): ProductCopy => ({ ...LIVE_PRODUCT_COPY, cards: Object.values(LIVE_PRODUCT_COPY.cards) }) },
@@ -54,7 +61,7 @@ export default function ProductPage({ product }: { product: keyof typeof PRODUCT
         {copy.cards.map((card, i) => {
           const href = cardLink(card);
           return (
-            <FeatureCard key={card.title} title={card.title} color={colours[i]} picture={null} flip={i % 2 === 1}>
+            <FeatureCard key={card.title} title={card.title} color={colours[i]} picture={product === 'mcp' ? MCP_PICTURES.get(card.title) ?? null : null} flip={i % 2 === 1}>
               <FeatureCardText {...card} />
               {href && <ArrowLink href={href}>{AI_ASSISTANT_COPY.aboutCard.link}</ArrowLink>}
             </FeatureCard>
