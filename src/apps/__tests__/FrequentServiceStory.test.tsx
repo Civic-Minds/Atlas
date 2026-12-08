@@ -178,9 +178,9 @@ describe('FrequentServiceStory', () => {
     render(<FrequentServiceStory agencies={agencies} onExploreMap={() => {}} />);
     // "a fifth or more" in the paragraph and caption is the rule's 30-minute floor.
     expect(WIPED_OUT_MIN_THIRTY).toBe(0.2);
-    expect(screen.getByText('In Toronto, 59% of people live within a 10-minute walk of service every 15 min or better, and 79% at every 30. In some cities the threshold is the whole difference: nobody lives near service every 15 min, but a fifth or more live near service every 30 min.')).toBeInTheDocument();
-    expect(screen.getByText('The 10 largest metro areas in each country, plus other metro areas over 250,000 people where nobody lives near service every 15 min but a fifth or more live near service every 30 min.')).toBeInTheDocument();
-    expect(screen.getAllByText('Nobody near service every 15 min').length).toBeGreaterThan(0);
+    expect(screen.getByText('In Toronto, 59% of people live within a 10-minute walk of service every 15 minutes or better, and 79% at every 30. In some cities the threshold is the whole difference: nobody lives near 15-minute service, but a fifth or more live near 30-minute service.')).toBeInTheDocument();
+    expect(screen.getByText('The 10 largest metro areas in each country, plus other metro areas over 250,000 people where nobody lives near 15-minute service but a fifth or more live near 30-minute service.')).toBeInTheDocument();
+    expect(screen.getAllByText('Nobody near 15-minute service').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Placeholder/i)).not.toBeInTheDocument();
     const group = screen.getByRole('group', { name: 'Weekday hours' });
     fireEvent.click(Array.from(group.querySelectorAll('button')).find(b => b.textContent === '7 AM–10 PM')!);
