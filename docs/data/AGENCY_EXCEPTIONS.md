@@ -1283,11 +1283,11 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| go | routeShortName KI, directionId 0, day Weekday, period pmPeak | Kitchener line westbound: beyond Bramalea the Kitchener branch runs far less often than the every-30 trunk to Bramalea in the PM peak; its trains skip differen… | https://github.com/Civic-Minds/Atlas/issues/1514 | — |
-| mbta | routeShortName id:CR-Providence, directionId 1, day Weekday, period pmPeak | Inbound, the Providence branch beyond Canton Junction runs hourly in the PM peak (Mansfield 15:25, 16:28, 17:34, 18:37) while the trunk it shares with Stoughto… | https://github.com/Civic-Minds/Atlas/issues/1514 | — |
-| mnr | routeShortName id:2, directionId 0, day Saturday, period midday | Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read … | https://github.com/Civic-Minds/Atlas/issues/1514 | — |
-| mnr | routeShortName id:2, directionId 0, day Sunday, period midday | Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read … | https://github.com/Civic-Minds/Atlas/issues/1514 | — |
-| njt | routeShortName MNBN, directionId 0, day Weekday, period pmPeak | Main/Bergen County Line to Hoboken: the Main Line (Paterson 15:29, 16:00, 16:48, 17:37, 18:29) and the Bergen County Line (15:48, 17:05, 17:53) each run about … | https://github.com/Civic-Minds/Atlas/issues/1514 | — |
+| go | routeShortName KI, directionId 0, day Weekday, period pmPeak | Kitchener line westbound: beyond Bramalea the Kitchener branch runs far less often than the every-30 trunk to Bramalea in the PM peak; its trains skip differen… | https://github.com/Civic-Minds/Atlas-Internal/issues/813 | — |
+| mbta | routeShortName id:CR-Providence, directionId 1, day Weekday, period pmPeak | Inbound, the Providence branch beyond Canton Junction runs hourly in the PM peak (Mansfield 15:25, 16:28, 17:34, 18:37) while the trunk it shares with Stoughto… | https://github.com/Civic-Minds/Atlas-Internal/issues/813 | — |
+| mnr | routeShortName id:2, directionId 0, day Saturday, period midday | Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read … | https://github.com/Civic-Minds/Atlas-Internal/issues/813 | — |
+| mnr | routeShortName id:2, directionId 0, day Sunday, period midday | Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read … | https://github.com/Civic-Minds/Atlas-Internal/issues/813 | — |
+| njt | routeShortName MNBN, directionId 0, day Weekday, period pmPeak | Main/Bergen County Line to Hoboken: the Main Line (Paterson 15:29, 16:00, 16:48, 17:37, 18:29) and the Bergen County Line (15:48, 17:05, 17:53) each run about … | https://github.com/Civic-Minds/Atlas-Internal/issues/813 | — |
 
 ## End section read apart (`endSectionRows`)
 
@@ -1322,10 +1322,10 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| cdta | — | CDTA had a slot where an unrated thin pattern drew the line over a busier one (#2195 sample). With the setting, the row showing more trips draws it. | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
-| cttransit | — | CT Transit had the most slots where an unrated thin pattern drew the line over a busier one (10 in the #2195 sample). With the setting, the row showing more tr… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
-| lacmta | — | LA Metro 66 Saturday to 8th / Western drew a 2-trip shape (660455) and dropped the 5-trip one (660458): neither had a headway, so the first read kept the line.… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
-| septa | — | SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the lin… | https://github.com/Civic-Minds/Atlas/issues/2195 | 2026-12-05 |
+| cdta | — | CDTA had a slot where an unrated thin pattern drew the line over a busier one (#2195 sample). With the setting, the row showing more trips draws it. | https://github.com/Civic-Minds/Atlas-Internal/issues/1354 | 2026-12-05 |
+| cttransit | — | CT Transit had the most slots where an unrated thin pattern drew the line over a busier one (10 in the #2195 sample). With the setting, the row showing more tr… | https://github.com/Civic-Minds/Atlas-Internal/issues/1354 | 2026-12-05 |
+| lacmta | — | LA Metro 66 Saturday to 8th / Western drew a 2-trip shape (660455) and dropped the 5-trip one (660458): neither had a headway, so the first read kept the line.… | https://github.com/Civic-Minds/Atlas-Internal/issues/1354 | 2026-12-05 |
+| septa | — | SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the lin… | https://github.com/Civic-Minds/Atlas-Internal/issues/1354 | 2026-12-05 |
 
 ## Converging origins read together (`convergingOriginRows`)
 
@@ -1349,14 +1349,14 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| njt | routeShortName 126, directionId 1 | 126 toward Hoboken: the Hoboken-Path trips from Port Authority (via Washington St, every 7-10 min in the evening) and the morning local up Willow Ave share onl… | https://github.com/Civic-Minds/Atlas/issues/2112 | — |
+| njt | routeShortName 126, directionId 1 | 126 toward Hoboken: the Hoboken-Path trips from Port Authority (via Washington St, every 7-10 min in the evening) and the morning local up Willow Ave share onl… | https://github.com/Civic-Minds/Atlas-Internal/issues/1286 | — |
 
 ## Reference stop set (`refStopOverrides`)
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| cape-cod | routeShortName id:2976, stopId 800576, directionId 0 | CIV-4428: the Sealine toward Hyannis was read at Community Health Center, 42 minutes down the line, so each period's first wait ran from the period start to a … | https://github.com/Civic-Minds/Atlas/issues/2270 | 2026-12-07 |
-| nyct-subway | routeShortName J, stopId J27S, directionId 1 | The J's AM skip-stop pattern runs past Chauncey St (J28S), the middle stop; read at Broadway Junction, which every J serves. | https://github.com/Civic-Minds/Atlas/issues/1292 | — |
+| cape-cod | routeShortName id:2976, stopId 800576, directionId 0 | CIV-4428: the Sealine toward Hyannis was read at Community Health Center, 42 minutes down the line, so each period's first wait ran from the period start to a … | https://github.com/Civic-Minds/Atlas-Internal/issues/1381 | 2026-12-07 |
+| nyct-subway | routeShortName J, stopId J27S, directionId 1 | The J's AM skip-stop pattern runs past Chauncey St (J28S), the middle stop; read at Broadway Junction, which every J serves. | https://github.com/Civic-Minds/Atlas-Internal/issues/750 | — |
 
 ## Seconds-precision routes (`secondsRoutes`)
 
