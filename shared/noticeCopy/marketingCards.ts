@@ -107,6 +107,26 @@ export const AI_ASSISTANT_COPY = {
 };
 
 /**
+ * CIV-4543: the MCP's product page in Product's plan (comment 5c937023): seven cards down to five, every word from
+ * AI_ASSISTANT_COPY. The dated real answer folds into Ask in Your Own Words as its example; the coverage line closes What
+ * It Can Answer; the tested card shows only once an app qualifies (CIV-4287). No new headings (Editorial).
+ */
+export const mcpProductCopy = (coverage: FeatureCardCopy, tested: FeatureCardCopy | null) => {
+  const { ask, example, covers, hosted, privacy } = AI_ASSISTANT_COPY.cards;
+  return {
+    intro: AI_ASSISTANT_COPY.intro,
+    cards: [
+      { title: ask.title, text: `${ask.text} ${example.text}` },
+      { title: covers.title, text: `${covers.text} ${coverage.text}` },
+      hosted,
+      ...(tested ? [tested] : []),
+      privacy,
+    ] satisfies FeatureCardCopy[],
+    demo: AI_ASSISTANT_COPY.access,
+  };
+};
+
+/**
  * CIV-4301: Live's product page. Ryan approved every line word for word on 2026-12-06 ("the rest as written"; the opening
  * replaces the colon version: "I don't like : for the most part"). The late limit is the shared number (LATE_ABOVE_MIN),
  * written the way he approved it ("5.5 minutes"), never retyped.

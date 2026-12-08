@@ -74,12 +74,14 @@ export const STUDIO_SCHEDULES_PATH = '/studio/schedules';
 export const STUDIO_COVERAGE_PATH = '/studio/status';
 /** CIV-4187: the Status page's old address; it redirects to STUDIO_COVERAGE_PATH so old links work. */
 export const STUDIO_COVERAGE_OLD_PATH = '/studio/coverage';
-/** CIV-3254: the feature page for Atlas Studio for AI assistants (the hosted MCP). Hidden until the tool opens to the public (FEATURES.aiAssistant). */
+/** CIV-3254: the hosted MCP's old page address; CIV-4543: it redirects to MCP_PRODUCT_PATH so old links work. */
 export const STUDIO_AI_PATH = '/studio/ai';
 /** CIV-4301: Live's product page, shown where Live shows (FEATURES.live). */
 export const LIVE_PRODUCT_PATH = '/products/live';
 /** CIV-4301: Studio's product page, shown where Studio shows (FEATURES.studio). */
 export const STUDIO_PRODUCT_PATH = '/products/studio';
+/** CIV-4543: the hosted MCP's product page (Ryan: "Why not /products/mcp"), hidden until the tool opens to the public (FEATURES.aiAssistant). */
+export const MCP_PRODUCT_PATH = '/products/mcp';
 
 /** CIV-1872: the local-only home page listing every local-only page; the "Internal" tag beside the Atlas name opens it. Dev server only. */
 export const INTERNAL_PATH = '/internal';

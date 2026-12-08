@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import ProductPage from '../pages/ProductPage';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { AI_ASSISTANT_COPY, DATA_SOURCE_TITLE, LIVE_PRODUCT_COPY, PLANNERS_COPY, STUDIO_PRODUCT_COPY } from '../../shared/noticeCopy';
+import { AI_ASSISTANT_COPY, DATA_SOURCE_TITLE, LIVE_PRODUCT_COPY, mcpProductCopy, PLANNERS_COPY, STUDIO_PRODUCT_COPY } from '../../shared/noticeCopy';
 
 // CIV-4301: Live's product page, laid out like For Researchers from the same shared parts, in Ryan's approved words.
 describe('Live product page (CIV-4301)', () => {
@@ -44,5 +44,34 @@ describe('Studio product page (CIV-4301)', () => {
     expect(STUDIO_PRODUCT_COPY.cards.schedules.text).toBe(PLANNERS_COPY.cards.beforeAfter.text);
     expect(STUDIO_PRODUCT_COPY.cards.ai.text).toBe(AI_ASSISTANT_COPY.cards.hosted.text);
     expect(PAGE_NAMES.studioVehicles).toBe('Fleet');
+  });
+  it('links its AI card to the MCP page (CIV-4543)', () => {
+    render(<ProductPage product="studio" />);
+    expect(screen.getByRole('link', { name: new RegExp(AI_ASSISTANT_COPY.aboutCard.link) })).toHaveAttribute('href', '/products/mcp');
+  });
+});
+
+// CIV-4543: the hosted MCP's product page in Product's plan: five cards from AI_ASSISTANT_COPY (the tested card only once
+// an app qualifies), Where the Data Comes From and Request a Demo, named "Atlas Studio MCP" (Editorial).
+describe('MCP product page (CIV-4543)', () => {
+  it('has its title, its cards, Where the Data Comes From and Request a Demo, with no new headings', () => {
+    render(<ProductPage product="mcp" />);
+    expect(PAGE_NAMES.aiAssistant).toBe('Atlas Studio MCP');
+    expect(screen.getByRole('heading', { level: 1, name: PAGE_NAMES.aiAssistant })).toBeInTheDocument();
+    const { ask, covers, hosted, privacy } = AI_ASSISTANT_COPY.cards;
+    for (const name of [ask.title, covers.title, hosted.title, privacy.title, DATA_SOURCE_TITLE, 'Request a Demo']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('heading', { level: 2, name: AI_ASSISTANT_COPY.cards.example.title })).toBeNull();
+    expect(screen.getByText(AI_ASSISTANT_COPY.intro)).toBeInTheDocument();
+    expect(screen.getByText(AI_ASSISTANT_COPY.access)).toBeInTheDocument();
+  });
+  it('folds the real answer into Ask in Your Own Words and the coverage line into What It Can Answer', () => {
+    const { ask, example, covers } = AI_ASSISTANT_COPY.cards;
+    const copy = mcpProductCopy({ title: 'x', text: 'COVERAGE' }, null);
+    expect(copy.cards.map(c => c.title)).toEqual([ask.title, covers.title, AI_ASSISTANT_COPY.cards.hosted.title, AI_ASSISTANT_COPY.cards.privacy.title]);
+    expect(copy.cards[0].text).toBe(`${ask.text} ${example.text}`);
+    expect(copy.cards[1].text).toBe(`${covers.text} COVERAGE`);
+    expect(mcpProductCopy({ title: 'x', text: 'y' }, { title: 'T', text: 't' }).cards[3].title).toBe('T');
   });
 });

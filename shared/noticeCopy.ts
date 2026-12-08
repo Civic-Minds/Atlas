@@ -308,6 +308,7 @@ export {
   AI_ASSISTANT_COPY,
   LIVE_PRODUCT_COPY,
   STUDIO_PRODUCT_COPY,
+  mcpProductCopy,
   ABOUT_QUESTIONS,
   ABOUT_RESEARCH_HEADING,
 } from './noticeCopy/marketingCards';
