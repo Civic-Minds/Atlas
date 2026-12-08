@@ -20,22 +20,9 @@ export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
-  contents: { answers: 'Answers', tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
-  answers: {
-    items: [
-      'How often a route runs in each part of the day, with its first and last trips and its branches.',
-      'Which routes run every N min or better, in one agency or across several, and how agencies rank.',
-      'Routes near a corner, station or stop, trip times between two stops, and how often any route leaves between them.',
-      'How a route’s frequency has changed over the years, from History.',
-      'Buses needed for a route, and what changed between two schedules, from Studio’s files.',
-      'Where a route’s vehicles are bunched and where riders have waited longest right now, from the last half hour of Live’s recordings.',
-      'Where each of a route’s vehicles is right now: the last stop it passed and its next stop, as the Live map shows them.',
-      'How a route ran against its schedule and how evenly its vehicles were spaced over past weeks, from Live’s recordings.',
-    ],
-    outside: 'It has no ridership, crowding or reasons for a change. When a tool has no figure, the answer says so.',
-  },
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
   tools: {
     // CIV-4535: the rows are plain summaries, not what the AI receives. Not asked for: these words.

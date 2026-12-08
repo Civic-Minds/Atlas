@@ -33,7 +33,6 @@ import { truncateAtWord } from '../../shared/seoText';
 
 // The "On this page" menu and each section heading are the same one word (Ryan, 2026-11-22; CIV-4535, Editorial's list).
 const SECTIONS = [
-  { id: 'mcp-answers', label: C.contents.answers },
   { id: 'mcp-freshness', label: C.contents.freshness },
   { id: MCP_TESTERS_SECTION_ID, label: C.contents.testers },
   { id: 'mcp-agency', label: C.contents.agency },
@@ -464,11 +463,6 @@ export default function McpDocsPage() {
         <LinkCard href={MCP_TOOLS_PATH} icon="chevron">{C.contents.tools}</LinkCard>
         <LinkCard href={MCP_SETUP_PATH} icon="chevron">{C.contents.connect}</LinkCard>
       </div>
-
-      <Section id="mcp-answers">
-        <ul className={LIST}>{C.answers.items.map(item => <li key={item}>{item}</li>)}</ul>
-        <p className={PARAGRAPH}>{C.answers.outside}</p>
-      </Section>
 
       <Section id="mcp-freshness">
         <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>
