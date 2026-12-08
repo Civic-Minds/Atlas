@@ -96,3 +96,22 @@ export function listIn<T>(answer: unknown, key: string): T[] | null {
   const a = answer as { available?: unknown } & Record<string, unknown>;
   return a.available && Array.isArray(a[key]) ? a[key] as T[] : null;
 }
+
+/** One question's calls, for the link card's Calls tab: when it was last asked, and each tool called with how many times and how many failed. */
+export interface McpQuestionCalls { key: string; question: string | null; at: string; tools: { tool: string; count: number; failed: number }[] }
+/**
+ * CIV-4623: a link's calls grouped by question (its question ID, else its text, else a group of calls with none), so a
+ * question asked once shows once, with its tool calls beside it. Newest question first; tools in the order first called.
+ */
+export function groupCallsByQuestion(calls: readonly McpTesterCall[]): McpQuestionCalls[] {
+  const groups = new Map<string, McpQuestionCalls>();
+  for (const c of [...calls].sort((a, b) => a.at.localeCompare(b.at))) {
+    const key = c.question_id?.trim() || c.question?.trim() || '';
+    const g = groups.get(key) ?? { key, question: c.question, at: c.at, tools: [] };
+    g.at = c.at; g.question = g.question ?? c.question;
+    const t = g.tools.find(x => x.tool === c.tool) ?? (g.tools.push({ tool: c.tool, count: 0, failed: 0 }), g.tools[g.tools.length - 1]);
+    t.count++; if (!Number(c.ok)) t.failed++;
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.at.localeCompare(a.at));
+}

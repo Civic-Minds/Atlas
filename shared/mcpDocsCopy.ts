@@ -55,7 +55,11 @@ export const MCP_DOCS = {
     none: 'No testers yet.',
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
     active: 'Active', revoked: 'Link stopped',
-    question: 'Question', tool: 'Tool', when: 'When',
+    question: 'Question', tool: 'Tool', tools: 'Tools', when: 'When',
+    // CIV-4623 (Ryan: "should we add tabs for permissions and for calls/questions instead"): the tab labels are the manager's
+    // examples until Editorial settles them. A call count reads "route_history ×3"; a failed call keeps its mark.
+    tabs: { permissions: 'Permissions', calls: 'Calls' },
+    toolCount: (tool: string, count: number, failed: number) => `${tool}${count > 1 ? ` ×${count}` : ''}${failed ? (failed === count ? ' (failed)' : ` (${failed} failed)`) : ''}`,
     noQuestion: 'No question given',
     failed: 'failed',
     noCalls: 'No calls yet.',

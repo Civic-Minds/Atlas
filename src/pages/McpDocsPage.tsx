@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
-import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
@@ -65,7 +65,7 @@ const freshnessColumns: DataTableColumn<FreshnessRow>[] = [
 const T = C.testers;
 /** The link card's call log: a compact When and a narrow Tool, so Question gets the rest. */
 const CALL_WHEN_REM = 9;
-const CALL_TOOL_REM = 11;
+const CALL_TOOL_REM = 16;
 const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 /**
@@ -279,6 +279,7 @@ function Testers() {
   const [stopError, setStopError] = useState(false);
   const [reload, setReload] = useState(0);
   const refresh = () => setReload(n => n + 1);
+  const [cardTab, setCardTab] = useState<'permissions' | 'calls'>('permissions');
   const closeOpen = useCallback(() => setOpen(null), []);
   useEffect(() => {
     fetch(MCP_TESTERS_API_URL).then(r => r.json()).then(d => setTesters(listIn<McpTester>(d, 'testers') ?? 'unavailable')).catch(() => setTesters('unavailable'));
@@ -301,15 +302,16 @@ function Testers() {
   // CIV-4618 (Ryan: "bc we have the card open then we dont need *all* this shown in this table"): the table keeps Name, the
   // last 7 days and Status; the other figures are at the top of the link's card.
   const testerColumns: DataTableColumn<McpTester>[] = [
-    { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
+    { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => { setOpen(t.name); setCardTab('permissions'); }}>{t.name}</button> },
     { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
-  const callColumns: DataTableColumn<McpTesterCall>[] = [
-    // CIV-4616 (Ryan, twice: "should the question not be the widest column here"): Question takes the width, When is compact.
+  // CIV-4616 (Ryan, twice: "should the question not be the widest column here"): Question takes the width, When is compact.
+  // CIV-4623: one row per question, with its tool calls beside it.
+  const callColumns: DataTableColumn<McpQuestionCalls>[] = [
     { key: 'when', header: T.when, width: CALL_WHEN_REM, cell: c => <span className="whitespace-nowrap">{recentDateTimeText(c.at) ?? MISSING_VALUE}</span> },
     { key: 'question', header: T.question, align: 'left', grow: true, cell: c => c.question ?? T.noQuestion },
-    { key: 'tool', header: T.tool, align: 'left', width: CALL_TOOL_REM, cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
+    { key: 'tools', header: T.tools, align: 'left', width: CALL_TOOL_REM, cell: c => c.tools.map(t => T.toolCount(t.tool, t.count, t.failed)).join(', ') },
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
@@ -332,15 +334,20 @@ function Testers() {
       {openLink && (
         <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
           <div className="mt-4">
-            <LinkFigures tester={openLink} />
-            <FullLink tester={openLink} onSaved={refresh} />
-            <LinkSettings tester={openLink} onSaved={refresh} />
-            <LinkRows tester={openLink} onSaved={refresh} />
-            <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
-            {/* Settings and Stop first, so they're reachable without scrolling past the calls. CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
-            {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
-            {calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
-              <div className="mt-4"><ScrollX><DataTable layout="page" columns={callColumns} rows={calls} rowKey={c => c.id} caption={openLink.name} /></ScrollX></div>
+            <PillGroup outlined label={openLink.name} value={cardTab} onChange={setCardTab} options={[['permissions', T.tabs.permissions], ['calls', T.tabs.calls]] as const} />
+            {cardTab === 'permissions' ? (
+              <>
+                <div className="mt-4"><LinkFigures tester={openLink} /></div>
+                <FullLink tester={openLink} onSaved={refresh} />
+                <LinkSettings tester={openLink} onSaved={refresh} />
+                <LinkRows tester={openLink} onSaved={refresh} />
+                <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
+                {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
+                {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
+              </>
+            ) : calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
+              // CIV-4623 (Ryan: "i dont like having to scroll here"): the card fits the window; only this list scrolls.
+              <div className="mt-4 max-h-[calc(100vh-14rem)] overflow-y-auto"><ScrollX><DataTable layout="page" columns={callColumns} rows={groupCallsByQuestion(calls)} rowKey={c => c.key} caption={openLink.name} /></ScrollX></div>
             )}
           </div>
         </ExpandDialog>

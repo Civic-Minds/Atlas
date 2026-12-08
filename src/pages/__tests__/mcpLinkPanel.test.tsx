@@ -40,6 +40,21 @@ const openCard = async (name: string) => {
   return within(await screen.findByRole('dialog'));
 };
 
+describe('MCP link card settings grid (CIV-4617)', () => {
+  it('puts the type pills, the calls-a-day box and Save in one row, on the same grid as Extra access and Rename', async () => {
+    await renderPage();
+    const card = await openCard('MCP check');
+    const save = card.getByRole('button', { name: T.settings.save });
+    const settingsRow = save.closest('form')!;
+    expect(within(settingsRow).getByRole('group', { name: T.kind })).toBeTruthy();
+    expect(within(settingsRow).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
+    const grids = [settingsRow, card.getByRole('button', { name: T.rows.add }).closest('form')!, card.getByRole('button', { name: T.rename.button }).closest('form')!];
+    const columns = grids.map(g => (g as HTMLElement).style.gridTemplateColumns);
+    expect(new Set(columns).size).toBe(1);
+    expect(columns[0]).toMatch(/^\d/);
+  });
+});
+
 describe('Links table columns (CIV-4618)', () => {
   it('shows only Name, Calls in the last 7 days and Status, and the other figures in the link card', async () => {
     await renderPage();
@@ -76,17 +91,21 @@ describe('Retention line under the tabs (CIV-4619)', () => {
   });
 });
 
-describe('MCP link card settings grid (CIV-4617)', () => {
-  it('puts the type pills, the calls-a-day box and Save in one row, on the same grid as Extra access and Rename', async () => {
+describe('Link card tabs (CIV-4623)', () => {
+  it('opens on Permissions, with the settings and Stop link, and Calls holds the log grouped by question', async () => {
     await renderPage();
     const card = await openCard('MCP check');
-    const save = card.getByRole('button', { name: T.settings.save });
-    const settingsRow = save.closest('form')!;
-    expect(within(settingsRow).getByRole('group', { name: T.kind })).toBeTruthy();
-    expect(within(settingsRow).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
-    const grids = [settingsRow, card.getByRole('button', { name: T.rows.add }).closest('form')!, card.getByRole('button', { name: T.rename.button }).closest('form')!];
-    const columns = grids.map(g => (g as HTMLElement).style.gridTemplateColumns);
-    expect(new Set(columns).size).toBe(1);
-    expect(columns[0]).toMatch(/^\d/);
+    expect(card.getByRole('button', { name: T.tabs.permissions })).toBeTruthy();
+    expect(card.getByRole('button', { name: T.stop })).toBeTruthy();
+    expect(card.getByRole('button', { name: T.rename.button })).toBeTruthy();
+    expect(card.queryByText(T.tools)).toBeNull(); // the call log is on the other tab
+    fireEvent.click(card.getByRole('button', { name: T.tabs.calls }));
+    await waitFor(() => expect(card.getByText('Which route is busiest?')).toBeTruthy());
+    expect(card.queryByRole('button', { name: T.stop })).toBeNull();
+    // the 504 question was asked once, so it shows once, with its three calls beside it and the failed one marked
+    expect(card.getAllByText('How often does the 504 run?')).toHaveLength(1);
+    expect(card.getByText(`${T.toolCount('list_agencies', 1, 1)}, ${T.toolCount('route_history', 2, 0)}`)).toBeTruthy();
+    expect(T.toolCount('route_history', 3, 0)).toBe('route_history ×3');
+    expect(T.toolCount('list_agencies', 1, 1)).toBe('list_agencies (failed)');
   });
 });
