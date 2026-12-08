@@ -1,6 +1,6 @@
 # Terms of Service
 
-Last updated November 22, 2026.
+Last updated December 7, 2026.
 
 Atlas is a free public transit frequency map and analysis service by Civic Minds. It processes public transit schedule data into map views, service-frequency measurements, and related tools.
 
@@ -34,7 +34,9 @@ Civic Minds owns Atlas’s software, branding, presentation, and original analys
 
 ## Licence {#licence}
 
-Subject to these Terms, Civic Minds grants you a limited, revocable, non-exclusive, non-transferable licence to access and use Atlas for lawful personal, educational, or research use. This licence does not transfer ownership or permit you to copy, modify, redistribute, sell, or commercially exploit Atlas’s software, branding, or original analysis, except where Civic Minds or an applicable third-party licence expressly allows it. Applicable third-party licences govern third-party materials.
+Subject to these Terms, Civic Minds grants you a limited, revocable, non-exclusive, non-transferable licence to access and use Atlas for lawful personal, educational, or research use. This licence does not transfer ownership or permit you to copy, modify, redistribute, sell, or commercially exploit Atlas’s software or branding, except where Civic Minds or an applicable third-party licence expressly allows it. Applicable third-party licences govern third-party materials.
+
+You may share and reuse what Atlas shows or answers, including its maps, charts, figures, exported images, and Atlas Studio MCP answers, if you credit Atlas. Where a transit agency’s data licence requires credit, you are responsible for crediting that agency too. Atlas shows agency credits where it can, but does not guarantee that every credit a licence requires is shown. This does not apply where Civic Minds has agreed other terms with you in writing, for example as part of a paid agreement.
 
 ## Availability {#availability}
 

@@ -26,3 +26,8 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: a published study (the coverage study, CIV-3110 C) counts and names the agencies with restrictive licence terms. No agency is excluded or anonymised.
   - Why: Ryan: "But naming them is just journalism is it not?"
   - Source: [decision log](2026-11.md) (2026-11-27), CIV-3110 C
+
+- **Reuse of what Atlas shows or answers needs credit; the code stays all rights reserved**
+  - What: the Terms' Licence section lets anyone share and reuse Atlas's maps, charts, figures, exported images and Atlas Studio MCP answers if they credit Atlas. Crediting an agency whose licence requires it is the user's responsibility; Atlas shows agency credits where it can but doesn't guarantee them. Other written terms (for example a paid agreement) override this. LICENSE stays all rights reserved.
+  - Why: Ryan: "require credit to atlas and agency when required", "a cutout for unless x has permission otherwise ie like a transit agency paying for atlas", and "it is not our responsibility to inform them if they need to credit an agency (though we try to)".
+  - Source: [decision log](2026-12.md) (2026-12-07), CIV-4471
