@@ -16,6 +16,17 @@ describe('MCP usage per day', () => {
       { date: '2026-11-22', calls: 2, questions: 1 },
     ]);
   });
+  it('counts days in Toronto time, not UTC (CIV-4621)', () => {
+    expect(usageFromCalls([
+      { at: '2026-11-23T02:30:00Z', question_id: 'a' }, // 9:30 PM on the 22nd
+      { at: '2026-11-23T05:30:00Z', question_id: 'b' }, // 12:30 AM on the 23rd
+      { at: '2026-07-01T03:30:00Z', question_id: 'c' }, // 11:30 PM on June 30, daylight time
+    ]).filter(d => d.calls)).toEqual([
+      { date: '2026-06-30', calls: 1, questions: 1 },
+      { date: '2026-11-22', calls: 1, questions: 1 },
+      { date: '2026-11-23', calls: 1, questions: 1 },
+    ]);
+  });
   it('fills missing days across a month end and sorts', () => {
     expect(fillDays([{ date: '2026-12-01', calls: 1, questions: 1 }, { date: '2026-11-30', calls: 2, questions: 0 }]).map(d => d.date)).toEqual(['2026-11-30', '2026-12-01']);
     expect(fillDays([])).toEqual([]);

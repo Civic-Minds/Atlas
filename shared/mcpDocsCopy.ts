@@ -111,7 +111,8 @@ export const MCP_DOCS = {
     heading: 'Usage',
     // CIV-2944 (Ryan, 2026-11-25: "Why not show questions and calls as two different lines"): two lines with a key, so the
     // intro no longer sends you to hover for calls. Not asked for: "and calls" in the intro and label, and the axis title.
-    intro: (days: number) => `Questions and calls to the hosted server each day, every tester together, over the last ${days} days (UTC).`,
+    // CIV-4621 (Ryan: "no need to say over last x days here bc u can change and utc? lol"): days are Toronto days.
+    intro: 'Questions and calls to the hosted server each day, every tester together.',
     chartLabel: (days: number) => `Line chart of questions and calls per day over the last ${days} days`,
     axis: 'Per day',
     /** The hover sentence for one day. */

@@ -369,7 +369,7 @@ function Usage() {
   const shown = usage.days.slice(-days);
   return (
     <>
-      <p className={PARAGRAPH}>{U.intro(days)}</p>
+      <p className={PARAGRAPH}>{U.intro}</p>
       <div className="mt-4 flex">
         <PillGroup outlined label={U.daysLabel} value={days} onChange={setDays} options={MCP_USAGE_DAY_CHOICES.map(d => [d, U.days(d)] as const)} />
       </div>
