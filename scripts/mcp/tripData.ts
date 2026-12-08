@@ -132,8 +132,12 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   const shards = [...new Set(places.map(p => shardFor(index, p)))];
   if (!places.length || shards.length > MAX_SHARD_READS) return null;
   const loaded = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(slug, n)) ?? {}] as const)));
-  const visitsAt = (p: string) => loaded.get(shardFor(index, p))?.[p];
-  const out = places.map(p => {
+  // CIV-4513 (#2315): where the station has several child stops, a matched stop reads its own visits (its bay or platform,
+  // filed in the station's shard under its stop id), so Ossington's northbound Bay 2 never pools the southbound bays.
+  const keyOf = (s: McpStop) => (s.parent && loaded.get(shardFor(index, s.parent))?.[s.id] ? s.id : placeOf(s));
+  const keys = [...new Set(at.map(keyOf))];
+  const visitsAt = (k: string) => { const s = at.find(x => x.id === k && x.parent); return loaded.get(shardFor(index, s ? s.parent! : k))?.[k]; };
+  const out = keys.map(p => {
     const deps = departuresFrom(index, visitsAt, [p], day, routeIds);
     return { towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) };
   }).filter(e => e.starts.length);

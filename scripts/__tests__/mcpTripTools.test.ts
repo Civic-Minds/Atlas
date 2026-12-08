@@ -185,6 +185,41 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     expect((await trips.departuresAtStop('fx', 'Alpha Streetcar Platform', 'Weekday'))?.[0].starts).toEqual([600, 610]);
     expect((await trips.departuresAtStop('fx', 'Alpha Subway Platform', 'Weekday'))?.[0].starts).toEqual([610]);
   });
+  it('reads one bay of a station with several, not both directions pooled (CIV-4513, #2315)', async () => {
+    // TTC Ossington: route 63 leaves Bay 2 northbound and Bay 1 southbound, both under the station; one bay is one direction.
+    const { buildTimetable } = await import('../../pipeline/timetable');
+    const all = { monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '1', sunday: '1' };
+    const st = (trip: string, stop: string, seq: number, time: string) => ({ trip_id: trip, stop_id: stop, stop_sequence: String(seq), arrival_time: time, departure_time: time });
+    const north = ['10:00', '10:10', '10:20'], south = ['10:05', '10:15', '10:25'];
+    const gtfs = {
+      routes: [{ route_id: 'r63', route_short_name: '63' }],
+      trips: [...north.map((_, i) => ({ trip_id: `n${i}`, route_id: 'r63', service_id: 's', trip_headsign: 'North to Eglinton' })), ...south.map((_, i) => ({ trip_id: `s${i}`, route_id: 'r63', service_id: 's', trip_headsign: 'South to Liberty Village' }))],
+      stops: [{ stop_id: 'OS', stop_name: 'Ossington Station' }, { stop_id: 'OS1', stop_name: 'Ossington Station - Bay 1', parent_station: 'OS' }, { stop_id: 'OS2', stop_name: 'Ossington Station - Bay 2', parent_station: 'OS' }, { stop_id: 'N', stop_name: 'North' }, { stop_id: 'S', stop_name: 'South' }],
+      stopTimes: [...north.flatMap((t, i) => [st(`n${i}`, 'OS2', 1, `${t}:00`), st(`n${i}`, 'N', 2, '11:00:00')]), ...south.flatMap((t, i) => [st(`s${i}`, 'OS1', 1, `${t}:00`), st(`s${i}`, 'S', 2, '11:00:00')])],
+      calendar: [{ service_id: 's', ...all, start_date: '20260101', end_date: '20271231' }],
+      calendarDates: [],
+    } as unknown as import('../../types/gtfs').GtfsData;
+    const built = buildTimetable(gtfs);
+    expect(Object.keys(built.childStops ?? {}).sort()).toEqual(['OS1', 'OS2']);
+    const split = splitTimetable(built);
+    const data = await import('../mcp/atlasData');
+    const { memoryStore } = await import('../../shared/mcpMemoryStore');
+    const base = memoryStore({ catalog: [{ slug: 'fx', name: 'Fixture Transit', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { fx: { shortName: 'FX', parentAgency: null } }, files: { fx: [] } });
+    const bays = [
+      { id: 'OS1', name: 'Ossington Station - Bay 1', lat: 43.66, lon: -79.43, routeIds: ['r63'], parent: 'OS' },
+      { id: 'OS2', name: 'Ossington Station - Bay 2', lat: 43.66, lon: -79.43, routeIds: ['r63'], parent: 'OS' },
+    ];
+    data.useStore({ ...base, stops: async () => bays, timetableIndex: async () => split.index, timetableShard: async (_s, n) => split.shards[n].places });
+    const trips = await import('../mcp/tripData');
+    const bay2 = (await trips.departuresAtStop('fx', 'Ossington Station - Bay 2', 'Weekday'))!;
+    expect(bay2.map(s => s.starts)).toEqual([[600, 610, 620]]);
+    expect(bay2[0].towards.join(' ')).not.toMatch(/Liberty/);
+    expect((await trips.departuresAtStop('fx', '', 'Weekday', 'OS1'))?.map(s => s.starts)).toEqual([[605, 615, 625]]);
+    // A timetable built before child stops still reads the station, as before.
+    const old = splitTimetable({ ...built, childStops: undefined });
+    data.useStore({ ...base, stops: async () => bays, timetableIndex: async () => old.index, timetableShard: async (_s, n) => old.shards[n].places });
+    expect((await trips.departuresAtStop('fx', 'Ossington Station - Bay 2', 'Weekday'))?.map(s => s.starts)).toEqual([[600, 605, 610, 615, 620, 625]]);
+  });
   it('is null where the agency has no timetable yet, so the answer says Atlas has no departure times', async () => {
     await withStore(false);
     const trips = await import('../mcp/tripData');
