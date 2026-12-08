@@ -51,7 +51,6 @@ else await useCurrentData().catch(e => console.error(`Atlas Studio MCP: ${(e as 
   }
 }
 // route_now (CIV-1870) reads the Live recorder's snapshots (the hosted server adds it too).
-const { liveNowHandlers } = await import('./liveNowTools');
 // CIV-4212: route_now's vehicles for an agency whose Live map shows on the Mac only (Spokane), which the public cloud reader
 // refuses: the local API's own read of the recorder's snapshots (local-api/live-vehicles.ts fromRecorder), on this Mac only.
 {
@@ -66,12 +65,10 @@ const { liveNowHandlers } = await import('./liveNowTools');
     return Array.isArray(body.vehicles) ? body.vehicles : null;
   });
 }
-const { onDemandHandlers, useOnDemandBase } = await import('./onDemandTools');
+const { useOnDemandBase } = await import('./onDemandTools');
 // ATLAS_ON_DEMAND_BASE: read the on-demand zones from another bucket (ATLAS_ON_DEMAND_BETA=0: promoted services only).
 if (process.env.ATLAS_ON_DEMAND_BASE) useOnDemandBase(process.env.ATLAS_ON_DEMAND_BASE, process.env.ATLAS_ON_DEMAND_BETA !== '0');
-const { nightHandlers } = await import('./nightTools');
-const { coverageHandlers } = await import('./coverageTools');
-const { withScheduleWarning, withMapLinkTags, mcpClientFrom } = await import('./toolHelpers');
+const { withMapLinkTags, mcpClientFrom } = await import('./toolHelpers');
 // CIV-3192: the assistant that connected (initialize clientInfo), for the map links' utm_medium.
 let client: import('./toolHelpers').McpClient = 'mcp';
 // CIV-4222: every call is logged with the app's name and version from initialize.
@@ -79,9 +76,9 @@ const { callLogDir, cutError, recordCall } = await import('./localCallLog');
 const { clientInfoFrom } = await import('../../shared/mcpCallLog');
 const callLog = callLogDir();
 let clientInfo = clientInfoFrom(null);
-const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = withScheduleWarning({ ...tools.handlers, ...liveNowHandlers, ...onDemandHandlers, ...nightHandlers, ...coverageHandlers });
-// The tools this server answers, as the hosted server lists them.
-const TOOLS = tools.TOOLS.filter(t => t.name in handlers);
+// CIV-4239: the tools this server answers and lists, from the one list the hosted server uses too.
+const { serverHandlers, SERVER_TOOLS: TOOLS } = await import('./serverTools');
+const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = serverHandlers;
 
 // CIV-3259: the server version carries this checkout's commit ("0.32.0+1a2b3c4"), and at start the Mac MCP says on stderr
 // whether it runs the same MCP code as the hosted one. Never blocks start-up.
