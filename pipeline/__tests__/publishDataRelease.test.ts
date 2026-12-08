@@ -86,6 +86,7 @@ beforeEach(() => {
   pmtilesNames.clear();
   stockBucket();
   mcpHealth = { ok: true, build: 'abc1234', accepts: ACCEPTED_RELEASE_VERSIONS };
+  vi.stubEnv('ATLAS_MCP_HEALTH_RETRY_MS', '0');
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -101,6 +102,7 @@ beforeEach(() => {
 afterEach(() => {
   process.chdir(cwd);
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   fs.rmSync(dir, { recursive: true, force: true });
 });

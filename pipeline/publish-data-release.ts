@@ -53,6 +53,8 @@ import {
   currentCodeVersion,
   liveCodePublishError,
   manifestShapeError,
+  MCP_HEALTH_RETRY_MS,
+  readMcpHealth,
   publicAgenciesMissingFromRelease,
   releaseFileExists,
   publicCatalogSlugs,
@@ -130,7 +132,7 @@ if (error) throw new Error(`Refusing to publish data release: ${error}`);
 
 // CIV-3988 (#2163): the live code must read this release and its MCP files must be up, or the map and the hosted MCP
 // go dark the moment the pointer moves (a tile-rules-6 release went live while the deployed code read only 4 and 5).
-async function mcpHealth(): Promise<unknown> {
+async function mcpHealthOnce(): Promise<unknown> {
   try {
     const response = await fetch(`${MCP_PILOT_ORIGIN}/health?${bust}`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
     return response.ok ? await response.json() : null;
@@ -138,7 +140,10 @@ async function mcpHealth(): Promise<unknown> {
     return null;
   }
 }
-const liveCodeError = liveCodePublishError(manifest, await mcpHealth(), await fetchJson(`${releasePrefixOf(manifest)}/mcp/manifest.json`));
+// Tests set ATLAS_MCP_HEALTH_RETRY_MS=0 so a refused answer doesn't wait a minute.
+const healthRetryMs = Number(process.env.ATLAS_MCP_HEALTH_RETRY_MS ?? MCP_HEALTH_RETRY_MS);
+const health = await readMcpHealth(mcpHealthOnce, undefined, healthRetryMs);
+const liveCodeError = liveCodePublishError(manifest, health, await fetchJson(`${releasePrefixOf(manifest)}/mcp/manifest.json`));
 if (liveCodeError) throw new Error(`Refusing to publish data release: ${liveCodeError}`);
 
 // Every agency in the public catalog must have a route file in this release,

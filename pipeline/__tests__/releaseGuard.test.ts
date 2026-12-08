@@ -3,6 +3,9 @@ import { ROUTE_ARTIFACT_SCHEMA_VERSION, TILE_RULES_VERSION } from '../../shared/
 import {
   publicAgenciesExcludedFromRelease,
   publicAgenciesMissingFromRelease,
+  readMcpHealth,
+  MCP_HEALTH_RETRY_MS,
+  MCP_HEALTH_TRIES,
   releaseFileExists,
   releasePublishError,
   tileRulesFingerprint,
@@ -245,5 +248,45 @@ describe('releaseFileExists', () => {
     const stub = respond(403);
     await expect(releaseFileExists(url, { ...stub, sleep })).rejects.toThrow(/HTTP 403/);
     expect(stub.calls.length).toBe(1);
+  });
+});
+
+// A blip in the hosted MCP's /health at the end of a refresh held a whole release (run 47890821056).
+describe('readMcpHealth', () => {
+  const answering = (...answers: unknown[]) => {
+    const calls: number[] = [];
+    return { calls, ask: async () => { calls.push(calls.length); return answers[calls.length - 1] ?? null; } };
+  };
+  const waits: number[] = [];
+  const wait = async (ms: number) => { waits.push(ms); };
+
+  it('asks again after no answer and returns the first answer', async () => {
+    waits.length = 0;
+    const health = { ok: true, build: 'abc1234' };
+    const stub = answering(null, null, health);
+    await expect(readMcpHealth(stub.ask, MCP_HEALTH_TRIES, MCP_HEALTH_RETRY_MS, wait)).resolves.toBe(health);
+    expect(stub.calls.length).toBe(3);
+    expect(waits).toEqual([MCP_HEALTH_RETRY_MS, MCP_HEALTH_RETRY_MS]);
+  });
+
+  it('gives up with null after every try fails, so the guard still refuses', async () => {
+    waits.length = 0;
+    const stub = answering();
+    await expect(readMcpHealth(stub.ask, MCP_HEALTH_TRIES, MCP_HEALTH_RETRY_MS, wait)).resolves.toBeNull();
+    expect(stub.calls.length).toBe(MCP_HEALTH_TRIES);
+    expect(waits.length).toBe(MCP_HEALTH_TRIES - 1);
+  });
+
+  it('does not retry an answer, even one from an older MCP that does not say what it reads', async () => {
+    waits.length = 0;
+    const stub = answering({ ok: true });
+    await expect(readMcpHealth(stub.ask, MCP_HEALTH_TRIES, MCP_HEALTH_RETRY_MS, wait)).resolves.toEqual({ ok: true });
+    expect(stub.calls.length).toBe(1);
+    expect(waits).toEqual([]);
+  });
+
+  it('tries 3 times, 30 seconds apart', () => {
+    expect(MCP_HEALTH_TRIES).toBe(3);
+    expect(MCP_HEALTH_RETRY_MS).toBe(30_000);
   });
 });
