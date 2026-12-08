@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { PERIOD_KEYS } from '../rules/periods';
 import { routeFilterHeadway } from '../routeHeadwayFilter';
-import { allStretches, branchStretches, filterHeadway, firstMainStretch, headwayInHour, hourlyHeadways, mainStretch, ownStretch } from '../routeReadingFields';
+import { allStretches, branchStretches, filterHeadway, firstMainStretch, headwayInHour, hourlyHeadways, MAIN_STRETCH_HOURLY_FIELD, mainStretch, mainStretchHourlyValue, ownStretch } from '../routeReadingFields';
 import type { RouteProperties } from '../routeProperties';
 import type { ShapeProperties } from '../cardTypes';
 import { directionHourly } from '../measuringStop';
@@ -73,6 +73,21 @@ describe('route reading accessors return today\'s field reads (CIV-3641)', () =>
       const reading = routeReading(list as unknown as ShapeProperties[], 'midday', 'mainStretch');
       expect(reading.hours).toEqual(list.map(r => hourlyHeadways(r, 'mainStretch')));
     }
+  });
+
+  it('CIV-4566: a row carrying the pipeline\'s main-stretch field reads the same hours as one worked out from stretchMeta', () => {
+    let carried = 0;
+    for (const r of rows) {
+      const built = { ...r, [MAIN_STRETCH_HOURLY_FIELD]: mainStretchHourlyValue(r) };
+      expect(hourlyHeadways(built, 'mainStretch')).toEqual(hourlyHeadways(r, 'mainStretch'));
+      expect(hourlyHeadways(built, 'row')).toEqual(hourlyHeadways(r, 'row'));
+      if (built[MAIN_STRETCH_HOURLY_FIELD]) carried++;
+    }
+    expect(carried).toBeGreaterThan(0);
+    // The field wins where it is set: a row whose stretchMeta was dropped still reads it.
+    const r = rows.find(x => mainStretchHourlyValue(x));
+    const field = mainStretchHourlyValue(r!);
+    expect(hourlyHeadways({ ...r!, stretchMeta: null, [MAIN_STRETCH_HOURLY_FIELD]: field }, 'mainStretch')).toEqual(field);
   });
 
   it('filter number: the same function as shared/routeHeadwayFilter.ts, every period', () => {
