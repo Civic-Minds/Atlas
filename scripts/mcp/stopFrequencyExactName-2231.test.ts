@@ -30,6 +30,12 @@ describe('stop_frequency with a name typed as listed (#2231)', () => {
     expect((await data.matchStopPlace(a, '  69th st transit center ')).matched).toBe('69th St Transit Center');
   });
 
+  it('names the other stops that also hold every word typed (#2326)', async () => {
+    const { data, a } = await setup();
+    const res = await data.matchStopPlace(a, '69th St Transit Center');
+    expect(res.matched !== null && [...(res.alsoNamed ?? [])].sort()).toEqual(NAMES.filter(n => n !== '69th St Transit Center').sort());
+  });
+
   it('a place that matches several names still lists them', async () => {
     const { data, a } = await setup();
     const res = await data.matchStopPlace(a, '69th St Transit');

@@ -2,11 +2,11 @@
  "apps": [
   {
    "app": "Claude Code",
-   "questions": 889,
-   "scored": 269,
-   "passed": 229,
-   "failed": 40,
-   "lastRound": "2026-12-07",
+   "questions": 931,
+   "scored": 311,
+   "passed": 254,
+   "failed": 57,
+   "lastRound": "2026-12-08",
    "bankGraded": 85,
    "bankRight": 77,
    "meetsBar": false
@@ -35,6 +35,14 @@
   }
  ],
  "days": [
+  {
+   "date": "2026-12-08",
+   "app": "Claude Code",
+   "questions": 42,
+   "scored": 42,
+   "passed": 25,
+   "failed": 17
+  },
   {
    "date": "2026-12-07",
    "app": "Claude Code",

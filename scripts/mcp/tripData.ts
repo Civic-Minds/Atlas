@@ -125,6 +125,8 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   const places = [...new Set(at.map(placeOf))];
   // #2227: a place is the parent station, which can hold other platforms (TTC Union's streetcar platform sits under the
   // station with the subway), so only the matched stops' own routes count; #2228: with a route asked for, only that route.
+  // #2330: a route asked for that doesn't stop here reads nothing, never every route at the stop.
+  if (onlyRoutes && !onlyRoutes.length) return null;
   const routes = new Set(onlyRoutes ?? at.flatMap(s => s.routeIds));
   const routeIds = routes.size ? routes : null;
   const shards = [...new Set(places.map(p => shardFor(index, p)))];

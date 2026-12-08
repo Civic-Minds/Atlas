@@ -122,7 +122,7 @@ const STOP_CHOICES_SHOWN = 8;
  * The stops a rider means by a place (every stop of one name: each side of the street, each platform), as stop_frequency
  * and stop_now find them; or the names to choose from when the place matches several.
  */
-export async function matchStopPlace(agency: CatalogAgency, place: string): Promise<{ matched: string; at: McpStop[] } | { matched: null; choices: string[]; more?: number }> {
+export async function matchStopPlace(agency: CatalogAgency, place: string): Promise<{ matched: string; at: McpStop[]; alsoNamed?: string[] } | { matched: null; choices: string[]; more?: number }> {
   const stops = await stopsOf(agency);
   const parts = placeParts(place);
   let seeds = stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
@@ -137,7 +137,9 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   const exact = listed.length === 1 ? listed : names.filter(n => stopMatchText(n) === stopMatchText(place));
   if (names.length > 1 && exact.length !== 1) return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
   const name = names.length === 1 ? names[0] : exact[0];
-  return { matched: name, at: seeds.filter(s => s.name === name) };
+  // #2326: other stops whose names also hold every word typed are listed, so the answer can name them or ask which is meant.
+  const others = names.filter(n => n !== name);
+  return { matched: name, at: seeds.filter(s => s.name === name), ...(others.length ? { alsoNamed: others.slice(0, STOP_CHOICES_SHOWN) } : {}) };
 }
 
 /** #2181: one stop by its ID, for asking about one side of the street when several stops share a name. */
@@ -213,6 +215,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
       servedWithoutDeparturesNote: `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
     } : {}),
     ...(stopId ? { stopId: at[0].id } : {}),
+    ...(!stopId && m.alsoNamed ? { otherStopsNamedAlike: m.alsoNamed, otherStopsNote: 'These stops also match the words asked for. Name them, and ask which one is meant if the question could mean another.' } : {}),
     // #2025: say what each figure reads, since route_frequency reads the whole route and its hour chart each branch's end stop.
     reads: stopId
       ? `Departures at stop ${at[0].id} (${name}) only, toward each destination.`

@@ -34,11 +34,12 @@ export const coverageHandlers: Record<string, (args: Args) => unknown | Promise<
       metro: m.name, country: COUNTRY_LABEL[c] ?? c, population: m.population,
       withinWalkOfEvery15: percent(m.fifteenMinute), withinWalkOfEvery30: percent(m.thirtyMinute),
     });
+    const countryRow = (c: (typeof coverageMetros.countries)[number]) => ({ country: COUNTRY_LABEL[c.country], withinWalkOfEvery15: percent(c.fifteenMinute), withinWalkOfEvery30: percent(c.thirtyMinute), metrosCounted: c.metroCount, metros: c.metros.map(m => row(m, c.country)) });
     if (!q) {
       const list = country != null ? [countryOf(String(country))].filter(Boolean) : coverageMetros.countries;
       if (!list.length) return { country, metros: [], note: `Atlas has coverage figures for ${Object.values(COUNTRY_LABEL).join(' and ')} only.`, source: SOURCE };
       return {
-        countries: list.map(c => ({ country: COUNTRY_LABEL[c!.country], withinWalkOfEvery15: percent(c!.fifteenMinute), withinWalkOfEvery30: percent(c!.thirtyMinute), metrosCounted: c!.metroCount, metros: c!.metros.map(m => row(m, c!.country)) })),
+        countries: list.map(c => countryRow(c!)),
         source: SOURCE,
       };
     }
@@ -47,6 +48,9 @@ export const coverageHandlers: Record<string, (args: Args) => unknown | Promise<
     if (!hits.length) {
       return { city: q, metros: [], note: `Atlas has no coverage figure for ${q}. It has one only for the metros in its coverage table (whichMetros below); say so rather than estimating.`, source: SOURCE };
     }
-    return { city: q, metros: hits.slice(0, 5), note: 'Give the date and the rule with the figures: they come from one coverage run, not a live calculation.', source: SOURCE };
+    // #2328: a city's figure comes with its country's total and other metros, so a comparison doesn't rest on memory.
+    const shownCountries = new Set(hits.slice(0, 5).map(h => h.country));
+    const comparison = coverageMetros.countries.filter(c => shownCountries.has(COUNTRY_LABEL[c.country])).map(countryRow);
+    return { city: q, metros: hits.slice(0, 5), ...(comparison.length ? { comparison } : {}), note: 'Give the date and the rule with the figures: they come from one coverage run, not a live calculation.', source: SOURCE };
   },
 };
