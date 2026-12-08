@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import StudioChips from './StudioChips';
 import { StudioSettingsProvider, type StudioGeneralSettings } from './StudioSettings';
@@ -140,10 +140,11 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // CIV-1921): for that ease the page keeps showing what it showed, with no chips, while the address has already moved on.
   const open = active && !closed;
   // CIV-4422: Studio's Time choice (Fleet, Live) is the frame's, in the link as p (CIV-1925: pages never touch the address):
-  // it opens on the link's p, Now when there is none, and a page with Time writes p=now or the period picked.
+  // it opens on the link's p, Now when there is none, and while a page shows Time the frame writes p=now or the period picked.
   const [time, setTime] = useState<PeriodSetting | string>(() => readUrlParam(currentSearch(), MAP_URL.period) ?? NOW_PERIOD);
-  const timePage = page === 'fleet' || page === 'schedules' || page === 'live';
-  useEffect(() => { if (open && timePage) syncUrlParams(urlParamUpdate(MAP_URL.period, time as PeriodSetting)); }, [open, timePage, time]);
+  const [timeShown, setTimeShown] = useState(false);
+  const showTime = useCallback(() => { setTimeShown(true); return () => setTimeShown(false); }, []);
+  useEffect(() => { if (timeShown) syncUrlParams(urlParamUpdate(MAP_URL.period, time as PeriodSetting)); }, [timeShown, time]);
   const leaving = useModeLeaving(open, FEATURES.modeTransitions);
   // CIV-2054: where the no-data note moves the map: the city's Live bounds ([west, south, east, north]), else its catalog area.
   const noDataFrame = useMemo((): [number, number][] | null => {
@@ -206,13 +207,13 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
             <StudioNoData pageName={v.page ? STUDIO_PAGE_NAMES[v.page] : STUDIO_PAGE_NAMES.live} agencyName={v.fullAgency} rows={v.noDataRows} frameTo={v.noDataFrame} liveCities={v.page === 'live' || !v.page ? agencyCatalog : undefined} onPick={s => go({ agency: s, route: null })} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} />
           )}
           {!v.noData && v.page === 'fleet' && v.slug && (
-            <Fleet key={v.slug} slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
+            <Fleet key={v.slug} slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} showTime={showTime} />
           )}
           {!v.noData && v.page === 'schedules' && v.slug && (
-            <Fleet key={v.slug} view="schedules" slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
+            <Fleet key={v.slug} view="schedules" slug={v.slug} agency={v.agency} route={v.route} setRoute={setRoute} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} showTime={showTime} />
           )}
           {!v.noData && v.page === 'live' && v.slug && (
-            <Live key={v.slug} slug={v.slug} vehiclesOnly={vehiclesOnly.includes(v.slug)} frameTo={v.noDataFrame} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} />
+            <Live key={v.slug} slug={v.slug} vehiclesOnly={vehiclesOnly.includes(v.slug)} frameTo={v.noDataFrame} route={v.route} setRoute={setRoute} state={liveState} agencyMenu={agencyMenu} headerPortal={chips} frameStyle={frameStyle} time={time} setTime={setTime} showTime={showTime} />
           )}
         </div>
       )}
