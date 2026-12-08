@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { splitTimetable, type Timetable } from '../../shared/timetable';
 import type { AtlasStore } from '../../shared/mcpStore';
 import { TRIP_TIME_ONE_WAY } from '../mcp/tripTimeText';
@@ -158,6 +160,16 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     expect(trips.allRoutesReading(deps, true).rule).toMatch(/^Only this route, /);
     expect(trips.allRoutesReading(deps, true).rule).not.toMatch(/Every route/);
     expect(trips.allRoutesReading(deps).rule).toMatch(/^Every route leaving this stop together, /);
+  });
+  it('puts a one-route reading under thisRoute, never the every-route key (#2300)', async () => {
+    const trips = await import('../mcp/tripData');
+    expect(trips.stopReadingKey(true)).toBe('thisRoute');
+    expect(trips.stopReadingKey(false)).toBe('allRoutes');
+    // Guard: the handler names the key only through stopReadingKey, never a hand-typed allRoutes.
+    const src = readFileSync(join(import.meta.dirname, '../mcp/tools.ts'), 'utf8');
+    const handler = src.slice(src.indexOf('stop_frequency: async'), src.indexOf('route_history: async'));
+    expect(handler).toMatch(/\[trips\.stopReadingKey\(oneRoute\)\]: reading/);
+    expect(handler).not.toMatch(/\ballRoutes\b/);
   });
   it('reads only the routes of the stops matched, not every platform under their station (#2227)', async () => {
     // A streetcar platform and a subway platform share parent station A; the subway (r10) doesn't stop at the streetcar one.

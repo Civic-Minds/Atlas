@@ -138,6 +138,13 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   return out.length ? out : null;
 }
 
+/**
+ * #2300 (CIV-4486): the answer key stop_frequency puts this reading under. With a route asked for it reads that route alone, so
+ * it never goes out as "allRoutes", which an assistant read as every route at the stop (or quoted as the route's own figure).
+ */
+export const STOP_READING_KEY = { everyRoute: 'allRoutes', oneRoute: 'thisRoute' } as const;
+export const stopReadingKey = (oneRoute: boolean) => oneRoute ? STOP_READING_KEY.oneRoute : STOP_READING_KEY.everyRoute;
+
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
 export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false) {
   return {

@@ -428,8 +428,11 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const { routeIdsRead, ...shown } = res;
     const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId, 'routeNotFound' in res ? null : routeIdsRead).catch(() => null);
     const oneRoute = route != null && String(route).trim() !== '' && !('routeNotFound' in res);
-    const allRoutes = departures ? trips.allRoutesReading(departures, oneRoute) :'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
-    return { agency: a.name, day: dayType, ...shown, allRoutes, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    // #2300 (CIV-4486): a one-route reading goes out as thisRoute, never under the every-route key.
+    const reading = departures ? trips.allRoutesReading(departures, oneRoute)
+      : oneRoute ? 'Atlas has no departure times yet for this route at this stop. Give the route\'s figures above.'
+      : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
+    return { agency: a.name, day: dayType, ...shown, [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
