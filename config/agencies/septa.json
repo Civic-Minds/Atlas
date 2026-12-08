@@ -143,7 +143,7 @@
   "exceptionNotes": {
     "unratedTieMoreTrips": {
       "reason": "SEPTA 130 Saturday to Frankford-Knights drew a 2-trip shape (315577) and dropped the 6-trip one (315576): neither had a headway, so the first read kept the line. With the setting, the row showing more trips draws it.",
-      "issue": "https://github.com/Civic-Minds/Atlas/issues/2195",
+      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/1354",
       "date": "2026-12-05"
     }
   }

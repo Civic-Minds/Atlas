@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Learn more panel for corrected schedules no longer shows a Technical details link that opens a page visitors can't see**: the agency's issue is now in a private tracker; the correction note itself still shows.
 - **Every route line no longer stays thin and pale after a search with nothing selected**: a search result hovered as the search was cleared kept its highlight, fading the whole map until the next map click.
 - **Every table sorts when you click a column header**: numbers largest first and names A to Z, with a second click turning the order round, so a long table can be scanned by any column.
 - **Atlas Studio's AI tools say plainly when a route asked about doesn't stop at a stop, and name the routes that do (TTC 504 at Union Station Streetcar Platform)**: the answer listed no routes beside another line's figures, which an assistant could quote as the route's.
