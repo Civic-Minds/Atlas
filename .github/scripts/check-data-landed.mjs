@@ -29,14 +29,19 @@ export const DATA_BRANCHES = ['automation/weekly-gtfs-refresh', 'automation/repr
 
 const hoursSince = (iso, now) => (now - Date.parse(iso)) / 3_600_000;
 
-/** A run's problem, or null. `steps` are every job's steps of the run. Exported for the test. */
-export function runProblem(workflow, run, steps) {
+/**
+ * A run's problem, or null. `steps` are every job's steps of the run; `liveSince` is when the live release was built.
+ * A release built after the run started is that run's (published later from a pending release, CIV-4641) or newer, so
+ * the run's data is live or superseded. Exported for the test.
+ */
+export function runProblem(workflow, run, steps, liveSince = null) {
   if (run.status !== 'completed') return null;
+  if (liveSince && Date.parse(liveSince) >= Date.parse(run.created_at)) return null;
   const publish = steps.find(s => s.name === workflow.publish);
   if (!publish) return null;
   const noWrite = workflow.noWrite ? steps.find(s => s.name === workflow.noWrite) : null;
   if (noWrite && noWrite.conclusion === 'success') return null; // a no-write run publishes nothing by design
-  if (publish.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the publish step failed, so its data isn't live. ${run.html_url}`;
+  if (publish.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the publish step failed, so its data isn't live (a refresh refused only for the live code publishes after the next daily deploy). ${run.html_url}`;
   if (publish.conclusion === 'skipped' && run.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the run failed before its publish step, so its data isn't live. ${run.html_url}`;
   return null;
 }
@@ -66,11 +71,13 @@ async function main() {
   const now = Date.now();
   const since = new Date(now - LOOKBACK_HOURS * 3_600_000).toISOString();
   const problems = [];
+  const base = (process.env.R2_PUBLIC_URL || 'https://data.transitatlas.fyi').replace(/\/$/, '');
+  const pointer = await fetch(`${base}/atlas/release.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   for (const wf of DATA_WORKFLOWS) {
     const runs = gh('api', `repos/${repo}/actions/workflows/${wf.file}/runs?created=>=${since}&per_page=50`).workflow_runs ?? [];
     for (const run of runs) {
       const jobs = gh('api', `repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs ?? [];
-      const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []));
+      const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []), pointer?.generatedAt ?? null);
       if (p) problems.push(p);
     }
   }
@@ -78,8 +85,6 @@ async function main() {
     const prs = gh('pr', 'list', '--repo', repo, '--head', branch, '--state', 'all', '--limit', '10', '--json', 'number,state,mergedAt,closedAt,createdAt,mergeable,headRefName,url');
     for (const pr of prs) { const p = prProblem(pr, now); if (p) problems.push(p); }
   }
-  const base = (process.env.R2_PUBLIC_URL || 'https://data.transitatlas.fyi').replace(/\/$/, '');
-  const pointer = await fetch(`${base}/atlas/release.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const rp = releaseProblem(pointer, now);
   if (rp) problems.push(rp);
   const body = problems.map(p => `- ${p}`).join('\n');

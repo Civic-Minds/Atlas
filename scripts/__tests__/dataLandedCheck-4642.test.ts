@@ -15,6 +15,11 @@ describe('runProblem', () => {
   it('flags a write run that failed before publishing', () => {
     expect(runProblem(refresh, run, [{ name: 'Publish verified data release', conclusion: 'skipped' }, { name: 'Summarize the no-write run', conclusion: 'skipped' }])).toMatch(/failed before its publish step/);
   });
+  it('leaves a failed run alone once a release built after it started is live (published later from pending, or newer)', () => {
+    const steps = [{ name: 'Publish verified data release', conclusion: 'failure' }, { name: 'Summarize the no-write run', conclusion: 'skipped' }];
+    expect(runProblem(refresh, run, steps, '2026-12-07T21:10:00Z')).toBeNull();
+    expect(runProblem(refresh, run, steps, '2026-12-04T20:40:53Z')).toMatch(/publish step failed/);
+  });
   it('leaves a no-write run, a published run and a running one alone', () => {
     expect(runProblem(refresh, { ...run, conclusion: 'success' }, [{ name: 'Publish verified data release', conclusion: 'skipped' }, { name: 'Summarize the no-write run', conclusion: 'success' }])).toBeNull();
     expect(runProblem(refresh, { ...run, conclusion: 'success' }, [{ name: 'Publish verified data release', conclusion: 'success' }])).toBeNull();
