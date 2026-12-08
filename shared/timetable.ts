@@ -252,6 +252,22 @@ export function departuresFrom(index: TimetableIndex, visitsAt: (place: string) 
 }
 
 /**
+ * CIV-4433: every arrival at the places on the day type, departuresFrom's twin for transfer_waits: each trip's first visit
+ * there that has an earlier stop to come from (a trip starting here brings no one). With `routeIds`, only those routes.
+ */
+export function arrivalsAt(index: TimetableIndex, visitsAt: (place: string) => readonly number[] | undefined, places: Iterable<string>, day: DayType, routeIds?: ReadonlySet<string> | null): Array<{ arrive: number; headsign: string | null }> {
+  const bit = DAY_BIT[day];
+  const first = new Map<number, Visit>();
+  for (const p of places) for (const v of visitsOf(visitsAt(p))) {
+    const t = index.trips[v.trip];
+    if (!t || (t[2] & bit) === 0 || v.pos < 1) continue;
+    if (routeIds && !routeIds.has(index.routes[t[0]]?.[0] ?? '')) continue;
+    if (!first.has(v.trip) || v.pos < first.get(v.trip)!.pos) first.set(v.trip, v);
+  }
+  return [...first.entries()].map(([trip, v]) => { const h = index.trips[trip][1]; return { arrive: v.arr, headsign: h >= 0 ? index.headsigns[h] : null }; }).sort((a, b) => a.arrive - b.arrive);
+}
+
+/**
  * One agency's timetable from its main feed and its supplemental feeds (agencyFeeds.ts), as their trips are merged:
  * places, routes and headsigns renumbered, each trip's day mask kept. The day names are the main feed's.
  */

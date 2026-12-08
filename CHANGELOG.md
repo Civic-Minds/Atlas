@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Every route line no longer stays thin and pale after a search with nothing selected**: a search result hovered as the search was cleared kept its highlight, fading the whole map until the next map click.
 - **Every table sorts when you click a column header**: numbers largest first and names A to Z, with a second click turning the order round, so a long table can be scanned by any column.
+- **Atlas Studio's AI tools give the scheduled wait when changing from one route to another at a stop, by part of the day (CTA Howard, Purple Line to Red Line)**: a rider's transfer wait had no answer from Atlas, so an assistant guessed it.
 - **Atlas Studio's AI tools say plainly when a route asked about doesn't stop at a stop, and name the routes that do (TTC 504 at Union Station Streetcar Platform)**: the answer listed no routes beside another line's figures, which an assistant could quote as the route's.
 - **Atlas Studio's AI tools say a recorded route's Live figures are held back, and why, instead of calling it unrecorded (TTC 505, 509)**: the route answer said 505 wasn't a Live route while the limits line listed it as recorded, and the network answer listed held routes with no reason.
 - **Atlas Studio's AI tools count a subway line's vehicles as trains, not buses (TTC Line 1: 56 trains scheduled in the AM peak)**: the vehicles-needed answer called every mode's vehicles buses.
