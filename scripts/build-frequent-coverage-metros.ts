@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { CHART_WINDOWS, type ChartWindowKey } from '../pipeline/stretchPeriods';
 import { selectCoverageMetros, type CoverageRunMetro } from '../src/data/frequentCoverageMetrosRule';
+import { FREQUENT_GRADES } from '../shared/frequentService';
 
 const OUT = 'src/data/frequent-coverage-metros.json';
 
@@ -29,7 +30,7 @@ export const COVERAGE_METROS_SOURCE = {
   script: 'scripts/build-frequent-coverage-metros.ts',
   /** CIV-4529: the runs' walk and the two waits they count, for the story's text (the rule above says the same in words). */
   walkMinutes: 10,
-  thresholds: [15, 30],
+  thresholds: [...FREQUENT_GRADES],
 };
 
 function buildCountries(dir: string) {
