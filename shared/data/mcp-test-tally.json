@@ -2,7 +2,7 @@
  "apps": [
   {
    "app": "Claude Code",
-   "rounds": 15,
+   "rounds": 43,
    "questions": 931,
    "scored": 311,
    "passed": 254,
@@ -14,7 +14,7 @@
   },
   {
    "app": "Gemini",
-   "rounds": 2,
+   "rounds": 4,
    "questions": 121,
    "scored": 40,
    "passed": 36,
@@ -26,7 +26,7 @@
   },
   {
    "app": "Codex",
-   "rounds": 1,
+   "rounds": 2,
    "questions": 24,
    "scored": 24,
    "passed": 13,
