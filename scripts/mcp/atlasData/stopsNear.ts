@@ -204,6 +204,11 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   }
   // #2209: routes that serve the stop but have no departure row here (often their trips end at this stop: MBTA 16 and 8 at
   // Mt Vernon St opp South Point Dr) are named, so an empty list doesn't read as "no route stops here".
+  // #2330 (CIV-4553): a route that's in the agency but serves none of these stops (TTC 504 at Union Station Streetcar
+  // Platform) says so plainly, naming the routes that do stop here, so an empty list isn't read as missing data.
+  const servingHere = wanted != null && !routeIds.size
+    ? [...new Set(at.flatMap(s => s.routeIds).map(id => routeNames.get(id)?.name).filter((n): n is string => !!n))].sort((x, y) => compareRouteNumber(x, y))
+    : null;
   const withoutDepartures = [...atNames].filter((n): n is string => !!n && !named.has(n)).sort((x, y) => compareRouteNumber(x, y));
   return {
     matched: name,
@@ -223,6 +228,7 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
     ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.` } : {}),
     ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
+    ...(servingHere ? { routeNotHere: wanted, routeNotHereNote: `Route ${wanted} doesn't stop at ${name}${servingHere.length ? `; the routes that do are ${servingHere.join(', ')}` : ''}. Atlas gives no figure for ${wanted} here: say it doesn't stop here, and give no other route's figure as ${wanted}'s.` } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
       route: r.route, name: r.name,
       destinations: [...r.destinations.values()].sort((a, b) => a.direction - b.direction),

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say plainly when a route asked about doesn't stop at a stop, and name the routes that do (TTC 504 at Union Station Streetcar Platform)**: the answer listed no routes beside another line's figures, which an assistant could quote as the route's.
 - **Atlas Studio's AI tools find the on-demand zones beside a place from either zone's name (Edmonton: asking about Keswick now includes Glenridding Ravine)**: only zones near stops named for the place counted, so the match worked one way only.
 - **Atlas Studio's AI tools say when the map's frequency filter keeps a route slower than its History figure (Kingston 12 PM peak: every 30, kept at ≤60)**: History called its figure the map's grade while the map's filter put the route a tier lower, so the two read as a contradiction.
 - **Atlas Studio's AI tools say a stop's scheduled gap in the live answer is not the route's frequency (TTC 504 after 1 AM: gaps of 6, 8 and 11 min at stops, every 10 for the route)**: the two read as conflicting answers to the same question.
