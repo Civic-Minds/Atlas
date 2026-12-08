@@ -70,7 +70,7 @@
   "exceptionNotes": {
     "shows": {
       "reason": "Its data terms bar sharing with other tools without its consent, so the MCP and Live analysis leave it out; its Live map shows on the Mac only (the reason: shared/rules/redistribution.ts).",
-      "issue": "#1693",
+      "issue": "#2301",
       "date": "2026-11-22"
     }
   }
