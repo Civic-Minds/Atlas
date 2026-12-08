@@ -13,6 +13,7 @@ import { determineTier } from '../../pipeline/tierDeterminer';
 import { DEFAULT_CRITERIA } from '../../pipeline/defaults';
 import { DAY_TO_TYPE, type RawRouteDepartures } from '../../types/gtfs';
 import { gtfsZips, readGtfsZipWithAgency } from './auditFeeds';
+import { median } from '../../shared/segmentStats';
 
 const DATA_DIR = GTFS_FILES_DIR;
 const limitArg = process.argv.find(arg => arg.startsWith('--limit='));
@@ -41,13 +42,6 @@ type DailyRow = {
 type Example = Record<string, unknown>;
 
 const rank = (tier: string): number => tier === 'span' ? Number.POSITIVE_INFINITY : tier === 'infrequent' ? 1e6 : Number(tier);
-
-const median = (values: number[]): number | null => {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
-};
 
 const productionTimes = (raw: RawRouteDepartures): number[] => {
   const dayType = DAY_TO_TYPE[raw.day];

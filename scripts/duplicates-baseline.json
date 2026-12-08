@@ -15,8 +15,6 @@
     "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13
   },
   "functions": {
-    "pipeline/backfill-bart-trip-duration.ts#sanitizeLabel = scripts/feeds/backfill-timezone-from-archive.ts#sanitizeLabel": 2,
-    "scripts/audit/audit-edge-gap-amounts.ts#median = scripts/audit/audit-frequency-bias.ts#median": 2,
     "scripts/poc/burlington-rt.ts#main = scripts/poc/hamilton-rt.ts#main": 2
   },
   "gapRule": {}
