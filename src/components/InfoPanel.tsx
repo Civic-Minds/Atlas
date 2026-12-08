@@ -23,7 +23,7 @@ import type { Agency } from '../App';
 import { isAgencyFeedExpired } from '../../shared/feedAvailability';
 import { trackEvent } from '../lib/analytics';
 import { OutboundLink } from './OutboundLink';
-import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, serviceChangeP2, serviceChangeP3After, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../../shared/noticeCopy';
+import { SEARCH_AGENCIES_PLACEHOLDER, routeRatingLead, DOCS_PAGE_TITLE, CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, TECHNICAL_DETAILS_LABEL, betaRolloutLead, EDGE_GAP_ALLOWANCE_LEAD, EXPIRED_FEED_EXPLANATION, expiredFeedCheckHistory, expiredFeedPanelLead, EXPLAINER_LAYOUT, EXPLAINER_PIECES, EXPLAINERS, type ExplainerLayoutKey, type ExplainerLink, type HelpTopic, listingEndedPanelLead, newScheduleDataLead, officialDataLead, NO_AGENCIES_MATCH, NO_ROUTE_SHAPE_LEAD, pieceText, PRIVACY_SETTINGS_TITLE, ROUTE_DATA_QUALITY_LEAD, WEEKDAY_VARIATION_LEAD, LATE_LIMIT_LEAD, serviceChangeLead, serviceChangeP2, serviceChangeP3After, VIEW_ON_MAP, HISTORY_TAG, LIVE_TAG, FEEDBACK_LABEL, clearAgencyFiltersTitle, SOURCES_LEAD, SOURCES_FALLBACK, SOURCES_CREDITS_HEADING, SOURCES_ON_SCREEN_CHIP, STUDIO_ABOUT_LEAD, MEASUREMENTS_TITLE } from '../../shared/noticeCopy';
 import { BUNCHING_LABEL, LATE_LABEL, STUDIO_ROUTE_PANEL_PENDING, lateOwnLimitSentence, onTimeWindowWords } from '../../shared/liveWording';
 import LiveMapKey from '../apps/live/components/LiveMapKey';
 import { getSavedStudioAgency } from '../utils/studioAgency';
@@ -67,6 +67,8 @@ type HelpDetails = {
   expiredFeedCheckSince?: string;
   websiteUrl?: string;
   overrideNote?: string;
+  /** CIV-4175: the agency's GitHub issue for its corrected data, the panel's Technical details link. */
+  issueUrl?: string;
   /** E9 (CIV-1199): N12's full sentence, with its live values, as paragraph 1 (CIV-2896: never the card's short line). */
   filterNotice?: string;
   rolloutNotice?: string;
@@ -116,6 +118,10 @@ function ExplainerBody({ layout, lead, p2After = '', p3After = '', helpContext }
   const link = (kind: ExplainerLink) => {
     if (kind === 'agency-website') return helpContext?.websiteUrl
       ? <LinkCard key={kind} as={OutboundLink} href={helpContext.websiteUrl} kind="agency_website" icon="external">Check current schedules</LinkCard>
+      : null;
+    // CIV-4175: under "report it below", the agency's own issue, where it has one (only the corrected-data panel is given one).
+    if (kind === 'technical-details') return helpContext?.issueUrl
+      ? <LinkCard key={kind} as={OutboundLink} href={helpContext.issueUrl} kind="data_issue" icon="external">{TECHNICAL_DETAILS_LABEL}</LinkCard>
       : null;
     const data = kind === 'report-data';
     return (

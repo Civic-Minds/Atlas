@@ -39,6 +39,8 @@ export const NEAR_YOU_TITLE = 'Near you';
 
 /** The report action's name on the map menu, the cards and the info panel (Ryan, CIV-1160 question 6, 2026-11-13). */
 export const REPORT_A_PROBLEM = 'Report a problem';
+/** CIV-4175 (Ryan picked 1: "under the "if you see xyz report" then add a technical details link"): the corrected-data panel's link to the agency's GitHub issue. */
+export const TECHNICAL_DETAILS_LABEL = 'Technical details';
 
 /** The day, time and mode pickers' names, the same on every filter surface (Ryan, CIV-1160 question 6, 2026-11-13). */
 export const DAY_LABEL = 'Day';

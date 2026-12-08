@@ -56,3 +56,20 @@ describe('explainer text is pinned (CIV-1061)', () => {
     ]));
   });
 });
+
+// CIV-4175 (Ryan picked 1): under "report it below", a Technical details link opens the agency's own GitHub issue.
+describe('corrected data: Technical details link (CIV-4175)', () => {
+  const issue = 'https://github.com/Civic-Minds/Atlas/issues/2285';
+  it('links the agency issue under Report a problem', async () => {
+    const { TECHNICAL_DETAILS_LABEL, REPORT_A_PROBLEM } = await import('../../../shared/noticeCopy');
+    const { container } = render(<InfoPanel open onClose={() => {}} agencies={[]} helpContext={{ topic: 'corrected-data', agencyName: 'Brampton Transit', overrideNote: 'A note.', issueUrl: issue }} />);
+    const links = [...container.querySelectorAll('a')].filter(a => (a.textContent ?? '').trim());
+    expect(links.map(a => a.textContent!.trim())).toEqual([REPORT_A_PROBLEM, TECHNICAL_DETAILS_LABEL]);
+    expect(links[1].getAttribute('href')).toBe(issue);
+  });
+  it('shows no link where the agency has no issue, and on no other panel', async () => {
+    const { TECHNICAL_DETAILS_LABEL } = await import('../../../shared/noticeCopy');
+    expect(panel({ topic: 'corrected-data', agencyName: 'Fred Transit', overrideNote: 'A note.' }).links).not.toContain(TECHNICAL_DETAILS_LABEL);
+    expect(panel({ topic: 'outdated-schedule', agencyName: 'Fred Transit', expDateStr: 'Apr 26, 2026', websiteUrl: site, issueUrl: issue }).links).not.toContain(TECHNICAL_DETAILS_LABEL);
+  });
+});
