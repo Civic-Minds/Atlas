@@ -1,4 +1,4 @@
-import { Fragment, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useOpenPath } from './AppLink';
 
 export interface DataTableColumn<T> {
@@ -38,12 +38,21 @@ export interface DataTableColumn<T> {
 
 type SortValue = string | number | null;
 
-/** CIV-4628: a cell's value for sorting: a number, a figure written as text ("5,000"), words, or null when it has neither. */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/**
+ * CIV-4628: a cell's value for sorting, read from its text: a figure (leading number, with or without a unit or %:
+ * "5,000", "4%", "12 min"), a date ("Dec 4", "Nov 18, 2025", newest first), words, or null when it has none ("—").
+ */
 export function cellSortValue(value: unknown): SortValue {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value !== 'string') return null;
   const text = value.trim();
-  if (/^[-−]?\d[\d,]*(\.\d+)?$/.test(text)) return Number(text.replace(/,/g, '').replace('−', '-'));
+  const figure = /^[-−]?\d[\d,]*(\.\d+)?/.exec(text);
+  if (figure) return Number(figure[0].replace(/,/g, '').replace('−', '-'));
+  const date = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:, (\d{4}))?\b/.exec(text);
+  const month = date ? MONTHS.indexOf(date[1].toLowerCase()) : -1;
+  if (date && month >= 0) return new Date(date[3] ? Number(date[3]) : new Date().getFullYear(), month, Number(date[2])).getTime();
   return /[\p{L}\p{N}]/u.test(text) ? text : null;
 }
 
@@ -194,14 +203,31 @@ const SELECTION_ROW = 'bg-[var(--selection-active-bg)] shadow-[inset_2px_0_0_var
 export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
   const openPath = useOpenPath();
   // CIV-4628: a table the page doesn't sort sorts itself by any column whose values can be read.
-  const [ownSort, setOwnSort] = useState<DataTableSort | null>(null);
+  // Values come from a column's `sortValue`, else from each cell's text as drawn, so a link, route badge or period cell
+  // sorts by what it shows.
+  const [ownSort, setOwnSort] = useState<(DataTableSort & { values: Map<string, SortValue> }) | null>(null);
+  const [readable, setReadable] = useState('');
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
   const self = !givenOnSort && !rowGroupLabel;
-  const valueOf = (col: DataTableColumn<T>) => (row: T): SortValue => (col.sortValue ? cellSortValue(col.sortValue(row) ?? null) : cellSortValue(col.cell(row)));
-  const sortableCols = new Set(self ? columns.filter(c => c.sortable !== false && givenRows.some(r => valueOf(c)(r) != null)).map(c => c.key) : columns.filter(c => c.sortable).map(c => c.key));
-  const sort = self ? ownSort ?? undefined : givenSort;
-  const onSort = self ? (key: string) => setOwnSort(s => (s?.key === key ? { key, reversed: !s.reversed } : { key, reversed: false })) : givenOnSort;
-  const sortCol = self && ownSort ? columns.find(c => c.key === ownSort.key && sortableCols.has(c.key)) : undefined;
-  const rows = sortCol ? sortRows(givenRows, valueOf(sortCol), ownSort!.reversed) : givenRows;
+  const readColumn = (i: number) => {
+    const col = columns[i];
+    const values = new Map<string, SortValue>();
+    if (col.sortValue) { for (const r of givenRows) values.set(String(rowKey(r)), cellSortValue(col.sortValue(r) ?? null)); return values; }
+    bodyRef.current?.querySelectorAll<HTMLTableRowElement>(':scope > tr[data-sort-key]').forEach(tr => values.set(tr.dataset.sortKey!, cellSortValue(tr.cells[i]?.textContent ?? null)));
+    return values;
+  };
+  useLayoutEffect(() => {
+    if (!self) return;
+    // A column with no header (a row's buttons) has nothing to sort by.
+    const keys = columns.filter((c, i) => c.sortable !== false && c.header != null && c.header !== '' && [...readColumn(i).values()].some(v => v != null)).map(c => c.key).join('\n');
+    setReadable(prev => (prev === keys ? prev : keys));
+  });
+  const sortableCols = new Set(self ? readable.split('\n').filter(Boolean) : columns.filter(c => c.sortable).map(c => c.key));
+  const sort = self ? (ownSort ? { key: ownSort.key, reversed: ownSort.reversed } : undefined) : givenSort;
+  const onSort = self
+    ? (key: string) => setOwnSort(s => (s?.key === key ? { ...s, reversed: !s.reversed } : { key, reversed: false, values: readColumn(columns.findIndex(c => c.key === key)) }))
+    : givenOnSort;
+  const rows = self && ownSort && sortableCols.has(ownSort.key) ? sortRows(givenRows, r => ownSort.values.get(String(rowKey(r))) ?? null, ownSort.reversed) : givenRows;
   const fixed = layout !== 'content';
   const fill = layout === 'fill';
   const v = VARIANTS[variant];
@@ -276,7 +302,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody ref={bodyRef}>
         {rows.map(row => {
           const detail = rowDetail?.(row);
           const groupLabel = rowGroupLabel?.(row);
@@ -286,6 +312,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
             <tr className={v.row}><th scope="colgroup" colSpan={columns.length} className={`${v.td} pb-1 font-bold text-[var(--text-primary)]`}>{groupLabel}</th></tr>
           )}
           <tr
+            data-sort-key={String(rowKey(row))}
             className={`${v.row}${rowHref ? ' cursor-pointer hover:bg-[var(--bg-btn-hover)] transition-colors' : ''}${rowCurrent?.(row) ? ` ${SELECTION_ROW}` : ''}${rowMuted?.(row) ? ' text-[var(--text-muted)]' : ''}`}
             aria-current={rowCurrent?.(row) ? 'true' : undefined}
             title={rowTitle?.(row)}

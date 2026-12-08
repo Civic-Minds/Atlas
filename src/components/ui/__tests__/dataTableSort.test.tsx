@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import DataTable from '../DataTable';
+import DataTable, { cellSortValue } from '../DataTable';
 
 const rows = [{ id: 'a', v: 1 }, { id: 'b', v: 2 }];
 
@@ -24,6 +24,14 @@ describe('DataTable sortable headers', () => {
 });
 
 // CIV-4628 (Ryan picked 1: every table sorts when you click a column header): a table the page doesn't sort sorts itself.
+describe('cellSortValue reads figures, units, percentages and dates (CIV-4628)', () => {
+  it('reads what a cell shows', () => {
+    expect([cellSortValue('5,000'), cellSortValue('4%'), cellSortValue('12 min'), cellSortValue('—'), cellSortValue('Cara')]).toEqual([5000, 4, 12, null, 'Cara']);
+    expect((cellSortValue('Dec 4') as number) > (cellSortValue('Nov 18') as number)).toBe(true);
+    expect(cellSortValue('Nov 18, 2025')).toBe(new Date(2025, 10, 18).getTime());
+  });
+});
+
 describe('DataTable sorts itself when the page gives no onSort (CIV-4628)', () => {
   const people = [{ id: 'x', name: 'Cara', calls: '1,200', link: 'b' }, { id: 'y', name: 'abe', calls: '30', link: 'a' }, { id: 'z', name: 'Bo', calls: '—', link: 'c' }];
   const names = () => screen.getAllByRole('row').slice(1).map(r => r.querySelector('td,th')!.textContent);
@@ -31,8 +39,9 @@ describe('DataTable sorts itself when the page gives no onSort (CIV-4628)', () =
     { key: 'name', header: 'Name', cell: r => r.name },
     { key: 'calls', header: 'Calls', cell: r => r.calls },
     { key: 'open', header: 'Open', cell: r => <a href={`#${r.link}`}>{r.link}</a> },
-    { key: 'link', header: 'Link', cell: r => <a href={`#${r.link}`}>{r.link}</a>, sortValue: r => r.link },
+    { key: 'link', header: 'Link', cell: r => <a href={`#${r.link}`}>{r.name}</a>, sortValue: r => r.link },
     { key: 'off', header: 'Off', sortable: false, cell: r => r.name },
+    { key: 'act', header: '', cell: () => <button type="button">Stop</button> },
   ]} />);
 
   it('words sort A to Z, then turn round on a second click', () => {
@@ -52,12 +61,14 @@ describe('DataTable sorts itself when the page gives no onSort (CIV-4628)', () =
     expect(names()).toEqual(['abe', 'Cara', 'Bo']);
   });
 
-  it('a cell that is not text sorts only with sortValue, and sortable: false turns a column off', () => {
+  it('a cell drawn by a component sorts by its text, sortValue wins over the text, and sortable: false or no header turns a column off', () => {
     table();
-    expect(screen.queryByRole('button', { name: /Open/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Off/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Open/ }));
+    expect(names()).toEqual(['abe', 'Cara', 'Bo']);
     fireEvent.click(screen.getByRole('button', { name: /Link/ }));
     expect(names()).toEqual(['abe', 'Cara', 'Bo']);
+    expect(screen.queryByRole('button', { name: /Off/ })).toBeNull();
+    expect(screen.getAllByRole('columnheader').at(-1)!.querySelector('button')).toBeNull();
   });
 
   it('a grouped table keeps its order and has no sort buttons', () => {
