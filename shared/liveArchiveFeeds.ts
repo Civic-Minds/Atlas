@@ -106,6 +106,13 @@ export const RECORDING_SLUGS: readonly string[] = [...new Set(
  */
 export const RECORDER_SLUGS: readonly string[] = LIVE_ARCHIVE_SHARDS.flatMap(s => ('v2Slugs' in s && 'recording' in s && s.recording ? [...s.v2Slugs] : []));
 
+/**
+ * CIV-4212 (Ryan picked 1 on CIV-4067, "Mac only"): the recorder's agencies whose Live analysis shows on the Mac only
+ * (Spokane). The cloud builds their analysis into the private Live bucket with the rest; only the Mac's readers (the local
+ * API and the local dev MCP, which read "mac") take it, while every public reader refuses them by their own setting.
+ */
+export const MAC_ONLY_ANALYSIS_SLUGS: readonly string[] = RECORDER_SLUGS.filter(s => agencyShows(s, 'liveAnalysis', 'mac') && !agencyShows(s, 'liveAnalysis', 'public'));
+
 /** #1810: recorded now by either recorder (RECORDING_SLUGS holds both since CIV-2217). */
 export const isRecordingNow = (slug: string): boolean => RECORDING_SLUGS.includes(slug);
 
