@@ -41,8 +41,8 @@ export const PAGE_NAMES = {
   researchers: 'For Researchers',
   /** CIV-1694: the header link to Atlas Studio (local only). Proposed, waiting on Ryan's OK. */
   studio: 'Studio',
-  /** CIV-1693: Studio's buses-needed calculator. Proposed, waiting on Ryan's OK. */
-  studioVehicles: 'Buses Needed',
+  /** CIV-1693: Studio's vehicle-count tool. CIV-4304 (Editorial; Ryan: "Live, Fleet, and Schedules are apps"): "Fleet". */
+  studioVehicles: 'Fleet',
   /** CIV-1715: Studio's before/after schedule comparison. Ryan, 2026-11-19 (CIV-1922): "I said to make a page called Schedules". */
   studioSchedules: 'Schedules',
   /** CIV-1871: the local agency status table (StudioCoveragePage). Renamed from Coverage to Status on Strategy's naming call (2026-11-21; Agencies is the public footer page). */
@@ -51,6 +51,8 @@ export const PAGE_NAMES = {
   aiAssistant: 'Atlas Studio for AI Assistants',
   /** CIV-4301: Live's product page, named as Ryan's approved opening names it ("Atlas Live shows where vehicles are right now…"). */
   liveProduct: 'Atlas Live',
+  /** CIV-4301: Studio's product page, named as its approved opening names it (CIV-4304, Editorial: "Atlas Studio is a set of tools…"). */
+  studioProduct: 'Atlas Studio',
 } as const;
 
 /** Map features' names, for card and help text that names them (CIV-4304): the same words as their buttons and tags. */

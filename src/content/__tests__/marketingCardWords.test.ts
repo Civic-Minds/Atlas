@@ -82,7 +82,7 @@ describe('marketing card words (CIV-4304)', () => {
   });
 
   it('catches what it is meant to catch', () => {
-    expect(namesIn('Open the Buses Needed page')).toEqual([PAGE_NAMES.studioVehicles]);
+    expect(namesIn('Open the Fleet page')).toEqual([PAGE_NAMES.studioVehicles]);
     expect(namesIn('See it in Studio first')).toEqual([PAGE_NAMES.studio]);
     expect(namesIn('Compare cities side by side')).toEqual([]);
     expect(namesIn('Every Agency on One Map')).toEqual([]);

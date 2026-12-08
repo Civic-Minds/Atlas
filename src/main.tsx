@@ -152,7 +152,9 @@ ReactDOM.createRoot(rootElement).render(
           {FEATURES.internal && <Route path={FEATURE_ROUTES.analytics} element={<AnalyticsPage />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioCoverage} element={<StudioCoveragePage />} />}
           {/* CIV-4301: Live's product page shows where Live shows. */}
-          {FEATURES.live && <Route path={FEATURE_ROUTES.liveProduct} element={<ProductPage />} />}
+          {FEATURES.live && <Route path={FEATURE_ROUTES.liveProduct} element={<ProductPage product="live" />} />}
+          {/* CIV-4301: Studio's product page shows where Studio shows. */}
+          {FEATURES.studio && <Route path={FEATURE_ROUTES.studioProduct} element={<ProductPage product="studio" />} />}
           {/* CIV-4187: the Status page's old address keeps working. */}
           {FEATURES.studio && <Route path={STUDIO_COVERAGE_OLD_PATH} element={<Navigate to={FEATURE_ROUTES.studioCoverage} replace />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioVehicles} element={<Navigate to={FEATURE_ROUTES.studio} replace />} />}

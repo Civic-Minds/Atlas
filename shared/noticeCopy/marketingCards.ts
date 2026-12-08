@@ -109,7 +109,7 @@ export const AI_ASSISTANT_COPY = {
 /**
  * CIV-4301: Live's product page. Ryan approved every line word for word on 2026-12-06 ("the rest as written"; the opening
  * replaces the colon version: "I don't like : for the most part"). The late limit is the shared number (LATE_ABOVE_MIN),
- * written the way he approved it ("5.5 minutes"), never retyped. Studio's page waits on the vehicle-count tool's name (CIV-4304).
+ * written the way he approved it ("5.5 minutes"), never retyped.
  */
 export const LIVE_PRODUCT_COPY = {
   intro: `${PAGE_NAMES.liveProduct} shows where vehicles are right now, and where service runs late or bunches up.`,
@@ -119,4 +119,21 @@ export const LIVE_PRODUCT_COPY = {
     week: { title: 'How a Route Did This Week', text: `Each route’s page shows how many trips ran late this week against last week, and at which hours. Late means more than ${LATE_ABOVE_MIN} minutes behind schedule.` },
   } satisfies Record<string, FeatureCardCopy>,
   demo: 'We’ll walk through your agency’s live service with you and show where people wait longest.',
+};
+
+/**
+ * CIV-4301: Studio's product page, in the words Editorial decided on CIV-4304 (comments 8f3e27a0 and 1f217b9c): the
+ * opening "built on the same data as the map", the tool named Fleet, and "Slowest Stretches". Cards already worded
+ * elsewhere are reused, never retyped: Schedules is the For Transit Planners comparison card's text, and Ask Your AI
+ * Assistant is the AI page's card Ryan wrote (CIV-4287, "existing" in italics). The demo line is new, for Editorial.
+ */
+export const STUDIO_PRODUCT_COPY = {
+  intro: `${PAGE_NAMES.studioProduct} is a set of tools for one agency at a time, built on the same data as the map.`,
+  cards: {
+    fleet: { title: PAGE_NAMES.studioVehicles, text: 'Pick a route and a time of day to see how many vehicles it runs now, and how many it would need to run more often. Routes that share vehicles are counted together.' },
+    schedules: { title: PAGE_NAMES.studioSchedules, text: PLANNERS_COPY.cards.beforeAfter.text },
+    slowest: { title: 'Slowest Stretches', text: 'See where a route’s vehicles slow down, stretch by stretch and by time of day, from their recorded trips.' },
+    ai: { title: 'Ask Your AI Assistant', text: AI_ASSISTANT_COPY.cards.hosted.text, emphasis: AI_ASSISTANT_COPY.cards.hosted.emphasis },
+  } satisfies Record<string, FeatureCardCopy>,
+  demo: 'We’ll walk through your agency’s schedules with you and show how many vehicles each route needs and where they lose time.',
 };
