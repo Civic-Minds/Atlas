@@ -90,3 +90,14 @@ export function boardingLast(row: WithBoardings, reading: BoardingReading = 'ful
 
 /** The filter's number for a row in a period (the map's frequency filter and colour): shared/routeHeadwayFilter.ts. */
 export { routeFilterHeadway as filterHeadway } from './routeHeadwayFilter.js';
+
+/**
+ * CIV-4561 (CIV-3534 Phase 4, for CIV-4167): the main stretch's hourly series as its own row field, beside headwayByHour and
+ * stretchMeta, so a reader that moves onto it (later, with Ryan's go) needs no stretch slot. Added only; nothing reads it yet.
+ */
+export const MAIN_STRETCH_HOURLY_FIELD = 'mainStretchHourly' as const;
+
+/** The value the pipeline writes in MAIN_STRETCH_HOURLY_FIELD: the direction's main-stretch hours (directionHourly), or null. */
+export function mainStretchHourlyValue(row: WithHours): HeadwayByHour | null {
+  return directionHourly(row);
+}

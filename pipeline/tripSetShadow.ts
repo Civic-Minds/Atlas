@@ -20,6 +20,7 @@ import {
 } from './stretchPeriods.js';
 import { PERIOD_KEYS, type PeriodKey } from '../shared/config.js';
 import type { StretchRowValues } from '../shared/routeProperties.js';
+import { MAIN_STRETCH_HOURLY_FIELD, mainStretchHourlyValue, type WithHours } from '../shared/routeReadingFields.js';
 import { NO_PERIOD_SERVICE_TILE_VALUE } from '../shared/pmtilesProps.js';
 import { endSectionSlot, withEndSections, type EndSectionTrips } from './endSectionRows.js';
 import { branchReadingsFromEnv, directionPieceReadings, pieceReadingsForFeature, nameUnnamedPiece, piecePeriodTreatments, busiestStop } from './pieces.js';
@@ -289,6 +290,10 @@ export function stampStretchShadow(
       if (!endSlot) delete p.stretchNamedRow;
     }
     p.stretchMeta = featureStretchMeta(stretches, p.stretchRole as 'main' | 'tail' | 'variant' | undefined, p.stretchIndex as number | undefined, rowsOf);
+    // CIV-4561 (CIV-3534 Phase 4): the main stretch's hourly series as its own field, added beside the others; nothing reads it yet.
+    const mainHourly = mainStretchHourlyValue(p as WithHours);
+    if (mainHourly) p[MAIN_STRETCH_HOURLY_FIELD] = mainHourly;
+    else delete p[MAIN_STRETCH_HOURLY_FIELD];
     // CIV-1959 B3 (ATLAS_BRANCH_READINGS=1, off by default): the direction's pieces and what each shows per period. A new field
     // only; nothing above or below changes with it set.
     if (branchReadings) {
