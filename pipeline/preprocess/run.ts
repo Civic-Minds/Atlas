@@ -115,6 +115,19 @@ export interface GtfsTransformOptions {
   nextServiceDatesSkipWeekendEvents?: boolean;
 }
 
+/**
+ * CIV-3544: an agency's hand-checked stop time fixes (transforms/stop-time-fixes.ts), with their log lines. Run once per
+ * feed: processGtfs applies them before it leaves out the 0,0 stop times (CIV-4521), so the frequency windows read there and
+ * every later step see the same fixed times; normalizeGtfs applies them for its other callers.
+ */
+export function applyStopTimeFixes(gtfs: GtfsData, fixes: readonly StopTimeFix[] | undefined, onStatus?: (msg: string) => void): GtfsData {
+  if (!fixes?.length) return gtfs;
+  const result = fixStopTimes(gtfs, fixes);
+  onStatus?.(`Stop time fixes: ${result.fixed} of ${fixes.length} applied (CIV-3544)`);
+  if (result.stale.length) onStatus?.(`Stop time fixes: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(f => `${f.tripId} seq ${f.stopSequence}`).join(', ')}`);
+  return result.gtfs;
+}
+
 /** Parse → filter → merge branches → agency preprocess → synthesize trip metadata. */
 export function normalizeGtfs(
   gtfs: GtfsData,
@@ -141,13 +154,9 @@ export function normalizeGtfs(
     onStatus?.(`Stop renames: ${result.renamed} of ${options.stopRenames.length} applied (CIV-3021)`);
     if (result.stale.length) onStatus?.(`Stop renames: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(r => r.stopId).join(', ')}`);
   }
-  if (options?.stopTimeFixes?.length) {
-    // CIV-3544: before anything reads stop times, so every step (departures, trip times, spans) reads the fixed time.
-    const result = fixStopTimes(gtfs, options.stopTimeFixes);
-    gtfs = result.gtfs;
-    onStatus?.(`Stop time fixes: ${result.fixed} of ${options.stopTimeFixes.length} applied (CIV-3544)`);
-    if (result.stale.length) onStatus?.(`Stop time fixes: ${result.stale.length} no longer match the feed, left as published: ${result.stale.map(f => `${f.tripId} seq ${f.stopSequence}`).join(', ')}`);
-  }
+  // CIV-3544: before anything reads stop times, so every step (departures, trip times, spans) reads the fixed time.
+  // processGtfs applies them itself, earlier (CIV-4521), and passes none here.
+  gtfs = applyStopTimeFixes(gtfs, options?.stopTimeFixes, onStatus);
   if (options?.stopCoordinateFixes?.length) {
     // CIV-3660: before anything reads stop positions (bay merges, shapes, distances), so every step reads the fixed place.
     const result = fixStopCoordinates(gtfs, options.stopCoordinateFixes);
