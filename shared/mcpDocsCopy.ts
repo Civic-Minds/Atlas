@@ -183,13 +183,14 @@ export const MCP_SETUP = {
   // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
   purpose: 'This page is what a tester reads to add Atlas Studio to their AI app. Send it with their private link.',
-  todoHeading: 'What to do',
+  // CIV-4535: Editorial's one-word headings ("What to do" → Invite, "Steps for the tester" → Setup).
+  todoHeading: 'Invite',
   todo: [
     'Make the tester a private link in the Testers list on the MCP page.',
     'Send them this page and their link.',
     'They add the link in their AI app, as the steps below say, then ask it a question about a route.',
   ],
-  stepsHeading: 'Steps for the tester',
+  stepsHeading: 'Setup',
   testersLink: 'Testers list',
   link: MCP_LINK,
   // CIV-4494 (Ryan: "this page is not complete"): every tested app gets its steps from start to finish. Not asked for:

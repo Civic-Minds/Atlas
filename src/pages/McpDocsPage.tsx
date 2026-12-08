@@ -450,8 +450,9 @@ export default function McpDocsPage() {
   return (
     // CIV-4346: the data pages' wide layout, as the agency pages use, so the tables get their width instead of the reading
     // column (where they clipped and scrolled). Wide has no "On this page" menu; that loss is in the question to Ryan.
-    // Ryan (CIV-4535): "i liked the sidebar table of contents": the reading layout with its menu, not the wide one.
-    <DocsPageLayout contents={{ items: SECTIONS }}>
+    // CIV-4346: the wide layout, so the tables get their width; CIV-4535 (Ryan: "i liked the sidebar table of contents"):
+    // with the side menu.
+    <DocsPageLayout width="wide" contents={{ items: SECTIONS }}>
       {/* CIV-4535 B: the server version beside the page title. */}
       <div className="flex flex-wrap items-baseline gap-x-4">
         <PageTitle>{C.title}</PageTitle>

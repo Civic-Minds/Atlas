@@ -22,9 +22,13 @@ type Props = {
       contents?: { title?: string; items: readonly ContentsItem[] };
     }
   | {
-      /** Data pages (agency, area, agencies index): full-width content in the roomier landing-page gutter. */
+      /**
+       * Data pages (agency, area, agencies index): full-width content in the roomier landing-page gutter. With `contents`
+       * (CIV-4535, Ryan: "i liked the sidebar table of contents"), the same side menu as reading pages, and a wider column
+       * so the tables keep the room the menu takes.
+       */
       width: 'wide';
-      contents?: never;
+      contents?: { title?: string; items: readonly ContentsItem[] };
     }
 );
 
@@ -33,15 +37,20 @@ type Props = {
  * The site header stays pinned to the top while scrolling on every page that uses it.
  */
 export default function DocsPageLayout({ width = 'reading', contents, articleClassName = '', method, children }: Props) {
+  // A menu with no entries (a page whose data didn't load, #1717) shows nothing, as on pages without one.
+  const menu = contents && contents.items.length > 0 ? contents : undefined;
   if (width === 'wide') {
+    const article = <article className={`pb-16 pt-10 sm:pt-14 ${articleClassName}`.trim()}>{children}</article>;
+    if (!menu) return <PageShell variant="wide" method={method}>{article}</PageShell>;
     return (
-      <PageShell variant="wide" method={method}>
-        <article className={`pb-16 pt-10 sm:pt-14 ${articleClassName}`.trim()}>{children}</article>
+      <PageShell variant="wide" maxWidth="max-w-screen-2xl" method={method}>
+        <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:items-start">
+          <div className="pt-10 sm:pt-14"><PageContents title={menu.title} items={menu.items} /></div>
+          {article}
+        </div>
       </PageShell>
     );
   }
-  // A menu with no entries (a page whose data didn't load, #1717) shows nothing, as on pages without one.
-  const menu = contents && contents.items.length > 0 ? contents : undefined;
   return (
     <PageShell>
       <div className="mt-10 lg:grid lg:grid-cols-[12rem_minmax(0,42rem)] lg:gap-12 lg:items-start">

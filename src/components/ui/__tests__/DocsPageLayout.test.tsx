@@ -17,4 +17,11 @@ describe('DocsPageLayout contents menu (#1717)', () => {
     expect(screen.queryByText('On this page')).toBeNull();
     expect(container.querySelector('article')!.className).toContain('lg:col-start-2');
   });
+
+  // CIV-4535 (Ryan: "i liked the sidebar table of contents"): a wide page keeps the menu too.
+  it('keeps the menu on a wide page that has one', () => {
+    render(<DocsPageLayout width="wide" contents={{ items: [{ id: 'a', label: 'A' }] }}><p>Text</p></DocsPageLayout>);
+    expect(screen.getByRole('navigation', { name: 'On this page' })).toBeTruthy();
+    expect(screen.getByText('Text')).toBeTruthy();
+  });
 });
