@@ -52,7 +52,7 @@ export function networkYears(net: HistoryNetwork, day: DayType, key: PeriodKey, 
   // Each route's newest figure in this part of the day: its cell in the latest year it appears with one.
   const newest = new Map<number, number | null>();
   for (const year of [...net.years].reverse()) for (const [i, , days] of net.byYear[year] ?? []) if (!newest.has(i)) { const c = days[day]?.[k]; newest.set(i, typeof c === 'number' ? c : null); }
-  return net.years.map(year => {
+  const years = net.years.map(year => {
     const rows = (net.byYear[year] ?? []).filter(r => r[2][day]);
     // A year whose schedules store no figure by part of the day on this day (only "no trips" rows): History shows none.
     if (!rows.some(r => r[2][day]!.some(c => c != null && c !== 'none'))) return { year, figures: `none for ${day}` };
@@ -67,6 +67,25 @@ export function networkYears(net: HistoryNetwork, day: DayType, key: PeriodKey, 
       ...(carried.length ? { carriedFromOlderSchedule: carried.map(r => `${name(r[0])} (${r[1]})`) } : {}),
       ...(doubtful.length ? { notCountedDoubtful: doubtful.map(r => `${name(r[0])}: ${headwayEvery(cell(r) as number)}`) } : {}),
     };
+  });
+  // Round 4 H9: an assistant diffed two years' route lists by hand and listed a route already meeting the bar as new.
+  // Each year with figures names the routes that meet the bar now but didn't in the year before it, and the reverse,
+  // apart from routes with no service in this part of the day in one of the two years (History may hold no schedule
+  // for them that year, #2235), which are named on their own.
+  const runningIn = (year: number) => new Set((net.byYear[year] ?? []).filter(r => { const c = r[2][day]?.[k]; return c != null && c !== 'none'; }).map(r => name(r[0])));
+  let before: { routes: string[]; running: Set<string> } | null = null;
+  return years.map(y => {
+    if (!('routes' in y)) return y;
+    const prev = before, running = runningIn(y.year);
+    before = { routes: y.routes, running };
+    if (!prev) return y;
+    const gained = y.routes.filter(r => !prev.routes.includes(r)), lost = prev.routes.filter(r => !y.routes.includes(r));
+    const notRunningBefore = gained.filter(r => !prev.running.has(r)), notRunningNow = lost.filter(r => !running.has(r));
+    return { ...y, sincePreviousYear: {
+      nowMeeting: gained.filter(r => !notRunningBefore.includes(r)), noLongerMeeting: lost.filter(r => !notRunningNow.includes(r)),
+      ...(notRunningBefore.length ? { meetingButNoServiceYearBefore: notRunningBefore } : {}),
+      ...(notRunningNow.length ? { metYearBeforeButNoServiceThisYear: notRunningNow } : {}),
+    } };
   });
 }
 
