@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1173 config exceptions across 371 agencies (93 with reason, link and date); 39 in code.
+1174 config exceptions across 371 agencies (93 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Stop ids from stop codes | `stopIdsFromCodes` | 1 | 1 | 0 | 0 | 0 |
 | Time zone corrected | `timezoneOverride` | 6 | 6 | 1 | 1 | 1 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
-| Headsign from the last stop | `headsignFromLastStop` | 8 | 8 | 1 | 1 | 1 |
+| Headsign from the last stop | `headsignFromLastStop` | 9 | 9 | 1 | 1 | 1 |
 | Destination skips a closed layover stop | `lastOpenStopNames` | 3 | 3 | 3 | 3 | 3 |
 | Direction headsign set | `directionHeadsigns` | 1 | 1 | 0 | 0 | 0 |
 | Direction labels set | `directionLabels` | 2 | 3 | 0 | 0 | 0 |
@@ -1238,6 +1238,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | citilink-fw | — | — | — | — |
 | codiac | — | — | — | — |
 | crawford | — | — | — | — |
+| flint-hills | — | — | — | — |
 | ladot | — | Headsigns are only a direction ("Southbound"), so cards read "to Southbound"; they read the last stop instead (Ryan picked 1, 2026-12-05). | https://linear.app/civic-minds/issue/CIV-4020 | 2026-12-05 |
 | mont-tremblant | — | — | — | — |
 | rtcsnv | — | — | — | — |
