@@ -12,6 +12,16 @@
  */
 // CIV-4187: the local dev MCP runs on the Mac, so the agencies' `shows` settings read "mac" (first import: before any list is built).
 import '../../shared/agencyShowsMac';
+// CIV-4850: from the main checkout, run the server as a child that reloads when main moves (scripts/mcp/devReload.ts).
+{
+  const { isMainCheckout, superviseReload, RELOAD_CHILD_ENV } = await import('./devReload');
+  const { resolve } = await import('node:path');
+  const root = resolve(import.meta.dirname, '../..');
+  if (!process.env[RELOAD_CHILD_ENV] && process.env.ATLAS_MCP_RELOAD !== '0' && (process.env.ATLAS_MCP_RELOAD === '1' || isMainCheckout(root))) {
+    superviseReload(root, import.meta.filename, process.execArgv.length ? process.execArgv : [resolve(root, 'node_modules/tsx/dist/cli.mjs')]);
+    await new Promise(() => {}); // the supervisor runs from here on; the server below runs in its child
+  }
+}
 import { createInterface } from 'node:readline';
 import { initializeResult, runTool, toolCallResult } from './rpc';
 
