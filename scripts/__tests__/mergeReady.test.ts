@@ -203,7 +203,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(git('branch', '--list', 'fix/civ-4557-x')).not.toBe('');
   });
 
-  it('runs the source-reading guard tests when the branch touches shared/ or workers/, not for src/ alone (CIV-4361)', () => {
+  it('runs every repo-wide guard test on every batch, whatever the branch touches (CIV-4361, CIV-4856)', () => {
     write('shared/__tests__/valueGuard.test.ts', 'guard\n');
     write('shared/rules/__tests__/rulesBoundary.test.ts', 'boundary\n');
     commit('guards');
@@ -211,16 +211,12 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     write('src/x.ts', 'export const x = 5;\n');
     commit('src only');
     git('switch', '-q', 'main');
+    // A src-only branch still runs them: repoFunctionTwins slipped through on a scripts/ops change (CIV-4856).
+    write('scripts/__tests__/walker.test.ts', "execSync('git ls-files src')\n");
+    commit('walker');
     expect(merge('admin/src-only', 'CIV-9').status).toBe(0);
-    expect(readFileSync(join(dir, 'ran.log'), 'utf8')).not.toContain('valueGuard');
-    git('switch', '-q', '-c', 'admin/shared');
-    write('shared/y.ts', 'export const y = 1;\n');
-    commit('shared change');
-    git('switch', '-q', 'main');
-    const r = merge('admin/shared', 'CIV-10');
-    expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
-      .toContain('vitest run shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
+      .toContain('vitest run scripts/__tests__/walker.test.ts shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
   });
 });
 

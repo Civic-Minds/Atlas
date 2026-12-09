@@ -81,13 +81,15 @@ check_head() {
   if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -q '^src/'; then
     run "$checks" vitest run src/components/ui/__tests__ src/content/__tests__ || return 1
   fi
-  # Source-reading guard tests (CIV-4361): they read files as text, so `vitest related` never finds them. Any change
-  # under workers/ or shared/ runs every test file named as a guard (…Guard, …guard, rulesBoundary, …Parity, …Copies).
-  if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -qE '^(workers|shared)/'; then
-    while IFS= read -r f; do guards+=("$f"); done \
-      < <(git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies)[^/]*\.test\.tsx?$')
-    if [ ${#guards[@]} -gt 0 ]; then run "$checks" vitest run "${guards[@]}" || return 1; fi
-  fi
+  # Repo-wide guard tests (CIV-4361; CIV-4856 after repoFunctionTwins slipped through): they read files as text, so
+  # `vitest related` never finds them. Every batch runs them all: test files named as guards (…Guard, rulesBoundary,
+  # …Parity, …Copies, …Twins) and any test that walks the repo itself (git ls-files, a directory walk, an only-shrinks
+  # baseline), such as repoFunctionTwins, frequencyDisplay, atlasCoverage and sharedValueCopies.
+  while IFS= read -r f; do guards+=("$f"); done < <({
+    git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies|Twins)[^/]*\.test\.tsx?$'
+    git grep -l -e 'git ls-files' -e 'expectOnlyShrinks' -e 'withFileTypes' -- '*.test.ts' '*.test.tsx'
+  } | sort -u)
+  if [ ${#guards[@]} -gt 0 ]; then run "$checks" vitest run "${guards[@]}" || return 1; fi
   for f in ${changed[@]+"${changed[@]}"}; do
     case "$f" in *.ts|*.tsx|*.js|*.mjs|*.cjs|*.jsx) code+=("$f") ;; esac
   done
