@@ -10,6 +10,7 @@ import { clockTime } from '../../shared/timeText';
 import type { DayType } from '../../shared/rules/days';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
+import { cardLinesFor } from './atlasData/cardLines';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { publicTierOf } from '../../shared/rules/frequency';
@@ -370,7 +371,12 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
         ? 'The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don\'t call this the slower direction. stop_frequency gives one stop\'s departures, so the two can differ (#2025).'
         : 'The whole route, not one stop: its slower direction\'s main stretch plus its steady branches. stop_frequency gives one stop\'s departures, so the two can differ (#2025).',
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
-      periods: PERIOD_KEYS.map(p => data.periodForAnswer(found.figures[p])),
+      periods: PERIOD_KEYS.map(p => {
+        // CIV-4734: the route card's own direction and branch lines beside the grade (cardLinesNote says which measure is which).
+        const cardLines = cardLinesFor(r, p);
+        return { ...data.periodForAnswer(found.figures[p]), ...(cardLines.length ? { cardLines } : {}) };
+      }),
+      cardLinesNote: MCP_ANSWER_NOTES.cardLines,
       runsAllNight: allNight,
       service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
       branches: await data.branchesOf(a, dayType, r),
