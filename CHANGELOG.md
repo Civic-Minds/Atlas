@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's route history comparison says which figure is which**: a row such as "every 18 → every 20" with the main stretch at 18 in both now names each number's measure, so it no longer reads as service getting worse.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
