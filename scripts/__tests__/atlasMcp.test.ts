@@ -334,9 +334,12 @@ describe('Live tools (CIV-1860)', () => {
     expect(String(r505.note ?? '')).not.toMatch(/not one of/);
     const net = await handlers.route_reliability({ agency: 'TTC' }) as { held: unknown[] };
     expect(net.held).toEqual([{ route: '509', reason }, { route: '505' }]);
-    // A route Live doesn't record at all still lists the routes with figures.
-    const r29 = await handlers.route_reliability({ agency: 'TTC', route: '29' }) as { note: string };
-    expect(r29.note).toMatch(/not one of them/);
+    // A route Live doesn't record at all still lists the routes with figures, and says Live doesn't record it (#2305, CIV-4500).
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    const r29 = await handlers.route_reliability({ agency: 'TTC', route: '29' }) as { note: string; routesWithFigures: string[] };
+    expect(r29.routesWithFigures).toEqual(['504']);
+    expect(r29.note).toBe(MCP_ANSWER_NOTES.liveRoutesOnly({ name: 'Toronto Transit Commission' }, '29'));
+    expect(r29.note).toMatch(/doesn't record "29"/);
     useLiveReader(publishedLiveReader);
   });
 });
