@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { backLinkLabel } from '../../shared/backLinks';
 import AppLink from './ui/AppLink';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -8,6 +9,12 @@ import { STICK_BELOW_HEADER } from '../styles';
 type PageContentsItem = { id: string; label: string };
 /** A link to another page, listed under a line below the section links (CIV-4614), each with the in-Atlas › arrow. */
 type PageContentsLink = { href: string; label: string };
+/**
+ * CIV-4925 (Ryan: "these back links could be in the table of contents like the tools is on the main one with the arrow
+ * pointing back instead"): a subpage's way back to its parent page, listed with the page links, the arrow pointing back.
+ * `label` is the parent page's name (PAGE_NAMES); screen readers hear the shared "Back to …" words.
+ */
+type PageContentsBack = { href: string; label: string };
 
 /**
  * The reading line, in px from the top of the window: a section counts as being read once its top passes it. It sits
@@ -101,7 +108,7 @@ export function headingScrolledPast(entry: { isIntersecting: boolean; boundingCl
   return !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
 }
 
-export default function PageContents({ items, title, links }: { items: readonly PageContentsItem[]; title?: string; links?: readonly PageContentsLink[] }) {
+export default function PageContents({ items, title, links, back }: { items: readonly PageContentsItem[]; title?: string; links?: readonly PageContentsLink[]; back?: PageContentsBack }) {
   // Show the page title above the list once the real heading has scrolled up out of view.
   const [titleVisible, setTitleVisible] = useState(false);
   useEffect(() => {
@@ -201,9 +208,15 @@ export default function PageContents({ items, title, links }: { items: readonly 
             </a>
           ))}
         </div>
-        {links && links.length > 0 && (
+        {((links && links.length > 0) || back) && (
           <div data-contents-links className="mt-3 space-y-2 border-t border-[var(--border-primary)] pt-3 text-sm">
-            {links.map(link => (
+            {back && (
+              <AppLink data-contents-back to={back.href} aria-label={backLinkLabel(back.label)} className="flex items-center gap-1 text-[var(--accent)] hover:underline">
+                <ChevronLeft aria-hidden className="h-3 w-3 shrink-0" />
+                {back.label}
+              </AppLink>
+            )}
+            {(links ?? []).map(link => (
               <AppLink key={link.href} to={link.href} className="flex items-center gap-1 text-[var(--accent)] hover:underline">
                 {link.label}
                 <ChevronRight aria-hidden className="h-3 w-3 shrink-0" />

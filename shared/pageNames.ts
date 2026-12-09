@@ -55,6 +55,8 @@ export const PAGE_NAMES = {
   liveProduct: 'Atlas Live',
   /** CIV-4301: Studio's product page, named as its approved opening names it (CIV-4304, Editorial: "Atlas Studio is a set of tools…"). */
   studioProduct: 'Atlas Studio',
+  /** The internal MCP page (/internal/mcp): its title, and where its subpages' back entries return to (CIV-4925). */
+  mcpDocs: 'MCP',
 } as const;
 
 /** Map features' names, for card and help text that names them (CIV-4304): the same words as their buttons and tags. */

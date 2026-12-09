@@ -41,3 +41,21 @@ describe('DocsPageLayout contents menu (#1717)', () => {
     expect([...box.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href'), !!a.querySelector('svg')])).toEqual([['Tools', '/internal/mcp/tools', true], ['Connect', '/internal/mcp/setup', true]]);
   });
 });
+
+// #1525 (CIV-4930, Ryan: the "On this page" menu doesn't stay put when scrolling on wide pages like MCP): a sticky list only
+// sticks while its container is taller than it. On every page width the list sits in one shared column stretched to the
+// article's height, never one sized to the list.
+describe('the sticky "On this page" list has room to stick (#1525)', () => {
+  for (const width of ['reading', 'wide'] as const) {
+    it(`${width} page: the list's container runs the grid row's full height`, () => {
+      render(<DocsPageLayout width={width} contents={{ items: [{ id: 'a', label: 'A' }] }}><p>Text</p></DocsPageLayout>);
+      const nav = screen.getByRole('navigation', { name: 'On this page' });
+      expect(nav.className).toContain('lg:sticky');
+      // Both widths place the menu through the same column (Ryan: "they should share the same framework code").
+      const column = nav.parentElement!;
+      expect(column.hasAttribute('data-contents-column')).toBe(true);
+      expect(column.className.split(/\s+/)).toContain('lg:self-stretch');
+      expect(column.parentElement!.className.split(/\s+/)).toContain('lg:grid');
+    });
+  }
+});
