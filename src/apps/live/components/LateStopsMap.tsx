@@ -13,6 +13,7 @@ import { lateShareColor } from './lateShare';
 import LiveMapKey from './LiveMapKey';
 import { contextLinePaint } from '../../../components/Interval/map/routeStyle';
 import { LIVE_CONTEXT_OPACITY } from '../../../components/Interval/map/mapLayers';
+import { ROUTE_DETAIL_MIN_ZOOM } from '../../../components/Interval/map/useOverviewHandoff';
 import { FloatingMapCard, MapCard, MapHoverTip, type MapCardAt } from './MapCard';
 import { type LateStopSpot } from './lateStopsMapModel';
 
@@ -77,7 +78,7 @@ export default function LateStopsMap({ spots, routes, label, mapClassName = 'h-8
         m.addSource('atlas-overview-pmtiles', { type: 'vector', url: `pmtiles://${getAtlasOverviewPmtilesUrl()}` });
         m.addSource('atlas-pmtiles', { type: 'vector', url: `pmtiles://${getAtlasPmtilesUrl()}` });
         m.addLayer({ id: 'context-overview', type: 'line', source: 'atlas-overview-pmtiles', 'source-layer': 'routes', maxzoom: 8, filter, layout: line, paint: contextLinePaint(LIVE_CONTEXT_OPACITY) as unknown as maplibregl.LineLayerSpecification['paint'] });
-        m.addLayer({ id: 'context-routes', type: 'line', source: 'atlas-pmtiles', 'source-layer': 'routes', minzoom: 8, filter, layout: line, paint: contextLinePaint(LIVE_CONTEXT_OPACITY) as unknown as maplibregl.LineLayerSpecification['paint'] });
+        m.addLayer({ id: 'context-routes', type: 'line', source: 'atlas-pmtiles', 'source-layer': 'routes', minzoom: ROUTE_DETAIL_MIN_ZOOM, filter, layout: line, paint: contextLinePaint(LIVE_CONTEXT_OPACITY) as unknown as maplibregl.LineLayerSpecification['paint'] });
         m.addSource('late-stops', { type: 'geojson', data: stopsData(ss) });
         m.addLayer({ id: 'late-stops', type: 'circle', source: 'late-stops', paint: lateStopDotPaint(isLight()) as unknown as maplibregl.CircleLayerSpecification['paint'] });
         if (ss.length) {

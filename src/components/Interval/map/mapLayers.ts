@@ -131,7 +131,7 @@ function addLiveContextLayers(map: maplibregl.Map) {
   const layout = { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' } as const;
   const noMatch = ['==', ['get', 'agencySlug'], ''] as any;
   map.addLayer({ id: LIVE_CONTEXT_LAYER_IDS[0], type: 'line', source: 'atlas-overview-pmtiles', 'source-layer': 'routes', maxzoom: 8, filter: noMatch, paint: paint as any, layout: layout as any });
-  map.addLayer({ id: LIVE_CONTEXT_LAYER_IDS[1], type: 'line', source: 'atlas-pmtiles', 'source-layer': 'routes', minzoom: 8, filter: noMatch, paint: paint as any, layout: layout as any });
+  map.addLayer({ id: LIVE_CONTEXT_LAYER_IDS[1], type: 'line', source: 'atlas-pmtiles', 'source-layer': 'routes', minzoom: ROUTE_DETAIL_MIN_ZOOM, filter: noMatch, paint: paint as any, layout: layout as any });
 }
 
 /** The same context lines for agencies drawn from local GeoJSON. */
@@ -247,7 +247,7 @@ function addSectionColourLayers(map: maplibregl.Map) {
     id: 'route-segments-layer',
     type: 'line',
     source: 'route-segments',
-    minzoom: 8,
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': ['get', 'color'],
       'line-width': ROUTE_LINE_WIDTH_BY_ZOOM as any,
@@ -324,7 +324,7 @@ function addSelectedRouteLayers(map: maplibregl.Map) {
     type: 'line',
     source: 'atlas-pmtiles',
     'source-layer': 'routes',
-    minzoom: 8,
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': ROUTE_LINE_PLACEHOLDER,
       'line-width': SELECTED_ROUTE_WIDTH_BY_ZOOM as any,
@@ -349,7 +349,7 @@ function addSelectedRouteLayers(map: maplibregl.Map) {
     id: 'selected-route-segments-layer',
     type: 'line',
     source: 'route-segments',
-    minzoom: 8,
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': ['get', 'color'],
       'line-width': SELECTED_ROUTE_WIDTH_BY_ZOOM as any,
