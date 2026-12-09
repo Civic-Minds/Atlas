@@ -91,6 +91,16 @@ function useActiveSection(ids: readonly string[]): [string | null, (id: string) 
   return [active, select];
 }
 
+/**
+ * Whether the page heading has scrolled up out of view, under the site header (the observer's top margin). The observer
+ * fires once, as the heading's bottom crosses that line; at that moment a slowly scrolled heading's top is still below the
+ * window's top, so testing `top < 0` kept the title hidden unless one fast scroll jumped it past (CIV-4893: "if i scroll
+ * slowly it doesnt appear only if i scroll fast does the page name appear"). A heading below the window is not past.
+ */
+export function headingScrolledPast(entry: { isIntersecting: boolean; boundingClientRect: { top: number }; rootBounds: { top: number } | null }): boolean {
+  return !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
+}
+
 export default function PageContents({ items, title, links }: { items: readonly PageContentsItem[]; title?: string; links?: readonly PageContentsLink[] }) {
   // Show the page title above the list once the real heading has scrolled up out of view.
   const [titleVisible, setTitleVisible] = useState(false);
@@ -98,7 +108,7 @@ export default function PageContents({ items, title, links }: { items: readonly 
     const heading = document.querySelector('main h1');
     if (!title || !heading || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
-      ([entry]) => setTitleVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      ([entry]) => setTitleVisible(headingScrolledPast(entry)),
       { rootMargin: '-72px 0px 0px 0px' },
     );
     observer.observe(heading);

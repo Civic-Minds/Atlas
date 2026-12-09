@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import PageContents, { activeSectionIndex, listScrolls, LIST_SCROLL_SLACK_PX } from '../PageContents';
+import PageContents, { activeSectionIndex, headingScrolledPast, listScrolls, LIST_SCROLL_SLACK_PX } from '../PageContents';
 
 const ITEMS = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }, { id: 'three', label: 'Three' }];
 const VIEWPORT = 800;
@@ -140,5 +140,49 @@ describe('the list scrolls inside its box only when it is too tall (CIV-4893)', 
     renderWithSections();
     expect(list().className).toMatch(/lg:overflow-y-auto/);
     expect(list().getAttribute('data-scrolls')).toBe('true');
+  });
+});
+
+// CIV-4893 (Ryan: "if i scroll slowly it doesnt appear only if i scroll fast does the page name appear"): the page title
+// shows above the list once the heading scrolls up under the header, at any speed.
+describe('the page title moves above the list at any scroll speed (CIV-4893)', () => {
+  const HEADER = 72;
+  const HEIGHT = 40;
+  let fire: ((entries: unknown[]) => void) | null = null;
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(cb: (entries: unknown[]) => void) { fire = cb; }
+      observe() {}
+      disconnect() {}
+    });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); fire = null; });
+
+  /** Moves the heading from `from` to `to` (its top, px from the window top) in `step` px steps; like a browser, the observer fires only when the heading crosses the header line. */
+  const scrollHeading = (from: number, to: number, step: number) => {
+    let was = from + HEIGHT > HEADER;
+    for (let top = from; step > 0 ? top <= to : top >= to; top += step) {
+      const is = top + HEIGHT > HEADER;
+      if (is !== was) act(() => fire!([{ isIntersecting: is, boundingClientRect: { top }, rootBounds: { top: HEADER } }]));
+      was = is;
+    }
+  };
+  const renderPage = () => render(<main><h1>Analytics</h1><PageContents title="Analytics" items={ITEMS} /></main>);
+
+  it('shows the title after a slow scroll, 2 px at a time', () => {
+    renderPage();
+    const shown = screen.getAllByText('Analytics').find(el => el.tagName === 'P')!;
+    expect(shown.className).toMatch(/opacity-0/);
+    scrollHeading(300, -200, -2);
+    expect(shown.className).toMatch(/opacity-100/);
+    scrollHeading(-200, 300, 2);
+    expect(shown.className).toMatch(/opacity-0/);
+  });
+  it('shows it after a fast scroll too, and never for a heading below the window', () => {
+    expect(headingScrolledPast({ isIntersecting: false, boundingClientRect: { top: -500 }, rootBounds: { top: HEADER } })).toBe(true);
+    expect(headingScrolledPast({ isIntersecting: false, boundingClientRect: { top: HEADER - HEIGHT + 1 }, rootBounds: { top: HEADER } })).toBe(true);
+    expect(headingScrolledPast({ isIntersecting: false, boundingClientRect: { top: 2000 }, rootBounds: { top: HEADER } })).toBe(false);
+    expect(headingScrolledPast({ isIntersecting: true, boundingClientRect: { top: 100 }, rootBounds: { top: HEADER } })).toBe(false);
   });
 });
