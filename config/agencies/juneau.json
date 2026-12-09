@@ -58,5 +58,10 @@
   "lastRawArchiveKey": "20270425-4262e903208e9143",
   "lastFeedContentKey": "c4428bd21a6fd041",
   "lastTimetableKey": "d7a152978526067c",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://juneaucapitaltransit.org/google-maps-and-transit-data/open-gtfs-developer-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

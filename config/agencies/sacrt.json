@@ -96,5 +96,11 @@
   ],
   "lastTimetableKey": "5ef041e564b1cdb9",
   "timetableChangedAt": "20261116",
-  "heldFeedStart": "20270103"
+  "heldFeedStart": "20270103",
+  "dataLicense": {
+    "url": "https://www.sacrt.com/gtfs/",
+    "attribution": "none",
+    "name": "License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

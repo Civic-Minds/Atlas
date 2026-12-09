@@ -102,5 +102,12 @@
   "feedObtainedAt": "20261101",
   "lastFeedStart": "20261101",
   "lastTimetableKey": "500d55033923122b",
-  "timetableChangedAt": "20261101"
+  "timetableChangedAt": "20261101",
+  "dataLicense": {
+    "url": "https://www.mta.info/developers/terms-and-conditions",
+    "attribution": "optional",
+    "name": "Terms and conditions for MTA data feeds",
+    "credit": "You may however, state that you obtained the data from MTA and, through your own server, are redistributing it.",
+    "checkedOn": "2026-12-09"
+  }
 }

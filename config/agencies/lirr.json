@@ -70,5 +70,12 @@
   "lastRawArchiveKey": "20270228-3d5d3d23cc8cb2ed",
   "lastFeedContentKey": "1ef919349d4d12ec",
   "lastTimetableKey": "084388fb057771e3",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://www.mta.info/developers/terms-and-conditions",
+    "attribution": "optional",
+    "name": "Terms and conditions for MTA data feeds",
+    "credit": "You may however, state that you obtained the data from MTA and, through your own server, are redistributing it.",
+    "checkedOn": "2026-12-09"
+  }
 }
