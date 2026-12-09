@@ -359,10 +359,14 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
             onAuxClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
           >
             {columns.map((col, i) => {
-              const className = `${v.td}${padOf(i)}${rowEdge(i)}${hide(i)}${tight && end && narrowCol(i) ? ' whitespace-nowrap' : ''}${fixed && i === 0 && !tight ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
+              const content = col.cell(row);
+              // A tight table keeps a plain figure ("1,234", "Dec 9") on one line; drawn content (tags, pills) wraps
+              // in its narrow column, as CIV-3190's two Live tags stack.
+              const oneLine = tight && end && narrowCol(i) && (typeof content === 'string' || typeof content === 'number');
+              const className = `${v.td}${padOf(i)}${rowEdge(i)}${hide(i)}${oneLine ? ' whitespace-nowrap' : ''}${fixed && i === 0 && !tight ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
               return col.rowHeader
-                ? <th key={col.key} scope="row" className={className}>{col.cell(row)}</th>
-                : <td key={col.key} className={className}>{col.cell(row)}</td>;
+                ? <th key={col.key} scope="row" className={className}>{content}</th>
+                : <td key={col.key} className={className}>{content}</td>;
             })}
           </tr>
           {detail != null && detail !== false && <tr className={v.row}><td colSpan={columns.length} className={v.td}>{detail}</td></tr>}

@@ -57,6 +57,15 @@ describe('DataTable fits its box on desktop (CIV-4891)', () => {
     expect(cell).toContain('text-right');
   });
 
+  it('page: lets drawn content (tags) wrap in its narrow column, as CIV-3190 asked', () => {
+    boxPx = (setRem - 10) * 16;
+    const tagCols = [columns[0], { key: 'tags', header: 'Live', cell: () => <span><span>Recorded</span> <span>Report</span></span> }, ...columns.slice(1)];
+    render(<div><DataTable layout="page" rows={rows} rowKey={r => r.id} columns={tagCols} /></div>);
+    const cell = screen.getByText('Recorded').closest('td')!.className;
+    expect(cell).toContain('w-px');
+    expect(cell).not.toContain('whitespace-nowrap');
+  });
+
   it('leaves phones scrolling sideways, as before (CIV-973)', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
     boxPx = 300;
