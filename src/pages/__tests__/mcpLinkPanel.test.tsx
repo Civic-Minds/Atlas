@@ -50,6 +50,9 @@ describe('MCP link card Permissions sections (CIV-4617)', () => {
     fireEvent.click(within(kinds).getByRole('button', { name: T.kinds.agency }));
     expect(within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent)).toEqual([T.kinds.agency]);
     expect(card.getAllByRole('group', { name: T.kind })).toHaveLength(1);
+    // unselected kinds are outlined, not grey-filled like a selected-looking pill
+    for (const b of within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') !== 'true')) { expect(b.className).toContain('border-[var(--border-primary)]'); expect(b.className).not.toContain('control-inactive-bg'); }
+    expect(card.queryAllByRole('checkbox')).toHaveLength(0);
     for (const label of [T.kind, T.rows.heading, T.rename.label]) expect(card.getAllByText(label).some(el => el.className.includes('font-black'))).toBe(true);
     expect(card.getAllByText(T.fullLink.label).some(el => el.className.includes('font-black'))).toBe(true);
     expect(within(card.getByRole('button', { name: T.settings.save }).closest('form')!).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();

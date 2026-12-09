@@ -19,6 +19,7 @@ import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../comp
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import Pill from '../components/ui/Pill';
+import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
 import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
@@ -102,7 +103,7 @@ function CardSection({ label, children }: { label?: string; children: React.Reac
   );
 }
 /** The shared outline pill as the card's action button (Save, Rename, Add row, Remove, Stop link). */
-const ACTION_PILL = { tone: 'outline', size: 'segment' } as const;
+const ACTION_PILL = { tone: 'control', size: 'segment', 'aria-pressed': undefined, className: 'disabled:opacity-40 disabled:cursor-default' } as const;
 const kindOf = (t: McpTester): McpLinkKind => t.kind ?? MCP_LINK_KIND_DEFAULT;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
 
@@ -125,11 +126,15 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
   };
   return (
     <CardSection label={T.kind}>
-      <form className="flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
-        <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
+      <form className="flex flex-col items-start gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+        <div className="flex flex-wrap items-center gap-3">
+        <PillGroup outlined tone="outline" label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
         <label className="flex items-center gap-2"><span className={CARD_NOTE}>{S.dailyCap}</span><input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
-        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !capOk}>{S.save}</Pill>
-        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{S.failed}</span>}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !capOk}>{S.save}</Pill>
+          {state === 'failed' && <span className={CARD_NOTICE} role="alert">{S.failed}</span>}
+        </div>
       </form>
     </CardSection>
   );
@@ -205,11 +210,15 @@ function LinkRows({ tester, onSaved }: { tester: McpTester; onSaved: () => void 
           <p className={`mt-2 ${CARD_NOTICE}`}>{R.stored}</p>
         </>
       )}
-      <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
+      <form className="mt-3 flex flex-col items-start gap-3" onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
         <input type="text" value={city} onChange={e => setCity(e.target.value)} aria-label={R.city} placeholder={R.city} maxLength={MCP_ROW_CITY_MAX} className={FORM_INPUT} />
-        {MCP_DATA_KINDS.map(k => <label key={k} className={`flex items-center gap-1.5 ${CARD_NOTE}`}><input type="checkbox" checked={kinds.includes(k)} onChange={() => toggle(k)} />{R.dataKinds[k]}</label>)}
-        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !city.trim() || !kinds.length}>{R.add}</Pill>
-        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{R.failed}</span>}
+        <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label={R.heading}>
+          {MCP_DATA_KINDS.map(k => <div key={k} className="flex items-center gap-2"><Toggle on={kinds.includes(k)} onToggle={() => toggle(k)} label={R.dataKinds[k]} /><span className={CARD_NOTE}>{R.dataKinds[k]}</span></div>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !city.trim() || !kinds.length}>{R.add}</Pill>
+          {state === 'failed' && <span className={CARD_NOTICE} role="alert">{R.failed}</span>}
+        </div>
       </form>
     </CardSection>
   );
