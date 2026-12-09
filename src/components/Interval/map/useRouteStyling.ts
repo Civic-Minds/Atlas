@@ -101,6 +101,7 @@ export const LIVE_ONLY_FILTERED_LAYERS = [
   'local-routes-layer',
   'local-routes-hit-layer',
   'route-segments-layer',
+  'route-segments-hit-layer',
   'frequency-qualifying-segments-layer',
   'frequency-qualifying-segments-hit-layer',
 ] as const;

@@ -255,6 +255,16 @@ function addSectionColourLayers(map: maplibregl.Map) {
     },
     layout: { 'line-cap': 'round', 'line-join': 'round' },
   });
+  // CIV-4678 (#1500, Ryan on Calgary MAX Purple: "It wont even let me click the grey route here tho"): a section drawn here can
+  // be the only line showing (a limited-service pattern's base line is gated off), so it needs its own click target.
+  map.addLayer({
+    id: 'route-segments-hit-layer',
+    type: 'line',
+    source: 'route-segments',
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
+    paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+  });
 }
 
 /** Night Service overlay. */
