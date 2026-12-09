@@ -2,7 +2,7 @@ name: "Site page checks: Lighthouse and axe (report only)"
 
 # CIV-4473: Lighthouse (performance, accessibility, best practices) and axe on five pages, phone and desktop, from a
 # local build served inside the job. Report-only: the scores and top issues go to the job summary and never block a
-# merge (thresholds come later as their own item). Main pushes and hand dispatch only; it never deploys or starts a
+# merge (thresholds come later as their own item). The one exception is the map key layout step (CIV-4908), which fails the job. Main pushes and hand dispatch only; it never deploys or starts a
 # Vercel build (it builds and serves the site locally, with no Vercel step or token).
 
 on:
@@ -55,6 +55,11 @@ jobs:
       - name: Lighthouse and axe
         continue-on-error: true
         run: npx tsx scripts/ci/sitePageChecks.ts http://127.0.0.1:4173 lighthouse-out
+
+      # CIV-4908 / CIV-4909: the map key's numbers under their own colours and its card wrapping them, measured at a phone
+      # and a desktop width. Not report-only: a drift fails the job.
+      - name: Map key layout
+        run: npx tsx scripts/ci/mapLegendLayout.ts http://127.0.0.1:4173
 
       - name: Keep the reports
         if: always()
