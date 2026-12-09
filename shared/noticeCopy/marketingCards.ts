@@ -105,7 +105,7 @@ export const AI_ASSISTANT_COPY = {
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
   // CIV-4287, Ryan 2026-12-05 on this card: "only claude/" (the help pages cover every AI app). Not asked for: the new words.
-  aboutCard: { title: 'Use Atlas in Your Own AI Tools', text: 'Ask the AI tool you already use how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
+  aboutCard: { title: 'Use Atlas in Your Own AI Tools', text: 'Ask the AI tool you already use how often a route runs and get figures from the same published schedules as the map.', link: 'See how it works' },
 };
 
 /**
