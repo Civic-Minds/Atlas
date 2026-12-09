@@ -45,6 +45,27 @@ describe('stretchRowFeatures', () => {
     ], 'midday');
     expect(rows.map(r => r.headsign)).toEqual(['long']);
   });
+  describe('rowPrefersRunningPattern (CIV-4450, TransLink 321 only)', () => {
+    const stops = (n: number) => Array.from({ length: n }, (_, i) => `s${i}`);
+    const pair = (flag: boolean) => [
+      f({ headsign: 'Scott Rd', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { late: null, midday: 30 }, periodCoverageHeadway: { late: null, midday: 30 }, ...(flag ? { rowPrefersRunningPattern: true } : {}) }),
+      f({ headsign: 'Surrey Central', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { late: 26, midday: 10 }, periodCoverageHeadway: { late: 40, midday: 10 }, ...(flag ? { rowPrefersRunningPattern: true } : {}) }),
+    ];
+    it('on a marked route, the pattern with trips in the period beats a longer one with none (weekday late)', () => {
+      const [scottRd, surreyCentral] = pair(true);
+      for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
+        expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Surrey Central']);
+        // Both run at midday: more stops still wins.
+        expect(stretchRowFeatures(order, 'midday').map(r => r.headsign)).toEqual(['Scott Rd']);
+      }
+    });
+    it('an unmarked route keeps more stops first, even where the longer pattern has no trips', () => {
+      const [scottRd, surreyCentral] = pair(false);
+      for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
+        expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Scott Rd']);
+      }
+    });
+  });
 });
 
 describe('hasStretchRoles', () => {

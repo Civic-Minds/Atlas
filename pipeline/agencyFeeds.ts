@@ -74,6 +74,8 @@ export interface AgencyFeedConfig {
   quietTails?: QuietTailRow[];
   /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
   branchLinesUnderNoNumberTrunk?: string[];
+  /** CIV-4450 (TransLink 321 only): the routes (by short name) whose card row, when two patterns share it, goes to the one with trips in the period before the longer one (#2086). */
+  rowPrefersRunningPattern?: string[];
   /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
   stopValuesOwnDestination?: boolean;
   /** #2195: dedupe gives an unrated tie to the pattern whose row shows more trips (pipeline/featureDedupe.ts). */
@@ -212,6 +214,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     endTailRows: agency.endTailRows,
     quietTails: agency.quietTails,
     branchLinesUnderNoNumberTrunk: agency.branchLinesUnderNoNumberTrunk,
+    rowPrefersRunningPattern: agency.rowPrefersRunningPattern,
     stopValuesOwnDestination: agency.stopValuesOwnDestination,
     unratedTieMoreTrips: agency.unratedTieMoreTrips,
     convergingOriginRows: agency.convergingOriginRows,

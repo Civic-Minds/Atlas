@@ -52,6 +52,7 @@ import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
 import { createBranchPools } from './branchPools.js';
 import { assembleResult } from './resultAssembly.js';
 import { markBranchLinesUnderNoNumberTrunk } from './branchLinesUnderNoNumberTrunk.js';
+import { markRowPrefersRunningPattern } from './rowPrefersRunningPattern.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
@@ -90,6 +91,8 @@ export interface ProcessOptions extends GtfsTransformOptions {
   quietTails?: QuietTailRow[];
   /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
   branchLinesUnderNoNumberTrunk?: string[];
+  /** CIV-4450 (TransLink 321 only): the routes (by short name) whose card row, when two patterns share it, goes to the one with trips in the period before the longer one (#2086). */
+  rowPrefersRunningPattern?: string[];
   /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
   stopValuesOwnDestination?: boolean;
   /** #2195: dedupe gives an unrated tie to the pattern whose row shows more trips (pipeline/featureDedupe.ts). */
@@ -781,6 +784,8 @@ export async function processGtfsBuffer(
 
   // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
   markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);
+  // CIV-4450 (TransLink 321 only, agency config rowPrefersRunningPattern): mark the listed routes so a shared card row goes to the pattern that runs.
+  markRowPrefersRunningPattern(features, options?.rowPrefersRunningPattern);
 
   // Everything after the row pass (resultAssembly.ts): the closing row steps, the stretch shadow pass, corridors, centre,
   // stops index, running times, feed quality and the result.
