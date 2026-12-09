@@ -118,7 +118,7 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
   {
     path: PRIVACY_PATH,
     title: tabTitle(PAGE_NAMES.privacy),
-    description: 'What Transit Atlas collects, how analytics and location are handled, and how to ask for your information to be removed.',
+    description: 'What Atlas collects, how analytics and location are handled, and how to ask for your information to be removed.',
     indexable: true,
     prerender: true,
     includeInSitemap: true,
@@ -126,7 +126,7 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
   {
     path: TERMS_PATH,
     title: tabTitle(PAGE_NAMES.terms),
-    description: 'The terms for using Transit Atlas, including what its scheduled-service data can and cannot be relied on for.',
+    description: 'The terms for using Atlas, including what its scheduled-service data can and cannot be relied on for.',
     indexable: true,
     prerender: true,
     includeInSitemap: true,

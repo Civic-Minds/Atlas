@@ -74,7 +74,7 @@ export const FREQUENT_SERVICE_STORY: ResearchStoryText = {
     'Transit maps show where routes go. Transit planning asks the harder questions. How often does service come, and how long does it run?',
     `We checked how ${agencies} agencies define frequent service on their own websites, to show how those decisions turn a network of lines into service people can actually rely on.`,
   ],
-  // The story's own headline is its tab (Ryan: left as written), so it keeps its own form rather than "<name> | Transit Atlas".
+  // The story's own headline is its tab (Ryan: left as written), so it keeps its own form rather than "<name> | Atlas".
   tabTitle: `${FREQUENT_STORY_HEADING} ${SITE_NAME}`,
   description: 'A source-backed look at what frequent service means across transit networks.',
   shareImageAlt: FREQUENT_SERVICE_TITLE,
@@ -153,7 +153,7 @@ export const FALLOFF_STORY: Pick<ResearchStoryText, 'path' | 'heading' | 'intro'
     `On a weekday morning, ${decimalText(morning, 1)}% of the route-kilometres Atlas maps have a bus or train ${headwayOrBetter(minutes)}. On Sunday evening, ${decimalText(sunday, 1)}% do.`,
     `We applied the map’s own test to ${countText(agencies)} agencies, at four times of the week, to see where frequent service holds and where it falls away.`,
   ],
-  tabTitle: tabTitle(FALLOFF_HEADING),
+  tabTitle: tabTitle(titleCase(FALLOFF_HEADING)),
   description: 'How much frequent transit service is left on Sunday evening, compared with a weekday morning.',
 };
 

@@ -4,7 +4,7 @@ Read this before any UI work. It records decisions Ryan has already made about h
 
 Two rules come before everything else:
 
-- Every change to what users see (styles, layout, wording, components, new pages) is shown to Ryan on a running localhost URL, with one line saying what to check, and gets his OK before it merges. A reviewer's approval is not design approval.
+- Every change to how the site looks (styles, layout, components, new pages) is shown to Ryan on a running localhost URL, with one line saying what to check, and gets his OK before it merges. A reviewer's approval is not design approval. Wording is decided by Editorial ([Who decides wording](style/TEXT.md#who-decides-wording), CIV-4304).
 - A refactor onto shared components must look the same as `origin/main` unless the visual change was listed and approved. Check every touched page at desktop width and at 390px. Nothing may wrap to two lines or overflow a button.
 
 The guide is in two halves. Read the one your change touches; read both for a change that does both.

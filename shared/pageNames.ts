@@ -5,7 +5,9 @@ import { TAB_TITLE_MAX } from './rules/limits';
  * title case (docs/style/VISUAL.md). A link to a page says its name, except where Ryan set a one-word link: the footer's
  * "About" (the page is "About Atlas").
  */
-export const SITE_NAME = 'Transit Atlas';
+export const SITE_NAME = 'Atlas';
+/** CIV-4693: Atlas's X account, the share cards' twitter:site (index.html carries it; xHandle.test.ts checks they match). */
+export const X_HANDLE = '@transitatlasfyi';
 /** What Atlas is, in one clause; ATLAS_MAP_SUMMARY is the sentence (the About hero, the Researchers search description). */
 export const ATLAS_MAP_CLAUSE = 'Atlas turns published agency schedules into a map you can explore by frequency, time of day, agency and place';
 export const ATLAS_MAP_SUMMARY = `${ATLAS_MAP_CLAUSE}.`;
@@ -75,8 +77,8 @@ export const FOOTER_HEADINGS = {
 export { TAB_TITLE_MAX };
 
 /**
- * The one browser tab format: "<page name> | Transit Atlas", with an optional detail after the name
- * ("Docs: Data, Frequency and Methods | Transit Atlas"). A title that would pass TAB_TITLE_MAX drops the detail,
+ * The one browser tab format: "<page name> | Atlas", with an optional detail after the name
+ * ("Docs: Data, Frequency and Methods | Atlas"). A title that would pass TAB_TITLE_MAX drops the detail,
  * then the brand, never the page name. Only the home page leads with the brand.
  */
 export function tabTitle(name: string, detail?: string): string {

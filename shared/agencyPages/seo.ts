@@ -8,7 +8,7 @@ import { agencyPageTitle } from './titles';
 import { agencyIntroPlace } from './places';
 import type { AgencyPageSummary, Crumb } from './types';
 
-/** Transit Atlas > Country > State or province > primary city > Agency. The city is the config's displayArea, else its first listed city. */
+/** Atlas > Country > State or province > primary city > Agency. The city is the config's displayArea, else its first listed city. */
 export function agencyBreadcrumbs(a: AgencyPageSummary, area?: { slug: string; name: string; page?: boolean }, regionPage?: string): Crumb[] {
   const crumbs: Crumb[] = [{ name: SITE_NAME, href: '/' }];
   // #1521: there are no country pages, so the country (and a state or province with no page) links to its heading in
