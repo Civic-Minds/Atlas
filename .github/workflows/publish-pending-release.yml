@@ -72,6 +72,8 @@ jobs:
           cp tmp/pending-release/atlas-release-manifest.json tmp/atlas-release-manifest.json
           cp tmp/pending-release/index.json public/data/index.json
           tar -xzf tmp/pending-release/config-agencies.tgz
+          # CIV-4641: the publish reads /health through the fixed reader (GitHub's runners get 403 on the custom domain).
+          git checkout --quiet "$FIX_SHA" -- pipeline/publish-data-release.ts pipeline/releaseGuard.ts
           pending=$(node -p "require('./tmp/atlas-release-manifest.json').generatedAt")
           live=$(curl -sf "${R2_PUBLIC_URL:-https://data.transitatlas.fyi}/atlas/release.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).generatedAt||'')}catch{console.log('')}})")
           if [ -n "$live" ] && [[ ! "$live" < "$pending" ]]; then
@@ -79,6 +81,7 @@ jobs:
             echo "stale=true" >> "$GITHUB_OUTPUT"
           fi
         env:
+          FIX_SHA: ${{ github.sha }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
 
       - name: Publish the pending release
@@ -89,8 +92,11 @@ jobs:
             [[ "$pair" =~ ^[a-z0-9-]+:[a-z-]+$ ]] || { echo "Bad allow value: $pair (expected <slug>:<flag>)"; exit 1; }
             allow_args+=(--allow "$pair")
           done
+          # The release's code version is the commit that built it; currentCodeVersion reads GITHUB_SHA first.
+          export GITHUB_SHA="$BUILT_SHA"
           npm run publish-data-release -- "${allow_args[@]}"
         env:
+          BUILT_SHA: ${{ steps.find.outputs.sha }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
