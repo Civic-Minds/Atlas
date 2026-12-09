@@ -220,7 +220,7 @@ export default function AnalyticsPage() {
       <PageTitle>{C.title}</PageTitle>
       <p className={PAGE_LEAD}>{C.intro(ANALYTICS_MAIN_DAYS)}</p>
       {data == null ? <p className={PAGE_LEAD}>{C.loading}</p>
-        : !w ? <p className={PAGE_LEAD}>{C.unavailable}</p>
+        : !w ? <p className={PAGE_LEAD}>{!data.available && data.reason ? C.unavailableBecause(data.reason) : C.unavailable}</p>
           : (
             <>
               {overCounted(w) && <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">{C.pageViewsNote(shortDate(PAGE_VIEWS_FIXED_ON) ?? PAGE_VIEWS_FIXED_ON)}</p>}

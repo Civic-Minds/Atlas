@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **The MCP page shows whether each kind of data is current**: a green, orange or red dot before Schedules, Live now and Live past, read from the data itself, with shorter sentences beside them.
 - **The map's colour key lines each number up under its own colour, inside its card**: the numbers had slid one colour along, with Infrequent running past the bar and out of the key's background.
 - **A route card's hour chart shows a small grey bar, "1 trip" or "2 trips", for an hour with buses but no regular frequency**: those hours were blank, as if no bus ran.
