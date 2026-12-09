@@ -108,6 +108,18 @@ export const MIN_STOP_SHARE = 0.75;
  * stop does not count, a distance so two close stops do not either.
  */
 export const MIN_STUB_METERS = 500;
+/**
+ * CIV-4511 (option 1, pending Ryan's pick): a pattern under this many stops (TTC 52's 2-stop Terminal 1 to Terminal 3 shuttle,
+ * 187 trips under the Lawrence Station headsign) is not a line riders take toward the slot's end, so it doesn't count toward
+ * the slot's trips that MIN_TRIP_SHARE is a share of.
+ */
+export const MIN_COUNTED_PATTERN_STOPS = 3;
+/**
+ * CIV-4511 (option 1): an origin that runs at least this many stops of its own (and MIN_STUB_METERS) before it meets another
+ * origin with the same end is a starting branch whatever its share of the trips (TTC 52 from Westwood: 15 stops of its own,
+ * 52 of the eastbound trips beside the Airport's 74), where neither starts on the other's line.
+ */
+export const OWN_START_MIN_STOPS = 5;
 
 /**
  * CIV-3808 (agency-only, rule CIV-2889): a named route direction whose origin patterns are judged without the stop-share
@@ -311,12 +323,17 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
   const runsOn = (tripId: string, active: Set<string> | null): boolean => active == null || active.has(tripById.get(tripId)!.service_id);
   let labelled = 0;
   for (const slot of slots.values()) {
-    const slotTrips = totalDepartures([...slot.values()].map(p => p.trips.length));
+    const slotTrips = totalDepartures([...slot.values()].filter(p => p.stops.size >= MIN_COUNTED_PATTERN_STOPS).map(p => p.trips.length));
     const longest = Math.max(...[...slot.values()].map(p => p.stops.size));
     const sample = tripById.get([...slot.values()][0].trips[0])!;
     const waived = options.waiveStopShare?.has(`${routeGroupKey.get(sample.route_id) ?? sample.route_id}::${sample.direction_id ?? ''}`) ?? false;
     const stopShare = waived ? 0 : MIN_STOP_SHARE;
-    const patterns = [...slot.values()].filter(p => p.trips.length >= MIN_TRIPS && p.trips.length >= slotTrips * MIN_TRIP_SHARE && p.stops.size >= longest * stopShare);
+    // Two lines that meet, not one line and a short start on it (TTC 320 from Finch Station, on the Steeles line): neither
+    // starts on the other's line.
+    const ownStart = (p: Pattern) => [...slot.values()].some(q => q !== p && q.last === p.last && q.first !== p.first && q.trips.length >= MIN_TRIPS
+      && !q.stops.has(p.first) && !p.stops.has(q.first)
+      && leadingOwnStops(p, q) >= OWN_START_MIN_STOPS && leadingOwnMeters(p, q, at) >= MIN_STUB_METERS);
+    const patterns = [...slot.values()].filter(p => p.trips.length >= MIN_TRIPS && (p.trips.length >= slotTrips * MIN_TRIP_SHARE || ownStart(p)) && p.stops.size >= longest * stopShare);
     if (patterns.length < 2) continue;
     // One side runs a real stub of its own: at least two stops and MIN_STUB_METERS before the
     // lines meet (a single first stop a few hundred metres off the other's line is the same origin).
@@ -381,7 +398,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     const qualifying = new Map<DayType, Set<Pattern>>();
     for (const { day } of days) {
       let total = 0;
-      for (const p of slot.values()) total += tripsByDay(p).get(day)?.length ?? 0;
+      for (const p of slot.values()) if (p.stops.size >= MIN_COUNTED_PATTERN_STOPS) total += tripsByDay(p).get(day)?.length ?? 0;
       const ok = new Set<Pattern>();
       for (const o of converging) {
         // CIV-3808 (named directions): an origin's count includes the patterns pooled into it (the Airport's 7 weekday trips
@@ -389,7 +406,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
         const n = waived
           ? [...slot.values()].filter(p => homeOf(p) === o).reduce((sum, p) => sum + (tripsByDay(p).get(day)?.length ?? 0), 0)
           : tripsByDay(o).get(day)?.length ?? 0;
-        if (n >= MIN_TRIPS && n >= total * MIN_TRIP_SHARE) ok.add(o);
+        if (n >= MIN_TRIPS && (n >= total * MIN_TRIP_SHARE || ownStart(o))) ok.add(o);
       }
       if (ok.size >= 2) qualifying.set(day, ok);
     }

@@ -25,6 +25,29 @@ const ids = (n: number, prefix = 's') => Array.from({ length: n }, (_, i) => `${
 const stopsOf = (feedData: GtfsData) => feedData.stops;
 
 describe('labelConvergingOrigins', () => {
+  it('gives a start with 5+ stops of its own its row however few its trips, and leaves stubs out of the share (CIV-4511, TTC 52 eastbound)', () => {
+    // TTC 52 toward Lawrence Station, weekday (GTFS 2026-12-08): from the Airport (74 trips, here 10), from Westwood (15 stops of its
+    // own, 52 trips, here 8) and a 2-stop Terminal 1 to Terminal 3 shuttle under the same headsign (187, here 40).
+    const trunk = ids(40);
+    const westwood = ids(15, 'w');
+    const pats = (shuttle: boolean) => [
+      { shape: 'AIR', stops: ['t3', 'a1', 'a2', ...trunk], trips: 20 },
+      { shape: 'WW', stops: [...westwood, ...trunk], trips: 8 },
+      ...(shuttle ? [{ shape: 'SH', stops: ['t1', 't3'], trips: 40 }] : []),
+    ];
+    const stops = ['t1', 't3', 'a1', 'a2', ...westwood, ...trunk].map(id => ({ id }));
+    // Westwood has 8 of 28 trips (29%) without the shuttle, 8 of 68 (12%) with it: both now read as two origins.
+    for (const shuttle of [false, true]) {
+      const g = feed(pats(shuttle), stops);
+      labelConvergingOrigins(g);
+      expect(new Set(g.trips.filter(t => t.shape_id !== 'SH').map(t => t.route_variant))).toEqual(new Set(['from Stop t3', 'from Stop w0']));
+    }
+    // A start only 4 stops of its own below the share stays pooled, as before.
+    const short = feed([{ shape: 'AIR', stops: ['t3', 'a1', 'a2', ...trunk], trips: 40 }, { shape: 'WW', stops: [...westwood.slice(0, 4), ...trunk], trips: 8 }],
+      ['t3', 'a1', 'a2', ...westwood.slice(0, 4), ...trunk].map(id => ({ id })));
+    expect(labelConvergingOrigins(short)).toBe(0);
+  });
+
   it('labels two origins that run one line to one destination (TTC 29: Princes\' Gates and Dufferin Gate to Wilson)', () => {
     const trunk = ids(20);
     const g = feed([{ shape: 'A', stops: ['pg1', 'pg2', 'pg3', 'pg4', ...trunk], trips: 10 }, { shape: 'B', stops: ['dg', ...trunk], trips: 10 }],
