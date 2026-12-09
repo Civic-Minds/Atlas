@@ -17,7 +17,7 @@
 import { branchReadingsEnabled, headlineFromTrunkEnabled, pieceReadingEnabled } from '../shared/rules/flags.js';
 import type { PieceReadingEntry, PieceReadings, PieceTreatment } from '../shared/pieceReadings.js';
 import { PERIOD_MINUTES, type PeriodKey } from '../shared/rules/periods.js';
-import { headwayGradeOn, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js';
+import { headwayGradeOn, MIN_CARD_ROW_DEPARTURES, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js';
 import { copyPeriodEdge } from '../shared/periodEdge.js';
 import { publicTierIndex } from '../shared/publicTierIndex.js';
 import { departuresInWindow, HEADLINE_MIN_DEPARTURES, isSteadyPeriodGaps, medianHeadwayInWindow } from './headway-utils.js';
@@ -401,8 +401,26 @@ export function directionPieceReadings(
 ): PieceReadings | null {
   const entry = (kind: 'trunk' | 'branch', index: number, s: Stretch): PieceReadingEntry =>
     ({ kind, index, stopCount: s.stops.length, refStop: s.refStop, periods: piecePeriodTreatments(s, stretchValue) });
+  // CIV-4405: where a thin end is split off, the route's figure is the busier part's (Ryan, 2026-12-07), so the busier part's
+  // piece shows that figure rather than reading limited by the piece's stricter evenness test (WMATA F81 weekday AM: the route
+  // read every 11 while its busier piece read limited and the thin end 20). Routes with no thin end keep the piece test as it was.
+  const trunk = (main: Stretch): PieceReadingEntry => {
+    const e = entry('trunk', 0, main);
+    if (!d.tails.some(t => t.thin)) return e;
+    const periods = { ...e.periods };
+    for (const key of Object.keys(periods) as PeriodKey[]) {
+      // Only where the busier part has the trips a card row needs for a number (MIN_CARD_ROW_DEPARTURES, CIV-2232): with
+      // fewer, the row reads "Irregular" whatever figure the stretch carries.
+      const { start, end } = PERIOD_MINUTES[key];
+      const value = stretchValue(main, key);
+      if (periods[key]?.t === 'limited' && value != null && departuresInWindow(main.times, start, end, false).length >= MIN_CARD_ROW_DEPARTURES) {
+        periods[key] = { t: 'reading', v: value };
+      }
+    }
+    return { ...e, periods };
+  };
   const pieces = [
-    ...(d.main ? [entry('trunk', 0, d.main)] : []),
+    ...(d.main ? [trunk(d.main)] : []),
     ...d.tails.map((t, i) => entry('branch', i, t)),
   ];
   return pieces.some(p => Object.keys(p.periods).length > 0) ? { pieces } : null;
