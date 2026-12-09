@@ -173,6 +173,11 @@ jobs:
       - name: Regenerate the agency index and catalogs
         run: npm run build:agency-data || echo "::warning::index/catalog rebuild failed; the refresh PR may fail check:agency-index"
 
+      # CIV-4715: a feed the refresh newly finds with no end date gets noFeedEnd and its exception note; the exceptions
+      # doc lists it, so it is regenerated here and rides in the pull request (else check:agency-exceptions fails).
+      - name: Regenerate the agency exceptions doc
+        run: npm run build:agency-exceptions || echo "::warning::agency exceptions doc rebuild failed; the refresh PR may fail check:agency-exceptions"
+
       # Persist feed metadata through the protected-branch workflow before the
       # independent PMTiles verification gate.
       - name: Open or update refresh pull request
