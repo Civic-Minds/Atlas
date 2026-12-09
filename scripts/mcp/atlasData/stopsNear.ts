@@ -63,7 +63,12 @@ export function cornerSeeds<S extends { name: string; lat: number; lon: number }
  * folded), so "Lionel-Groulx" and "YUL Aeroport Montreal-Trudeau" find STM's stations.
  */
 export function stopsNamed<S extends { name: string }>(stops: S[], parts: string[]): S[] {
-  return stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
+  const phrase = stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
+  if (phrase.length) return phrase;
+  // CIV-4721: no name holds the phrase ("Cedarvale Station Bay 7" against "Cedarvale Station at Bus Bay 7"), so each word
+  // typed is looked for as a whole word of the name.
+  const words = parts.flatMap(p => p.split(' '));
+  return stops.filter(s => { const n = new Set(stopMatchText(s.name).split(' ')); return words.every(w => n.has(w)); });
 }
 
 /**
@@ -127,7 +132,7 @@ const STOP_CHOICES_SHOWN = 8;
 export async function matchStopPlace(agency: CatalogAgency, place: string): Promise<{ matched: string; at: McpStop[]; alsoNamed?: string[] } | { matched: null; choices: string[]; more?: number }> {
   const stops = await stopsOf(agency);
   const parts = placeParts(place);
-  let seeds = stops.filter(s => { const n = stopMatchText(s.name); return parts.every(p => n.includes(p)); });
+  let seeds = stopsNamed(stops, parts);
   if (!seeds.length) seeds = cornerSeeds(stops, parts)?.stops ?? [];
   const names = [...new Set(seeds.map(s => s.name))];
   if (!names.length) return { matched: null, choices: [] as string[] };
