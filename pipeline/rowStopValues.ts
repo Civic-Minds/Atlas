@@ -18,6 +18,7 @@ import type { HeadwayByHour } from './process-core.js';
 import type { StopDepIndex } from './stopDepartureIndex.js';
 import type { createSharedPools } from './sharedPools.js';
 import type { chooseStopMap } from './stopMapChoice.js';
+import { pooledBayValues, withBayPeriods } from './bayPooling.js';
 
 type SharedPools = ReturnType<typeof createSharedPools>;
 type StopMapChoice = ReturnType<typeof chooseStopMap>;
@@ -274,9 +275,35 @@ export function computeRowStopValues(ctx: RowStopContext) {
       return !!deps && !!leavesFromOf.get(deps)?.has(stopId);
     });
   const arrivalOnlyStops = arrivalOnlyStopsOf(ownDepartureTwin, ownDepartureTwin && leavesFromOf.get(ownDepartureTwin), platformStations.remapped, pooledLeaves);
-  const departureValues = departureMetricMap === metricStopMap
+  const rowDepartureValues = departureMetricMap === metricStopMap
     ? { allStopHw, allStopPeriodHw, allStopPeriodCoverageHw, worstWaitPeriodHw, rangePeriodHw }
     : computeStopValues(departurePooled?.map ?? departureMetricMap, departureMetricMap, departurePooled);
+  // CIV-4675: a last stop split across the bays of one station reads every arrival to the row's destination at those
+  // bays together (bayPooling.ts). Only the published stop values take it (copies: the route-level readings above never see it).
+  const destinationTwin = headsignMap ? departuresOf.get(headsignMap) : undefined;
+  const destinationLeaves = destinationTwin ? leavesFromOf.get(destinationTwin) : undefined;
+  const destinationBays = destinationTwin
+    ? [...destinationTwin].filter(([stopId, times]) => times.length > 0 && !destinationLeaves?.has(stopId)).map(([stopId]) => stopId)
+    : [];
+  const bayValues = pooledBayValues(arrivalOnlyStops, childToParent, destinationBays,
+    stopId => destinationTwin?.get(stopId) ?? departureMetricMap.get(stopId), times => {
+    const only = new Map([['bays', times]]);
+    const v = computeStopValues(only, only, null);
+    return { hw: v.allStopHw.bays, periods: v.allStopPeriodHw.bays, coverage: v.allStopPeriodCoverageHw.bays };
+  });
+  const departureValues = bayValues.size === 0 ? rowDepartureValues : (() => {
+    const hw = { ...rowDepartureValues.allStopHw };
+    const periods = { ...rowDepartureValues.allStopPeriodHw };
+    const coverage = { ...rowDepartureValues.allStopPeriodCoverageHw };
+    for (const [stopId, v] of bayValues) {
+      if (v.hw != null) hw[stopId] = v.hw;
+      const p = withBayPeriods(periods[stopId], v.periods);
+      if (p) periods[stopId] = p;
+      const c = withBayPeriods(coverage[stopId], v.coverage);
+      if (c) coverage[stopId] = c as typeof coverage[string];
+    }
+    return { ...rowDepartureValues, allStopHw: hw, allStopPeriodHw: periods, allStopPeriodCoverageHw: coverage };
+  })();
   // #690: the route-level fallbacks (all-stop median, branch detection, the minimum stop
   // headways the filter reads) keep reading the own pattern, so pooled stop values never
   // reach a route-level value by a side door. Only the pooled stops differ.
