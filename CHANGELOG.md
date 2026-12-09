@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools name which routes started or stopped meeting a frequency each year in a network's history (Kingston midday)**: an assistant compared the years' route lists by hand and called a route new that already ran that often.
 - **Atlas Studio's AI tools list every route late more often than last week in the Live ranking (TTC streetcars this week: 512 St Clair)**: an assistant called a route the only one that got worse after reading the rows by hand, and missed another.
 - **Atlas Studio's AI tools list one route's late stops from every part of the day together, most delayed first (Kingston 2: Stuart / George at midday)**: an assistant read one part's list and said every late stop was on Division Street and about a minute late.
 - **Hour-by-hour figures no longer read “every 1 min” where two services run a minute apart (TTC 504 westbound late Saturday now reads every 5)**: the hour's figure took the middle gap alone, so pairs of trips a minute apart looked like constant service.

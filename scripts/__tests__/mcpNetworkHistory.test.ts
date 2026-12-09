@@ -41,6 +41,15 @@ describe('network_history (CIV-3206)', () => {
     expect(y2021.routes).toEqual(['1', '3']);
     expect(y2021.carriedFromOlderSchedule).toEqual(['3 (2019)']);
   });
+  it('names the routes that meet the bar since the year before and those that stopped (round 4 H9)', async () => {
+    const h = await handlers();
+    const res = await h.network_history({ agency: 'Fixture Transit', period: 'Midday', every: 10 }) as { years: Array<{ year: number; sincePreviousYear?: { nowMeeting: string[]; noLongerMeeting: string[] } }> };
+    expect(res.years.map(y => [y.year, y.sincePreviousYear ?? null])).toEqual([
+      [2019, null],
+      [2021, { nowMeeting: [], noLongerMeeting: ['2'] }],
+      [2024, { nowMeeting: [], noLongerMeeting: [] }],
+    ]);
+  });
   it('says the agency has no figures for a day its old schedules never stored, rather than counting zero routes', async () => {
     const h = await handlers();
     // #2235: the newest year's routesRunning is History's count, which can be smaller than today's route list.
