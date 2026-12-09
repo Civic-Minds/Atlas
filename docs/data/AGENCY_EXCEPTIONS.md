@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1187 config exceptions across 376 agencies (109 with reason, link and date); 39 in code.
+1185 config exceptions across 375 agencies (109 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -24,7 +24,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Correction notice on cards | `correctionNotices` | 11 | 11 | 2 | 2 | 2 |
 | Feed preprocessing fix | `preprocess` | 15 | 16 | 1 | 1 | 1 |
 | Stop time corrected | `stopTimeFixes` | 3 | 8 | 0 | 0 | 0 |
-| Stop position corrected | `stopCoordinateFixes` | 2 | 3 | 0 | 0 | 0 |
+| Stop position corrected | `stopCoordinateFixes` | 1 | 1 | 0 | 0 | 0 |
 | Stop ids from stop codes | `stopIdsFromCodes` | 1 | 1 | 0 | 0 | 0 |
 | Time zone corrected | `timezoneOverride` | 6 | 6 | 1 | 1 | 1 |
 | Reference date from the run date | `referenceDateFromRunDate` | 3 | 3 | 0 | 0 | 0 |
@@ -1213,8 +1213,6 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | brownsville | stopId TL-822 | — | — | — |
-| lavta | stopId 882365 | — | — | — |
-| lavta | stopId 881518 | — | — | — |
 
 ## Stop ids from stop codes (`stopIdsFromCodes`)
 
