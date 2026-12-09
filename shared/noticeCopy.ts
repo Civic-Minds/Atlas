@@ -421,6 +421,26 @@ export {
   ROUTES_FREQUENCY_HEADING,
   ROUTE_COLUMN,
   SERVICES_HEADING,
+  partOfAgencyRoutesNote,
+} from './noticeCopy/learnMore';
+export type {
+  NoticeSample,
+} from './noticeCopy/learnMore';
+export {
+  COVERAGE_COLUMNS,
+  COVERAGE_HISTORY,
+  COVERAGE_LIVE_TAGS,
+  COVERAGE_LIVE_PROGRESS,
+  COVERAGE_STUDIO_TAGS,
+  COVERAGE_MCP_TAGS,
+  COVERAGE_TEXT,
+  STUDIO_ABOUT_LEAD,
+  MEASUREMENTS_TITLE,
+  LEARN_MORE_LABEL,
+  FALLOFF_TABLE_COLUMNS,
+} from './noticeCopy/coverage';
+// CIV-4774: Live's labels live in shared/liveWording.ts; re-exported here so the notice imports keep working.
+export {
   LAST_WEEK_COLUMN,
   STRETCH_COLUMN,
   ROUTES_HEADING,
@@ -478,21 +498,4 @@ export {
   LIVE_UNMATCHED_DESTINATION,
   VEHICLES_LABEL,
   BROWSE_LIVE_AGENCIES_LINK,
-  partOfAgencyRoutesNote,
-} from './noticeCopy/learnMore';
-export type {
-  NoticeSample,
-} from './noticeCopy/learnMore';
-export {
-  COVERAGE_COLUMNS,
-  COVERAGE_HISTORY,
-  COVERAGE_LIVE_TAGS,
-  COVERAGE_LIVE_PROGRESS,
-  COVERAGE_STUDIO_TAGS,
-  COVERAGE_MCP_TAGS,
-  COVERAGE_TEXT,
-  STUDIO_ABOUT_LEAD,
-  MEASUREMENTS_TITLE,
-  LEARN_MORE_LABEL,
-  FALLOFF_TABLE_COLUMNS,
-} from './noticeCopy/coverage';
+} from './liveWording';
