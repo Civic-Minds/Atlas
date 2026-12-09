@@ -172,13 +172,24 @@ function unevenWait(times: readonly number[], start: number, end: number, covera
   return Math.ceil(worst);
 }
 
-export function stretchFilterValue(p: StretchPeriod): number | null {
+/**
+ * The filter's value for a period, with capWait the wait the coverage cap reads. A card row's edge passes its own exact
+ * coverage (rowPeriodValues, CIV-4862); a stretch reads its clock-minute wait (stretchFilterValue). They differ on purpose.
+ */
+export function filterValueWithCap(
+  p: Pick<StretchPeriod, 'headway' | 'coverage' | 'sustained'> & Partial<Pick<StretchPeriod, 'uneven' | 'value'>>,
+  capWait: number | null | undefined,
+): number | null {
   // An uneven period reads its value: its longest wait, leaving out a true start or end of service
   // (unevenWait).
-  if (p.uneven) return p.value;
+  if (p.uneven) return p.value ?? null;
+  return periodFilterValue({ headway: p.headway, coverage: p.coverage, sustained: p.sustained === true, capWait: capWait ?? null }) ?? null;
+}
+
+/** One argument only: callers pass it to .map(), whose index must never reach capWait (CIV-4862). */
+export function stretchFilterValue(p: StretchPeriod): number | null {
   // CIV-1958: the cap's yes/no reads the wait in clock minutes (coverageClock); the published wait stays exact, rounded up.
-  const capWait = p.coverageClock !== undefined ? p.coverageClock : p.coverage;
-  return periodFilterValue({ headway: p.headway, coverage: p.coverage, sustained: p.sustained === true, capWait }) ?? null;
+  return filterValueWithCap(p, p.coverageClock !== undefined ? p.coverageClock : p.coverage);
 }
 
 /**
