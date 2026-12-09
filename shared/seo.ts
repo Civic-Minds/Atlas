@@ -60,8 +60,9 @@ export interface SeoRoute {
 /** Every research page gets its own static file at build time, so a shared link shows its own preview (CIV-1167). */
 export const RESEARCH_PATH_PREFIX = RESEARCH_PATH;
 
+/** CIV-4655 (Editorial, 2026-12-08, CIV-4304 rule): Atlas maps schedules, so the description says "scheduled to run", not "actually run". index.html carries the same words. */
 export const HOME_DESCRIPTION =
-  'See how often transit routes actually run. Atlas maps scheduled frequency by agency, day and time of day, using published agency schedules.';
+  'See how often transit routes are scheduled to run. Atlas maps frequency by agency, day and time of day, from the schedules agencies publish.';
 
 export const SEO_ROUTES: readonly SeoRoute[] = [
   {
