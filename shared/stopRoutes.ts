@@ -112,6 +112,8 @@ export function stopPeriodFigure(branch: StopBranch, period: TimePeriod): number
  */
 export function noTripsAtStopInPeriod(p: ShapeProperties, stopId: string, period: TimePeriod): boolean {
   if (period === 'all') return false;
+  // CIV-4841: the stop-edges file says the row has no trips at this stop in the period.
+  if (p.stopPeriodEdges?.[stopId]?.[period as PeriodKey]?.[2] === 0) return true;
   const wait = p.stopPeriodCoverageHeadways?.[stopId];
   return wait != null && period in wait && wait[period as PeriodKey] == null && typeof p.stopPeriodHeadways?.[stopId]?.[period as PeriodKey] !== 'number';
 }
@@ -601,7 +603,7 @@ function stopPeriodEdge(p: ShapeProperties, stopId: string, period: TimePeriod):
 function rowOwnEdgeTextAtStop(p: ShapeProperties, period: TimePeriod, stopId: string, shown: string): string | undefined {
   const atStop = stopPeriodEdge(p, stopId, period);
   const own = atStop && period !== 'all' ? measuringStopEdges(p)?.[period] : undefined;
-  if (!atStop || !own || own.then != null || own.before != null || (own.from == null) === (own.until == null)) return undefined;
+  if (!atStop || atStop[2] === 0 || !own || own.then != null || own.before != null || (own.from == null) === (own.until == null)) return undefined;
   if (shown !== periodEdgeText(own)) return undefined;
   return periodEdgeText(own.from != null ? { ...own, from: atStop[0] } : { ...own, until: atStop[1] });
 }
