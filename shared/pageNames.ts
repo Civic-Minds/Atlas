@@ -65,7 +65,8 @@ export const FEATURE_NAMES = {
 export const FOOTER_HEADINGS = {
   explore: 'Explore',
   learn: 'Learn',
-  product: 'Product',
+  /** CIV-4899 (Ryan: "should we rename Product in the footer to products plural", "1"): the column lists several products. */
+  product: 'Products',
   /** Ryan: the column is "Atlas" and its link "About" (link names are one word). */
   atlas: 'Atlas',
 } as const;
