@@ -4,9 +4,10 @@
  * wording change is a visible change and needs Ryan. The guard in scripts/mcp/answerNotesGuard.test.ts keeps new
  * notes from being typed inline in scripts/mcp.
  */
-import { headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
+import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
 import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 import { LIVE_STALE_SEC } from '../../shared/rules/live';
+import { joinList } from '../../shared/overflowText';
 import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
 
 interface NamedRoute { name: string; mode: string }
@@ -195,4 +196,18 @@ export const MCP_ANSWER_NOTES = {
   transferNoTimetable: 'Atlas has no trip times for this stop yet; say so rather than estimating.',
   transferNoWaits: 'Atlas gives no wait when one of the routes has no trip here on this day. Say so; don\'t estimate one.',
   transferStopsTogether: (n: number) => `${n} stops share this name (often each side of the street or each platform); arrivals and departures at all of them are read together. Call again with stop_id for one of them alone.`,
+
+  // route_standards (CIV-4787: new wording, pending Ryan's OK)
+  routeStandardsMiss: (period: string, every: number, wait: string | null, shown: string, leftOut: boolean) =>
+    wait == null ? `${period}: no regular frequency (${shown}), so it does not meet ${headwayEvery(every)}`
+    : leftOut ? `${period}: ${wait} typical wait is within ${headwayEvery(every)}, but the map's filter leaves it out because some waits in the period run longer (${shown})`
+    : `${period}: ${wait} (${shown}), not ${headwayOrBetter(every)}`,
+  routeStandardsPeriods: (every: number, periods: string, span: string) => `Tested against ${headwayOrBetter(every)} in these Atlas periods, which stand for ${span}: ${periods}. A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it, so the two never disagree.`,
+  routeStandardsSpanEdge: (edge: string) => `Atlas grades whole parts of the day, so ${edge} overlap the span only in part and are not tested: nothing here says whether service runs as often as asked in the part inside the span. Each route's first and last trip are given instead, and a route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses; that is information, not a fail.`,
+  routeStandardsEdgeWaitsUnchecked: (tiers: readonly number[]) => `First and last waits aren't checked for this value: Atlas grades them only for ${headwayEveryList(tiers, 'comma').replace(/, (\d+)$/, ' and $1')}.`,
+  routeStandardsPartPeriods: (periods: readonly string[]) => `${joinList(periods)} ${periods.length > 1 ? 'are' : 'is'} only partly inside the span and ${periods.length > 1 ? "aren't" : "isn't"} tested.`,
+  routeStandardsWhole: 'No Atlas period lies wholly inside the span, so the periods it overlaps are tested whole.',
+  routeStandardsPeriodsOnly: 'The span is the hours of the periods asked for. Each period counts its first and last waits under Atlas\'s rule (a service edge gets one allowance), as in routes_at_frequency. A route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses, for information.',
+  routeStandardsTotals: (tested: number, pass: number, fail: number, notRunning: number, onDay: number) => `${pass} pass and ${fail} fail, ${tested} routes running in these periods; ${notRunning} of the ${onDay} routes on this day have no service in them and are not counted. Pass plus fail is the routes running.`,
+  routeStandardsNeedSpan: 'Give periods (such as ["Midday", "Evening"]) or from_time and to_time (such as "06:00" and "24:00"), and every as minutes.',
 } as const;

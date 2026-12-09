@@ -13,7 +13,7 @@ import * as data from './atlasData';
 import { cardLinesFor } from './atlasData/cardLines';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
-import { publicTierOf } from '../../shared/rules/frequency';
+import { PUBLIC_TIER_MAXES, edgeWaitBit, publicTierOf } from '../../shared/rules/frequency';
 import { FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
 import { closestByName } from '../../shared/agencyNameMatch';
 import { DAY_TYPES } from '../../shared/rules/days';
@@ -26,7 +26,7 @@ import { onDemandOnlyAgencies } from './onDemandTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
-import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso } from './toolHelpers';
+import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, window, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { redistributionExclusion } from '../../shared/rules/redistribution';
@@ -638,6 +638,43 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       yearsWithHistory: net.years, years,
       note: MCP_ANSWER_NOTES.networkHistory,
       scheduleValidThrough: validThrough(a), source: "Atlas's History data.",
+    };
+  },
+  // CIV-4787: each route's figure, first and last trip, and pass or fail against "every N" over a span, from routes_at_frequency's own reading.
+  route_standards: async (args) => {
+    const a = await needAgency(args.agency);
+    const dayType = data.parseDay(args.day);
+    const minutes = Number(args.every);
+    if (!(minutes > 0)) throw new Error(MCP_ANSWER_NOTES.routeStandardsNeedSpan);
+    const asked = (Array.isArray(args.periods) ? args.periods : args.periods != null ? [args.periods] : []).map(needPeriod);
+    const clockWindow = args.from_time != null || args.to_time != null;
+    if (!asked.length === !clockWindow) throw new Error(MCP_ANSWER_NOTES.routeStandardsNeedSpan);
+    const midnight = (t: unknown) => (/^\s*midnight\s*$/i.test(String(t ?? '')) ? '24:00' : t);
+    const w = clockWindow ? window({ from_time: midnight(args.from_time), to_time: midnight(args.to_time) }) : null;
+    const split = w ? data.periodsForSpan(w) : null;
+    const periods = split ? split.tested : PERIOD_KEYS.filter(k => asked.includes(k));
+    if (!periods.length) throw new Error(MCP_ANSWER_NOTES.routeStandardsNeedSpan);
+    const res = await data.routeStandards(a, dayType, periods, minutes, w, r => routeServiceSpan(a.slug, r, dayType));
+    const names = (list: readonly { route: string }[]) => list.map(r => r.route);
+    const pass = res.rows.filter(r => r.result === 'pass'), fail = res.rows.filter(r => r.result === 'fail');
+    const spanText = `${clockTime(res.open)} to ${clockTime(res.close)}`;
+    return {
+      agency: a.name, day: dayType, every: minutes, span: spanText, periodsTested: periods.map(periodWithHours),
+      ...(split?.edge.length ? { edgePeriodsNotTested: split.edge.map(periodWithHours) } : {}),
+      figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
+      tested: res.rows.length, pass: pass.length, fail: fail.length, routesOnDay: res.routesOnDay, notRunningInSpan: res.notRunning.length,
+      failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
+      routes: res.rows,
+      ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
+      totalsNote: MCP_ANSWER_NOTES.routeStandardsTotals(res.rows.length, pass.length, fail.length, res.notRunning.length, res.routesOnDay),
+      periodsNote: MCP_ANSWER_NOTES.routeStandardsPeriods(minutes, periods.map(periodWithHours).join(', '), w ? `the clock span ${w.label}` : 'the span of the periods asked for'),
+      ...(edgeWaitBit(minutes) == null ? { edgeWaitsNote: MCP_ANSWER_NOTES.routeStandardsEdgeWaitsUnchecked(PUBLIC_TIER_MAXES) } : {}),
+      ...(split?.edge.length ? { partlyCoveredPeriodsNote: MCP_ANSWER_NOTES.routeStandardsPartPeriods(split.edge.map(periodWithHours)) } : {}),
+      ...(split?.wholeOverlap ? { wholeOverlapNote: MCP_ANSWER_NOTES.routeStandardsWhole } : {}),
+      edgeNote: split ? (split.edge.length ? MCP_ANSWER_NOTES.routeStandardsSpanEdge(split.edge.map(periodWithHours).join(', ')) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly,
+      afterMidnightNote: MCP_ANSWER_NOTES.afterMidnight,
+      mapLink: mapLink({ agencies: [a.slug], day: dayType, ...(periods.length === 1 ? { period: periods[0] } : {}), every: minutes }),
+      scheduleValidThrough: validThrough(a), source: SOURCE,
     };
   },
   routes_by_hours: async (args) => {
