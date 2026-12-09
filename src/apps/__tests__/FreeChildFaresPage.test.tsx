@@ -34,7 +34,7 @@ describe('Free child fares (CIV-1149)', () => {
 
   it('opens with the approved blurb and ends with Method, Canada and US numbers', () => {
     const { container } = render(<FreeChildFaresPage />);
-    expect(screen.getByText('We read the official fare rules of 565 transit agencies in Canada and the United States to find up to what age children ride free, and under what conditions.')).toBeInTheDocument();
+    expect(screen.getByText('We read the official fare rules of 565 transit agencies to find up to what age children ride free, and under what conditions.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Method' })).toBeInTheDocument();
     expect([...container.querySelectorAll('[data-research-method] strong')].map(el => el.textContent)).toEqual(['Date conducted:', 'Sample:', 'Sources:', 'What counted:', 'Not found yet:', 'Limitations:']);
     expect(screen.getByText(/All 565 agencies Atlas covered on that date: 477 in the United States and 88 in Canada\./)).toBeInTheDocument();

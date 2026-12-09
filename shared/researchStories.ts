@@ -123,7 +123,7 @@ export const FREE_CHILD_FARES_STORY: ResearchStoryText = {
   intro: ({ peakAge, agencies }) => [
     `Where kids ride free, age ${peakAge} is the most common cutoff.`,
     'Most transit agencies let young children ride free. Where that free fare ends changes from one agency to the next.',
-    `We read the official fare rules of ${agencies} transit agencies in Canada and the United States to find up to what age children ride free, and under what conditions.`,
+    `We read the official fare rules of ${agencies} transit agencies to find up to what age children ride free, and under what conditions.`,
   ],
   tabTitle: tabTitle(titleCase(FREE_CHILD_FARES_TITLE)),
   // The page's own agency count (CIV-1642: it read 697, the ledger's rows outside Canada and the US included).
@@ -139,7 +139,7 @@ export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' |
   cardTitle: 'Airport story',
   intro: () => [
     'You land, walk out of the terminal and look for the bus. Whether one is coming depends on which airport you landed at, and when.',
-    'We checked the 157 passenger airports in the cities Atlas covers in Canada and the United States. For each one, we counted the hours of the week when a bus or train leaves for downtown within an hour of landing.',
+    'We checked the 157 passenger airports in the cities Atlas covers. For each one, we counted the hours of the week when a bus or train leaves for downtown within an hour of landing.',
   ],
 };
 
@@ -151,7 +151,7 @@ export const FALLOFF_STORY: Pick<ResearchStoryText, 'path' | 'heading' | 'intro'
   heading: FALLOFF_HEADING,
   intro: ({ agencies, morning, sunday, minutes }) => [
     `On a weekday morning, ${decimalText(morning, 1)}% of the route-kilometres Atlas maps have a bus or train ${headwayOrBetter(minutes)}. On Sunday evening, ${decimalText(sunday, 1)}% do.`,
-    `We applied the map’s own test to ${countText(agencies)} agencies in Canada and the United States, at four times of the week, to see where frequent service holds and where it falls away.`,
+    `We applied the map’s own test to ${countText(agencies)} agencies, at four times of the week, to see where frequent service holds and where it falls away.`,
   ],
   tabTitle: tabTitle(FALLOFF_HEADING),
   description: 'How much frequent transit service is left on Sunday evening, compared with a weekday morning.',
