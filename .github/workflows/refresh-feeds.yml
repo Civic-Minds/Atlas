@@ -275,7 +275,8 @@ jobs:
 
       - name: Install tippecanoe
         if: env.MODE == 'write'
-        run: sudo apt-get install -y tippecanoe
+        # CIV-4901: the runner's package list goes stale; without an update, install failed ("Unable to locate package").
+        run: sudo apt-get update -qq && sudo apt-get install -y tippecanoe
 
       - name: Rebuild PMTiles vector tiles
         if: env.MODE == 'write'
