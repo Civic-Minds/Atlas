@@ -942,10 +942,10 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | lakexpress | routeId 1A | — | — | — |
 | lakexpress | routeId 2 | — | — | — |
 | lakexpress | routeId 50W | — | — | — |
-| lax-flyaway | routeId TL-1 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
-| lax-flyaway | routeId TL-5 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
-| lax-flyaway | routeId TL-2 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
-| lax-flyaway | routeId TL-6 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-1, directionId 0 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-5, directionId 1 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-2, directionId 0 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-6, directionId 1 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
 | lewiston-asotin | routeId 32518 | — | — | — |
 | lewiston-asotin | routeId 32521 | — | — | — |
 | lewiston-asotin | routeId 32516 | — | — | — |

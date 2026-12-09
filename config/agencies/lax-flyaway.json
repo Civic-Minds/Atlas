@@ -35,7 +35,8 @@
       "to": {
         "shortName": "Van Nuys",
         "longName": ""
-      }
+      },
+      "directionId": "0"
     },
     {
       "routeId": "TL-5",
@@ -46,7 +47,8 @@
       "to": {
         "shortName": "Van Nuys",
         "longName": ""
-      }
+      },
+      "directionId": "1"
     },
     {
       "routeId": "TL-2",
@@ -57,7 +59,8 @@
       "to": {
         "shortName": "Union Station",
         "longName": ""
-      }
+      },
+      "directionId": "0"
     },
     {
       "routeId": "TL-6",
@@ -68,7 +71,8 @@
       "to": {
         "shortName": "Union Station",
         "longName": ""
-      }
+      },
+      "directionId": "1"
     }
   ],
   "exceptionNotes": {
@@ -78,7 +82,7 @@
       "date": "2026-12-09"
     },
     "routeRenames": {
-      "reason": "The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with both directions.",
+      "reason": "The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with both directions. The feed marks every trip direction 0, so each pair's to-LAX route reads direction 0 and its from-LAX route direction 1.",
       "issue": "CIV-4838",
       "date": "2026-12-09"
     }
