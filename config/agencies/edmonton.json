@@ -1,6 +1,7 @@
 {
   "slug": "edmonton",
   "officialName": "Edmonton Transit Service",
+  "issueUrl": "https://github.com/Transit-Atlas/Atlas-Internal/issues/1388",
   "commonName": "ETS",
   "shortName": "ETS",
   "websiteUrl": "https://www.edmonton.ca/ets",

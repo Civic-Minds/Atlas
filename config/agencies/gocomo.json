@@ -17,6 +17,7 @@
   "mdbFeedUrl": "https://files.mobilitydatabase.org/ntd-70016/latest.zip",
   "timezone": "America/Chicago",
   "shows": "mac",
+  "issueUrl": "https://github.com/Transit-Atlas/Atlas-Internal/issues/1183",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://s3.amazonaws.com/etatransit.gtfs/gocomotransit.etaspot.net/gtfs.zip",
   "lastFeedCheckAt": "20261208",
