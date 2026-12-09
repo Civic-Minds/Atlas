@@ -52,5 +52,11 @@
   "feedObtainedAt": "20260827",
   "lastFeedStart": "20260629",
   "lastTimetableKey": "b4298f8f2b3a46a1",
-  "timetableChangedAt": "20260827"
+  "timetableChangedAt": "20260827",
+  "dataLicense": {
+    "url": "https://myrts.com/RGRTA-API/Terms-of-Use",
+    "attribution": "none",
+    "name": "Terms of Use for the RGRTA REST API Services",
+    "checkedOn": "2026-12-09"
+  }
 }

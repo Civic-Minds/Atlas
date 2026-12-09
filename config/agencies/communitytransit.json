@@ -69,5 +69,11 @@
   "lastRawArchiveKey": "20270326-a01b20642ddec74d",
   "lastFeedContentKey": "e2bc16121710a047",
   "lastTimetableKey": "665aa753a5d9e99c",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://www.communitytransit.org/open-data",
+    "attribution": "none",
+    "name": "Open Data Terms of Use",
+    "checkedOn": "2026-12-09"
+  }
 }

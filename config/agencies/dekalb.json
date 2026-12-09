@@ -62,5 +62,10 @@
   "lastRawArchiveKey": "20271231-89af2cdcdc8d90ae",
   "lastFeedContentKey": "9daaa4376fffe1d4",
   "lastTimetableKey": "5aa96d1616838cee",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://cityofdekalb.com/1431/GTFS-Data",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

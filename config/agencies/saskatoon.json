@@ -81,5 +81,10 @@
   "lastFeedContentKey": "4d3044851e79577a",
   "lastTimetableKey": "7c42d293cf37f98d",
   "timetableChangedAt": "20261116",
-  "heldFeedStart": "20270103"
+  "heldFeedStart": "20270103",
+  "dataLicense": {
+    "url": "https://www.saskatoon.ca/services-residents/connect-your-city/open-data",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

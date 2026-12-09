@@ -59,5 +59,10 @@
   "lastTimetableKey": "e881985be7aba1ae",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270514-cf7844b0bfebc0b1",
-  "lastFeedContentKey": "9121308c199b60c7"
+  "lastFeedContentKey": "9121308c199b60c7",
+  "dataLicense": {
+    "url": "https://www.cyride.com/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

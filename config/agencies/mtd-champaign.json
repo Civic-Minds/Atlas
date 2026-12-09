@@ -54,5 +54,12 @@
   "lastRawArchiveKey": "20261219-fee985ad7591f18d",
   "lastFeedContentKey": "25555f82eff3afcb",
   "lastTimetableKey": "6c864c1242426fc5",
-  "timetableChangedAt": "20261130"
+  "timetableChangedAt": "20261130",
+  "dataLicense": {
+    "url": "https://developer.mtd.org/terms-of-use/",
+    "attribution": "required",
+    "name": "Developer License Agreement and Terms of Use",
+    "credit": "Data provided by Champaign-Urbana Mass Transit District",
+    "checkedOn": "2026-12-09"
+  }
 }

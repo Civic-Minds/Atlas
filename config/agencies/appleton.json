@@ -61,5 +61,10 @@
       "issue": "https://github.com/Civic-Minds/Atlas/actions/runs/48177104383",
       "date": "2026-12-09"
     }
+  },
+  "dataLicense": {
+    "url": "https://appletonwi.gov/government/departments/community_development/planning_development/gis_and_maps/index.php",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
   }
 }

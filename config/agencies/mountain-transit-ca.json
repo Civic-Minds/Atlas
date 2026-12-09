@@ -63,5 +63,10 @@
   "feedObtainedAt": "20260629",
   "lastFeedStart": "20260629",
   "lastTimetableKey": "612ef2cebc272b0a",
-  "timetableChangedAt": "20260629"
+  "timetableChangedAt": "20260629",
+  "dataLicense": {
+    "url": "https://mountaintransit.org/developers-gtfs-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

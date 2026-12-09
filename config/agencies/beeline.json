@@ -81,5 +81,11 @@
       "issue": "#1693",
       "date": "2026-11-22"
     }
+  },
+  "dataLicense": {
+    "url": "https://planning.westchestergov.com/transportation-planning/gfts-developers-transit-api/transit-api-service-terms-of-service",
+    "attribution": "none",
+    "name": "Transit API Service Terms of Service",
+    "checkedOn": "2026-12-09"
   }
 }

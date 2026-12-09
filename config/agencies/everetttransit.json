@@ -58,5 +58,11 @@
   "lastRawArchiveKey": "20261213-1295d3768900b12d",
   "lastFeedContentKey": "1458a78bcc58ab25",
   "lastTimetableKey": "28e8607eea648f07",
-  "timetableChangedAt": "20261016"
+  "timetableChangedAt": "20261016",
+  "dataLicense": {
+    "url": "https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use",
+    "attribution": "none",
+    "name": "Transit Data Terms of Use",
+    "checkedOn": "2026-12-09"
+  }
 }

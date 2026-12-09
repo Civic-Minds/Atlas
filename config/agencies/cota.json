@@ -52,5 +52,11 @@
   "feedObtainedAt": "20260924",
   "lastFeedStart": "20260907",
   "lastTimetableKey": "a80514c0c86233f3",
-  "timetableChangedAt": "20260924"
+  "timetableChangedAt": "20260924",
+  "dataLicense": {
+    "url": "https://www.cota.com/data/",
+    "attribution": "none",
+    "name": "Terms of Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

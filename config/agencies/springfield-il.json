@@ -58,5 +58,10 @@
   "feedObtainedAt": "20260818",
   "lastFeedStart": "20260824",
   "lastTimetableKey": "0078d5c0ce8b6c3e",
-  "timetableChangedAt": "20260818"
+  "timetableChangedAt": "20260818",
+  "dataLicense": {
+    "url": "https://www.smtd.org/gtfs",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

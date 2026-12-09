@@ -76,5 +76,10 @@
       "issue": "#1693",
       "date": "2026-11-22"
     }
+  },
+  "dataLicense": {
+    "url": "https://vre.org/assets/1/6/VRE_Mobile_Developer_2024.pdf",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
   }
 }

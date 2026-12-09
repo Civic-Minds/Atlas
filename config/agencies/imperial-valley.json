@@ -57,5 +57,11 @@
   "lastFeedStart": "20260101",
   "lastFeedContentKey": "bd54e7b8b4e25b3e",
   "lastTimetableKey": "4b948754523b0960",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://www.ivtransit.com/policies/gtfs-data",
+    "attribution": "none",
+    "name": "IVT Transit Feed License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

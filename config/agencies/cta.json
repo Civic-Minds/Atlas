@@ -68,5 +68,12 @@
   "lastRawArchiveKey": "20261231-ddbf306e6a57e419",
   "lastFeedContentKey": "4bacb8969185de5c",
   "lastTimetableKey": "64492cd8225edd50",
-  "timetableChangedAt": "20261114"
+  "timetableChangedAt": "20261114",
+  "dataLicense": {
+    "url": "https://www.transitchicago.com/developers/terms/",
+    "attribution": "optional",
+    "name": "Developer License Agreement and Terms of Use",
+    "credit": "Data provided by Chicago Transit Authority",
+    "checkedOn": "2026-12-09"
+  }
 }

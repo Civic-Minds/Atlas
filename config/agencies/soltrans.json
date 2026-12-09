@@ -66,5 +66,10 @@
   "lastRawArchiveKey": "20271231-3ac4fc588c70863d",
   "lastFeedContentKey": "ada1c81c5439f568",
   "lastTimetableKey": "6c2163beaa897678",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://soltrans.org/resources/developer-resources",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

@@ -58,5 +58,10 @@
   "lastTimetableKey": "ff44ae7f5ee7613d",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270328-2cb6ca3ac13de1f8",
-  "lastFeedContentKey": "8b8d9a5301936144"
+  "lastFeedContentKey": "8b8d9a5301936144",
+  "dataLicense": {
+    "url": "https://vermont-gtfs.org/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

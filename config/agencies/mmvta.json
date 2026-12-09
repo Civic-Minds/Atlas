@@ -52,5 +52,10 @@
   "lastTimetableKey": "ac756630b6414681",
   "timetableChangedAt": "20261109",
   "lastRawArchiveKey": "20270731-8a2ccf239e67b219",
-  "lastFeedContentKey": "af99dff12b87977f"
+  "lastFeedContentKey": "af99dff12b87977f",
+  "dataLicense": {
+    "url": "https://www.mmvta.com/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

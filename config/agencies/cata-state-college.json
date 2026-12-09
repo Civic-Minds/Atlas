@@ -70,5 +70,10 @@
   "feedObtainedAt": "20260827",
   "lastFeedStart": "20260817",
   "lastTimetableKey": "3fa60d283e0dd779",
-  "timetableChangedAt": "20260827"
+  "timetableChangedAt": "20260827",
+  "dataLicense": {
+    "url": "https://catabus.com/developer-tools/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

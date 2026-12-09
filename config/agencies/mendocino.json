@@ -58,5 +58,10 @@
   "lastRawArchiveKey": "20270228-fcfaabd70817f97d",
   "lastFeedContentKey": "35ac3855fc467461",
   "lastTimetableKey": "c9ec28494da3914d",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://mendocinotransit.org/developer/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

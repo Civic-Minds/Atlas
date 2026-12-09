@@ -53,5 +53,11 @@
   "feedObtainedAt": "20261123",
   "lastFeedContentKey": "0382d9e11ba95460",
   "lastTimetableKey": "f6eb8ffb70a6b87c",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://www.ridemcts.com/policies/developer-terms",
+    "attribution": "none",
+    "name": "Developer Terms",
+    "checkedOn": "2026-12-09"
+  }
 }

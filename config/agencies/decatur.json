@@ -57,5 +57,10 @@
   "feedObtainedAt": "20260618",
   "lastFeedStart": "20260101",
   "lastTimetableKey": "53fcbda30a030976",
-  "timetableChangedAt": "20260618"
+  "timetableChangedAt": "20260618",
+  "dataLicense": {
+    "url": "https://decaturil.gov/departments/transit/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

@@ -61,5 +61,11 @@
   "lastFeedStart": "20261129",
   "lastFeedContentKey": "19f0d7e291653fd5",
   "lastTimetableKey": "20928eebe763127d",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "required",
+    "name": "Attribution 3.0 Unported",
+    "checkedOn": "2026-12-09"
+  }
 }

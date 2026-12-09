@@ -60,5 +60,11 @@
   "lastRawArchiveKey": "20270331-1b0e174b9302691e",
   "lastFeedContentKey": "8f04e5071cb9a1b8",
   "lastTimetableKey": "0cae7cdf8a19f01b",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://coronaca.gov/government/departments-divisions/public-works/public-transit/corona-cruiser/gtfs",
+    "attribution": "none",
+    "name": "City of Corona Transit Data License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

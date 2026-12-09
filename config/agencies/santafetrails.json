@@ -52,5 +52,10 @@
   "lastFeedStart": "20261207",
   "lastFeedContentKey": "c38a9922a69981ca",
   "lastTimetableKey": "1f6eb3105897dc2f",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://www.santafenm.gov/transit",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

@@ -67,5 +67,10 @@
       "issue": "#1693",
       "date": "2026-11-22"
     }
+  },
+  "dataLicense": {
+    "url": "https://www.indygo.net/about-indygo/indygo-developer-content-area/indygo-gtfs-terms-of-use/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
   }
 }

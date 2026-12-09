@@ -59,5 +59,10 @@
   "feedObtainedAt": "20260826",
   "lastFeedStart": "20260719",
   "lastTimetableKey": "beb54ad08e22c978",
-  "timetableChangedAt": "20260826"
+  "timetableChangedAt": "20260826",
+  "dataLicense": {
+    "url": "https://princegeorgescountymd.gov/1122/Routes-Schedules",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

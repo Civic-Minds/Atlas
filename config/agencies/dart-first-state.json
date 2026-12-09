@@ -58,5 +58,10 @@
   "lastRawArchiveKey": "20270515-3bbfd9f47a81e69e",
   "lastFeedContentKey": "7e93d1da0cd1b487",
   "lastTimetableKey": "c8fdb99c8dc4cebf",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://www.dartfirststate.com/RiderInfo/Routes/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

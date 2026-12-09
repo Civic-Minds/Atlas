@@ -60,5 +60,10 @@
   "lastFeedStart": "20260817",
   "lastFeedContentKey": "6ee6530142fb8e21",
   "lastTimetableKey": "c64e3b1bed4a2e49",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://go-rts.com/rts-data/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

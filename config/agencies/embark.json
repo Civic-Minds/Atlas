@@ -69,5 +69,11 @@
       "date": "2026-11-22"
     }
   },
-  "refusedFeedSha256": "e3d9ca0c8dbc5fe982ce0dcda70e15e2efec83021a9774a3c69795f9d247856a"
+  "refusedFeedSha256": "e3d9ca0c8dbc5fe982ce0dcda70e15e2efec83021a9774a3c69795f9d247856a",
+  "dataLicense": {
+    "url": "https://www.embarkok.com/terms-of-use",
+    "attribution": "none",
+    "name": "EMBARK Terms of Use",
+    "checkedOn": "2026-12-09"
+  }
 }

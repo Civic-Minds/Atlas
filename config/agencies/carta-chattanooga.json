@@ -59,5 +59,11 @@
   "lastFeedStart": "20260823",
   "lastFeedContentKey": "dbdd7a37945fc2c3",
   "lastTimetableKey": "f674d8f202704cf4",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://github.com/gocarta/gtfs",
+    "attribution": "none",
+    "name": "Public Domain",
+    "checkedOn": "2026-12-09"
+  }
 }
