@@ -245,6 +245,9 @@ describe('list_agencies with no filter counts what the Agencies page counts (#20
     const data = await import('./atlasData');
     data.useStore(memoryStore({ catalog: [AGENCY], files: { fixture: JSON.parse(JSON.stringify(features)) } }));
     const { handlers } = await import('./tools');
-    expect(await handlers.list_agencies({})).toEqual({ agencies: 1, note: 'Filter by name or city, region or country to list them.' });
+    // CIV-4790: besides the count it gives the site's own totals (totalsSharesRanks-4790.test.ts); no answeredHere or why-fields about the count.
+    const { totals, ...rest } = await handlers.list_agencies({}) as { totals: unknown } & Record<string, unknown>;
+    expect(rest).toEqual({ agencies: 1, note: 'Filter by name or city, region or country to list them.' });
+    expect(totals).toBeDefined();
   });
 });

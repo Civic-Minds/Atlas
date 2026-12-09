@@ -64,3 +64,11 @@ export async function busesNeeded(slug: string, route: string, period: PeriodKey
   const groups = picked ? (v.periods[period] ?? []).filter(g => g.routes.includes(picked.name)) : [];
   return { cached: true, feed: v.feed, olderSchedule: !!newest && newest !== v.feed, referenceDate: v.referenceDate, groups };
 }
+
+/** CIV-4790: every group in Studio's file for a period, for the agency total (the groups share no routes: shared/studioVehicles.ts agencyFleet adds them up). */
+export async function agencyBusesNeeded(slug: string, period: PeriodKey): Promise<BusesNeeded> {
+  const v = await store.vehicles(slug);
+  if (!v) return { cached: false };
+  const newest = store.newestFeedName ? await store.newestFeedName(slug) : null;
+  return { cached: true, feed: v.feed, olderSchedule: !!newest && newest !== v.feed, referenceDate: v.referenceDate, groups: v.periods[period] ?? [] };
+}

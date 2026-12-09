@@ -20,6 +20,6 @@ export { HOURLY_NOTE, branchGroupKey, branchesOf, endOfRows, hourlyFrequency, ro
 export { CORNER_MAX_APART_M, agenciesNear, agencyPlacesOf, cornerSeeds, matchStopPlace, placeStops, routesNear, stopFrequency, stopsNamed } from './atlasData/stopsNear';
 export { RAIL_MODE_LABELS, agenciesWithRouteName, agencyIndex, kindOfAgency, modesMaybeRun, labelsOf, rankAgencies, rankAgencyOf, rankLabels, rankWaitPasses, rankWaitReading, rankWaitValue, rankWaits, routeLongNames, waitsOf } from './atlasData/ranking';
 export { hasHistory, historyNetwork, historyNow, historyRouteIndex, isDoubtfulHistoryFigure, networkYears, routeHistory } from './atlasData/history';
-export { type BusesNeeded, busesNeeded, frequencyChanges, pairedChanges, scheduleComparison } from './atlasData/studio';
+export { type BusesNeeded, busesNeeded, agencyBusesNeeded, frequencyChanges, pairedChanges, scheduleComparison } from './atlasData/studio';
 export { sameCountry } from '../../shared/regionCountry';
 export type { IndexedAgency, RouteSummary } from '../../shared/mcpStore';
