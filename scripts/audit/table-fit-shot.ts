@@ -22,8 +22,10 @@ try {
   for (const width of TABLE_FIT_WIDTHS) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     for (const path of pages) {
-      await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
-      await page.waitForTimeout(500);
+      // Studio keeps polling, so the network never goes quiet: wait for a table, then a moment for the rest.
+      await page.goto(new URL(path, base).href, { waitUntil: 'load' });
+      await page.waitForSelector('table', { timeout: 20_000 }).catch(() => undefined);
+      await page.waitForTimeout(2000);
       const found = await page.evaluate(() => [...document.querySelectorAll('table')].map(t => {
         // The nearest box that could scroll it sideways, else its parent.
         let box: HTMLElement | null = t.parentElement;
@@ -31,7 +33,8 @@ try {
         const holder = box ?? t.parentElement!;
         const name = t.querySelector('caption')?.textContent || t.querySelector('th')?.textContent || '(no caption)';
         const fade = !!holder.parentElement?.querySelector(':scope > [data-scroll-fade]');
-        const visible = t.getBoundingClientRect().width > 0;
+        // A chart's figures table is for screen readers only (sr-only): nobody scrolls it.
+        const visible = t.getBoundingClientRect().width > 0 && !t.closest('.sr-only');
         return { name, visible, over: holder.scrollWidth - holder.clientWidth, fade };
       }));
       for (const f of found.filter(x => x.visible)) {
