@@ -2,6 +2,13 @@
 # The cloud half of merge-ready.sh --cloud (CIV-4856), run by .github/workflows/merge-check-tag.yml on a check/ tag.
 #
 #   scripts/ops/merge-check-cloud.sh <tag-message-file> <result-file>
+#   CHECK_ONLY=1 CHECK_GROUPS=types scripts/ops/merge-check-cloud.sh <tag-message-file> <result-file>
+#
+# CIV-4856 speed-up: the workflow first runs each check group (merge-batch-lib.sh: types, static, tests, build) as its
+# own parallel job with CHECK_ONLY=1: the whole batch, no bisect; the result file gets "ok" or "fail <check>". Only when a
+# group fails does a second job bisect, with CHECK_GROUPS set to the failing groups. CHECK_GROUPS=none checks nothing
+# (all passed: it only merges, for the tree line). node_modules restored from the workflow's cache for this lockfile
+# skips the first install (MERGE_CHECK_INSTALLED=1).
 #
 # The tag message names main's starting point and each branch tip in merge order:
 #   base=<sha>
@@ -34,13 +41,22 @@ back_to_main() { git switch --quiet --detach "$before" && detached=0; }
 # Merges here are only for checking: the Mac makes the real ones, with its hooks.
 no_hooks() { git config core.hooksPath /dev/null; }
 installed=""
+[ "${MERGE_CHECK_INSTALLED:-0}" = 1 ] && installed="$(git rev-parse HEAD:package-lock.json 2>/dev/null || true)"
 install() { ${MERGE_CHECK_INSTALL:-npm ci --no-audit --no-fund} && no_hooks && installed="$(git rev-parse HEAD:package-lock.json 2>/dev/null || true)"; }
 after_build() { [ "$(git rev-parse HEAD:package-lock.json 2>/dev/null)" = "$installed" ] || install; }
 git config user.name "Atlas merge check"
 git config user.email "merge-check@users.noreply.github.com"
 no_hooks
 git switch --quiet --detach "$before" || { echo "stop the base $before is not in the tag's history" > "$result"; exit 2; }
-install || { echo "stop npm ci failed on the base" > "$result"; exit 2; }
+if [ "${CHECK_ONLY:-0}" = 1 ]; then
+  # One group on the whole batch, no bisect.
+  build "${!B[@]}" || { echo "stop merging failed: see the run log" > "$result"; exit 1; }
+  after_build || { echo "fail the install" > "$result"; exit 1; }
+  if check_head; then echo "ok" > "$result"; else echo "fail $FAILED" > "$result"; fi
+  echo "${CHECK_GROUPS:-all}: $(cat "$result")" >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+  exit 0
+fi
+after_build || { echo "stop npm ci failed on the base" > "$result"; exit 2; }
 
 echo "Checking ${#B[@]} branches on $before: ${NAMES[*]}"
 merge_batch; rc=$?

@@ -10,6 +10,8 @@
 #   back_to_main  leaves the detached HEAD (sets detached=0)
 #   after_build   (optional) runs after each build, before its checks (the cloud reinstalls when the lockfile changed)
 #   VERCEL_BUILD=1 (optional) also builds with .vercelignore applied (npm run check:vercel); the cloud sets it
+#   CHECK_GROUPS  (optional) only these groups, space-separated: types static tests build (default: all); the cloud
+#                 runs each group as its own parallel job, and bisects only on the groups that failed
 # merge_batch leaves todo[] (indexes that pass together, HEAD holding their merges) and bad[] (indexes left out), and
 # returns 0, or 2 / 4 when the run must stop (could not detach, merge conflict or refused merge commit; back on main).
 # SHA[i] is each passing merge's short SHA; WHY[i] names the check a left-out branch failed.
@@ -56,16 +58,23 @@ build() {
 # check_head: every check on HEAD's changes since main's starting point. Returns 1 at the first failure (named in FAILED).
 FAILED=""
 run() { echo; echo "-- $*"; "$@" || { FAILED="$*"; return 1; }; }
+group_on() { [[ " ${CHECK_GROUPS:-types static tests build} " == *" $1 "* ]]; }
 check_head() {
   local changed=() code=() guards=() f out rc
   while IFS= read -r f; do [ -n "$f" ] && [ -e "$f" ] && changed+=("$f"); done < <(git diff --name-only "$before" HEAD)
-  run "$heavy" npm run -s typecheck || return 1
-  run "$heavy" npm run typecheck:workers || return 1
-  run "$heavy" npm run check:unused || return 1
-  run "$heavy" npm run check:agency-index || return 1
-  run "$heavy" npm run check:agency-exceptions || return 1
-  run "$heavy" npm run check:line-counts || return 1
-  run "$heavy" node scripts/audit/check-duplicates.mjs || return 1
+  if group_on types; then
+    run "$heavy" npm run -s typecheck || return 1
+    run "$heavy" npm run typecheck:workers || return 1
+  fi
+  if group_on static; then
+    run "$heavy" npm run check:unused || return 1
+    run "$heavy" npm run check:agency-index || return 1
+    run "$heavy" npm run check:agency-exceptions || return 1
+    run "$heavy" npm run check:line-counts || return 1
+    run "$heavy" node scripts/audit/check-duplicates.mjs || return 1
+  fi
+  if group_on build && [ "${VERCEL_BUILD:-0}" = 1 ]; then run "$heavy" npm run check:vercel || return 1; fi
+  group_on tests || return 0
   if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -q '^src/'; then
     run "$checks" vitest run src/components/ui/__tests__ src/content/__tests__ || return 1
   fi
@@ -76,7 +85,6 @@ check_head() {
       < <(git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies)[^/]*\.test\.tsx?$')
     if [ ${#guards[@]} -gt 0 ]; then run "$checks" vitest run "${guards[@]}" || return 1; fi
   fi
-  if [ "${VERCEL_BUILD:-0}" = 1 ]; then run "$heavy" npm run check:vercel || return 1; fi
   for f in ${changed[@]+"${changed[@]}"}; do
     case "$f" in *.ts|*.tsx|*.js|*.mjs|*.cjs|*.jsx) code+=("$f") ;; esac
   done

@@ -132,3 +132,36 @@ describe('merge-ready.sh --cloud (CIV-4856)', { timeout: 60_000 }, () => {
     expect(execFileSync('git', ['-C', origin, 'tag', '--list'], { encoding: 'utf8' }).trim()).toBe('');
   });
 });
+
+describe('merge-check-cloud.sh check groups (CIV-4856 speed-up)', { timeout: 60_000 }, () => {
+  const cloud = (env: Record<string, string>) => {
+    if (!git('branch', '--list', 'admin/good')) {
+      branch('admin/good', 'src/x.ts', 'export const x = 2;\n');
+      branch('admin/bad', 'src/fail-me.ts', 'export const y = 1;\n');
+    }
+    const msg = join(dir, 'msg.txt');
+    writeFileSync(msg, `base=${git('rev-parse', 'main')}\nmerge=${git('rev-parse', 'admin/good')} admin/good CIV-1\nmerge=${git('rev-parse', 'admin/bad')} admin/bad CIV-2\n`);
+    const out = join(dir, 'out.txt');
+    const r = spawnSync('bash', [CLOUD, msg, out], {
+      cwd: repo, encoding: 'utf8',
+      env: { ...ENV, ...env, MERGE_CHECK_HEAVY: join(tools, 'run-heavy.sh'), MERGE_CHECK_RUNNER: join(tools, 'run-checks.sh'), MERGE_CHECK_INSTALL: 'true', GITHUB_STEP_SUMMARY: join(dir, 'summary.md') },
+    });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    return readFileSync(out, 'utf8').trim().split('\n');
+  };
+
+  it('checks one group on the whole batch without bisecting', () => {
+    expect(cloud({ CHECK_ONLY: '1', CHECK_GROUPS: 'tests' })).toEqual(['fail the related tests']);
+  });
+
+  it('passes a group the batch does not break', () => {
+    expect(cloud({ CHECK_ONLY: '1', CHECK_GROUPS: 'types' })).toEqual(['ok']);
+  });
+
+  it('bisects only the failing group, and only merges when none failed', () => {
+    expect(cloud({ CHECK_GROUPS: 'tests' }).slice(0, 2)).toEqual(['pass 0', 'fail 1 the related tests']);
+    const none = cloud({ CHECK_GROUPS: 'none' });
+    expect(none.slice(0, 2)).toEqual(['pass 0', 'pass 1']);
+    expect(none[2]).toMatch(/^tree [0-9a-f]{40}$/);
+  });
+});
