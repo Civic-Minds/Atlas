@@ -17,7 +17,7 @@
 import { branchReadingsEnabled, headlineFromTrunkEnabled, pieceReadingEnabled } from '../shared/rules/flags.js';
 import type { PieceReadingEntry, PieceReadings, PieceTreatment } from '../shared/pieceReadings.js';
 import { PERIOD_MINUTES, type PeriodKey } from '../shared/rules/periods.js';
-import { headwayGradeOn, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js';
+import { headwayGradeOn, MIN_CARD_ROW_DEPARTURES, PUBLIC_TIER_MAXES } from '../shared/rules/frequency.js';
 import { copyPeriodEdge } from '../shared/periodEdge.js';
 import { publicTierIndex } from '../shared/publicTierIndex.js';
 import { departuresInWindow, HEADLINE_MIN_DEPARTURES, isSteadyPeriodGaps, medianHeadwayInWindow } from './headway-utils.js';
@@ -409,8 +409,13 @@ export function directionPieceReadings(
     if (!d.tails.some(t => t.thin)) return e;
     const periods = { ...e.periods };
     for (const key of Object.keys(periods) as PeriodKey[]) {
+      // Only where the busier part has the trips a card row needs for a number (MIN_CARD_ROW_DEPARTURES, CIV-2232): with
+      // fewer, the row reads "Irregular" whatever figure the stretch carries.
+      const { start, end } = PERIOD_MINUTES[key];
       const value = stretchValue(main, key);
-      if (periods[key]?.t === 'limited' && value != null) periods[key] = { t: 'reading', v: value };
+      if (periods[key]?.t === 'limited' && value != null && departuresInWindow(main.times, start, end, false).length >= MIN_CARD_ROW_DEPARTURES) {
+        periods[key] = { t: 'reading', v: value };
+      }
     }
     return { ...e, periods };
   };

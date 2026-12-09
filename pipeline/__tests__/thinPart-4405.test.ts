@@ -215,6 +215,11 @@ describe("a split route's busier piece shows the route's figure (CIV-4405, dry r
     expect(r.pieces[0].periods.amPeak).toEqual({ t: 'reading', v: 11 });
     expect(r.pieces[1].periods.amPeak).toMatchObject({ v: 20 });
   });
+  it('a busier piece with fewer trips than a card row needs stays limited (3 trips read "Irregular", CIV-2232)', () => {
+    const few = piece('main', [360, 362, 470]);
+    const r = directionPieceReadings({ main: few, tails: [piece('tail', [360, 380, 400, 420, 440, 460, 480, 500, 520], true)] }, (s, k) => (k === 'amPeak' ? (s === few ? 11 : 20) : null))!;
+    expect(r.pieces[0].periods.amPeak).toEqual({ t: 'limited' });
+  });
   it('a route with no thin end keeps the piece test (limited)', () => {
     const r = directionPieceReadings({ main, tails: [] }, value)!;
     expect(r.pieces[0].periods.amPeak).toEqual({ t: 'limited' });
