@@ -41,8 +41,6 @@
     "pipeline/archiveIfMissing.ts": 64,
     "pipeline/archiveSelection.ts": 520,
     "pipeline/backfill-bart-trip-duration.ts": 157,
-    "pipeline/backfill-cdta-history.ts": 78,
-    "pipeline/backfill-gcrta-history.ts": 79,
     "pipeline/backfill-history-v2.ts": 286,
     "pipeline/backfill-mbta-history.ts": 158,
     "pipeline/backfill-mdb-history.ts": 286,
