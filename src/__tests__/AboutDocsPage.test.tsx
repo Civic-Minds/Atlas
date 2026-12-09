@@ -105,12 +105,13 @@ describe('Docs page in the public build (CIV-1440)', () => {
     expect(text).toContain('grades routes at every 30, 60 and 90 min or better, 2–5 AM. The main map’s Overnight mode stops at every 60 min.');
   });
 
-  it('has a Studio section and contents link only where the studio switch is on', async () => {
-    const on = await renderWith(['modeTransitions', 'studio']);
-    expect(on).toContain('Studio is Atlas’s workspace for planners');
-    expect(on).toContain('Fleet. How many vehicles a route needs.');
-    const off = await renderWith(['modeTransitions']);
-    expect(off).not.toMatch(/Studio/);
+  // CIV-4904 (Ryan picked 1: "Docs covers method only"): no Studio section, even where the studio switch is on.
+  it('has no Studio section, whether the studio switch is on or off', async () => {
+    for (const flags of [['modeTransitions', 'studio'], ['modeTransitions']]) {
+      const text = await renderWith(flags);
+      expect(text).not.toContain('Studio is Atlas’s workspace for planners');
+      expect(text).not.toContain('Fleet. How many vehicles a route needs.');
+    }
   });
 
   it('shows picks 3 and 6 where section colours and History are on', async () => {

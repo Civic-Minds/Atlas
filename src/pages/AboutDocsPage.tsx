@@ -29,7 +29,6 @@ import {
   NEW_SCHEDULE_DATA_NOTICE,
   NO_ROUTE_SHAPE_NOTICE,
   REPORT_A_PROBLEM,
-  STUDIO_ABOUT_LEAD,
   ROUTE_DATA_QUALITY_WARNING_MESSAGE,
   SHARED_STRETCH_LABEL,
   WEEKDAY_VARIATION_NOTICE,
@@ -102,7 +101,6 @@ const DOCS_CONTENTS = [
   ['quality', 'Quality'],
   ['validation', 'Validation'],
   ['notices', 'Notices'],
-  ['studio', 'Studio'],
   ['glossary', 'Glossary'],
 ] as const;
 type DocsSectionId = (typeof DOCS_CONTENTS)[number][0];
@@ -196,7 +194,7 @@ export default function AboutDocsPage() {
   const flexStep = FEATURES.onDemand ? 1 : 0;
 
   return (
-    <DocsPageLayout contents={{ title: DOCS_PAGE_TITLE, items: DOCS_CONTENTS.filter(([id]) => id !== 'studio' || FEATURES.studio).map(([id, label]) => ({ id, label })) }}>
+    <DocsPageLayout contents={{ title: DOCS_PAGE_TITLE, items: DOCS_CONTENTS.map(([id, label]) => ({ id, label })) }}>
           <header>
             <div className="flex flex-wrap items-center gap-3">
               <PageTitle>{DOCS_PAGE_TITLE}</PageTitle>
@@ -486,18 +484,6 @@ export default function AboutDocsPage() {
               </Subsection>
             ))}
           </Section>
-
-          {/* Studio is mentioned only where FEATURES.studio is on (the local site today), and follows that switch if it reaches beta or public. */}
-          {FEATURES.studio && <Section id="studio">
-            <p>{STUDIO_ABOUT_LEAD}</p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-[var(--text-primary)]">Live.</strong> How a route ran against its schedule, from recorded vehicle positions.</li>
-              <li><strong className="text-[var(--text-primary)]">Fleet.</strong> How many vehicles a route needs.</li>
-              <li><strong className="text-[var(--text-primary)]">Schedules.</strong> What changed between one schedule and the next, with each route’s trips beside its frequency.</li>
-              <li><strong className="text-[var(--text-primary)]">Coverage.</strong> What each agency has: map, History, Live, Studio and the MCP’s figures.</li>
-            </ul>
-            <p>Live, Fleet and Schedules each show one agency at a time, on the same map as the rest of Atlas.</p>
-          </Section>}
 
           <Section id="glossary">
             {/* CIV-3191: one A–Z list. The Live report pages link here ("What these terms mean"), so the terms follow their flag. They load in the
