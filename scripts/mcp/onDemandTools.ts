@@ -7,7 +7,7 @@
 import type * as GeoJSON from 'geojson';
 import { DEFAULT_BETA_R2_PUBLIC_URL } from '../../shared/rules/paths';
 import { ON_DEMAND_PREFIX, ON_DEMAND_SCHEMA_VERSION, type OnDemandGeometry, type OnDemandIndex, type OnDemandIndexEntry, type OnDemandManifest } from '../../shared/onDemandData';
-import { formatOnDemandHoursLines, localDateIn, onDemandZonesInEffect, resolveOnDemandZone, type OnDemandServiceDetails } from '../../shared/onDemandAvailability';
+import { formatOnDemandHoursLines, localDateIn, onDemandStopZoneNames, onDemandZonesInEffect, resolveOnDemandZone, type OnDemandServiceDetails } from '../../shared/onDemandAvailability';
 import { metresBetween } from '../../shared/geoDistance';
 import { insideRings } from '../../shared/sharePreview';
 import { MCP_POINTER_RECHECK_MS, NEARBY_SEARCH_METERS, ON_DEMAND_ZONES_MAX } from '../../shared/rules/limits';
@@ -182,7 +182,18 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     // map card's service wording and stop count, or not on the map at all, which says so in the map's own words.
     if (!zones.length) {
       if (!service.stopFeatures?.length) return { ...base, zones: [], note: ON_DEMAND_NOT_MAPPED_NOTE };
-      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones([zoneText(service, undefined)]), note: MCP_ANSWER_NOTES.noZoneOutline };
+      // #1400 (CIV-4499): Ride CK's 257 stops each belong to an area (Chatham, Wallaceburg), so the service as a whole counted
+      // none of them in pickup. Each area with stops is its own entry, as the map's zone card counts them; stops in no area
+      // stay with the service.
+      const stopAreas = new Set(service.stopFeatures.flatMap(f => onDemandStopZoneNames(service, f.properties)));
+      const withStops = Object.keys(service.zoneMetadata ?? {}).filter(n => stopAreas.has(n));
+      // A place that names one of the areas (Ride CK, "Wallaceburg") gets that area alone.
+      const asked = place != null ? String(place).trim().toLowerCase() : '';
+      const named = asked ? withStops.filter(n => n.toLowerCase() === asked) : [];
+      const areas = named.length ? named : withStops;
+      const loose = !named.length && service.stopFeatures.some(f => onDemandStopZoneNames(service, f.properties).length === 0);
+      const list = [...areas.map(n => zoneText(service, n)), ...(loose || !areas.length ? [zoneText(service, undefined)] : [])];
+      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones(list), note: MCP_ANSWER_NOTES.noZoneOutline };
     }
     const areaName = (f: GeoJSON.Feature) => (f.properties as { areaName?: string } | null)?.areaName;
     // A zone drawn in several pieces is listed once.

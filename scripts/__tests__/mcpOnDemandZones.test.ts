@@ -157,7 +157,7 @@ describe('on_demand_zones with many zones (#2247)', () => {
 
 // #2240 (CIV-4378): Ride CK has no zone outline, only stops, and answered an empty list with no word why.
 describe('on_demand_zones for a service with no zone outline (#2240)', () => {
-  async function withGeometry(features: unknown[], stopFeatures: unknown[]) {
+  async function withGeometry(features: unknown[], stopFeatures: unknown[], place?: string) {
     const geo = files['v/v1/agencies/hamilton.json'] as Record<string, unknown>;
     const saved = JSON.stringify(geo);
     files['v/v1/agencies/hamilton.json'] = { slug: 'hamilton', features, stopFeatures };
@@ -168,7 +168,7 @@ describe('on_demand_zones for a service with no zone outline (#2240)', () => {
     try {
       const { onDemandHandlers, useOnDemandBase } = await import('../mcp/onDemandTools');
       useOnDemandBase('https://od.test', true);
-      return await onDemandHandlers.on_demand_zones({ agency: 'Hamilton' }) as Record<string, any>;
+      return await onDemandHandlers.on_demand_zones({ agency: 'Hamilton', ...(place ? { place } : {}) }) as Record<string, any>;
     } finally {
       vi.unstubAllGlobals();
       files['v/v1/agencies/hamilton.json'] = JSON.parse(saved);
@@ -181,6 +181,20 @@ describe('on_demand_zones for a service with no zone outline (#2240)', () => {
     expect(r.zones).toHaveLength(1);
     expect(r.zones[0]).toMatchObject({ service: 'Trans-Cab' });
     expect(r.note).toMatch(/no zone outline/);
+  });
+
+  // #1400 (CIV-4499): Ride CK's stops each belong to an area, so the service as a whole counted none of them.
+  it('drawn only as stops in named areas: each area is listed with its own stops counted', async () => {
+    const at = (id: string, areaName?: string) => ({ type: 'Feature', properties: { stopId: id, stopName: id, ...(areaName ? { areaName } : {}) }, geometry: { type: 'Point', coordinates: [0.5, 0.5] } });
+    const r = await withGeometry([], [at('a', 'East'), at('b', 'East'), at('c')]);
+    expect(r.zones.map((z: { zone?: string }) => z.zone ?? null)).toEqual(['East', 'Trans-Cab']);
+    expect(r.zones[0].pickup).toMatch(/\b2 stops\b/);
+    expect(r.zones[1].pickup).toMatch(/\b1 stop\b/);
+  });
+  it('a place that names one of those areas gets that area alone', async () => {
+    const at = (id: string, areaName?: string) => ({ type: 'Feature', properties: { stopId: id, stopName: id, ...(areaName ? { areaName } : {}) }, geometry: { type: 'Point', coordinates: [0.5, 0.5] } });
+    const r = await withGeometry([], [at('a', 'East'), at('c')], 'east');
+    expect(r.zones.map((z: { zone?: string }) => z.zone ?? null)).toEqual(['East']);
   });
 
   it('neither outline nor stops: says it is not on the map yet, in the map card\'s words', async () => {
