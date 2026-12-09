@@ -133,9 +133,10 @@ describe('time windows that start after midnight (CIV-1840)', () => {
       timesAt: 'UNION ST/26 AV',
       byHour: [{ hour: '9–10 AM', every: 'every 23 min' }, { hour: '10–11 AM', every: 'some trips (1), but no regular frequency' }],
     });
-    // A row that doesn't serve the main stretch's stop keeps its own end-stop reading.
-    const short = { ...row, stopOrder: ['BAY', 'E57'] };
-    const own = hourlyFrequency({ ...qm20, rows: [short] } as typeof qm20, 540, 660, endOf as never, names)[0];
+    // CIV-4882: the MCP reads a row as the route card does (readCardAtMapStop): a main row reads its stretch's stop, and a
+    // variant (no stretch) keeps its own end-stop reading.
+    const variant = { ...row, stretchRole: undefined, stopOrder: ['BAY', 'E57'] };
+    const own = hourlyFrequency({ ...qm20, rows: [variant] } as typeof qm20, 540, 660, endOf as never, names)[0];
     expect(own).toMatchObject({ timesAt: 'E 57 ST/LEXINGTON AV' });
     expect(own.byHour.map(h => h.every)).toEqual(['every 13 min', 'every 15 min']);
   });
@@ -254,8 +255,8 @@ describe('hourly figures by branch (CIV-1840)', () => {
     const r31 = { key: '31', name: '31', shortName: '31', longName: 'Federal Blvd', mode: 'Bus', rows } as unknown as Parameters<typeof hourlyFrequency>[0];
     const out = hourlyFrequency(r31, 15 * 60, 19 * 60);
     expect(out.map(c => c.towards)).toEqual(['Westminster Stn / 71st Ave', 'Front Range Community College', '106th&Melody']);
-    expect(out[1].byHour.map(h => h.every)).toEqual(['some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'no regular trips']);
-    expect(out[2].byHour.map(h => h.every)).toEqual(['no regular trips', 'no regular trips', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency']);
+    expect(out[1].byHour.map(h => h.every)).toEqual(['some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'no trips']);
+    expect(out[2].byHour.map(h => h.every)).toEqual(['no trips', 'no trips', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency']);
   });
   it('leaves out a column with no trips in the window when another passes its end stop then (#1714 part 2)', () => {
     const rows = [
