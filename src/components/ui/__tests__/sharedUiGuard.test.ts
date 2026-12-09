@@ -86,23 +86,11 @@ const ALLOWED: Record<string, string[]> = {
   'components/Interval/cardUi/cardStyles.tsx': ['hand-rolled card title', 'hand-rolled card facts line'],
   'components/CardBack.tsx': ['hand-written back arrow'],
   'components/RouteListRow.tsx': ['hand-drawn frequency dot'],
-  // Live copies listed in CIV-1117, waiting for Ryan's call on the visible change each move makes.
-  'apps/live/components/LiveRoutePerformance.tsx': ['hand-rolled grey note'],
   // Live sidebars never scroll, so LiveVehicles keeps its own height (CIV-1117 LV2, dropped).
   'apps/live/LiveVehicles.tsx': ['hand-rolled sidebar card top or height'],
-  // CIV-4095: the pieces moved out of LiveVehicles.tsx carry its route-label and grey-note exceptions.
+  // CIV-4095: the pieces moved out of LiveVehicles.tsx carry its route-label exception.
   'apps/live/liveVehicles/RouteGroupList.tsx': ['route label written by hand'],
-  'apps/live/liveVehicles/LiveVehicleList.tsx': ['hand-rolled grey note'],
-  // Live's own "← TTC" (CIV-1446: Ryan kept the Live map's look), one component for the Live map and the route pages.
-  'apps/live/components/LiveBackLink.tsx': ['hand-written back arrow'],
-  // SectionTitle always renders an h2; these item headings wait for its level prop (CIV-1117 LV10).
-  'AboutPage.tsx': ['hand-rolled item heading'],
-  'apps/live/LiveDashboardView.tsx': ['hand-rolled item heading'],
-  'apps/live/components/sections/BuildupSection.tsx': ['hand-rolled item heading'],
-  'apps/live/components/sections/BunchingSection.tsx': ['hand-rolled item heading'],
-  'apps/live/components/sections/ExtraWaitSection.tsx': ['hand-rolled item heading'],
-  'apps/live/components/sections/LateByHourSection.tsx': ['hand-rolled item heading'],
-  'apps/live/components/sections/RunTimeSection.tsx': ['hand-rolled item heading'],
+  // CIV-4887: LiveBackLink and the seven item headings no longer hand-roll their pieces, so their rows went.
 };
 
 describe('shared UI components', () => {
