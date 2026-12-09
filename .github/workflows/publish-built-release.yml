@@ -71,6 +71,9 @@ jobs:
         run: |
           [[ "$CONFIG_REF" =~ ^[0-9a-f]{7,40}$ ]] || { echo "config_ref must be a commit SHA"; exit 1; }
           git fetch --quiet origin "$CONFIG_REF"
+          # Only a commit on main is checked out (as publish-pending-release.yml, code scanning #67).
+          [[ "$BUILT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Bad code version: $BUILT_SHA"; exit 1; }
+          git merge-base --is-ancestor "$BUILT_SHA" origin/main || { echo "::error::Commit $BUILT_SHA is not on main; refusing to publish from it."; exit 1; }
           git checkout --quiet "$BUILT_SHA"
           git checkout --quiet "$CONFIG_REF" -- config/agencies
           git checkout --quiet "$FIX_SHA" -- pipeline/publish-data-release.ts pipeline/releaseGuard.ts

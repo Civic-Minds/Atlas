@@ -36,15 +36,30 @@ jobs:
           read -r artifact_id run_id < <(gh api "repos/${{ github.repository }}/actions/artifacts?name=pending-release&per_page=20" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | select(.) | "\(.id) \(.workflow_run.id)"' || true)
           if [ -z "${artifact_id:-}" ]; then echo "No pending release."; exit 0; fi
-          sha=$(gh api "repos/${{ github.repository }}/actions/runs/$run_id" --jq .head_sha)
+          # Code scanning #67 (actions/untrusted-checkout): only a weekly refresh's own run on main counts, and its commit
+          # must be on main (checked after checkout); anything else is refused, never checked out.
+          read -r sha path branch < <(gh api "repos/${{ github.repository }}/actions/runs/$run_id" --jq '"\(.head_sha) \(.path) \(.head_branch)"')
+          if [ "$path" != ".github/workflows/refresh-feeds.yml" ] || [ "$branch" != "main" ] || [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The pending-release artifact is not from a weekly refresh run on main (run $run_id: $path on $branch); refusing it."
+            exit 1
+          fi
           { echo "artifact_id=$artifact_id"; echo "run_id=$run_id"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
           echo "Pending release from refresh run $run_id (commit $sha)."
 
+      # main, then the building commit only once it is shown to be on main (code scanning #67).
       - uses: actions/checkout@v4
         if: steps.find.outputs.artifact_id != ''
         with:
-          ref: ${{ steps.find.outputs.sha }}
           fetch-depth: 0
+
+      - name: Check out the building commit, which must be on main
+        if: steps.find.outputs.artifact_id != ''
+        env:
+          BUILT_SHA: ${{ steps.find.outputs.sha }}
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$BUILT_SHA" origin/main || { echo "::error::Commit $BUILT_SHA is not on main; refusing to publish from it."; exit 1; }
+          git checkout --quiet "$BUILT_SHA"
 
       - uses: actions/setup-node@v7
         if: steps.find.outputs.artifact_id != ''
@@ -71,7 +86,8 @@ jobs:
           [ "$(cat tmp/pending-release/sha.txt)" = "${{ steps.find.outputs.sha }}" ] || { echo "::error::The pending release was built from another commit."; exit 1; }
           cp tmp/pending-release/atlas-release-manifest.json tmp/atlas-release-manifest.json
           cp tmp/pending-release/index.json public/data/index.json
-          tar -xzf tmp/pending-release/config-agencies.tgz
+          # Only the agency configs come out of the artifact, never code.
+          tar -xzf tmp/pending-release/config-agencies.tgz --wildcards 'config/agencies/*.json'
           # CIV-4641: the publish reads /health through the fixed reader (GitHub's runners get 403 on the custom domain).
           git checkout --quiet "$FIX_SHA" -- pipeline/publish-data-release.ts pipeline/releaseGuard.ts
           pending=$(node -p "require('./tmp/atlas-release-manifest.json').generatedAt")
