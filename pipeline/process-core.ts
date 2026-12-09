@@ -299,7 +299,7 @@ export async function processGtfsBuffer(
   });
   const {
     serviceIdToDayTypes, railRouteIds, metricHeadsign, featureMetricHeadsign, weekdayCounts, representativeWeekday, tripGroupByTripId,
-    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, boardableStopsByShape, stopDepsByGroupNight,
+    stopDepsByGroup, stopPatternsByKey, stopDepsByHeadsignGroup, stopDepsByShapeGroup, stopDepsByShapeRoute, departuresOf, leavesFromOf, boardableStopsByShape, stopDepsByGroupNight,
     mondayMorningByGroup, stretchVisitsByGroup, stretchTripHeadsign, stopDepsBySharedMember, stopDepsByRushMember, stopDepsByReadOnlyMember,
     firstDepartureByTripId, lastDepartureByTripId, stopTimesByTripId, chainedTripEnds,
   } = stopDepIndex;
@@ -673,7 +673,7 @@ export async function processGtfsBuffer(
     const rowStopValues = computeRowStopValues({
       feature, shortName, dirId, day, gKey, poolKey, stopMap, featureHeadsign, headsignMap, featureShape, ownMetricStopMap,
       metricStopMap, pooled, stopMetricMap, poolFor, ownMember, ownIsPattern, readOnlySharers, readOnlyOwnDeps, isMapless,
-      maplessStopProjection, shapePts, MAX_STOP_DEV2, stopsById, childToParent, rushHourOnlyFeatures, departuresOf,
+      maplessStopProjection, shapePts, MAX_STOP_DEV2, stopsById, childToParent, rushHourOnlyFeatures, departuresOf, leavesFromOf,
       stopPatternsByKey, stopDepsByGroup, stopDepsBySharedMember, stopDepsByRushMember, sharedPatternKey, readsRushPool,
       stopSharersFor, rushPatternKeys, rushSharersFor, readOnlyDepsOf,
     });
@@ -682,7 +682,7 @@ export async function processGtfsBuffer(
       allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
       allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
       platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
-      rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues,
+      rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues, arrivalOnlyStops,
     } = rowStopValues;
     // The line readers, the stop-grade tier settle and the published stop grades (rowHeadline.ts, CIV-4156). The stop data
     // publish below writes the grades through the readers' setter, so terminalReadsSibling reads the same value.
@@ -705,7 +705,7 @@ export async function processGtfsBuffer(
     });
     const publishStopData = () => publishStopDataFor({
       feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
-      departureValues, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+      departureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
       poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues, headsignMap,
       stopDeparturesToward: (stopIds, published) => stopDeparturesToward(gKey, featureMetricHeadsign(feature), stopIds, published),
       setPublishedStopTiers: lineReaders.setPublishedStopTiers,

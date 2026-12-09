@@ -306,7 +306,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       const dirKey = `${slug}::${p.routeId}::${(p as any).directionId ?? 0}`;
       // A late feature's direction list and headsign were recorded on its first pass.
       if (!late.has(f) && (p as any).stopId == null) (directionFeaturesByKey.get(dirKey) ?? directionFeaturesByKey.set(dirKey, []).get(dirKey)!).push(p);
-      if (!late.has(f) && [...siblingIds].some(sId => p.stopHeadways?.[sId] != null)) {
+      if (!late.has(f) && [...siblingIds].some(sId => p.stopHeadways?.[sId] != null && !p.arriveOnlyStops?.includes(sId))) {
         (headsignsAtStop.get(dirKey) ?? headsignsAtStop.set(dirKey, new Set()).get(dirKey)!).add(p.headsign ?? '');
       }
       // #934: a direction the route only runs on one side of the period shows the route card's
@@ -346,6 +346,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       let stopHw: number | undefined = undefined;
       let matchingStopId: string | undefined = undefined;
       for (const sId of [...siblingIds].sort()) {
+        // #2271 (CIV-4429): no destination where this row's trips only arrive (their last stop).
+        if (p.arriveOnlyStops?.includes(sId)) continue;
         const service = buildRouteStopMetric(p, sId, sharedIndexBySlug.get(slug));
         const hw = metricValueForPeriod(service, period);
         if (hw != null ? stopHw == null || hw < stopHw : !matchingStopId && (periodText || keepLine) && p.stopHeadways?.[sId] != null) {
