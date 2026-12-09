@@ -59,5 +59,10 @@
   "feedObtainedAt": "20261102",
   "lastFeedStart": "20241109",
   "lastTimetableKey": "1c0297dc68a3a0c3",
-  "timetableChangedAt": "20261102"
+  "timetableChangedAt": "20261102",
+  "dataLicense": {
+    "url": "https://drpt.virginia.gov/data/gtfs-feed-clearinghouse/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

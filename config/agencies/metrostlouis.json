@@ -143,5 +143,10 @@
   "lastFeedContentKey": "9a8b77d66c803241",
   "lastTimetableKey": "672b7d14237da697",
   "timetableChangedAt": "20261130",
-  "refusedFeedSha256": "7e5eaf11b77c4550b6d7d66f5555a254aa8e4eea7c3fca95d7248828f96b92a6"
+  "refusedFeedSha256": "7e5eaf11b77c4550b6d7d66f5555a254aa8e4eea7c3fca95d7248828f96b92a6",
+  "dataLicense": {
+    "url": "https://www.metrostlouis.org/developer-resources/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }
