@@ -10,7 +10,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 214 | 214 | 65 | 65 | 60 |
+| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 61 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
@@ -222,6 +222,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | laon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | lathrop-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 99479). Dry run: 4 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | laval | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lax-flyaway | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | New agency (LAWA airport express buses), added hidden until it is checked, as new agencies are. | CIV-4836 | 2026-12-09 |
 | le-havre | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | le-mans | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | lebanon-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30095). Dry run: 17 routes, schedule to 20281230. | CIV-3723 | 2026-12-01 |

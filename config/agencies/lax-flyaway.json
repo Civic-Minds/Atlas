@@ -1,0 +1,35 @@
+{
+  "slug": "lax-flyaway",
+  "officialName": "LAX FlyAway",
+  "websiteUrl": "https://www.flylax.com/flyaway-bus",
+  "dataLicense": {
+    "url": "https://laxflyaway.transloc.com",
+    "attribution": "unread",
+    "name": "unknown",
+    "checkedOn": "2026-12-09"
+  },
+  "region": "California",
+  "center": [
+    34.06,
+    -118.36
+  ],
+  "bbox": [
+    33.92,
+    -118.5,
+    34.23,
+    -118.21
+  ],
+  "cities": [
+    "Los Angeles, California"
+  ],
+  "feedUrl": "https://laxflyaway.transloc.com/Secure/Admin/Reports/GTFSDownload.aspx",
+  "timezone": "America/Los_Angeles",
+  "shows": "mac",
+  "exceptionNotes": {
+    "shows": {
+      "reason": "New agency (LAWA airport express buses), added hidden until it is checked, as new agencies are.",
+      "issue": "CIV-4836",
+      "date": "2026-12-09"
+    }
+  }
+}
