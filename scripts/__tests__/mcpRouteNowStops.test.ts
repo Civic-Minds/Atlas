@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 // CIV-4584: the MCP modules are imported once at the top, while vitest collects the file, which no test timeout covers.
@@ -9,6 +9,8 @@ import { memoryStore } from '../../shared/mcpMemoryStore';
 import * as live from '../mcp/liveNowData';
 import { liveNowHandlers } from '../mcp/liveNowTools';
 import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
+import { useLiveStopFetch } from '../mcp/liveStopData';
+import { setLiveFilesSource } from '../../local-api/liveFiles';
 
 // CIV-3234: route_now lists each direction's stops in order, so an assistant can place a stop against a stretch.
 const NOW = 1_796_230_800; // Wed Dec 2 2026, 12:00 PM in Toronto
@@ -20,6 +22,13 @@ const ids = [...new Set(fx.features.flatMap(f => f.properties.stopOrder as strin
 const points = ids.map((id, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [-79.43, 43.64 + i * 0.001] }, properties: { stopId: id, stopName: `Stop ${id}`, routeIds: ['511'] } }));
 
 afterEach(() => { delete process.env.ATLAS_MCP_NOW_AT; });
+// CIV-4749: route_now also fetched the cloud's live vehicles and read the private bucket's Live files for real, so a slow
+// network or a loaded Mac timed the test out. Neither is what it checks: both answer "nothing" here, with no network.
+beforeAll(() => {
+  useLiveStopFetch(async () => new Response('{}', { status: 404 }));
+  setLiveFilesSource({ list: async () => [], read: async () => null, stamp: async () => null });
+});
+afterAll(() => { useLiveStopFetch((url, init) => fetch(url, init)); setLiveFilesSource(null); });
 
 describe('route_now stops in order (CIV-3234)', () => {
   it("gives each direction's longest pattern, first stop to last", async () => {
