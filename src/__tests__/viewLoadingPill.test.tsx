@@ -70,4 +70,9 @@ describe('ViewLoadingPill', () => {
     expect(offending).toEqual([]);
     expect(files.some(f => /<ViewLoadingPill\b/.test(readFileSync(f, 'utf8')))).toBe(true);
   });
+  // CIV-4705: while a page's loading words show, the faded counts row takes no room, so the pill ends where the map's does.
+  it("keeps the hidden counts row from pushing a page's loading pill left", () => {
+    const row = readFileSync(resolve(__dirname, '../apps/intervalView/MapFooterRow.tsx'), 'utf8');
+    expect(row).toContain("${(pagePill || pageLoading) && !(countsRowShown || liveRowOn) ? 'hidden' : ''}");
+  });
 });

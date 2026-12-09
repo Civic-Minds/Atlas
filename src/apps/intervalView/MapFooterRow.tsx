@@ -96,7 +96,8 @@ export function MapFooterRow({ footerRowRef, compareActive, contextMetric, conte
           It is its own overlay and never fades with the counts, since nothing may hide it (CIV-50). */}
       <div className={MAP_FOOTER_RIGHT_SLOT}>
       {/* A page's pill (Studio's "Data up to") in the loading pill's own slot; the counts row beside it stays hidden in a page,
-          and takes no room there, so the pill ends where the loading pill does (CIV-1961, Ryan: "Look at this too it's not aligned"). */}
+          and takes no room there, so the pill ends where the loading pill does (CIV-1961, Ryan: "Look at this too it's not aligned").
+          The same for a page's loading words (CIV-4705): the hidden counts row pushed Studio's "Loading TTC…" ~120px left. */}
       {pageLoading && !((countsRowShown || liveRowOn) && (isLoading || isTilesLoading || isBasemapLoading || liveDownBadge)) && (
         <div data-map-overlay="counts" className={`${MAP_COUNTS_PHONE_SLOT} ${Z_PANEL} shrink-0 flex gap-2 pointer-events-auto`}>
           <MapLoadingPill label={pageLoading} />
@@ -114,7 +115,7 @@ export function MapFooterRow({ footerRowRef, compareActive, contextMetric, conte
       )}
       {((stats && (stats.total > 0 || !isLoading)) || researchCounts || researchEmptyNotice || isLoading || isTilesLoading || isBasemapLoading || failedSlugs.size > 0 || phoneErrorsInRow || liveRowOn) && (
         // An error never fades (CIV-50): with the phone's "Error" pill in the row, or Live's "Unable to load", the row stays.
-        <div data-map-overlay="counts" className={`${MAP_COUNTS_PHONE_SLOT} ${compareActive ? MAP_COUNTS_COMPARE_SLOT : ''} ${Z_PANEL} shrink-0 flex gap-2 transition-all ${TRANSITION_SLOW} ${countsRowShown || liveRowOn ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'} ${pagePill && !(countsRowShown || liveRowOn) ? 'hidden' : ''}`}>
+        <div data-map-overlay="counts" className={`${MAP_COUNTS_PHONE_SLOT} ${compareActive ? MAP_COUNTS_COMPARE_SLOT : ''} ${Z_PANEL} shrink-0 flex gap-2 transition-all ${TRANSITION_SLOW} ${countsRowShown || liveRowOn ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'} ${(pagePill || pageLoading) && !(countsRowShown || liveRowOn) ? 'hidden' : ''}`}>
           {/* CIV-2084 (Ryan picked 1): Live's status pill, where CIV-1768's "Unable to load · Retrying in 12s" was; the
               countdown is in its hover when the feeds are down. */}
           {liveStatusOn && <LiveStatusPill feeds={liveFeeds!} open={liveListOpen} onToggle={() => setLiveListOpen(!liveListOpen)} />}
