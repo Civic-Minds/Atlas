@@ -7,7 +7,7 @@ import { hasLiveAnalysis } from './livePollingConfig.js';
 import type { DaytimePeriodKey } from './rules/periods.js';
 import { dateRange, longDate } from './dateText.js';
 import { directionBranchFallback } from './headsignDisplay.js';
-import { minutesText as min } from './liveFormat.js';
+import { minutesText as min, roundTenth } from './liveFormat.js';
 import { hourTime } from './timeText.js';
 import { runTimeAmount } from './headwayText.js';
 import { NO_DATA_YET, NOT_MEASURED_VALUE, TRIP_TIME_LABEL } from './liveWording.js';
@@ -383,9 +383,8 @@ export const LINK_LABELS: Record<BunchingLinkKind, string> = {
 export function linkValueText(kind: BunchingLinkKind, value: number | null): string {
   if (value == null) return NOT_MEASURED_VALUE;
   if (kind === 'terminal_departures') return `${percentText(value)} of gaps off`;
-  if (kind === 'stood_still') return `${Math.round(value * 10) / 10} a day`;
   if (kind === 'slow_stretch') return `${value >= 0 ? '+' : ''}${Math.round(value)} s vs schedule`;
-  return `${Math.round(value * 10) / 10} a day`;
+  return `${roundTenth(value)} a day`; // stood_still and the rest
 }
 
 /** B2: stops ranked by late share among those with enough departures, for the chosen direction (null = both). */

@@ -9,6 +9,7 @@ import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
 import { SPEED_MINIMUMS, STUCK_TIME } from './rules/live.js';
 import { patternLineEnd, stuckSpells, type StuckOpts, type StuckSpell, type TrafficSignal } from './liveStuck.js';
 import { bandForHour, stopPassages, type Pattern, type Projected, SEGMENT_DEFAULTS } from './segmentDelay.js';
+import { roundTenth } from './liveFormat.js';
 
 /** One stretch of a pattern: pattern stop indexes from and to, and its length along the shape (metres). */
 export interface SpeedStretch {
@@ -127,7 +128,7 @@ export function summarizeStuck(
     if (xs.length < SPEED_MINIMUMS.tripsPerSlot) return [k, null];
     const total = xs.reduce((a, b) => a + b, 0);
     return [k, {
-      minPerTrip: Math.round((total / xs.length / 60) * 10) / 10,
+      minPerTrip: roundTenth(total / xs.length / 60),
       share: Math.round((xs.filter(x => x > 0).length / xs.length) * 100) / 100,
       trips: xs.length,
       ...(total > 0 && red[k] > 0 ? { redLightShare: Math.round((red[k] / total) * 100) / 100 } : {}),
@@ -249,7 +250,7 @@ export function summarizeSpeed(
       const secs = slotSec[k];
       if (notMeasured || secs.length < SPEED_MINIMUMS.tripsPerSlot) return [k, null];
       const total = secs.reduce((a, b) => a + b, 0);
-      return [k, Math.round((s.metres * secs.length / total) * 3.6 * 10) / 10];
+      return [k, roundTenth((s.metres * secs.length / total) * 3.6)];
     })) as Record<DaytimePeriodKey, number | null>;
     const all = allByKey.get(key) ?? [];
     const stuckBySlot = stuck && !notMeasured && all.some(t => t.stuckSec != null) ? summarizeStuck(all, hourOf, stuck.weekends) : null;
