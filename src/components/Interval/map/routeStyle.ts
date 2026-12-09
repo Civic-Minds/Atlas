@@ -1,5 +1,5 @@
 import * as maplibregl from 'maplibre-gl';
-import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../../shared/colors';
+import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, ROUTE_LINE_OPACITY_STOPS, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../../shared/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
 import { tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { splitRouteKey } from '../../../../shared/routeKey';
@@ -10,6 +10,10 @@ import { CONTEXT_LINE_COLOUR } from '../../../../shared/rules/colours';
 /** Base route line width by zoom, shared by the regular map and the Live context lines. */
 export const ROUTE_LINE_WIDTH_STOPS = [8, 1.5, 11, 2, 14, 2.5, 17, 3.5] as const;
 export const ROUTE_LINE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_WIDTH_STOPS] as const;
+/** A detailed route line's opacity by zoom before the map styles it by frequency: the stops the styling uses (CIV-4757). */
+export const ROUTE_LINE_OPACITY_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_OPACITY_STOPS.flat()] as const;
+/** The overview route lines' opacity by zoom before the map styles them. */
+export const OVERVIEW_ROUTE_OPACITY_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], 0, 0.65, 7, 0.8] as const;
 
 /** The selected route's width, px, at every zoom: the main map's and Live's picked route, and Studio Live's segments (#1661). */
 export const SELECTED_ROUTE_WIDTH_PX = 3.5;
