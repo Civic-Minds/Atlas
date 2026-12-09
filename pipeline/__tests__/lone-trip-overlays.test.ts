@@ -18,7 +18,7 @@ describe('publishStopData keeps overlays lone-free (CIV-4659)', () => {
     const ctx = {
       feature, isMapless: true, maplessStopProjection: [{ stopId: 'A', t: 0, dev2: 0 }, { stopId: 'B', t: 1, dev2: 0 }], stopListHw: { A: 20, B: 20 },
       stopsById: new Map(), shapePts: [], MAX_STOP_DEV2: 1, options: undefined, allStopHw: { A: 20, B: 20 }, nightOnlyLine: false,
-      departureValues: lonefree, loneDepartureValues, rushPeriodOverlay: new Map(), siblingRushOverlay: new Map(), pieceReading: false,
+      departureValues: lonefree, loneDepartureValues, arrivalOnlyStops: new Set<string>(), rushPeriodOverlay: new Map(), siblingRushOverlay: new Map(), pieceReading: false,
       departurePooled: null, ownMember: null, childToParent: new Map(), stopSharersFor: () => new Map(), poolKey: 'k', departureMetricMap: new Map(),
       stopDepsBySharedMember: new Map(), drawnPatternStops: () => [], stopGrade: () => null,
       stopDeparturesToward: (_ids: readonly string[], published: unknown) => { towardArgs.push(structuredClone(published)); return null; },
