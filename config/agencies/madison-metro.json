@@ -54,5 +54,12 @@
   "lastTimetableKey": "d65dcd921daae538",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270306-8dc501b0598eb708",
-  "lastFeedContentKey": "ccc0215667d80993"
+  "lastFeedContentKey": "ccc0215667d80993",
+  "dataLicense": {
+    "url": "https://transitdata.cityofmadison.com/MetroTransitDataTermsOfUse.pdf",
+    "attribution": "optional",
+    "name": "Transit Data Developer License Agreement and Terms of Use",
+    "credit": "Data provided under license granted by City of Madison, WI, Metro Transit.",
+    "checkedOn": "2026-12-09"
+  }
 }

@@ -65,5 +65,11 @@
   "lastTimetableKey": "de26a0f0bf91f635",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270320-c55f8f1e66e30cea",
-  "lastFeedContentKey": "308111fd61fbac1d"
+  "lastFeedContentKey": "308111fd61fbac1d",
+  "dataLicense": {
+    "url": "https://www.pacebus.com/route-timetable-data-services",
+    "attribution": "none",
+    "name": "Limited License Agreement and Terms of Use",
+    "checkedOn": "2026-12-09"
+  }
 }

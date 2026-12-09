@@ -60,5 +60,10 @@
   "lastTimetableKey": "f5ab549b1d35efb8",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270410-feb86738db1054ab",
-  "lastFeedContentKey": "a2833e39deb1c46a"
+  "lastFeedContentKey": "a2833e39deb1c46a",
+  "dataLicense": {
+    "url": "https://www.metrolinkok.org/open-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

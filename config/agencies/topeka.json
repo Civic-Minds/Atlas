@@ -58,5 +58,10 @@
   "lastRawArchiveKey": "20271231-8663110b239ddbfe",
   "lastFeedContentKey": "a82a947cb8adf968",
   "lastTimetableKey": "f08db5d7f7ed3ee1",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://www.topekametro.org/gtfs",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }
