@@ -14,6 +14,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "A stop's destination row uses the buses that really go to that destination, but only when that wait is at least a fifth shorter (e.g. every 20 instead of every 25 or longer)." A bus bound elsewhere never counts toward the row.
   - Why: a split destination read about half as often as it runs (LA Metro 108 toward Passons / Slauson, Sunday AM peak: every 43, really every 20).
   - Source: [decision log](2026-12.md#2026-12-07--a-stops-destination-row-reads-the-buses-that-really-go-there-when-that-wait-is-at-least-a-fifth-shorter-civ-3852-2206) (2026-12-07, CIV-3852, #2206)
+- **A destination's end bays at one station show how often a bus reaches the station**
+  - What: "Where a route's buses to one destination end at several bays of the same station, each of those end bays shows how often a bus reaches the station: all the bays' buses counted together. It only ever shortens a bay's number, and nothing else changes."
+  - Why: TTC 66's buses to Old Mill Station split between Bay 2 and Bay 3, so each bay read every 25 late while the station gets a bus every 13.
+  - Source: [decision log](2026-12.md#2026-12-09--a-destinations-end-bays-at-one-station-show-how-often-a-bus-reaches-the-station-civ-4675) (2026-12-09, CIV-4675)
 - **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
   - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
   - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
