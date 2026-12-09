@@ -151,7 +151,7 @@ const RULES: Rule[] = [
   // CIV-1803: the Live week table's two columns too.
   { name: 'a shared label typed in place (use its noticeCopy.ts constant)', doc: 'TEXT.md',
     pattern: /['"`>](View on map|See all agencies|What’s [Nn]ew|Documentation|Atlas by Civic Minds|Export map image|Go to my location|Overnight service on part of the route|About Atlas|Transit frequency|Frequent service|Service history|Live transit|Agency slug|Schedule added|Schedule covers service until|This week|Last week)['"`<]/,
-    slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['shared/noticeCopy.ts', 'shared/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
+    slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['shared/noticeCopy.ts', 'shared/liveWording.ts', 'shared/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
 
   // CIV-1790 (Ryan: "Did we refactor our contact info"): one address, one mailto builder.
   { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro/, slip: "href=\"mailto:hey@ryanisnota.pro\"",
