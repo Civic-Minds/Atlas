@@ -14,7 +14,7 @@ import { LIVE_CLOUD_ORIGIN } from '../../shared/liveCloud.ts';
 import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters.ts';
 import { DEFAULT_R2_PUBLIC_URL, RELEASE_POINTER_KEY, SITE_URL } from '../../shared/rules/paths.ts';
 import { INTERNAL_TEST_PARAM } from '../../src/lib/internalTest.ts';
-import { applyIssueAction, findOpenIssue } from './oneIssue.ts';
+import { applyIssueAction, findOpenIssueByTitle, oneIssueAction } from './oneIssue.ts';
 
 export interface UptimeTarget { name: string; url: string; }
 
@@ -61,21 +61,6 @@ export function markerNames(body: string | null | undefined): string[] {
   return m ? m[1].split(' | ').filter(Boolean) : [];
 }
 
-export type IssueAction =
-  | { kind: 'none' }
-  | { kind: 'open'; down: string[] }
-  | { kind: 'update'; down: string[] }
-  | { kind: 'close' };
-
-/** What to do with the one uptime issue, from what's down now and the open issue (if any). */
-export function issueAction(down: readonly string[], openIssueBody: string | null): IssueAction {
-  const now = [...down].sort();
-  if (openIssueBody === null) return now.length ? { kind: 'open', down: now } : { kind: 'none' };
-  if (!now.length) return { kind: 'close' };
-  const before = markerNames(openIssueBody);
-  return before.join('|') === now.join('|') ? { kind: 'none' } : { kind: 'update', down: now };
-}
-
 export function issueBody(failures: readonly { name: string; url: string; reason: string }[], runUrl?: string): string {
   return [
     'The uptime check (CIV-3834) could not reach these, twice, 30 seconds apart:',
@@ -110,13 +95,13 @@ async function main(): Promise<void> {
   }
 
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const open = dryRun ? null : await findOpenIssue(UPTIME_ISSUE_TITLE);
-  const action = issueAction(failures.map(f => f.name), open ? open.body ?? '' : null);
+  const open = dryRun ? null : await findOpenIssueByTitle(UPTIME_ISSUE_TITLE);
+  const action = oneIssueAction(failures.map(f => f.name), open ? markerNames(open.body) : null);
   const body = issueBody(failures, runUrl);
-  if (dryRun) { console.log(`Would ${action.kind === 'none' ? 'do nothing' : `${action.kind} the issue`}.${failures.length ? `\n\n${body}` : ''}`); return; }
+  if (dryRun) { console.log(`Would ${action === 'none' ? 'do nothing' : `${action} the issue`}.${failures.length ? `\n\n${body}` : ''}`); return; }
 
   const run = runUrl ? ` Run: ${runUrl}` : '';
-  await applyIssueAction(action.kind, { title: UPTIME_ISSUE_TITLE, body, open, updateNote: `Now down: ${'down' in action ? action.down.join(', ') : ''}.${run}`, closeNote: `Everything answers again.${run}` });
+  await applyIssueAction(action, { title: UPTIME_ISSUE_TITLE, body, open, updateNote: `Now down: ${failures.map(f => f.name).sort().join(', ')}.${run}`, closeNote: `Everything answers again.${run}` });
   // The run itself stays green: the issue is the alarm, so a red run every 15 minutes doesn't bury it.
 }
 

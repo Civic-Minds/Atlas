@@ -151,7 +151,7 @@ export function comparableChange(a: DatedSchedule['cells'][PeriodKey], b: DatedS
   return { changeMinutes: null, direction: 'not comparable' as const, change: `Not comparable: ${mainChange}. ${slowest} The slowest waits above are not comparable (only one schedule reads a main stretch apart from its branches).`, ...stretch };
 }
 
-export function compareSides(from: PickedSide, to: PickedSide) {
+export function compareHistorySides(from: PickedSide, to: PickedSide) {
   const rows = PERIOD_KEYS.filter(k => from.s.cells[k] || to.s.cells[k]).map(k => ({
     partOfDay: PERIOD_LABELS[k],
     from: from.s.cells[k]?.text ?? null, to: to.s.cells[k]?.text ?? null,

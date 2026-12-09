@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  credentialProblem, daysLeft, errorSpike, EXPIRY_WARN_DAYS, issueAction, isoDay, loadCredentials, markerProblems,
+  credentialProblem, daysLeft, errorSpike, EXPIRY_WARN_DAYS, isoDay, loadCredentials, markerProblems,
   parseMetrics, problemMarker, reportBody, SPIKE_MIN_ERRORS, type CredentialResult,
 } from '../ops/health-check';
+import { oneIssueAction } from '../ops/oneIssue';
 
 // CIV-4710: the daily read-only health check (site errors + token expiries) and its one issue.
 const NOW = Date.parse('2026-12-09T12:00:00Z');
@@ -55,11 +56,12 @@ describe('the one issue', () => {
     const body = reportBody(['A'], 'not checked', [], NOW);
     expect(markerProblems(body)).toEqual(['A']);
     expect(markerProblems(problemMarker(['b', 'a']))).toEqual(['a', 'b']);
-    expect(issueAction([], null)).toEqual({ kind: 'none' });
-    expect(issueAction(['A'], null)).toEqual({ kind: 'open' });
-    expect(issueAction(['A'], body)).toEqual({ kind: 'none' });
-    expect(issueAction(['A', 'B'], body)).toEqual({ kind: 'update' });
-    expect(issueAction([], body)).toEqual({ kind: 'close' });
+    const was = markerProblems(body);
+    expect(oneIssueAction([], null)).toBe('none');
+    expect(oneIssueAction(['A'], null)).toBe('open');
+    expect(oneIssueAction(['A'], was)).toBe('none');
+    expect(oneIssueAction(['A', 'B'], was)).toBe('update');
+    expect(oneIssueAction([], was)).toBe('close');
   });
 });
 

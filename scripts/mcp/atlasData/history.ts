@@ -13,7 +13,7 @@ import { store } from './state';
 import type { PeriodFigure } from '../../../shared/mcpStore';
 import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
 import { periodForAnswer } from './figures';
-import { compareSides, parseAskedDate, pickSchedule, type DatedSchedule } from './historyDates';
+import { compareHistorySides, parseAskedDate, pickSchedule, type DatedSchedule } from './historyDates';
 import { MCP_ANSWER_NOTES } from '../answerNotes';
 
 type CatalogAgency = McpAgency;
@@ -207,5 +207,5 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   const held = PERIOD_KEYS.filter(k => dated.some(d => d.cells[k] && !d.cells[k]!.none));
   const from = pickSchedule(asks[0], dated, todayIso, held), to = pickSchedule(asks[1], dated, todayIso, held);
   if (!from || !to) return out;
-  return { ...out, comparison: compareSides(from, to) };
+  return { ...out, comparison: compareHistorySides(from, to) };
 }
