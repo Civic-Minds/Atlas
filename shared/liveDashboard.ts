@@ -398,6 +398,12 @@ export function rankStops(stops: readonly DashboardStop[], directionId: number |
 /** The analysis is "stale" once its newest day is more than this many days old. */
 export const STALE_AFTER_DAYS = 2;
 
+/** How many days old an analysis is whose newest day is `upTo`, and whether that is past STALE_AFTER_DAYS. */
+export function analysisAge(upTo: string, now: number): { daysOld: number; stale: boolean } {
+  const daysOld = Math.floor((now - Date.parse(`${upTo}T12:00:00Z`)) / 86_400_000);
+  return { daysOld, stale: daysOld > STALE_AFTER_DAYS };
+}
+
 export interface Freshness {
   /** Newest service date in the window (YYYY-MM-DD). */
   upTo: string | null;
@@ -413,8 +419,7 @@ export interface Freshness {
 export function freshness(v3: LiveV3, route: string, now: number): Freshness {
   const upTo = v3.window.dates[v3.window.dates.length - 1] ?? null;
   if (!upTo) return { upTo: null, daysOld: null, stale: true, text: NO_DATA_YET, devHint: `npm run live:analyze -- ${route}` };
-  const daysOld = Math.floor((now - Date.parse(`${upTo}T12:00:00Z`)) / 86_400_000);
-  const stale = daysOld > STALE_AFTER_DAYS;
+  const { daysOld, stale } = analysisAge(upTo, now);
   return {
     upTo, daysOld, stale,
     // #1489: the short date every Live page writes ("Oct 14"), not the file's YYYY-MM-DD.
