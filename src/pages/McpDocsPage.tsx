@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText } from '../../shared/dateText';
-import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
-import { MCP_TEST_TALLY, type TallyRow } from '../../shared/mcpTestTally';
+import { MCP_CHECKS_KEY, MCP_TEST_TALLY, mcpClientAppName, mcpClientKey, type TallyRow } from '../../shared/mcpTestTally';
 import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
 import { dateRange, localDayText } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
@@ -103,10 +103,25 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
   return (
     <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
       <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
-      <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={S.shared} className={`${FIELD} w-24 flex-none`} /></label>
+      <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
       <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
       {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
     </form>
+  );
+}
+
+/** CIV-4618: the figures the links table no longer shows, as one compact line at the top of the card, under the table's own labels. */
+function LinkFigures({ tester }: { tester: McpTester }) {
+  const figures: [string, string][] = [
+    [T.since, localDayText(tester.created_at) ?? MISSING_VALUE],
+    [T.calls, countText(tester.calls)],
+    [T.questions, tester.questions == null ? MISSING_VALUE : countText(tester.questions)],
+    [T.questionsLastWeek, tester.questions_7d == null ? MISSING_VALUE : countText(tester.questions_7d)],
+  ];
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-xs">
+      {figures.map(([label, value]) => <div key={label} className="flex gap-1.5"><dt className="text-[var(--text-muted)]">{label}</dt><dd className="text-[var(--text-primary)]">{value}</dd></div>)}
+    </dl>
   );
 }
 
@@ -237,6 +252,7 @@ function NewLink({ onMade }: { onMade: () => void }) {
 function Testers() {
   const [testers, setTesters] = useState<McpTester[] | null | 'unavailable'>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [kindTab, setKindTab] = useState<McpLinkKind | null>(null);
   const [calls, setCalls] = useState<McpTesterCall[] | null>(null);
   const [stopping, setStopping] = useState<string | null>(null);
   const [stopError, setStopError] = useState(false);
@@ -261,14 +277,11 @@ function Testers() {
   if (testers === 'unavailable') return <p className={PARAGRAPH}>{T.unavailable}</p>;
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
   if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
+  // CIV-4618 (Ryan: "bc we have the card open then we dont need *all* this shown in this table"): the table keeps Name, the
+  // last 7 days and Status; the other figures are at the top of the link's card.
   const testerColumns: DataTableColumn<McpTester>[] = [
     { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => setOpen(t.name)}>{t.name}</button> },
-    { key: 'since', header: T.since, align: 'left', cell: t => localDayText(t.created_at) ?? MISSING_VALUE },
-    { key: 'calls', header: T.calls, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls },
     { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
-    { key: 'questions', header: T.questions, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions ?? MISSING_VALUE },
-    { key: 'questionsLastWeek', header: T.questionsLastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.questions_7d ?? MISSING_VALUE },
-    { key: 'cap', header: T.settings.dailyCap, cell: t => (t.daily_cap ? countText(t.daily_cap) : T.settings.shared) },
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
   ];
   const callColumns: DataTableColumn<McpTesterCall>[] = [
@@ -276,38 +289,28 @@ function Testers() {
     { key: 'question', header: T.question, align: 'left', cell: c => c.question ?? T.noQuestion },
     { key: 'tool', header: T.tool, align: 'left', cell: c => <>{c.tool}{Number(c.ok) ? '' : ` (${T.failed})`}</> },
   ];
-  // CIV-4237 (Ryan: "Then group them by internal external etc too maybe idk", then "can we grou pthese ... based on
-  // internal external etc thought i alr asked for this"): an Internal heading, then an External one holding a table per
-  // other kind (Agency, Tester), read from each link's kind on its record, never from its name. A kind with no links is left out.
-  const tableOf = (kind: McpLinkKind) => {
-    const links = testers.filter(t => kindOf(t) === kind);
-    return links.length ? { kind, links } : null;
-  };
-  // CIV-4346 (Ryan: "how are there 5 external and 5 testers what"): one heading per kind, each count once; no "External"
-  // heading over a single kind that only repeated it. The kind is the link's own record (CIV-4237), never its name.
-  const groups = MCP_LINK_KINDS.map(tableOf).filter(g => g != null);
-  const table = (g: { kind: McpLinkKind; links: McpTester[] }) => (
-    <div className="mt-4"><ScrollX>
-      <DataTable layout="page" alignTop columns={testerColumns} rows={g.links} rowKey={t => t.name} caption={T.kinds[g.kind]} />
-      </ScrollX>
-    </div>
-  );
+  // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
+  // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
+  const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) })).filter(g => g.links.length);
+  const shown = groups.find(g => g.kind === kindTab) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
-      {groups.map(g => (
-        <div key={g.kind} className="mt-6">
-          <SubsectionTitle>{T.kindHeading(T.kinds[g.kind], g.links.length)}</SubsectionTitle>
-          <p className={PARAGRAPH}>{T.kindKeeps(g.kind)}</p>
-          {table(g)}
-        </div>
-      ))}
+      <div className="mt-6">
+        <PillGroup outlined label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
+        {/* CIV-4619 (Ryan: "why not put these on one line with the retention policy beside it not bolded"): the kind is the tab, so the line is just its retention text. */}
+        <p className={PARAGRAPH}>{T.kindKeeps(shown.kind)}</p>
+        <div className="mt-4"><ScrollX>
+          <DataTable layout="page" alignTop columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
+        </ScrollX></div>
+      </div>
       {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
           much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
       {openLink && (
         <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
           <div className="mt-4">
+            <LinkFigures tester={openLink} />
             <FullLink tester={openLink} onSaved={refresh} />
             <LinkSettings tester={openLink} onSaved={refresh} />
             <LinkRows tester={openLink} onSaved={refresh} />
@@ -369,7 +372,7 @@ function Usage() {
   const shown = usage.days.slice(-days);
   return (
     <>
-      <p className={PARAGRAPH}>{U.intro(days)}</p>
+      <p className={PARAGRAPH}>{U.intro}</p>
       <div className="mt-4 flex">
         <PillGroup outlined label={U.daysLabel} value={days} onChange={setDays} options={MCP_USAGE_DAY_CHOICES.map(d => [d, U.days(d)] as const)} />
       </div>
@@ -407,6 +410,12 @@ export const testColumns: DataTableColumn<TallyRow>[] = [
 ];
 
 const CL = C.calls;
+/** CIV-4622: an app's friendly name with its raw client name beside it, muted; a client with no friendly name shows just the raw one. */
+function clientCell(t: McpCallTotal) {
+  if (t.key == null) return CL.unknownApp;
+  const name = t.key === MCP_CHECKS_KEY ? CL.checksApp : mcpClientAppName(t.key);
+  return name && name !== t.key ? <>{name}{t.key !== MCP_CHECKS_KEY && <span className="text-[var(--text-muted)]"> · {t.key}</span>}</> : t.key;
+}
 /** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
 function Calls() {
   const [res, setRes] = useState<McpCallsResponse | null>(null);
@@ -419,7 +428,7 @@ function Calls() {
   if (!groups.length) return <p className={PARAGRAPH}>{CL.none}</p>;
   const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
   const appColumns: DataTableColumn<McpCallTotal>[] = [
-    { key: 'app', header: CL.app, rowHeader: true, className: 'font-normal', cell: t => t.key ?? CL.unknownApp },
+    { key: 'app', header: CL.app, rowHeader: true, className: 'font-normal', cell: clientCell },
     { key: 'calls', header: CL.calls, cell: t => countText(t.calls) },
     { key: 'errors', header: CL.errors, cell: t => countText(t.errors) },
     { key: 'rate', header: CL.errorRate, cell: rate },
@@ -437,7 +446,7 @@ function Calls() {
       <p className={PARAGRAPH}>{CL.intro}</p>
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
-      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups, 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
       <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
     </>
   );

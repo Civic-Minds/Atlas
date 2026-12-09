@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { fillDays, MCP_PILOT_ORIGIN, MCP_TESTERS_CHANGE_HEADER, MCP_TESTER_CALLS_SHOWN, MCP_USAGE_DAYS, MCP_USAGE_LOG_LIMIT, usageFromCalls, type McpTester, type McpTesterCall, type McpUsageDay, type McpUsageResponse } from '../shared/mcpTesters.js';
+import { fillDays, MCP_PILOT_ORIGIN, MCP_TESTERS_CHANGE_HEADER, MCP_TESTER_CALLS_SHOWN, MCP_USAGE_DAYS, MCP_USAGE_LOG_LIMIT, shiftDay, usageDay, usageFromCalls, type McpTester, type McpTesterCall, type McpUsageDay, type McpUsageResponse } from '../shared/mcpTesters.js';
 
 import { MCP_AGENCY_CALLS_SHOWN, type McpLinkChange } from '../shared/mcpLinks.js';
 import { localCallGroups } from '../scripts/mcp/localCallLog.js';
@@ -34,10 +34,9 @@ function adminToken(): string | null {
  * MCP_USAGE_LOG_LIMIT calls each, so a busier log is missing its oldest calls and the answer says it isn't complete).
  */
 export async function usage(get: (path: string) => Promise<Response>, today: Date = new Date()): Promise<McpUsageResponse> {
-  // Every day of the chart, from MCP_USAGE_DAYS - 1 days ago to today (UTC), a day with no calls as 0.
-  const midnight = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  const since = new Date(midnight - (MCP_USAGE_DAYS - 1) * 86_400_000).toISOString().slice(0, 10);
-  const until = new Date(midnight).toISOString().slice(0, 10);
+  // Every day of the chart, from MCP_USAGE_DAYS - 1 days ago to today (Toronto time), a day with no calls as 0.
+  const until = usageDay(today);
+  const since = shiftDay(until, -(MCP_USAGE_DAYS - 1));
   const daily = await get('/admin/usage');
   if (daily.ok) return { available: true, days: fillDays((await daily.json() as { days: McpUsageDay[] }).days, since, until), complete: true };
   if (daily.status !== 404) return { available: false };

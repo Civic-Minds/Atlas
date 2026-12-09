@@ -65,7 +65,7 @@ export const MCP_DOCS = {
     confirmStop: (name: string) => `Stop ${name}’s link? It stops working at once and can’t be turned back on.`,
     stopFailed: 'The link wasn’t stopped.',
     // CIV-4222 (Ryan, 2026-12-05: "I don't think any links should be hardcoded right"). Not asked for: these words.
-    settings: { dailyCap: 'Calls a day', shared: 'Shared', save: 'Save', failed: 'Not saved.' },
+    settings: { dailyCap: 'Calls a day', save: 'Save', failed: 'Not saved.' },
     // CIV-4237 (CIV-4228's plan; Ryan: "Then group them by internal external etc too maybe idk"). Not asked for: these
     // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
     kind: 'Kind',
@@ -111,7 +111,8 @@ export const MCP_DOCS = {
     heading: 'Usage',
     // CIV-2944 (Ryan, 2026-11-25: "Why not show questions and calls as two different lines"): two lines with a key, so the
     // intro no longer sends you to hover for calls. Not asked for: "and calls" in the intro and label, and the axis title.
-    intro: (days: number) => `Questions and calls to the hosted server each day, every tester together, over the last ${days} days (UTC).`,
+    // CIV-4621 (Ryan: "no need to say over last x days here bc u can change and utc? lol"): days are Toronto days.
+    intro: 'Questions and calls to the hosted server each day, every tester together.',
     chartLabel: (days: number) => `Line chart of questions and calls per day over the last ${days} days`,
     axis: 'Per day',
     /** The hover sentence for one day. */
@@ -139,7 +140,9 @@ export const MCP_DOCS = {
     unavailable: 'Neither call log can be read: the admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
-    unknownApp: 'Not recorded',
+    unknownApp: 'Before app tracking',
+    // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
+    checksApp: 'Atlas checks',
     ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
     none: 'No calls yet.',
   },

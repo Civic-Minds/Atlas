@@ -51,6 +51,27 @@ export function supportedAiApps(listed: readonly TallyRow[] = appsForStudioPage(
   return AI_APPS.filter(a => listed.some(row => row.app === a.tally));
 }
 
+/**
+ * CIV-4622 (Ryan: "here we can put a friendly name ie Claude then the code whatever name beside it"): the client names the
+ * call log records (MCP initialize clientInfo), each to the AI app it is, named from AI_APPS; and our own check runs, which
+ * the MCP page lists as one app. A client in neither list shows just its raw name.
+ */
+export const MCP_CLIENT_APPS: Readonly<Record<string, TallyApp>> = {
+  'claude-code': 'Claude Code',
+  'antigravity-client': 'Gemini',
+  'codex-mcp-client': 'Codex',
+};
+export const MCP_CHECK_CLIENTS: readonly string[] = ['check', 'chk', 'civ4418-grader'];
+/** The one key every check client is counted under on the MCP page's App list. */
+export const MCP_CHECKS_KEY = 'atlas-checks';
+/** A logged client name as the App list counts it: all check clients become MCP_CHECKS_KEY. */
+export const mcpClientKey = (raw: string | null): string | null => (raw != null && MCP_CHECK_CLIENTS.includes(raw) ? MCP_CHECKS_KEY : raw);
+/** The friendly app name for a client key (null for a check key or an unknown client, which have none here). */
+export function mcpClientAppName(key: string): string | null {
+  const tally = MCP_CLIENT_APPS[key];
+  return tally ? (AI_APPS.find(a => a.tally === tally)?.app ?? null) : null;
+}
+
 /** Until an app qualifies, the wording says "your AI app" (CIV-4287, Ryan 2026-12-06). */
 export const YOUR_AI_APP = 'your AI app';
 /** The named AIs joined for a sentence ("Claude or Gemini"), or "your AI app" while none qualifies. */

@@ -22,6 +22,8 @@ export const MCP_TESTER_CALLS_SHOWN = 50;
 export interface McpTester { name: string; created_at: string; revoked_at: string | null; calls: number; /** Calls in the last 7 days (CIV-2063); missing from a server deployed before it. */ calls_7d?: number; /** Distinct question IDs, all time and in the last 7 days; missing from a server deployed before them. */ questions?: number; questions_7d?: number; /** CIV-4222: the link's own daily cap (null: the shared one); missing before it. */ daily_cap?: number | null; /** CIV-4237: the link's kind, its rows, and an Internal link's full link (null until stored); missing before it. */ kind?: McpLinkKind; rows?: McpLinkRow[]; full_link?: string | null }
 export interface McpTesterCall { id: number; at: string; tool: string; question: string | null; question_id?: string | null; ok: number; ms: number }
 
+/** CIV-4626: the calls a day a link gets when it has no cap of its own; the deploy configs' DAILY_CALL_CAP says the same (guard: dailyCap.test.ts). */
+export const MCP_DAILY_CALL_CAP_DEFAULT = 300;
 /** The MCP page's usage chart: the days it can show, ending today (UTC). The local API reads the longest. */
 export const MCP_USAGE_DAY_CHOICES = [7, 14, 28] as const;
 export type McpUsageDayChoice = typeof MCP_USAGE_DAY_CHOICES[number];
@@ -30,7 +32,19 @@ export const MCP_USAGE_DAYS_DEFAULT: McpUsageDayChoice = MCP_USAGE_DAY_CHOICES[0
 export const MCP_USAGE_DAYS: McpUsageDayChoice = MCP_USAGE_DAY_CHOICES[MCP_USAGE_DAY_CHOICES.length - 1];
 /** The most calls per tester the page reads when the server has no daily count yet (the log endpoint's limit). */
 export const MCP_USAGE_LOG_LIMIT = 500;
-/** One day's use of the hosted pilot, every tester together; `date` is "2026-11-22" (UTC). */
+/** CIV-4621 (Ryan: "no need to say ... utc? lol"): the chart counts its days in Toronto time, not UTC. */
+export const MCP_USAGE_TIME_ZONE = 'America/Toronto';
+const usageDayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: MCP_USAGE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+/** The Toronto day ("2026-11-22") of a timestamp (an ISO string or a Date). */
+export function usageDay(at: string | Date): string {
+  const p = Object.fromEntries(usageDayFormat.formatToParts(typeof at === 'string' ? new Date(at) : at).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+/** A day ("2026-11-22") `by` days later (earlier when negative). */
+export function shiftDay(date: string, by: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
+}
+/** One day's use of the hosted pilot, every tester together; `date` is "2026-11-22" (Toronto time). */
 export interface McpUsageDay { date: string; calls: number; questions: number }
 /**
  * `complete` is false when the days were added up from the testers' call logs (a server without GET /admin/usage) and a
@@ -45,7 +59,7 @@ export type McpUsageResponse = { available: true; days: McpUsageDay[]; complete:
 export function usageFromCalls(calls: ReadonlyArray<Pick<McpTesterCall, 'at' | 'question_id'>>): McpUsageDay[] {
   const byDay = new Map<string, { calls: number; ids: Set<string> }>();
   for (const c of calls) {
-    const date = c.at.slice(0, 10);
+    const date = usageDay(c.at);
     const day = byDay.get(date) ?? { calls: 0, ids: new Set<string>() };
     day.calls++;
     const id = c.question_id?.trim();
