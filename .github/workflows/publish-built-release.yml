@@ -99,7 +99,9 @@ jobs:
           git diff --binary HEAD -- $paths > "$RUNNER_TEMP/pages.patch"
           echo "id=$(node -p "require('./shared/data/agency-pages.json').releaseId")" >> "$GITHUB_OUTPUT"
           git reset --quiet --hard && git clean -fdq tmp public/data || true
-          git checkout --quiet -B built-release-pages origin/main
+          # create-pull-request reads the current branch as its working base and looks for origin/<it>: a branch only
+          # made here (built-release-pages) failed with git exit 128 (run 48219153150), so the files go onto main.
+          git checkout --quiet -B main origin/main
           if [ -s "$RUNNER_TEMP/pages.patch" ]; then git apply --3way "$RUNNER_TEMP/pages.patch"; fi
 
       - name: Open agency pages pull request
