@@ -16,6 +16,7 @@ export const docsHandlers: Record<string, (args: Args) => unknown> = {
     return {
       topic: t.key, about: t.about, text: DOCS_METHOD_TEXT[t.key],
       note: MCP_ANSWER_NOTES.docsWords,
+      ...(t.key === 'live' ? { pastService: MCP_ANSWER_NOTES.livePastService } : {}),
       docsLink: `${SITE_URL}${DOCS_PATH}#${t.sections[0] ?? 'glossary'}`,
     };
   },
