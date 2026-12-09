@@ -43,6 +43,22 @@ describe('stop_frequency where the card has no row but the timetable has departu
     expect(res.noCardRowNote).toMatch(/^The map's stop card has no row for route 29 at this stop/);
     expect(res.thisRoute).toBeTypeOf('object');
   });
+  // CIV-4719: the same with no route asked: allRoutes counts the 63's departures, so it isn't "no trip leaves" either.
+  it('with no route asked, names the route as having no card row, not as no trip leaving', async () => {
+    const h = await handlers(true);
+    const { MCP_ANSWER_NOTES } = await import('./answerNotes');
+    const res = await h.stop_frequency({ agency: 'FX', stop_id: 'END1' }) as Record<string, unknown>;
+    expect(res).not.toHaveProperty('servedWithoutDepartures');
+    expect(res.noCardRow).toEqual(['29']);
+    expect(res.noCardRowNote).toBe(MCP_ANSWER_NOTES.noCardRowsHere(['29']));
+    expect(res.allRoutes).toBeTypeOf('object');
+  });
+  it('with no route asked, keeps the no-trip note where the timetable has no departures either', async () => {
+    const h = await handlers(false);
+    const res = await h.stop_frequency({ agency: 'FX', stop_id: 'END1' }) as Record<string, unknown>;
+    expect(res.servedWithoutDepartures).toEqual(['29']);
+    expect(res).not.toHaveProperty('noCardRow');
+  });
   it('keeps the no-trip note where the timetable has no departures either', async () => {
     const h = await handlers(false);
     const res = await h.stop_frequency({ agency: 'FX', stop_id: 'END1', route: '29' }) as Record<string, unknown>;

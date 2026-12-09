@@ -46,4 +46,16 @@ describe('stop_frequency with stops that share a name (#2181)', () => {
     const none = await handlers.stop_frequency({ agency: 'FX' }) as { matched: null; note: string };
     expect(none.matched).toBeNull();
   });
+
+  // CIV-4720: "Oakwood & Eglinton" with stop_id 5916 answered for Oakwood & St Clair without a word.
+  it('says when the stop name asked names a different stop from the stop_id, and not when it matches', async () => {
+    await setup();
+    const { handlers } = await import('./tools');
+    const { MCP_ANSWER_NOTES } = await import('./answerNotes');
+    const other = await handlers.stop_frequency({ agency: 'FX', stop: 'Broadview & Gerrard', stop_id: '1760' }) as { stopAsked?: string; stopNameNote?: string };
+    expect(other.stopAsked).toBe('Broadview & Gerrard');
+    expect(other.stopNameNote).toBe(MCP_ANSWER_NOTES.stopIdNameDiffers('1760', 'Broadview Ave at Langley Ave', 'Broadview & Gerrard'));
+    const same = await handlers.stop_frequency({ agency: 'FX', stop: 'Broadview at Langley', stop_id: '1760' }) as Record<string, unknown>;
+    expect(same).not.toHaveProperty('stopNameNote');
+  });
 });
