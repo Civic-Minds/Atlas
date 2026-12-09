@@ -14,7 +14,7 @@ import { LIVE_CLOUD_ORIGIN } from '../../shared/liveCloud.ts';
 import { MCP_PILOT_ORIGIN } from '../../shared/mcpTesters.ts';
 import { DEFAULT_R2_PUBLIC_URL, RELEASE_POINTER_KEY, SITE_URL } from '../../shared/rules/paths.ts';
 import { INTERNAL_TEST_PARAM } from '../../src/lib/internalTest.ts';
-import { githubRepoFetch } from '../agents/lib/github.ts';
+import { applyIssueAction, findOpenIssue } from './oneIssue.ts';
 
 export interface UptimeTarget { name: string; url: string; }
 
@@ -110,24 +110,13 @@ async function main(): Promise<void> {
   }
 
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
-    .find(i => !i.pull_request && i.title === UPTIME_ISSUE_TITLE) ?? null;
+  const open = dryRun ? null : await findOpenIssue(UPTIME_ISSUE_TITLE);
   const action = issueAction(failures.map(f => f.name), open ? open.body ?? '' : null);
   const body = issueBody(failures, runUrl);
   if (dryRun) { console.log(`Would ${action.kind === 'none' ? 'do nothing' : `${action.kind} the issue`}.${failures.length ? `\n\n${body}` : ''}`); return; }
 
-  if (action.kind === 'open') {
-    const created = (await (await githubRepoFetch('/issues', { method: 'POST', body: JSON.stringify({ title: UPTIME_ISSUE_TITLE, body }) })).json()) as { number: number };
-    console.log(`Opened #${created.number}.`);
-  } else if (action.kind === 'update' && open) {
-    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
-    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Now down: ${action.down.join(', ')}.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
-    console.log(`Updated #${open.number}.`);
-  } else if (action.kind === 'close' && open) {
-    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Everything answers again.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
-    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
-    console.log(`Closed #${open.number}: everything answers again.`);
-  }
+  const run = runUrl ? ` Run: ${runUrl}` : '';
+  await applyIssueAction(action.kind, { title: UPTIME_ISSUE_TITLE, body, open, updateNote: `Now down: ${'down' in action ? action.down.join(', ') : ''}.${run}`, closeNote: `Everything answers again.${run}` });
   // The run itself stays green: the issue is the alarm, so a red run every 15 minutes doesn't bury it.
 }
 
