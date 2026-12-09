@@ -1,4 +1,5 @@
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
+import { headwayEvery } from '../../../shared/headwayText';
 
 /** CIV-4791: route_history's two-date comparison: which schedule Atlas has for each date asked, and the change per part of the day. */
 
@@ -131,7 +132,7 @@ export function mainStretchOf(a: DatedSchedule['cells'][PeriodKey], b: DatedSche
   return {
     mainStretchMinutes: { from: ta ?? a.minutes, to: tb ?? b.minutes },
     // GitHub #1514 (CIV-4849): the slower wait named here is the stretch side's own (Brampton 1: every 20), never a fixed example.
-    measuresDiffer: `Only the ${ta != null ? 'first' : 'second'} schedule stores a shared main stretch (the first number of its range); the other stores one number for the whole route. The slowest waits are not comparable, since the schedule with one number may not have read a branch apart (it may have run every ${ta != null ? a.minutes : b.minutes} too), so no change in them is given. Say the main stretch reads ${ta ?? a.minutes} min in the first and ${tb ?? b.minutes} min in the second (the single number taken as the whole route's).`,
+    measuresDiffer: `Only the ${ta != null ? 'first' : 'second'} schedule stores a shared main stretch (the first number of its range); the other stores one number for the whole route. The slowest waits are not comparable, since the schedule with one number may not have read a branch apart (it may have run ${headwayEvery(ta != null ? a.minutes : b.minutes)} too), so no change in them is given. Say the main stretch reads ${ta ?? a.minutes} min in the first and ${tb ?? b.minutes} min in the second (the single number taken as the whole route's).`,
   };
 }
 
@@ -143,10 +144,10 @@ export function comparableChange(a: DatedSchedule['cells'][PeriodKey], b: DatedS
   const base = changeOf(a, b), stretch = mainStretchOf(a, b);
   if (!('measuresDiffer' in stretch) || !stretch.mainStretchMinutes) return { ...base, ...stretch };
   const fa = stretch.mainStretchMinutes.from as number, fb = stretch.mainStretchMinutes.to as number;
-  const mainChange = fa === fb ? `main stretch every ${fa} min in both` : `main stretch every ${fa} min, then every ${fb} min (${fb < fa ? 'more often' : 'less often'}, ${Math.abs(fb - fa)} min ${fb < fa ? 'shorter' : 'longer'})`;
+  const mainChange = fa === fb ? `main stretch ${headwayEvery(fa)} in both` : `main stretch ${headwayEvery(fa)}, then ${headwayEvery(fb)} (${fb < fa ? 'more often' : 'less often'}, ${Math.abs(fb - fa)} min ${fb < fa ? 'shorter' : 'longer'})`;
   // GitHub #1514 (CIV-4849): say which measure each figure above is, so "every 18 → every 20" beside "main stretch every 18
   // in both" reads as two different measures, not a change (Brampton 1 Evening, Oct 2017 against Dec 2026).
-  const measureOf = (c: typeof a, trunk: number | null) => trunk != null ? `every ${c!.minutes} min is that schedule's slowest part of the route` : `every ${c!.minutes} min is one number for the whole route`;
+  const measureOf = (c: typeof a, trunk: number | null) => trunk != null ? `${headwayEvery(c!.minutes)} is that schedule's slowest part of the route` : `${headwayEvery(c!.minutes)} is one number for the whole route`;
   const slowest = `In the first, ${measureOf(a, a?.trunk ?? null)}; in the second, ${measureOf(b, b?.trunk ?? null)}.`;
   return { changeMinutes: null, direction: 'not comparable' as const, change: `Not comparable: ${mainChange}. ${slowest} The slowest waits above are not comparable (only one schedule reads a main stretch apart from its branches).`, ...stretch };
 }
