@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say a total, ratio or walking time an assistant works out is its own (Kingston's buses added up, "6 to 8 times as often", "a 3-minute walk")**: assistants gave their own sums and estimates as Atlas's figures.
 - **Atlas Studio's AI tools list every route late more often than last week in the Live ranking (TTC streetcars this week: 512 St Clair)**: an assistant called a route the only one that got worse after reading the rows by hand, and missed another.
 - **Atlas Studio's AI tools list one route's late stops from every part of the day together, most delayed first (Kingston 2: Stuart / George at midday)**: an assistant read one part's list and said every late stop was on Division Street and about a minute late.
 - **The Learn more panel for corrected schedules no longer shows a Technical details link that opens a page visitors can't see**: the agency's issue is now in a private tracker; the correction note itself still shows.
