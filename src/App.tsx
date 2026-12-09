@@ -62,7 +62,7 @@ import { SEARCH_BUSTANG_PLACEHOLDER, SEARCH_NIGHT_PLACEHOLDER, SEARCH_VEHICLES_P
 import ViewLoadingPanel, { ViewLoadingPill } from './components/ViewLoadingPanel';
 import { PAGE_NAMES } from '../shared/pageNames';
 import { BUSTANG_MAP_BOUNDS } from './utils/bustangConnections';
-import { HISTORY_PATH } from '../shared/rules/paths';
+import { HISTORY_PATH, HOME_PATH } from '../shared/rules/paths';
 
 import type { Agency } from './appView/agencyType';
 import { APP_TO_PATH, appForPath } from './appView/appRoutes';
@@ -115,7 +115,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // In a local copy, a switched-off Live says so instead of silently redirecting. Deployments keep the redirect.
   const liveOffHere = gated && routedApp === 'live' && import.meta.env.DEV;
   useEffect(() => {
-    if (gated && !liveOffHere) navigate('/', { replace: true });
+    if (gated && !liveOffHere) navigate(HOME_PATH, { replace: true });
   }, [gated, liveOffHere, navigate]);
 
   // Stable (CIV-4184): the memoised map gets it through compareTabElsewhere.

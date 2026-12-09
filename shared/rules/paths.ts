@@ -46,6 +46,8 @@ export function agencyIndexHeadingHref(country: string, region?: string): string
 }
 
 /** The fixed pages' paths: each page's route, prerender, SEO entry and every link to it read these (no path typed by hand). */
+/** The map, Atlas's home page. */
+export const HOME_PATH = '/';
 export const ABOUT_PATH = '/about';
 export const DOCS_PATH = '/about/docs';
 /** The For Transit Planners page (CIV-1320). */
@@ -64,6 +66,16 @@ export const LIVE_PATH = '/apps/live';
 export const historyAgencyPath = (slug: string) => `${HISTORY_PATH}?${AGENCY_CARD_PARAM}=${encodeURIComponent(slug)}`;
 export const liveMapAgencyPath = (slug: string) => `${LIVE_PATH}?${AGENCY_CARD_PARAM}=${encodeURIComponent(slug)}`;
 export const RESEARCH_PATH = '/research';
+/** A research page by its slug ("/research/night"), and a research map's story page ("/research/frequent-service/story"). */
+export const researchPagePath = (slug: string) => `${RESEARCH_PATH}/${slug}`;
+export const researchStoryPath = (slug: string) => `${researchPagePath(slug)}/story`;
+/** Retired apps: their old addresses redirect to the map (CIV-1925). */
+export const CORRIDORS_APP_PATH = '/apps/corridors';
+export const FARES_APP_PATH = '/apps/fares';
+/** The Night map's old app address; it opens the Night story's page. */
+export const NIGHT_APP_PATH = '/apps/night';
+/** The docs' old address; it opens DOCS_PATH. */
+export const DOCS_OLD_PATH = '/docs';
 /** Atlas Studio (CIV-1693), local only: the section opens its first page, the buses-needed calculator. */
 export const STUDIO_PATH = '/studio';
 export const STUDIO_VEHICLES_PATH = '/studio/vehicles';

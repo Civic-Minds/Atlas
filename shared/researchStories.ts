@@ -17,6 +17,7 @@ import { headwayEvery, headwayEveryList, headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
 import { clockTime } from './timeText';
+import { researchStoryPath } from './rules/paths';
 
 export interface ResearchStoryText {
   /** The page's address. */
@@ -133,7 +134,7 @@ export const FREE_CHILD_FARES_STORY: ResearchStoryText = {
 
 /** A draft (dev server only, CIV-1550): its page and card read this too; no tab or preview until it's published. */
 export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' | 'intro'> = {
-  path: '/research/airports/story',
+  path: researchStoryPath('airports'),
   // The page's heading is still a dev-only placeholder (AirportStory.tsx, CIV-1814 item 29), so the card uses the page's
   // working name.
   cardTitle: 'Airport story',

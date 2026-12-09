@@ -9,6 +9,7 @@
 import { SHARE_CITIES, type ShareCity } from './shareCities.js';
 import { SITE_NAME, SITE_URL, imageMimeType, resolveSeo, type SeoMode } from './seo.js';
 import { metresBetween } from './geoDistance';
+import { HOME_PATH } from './rules/paths';
 
 export type { ShareCity };
 
@@ -103,7 +104,7 @@ export function sharePreviewHtml(opts: { search: string; mode: SeoMode; origin?:
   const image = point
     ? { path: shareImagePathForPoint(point), alt: city ? `Atlas frequency map of the area around this spot in ${city.name}` : 'Atlas frequency map of the area around this spot' }
     : city ? shareImageForCity(city) : DEFAULT_SHARE_IMAGE;
-  const seo = resolveSeo('/', { mode: opts.mode, flags: {}, origin });
+  const seo = resolveSeo(HOME_PATH, { mode: opts.mode, flags: {}, origin });
   const query = params.toString();
   const url = `${origin}/${query ? `?${query}` : ''}`;
   const t = escapeAttr(seo.title);
