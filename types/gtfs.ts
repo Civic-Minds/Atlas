@@ -317,6 +317,8 @@ export interface AnalysisResult {
     tripCount: number;
     gaps: number[];
     times: number[];
+    /** CIV-4820: a partial-weekday row's one trip, read only for its trip count and hours (its times stay empty). */
+    ownTripTimes?: number[];
     routeLongName?: string;
     reliabilityScore: number;
     consistencyScore: number;
