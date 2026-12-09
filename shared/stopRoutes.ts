@@ -296,7 +296,8 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
 
   // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first or
   // last trip and at its stops"): each route direction's lone trips at the stop (RouteProperties.stopLoneDepartures), by
-  // destination. They count in a row's trip words below; never in a figure.
+  // destination. CIV-4659: the pipeline already counts them in the row's own stop figures (stopPeriodHeadways and the rest), so
+  // they join only the trip words a row with no figure reads (StopRouteGroup shows the words only then), never a figure here.
   const lone = new Map<string, { slug: string; p: ShapeProperties; stopId: string; minutes: Set<number> }>();
   if (period !== 'all') {
     for (const [slug, fc] of Object.entries(layers)) {

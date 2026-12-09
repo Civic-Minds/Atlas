@@ -106,7 +106,7 @@ export interface RouteProperties {
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
   /**
    * CIV-4537: per stop, the minutes of day of the trips that run alone on their pattern that day in this row's route, direction
-   * and day (and headsign where rows split by it). They never set a route figure; the stop card counts them in its trip words
+   * and day (and headsign where rows split by it). They never set a route figure; the stop's own figures (stopPeriodHeadways and the rest) count them (CIV-4659), and the stop card counts them in its trip words where a stop has no figure
    * ("1 trip from 4–5 AM"). Sparse: only where such a trip serves the stop.
    */
   stopLoneDepartures?: Record<string, number[]>;
