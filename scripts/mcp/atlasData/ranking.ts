@@ -3,7 +3,7 @@ import { PERIOD_KEYS } from '../../../shared/config';
 import { type DayType } from '../../../shared/rules/days';
 import { readingPassesHeadwayFilter, type RouteFilterReading } from '../../../shared/routeHeadwayFilter';
 import { modeLabel } from '../../../shared/modes';
-import { PEOPLE_MOVER_MODE, RAIL_LIKE_ROUTE_TYPES, ROUTE_TYPE } from '../../../shared/rules/modes';
+import { MODE_DEFINITIONS, PEOPLE_MOVER_MODE, RAIL_LIKE_ROUTE_TYPES, ROUTE_TYPE } from '../../../shared/rules/modes';
 import { mayRedistribute } from '../../../shared/rules/redistribution';
 import { availableAgencies, hasWholeWords } from './catalog';
 import { index, setIndex, store } from './state';
@@ -44,6 +44,19 @@ export const rankAgencyOf = (a: IndexedAgency): RankAgency => ({ slug: a.slug, n
 /** Each route's wait in each part of the day, in the shared PERIOD_KEYS order. */
 export const waitsOf = (routes: NonNullable<IndexedAgency['days'][DayType]>): Array<Array<RankWait>> => routes.map(r => PERIOD_KEYS.map(k => { const w = r.wait[k] ?? null; const b = r.breaks?.[k]; return w != null && b ? [w, b] : w; }));
 export const labelsOf = (routes: NonNullable<IndexedAgency['days'][DayType]>): RouteLabel[] => routes.map(r => [r.route, r.name]);
+
+/**
+ * CIV-4523: the mode labels an agency may run, from its ranking row alone (one read on every server). The row tells rail
+ * from bus routes, and a ferry-only agency, so those are ruled in or out; every other mode can't be ruled out from it.
+ */
+export function modesMaybeRun(a: RankAgency): Set<string> {
+  const bus = a.weekdayRoutes > a.railRoutes && a.kind !== 'ferry';
+  return new Set(MODE_DEFINITIONS.map(m => m.label as string).filter(l =>
+    RAIL_MODE_LABELS.has(l) ? a.railRoutes > 0
+      : l === modeLabel(ROUTE_TYPE.BUS) || l === modeLabel(ROUTE_TYPE.TROLLEYBUS) ? bus
+      : l === modeLabel(ROUTE_TYPE.FERRY) ? a.kind !== 'rail'
+      : true));
+}
 
 /** The agencies ranking reads, or null when the index hasn't been built. A hosted store gives them ready-made, without any agency's routes. */
 export async function rankAgencies(): Promise<RankAgency[] | null> {
