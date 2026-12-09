@@ -4,6 +4,7 @@ import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
+import Tabs from '../components/ui/Tabs';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
 import { MCP_CHECKS_KEY, MCP_TEST_TALLY, mcpClientAppName, mcpClientKey, type TallyRow } from '../../shared/mcpTestTally';
@@ -324,7 +325,7 @@ function Testers() {
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
       <div className="mt-6">
-        <PillGroup outlined label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
+        <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
         {/* CIV-4619 (Ryan: "why not put these on one line with the retention policy beside it not bolded"): the kind is the tab, so the line is just its retention text. */}
         <p className={PARAGRAPH}>{T.kindKeeps(shown.kind)}</p>
         <div className="mt-4"><ScrollX>
@@ -336,7 +337,8 @@ function Testers() {
       {openLink && (
         <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
           <div className="mt-4">
-            <PillGroup outlined label={openLink.name} value={cardTab} onChange={setCardTab} options={[['permissions', T.tabs.permissions], ['calls', T.tabs.calls]] as const} />
+            {/* CIV-4623 (Ryan: "How are these tabs lmfao"): the shared underlined Tabs, not pills. */}
+            <Tabs label={openLink.name} value={cardTab} onChange={setCardTab} options={[['permissions', T.tabs.permissions], ['calls', T.tabs.calls]] as const} />
             {cardTab === 'permissions' ? (
               <>
                 <div className="mt-4"><LinkFigures tester={openLink} /></div>

@@ -69,10 +69,10 @@ describe('One links table with a tab per kind (CIV-4620)', () => {
   it('shows one table, with a tab per kind that has links and its count, and switches the rows', async () => {
     await renderPage();
     const labels = [T.kindHeading(T.kinds.internal, 2), T.kindHeading(T.kinds.tester, 1), T.kindHeading(T.kinds.agency, 1)];
-    for (const label of labels) expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    for (const label of labels) expect(screen.getByRole('tab', { name: label })).toBeTruthy();
     const names = () => [...screen.getByRole('button', { name: 'MCP chat' }).closest('table')!.querySelectorAll('tbody th')].map(c => c.textContent);
     expect(names()).toEqual(['MCP chat', 'MCP check']);
-    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.queryByRole('button', { name: 'MCP chat' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Toronto planner' })).toBeTruthy();
     expect(screen.getByRole('button', { name: T.newLink.heading })).toBeTruthy();
@@ -86,7 +86,7 @@ describe('Retention line under the tabs (CIV-4619)', () => {
     expect(line.tagName).toBe('P');
     expect(line.className).not.toMatch(/font-(bold|black|semibold|medium)/);
     expect(line.textContent).toBe(T.kindKeeps('internal'));
-    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.getByText(T.kindKeeps('agency'))).toBeTruthy();
   });
 });
@@ -95,11 +95,14 @@ describe('Link card tabs (CIV-4623)', () => {
   it('opens on Permissions, with the settings and Stop link, and Calls holds the log grouped by question', async () => {
     await renderPage();
     const card = await openCard('MCP check');
-    expect(card.getByRole('button', { name: T.tabs.permissions })).toBeTruthy();
+    // CIV-4623 (Ryan: "How are these tabs lmfao"): the shared Tabs, never pills.
+    expect(card.getByRole('tablist', { name: 'MCP check' })).toBeTruthy();
+    expect(card.getByRole('tab', { name: T.tabs.permissions }).getAttribute('aria-selected')).toBe('true');
+    expect(card.queryByRole('group', { name: 'MCP check' })).toBeNull();
     expect(card.getByRole('button', { name: T.stop })).toBeTruthy();
     expect(card.getByRole('button', { name: T.rename.button })).toBeTruthy();
     expect(card.queryByText(T.tools)).toBeNull(); // the call log is on the other tab
-    fireEvent.click(card.getByRole('button', { name: T.tabs.calls }));
+    fireEvent.click(card.getByRole('tab', { name: T.tabs.calls }));
     await waitFor(() => expect(card.getByText('Which route is busiest?')).toBeTruthy());
     expect(card.queryByRole('button', { name: T.stop })).toBeNull();
     // the 504 question was asked once, so it shows once, with its three calls beside it and the failed one marked
