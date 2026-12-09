@@ -16,9 +16,9 @@ describe('route_history comparison names each figure\'s measure (#1514)', () => 
 
   it('names the stretch side\'s own slower wait, on either side', () => {
     const later = comparableChange(cell(18), cell(20, 18)) as { measuresDiffer?: string };
-    expect(later.measuresDiffer).toContain('it may have run every 20 too');
+    expect(later.measuresDiffer).toContain('it may have run every 20 min too');
     const earlier = comparableChange(cell(25, 12), cell(15)) as { measuresDiffer?: string; change: string };
-    expect(earlier.measuresDiffer).toContain('it may have run every 25 too');
+    expect(earlier.measuresDiffer).toContain('it may have run every 25 min too');
     expect(earlier.change).toContain('In the first, every 25 min is that schedule\'s slowest part of the route; in the second, every 15 min is one number for the whole route.');
   });
 
