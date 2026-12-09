@@ -151,6 +151,15 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
 export const STOP_READING_KEY = { everyRoute: 'allRoutes', oneRoute: 'thisRoute' } as const;
 export const stopReadingKey = (oneRoute: boolean) => oneRoute ? STOP_READING_KEY.oneRoute : STOP_READING_KEY.everyRoute;
 
+/**
+ * CIV-4449 (Atlas-Internal#1366): the destinations a stop's departures go to that no destination row names (RIPTA 20 at Elmwood & Reservoir:
+ * one row every 30, the route's reading every 15), so the reading's faster figure can be checked against what it counts.
+ */
+export function destinationsWithoutRow(routes: readonly { destinations: readonly { towards: string | null }[] }[], stops: readonly StopDepartures[]): string[] {
+  const named = new Set(routes.flatMap(r => r.destinations.map(d => d.towards)).filter((t): t is string => !!t).map(stopMatchText));
+  return [...new Set(stops.flatMap(s => s.towards))].filter(t => t && !named.has(stopMatchText(t)));
+}
+
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
 export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false) {
   return {
