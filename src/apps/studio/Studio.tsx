@@ -29,7 +29,7 @@ import { MODE_EASE, useModeLeaving } from '../../components/ModeTransition';
 import { FEATURES } from '../../../shared/config';
 import { StudioMapFrameProvider, studioFrameKey } from '../../context/StudioMapFrame';
 import { MAP_URL, currentSearch, readUrlParam, urlParamUpdate } from '../../utils/urlSchema';
-import { getSavedView, parseUrlView } from '../../utils/regionView';
+import { takeFirstVisit } from '../../components/Interval/map/mapView';
 import { syncUrlParams } from '../../utils/syncUrlParams';
 import { NOW_PERIOD, type PeriodSetting } from '../../utils/nowPeriod';
 
@@ -119,7 +119,8 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   // CIV-4911 (Ryan: "in studio opening live mode still lfuckng moves the viewpoint of the map omfg"): Studio's frame moves the
   // map only for something the user picked here (an agency, a route) or a first visit with no view of its own. Opening a page
   // (Live, Fleet, Schedules) never does, whatever agency it opens on (mapView.ts has no reason for it).
-  const userPicked = useRef(!parseUrlView(new URLSearchParams(currentSearch())) && !getSavedView());
+  const userPicked = useRef<boolean | null>(null);
+  if (userPicked.current === null) userPicked.current = takeFirstVisit();
   const pick = (next: Partial<StudioLocation>) => { userPicked.current = true; go(next); };
   const setRoute = (r: string | null) => pick({ route: r });
   const nameOf = (s: string) => { const a = agencyCatalog.find(x => x.slug === s); return a ? agencyNames(a).name : s; };

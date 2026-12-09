@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useMapDismiss } from '../hooks/useMapDismiss';
 import { useHistoryMapOverlay } from '../context/HistoryMapOverlay';
 import { useSidebarFrame } from '../context/SidebarFrame';
@@ -99,7 +99,14 @@ export default function History({ active, view = HISTORY_VIEW_ALL, initialAgency
   const { openAgency, openAgencyHistory, openAgencyShapes, openAgencyFailed } = useOpenAgency({ selectedSlug, historyData, membersOf, catalogBySlug });
 
 
-  useHistoryMapOverlaySync({ active, openAgencyHistory, openAgencyShapes, selectedRouteShortName, setOverlay, selectedYear, view, membersOf });
+  // CIV-4911: whether the agency or route on screen is one the user picked in History since it opened (a list row, a route,
+  // a map click), not the one it opened on (the link, the agency in view, the last one). Only a pick moves the map.
+  const pickedRef = useRef(false);
+  const wasOpenRef = useRef(false);
+  // Reset as History opens, during render, so a pick that opens it (a route clicked on the map) still counts as a pick.
+  if (active && !wasOpenRef.current) pickedRef.current = false;
+  wasOpenRef.current = active;
+  useHistoryMapOverlaySync({ pickedRef, active, openAgencyHistory, openAgencyShapes, selectedRouteShortName, setOverlay, selectedYear, view, membersOf });
 
   useEffect(() => { if (!active) setOverlay(null); }, [active, setOverlay]);
 
@@ -108,6 +115,7 @@ export default function History({ active, view = HISTORY_VIEW_ALL, initialAgency
     const { slug, routeShortName } = pendingRouteClick;
     const agency = historyData.find(a => a.slug === slug);
     if (agency) {
+      pickedRef.current = true;
       setSelectedSlug(entryOf.get(slug) ?? slug);
       setSelectedRouteShortName(routeShortName || null);
     }
@@ -208,7 +216,7 @@ export default function History({ active, view = HISTORY_VIEW_ALL, initialAgency
           return (
             <HistoryAgencyPanel
               agencyHistory={agencyHistory}
-              onRouteSelect={setSelectedRouteShortName}
+              onRouteSelect={r => { pickedRef.current = true; setSelectedRouteShortName(r); }}
               missingRoute={!!selectedRouteShortName}
               onBack={() => { setSelectedSlug(null); setSelectedRouteShortName(null); }}
               routeQuery={routeQuery}
@@ -249,6 +257,7 @@ export default function History({ active, view = HISTORY_VIEW_ALL, initialAgency
           agencyListNameParts={agencyListNameParts}
           onAgencyPick={slug => {
             saveRecentSearch(query);
+            pickedRef.current = true;
             setSelectedSlug(slug);
           }}
         />

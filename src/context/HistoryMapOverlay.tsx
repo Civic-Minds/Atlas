@@ -14,6 +14,8 @@ export interface HistoryMapOverlay {
   yearRoutes?: HistoryYearRoute[];
   /** History's day: routes on today's map lines draw that day's line only, as the map does. */
   day?: DayType;
+  /** CIV-4911: the agency or route History opened on, not one the user picked there: the map stays where it is. */
+  opening?: boolean;
 }
 
 /** The feeds whose lines are the open History agency's: a parent's members, or the agency itself. */

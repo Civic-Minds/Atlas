@@ -1,4 +1,5 @@
 import type * as maplibregl from 'maplibre-gl';
+import { getSavedView, parseUrlView } from '../../../utils/regionView';
 
 /**
  * CIV-4911 (Ryan, 2026-12-09: "in studio opening live mode still lfuckng moves the viewpoint of the map omfg"; "it sounds like
@@ -34,6 +35,20 @@ export type MapViewMove =
   | { fly: maplibregl.FlyToOptions }
   | { jump: maplibregl.JumpToOptions }
   | { ease: maplibregl.EaseToOptions };
+
+let firstVisit: boolean | undefined;
+/**
+ * Whether this visit opened with no view of its own (no view in the link, none saved), answered true at most once: the first
+ * mode to open on it may frame its own start ('first-visit'); every mode opened after that leaves the map where it is.
+ */
+export function takeFirstVisit(): boolean {
+  if (firstVisit === undefined) {
+    firstVisit = typeof window === 'undefined' ? false : !parseUrlView(new URLSearchParams(window.location.search)) && !getSavedView();
+  }
+  const was = firstVisit;
+  firstVisit = false;
+  return was;
+}
 
 /** Every map move in Atlas goes through here, with its reason. */
 export function moveMapView(map: CameraMap, reason: MapViewReason, move: MapViewMove): void {
