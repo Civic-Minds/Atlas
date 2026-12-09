@@ -220,6 +220,8 @@ const PENDING: Record<string, string[]> = {};
 // Exact texts Ryan approved word for word, or quotes of an agency's own words, that keep a form the rules ban. Each is
 // removed from its file before the rules run, so only that exact text passes.
 const APPROVED_TEXT: Record<string, string[]> = {
+  // CIV-4905: the size words of Ryan's CIV-4405 line (OK'd word for word, 2026-12-07), one constant the Docs page reuses.
+  'src/pages/AboutDocsPage.tsx': ["'at least 5 stops and 1 km'"],
   // The frequent-service story: its approved prose, and agencies' own definitions (CIV-1613, manager 2026-11-14).
   'src/apps/FrequentServiceStory.tsx': [
     '“every 15 minutes or better”', '“every 15–20 minutes”', 'between October 30 and November 3', 'Between October 30 and November 3',

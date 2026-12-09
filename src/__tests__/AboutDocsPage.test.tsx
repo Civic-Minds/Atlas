@@ -82,11 +82,12 @@ describe('Docs page in the public build (CIV-1440)', () => {
       expect(text).not.toMatch(/never makes the whole route pass|and each branch are checked on their own/);
       expect(text).toContain('The wait from the start of a time period to its first trip, and from its last trip to the period’s end, counts like any other gap.');
     }
-    // CIV-3574 (#2046): public keeps the slower steady branch deciding (FREQUENCY_RULES rule 3, D1), so the public text says so.
+    // CIV-4905: since CIV-4247 (every map) a shared stretch sets its direction's figure; the slowest steady branch decides only at a hub.
     const pub = await renderWith(['modeTransitions']);
-    expect(pub).toContain('the shared stretch, where all of its branches run, and each branch that runs steadily through the time period, and the slowest of them sets the result');
-    expect(pub).not.toContain('does not set the route’s result');
-    expect(pub).toContain('It and each steadily running branch set the route’s colour and filter result');
+    expect(pub).toContain('Atlas reads that stretch as one, and its figure is the direction’s. Each branch gets its own figure on the route card but doesn’t set the route’s.');
+    expect(pub).toContain('as at a hub, Atlas reads each branch that runs steadily through the time period, and the slowest one sets the result');
+    expect(pub).not.toMatch(/It and each steadily running branch set|A route’s rating is its slower branch’s/);
+    expect(pub).toContain('It sets the route’s colour and filter result, and each branch is read on its own.');
   });
 
   it('describes the card’s branch lines and History’s day chip only where those are on', async () => {
