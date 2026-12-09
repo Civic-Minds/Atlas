@@ -14,6 +14,7 @@ import { resolve } from 'node:path';
 import './loadEnv.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import { peekFeedDates } from './archiveSelection.js';
+import { restoreArchiveOrder } from './archivePick.js';
 import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
@@ -89,14 +90,6 @@ async function readFeedInfo(body: Buffer): Promise<FeedInfo> {
   return { expiry: dates.feedExpiry, version: dates.feedVersion };
 }
 
-function compareCandidates(a: Candidate, b: Candidate): number {
-  const expiry = (a.info.expiry ?? '').localeCompare(b.info.expiry ?? '');
-  if (expiry !== 0) return expiry;
-  const version = (a.info.version ?? '').localeCompare(b.info.version ?? '');
-  if (version !== 0) return version;
-  return a.key.localeCompare(b.key);
-}
-
 async function newestArchiveCandidate(slug: string): Promise<Candidate | null> {
   const prefix = `gtfs/archive/${slug}/`;
   const keys = (await r2ListArchive(prefix)).filter(key => key.endsWith('.zip'));
@@ -111,7 +104,7 @@ async function newestArchiveCandidate(slug: string): Promise<Candidate | null> {
       info: await readFeedInfo(body),
     });
   }
-  candidates.sort(compareCandidates);
+  candidates.sort(restoreArchiveOrder);
   return candidates.at(-1) ?? null;
 }
 
