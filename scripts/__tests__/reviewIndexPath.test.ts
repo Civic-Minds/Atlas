@@ -29,3 +29,15 @@ describe('review folder links on the dev server (CIV-3882)', () => {
     expect(config).toMatch(/plugins: \[[\s\S]*reviewIndex,/);
   });
 });
+
+describe('reviewFilePath (CIV-4723)', () => {
+  it('maps a review URL into the shared folder, and nothing outside it', async () => {
+    const { reviewFilePath } = await import('../reviewIndexPath');
+    expect(reviewFilePath('/_review/civ-4615/index.html', '/r')).toBe('/r/civ-4615/index.html');
+    expect(reviewFilePath('/_review/civ-4615/after%20one.png?x=1', '/r/')).toBe('/r/civ-4615/after one.png');
+    expect(reviewFilePath('/_review/../secret', '/r')).toBeNull();
+    expect(reviewFilePath('/_review/civ-1/.env', '/r')).toBeNull();
+    expect(reviewFilePath('/_review/civ-1//x', '/r')).toBeNull();
+    expect(reviewFilePath('/apps/live', '/r')).toBeNull();
+  });
+});
