@@ -25,9 +25,10 @@ import { routeLabels } from '../../shared/format';
 export { runningTimeSummary, runsRange };
 export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
 /** How near a stop on another agency must be to the matched stops to count as the same place: a short walk. */
-export const SAME_PLACE_METRES = 500;
-/** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. */
-const MAX_SHARD_READS = 30;
+const SAME_PLACE_METRES = 500;
+/** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. The transfer
+ *  tools read the same limit (CIV-4827). */
+export const MAX_SHARD_READS = 30;
 
 /**
  * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one, except where trips already come every
