@@ -13,9 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import './loadEnv.js';
 import type { AgencyIdPick } from './filterGtfs.js';
-import JSZip from 'jszip';
-import { zipCsvRows } from './zipRows.js';
-import { calendarWithTrips, latestAdvertisedServiceDate } from './feedFreshness.js';
+import { peekFeedDates } from './archiveSelection.js';
 import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
@@ -85,24 +83,10 @@ interface Candidate {
 const indexPath = resolve('public/data/index.json');
 const today = todayUtcYmd().replace(/-/g, '');
 
+/** CIV-4870: the archive's service end and feed_version, read the one way every archive pick reads them (archiveSelection peekFeedDates). */
 async function readFeedInfo(body: Buffer): Promise<FeedInfo> {
-  try {
-    const zip = await JSZip.loadAsync(body);
-    const rows = (name: string) => zipCsvRows(zip, name);
-    const feedInfo = (await rows('feed_info.txt'))[0] ?? {};
-    // #1768: only services some trip runs on, as processing records them.
-    const { calendar, calendarDates } = calendarWithTrips(await rows('calendar.txt'), await rows('calendar_dates.txt'), (await rows('trips.txt')).map(t => t.service_id));
-    return {
-      expiry: latestAdvertisedServiceDate({
-        feedInfoEnd: feedInfo.feed_end_date,
-        calendarEnds: calendar.map(row => row.end_date),
-        calendarDates,
-      }),
-      version: feedInfo.feed_version || null,
-    };
-  } catch {
-    return { expiry: null, version: null };
-  }
+  const dates = await peekFeedDates(body);
+  return { expiry: dates.feedExpiry, version: dates.feedVersion };
 }
 
 function compareCandidates(a: Candidate, b: Candidate): number {
