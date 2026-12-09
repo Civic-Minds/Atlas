@@ -8,6 +8,7 @@
  */
 import { gtfsTimeToMinutes } from '../shared/connections';
 import { metresBetween } from '../shared/geoDistance';
+import { median } from '../shared/segmentStats';
 import { ROUTE_TYPE } from '../shared/rules/modes';
 import { MINUTES_PER_DAY } from '../shared/rules/periods';
 import { TRIP_FLAG_RULES, type TripFlagRules } from '../shared/rules/tripFlags';
@@ -154,7 +155,7 @@ export function flagTripTimeOfDay(gtfs: TripFlagInput, rules: TripFlagRules['tim
       const gapBefore = after[(i - 1 + n) % n], gapAfter = after[i];
       // The route's usual spacing, from its other trips: the gaps either side of this one are left out and the gap
       // that spans it is put back.
-      const spacing = median([...after.filter((_, j) => j !== i && j !== (i - 1 + n) % n), gapBefore + gapAfter]);
+      const spacing = median([...after.filter((_, j) => j !== i && j !== (i - 1 + n) % n), gapBefore + gapAfter]) ?? 0;
       const need = Math.max(rules.isolationGapMinutes, rules.spacingMultiple * spacing);
       if (gapBefore < need || gapAfter < need) continue;
       const prev = sorted[(i - 1 + n) % n], next = sorted[(i + 1) % n];
@@ -189,11 +190,6 @@ export function serviceWeekdays(gtfs: Partial<Pick<GtfsData, 'calendar' | 'calen
   const out = new Map<string, string>();
   for (const [id, b] of bits) if (b.some(Boolean)) out.set(id, `days:${b.map(x => (x ? '1' : '0')).join('')}`);
   return out;
-}
-
-function median(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
 }
 
 export type SpeedFlagInput = Pick<GtfsData, 'trips' | 'stopTimes' | 'stops'> & Partial<Pick<GtfsData, 'routes' | 'frequencies'>>;
@@ -300,7 +296,7 @@ export function flagFarStops(gtfs: SpeedFlagInput, rules: TripFlagRules['farStop
     .map(s => ({ id: s.stop_id, name: s.stop_name ?? s.stop_id, lat: Number(s.stop_lat), lon: Number(s.stop_lon) }))
     .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
   if (used.length < rules.minStops) return [];
-  const centre = { lat: median(used.map(s => s.lat)), lon: median(used.map(s => s.lon)) };
+  const centre = { lat: median(used.map(s => s.lat)) ?? 0, lon: median(used.map(s => s.lon)) ?? 0 };
   const km = used.map(s => metresBetween(centre, s) / 1000);
   const sorted = [...km].sort((a, b) => a - b);
   const reach = sorted[Math.min(sorted.length - 1, Math.floor(rules.spreadShare * (sorted.length - 1)))];
