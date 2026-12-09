@@ -19,7 +19,7 @@ git pull --ff-only origin main
 git switch -c fix/short-description
 ```
 
-New worktree: `scripts/ops/new-worktree.sh <name> <branch>` creates it under `../Atlas-worktrees/` from `origin/main` and links `.env.local` to the main checkout's key-free `.env.dev-public` (never the full `.env.local`, which holds R2 write keys). Then run `npm ci`, or symlink `node_modules` from another worktree on the same lockfile and run `npm run build:agency-data`: `public/data/index.json` and the catalogs aren't committed (CIV-2975), and only `npm ci`, the dev server, the build, the test run and the git hooks write them.
+New worktree: `scripts/ops/new-worktree.sh <name> <branch>` creates it under `../Atlas-worktrees/` from `origin/main` and links `.env.local` to the main checkout's key-free `.env.dev-public` (never the full `.env.local`, which holds R2 write keys). Any new worktree, however it is made (`git worktree add` too), then sets itself up through the post-checkout hook running `scripts/ops/setup-worktree.sh` (CIV-4724): it links `.env.local` to `.env.dev-public`, links `node_modules` to the main checkout's when the lockfiles match (else it says to run `npm ci`), and writes `public/data/index.json` and the catalogs, which aren't committed (CIV-2975). It only adds what is missing; run it by hand in an older worktree.
 
 ## Deployments
 
