@@ -13,6 +13,7 @@ import { store } from './state';
 import type { PeriodFigure } from '../../../shared/mcpStore';
 import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
 import { periodForAnswer } from './figures';
+import { compareSides, parseAskedDate, pickSchedule, type DatedSchedule } from './historyDates';
 
 type CatalogAgency = McpAgency;
 
@@ -118,8 +119,15 @@ export function todayHistoryCell(f: PeriodFigure): string | null {
     : headwayEvery(f.waitMinutes);
 }
 
-export async function routeHistory(agency: CatalogAgency, routeQuery: string, day: DayType) {
+export async function routeHistory(agency: CatalogAgency, routeQuery: string, day: DayType, dates: { from_date?: unknown; to_date?: unknown } = {}) {
   const slug = agency.slug;
+  // CIV-4791: the dates asked, read first so an unreadable one is told before any lookup.
+  const asks = (['from_date', 'to_date'] as const).map(key => {
+    const a = parseAskedDate(dates[key]);
+    if (!a) throw new Error(`Give ${key} as a year (2019), a month (2019-09), a date (2019-10-21) or "now".`);
+    return a;
+  });
+  const compare = dates.from_date != null || dates.to_date != null;
   const names = await store.historyIndex(slug);
   if (!names) return null;
   const at = historyRouteIndex(names, routeQuery);
@@ -131,9 +139,11 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   // CIV-3752: a schedule's figure in the History app's own words (History.tsx snapshotHeadwayLabel): "every 15–52 min" where
   // the shared stretch runs more often than the period's value and the one range rule shows it, else the value alone.
   const historyText = (s: typeof snaps[number], k: PeriodKey, min: number) => {
+    return frequencyWithLowText(min, trunkOf(s, k));
+  };
+  const trunkOf = (s: typeof snaps[number], k: PeriodKey) => {
     const snap = s as unknown as { trunkHeadwayByPeriod?: Partial<Record<PeriodKey, number | null>> };
-    const trunk = day === 'Saturday' || day === 'Sunday' ? historyDayTrunk(s as never, day, k) : snap.trunkHeadwayByPeriod?.[k] ?? undefined;
-    return frequencyWithLowText(min, trunk);
+    return day === 'Saturday' || day === 'Sunday' ? historyDayTrunk(s as never, day, k) : snap.trunkHeadwayByPeriod?.[k] ?? undefined;
   };
   // GitHub #1580: some old schedules hold impossible values (1-3 min on routes that now run every 30 or more), most
   // likely two copies of a service counted together. Until that is fixed, such a value is marked, not reported as real.
@@ -145,6 +155,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   const newestMonth = newest ? monthOf(newest.label) : null;
   const refreshed = agency.lastRefreshedAt?.slice(0, 7) ?? null;
   let current: Record<string, string> | null = null;
+  let todayFigures: DatedSchedule['cells'] = {};
   // Today's schedule, where it is shown as the last row: then "now" for the doubtful rule is today, not History's newest (#1619).
   let todayWait: Partial<Record<PeriodKey, number>> | null = null;
   if (newestMonth && refreshed && refreshed > newestMonth) {
@@ -153,6 +164,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
       if (today) {
         const cells = PERIOD_KEYS.flatMap(k => { const text = todayHistoryCell(today.figures[k]); return text ? [[PERIOD_LABELS[k], text]] : []; });
         const through = agency.lastFeedExpiry && !agency.noFeedEnd ? `, runs to ${agency.lastFeedExpiry.slice(0, 4)}-${agency.lastFeedExpiry.slice(4, 6)}-${agency.lastFeedExpiry.slice(6, 8)}` : '';
+        todayFigures = Object.fromEntries(PERIOD_KEYS.flatMap(k => { const f = today.figures[k]; const text = todayHistoryCell(f); return text ? [[k, { text, minutes: f.waitMinutes ?? null, none: f.waitMinutes == null, doubtful: false }]] : []; }));
         todayWait = Object.fromEntries(PERIOD_KEYS.flatMap(k => today.figures[k].waitMinutes != null ? [[k, today.figures[k].waitMinutes!]] : []));
         current = { schedule: `Today's schedule on Atlas's map (History's newest is ${newest.label}${through})`, ...Object.fromEntries(cells) };
       }
@@ -161,7 +173,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   const nowOf = historyNow(todayWait, k => valueOf(newest, k));
   const suspect = (s: typeof snaps[number], k: PeriodKey) => (todayWait != null || s !== newest) && isDoubtfulHistoryFigure(valueOf(s, k), nowOf(k));
   let flagged = 0;
-  return {
+  const out = {
     route: route.routeShortName, name: route.routeName ?? null,
     schedules: [...snaps.map(s => ({ schedule: s.label, ...Object.fromEntries(PERIOD_KEYS.map(k => {
       const v = historyDayPeriodValue(s as never, day, k);
@@ -170,4 +182,25 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
     }).filter(([, v]) => v != null)) })), ...(current ? [current] : [])],
     ...(flagged ? { warning: `${flagged} figure(s) marked doubtful: every 3 minutes or less in an old schedule, on a route that now runs every 30 minutes or more. These are most likely data errors, not real service; don't report them as fact.` } : {}),
   };
+  if (!compare) return out;
+  // CIV-4791: the two schedules nearest the dates asked, each figure side by side with the change. Dates are the day History
+  // read (v2 refDate) where kept; "now" is today's schedule where the answer shows it, else History's newest.
+  const dated: DatedSchedule[] = snaps.map(sn => {
+    const ref = (sn as unknown as { v2?: { refDate?: string } }).v2?.refDate;
+    const m = monthOf(sn.label);
+    const cells: DatedSchedule['cells'] = {};
+    for (const k of PERIOD_KEYS) {
+      const v = historyDayPeriodValue(sn as never, day, k);
+      if (v.kind === 'value') { const bad = suspect(sn, k); cells[k] = { text: bad ? `${historyText(sn, k, v.min)} (doubtful: likely a data error, being checked)` : historyText(sn, k, v.min), minutes: v.min, trunk: (() => { const t = trunkOf(sn, k); return t != null && t < v.min ? t : null; })(), none: false, doubtful: bad }; }
+      else if (v.kind === 'none') cells[k] = { text: 'no service', minutes: null, none: true, doubtful: false };
+    }
+    return { label: sn.label, date: ref && /^\d{8}$/.test(ref) ? `${ref.slice(0, 4)}-${ref.slice(4, 6)}-${ref.slice(6, 8)}` : null, year: sn.year, month: m ? Number(m.slice(5, 7)) : null, today: false, v1: !(sn as unknown as { v2?: unknown }).v2, cells };
+  });
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (current) dated.push({ label: "Today's schedule", date: todayIso, year: Number(todayIso.slice(0, 4)), month: Number(todayIso.slice(5, 7)), today: true, v1: false, cells: todayFigures });
+  // The parts of the day History holds for this route in any schedule: a schedule lacking one of them is partial.
+  const held = PERIOD_KEYS.filter(k => dated.some(d => d.cells[k] && !d.cells[k]!.none));
+  const from = pickSchedule(asks[0], dated, todayIso, held), to = pickSchedule(asks[1], dated, todayIso, held);
+  if (!from || !to) return out;
+  return { ...out, comparison: compareSides(from, to) };
 }

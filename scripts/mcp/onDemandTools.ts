@@ -157,6 +157,12 @@ export async function onDemandOnlyAgencies(query: string): Promise<Array<{ slug:
     .map(s => ({ slug: s.agency!.slug, name: s.agency!.name, region: typeof s.agency!.region === 'string' ? s.agency!.region : null }));
 }
 
+/** CIV-4737: the zones a place answer leaves out, named, so an answer never guesses at their service. */
+const otherZones = (names: Array<string | undefined>) => {
+  const named = names.filter((n): n is string => !!n);
+  return named.length ? { otherZones: named.slice(0, ON_DEMAND_ZONES_MAX), otherZonesNote: MCP_ANSWER_NOTES.otherZonesNotListed(named.length) } : {};
+};
+
 export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   on_demand_zones: async ({ agency: q, place, metres }) => {
     const query = String(q ?? '').trim();
@@ -193,7 +199,8 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
       const areas = named.length ? named : withStops;
       const loose = !named.length && service.stopFeatures.some(f => onDemandStopZoneNames(service, f.properties).length === 0);
       const list = [...areas.map(n => zoneText(service, n)), ...(loose || !areas.length ? [zoneText(service, undefined)] : [])];
-      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones(list), note: MCP_ANSWER_NOTES.noZoneOutline };
+      const others = named.length ? withStops.filter(n => !named.includes(n)) : [];
+      return { ...base, ...(place != null && String(place).trim() !== '' ? { place } : {}), ...groupedZones(list), note: MCP_ANSWER_NOTES.noZoneOutline, ...otherZones(others) };
     }
     const areaName = (f: GeoJSON.Feature) => (f.properties as { areaName?: string } | null)?.areaName;
     // A zone drawn in several pieces is listed once.
@@ -223,11 +230,14 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
       return { f, d };
     }).filter(x => x.d <= within).sort((a, b) => a.d - b.d);
     const nearOnce = once(near);
+    const shown = new Set(nearOnce.slice(0, ON_DEMAND_ZONES_MAX).map(({ f }) => areaName(f)));
+    const others = nearOnce.length ? [...new Set(zones.map(areaName))].filter(n => !shown.has(n)) : [];
     return {
       ...base, place, matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within,
       ...(nearOnce.length > ON_DEMAND_ZONES_MAX ? { more: `${nearOnce.length - ON_DEMAND_ZONES_MAX} more zones within ${within} m not listed here; ask with a smaller distance.` } : {}),
       zones: nearOnce.slice(0, ON_DEMAND_ZONES_MAX).map(({ f, d }) => ({ ...zoneText(service, areaName(f)), covers: d === 0, ...(d > 0 ? { metresAway: Math.round(d) } : {}) })),
       ...(near.length ? {} : { note: MCP_ANSWER_NOTES.noZoneNear(name, within) }),
+      ...otherZones(others),
     };
   },
 };

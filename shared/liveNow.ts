@@ -136,6 +136,14 @@ export function nowDirections(
   return out;
 }
 
+/**
+ * A direction's stops in order along its longest pattern, first to last, and how many other patterns (branches, short turns) it has.
+ * The one copy route_now (CIV-3234) and route_frequency's stops (CIV-4788) both read.
+ */
+export function directionStopsInOrder(d: NowDirection): { stopsInOrder: string[]; otherPatterns?: number } {
+  return { stopsInOrder: d.patterns[0].map(s => s.name), ...(d.patterns.length > 1 ? { otherPatterns: d.patterns.length - 1 } : {}) };
+}
+
 function patternOf(id: string, directionId: number, stops: NowStop[]): Pattern {
   const shape = buildShape(stops.map(s => [s.lon, s.lat] as [number, number]));
   // buildShape keeps every vertex at decimate 0, so each stop is a vertex and its distance along is that vertex's.

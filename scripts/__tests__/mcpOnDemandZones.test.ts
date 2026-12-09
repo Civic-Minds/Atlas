@@ -86,6 +86,25 @@ describe('on_demand_zones', () => {
     }
   });
 
+  // CIV-4737 (M4): a place answer named one zone, and the assistant guessed at the other zones' weekend service.
+  it('names the zones a place answer leaves out, with a note not to describe them', async () => {
+    const geometry = files['v/v1/agencies/hamilton.json'];
+    files['v/v1/agencies/hamilton.json'] = { slug: 'hamilton', features: [
+      ...(geometry as { features: unknown[] }).features,
+      { type: 'Feature', properties: { areaName: 'Far West' }, geometry: { type: 'Polygon', coordinates: [[[-9, 0], [-8, 0], [-8, 1], [-9, 1], [-9, 0]]] } },
+    ] };
+    try {
+      const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+      const r = await call({ agency: 'Hamilton', place: 'Inside' });
+      expect(r.zones.map((z: { zone: string }) => z.zone)).toEqual(['East']);
+      expect(r.otherZones).toEqual(['Far West']);
+      expect(r.otherZonesNote).toBe(MCP_ANSWER_NOTES.otherZonesNotListed(1));
+      expect(await call({ agency: 'Hamilton' })).not.toHaveProperty('otherZones');
+    } finally {
+      files['v/v1/agencies/hamilton.json'] = geometry;
+    }
+  });
+
   it('says plainly when an agency has no zones', async () => {
     expect((await call({ agency: 'Toronto' })).note).toMatch(/no on-demand zones/);
   });

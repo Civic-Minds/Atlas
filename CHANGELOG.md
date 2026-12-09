@@ -6,8 +6,16 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
+- **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
+- **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
 - **Studio's Schedules page no longer shows the hidden map's "0 routes, 0 agencies" footer over it, and an old Schedules link with ?agency= opens that agency's Schedules**: the footer counted a map the page covers, and the old link dropped back to Studio's opening map.
 - **On Now, the map shows on-demand zones that run later on Fridays (Link On Demand until 10 PM, CyRide's Moonlight Express) on a Friday evening**: it read every weekday as Monday to Thursday, so Friday-only hours were hidden.
+- **Atlas Studio's AI tools can list a route's stops in order, with the count and each branch's own stops (Kingston 2, Guelph 99, MBTA Red Line)**: assistants made stop lists up from memory.
+- **Atlas Studio's AI tools check every route against a stated frequency and hours in one call, with first and last trips and pass or fail (Guelph weekday midday every 15)**: planners' questions took 26 or more separate calls.
+- **Atlas Studio's AI tools now give a route's shared stretch with no stop named: where its branches run together, how often together, and each branch's own (Red Line: Alewife to JFK/UMass every 5 min, each branch every 10)**: asking for the combined frequency of a route's branches meant naming a stop first.
+- **Atlas Studio's AI tools give agency totals, shares and ranks themselves (buses needed for a whole agency, "12 of the 40 routes running on weekdays", an agency's place of 31, agencies and routes by country)**: assistants added these up by hand and got them wrong (a bus total of 91, "16,205 routes").
+- **Atlas Studio's AI tools compare a route between two dates, naming each schedule's exact date and the change in each part of the day (TTC 29, 2019 to now)**: asked how much frequency changed, an assistant had to line up the years by hand; agencies with no History (OC Transpo, Calgary) now say so plainly.
 - **Studio's Live, Schedules and Vehicles pages show their loading words in the map's own loading pill, bottom right**: they showed a loading card at the top left instead of where every other map says it's loading.
 - **Atlas Studio's AI tools say Live's late and bunched measures describe past service, not right now**: an assistant explained the terms without saying when they were measured.
 - **Atlas Studio's AI tools say when a route's Overnight trips are all the next morning's first (TTC 510)**: "some trips (6)" with no hour read as service in the middle of the night.
@@ -18,6 +26,9 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's AI tools no longer say no trip leaves a stop for a route the timetable has leaving it (TTC 63 at Oakwood and St Clair)**: the answer said so while counting the 63's departures in the same reply.
 - **Atlas Studio's AI tools say when a stop name asked names a different stop from the stop ID given**: "Oakwood & Eglinton" with stop 5916 answered for Oakwood and St Clair without a word.
 - **Atlas Studio's AI tools ask for the two stops when a combined frequency is asked without them**: the answer read 'No stop matching ""'.
+- **Atlas Studio's AI tools name the destinations a stop's route figure counts that have no row of their own (RIPTA 20 at Elmwood & Reservoir: New England Tech, Roger Williams Park)**: an assistant read one destination every 30 beside the route's every 15 and called them contradictory.
+- **Atlas Studio's AI tools now give each route's own branch and direction lines beside its grade, as the route card shows them (TTC 304 Sunday: Roncesvalles every 10, Dundas West every 14; OC Transpo 62: shared stretch every 26)**: the answer gave only the route-wide grade, so it could say "Irregular" or "every 5" where the card showed steadier branches.
+- **Atlas Studio's AI tools find more agencies by the names people type (Metra, Muni, Metro Transit)**: these were answered with "matches several agencies" though one agency's own name matched best.
 - **Routes no longer vanish for a moment when zooming in past the regional view**: the simple overview lines switched off before the detailed lines had loaded, leaving the map blank for up to a second or two.
 - **Atlas Studio's AI tools name which routes stay frequent when comparing two days, not just how many (Brampton midday: only 502 on both weekday and Sunday)**: an assistant said 2 of Brampton's 3 weekday routes stayed on Sunday from the two counts.
 - **Atlas Studio's AI tools say a total, ratio or walking time an assistant works out is its own (Kingston's buses added up, "6 to 8 times as often", "a 3-minute walk")**: assistants gave their own sums and estimates as Atlas's figures.

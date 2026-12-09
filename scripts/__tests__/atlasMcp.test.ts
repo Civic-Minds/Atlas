@@ -416,6 +416,19 @@ describe('stops a place names (#1773)', () => {
   });
 });
 
+// CIV-4721: "Cedarvale Station Bay 7" found no stop; the TTC names it "Cedarvale Station at Bus Bay 7".
+describe('a place typed without the stop name\'s small words (CIV-4721)', () => {
+  it('finds the stop whose name holds every word typed, when no name holds the phrase', async () => {
+    const { stopsNamed } = await import('../mcp/atlasData');
+    const { placeParts } = await import('../../shared/stopNameText');
+    const stops = [{ name: 'Cedarvale Station at Bus Bay 7' }, { name: 'Cedarvale Station at Bus Bay 17' }, { name: 'Cedarvale Station - Southbound Platform' }];
+    const names = (place: string) => stopsNamed(stops, placeParts(place)).map(s => s.name);
+    expect(names('Cedarvale Station Bay 7')).toEqual(['Cedarvale Station at Bus Bay 7']);
+    expect(names('Cedarvale Station')).toHaveLength(3); // a phrase that matches keeps every stop it matched
+    expect(names('Cedarvale Bay 9')).toEqual([]);
+  });
+});
+
 // #2242 (CIV-4380): routes_near MBTA "Harvard" seeded from Harvard St and Harvard Ave stops, not Harvard station.
 describe('a place that is a stop\'s whole name (#2242)', () => {
   it('reads only the stops named exactly the place, and every stop holding it otherwise', async () => {

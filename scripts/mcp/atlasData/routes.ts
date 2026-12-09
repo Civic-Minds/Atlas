@@ -1,6 +1,8 @@
 import { routeName as mapRouteName } from '../routeName';
 import type { McpAgency, McpFeature, PeriodFigure, RouteSummary } from '../../../shared/mcpStore';
-import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
+import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type PeriodKey } from '../../../shared/config';
+import { headwayEvery } from '../../../shared/headwayText';
+import { MCP_ANSWER_NOTES as N } from '../answerNotes';
 import { DAY_TYPES, type DayType } from '../../../shared/rules/days';
 import { routeGroupKey } from '../../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures, readingPassesHeadwayFilter } from '../../../shared/routeHeadwayFilter';
@@ -11,7 +13,7 @@ import { routeRuns, runsEveryHour } from '../../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../../shared/routeMatch';
 import { joinList } from '../../../shared/overflowText';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
-import { periodFigure, serviceClockMinutes, serviceSpan } from './figures';
+import { periodFigure, serviceClockMinutes, serviceSpan, shownMeets } from './figures';
 import { allNightService, isNightRoute, nightGradeOf } from './night';
 import { daySummaries, loaded, store, summaries } from './state';
 
@@ -310,6 +312,56 @@ export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKe
 /** The routes at or under `every` minutes in a period on a day, best first. */
 export async function routesMeeting(agency: CatalogAgency, day: DayType, period: PeriodKey, every: number) {
   return meetingFromRoutes(await routeList(agency, day), period, every);
+}
+
+/**
+ * CIV-4787: which Atlas periods stand for a clock span. A period lying wholly inside the span is tested; one the span only
+ * partly overlaps is an edge period, not tested (the route's first and last trips are given beside it). A span with no
+ * period wholly inside it tests the periods it overlaps, whole.
+ */
+export function periodsForSpan(span: { start: number; end: number }): { tested: PeriodKey[]; edge: PeriodKey[]; wholeOverlap: boolean } {
+  const overlap = PERIOD_KEYS.filter(k => PERIOD_MINUTES[k].start < span.end && PERIOD_MINUTES[k].end > span.start);
+  const inside = overlap.filter(k => PERIOD_MINUTES[k].start >= span.start && PERIOD_MINUTES[k].end <= span.end);
+  return inside.length ? { tested: inside, edge: overlap.filter(k => !inside.includes(k)), wholeOverlap: false } : { tested: overlap, edge: [], wholeOverlap: true };
+}
+
+/**
+ * CIV-4787 (route_standards): each route on a day against "every N min or better" in the tested periods. A period passes
+ * exactly as routes_at_frequency's does (the map's filter, figurePasses, and the shown figure, shownMeets), so the two
+ * tools cannot disagree. That test already counts each period's first and last waits (CIV-238, the edge-wait bit read by
+ * readingPassesHeadwayFilter), so no edge allowance is added here: a route's first and last trips are information, and one
+ * that starts after the span opens or ends before it closes is named, never failed for it. Routes with no service in any
+ * tested period are counted apart, so pass + fail is the routes running.
+ */
+export async function routeStandards(agency: CatalogAgency, day: DayType, periods: readonly PeriodKey[], every: number, span: { start: number; end: number } | null, spanOf: (r: RouteSummary) => Promise<RouteSummary['span']> = async r => r.span) {
+  const open = span?.start ?? Math.min(...periods.map(k => PERIOD_MINUTES[k].start));
+  const close = span?.end ?? Math.max(...periods.map(k => PERIOD_MINUTES[k].end));
+  const list = await routeList(agency, day);
+  const rows = [];
+  const notRunning: string[] = [];
+  for (const r of list) {
+    const figs = periods.map(k => ({ k, f: r.figures[k] }));
+    if (!figs.some(({ f }) => f.waitMinutes != null || (f.shown && f.shown !== 'no service'))) { notRunning.push(r.name); continue; }
+    const sp = await spanOf(r);
+    const firstText = sp?.first ?? null, lastText = sp?.last ?? null;
+    const first = (firstText != null ? serviceClockMinutes(firstText) : null) ?? (firstText != null ? r.bounds?.first ?? null : null);
+    const last = (lastText != null ? serviceClockMinutes(lastText) : null) ?? (lastText != null ? r.bounds?.last ?? null : null);
+    const startsAfterSpanOpens = first != null && first > open;
+    const endsBeforeSpanCloses = last != null && last < close;
+    const why: string[] = [];
+    const tested = figs.map(({ k, f }) => {
+      const meets = figurePasses(f, every) && shownMeets(f.shown, every);
+      if (!meets) why.push(N.routeStandardsMiss(f.period, every, f.waitMinutes != null ? headwayEvery(f.waitMinutes) : null, f.shown, leftOutByRule(f, every)));
+      return { period: f.period, hours: formatPeriodRange(k), waitMinutes: f.waitMinutes, shown: f.shown, meets };
+    });
+    rows.push({
+      route: r.name, name: mapRouteName(agency, r.name, r.longName), mode: r.mode, result: why.length ? 'fail' as const : 'pass' as const,
+      ...(why.length ? { why } : {}), periods: tested, first: firstText, last: lastText,
+      ...(startsAfterSpanOpens ? { startsAfterSpanOpens: true } : {}), ...(endsBeforeSpanCloses ? { endsBeforeSpanCloses: true } : {}),
+    });
+  }
+  rows.sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name));
+  return { routesOnDay: list.length, rows, notRunning, open, close };
 }
 
 /**
