@@ -31,6 +31,7 @@ import { MIN_OWN_DEPARTURES, ownDeparturesInPeriod } from '../shared/ownDepartur
 import { closedStopIds } from './lastOpenStop.js';
 import { gtfsTimeToMinutes } from '../shared/connections.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
+import { FROM_ROWS_PER_DAY_IN_WINDOW } from '../shared/rules/flags.js';
 
 /**
  * Both origins must run on the same calendar day the pipeline draws: on at least one of the
@@ -238,6 +239,8 @@ export interface ConvergingOriginOptions {
   waiveStopShare?: ReadonlySet<string>;
   /** The phase-1 shape filter (shapeFilterForPhase1): an origin is labelled only where one of its patterns' shapes is kept, so its row is drawn (CIV-4511). */
   shapeFilter?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** CIV-4853 / CIV-4817: hold every origin, main's included, to the per-day in-window floor. Defaults to FROM_ROWS_PER_DAY_IN_WINDOW (off). */
+  perDayInWindow?: boolean;
 }
 
 type Pattern = { key: string; shapeId: string; first: string; last: string; stops: Set<string>; order: string[]; trips: string[]; firstName: string; firstStopName: string; tripsByDay?: Map<DayType, string[]> };
@@ -460,7 +463,11 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
       }
       return ok;
     };
-    const dayAdmits = (o: Pattern, day: DayType): boolean => mainSet.has(o) || runsInWindow(o, day);
+    // CIV-4853 / CIV-4817 (behind FROM_ROWS_PER_DAY_IN_WINDOW, off): main's own origins are held to the same floor, so a "from" row
+    // shows only on a day type where its start runs MIN_TRIPS departures inside the day's window on one calendar day; otherwise
+    // its trips join the nearest origin's row (homeOfIn), and a day left with fewer than two origins stays plain.
+    const strict = options.perDayInWindow ?? FROM_ROWS_PER_DAY_IN_WINDOW;
+    const dayAdmits = (o: Pattern, day: DayType): boolean => (!strict && mainSet.has(o)) || runsInWindow(o, day);
     const qualifying = new Map<DayType, Set<Pattern>>();
     for (const { day } of days) {
       let total = 0;
@@ -477,7 +484,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
         const n = waived
           ? [...slot.values()].filter(p => homeOf(p) === o).reduce((sum, p) => sum + (tripsByDay(p).get(day)?.length ?? 0), 0)
           : tripsByDay(o).get(day)?.length ?? 0;
-        const mainDay = mainSet.has(o) && n >= MIN_TRIPS && n >= totalAll * MIN_TRIP_SHARE;
+        const mainDay = !strict && mainSet.has(o) && n >= MIN_TRIPS && n >= totalAll * MIN_TRIP_SHARE;
         if (n >= MIN_TRIPS && (n >= total * MIN_TRIP_SHARE || ownStart(o)) && (mainDay || runsInWindow(o, day))) ok.add(o);
       }
       if (ok.size >= 2) qualifying.set(day, ok);

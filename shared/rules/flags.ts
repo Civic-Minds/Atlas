@@ -304,3 +304,11 @@ export function piecesByTripsEnabled(envValue: string | undefined): boolean {
  * opens a gap longer than the pattern already has (transit-phase1.ts); a trip that can't fold stays lone.
  */
 export const FOLD_SAME_STOP_LONE_TRIPS = true;
+
+/**
+ * CIV-4853 and CIV-4817 (awaiting Ryan's word-for-word OK; never turned on without it): every "from" row, new or existing,
+ * shows only on a day type where its start runs at least MIN_TRIPS trips inside that day's hours on one calendar day;
+ * otherwise those trips join the nearest start's row. Off: only origins main would not admit are held to that floor
+ * (CIV-4511); main's own origins keep their rows.
+ */
+export const FROM_ROWS_PER_DAY_IN_WINDOW = false;
