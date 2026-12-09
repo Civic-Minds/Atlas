@@ -21,6 +21,7 @@ import { liveOrScheduleProps } from '../../../utils/liveRowValue';
 import { median } from '../../../../shared/segmentDelay';
 import { rowDirectionKey, soleDestinationRow } from '../../../utils/liveGrouping';
 import { LIVE_RECENT_REFRESH_SEC, LIVE_STALE_SEC, RIGHT_NOW_STALE_SEC } from '../../../../shared/rules/live';
+import { CARD_NOTE } from '../../../styles';
 
 const AMBER = 'var(--status-caution-text)';
 
@@ -57,7 +58,7 @@ function Stats({ items }: { items: [string, string, /** A colour for the figure 
     <div className="grid grid-cols-3 grid-rows-[auto_auto] grid-flow-col gap-x-2">
       {items.map(([label, value, color]) => (
         <Fragment key={label}>
-          <div className="min-w-0 self-end text-xs font-bold text-[var(--text-dim)] leading-snug break-words">{label}</div>
+          <div className={`min-w-0 self-end ${CARD_NOTE} leading-snug break-words`}>{label}</div>
           <div style={color ? { color } : undefined} className={`min-w-0 text-sm font-black whitespace-nowrap${color ? '' : ' text-[var(--text-primary)]'}`}>{value}</div>
         </Fragment>
       ))}
