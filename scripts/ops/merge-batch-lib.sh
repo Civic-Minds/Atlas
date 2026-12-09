@@ -23,12 +23,40 @@
 # the clash (another branch in this build that touches the same files, or main itself), goes back to main, and returns 4;
 # a refused merge commit (the pipeline gate) returns 4 too.
 SHA=()
+# CIV-4915: generated files (scripts/ops/regenerate-generated.sh --list) are rebuilt, never merged by hand.
+generated_files() {
+  [ -x scripts/ops/regenerate-generated.sh ] || return 0
+  local specs=() p
+  while IFS= read -r p; do specs+=("$p"); done < <(scripts/ops/regenerate-generated.sh --list)
+  git ls-files -- "${specs[@]}"
+}
+# A merge that stopped on conflicts only in generated files: take main's copy, rebuild from the merged inputs, finish.
+settle_generated() {
+  local conflicts gen f
+  conflicts="$(git diff --name-only --diff-filter=U)"
+  [ -n "$conflicts" ] || return 1
+  gen="$(generated_files)"
+  for f in $conflicts; do printf '%s\n' "$gen" | grep -qxF "$f" || return 1; done
+  echo "Conflict only in generated files ($(echo $conflicts)): rebuilding them from the merged inputs." >&2
+  git checkout --ours -- $conflicts && git add -- $conflicts || return 1
+  scripts/ops/regenerate-generated.sh >/dev/null || return 1
+  git add -- $(generated_files) && git commit --quiet --no-edit
+}
+# After a merge: rebuild the generated files and fold any change into the merge commit.
+regenerate_into_merge() {
+  [ -x scripts/ops/regenerate-generated.sh ] || return 0
+  local changed
+  changed="$(scripts/ops/regenerate-generated.sh)" || { echo "Rebuilding the generated files failed after merging; stopping." >&2; return 1; }
+  [ -n "$changed" ] || return 0
+  echo "Rebuilt generated files: $(echo $changed)" >&2
+  git add -- $changed && git commit --quiet --amend --no-edit
+}
 build() {
   git switch --quiet --detach "$before" || { echo "Could not detach HEAD to check the merge. main is unchanged." >&2; return 2; }
   detached=1
   local done_=() i
   for i in "$@"; do
-    if ! git merge --no-ff --no-edit -m "$(msg_of "$i")" "${REF[$i]:-${B[$i]}}"; then
+    if ! git merge --no-ff --no-edit -m "$(msg_of "$i")" "${REF[$i]:-${B[$i]}}" && ! settle_generated; then
       local conflicts; conflicts="$(git diff --name-only --diff-filter=U)"
       git merge --abort 2>/dev/null; back_to_main
       if [ -z "$conflicts" ]; then
@@ -48,10 +76,9 @@ build() {
       fi
       return 4
     fi
-    # CIV-4424: the union driver keeps both branches' decision entries in branch order; put the month logs back newest first.
-    if [ -f scripts/docs/sortDecisions.mjs ] && ! node scripts/docs/sortDecisions.mjs --check >/dev/null 2>&1; then
-      node scripts/docs/sortDecisions.mjs >/dev/null && git add -- 'docs/product/decisions/[0-9][0-9][0-9][0-9]-[0-9][0-9].md' && git commit --quiet --amend --no-edit
-    fi
+    # CIV-4915 (and CIV-4424's newest-first decision logs): rebuild the generated files from the merged inputs, so the
+    # merge carries current copies whichever branch last touched them.
+    regenerate_into_merge || { back_to_main; return 2; }
     SHA[$i]="$(git rev-parse --short=7 HEAD)"
     done_+=("$i")
   done
@@ -73,6 +100,7 @@ check_head() {
     run "$heavy" npm run check:unused || return 1
     run "$heavy" npm run check:agency-index || return 1
     run "$heavy" npm run check:agency-exceptions || return 1
+    run "$heavy" npm run check:generated || return 1
     run "$heavy" npm run check:line-counts || return 1
     run "$heavy" node scripts/audit/check-duplicates.mjs || return 1
   fi

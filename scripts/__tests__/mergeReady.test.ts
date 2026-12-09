@@ -220,6 +220,58 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
   });
 });
 
+// CIV-4915: generated files are rebuilt on merge, never a reason to stop.
+describe('merge-ready.sh rebuilds generated files (CIV-4915)', { timeout: 120_000 }, () => {
+  // A stand-in generator: gen.txt is every inputs/*.txt joined, as regenerate-generated.sh does for the real files.
+  const generator = `#!/bin/bash
+[ "\${1:-}" = --list ] && { echo gen.txt; exit 0; }
+cat inputs/*.txt > gen.txt.new; if cmp -s gen.txt gen.txt.new; then rm gen.txt.new; else mv gen.txt.new gen.txt; echo gen.txt; fi
+`;
+  const branchWith = (name: string, input: string, gen: string) => {
+    git('switch', '-q', '-c', name, 'main');
+    write(`inputs/${input}.txt`, `${input}\n`);
+    write('gen.txt', gen);
+    commit(`${name} change`);
+    git('switch', '-q', 'main');
+  };
+  beforeEach(() => {
+    write('scripts/ops/regenerate-generated.sh', generator);
+    chmodSync(join(repo, 'scripts/ops/regenerate-generated.sh'), 0o755);
+    write('inputs/a.txt', 'a\n');
+    write('gen.txt', 'a\n');
+    commit('generator');
+  });
+
+  it('settles a conflict only in a generated file by rebuilding it from the merged inputs', () => {
+    branchWith('admin/b', 'b', 'a\nb\n');
+    branchWith('admin/c', 'c', 'a\nc\n');
+    const f = join(dir, 'batch.txt');
+    writeFileSync(f, ['# branch|CIV|summary|area|validated', 'admin/b|CIV-1|b', 'admin/c|CIV-2|c', ''].join('\n'));
+    const r = merge('--batch', f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toContain('Conflict only in generated files (gen.txt)');
+    expect(readFileSync(join(repo, 'gen.txt'), 'utf8')).toBe('a\nb\nc\n');
+    expect(git('status', '--porcelain')).toBe('');
+  });
+
+  it('rebuilds a stale generated file inside the merge commit', () => {
+    branchWith('admin/stale', 'd', 'a\n');
+    const r = merge('admin/stale', 'CIV-3');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(git('show', 'HEAD:gen.txt')).toBe('a\nd');
+    expect(git('log', '-1', '--format=%s')).toMatch(/^Merge admin\/stale/);
+  });
+
+  it('still stops on a conflict in a file that is not generated', () => {
+    git('switch', '-q', '-c', 'admin/x1', 'main'); write('src/x.ts', 'export const x = 3;\n'); commit('x1'); git('switch', '-q', 'main');
+    git('switch', '-q', '-c', 'admin/x2', 'main'); write('src/x.ts', 'export const x = 4;\n'); commit('x2'); git('switch', '-q', 'main');
+    expect(merge('admin/x1', 'CIV-4').status).toBe(0);
+    const r = merge('admin/x2', 'CIV-5');
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/Merge conflict in: src\/x\.ts/);
+  });
+});
+
 // CIV-4423: several branches merged as one batch, checked once.
 describe('merge-ready.sh --batch (CIV-4423)', { timeout: 120_000 }, () => {
   const branchWith = (name: string, file: string, text: string) => {
