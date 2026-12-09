@@ -2,10 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
-- **New UI text needs Ryan's word-for-word OK**
-  - What: no new wording, note or label, including an existing note shown in a new situation, without his yes on that exact text.
-  - Why: a proposal in Linear or an issue is not approval; "you decide" on data does not cover what users see.
-  - Source: [TEXT.md](../../style/TEXT.md) (New wording needs a yes)
+- **Editorial decides site wording; Ryan sees only his own words and real trade-offs**
+  - What: the rule is in [TEXT.md](../../style/TEXT.md) (Who decides wording). It replaces "New UI text needs Ryan's word-for-word OK".
+  - Why: Ryan, 2026-12-06, CIV-4304: "Editorial writes or approves card wording, and UX puts it on the site".
+  - Source: CIV-4304, CIV-4287; TEXT.md holds the rule, this line only points to it.
 - **The agency card links to its agency page as "Agency details →", on the route count line**
   - What: the agency card's link to the agency page reads "Agency details →" (AGENCY_DETAILS_LABEL in noticeCopy) at the end of the route count line ("230 routes · Agency details →"), opening the agency page in a new tab. The layout is unchanged from CIV-1785.
   - Why: "Details" alone didn't say where it goes; earlier attempts (two stacked links, an area chip, a row of three links, "About") were each approved only tentatively. Ryan: "Feel like we should better link to the agency pages from the agency cards - but I just havne't liked our attempts at that so far".

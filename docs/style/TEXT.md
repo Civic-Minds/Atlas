@@ -46,6 +46,7 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
 - Counts have a comma every three digits, the same in every browser language: "1,234 trips" (`countText`).
 - How many agencies Atlas covers is the exact count, never "about" (Ryan, CIV-1724: "it is exactly that many"): "Atlas covers 532 transit agencies".
   - How many agencies and which countries Atlas covers come from `shared/atlasCoverage.ts`, never typed by hand. CIV-1724. (checked)
+- Numbers in prose are numerals, never words: "a 10-minute walk", "3 agencies" (Ryan, 2026-12-08).
 - A share is a whole percent: "12%" (`percentText`). (checked)
 - Service delivered is to a tenth of a percent, rounded down, always one decimal: "99.0%", "100%" (`percentTenthText`, #1472).
 - A change in a share has a sign, and none when it rounds to 0: "+12%", "−4%", "0%" (`signedPercentText`).
@@ -63,19 +64,24 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
 
 ## Words
 
+- The name is Atlas, never "Transit Atlas", in every place: page text, browser tabs, link previews, bios, pitches, posts and emails (Ryan, 2026-11-18: "it is called Atlas, not Transit Atlas"; tabs and previews included, 2026-12-08, CIV-4707, picked 2). The one exception is the LinkedIn company page. The address transitatlas.fyi and the GitHub organisation keep their names. (checked: `atlasNameGuard.test.ts`)
 - Plain words a non-expert understands at once.
+- Contractions: "what’s", "isn’t", "doesn’t", never "what is", "is not" (Ryan, 2026-12-08). Legal pages too.
+- Always "and", never "&" ("Privacy and analytics"; Ryan, 2026-12-08).
+- "We" on product pages, explainers and emails; never on map cards, notices, labels or the MCP's answers (Ryan, 2026-12-08). Explainers keep their "We…" second paragraph (Card notices).
+- A full stop ends a line with a verb ("No vehicles are running."); a label-like phrase has none ("No comparison with last week") (Ryan, 2026-12-08).
 - Canadian spelling: colour, centre, catalogue, analyse. Words ending in -ize keep the z (normalize). Ryan, CIV-1610. (checked)
 - No comma before the "and" or "or" that ends a list: "morning, evening or overnight". Ryan, CIV-1610. (checked)
 - No colons in site wording, for the most part (Ryan, 2026-12-06, CIV-4364: "I don't like : for the most part"). Write a full sentence or put the parts on separate lines instead ("2 min lost", not "Time lost: 2 min").
   - Marketing cards have none at all, and no semicolons either (Ryan, 2026-12-07: "like just no : or ; in themarketing cards ideally in other places its not the end of the world esp in the docs page"). (checked: `marketingCardWords.test.ts`)
   - Elsewhere a colon is a light fault, not a hard one; the Docs page above all may keep one where it reads better.
-  - These keep their colon. Browser tabs ("Docs: Data, Frequency and Methods | Transit Atlas"), a clock time that leads a line ("2 PM: 8 of 167 trips left the end of the line late") and a field label before its value or list (a research page's Method fields such as "Date updated:" and "Corrections:", an exported map's "Source:" line, "Not within 60 min:" before a list of routes).
+  - These keep their colon. Browser tabs ("Docs: Data, Frequency and Methods | Atlas"), a clock time that leads a line ("2 PM: 8 of 167 trips left the end of the line late") and a field label before its value or list (a research page's Method fields such as "Date updated:" and "Corrections:", an exported map's "Source:" line, "Not within 60 min:" before a list of routes).
   - A bold label that leads a line of prose ends with a full stop instead ("**Headway.** The time between…").
   - New wording follows this now; the colons already on the site were rewritten in the CIV-4364 pass.
 - No "what Atlas isn't" disclaimers (not a trip planner, live alerts, doesn't replace, can be wrong): say what Atlas does. Legal pages excepted. Ryan, CIV-1733, CIV-1792. (checked)
   - Status notes tied to specific data are fine and say so plainly (e.g. 'is still being verified'); the rule targets general 'Atlas isn't / can be wrong' lines, above all next to a sales or demo ask. Ryan, 2026-11-17.
 - Feature card titles are about the same length, about five words (Ryan, CIV-1793: "The titles should be relatively the same amount of words"). (checked: at most 7, `featureCardCopy.test.tsx`)
-- No "Atlas" in feature card body text (Ryan, CIV-1793). (checked: `featureCardCopy.test.tsx`)
+- No "Atlas" in any marketing card body text: About, For Transit Planners, For Researchers, the AI, Live and Studio pages (Ryan, CIV-1793; every marketing card, 2026-12-08). Titles and page intros may name it. (checked: `featureCardCopy.test.tsx`)
 - "Vehicles", not "buses", in page and card copy: the About, For Transit Planners and For Researchers pages and their cards (Ryan, CIV-1793: "it's not just buses"). (checked)
 - Every page has one name, in `shared/pageNames.ts` (`PAGE_NAMES`): its heading, the header and footer links to it, back and close links, and the start of its browser tab all read it. Ryan, 2026-11-15. (checked)
   - A mode keeps one name in every product: "Live" is the Live mode in the main map and in Studio, never renamed per product. Ryan, 2026-11-17: "Live is a 'mode' inside different products".
@@ -83,7 +89,7 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
   - "What’s New" for the release notes: the footer link, the /changelog page and tab, and the map's panel. The URL stays /changelog.
   - The footer's Atlas column links "About" (link names are one word); the page is "About Atlas", as are the map's About panel and its buttons. The legal links read "Terms" and "Privacy"; the pages are "Terms of Service" and "Privacy Policy".
   - A research story's words (card title, text and link, page heading and intro, tab, preview description, share image alt) are one entry in `shared/researchStories.ts`; nothing else types them. Ryan, CIV-1629. (checked: `researchStories.test.ts`)
-  - Browser tabs: "<page name> | Transit Atlas", with an optional detail after the name ("Docs: Data, Frequency and Methods | Transit Atlas"), at most 60 characters: the detail goes first, then the brand (`tabTitle`). Only the home page leads with the brand ("Transit Atlas: Scheduled Frequency Map"). Link previews name the site "Transit Atlas".
+  - Browser tabs: "<page name> | Atlas", with an optional detail after the name ("Docs: Data, Frequency and Methods | Atlas"), at most 60 characters: the detail goes first, then the brand (`tabTitle`). Only the home page leads with the brand ("Atlas: Scheduled Frequency Map"). Link previews name the site "Atlas".
 - No transit or technical jargon in labels, buttons or statuses.
 - "Part-time", not "Time-limited", for service that runs part of the day. CIV-211, #933. (checked)
 - "Irregular" for a period with no regular cadence where the route still runs. CIV-1238.
@@ -196,13 +202,12 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
   - Part of a period reads "This route runs only from 7–9 AM." with the rest as a second sentence.
     - Several runs join with "and": "This route runs only from 9–10 AM and 2–3 PM." CIV-1251.
 
-## New wording needs a yes
+## Who decides wording
 
-- No new UI wording, note or label without Ryan's explicit OK on that specific wording.
-- This includes showing an existing note in a new situation.
-- A Linear item or GitHub issue that proposes text is not approval.
+- Site wording (cards, pages, labels, notices, titles, the MCP's notes) is written or decided by Editorial, then put on the site by UX (Ryan, 2026-12-06, CIV-4304: "Editorial writes or approves card wording, and UX puts it on the site"; 2026-12-07, CIV-4287).
+- It reaches Ryan only when it changes words he wrote or approved word for word, or when it is a real trade-off (accuracy against clarity, scope or one of his rules). Where his rules or accuracy first decide, Editorial decides and the manager tells him in one line.
+- A wording decision is posted on its Linear item as "Editorial decision (CIV-4304 rule):".
 - "You decide" on a data question covers the data, not what users see.
-- Ask first with numbered options, and don't build ahead of the yes.
 
 ## Docs
 

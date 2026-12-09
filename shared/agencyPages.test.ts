@@ -19,7 +19,7 @@ const TTC: AgencyPageSummary = {
 
 describe('agency page text', () => {
   it('uses the agreed title and H1', () => {
-    expect(agencyPageTitle(TTC)).toBe('TTC Frequency: How Often Routes Run | Transit Atlas');
+    expect(agencyPageTitle(TTC)).toBe('TTC Frequency: How Often Routes Run | Atlas');
     expect(agencyPageH1(TTC)).toBe('Toronto Transit Commission');
     expect(agencyPageH1({ name: 'Hamilton Street Railway' })).toBe('Hamilton Street Railway');
     expect(agencyPageH1({ name: 'University of Michigan Transit Services (Ann Arbor)' })).toBe('University of Michigan Transit Services');
@@ -71,8 +71,8 @@ describe('agency page text', () => {
 
 describe('breadcrumbs and nearby agencies', () => {
   it('runs Atlas, country, region, primary city, agency', () => {
-    expect(agencyBreadcrumbs(TTC).map(c => c.name)).toEqual(['Transit Atlas', 'Canada', 'Ontario', 'Toronto', 'TTC (Toronto)']);
-    expect(agencyBreadcrumbs({ ...TTC, city: 'Ontario' }).map(c => c.name)).toEqual(['Transit Atlas', 'Canada', 'Ontario', 'TTC (Toronto)']);
+    expect(agencyBreadcrumbs(TTC).map(c => c.name)).toEqual(['Atlas', 'Canada', 'Ontario', 'Toronto', 'TTC (Toronto)']);
+    expect(agencyBreadcrumbs({ ...TTC, city: 'Ontario' }).map(c => c.name)).toEqual(['Atlas', 'Canada', 'Ontario', 'TTC (Toronto)']);
   });
 
   it('lists same-region agencies nearest first, never itself or another region', () => {
@@ -281,17 +281,17 @@ describe('agency page search titles (#1291)', () => {
   });
 
   it('adds what tells same-named agencies apart, and leaves a one-of-a-kind name alone', () => {
-    expect(titleOf('/agency/nyct-bus-bronx')).toBe('MTA NYCT Bus (Bronx) Frequency | Transit Atlas');
+    expect(titleOf('/agency/nyct-bus-bronx')).toBe('MTA NYCT Bus (Bronx) Frequency | Atlas');
     // The registry bracket is only the short name again, so the place tells them apart.
-    expect(titleOf('/agency/dart')).toBe('DART (Dallas) Frequency | Transit Atlas');
-    expect(titleOf('/agency/des-moines')).toBe('DART (Des Moines) Frequency | Transit Atlas');
-    expect(titleOf('/agency/exo-trains')).toBe('exo (Trains) Frequency: How Often Routes Run | Transit Atlas');
-    expect(titleOf('/agency/ttc')).toBe('TTC Frequency: How Often Routes Run | Transit Atlas');
+    expect(titleOf('/agency/dart')).toBe('DART (Dallas) Frequency | Atlas');
+    expect(titleOf('/agency/des-moines')).toBe('DART (Des Moines) Frequency | Atlas');
+    expect(titleOf('/agency/exo-trains')).toBe('exo (Trains) Frequency: How Often Routes Run | Atlas');
+    expect(titleOf('/agency/ttc')).toBe('TTC Frequency: How Often Routes Run | Atlas');
   });
 
   it('a parent keeps its own name; a member named like it says what it runs', () => {
-    expect(titleOf('/agency/exo')).toBe('exo Frequency: How Often Routes Run | Transit Atlas');
-    expect(titleOf('/agency/bustang-interregional')).toBe('Bustang · Interregional Frequency | Transit Atlas');
+    expect(titleOf('/agency/exo')).toBe('exo Frequency: How Often Routes Run | Atlas');
+    expect(titleOf('/agency/bustang-interregional')).toBe('Bustang · Interregional Frequency | Atlas');
   });
 });
 

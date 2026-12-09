@@ -74,7 +74,7 @@ export const FREQUENT_SERVICE_STORY: ResearchStoryText = {
     'Transit maps show where routes go. Transit planning asks the harder questions. How often does service come, and how long does it run?',
     `We checked how ${agencies} agencies define frequent service on their own websites, to show how those decisions turn a network of lines into service people can actually rely on.`,
   ],
-  // The story's own headline is its tab (Ryan: left as written), so it keeps its own form rather than "<name> | Transit Atlas".
+  // The story's own headline is its tab (Ryan: left as written), so it keeps its own form rather than "<name> | Atlas".
   tabTitle: `${FREQUENT_STORY_HEADING} ${SITE_NAME}`,
   description: 'A source-backed look at what frequent service means across transit networks.',
   shareImageAlt: FREQUENT_SERVICE_TITLE,
