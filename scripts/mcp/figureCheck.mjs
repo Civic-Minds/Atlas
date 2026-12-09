@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Atlas Studio MCP figure check: asks the server a fixed set of questions and compares key figures with the numbers
- * Atlas should give, checked by hand in the MCP test rounds (scripts/mcp/TEST-LOG.md). Pass or fail in seconds, so it
+ * Atlas should give, checked by hand in the MCP test rounds (Atlas-Internal studies/mcp-rounds/). Pass or fail in seconds, so it
  * can run after every server change.
  *
  *   node scripts/mcp/figureCheck.mjs [path/to/atlas-mcp.ts] [--published-only]

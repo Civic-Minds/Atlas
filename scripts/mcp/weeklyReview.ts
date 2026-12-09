@@ -10,7 +10,7 @@
  *   npx tsx scripts/mcp/weeklyReview.ts [--days 7] [--out /tmp/atlas-mcp-weekly-review.md] [--include-internal]
  *
  * Internal links (kind Internal on the MCP page, CIV-4237) are left out unless --include-internal: their rounds are
- * already logged in TEST-LOG.md.
+ * already written up in Atlas-Internal (studies/mcp-rounds/, CIV-4855).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
