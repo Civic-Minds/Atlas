@@ -53,7 +53,12 @@ describe('MCP link card Permissions sections (CIV-4617)', () => {
     // unselected kinds are outlined, not grey-filled like a selected-looking pill
     for (const b of within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') !== 'true')) { expect(b.className).toContain('border-[var(--border-primary)]'); expect(b.className).not.toContain('control-inactive-bg'); }
     expect(card.queryAllByRole('checkbox')).toHaveLength(0);
-    for (const label of [T.kind, T.rows.heading, T.rename.label]) expect(card.getAllByText(label).some(el => el.className.includes('font-black'))).toBe(true);
+    for (const label of [T.kind, T.settings.dailyCap, T.rows.heading, T.rename.label]) expect(card.getAllByText(label).some(el => el.className.includes('font-black'))).toBe(true);
+    // Save sits beside the Calls a day box, in that section; the kind pills have no second outline around them.
+    const capBox = card.getByRole('spinbutton', { name: T.settings.dailyCap });
+    expect(within(capBox.closest('section')!).getByRole('button', { name: T.settings.save })).toBeTruthy();
+    expect(within(capBox.closest('section')!).queryByRole('group', { name: T.kind })).toBeNull();
+    expect(card.getByRole('group', { name: T.kind }).className).not.toContain('rounded-full');
     expect(card.getAllByText(T.fullLink.label).some(el => el.className.includes('font-black'))).toBe(true);
     expect(within(card.getByRole('button', { name: T.settings.save }).closest('form')!).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
     for (const name of [T.settings.save, T.rows.add, T.rename.button, T.stop]) expect(card.getByRole('button', { name })).toBeTruthy();

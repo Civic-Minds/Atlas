@@ -126,18 +126,20 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
     if (r.ok) onSaved();
   };
   return (
-    <CardSection label={T.kind}>
-      <form className="flex flex-col items-start gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+    // CIV-4617 (Ryan: "could still be reorg'd fuether looks not great as is not like the rest of the atlas ui"): Kind and
+    // Calls a day are each their own labelled section, the pills without a second outline, Save beside the box it saves.
+    <form onSubmit={e => { e.preventDefault(); void save(); }}>
+      <CardSection label={T.kind}>
+        <PillGroup tone="outline" label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
+      </CardSection>
+      <CardSection label={S.dailyCap}>
         <div className="flex flex-wrap items-center gap-3">
-        <PillGroup outlined tone="outline" label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
-        <label className="flex items-center gap-2"><span className={CARD_NOTE}>{S.dailyCap}</span><input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+          <input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} aria-label={S.dailyCap} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} />
           <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !capOk}>{S.save}</Pill>
           {state === 'failed' && <span className={CARD_NOTICE} role="alert">{S.failed}</span>}
         </div>
-      </form>
-    </CardSection>
+      </CardSection>
+    </form>
   );
 }
 
