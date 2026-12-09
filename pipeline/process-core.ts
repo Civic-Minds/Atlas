@@ -5,6 +5,8 @@
 import { stopReading } from './drawnStops.js';
 import { parseGtfsZip } from './parseGtfs.js';
 import type { AnalysisResult } from '../types/gtfs.js';
+import { borrowShapes, readBorrowedArchive } from './borrowedShapes.js';
+import { r2GetArchiveBuffer, r2ListArchive } from './r2.js';
 import { prefixGtfsIds } from './supplementalIds.js';
 import { mergeDirectionSplitRoutes } from './directionSplitRoutes.js';
 import { TIER_MAXES } from '../shared/rules/frequency.js';
@@ -99,6 +101,19 @@ export async function processGtfsBuffer(
   options?: ProcessOptions,
 ): Promise<ProcessResult> {
   let gtfs = await parseGtfsZip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, onStatus, { keepLongShapeJumps: options?.keepLongShapeJumps, skipClusteredJumpRepair: options?.skipClusteredJumpRepair, agencySlug: options?.slug, secondsRoutes: options?.secondsRoutes });
+  // CIV-4194: a feed with no shapes.txt keeps the lines of the older feed its config names, trip by matching trip.
+  if (options?.borrowedShapesArchive) {
+    if (gtfs.shapes.length) {
+      onStatus?.(`The feed has its own route lines now; borrowedShapesArchive (${options.borrowedShapesArchive}) is no longer needed (CIV-4194).`);
+    } else {
+      const archive = options.readArchive ?? { get: r2GetArchiveBuffer, list: r2ListArchive };
+      const { key: olderKey, buf: older } = await readBorrowedArchive(options.borrowedShapesArchive, archive.get, archive.list);
+      const fromGtfs = await parseGtfsZip(older.buffer.slice(older.byteOffset, older.byteOffset + older.byteLength) as ArrayBuffer, undefined, { keepLongShapeJumps: options.keepLongShapeJumps, skipClusteredJumpRepair: options.skipClusteredJumpRepair, agencySlug: options.slug });
+      const borrowed = borrowShapes(gtfs, fromGtfs);
+      onStatus?.(`Kept the route lines of ${olderKey}: ${borrowed.matched} trips matched an older trip's route and stops; ${borrowed.droppedTrips.length} left out with no match${borrowed.droppedTrips.length ? ` (${borrowed.droppedTrips.slice(0, 5).join(', ')}${borrowed.droppedTrips.length > 5 ? ', ...' : ''})` : ''} (CIV-4194).`);
+      gtfs = borrowed.gtfs;
+    }
+  }
   // A supplemental feed whose ids would collide with the main feed's (NJ Transit rail): see supplementalIds.ts.
   if (options?.idPrefix) gtfs = prefixGtfsIds(gtfs, options.idPrefix);
   // CIV-4521: the agency's stop time fixes once, here, so the 0,0 step below and everything after read the same fixed times.
