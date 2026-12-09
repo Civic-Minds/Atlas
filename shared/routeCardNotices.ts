@@ -1,8 +1,9 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { totalDepartures } from './combinedService';
-import { formatPeriodHourLong, formatPeriodRangeLong, TIME_PERIODS } from './config';
+import { formatPeriodHourLong, formatPeriodRangeLong, TIME_PERIODS, type PeriodKey } from './config';
 import { ROUTE_DATA_QUALITY_WARNING } from './routeDataQuality';
 import { joinList } from './overflowText';
+import { ownDeparturesInPeriod } from './ownDepartures';
 import {
   BOOKING_REQUIRED_NOTICE, expiredFeedNotice, noServiceInPeriodText, listingEndedNotice, NO_ROUTE_SHAPE_NOTICE, periodServiceNotice,
   ROUTE_DATA_QUALITY_WARNING_MESSAGE, selectedRouteFilterNotice, selectedRouteOutsideFilterNotice, stopRunsOnlyText,
@@ -278,6 +279,20 @@ export function routeCardNotices(input: RouteCardNoticeInput): RouteCardNotices 
     if (notice) dropped.push({ code: notice.code, why });
     return null;
   };
+
+  // CIV-4820: a row whose whole service is one trip on a partial-weekday day has trips in the period (Calgary 699 toward School
+  // Service, one 7:36 AM trip) but no figure, so the card's other rows leave it reading "no trips". It runs: the period line
+  // says when and how many, in the stop card's own words (stopRunsOnlyText, CIV-3966), and the no-trips line goes.
+  if (filter?.code === 'N11' && periodNotice == null && selectedPeriod && !input.hideFilterNotices) {
+    const ownTrips = directions.filter(d => d.partialWeekdayServiceByPeriod != null && d.departuresByHour);
+    const ranges = periodTripRanges(ownTrips.filter(d => ownDeparturesInPeriod(d.departuresByHour as Record<string, number>, period as PeriodKey) > 0), selectedPeriod.startHour, selectedPeriod.endHour);
+    if (ranges.length > 0) {
+      const activeRange = joinList(ranges.map(([start, end]) => formatPeriodRangeLong(start, end)));
+      const trips = Math.max(...ownTrips.map(d => ownDeparturesInPeriod(d.departuresByHour as Record<string, number>, period as PeriodKey)));
+      periodNotice = { code: 'N9', place: 3, text: periodServiceNotice(periodRange!, true, activeRange), activeRange, trips };
+      filter = drop(filter, 'a one-trip row runs in the period; the period line says when');
+    }
+  }
 
   if (periodNotice?.code === 'N10') {
     const gap = model.unevenGap();
