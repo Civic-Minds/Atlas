@@ -136,7 +136,7 @@
       "directionId": 1,
       "day": "Weekday",
       "period": "pmPeak",
-      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/813",
+      "issue": "https://github.com/Transit-Atlas/Atlas-Internal/issues/813",
       "reason": "Inbound, the Providence branch beyond Canton Junction runs hourly in the PM peak (Mansfield 15:25, 16:28, 17:34, 18:37) while the trunk it shares with Stoughton runs every 25; its trains each skip a different stop, so the branch was never read."
     }
   ],

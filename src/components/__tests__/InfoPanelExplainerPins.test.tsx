@@ -59,7 +59,7 @@ describe('explainer text is pinned (CIV-1061)', () => {
 
 // CIV-4175 (Ryan picked 1): under "report it below", a Technical details link opens the agency's own GitHub issue.
 describe('corrected data: Technical details link (CIV-4175)', () => {
-  const issue = 'https://github.com/Civic-Minds/Atlas-Internal/issues/2285';
+  const issue = 'https://github.com/Transit-Atlas/Atlas-Internal/issues/2285';
   it('links the agency issue under Report a problem', async () => {
     const { TECHNICAL_DETAILS_LABEL, REPORT_A_PROBLEM } = await import('../../../shared/noticeCopy');
     const { container } = render(<InfoPanel open onClose={() => {}} agencies={[]} helpContext={{ topic: 'corrected-data', agencyName: 'Brampton Transit', overrideNote: 'A note.', issueUrl: issue }} />);

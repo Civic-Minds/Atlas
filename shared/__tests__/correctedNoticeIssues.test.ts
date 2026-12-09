@@ -18,6 +18,6 @@ describe('corrected-data agencies link their issue (CIV-4175)', () => {
   it.each(corrected.map(x => [x.f, x.c]))('%s has an Atlas issue link', (_f, c) => {
     const url = c.issueUrl ?? c.issueUrls?.[0];
     // CIV-4648: issues live in the private Atlas-Internal (CIV-4572).
-    expect(url).toMatch(/^https:\/\/github\.com\/Civic-Minds\/Atlas-Internal\/issues\/\d+$/);
+    expect(url).toMatch(/^https:\/\/github\.com\/Transit-Atlas\/Atlas-Internal\/issues\/\d+$/);
   });
 });

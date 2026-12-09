@@ -236,7 +236,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
-          GH_REPO: Civic-Minds/Atlas-Internal
+          GH_REPO: Transit-Atlas/Atlas-Internal
         run: |
           body="$RUNNER_TEMP/stale-feeds.md"
           npx tsx scripts/audit/report-stale-feeds.ts > "$body"
@@ -264,7 +264,7 @@ jobs:
         timeout-minutes: 30
         env:
           GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
-          GH_REPO: Civic-Minds/Atlas-Internal
+          GH_REPO: Transit-Atlas/Atlas-Internal
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_LINK_FINDER }}
         run: npx tsx scripts/audit/find-expired-feed-links.ts
 
@@ -452,7 +452,7 @@ jobs:
         timeout-minutes: 45
         env:
           GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
-          GH_REPO: Civic-Minds/Atlas-Internal
+          GH_REPO: Transit-Atlas/Atlas-Internal
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}

@@ -69,7 +69,7 @@
   "exceptionNotes": {
     "unratedTieMoreTrips": {
       "reason": "CT Transit had the most slots where an unrated thin pattern drew the line over a busier one (10 in the #2195 sample). With the setting, the row showing more trips draws it.",
-      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/1354",
+      "issue": "https://github.com/Transit-Atlas/Atlas-Internal/issues/1354",
       "date": "2026-12-05"
     }
   }

@@ -3,7 +3,7 @@
 
 ## Issue
 
-Fixes Civic-Minds/Atlas-Internal#
+Fixes Transit-Atlas/Atlas-Internal#
 
 ## How it was checked
 

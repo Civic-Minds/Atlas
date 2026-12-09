@@ -119,7 +119,7 @@
     },
     "unratedTieMoreTrips": {
       "reason": "LA Metro 66 Saturday to 8th / Western drew a 2-trip shape (660455) and dropped the 5-trip one (660458): neither had a headway, so the first read kept the line. With the setting, the row showing more trips draws it.",
-      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/1354",
+      "issue": "https://github.com/Transit-Atlas/Atlas-Internal/issues/1354",
       "date": "2026-12-05"
     }
   },
