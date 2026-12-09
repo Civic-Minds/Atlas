@@ -4,6 +4,7 @@
  * CIV-1389 rush overlays and the coverage stops. Moved out of process-core.ts with no change to any value.
  */
 import { PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type PeriodKey, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodSustained } from '../shared/config.js';
+import { PERIOD_KEYS } from '../shared/rules/periods.js';
 import { MIN_SCHEDULE_DEPARTURES } from '../shared/rules/frequency.js';
 import { computeHourHeadways, computePeriodMaxGaps, computePeriodSustained, forCrossMidnightWindow, HEADLINE_WINDOWS, headlineWindowValue, isSparseOvernightWindow, medianHeadwayInWindow, periodHeadwayInWindow, sustainedMedianHeadwayInWindow, computePeriodCoverageHeadways, periodMedianHeadway } from './headway-utils.js';
 import { buildPooledStopMap, pooledHeadwayInWindow, pooledReadingInWindow } from './stopPools.js';
@@ -75,7 +76,6 @@ export type PublishedStopValues = {
   rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
 };
 
-const PERIOD_KEYS = Object.keys(PERIODS) as PeriodKey[];
 const periodFigure = (v: PublishedStopValues, stopId: string, pk: PeriodKey): number | undefined =>
   v.allStopPeriodHw[stopId]?.[pk] ?? v.worstWaitPeriodHw[stopId]?.[pk] ?? v.rangePeriodHw[stopId]?.[pk]?.[1];
 

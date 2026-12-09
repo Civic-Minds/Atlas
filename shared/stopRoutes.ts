@@ -15,6 +15,7 @@ import { noTripsInPeriod } from './stopRoutePeriods';
 import { routeCardNoNumberWords } from './routeCardNotices';
 import type { DayType } from './dayTypes';
 import { PERIOD_MINUTES, type PeriodKey } from './config';
+import { MINUTES_PER_DAY } from './rules/periods';
 import { frequencyShown } from './frequencyDisplay';
 import { ownDeparturesInPeriod, stretchRowWithoutOwnTrips } from './ownDepartures';
 import { keptRowWords, loneTripWords } from './keptRowWords';
@@ -679,7 +680,7 @@ function rowOwnEdgeTextAtStop(p: ShapeProperties, period: TimePeriod, stopId: st
 function loneEdgeRange(period: TimePeriod, loneMinutes: ReadonlySet<number> | undefined): { first: number; last: number } | undefined {
   if (period === 'all' || !loneMinutes?.size) return undefined;
   const { start, end } = PERIOD_MINUTES[period as PeriodKey];
-  const inPeriod = [...loneMinutes].map(m => (m >= start && m < end ? m : m + 1440 >= start && m + 1440 < end ? m + 1440 : null)).filter((m): m is number => m != null);
+  const inPeriod = [...loneMinutes].map(m => (m >= start && m < end ? m : m + MINUTES_PER_DAY >= start && m + MINUTES_PER_DAY < end ? m + MINUTES_PER_DAY : null)).filter((m): m is number => m != null);
   return inPeriod.length === 0 ? undefined : { first: Math.min(...inPeriod), last: Math.max(...inPeriod) };
 }
 
