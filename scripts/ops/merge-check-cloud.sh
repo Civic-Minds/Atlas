@@ -50,7 +50,8 @@ no_hooks
 git switch --quiet --detach "$before" || { echo "stop the base $before is not in the tag's history" > "$result"; exit 2; }
 if [ "${CHECK_ONLY:-0}" = 1 ]; then
   # One group on the whole batch, no bisect.
-  build "${!B[@]}" || { echo "stop merging failed: see the run log" > "$result"; exit 1; }
+  # shellcheck disable=SC2086
+  build ${MERGE_ONLY:-${!B[@]}} || { echo "stop merging failed: see the run log" > "$result"; exit 1; }
   after_build || { echo "fail the install" > "$result"; exit 1; }
   if check_head; then echo "ok" > "$result"; else echo "fail $FAILED" > "$result"; fi
   echo "${CHECK_GROUPS:-all}: $(cat "$result")" >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"

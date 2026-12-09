@@ -92,7 +92,7 @@ echo $$ > "$MERGE_LOCK/pid"
 what=""; for i in "${!B[@]}"; do what+="${what:+, }${B[$i]} (${C[$i]})"; done
 echo "$what$([ "$check_only" = 1 ] && echo ', --check-only')" > "$MERGE_LOCK/what"
 # CIV-4404: merges are checked on a detached HEAD; a run stopped part-way goes back to main, which never moved.
-detached=0 cloud_tag=""
+detached=0 cloud_tag="" REF=()
 cleanup() {
   [ "$detached" = 1 ] && { git merge --abort 2>/dev/null; git switch --quiet main 2>/dev/null; }
   [ -n "$cloud_tag" ] && git tag -d "$cloud_tag" >/dev/null 2>&1
@@ -197,7 +197,8 @@ cloud_checks() {
   back_to_main
   name="check/$(printf '%s' "${C[0]}" | tr 'A-Z' 'a-z')-$(git rev-parse --short=7 "$before")-$(date +%s)"
   msg="base=$before"
-  for i in "${!B[@]}"; do msg+=$'\n'"merge=$(git rev-parse "${B[$i]}") ${B[$i]} ${C[$i]}"; done
+  # CIV-4856: the tips as tagged are what the cloud checks and what main gets, even if a branch moves during the wait.
+  for i in "${!B[@]}"; do REF[$i]="$(git rev-parse "${B[$i]}")"; msg+=$'\n'"merge=${REF[$i]} ${B[$i]} ${C[$i]}"; done
   git tag -a "$name" -m "$msg" "$tip" || { echo "Could not make the tag $name. main is unchanged." >&2; return 2; }
   cloud_tag="$name"
   if ! git push --quiet origin "refs/tags/$name"; then
@@ -234,6 +235,10 @@ cloud_checks() {
   rm -rf "$dir"
   echo "Cloud result ($url): ${#todo[@]} passed, ${#bad[@]} left out."
   [ ${#todo[@]} -gt 0 ] || return 0
+  for i in "${todo[@]}"; do
+    [ "$(git rev-parse "${B[$i]}")" = "${REF[$i]}" ] \
+      || echo "${B[$i]} moved during the cloud check: merging the tip it checked ($(git rev-parse --short "${REF[$i]}")); the newer commits stay on the branch."
+  done
   build "${todo[@]}"; rc=$?
   [ "$rc" = 0 ] || return "$rc"
   if [ "$(git rev-parse 'HEAD^{tree}')" != "$tree" ]; then
@@ -297,6 +302,9 @@ made_for_branch() {
 }
 for i in "${todo[@]}"; do
   b="${B[$i]}"; wt_left=""
+  if [ -n "${REF[$i]:-}" ] && [ "$(git rev-parse "$b")" != "${REF[$i]}" ]; then
+    echo "Kept $b: it moved during the cloud check, and its newer commits are not in main."; continue
+  fi
   wt="$(git worktree list --porcelain | awk -v b="refs/heads/$b" '/^worktree /{p=substr($0,10)} $0=="branch "b{print p}')"
   if [ -n "$wt" ]; then
     name="$(basename "$wt")"

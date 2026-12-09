@@ -4,12 +4,15 @@
 #
 # The caller sets, before calling merge_batch:
 #   B[]           what to merge, in order (local branch names on the Mac, commit SHAs in the cloud); C[] their CIV-IDs
+#   REF[]         (optional) the commit to merge for B[i] instead of B[i] itself (--cloud: the tip the cloud checked)
 #   before        the commit the merges go on (main's starting point)
 #   heavy checks  the command prefixes: run-heavy.sh / run-checks.sh on the Mac; "env" / "npx" in the cloud
 #   msg_of i      prints the merge message for B[i]
 #   back_to_main  leaves the detached HEAD (sets detached=0)
 #   after_build   (optional) runs after each build, before its checks (the cloud reinstalls when the lockfile changed)
 #   VERCEL_BUILD=1 (optional) also builds with .vercelignore applied (npm run check:vercel); the cloud sets it
+#   MERGE_ONLY    (optional) the indexes of B to merge, space-separated (default: all); the cloud's per-branch jobs
+#                 and its final check use it, so results keep each branch's place in the batch
 #   CHECK_GROUPS  (optional) only these groups, space-separated: types static tests build (default: all); the cloud
 #                 runs each group as its own parallel job, and bisects only on the groups that failed
 # merge_batch leaves todo[] (indexes that pass together, HEAD holding their merges) and bad[] (indexes left out), and
@@ -25,7 +28,7 @@ build() {
   detached=1
   local done_=() i
   for i in "$@"; do
-    if ! git merge --no-ff --no-edit -m "$(msg_of "$i")" "${B[$i]}"; then
+    if ! git merge --no-ff --no-edit -m "$(msg_of "$i")" "${REF[$i]:-${B[$i]}}"; then
       local conflicts; conflicts="$(git diff --name-only --diff-filter=U)"
       git merge --abort 2>/dev/null; back_to_main
       if [ -z "$conflicts" ]; then
@@ -117,7 +120,7 @@ build_and_check() {
 # out, and checks the rest again, until what is left passes (or nothing is left).
 merge_batch() {
   local rc lo hi mid why
-  todo=(); for i in "${!B[@]}"; do todo+=("$i"); done
+  todo=(); for i in ${MERGE_ONLY:-${!B[@]}}; do todo+=("$i"); done
   bad=() WHY=()
   while :; do
     build_and_check "${todo[@]}"; rc=$?

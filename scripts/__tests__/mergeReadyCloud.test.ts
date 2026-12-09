@@ -67,6 +67,8 @@ case "$1 $2" in
     git cat-file tag "$tag" | sed '1,/^$/d' > "$work/msg"
     MERGE_CHECK_HEAVY="${tools}/run-heavy.sh" MERGE_CHECK_RUNNER="${tools}/run-checks.sh" MERGE_CHECK_INSTALL=true \\
       bash "${CLOUD}" "$work/msg" "$out/result.txt" > "${join(dir, 'cloud.log')}" 2>&1
+    # MOVE_BRANCH: a chat commits to that branch while the cloud runs (CIV-4856's first real run).
+    [ -z "$MOVE_BRANCH" ] || { git -C "${repo}" commit-tree -p "$MOVE_BRANCH" -m later "$MOVE_BRANCH^{tree}" | xargs git -C "${repo}" update-ref "refs/heads/$MOVE_BRANCH"; }
     [ -z "$FAKE_TREE" ] || sed -i.bak "s/^tree .*/tree $FAKE_TREE/" "$out/result.txt"
     git -C "${origin}" tag -d "$tag" > /dev/null
     rm -rf "$work" ;;
@@ -106,6 +108,16 @@ describe('merge-ready.sh --cloud (CIV-4856)', { timeout: 60_000 }, () => {
     expect(execFileSync('git', ['-C', origin, 'tag', '--list'], { encoding: 'utf8' }).trim()).toBe('');
     expect(execFileSync('git', ['-C', origin, 'rev-parse', 'main'], { encoding: 'utf8' }).trim()).toBe(head);
     expect(execFileSync('git', ['-C', origin, 'branch', '--list'], { encoding: 'utf8' }).trim()).toBe('* main');
+  });
+
+  it('merges the tip the cloud checked when the branch moves during the wait, and keeps the branch', () => {
+    branch('admin/good', 'src/x.ts', 'export const x = 2;\n');
+    const tip = git('rev-parse', 'admin/good');
+    const r = merge({ MOVE_BRANCH: 'admin/good' }, 'admin/good', 'CIV-1', '--cloud');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('admin/good moved during the cloud check');
+    expect(git('rev-parse', 'main^2')).toBe(tip);
+    expect(git('rev-parse', 'admin/good')).not.toBe(tip);
   });
 
   it('leaves main alone when the merge made here differs from the one the cloud checked', () => {
