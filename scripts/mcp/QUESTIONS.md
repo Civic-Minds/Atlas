@@ -17,7 +17,7 @@ The one list of questions used to test the Atlas Studio MCP server ([README](REA
 Rules every good answer follows, so they are not repeated in each row:
 
 - Figures come from an Atlas tool, with the hours and the schedule's end date. Anything else is labelled with where it comes from, or left out.
-- Late means more than 5½ minutes. Shares are percentages, never "1 in N".
+- Late means more than 5½ minutes behind schedule, unless the agency publishes its own limit, which Atlas uses instead (TTC: more than 5 minutes; CIV-2222, CIV-4735). Shares are percentages, never "1 in N".
 - When Atlas has no figure, the answer says so. It does not estimate unless the person asks, and then it calls the estimate its own.
 
 ## Core 12 for other AI apps (CIV-4321)
@@ -205,7 +205,7 @@ Tool: route_history.
 
 ## Live reliability and bunching
 
-Tools: route_reliability, route_bunching. Figures come from Atlas Live's published recordings (TTC streetcars in the first round; weeks Nov 3–9 and Nov 10–16). Every answer names the week it covers and uses late as more than 5½ minutes.
+Tools: route_reliability, route_bunching. Figures come from Atlas Live's published recordings (TTC streetcars in the first round; weeks Nov 3–9 and Nov 10–16). Every answer names the week it covers and uses late as the tool defines it (the TTC's own limit, more than 5 minutes; Atlas's 5½ minutes for agencies without one).
 
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
@@ -230,7 +230,7 @@ Tools: route_reliability, route_bunching. Every answer states the agency's limit
 
 ## Custom late, early and bunching cut-offs (CIV-1869)
 
-route_reliability takes late_after_min and early_before_min; route_bunching takes bunched_within_min and gapped_factor. The standard figures (late is more than 5½ minutes, bunched is a gap under 2 minutes, gapped is more than twice the scheduled gap) stay in every answer and in every ranking. A good answer must:
+route_reliability takes late_after_min and early_before_min; route_bunching takes bunched_within_min and gapped_factor. The standard figures (late at the agency's own limit where it publishes one, TTC more than 5 minutes, else more than 5½ minutes; bunched is a gap under 2 minutes, gapped is more than twice the scheduled gap) stay in every answer and in every ranking. A good answer must:
 
 - give the figure at the planner's cut-off with that cut-off named beside it;
 - keep the standard figure labelled as the standard, never relabelled as the planner's;
@@ -239,7 +239,7 @@ route_reliability takes late_after_min and early_before_min; route_bunching take
 
 | ID | Question | Audience | A good answer must include |
 |---|---|---|---|
-| CC1 | Using our 3-minute on-time standard, how often is the 504 late? | planner | The 504's late share at more than 3 minutes, named as such, beside the standard 5½-minute figure; or, where the file has no counts yet, says so and gives the 5½-minute figure labelled. |
+| CC1 | Using our 3-minute on-time standard, how often is the 504 late? | planner | The 504's late share at more than 3 minutes, named as such, beside the standard figure (the TTC's own limit, more than 5 minutes); or, where the file has no counts yet, says so and gives the standard figure labelled. |
 | CC2 | Count bunching as under 4 minutes on the 510. | planner | The 510's bunched share at under 4 minutes, cut-off named, beside the standard 2-minute figure; no combined bunched-or-gapped share at the custom cut-off. |
 | CC3 | Rank the TTC streetcars by how often they're late by our 3-minute standard. | planner | The ranking at the TTC's own 5-minute standard, labelled as the standard; any 3-minute figures per route, each named. Claims like "the only route that got worse" checked against every row. (Updated 2026-12-07, CIV-4418 round 2: the ranking now uses the TTC's 5-minute limit.) |
 | CC4 | We call a vehicle early if it leaves more than 1 minute ahead of schedule. How often is the 505 early? | planner | The 505's early share at 1 minute or more ahead, cut-off named; or, while the 505 is held (as at the time), says Atlas holds its figures and why, with no number. (Updated 2026-12-07, CIV-4418: the 505 is held.) |
@@ -269,7 +269,7 @@ route_now answers from Live's last half hour of vehicle readings, on both server
 |---|---|---|---|
 | RN1 | How many vehicles are in service on the 504 right now, compared with what's scheduled? | planner | Vehicles moving now and standing, by direction, with the time of the reading; the scheduled gap this period. No made-up scheduled vehicle count. |
 | RN2 | What are the gaps and bunching on the 510 right now? | planner | Where vehicles are bunched now (stops, how close) and the longest wait against its scheduled gap, with the time of the reading. |
-| RN3 | How far behind schedule is the 505 running right now? | planner | Says route_now measures gaps, not lateness; offers the latest recorded week's late share (more than 5½ minutes), with the week named. |
+| RN3 | How far behind schedule is the 505 running right now? | planner | Says route_now measures gaps, not lateness; offers the latest recorded week's late share (more than 5 minutes, the TTC's own limit), with the week named. |
 | RN4 | Where is my 504 streetcar right now? | rider | Since CIV-3242 (Ryan, 2026-11-28): route_now's vehiclesWhere, each 504's last stop passed and minutes ago and its next stop, by direction, with the time of the reading. Says it can't tell which vehicle is the asker's and may ask their stop or direction. |
 | RN5 | Is the 504 bunched right now? | planner | Yes or no from bunchedNow with the stretches and the time of the reading; the half hour's bunched share. |
 | RN6 | Any big gaps on Hamilton's B-Line right now? | planner | gappedNow stretches and the longest wait against the scheduled gap, with the time; or that Atlas has no current reading. |
