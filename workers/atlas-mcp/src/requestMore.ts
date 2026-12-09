@@ -18,16 +18,16 @@ export const REQUEST_MORE_TOOL_NAME = 'request_more_use';
 
 export const REQUEST_MORE_COPY = {
   title: 'Ask for more Atlas Studio use',
-  intro: "Tell us what you use Atlas Studio for, and we'll look at giving you more.",
+  intro: 'Tell us what you use Atlas Studio for, and we’ll look at giving you more.',
   reason: 'What are you using Atlas Studio for?',
   contact: 'Email, if you would like a reply (optional)',
   // Ryan's words, approved word for word (2026-12-06). Kept true by deleteAnsweredEmails: the email sits only in its own
   // comment on the request's Linear item, deleted once the item is Done or Canceled; the call log stores "(given)".
   emailNote: 'Your email is only used to reply to this request and will be deleted afterwards.',
   send: 'Send request',
-  sent: "Thanks. We've got your request and will look at it soon. Your limit stays the same until then.",
-  already: "We already have a request from you. We'll look at it soon.",
-  failed: "Your request couldn't be sent. Please try again later.",
+  sent: 'Thanks. We’ve got your request and will look at it soon. Your limit stays the same until then.',
+  already: 'We already have a request from you. We’ll look at it soon.',
+  failed: 'Your request couldn’t be sent. Please try again later.',
   invalid: 'Give a few words on what you use Atlas Studio for.',
   unknown: 'This page is not valid.',
 } as const;
