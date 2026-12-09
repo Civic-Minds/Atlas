@@ -7,6 +7,7 @@ import { ROUTE_LINE_WIDTH_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH
 import { ON_DEMAND_FOCUSED_PROP } from './onDemandFocus';
 import { stopDotPaint } from './stopStyle';
 import { MAP_HALO, ON_DEMAND_AREA_COLOR, ROUTE_LINE_PLACEHOLDER } from '../../../../shared/rules/colours';
+import { ROUTE_DETAIL_MIN_ZOOM } from './useOverviewHandoff';
 
 // Selected on-demand features keep their normal paint; the rest fade like routes behind a selection.
 const ON_DEMAND_FOCUS_MATCH = ['!=', ['get', ON_DEMAND_FOCUSED_PROP], false];
@@ -145,7 +146,8 @@ function addLiveContextLocalLayer(map: maplibregl.Map) {
   }, 'local-routes-layer');
 }
 
-/** Route lines from PMTiles: overview below zoom 8, detailed above, each with a wide hit layer. */
+/** Route lines from PMTiles: overview below zoom 8, detailed above, each with a wide hit layer. useOverviewHandoff moves
+ * the line layers' handover until the detailed tiles for the view have loaded (CIV-4676). */
 function addRouteLayers(map: maplibregl.Map) {
   // Broad maps use simplified route geometry; detailed geometry takes over
   // once the map is close enough for the extra vertices to matter.
@@ -154,7 +156,7 @@ function addRouteLayers(map: maplibregl.Map) {
     type: 'line',
     source: 'atlas-overview-pmtiles',
     'source-layer': 'routes',
-    maxzoom: 8,
+    maxzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': ROUTE_LINE_PLACEHOLDER,
       'line-width': OVERVIEW_ROUTE_WIDTH_BY_ZOOM as any,
@@ -167,7 +169,7 @@ function addRouteLayers(map: maplibregl.Map) {
     type: 'line',
     source: 'atlas-overview-pmtiles',
     'source-layer': 'routes',
-    maxzoom: 8,
+    maxzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
   });
 
@@ -177,7 +179,7 @@ function addRouteLayers(map: maplibregl.Map) {
     type: 'line',
     source: 'atlas-pmtiles',
     'source-layer': 'routes',
-    minzoom: 8,
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': ROUTE_LINE_PLACEHOLDER,
       'line-width': ROUTE_LINE_WIDTH_BY_ZOOM as any,
@@ -195,7 +197,7 @@ function addRouteLayers(map: maplibregl.Map) {
     type: 'line',
     source: 'atlas-pmtiles',
     'source-layer': 'routes',
-    minzoom: 8,
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
     paint: {
       'line-color': '#000000',
       'line-width': ROUTE_HIT_WIDTH_PX,
