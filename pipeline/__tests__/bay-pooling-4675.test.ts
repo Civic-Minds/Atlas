@@ -87,8 +87,9 @@ describe('bayPooling helpers', () => {
     expect(out.get('B2')).toEqual({ hw: 12 });
     expect(out.has('B3')).toBe(false);
   });
-  it('replaces a period\'s value, never empties one', () => {
+  it('replaces a period\'s value with a shorter one, never empties or lengthens one', () => {
     expect(withBayPeriods({ midday: 24, late: 30 }, { midday: 12, late: null })).toEqual({ midday: 12, late: 30 });
     expect(withBayPeriods({ midday: 24 }, undefined)).toEqual({ midday: 24 });
+    expect(withBayPeriods({ midday: 10, late: 30 }, { midday: 12, evening: 20 })).toEqual({ midday: 10, late: 30, evening: 20 });
   });
 });

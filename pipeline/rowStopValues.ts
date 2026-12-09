@@ -296,7 +296,7 @@ export function computeRowStopValues(ctx: RowStopContext) {
     const periods = { ...rowDepartureValues.allStopPeriodHw };
     const coverage = { ...rowDepartureValues.allStopPeriodCoverageHw };
     for (const [stopId, v] of bayValues) {
-      if (v.hw != null) hw[stopId] = v.hw;
+      if (v.hw != null && (hw[stopId] == null || v.hw < hw[stopId])) hw[stopId] = v.hw;
       const p = withBayPeriods(periods[stopId], v.periods);
       if (p) periods[stopId] = p;
       const c = withBayPeriods(coverage[stopId], v.coverage);

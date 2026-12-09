@@ -67,12 +67,17 @@ export function pooledBayValues(
 }
 
 /**
- * A stop's period values with the pooled bay values laid over them: the pooled value where it gives one, the stop's own
- * elsewhere, so a bay's value is replaced, never emptied.
+ * A stop's period values with the pooled bay values laid over them: the pooled value where it gives one and the stop has
+ * none or a longer one, the stop's own elsewhere, so a bay's value is never emptied and never gets longer. Pooling only
+ * adds buses: where the bay's own value is already shorter, it read more of them (a shared-stop pool of other routes,
+ * Saskatoon 9 at City Centre) and stands.
  */
-export function withBayPeriods<V>(own: Partial<Record<PeriodKey, V>> | undefined, pooled: Partial<Record<PeriodKey, V | null>> | undefined): Partial<Record<PeriodKey, V>> | undefined {
+export function withBayPeriods<V extends number | null>(own: Partial<Record<PeriodKey, V>> | undefined, pooled: Partial<Record<PeriodKey, V | null>> | undefined): Partial<Record<PeriodKey, V>> | undefined {
   if (!pooled) return own;
   const out: Partial<Record<PeriodKey, V>> = { ...(own ?? {}) };
-  for (const [pk, v] of Object.entries(pooled) as [PeriodKey, V | null][]) if (v != null) out[pk] = v;
+  for (const [pk, v] of Object.entries(pooled) as [PeriodKey, V | null][]) {
+    const was = out[pk];
+    if (v != null && (was == null || (typeof v === 'number' && typeof was === 'number' && v < was))) out[pk] = v;
+  }
   return Object.keys(out).length ? out : own;
 }
