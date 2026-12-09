@@ -48,6 +48,15 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: PAGE_NAMES.studio })).toHaveAttribute('href', STUDIO_PRODUCT_PATH);
   });
 
+  // CIV-4899 (Ryan: "should we rename Product in the footer to products plural", "1").
+  it('heads the products column "Products" (CIV-4899)', () => {
+    flags.studio = true;
+    expect(FOOTER_HEADINGS.product).toBe('Products');
+    render(<SiteFooter />);
+    expect(screen.getByText(FOOTER_HEADINGS.product)).toBeInTheDocument();
+    expect(screen.queryByText('Product')).toBeNull();
+  });
+
   // CIV-4898 (Ryan picked it): the MCP's product page sits under Product after Live, only where its page shows.
   it('lists Atlas Studio MCP under Product when the MCP is on, and hides it when it is off (CIV-4898)', () => {
     flags.studio = true;
