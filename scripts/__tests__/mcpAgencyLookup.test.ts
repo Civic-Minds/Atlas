@@ -132,3 +132,32 @@ describe('a route not found on the day asked (#2273)', () => {
     expect(await data.routeNotFoundNote(a, 'Flex', 'Weekday', '2027-02-01')).toMatch(/no route matching "Flex" on Weekday\. It runs on Saturday: call again/);
   });
 });
+
+// CIV-4786: names people type that tie only on letter case or on a word's start resolve; a real tie is still asked about.
+describe('agency names as people type them (CIV-4786)', () => {
+  const typed = [
+    { slug: 'metra', name: 'Metra (Chicago)', shortName: '' }, { slug: 'muscogee-county', name: 'METRA', shortName: '' },
+    { slug: 'sfmta', name: 'San Francisco Municipal Transportation Agency (SFMTA - Muni)', shortName: 'SFMTA' },
+    { slug: 'gtrans', name: 'GTrans (Gardena Municipal Bus Lines)', shortName: 'GTrans' },
+    { slug: 'rtc', name: 'RTC (Québec)', shortName: 'RTC' }, { slug: 'rtc-nevada', name: 'Regional Transportation Commission of Southern Nevada (RTC)', shortName: '' },
+  ];
+  const typedStore = {
+    catalog: async () => typed, available: async () => new Set(typed.map(a => a.slug)),
+    meta: async () => new Map(typed.map(a => [a.slug, { shortName: a.shortName, parentAgency: null }])),
+  } as unknown as AtlasStore;
+
+  it('takes the exact name typed letter for letter over one that differs only in case', async () => {
+    data.useStore(typedStore);
+    expect((await data.findAgency('Metra'))?.slug).toBe('metra');
+    await expect(data.findAgency('metra')).rejects.toThrow(/matches several agencies/);
+  });
+  it('takes a whole word over the start of a longer word', async () => {
+    data.useStore(typedStore);
+    expect((await data.findAgency('Muni'))?.slug).toBe('sfmta');
+  });
+  it('still asks about a real tie (#1869)', async () => {
+    data.useStore(typedStore);
+    await expect(data.findAgency('rtc')).rejects.toThrow(/matches several agencies/);
+    await expect(data.findAgency('RTC')).rejects.toThrow(/matches several agencies/);
+  });
+});

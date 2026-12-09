@@ -24,7 +24,7 @@ export const PERIODS = PERIOD_KEYS.map(k => PERIOD_LABELS[k]);
 const SERVICE_DAY_START = formatPeriodHourLong(TIME_PERIODS[0].startHour);
 export const SERVICE_DAY_RULE = `Each day type is a service day that runs past midnight until ${SERVICE_DAY_START} the next morning: a time after midnight and before ${SERVICE_DAY_START} belongs to the previous day's schedule, so 1:30 AM on a Sunday is Saturday's ${periodWithHours('late')}.`;
 const day = { type: 'string', enum: [...DAY_TYPES], description: `Day type; Weekday when left out. ${SERVICE_DAY_RULE}` };
-const agency = { type: 'string', description: 'Agency name or short name, e.g. "TTC" or "Toronto Transit Commission".' };
+const agency = { type: 'string', description: 'Agency name, short name or id as people say it, e.g. "TTC", "Toronto Transit Commission" or "GO Transit". When a name matches several agencies or none, the error names them: call list_agencies with the name to pick one, then call again with its full name.' };
 const alsoAgencies = { type: 'array', items: { type: 'string' }, description: 'Optional other agencies serving the same trip, counted together (e.g. LA Metro with Big Blue Bus between downtown LA and Santa Monica). Use list_agencies near a place to find them.' };
 const period = { type: 'string', enum: PERIODS, description: `Part of the day: ${PERIOD_KEYS.map(k => `${PERIOD_LABELS[k]} ${formatPeriodRange(k)}`).join(', ')}.` };
 /** A period that may be "now" (#1627): the server reads the agency's local time, day type and part of the day. */

@@ -166,6 +166,15 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   const strict = list.filter(a => (meta.get(a.slug)?.shortName ?? '').toLowerCase() === q || a.slug === q || a.name.toLowerCase() === q);
   const exact = strict.length ? [...new Set([...strict, ...list.filter(a => bracketed(a) === q)])] : [];
   if (exact.length === 1) return exact[0];
+  // CIV-4786: of an exact tie, the one name typed letter for letter wins over one that differs only in case ("Metra" is
+  // Metra (Chicago); Muscogee County's agency is named "METRA"). Any other tie is still asked about.
+  // Only where every hit answers to the name as its own short name or name (never through an id or a bracketed name), so
+  // "RTC" stays asked about (#1869: RTC Québec's id and RTC Southern Nevada's bracketed name).
+  // An agency's own names: its short name, its name, and its name before a bracketed place ("Metra" of "Metra (Chicago)").
+  const ownNames = (a: CatalogAgency) => [meta.get(a.slug)?.shortName ?? '', a.name, a.name.replace(/\s*\([^()]+\)\s*$/, '')];
+  const byOwnName = exact.every(a => ownNames(a).some(n => n.toLowerCase() === q));
+  const sameCase = byOwnName ? exact.filter(a => ownNames(a).includes(query.trim())) : [];
+  if (sameCase.length === 1) return sameCase[0];
   if (exact.length > 1) throw several(exact);
   await refuseExcluded(q, true);
   const op = operatorNamed(query, list);
@@ -173,7 +182,6 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   if (op) throw new AgencyChoiceError(`${op.name} runs several agencies here: ${op.members.map(a => a.name).join('; ')}. Call again with one of them.`, op.members);
   // #1676: a name inside another agency's name ("Sound Transit" in "Owen Sound Transit") must not win silently. The
   // best match starts with the words asked, then has them at a word's start, then anywhere; a tie is asked about.
-  const named = (a: CatalogAgency) => a.name.toLowerCase();
   // #2049: a former name ("Port Authority", Pittsburgh Regional Transit's) never wins silently over an agency whose own
   // name has those words ("PATH (Port Authority Trans-Hudson)"): both are asked about.
   const former = list.filter(a => (meta.get(a.slug)?.formerNames ?? []).some(n => hasWordsAt(n, q)));
@@ -184,9 +192,13 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
   }
   // #2135: an agency left out by its data terms that the words asked also name is asked about, never passed over silently.
   const held = await heldNamed(q);
-  for (const tier of [(a: CatalogAgency) => named(a).startsWith(q), (a: CatalogAgency) => hasWordsAt(a.name, q), (a: CatalogAgency) => named(a).includes(q)]) {
-    const hits = list.filter(tier);
-    if (hits.length && held.length) throw new Error(`"${query}" matches several agencies: ${[...hits.slice(0, 6).map(a => a.name), ...held.map(a => `${a.name} (Atlas can't serve it here: ${redistributionExclusion(a.slug)?.reason ?? ''} ${MAP_STILL_SHOWS})`)].join('; ')}. Call again with the full name.`);
+  // CIV-4786: whole words before a word's start ("Muni" is SFMTA - Muni, not every "Municipal"), and an agency held back
+  // by its data terms is asked about only where it matches as well as the hits do ("Metro Transit" is Minneapolis's own
+  // name; St. Cloud's held "Metropolitan Transit Commission" has the words only inside longer ones).
+  for (const tier of [(n: string) => n.toLowerCase().startsWith(q), (n: string) => hasWholeWords(n, q), (n: string) => hasWordsAt(n, q), (n: string) => n.toLowerCase().includes(q)]) {
+    const hits = list.filter(a => tier(a.name));
+    const heldHere = held.filter(h => heldNames(h, meta).some(tier));
+    if (hits.length && heldHere.length) throw new Error(`"${query}" matches several agencies: ${[...hits.slice(0, 6).map(a => a.name), ...heldHere.map(a => `${a.name} (Atlas can't serve it here: ${redistributionExclusion(a.slug)?.reason ?? ''} ${MAP_STILL_SHOWS})`)].join('; ')}. Call again with the full name.`);
     if (hits.length === 1) return hits[0];
     if (hits.length > 1) throw several(hits);
   }
