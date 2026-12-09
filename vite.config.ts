@@ -9,7 +9,7 @@ import { STUDIO_COVERAGE_DEV_URL, STUDIO_MANIFEST_DEV_URL, studioAgenciesFromFil
 import { studioFiles } from './local-api/studioFiles.ts';
 import { featuresForEnv, pickSwitches, type FlagsFile } from './scripts/featureFlags.ts';
 import { writeAgencyIndexAndCatalogs } from './scripts/agencyIndexGeneration.ts';
-import { reviewIndexAction } from './scripts/reviewIndexPath.ts';
+import { REVIEW_CONTENT_TYPES, reviewFilePath, reviewIndexAction } from './scripts/reviewIndexPath.ts';
 
 /**
  * CIV-2975: public/data/index.json and the catalogs aren't committed. The dev server (every `dev:*` script) writes them
@@ -184,7 +184,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   };
 
   // Dev-only (configureServer never runs in a build): a review folder's link without /index.html opens its page,
-  // not Atlas's 404 page (CIV-3882).
+  // not Atlas's 404 page (CIV-3882). CIV-4723: public/_review is a link to the one shared folder, Atlas-worktrees/_review.
   const REVIEW_DIR = resolve('public/_review');
   const reviewIndex: Plugin = {
     name: 'review-index',
@@ -192,11 +192,18 @@ export default defineConfig(({ mode, command, isPreview }) => {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const action = reviewIndexAction(req.url ?? '', name => existsSync(resolve(REVIEW_DIR, name, 'index.html')));
-        if (!action) return next();
-        if ('rewrite' in action) { req.url = action.rewrite; return next(); }
-        res.statusCode = 301;
-        res.setHeader('Location', action.redirect);
-        res.end();
+        if (action && 'redirect' in action) {
+          res.statusCode = 301;
+          res.setHeader('Location', action.redirect);
+          return res.end();
+        }
+        // CIV-4723: serve the file straight from the shared review folder, so a page added after the server started
+        // shows without a restart (Vite's public-file list doesn't see it through the public/_review link).
+        const file = reviewFilePath(action ? action.rewrite : req.url ?? '', REVIEW_DIR);
+        if (!file || !existsSync(file) || !statSync(file).isFile()) return next();
+        res.setHeader('Content-Type', REVIEW_CONTENT_TYPES[file.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-store');
+        createReadStream(file).pipe(res);
       });
     },
   };
