@@ -8,7 +8,7 @@ import { edgeWaitFailMask } from './edgeWaits.js';
 import type { StretchRowValues } from '../shared/routeProperties.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { ALL_DAY_MIN_COVERAGE, BURST_MAX_SPAN_MINUTES, MIN_PEAK_BLOCK_DEPARTURES, MIN_SCHEDULE_DEPARTURES } from './scheduleShapeRules.js';
-import { departuresInWindow, hourReadingWithNextMorning, computeDepartureSpan, type DepartureSpan, computeHourHeadways, computePeriodInnerMaxGaps, innerMaxGapInWindow, computePeriodCoverageHeadways, computePeriodMaxGaps, computePeriodHeadways, isSteadyPeriodGaps, BOUNDARY_DOMINANT_RATIO, computePeriodSustained, forCrossMidnightWindow, isSustainedHeadway, isUnevenPeriod, medianHeadwayInWindow, headlineDeparturesInWindow, HEADLINE_MIN_DEPARTURES, clockTimes, keepingStartUpTrips } from './headway-utils.js';
+import { departuresInWindow, hourReadingWithNextMorning, computeDepartureSpan, type DepartureSpan, computeHourFigures, computePeriodInnerMaxGaps, innerMaxGapInWindow, computePeriodCoverageHeadways, computePeriodMaxGaps, computePeriodHeadways, isSteadyPeriodGaps, BOUNDARY_DOMINANT_RATIO, computePeriodSustained, forCrossMidnightWindow, isSustainedHeadway, isUnevenPeriod, medianHeadwayInWindow, headlineDeparturesInWindow, HEADLINE_MIN_DEPARTURES, clockTimes, keepingStartUpTrips } from './headway-utils.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
 import { PUBLIC_TIER_MAXES, publicTierOf } from '../shared/rules/frequency.js';
 import { FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN } from '../shared/rules/periods.js';
@@ -231,7 +231,7 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
     if (inner[key] != null) longestGap[key] = inner[key]!;
     if (p.sustained === true) consistent.push(key);
   }
-  const hourly = Object.fromEntries(Object.entries(computeHourHeadways([...s.times], SPARKLINE_HOURS)).filter(([, v]) => v != null)) as StretchRowValues['hourly'];
+  const hourly = Object.fromEntries(Object.entries(computeHourFigures([...s.times], SPARKLINE_HOURS)).filter(([, v]) => v != null)) as StretchRowValues['hourly'];
   return { cadence, longestGap, consistent, hourly };
 }
 

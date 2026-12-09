@@ -116,6 +116,17 @@ export function computeHourHeadways(departureTimes: number[], hours: readonly nu
   return byHour;
 }
 
+/**
+ * CIV-4252: the hour-by-hour figure (a stretch's rows.hourly: the card's hour chart and the MCP's hourly column). Ryan,
+ * 2026-12-06: "An hour's figure is the middle gap between that hour's departures, or its average gap if that is longer.
+ * Departures in the same minute count as one." Same windows as computeHourHeadways; the map's figures keep that reader.
+ */
+export function computeHourFigures(departureTimes: number[], hours: readonly number[]): HeadwayByHour {
+  const byHour: HeadwayByHour = {};
+  for (const h of hours) byHour[h] = adaptiveMedianHeadwayInWindow(departureTimes, h * 60, MIN_SCHEDULE_DEPARTURES, undefined, undefined, true);
+  return byHour;
+}
+
 /** Return the largest gap that starts during each 60-minute sparkline hour. */
 export function computeHourMaxGaps(departureTimes: number[], hours: readonly number[]): HeadwayByHourMaxGap {
   const times = [...new Set(departureTimes)].sort((a, b) => a - b);

@@ -111,11 +111,16 @@ export function medianHeadwayInWindow(
   end: number,
   minDeps = 2,
   typical = false,
+  orAverage = false,
 ): number | null {
   const times = withoutStartUpTrips(oncePerClockMinute(departureTimes).filter(t => clockMinute(t) >= start && clockMinute(t) <= end), start, end);
   if (times.length < minDeps) return null;
   const gaps: number[] = [];
   for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+  // CIV-4252 (Ryan, 2026-12-06, picked 1): "An hour's figure is the middle gap between that hour's departures, or its
+  // average gap if that is longer. Departures in the same minute count as one." Two streams a minute apart (TTC 504
+  // westbound Saturday night, gaps 1, 9, 1, 9) read every 5, not every 1.
+  if (orAverage) return Math.round(Math.max(medianOfSortedGaps([...gaps].sort((a, b) => a - b)), (times[times.length - 1] - times[0]) / gaps.length));
   // `typical` reads alternating gaps honestly (typicalOfGaps, #772): the headline and period
   // values ask for it. Pooled shared-stretch values keep the plain median, which their own
   // evenness guard expects.
@@ -181,16 +186,17 @@ export function adaptiveMedianHeadwayInWindow(
   minDeps = 3,
   baseMinutes: number = ADAPTIVE_WINDOW_BASE_MINUTES,
   maxMinutes: number = ADAPTIVE_WINDOW_MAX_MINUTES,
+  orAverage = false,
 ): number | null {
   const narrowEnd = start + baseMinutes;
-  const narrow = medianHeadwayInWindow(forCrossMidnightWindow(departureTimes, narrowEnd), start, narrowEnd, minDeps);
+  const narrow = medianHeadwayInWindow(forCrossMidnightWindow(departureTimes, narrowEnd), start, narrowEnd, minDeps, false, orAverage);
   if (narrow != null) return narrow;
   // CIV-1109 (#1214): an hour with no departure of its own never widens. The wider window only
   // ever borrowed the next hour's trips into it (Madison 80 via Eagle Heights read 12 at 4 PM from
   // its 5:02, 5:17 and 5:26 arrivals; TTC 504 westbound read 3 AM from the 4 AM trips, CIV-1106).
   if (!hasDepartureInClockHour(departureTimes, start)) return null;
   const wideEnd = start + maxMinutes;
-  return medianHeadwayInWindow(forCrossMidnightWindow(departureTimes, wideEnd), start, wideEnd, minDeps);
+  return medianHeadwayInWindow(forCrossMidnightWindow(departureTimes, wideEnd), start, wideEnd, minDeps, false, orAverage);
 }
 
 // A single gap many times larger than the window's typical gap signals a cluster-plus-outlier

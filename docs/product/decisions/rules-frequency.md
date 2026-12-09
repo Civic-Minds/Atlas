@@ -18,6 +18,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
   - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
   - Source: [decision log](2026-12.md#2026-12-07--a-route-card-row-shows-its-own-wait-only-where-it-has-its-own-number-and-runs-at-most-half-its-stretchs-trips-civ-4280) (2026-12-07, CIV-4280; supersedes the 2026-12-06 CIV-4202 wording)
+- **An hour's figure is the middle gap between its departures, or the average gap if that is longer**
+  - What: "An hour's figure is the middle gap between that hour's departures, or its average gap if that is longer. Departures in the same minute count as one." It applies to the hour-by-hour figure only (the route card's hour chart, the MCP's hourly column); the map's figures keep their own reading.
+  - Why: two services a minute apart (TTC 504 and the 504C bus, Saturday night) gave gaps 1, 9, 1, 9, and the middle gap alone read every 1 min.
+  - Source: [decision log](2026-12.md) (2026-12-06, CIV-4252), Atlas-Internal#1373
 - **Two trips a minute apart are one chance to board, except on a steady stream**
   - What: combining departures at a stop or between two stops, two trips within a minute of each other count as one (BUNCHED_DEPARTURE_MINUTES), and trips in the same minute are always one. Where a period's trips, spread over the whole period, already come every 2 minutes or more often (period minutes ÷ distinct departure minutes ≤ STEADY_STREAM_MAX_MINUTES), each trip in a different minute counts.
   - Why: a pair a minute apart followed by a long gap gives riders one chance, not two; on a steady stream every bus is a new chance, and the merge threw every other one away.
