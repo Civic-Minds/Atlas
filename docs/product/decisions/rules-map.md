@@ -186,7 +186,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A stretch's colour changes only where the branches split**
   - What: on the filtered map, a drawn stretch changes colour only where the patterns serving its stops change (a branch split, merge or short turn). Each section between splits takes its worst stop's value; the piece joining two sections takes the worse one. Within an end section, an end stop a public tier worse than every other stop there colours only its own end piece (the end-piece rule kept), so one slow end stop never paints the stretch. A stop that reads slower only because its nearest opposite stop is past the opposite direction's split reads the opposite trunk instead. Map periods only; no published value, stop card or filter result changes. No new number.
   - Why: one piece between two stops in a different colour looked odd, and was mostly the piece where branches split, not a slow stop. Painting a whole stretch with one slow end stop drew service far worse than it runs (sample check, #1093). No piece is ever better than its own stops' values.
-  - Source: Ryan, 2026-11-24 (CIV-1565, [#1093](https://github.com/Civic-Minds/Atlas/issues/1093)): "1", build "the colour changes exactly where the branches split"; replaces the end-piece rule (V0)
+  - Source: Ryan, 2026-11-24 (CIV-1565, [#1093](https://github.com/Transit-Atlas/Atlas/issues/1093)): "1", build "the colour changes exactly where the branches split"; replaces the end-piece rule (V0)
 - **A selected route obeys the map's filters**
   - What: a selected route is drawn only when it passes the map's filters, the same on every site (useIntervalStats.ts:85, 64db443e2; #1504).
   - Why: beta's section colours drew a selected route the public map hid (GO Barrie and Stouffville at weekday midday, every 60 or less).
@@ -198,7 +198,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **Lettered variants with no shared street stay separate**
   - What: routes that split at a hub with no shared stretch (Citilink 1N/1W, AC Transit 51A/51B) are not grouped.
   - Why: in practice they are two different routes; there is nothing to combine a headway over.
-  - Source: Linear CIV-115, comment of 2026-10-17; [#303](https://github.com/Civic-Minds/Atlas/issues/303)
+  - Source: Linear CIV-115, comment of 2026-10-17; [#303](https://github.com/Transit-Atlas/Atlas/issues/303)
 - **Muni's Rapid and Express routes and Denver RTD's Limited routes each get their own card**
   - What: at Muni (sfmta), 28R, 14R, 5R, 9R, 1X, 30X and 38R, and at RTD (rtd-denver), 0L, 3L, 15L and 169L, are not folded into their base route as branches; each has its own card and the base route's card shows only its own trips. Other agencies are unchanged: lettered routes are added agency by agency, after a check that the agency runs them as their own service (own name, own stops, own timetable).
   - Why: the 28 card listed the 28R Rapid as if they were one route, and the 28R had no card of its own; the Denver 15 card read "Includes variants 15, 15L".
