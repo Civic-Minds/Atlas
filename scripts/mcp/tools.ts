@@ -381,6 +381,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
       branches: await data.branchesOf(a, dayType, r),
       branchesNote: MCP_ANSWER_NOTES.branches,
+      ...(args.stops === true ? { stops: await data.stopsInOrderOf(a, dayType, r), stopsNote: MCP_ANSWER_NOTES.stopsInOrder } : {}),
       ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureRoutes),
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
       ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: mapLabel(a, o.name, o.longName), mode: o.mode })), alsoNamedNote: MCP_ANSWER_NOTES.alsoNamed(args.route, also, found) } : {}),

@@ -10,6 +10,7 @@ import { directionHourly, tailStretches } from '../../../shared/measuringStop';
 import { hourlyHeadways, mainStretch } from '../../../shared/routeReadingFields';
 import { totalDepartures } from '../../../shared/combinedService';
 import { sharedStopIdsForBranches } from '../../../shared/routeCardTrunk';
+import { directionStopsInOrder, nowDirections, type NowRouteRow } from '../../../shared/liveNow';
 import { someTripsText } from './figures';
 import type { RouteRows } from './routes';
 import { store } from './state';
@@ -245,8 +246,35 @@ async function stopParentsFor(agency: CatalogAgency, day: DayType, r: RouteRows)
  * where one of its own platforms is in the same list.
  */
 export function stopCount(order: readonly string[], parentOf: ReadonlyMap<string, string>): number {
+  return withoutListedParents(order, parentOf).length;
+}
+
+/** The list with each parent station left out where one of its own platforms is in the same list (the count's rule, #1778). */
+export function withoutListedParents(order: readonly string[], parentOf: ReadonlyMap<string, string>): string[] {
   const parentsInList = new Set(order.map(id => parentOf.get(id)).filter((p): p is string => p != null));
-  return order.filter(id => !parentsInList.has(id)).length;
+  return order.filter(id => !parentsInList.has(id));
+}
+
+/**
+ * CIV-4788: each direction's stops in order, by name, from the schedule's own stop lists: its longest pattern (shared with
+ * route_now, directionStopsInOrder), then each other pattern that serves a different list (a branch, a short turn, a pattern
+ * that skips stops) with its own stops. A stop counts once where its parent station is listed too, as branchesOf's count does.
+ */
+export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: RouteRows) {
+  const name = await stopNamesFor(agency, day, r);
+  const parentOf = await stopParentsFor(agency, day, r);
+  const placed = new Map([...name].map(([id, n]) => [id, { name: n, lat: 0, lon: 0 }]));
+  const rows = r.rows.filter(row => (typeof row.departuresInDay === 'number' ? row.departuresInDay : totalDepartures(Object.values((row.departuresByHour as Record<string, number> | undefined) ?? {}))) > 0);
+  return nowDirections(rows as unknown as NowRouteRow[], placed, null).map(d => {
+    const counted = { ...d, patterns: d.patterns.map(p => { const keep = new Set(withoutListedParents(p.map(s => s.stopId), parentOf)); return p.filter(s => keep.has(s.stopId)); }) };
+    const main = directionStopsInOrder(counted).stopsInOrder;
+    const seen = new Set([main.join('\u0000')]);
+    const others = counted.patterns.slice(1).map(p => p.map(s => s.name)).filter(names => { const k = names.join('\u0000'); return !seen.has(k) && !!seen.add(k); });
+    return {
+      direction: d.label, from: main[0], to: main[main.length - 1], stopCount: main.length, stopsInOrder: main,
+      ...(others.length ? { otherPatterns: others.map(names => ({ from: names[0], to: names[names.length - 1], stopCount: names.length, stopsInOrder: names, notOnMainPattern: names.filter(n => !main.includes(n)), mainStopsNotServed: main.filter(n => !names.includes(n)) })) } : {}),
+    };
+  });
 }
 
 /** A stop's name by id, for naming a stretch's reference stop. */
