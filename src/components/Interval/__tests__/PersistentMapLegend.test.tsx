@@ -39,14 +39,17 @@ describe('legends follow the colour-vision setting, like the map', () => {
   });
 });
 
-describe('the map legend says "in minutes" once (CIV-4077)', () => {
-  it('heading is "Frequency in minutes" with only "Frequency" bold, and the steps are bare numbers', () => {
+describe('the map legend names its unit once (CIV-4077, CIV-4686)', () => {
+  it('label is "Frequency (min)" with only "Frequency" bold, and the steps are bare numbers', () => {
     friendly = false;
     const { container } = render(<PersistentMapLegend />);
     const heading = container.querySelector('p')!;
     expect(heading.textContent).toBe(`${MAP_KEY_FREQUENCY} ${MAP_KEY_FREQUENCY_UNIT}`);
     expect(heading.className).not.toContain('font-bold');
     expect(heading.querySelector('.font-bold')!.textContent).toBe(MAP_KEY_FREQUENCY);
+    // CIV-4686 (Ryan: "Frequency in mins w the colours beside it"): the label and the bar share one row.
+    expect(heading.nextElementSibling?.className).toContain('rounded-l-full');
+    expect((heading.parentElement as HTMLElement).style.gridTemplateColumns).toMatch(/^auto repeat\(\d+, minmax\(max-content, 1fr\)\)$/);
     const tiers = getHeadwayTiers('default');
     const finite = tiers.filter(t => Number.isFinite(t.max));
     for (const t of finite) expect(container.textContent).toContain(headwayTierNumber(t.max));

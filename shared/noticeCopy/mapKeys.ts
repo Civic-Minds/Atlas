@@ -9,9 +9,11 @@ import { PAGE_NAMES } from '../pageNames';
 export const MAP_KEY_FREQUENCY = 'Frequency';
 /**
  * CIV-4077 (Ryan, 2026-12-05: "maybe frequency in minutes actually but the words in minutes not bolded with no comma"): the unit
- * after the heading, in plain weight, so the steps under the bar are bare numbers.
+ * after the heading, in plain weight, so the steps under the bar are bare numbers. CIV-4686 (Ryan, 2026-12-08: "could it say
+ * Frequency in mins w the colours beside it instead to make it a little shorter"; Editorial: Atlas writes "min", never "mins",
+ * and "Frequency in min" doesn't read well, so the unit goes in brackets): "Frequency (min)", beside the colour bar.
  */
-export const MAP_KEY_FREQUENCY_UNIT = 'in minutes';
+export const MAP_KEY_FREQUENCY_UNIT = '(min)';
 
 // K4 night-key (also the exported image's key)
 export const MAP_KEY_NIGHT = OVERNIGHT_STORY.cardTitle;
