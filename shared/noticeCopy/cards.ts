@@ -78,6 +78,10 @@ export const notOnMapYetNotice = (missing: string) => `This service’s ${missin
  * FEATURES.cardClickToFlag), it says so; elsewhere it doesn't promise what the card can't do. */
 export const reportFormHint = (cardClickToFlag: boolean) => (cardClickToFlag ? 'Choose what’s wrong, or click the number on the card that’s wrong.' : 'Choose what’s wrong.');
 
+// N135 report-map-spot-question
+/** The question over the report form's choices when it opens from the map's right-click menu (CIV-4660). */
+export const REPORT_MAP_SPOT_QUESTION = 'What is wrong at this spot?';
+
 // N69 report-needs-detail
 export const REPORT_NEEDS_FREQUENCY_DETAIL = 'Select at least one frequency detail.';
 
