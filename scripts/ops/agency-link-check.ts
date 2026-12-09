@@ -64,7 +64,7 @@ const place = (url: string) => {
 };
 export const isRedirected = (r: LinkResult) => !isDead(r) && !isBlocked(r) && !!r.finalUrl && place(r.finalUrl) !== place(r.url);
 
-export function issueBody(results: readonly LinkResult[], runUrl?: string): string {
+export function linkCheckIssueBody(results: readonly LinkResult[], runUrl?: string): string {
   const dead = results.filter(isDead);
   const moved = results.filter(isRedirected);
   const blocked = results.filter(isBlocked);
@@ -90,7 +90,7 @@ export function issueBody(results: readonly LinkResult[], runUrl?: string): stri
 export type IssueAction = 'open' | 'update' | 'close' | 'none';
 
 /** What to do with the one issue: open or update it while anything is dead or redirected, close it when nothing is. */
-export function issueAction(results: readonly LinkResult[], issueOpen: boolean): IssueAction {
+export function linkCheckIssueAction(results: readonly LinkResult[], issueOpen: boolean): IssueAction {
   const anything = results.some(r => isDead(r) || isRedirected(r));
   if (anything) return issueOpen ? 'update' : 'open';
   return issueOpen ? 'close' : 'none';
@@ -106,10 +106,10 @@ async function main(): Promise<void> {
   for (const r of dead) console.log(`DEAD ${r.url} (${r.usedBy.join(', ')}): ${r.check.detail}`);
 
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : undefined;
-  const body = issueBody(results, runUrl);
+  const body = linkCheckIssueBody(results, runUrl);
   const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&per_page=100')).json()) as { number: number; title: string; pull_request?: unknown }[])
     .find(i => !i.pull_request && i.title === LINK_ISSUE_TITLE) ?? null;
-  const action = issueAction(results, open !== null);
+  const action = linkCheckIssueAction(results, open !== null);
   if (dryRun) {
     console.log(`Would ${action === 'none' ? 'do nothing' : `${action} the issue`}.\n\n${body}`);
   } else if (action === 'open') {
