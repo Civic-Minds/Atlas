@@ -1,6 +1,6 @@
 {
   "_about": "CIV-3267: agency feed problems Atlas has reported (or drafted an email about), each with a machine check, or a manual entry (listed every run, never posted) where no machine check can test it. scripts/feeds/feed-problem-watch.ts runs them weekly and comments on the tracking issue the first week one reads fixed, and once if it breaks again. When Instinct emails an agency about a data problem or a missing or expired feed, add an entry here.",
-  "trackingIssue": 1973,
+  "trackingIssue": 1362,
   "problems": [
     { "id": "burlington-rt-direction", "title": "Burlington realtime direction_id is always 0 on routes 371, 374, 3710, 3712", "linear": ["CIV-3046", "CIV-3221"], "check": { "type": "rt-direction", "slug": "burlington", "routes": ["371", "374", "3710", "3712"] } },
     { "id": "appalcart-expired", "title": "AppalCART feed expired", "linear": ["CIV-3246"], "check": { "type": "feed-end-date", "slug": "appalcart" } },

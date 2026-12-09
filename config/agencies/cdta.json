@@ -68,7 +68,7 @@
   "exceptionNotes": {
     "unratedTieMoreTrips": {
       "reason": "CDTA had a slot where an unrated thin pattern drew the line over a busier one (#2195 sample). With the setting, the row showing more trips draws it.",
-      "issue": "https://github.com/Civic-Minds/Atlas/issues/2195",
+      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/1354",
       "date": "2026-12-05"
     }
   }
