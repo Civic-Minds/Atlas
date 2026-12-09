@@ -51,7 +51,8 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
 }
 
 // The release the tools read now. One per isolate: a new release id swaps the store (and clears its caches).
-let activeRelease: { id: string; checkedAt: number } | null = null;
+// CIV-4852: `stamp` is the MCP manifest's build time; the daily deploy rebuilds a live release's files in place, so a new stamp swaps the store (its memo would otherwise hold the old files until the isolate is recycled).
+let activeRelease: { id: string; checkedAt: number; stamp?: string } | null = null;
 
 /** Test deployments only (wrangler.pilot-test.jsonc): the split files ship inside the Worker as static assets, for a first test with nothing uploaded to R2. */
 type TestEnv = Env & { /** CIV-4354: files requests for more use (wrangler secret). */ LINEAR_API_KEY_MCP_REQUESTS?: string; /** CIV-4354: the request tool's and form's own small rate limit (wrangler.jsonc). */ REQUEST_MORE_LIMIT?: RateLimit; ASSETS?: Fetcher; DATA_FROM_ASSETS?: string; BUILD_SHA?: string; MCP_LIVE?: R2Bucket; MCP_LIVE_ARCHIVE?: R2Bucket; ATLAS_DATA?: R2Bucket; LIVE_READ?: Fetcher };
@@ -120,7 +121,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
   // shared/mcpRelease.ts: the pointer, then the release's manifest (the same check the local server makes).
   const get = env.ATLAS_DATA ? bucketGet(env.ATLAS_DATA) : fetch;
   const check = await checkMcpRelease(env.DATA_ORIGIN, { cf: { cacheTtl: POINTER_TTL_SECONDS, cacheEverything: true } }, get);
-  if (activeRelease?.id !== check.releaseId) {
+  if (activeRelease?.id !== check.releaseId || (check.kind === 'ready' && check.builtAt !== activeRelease.stamp)) {
     // A new release counts only once its MCP files are up (the pointer can move before they are uploaded): until then the
     // release already loaded keeps answering. With none loaded yet there is nothing to answer from. A release this code
     // can't read (CIV-3019) is never loaded, as the map never loads it.
@@ -131,7 +132,7 @@ async function useCurrentRelease(env: TestEnv): Promise<string> {
     // Files of one release never change, so they cache for a long time at the edge.
     data.useStore(splitStore(urlReader(check.base, { cf: { cacheTtl: 86_400, cacheEverything: true } }, get)));
   }
-  activeRelease = { id: check.releaseId, checkedAt: now };
+  activeRelease = { id: check.releaseId, checkedAt: now, stamp: check.kind === 'ready' ? check.builtAt : undefined };
   return check.releaseId;
 }
 

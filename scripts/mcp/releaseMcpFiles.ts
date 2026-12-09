@@ -6,6 +6,7 @@
  *   npx tsx scripts/mcp/releaseMcpFiles.ts                         # publish: the release in tmp/atlas-release-manifest.json
  *   npx tsx scripts/mcp/releaseMcpFiles.ts --dry-run --data-dir tmp/derived-reprocess
  *   npx tsx scripts/mcp/releaseMcpFiles.ts --dry-run --data-dir <folder> --only ttc,hamilton   # a quick local check
+ *   npx tsx scripts/mcp/releaseMcpFiles.ts --live-release           # CIV-4852: the daily deploy rebuilds the live release's MCP files
  *
  * Steps: route files (the release's own agency files, downloaded, or a local folder with --data-dir), History
  * (--history-file, else atlas/history-config.json read from the bucket, which build-history has just written), then buildIndex.ts and
@@ -17,21 +18,23 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { IMMUTABLE_CACHE_CONTROL, getR2Client, privateLiveBucketName, r2Get, r2PutFile } from '../../pipeline/r2';
+import { IMMUTABLE_CACHE_CONTROL, getR2Client, privateLiveBucketName, r2Get, r2PublicUrl, r2PutFile } from '../../pipeline/r2';
 import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { STUDIO_FILES_PREFIX, isStudioFileName } from '../../shared/studioFiles';
 import { runWithConcurrency } from '../../pipeline/utils';
 import { splitPaths } from '../../shared/mcpSplitStore';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
 import { agencyShows } from '../../shared/agencyShows.js';
+import { releasePrefixOf, type ReleaseManifest } from '../../pipeline/releaseGuard.js';
 
-assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value', '--timetable-prefix': 'value' }); // CIV-3017: a mistyped flag must not turn into a real write
+assertKnownFlags(process.argv.slice(2), { '--dry-run': 'flag', '--data-dir': 'value', '--only': 'value', '--history-file': 'value', '--timetable-prefix': 'value', '--live-release': 'flag' }); // CIV-3017: a mistyped flag must not turn into a real write
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const dataDir = opt('--data-dir');
 const only = opt('--only')?.split(',').filter(Boolean);
 const timetablePrefix = opt('--timetable-prefix');
+const liveRelease = args.includes('--live-release');
 if (timetablePrefix && !/^atlas\/runs\/[A-Za-z0-9_-]+$/.test(timetablePrefix)) throw new Error(`--timetable-prefix must be atlas/runs/<run id>, got ${timetablePrefix}.`);
 let timetables = 0;
 const work = resolve('tmp/mcp-release');
@@ -39,7 +42,19 @@ const routes = join(work, 'routes');
 const out = join(work, 'out');
 
 const manifestPath = resolve('tmp/atlas-release-manifest.json');
-const release = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) as { releaseId: string; agencyPrefix: string } : null;
+// CIV-4852 (Ryan, 2026-12-09, picked 1): --live-release names the release the public pointer (atlas/release.json) serves now,
+// read from the public address with a cache-bust as publish-data-release reads it, instead of a local build's manifest. It
+// writes only that release's mcp/ folder: no pointer, tiles or GeoJSON.
+async function livePointer(): Promise<{ releaseId: string; agencyPrefix: string }> {
+  const res = await fetch(`${r2PublicUrl('atlas/release.json')}?v=${Date.now().toString(36)}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Could not read atlas/release.json: HTTP ${res.status}.`);
+  const live = await res.json() as Partial<ReleaseManifest>;
+  if (!live.releaseId || !/^release-[a-z0-9]+$/.test(live.releaseId)) throw new Error('atlas/release.json has no valid releaseId.');
+  const agencyPrefix = `${releasePrefixOf(live as ReleaseManifest)}/agencies`;
+  if (live.agencyPrefix !== agencyPrefix) throw new Error(`atlas/release.json's agencyPrefix is not ${agencyPrefix}.`);
+  return { releaseId: live.releaseId, agencyPrefix };
+}
+const release = liveRelease ? await livePointer() : existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) as { releaseId: string; agencyPrefix: string } : null;
 if (!release && !dryRun) throw new Error('No tmp/atlas-release-manifest.json: run build-pmtiles first (or use --dry-run).');
 const releaseId = release?.releaseId ?? `dry-run-${process.env.GITHUB_RUN_ID ?? 'local'}`;
 
@@ -116,13 +131,17 @@ const walk = (dir: string) => { for (const name of readdirSync(dir)) { const p =
 walk(out);
 const bytes = files.reduce((n, f) => n + statSync(join(out, f)).size, 0);
 const prefix = `atlas/releases/${releaseId}/mcp`;
+// CIV-4852: a publish run's files are new and never change (immutable). --live-release rewrites a live release's files, so
+// they cache for 5 minutes only: the public address (the local server, the Worker without its binding) shows them soon.
+const cacheControl = liveRelease ? 'public, max-age=300' : IMMUTABLE_CACHE_CONTROL;
 const report = { releaseId, dryRun, prefix, files: files.length, megabytes: Math.round(bytes / 1e5) / 10, agencies: catalog.length - missing.length, missing: missing.sort() };
 writeFileSync(join(work, 'report.json'), JSON.stringify(report, null, 2));
 if (dryRun) {
   console.log(`Dry run: ${files.length} MCP files (${report.megabytes} MB) built for ${releaseId}; would upload to ${prefix}/. Nothing uploaded.`);
+  console.log(`Dry run: ${files.length} files, ${bytes} bytes. Keys:\n${files.map(f => `  ${prefix}/${f}`).join('\n')}`);
 } else {
   const body = files.filter(f => f !== splitPaths.manifest);
-  await runWithConcurrency(body.map(f => async () => { await r2PutFile(`${prefix}/${f}`, join(out, f), 'application/json', { cacheControl: IMMUTABLE_CACHE_CONTROL }); }), 6);
-  await r2PutFile(`${prefix}/${splitPaths.manifest}`, join(out, splitPaths.manifest), 'application/json', { cacheControl: IMMUTABLE_CACHE_CONTROL });
+  await runWithConcurrency(body.map(f => async () => { await r2PutFile(`${prefix}/${f}`, join(out, f), 'application/json', { cacheControl }); }), 6);
+  await r2PutFile(`${prefix}/${splitPaths.manifest}`, join(out, splitPaths.manifest), 'application/json', { cacheControl });
   console.log(`Uploaded ${files.length} MCP files (${report.megabytes} MB) to ${prefix}/.`);
 }
