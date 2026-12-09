@@ -266,8 +266,11 @@ export const clearAgencyFiltersTitle = (pills: readonly string[]): string => `Cl
 /** The agency list's Sources view (CIV-1795: no "GTFS feed" jargon, as About Atlas says "published agency schedules"). */
 export const SOURCES_LEAD = 'We use the schedules transit agencies publish, usually downloaded directly from each agency.';
 
-/** Ryan, 2026-11-27, word for word (CIV-3118): not blame-y. */
-export const SOURCES_FALLBACK = 'For some agencies, we use their schedule from one of these public sources:';
+/**
+ * Ryan, 2026-11-27, word for word (CIV-3118): not blame-y. Singular since Transitland's link went (CIV-4679); the
+ * new words await his OK on CIV-4679 (was "...from one of these public sources:").
+ */
+export const SOURCES_FALLBACK = 'For some agencies, we use their schedule from this public source:';
 
 /** Above the agency credits in Sources (CIV-3096, Ryan, 2026-11-26, word for word). */
 export const SOURCES_CREDITS_HEADING = 'Licences and attributions.';

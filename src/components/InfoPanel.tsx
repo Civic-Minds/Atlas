@@ -581,14 +581,10 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
               <p className="text-xs text-[var(--text-dim)] leading-relaxed">
                 {SOURCES_FALLBACK}
               </p>
-              <div className="space-y-2">
-                <LinkCard href="https://mobilitydatabase.org/"
-                  target="_blank"
-                  rel="noopener noreferrer" icon="external">Mobility Database</LinkCard>
-                <LinkCard href="https://www.transit.land/"
-                  target="_blank"
-                  rel="noopener noreferrer" icon="external">Transitland</LinkCard>
-              </div>
+              {/* CIV-4679 (Ryan picked 1): Transitland's link is gone; no agency's schedule comes from it. */}
+              <LinkCard href="https://mobilitydatabase.org/"
+                target="_blank"
+                rel="noopener noreferrer" icon="external">Mobility Database</LinkCard>
               {/* CIV-461: each agency whose data licence requires credit, and MBTA's MassDOT credit where Live is on: one pill each. */}
               <p className="text-xs text-[var(--text-primary)] leading-relaxed">{SOURCES_CREDITS_HEADING}</p>
               <SearchBox value={sourcesQuery} onChange={setSourcesQuery} placeholder={SEARCH_AGENCIES_PLACEHOLDER}
