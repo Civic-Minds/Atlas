@@ -9,7 +9,7 @@
 import { SHARE_CITIES, type ShareCity } from './shareCities.js';
 import { SITE_NAME, SITE_URL, imageMimeType, resolveSeo, type SeoMode } from './seo.js';
 import { metresBetween } from './geoDistance';
-import { HOME_PATH } from './rules/paths';
+import { HOME_PATH, apiPath } from './rules/paths.js';
 
 export type { ShareCity };
 
@@ -82,7 +82,7 @@ export function sharePointFromQuery(params: URLSearchParams): { lat: string; lon
 
 /** The drawn picture for a spot (api/share-image.ts): a PNG of the lines around it. */
 export function shareImagePathForPoint(point: { lat: string; lon: string }): string {
-  return `/api/share-image?lat=${point.lat}&lon=${point.lon}`;
+  return `${apiPath('share-image')}?lat=${point.lat}&lon=${point.lon}`;
 }
 
 function escapeAttr(value: string): string {

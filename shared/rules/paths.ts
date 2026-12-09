@@ -135,3 +135,29 @@ export const BETA_R2_BUCKET = 'atlas-staging';
 /** The data release pointer the app reads, and the data version the browsers' caches follow (keys in the bucket). */
 export const RELEASE_POINTER_KEY = 'atlas/release.json';
 export const DATA_VERSION_KEY = 'atlas/data-version.json';
+
+/** The site's server endpoints (Vercel functions in api/ and the local API dev server) and its static data folder. */
+export const API_PATH = '/api';
+export const apiPath = (name: string) => `${API_PATH}/${name}`;
+export const DATA_PATH = '/data';
+export const dataPath = (file: string) => `${DATA_PATH}/${file}`;
+
+/** The cloud Live reader's paths (workers/atlas-live-read), under its own origin (LIVE_READ_ORIGIN). */
+export const LIVE_READ_PATH = '/live';
+export const liveReadPath = (what: string) => `${LIVE_READ_PATH}/${what}`;
+/** Each Worker's health check, read by the deploy workflow's smoke checks (live reader and hosted MCP). */
+export const WORKER_HEALTH_PATH = '/health';
+
+/** The hosted MCP's paths (workers/atlas-mcp): a tester's link, the request-more-use page and the admin endpoints. */
+export const MCP_ENDPOINT_PATH = '/mcp';
+/** Where every tester link's path starts. */
+export const MCP_TESTER_PATH_PREFIX = '/t/';
+export const mcpTesterPath = (token: string) => `${MCP_TESTER_PATH_PREFIX}${token}${MCP_ENDPOINT_PATH}`;
+/** A tester link's path, capturing its token; `tokenPattern` narrows what a token may be (any segment by default). */
+export const mcpTesterPathPattern = (tokenPattern = '[^/]+') => new RegExp(`^/t/(${tokenPattern})${MCP_ENDPOINT_PATH}/?$`);
+/** A tester link's path with its token hidden, for logs. */
+export const hideMcpTesterToken = (path: string) => path.replace(/^\/t\/[^/]+/, '/t/…');
+export const mcpMorePath = (ref: string) => `/more/${ref}`;
+export const MCP_MORE_PATH_PATTERN = /^\/more\/([^/]+)\/?$/;
+export const MCP_ADMIN_PATH = '/admin';
+export const mcpAdminPath = (what: string) => `${MCP_ADMIN_PATH}/${what}`;

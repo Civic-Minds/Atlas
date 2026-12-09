@@ -32,6 +32,7 @@ import { initializeResult, runTool, toolCallResult } from '../../../scripts/mcp/
 import { splitLiveReader, useLiveReader } from '../../../scripts/mcp/liveData';
 import { bucketNowSource, useNowSource } from '../../../scripts/mcp/liveNowData';
 import { useLiveStopFetch } from '../../../scripts/mcp/liveStopData';
+import { WORKER_HEALTH_PATH, MCP_ADMIN_PATH, MCP_MORE_PATH_PATTERN, hideMcpTesterToken } from '../../../shared/rules/paths';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_LOGGED_RESULT = 1_500_000; // D1 rows top out at 2 MB
@@ -412,7 +413,7 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/health') {
+      if (url.pathname === WORKER_HEALTH_PATH) {
         // CIV-3988: which releases this code reads, without loading one, so publish-data-release can hold a release the
         // live code would refuse (#2163).
         if (!url.searchParams.has('check')) return json({ ok: true, build: env.BUILD_SHA ?? null, accepts: ACCEPTED_RELEASE_VERSIONS });
@@ -421,8 +422,8 @@ export default {
         const release = await useCurrentRelease(env);
         return json({ ok: true, build: env.BUILD_SHA ?? null, release, agencies: (await data.availableAgencies()).length });
       }
-      if (url.pathname.startsWith('/admin/')) return await handleAdmin(request, env, url);
-      const more = /^\/more\/([^/]+)\/?$/.exec(url.pathname);
+      if (url.pathname.startsWith(`${MCP_ADMIN_PATH}/`)) return await handleAdmin(request, env, url);
+      const more = MCP_MORE_PATH_PATTERN.exec(url.pathname);
       if (more) return await handleRequestMore(request, env, more[1]);
       const token = linkToken(request, url);
       if (token !== undefined) {
@@ -435,7 +436,7 @@ export default {
       return json({ error: 'Not found' }, 404);
     } catch (e) {
       // A tester's link holds their token (in the path or the query), so neither is logged.
-      console.error(JSON.stringify({ error: e instanceof Error ? e.message : String(e), path: url.pathname.replace(/^\/t\/[^/]+/, '/t/…') }));
+      console.error(JSON.stringify({ error: e instanceof Error ? e.message : String(e), path: hideMcpTesterToken(url.pathname) }));
       return json({ error: 'Something went wrong on our side.' }, 500);
     }
   },

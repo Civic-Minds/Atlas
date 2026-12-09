@@ -62,7 +62,7 @@ import { SEARCH_BUSTANG_PLACEHOLDER, SEARCH_NIGHT_PLACEHOLDER, SEARCH_VEHICLES_P
 import ViewLoadingPanel, { ViewLoadingPill } from './components/ViewLoadingPanel';
 import { PAGE_NAMES } from '../shared/pageNames';
 import { BUSTANG_MAP_BOUNDS } from './utils/bustangConnections';
-import { HISTORY_PATH, HOME_PATH } from '../shared/rules/paths';
+import { HISTORY_PATH, HOME_PATH, dataPath } from '../shared/rules/paths';
 
 import type { Agency } from './appView/agencyType';
 import { APP_TO_PATH, appForPath } from './appView/appRoutes';
@@ -476,7 +476,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   useEffect(() => {
     if (!infoOpen || feedRefreshMeta) return;
     Promise.all([
-      fetch('/data/feed-refresh.json').then(r => (r.ok ? (r.json() as Promise<FeedRefreshMeta>) : null)),
+      fetch(dataPath('feed-refresh.json')).then(r => (r.ok ? (r.json() as Promise<FeedRefreshMeta>) : null)),
       fetch(`${R2_PUBLIC_URL}/atlas/feed-refresh-meta.json`).then(r => (r.ok ? (r.json() as Promise<{ lastCompletedAt?: string; lastScopedAt?: string }>) : null)),
     ])
       .then(([schedule, run]: [FeedRefreshMeta | null, { lastCompletedAt?: string; lastScopedAt?: string } | null]) => {
