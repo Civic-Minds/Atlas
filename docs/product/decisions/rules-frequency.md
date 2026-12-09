@@ -81,7 +81,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A value needs 3 departures, not a percentage**
   - What: 3 departures (2 gaps) is the minimum to read a pattern; after an edge allowance it is 4.
   - Why: 2 trips cannot show a cadence; 4 would reject real half-hourly service. Riders feel frequency, not share of trips.
-  - Source: [methodology INDEX](../../engineering/pipeline-studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Civic-Minds/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
+  - Source: [methodology INDEX](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Civic-Minds/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
 - **Frequency tolerances are settled**
   - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19).
   - Why: chosen from a census of 1,160 feeds and a review of example routes. Check these before asking.

@@ -54,7 +54,7 @@ Every frequency scale is defined once, in `shared/rules/frequency.ts` (Ryan, 202
 
 These are settled; don't change them without a new decision (Ryan, 2026-10-15).
 
-**A. Tier tolerance** (how much a tier may bend and still count). Decided 2026-10-03 to 2026-10-06 in #567 (parent), #568 (edge gaps), #570 (hard gaps) and #571 (census of 1,160 archives), with the decisions in the issue comments. Shipped in 75c2d842 (PR #584). Decision log: `docs/engineering/pipeline-studies/frequency-tier-methodology-2026-10/INDEX.md`, section "Decision log".
+**A. Tier tolerance** (how much a tier may bend and still count). Decided 2026-10-03 to 2026-10-06 in #567 (parent), #568 (edge gaps), #570 (hard gaps) and #571 (census of 1,160 archives), with the decisions in the issue comments. Shipped in 75c2d842 (PR #584). Decision log: `studies/frequency-tier-methodology-2026-10/INDEX.md` in the private Transit-Atlas/Atlas-Internal repo, section "Decision log".
 
 | What | Value | Code |
 |---|---|---|

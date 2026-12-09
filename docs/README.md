@@ -30,9 +30,9 @@ Read first: [Decisions](product/DECISIONS.md), then [Frequency filter rules](pro
 | [Pipeline methodology](data/PIPELINE.md) | Open when you need to understand how raw GTFS turns into frequency tiers. |
 | [Route service metrics](data/ROUTE_SERVICE_METRICS.md) | Open when you add or read a route service field and need its exact meaning. |
 | [Frequency reading map](engineering/FREQUENCY_READING_MAP.md) | Open before you change how a route's "every N" is worked out anywhere: every place it is computed, and how often they disagree (CIV-2951). |
-| [Frequency-tier study](engineering/pipeline-studies/frequency-tier-methodology-2026-10/INDEX.md) | Open when you need the evidence behind a frequency-tier rule. |
-| [Frequency-tier decision trail](engineering/pipeline-studies/frequency-tier-methodology-2026-10/EXPERIMENT-LOG.md) | Open when you need to trace which commit made a frequency-tier change (FREQ-001 to FREQ-006). |
-| [Frequency-tier proposal](engineering/pipeline-studies/frequency-tier-methodology-2026-10/PROPOSAL.md) | Open only for history; this proposal was superseded. |
+| [Frequency-tier study](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) | Open when you need the evidence behind a frequency-tier rule. |
+| [Frequency-tier decision trail](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/EXPERIMENT-LOG.md) | Open when you need to trace which commit made a frequency-tier change (FREQ-001 to FREQ-006). |
+| [Frequency-tier proposal](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/PROPOSAL.md) | Open only for history; this proposal was superseded. |
 
 ## Live work
 
@@ -56,7 +56,7 @@ Read first: [Decisions](product/DECISIONS.md), then [Reprocessing shared route d
 | [Staging R2](operations/STAGING.md) | Open when you rehearse a publish before touching the live bucket. |
 | [Catalog scan](../scripts/catalog-scan/README.md) | Open when you compare the catalog before and after a change. |
 | [Atlas Studio MCP server](../scripts/mcp/README.md) | Open when you set up or extend the private local server that answers planner questions from Atlas data. |
-| [Atlas Studio MCP test log](../scripts/mcp/TEST-LOG.md) | Open when you rerun the standing planner questions after an MCP change, or read past results. |
+| [Atlas Studio MCP test log](../scripts/mcp/TEST-LOG.md) | Open when you rerun the standing planner questions after an MCP change, or bump the server's version; past rounds are written up in Atlas-Internal. |
 | [Performance benchmark](engineering/PERFORMANCE_BENCHMARK.md) | Open when a change might slow the site and you need a repeatable load test. |
 | [Workspaces plan](engineering/WORKSPACES_PLAN.md) | Open before you move code between the site, pipeline, MCP, Workers and shared, or work a CIV-4695 step. |
 
@@ -102,18 +102,18 @@ Read first: [Decisions](product/DECISIONS.md) to check the behavior is not inten
 | [Fixing issues (runbook index)](engineering/FIXING_ISSUES.md) | Open when you start any fix, to pick the scope and the right validation runbook. |
 | [Issue filing](engineering/ISSUES.md) | Open when you file, triage or close a GitHub issue. |
 | [Branch and deployment workflow](engineering/BRANCH_WORKFLOW.md) | Open before you start a branch or worktree, before a version cut (What's new entry), or when a deployment looks stale. |
-| [Pipeline studies index](engineering/pipeline-studies/INDEX.md) | Open before you start an internal pipeline study. |
-| [CIV-1092 combining methods](engineering/pipeline-studies/civ-1092-combining/README.md) | Open when you need the counts behind the pick of one combined-frequency method. |
-| [CIV-845 evenness evidence](engineering/pipeline-studies/civ-845-evenness/README.md) | Open when you need the replay scripts and outputs behind the #1086 "Everything tried" log. |
-| [CIV-1959 technical appendix (draft)](engineering/pipeline-studies/civ-845-evenness/civ1959/github-appendix.md) | Open when you need the replay method and numbers behind the CIV-1959 "even enough" proposal. |
-| [CIV-1959 per-attempt comment drafts](engineering/pipeline-studies/civ-845-evenness/civ1959/github-comment-drafts.md) | Open when you need the per-attempt replay results drafted for the #1086 log. |
-| [CIV-1959 proposal](engineering/pipeline-studies/civ-845-evenness/civ1959/linear-proposal.md) | Open when you need the proposed single definition of "even enough" and the problem it fixes. |
-| [CIV-1957 nine stop cells traced](engineering/pipeline-studies/civ-845-evenness/dryrun-diff/civ-1957-nine-cells.md) | Open when you need why nine stop cells changed between the CIV-1957 baseline and candidate. |
-| [CIV-1957 dry-run diff (pair)](engineering/pipeline-studies/civ-845-evenness/dryrun-diff/civ-1957-stops-pair.md) | Open when you need the CIV-1957 candidate compared with itself as a replay sanity check. |
-| [CIV-1957 dry-run diff vs CIV-1934](engineering/pipeline-studies/civ-845-evenness/dryrun-diff/civ-1957-vs-baseline.md) | Open when you need the CIV-1957 replay diff against the CIV-1934 baseline. |
-| [CIV-1934 dry-run diff vs baseline](engineering/pipeline-studies/civ-845-evenness/dryrun-diff/test-baseline-vs-1934.md) | Open when you need the CIV-1934 replay diff against the original baseline. |
-| [CIV-845 original scratch README](engineering/pipeline-studies/civ-845-evenness/original-scratch-README.md) | Open when you need the original run notes for the CIV-845 / CIV-1957 evidence re-run. |
-| [Pipeline study template](engineering/pipeline-studies/EXPERIMENT_TEMPLATE.md) | Open when you start a new pipeline experiment and need the blank template. |
+| [Test write-ups index (Atlas-Internal)](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/INDEX.md) | Open before you start a pipeline study, a read that informs a decision or an MCP round, or to find a past one (private repo, CIV-4855). |
+| [CIV-1092 combining methods](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-1092-combining/README.md) | Open when you need the counts behind the pick of one combined-frequency method. |
+| [CIV-845 evenness evidence](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/README.md) | Open when you need the replay scripts and outputs behind the #1086 "Everything tried" log. |
+| [CIV-1959 technical appendix (draft)](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/civ1959/github-appendix.md) | Open when you need the replay method and numbers behind the CIV-1959 "even enough" proposal. |
+| [CIV-1959 per-attempt comment drafts](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/civ1959/github-comment-drafts.md) | Open when you need the per-attempt replay results drafted for the #1086 log. |
+| [CIV-1959 proposal](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/civ1959/linear-proposal.md) | Open when you need the proposed single definition of "even enough" and the problem it fixes. |
+| [CIV-1957 nine stop cells traced](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/dryrun-diff/civ-1957-nine-cells.md) | Open when you need why nine stop cells changed between the CIV-1957 baseline and candidate. |
+| [CIV-1957 dry-run diff (pair)](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/dryrun-diff/civ-1957-stops-pair.md) | Open when you need the CIV-1957 candidate compared with itself as a replay sanity check. |
+| [CIV-1957 dry-run diff vs CIV-1934](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/dryrun-diff/civ-1957-vs-baseline.md) | Open when you need the CIV-1957 replay diff against the CIV-1934 baseline. |
+| [CIV-1934 dry-run diff vs baseline](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/dryrun-diff/test-baseline-vs-1934.md) | Open when you need the CIV-1934 replay diff against the original baseline. |
+| [CIV-845 original scratch README](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/civ-845-evenness/original-scratch-README.md) | Open when you need the original run notes for the CIV-845 / CIV-1957 evidence re-run. |
+| [Write-up template](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/TEMPLATE.md) | Open when you write one up: every read that informs a decision gets a write-up in Atlas-Internal, linked from its Linear item. |
 
 ## Reference, plans and research
 
@@ -127,8 +127,8 @@ Read first: [Architecture](ARCHITECTURE.md) for where data lives, then the [rese
 | [Stretch fixtures](../pipeline/__tests__/fixtures/STRETCH-FIXTURES.md) | Open when you edit the trip-set selector tests and need to know what the fixtures are. |
 | [Research](research/README.md) | Open to find where Atlas's research studies live now (the private Atlas-Editorial repo). |
 | [Experiments](../EXPERIMENTS.md) | Open before you repeat an experiment, to see what was tried or validated but not enabled. |
-| [Stop-hub clustering](experiments/stop-hub-clustering.md) | Open when you revisit stop-hub clustering. |
-| [Fixed-period edge transition gap](experiments/fixed-period-edge-transition-gap/README.md) | Open when you consider enabling the fixed-period edge transition field. |
+| [Stop-hub clustering](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/stop-hub-clustering.md) | Open when you revisit stop-hub clustering. |
+| [Fixed-period edge transition gap](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/fixed-period-edge-transition-gap/README.md) | Open when you consider enabling the fixed-period edge transition field. |
 | [Route accuracy spot check](audits/route-accuracy-spot-check-2026-09.md) | Open when you need the September 2026 GTFS-versus-Atlas accuracy results. |
 | [Test audit](engineering/TEST_AUDIT_2026-10.md) | Open when you judge test coverage; it is the October 2026 audit. |
 | [Roadmap](roadmap/ROADMAP.md) | Open to see what is planned, and which surfaces are retired. |
