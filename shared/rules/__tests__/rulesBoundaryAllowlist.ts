@@ -29,9 +29,11 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'pipeline/tripSetRollups.ts': { 'definition': 1 },
   'scripts/audit/audit-frequency-candidates.ts': { 'grace-formula': 1 },
   'scripts/build/build-frequent-weekend-counts.ts': { 'scale-array': 1 },
+  // CIV-4885: the share map's own credit pill (inline CSS in the page it renders), not a rules colour.
   'scripts/build/build-share-maps.ts': { 'colour': 2 },
   'scripts/audit/check-logo-icon.mjs': { 'colour': 1, 'scale-array': 1 },
   'scripts/live/live-gtfs-for-window.ts': { 'min-sample': 1 },
+  // CIV-4885: the planner pictures' dark theme and pill surfaces, not in shared/rules (light bg and text now import it).
   'scripts/planner-pictures/capture.mts': { 'colour': 2 },
   'scripts/ops/verify-deployments.mjs': { 'origin': 3 },
   'shared/config.ts': { 'definition': 2 },
@@ -44,20 +46,30 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   // Not a period value: a bus time (2:33 AM) in the story's placeholder.
   'src/apps/AirportStory.tsx': { 'period-minutes': 1 },
   'src/apps/FrequentServiceStory.tsx': { 'scale-array': 1 },
+  // CIV-4885: the airport story's invisible hit and casing paints, its grey dots and white rings, and CSS-lookup fallbacks.
   'src/components/AirportStoryMap.tsx': { 'colour': 6 },
+  // CIV-4885: the export's own route casing, light and dark (the export has its own paper palette, mapExport.ts).
   'src/components/Interval/map/useMapExport.ts': { 'colour': 1 },
+  // CIV-4885: invisible hit-layer paints (#000 at opacity 0) and the debug highlight palette, not colours anyone reads.
   'src/components/Interval/map/mapLayers.ts': { 'colour': 6 },
+  // CIV-4885: the stop dot's own dim grey and its selected white fill; no token or rules colour means them.
   'src/components/Interval/map/stopStyle.ts': { 'colour': 2 },
+  // CIV-4885: the context fill's base paint, recoloured by the ramp in contextLayer.ts.
   'src/components/Interval/map/useContextLayer.ts': { 'colour': 1 },
+  // CIV-4885: a fallback when the page's background can't be read.
   'src/components/ModeTransition.tsx': { 'colour': 1 },
+  // CIV-4885: a mask gradient (only its alpha counts), not a colour on screen.
   'src/components/PageContents.tsx': { 'colour': 1 },
   // The stylesheet's theme tokens repeat rules colours that CSS can't import; seeded 2026-12-07 when .css joined the scan.
   // CIV-4868: +2 for --accent light and dark, now ACCENT_COLOUR in colours.ts (map paint's copies in stopStyle.ts went);
   // cssColourParity.test.ts keeps the stylesheet's values equal to the shared ones.
   'src/styles/index.css': { 'colour-copy': 43 },
   'shared/freeChildFares.ts': { 'scale-array': 2 },
+  // CIV-4885: the context layer's density and income ramps and its no-data grey, one-use palettes.
   'src/utils/contextLayer.ts': { 'colour': 3 },
+  // CIV-4885: the map export's own paper palette, light and dark.
   'src/utils/mapExport.ts': { 'colour': 2 },
+  // CIV-4885: the export legend's grey for a route whose colour couldn't be read.
   'src/utils/mapExportDetails.ts': { 'colour': 1 },
   'vercel.json': { 'origin': 1 },
 };
