@@ -27,7 +27,6 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'pipeline/headway/gaps.ts': { 'definition': 1 },
   'pipeline/route-report.ts': { 'definition': 1 },
   'pipeline/tripSetRollups.ts': { 'definition': 1 },
-  'scripts/build/build-frequent-weekend-counts.ts': { 'scale-array': 1 },
   // CIV-4885: the share map's own credit pill (inline CSS in the page it renders), not a rules colour.
   'scripts/build/build-share-maps.ts': { 'colour': 2 },
   // CIV-4875: not rule values: an rgb() in a log line and the dark header's [15, 15, 15] as a fallback page colour in a browser check.
@@ -43,7 +42,6 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'shared/stopDelay.ts': { 'definition': 1 },
   // Not a period value: a bus time (2:33 AM) in the story's placeholder.
   'src/apps/AirportStory.tsx': { 'period-minutes': 1 },
-  'src/apps/FrequentServiceStory.tsx': { 'scale-array': 1 },
   // CIV-4885: the airport story's invisible hit and casing paints, its grey dots and white rings, and CSS-lookup fallbacks.
   'src/components/AirportStoryMap.tsx': { 'colour': 6 },
   // CIV-4885: the export's own route casing, light and dark (the export has its own paper palette, mapExport.ts).
