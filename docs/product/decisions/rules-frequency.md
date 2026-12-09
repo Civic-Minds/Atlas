@@ -18,6 +18,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "Where a route's buses to one destination end at several bays of the same station, each of those end bays shows how often a bus reaches the station: all the bays' buses counted together. It only ever shortens a bay's number, and nothing else changes."
   - Why: TTC 66's buses to Old Mill Station split between Bay 2 and Bay 3, so each bay read every 25 late while the station gets a bus every 13.
   - Source: [decision log](2026-12.md#2026-12-09--a-destinations-end-bays-at-one-station-show-how-often-a-bus-reaches-the-station-civ-4675) (2026-12-09, CIV-4675)
+- **A pattern under 75% of the route's longest is a short turn, unless it is named as a full-route version**
+  - What: "When a route has a shorter pattern, Atlas leaves it out of the route's figures if it is under 75% of the longest pattern's length (a "short turn": a trip that runs only part of the route)." A pattern under the line that is hand-checked as a full-route version is named in the agency's `fullRouteShapes` and read.
+  - Why: dry runs at 60 to 90% each made mistakes both ways (lower counted part-route trips, higher dropped full-route versions); 75% made neither on the examples checked.
+  - Source: [decision log](2026-12.md#2026-12-09--the-short-turn-cut-off-stays-at-75-full-route-versions-under-it-are-named-route-by-route-civ-4854) (2026-12-09, CIV-4854)
 - **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
   - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
   - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).

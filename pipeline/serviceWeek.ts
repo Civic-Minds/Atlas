@@ -23,6 +23,7 @@ import { applyAnalysisCriteria } from './transit-phase2.js';
 import { previousNightTailDays } from './previousNightTail.js';
 import { makeShapeCoverChecker } from './shapeCoverage.js';
 import { weekdayServiceDaysByRouteDir } from './terminalReadings.js';
+import { fullRouteShapeKeys } from './fullRouteShapes.js';
 
 /** Local run date as YYYYMMDD. */
 function runDateYmd(): string {
@@ -127,7 +128,7 @@ export function readServiceWeek(
     );
   }
   const activeForShapes = new Set<string>(ALL_DAYS.flatMap(day => [...activeServiceIdsByCalendarDay.get(day)!]));
-  const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows));
+  const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows), fullRouteShapeKeys(gtfs.routes, options?.fullRouteShapes));
   // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
   // row, judged on the same active service sets the rest of the pipeline draws.
   labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows, shapes.shapeFilterForPhase1);

@@ -57,5 +57,26 @@
   "lastRawArchiveKey": "20271231-83fc42d626c6ce5d",
   "lastFeedContentKey": "acd53322e898e3ec",
   "lastTimetableKey": "a8239ded56781d7f",
-  "timetableChangedAt": "20260824"
+  "timetableChangedAt": "20260824",
+  "fullRouteShapes": [
+    {
+      "routeShortName": "7",
+      "directionId": 0,
+      "shapes": [
+        "7otb_No_AR"
+      ],
+      "issue": "CIV-4854",
+      "reason": "Shape 7otb_No_AR (0.707 of the longest, 27 trips) runs BC Junction to Oakdale Commons like the full pattern, same headsign, 50 of 51 stops: a full-route version, not a short turn. Hand-checked against the feed, 2026-12-09."
+    },
+    {
+      "routeShortName": "7",
+      "directionId": 1,
+      "shapes": [
+        "7inb_with_Walmart",
+        "7inb_No_Walmart"
+      ],
+      "issue": "CIV-4854",
+      "reason": "Inbound shapes 7inb_with_Walmart (0.640, 14 trips) and 7inb_No_Walmart (0.573, 21 trips) both run Oakdale Commons to BC Junction under the same headsign: full-route versions. 7inb_LB (starts at Legacy Bay) stays out. Hand-checked against the feed, 2026-12-09."
+    }
+  ]
 }

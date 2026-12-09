@@ -167,6 +167,7 @@ export function buildShapeSelectionContext(
   activeServiceIdsByDay: ReadonlyMap<DayType, ReadonlySet<string>> = new Map(),
   agencySlug?: string,
   keepOriginShapes: ReadonlySet<string> = new Set(),
+  fullRouteShapes: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): ShapeSelectionContext {
   const lastStopByTrip = lastOpenStopByTrip(gtfs.stopTimes ?? [], gtfs.skipClosedLastStops, gtfs.stops);
 
@@ -286,7 +287,10 @@ export function buildShapeSelectionContext(
     return shapeStops.get(sid) ?? [];
   };
   /** CIV-3808: in a named direction (convergingOriginRows) every shape with MIN_TRIPS trips stays, so a short origin line is not dropped as a short turn. */
-  const keepOrigins = (key: string, counts: ReadonlyMap<string, number>, shapes: Set<string>): Set<string> => {
+  const keepOrigins = (key: string, counts: ReadonlyMap<string, number>, picked: Set<string>): Set<string> => {
+    // CIV-4854: a hand-checked full-route version under the short-turn cut-off is always read (fullRouteShapes.ts).
+    const named = fullRouteShapes.get(key.split('::').slice(0, 2).join('::'));
+    const shapes = named ? new Set([...picked, ...[...named].filter(sid => counts.has(sid) && shapeById.has(sid))]) : picked;
     if (!keepOriginShapes.has(key.split('::').slice(0, 2).join('::'))) return shapes;
     const out = new Set(shapes);
     for (const [sid, n] of counts) if (n >= MIN_TRIPS && shapeById.has(sid)) out.add(sid);
