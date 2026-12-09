@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Time picker's "Follows the clock" line now sits under Now, shown only while Now is pointed at or picked**: at the bottom of the menu it read as a note on every period.
 - **Atlas Studio's AI tools list every route late more often than last week in the Live ranking (TTC streetcars this week: 512 St Clair)**: an assistant called a route the only one that got worse after reading the rows by hand, and missed another.
 - **The Learn more panel for corrected schedules no longer shows a Technical details link that opens a page visitors can't see**: the agency's issue is now in a private tracker; the correction note itself still shows.
 - **A route's hour-by-hour waits read on its main shared stretch, as its headline figure does (TTC 29 Dufferin)**: the hourly bars and every figure built from them read the route's own row, so a branched route's hours could disagree with the figure the main stretch sets.
