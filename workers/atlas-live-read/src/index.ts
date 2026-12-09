@@ -63,6 +63,19 @@ const ROUTE_HANDLERS: Record<string, { fetch: (req: Request) => Promise<Response
 let boundFiles: R2Bucket | undefined;
 let boundData: R2Bucket | undefined;
 
+/** The recorder feed for an agency the network routes serve (recorded and shown on Live), or null. */
+const recorderFeedFor = (agency: string) => RECORDER_SLUGS.includes(agency) && liveAgencyCoverage(agency).hasVehicles ? liveRecorderFeed(agency) : null;
+
+/** The bucket as a snapshot store for latestSnapshot: an object's bytes, or null when it isn't there. */
+const bucketStore = (bucket: R2Bucket) => async (key: string) => { const obj = await bucket.get(key); return obj ? new Uint8Array(await obj.arrayBuffer()) : null; };
+
+/** A handler's response with this request's CORS headers set over its own. */
+function withCors(res: Response, cors: Record<string, string>): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, headers });
+}
+
 /**
  * CIV-2939: the latest whole-network vehicle count the recorder saved for an agency (Fleet's "In service now"), from its
  * newest snapshot (LiveSnapshotV2.networkVehicles). Read only. Served for agencies Live shows (CIV-1716, as every route
@@ -70,10 +83,10 @@ let boundData: R2Bucket | undefined;
  */
 export const NETWORK_COUNT_PATH = LIVE_NETWORK_COUNT_PATH;
 async function networkCount(bucket: R2Bucket, agency: string, cors: Record<string, string>, nowSec = Math.floor(Date.now() / 1000)): Promise<Response> {
-  const feed = RECORDER_SLUGS.includes(agency) && liveAgencyCoverage(agency).hasVehicles ? liveRecorderFeed(agency) : null;
+  const feed = recorderFeedFor(agency);
   if (!feed) return json({ error: 'Atlas does not record this agency.' }, 404, cors);
   const cache = { ...cors, 'Cache-Control': 'public, max-age=0, s-maxage=30' };
-  const store = async (key: string) => { const obj = await bucket.get(key); return obj ? new Uint8Array(await obj.arrayBuffer()) : null; };
+  const store = bucketStore(bucket);
   const answer = networkCountAnswer(await latestSnapshot(store, agency, nowSec, feed.paceSec), nowSec);
   return answer ? json(answer, 200, cache) : json({ error: 'The recorder has no recent count for this agency.' }, 404, cache);
 }
@@ -85,10 +98,10 @@ async function networkCount(bucket: R2Bucket, agency: string, cors: Record<strin
  */
 export const NETWORK_BY_HOUR_PATH = LIVE_NETWORK_BY_HOUR_PATH;
 async function networkByHour(bucket: R2Bucket, agency: string, cors: Record<string, string>, nowSec = Math.floor(Date.now() / 1000)): Promise<Response> {
-  const feed = RECORDER_SLUGS.includes(agency) && liveAgencyCoverage(agency).hasVehicles ? liveRecorderFeed(agency) : null;
+  const feed = recorderFeedFor(agency);
   const timeZone = LIVE_AGENCY_TIMEZONES[agency];
   if (!feed || !timeZone) return json({ error: 'Atlas does not record this agency.' }, 404, cors);
-  const store = async (key: string) => { const obj = await bucket.get(key); return obj ? new Uint8Array(await obj.arrayBuffer()) : null; };
+  const store = bucketStore(bucket);
   const plan = networkHourPlan(nowSec, timeZone);
   const snaps = await Promise.all(plan.slots.map(s => latestSnapshot(store, agency, s.atSec, feed.paceSec)));
   const body = networkByHourAnswer(agency, plan, snaps);
@@ -123,16 +136,12 @@ export default {
       // The visitor's address, so the handlers' per-visitor rate limit counts each visitor, not the Worker.
       const ip = request.headers.get('CF-Connecting-IP');
       const res = await handler.fetch(new Request(`http://localhost/api${url.pathname.slice('/live'.length).replace(/^\//, '/live-')}${url.search}`, { headers: ip ? { 'x-real-ip': ip } : {} }));
-      const headers = new Headers(res.headers);
-      for (const [k, v] of Object.entries(cors)) headers.set(k, v);
-      return new Response(res.body, { status: res.status, headers });
+      return withCors(res, cors);
     }
     try {
       const answer = await fromRecorder(agency);
       if (!answer) return json({ error: 'The cloud recording has no recent snapshot for this agency.', reason: 'timeout' }, 502, { ...cors, 'Cache-Control': 'public, max-age=0, s-maxage=5' });
-      const headers = new Headers(answer.headers);
-      for (const [k, v] of Object.entries(cors)) headers.set(k, v);
-      return new Response(answer.body, { status: answer.status, headers });
+      return withCors(answer, cors);
     } catch (e) {
       console.error(JSON.stringify({ agency, error: e instanceof Error ? e.message : String(e) }));
       return json({ error: 'Something went wrong on our side.' }, 500, cors);
