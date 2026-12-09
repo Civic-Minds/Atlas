@@ -83,6 +83,7 @@ import {
   peekFeedDates,
   zipFileDate,
   reprocessCountryLaunchSkip,
+  outputDropRefusal,
   selectArchiveForAgency,
   selectByFeedDates,
   liveExpiryToCompare,
@@ -94,6 +95,8 @@ import {
   blockReason,
   buildGateReport,
   cachedSummaryReader,
+  acceptSameWeekDrop,
+  dropIsDayCountsOnly,
   evaluateRun,
   formatGateSummary,
   gateRunId,
@@ -104,7 +107,11 @@ import {
   writeGateReport,
   type ArtifactSummary,
   type GateCandidate,
+  type RecordedSameWeek,
+  type SameWeekLive,
 } from './releaseDiff.js';
+import { sameWeekLiveCounts } from './refresh/sameWeekDrop.js';
+import type { AgencyEntry } from './refresh/types.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { assessByCounts, type FeedQuality } from '../shared/feedQuality.js';
 import { agencyTodayYmd } from '../shared/feedAvailability.js';
@@ -149,6 +156,7 @@ interface Agency {
   lastPeekedExpiry?: string | null;
   lastFeedStart?: string | null;
   lastRawArchiveKey?: string | null;
+  sameWeekDrop?: RecordedSameWeek | null;
   lastRefreshedAt?: string | null;
   /** When Atlas first obtained the current main feed file (YYYYMMDD). */
   feedObtainedAt?: string | null;
@@ -185,7 +193,8 @@ interface ReportRow {
 class Refusal extends Error {}
 
 /** Gate inputs per processed agency, kept out of the JSON report. */
-const gateInputs = new Map<string, { candidate: GateCandidate; live: ArtifactSummary | null }>();
+// sameWeek (CIV-4814): the live feed read on this run's week, where the live output's week made a day-count drop.
+const gateInputs = new Map<string, { candidate: GateCandidate; live: ArtifactSummary | null; sameWeek?: SameWeekLive | null }>();
 // Live data for the drop and gate checks: the public release first (CIV-522).
 const readBaseline = releaseBaselineReader(r2Get);
 /**
@@ -343,7 +352,12 @@ async function processAgency(agency: Agency, fareOverrides: FareOverrides): Prom
     const live = await readBaseline(agency.slug);
     row.outputCounts = next.counts;
     row.liveCounts = live?.counts ?? null;
-    gateInputs.set(agency.slug, { candidate: { slug: agency.slug, next, service: { start: feedStart, end: feedExpiry, calendarEnd, liveFeedExpiry: agency.lastFeedExpiry, pinnedExpiry: pinned ? agency.expiredFeedPin!.feedExpiry : null, contact: feedContact }, home: { center: agency.center } }, live });
+    // CIV-4814: a drop only in a day's departures or stops served may be the live output's week, not the feed: read the
+    // zip the live output came from on this run's week, so the gate refuses only a drop that holds there.
+    const sameWeek = live && dropIsDayCountsOnly(live.counts, next.counts)
+      ? await sameWeekLiveCounts(agency as AgencyEntry, agency.lastRawArchiveKey, result.serviceWeekStart, message => process.stdout.write(`  ${message}`))
+      : null;
+    gateInputs.set(agency.slug, { sameWeek, candidate: { slug: agency.slug, next, service: { start: feedStart, end: feedExpiry, calendarEnd, liveFeedExpiry: agency.lastFeedExpiry, pinnedExpiry: pinned ? agency.expiredFeedPin!.feedExpiry : null, contact: feedContact }, home: { center: agency.center } }, live });
     // CIV-3115: the timetable key travels with the dates, for timetableChangedAt.
     processedExpiries.set(agency.slug, { feedExpiry: result.feedExpiry, calendarExpiry: result.calendarExpiry, calendarOnlyEnd: result.calendarOnlyEnd, listingEnd: result.listingEnd, feedStart: feedPeriodStart(processedDates), feedQuality: result.feedQuality, timetableKey: timetableContentKey(body), runDate: todayYmd });
     row.feedQuality = { status: result.feedQuality.status, score: result.feedQuality.score };
@@ -416,7 +430,12 @@ async function gateProcessedRows(rows: ReportRow[], registry: Agency[]): Promise
     todayYmd: slug => agencyTodayYmd(registry.find(a => a.slug === slug) ?? {}),
     allowMissingLive: reprocessAllowsMissingLive(includeUnrefreshed, writeToR2),
   });
-  const result = applyOverrides(flags, overrides);
+  let sameWeekFlags = flags;
+  for (const row of processed) {
+    const input = gateInputs.get(row.slug)!;
+    if (input.sameWeek) sameWeekFlags = acceptSameWeekDrop(sameWeekFlags, row.slug, input.sameWeek, input.candidate.next.counts);
+  }
+  const result = applyOverrides(sameWeekFlags, overrides);
   const report = buildGateReport(gateRunId(writeToR2 ? 'reprocess' : 'reprocess-dry'), 'reprocess-derived-artifacts', processed.map(row => row.slug), overrides, result);
   console.log(`\n${formatGateSummary(report, writeGateReport(report))}`);
   // CIV-2312: a publish's holds go in the committed log its metadata pull request carries; a dry run's never do.
@@ -453,12 +472,20 @@ async function publishRow(row: ReportRow, agency: Agency, registry: Agency[]): P
   if (!dates) return;
   const expiryChanged = stampReprocessedFeedExpiry(agency, { ...dates, todayYmd });
   agency.feedQuality = dates.feedQuality;
+  // CIV-4814: the same-week reading that let this output through, for publish-data-release's gate (acceptRecordedSameWeek).
+  const input = gateInputs.get(row.slug);
+  const sameWeek = input?.sameWeek && !outputDropRefusal(input.sameWeek.counts, input.candidate.next.counts)
+    ? { ...input.sameWeek, forCounts: input.candidate.next.counts }
+    : null;
+  const recordSameWeek = (target: Agency) => { if (sameWeek) target.sameWeekDrop = sameWeek; else delete target.sameWeekDrop; };
+  recordSameWeek(agency);
   qualityUpdates++;
   const configPath = resolve('config/agencies', `${agency.slug}.json`);
   if (existsSync(configPath)) {
     const source = JSON.parse(readFileSync(configPath, 'utf8')) as Agency;
     if (expiryChanged) stampReprocessedFeedExpiry(source, { ...dates, todayYmd });
     source.feedQuality = dates.feedQuality;
+    recordSameWeek(source);
     writeFileSync(configPath, `${JSON.stringify(source, null, 2)}\n`);
   }
   if (expiryChanged) expiryUpdates.push(`${agency.slug} ${row.liveFeedExpiry ?? 'none'} -> ${agency.lastFeedExpiry}`);

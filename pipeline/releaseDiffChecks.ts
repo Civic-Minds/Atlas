@@ -420,18 +420,28 @@ export function acceptSameWeekDrop(flags: GateFlag[], slug: string, same: SameWe
   });
 }
 
-/** publish-data-release has no archive access: it applies the same-week reading refresh recorded, while that refresh's artifact is current. */
+/** The reading as recorded on the agency: `forCounts` is the output it answered, so it never carries over to another. */
+export type RecordedSameWeek = SameWeekLive & { forCounts: ArtifactCounts };
+
+const sortedJson = (value: unknown): string => JSON.stringify(value, (_key, v) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);
+
+/**
+ * publish-data-release has no archive access: it applies the same-week reading the refresh or rebuild recorded, only
+ * to the very output it was made for (same counts), so a reading never answers a later feed's drop.
+ */
 export function acceptRecordedSameWeek(
   flags: GateFlag[],
-  agencies: ReadonlyArray<{ slug: string; lastRefreshedAt?: unknown; sameWeekDrop?: unknown }>,
+  agencies: ReadonlyArray<{ slug: string; sameWeekDrop?: unknown }>,
   nextCounts: (slug: string) => ArtifactCounts | null,
 ): GateFlag[] {
   let out = flags;
   for (const agency of agencies) {
-    const same = agency.sameWeekDrop as (SameWeekLive & { refreshedAt?: string }) | null | undefined;
-    if (!same?.counts || !same.weekStart || !same.refreshedAt || same.refreshedAt !== agency.lastRefreshedAt) continue;
+    const same = agency.sameWeekDrop as Partial<RecordedSameWeek> | null | undefined;
+    if (!same?.counts || !same.weekStart || !same.feed || !same.forCounts) continue;
     const next = nextCounts(agency.slug);
-    if (next && out.some(f => f.slug === agency.slug && f.flag === 'drop' && f.level === 'red')) out = acceptSameWeekDrop(out, agency.slug, same, next);
+    if (!next || sortedJson(next) !== sortedJson(same.forCounts)) continue;
+    if (out.some(f => f.slug === agency.slug && f.flag === 'drop' && f.level === 'red')) out = acceptSameWeekDrop(out, agency.slug, same as SameWeekLive, next);
   }
   return out;
 }

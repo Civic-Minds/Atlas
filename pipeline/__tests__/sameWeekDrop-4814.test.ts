@@ -31,9 +31,9 @@ describe('the drop guard reads the live feed on the new week before refusing a d
   it('a drop in stops or lines is never answered by the week', () => {
     expect(dropIsDayCountsOnly(liveOnItsWeek, counts(1669, { lines: 30 }))).toBe(false);
   });
-  it('publish applies only the reading its current refresh recorded', () => {
-    const agency = { slug: 'go', lastRefreshedAt: '2026-12-09', sameWeekDrop: { ...same(1643), refreshedAt: '2026-12-09' } };
+  it('publish applies a recorded reading only to the output it was made for', () => {
+    const agency = { slug: 'go', sameWeekDrop: { ...same(1643), forCounts: next } };
     expect(acceptRecordedSameWeek(redDrop(), [agency], () => next)[0].level).toBe('yellow');
-    expect(acceptRecordedSameWeek(redDrop(), [{ ...agency, lastRefreshedAt: '2026-12-10' }], () => next)[0].level).toBe('red');
+    expect(acceptRecordedSameWeek(redDrop(), [agency], () => counts(1500))[0].level).toBe('red');
   });
 });

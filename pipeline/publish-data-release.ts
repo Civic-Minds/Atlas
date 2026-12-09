@@ -215,7 +215,7 @@ const gateFlags = acceptRecordedSameWeek(acceptRecordedSameSeason(await evaluate
   allowMissingLive: true,
 }), indexAgencies as Array<{ slug: string; lastRefreshedAt?: unknown; sameSeasonMatch?: unknown }>),
   // CIV-4814: a day-count drop the refresh answered by reading the live feed on the same week.
-  indexAgencies as Array<{ slug: string; lastRefreshedAt?: unknown; sameWeekDrop?: unknown }>,
+  indexAgencies as Array<{ slug: string; sameWeekDrop?: unknown }>,
   slug => candidates.find(c => c.slug === slug)?.next.counts ?? null);
 const gateReport = buildGateReport(manifest.releaseId, 'publish-data-release', includedSlugs, overrides, applyOverrides(gateFlags, overrides));
 console.log(formatGateSummary(gateReport, writeGateReport(gateReport)));

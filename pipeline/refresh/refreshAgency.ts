@@ -349,7 +349,7 @@ export async function refreshAgency(
   // publish-data-release reads this to let the same release through (it has no archive access).
   if (sameSeason) agency.sameSeasonMatch = { ...sameSeason, refreshedAt: todayUtcIsoDate() };
   else delete agency.sameSeasonMatch;
-  if (sameWeek && !outputDropRefusal(sameWeek.counts, next.counts)) agency.sameWeekDrop = { ...sameWeek, refreshedAt: todayUtcIsoDate() };
+  if (sameWeek && !outputDropRefusal(sameWeek.counts, next.counts)) agency.sameWeekDrop = { ...sameWeek, forCounts: next.counts };
   else delete agency.sameWeekDrop;
 
   const currentStops = (JSON.parse(stopsMetaJson) as { stops?: AuditedStop[] }).stops ?? [];
