@@ -3,6 +3,7 @@ import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
 import type { EndTailRow } from './endTailRows.js';
 import type { QuietTailRow } from './quietTails.js';
+import type { FirstStopPeriodRow } from './firstStopPeriods.js';
 import type { ConvergingOriginRow } from './convergingOrigins.js';
 import type { MainStretchByVisits } from './mainStretchByVisits.js';
 import type { EndSectionRow } from './endSectionRows.js';
@@ -75,6 +76,8 @@ export interface AgencyFeedConfig {
   endTailRows?: EndTailRow[];
   /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
   quietTails?: QuietTailRow[];
+  /** CIV-4465: routes whose named parts of the day count buses by first-stop departure (pipeline/firstStopPeriods.ts). */
+  firstStopPeriods?: FirstStopPeriodRow[];
   /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
   branchLinesUnderNoNumberTrunk?: string[];
   /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
@@ -215,6 +218,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     branchReadCorrections: agency.branchReadCorrections,
     endTailRows: agency.endTailRows,
     quietTails: agency.quietTails,
+    firstStopPeriods: agency.firstStopPeriods,
     branchLinesUnderNoNumberTrunk: agency.branchLinesUnderNoNumberTrunk,
     stopValuesOwnDestination: agency.stopValuesOwnDestination,
     unratedTieMoreTrips: agency.unratedTieMoreTrips,

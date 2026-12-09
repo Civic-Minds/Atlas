@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1176 config exceptions across 372 agencies (96 with reason, link and date); 39 in code.
+1177 config exceptions across 373 agencies (97 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End section read apart | `endSectionRows` | 2 | 2 | 2 | 2 | 1 |
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
+| Part of the day counted by first-stop departure | `firstStopPeriods` | 1 | 1 | 1 | 1 | 1 |
 | Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
 | Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
@@ -1307,6 +1308,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | kingcountymetro | routeShortName 7, stopId 7960 | CIV-4083 (#2040, Ryan 2026-12-05 picked option 1: "Fix it for King County Metro only"): the Prentice St stretch toward Rainier Beach runs every 30 midday while… | CIV-4083 | 2026-12-05 |
+
+## Part of the day counted by first-stop departure (`firstStopPeriods`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| mta-bus-company | routeShortName QM20 | QM20's express buses leave Queens in the AM peak and reach Manhattan after 10, so its midday read every 15 from AM-peak buses; it counts midday buses by when t… | CIV-4465 | 2026-12-08 |
 
 ## Branch lines under a no-number trunk (`branchLinesUnderNoNumberTrunk`)
 

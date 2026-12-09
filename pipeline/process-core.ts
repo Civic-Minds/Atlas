@@ -35,7 +35,8 @@ import { createStopDeparturesToward } from './stopDeparturesToward.js';
 import { nightOnlyLine as isNightOnlyLine, publishStopData as publishStopDataFor, stopListHw as stopListHwFor } from './stopDataPublish.js';
 import { NIGHT_GRADES } from '../shared/nightService.js';
 import { hasNightServiceAtShapeEndpoints, mergedDepartureSpan, runsNightOnly, scopedTerminalHeadline, selectTerminalDepartureTimes } from './terminalReadings.js';
-import { applyRowPeriodValues } from './rowPeriodValues.js';
+import { firstStopPeriodsFor } from './firstStopPeriods.js';
+import { applyRowPeriodValues, rowTripFirstDepartures } from './rowPeriodValues.js';
 import { makeAbsorbedStopValues } from './absorbedStopValues.js';
 import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
@@ -630,6 +631,19 @@ export async function processGtfsBuffer(
       sparseOvernightBranchHw,
       withheldOvernightFeatures,
       rowOwnLists,
+      firstStopPeriods: firstStopPeriodsFor(options?.firstStopPeriods, shortName),
+      // CIV-4465: the row's own trips only (its headsign groups' trip ids), never the feed's.
+      endStopFirstDepartures: (terminalStopId) => {
+        const tripsByHsKey = branchIndex().tripsByHsKey;
+        const keys = new Set([featureHeadsign, featureMetricHeadsign(feature)].filter((h): h is string => !!h)
+          .map(h => `${shortName}::${dirId}::${day}::${h}`));
+        const tripIds = [...new Set([...keys].flatMap(k => tripsByHsKey.get(k) ?? []))];
+        if (tripIds.length === 0) return undefined;
+        return rowTripFirstDepartures({
+          tripIds, stopId: terminalStopId, stopTimes: gtfs.stopTimes ?? [], stopTimeIdxByTrip: branchIndex().stopTimeIdxByTrip,
+          parentOf: id => childToParent.get(id), firstDepartureByTripId, chainedTripEnds,
+        });
+      },
     });
   };
   // CIV-3928: an irregular or span row in no shared pool runs twice. The pass reading the pool keeps only its stop values

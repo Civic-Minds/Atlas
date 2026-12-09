@@ -16,9 +16,12 @@ import type { QuietTailRow } from './quietTails.js';
 import type { MainStretchByVisits } from './mainStretchByVisits.js';
 import type { EndSectionRow } from './endSectionRows.js';
 import type { DirectionStretches } from './tripSets.js';
+import type { FirstStopPeriodRow } from './firstStopPeriods.js';
 
 export interface ProcessOptions extends GtfsTransformOptions {
   slug?: string;
+  /** CIV-4465: routes whose named parts of the day count buses by first-stop departure (pipeline/firstStopPeriods.ts). */
+  firstStopPeriods?: FirstStopPeriodRow[];
   /** #1292: per route and direction, the main stretch's reference stop where the middle stop is skipped by the route's own trips. */
   refStopOverrides?: Array<{ routeShortName: string; directionId: number; stopId: string }>;
   /** #1514: named route-periods whose slower branch is read by branch pooling (pipeline/branchReadCorrections.ts). */
