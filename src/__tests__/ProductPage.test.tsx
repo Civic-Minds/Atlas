@@ -37,7 +37,7 @@ describe('Studio product page (CIV-4301)', () => {
   it('has its title, Fleet, Schedules, Slowest Stretches, the AI card, Where the Data Comes From and Request a Demo', () => {
     render(<ProductPage product="studio" />);
     expect(screen.getByRole('heading', { level: 1, name: PAGE_NAMES.studioProduct })).toBeInTheDocument();
-    for (const name of ['Fleet', 'Schedules', 'Slowest Stretches', 'Ask Your AI Assistant', DATA_SOURCE_TITLE, 'Request a Demo']) {
+    for (const name of ['Fleet', 'Schedules', 'Slowest Stretches', 'Works with Your AI Tools', DATA_SOURCE_TITLE, 'Request a Demo']) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
   });
