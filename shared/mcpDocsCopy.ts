@@ -22,7 +22,7 @@ export const MCP_DOCS = {
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
   contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
-  intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures; it changes nothing and reaches nothing outside Atlas.`,
+  intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures. It changes nothing and reaches nothing outside Atlas.`,
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
   tools: {
     // CIV-4535: the rows are plain summaries, not what the AI receives. Not asked for: these words.
@@ -50,7 +50,7 @@ export const MCP_DOCS = {
   testers: {
     heading: 'Testers',
     intro: 'Who has a link to the hosted server, and how much they have used it. Choose a name to see their latest questions.',
-    unavailable: 'Usage can’t be read: the admin token isn’t on this Mac, or the hosted server didn’t answer.',
+    unavailable: 'Usage couldn’t load. The admin token isn’t on this Mac, or the hosted server didn’t answer.',
     loading: 'Loading…',
     none: 'No testers yet.',
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
@@ -77,7 +77,7 @@ export const MCP_DOCS = {
     // access doesn't read them yet (CIV-4238).
     rows: {
       heading: 'Extra access',
-      none: 'No rows: this link gets what the public site shows.',
+      none: 'No rows. This link gets what the public site shows.',
       stored: 'Saved with the link. Access doesn’t read them yet.',
       city: 'City',
       dataKinds: { schedules: 'Schedules', history: 'History', 'live-now': 'Live now', 'live-past': 'Live past' } satisfies Record<McpDataKind, string>,
@@ -87,14 +87,14 @@ export const MCP_DOCS = {
       failed: 'Not changed.',
     },
     // CIV-4237: renaming keeps the link's past calls and rows. Not asked for: these words.
-    rename: { label: 'New name', button: 'Rename', confirm: (from: string, to: string) => `Rename ${from} to ${to}? Its past calls and rows move with it; the link itself doesn’t change.`, failed: 'Not renamed.' },
+    rename: { label: 'New name', button: 'Rename', confirm: (from: string, to: string) => `Rename ${from} to ${to}? Its past calls and rows move with it, and the link itself doesn’t change.`, failed: 'Not renamed.' },
     // CIV-4237 (Ryan: "for internal ones at least we should store the actual url maybe too"). Not asked for: these words.
     fullLink: { label: 'Link', missing: 'This link wasn’t kept when it was made. Paste it here to keep it:', save: 'Keep link', failed: 'Not kept: that isn’t this link.' },
     newLink: {
       heading: 'New link',
       name: 'Name',
       make: 'Make link',
-      shownOnce: (name: string) => `${name}’s link. Copy it now: it is shown only once.`,
+      shownOnce: (name: string) => `${name}’s link. Copy it now, as it is shown only once.`,
       kept: (name: string) => `${name}’s link. It is kept on the link’s record, so it shows here again.`,
       failed: 'The link wasn’t made.',
     },
@@ -102,7 +102,7 @@ export const MCP_DOCS = {
   // CIV-4237 (Ryan: "seeing what a transit agency employee actually used the MCP for would be useful (in a non-deceptive
   // way)"). Not asked for: these words and the column names.
   agency: {
-    intro: (shown: number) => `The latest ${countText(shown)} calls from Agency links: what was asked, the tool and the answer given.`,
+    intro: (shown: number) => `The latest ${countText(shown)} calls from Agency links, with what was asked, the tool and the answer given.`,
     none: 'No calls from Agency links yet.',
     when: 'When', link: 'Link', question: 'Question', tool: 'Tool', answer: 'Answer',
   },
@@ -120,7 +120,7 @@ export const MCP_DOCS = {
     // Ryan, 2026-11-25: "do 7 days w a toggle for 14 or 28". Not asked for: these words.
     daysLabel: 'Days shown',
     days: (days: number) => `${days} days`,
-    partial: 'The earliest days may read low: the server can’t count by day yet, so these come from each tester’s latest calls.',
+    partial: 'The earliest days may read low. The server can’t count by day yet, and these come from each tester’s latest calls.',
     none: 'No calls in this period.',
   },
   // CIV-4221 (Ryan, 2026-12-05: "In the MCP http://localhost:5182/internal/mcp page we could list how many questoins we have
@@ -136,9 +136,9 @@ export const MCP_DOCS = {
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
   // per tool, error rate, slowest tools). Not asked for: these words and the column names.
   calls: {
-    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time: by the app that made it, and by tool, slowest on average first.',
-    unavailable: 'Neither call log can be read: the admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
-    partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted: the hosted log can’t be read.' : 'Only the hosted server’s calls are counted: this Mac has no local log yet.'),
+    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it and by tool, slowest on average first.',
+    unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
+    partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
@@ -175,7 +175,7 @@ export const MCP_SETUP = {
   // CIV-4535: Editorial's heading list ("Connect the MCP" → "Connect"), the same word as the MCP page's card.
   title: MCP_DOCS.contents.connect,
   contentsTitle: 'Apps',
-  intro: 'Each tester has a private link. These are the AI apps Atlas Studio MCP has been tested in; follow the steps for yours.',
+  intro: 'Each tester has a private link. These are the AI apps the Atlas Studio MCP has been tested in. Follow the steps for yours.',
   // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
   purpose: 'This page is what a tester reads to add Atlas Studio MCP to their AI app. Send it with their private link.',
@@ -225,7 +225,7 @@ export const MCP_SETUP = {
       ],
     },
   ] as const satisfies readonly McpSetupApp[],
-  keepPrivate: 'The link is the key: anyone who has it can use it, so keep it out of shared files and screenshots.',
+  keepPrivate: 'The link is the key. Anyone who has it can use it, so keep it out of shared files and screenshots.',
   back: backLinkLabel(MCP_DOCS_TITLE),
 };
 
