@@ -87,6 +87,23 @@ describe('labelConvergingOrigins', () => {
     expect(labelConvergingOrigins(g, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL', 'SH'])]]) })).toBe(0);
   });
 
+  it('dropping an undrawn origin leaves no label on origins that only met through it (CIV-4511, GO LW toward Union)', () => {
+    const trunk = ids(30);
+    const pats = [
+      { shape: 'WR', stops: ['wr1', ...trunk], trips: 36 },
+      { shape: 'AL', stops: ['al1', ...trunk], trips: 30 },
+      { shape: 'NI', stops: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', ...trunk], trips: 10 },
+    ];
+    // Aldershot and West Harbour each add one stop of their own: they meet only through Niagara Falls (6 stops of its own).
+    const stops = ['wr1', 'al1', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', ...trunk].map(id => ({ id }));
+    // Sanity: with the filter keeping all three shapes the slot is labelled.
+    const all = feed(pats, stops);
+    expect(labelConvergingOrigins(all, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['WR', 'AL', 'NI'])]]) })).toBeGreaterThan(0);
+    const g = feed(pats, stops);
+    labelConvergingOrigins(g, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['WR', 'AL'])]]) });
+    expect(g.trips.every(t => !t.route_variant)).toBe(true);
+  });
+
   it('does not label an own start that runs under MIN_TRIPS trips (CIV-4511, CTA 9 from 95th)', () => {
     const trunk = ids(30);
     const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];

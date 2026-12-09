@@ -354,16 +354,16 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     // One side runs a real stub of its own: at least two stops and MIN_STUB_METERS before the
     // lines meet (a single first stop a few hundred metres off the other's line is the same origin).
     const stub = (x: Pattern, y: Pattern) => leadingOwnStops(x, y) >= 2 && leadingOwnMeters(x, y, at) >= MIN_STUB_METERS;
+    const meets = (a: Pattern, b: Pattern): boolean => {
+      if (a.first === b.first || a.last !== b.last) return false;
+      let shared = 0;
+      for (const s of a.stops) if (b.stops.has(s)) shared++;
+      return shared >= MIN_SHARED_STOPS && (stub(a, b) || stub(b, a));
+    };
     const converging = new Set<Pattern>();
     for (let i = 0; i < patterns.length; i++) {
       for (let j = i + 1; j < patterns.length; j++) {
-        const a = patterns[i], b = patterns[j];
-        if (a.first === b.first || a.last !== b.last) continue;
-        let shared = 0;
-        for (const s of a.stops) if (b.stops.has(s)) shared++;
-        if (shared < MIN_SHARED_STOPS) continue;
-        if (!stub(a, b) && !stub(b, a)) continue;
-        converging.add(a); converging.add(b);
+        if (meets(patterns[i], patterns[j])) { converging.add(patterns[i]); converging.add(patterns[j]); }
       }
     }
     if (converging.size < 2) continue;
@@ -402,7 +402,11 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
       // once short stubs are left out of the slot's trips. One admitted by MIN_TRIPS plus the share of every trip, as on main,
       // keeps its label whether or not its shape is in the filter (CTA G, LA Metro 251, SRTA 203).
       const slotTripsAll = totalDepartures([...slot.values()].map(p => p.trips.length));
-      for (const o of [...converging]) if (!drawn.has(o) && o.trips.length < slotTripsAll * MIN_TRIP_SHARE) converging.delete(o);
+      const undrawn = [...converging].filter(o => !drawn.has(o) && o.trips.length < slotTripsAll * MIN_TRIP_SHARE);
+      for (const o of undrawn) converging.delete(o);
+      // The origins left must still meet each other: GO LW toward Union had Niagara Falls (55 of 977 trips, never drawn) as the only
+      // origin Aldershot and West Harbour each met, so without it they were no origins and main's plain row stands.
+      if (undrawn.length > 0) for (const o of [...converging]) if (![...converging].some(q => q !== o && meets(o, q))) converging.delete(o);
       if (converging.size < 2) continue;
     }
     const origins = [...converging];
