@@ -102,7 +102,8 @@ export const MCP_ANSWER_NOTES = {
   routeNowReading: 'Give the time of the reading with every figure. These figures cover the last half hour only; for how the route usually runs, use route_reliability or route_bunching.',
 
   // liveTools.ts
-  liveRoutesOnly: (a: { name: string }, route: unknown) => `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`,
+  // #2305 (CIV-4500): asked how late TTC 29 runs, an assistant gave only its schedule and never said Live doesn't record the 29.
+  liveRoutesOnly: (a: { name: string }, route: unknown) => `Atlas Live doesn't record "${route}" for ${a.name}, so Atlas has no figures for how it ran; say so. routesWithFigures lists the routes with figures; limits lists every route Live records.`,
   noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
   noLiveRanking: 'Atlas has no ranking of recorded routes for this agency.',
   // #2319 (CIV-4542): an assistant called 512 the only route that got worse, from rows it read by hand at two cut-offs.
