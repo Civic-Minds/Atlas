@@ -688,17 +688,18 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const nameNote = differs ? { stopAsked: askedName, stopNameNote: MCP_ANSWER_NOTES.stopIdNameDiffers(stopId, String(res.matched), askedName) } : {};
     return { agency: a.name, day: dayType, ...kept, ...served, ...nameNote, [trips.stopReadingKey(oneRoute)]: reading, ...noRowFields, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
-  route_history: async ({ agency: q, route, day: d }) => {
+  route_history: async ({ agency: q, route, day: d, from_date, to_date }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
     if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const dayType = data.parseDay(d);
-    const h = await data.routeHistory(a, String(route ?? ''), dayType);
-    if (!h) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistory };
+    const h = await data.routeHistory(a, String(route ?? ''), dayType, { from_date, to_date });
+    // CIV-4791: said plainly, with where today's figures are (OC Transpo, Calgary: no History at all).
+    if (!h) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistoryAgency(a.name), useInstead: { tool: 'route_frequency', agency: a.name, route: String(route ?? '') } };
     if (!h.route) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistoryRoute(h.routes, route) };
     // CIV-4539 (HD2): today's first and last trips, read as route_frequency reads them, so the answer can end on them.
     const found = data.findRoute(await data.routeList(a, dayType), String(route ?? ''));
     const today = found && !data.runsThroughNight(found.night) ? await routeServiceSpan(a.slug, found, dayType) : null;
-    return { agency: a.name, day: dayType, figure: `${gradeFigure('Each figure is', 'route_frequency')} The map's frequency filter can keep a route at a slower tier than its figure; today's row says so where it does, as route_frequency's filter.keptAt.`, ...h, ...(today ? { todaysService: today, todaysServiceNote: MCP_ANSWER_NOTES.historyToday } : {}), scheduleValidThrough: validThrough(a), note: MCP_ANSWER_NOTES.routeHistory, source: "Atlas's History data." };
+    return { agency: a.name, day: dayType, figure: `${gradeFigure('Each figure is', 'route_frequency')} The map's frequency filter can keep a route at a slower tier than its figure; today's row says so where it does, as route_frequency's filter.keptAt.`, ...h, ...('comparison' in h ? { comparisonNote: MCP_ANSWER_NOTES.historyTwoDates, historyRange: MCP_ANSWER_NOTES.historyRange } : {}), ...(today ? { todaysService: today, todaysServiceNote: MCP_ANSWER_NOTES.historyToday } : {}), scheduleValidThrough: validThrough(a), note: MCP_ANSWER_NOTES.routeHistory, source: "Atlas's History data." };
   },
   // CIV-3206: the agency-wide History view, year by year, by History's own frequency limit.
   network_history: async ({ agency: q, period: p, every: n, day: d }) => {
