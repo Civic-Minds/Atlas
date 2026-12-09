@@ -3,6 +3,7 @@ import {
     GtfsFrequency,
     RawRouteDepartures,
     ALL_DAYS,
+    DAY_TO_TYPE,
 } from '../types/gtfs';
 import { t2m, getModeName, expandTripFrequencyWindows, parseFrequencyWindow, type FrequencyWindow } from './transit-utils';
 import { getActiveServiceIds } from './activeServiceIds';
@@ -11,6 +12,7 @@ import { isRailRoute } from './routeMode';
 import { lastStopsByTrip } from './lastOpenStop';
 import { TIME_PERIODS } from '../shared/config.js';
 import { FOLD_SAME_STOP_LONE_TRIPS } from '../shared/rules/flags.js';
+import { DEFAULT_CRITERIA } from './defaults';
 
 /** CIV-1722: departures a day-pick pattern needs in a period to count as that period's service (MIN_SCHEDULE_DEPARTURES). */
 const MIN_DAY_PICK_PERIOD_DEPARTURES = 3;
@@ -445,13 +447,26 @@ function foldSameStopLoneTrips(
     const patternOf = (tripId: string | undefined) => tripId == null ? null
         : (rows.get(tripId) ?? []).sort((a, b) => a.seq - b.seq).map(x => x.key).join('>') || null;
     const targetPattern = new Map(targets.map(t => [t, patternOf(tripIdsOf.get(t)?.[0])]));
+    // A fold only adds the trip to the row it joins, never changes which departures a row draws. So it joins only a group that
+    // is the one group of its headsign and variant that day (Metro Transit 71: a fold gave a 2-trip group a headway, and the
+    // row's shape pick (featureDedupe) swapped from the 7-trip group to it, 10 -> 3 trips), and only where the day's analysis
+    // window keeps reading the same departures (Metro Transit 64: a second in-window trip ended phase 2's all-times
+    // fallback for a group with one, dropping its two early trips; transit-phase2.ts).
+    const siblingsOf = (t: RawRouteDepartures) => results.filter(o => o !== t && !isLone(o) && slotOf(o) === slotOf(t)
+        && (o.headsign ?? '') === (t.headsign ?? '') && (o.routeVariant ?? '') === (t.routeVariant ?? ''));
+    const inWindow = (t: RawRouteDepartures, times: readonly number[]) => {
+        const window = DEFAULT_CRITERIA.dayTypes[DAY_TO_TYPE[t.day]]?.timeWindow;
+        return window ? times.filter(m => m >= window.start && m <= window.end).length : times.length;
+    };
+    const keepsRow = (t: RawRouteDepartures, added: readonly number[]) =>
+        siblingsOf(t).length === 0 && (inWindow(t, t.departureTimes) >= 2 || inWindow(t, [...t.departureTimes, ...added]) < 2);
     const folded = new Set<RawRouteDepartures>();
     for (const r of lone) {
         const own = patternOf(tripIdsOf.get(r)?.[0]);
         if (!own) continue;
         const into = targets.filter(t => slotOf(t) === slotOf(r) && targetPattern.get(t) === own)
             .sort((a, b) => b.departureTimes.length - a.departureTimes.length)[0];
-        if (!into) continue;
+        if (!into || !keepsRow(into, r.departureTimes)) continue;
         const times = [...new Set([...into.departureTimes, ...r.departureTimes])].sort((a, b) => a - b);
         into.departureTimes = times;
         into.gaps = times.slice(1).map((t, i) => t - times[i]);
