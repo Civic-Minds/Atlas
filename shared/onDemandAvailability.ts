@@ -2,7 +2,8 @@ import type * as GeoJSON from 'geojson';
 import { type DayType } from './dayTypes.js';
 import { TIME_PERIODS, type PeriodKey } from './config.js';
 import { timeRange } from './timeText.js';
-import { DAY_TYPES, SHORT_DAY_LABELS } from './rules/days.js';
+import { DAY_TYPES, DAYS_SUNDAY_FIRST, SHORT_DAY_LABELS } from './rules/days.js';
+import { toGtfsHour } from './rules/periods.js';
 
 export type OnDemandPeriod = 'all' | PeriodKey;
 export interface OnDemandHours {
@@ -13,21 +14,52 @@ export interface OnDemandHours {
 /**
  * Hours by day type. `Friday` is optional and set only for a service whose Friday differs from Monday to Thursday
  * (CyRide's Moonlight Express runs Friday and Saturday nights, #1440). With it, `Weekday` means Monday to Thursday on
- * the hours rows; the map and the running note still read `Weekday` alone, so Friday-only service is never claimed
- * for Monday to Thursday. Older data without `Friday` reads exactly as before.
+ * the hours rows; a picked `Weekday` on the map and the running note reads it alone, so Friday-only service is never
+ * claimed for Monday to Thursday, while "Now" on a Friday reads `Friday` (CIV-4798, onDemandWindowsFor). Older data without `Friday` reads exactly as before.
  */
 export type OnDemandAvailability = Partial<Record<DayType, readonly OnDemandHours[]>> & {
   Friday?: readonly OnDemandHours[];
 };
+
+/**
+ * CIV-4798: the windows a day reads. `friday` is true only where the date is known to be a Friday ("Now" on the map, the
+ * card's running note); then a service with its own Friday hours reads them, so Link's Friday 7–10 PM counts as running
+ * on a Friday evening. A picked "Weekday" stays Monday to Thursday, so Friday-only service is never claimed for it.
+ */
+export function onDemandWindowsFor(availability: OnDemandAvailability | undefined, day: DayType, friday = false): readonly OnDemandHours[] | undefined {
+  if (friday && day === 'Weekday' && availability?.Friday) return availability.Friday;
+  return availability?.[day];
+}
+
+/**
+ * CIV-4798: whether it is Friday's service day at the agency now: Friday from 6 AM until Saturday before 6 AM, as the
+ * period rules read hours (toGtfsHour). Without a usable time zone, the viewer's clock.
+ */
+export function isFridayServiceDayIn(timeZone: string | null | undefined, now: Date = new Date()): boolean {
+  let dayIndex = now.getDay();
+  let hour = now.getHours();
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', hour: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+      dayIndex = DAYS_SUNDAY_FIRST.indexOf(parts.find(p => p.type === 'weekday')?.value as typeof DAYS_SUNDAY_FIRST[number]);
+      hour = Number(parts.find(p => p.type === 'hour')?.value) % 24;
+    } catch {
+      // An unrecognized time zone falls back to the viewer's clock.
+    }
+  }
+  const serviceDayIndex = toGtfsHour(hour) >= 24 ? (dayIndex + 6) % 7 : dayIndex;
+  return DAYS_SUNDAY_FIRST[serviceDayIndex] === 'Friday';
+}
 
 /** Unknown availability stays visible; authored schedules can opt into exact filtering. */
 export function isOnDemandActive(
   availability: OnDemandAvailability | undefined,
   day: DayType,
   period: OnDemandPeriod,
+  friday = false,
 ): boolean {
   if (!availability) return true;
-  const operatingWindows = availability[day];
+  const operatingWindows = onDemandWindowsFor(availability, day, friday);
   if (!operatingWindows) return true;
   if (period === 'all') return operatingWindows.length > 0;
   const selectedPeriod = TIME_PERIODS.find(candidate => candidate.key === period);
@@ -145,10 +177,11 @@ export function onDemandRunningState(
   availability: OnDemandAvailability | undefined,
   day: DayType,
   period: OnDemandPeriod,
+  friday = false,
 ): OnDemandRunningState {
-  if (!availability || !availability[day]) return 'unknown';
+  if (!availability || !onDemandWindowsFor(availability, day, friday)) return 'unknown';
   if (period !== 'all' && !TIME_PERIODS.some(candidate => candidate.key === period)) return 'unknown';
-  return isOnDemandActive(availability, day, period) ? 'running' : 'not-running';
+  return isOnDemandActive(availability, day, period, friday) ? 'running' : 'not-running';
 }
 
 /**
@@ -241,25 +274,25 @@ export function isOnDemandZoneUpcoming(service: OnDemandServiceDetails, areaName
  * Whether a polygon should be drawn for the selected day and period. Unknown hours stay visible; a
  * zone past its last day or before its first day (in the agency's local date, `today`) never is.
  */
-export function isOnDemandZoneShown(service: OnDemandServiceDetails, areaName: string | undefined, day: DayType, period: OnDemandPeriod, today?: string): boolean {
+export function isOnDemandZoneShown(service: OnDemandServiceDetails, areaName: string | undefined, day: DayType, period: OnDemandPeriod, today?: string, friday = false): boolean {
   if (today && (isOnDemandZoneExpired(service, areaName, today) || isOnDemandZoneUpcoming(service, areaName, today))) return false;
-  return onDemandRunningState(resolveOnDemandZone(service, areaName).availability, day, period) !== 'not-running';
+  return onDemandRunningState(resolveOnDemandZone(service, areaName).availability, day, period, friday) !== 'not-running';
 }
 
 /**
  * Whether a stop or transfer point should be drawn. A stop tied to zones follows
  * those zones' hours; a stop with no zone follows the service's own hours.
  */
-export function isOnDemandStopShown(service: OnDemandServiceDetails, stopProperties: unknown, day: DayType, period: OnDemandPeriod, today?: string): boolean {
+export function isOnDemandStopShown(service: OnDemandServiceDetails, stopProperties: unknown, day: DayType, period: OnDemandPeriod, today?: string, friday = false): boolean {
   const zones = onDemandStopZoneNames(service, stopProperties);
-  if (zones.length === 0) return isOnDemandZoneShown(service, undefined, day, period, today);
-  return zones.some(zone => isOnDemandZoneShown(service, zone, day, period, today));
+  if (zones.length === 0) return isOnDemandZoneShown(service, undefined, day, period, today, friday);
+  return zones.some(zone => isOnDemandZoneShown(service, zone, day, period, today, friday));
 }
 
 /** True when hours for the selected day are on file for this stop or zone. */
-export function onDemandHoursConfirmed(service: OnDemandServiceDetails, areaNames: readonly string[], day: DayType): boolean {
+export function onDemandHoursConfirmed(service: OnDemandServiceDetails, areaNames: readonly string[], day: DayType, friday = false): boolean {
   const names = areaNames.length ? areaNames : [undefined];
-  return names.every(name => !!resolveOnDemandZone(service, name).availability?.[day]);
+  return names.every(name => !!onDemandWindowsFor(resolveOnDemandZone(service, name).availability, day, friday));
 }
 
 /** Service that runs round the clock (Ryan, CIV-1095 Q2): "24 hours", not "12 AM–12 AM". */
@@ -366,8 +399,8 @@ function formatHoursLinesWithFriday(availability: OnDemandAvailability): OnDeman
  * it can't show. CIV-2900 (Ryan, 2026-11-24, "1"): no "Running during …" or "Not running at this time" line, as fixed
  * routes have none; the hours bars say when the zone runs.
  */
-export function onDemandRunningNote(availability: OnDemandAvailability | undefined, day: DayType, period: OnDemandPeriod): string | null {
-  return onDemandRunningState(availability, day, period) === 'unknown' ? 'Hours unavailable' : null;
+export function onDemandRunningNote(availability: OnDemandAvailability | undefined, day: DayType, period: OnDemandPeriod, friday = false): string | null {
+  return onDemandRunningState(availability, day, period, friday) === 'unknown' ? 'Hours unavailable' : null;
 }
 
 export interface OnDemandPickupStop {

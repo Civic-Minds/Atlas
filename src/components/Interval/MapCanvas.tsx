@@ -60,6 +60,7 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
   mapFilteredLayers,
   maxHeadway,
   period,
+  periodFollowsNow = false,
   q,
   selectedRoute,
   liveSelectedRoute = null,
@@ -182,7 +183,7 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
   phoneErrorsRef.current = onPhoneErrorsChange;
   useEffect(() => { phoneErrorsRef.current?.(JSON.parse(phoneErrorsKey) as string[]); }, [phoneErrorsKey]);
   const { onDemandFocus, onDemandServiceAreaData, onDemandStopData } = useOnDemandMapData({
-    agencies, selectedAgencies, onDemandShown, selectedOnDemandSlug, selectedOnDemandZoneId, day, period,
+    agencies, selectedAgencies, onDemandShown, selectedOnDemandSlug, selectedOnDemandZoneId, day, period, periodFollowsNow,
   });
 
   const { mapContextAgencies, mapContextMeasured, mapContextRegionBySlug } = useMapContext(mapRef, mapLoaded, {

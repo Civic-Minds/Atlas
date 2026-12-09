@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Studio's Schedules page no longer shows the hidden map's "0 routes, 0 agencies" footer over it, and an old Schedules link with ?agency= opens that agency's Schedules**: the footer counted a map the page covers, and the old link dropped back to Studio's opening map.
+- **On Now, the map shows on-demand zones that run later on Fridays (Link On Demand until 10 PM, CyRide's Moonlight Express) on a Friday evening**: it read every weekday as Monday to Thursday, so Friday-only hours were hidden.
 - **Studio's Live, Schedules and Vehicles pages show their loading words in the map's own loading pill, bottom right**: they showed a loading card at the top left instead of where every other map says it's loading.
 - **Atlas Studio's AI tools say Live's late and bunched measures describe past service, not right now**: an assistant explained the terms without saying when they were measured.
 - **Atlas Studio's AI tools say when a route's Overnight trips are all the next morning's first (TTC 510)**: "some trips (6)" with no hour read as service in the middle of the night.
