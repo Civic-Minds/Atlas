@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collectLinks, isBlocked, isDead, isRedirected, issueAction, issueBody, LINK_ISSUE_TITLE, type LinkResult } from '../ops/agency-link-check';
+import { collectLinks, isBlocked, isDead, isRedirected, linkCheckIssueAction, linkCheckIssueBody, LINK_ISSUE_TITLE, type LinkResult } from '../ops/agency-link-check';
 import { checkLinkAnswer } from '../audit/expired-feed-links/linkCheck';
 import type { OnDemandSource } from '../../shared/onDemand/onDemandSources';
 
@@ -33,14 +33,14 @@ describe('the monthly agency website link check', () => {
     const dead = [result('https://x', { verified: false, detail: 'the link answered with HTTP 404', httpStatus: 404 })];
     const moved = [result('https://x', { verified: true, detail: 'web page', finalUrl: 'https://y', httpStatus: 200 })];
     const fine = [result('https://x', { verified: true, detail: 'web page', httpStatus: 200 })];
-    expect(issueAction(dead, false)).toBe('open');
-    expect(issueAction(moved, true)).toBe('update');
-    expect(issueAction(fine, true)).toBe('close');
-    expect(issueAction(fine, false)).toBe('none');
+    expect(linkCheckIssueAction(dead, false)).toBe('open');
+    expect(linkCheckIssueAction(moved, true)).toBe('update');
+    expect(linkCheckIssueAction(fine, true)).toBe('close');
+    expect(linkCheckIssueAction(fine, false)).toBe('none');
   });
 
   it('lists dead and redirected links in the issue, with where each is used', () => {
-    const body = issueBody([
+    const body = linkCheckIssueBody([
       result('https://dead.example', { verified: false, detail: 'the link answered with HTTP 404', httpStatus: 404 }),
       result('https://old.example', { verified: true, detail: 'web page', finalUrl: 'https://new.example/', httpStatus: 200 }),
       result('https://shy.example', { verified: false, detail: 'the link answered with HTTP 403', httpStatus: 403 }),

@@ -356,7 +356,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
       - name: Save the pending release for the daily deploy
-        if: ${{ failure() && steps.publish.outputs.pending == 'true' }}
+        if: ${{ failure() && env.MODE == 'write' && steps.publish.outputs.pending == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: pending-release
