@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **The MCP page shows whether each kind of data is current**: a green, orange or red dot before Schedules, Live now and Live past, read from the data itself, with shorter sentences beside them.
+- **The map's colour key lines each number up under its own colour, inside its card**: the numbers had slid one colour along, with Infrequent running past the bar and out of the key's background.
 - **Atlas Studio's route history comparison says which figure is which**: a row such as "every 18 → every 20" with the main stretch at 18 in both now names each number's measure, so it no longer reads as service getting worse.
 - **Atlas Studio's route history no longer calls an older schedule's figure the map's grade**: schedules saved the older way give one direction's own wait, so Brampton 1's evening read every 20 in History but every 37 on the map. The answer now names those schedules and adds today's map figure beside them.
 - **Zoomed out, the map fills in one frequency level at a time**: routes every 15, 20, 30 and 60 minutes each appear a zoom step apart, instead of in two big jumps, and every route still shows from city zoom.
