@@ -13,9 +13,7 @@ import { stopById } from './atlasData/stopsNear';
 import { needAgency, validThrough, SOURCE, type Args } from './toolHelpers';
 import type { McpStop } from '../../shared/mcpStore';
 import { MCP_ANSWER_NOTES as N } from './answerNotes';
-
-/** The most shard files one answer reads, as departuresAtStop allows. */
-const MAX_SHARD_READS = 30;
+import { MAX_SHARD_READS } from './tripData';
 
 /** The part of the day a minute of the service day falls in; a time past midnight is read as the night it ends. */
 function periodOf(m: number): PeriodKey | null {
