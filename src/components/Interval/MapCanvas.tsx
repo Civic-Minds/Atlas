@@ -15,6 +15,7 @@ import { resetRoutesLayerDefaultPaint as resetRouteLayersPaint } from './map/rou
 import { useRouteStyling } from './map/useRouteStyling';
 import { useSelectionFraming } from './map/useSelectionFraming';
 import { useRouteLayerVisibility } from './map/useRouteLayerVisibility';
+import { useOverviewHandoff } from './map/useOverviewHandoff';
 import { useViewSync } from './map/useViewSync';
 import { useColorVision } from '../../context/ColorVisionContext';
 import { useColorMode } from '../../hooks/useColorMode';
@@ -292,6 +293,7 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
   });
 
   useRouteLayerVisibility(mapRef, mapLoaded, { localRouteData, showRouteLayers, nightServiceView, frequentServiceView, pmtilesRoutesAvailable });
+  useOverviewHandoff(mapRef, mapLoaded);
 
   useMapClickEvents(mapRef, mapLoaded, handleMapClickRef, pageViewRef);
 
