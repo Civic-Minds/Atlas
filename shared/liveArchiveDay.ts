@@ -15,6 +15,7 @@ import { liveSlotKey, slotsBack } from './liveSlots.js';
 import { parseSnapshot } from './liveSource.js';
 import type { LiveSnapshotV2 } from './liveContract.js';
 import { dayHours, hourSlotKeys, livePackKey, unpackFrames } from './liveArchivePack.js';
+import { roundTenth } from './liveFormat.js';
 
 /** Where the cloud recorder writes its v2 snapshots (workers/gtfs-rt-archiver/wrangler.recorder.toml binds it). */
 export const LIVE_V2_BUCKET = DEFAULT_LIVE_ARCHIVE_BUCKET;
@@ -29,7 +30,7 @@ export interface ArchiveVehicle {
 export interface ArchiveSnapshot { capturedAt: number; ts: number; vehicles: ArchiveVehicle[] }
 
 /** A feed speed in m/s as the v1 archive keeps it: km/h to one decimal, as the v1 archiver writes it (gtfs-rt-archiver). */
-const kmhOf = (ms: number | undefined): number | null => (ms != null ? Math.round(ms * 3.6 * 10) / 10 : null);
+const kmhOf = (ms: number | undefined): number | null => (ms != null ? roundTenth(ms * 3.6) : null);
 
 /**
  * A v2 snapshot in the v1 shape. Records since CIV-4070 carry the feed's speed (m/s, kept here as km/h like v1), stop id

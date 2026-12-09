@@ -18,6 +18,7 @@ import { stopGapKind, type GapKind } from './bunching.js';
 import { isLongGap, LIVE_MOVED_M, LIVE_MOVED_WITHIN_SEC, LIVE_NOW_WINDOW_MIN, LIVE_PLACE_ON_STOP_LINE_MAX_M, LIVE_STALE_SEC } from './rules/live.js';
 import type { PeriodKey } from './rules/periods.js';
 import { directionBranchFallback } from './headsignDisplay.js';
+import { roundTenth } from './liveFormat.js';
 
 /** How far back a "right now" answer looks for vehicles passing stops. */
 export const NOW_WINDOW_MIN = LIVE_NOW_WINDOW_MIN;
@@ -100,7 +101,6 @@ export interface RouteNow {
   directions: NowDirectionFigures[];
 }
 
-const r1 = (x: number) => Math.round(x * 10) / 10;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** A gap's kind at the cut-offs: bunched under the bunched cut-off, gapped over the factor times the scheduled gap. */
@@ -252,8 +252,8 @@ export function routeNow(input: {
       const bunchedNow = recentPair && gapKind(last! - prev!, s.scheduledGapMin, c) === 'bunched';
       now.set(s.stopId, {
         // Rounded down, so a gap just under the cut-off never reads as the cut-off itself ("2 min" for 1.97).
-        bunchedMin: bunchedNow ? Math.floor(((last! - prev!) / 60) * 10) / 10 : null, minAgo: bunchedNow ? r1((input.nowSec - last!) / 60) : null,
-        waitMin: r1((input.nowSec - (last ?? from)) / 60), atLeast: last == null, scheduledGapMin: s.scheduledGapMin,
+        bunchedMin: bunchedNow ? Math.floor(((last! - prev!) / 60) * 10) / 10 : null, minAgo: bunchedNow ? roundTenth((input.nowSec - last!) / 60) : null,
+        waitMin: roundTenth((input.nowSec - (last ?? from)) / 60), atLeast: last == null, scheduledGapMin: s.scheduledGapMin,
       });
     }
     const isGapped = (x: StopNow) => !x.atLeast && isLongGap(x.waitMin, x.scheduledGapMin, c.gappedFactor);
