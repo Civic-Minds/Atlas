@@ -30,6 +30,10 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
   const headway = { ...(p.headwayByPeriod ?? {}) };
   const longest = { ...(p.maxGapByPeriod ?? {}) };
   const sustained = { ...(p.headwayByPeriodSustained ?? {}) };
+  // CIV-4917: D6's one-gap reading (rowPeriodGap) is measured at the row's own last stop. Where the card reads the period at the
+  // map stop, that gap is not one riders there get (KCM 49 weekday late: "with one 40 min gap" at a stop whose longest is 30),
+  // so the period's gap words come from the map stop's own longest wait instead.
+  const oneGap = { ...(p.rowPeriodGap ?? {}) };
   const covered: PeriodKey[] = [];
   for (const k of PERIODS) {
     const cadence = rows.cadence?.[k];
@@ -38,6 +42,7 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
     headway[k] = cadence;
     if (rows.longestGap?.[k] != null) longest[k] = rows.longestGap[k];
     sustained[k] = (rows.consistent ?? []).includes(k);
+    delete oneGap[k];
   }
   const read: ShapeProperties = {
     ...p,
@@ -45,6 +50,7 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
     maxGapByPeriod: longest,
     headwayByPeriodSustained: sustained,
     stretchRowPeriods: covered,
+    ...(p.rowPeriodGap ? { rowPeriodGap: oneGap } : {}),
     // CIV-4411: CIV-4280's own-wait rule still reads the row's own trips (NJT 165 Saturday to Westwood: own every 30, stretch every 10).
     ...(p.headwayByPeriod ? { ownHeadwayByPeriod: p.headwayByPeriod } : {}),
     ...(p.departuresByHour ? { ownDeparturesByHour: p.departuresByHour } : {}),

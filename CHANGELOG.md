@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card no longer names a gap riders at its stop never get**: a row read at the map's stop took its "with one 40 min gap" from the route's last stop instead (King County Metro 49 late evening, where the longest wait is 30).
 - **Atlas Studio's route history comparison says which figure is which**: a row such as "every 18 → every 20" with the main stretch at 18 in both now names each number's measure, so it no longer reads as service getting worse.
 - **Atlas Studio's route history no longer calls an older schedule's figure the map's grade**: schedules saved the older way give one direction's own wait, so Brampton 1's evening read every 20 in History but every 37 on the map. The answer now names those schedules and adds today's map figure beside them.
 - **Zoomed out, the map fills in one frequency level at a time**: routes every 15, 20, 30 and 60 minutes each appear a zoom step apart, instead of in two big jumps, and every route still shows from city zoom.
