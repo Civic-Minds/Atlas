@@ -16,7 +16,7 @@ import { routeCardNoNumberWords } from './routeCardNotices';
 import type { DayType } from './dayTypes';
 import type { PeriodKey } from './config';
 import { frequencyShown } from './frequencyDisplay';
-import { stretchRowWithoutOwnTrips } from './ownDepartures';
+import { ownDeparturesInPeriod, stretchRowWithoutOwnTrips } from './ownDepartures';
 import { keptRowWords } from './keptRowWords';
 import { rowStretch } from './measuringStop';
 
@@ -268,7 +268,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
   /** CIV-1959 B3: a stop on a branch shows its piece's reading, tail words or the no-number words. */
   branchReadings?: boolean;
 }): StopRoute[] {
-  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; served: number; overnightCard?: true; ownDestinationStop?: true; rangeLow?: number; poolsWithWords?: true; tripsText?: string; toward?: number };
+  type Branch = { stopId?: string; rKey: string; headsign: string | null; service: ReturnType<typeof buildRouteStopMetric>; rowHeadway: number | null; directionId: number; periodText?: string; sharedEdge?: { text: string; every: number }; dirKey: string; patterns: number; served: number; overnightCard?: true; ownDestinationStop?: true; rangeLow?: number; poolsWithWords?: true; tripsText?: string; toward?: number; trips?: number };
 
   const routeMap = new Map<string, { shortName: string; label: RouteLabel; longName: string; agencyName: string; agencySlug: string; routeType?: number; branches: Map<string, Branch> }>();
   // Pooled values at shared stops (CIV-82), so the stop card agrees with the map and route card.
@@ -399,7 +399,11 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       const patterns = (existing?.patterns ?? 0) + 1;
       const servedPatterns = (existing?.served ?? 0) + served;
       if (existing) { existing.patterns = patterns; existing.served = servedPatterns; }
-      if (!existing || (newHeadway != null && (existing.service.value == null || newHeadway < existing.service.value))) {
+      // CIV-4223: two patterns to one destination with the same value: the row reads the one with more trips in the period, so its
+      // words count them (rtcsnv 110 Saturday PM read "2 trips from 6-7 PM" from its short pattern, for a destination of 9).
+      const moreTrips = existing != null && newHeadway != null && newHeadway === existing.service.value && period !== 'all'
+        && ownDeparturesInPeriod(p.departuresByHour ?? {}, period as PeriodKey) > (existing.trips ?? 0);
+      if (!existing || moreTrips || (newHeadway != null && (existing.service.value == null || newHeadway < existing.service.value))) {
         entry.branches.set(branchKey, {
           rKey: facts.key,
           headsign: p.headsign ?? null,
@@ -429,6 +433,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           patterns,
           served: servedPatterns,
           ...(rangeLow != null ? { rangeLow } : {}),
+          ...(period !== 'all' ? { trips: ownDeparturesInPeriod(p.departuresByHour ?? {}, period as PeriodKey) } : {}),
         });
       }
     }

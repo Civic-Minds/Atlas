@@ -177,6 +177,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "When neither kind of trip has a rating, the row shows the kind with more trips, unless that kind's line ends at a stop the other kind never reaches, or two of its own trips arrive less than 3 minutes apart." Agency setting `unratedTieMoreTrips`; every other agency keeps the pattern read first.
   - Why: SEPTA 130 Saturday drew a 2-trip branch and dropped the 6-trip one; across every agency the rule moved 13 rated headlines, so it stays agency-level.
   - Source: [decision log](2026-12.md) (2026-12-06, CIV-4218, #2195)
+- **Two patterns to one destination with the same figure at a stop: the row shows the one with more trips**
+  - What: "When two patterns to one destination give the same figure at a stop, the row shows the pattern with more trips in that time of day, its words and its figure." Every agency; the trips are each pattern's own departures at the stop in that period.
+  - Why: the pattern read first won, so a row's words could count the smaller one (RTC Southern Nevada 110 Saturday evening read "6 trips from 7–10 PM" for a destination with 8). Words and figure come from the same buses, so they never disagree.
+  - Source: [decision log](2026-12.md) (2026-12-08, CIV-4223: "1")
 - **The History route chart needs 3 dates**
   - What: a History route card draws its chart only when 3 or more dates have a value in the period; with 1 or 2 the chart is left out and the rows below stay. The chart itself follows CIV-1026: a line through every snapshot, dots by priority (first and latest, then each year's last, then other changes) at least 24 px apart, the latest value labelled, expand for the wide view.
   - Why: with two dates the chart repeats the two rows below it.
