@@ -118,7 +118,7 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
       ? named.find(r => r.shortName === asked.shortName) ?? null
       : data.findRoute(named, want) ?? named.find(r => r.id.toLowerCase() === want) ?? named.find(r => want.startsWith(`${r.id.toLowerCase()} `));
     const id = hit?.id;
-    if (!id) return { agency: a.name, speed: null, routesWithFigures: named.map(r => speedLabel(a, r)), note: MCP_ANSWER_NOTES.speedRoutesOnly(a, route), scheduleValidThrough: validThrough(a) };
+    if (!id) return { agency: a.name, speed: null, routesWithFiguresCount: named.length, routesWithFigures: named.map(r => speedLabel(a, r)), note: MCP_ANSWER_NOTES.speedRoutesOnly(a, route, named.length), scheduleValidThrough: validThrough(a) };
     const f = await readSpeedFile(a.slug, id);
     if (!f) return { agency: a.name, route: hit.shortName, speed: null, note: MCP_ANSWER_NOTES.noSpeedRoute(id), scheduleValidThrough: validThrough(a) };
     const { slowest, notMeasured, atLineEnds } = rankRouteStretches(f.stretches, band, f.minWeekdays);

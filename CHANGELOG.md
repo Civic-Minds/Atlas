@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools lead with what an answer left out: the other on-demand zones beside the one asked about, today's first and last trips in a route's history, and how many routes have speed figures when the one asked about has none**: assistants answered from the first item and dropped the rest.
 - **Atlas Studio's AI tools list every route late more often than last week in the Live ranking (TTC streetcars this week: 512 St Clair)**: an assistant called a route the only one that got worse after reading the rows by hand, and missed another.
 - **Atlas Studio's AI tools list one route's late stops from every part of the day together, most delayed first (Kingston 2: Stuart / George at midday)**: an assistant read one part's list and said every late stop was on Division Street and about a minute late.
 - **The Learn more panel for corrected schedules no longer shows a Technical details link that opens a page visitors can't see**: the agency's issue is now in a private tracker; the correction note itself still shows.
