@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { handleCartoTiles } from '../../local-api/carto-tiles';
 import { getTierColor } from '../../shared/colors';
+import { PAGE_BACKGROUND, TEXT_ON_LIGHT } from '../../shared/rules/colours';
 
 const BASE = process.env.ATLAS_URL ?? 'http://localhost:5300';
 const WORK = resolve(process.argv[2] ?? 'tmp-planner-pictures');
@@ -107,7 +108,7 @@ await b.close();
 // surface, its border, bold 12-13 px text, a frequency colour dot where the label names a frequency.
 const pal = (t: Theme) => t === 'dark'
   ? { bg: '#0a0a0a', panel: 'rgba(23,23,23,0.92)', border: 'rgba(255,255,255,0.12)', text: '#f4f4f5' }
-  : { bg: '#f0f0f0', panel: 'rgba(255,255,255,0.94)', border: 'rgba(0,0,0,0.10)', text: '#111827' };
+  : { bg: PAGE_BACKGROUND, panel: 'rgba(255,255,255,0.94)', border: 'rgba(0,0,0,0.10)', text: TEXT_ON_LIGHT };
 const f = (n: string) => `file://${WORK}/${n}.png`;
 const MARGIN = (size: Size) => size === 'phone' ? 10 : 14;
 const scene = (name: string, t: Theme, size: Size) => {
