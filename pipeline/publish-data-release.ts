@@ -40,6 +40,7 @@ import {
   buildGateReport,
   cachedSummaryReader,
   acceptRecordedSameSeason,
+  acceptRecordedSameWeek,
   evaluateRun,
   formatGateSummary,
   parseGateOverrides,
@@ -203,7 +204,7 @@ const candidates: GateCandidate[] = await runWithConcurrency(includedSlugs.map(s
   // CIV-3282: another agency's stops under this slug are held (wrong-place).
   home: { center: indexAgencies.find(a => a.slug === slug)?.center },
 })), 6);
-const gateFlags = acceptRecordedSameSeason(await evaluateRun({
+const gateFlags = acceptRecordedSameWeek(acceptRecordedSameSeason(await evaluateRun({
   candidates,
   getLive: cachedSummaryReader(slug => readLiveSummary(slug, getPublic, livePrefixes)),
   // Visible peers are the release's own agencies; hidden and staged agencies
@@ -212,7 +213,10 @@ const gateFlags = acceptRecordedSameSeason(await evaluateRun({
   getHiddenLive: cachedSummaryReader(slug => readLiveSummary(slug, getPublic, ['atlas'])),
   todayYmd: slug => agencyTodayYmd(indexAgencies.find(a => a.slug === slug) as { timezone?: string } ?? {}),
   allowMissingLive: true,
-}), indexAgencies as Array<{ slug: string; lastRefreshedAt?: unknown; sameSeasonMatch?: unknown }>);
+}), indexAgencies as Array<{ slug: string; lastRefreshedAt?: unknown; sameSeasonMatch?: unknown }>),
+  // CIV-4814: a day-count drop the refresh answered by reading the live feed on the same week.
+  indexAgencies as Array<{ slug: string; lastRefreshedAt?: unknown; sameWeekDrop?: unknown }>,
+  slug => candidates.find(c => c.slug === slug)?.next.counts ?? null);
 const gateReport = buildGateReport(manifest.releaseId, 'publish-data-release', includedSlugs, overrides, applyOverrides(gateFlags, overrides));
 console.log(formatGateSummary(gateReport, writeGateReport(gateReport)));
 if (gateReport.blocked.length) {
