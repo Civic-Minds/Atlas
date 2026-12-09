@@ -79,7 +79,9 @@ export const RESEARCHERS_COPY = {
 const AI_EXAMPLE_SCHEDULE_END = '20261221';
 
 export const AI_ASSISTANT_COPY = {
-  intro: 'Ask your AI assistant how often a route runs, and it answers with Atlas’s own figures from the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
+  // CIV-4633 (Editorial, 2026-12-08, CIV-4304 rule; Ryan: "but ai sounds like we offer a ai assistant"): the reader's own
+  // AI tool, in the words of Ryan's hosted card ("your existing workplace AI solutions"), never "your AI assistant".
+  intro: 'Ask the AI tool you already use how often a route runs, and it answers with Atlas’s own figures from the published schedules on the Atlas map, with the hours each answer covers and the date the schedule runs to.',
   cards: {
     ask: { title: 'Ask in Your Own Words', text: 'Ask the way you’d ask a colleague, such as “How often does the 504 run on Sunday mornings?” The answer gives the figures and says where they come from.' },
     // Atlas's answer on November 28, 2026 (hosted MCP, route_frequency TTC 504, Sunday, 8 AM–12 PM). A dated quote, not a live figure.
@@ -103,7 +105,7 @@ export const AI_ASSISTANT_COPY = {
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */
   // CIV-4287, Ryan 2026-12-05 on this card: "only claude/" (the help pages cover every AI app). Not asked for: the new words.
-  aboutCard: { title: 'Ask Atlas From Your AI Assistant', text: 'Ask your AI assistant how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
+  aboutCard: { title: 'Use Atlas in Your Own AI Tools', text: 'Ask the AI tool you already use how often a route runs and get Atlas’s own figures, from the same published schedules as the map.', link: 'See how it works' },
 };
 
 /**
@@ -124,8 +126,8 @@ export const LIVE_PRODUCT_COPY = {
 /**
  * CIV-4301: Studio's product page, in the words Editorial decided on CIV-4304 (comments 8f3e27a0 and 1f217b9c): the
  * opening "built on the same data as the map", the tool named Fleet, and "Slowest Stretches". Cards already worded
- * elsewhere are reused, never retyped: Schedules is the For Transit Planners comparison card's text, and Ask Your AI
- * Assistant is the AI page's card Ryan wrote (CIV-4287, "existing" in italics). The demo line is new, for Editorial.
+ * elsewhere are reused, never retyped: Schedules is the For Transit Planners comparison card's text, and Works with Your
+ * AI Tools is the AI page's card Ryan wrote (CIV-4287, "existing" in italics). The demo line is new, for Editorial.
  */
 export const STUDIO_PRODUCT_COPY = {
   intro: `${PAGE_NAMES.studioProduct} is a set of tools for one agency at a time, built on the same data as the map.`,
@@ -133,7 +135,8 @@ export const STUDIO_PRODUCT_COPY = {
     fleet: { title: PAGE_NAMES.studioVehicles, text: 'Pick a route and a time of day to see how many vehicles it runs now, and how many it would need to run more often. Routes that share vehicles are counted together.' },
     schedules: { title: PAGE_NAMES.studioSchedules, text: PLANNERS_COPY.cards.beforeAfter.text },
     slowest: { title: 'Slowest Stretches', text: 'See where a route’s vehicles slow down, stretch by stretch and by time of day, from their recorded trips.' },
-    ai: { title: 'Ask Your AI Assistant', text: AI_ASSISTANT_COPY.cards.hosted.text, emphasis: AI_ASSISTANT_COPY.cards.hosted.emphasis },
+    // CIV-4633: the same card as the AI page's, so the same title.
+    ai: { title: AI_ASSISTANT_COPY.cards.hosted.title, text: AI_ASSISTANT_COPY.cards.hosted.text, emphasis: AI_ASSISTANT_COPY.cards.hosted.emphasis },
   } satisfies Record<string, FeatureCardCopy>,
   demo: 'We’ll walk through your agency’s schedules with you and show how many vehicles each route needs and where they lose time.',
 };
