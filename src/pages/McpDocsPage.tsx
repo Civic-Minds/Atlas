@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
-import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
@@ -331,8 +331,9 @@ function Testers() {
     { key: 'when', header: T.when, width: CALL_WHEN_REM, cell: c => <span className="whitespace-nowrap">{recentDateTimeText(c.at) ?? MISSING_VALUE}</span> },
     { key: 'question', header: T.question, align: 'left', grow: true, cell: c => c.question ?? T.noQuestion },
     // CIV-4616 (Ryan: "why is the tools one so skinny now idgi omfg"): each tool's name and count stay on one line, and a
-    // row of several tools breaks only between them; Tools keeps CALL_TOOL_REM so a row takes two or three lines, not six.
-    { key: 'tools', header: T.tools, align: 'left', width: CALL_TOOL_REM, cell: c => <InlineList minRem={CALL_TOOL_REM} items={c.tools.map(t => ({ key: t.tool, text: T.toolCount(t.tool, t.count, t.failed) }))} /> },
+    // row of several tools breaks only between them; CIV-4819 (Ryan: "first 3 actually the +x more after that"): the first
+    // MCP_CALL_TOOLS_SHOWN tools, then "+X more"; Tools keeps CALL_TOOL_REM so a row takes two or three lines, not six.
+    { key: 'tools', header: T.tools, align: 'left', width: CALL_TOOL_REM, cell: c => <InlineList minRem={CALL_TOOL_REM} limit={MCP_CALL_TOOLS_SHOWN} more={T.moreTools} items={c.tools.map(t => ({ key: t.tool, text: T.toolCount(t.tool, t.count, t.failed) }))} /> },
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.

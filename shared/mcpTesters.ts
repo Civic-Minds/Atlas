@@ -24,6 +24,8 @@ export interface McpTesterCall { id: number; at: string; tool: string; question:
 
 /** CIV-4626: the calls a day a link gets when it has no cap of its own; the deploy configs' DAILY_CALL_CAP says the same (guard: dailyCap.test.ts). */
 export const MCP_DAILY_CALL_CAP_DEFAULT = 300;
+/** CIV-4819 (Ryan: "why not put tools the first 2 then +X more", then "first 3 actually the +x more after that"): the call log's Tools column shows this many tools, then "+X more". */
+export const MCP_CALL_TOOLS_SHOWN = 3;
 /** The MCP page's usage chart: the days it can show, ending today (UTC). The local API reads the longest. */
 export const MCP_USAGE_DAY_CHOICES = [7, 14, 28] as const;
 export type McpUsageDayChoice = typeof MCP_USAGE_DAY_CHOICES[number];

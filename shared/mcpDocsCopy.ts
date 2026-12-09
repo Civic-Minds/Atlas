@@ -59,6 +59,8 @@ export const MCP_DOCS = {
     // CIV-4623 (Ryan: "should we add tabs for permissions and for calls/questions instead"): the tab labels are the manager's
     // examples until Editorial settles them. A call count reads "route_history ×3"; a failed call keeps its mark.
     tabs: { permissions: 'Permissions', calls: 'Calls' },
+    /** CIV-4819: after the first MCP_CALL_TOOLS_SHOWN tools in the call log. */
+    moreTools: (n: number) => `+${n} more`,
     toolCount: (tool: string, count: number, failed: number) => `${tool}${count > 1 ? ` ×${count}` : ''}${failed ? (failed === count ? ' (failed)' : ` (${failed} failed)`) : ''}`,
     noQuestion: 'No question given',
     failed: 'failed',

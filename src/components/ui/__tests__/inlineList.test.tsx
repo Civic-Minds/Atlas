@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import InlineList from '../InlineList';
+import { MCP_CALL_TOOLS_SHOWN } from '../../../../shared/mcpTesters';
+import { MCP_DOCS } from '../../../../shared/mcpDocsCopy';
 
 afterEach(cleanup);
 
@@ -23,5 +25,25 @@ describe('InlineList (CIV-4616)', () => {
     const tools = src.slice(src.indexOf("key: 'tools'"), src.indexOf('\n', src.indexOf("key: 'tools'")));
     expect(tools).toMatch(/<InlineList minRem=\{CALL_TOOL_REM\}/);
     expect(Number(/const CALL_TOOL_REM = (\d+)/.exec(src)?.[1])).toBeGreaterThanOrEqual(16);
+  });
+});
+
+// CIV-4819 (Ryan: "why not put tools the first 2 then +X more", then "first 3 actually the +x more after that").
+describe('InlineList cut-off (CIV-4819)', () => {
+  const items = ['a', 'b', 'c', 'd', 'e'].map(k => ({ key: k, text: k }));
+  it('shows the first items, then "+X more" from the shared copy', () => {
+    expect(MCP_CALL_TOOLS_SHOWN).toBe(3);
+    const { container } = render(<InlineList limit={MCP_CALL_TOOLS_SHOWN} more={MCP_DOCS.testers.moreTools} items={items} />);
+    expect(container.textContent).toBe('a, b, c, +2 more');
+  });
+  it('shows every item when there are no more than the cut-off', () => {
+    const { container } = render(<InlineList limit={3} more={MCP_DOCS.testers.moreTools} items={items.slice(0, 3)} />);
+    expect(container.textContent).toBe('a, b, c');
+  });
+  it('is how the MCP call log\'s Tools column cuts off, with the named constant and the shared words', () => {
+    const src = readFileSync(join(import.meta.dirname, '../../../pages/McpDocsPage.tsx'), 'utf8');
+    const tools = src.slice(src.indexOf("key: 'tools'"), src.indexOf('\n', src.indexOf("key: 'tools'")));
+    expect(tools).toContain('limit={MCP_CALL_TOOLS_SHOWN} more={T.moreTools}');
+    expect(src).not.toMatch(/more`|' more'|"\+\$\{/);
   });
 });
