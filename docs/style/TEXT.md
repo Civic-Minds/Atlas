@@ -17,7 +17,8 @@ Rules marked "(checked)" fail `src/content/__tests__/styleGuard.test.ts` (or the
 - Never write "every N min" by hand. (checked)
 - The forms:
   - "every 10 min" for a stated or scheduled spacing (`headwayEvery`)
-  - "≤10 min" / "All" for the applied frequency limit, everywhere it is named: pickers, Compare captions, the export image (`headwayFilterLabel`)
+  - "≤10 min" / "All" for the applied frequency limit in its pickers (`headwayFilterLabel`)
+  - "≤10 min" / "All frequencies" for the same limit in a caption away from its picker: Compare's map labels and the export image (`headwayFilterCaption`; CIV-4611, Ryan: "all what? all routes? all times?")
   - "every 10 min or better" for a threshold inside a sentence or a screen-reader label (`headwayOrBetter`)
   - "every 16 min" for a measured or typical spacing (`headwayAbout`)
   - ranges with an en dash: "every 6–12 min", "every 30–60 min" (`headwayAboutRange`, `headwayEveryRange`)
