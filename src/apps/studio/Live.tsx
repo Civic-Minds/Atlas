@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { MEASURE_LABEL } from '../../../shared/noticeCopy';
-import ViewLoadingPanel from '../../components/ViewLoadingPanel';
+import { ViewLoadingPill } from '../../components/ViewLoadingPanel';
 import { RouteTitleName } from '../../components/RouteRowName';
 import { PanelBody } from '../../components/ui/Panel';
 import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
@@ -75,8 +75,9 @@ function LiveWithFigures({ slug, route, setRoute, state, agencyMenu, headerPorta
     return (
       <>
         <StudioChips container={headerPortal} menus={[agencyMenu]} />
-        {/* One loading panel and one way of saying why there's nothing (CIV-1925 phase 4). */}
-        {state.kind === 'loading' ? <ViewLoadingPanel what={agencyName} />
+        {/* CIV-4705 (Ryan: "IN STUDIO THE FUCKING LOADING PILL IS STILL NOT IN THE RIGHT PLACR"): loading shows only in the map's
+            own loading pill (CIV-3216, CIV-4419), never a card; one way of saying why there's nothing (CIV-1925 phase 4). */}
+        {state.kind === 'loading' ? <ViewLoadingPill what={agencyName} />
           : <StudioPanel style={frameStyle}><PanelEmpty kind={state.kind === 'error' ? 'error' : 'empty'}>{state.kind === 'error' ? state.reason : state.data.status !== 'ready' ? state.data.reason : null}</PanelEmpty></StudioPanel>}
       </>
     );
