@@ -750,6 +750,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
       routes: res.rows,
       ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
+      ...(res.someTripsOnly.length ? { someTripsOnlyRoutes: res.someTripsOnly, someTripsOnlyNote: MCP_ANSWER_NOTES.routeStandardsSomeTripsOnly(res.someTripsOnly.length) } : {}),
       totalsNote: MCP_ANSWER_NOTES.routeStandardsTotals(res.rows.length, pass.length, fail.length, res.notRunning.length, res.routesOnDay),
       periodsNote: MCP_ANSWER_NOTES.routeStandardsPeriods(minutes, periods.map(periodWithHours).join(', '), w ? `the clock span ${w.label}` : 'the span of the periods asked for'),
       ...(edgeWaitBit(minutes) == null ? { edgeWaitsNote: MCP_ANSWER_NOTES.routeStandardsEdgeWaitsUnchecked(PUBLIC_TIER_MAXES) } : {}),

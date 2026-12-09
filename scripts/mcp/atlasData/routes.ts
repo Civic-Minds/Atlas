@@ -285,6 +285,14 @@ export function figurePasses(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, ev
 }
 
 /**
+ * CIV-4793 (#1512): the one meaning of "a route running in a part of the day": it has a frequency figure there, as the map
+ * counts it. routes_at_frequency's routesRunningInPeriod, route_standards' tested total and the ranking files (built through
+ * this, so rank_agencies' and compare_agencies' share base) all count by it. A route with a few trips and no figure ("some
+ * trips") is not running by this count.
+ */
+export const runsInPeriod = (f: Pick<PeriodFigure, 'waitMinutes'>): boolean => f.waitMinutes != null;
+
+/**
  * CIV-2086: a route whose figure is within "every N" but which the map's filter rule still leaves out (some waits in
  * the period run longer, such as OC Transpo 34 on a Sunday midday). Listed so an answer doesn't read as if the route
  * runs less often.
@@ -301,7 +309,7 @@ export function leftOutByRule(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, e
  */
 export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKey, every: number) {
   const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
-  const running = figures.filter(f => f.waitMinutes != null);
+  const running = figures.filter(runsInPeriod);
   const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
   // CIV-4325 (#2218): the most frequent running route(s), ties included, so an answer with none meeting can still name the best.
   const bestWait = running.length ? Math.min(...running.map(f => f.waitMinutes as number)) : null;
@@ -339,9 +347,15 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
   const list = await routeList(agency, day);
   const rows = [];
   const notRunning: string[] = [];
+  const someTripsOnly: string[] = [];
   for (const r of list) {
     const figs = periods.map(k => ({ k, f: r.figures[k] }));
-    if (!figs.some(({ f }) => f.waitMinutes != null || (f.shown && f.shown !== 'no service'))) { notRunning.push(r.name); continue; }
+    if (!figs.some(({ f }) => runsInPeriod(f))) {
+      notRunning.push(r.name);
+      // A route with some trips but no figure in the span is not running by the map's count; it is named apart, not dropped.
+      if (figs.some(({ f }) => f.shown && f.shown !== 'no service')) someTripsOnly.push(r.name);
+      continue;
+    }
     const sp = await spanOf(r);
     const firstText = sp?.first ?? null, lastText = sp?.last ?? null;
     const first = (firstText != null ? serviceClockMinutes(firstText) : null) ?? (firstText != null ? r.bounds?.first ?? null : null);
@@ -361,7 +375,7 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
     });
   }
   rows.sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name));
-  return { routesOnDay: list.length, rows, notRunning, open, close };
+  return { routesOnDay: list.length, rows, notRunning, someTripsOnly, open, close };
 }
 
 /**
