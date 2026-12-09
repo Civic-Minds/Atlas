@@ -20,7 +20,7 @@ Inventory on 2026-11-26 (CIV-2995, a list-only count):
 | `atlas-mcp-live` (private) | 428 | 0.2 GB | Studio's and the hosted MCP's Live files |
 | `atlas-staging` | 2,908 | 0.35 GB | `gtfs/archive/`, `atlas/on-demand/`, `history/` |
 
-Ryan agreed (CIV-2995) to clear three leftovers in `atlas`: the old `atlas/runs/` folders (now pruned by `npm run prune-runs`), the frozen public `gtfs/{slug}.zip` copies and the root `atlas.pmtiles`. Each delete runs only after its own go-ahead.
+Ryan agreed (CIV-2995) to clear three leftovers in `atlas`: the old `atlas/runs/` folders (now pruned by `npm run prune-runs`), the frozen public `gtfs/{slug}.zip` copies and the root `atlas.pmtiles`. Each delete runs only after its own go-ahead. On 2026-12-09 the public zips and the root `atlas.pmtiles` were gone (both return 404; CIV-4842); the inventory above is from 2026-11-26.
 
 ### atlas (public)
 
@@ -52,7 +52,7 @@ Other prefixes:
 - `atlas/search/stops/`, `atlas/search/pages/`: the content-addressed search index; `pipeline/prune-search-index.ts` deletes files no kept release names (CIV-1056).
 - `atlas/history-v2-shapes/{slug}.json`: History's route shapes, written by `pipeline/build-history.ts`.
 - `atlas/live/`, `atlas/live-polling/`: a few Live files (12 and 10 objects).
-- `gtfs/{slug}.zip`: frozen public copies of raw feeds from before 2026-08-15 (466 files). Nothing reads them (`scripts/audit/audit-active-feeds.ts` lists them as leftovers); the private archive holds every zip.
+- `gtfs/{slug}.zip`: gone. The frozen public copies of raw feeds from before 2026-08-15 (466 files) were deleted under CIV-2995: on 2026-12-09 `gtfs/ttc.zip`, `gtfs/yrt.zip` and every other sampled zip returned 404 (CIV-4842). Atlas never hands out an agency's feed file; the private archive holds every zip.
 
 Written by: `pipeline/refresh.ts`, `pipeline/process-gtfs.ts`, `pipeline/restore-active-feeds.ts`, `pipeline/reprocess-derived-artifacts.ts --write` (per-agency artifacts); `pipeline/build-pmtiles.ts` (immutable release); `pipeline/publish-data-release.ts` (`release.json` pointer, only after checks pass); `pipeline/build-history.ts` (`history-config.json`)
 Read by: browser directly via `VITE_R2_PUBLIC_URL` (default `https://data.transitatlas.fyi`); map tiles always from `https://data.transitatlas.fyi`
