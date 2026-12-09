@@ -6,7 +6,9 @@
  *
  * The branch is one bot commit on top of the main it was opened from. For each JSON file that commit changed, the keys
  * it changed (added, edited or removed, at the top level) are applied to main's current copy of the file; every other
- * key keeps main's value, so a config edit made on main meanwhile survives. A file the commit added is taken whole; a
+ * key keeps main's value, so a config edit made on main meanwhile survives. A list of records (objects with a slug, id or
+ * key) is merged the same way one record at a time (CIV-4716: release-gate-holds.json's "holds" list was taken whole, so
+ * main's deletion of southportlandme's hold came back); other lists are taken whole. A file the commit added is taken whole; a
  * file main has since deleted stays deleted. Non-JSON files are taken from the bot commit. Then one new commit on
  * main replaces the branch (force-pushed).
  *
@@ -28,13 +30,50 @@ export function applyChangedKeys(before, after, onto) {
     const was = JSON.stringify(before[k]), now = JSON.stringify(after[k]);
     if (was === now) continue;
     if (!(k in after)) delete out[k];
-    else out[k] = after[k];
+    else out[k] = mergeRecords(before[k], after[k], onto[k]) ?? after[k];
   }
   // Keep main's key order, with keys the bot added at the end in the bot's order.
   const ordered = {};
   for (const k of Object.keys(onto)) if (k in out) ordered[k] = out[k];
   for (const k of Object.keys(after)) if (!(k in ordered) && k in out) ordered[k] = out[k];
   return ordered;
+}
+
+/** Fields that name a record in a list, in the order they are tried (CIV-4716). */
+const RECORD_KEYS = ['slug', 'id', 'key', 'check', 'tripId', 'routeId', 'date'];
+const isRecord = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Each record's identity from the RECORD_KEYS it has, or null when a list isn't one of uniquely named records. */
+function identities(list, fields) {
+  if (!Array.isArray(list) || !list.every(isRecord)) return null;
+  const ids = list.map(r => JSON.stringify(fields.map(f => r[f])));
+  return new Set(ids).size === ids.length ? ids : null;
+}
+
+/**
+ * CIV-4716: a list of records the bot changed, merged record by record onto main's copy: records the bot added, edited or
+ * removed are applied; every other record keeps main's version, and one main removed stays removed even when the bot
+ * edited it (#2334: the refresh updated southportlandme's hold after main had deleted the agency). Main's order, with
+ * the bot's new records at the end in its order. Null when the three lists aren't records named by the same fields, so
+ * the caller takes the bot's list whole as before. Exported for the test.
+ */
+export function mergeRecords(before, after, onto) {
+  const all = [before, after, onto];
+  if (!all.every(l => Array.isArray(l) && l.every(isRecord))) return null;
+  const fields = RECORD_KEYS.filter(f => all.some(l => l.some(r => f in r)));
+  if (!fields.length) return null;
+  const [bIds, aIds, oIds] = all.map(l => identities(l, fields));
+  if (!bIds || !aIds || !oIds) return null;
+  const byId = (ids, list) => new Map(ids.map((id, i) => [id, list[i]]));
+  const b = byId(bIds, before), a = byId(aIds, after), o = byId(oIds, onto);
+  const out = new Map(o);
+  for (const id of new Set([...bIds, ...aIds])) {
+    if (JSON.stringify(b.get(id)) === JSON.stringify(a.get(id))) continue;
+    if (b.has(id) && !o.has(id)) continue;   // main deleted it: an edit by the bot doesn't bring it back
+    if (!a.has(id)) out.delete(id);
+    else out.set(id, a.get(id));
+  }
+  return [...oIds.filter(id => out.has(id)), ...aIds.filter(id => out.has(id) && !o.has(id))].map(id => out.get(id));
 }
 
 const stringify = (value, like) => JSON.stringify(value, null, 2) + (like.endsWith('\n') ? '\n' : '');
