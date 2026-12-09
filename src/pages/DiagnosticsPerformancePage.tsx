@@ -1,3 +1,4 @@
+import { tabTitle } from '../../shared/pageNames';
 import { agencyEntryCount } from '../../shared/agencyGroups';
 import { LOADING_LABEL } from '../../shared/noticeCopy';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -38,7 +39,7 @@ function readMetrics(): PerformanceMetric[] {
     { label: 'DOM interactive', value: formatMs(navigation?.domInteractive) },
     { label: 'DOMContentLoaded', value: formatMs(navigation?.domContentLoadedEventEnd) },
     { label: 'Page load event', value: formatMs(navigation?.loadEventEnd), detail: 'The browser finished loading the document.' },
-    { label: 'Largest contentful paint', vital: 'lcp', value: 'Refresh to capture', detail: 'LCP is observed while this page is open.' },
+    { label: 'Largest contentful paint', vital: 'lcp', value: 'Refresh to capture', detail: 'How long the biggest item on the page took to appear, measured while this page is open.' },
     { label: 'Interaction to next paint', vital: 'inp', value: 'Click or type to capture', detail: 'The slowest response to a click, tap or key press on this page so far.' },
     { label: 'Cumulative layout shift', vital: 'cls', value: 'Not available', detail: 'How much the page jumped around while loading, as a score, not a time.' },
     { label: 'App ready', value: formatMs(getAtlasMark('app-ready')) },
@@ -121,7 +122,7 @@ export default function DiagnosticsPerformancePage() {
   );
 
   const page = INTERNAL_GROUPS.flatMap(g => g.pages).find(x => x.path === DIAGNOSTICS_PERFORMANCE_PATH)!;
-  useEffect(() => { document.title = `${page.title} | Atlas`; }, [page.title]);
+  useEffect(() => { document.title = tabTitle(page.title); }, [page.title]);
   const facts: Array<{ label: string; value: ReactNode }> = [
     { label: 'Mode', value: ATLAS_MODE },
     { label: 'Visible agencies', value: agenciesLoadState === 'ready' ? agencyEntryCount(agencies) : LOADING_LABEL },

@@ -1,3 +1,4 @@
+import { tabTitle } from '../../shared/pageNames';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { AGENCY_COLUMN } from '../../shared/noticeCopy';
 import { countText } from '../../shared/numberText';
@@ -165,7 +166,7 @@ export default function DiagnosticsUnevenPage() {
     { key: 'excess', header: 'Gap vs. normal', sortable: true, className: 'whitespace-nowrap', cell: row => <>{delayAmount(row.maxGap)} <span className="text-[var(--text-dim)]">({headwayAbout(row.headway)})</span></> },
   ];
   const page = INTERNAL_GROUPS.flatMap(g => g.pages).find(x => x.path === DIAGNOSTICS_UNEVEN_PATH)!;
-  useEffect(() => { document.title = `${page.title} | Atlas`; }, [page.title]);
+  useEffect(() => { document.title = tabTitle(page.title); }, [page.title]);
 
   return (
     <DocsPageLayout width="wide">
