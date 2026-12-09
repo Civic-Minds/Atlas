@@ -8,7 +8,7 @@ import type { GeoJsonFeature } from './geojson-types.js';
 import { computePeriodCoverageHeadways, departuresInWindow } from './headway-utils.js';
 import { decidePeriod, type PeriodValue } from './routeGrading.js';
 import { periodEdge, periodOneGap } from './periodEdges.js';
-import { periodFilterValue } from '../shared/periodEligibility.js';
+import { filterValueWithCap } from './stretchPeriods.js';
 import { branchReadingsFromEnv } from './pieces.js';
 import { totalDepartures } from '../shared/combinedService.js';
 import type { HeadwayByHour } from '../shared/routeProperties.js';
@@ -235,7 +235,7 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
         // a period D8 calls unsteady reads its wait on the card, so its edge is read here (TTC 510 weekday evening to Queens Quay:
         // "every 10 min until 10:03 PM", not a bare 57).
         const steady = period.sustained === true && (feature.properties.headwayByPeriodSustainedMid as HeadwayByPeriodSustained | undefined)?.[pk] !== false;
-        const edgeValue = periodFilterValue({ headway: period.headway, coverage: period.coverage, sustained: steady }) as number;
+        const edgeValue = filterValueWithCap({ headway: period.headway, coverage: period.coverage, sustained: steady }, period.coverage) as number;
         const edge = periodEdge(rowEdgeTimes, PERIODS[pk].start, PERIODS[pk].end, edgeValue);
         if (edge) rowEdges[pk] = edge;
         else {
