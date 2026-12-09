@@ -8,6 +8,7 @@ import * as data from '../mcp/atlasData';
 import { memoryStore } from '../../shared/mcpMemoryStore';
 import * as live from '../mcp/liveNowData';
 import { liveNowHandlers } from '../mcp/liveNowTools';
+import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
 
 // CIV-3234: route_now lists each direction's stops in order, so an assistant can place a stop against a stretch.
 const NOW = 1_796_230_800; // Wed Dec 2 2026, 12:00 PM in Toronto
@@ -31,5 +32,8 @@ describe('route_now stops in order (CIV-3234)', () => {
     expect(res.directions![0].otherPatterns).toBe(1);
     // #2325: a stop's scheduled gap is told apart from route_frequency's one figure for the route.
     expect(res.definitions!.scheduledGapMin).toMatch(/route_frequency/);
+    // Round 4 L9, RN3: route_now says it has no lateness figure and points to route_reliability's latest week.
+    expect(res.note).toBe(MCP_ANSWER_NOTES.routeNowReading);
+    expect(res.note).toMatch(/no lateness figure[\s\S]*route_reliability's late share for the latest week/);
   });
 });

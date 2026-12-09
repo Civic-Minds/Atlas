@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say there's no lateness figure for right now and give the latest week's instead (TTC 504, 505)**: asked how late a route was running, assistants gave the last half hour's gaps, which aren't lateness.
 - **Atlas Studio's AI tools list every route late more often than last week in the Live ranking (TTC streetcars this week: 512 St Clair)**: an assistant called a route the only one that got worse after reading the rows by hand, and missed another.
 - **Atlas Studio's AI tools list one route's late stops from every part of the day together, most delayed first (Kingston 2: Stuart / George at midday)**: an assistant read one part's list and said every late stop was on Division Street and about a minute late.
 - **Hour-by-hour figures no longer read “every 1 min” where two services run a minute apart (TTC 504 westbound late Saturday now reads every 5)**: the hour's figure took the middle gap alone, so pairs of trips a minute apart looked like constant service.
