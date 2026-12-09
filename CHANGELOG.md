@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route directions no longer read "To Eastbound to SCC" in Live and the AI tools' speed answers**: a headsign that already names its direction is used as it is, without another "To".
 - **Every route line no longer stays thin and pale after a search with nothing selected**: a search result hovered as the search was cleared kept its highlight, fading the whole map until the next map click.
 - **Atlas Studio's AI tools say plainly when a route asked about doesn't stop at a stop, and name the routes that do (TTC 504 at Union Station Streetcar Platform)**: the answer listed no routes beside another line's figures, which an assistant could quote as the route's.
 - **Atlas Studio's AI tools say a recorded route's Live figures are held back, and why, instead of calling it unrecorded (TTC 505, 509)**: the route answer said 505 wasn't a Live route while the limits line listed it as recorded, and the network answer listed held routes with no reason.
