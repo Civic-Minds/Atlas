@@ -60,7 +60,7 @@ jobs:
         if: ${{ failure() && (steps.check.outputs.problems != '' || steps.recheck.outputs.problems != '') }}
         env:
           GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
-          GH_REPO: Civic-Minds/Atlas-Internal
+          GH_REPO: Transit-Atlas/Atlas-Internal
           PROBLEMS: ${{ steps.recheck.outputs.problems || steps.check.outputs.problems }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |

@@ -6,7 +6,7 @@
  */
 
 /** The private repo that holds Atlas's GitHub issues (CIV-4572). */
-export const ISSUES_REPO = 'Civic-Minds/Atlas-Internal';
+export const ISSUES_REPO = 'Transit-Atlas/Atlas-Internal';
 /** The public code repo, where issues lived until CIV-4572 and visitors still report. */
 export const CODE_REPO = 'Civic-Minds/Atlas';
 

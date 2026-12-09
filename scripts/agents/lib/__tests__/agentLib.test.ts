@@ -98,7 +98,7 @@ describe('runAgent', () => {
 
 describe('githubIssueRefs', () => {
   it('finds links and #numbers, not CIV ids', () => {
-    expect(githubIssueRefs('see https://github.com/Civic-Minds/Atlas-Internal/issues/2169 and #1786, CIV-3911 (GH-1804)')).toEqual([1786, 1804, 2169]);
+    expect(githubIssueRefs('see https://github.com/Transit-Atlas/Atlas-Internal/issues/2169 and #1786, CIV-3911 (GH-1804)')).toEqual([1786, 1804, 2169]);
   });
 
   it('reads links to the issues repo only, not old public-repo numbers (CIV-4572)', () => {
@@ -181,7 +181,7 @@ describe('githubRepoFetch', () => {
       await expect(githubRepoFetch('/issues/1/comments')).rejects.toThrow('GitHub GET /issues/1/comments: HTTP 404 nope');
       await expect(githubRepoFetch('/issues/1/comments', undefined, { shortError: true })).rejects.toThrow(/^GitHub \/issues\/1\/comments: HTTP 404$/);
       // CIV-4572: issues go to the private issues repo, whichever repo the workflow runs in.
-      expect(urls.every(u => u.startsWith('https://api.github.com/repos/Civic-Minds/Atlas-Internal/'))).toBe(true);
+      expect(urls.every(u => u.startsWith('https://api.github.com/repos/Transit-Atlas/Atlas-Internal/'))).toBe(true);
     } finally {
       globalThis.fetch = realFetch;
     }
