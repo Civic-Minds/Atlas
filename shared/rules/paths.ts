@@ -70,6 +70,8 @@ export const STUDIO_VEHICLES_PATH = '/studio/vehicles';
 /** CIV-1715: Studio's before/after schedule comparison, now the Schedules page (CIV-1922); the old address redirects there. */
 export const STUDIO_CHANGES_PATH = '/studio/changes';
 export const STUDIO_SCHEDULES_PATH = '/studio/schedules';
+/** CIV-4612: the singular address, a likely typo, opens the Schedules page too. */
+export const STUDIO_SCHEDULE_TYPO_PATH = '/studio/schedule';
 /** CIV-1871: what each agency has across the products (the Status page). Local only; a plain address until the Internal menu is chosen. */
 export const STUDIO_COVERAGE_PATH = '/studio/status';
 /** CIV-4187: the Status page's old address; it redirects to STUDIO_COVERAGE_PATH so old links work. */

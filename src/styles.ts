@@ -222,7 +222,9 @@ export const SIDEBAR_CARD_SLOT = `absolute ${SIDEBAR_CARD_TOP} ${SIDEBAR_CARD_TO
 export const SIDEBAR_CARD = `${SIDEBAR_CARD_SLOT} ${Z_PANEL}`;
 /** A full-page tool inside the map app (Studio Schedules, CIV-2182): covers the map under the app's own top bar and scrolls
  *  itself. Not PageShell, which brings the site header of a separate content page. Its column: MAP_APP_PAGE_COLUMN. */
-export const MAP_APP_PAGE = `fixed inset-0 ${Z_PANEL} overflow-y-auto bg-[var(--bg-app)] text-[var(--text-primary)]`;
+// CIV-4612: one step above the map's overlays, so the map's footer ("0 routes, 0 agencies" for the hidden map) no longer shows
+// over the page; the top bar (Z_HEADER) stays above it.
+export const MAP_APP_PAGE = `fixed inset-0 ${Z_PANEL_RAISED} overflow-y-auto bg-[var(--bg-app)] text-[var(--text-primary)]`;
 /** The centred column of a MAP_APP_PAGE, starting below the app's top bar. */
 export const MAP_APP_PAGE_COLUMN = 'mx-auto flex w-full max-w-3xl flex-col px-4 pt-20 pb-10 sm:px-6';
 /** Every sidebar card's tallest size: it stops above the bottom pills, on sm and up however far the footer row wraps,
