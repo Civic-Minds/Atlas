@@ -14,7 +14,8 @@ import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { githubRepoFetch, ISSUES_REPO } from '../agents/lib/github.ts';
+import { ISSUES_REPO } from '../agents/lib/github.ts';
+import { applyIssueAction, findOpenIssue } from './oneIssue.ts';
 
 export const HEALTH_ISSUE_TITLE = 'Daily health check: something needs attention';
 /** A token this close to its expiry (or past it) is flagged. */
@@ -225,22 +226,11 @@ async function main(): Promise<void> {
   console.log(body);
   if (process.env.GITHUB_STEP_SUMMARY) (await import('node:fs')).appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${body}\n`);
 
-  const open = dryRun ? null : ((await (await githubRepoFetch('/issues?state=open&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[])
-    .find(i => !i.pull_request && i.title === HEALTH_ISSUE_TITLE) ?? null;
+  const open = dryRun ? null : await findOpenIssue(HEALTH_ISSUE_TITLE);
   const action = issueAction(problems, open ? open.body ?? '' : null);
   if (dryRun) { console.log(`\nDry run: would ${action.kind === 'none' ? 'do nothing' : `${action.kind} the issue`} (open issues not read).`); return; }
-  if (action.kind === 'open') {
-    const created = (await (await githubRepoFetch('/issues', { method: 'POST', body: JSON.stringify({ title: HEALTH_ISSUE_TITLE, body }) })).json()) as { number: number };
-    console.log(`Opened #${created.number}.`);
-  } else if (action.kind === 'update' && open) {
-    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
-    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Now: ${problems.join('; ')}.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
-    console.log(`Updated #${open.number}.`);
-  } else if (action.kind === 'close' && open) {
-    await githubRepoFetch(`/issues/${open.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `Nothing needs attention now.${runUrl ? ` Run: ${runUrl}` : ''}` }) });
-    await githubRepoFetch(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) });
-    console.log(`Closed #${open.number}.`);
-  }
+  const run = runUrl ? ` Run: ${runUrl}` : '';
+  await applyIssueAction(action.kind, { title: HEALTH_ISSUE_TITLE, body, open, updateNote: `Now: ${problems.join('; ')}.${run}`, closeNote: `Nothing needs attention now.${run}` });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
