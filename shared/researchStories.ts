@@ -12,7 +12,7 @@ import { FEATURE_ROUTES } from './config';
 import { FREQUENT_SERVICE_TITLE } from './frequentService';
 import { SITE_NAME, tabTitle } from './pageNames';
 import { titleCase } from './titleCase';
-import { countText, decimalText } from './numberText';
+import { countText, countWord, decimalText } from './numberText';
 import { headwayEveryList, headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
@@ -157,6 +157,45 @@ export const FALLOFF_STORY: Pick<ResearchStoryText, 'path' | 'heading' | 'intro'
   description: 'How much frequent transit service is left on Sunday evening, compared with a weekday morning.',
 };
 
+/** CIV-4897 drafts (dev server only, for Ryan to pick from): each card, heading and intro, filled from the re-checked data. */
+type ResearchPageDraft = Pick<ResearchStoryText, 'path' | 'cardTitle' | 'cardBody' | 'heading' | 'intro'>;
+
+const LATE_TITLE = 'What counts as late?';
+export const LATE_STORY_DRAFT: ResearchPageDraft = {
+  path: '/research/what-counts-as-late',
+  cardTitle: LATE_TITLE,
+  cardBody: 'How 80 agencies in Canada, the United States and France define a late bus, next to Atlas Live’s own cutoff.',
+  heading: LATE_TITLE,
+  intro: ({ agencies, numeric, gapTest }) => [
+    `Every agency says its buses run on time, but each one decides what "on time" means. We read the published rules of ${countText(agencies)} agencies in Canada, the United States and France.`,
+    `${countText(numeric)} of them publish how early or late a bus may be, in minutes. Only ${countWord(gapTest)} judge a late bus by the gap to the one before it.`,
+  ],
+};
+
+const WAIT_BANDS_TITLE = 'How long you’d wait, city by city';
+export const WAIT_BANDS_DRAFT: ResearchPageDraft = {
+  path: '/research/wait-bands',
+  cardTitle: WAIT_BANDS_TITLE,
+  cardBody: 'For each agency, how much of its network comes every 10, 15, 20, 30 or 60 minutes, by day and time of day.',
+  heading: WAIT_BANDS_TITLE,
+  intro: ({ agencies }) => [
+    `How long you wait depends on where you are and when. For ${countText(agencies)} agencies, we sorted every route by how often the map shows it running, and added up the route-kilometres in each band.`,
+    'Pick a day and a time of day, then find your city.',
+  ],
+};
+
+const FREQUENT_MEANS_TITLE = 'What “frequent” means to each agency';
+export const FREQUENT_MEANS_DRAFT: ResearchPageDraft = {
+  path: '/research/what-frequent-means',
+  cardTitle: FREQUENT_MEANS_TITLE,
+  cardBody: 'Each agency’s own definition of frequent service, in its own words, next to the one scale Atlas uses.',
+  heading: FREQUENT_MEANS_TITLE,
+  intro: ({ agencies, fifteen, faster, slower }) => [
+    `Many agencies draw a "frequent network" on their maps, but they don’t all mean the same thing by it. We found ${countText(agencies)} agencies in Canada, the United States and France that publish what their own word means, and checked each one again on its own page.`,
+    `${countText(fifteen)} mean every 15 minutes, the line Atlas uses. ${countText(faster)} set a shorter wait, and ${countText(slower)} a longer one, up to every 30.`,
+  ],
+};
+
 /** Every published story, and every draft: the guard test reads these. */
 export const RESEARCH_STORIES: readonly ResearchStoryText[] = [OVERNIGHT_STORY, FREQUENT_SERVICE_STORY, FREE_CHILD_FARES_STORY];
-export const RESEARCH_STORY_DRAFTS = [AIRPORT_STORY_DRAFT, FALLOFF_STORY] as const;
+export const RESEARCH_STORY_DRAFTS = [AIRPORT_STORY_DRAFT, FALLOFF_STORY, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT, FREQUENT_MEANS_DRAFT] as const;
