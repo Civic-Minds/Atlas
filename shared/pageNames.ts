@@ -6,6 +6,8 @@ import { TAB_TITLE_MAX } from './rules/limits';
  * "About" (the page is "About Atlas").
  */
 export const SITE_NAME = 'Atlas';
+/** CIV-4693: Atlas's X account, the share cards' twitter:site (index.html carries it; xHandle.test.ts checks they match). */
+export const X_HANDLE = '@transitatlasfyi';
 /** What Atlas is, in one clause; ATLAS_MAP_SUMMARY is the sentence (the About hero, the Researchers search description). */
 export const ATLAS_MAP_CLAUSE = 'Atlas turns published agency schedules into a map you can explore by frequency, time of day, agency and place';
 export const ATLAS_MAP_SUMMARY = `${ATLAS_MAP_CLAUSE}.`;
