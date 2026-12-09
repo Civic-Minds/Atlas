@@ -49,9 +49,13 @@ describe('Overnight names the night\'s and the morning\'s trips (#2204)', () => 
     expect(nightAndMorningTrips(rows, 'overnight', LAST)).toEqual({ night: 18, morning: 6, morningHours: 'in the 5 AM hour' });
     expect(departuresInPeriodClockHours(rows, 'overnight', LAST)).toBe(24);
   });
-  it('says nothing where the period holds only one of them', () => {
+  it('says nothing where the period holds only the night\'s trips, or outside the night', () => {
     expect(nightAndMorningTrips([{ departuresByHour: { '26': 4 } }], 'overnight', LAST)).toBeNull();
-    expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'overnight', LAST)).toBeNull();
     expect(nightAndMorningTrips(rows, 'evening', LAST)).toBeNull();
+  });
+  // Round 4 P5: TTC 510's Overnight read "some trips (6)" with no hour; all 6 start the morning, after a 1:18 AM last boarding.
+  it('names the hour where the Overnight holds only the next morning\'s first trips', () => {
+    expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'overnight', 25 * 60 + 18)).toEqual({ night: 0, morning: 4, morningHours: 'in the 5 AM hour' });
+    expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'amPeak', 25 * 60 + 18)).toBeNull();
   });
 });
