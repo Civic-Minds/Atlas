@@ -6,11 +6,11 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1174 config exceptions across 372 agencies (93 with reason, link and date); 39 in code.
+1173 config exceptions across 371 agencies (93 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 60 |
+| Not shown everywhere | `shows` | 214 | 214 | 65 | 65 | 60 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
 | Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
@@ -296,7 +296,6 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | sete | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | siskiyou | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | somerset-county-nj | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 20209). Dry run: 8 routes, schedule to 20281202. | CIV-3723 | 2026-12-01 |
-| southportlandme | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3238: kept hidden. Its feed (GTFS_GPTD.zip) is the whole Greater Portland Metro feed the public 'portlandme' agency already shows, so making it public woul… | CIV-3238 | — |
 | spokane | liveMap mac, liveAnalysis mac, mcp mac, studio mac | Its data terms bar sharing with other tools without its consent, so the hosted MCP and Live analysis leave it out; the MCP, Live analysis, Live map and Atlas S… | #2301 | 2026-12-07 |
 | star-transit-tx | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 60114). Dry run: 1 routes, schedule to 20281231. | CIV-3723 | 2026-12-01 |
 | start | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3238: kept hidden. Its feed (mdb-2273) is the same Stanislaus Regional Transit feed the public 'modesto' agency already shows (agency.txt: 'The S'), so mak… | CIV-3238 | — |
