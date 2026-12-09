@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import sharedLinks from './fixtures/shared-links.json';
 import {
   APP_URL, FREQUENT_URL, HISTORY_VIEW_URL, LIVE_AGENCY_URL, LIVE_BAND_IDS, LIVE_MAP_URL, LIVE_MEASURE_IDS, LIVE_ROUTE_URL,
-  MAP_URL, NIGHT_URL, linkUpdate, readLink, type UrlParam,
+  MAP_URL, NIGHT_URL, linkUpdate, readLink, urlParamUpdate, type UrlParam,
 } from '../urlSchema';
 import {
   encodeCompareSideParams, encodeHistoryUrlState, encodeModesParam, parseAgencyCardParam, parseAgencyUrlRule, parseCompareSideParams,
@@ -168,5 +168,22 @@ describe('every link read and write goes through the schema (CIV-1139)', () => {
       });
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('old parameter names are dropped when the new one is written (CIV-4683)', () => {
+  it('a map link opened as zoom=12 keeps only z', () => {
+    const qs = mergeUrlSearchParams('?zoom=12&lat=43.7&lon=-79.4', linkUpdate({ zoom: MAP_URL.zoom }, { zoom: 11 }));
+    expect(new URLSearchParams(qs).get('z')).toBe('11.00');
+    expect(new URLSearchParams(qs).has('zoom')).toBe(false);
+  });
+
+  it('an old zoom= link still opens at its zoom', () => {
+    expect(readLink(new URLSearchParams('zoom=12'), MAP_URL).zoom).toBe(12);
+  });
+
+  it('only a parameter marked dropAliases clears its old names', () => {
+    expect(urlParamUpdate(MAP_URL.zoom, 11)).toEqual({ zoom: null, z: '11.00' });
+    expect(urlParamUpdate(MAP_URL.headway, 20)).toEqual({ h: '20' });
   });
 });
