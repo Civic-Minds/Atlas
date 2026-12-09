@@ -4,14 +4,14 @@
  * shortlist on CIV-4897. A study with a page links to it; the rest are listed with no link until they have one. Each date
  * is the date of the figures the page or study shows.
  *
- * Left out until Ryan answers CIV-4900 (can /research pages analyse fares?): "What does your fare buy?" (CIV-1554), "Free to
- * ride, but how often does it come?" (CIV-1559) and the low-income fares study. The Sunday drop (CIV-1555) is folded into
- * the Weekday to Sunday page rather than listed on its own.
+ * CIV-4900 (Ryan picked 1): the two fare studies are listed as data pages. The low-income fares study stays out: it is
+ * about who qualifies and how to apply, which Research never says. The Sunday drop (CIV-1555) is folded into the Weekday to
+ * Sunday page rather than listed on its own.
  */
 import { FEATURE_ROUTES } from './config';
 import { headwayOrBetter } from './headwayText';
 import { FREQUENT_SERVICE_TITLE } from './frequentService';
-import { FALLOFF_STORY, FREE_CHILD_FARES_STORY, OVERNIGHT_STORY, AIRPORT_STORY_DRAFT, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT, FREQUENT_MEANS_DRAFT } from './researchStories';
+import { FALLOFF_STORY, FREE_CHILD_FARES_STORY, OVERNIGHT_STORY, AIRPORT_STORY_DRAFT, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT, FREQUENT_MEANS_DRAFT, FARE_BUYS_DRAFT, FARE_FREE_DRAFT } from './researchStories';
 
 export interface ResearchIndexEntry {
   title: string;
@@ -33,6 +33,8 @@ export const RESEARCH_INDEX: readonly ResearchIndexEntry[] = [
   { title: LATE_STORY_DRAFT.cardTitle, line: LATE_STORY_DRAFT.cardBody, date: '2026-12-09', href: LATE_STORY_DRAFT.path },
   { title: WAIT_BANDS_DRAFT.cardTitle, line: WAIT_BANDS_DRAFT.cardBody, date: '2026-12-09', href: WAIT_BANDS_DRAFT.path },
   { title: FREQUENT_MEANS_DRAFT.cardTitle, line: FREQUENT_MEANS_DRAFT.cardBody, date: '2026-12-09', href: FREQUENT_MEANS_DRAFT.path },
+  { title: FARE_BUYS_DRAFT.cardTitle, line: FARE_BUYS_DRAFT.cardBody, date: '2026-12-09', href: FARE_BUYS_DRAFT.path },
+  { title: FARE_FREE_DRAFT.cardTitle, line: FARE_FREE_DRAFT.cardBody, date: '2026-12-09', href: FARE_FREE_DRAFT.path },
   { title: 'Who lives near frequent transit', line: `The share of people in Canada’s and the US’s metro areas within a 10 min walk of service ${headwayOrBetter(15)}.`, date: '2026-09-19' },
   { title: 'Where routes fall behind', line: 'How TTC 504 and 511 ran against their schedules, from Atlas Live’s recordings.', date: '2026-10-14' },
   { title: 'Transfer rules across agencies', line: 'How transfer rules compare across agencies.', date: '2026-10-01' },

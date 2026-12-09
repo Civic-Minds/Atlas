@@ -196,6 +196,30 @@ export const FREQUENT_MEANS_DRAFT: ResearchPageDraft = {
   ],
 };
 
+/** CIV-4900 (Ryan picked 1): fare data and index pages, no story; every figure with its surveyed-on date, never how to pay. */
+const FARE_BUYS_TITLE = 'What your fare buys';
+export const FARE_BUYS_DRAFT: ResearchPageDraft = {
+  path: '/research/what-your-fare-buys',
+  cardTitle: FARE_BUYS_TITLE,
+  cardBody: 'Each agency’s adult single fare and fare cap, next to how much frequent service it runs.',
+  heading: FARE_BUYS_TITLE,
+  intro: ({ agencies }) => [
+    `The adult single fare for ${countText(agencies)} agencies, with fare capping where the agency states it, each with the date we surveyed it.`,
+    'Fares are compared only within a country.',
+  ],
+};
+
+const FARE_FREE_TITLE = 'Fare-free service and how often it comes';
+export const FARE_FREE_DRAFT: ResearchPageDraft = {
+  path: '/research/fare-free-frequency',
+  cardTitle: FARE_FREE_TITLE,
+  cardBody: 'Every fare-free agency, with how often its routes come at midday.',
+  heading: FARE_FREE_TITLE,
+  intro: ({ agencies }) => [
+    `${countText(agencies)} agencies run some or all of their service fare-free. For each, how many of its routes come ${headwayOrBetter(15)} at weekday midday, and the typical wait, each with the date we surveyed its fare.`,
+  ],
+};
+
 /** Every published story, and every draft: the guard test reads these. */
 export const RESEARCH_STORIES: readonly ResearchStoryText[] = [OVERNIGHT_STORY, FREQUENT_SERVICE_STORY, FREE_CHILD_FARES_STORY];
-export const RESEARCH_STORY_DRAFTS = [AIRPORT_STORY_DRAFT, FALLOFF_STORY, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT, FREQUENT_MEANS_DRAFT] as const;
+export const RESEARCH_STORY_DRAFTS = [AIRPORT_STORY_DRAFT, FALLOFF_STORY, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT, FREQUENT_MEANS_DRAFT, FARE_BUYS_DRAFT, FARE_FREE_DRAFT] as const;
