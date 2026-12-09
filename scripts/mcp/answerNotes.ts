@@ -183,6 +183,8 @@ export const MCP_ANSWER_NOTES = {
   // CIV-4539 (OD1): the answer gave the zone asked about and left out the agency's other zones the tool listed.
   namedZoneFirst: (fallback: string, place: unknown) => `${fallback} The first zone listed is the one named "${place}"; the others are the agency's other on-demand zones. Give each one's name and hours too.`,
   noPlaceZones: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.',
+  // CIV-4737 (M4): a place answer listed one zone and the assistant guessed at the agency's other zones' weekend service.
+  otherZonesNotListed: (count: number) => `These are only the zones for that place. ${count === 1 ? '1 other zone is' : `${count} other zones are`} not listed here (otherZones): their hours aren\'t in this answer, so say nothing about their service; ask without a place for them.`,
   noZoneNear: (name: string | undefined, within: number) => `No on-demand zone of ${name} covers that place or comes within ${within} m. Ask without a place for all its zones.`,
 
   // speedTools.ts
