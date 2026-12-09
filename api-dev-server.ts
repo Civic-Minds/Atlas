@@ -11,6 +11,7 @@ import { resolve } from 'path';
 config({ path: resolve('.env.local') });
 // CIV-2072: the Live feed keys (only those) come from the main checkout's .env.local when this checkout has none.
 const { loadLiveFeedKeys } = await import('./local-api/liveFeedKeys.js');
+const { devFetchRequest } = await import('./local-api/devRequest.js');
 loadLiveFeedKeys();
 
 const API_PORT = Number(process.env.ATLAS_API_PORT ?? 5001);
@@ -74,10 +75,8 @@ createServer(async (req, res) => {
   }
 
   try {
-    // Headers go through (CIV-2202: the MCP page's tester-link changes check Origin and their own header); bodies don't.
-    const headers = new Headers();
-    for (const [name, value] of Object.entries(req.headers)) if (typeof value === 'string') headers.set(name, value);
-    const request = new Request(`http://localhost:${API_PORT}${req.url}`, { method: req.method ?? 'GET', headers });
+    // Headers (CIV-2202: the MCP page's link changes check Origin and their own header) and bodies (CIV-4923) go through.
+    const request = await devFetchRequest(req, API_PORT);
     const response = await handler(request);
     const body = Buffer.from(await response.arrayBuffer());
     response.headers.forEach((value, name) => res.setHeader(name, value));
