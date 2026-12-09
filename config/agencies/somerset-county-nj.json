@@ -51,5 +51,12 @@
   "lastServiceWeek": "d21464da57999aa0",
   "feedObtainedAt": "20261208",
   "lastTimetableKey": "d7f57a2363a71035",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder.",
+      "issue": "https://github.com/Civic-Minds/Atlas/actions/runs/48177104383",
+      "date": "2026-12-09"
+    }
+  }
 }
