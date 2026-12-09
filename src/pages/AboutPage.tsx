@@ -100,7 +100,7 @@ export default function AboutPage() {
         {FEATURES.aiAssistant && <section className="pb-16 sm:pb-20">
           <FeatureCard title={AI_ASSISTANT_COPY.aboutCard.title} color={tiers[1].color} picture={null}>
             <p>{AI_ASSISTANT_COPY.aboutCard.text}</p>
-            <ArrowLink href={FEATURE_ROUTES.studioAi}>{AI_ASSISTANT_COPY.aboutCard.link}</ArrowLink>
+            <ArrowLink href={FEATURE_ROUTES.mcpProduct}>{AI_ASSISTANT_COPY.aboutCard.link}</ArrowLink>
           </FeatureCard>
         </section>}
 

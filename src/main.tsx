@@ -9,7 +9,6 @@ import AboutPage from './pages/AboutPage';
 import PlannersPage from './pages/PlannersPage';
 import ResearchersPage from './pages/ResearchersPage';
 import ProductPage from './pages/ProductPage';
-import AiAssistantPage from './pages/AiAssistantPage';
 import ChangelogPage from './pages/ChangelogPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './styles/index.css';
@@ -169,8 +168,10 @@ ReactDOM.createRoot(rootElement).render(
           {FEATURES.plannersLink && <Route path={PLANNERS_PATH} element={<PlannersPage />} />}
           {/* Local only (CIV-1709): FEATURES.researchersLink, docs/FEATURE_FLAGS.md. */}
           {FEATURES.researchersLink && <Route path={RESEARCHERS_PATH} element={<ResearchersPage />} />}
-          {/* CIV-3254: hidden until the tool opens to the public; the same switch as its About card. */}
-          {FEATURES.aiAssistant && <Route path={FEATURE_ROUTES.studioAi} element={<AiAssistantPage />} />}
+          {/* CIV-3254: hidden until the tool opens to the public; the same switch as its About card. CIV-4543: its product
+              page, and its old address keeps working. */}
+          {FEATURES.aiAssistant && <Route path={FEATURE_ROUTES.mcpProduct} element={<ProductPage product="mcp" />} />}
+          {FEATURES.aiAssistant && <Route path={FEATURE_ROUTES.studioAi} element={<Navigate to={FEATURE_ROUTES.mcpProduct} replace />} />}
           <Route path={ABOUT_PATH} element={<AboutPage />} />
           {/* On in every build; beta-tagged entries still show only on beta. */}
           <Route path={CHANGELOG_PATH} element={<ChangelogPage />} />

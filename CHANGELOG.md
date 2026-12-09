@@ -46,6 +46,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's AI tools say route bunching counts every day of the recorded week**: an assistant called the figures weekday-only.
 - **Atlas Studio's AI tools give a route's speeds only for that route (TTC 29 no longer answers with the 929 Dufferin Express)**: a route with no speed figures took another route whose number contained it.
 - **Atlas Studio's AI tools find an agency by the same names in the agency list as everywhere else ("NJ Transit Bus")**: the list said no match for a name the route tools understood.
+- **Atlas Studio MCP has its own product page**: the AI tool's page moves beside Live and Studio under Products, and its old address still opens it.
+- **Studio has its own product page, and its vehicle-count tool is now called Fleet**: the page lists Fleet, Schedules, Slowest Stretches and the AI assistant, opened from the footer wherever Studio shows.
 - **Atlas Studio's AI tools no longer link to an agency's on-demand page**: that page is where riders book, and Atlas gives no booking information.
 - **Atlas Studio's AI tools say a total of buses needed across routes is the assistant's own sum, counted once per group of routes sharing buses**: an assistant added Kingston's routes one by one and gave the sum as Atlas's figure.
 - **The footer's bottom row lines up with the link columns above it**: What's New sits under Learn, Terms and Privacy under the last two.
