@@ -76,6 +76,15 @@ export function branchGroupKey(row: ShapeProperties, end: string | null | undefi
 }
 
 /**
+ * branchesOf's key: branchGroupKey where the row's end stop has a name; else one branch per end stop, and for a row with no stop
+ * list (night rows, short turns) one per destination. With branchGroupKey, the only place MCP code keys rows by direction and end.
+ */
+function branchListKey(row: ShapeProperties, to: string | null, towards: string | null, hasStops: boolean): string {
+  const direction = String(row.directionId ?? '0');
+  return hasStops ? branchGroupKey(row, to) ?? `${direction}|to:${to}` : `${direction}|towards:${towards}`;
+}
+
+/**
  * A route's hour-by-hour frequency in a time window, per branch (each drawn pattern: direction and destination), from
  * the hourly chart data on the route's rows (headwayByHour: the typical wait for trips leaving that hour). Branches of
  * one direction can differ (TTC 29's Dufferin Gate and Princes' Gates ends), so each is listed; patterns with under a
@@ -282,7 +291,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const to = order.length ? name.get(rowEndStop(row)!) ?? null : null;
     // CIV-3891: one branch per group the hourly columns use (branchGroupKey). A row with no named end keeps one per end, and a row
     // with no stop list one per destination.
-    const key = order.length ? branchGroupKey(row, to) ?? `${direction}|to:${to}` : `${direction}|towards:${towards}`;
+    const key = branchListKey(row, to, towards, order.length > 0);
     const sig = JSON.stringify(Object.entries(hoursOf(row)).sort(([a], [b]) => +a - +b));
     // #1719: stopOrder's count stops short of an own end it doesn't list, so such a branch gives no stop count.
     const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
