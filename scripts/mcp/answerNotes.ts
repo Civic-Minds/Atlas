@@ -55,6 +55,12 @@ export const MCP_ANSWER_NOTES = {
   // CIV-4418 round 1 (B6): an assistant added Kingston's routes one by one and called the sum Atlas's.
   busesHowToRead: (vehicles: string) => `Every count here is of ${vehicles}; the field names say "Buses" for every mode. 'scheduledNow' is ${vehicles} on these routes at the middle of the period; 'neededAtCurrentFrequency' is ${vehicles} needed at each pattern's own frequency (running time plus layover, divided by the minutes between ${vehicles}, rounded up once for the group). Where branches share a middle section, a target is for that middle, and its trips go to the branches in their current shares ('WithBranchesEven' splits them evenly). Trips to and from the garage are not in schedules and not counted. 'runningMinutesAllPatterns' and 'layoverMinutesAllPatterns' add up every direction and branch of the group (short turns left out), so they are not one round trip: never divide them by a frequency to check or replace a count. Atlas gives no total across groups: asked to add them up, count each group once (routes listed together in routesSharingBuses share the same ${vehicles}, so never add them route by route) and say the total is your sum, not an Atlas figure.`,
 
+  // CIV-4501 (CIV-4418 rounds 1-2: B6, F44, P17, M6): an assistant's own sum, ratio or walking time was given as Atlas's.
+  ownFigure: (atlasGives: string) => `${atlasGives} Any sum, ratio, share or time you work out from these is yours: say so in the same sentence ("by my count", "my estimate"), never as Atlas's figure.`,
+  ownFigureNear: 'Atlas gives distances in metres, not walking times.',
+  ownFigureAgencies: "Atlas gives each agency's own count, not totals or ratios across agencies.",
+  ownFigureRoutes: "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another.",
+
   // routes_near
   noPlaceMatch: 'No stop name matches every part of that place. Try a station or a street name as the stops are named.',
 
