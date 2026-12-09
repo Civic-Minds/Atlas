@@ -11,6 +11,7 @@
  * catalog as leads to verify by hand. It never suggests the frozen mirror and never auto-picks a match.
  *
  * Run: npx tsx scripts/audit/audit-feed-urls.ts
+ *      npx tsx scripts/audit/audit-feed-urls.ts --deprecated-json   (deprecated MDB feeds only, as JSON; CIV-4796)
  */
 
 import { readFileSync } from 'fs';
@@ -94,6 +95,14 @@ async function fetchAllMdbFeeds(token: string): Promise<MdbFeed[]> {
 async function main() {
   const raw = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/index.json'), 'utf8'));
   const agencies: Agency[] = Array.isArray(raw) ? raw : raw.agencies ?? [];
+
+  // CIV-4796: the weekly workflow (mdb-deprecated-weekly.yml) reads only the deprecated list, as JSON.
+  if (process.argv.includes('--deprecated-json')) {
+    const refreshToken = process.env.MDB_REFRESH_TOKEN;
+    if (!refreshToken) throw new Error('MDB_REFRESH_TOKEN is not set');
+    console.log(JSON.stringify(deprecatedMdbFeeds(agencies, await fetchAllMdbFeeds(await getMdbToken(refreshToken)))));
+    return;
+  }
 
   const flagged: Array<{ slug: string; field: string; kind: FeedUrlKind; url: string }> = [];
   const direct: Agency[] = [];
