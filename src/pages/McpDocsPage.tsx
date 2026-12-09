@@ -23,7 +23,9 @@ import Pill from '../components/ui/Pill';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
 import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
-import { closeLabel } from '../../shared/noticeCopy';
+import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
+import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
+import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
 import { SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { MCP_DOCS as C, MCP_TESTERS_SECTION_ID } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
@@ -61,8 +63,19 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; childr
 
 /** CIV-4535 B: Editorial's freshness table (Data | How current). */
 type FreshnessRow = (typeof C.freshness.rows)[number];
-const freshnessColumns: DataTableColumn<FreshnessRow>[] = [
-  { key: 'data', header: C.freshness.data, rowHeader: true, className: 'font-normal', cell: r => r.data },
+/** CIV-4892: the freshness each row's dot reads, in the rows' order (Schedules, Live now, Live past). */
+const FRESHNESS_ROW_KEYS = ['schedules', 'liveNow', 'livePast'] as const satisfies readonly (keyof McpDataFreshness)[];
+/** CIV-4892 (Ryan picked a dot on each row): Live's status dot before each row's name, from that data's real freshness. */
+const freshnessColumns = (f: McpDataFreshness): DataTableColumn<FreshnessRow>[] => [
+  { key: 'data', header: C.freshness.data, rowHeader: true, className: 'font-normal', cell: r => {
+    const status = f[FRESHNESS_ROW_KEYS[C.freshness.rows.indexOf(r)]];
+    return (
+      <span className="inline-flex items-center gap-2">
+        {status && <span title={LIVE_FEED_STATE_LABEL[status]} aria-label={LIVE_FEED_STATE_LABEL[status]} role="img" className="inline-flex"><LiveStatusDot status={status} /></span>}
+        {r.data}
+      </span>
+    );
+  } },
   { key: 'current', header: C.freshness.current, align: 'left', cell: r => r.current },
 ];
 
@@ -507,6 +520,7 @@ function Calls() {
 }
 
 export default function McpDocsPage() {
+  const freshness = useMcpDataFreshness();
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
     // CIV-4346: the data pages' wide layout, as the agency pages use, so the tables get their width instead of the reading
@@ -524,7 +538,7 @@ export default function McpDocsPage() {
       <p className={PARAGRAPH}>{C.intro}</p>
 
       <Section id="mcp-freshness">
-        <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>
+        <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns(freshness)} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>
       </Section>
 
       <Section id={MCP_TESTERS_SECTION_ID}>

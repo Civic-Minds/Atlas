@@ -36,13 +36,14 @@ export const MCP_DOCS = {
     other: 'Other',
     back: backLinkLabel(MCP_DOCS_TITLE),
   },
-  // CIV-4535 B: Editorial's table, word for word; the server version sits beside the page title.
+  // CIV-4535 B: Editorial's table; the server version sits beside the page title. CIV-4892 (Ryan: "the sentences are long
+  // that is the issue"): each row cut short, same facts, for the status dots UX puts beside them.
   freshness: {
     data: 'Data', current: 'How current',
     rows: [
-      { data: 'Schedules', current: 'Within a minute of each release. Every answer gives its hours and the date the schedule runs to.' },
-      { data: 'Live now', current: 'The last half hour of Live’s recordings.' },
-      { data: 'Live past', current: 'Past weeks of Live’s recordings.' },
+      { data: 'Schedules', current: 'Within a minute of each release. Answers give their hours and end date.' },
+      { data: 'Live now', current: 'The last half hour recorded.' },
+      { data: 'Live past', current: 'Past weeks of recordings.' },
     ],
     version: (v: string) => `Server version ${v}.`,
   },
