@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **Zoomed out, routes appear one frequency grade at a time**
+  - What: "Zoomed out, routes appear one frequency grade at a time: below zoom 5 only routes every 10 min or better; from zoom 5, every 15 min or better; zoom 6, every 20; zoom 7, every 30; zoom 8, every 60; from zoom 9, every route." Built from the public grades (PUBLIC_TIER_MAXES, MAP_ZOOM_HEADWAY_STEPS in shared/rules/limits.ts); it reads the same number as the frequency filter.
+  - Why: "I think we should have a more granular setu pfor this" (the old steps jumped from every 10 to every 20 to everything); picked "1".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4833, CIV-4783)
 - **The map's Time menu opens on Now, which follows the clock**
   - What: every Time picker (the map, History, both Compare maps, Live's Explore, Studio's Fleet and Live) leads with Now and opens on it; Now moves with the clock (after midnight and before 6 AM it is the previous service day's Late or Overnight). The link says p=now, and a picked period goes in the link instead, so a shared link opens on what was chosen. A link with no period opens on Now.
   - Why: "default opens on now ... then in the url it says now as a property ... then if u change it then the url shared link reflects that".

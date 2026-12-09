@@ -1,3 +1,4 @@
+import { PUBLIC_TIER_MAXES } from './frequency.ts';
 /**
  * Every limit and fixed size Atlas uses, in one place (rules audit 4.1, move 7): the public API rate limit, search-result
  * text lengths, the default map view and its padding, the zoom steps, the zoom where detailed data starts, and the
@@ -42,12 +43,18 @@ export const AGENCY_CHIP_PAD = 0.5;
 export const NO_HEADWAY_LIMIT = 9999;
 /** A route-list headway at or above this is a no-service marker, not a spacing (the route list, its filter and the MCP). */
 export const HEADWAY_NO_SERVICE_FROM = 999;
-/** Runtime map zoom gate: [zoom threshold, max headway] steps after the sub-zoom-7 default (10 min). */
+/**
+ * CIV-4833 (Ryan picked 1, 2026-12-09; he had asked for "a more granular setu pfor this", CIV-4783): the runtime map zoom gate
+ * steps through the public frequency grades one at a time. Zoomed out only the best grade draws; from
+ * MAP_ZOOM_FIRST_GRADE_STEP each MAP_ZOOM_PER_GRADE zooms in lets the next grade draw, and one step after the last grade
+ * every route draws. [zoom threshold, max headway] steps after the zoomed-out default.
+ */
+export const MAP_ZOOM_FIRST_GRADE_STEP = 5;
+export const MAP_ZOOM_PER_GRADE = 1;
+export const MAP_ZOOM_DEFAULT_MAX_HEADWAY = PUBLIC_TIER_MAXES[0];
 export const MAP_ZOOM_HEADWAY_STEPS: ReadonlyArray<readonly [zoom: number, maxHeadway: number]> = [
-  [7, 20],
-  [9, NO_HEADWAY_LIMIT],
-];
-export const MAP_ZOOM_DEFAULT_MAX_HEADWAY = 10;
+  ...PUBLIC_TIER_MAXES.slice(1), NO_HEADWAY_LIMIT,
+].map((maxHeadway, i) => [MAP_ZOOM_FIRST_GRADE_STEP + i * MAP_ZOOM_PER_GRADE, maxHeadway] as const);
 
 /** The search distance around a place, in metres: Atlas Studio's routes_near and on_demand_zones default, and the stops
  * Near you gathers before its list rule. Not the "Nearby routes" list's own distance, which is NEARBY_ROUTES_METERS
