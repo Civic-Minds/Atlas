@@ -1,5 +1,5 @@
 /**
- * CIV-4794 (#1511): route_standards stays small for a big agency so assistants use it (it ran 91-227 KB for Calgary, CTA and
+ * #1511: route_standards stays small for a big agency so assistants use it (it ran 91-227 KB for Calgary, CTA and
  * NJ Transit). Totals and notes lead, failing routes come a page at a time with their figures, passing routes are names
  * only, and every count stays.
  */
@@ -24,7 +24,7 @@ beforeAll(async () => {
   handlers = (await import('./tools')).handlers as never;
 });
 
-describe('route_standards answer size (CIV-4794)', () => {
+describe('route_standards answer size (#1511)', () => {
   it('a large agency stays under the size cap, with every count in it', async () => {
     const r = await handlers.route_standards({ agency: 'FX', every: 10, from_time: '6 AM', to_time: '8 PM' });
     expect(r.routesOnDay).toBeGreaterThan(150);

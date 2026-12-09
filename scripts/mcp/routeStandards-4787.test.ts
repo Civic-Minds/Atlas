@@ -15,7 +15,7 @@ const features = FIXTURES.flatMap(f => (JSON.parse(readFileSync(join(import.meta
   .map(x => ({ ...x, geometry: { type: 'LineString', coordinates: [[0, 0], [0, 1]] } })));
 const AGENCY = { slug: 'fixture', name: 'Fixture Transit', region: 'Ontario', cities: ['Toronto'], lastFeedExpiry: '20271231', center: [43.7, -79.4] as [number, number] };
 
-// CIV-4794: a failing route is a row (a page of them), a passing route its name; `limit: 200` pages every failing row.
+// #1511: a failing route is a row (a page of them), a passing route its name; `limit: 200` pages every failing row.
 type Row = { route: string; name: string; why: string[]; first: string | null; last: string | null; startsAfterSpanOpens?: boolean; endsBeforeSpanCloses?: boolean };
 const ALL = { limit: 200 };
 let handlers: Record<string, (a: Record<string, unknown>) => Promise<any>>;

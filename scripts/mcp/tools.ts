@@ -742,7 +742,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const names = (list: readonly { route: string }[]) => list.map(r => r.route);
     const pass = res.rows.filter(r => r.result === 'pass'), fail = res.rows.filter(r => r.result === 'fail');
     const spanText = `${clockTime(res.open)} to ${clockTime(res.close)}`;
-    // CIV-4794 (#1511): the answer is totals and notes first, the failing routes a page at a time, passing routes by name.
+    // #1511: the answer is totals and notes first, the failing routes a page at a time, passing routes by name.
     const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
     const page = fail.slice(from, from + size);
     const shown = fail.length ? `${Math.min(from + 1, fail.length)}–${Math.min(from + size, fail.length)} of ${fail.length}` : 'none';

@@ -1,5 +1,5 @@
 /**
- * CIV-4793 (#1512): "routes running in a part of the day" is one count. routes_at_frequency's routesRunningInPeriod,
+ * #1512: "routes running in a part of the day" is one count. routes_at_frequency's routesRunningInPeriod,
  * route_standards' tested total and rank_agencies' share base all come from runsInPeriod, so an assistant never has two
  * counts for one agency and part of the day (round 5: NJ Transit 249 against 210, York Region Transit 45 against 41).
  */
@@ -27,7 +27,7 @@ beforeAll(async () => {
   runs = data.runsInPeriod;
 });
 
-describe('one running count (CIV-4793)', () => {
+describe('one running count (#1512)', () => {
   it('routes_at_frequency, route_standards and rank_agencies give the same routes running', async () => {
     for (const every of [10, 15, 30]) {
       for (const period of ['AM peak', 'Midday', 'Evening', 'Late']) {

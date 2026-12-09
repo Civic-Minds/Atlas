@@ -285,7 +285,7 @@ export function figurePasses(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, ev
 }
 
 /**
- * CIV-4793 (#1512): the one meaning of "a route running in a part of the day": it has a frequency figure there, as the map
+ * #1512: the one meaning of "a route running in a part of the day": it has a frequency figure there, as the map
  * counts it. routes_at_frequency's routesRunningInPeriod, route_standards' tested total and the ranking files (built through
  * this, so rank_agencies' and compare_agencies' share base) all count by it. A route with a few trips and no figure ("some
  * trips") is not running by this count.
@@ -379,7 +379,7 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
 }
 
 /**
- * CIV-4794 (#1511): a failing route's row trimmed to what an answer needs: the route, its name, why it fails (the figures
+ * #1511: a failing route's row trimmed to what an answer needs: the route, its name, why it fails (the figures
  * of the periods it misses), its first and last trip and the span flags. A passing route is its name alone, in the answer.
  */
 export function failingStandardRow(r: { route: string; name: string; why?: string[]; first: string | null; last: string | null; startsAfterSpanOpens?: boolean; endsBeforeSpanCloses?: boolean }) {

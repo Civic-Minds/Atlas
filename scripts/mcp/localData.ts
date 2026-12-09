@@ -12,7 +12,7 @@ import { RAIL_MODE_LABELS, availableAgencies, currentStore, forget, periodFigure
 
 /**
  * One agency's index entry: each route's wait per period and day type, with the same functions route_frequency uses.
- * CIV-4793 (#1512): a period counts as a wait only where the route runs in it by runsInPeriod (routes_at_frequency's count),
+ * #1512: a period counts as a wait only where the route runs in it by runsInPeriod (routes_at_frequency's count),
  * so the ranking's counts read from the files agree with it; a route the filter reads a wait for but that shows no frequency
  * ("some trips", one gap between a few departures) is not running there.
  */

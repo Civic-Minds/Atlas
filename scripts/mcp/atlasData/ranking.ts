@@ -17,7 +17,7 @@ export function rankWaitReading(w: RankWait | undefined): RouteFilterReading {
 export const rankWaitPasses = (w: RankWait | undefined, every: number): boolean => readingPassesHeadwayFilter(rankWaitReading(w), every);
 /** A ranking wait's number, for sorting and showing. */
 export const rankWaitValue = (w: RankWait | undefined): number | null => rankWaitReading(w).wait;
-/** CIV-4793: whether a ranking wait is a route running in the part of the day, by runsInPeriod, the count routes_at_frequency gives (the files are built through it). */
+/** #1512: whether a ranking wait is a route running in the part of the day, by runsInPeriod, the count routes_at_frequency gives (the files are built through it). */
 export const rankWaitRuns = (w: RankWait | undefined): boolean => runsInPeriod({ waitMinutes: rankWaitValue(w) });
 
 // ---- Agency index for peers and rankings (CIV-1650 round 2) ----
