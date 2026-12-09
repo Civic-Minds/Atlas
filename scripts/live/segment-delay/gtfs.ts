@@ -6,6 +6,7 @@ import { bandForHour, median, segmentKey, type Pattern, type ScheduledRunTimes, 
 import { fillMissingDirections } from '../live-trip-directions.js';
 import { canonicalShapeIds, feedForDate, prefixedId } from '../live-gtfs-feeds.js';
 import { CALENDAR_DAY_FIELDS_SUNDAY_FIRST } from '../../../shared/rules/days.js';
+import { towardHeadsignLabel } from '../../../shared/cleanHeadsign.js';
 import { EXCLUDE_HEADSIGN, FEEDS, LIVE, ROUTE, SEPARATE_SERVICE, gtfsSec, readCsvFile } from './setup.js';
 
 export const MULTI = FEEDS.length > 1;
@@ -124,7 +125,7 @@ export const directionLabels: Record<string, string> = {};
     m.set(w, (m.get(w) ?? 0) + 1);
     words.set(t.direction_id, m);
   }
-  for (const [dir, m] of words) { const top = [...m].sort((a, b) => b[1] - a[1])[0][0]; directionLabels[dir] = firstWord ? `${top}bound` : `To ${top}`; }
+  for (const [dir, m] of words) { const top = [...m].sort((a, b) => b[1] - a[1])[0][0]; directionLabels[dir] = firstWord ? `${top}bound` : towardHeadsignLabel(top); }
 }
 
 // --- calendar ---

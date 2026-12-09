@@ -11,6 +11,7 @@
  * Pure: the caller passes the snapshots and the route's patterns (nowDirections builds them from the route's rows).
  */
 import { buildShape } from './shapeProjection.js';
+import { towardHeadsignLabel } from './cleanHeadsign.js';
 import { projectRun, stopPassages, SEGMENT_DEFAULTS, type Pattern, type PositionSample } from './segmentDelay.js';
 import { DEFAULT_CUTOFFS, type Cutoffs } from './liveCutoffs.js';
 import { stopGapKind, type GapKind } from './bunching.js';
@@ -130,7 +131,7 @@ export function nowDirections(
       const s = stops.get(id);
       return s ? [{ stopId: id, name: s.name, lat: s.lat, lon: s.lon, scheduledGapMin: (period && r.stopPeriodHeadways?.[id]?.[period]) ?? null }] : [];
     })).filter(p => p.length >= 2);
-    if (patterns.length) out.push({ directionId: d, label: directionBranchFallback(d, names ? names.get(d) : mine[0].headsign ? `To ${mine[0].headsign}` : undefined), patterns });
+    if (patterns.length) out.push({ directionId: d, label: directionBranchFallback(d, names ? names.get(d) : mine[0].headsign ? towardHeadsignLabel(mine[0].headsign) : undefined), patterns });
   }
   return out;
 }
