@@ -38,6 +38,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: no on-demand booking info anywhere: no app names, booking links, phone numbers, call-centre hours or booking-ahead rules on zone cards, other UI or the MCP's on_demand_zones answer. The bookingInfo and bookingUrl fields are deleted from the data, and a guard test (noBookingInfo.test.ts) fails if a booking field or booking text comes back.
   - Why: Atlas shows how often service runs, not how to ride it.
   - Source: Ryan, 2026-11-24: "THis is like the 6th time i have said to remove the on demand booking info i fucking swear to god"; earlier (CIV-1784): "this isnt for ppl using it like google maps"
+  - Carve-out, Research fare data (CIV-4900): Research data and index pages may show fare amounts, fare capping and fare-free status, each with its surveyed-on date and official source, never how to pay, buy or apply (no fare media, cards, apps, sale points or sign-up steps). Source: Ryan, 2026-12-09, picked 1; [decision log](2026-12.md)
 - **A zone card says nothing about whether the zone is running, unless its hours are unknown**
   - What: no "Running during …", "Running on …" or "Not running at this time" line on an on-demand zone card; the hours bars say when it runs. Only "Hours unavailable" stays, so the card never claims service it can't show (shared/onDemandAvailability.ts onDemandRunningNote).
   - Why: fixed routes have no such line, so zones match them.
