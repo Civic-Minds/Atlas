@@ -33,9 +33,9 @@ export const UNEVEN_BANNER_ENABLED = envFlag('VITE_UNEVEN_BANNER_ENABLED');
 export const BRANCH_READINGS_ENABLED = true;
 // CIV-4166 (CIV-3534 Phase 4): a route row's hourly waits are read from its direction's main stretch (stretchMeta.main),
 // the Dec 7 rule ("every number Atlas gives... the hour-by-hour bars... read on the route's main shared stretch"), in
-// shared/routeReadingFields.ts. Off until Ryan's go for the Phase 4 batch. A constant, not an env switch, for the #1825
+// shared/routeReadingFields.ts. On since Ryan's go for the Phase 4 batch (2026-12-08, picked 1). A constant, not an env switch, for the #1825
 // reason above: the MCP and agency pages run in Node and must read what the cards read.
-export const MAIN_STRETCH_READINGS_ENABLED = false;
+export const MAIN_STRETCH_READINGS_ENABLED = true;
 export type AtlasMode = 'public' | 'preview' | 'beta' | 'dev';
 
 function getAtlasMode(): AtlasMode {
