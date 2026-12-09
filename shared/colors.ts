@@ -142,9 +142,12 @@ export function headwayThresholdForZoom(zoom: number): number {
  * the whole interpolate expression in a case (which MapLibre rejects because zoom is no longer
  * top-level).
  */
+/** A detailed route line's opacity at each zoom (zoom, opacity): the frequency styling's and the layers' defaults (CIV-4757). */
+export const ROUTE_LINE_OPACITY_STOPS = [[8, 0.7], [11, 0.8], [14, 0.9]] as const;
+
 export function buildDefaultRouteLineOpacityExpression(headwayExpr: unknown, partialMatch?: unknown): unknown[] {
   const expr: unknown[] = ['interpolate', ['linear'], ['zoom']];
-  for (const [z, opacity] of [[8, 0.7], [11, 0.8], [14, 0.9]] as const) {
+  for (const [z, opacity] of ROUTE_LINE_OPACITY_STOPS) {
     const headwayOpacity = ['case', ['>', headwayExpr, headwayThresholdForZoom(z)], 0, opacity];
     expr.push(z, partialMatch === undefined ? headwayOpacity : ['case', partialMatch, 0.35, headwayOpacity]);
   }
