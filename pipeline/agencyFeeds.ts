@@ -37,6 +37,7 @@ import { extractStopEdges } from '../shared/stopEdges.js';
 import { applyOnDemandRoutes } from './onDemandRoutes.js';
 import type { EndedRoute } from './seasonalPause.js';
 import { stampDirectionReadings } from './directionReadingStamp.js';
+import type { CorrectionNotice } from '../shared/correctionNotices.js';
 
 export interface AgencyFeedConfig {
   slug: string;
@@ -58,6 +59,8 @@ export interface AgencyFeedConfig {
   branchEnds?: BranchEndOverride[];
   timezoneOverride?: string;
   excludeTripHeadsigns?: string[];
+  /** CIV-4766: passed to preprocess only for the stale-notice warning. */
+  correctionNotices?: CorrectionNotice[];
   skipLetterSuffixMerge?: boolean;
   mergeEquivalentShapeVariants?: boolean;
   mergeEquivalentShapeVariantsAllModes?: boolean;
@@ -202,6 +205,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     secondsRoutes: agency.secondsRoutes,
     branchEnds: agency.branchEnds,
     excludeTripHeadsigns: agency.excludeTripHeadsigns,
+    correctionNotices: agency.correctionNotices,
     skipLetterSuffixMerge: agency.skipLetterSuffixMerge,
     mergeEquivalentShapeVariants: agency.mergeEquivalentShapeVariants,
     mergeEquivalentShapeVariantsAllModes: agency.mergeEquivalentShapeVariantsAllModes,
