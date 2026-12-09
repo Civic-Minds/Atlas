@@ -23,6 +23,8 @@
  * - Stop figures: each stop's all-day figure, tier and period figures on each route row.
  * - Card rows (CIV-4009): every other field of a route row that changed (stretch roles and pieces, named rows, the measuring
  *   stop...), one line per row naming the fields, so a change to how the card builds its rows never reads as "0 changed".
+ * - Stop cards (CIV-4743): each destination row a stop card builds in the browser, per route, day, stop and period, each side
+ *   built by its own code (stopCardDiffs.ts), grouped by route, day, period and destination with the number of stops.
  * - Stop directions (CIV-4357): each stop's direction tag (Northbound...) in the stops-meta file, added, dropped or flipped.
  * - Stop edges (CIV-4437): each stop's per-row first / last / count entries in the stop-edges file, added, dropped or changed.
  * - Sizes: the route files' and the stop-edges files' bytes, raw and gzip, base against change, overall and the three agencies
@@ -41,11 +43,13 @@ import { pathToFileURL } from 'node:url';
 import { diffSummaries, routeRowKey, runDateCheck, sideRunDate, type Summary } from './diff-period-figures.js';
 import { normalizeAgencyCollection } from './normalize-agency-json.js';
 import { diffOverlays, loadOverlayFn, overlayShapes, type OverlayFn } from './overlayDiffs.js';
+import { diffStopCards, loadStopCardCode, stopCardRows, type StopCardCode } from './stopCardDiffs.js';
+import type { AgencyStopEdges } from '../../shared/stopEdges.js';
 
 export const EXAMPLES_PER_KIND = 20;
 
-export type Kind = 'headways' | 'map colours' | 'map overlays' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop directions' | 'stop edges' | 'release gate';
-export const KINDS: Kind[] = ['headways', 'map colours', 'map overlays', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop directions', 'stop edges', 'release gate'];
+export type Kind = 'headways' | 'map colours' | 'map overlays' | 'trip counts' | 'night values' | 'stop figures' | 'card rows' | 'stop cards' | 'stop directions' | 'stop edges' | 'release gate';
+export const KINDS: Kind[] = ['headways', 'map colours', 'map overlays', 'trip counts', 'night values', 'stop figures', 'card rows', 'stop cards', 'stop directions', 'stop edges', 'release gate'];
 
 export interface Diff {
   kind: Kind;
@@ -349,7 +353,7 @@ function append<T>(to: T[], list: readonly T[]): void {
   for (const x of list) to.push(x);
 }
 
-export function compareSides(base: Side, change: Side, overlays?: { base: OverlayFn; change: OverlayFn; sameCode?: boolean }): { diffs: Diff[]; compared: number; notes: string[]; sizes: string[] } {
+export function compareSides(base: Side, change: Side, overlays?: { base: OverlayFn; change: OverlayFn; sameCode?: boolean }, stopCards?: { base: StopCardCode; change: StopCardCode; sameCode?: boolean }): { diffs: Diff[]; compared: number; notes: string[]; sizes: string[] } {
   const notes: string[] = [];
   const diffs: Diff[] = [];
   if (base.periodFigures && change.periodFigures) {
@@ -370,10 +374,22 @@ export function compareSides(base: Side, change: Side, overlays?: { base: Overla
     return fc;
   };
   const overlayFailed: string[] = [];
+  const stopCardFailed: string[] = [];
+  let stopCardRowsChanged = 0;
   for (const slug of both) {
     const b = read(base.agencies.get(slug)!, 'base');
     const c = read(change.agencies.get(slug)!, 'change');
     append(diffs, diffAgencyRows(slug, b.features ?? [], c.features ?? []));
+    if (stopCards) {
+      try {
+        const edges = (side: Side) => readJson<AgencyStopEdges>(side.stopEdges.get(slug)) ?? null;
+        const found = diffStopCards(slug, stopCardRows(stopCards.base, slug, (b.features ?? []) as never, edges(base)), stopCardRows(stopCards.change, slug, (c.features ?? []) as never, edges(change)));
+        append(diffs, found.diffs);
+        stopCardRowsChanged += found.rows;
+      } catch {
+        stopCardFailed.push(slug);
+      }
+    }
     if (!overlays) continue;
     try {
       const geo = (fc: typeof b) => ({ type: 'FeatureCollection', features: fc.features ?? [] }) as GeoJSON.FeatureCollection;
@@ -384,6 +400,12 @@ export function compareSides(base: Side, change: Side, overlays?: { base: Overla
   }
   if (!overlays) notes.push('Map overlays: not compared (no overlay code given).');
   else if (overlays.sameCode) notes.push('Map overlays: both sides drawn with this checkout\'s code (no --base-src), so a change to the overlay code itself does not show.');
+  if (!stopCards) notes.push('Stop cards: not compared (no stop-card code given).');
+  else {
+    notes.push(`Stop cards: ${n(stopCardRowsChanged, 'stop row', 'stop rows')} changed (one route at a time at each of its stops; each change below groups a route, day, period and destination).`);
+    if (stopCards.sameCode) notes.push('Stop cards: both sides built with this checkout\'s code (no --base-src), so a change to the stop-card code itself does not show.');
+  }
+  if (stopCardFailed.length) notes.push(`**Warning:** stop cards could not be built for ${stopCardFailed.join(', ')}.`);
   if (overlayFailed.length) notes.push(`**Warning:** map overlays could not be drawn for ${overlayFailed.join(', ')}.`);
   for (const side of ['base', 'change'] as const) {
     if (stampedHere[side]) notes.push(`**Warning:** ${n(stampedHere[side], 'agency file', 'agency files')} on the ${side} side came unstamped (built before CIV-4240), so this compare stamped them with its own code: a change to load-time stamps (worst direction, steady row figures) does not show for them.`);
@@ -418,7 +440,9 @@ async function main(): Promise<void> {
   const baseSrc = arg('base-src');
   const changeFn = await loadOverlayFn();
   const overlays = { base: baseSrc ? await loadOverlayFn(resolve(baseSrc)) : changeFn, change: changeFn, sameCode: !baseSrc };
-  const { diffs, compared, notes, sizes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)), overlays);
+  const changeCards = await loadStopCardCode();
+  const stopCards = { base: baseSrc ? await loadStopCardCode(resolve(baseSrc)) : changeCards, change: changeCards, sameCode: !baseSrc };
+  const { diffs, compared, notes, sizes } = compareSides(readSide(resolve(baseDir)), readSide(resolve(changeDir)), overlays, stopCards);
   const summary = renderSummary(diffs, { target, compared, notes, sizes });
   const out = arg('out');
   const json = arg('json');
