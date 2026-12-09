@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useOpenPath } from './AppLink';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -273,13 +274,36 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
   // A linked row's highlight reaches a little past the text on both sides, as in card lists.
   const rowEdge = (i: number) => (rowHref || rowHover || rowCurrent ? (i === 0 ? ' pl-2' : '') + (i === columns.length - 1 ? ' pr-2' : '') : '');
   const totalRem = widths.reduce((a, b, i) => a + (columns[i].grow ? 0 : b), 0);
+  // CIV-4891 (Ryan: "dont wanna have to scroll sideways here too"): from sm up, a table whose set widths don't fit its
+  // box drops them and fits the box: figure columns as wide as their figures, the names and words columns wrap. Where
+  // the set widths fit, nothing changes (columns still line up across tables). Phones keep their sideways scroll (CIV-973).
+  const phone = useMediaQuery(PHONE_MEDIA_QUERY);
+  const [boxPx, setBoxPx] = useState<number | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const box = tableRef.current?.parentElement;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const read = () => setBoxPx(box.clientWidth);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const remPx = typeof window === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const tight = fixed && !phone && boxPx != null && boxPx > 0 && boxPx < totalRem * remPx;
+  // A tight table's figure columns: as narrow as their content, never wrapping a figure; words columns wrap.
+  const narrowCol = (i: number) => i > 0 && !words(i) && !columns[i].grow;
+  const tightPad = (i: number) => (i === columns.length - 1 ? '' : ' pr-4') + (narrowCol(i) ? ' w-px' : ' break-words') + (end && narrowCol(i) ? ' text-right' : '');
+  const padOf = (i: number) => (tight ? tightPad(i) : cellPad(i));
   return (
     <table
-      className={fixed ? `${v.table} ${fit ? 'sm:table-fixed sm:min-w-[var(--table-min)]' : 'table-fixed'}${end && !fit ? ' max-sm:!w-[var(--table-w)] sm:min-w-[var(--table-min)]' : ''}${grows ? ' lg:!table-auto lg:!min-w-0' : ''}` : v.table}
-      style={fit ? ({ width: '100%', '--table-min': `${totalRem}rem` } as CSSProperties) : end ? ({ width: '100%', '--table-w': `${phoneWidths.reduce((a, b) => a + b, 0)}rem`, '--table-min': `${totalRem}rem` } as CSSProperties) : fixed ? (fill ? { width: '100%', minWidth: `${totalRem}rem` } : { width: `${totalRem}rem` }) : undefined}
+      ref={tableRef}
+      data-fit={tight ? 'tight' : undefined}
+      className={tight ? `${v.table} w-full table-auto` : fixed ? `${v.table} ${fit ? 'sm:table-fixed sm:min-w-[var(--table-min)]' : 'table-fixed'}${end && !fit ? ' max-sm:!w-[var(--table-w)] sm:min-w-[var(--table-min)]' : ''}${grows ? ' lg:!table-auto lg:!min-w-0' : ''}` : v.table}
+      style={tight ? undefined : fit ? ({ width: '100%', '--table-min': `${totalRem}rem` } as CSSProperties) : end ? ({ width: '100%', '--table-w': `${phoneWidths.reduce((a, b) => a + b, 0)}rem`, '--table-min': `${totalRem}rem` } as CSSProperties) : fixed ? (fill ? { width: '100%', minWidth: `${totalRem}rem` } : { width: `${totalRem}rem` }) : undefined}
     >
       {caption && <caption className="sr-only">{caption}</caption>}
-      {fixed && (
+      {fixed && !tight && (
         <colgroup>
           {columns.map((col, i) => fit
             ? <col key={col.key} className={`${end ? (i > 0 ? 'sm:w-[var(--col-w)]' : 'sm:w-auto') : fill && i > 0 && col.width == null ? '' : 'sm:w-[var(--col-w)]'}${hide(i)}`} style={{ '--col-w': `${widths[i]}rem` } as CSSProperties} />
@@ -292,7 +316,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
         <tr className={v.headRow}>
           {columns.map((col, i) => (
             sortableCols.has(col.key) && onSort ? (
-              <th key={col.key} scope="col" className={`${v.th}${cellPad(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`} aria-sort={sort?.key === col.key ? (sort.reversed ? 'ascending' : 'descending') : 'none'}>
+              <th key={col.key} scope="col" className={`${v.th}${padOf(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`} aria-sort={sort?.key === col.key ? (sort.reversed ? 'ascending' : 'descending') : 'none'}>
                 {/* In a `page` table a figure column's header ends at the column's right edge and may wrap, so its arrow goes
                     before the words, in the line of text, and takes no room until the column is sorted. */}
                 {figure(i) ? (
@@ -313,7 +337,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
                 </button>
                 )}
               </th>
-            ) : <th key={col.key} scope="col" className={`${v.th}${cellPad(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`}>{col.header}</th>
+            ) : <th key={col.key} scope="col" className={`${v.th}${padOf(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`}>{col.header}</th>
           ))}
         </tr>
       </thead>
@@ -335,7 +359,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
             onAuxClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
           >
             {columns.map((col, i) => {
-              const className = `${v.td}${cellPad(i)}${rowEdge(i)}${hide(i)}${fixed && i === 0 ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
+              const className = `${v.td}${padOf(i)}${rowEdge(i)}${hide(i)}${tight && end && narrowCol(i) ? ' whitespace-nowrap' : ''}${fixed && i === 0 && !tight ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
               return col.rowHeader
                 ? <th key={col.key} scope="row" className={className}>{col.cell(row)}</th>
                 : <td key={col.key} className={className}>{col.cell(row)}</td>;
