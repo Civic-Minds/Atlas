@@ -9,7 +9,7 @@ import { isCompatibleReleasePointer, type ReleasePointerFields } from './artifac
 export const mcpReleaseBase = (origin: string, releaseId: string): string => `${origin.replace(/\/$/, '')}/atlas/releases/${releaseId}/mcp`;
 
 export type McpReleaseCheck =
-  | { kind: 'ready'; releaseId: string; base: string }
+  | { kind: 'ready'; releaseId: string; base: string; /** CIV-4852: when the manifest was built; the daily rebuild rewrites a live release's files, so a new stamp means new files. */ builtAt?: string }
   /** The pointer names a release whose MCP files aren't up yet. */
   | { kind: 'notReady'; releaseId: string }
   /** The pointer names a release this code can't read (another artifact schema or tile rules), which the map refuses too (CIV-3019). */
@@ -27,7 +27,9 @@ export async function checkMcpRelease(origin: string, init?: RequestInit, get: t
   if (!isCompatibleReleasePointer(pointer)) return { kind: 'incompatible', releaseId: String(releaseId) };
   const base = mcpReleaseBase(origin, releaseId);
   const ready = await get(`${base}/manifest.json`, init);
-  return ready.ok ? { kind: 'ready', releaseId, base } : { kind: 'notReady', releaseId };
+  if (!ready.ok) return { kind: 'notReady', releaseId };
+  const builtAt = ((await ready.json().catch(() => null)) as { builtAt?: unknown } | null)?.builtAt;
+  return { kind: 'ready', releaseId, base, ...(typeof builtAt === 'string' ? { builtAt } : {}) };
 }
 
 /**
