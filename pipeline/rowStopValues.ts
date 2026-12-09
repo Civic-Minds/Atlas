@@ -498,8 +498,7 @@ export function computeRowStopValues(ctx: RowStopContext) {
   // fields read loneDepartureValues; departureValues stays lone-free for everything a piece, overlay, shared stretch, toward reading
   // or route step reads (the map overlays moved when they read the lone-augmented values). A stop the row's own trips do not serve
   // keeps the lone-only handling in the stop card (shared/stopRoutes.ts).
-  const loneDepartureValues = withLoneDepartures(rowDepartureValues, loneDepartures, departureMetricMap, departurePooled, computeStopValues);
-  const departureValues = rowDepartureValues;
+  const loneDepartureValues = withLoneDepartures(departureValues, loneDepartures, departureMetricMap, departurePooled, computeStopValues);
   // Coverage needs only one departure, so publish it before the legacy median bail-outs.
   // Project separately to keep historical stopOrder and geometry completely unchanged.
   const coverageStops = isMapless
