@@ -220,8 +220,10 @@ describe("a split route's busier piece shows the route's figure (CIV-4405, dry r
     const r = directionPieceReadings({ main: few, tails: [piece('tail', [360, 380, 400, 420, 440, 460, 480, 500, 520], true)] }, (s, k) => (k === 'amPeak' ? (s === few ? 11 : 20) : null))!;
     expect(r.pieces[0].periods.amPeak).toEqual({ t: 'limited' });
   });
-  it('a route with no thin end keeps the piece test (limited)', () => {
-    const r = directionPieceReadings({ main, tails: [] }, value)!;
-    expect(r.pieces[0].periods.amPeak).toEqual({ t: 'limited' });
+  it('a route with no thin end: the trunk piece reads its stretch figure too, and a branch keeps the piece test (CIV-4744)', () => {
+    const branch = piece('tail', busy);
+    const r = directionPieceReadings({ main, tails: [branch] }, (s, k) => (k === 'amPeak' ? 11 : null))!;
+    expect(r.pieces[0].periods.amPeak).toEqual({ t: 'reading', v: 11 });
+    expect(r.pieces[1].periods.amPeak).toEqual({ t: 'limited' });
   });
 });

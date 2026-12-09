@@ -401,12 +401,12 @@ export function directionPieceReadings(
 ): PieceReadings | null {
   const entry = (kind: 'trunk' | 'branch', index: number, s: Stretch): PieceReadingEntry =>
     ({ kind, index, stopCount: s.stops.length, refStop: s.refStop, periods: piecePeriodTreatments(s, stretchValue) });
-  // CIV-4405: where a thin end is split off, the route's figure is the busier part's (Ryan, 2026-12-07), so the busier part's
-  // piece shows that figure rather than reading limited by the piece's stricter evenness test (WMATA F81 weekday AM: the route
-  // read every 11 while its busier piece read limited and the thin end 20). Routes with no thin end keep the piece test as it was.
+  // CIV-4405 / CIV-4744: the trunk's line is its stretch's own reading ("Shared stretch every 5 min", CIV-1959), the figure the
+  // route reads from the main stretch, so the trunk piece shows that figure rather than reading limited by the piece test,
+  // which is rule D for branches (fewer than 3 trips, or uneven). WMATA F81 weekday AM: the route read every 11 from its
+  // busier part while that piece read limited.
   const trunk = (main: Stretch): PieceReadingEntry => {
     const e = entry('trunk', 0, main);
-    if (!d.tails.some(t => t.thin)) return e;
     const periods = { ...e.periods };
     for (const key of Object.keys(periods) as PeriodKey[]) {
       // Only where the busier part has the trips a card row needs for a number (MIN_CARD_ROW_DEPARTURES, CIV-2232): with
