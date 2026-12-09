@@ -8,6 +8,8 @@
  *   headwayEvery(10)          "every 10 min"             a stated or scheduled spacing
  *   headwayOrBetter(10)       "every 10 min or better"   a threshold in a sentence or screen-reader label
  *   headwayFilterLabel(10)    "≤10 min"                  the applied frequency limit, as the pickers show it
+ *   headwayFilterCaption(10)  "≤10 min"                  the same limit in a caption away from its picker; no limit
+ *                             reads "All frequencies" (the export image, Compare's map labels)
  *   headwayAbout(16)          "every 16 min"       a measured or typical (median) spacing
  *   headwayAboutRange(6, 12)  "every 6–12 min"     a spread of typical spacings
  *   headwayEveryRange(30, 60) "every 30–60 min"          a list cadence: shared stretch to each branch
@@ -83,6 +85,15 @@ export function headwayOrBetter(minutes: number | null | undefined): string {
 export function headwayFilterLabel(maxHeadway: number): string {
   if (maxHeadway === Infinity) return 'All';
   return headwayTierLabel(maxHeadway);
+}
+
+/**
+ * CIV-4611 (Editorial, 2026-12-08, CIV-4304 rule; Ryan: "all what? all routes? all times?"): the applied limit in a
+ * caption read away from the Frequency picker, the export image's subtitle and Compare's map labels. No limit reads
+ * "All frequencies", not "All routes": Occasional routes can still be hidden.
+ */
+export function headwayFilterCaption(maxHeadway: number): string {
+  return maxHeadway === Infinity ? 'All frequencies' : headwayFilterLabel(maxHeadway);
 }
 
 /** The number headwayAbout prints: the minutes to one decimal, above 60 too (#1239). */

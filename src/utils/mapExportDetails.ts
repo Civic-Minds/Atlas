@@ -14,7 +14,7 @@ import { withRouteWord } from '../../shared/format';
 import { agencyNames } from '../../shared/agencyName';
 import { agencyInSentence } from '../../shared/agencyArticle';
 import { getHeadwayTiers, getNightServiceTierColor, getTierColor, headwayThresholdForZoom, type ColorVisionMode } from '../../shared/colors';
-import { headwayBandLabel, headwayFilterLabel, headwayOrBetter, headwayTierLabel } from './headwayText';
+import { headwayBandLabel, headwayFilterCaption, headwayFilterLabel, headwayOrBetter, headwayTierLabel } from './headwayText';
 import { NO_HEADWAY_LIMIT } from '../../shared/rules/limits';
 import { PERIOD_WORD } from '../../shared/periodWords';
 
@@ -82,9 +82,9 @@ export interface RenderedRouteSample {
   color: string | null;
 }
 
-/** Same wording as the frequency chip's options. */
+/** The frequency chip's wording, with no limit as "All frequencies" (CIV-4611). */
 export function describeHeadwayFilter(maxHeadway: number): string {
-  return headwayFilterLabel(maxHeadway);
+  return headwayFilterCaption(maxHeadway);
 }
 
 /** "Saturday midday", "Weekday AM peak", "Sunday, across the day". */
