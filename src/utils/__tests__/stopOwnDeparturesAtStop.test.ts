@@ -59,3 +59,18 @@ describe('a row already on the card keeps its figure (#2121)', () => {
     expect(after).toEqual(before);
   });
 });
+
+// CIV-3852 (Ryan's OK 2026-12-07): a destination row uses the buses that really go there only when that wait is at least a
+// fifth shorter. A row kept by its own trips at the stop follows the same rule (CIV-4223).
+describe('a row kept by its own trips follows the fifth-shorter rule (CIV-3852, CIV-4223)', () => {
+  const withToward = (every: number) => load().map((f: any) => f.properties.headsign === 'Providence via W Main Rd'
+    ? { ...f, properties: { ...f.properties, stopPeriodDeparturesToward: { '1340': { amPeak: every } } } } : f);
+
+  it('reads the departures that go to its destination when they come at least a fifth more often', () => {
+    expect(rowsAt(withToward(40))['Providence via W Main Rd']).toBe(40);
+  });
+
+  it('keeps its own trips\' value when the destination\'s departures are less than a fifth more often', () => {
+    expect(rowsAt(withToward(55))['Providence via W Main Rd']).toBe(65);
+  });
+});

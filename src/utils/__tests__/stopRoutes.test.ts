@@ -195,6 +195,45 @@ describe('buildStopRoutes: one destination served by two patterns (CIV-1080)', (
   });
 });
 
+// CIV-4223: rtcsnv 110 Saturday PM: two patterns to one destination with the same value at the stop. The row read the short
+// pattern's "2 trips from 6-7 PM" for a destination with 9 trips; it now reads the pattern with more trips in the period.
+describe('buildStopRoutes: two patterns to one destination, the same value at the stop (CIV-4223)', () => {
+  const pattern = (shapeId: string, atStop: number, departuresByHour: Record<number, number>) => ({
+    type: 'Feature', geometry: null,
+    properties: {
+      routeId: '110', routeShortName: '110', shapeId, day: 'Saturday', directionId: 0, headsign: 'Downtown', tier: 'span',
+      stopHeadways: { S1: atStop }, stopPeriodHeadways: { S1: { pmPeak: atStop } }, departuresByHour,
+      departuresInDay: Object.values(departuresByHour).reduce((a, b) => a + b, 0),
+    },
+  });
+  const short = { 18: 2 };
+  const long = { 15: 2, 16: 2, 17: 2, 18: 1 };
+  const row = (features: unknown[]) => {
+    const branches = buildStopRoutes({
+      siblingIdsByAgency: { x: new Set(['S1']) }, routesByAgency: { x: new Set(['110']) },
+      layers: { x: { type: 'FeatureCollection', features } as unknown as GeoJSON.FeatureCollection }, day: 'Saturday', period: 'pmPeak',
+    })[0]?.branches ?? [];
+    expect(branches).toHaveLength(1);
+    return { words: branches[0].tripsText, value: branches[0].service.value };
+  };
+
+  it('the row\'s words count the pattern with more trips, whichever comes first', () => {
+    for (const features of [[pattern('a', 30, short), pattern('b', 30, long)], [pattern('b', 30, long), pattern('a', 30, short)]]) {
+      const { words, value } = row(features);
+      expect(value).toBe(30);
+      expect(words).toMatch(/\b7 trips\b/);
+    }
+  });
+
+  it('where the values differ, the lower value still wins, even with fewer trips', () => {
+    for (const features of [[pattern('a', 20, short), pattern('b', 30, long)], [pattern('b', 30, long), pattern('a', 20, short)]]) {
+      const { words, value } = row(features);
+      expect(value).toBe(20);
+      expect(words).toMatch(/\b2 trips\b/);
+    }
+  });
+});
+
 describe('buildStopRoutes: a stop\'s own route with no trips in the period is left off (Ryan, 2026-11-03; was CIV-1052)', () => {
   // MiWay 314 at stop 0814 (#1169): one 08:20 school trip on weekdays, none at midday.
   const miway314 = {
