@@ -367,8 +367,9 @@ export function directionStretches(
     const sorted = [...times].sort((a, b) => a - b);
     return { times: sorted, nightTimes: nightServiceDepartureTimes(sorted, overnight), tripCount: count, countedTrips, departingTrips };
   };
-  const stretch = (kind: Stretch['kind'], stops: readonly string[], lengthKm: number): Stretch => {
-    const refStop = kind === 'main' && mainRefStop != null && stops.includes(mainRefStop) ? mainRefStop : middleStop(stops, tripStops);
+  const stretch = (kind: Stretch['kind'], stops: readonly string[], lengthKm: number, keepRef?: string): Stretch => {
+    const refStop = kind === 'main' && mainRefStop != null && stops.includes(mainRefStop) ? mainRefStop
+      : keepRef != null && stops.includes(keepRef) ? keepRef : middleStop(stops, tripStops);
     const all: Stretch = { kind, stops, refStop, lengthKm, ...timesAt(refStop) };
     const departing: Stretch = { kind, stops, refStop, lengthKm, ...timesAt(refStop, stops) };
     if (departing.tripCount === all.tripCount) return all;
@@ -539,7 +540,10 @@ export function directionStretches(
         ...(head > 0 ? [part(stops.slice(0, head), 'before')] : []),
         ...(foot > 0 ? [part(stops.slice(stops.length - foot), 'after')] : []),
       ];
-      main = stretch('main', rest, runKm(rest, stopCoord) ?? 0);
+      // The route's figure stays the busier part's (Ryan, 2026-12-07): it is still read at the main stretch's old reference
+      // stop when that stop is in the busier part. A new middle stop of the shorter stretch moved the first and last trips
+      // read and dropped a trip from the period (LA Metro 720 Saturday late 76 to 85, Laketran 10 PM 100 to 110, dry run 5).
+      main = stretch('main', rest, runKm(rest, stopCoord) ?? 0, main.refStop);
       // After the legacy-sized tails, before the by-trips ones (a tail's index among the headline voters is its index in the list).
       tails = [...tails.filter(t => !t.byTrips), ...thinTails, ...tails.filter(t => t.byTrips)];
     }

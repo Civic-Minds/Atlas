@@ -181,3 +181,20 @@ describe('stopPeriodValues is unchanged by the shared helper (CIV-4405)', () => 
     }
   });
 });
+
+describe('the route figure is read where it was before the split (CIV-4405, dry run 5)', () => {
+  it("keeps the old reference stop when it is in the busier part (LA Metro 720 Saturday late 76 read 85, Laketran 10 PM 100 read 110)", () => {
+    // Whole-line trips 3 an hour and short trips 2 an hour over stops 0-38: most trips still pass the thin end (39-58), so the whole
+    // line was read at s29. The busier part alone has its middle at s19, where the first and last trips of a period fall differently.
+    const trips: DirectionTrip[] = [];
+    let n = 0;
+    for (let t = 240; t <= 1200; t += 60) {
+      for (const off of [0, 20, 40]) trips.push(trip(`f${t + off}`, t + off, range(0, 58)));
+      for (const off of [10, 30]) { trips.push(trip(`e${t + off}`, t + off, skipping(range(0, 38), n, range(5, 14), range(20, 27)))); n++; }
+    }
+    const d = directionStretches('l::0::Weekday', trips, coord);
+    expect(d.main!.stops).toEqual(stopIds.slice(0, 39));
+    expect(d.tails.filter(t => t.thin).map(t => t.stops.length)).toEqual([20]);
+    expect(d.main!.refStop).toBe('s29');
+  });
+});
