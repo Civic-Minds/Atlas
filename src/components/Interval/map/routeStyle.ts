@@ -1,7 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import { getHeadwayTiers, getTierColor, buildDefaultRouteLineOpacityExpression, buildFocusedRouteLineOpacityExpression, type ColorVisionMode } from '../../../../shared/colors';
 import type { TimePeriod } from '../../../hooks/useIntervalStats';
-import { tileEffectiveHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
+import { tileDrawGateHeadwayExpr, tileFilterColourHeadwayExpr, tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { splitRouteKey } from '../../../../shared/routeKey';
 import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../../shared/frequencySegments';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
@@ -291,12 +291,12 @@ export function setRouteLayerPaint(map: maplibregl.Map, property: 'line-opacity'
 /** Default route paint (no selection or focus), keeping the #317 partial-match dim. */
 export function resetRoutesLayerDefaultPaint(map: maplibregl.Map, period: TimePeriod, partialMatches: PartialMatches) {
   if (!map.getLayer('overview-routes-layer') && !map.getLayer('routes-layer') && !map.getLayer('local-routes-layer')) return;
-  // Must match the main filter effect's headwayExpr (tileEffectiveHeadwayExpr(period)) exactly --
+  // Must match the main filter effect's zoom gate (tileDrawGateHeadwayExpr(period), CIV-4678) exactly --
   // this used to be a separately hand-maintained all-day-only expression that ignored the active
   // period filter, so a route whose all-day headway differs from its period-specific headway could
   // get a different zoom-gate opacity/visibility here than the main effect would compute for the
   // same route, until something else triggered the main effect to re-run and overwrite it.
-  const headwayExpr: any = tileEffectiveHeadwayExpr(period);
+  const headwayExpr: any = tileDrawGateHeadwayExpr(period);
   setRouteLayerPaint(map, 'line-width', ROUTE_LINE_WIDTH_BY_ZOOM as any);
   const defaultOpacity = buildDefaultRouteLineOpacityExpression(headwayExpr) as any;
   if (partialMatches.length > 0) {
@@ -355,6 +355,7 @@ export const ROUTE_LINE_LAYER_FADE: Record<string, RouteLineFade> = {
   'night-service-routes-hit-layer': 'click-target',
   'frequent-service-routes-hit-layer': 'click-target',
   'frequency-qualifying-segments-hit-layer': 'click-target',
+  'route-segments-hit-layer': 'click-target',
   'on-demand-service-area-line': 'not-a-route-line',
   'debug-highlight-layer': 'not-a-route-line',
 };

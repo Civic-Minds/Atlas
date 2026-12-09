@@ -9,6 +9,9 @@ import { stopDotPaint } from './stopStyle';
 import { MAP_HALO, ON_DEMAND_AREA_COLOR, ROUTE_LINE_PLACEHOLDER } from '../../../../shared/rules/colours';
 import { ROUTE_DETAIL_MIN_ZOOM } from './useOverviewHandoff';
 
+/** Every route click target's paint: an invisible line at the shared hit width (the colour is never seen). */
+const HIT_LAYER_PAINT = { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 } as const;
+
 // Selected on-demand features keep their normal paint; the rest fade like routes behind a selection.
 const ON_DEMAND_FOCUS_MATCH = ['!=', ['get', ON_DEMAND_FOCUSED_PROP], false];
 // Zone fills are already faint (0.12), so fade them proportionally instead of to the shared 0.18.
@@ -170,7 +173,7 @@ function addRouteLayers(map: maplibregl.Map) {
     source: 'atlas-overview-pmtiles',
     'source-layer': 'routes',
     maxzoom: ROUTE_DETAIL_MIN_ZOOM,
-    paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
+    paint: { ...HIT_LAYER_PAINT },
   });
 
   // Add detailed route shapes (line) layers
@@ -229,7 +232,7 @@ function addLocalRouteLayers(map: maplibregl.Map) {
     id: 'local-routes-hit-layer',
     type: 'line',
     source: 'local-routes',
-    paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
+    paint: { ...HIT_LAYER_PAINT },
     layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
   });
 }
@@ -253,6 +256,16 @@ function addSectionColourLayers(map: maplibregl.Map) {
       'line-width': ROUTE_LINE_WIDTH_BY_ZOOM as any,
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 11, 0.8, 14, 0.9],
     },
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+  });
+  // CIV-4678 (#1500, Ryan on Calgary MAX Purple: "It wont even let me click the grey route here tho"): a section drawn here can
+  // be the only line showing (a limited-service pattern's base line is gated off), so it needs its own click target.
+  map.addLayer({
+    id: 'route-segments-hit-layer',
+    type: 'line',
+    source: 'route-segments',
+    minzoom: ROUTE_DETAIL_MIN_ZOOM,
+    paint: { ...HIT_LAYER_PAINT },
     layout: { 'line-cap': 'round', 'line-join': 'round' },
   });
 }
@@ -282,7 +295,7 @@ function addNightServiceLayers(map: maplibregl.Map, colorMode: ColorVisionMode) 
     id: 'night-service-routes-hit-layer',
     type: 'line',
     source: 'night-service-routes',
-    paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
+    paint: { ...HIT_LAYER_PAINT },
     layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
   });
 }
@@ -309,7 +322,7 @@ function addFrequentServiceLayers(map: maplibregl.Map) {
     id: 'frequent-service-routes-hit-layer',
     type: 'line',
     source: 'frequent-service-routes',
-    paint: { 'line-color': '#000000', 'line-width': ROUTE_HIT_WIDTH_PX, 'line-opacity': 0 },
+    paint: { ...HIT_LAYER_PAINT },
     layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
   });
 }

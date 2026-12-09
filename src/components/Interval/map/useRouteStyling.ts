@@ -5,7 +5,7 @@ import type { Agency } from '../../../App';
 import type { TimePeriod, HoveredBranch } from '../../../hooks/useIntervalStats';
 import { historyOverlaySlugs, type HistoryMapOverlay } from '../../../context/HistoryMapOverlay';
 import { LIVE_ANALYSIS_ROUTES } from '../../../../shared/livePollingConfig';
-import { tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
+import { tileDrawGateHeadwayExpr, tileEffectiveHeadwayExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, selectionFadeOverlayOpacity } from '../../../utils/routeFocus';
 import { LIVE_CONTEXT_LAYER_IDS } from './mapLayers';
 import { selectedRouteFadeMatch, studioAgencyFocus } from './selectedRouteFadeMatch';
@@ -101,6 +101,7 @@ export const LIVE_ONLY_FILTERED_LAYERS = [
   'local-routes-layer',
   'local-routes-hit-layer',
   'route-segments-layer',
+  'route-segments-hit-layer',
   'frequency-qualifying-segments-layer',
   'frequency-qualifying-segments-hit-layer',
 ] as const;
@@ -171,6 +172,8 @@ export function useRouteStyling(
 
     // Headway expression for zoom gate only (progressive reveal by zoom level).
     const headwayExpr: any = tileEffectiveHeadwayExpr(period);
+    // CIV-4678: the zoom gate (opacity and click target) reads this, so a limited or irregular line the filter shows draws whole.
+    const gateHeadwayExpr: any = tileDrawGateHeadwayExpr(period);
 
     // Hide span (irregular) routes from the map when hideSpan is active
 
@@ -283,7 +286,7 @@ export function useRouteStyling(
       const hitRouteFilter = (!nightServiceView && !frequentServiceView)
         ? concatFilters(
             routeFilter,
-            buildZoomHeadwayGateExpression(headwayExpr),
+            buildZoomHeadwayGateExpression(gateHeadwayExpr),
           )
         : routeFilter;
       if (hasOverviewRoutesHit) map.setFilter('overview-routes-hit-layer', hitRouteFilter as any);
@@ -331,7 +334,7 @@ export function useRouteStyling(
       setSelectedRouteOpacity(1);
       // The focused route's width and opacity and the faded lines': one rule for a picked route,
       // a search hover and History's route (CIV-1117), routeStyle's selectedRouteFade (CIV-3837).
-      const headway = { expr: headwayExpr, mode: colorMode };
+      const headway = { expr: gateHeadwayExpr, mode: colorMode };
       if (historyOverlay?.routeShortName) {
         // History uses its own route selection state; its route gets the Frequency map's fade.
         setRouteLayerFade(map, fadeMatch, headway);
@@ -434,15 +437,15 @@ export function useRouteStyling(
         if (frequencySegmentOverlay.partialMatches.length > 0) {
           const partialMatch = buildPartialMatchFilterExpression(frequencySegmentOverlay.partialMatches);
           if (hasRoutes) {
-            map.setPaintProperty('routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(headwayExpr, partialMatch) as any);
+            map.setPaintProperty('routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(gateHeadwayExpr, partialMatch) as any);
           }
           if (hasOverviewRoutes) {
-            map.setPaintProperty('overview-routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(headwayExpr, partialMatch) as any);
+            map.setPaintProperty('overview-routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(gateHeadwayExpr, partialMatch) as any);
           }
           if (hasLocalRoutes) map.setPaintProperty('local-routes-layer', 'line-opacity', 0.9);
         } else {
-          if (hasRoutes) map.setPaintProperty('routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(headwayExpr) as any);
-          if (hasOverviewRoutes) map.setPaintProperty('overview-routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(headwayExpr) as any);
+          if (hasRoutes) map.setPaintProperty('routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(gateHeadwayExpr) as any);
+          if (hasOverviewRoutes) map.setPaintProperty('overview-routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(gateHeadwayExpr) as any);
           if (hasLocalRoutes) map.setPaintProperty('local-routes-layer', 'line-opacity', 0.9);
         }
       }
