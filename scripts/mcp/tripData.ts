@@ -88,7 +88,7 @@ export interface StopDepartures { towards: string[]; starts: number[] }
  * #2184: a departure's destination through the cards' cleanup with its own route's name (so "36 Finch West Station" and
  * "West: Finch West Station" read as one), cleaned before counting; a headsign that only repeats the route names nothing.
  */
-function towardsOfDeparture(headsign: string | null, route: string | null): string {
+export function towardsOfDeparture(headsign: string | null, route: string | null): string {
   if (!headsign?.trim()) return '';
   const short = route ?? '';
   if (branchRepeatsRouteName(headsign, short, null)) return '';
@@ -116,6 +116,13 @@ export async function routeFirstDeparture(slug: string, routeIds: readonly strin
  * has no timetable yet or no departures there.
  */
 export async function departuresAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null, onlyRoutes?: readonly string[] | null): Promise<StopDepartures[] | null> {
+  const raw = await rawDeparturesAtStop(slug, stopName, day, stopId, onlyRoutes);
+  const out = raw?.map(deps => ({ towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) })).filter(e => e.starts.length);
+  return out?.length ? out : null;
+}
+
+/** departuresAtStop's own read, before it keeps only each side's destinations and minutes: every departure with its feed headsign and route (CIV-4789 keeps one direction's by headsign). */
+export async function rawDeparturesAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null, onlyRoutes?: readonly string[] | null): Promise<Array<Array<{ start: number; headsign: string | null; route: string | null }>> | null> {
   const store = currentStore();
   const index = (await store.timetableIndex?.(slug)) ?? null;
   if (!index || !store.timetableShard) return null;
@@ -137,10 +144,7 @@ export async function departuresAtStop(slug: string, stopName: string, day: DayT
   const keyOf = (s: McpStop) => (s.parent && loaded.get(shardFor(index, s.parent))?.[s.id] ? s.id : placeOf(s));
   const keys = [...new Set(at.map(keyOf))];
   const visitsAt = (k: string) => { const s = at.find(x => x.id === k && x.parent); return loaded.get(shardFor(index, s ? s.parent! : k))?.[k]; };
-  const out = keys.map(p => {
-    const deps = departuresFrom(index, visitsAt, [p], day, routeIds);
-    return { towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) };
-  }).filter(e => e.starts.length);
+  const out = keys.map(p => departuresFrom(index, visitsAt, [p], day, routeIds)).filter(deps => deps.length);
   return out.length ? out : null;
 }
 

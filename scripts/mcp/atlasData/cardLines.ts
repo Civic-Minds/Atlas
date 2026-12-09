@@ -1,6 +1,6 @@
 import type { ShapeProperties, TimePeriod } from '../../../src/hooks/useIntervalStats';
 import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
-import { buildRouteCardModel, cardGroupLines } from '../../../shared/routeCardRows';
+import { buildRouteCardModel, cardGroupLines, type RouteCardModel } from '../../../shared/routeCardRows';
 import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
 import type { RouteRows } from './routes';
 
@@ -15,13 +15,19 @@ export interface CardLinesDirection { direction: string | null; lines: Array<{ l
  * Empty where the card shows no service in the period.
  */
 export function cardLinesFor(r: Pick<RouteRows, 'rows'>, period: TimePeriod): CardLinesDirection[] {
-  const feats = r.rows.filter(p => p && p.routeId != null && !p.isCorridor);
-  if (!feats.length) return [];
-  const first = feats[0];
-  const card = { routeShortName: first.routeShortName ?? null, routeLongName: first.routeLongName ?? null, directions: routeCardDirectionOrder(feats as ShapeProperties[], period) };
-  const model = buildRouteCardModel({ ...card, directionGroups: buildDirectionGroups(card, period), period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false });
-  if (model.doesNotRun || model.hasPeriodService === false) return [];
+  const model = cardModelFor(r, period);
+  if (!model) return [];
   return model.groups
     .map((g, gi) => ({ direction: g.boundLabel ?? null, lines: cardGroupLines(g, gi, model.limitedWord, false).map(({ label, value }) => ({ label, value })) }))
     .filter(d => d.lines.length > 0);
+}
+
+/** The card's one model for a part of the day, or null where the card shows no service in it (CIV-4789 reads the same model for branch figures). */
+export function cardModelFor(r: Pick<RouteRows, 'rows'>, period: TimePeriod): RouteCardModel | null {
+  const feats = r.rows.filter(p => p && p.routeId != null && !p.isCorridor);
+  if (!feats.length) return null;
+  const first = feats[0];
+  const card = { routeShortName: first.routeShortName ?? null, routeLongName: first.routeLongName ?? null, directions: routeCardDirectionOrder(feats as ShapeProperties[], period) };
+  const model = buildRouteCardModel({ ...card, directionGroups: buildDirectionGroups(card, period), period, maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false });
+  return model.doesNotRun || model.hasPeriodService === false ? null : model;
 }

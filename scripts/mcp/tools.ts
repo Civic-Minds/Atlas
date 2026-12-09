@@ -11,6 +11,7 @@ import type { DayType } from '../../shared/rules/days';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { cardLinesFor } from './atlasData/cardLines';
+import { branchSharedFor } from './atlasData/branchShared';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { PUBLIC_TIER_MAXES, edgeWaitBit, publicTierOf } from '../../shared/rules/frequency';
@@ -364,6 +365,18 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // #2095: a feed that gives every trip of a route one direction (STL's 12: both ways as direction 0) has no slower
     // direction to read, so the answer says what it read instead.
     const oneWay = data.runsOneDirection(r);
+    const stopName = await data.stopNameOfRows(a, dayType, r);
+    // CIV-4789: a stop's departures by the same read stop_frequency makes, and the one stop-combining rule combined_frequency uses.
+    const branchSource = {
+      nameOf: stopName,
+      startsAt: async (stopId: string, name: string, headsigns: { own: ReadonlySet<string>; other: ReadonlySet<string> }) => {
+        const clean = (set: ReadonlySet<string>) => new Set([...set].map(h => trips.towardsOfDeparture(h, r.shortName)));
+        const own = clean(headsigns.own), other = clean(headsigns.other);
+        const deps = ((await trips.rawDeparturesAtStop(a.slug, name, dayType, stopId, found.routeIds)) ?? []).flat();
+        return deps.filter(d => { const h = trips.towardsOfDeparture(d.headsign, d.route ?? r.shortName); return own.has(h) || !other.has(h); }).map(d => d.start);
+      },
+      combinedReading: trips.combinedReading,
+    };
     return {
       // CIV-3508: name is the route as the map labels it ("Viva Blue", not the feed's "VIVA BLUE"); route stays the code other tools take.
       agency: a.name, route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, day: dayType, figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
@@ -371,11 +384,14 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
         ? 'The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don\'t call this the slower direction. stop_frequency gives one stop\'s departures, so the two can differ (#2025).'
         : 'The whole route, not one stop: its slower direction\'s main stretch plus its steady branches. stop_frequency gives one stop\'s departures, so the two can differ (#2025).',
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
-      periods: PERIOD_KEYS.map(p => {
+      periods: await Promise.all(PERIOD_KEYS.map(async p => {
         // CIV-4734: the route card's own direction and branch lines beside the grade (cardLinesNote says which measure is which).
         const cardLines = cardLinesFor(r, p);
-        return { ...data.periodForAnswer(found.figures[p]), ...(cardLines.length ? { cardLines } : {}) };
-      }),
+        // CIV-4789: where branches share a stretch, its stops, its combined frequency and each branch's own, with no stop asked for.
+        const branchShared = await branchSharedFor(r, p, branchSource);
+        return { ...data.periodForAnswer(found.figures[p]), ...(cardLines.length ? { cardLines } : {}), ...(branchShared.length ? { branchShared } : {}) };
+      })),
+      branchSharedNote: MCP_ANSWER_NOTES.branchShared,
       cardLinesNote: MCP_ANSWER_NOTES.cardLines,
       runsAllNight: allNight,
       service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
