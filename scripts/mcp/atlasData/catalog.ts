@@ -1,3 +1,4 @@
+import { routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
 import { groupAgencies } from '../../../shared/agencyGroups';
 import { closestByName, hasAllNameWords, modesLeftOver } from '../../../shared/agencyNameMatch';
 import type { McpAgency } from '../../../shared/mcpStore';
@@ -60,6 +61,12 @@ export async function formerNames(): Promise<Map<string, string[]>> {
 }
 /** An agency's own time zone from its config, or null (#1627). */
 export async function timeZoneOf(slug: string): Promise<string | null> { return (await store.meta()).get(slug)?.timezone ?? null; }
+
+/** CIV-4792: an agency's own direction words for a route (config directionLabels, by direction_id), the same lookup the route card makes (routeDirectionOverrides). */
+export async function directionLabelsOf(slug: string, routeShortName: string): Promise<Record<string, string> | undefined> {
+  const agencies = [{ slug, directionLabels: (await store.meta()).get(slug)?.directionLabels }];
+  return routeDirectionOverrides(agencies, slug, routeShortName).directionLabels;
+}
 
 const escapeRegExp = (q: string) => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** True when the text has the words asked at the start of one of its words ("go transit" is not in "Chicago Transit", #1682). */

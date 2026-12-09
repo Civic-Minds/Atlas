@@ -12,6 +12,8 @@ import { totalDepartures } from '../../../shared/combinedService';
 import { sharedStopIdsForBranches } from '../../../shared/routeCardTrunk';
 import { directionStopsInOrder, nowDirections, type NowRouteRow } from '../../../shared/liveNow';
 import { someTripsText } from './figures';
+import { directionLabelsOf } from './catalog';
+import { directionFeaturesFromStops, type CardDirectionContext } from './cardLines';
 import type { RouteRows } from './routes';
 import { store } from './state';
 import { startsInWindow, windowHas } from './timeWindows';
@@ -275,6 +277,12 @@ export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: Rou
       ...(others.length ? { otherPatterns: others.map(names => ({ from: names[0], to: names[names.length - 1], stopCount: names.length, stopsInOrder: names, notOnMainPattern: names.filter(n => !main.includes(n)), mainStopsNotServed: main.filter(n => !names.includes(n)) })) } : {}),
     };
   });
+}
+
+/** CIV-4792: what the route card names a route's directions by that the MCP can read: the agency's own words and each direction's stop line, for cardLinesFor. */
+export async function cardDirectionContext(agency: CatalogAgency, r: Pick<RouteRows, 'shortName' | 'rows'>): Promise<CardDirectionContext> {
+  const stops = new Map((await stopsOf(agency)).map(s => [s.id, { lat: s.lat, lon: s.lon }]));
+  return { directionLabels: await directionLabelsOf(agency.slug, r.shortName), features: directionFeaturesFromStops(r.rows, stops) };
 }
 
 /** A stop's name by id, for naming a stretch's reference stop. */

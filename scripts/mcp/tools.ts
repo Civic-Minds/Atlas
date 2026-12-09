@@ -387,6 +387,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // direction to read, so the answer says what it read instead.
     const oneWay = data.runsOneDirection(r);
     const stopName = await data.stopNameOfRows(a, dayType, r);
+    // CIV-4792: what the card names the route's directions by (the agency's own words; each direction's line from its stops).
+    const cardContext = await data.cardDirectionContext(a, r);
     // CIV-4789: a stop's departures by the same read stop_frequency makes, and the one stop-combining rule combined_frequency uses.
     const branchSource = {
       nameOf: stopName,
@@ -407,7 +409,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: await Promise.all(PERIOD_KEYS.map(async p => {
         // CIV-4734: the route card's own direction and branch lines beside the grade (cardLinesNote says which measure is which).
-        const cardLines = cardLinesFor(r, p);
+        const cardLines = cardLinesFor(r, p, cardContext);
         // CIV-4789: where branches share a stretch, its stops, its combined frequency and each branch's own, with no stop asked for.
         const branchShared = await branchSharedFor(r, p, branchSource);
         return { ...data.periodForAnswer(found.figures[p]), ...(cardLines.length ? { cardLines } : {}), ...(branchShared.length ? { branchShared } : {}) };
