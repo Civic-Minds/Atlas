@@ -20,7 +20,7 @@ const handlers: Record<string, (req: Request) => Promise<Response>> = {};
 async function loadHandlers() {
   const { default: liveVehicles } = await import('./local-api/live-vehicles.js');
   const { default: cartoTiles } = await import('./local-api/carto-tiles.js');
-  const { privacyRegionResponse } = await import('./shared/privacyRegion.js');
+  const { privacyRegionResponse } = await import('./shared/privacyRegionResponse.js');
   const { default: liveSegments } = await import('./local-api/live-segments.js');
   const { default: liveRecent } = await import('./local-api/live-recent.js');
   const { default: liveDashboard } = await import('./local-api/live-dashboard.js');

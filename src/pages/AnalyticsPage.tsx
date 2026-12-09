@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import {
   ANALYTICS_API_URL, ANALYTICS_COPY as C, ANALYTICS_MAIN_DAYS, actionName, GA_REGION_ALIASES, PAGE_VIEWS_FIXED_ON, TILE_MAP_COUNTRIES, placeName, renamedRows, shortLabel, sourceName,
   type AnalyticsResponse, type AnalyticsRow, type AnalyticsTotals, type AnalyticsWindow,
-} from '../../shared/analytics';
+} from '../../shared/analyticsReport';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import PageSection, { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle } from '../components/ui/PageTitle';

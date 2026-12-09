@@ -34,7 +34,7 @@ const RULES: Array<{ name: string; pattern: RegExp }> = [
 // Live is Atlas Live's own app and lane; its texts move here when that work is scheduled. The Diagnostics pages are
 // internal tools, not rider-facing.
 // CIV-3990: shared/'s two other copy pages (analytics consent, the MCP docs page) hold their own texts, as content/ does.
-const ALLOWED = [/^(pages\/)?Diagnostics[A-Za-z]*\.tsx$/, /^apps\/live\//, /^components\/LiveOffNotice\.tsx$/, /^\.\.\/shared\/(analytics|mcpDocsCopy)\.ts$/];
+const ALLOWED = [/^(pages\/)?Diagnostics[A-Za-z]*\.tsx$/, /^apps\/live\//, /^components\/LiveOffNotice\.tsx$/, /^\.\.\/shared\/(analyticsReport|mcpDocsCopy)\.ts$/];
 
 describe('notice text lives in noticeCopy.ts', () => {
   for (const rule of RULES) {

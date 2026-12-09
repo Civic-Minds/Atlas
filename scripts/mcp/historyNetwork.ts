@@ -9,7 +9,7 @@ import { routesForYear, yearsAvailable, type HistoryRouteLike, type HistorySnaps
 import type { HistoryNetwork, NetworkCell } from '../../shared/historyNetwork';
 import type { McpHistoryAgency } from '../../shared/mcpStore';
 import { historyDayPeriodValue, passesHistoryLimit } from '../../src/utils/historyYearMap';
-import { usableSnapshots } from '../../src/utils/historySnapshots';
+import { usableSnapshots } from '../../src/utils/snapshotOrder';
 import type { SnapshotValue } from '../../shared/historyV2Reader';
 
 type Snap = HistorySnapshotLike & Record<string, unknown>;
