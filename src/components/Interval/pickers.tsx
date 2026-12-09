@@ -1,6 +1,7 @@
-import { Fragment, useState, type ReactNode } from 'react';
-import { CARD_SECTION } from '../../styles';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CARD_SECTION, TRANSITION_BASE } from '../../styles';
 import Pill from '../ui/Pill';
+import Reveal from '../ui/Reveal';
 import LegendItem from '../ui/LegendItem';
 import { HEADWAY_TIERS, getTierColor } from '../../../shared/colors';
 import { headwayFilterLabel } from '../../utils/headwayText';
@@ -112,9 +113,18 @@ export function periodChoices(keys: readonly PeriodKey[], nowPeriod?: TimePeriod
  * The time periods. There is no All day (CIV-239). `withHours` adds each period's hours after its name, as the desktop
  * Time menu shows them (CIV-3796: the phone showed "Late" with no hours).
  */
+/** CIV-4920: how long Now's hint waits after the pointer leaves before it shuts. */
+export const NOW_HINT_SHUT_DELAY_MS = 120;
+
 export function PeriodPicker({ value, onChange, withHours = false, now }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean; now?: NowPeriodChoice }) {
   const [nowPointed, setNowPointed] = useState(false);
-  const point = { onMouseEnter: () => setNowPointed(true), onMouseLeave: () => setNowPointed(false), onFocus: () => setNowPointed(true), onBlur: () => setNowPointed(false) };
+  // CIV-4920: leaving Now waits a moment before the hint shuts, so the pointer can cross the gap onto the hint (which
+  // keeps it open) without the pills below jumping.
+  const shutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keep = () => { if (shutTimer.current) clearTimeout(shutTimer.current); shutTimer.current = null; setNowPointed(true); };
+  const release = () => { if (shutTimer.current) clearTimeout(shutTimer.current); shutTimer.current = setTimeout(() => setNowPointed(false), NOW_HINT_SHUT_DELAY_MS); };
+  useEffect(() => () => { if (shutTimer.current) clearTimeout(shutTimer.current); }, []);
+  const point = { onMouseEnter: keep, onMouseLeave: release, onFocus: keep, onBlur: release };
   return (
     <>
     <div className="flex flex-wrap gap-1">
@@ -128,8 +138,11 @@ export function PeriodPicker({ value, onChange, withHours = false, now }: { valu
             {extra && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{extra}</span>}
           </Pill>
         );
-        // CIV-4570: the hint takes a full line of its own right after Now, so it sits directly under the Now pill.
-        return isNow && (now?.active || nowPointed) ? <Fragment key={key}>{pill}<NowPeriodHint className="basis-full" /></Fragment> : pill;
+        // CIV-4570: the hint takes a full line of its own right after Now, so it sits directly under the Now pill. CIV-4920:
+        // it eases open and shut; while shut, -mt-1 takes back the row gap so the pills sit as if it weren't there.
+        if (!isNow) return pill;
+        const open = !!now?.active || nowPointed;
+        return <Fragment key={key}>{pill}<div className={`basis-full transition-[margin] ${TRANSITION_BASE} motion-reduce:transition-none ${open ? '' : '-mt-1'}`.trim()} {...point}><Reveal open={open}><NowPeriodHint /></Reveal></div></Fragment>;
       })}
     </div>
     </>

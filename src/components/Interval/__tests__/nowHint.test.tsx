@@ -1,24 +1,40 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOW_PERIOD_HINT, NOW_PERIOD_LABEL } from '../../../../shared/noticeCopy';
 import { NOW_PERIOD } from '../../../utils/nowPeriod';
 import { ChipOptions } from '../ChipMenu';
-import { NowPeriodHint, PeriodPicker, periodChoices } from '../pickers';
+import { NOW_HINT_SHUT_DELAY_MS, NowPeriodHint, PeriodPicker, periodChoices } from '../pickers';
 import { PERIOD_KEYS } from '../../../hooks/useIntervalStats';
 
 // CIV-4570 (Ryan, 2026-12-08): Now's hint sits directly under the Now option, only while Now is hovered or selected.
 const nowButton = () => screen.getByRole('button', { name: new RegExp(`^${NOW_PERIOD_LABEL}`) });
 
 describe('Now\'s hint in the pill picker', () => {
-  it('is hidden until Now is hovered, and shown while Now is picked', () => {
+  afterEach(() => vi.useRealTimers());
+  // CIV-4920: the hint stays in place and eases open and shut (data-open) on its own line right after Now.
+  const hint = () => screen.getByText(NOW_PERIOD_HINT).closest('[data-open]')!;
+  it('is shut until Now is hovered, and open while Now is picked', () => {
+    vi.useFakeTimers();
     const { rerender } = render(<PeriodPicker value="midday" onChange={() => {}} now={{ active: false, pick: () => {} }} />);
-    expect(screen.queryByText(NOW_PERIOD_HINT)).toBeNull();
+    expect(hint().getAttribute('data-open')).toBe('false');
+    expect(nowButton().nextElementSibling?.textContent).toBe(NOW_PERIOD_HINT);
     fireEvent.mouseEnter(nowButton());
-    expect(nowButton().nextElementSibling?.textContent).toBe(NOW_PERIOD_HINT);
+    expect(hint().getAttribute('data-open')).toBe('true');
     fireEvent.mouseLeave(nowButton());
-    expect(screen.queryByText(NOW_PERIOD_HINT)).toBeNull();
+    act(() => { vi.advanceTimersByTime(NOW_HINT_SHUT_DELAY_MS + 1); });
+    expect(hint().getAttribute('data-open')).toBe('false');
     rerender(<PeriodPicker value="midday" onChange={() => {}} now={{ active: true, pick: () => {} }} />);
-    expect(nowButton().nextElementSibling?.textContent).toBe(NOW_PERIOD_HINT);
+    expect(hint().getAttribute('data-open')).toBe('true');
+  });
+  it('stays open while the pointer crosses from Now onto the hint (CIV-4920)', () => {
+    vi.useFakeTimers();
+    render(<PeriodPicker value="midday" onChange={() => {}} now={{ active: false, pick: () => {} }} />);
+    fireEvent.mouseEnter(nowButton());
+    fireEvent.mouseLeave(nowButton());
+    act(() => { vi.advanceTimersByTime(NOW_HINT_SHUT_DELAY_MS / 2); });
+    fireEvent.mouseEnter(nowButton().nextElementSibling!);
+    act(() => { vi.advanceTimersByTime(NOW_HINT_SHUT_DELAY_MS * 2); });
+    expect(hint().getAttribute('data-open')).toBe('true');
   });
 });
 

@@ -21,7 +21,7 @@ describe('shared hover transition (CIV-4920)', () => {
     for (const cls of [chipRowClass(true), chipRowClass(false)]) expect(cls).not.toMatch(/hover:(border-\d|p[xytrbl]?-|m[xytrbl]?-|font-|scale)/);
   });
   it('Pill and the chip menu take hover timing from the shared token, never typed by hand', () => {
-    for (const file of ['../Pill.tsx', '../../Interval/ChipMenu.tsx']) {
+    for (const file of ['../Pill.tsx', '../../Interval/ChipMenu.tsx', '../Reveal.tsx']) {
       const src = readFileSync(new URL(file, import.meta.url), 'utf8');
       expect(src).not.toMatch(/transition-colors'|transition-all|duration-\d/);
     }
