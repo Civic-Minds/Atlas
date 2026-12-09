@@ -20,6 +20,13 @@ const CLICK_LOCK_MS = 1000;
 const LIST_SCROLL_MARGIN = 16;
 /** How far the list fades out at an edge with more entries past it. */
 const LIST_FADE_PX = 24;
+/**
+ * CIV-4893: how much taller than its box the list must be before it scrolls inside it. A short list can overflow its box by
+ * a pixel or two (line heights, the active item's margins), which made a 4-item list scroll up and down by a hair.
+ */
+export const LIST_SCROLL_SLACK_PX = 2;
+/** CIV-4893: whether the list scrolls inside its box: only when it is really taller than the room the window leaves. */
+export const listScrolls = (scrollHeight: number, clientHeight: number): boolean => scrollHeight > clientHeight + LIST_SCROLL_SLACK_PX;
 
 /**
  * The index of the section being read, or null before the first one starts. `tops` are the sections' tops relative to
@@ -84,6 +91,16 @@ function useActiveSection(ids: readonly string[]): [string | null, (id: string) 
   return [active, select];
 }
 
+/**
+ * Whether the page heading has scrolled up out of view, under the site header (the observer's top margin). The observer
+ * fires once, as the heading's bottom crosses that line; at that moment a slowly scrolled heading's top is still below the
+ * window's top, so testing `top < 0` kept the title hidden unless one fast scroll jumped it past (CIV-4893: "if i scroll
+ * slowly it doesnt appear only if i scroll fast does the page name appear"). A heading below the window is not past.
+ */
+export function headingScrolledPast(entry: { isIntersecting: boolean; boundingClientRect: { top: number }; rootBounds: { top: number } | null }): boolean {
+  return !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
+}
+
 export default function PageContents({ items, title, links }: { items: readonly PageContentsItem[]; title?: string; links?: readonly PageContentsLink[] }) {
   // Show the page title above the list once the real heading has scrolled up out of view.
   const [titleVisible, setTitleVisible] = useState(false);
@@ -91,7 +108,7 @@ export default function PageContents({ items, title, links }: { items: readonly 
     const heading = document.querySelector('main h1');
     if (!title || !heading || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
-      ([entry]) => setTitleVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      ([entry]) => setTitleVisible(headingScrolledPast(entry)),
       { rootMargin: '-72px 0px 0px 0px' },
     );
     observer.observe(heading);
@@ -115,10 +132,12 @@ export default function PageContents({ items, title, links }: { items: readonly 
   }, [active]);
   // A scrolled list fades out at the edge with more entries past it, so a cut-off entry reads as "more" (#1279).
   const [more, setMore] = useState({ above: false, below: false });
+  const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const update = () => {
+      setScrolls(listScrolls(list.scrollHeight, list.clientHeight));
       const above = list.scrollTop > 1;
       const below = list.scrollTop + list.clientHeight < list.scrollHeight - 1;
       setMore(m => (m.above === above && m.below === below ? m : { above, below }));
@@ -130,8 +149,8 @@ export default function PageContents({ items, title, links }: { items: readonly 
       list.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [isDesktop]);
-  const fade = more.above || more.below
+  }, [isDesktop, items.length]);
+  const fade = scrolls && (more.above || more.below)
     ? `linear-gradient(to bottom, ${more.above ? 'transparent' : '#000'}, #000 ${LIST_FADE_PX}px, #000 calc(100% - ${LIST_FADE_PX}px), ${more.below ? 'transparent' : '#000'})`
     : undefined;
   // Smooth-scroll to the section (jump if the system asks for reduced motion) and keep the URL hash in sync.
@@ -160,13 +179,15 @@ export default function PageContents({ items, title, links }: { items: readonly 
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 lg:hidden" aria-hidden="true" />
         </summary>
         {/*
-          On wide screens the list scrolls inside its own box once it is taller than the window allows (#1279), so the
-          sticky box never outgrows the text column and the page title above it stays pinned below the site header. The
-          height leaves room for the box's offset and title space, "On this page", and the footer below the column at the
-          end of the page, measured with the footer as it is now: if the footer or the box's offset changes, measure again. The
-          padding, taken back by negative margins, keeps the active item's left line and the focus outlines inside the box.
+          On wide screens the list scrolls inside its own box only once it is taller than the window allows (#1279,
+          CIV-4893: never a short list, which must not move under the wheel), so the sticky box never outgrows the window
+          and the page title above it stays pinned below the site header. The height leaves room for the site header, the
+          box's offset and title space and "On this page" (11rem). The padding, taken back by negative margins, keeps the
+          active item's left line and the focus outlines inside the box. A list that fits never scrolls and never
+          fades, so nothing opens a faded band under "On this page" (CIV-4893).
         */}
-        <div ref={listRef} style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined} className="mt-2 grid gap-1.5 text-sm lg:-my-1 lg:-ml-[14px] lg:-mr-1 lg:block lg:max-h-[calc(100vh-320px)] lg:space-y-2 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:py-1 lg:pl-[14px] lg:pr-1">
+        <div ref={listRef} style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined} className={`mt-2 grid gap-1.5 text-sm lg:-my-1 lg:-ml-[14px] lg:-mr-1 lg:block lg:max-h-[calc(100vh-11rem)] lg:space-y-2 lg:py-1 lg:pl-[14px] lg:pr-1 ${scrolls ? 'lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain' : 'lg:overflow-visible'}`}
+          data-scrolls={scrolls ? 'true' : undefined}>
           {items.map((item) => (
             <a
               key={item.id}

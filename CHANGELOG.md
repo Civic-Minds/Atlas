@@ -10,6 +10,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's route history no longer calls an older schedule's figure the map's grade**: schedules saved the older way give one direction's own wait, so Brampton 1's evening read every 20 in History but every 37 on the map. The answer now names those schedules and adds today's map figure beside them.
 - **Zoomed out, the map fills in one frequency level at a time**: routes every 15, 20, 30 and 60 minutes each appear a zoom step apart, instead of in two big jumps, and every route still shows from city zoom.
 - **Stop cards say a route has no trips at a stop in a time of day when none stop there (CyRide 2 late at night)**: the card showed the trip count from another stop on the route.
+- **The page name moves above "On this page" however slowly you scroll**: it only appeared after a fast scroll.
+- **A short "On this page" list no longer scrolls up and down inside its box or fades at the top**: a list a pixel too tall for its box scrolled under the wheel, which read as a gap under the heading.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
