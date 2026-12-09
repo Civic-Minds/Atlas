@@ -6,9 +6,12 @@ import { splitRouteKey } from '../../../../shared/routeKey';
 import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay } from '../../../../shared/frequencySegments';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { CONTEXT_LINE_COLOUR } from '../../../../shared/rules/colours';
+import { ROUTE_DETAIL_MIN_ZOOM } from './useOverviewHandoff';
 
 /** Base route line width by zoom, shared by the regular map and the Live context lines. */
-export const ROUTE_LINE_WIDTH_STOPS = [8, 1.5, 11, 2, 14, 2.5, 17, 3.5] as const;
+// CIV-4919: the detailed lines start at the overview's width where they take over (zoom 8, ROUTE_DETAIL_MIN_ZOOM), so a
+// line keeps its width through the swap; they began at 1.5 px under an overview at 1.8 px.
+export const ROUTE_LINE_WIDTH_STOPS = [ROUTE_DETAIL_MIN_ZOOM, 1.8, 11, 2, 14, 2.5, 17, 3.5] as const;
 export const ROUTE_LINE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_WIDTH_STOPS] as const;
 /** A detailed route line's opacity by zoom before the map styles it by frequency: the stops the styling uses (CIV-4757). */
 export const ROUTE_LINE_OPACITY_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_OPACITY_STOPS.flat()] as const;
@@ -34,7 +37,8 @@ export const SELECTED_ROUTE_GLOW_WIDTH_PX = SELECTED_ROUTE_WIDTH_PX * 2;
 /** The invisible click target over a route line, px. */
 export const ROUTE_HIT_WIDTH_PX = 18;
 /** Route lines on the overview map (below zoom 8). */
-export const OVERVIEW_ROUTE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], 0, 1.0, 7, 1.8] as const;
+/** CIV-4919: it ends at the detailed lines' first width at the handover zoom, so the swap never changes a line's width. */
+export const OVERVIEW_ROUTE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], 0, 1.0, ROUTE_DETAIL_MIN_ZOOM, ROUTE_LINE_WIDTH_STOPS[1]] as const;
 /** On-demand zone outlines, px, at the regional and street zooms. */
 export const ON_DEMAND_OUTLINE_WIDTH_PX = { regional: 0.75, street: 2 } as const;
 /** The debug highlight over a route (the debug panel). */
