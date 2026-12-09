@@ -64,5 +64,10 @@
   "lastRawArchiveKey": "20270130-398202c5dcf1d84d",
   "lastFeedContentKey": "5b612c6ec33ad12e",
   "lastTimetableKey": "1af861cc3be5f58b",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://kerntransit.org/?p=31",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

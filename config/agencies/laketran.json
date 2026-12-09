@@ -53,5 +53,11 @@
   "feedObtainedAt": "20260922",
   "lastFeedStart": "20260928",
   "lastTimetableKey": "43f588fb22eb963e",
-  "timetableChangedAt": "20260922"
+  "timetableChangedAt": "20260922",
+  "dataLicense": {
+    "url": "https://laketran.com/about-laketran/use-of-laketran-data",
+    "attribution": "none",
+    "name": "Data Use & Terms of Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

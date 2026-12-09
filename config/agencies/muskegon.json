@@ -59,5 +59,10 @@
   "lastRawArchiveKey": "20271231-0386cc004dabc418",
   "lastFeedContentKey": "458d2c791fd63154",
   "lastTimetableKey": "bfbd9f9163d54f68",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://matsbus.com/general-transit-feed-specification-gtfs-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

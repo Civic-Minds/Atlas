@@ -69,5 +69,11 @@
   "lastFeedStart": "20261113",
   "lastFeedContentKey": "54bbdc5b7eb594e3",
   "lastTimetableKey": "6cdb12d01be6c940",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://www.caltrain.com/developer-resources",
+    "attribution": "none",
+    "name": "Developer License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

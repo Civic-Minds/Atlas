@@ -60,5 +60,10 @@
   "feedRefreshRetryCount": 3,
   "lastServiceWeek": "dcbad4a14fe758f4",
   "feedObtainedAt": "20260415",
-  "lastFeedStart": "20260423"
+  "lastFeedStart": "20260423",
+  "dataLicense": {
+    "url": "https://www.leegov.com/leetran/Documents/GTFS.zip",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

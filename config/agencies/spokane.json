@@ -74,5 +74,10 @@
       "issue": "#2301",
       "date": "2026-12-07"
     }
+  },
+  "dataLicense": {
+    "url": "https://www.spokanetransit.com/developers-terms-of-use/",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
   }
 }

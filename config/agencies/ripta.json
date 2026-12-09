@@ -74,5 +74,10 @@
   "feedObtainedAt": "20261028",
   "lastFeedStart": "20261101",
   "lastTimetableKey": "ebb4890bcf2b882b",
-  "timetableChangedAt": "20261028"
+  "timetableChangedAt": "20261028",
+  "dataLicense": {
+    "url": "https://www.ripta.com/mobile-applications",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

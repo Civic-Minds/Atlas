@@ -61,5 +61,10 @@
   "lastRawArchiveKey": "20270206-7d68406f14ea2a3a",
   "lastFeedContentKey": "b8e22926ba1cc560",
   "lastTimetableKey": "1f4bc520be03f2c5",
-  "timetableChangedAt": "20260824"
+  "timetableChangedAt": "20260824",
+  "dataLicense": {
+    "url": "https://www.ridelbt.com/gtfs-feed/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

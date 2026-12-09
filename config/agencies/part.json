@@ -74,5 +74,12 @@
       "issue": "#1693",
       "date": "2026-11-22"
     }
+  },
+  "dataLicense": {
+    "url": "https://511ny.org/developers/daa",
+    "attribution": "optional",
+    "name": "Developer’s Access Agreement",
+    "credit": "powered by 511NY",
+    "checkedOn": "2026-12-09"
   }
 }

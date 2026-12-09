@@ -83,5 +83,11 @@
       "issue": "#2291",
       "date": "2026-12-07"
     }
+  },
+  "dataLicense": {
+    "url": "https://www.norta.com/getmedia/a1ec6928-b749-4f14-a80e-fec6a3bb61f0/RTA-Data-License-Agreement.pdf",
+    "attribution": "none",
+    "name": "DATA LICENSE AGREEMENT",
+    "checkedOn": "2026-12-09"
   }
 }

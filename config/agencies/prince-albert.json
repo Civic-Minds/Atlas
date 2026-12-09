@@ -48,5 +48,10 @@
   "lastFeedStart": "20250119",
   "noFeedEnd": true,
   "lastTimetableKey": "47c4fb8cad80b65a",
-  "timetableChangedAt": "20250119"
+  "timetableChangedAt": "20250119",
+  "dataLicense": {
+    "url": "https://www.citypa.ca/parking-streets-and-transportation/transit/routes-schedules/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

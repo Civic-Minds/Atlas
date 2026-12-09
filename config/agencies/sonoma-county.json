@@ -63,5 +63,10 @@
   "lastServiceWeek": "380db58c2489e4f2",
   "feedObtainedAt": "20261208",
   "lastTimetableKey": "d64bfd2bd876838f",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://sctransit.com/?p=500",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

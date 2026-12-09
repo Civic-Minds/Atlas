@@ -61,5 +61,11 @@
   "lastRawArchiveKey": "20270110-280199aaea00c138",
   "lastFeedContentKey": "bcf63363c273d067",
   "lastTimetableKey": "0de7da5406b4a90f",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "dataLicense": {
+    "url": "https://www.dcta.net/sites/default/files/documents/Open%20Data%20License%20Agreement%20and%20Terms%20of%20Use.pdf",
+    "attribution": "none",
+    "name": "Open Data License Agreement and Terms of Use",
+    "checkedOn": "2026-12-09"
+  }
 }

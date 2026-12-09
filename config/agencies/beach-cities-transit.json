@@ -57,5 +57,11 @@
   "lastFeedContentKey": "0fb900fdc5962fcb",
   "noFeedEnd": true,
   "lastTimetableKey": "ac862fe378a57822",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://www.redondo.org/departments/community_services/transit/bus_schedules/trip_planner/gtfs_data.php",
+    "attribution": "none",
+    "name": "City of Redondo Beach Transit Data License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

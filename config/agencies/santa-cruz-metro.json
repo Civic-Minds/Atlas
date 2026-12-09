@@ -59,5 +59,11 @@
   "lastTimetableKey": "1956dde6f812b540",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270224-c85839c6c15014d9",
-  "lastFeedContentKey": "0a4c2ee9fc338086"
+  "lastFeedContentKey": "0a4c2ee9fc338086",
+  "dataLicense": {
+    "url": "https://developer.scmetro.org/",
+    "attribution": "required",
+    "name": "Creative Commons Attribution 4.0 International License",
+    "checkedOn": "2026-12-09"
+  }
 }

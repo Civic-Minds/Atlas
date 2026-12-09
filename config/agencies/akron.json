@@ -55,5 +55,10 @@
   "lastRawArchiveKey": "20270116-9318bad5940e25c6",
   "lastFeedContentKey": "589ad994ced9867e",
   "lastTimetableKey": "58982d02cdaa8fcb",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "dataLicense": {
+    "url": "https://www.yourmetrobus.org/gtfs-and-shapefiles.aspx",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

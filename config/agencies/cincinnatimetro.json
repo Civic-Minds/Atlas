@@ -53,5 +53,10 @@
   "lastTimetableKey": "a9a93b16b6daecd3",
   "timetableChangedAt": "20261208",
   "lastRawArchiveKey": "20270307-188e46bb4401bf61",
-  "lastFeedContentKey": "e2b2afe97702fc7e"
+  "lastFeedContentKey": "e2b2afe97702fc7e",
+  "dataLicense": {
+    "url": "https://www.go-metro.com/developer-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

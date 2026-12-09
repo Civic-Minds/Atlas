@@ -61,5 +61,11 @@
   "feedRefreshErrorAt": null,
   "feedRefreshRetryCount": 0,
   "lastServiceWeek": "4d1af15ae1d45cba",
-  "feedObtainedAt": "20241205"
+  "feedObtainedAt": "20241205",
+  "dataLicense": {
+    "url": "http://www.ycipta.org/gtfs",
+    "attribution": "none",
+    "name": "YCIPTA Transit Feed License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }

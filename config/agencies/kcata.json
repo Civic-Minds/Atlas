@@ -57,5 +57,10 @@
   "feedObtainedAt": "20261102",
   "lastFeedStart": "20261004",
   "lastTimetableKey": "ba0928b13f310fe0",
-  "timetableChangedAt": "20261102"
+  "timetableChangedAt": "20261102",
+  "dataLicense": {
+    "url": "https://ridekc.org/open-data/",
+    "attribution": "none",
+    "checkedOn": "2026-12-09"
+  }
 }

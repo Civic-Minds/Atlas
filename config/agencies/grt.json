@@ -89,5 +89,12 @@
   "lastFeedStart": "20261207",
   "lastFeedContentKey": "d91456f01a4625d6",
   "lastTimetableKey": "908a0007724befc7",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "dataLicense": {
+    "url": "https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/",
+    "attribution": "optional",
+    "name": "Region of Waterloo Open Data Licence v.2.0",
+    "credit": "Contains information provided by the Regional Municipality of Waterloo under licence",
+    "checkedOn": "2026-12-09"
+  }
 }

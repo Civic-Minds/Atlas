@@ -64,5 +64,10 @@
   "lastServiceWeek": "7e01c0db68e7614f",
   "feedObtainedAt": "20261201",
   "lastTimetableKey": "19c8b1f9151522c5",
-  "timetableChangedAt": "20261201"
+  "timetableChangedAt": "20261201",
+  "dataLicense": {
+    "url": "https://www.siskiyoucounty.gov/ru/page/website-terms-use",
+    "attribution": "unread",
+    "checkedOn": "2026-12-09"
+  }
 }

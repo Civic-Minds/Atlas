@@ -86,5 +86,11 @@
   "lastFeedContentKey": "11066a2643e8f918",
   "lastTimetableKey": "781145682fbdde77",
   "timetableChangedAt": "20260827",
-  "refusedFeedSha256": "54294e0b19cd9bcb3056f439549c42684b1619272067a486cf52a8103f82c7a3"
+  "refusedFeedSha256": "54294e0b19cd9bcb3056f439549c42684b1619272067a486cf52a8103f82c7a3",
+  "dataLicense": {
+    "url": "https://metro.nfta.com/contact-us/developer-tools",
+    "attribution": "none",
+    "name": "General Transit Feed Specification (GTFS) License Agreement",
+    "checkedOn": "2026-12-09"
+  }
 }
