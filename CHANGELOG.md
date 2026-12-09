@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
+- **A new timetable is no longer held back for a Sunday "drop" that was only a busier one-off Sunday in the old week (GO Transit, Dec 2026)**: the check now reads the old timetable on the same week before refusing.
 - **Studio's Schedules page no longer shows the hidden map's "0 routes, 0 agencies" footer over it, and an old Schedules link with ?agency= opens that agency's Schedules**: the footer counted a map the page covers, and the old link dropped back to Studio's opening map.
 - **On Now, the map shows on-demand zones that run later on Fridays (Link On Demand until 10 PM, CyRide's Moonlight Express) on a Friday evening**: it read every weekday as Monday to Thursday, so Friday-only hours were hidden.
 - **Atlas Studio's AI tools can list a route's stops in order, with the count and each branch's own stops (Kingston 2, Guelph 99, MBTA Red Line)**: assistants made stop lists up from memory.
