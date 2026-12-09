@@ -281,10 +281,10 @@ describe('agency page search titles (#1291)', () => {
   });
 
   it('adds what tells same-named agencies apart, and leaves a one-of-a-kind name alone', () => {
-    expect(titleOf('/agency/nyct-bus-bronx')).toBe('MTA NYCT Bus (Bronx) Frequency | Atlas');
+    expect(titleOf('/agency/nyct-bus-bronx')).toBe('MTA NYCT Bus (Bronx) Frequency: How Often Routes Run | Atlas');
     // The registry bracket is only the short name again, so the place tells them apart.
-    expect(titleOf('/agency/dart')).toBe('DART (Dallas) Frequency | Atlas');
-    expect(titleOf('/agency/des-moines')).toBe('DART (Des Moines) Frequency | Atlas');
+    expect(titleOf('/agency/dart')).toBe('DART (Dallas) Frequency: How Often Routes Run | Atlas');
+    expect(titleOf('/agency/des-moines')).toBe('DART (Des Moines) Frequency: How Often Routes Run | Atlas');
     expect(titleOf('/agency/exo-trains')).toBe('exo (Trains) Frequency: How Often Routes Run | Atlas');
     expect(titleOf('/agency/ttc')).toBe('TTC Frequency: How Often Routes Run | Atlas');
   });
