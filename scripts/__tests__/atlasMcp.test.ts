@@ -6,6 +6,7 @@ import { minutesInShownText } from '../mcp/atlasData/figures';
 import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
+import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
 import { startsInWindow, windowHas } from '../mcp/tools';
 import { stopToStopRuns } from '../../pipeline/stopToStop';
 import type { GtfsData } from '../../types/gtfs';
@@ -276,7 +277,7 @@ describe('Live tools (CIV-1860)', () => {
     useLiveReader({ manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-11-10', to: '2026-11-16' }, lastWeek: null, routes: ['504', '510'] } : null), ranking: async () => null, route: async () => null, coverage: async () => null });
     const none = await handlers.route_reliability({ agency: 'OC Transpo', route: '1' }) as { live: null; note: string };
     expect(none.live).toBeNull();
-    expect(none.note).toMatch(/does not record Live data/);
+    expect(none.note).toBe(MCP_ANSWER_NOTES.liveNotRecorded({ name: 'OC Transpo (Ottawa)' }));
     const other = await handlers.route_bunching({ agency: 'TTC', route: '29' }) as { routesWithFigures: string[] };
     expect(other.routesWithFigures).toEqual(['504', '510']);
     await expect(handlers.route_reliability({ agency: 'TTC', route: '504', period: 'Noonish' })).rejects.toThrow(/Part of the day/);
@@ -387,7 +388,7 @@ describe('Live files in the private bucket (CIV-1860)', () => {
     useLiveReader({ manifest: async () => null, ranking: async () => null, route: async () => null, coverage: async slug => (slug === 'kingston' ? c : null) });
     const k = await handlers.route_reliability({ agency: 'Kingston Transit', route: '501' }) as { live: null; note: string; limits: string[] };
     expect(k.live).toBeNull();
-    expect(k.note).toMatch(/records Live data .* no figures for it yet/);
+    expect(k.note).toBe(MCP_ANSWER_NOTES.liveNoFiguresYet({ name: 'Kingston Transit' }));
     expect(k.limits.join(' ')).toMatch(/No figures yet/);
     useLiveReader(publishedLiveReader);
   });
