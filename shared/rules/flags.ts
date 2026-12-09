@@ -291,3 +291,11 @@ export function branchReadingsEnabled(envValue: string | undefined): boolean {
 export function piecesByTripsEnabled(envValue: string | undefined): boolean {
   return envValue === '1';
 }
+
+/**
+ * CIV-4537 (Strategy's verdict, 2026-12-09; awaiting a dry run and Ryan's word-for-word OK through Questions): a trip alone on
+ * its pattern that day folds into the route's pattern with exactly the same stops (100% both ways), picking up and dropping off
+ * where that pattern does, and counts as one of its trips (Kingston 2's 6:02 AM from VIA Rail, the same 49 stops). Off: every
+ * lone trip stays out of the route's figures, as CIV-4537 and CIV-4659 say. Never turned on without that OK.
+ */
+export const FOLD_SAME_STOP_LONE_TRIPS = false;

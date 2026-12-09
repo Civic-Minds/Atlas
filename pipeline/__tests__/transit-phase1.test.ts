@@ -95,4 +95,41 @@ describe('computeRawDepartures', () => {
       expect(lone.map(r => [r.lone, r.shapeId, r.departureTimes, r.loneTripIds])).toEqual([[true, 'early-shape', [282], ['early']]]);
     });
   });
+
+  describe('the same-stops fold, behind its switch (CIV-4537, Strategy 2026-12-09)', () => {
+    // Kingston 2 toward Division Street, weekday: the 6:02 AM from VIA Rail runs its own shape over the main pattern's exact
+    // stops; the 4:42 AM from St. Lawrence College starts partway along. Main trips every 30 from 6:30.
+    const feed = () => {
+      const main = ['via', 'a', 'b', 'c'];
+      const trips = [
+        ...[0, 1, 2, 3].map(i => ({ route_id: '2', service_id: 'wd', trip_id: `m${i}`, trip_headsign: 'Division Street', direction_id: '0', shape_id: 'main' })),
+        { route_id: '2', service_id: 'wd', trip_id: 'via602', trip_headsign: 'Division Street', direction_id: '0', shape_id: 'via-shape' },
+        { route_id: '2', service_id: 'wd', trip_id: 'slc442', trip_headsign: 'Division Street', direction_id: '0', shape_id: 'slc-shape' },
+      ];
+      const starts: Record<string, number> = { m0: 390, m1: 420, m2: 450, m3: 480, via602: 362, slc442: 282 };
+      const stopsOf: Record<string, string[]> = { via602: main, slc442: ['b', 'c'] };
+      const stopTimes = trips.flatMap(trip => (stopsOf[trip.trip_id] ?? main).map((stop_id, i) => ({
+        trip_id: trip.trip_id, arrival_time: gtfsTime(starts[trip.trip_id] + 5 * i), departure_time: gtfsTime(starts[trip.trip_id] + 5 * i), stop_id, stop_sequence: String(i + 1),
+      })));
+      return {
+        agencies: [], routes: [{ route_id: '2', route_short_name: '2', route_type: '3' }], trips,
+        stops: main.map((stop_id, i) => ({ stop_id, stop_name: stop_id, stop_lat: String(44 + i * 0.01), stop_lon: '-76.5' })), stopTimes,
+        calendar: [{ service_id: 'wd', monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '0', sunday: '0', start_date: '20260101', end_date: '20261231' }],
+        calendarDates: [], shapes: [],
+      } as GtfsData;
+    };
+    const monday = (fold: boolean) => {
+      const loneGroups: RawRouteDepartures[] = [];
+      const result = computeRawDepartures(feed(), '20260105', undefined, undefined, { loneGroups, foldSameStopLoneTrips: fold }).filter(r => r.day === 'Monday');
+      return { result: result.map(r => [r.shapeId, r.departureTimes]), lone: loneGroups.filter(r => r.day === 'Monday').map(r => r.loneTripIds) };
+    };
+
+    it('off (the default): both trips stay lone', () => {
+      expect(monday(false)).toEqual({ result: [['main', [390, 420, 450, 480]]], lone: [['via602'], ['slc442']] });
+    });
+
+    it('on: the trip over exactly the main stops joins the main pattern; the partial one stays lone', () => {
+      expect(monday(true)).toEqual({ result: [['main', [362, 390, 420, 450, 480]]], lone: [['slc442']] });
+    });
+  });
 });

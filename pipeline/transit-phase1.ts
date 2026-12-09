@@ -10,6 +10,7 @@ import { readWeekOf } from './readWeek';
 import { isRailRoute } from './routeMode';
 import { lastStopsByTrip } from './lastOpenStop';
 import { TIME_PERIODS } from '../shared/config.js';
+import { FOLD_SAME_STOP_LONE_TRIPS } from '../shared/rules/flags.js';
 
 /** CIV-1722: departures a day-pick pattern needs in a period to count as that period's service (MIN_SCHEDULE_DEPARTURES). */
 const MIN_DAY_PICK_PERIOD_DEPARTURES = 3;
@@ -261,6 +262,8 @@ export function computeRawDepartures(
         dayPickShapes?: Map<string, Set<string>>;
         /** CIV-4537: receives the lone groups #720 keeps out of the result, flagged lone, for the stop display only. */
         loneGroups?: RawRouteDepartures[];
+        /** CIV-4537 same-stops fold; defaults to FOLD_SAME_STOP_LONE_TRIPS (off). */
+        foldSameStopLoneTrips?: boolean;
     },
 ): RawRouteDepartures[] {
     const { routes } = gtfs;
@@ -407,6 +410,56 @@ export function computeRawDepartures(
     // or last trip and at its stops"): that stray single trip stays out of the result, so no route figure reads it, and goes
     // flagged to options.loneGroups for the stop display only (loneTripStops.ts).
     const isLone = (r: RawRouteDepartures) => r.departureTimes.length < 2 && timetabled.has(`${r.route}::${r.dir}`);
+    if (options?.foldSameStopLoneTrips ?? FOLD_SAME_STOP_LONE_TRIPS) foldSameStopLoneTrips(results, isLone, tripIdsOf, gtfs.stopTimes);
     for (const r of results) if (isLone(r)) options?.loneGroups?.push({ ...r, lone: true, loneTripIds: tripIdsOf.get(r) ?? [] });
     return results.filter(r => !isLone(r));
+}
+
+/**
+ * CIV-4537 same-stops fold (behind FOLD_SAME_STOP_LONE_TRIPS, off): a lone group whose trip serves exactly the stops of a
+ * timetabled group of its route, direction and day, in the same order, picking up and dropping off where that group's trip
+ * does, joins that group (the busiest such group) as one more departure, so it counts toward the route's figures. A lone trip
+ * that covers only part of the line (Kingston 2's 4:42 AM, 63% of the stops) stays lone.
+ */
+function foldSameStopLoneTrips(
+    results: RawRouteDepartures[],
+    isLone: (r: RawRouteDepartures) => boolean,
+    tripIdsOf: Map<RawRouteDepartures, readonly string[]>,
+    stopTimes: GtfsData['stopTimes'],
+): void {
+    const lone = results.filter(isLone);
+    if (lone.length === 0) return;
+    const wanted = new Set<string>();
+    for (const r of lone) for (const id of tripIdsOf.get(r) ?? []) wanted.add(id);
+    const slotOf = (r: RawRouteDepartures) => `${r.route}::${r.dir}::${r.day}`;
+    const lonelySlots = new Set(lone.map(slotOf));
+    const targets = results.filter(r => !isLone(r) && r.departureTimes.length >= 2 && lonelySlots.has(slotOf(r)));
+    for (const t of targets) { const first = tripIdsOf.get(t)?.[0]; if (first) wanted.add(first); }
+    // Each wanted trip's stop pattern: stop, and whether riders can board and alight there, in stop order.
+    const rows = new Map<string, Array<{ seq: number; key: string }>>();
+    for (const st of stopTimes ?? []) {
+        if (!wanted.has(st.trip_id)) continue;
+        const key = `${st.stop_id}|${st.pickup_type === '1' ? 0 : 1}${st.drop_off_type === '1' ? 0 : 1}`;
+        (rows.get(st.trip_id) ?? rows.set(st.trip_id, []).get(st.trip_id)!).push({ seq: Number(st.stop_sequence), key });
+    }
+    const patternOf = (tripId: string | undefined) => tripId == null ? null
+        : (rows.get(tripId) ?? []).sort((a, b) => a.seq - b.seq).map(x => x.key).join('>') || null;
+    const targetPattern = new Map(targets.map(t => [t, patternOf(tripIdsOf.get(t)?.[0])]));
+    const folded = new Set<RawRouteDepartures>();
+    for (const r of lone) {
+        const own = patternOf(tripIdsOf.get(r)?.[0]);
+        if (!own) continue;
+        const into = targets.filter(t => slotOf(t) === slotOf(r) && targetPattern.get(t) === own)
+            .sort((a, b) => b.departureTimes.length - a.departureTimes.length)[0];
+        if (!into) continue;
+        const times = [...new Set([...into.departureTimes, ...r.departureTimes])].sort((a, b) => a - b);
+        into.departureTimes = times;
+        into.gaps = times.slice(1).map((t, i) => t - times[i]);
+        into.serviceSpan = { start: times[0], end: times[times.length - 1] };
+        into.tripCount = times.length;
+        into.serviceIds = [...new Set([...into.serviceIds, ...r.serviceIds])];
+        tripIdsOf.set(into, [...(tripIdsOf.get(into) ?? []), ...(tripIdsOf.get(r) ?? [])]);
+        folded.add(r);
+    }
+    if (folded.size > 0) results.splice(0, results.length, ...results.filter(r => !folded.has(r)));
 }
