@@ -393,22 +393,22 @@ If the feed still has a problem, add a new feed-specific GitHub issue and `overr
 
 ## Issue fields (Priority / Effort)
 
-Civic-Minds org-level custom Issue Fields — **not** GitHub Projects (there is no Project for Atlas; don't go looking for one). They show up in the right sidebar of the issue page itself, under "Fields."
+Transit-Atlas org-level custom Issue Fields — **not** GitHub Projects (there is no Project for Atlas; don't go looking for one). They show up in the right sidebar of the issue page itself, under "Fields."
 
-- Read the field/option definitions: `gh api orgs/Civic-Minds/issue-fields` — returns each field's `id` and its `single_select` `options` (each with its own `id` and `name`).
+- Read the field/option definitions: `gh api orgs/Transit-Atlas/issue-fields` — returns each field's `id` and its `single_select` `options` (each with its own `id` and `name`).
 - Set them with a raw JSON body (mixing `-f`/`-F` flags for array elements does not work reliably):
   ```bash
   cat <<'EOF' | gh api repos/Transit-Atlas/Atlas-Internal/issues/<N> --method PATCH --input -
   {
     "issue_field_values": [
-      { "field_id": 39256322, "value": "Medium" },
-      { "field_id": 39256325, "value": "Medium" }
+      { "field_id": 51074051, "value": "Medium" },
+      { "field_id": 51074054, "value": "Medium" }
     ]
   }
   EOF
   ```
   `field_id` is the field's numeric id. `value` is the **option's name as a string** (e.g. `"Medium"`), not its numeric option id — passing the option id there fails with a 422.
-- Current field ids: `Priority` = `39256322` (options: Urgent/High/Medium/Low), `Effort` = `39256325` (options: High/Medium/Low). The org also defines `Start date` (`39256323`) and `Target date` (`39256324`). Re-check with the `issue-fields` call above if these ever stop working — ids aren't guaranteed stable.
+- Current field ids: `Priority` = `51074051` (options: Urgent/High/Medium/Low), `Effort` = `51074054` (options: High/Medium/Low). The org also defines `Start date` (`51074052`) and `Target date` (`51074053`). Re-check with the `issue-fields` call above if these ever stop working — ids aren't guaranteed stable.
 
 ## `gh` on this machine
 
