@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **History's figure for the current schedule matches the map's**: History saved one direction's own wait, so Brampton 1's weekday evening read every 20 in History but every 37 on the map.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
