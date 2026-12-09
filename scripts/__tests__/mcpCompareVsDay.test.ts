@@ -24,7 +24,8 @@ describe('compare_agencies vs_day (CIV-3208)', () => {
     expect(both.vs.period).toMatch(/^Evening/);
     const row = both.agencies[0];
     expect([row.routesOnDay, row.routesRunningInPeriod, row.routesMeeting]).toEqual([first.routesOnDay, first.routesRunningInPeriod, first.routesMeeting]);
-    expect(row.vs).toEqual({ routesOnDay: second.routesOnDay, routesRunningInPeriod: second.routesRunningInPeriod, routesMeeting: second.routesMeeting, change: second.routesMeeting - first.routesMeeting });
+    // CIV-4538: the vs block also names the routes kept, dropped and added (mcpCompareVsRoutes.test.ts).
+    expect(row.vs).toMatchObject({ routesOnDay: second.routesOnDay, routesRunningInPeriod: second.routesRunningInPeriod, routesMeeting: second.routesMeeting, change: second.routesMeeting - first.routesMeeting });
     expect(first.routesMeeting).toBeGreaterThan(0);
   });
   it('compares the same part of the day when vs_period is left out, and adds nothing without vs_day', async () => {
