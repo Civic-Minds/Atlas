@@ -6,8 +6,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // CIV-3950 (CIV-3948 d): the manager's one merge command. Each test builds a throwaway repo.
 const SCRIPT = resolve('scripts/ops/merge-ready.sh');
+// The cloud job that runs these tests sets the scripts' own switches (CHECK_ONLY, CHECK_GROUPS ...): drop them here.
+const outerEnv = Object.fromEntries(Object.entries(process.env)
+  .filter(([k]) => !['CHECK_ONLY', 'CHECK_GROUPS', 'MERGE_ONLY', 'MERGE_CHECK_INSTALLED', 'VERCEL_BUILD', 'GITHUB_STEP_SUMMARY'].includes(k)));
 const ENV = {
-  ...process.env,
+  ...outerEnv,
   GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
 };
@@ -200,7 +203,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(git('branch', '--list', 'fix/civ-4557-x')).not.toBe('');
   });
 
-  it('runs the source-reading guard tests when the branch touches shared/ or workers/, not for src/ alone (CIV-4361)', () => {
+  it('runs every repo-wide guard test on every batch, whatever the branch touches (CIV-4361, CIV-4856)', () => {
     write('shared/__tests__/valueGuard.test.ts', 'guard\n');
     write('shared/rules/__tests__/rulesBoundary.test.ts', 'boundary\n');
     commit('guards');
@@ -208,16 +211,12 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     write('src/x.ts', 'export const x = 5;\n');
     commit('src only');
     git('switch', '-q', 'main');
+    // A src-only branch still runs them: repoFunctionTwins slipped through on a scripts/ops change (CIV-4856).
+    write('scripts/__tests__/walker.test.ts', "execSync('git ls-files src')\n");
+    commit('walker');
     expect(merge('admin/src-only', 'CIV-9').status).toBe(0);
-    expect(readFileSync(join(dir, 'ran.log'), 'utf8')).not.toContain('valueGuard');
-    git('switch', '-q', '-c', 'admin/shared');
-    write('shared/y.ts', 'export const y = 1;\n');
-    commit('shared change');
-    git('switch', '-q', 'main');
-    const r = merge('admin/shared', 'CIV-10');
-    expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
-      .toContain('vitest run shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
+      .toContain('vitest run scripts/__tests__/walker.test.ts shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
   });
 });
 
