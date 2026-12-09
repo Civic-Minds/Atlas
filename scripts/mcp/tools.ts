@@ -27,7 +27,6 @@ import { transferHandlers } from './transferTools';
 import { onDemandOnlyAgencies } from './onDemandTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
-import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, window, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
@@ -494,7 +493,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const placeAmong = (slugs: string[]) => {
       const self = ranked?.find(c => c.a.members.some(m => slugs.includes(m.slug)));
       if (!ranked || !self) return null;
-      const by = (m: (c: (typeof ranked)[number]) => number) => ({ rank: 1 + ranked.filter(c => m(c) > m(self)).length, tiedWith: ranked.filter(c => m(c) === m(self)).length - 1, ofAgencies: ranked.length });
+      const by = (m: (c: NonNullable<typeof ranked>[number]) => number) => ({ rank: 1 + ranked.filter(c => m(c) > m(self)).length, tiedWith: ranked.filter(c => m(c) === m(self)).length - 1, ofAgencies: ranked.length });
       return { byRoutesMeeting: by(c => c.meeting.length), byShare: by(c => (c.running ? c.meeting.length / c.running : 0)), note: MCP_ANSWER_NOTES.rankHowToRead(ranked.length) };
     };
     const shareOf = (n: number, base: number, day: DayType, k: PeriodKey) => ({ percent: sharePercent(n, base), of: MCP_ANSWER_NOTES.shareBase(n, base, day, periodWithHours(k)) });
@@ -695,7 +694,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const h = await data.routeHistory(a, String(route ?? ''), dayType, { from_date, to_date });
     // CIV-4791: said plainly, with where today's figures are (OC Transpo, Calgary: no History at all).
     if (!h) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistoryAgency(a.name), useInstead: { tool: 'route_frequency', agency: a.name, route: String(route ?? '') } };
-    if (!h.route) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistoryRoute(h.routes, route) };
+    if ('routes' in h) return { agency: a.name, history: null, note: MCP_ANSWER_NOTES.noHistoryRoute(h.routes, route) };
     // CIV-4539 (HD2): today's first and last trips, read as route_frequency reads them, so the answer can end on them.
     const found = data.findRoute(await data.routeList(a, dayType), String(route ?? ''));
     const today = found && !data.runsThroughNight(found.night) ? await routeServiceSpan(a.slug, found, dayType) : null;
