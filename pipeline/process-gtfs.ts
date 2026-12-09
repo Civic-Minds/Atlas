@@ -31,6 +31,7 @@ import { bumpPublicDataVersion } from './dataVersion.js';
 import {
   formatOverrideResolvedLog,
   formatOverrideUserFacingClearedLog,
+  issueBacksCorrectionNotices,
   reconcileExcludeRouteShortNames,
   routeShortNamesInGtfsZip,
   upstreamFeedChanged,
@@ -306,7 +307,7 @@ async function main() {
     if (upstreamFeedChanged(prev, calendarExpiry, feedVersion)) {
       updated.feedReviewStatus = reviewStatusForNewFeed(readFeedReviewHistory().agencies[slug] ?? [], updated.reviewFeedVersion, feedVersion);
       if (updated.reviewFeedVersion && updated.reviewFeedVersion !== feedVersion) delete updated.reviewFeedVersion;
-      delete updated.issueUrl;
+      if (prev.overrideNote && !issueBacksCorrectionNotices(prev)) delete updated.issueUrl; // CIV-4799: only with its note
       delete updated.overrideNote;
       if (prev.issueUrl || prev.overrideNote) console.log(`  ${formatOverrideUserFacingClearedLog(slug)}`);
     }
