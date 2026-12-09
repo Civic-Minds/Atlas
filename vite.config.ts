@@ -393,8 +393,19 @@ export default defineConfig(({ mode, command, isPreview }) => {
     },
     // MapLibre 6 loads its worker from a sibling file next to the module;
     // Vite's dep pre-bundling drops that file, so routes never render in dev.
+    // CIV-4907: one React, always. The 5182 page went white with "Invalid hook call" after merges: every worktree links
+    // the main checkout's node_modules, so every worktree's dev server shared (and rewrote) one bundled-dependency
+    // folder, node_modules/.vite, under the running 5182 server. Each checkout now keeps its own, and a server re-bundling
+    // mid-session (a dependency a merge just added) is rarer: every app file is scanned at start, React's entry points
+    // are bundled up front, and React resolves to one copy.
+    cacheDir: resolve('tmp/vite-deps'),
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+    },
     optimizeDeps: {
       exclude: ['maplibre-gl'],
+      entries: ['index.html', 'src/**/*.{ts,tsx}', '!src/**/__tests__/**', '!src/**/*.test.{ts,tsx}', '!src/prerender.tsx'],
+      include: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-router'],
     },
     server: {
       port: 5100,
