@@ -25,7 +25,7 @@ import RouteTracker from './components/RouteTracker';
 import RouteSeo from './components/RouteSeo';
 import ScrollToTop from './components/ScrollToTop';
 import { parseStudioPath, studioLiveFromRetiredTool } from '../shared/studioAgencies';
-import { STUDIO_COVERAGE_OLD_PATH, STUDIO_SCHEDULES_PATH } from '../shared/rules/paths';
+import { STUDIO_COVERAGE_OLD_PATH, STUDIO_SCHEDULES_PATH, STUDIO_SCHEDULE_TYPO_PATH } from '../shared/rules/paths';
 import HomeRemount from './components/HomeRemount';
 import { isInternalTestSession } from './lib/internalTest';
 import { withoutMapPosition } from './lib/analytics';
@@ -62,10 +62,13 @@ function NightServiceRedirect() {
   return <Navigate to={`${FEATURE_ROUTES.nightService}${search}${hash}`} replace />;
 }
 
-/** CIV-1922: Studio's Schedule Changes page is now Schedules; its old addresses (/studio/changes/…) open the same place. */
-function StudioChangesRedirect() {
+/**
+ * CIV-1922: Studio's Schedule Changes page is now Schedules; its old addresses (/studio/changes/…) open the same place, as
+ * does the singular /studio/schedule/… (CIV-4612).
+ */
+function StudioSchedulesRedirect({ from }: { from: string }) {
   const { pathname, search, hash } = useLocation();
-  const rest = pathname.slice(FEATURE_ROUTES.studioChanges.length);
+  const rest = pathname.slice(from.length);
   return <Navigate to={`${STUDIO_SCHEDULES_PATH}${rest}${search}${hash}`} replace />;
 }
 
@@ -158,7 +161,8 @@ ReactDOM.createRoot(rootElement).render(
           {/* CIV-4187: the Status page's old address keeps working. */}
           {FEATURES.studio && <Route path={STUDIO_COVERAGE_OLD_PATH} element={<Navigate to={FEATURE_ROUTES.studioCoverage} replace />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioVehicles} element={<Navigate to={FEATURE_ROUTES.studio} replace />} />}
-          {FEATURES.studio && <Route path={`${FEATURE_ROUTES.studioChanges}/*`} element={<StudioChangesRedirect />} />}
+          {FEATURES.studio && <Route path={`${FEATURE_ROUTES.studioChanges}/*`} element={<StudioSchedulesRedirect from={FEATURE_ROUTES.studioChanges} />} />}
+          {FEATURES.studio && <Route path={`${STUDIO_SCHEDULE_TYPO_PATH}/*`} element={<StudioSchedulesRedirect from={STUDIO_SCHEDULE_TYPO_PATH} />} />}
           <Route path="/apps/night" element={<NightServiceRedirect />} />
           <Route path="/docs" element={<DocsRedirect />} />
           {RETIRED_APP_PATHS.map(path => <Route key={path} path={path} element={<Navigate to="/" replace />} />)}

@@ -71,7 +71,7 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
     navigate({ pathname: studioPath({ page: n.page, agency: n.page ? n.agency ?? slug : null, route: n.route }), search: window.location.search }, { replace: true });
   };
   // The old query addresses (?page=live&agency=ttc&route=504, ?panel=closed) open their path (CIV-1924).
-  const legacy = studioLegacyLocation(search);
+  const legacy = studioLegacyLocation(search, loc.page);
   useEffect(() => {
     if (!legacy) return;
     if (legacy.agency) saveStudioAgency(legacy.agency);
@@ -121,9 +121,10 @@ export default function Studio({ agencyCatalog, headerPortal, tabsPortal, settin
   const fullNameOf = (s: string) => { const a = agencyCatalog.find(x => x.slug === s); return a ? agencyNames(a).full : s; };
   const cardNameOf = (s: string) => { const a = agencyCatalog.find(x => x.slug === s); return a ? agencyNames(a).card : { primary: s }; };
   const agency = nameOf(slug);
-  // The agency's Live answer, read here so every page has it (#1764); the Live page gets this same answer. The Live tab's
-  // number is the agencies Live covers, as on the main map (#1926).
-  const liveState = useLiveAgency(active && slug ? slug : '');
+  // The agency's Live answer, read here and handed to the Live page (#1764). The Live tab's number is the agencies Live covers,
+  // as on the main map (#1926), so only the Live page reads it (CIV-4612: Schedules asked the cloud reader for Kingston's,
+  // which has no recording, and logged a 404 on every open).
+  const liveState = useLiveAgency(active && slug && page === 'live' ? slug : '');
   const agencyOptions = useMemo(() => (pageAgencies ?? [slug]).filter(Boolean).map(s => [s, fullNameOf(s)] as const), [agencyCatalog, pageAgencies, slug]); // eslint-disable-line react-hooks/exhaustive-deps
   const noDataRows = useMemo(() => (withData ?? []).map(s => ({ slug: s, ...cardNameOf(s) })), [agencyCatalog, withData]); // eslint-disable-line react-hooks/exhaustive-deps
   // A new page or agency starts with no route open.
