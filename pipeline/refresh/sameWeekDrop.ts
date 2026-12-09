@@ -1,5 +1,5 @@
 import '../loadEnv.js';
-import { r2GetArchiveBuffer } from '../r2.js';
+import { r2GetArchiveBuffer, r2ListArchiveObjects } from '../r2.js';
 import { processAgencyFeeds } from '../agencyFeeds.js';
 import { summarizeArtifact } from '../releaseDiff.js';
 import type { SameWeekLive } from '../releaseDiffChecks.js';
@@ -10,6 +10,10 @@ import type { AgencyEntry } from './types.js';
  * (releaseDiffChecks.acceptSameWeekDrop). The main feed alone, as the same-season check reads it: supplemental zips are
  * not archived by date, so an agency with supplemental feeds is not read again. Null when there is nothing to read or the
  * live feed can't be read on that week (it picks another), so the drop stays as the guard found it.
+ *
+ * It reads the zip exactly as the run read the new one: the run's own anchor (none passed: the run date's), and the
+ * zip's own file date, the day Atlas archived it, as a rebuild does. Passing the new week's first day as the anchor
+ * moved the picker a week on (dry run 48300646930: GO read from 20261214, not 20261207).
  */
 export async function sameWeekLiveCounts(
   agency: AgencyEntry,
@@ -25,7 +29,9 @@ export async function sameWeekLiveCounts(
       writeLog(`\n  [info] same week: live feed ${feed} not found\n  `);
       return null;
     }
-    const old = await processAgencyFeeds(buf, [], { ...agency, supplementalFeedUrls: [] }, { serviceAnchor: weekStart, force: false });
+    const archived = (await r2ListArchiveObjects(`gtfs/archive/${agency.slug}/`)).find(o => o.key === feed)?.lastModified;
+    const fileDate = archived ? archived.toISOString().slice(0, 10).replace(/-/g, '') : null;
+    const old = await processAgencyFeeds(buf, [], { ...agency, supplementalFeedUrls: [] }, { fileDate, force: false });
     if (old.serviceWeekStart !== weekStart) {
       writeLog(`\n  [info] same week: the live feed reads the week from ${old.serviceWeekStart ?? '?'}, not ${weekStart}; drop left as found\n  `);
       return null;
