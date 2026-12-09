@@ -26,7 +26,9 @@ export const MCP_ANSWER_NOTES = {
   findRoute: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
 
   // route_frequency
-  branches: 'Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a "via" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin.',
+  // Round 4 M7: an assistant added the Expo Line's five branch rows (454) and set them against trip_time's 427 Waterfront to
+  // Metrotown trips; trips ending short of a branch's end count in that row too (CIV-2233).
+  branches: 'Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a "via" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route\'s trips. For how many trips run between two stops, use trip_time.',
   alsoNamed: (asked: unknown, others: readonly NamedRoute[], answer: NamedRoute) =>
     `"${asked}" also names ${others.map(routeAndMode).join(', ')}. This answer is ${routeAndMode(answer)}; say so, name the other, and offer it.`,
   sameName: (agency: string) => `Other ${agency} routes with the same name, often a night or express version on the same street. A rider on this street can use them too; combined_frequency between two stops counts them together.`,
