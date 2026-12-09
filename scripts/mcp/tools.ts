@@ -81,7 +81,7 @@ async function leftOutIn(what: 'ranking' | 'list', reg: string, ctry: string): P
 async function unknownRegion(reg: string): Promise<{ regionNote: string } | null> {
   if (!reg) return null;
   const all = [...await data.publicAgencies(), ...await data.excludedCatalog()];
-  return all.some(a => sameRegion(a.region, reg)) ? null : { regionNote: `Atlas has no agency in a state or province named "${reg}". Give its full name or its short form, such as "Ontario" or "ON".` };
+  return all.some(a => sameRegion(a.region, reg)) ? null : { regionNote: MCP_ANSWER_NOTES.noRegion(reg) };
 }
 
 /**
@@ -170,7 +170,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       return {
         agencies: covered,
         ...(why.length ? { answeredHere: entries.length, notAnsweredHere: `This server answers for ${entries.length} of them: ${why.join('; ')}.` } : {}),
-        note: 'Filter by name or city, region or country to list them.',
+        note: MCP_ANSWER_NOTES.filterAgencies,
       };
     }
     // #1681: an operator's name (Metrolinx) lists the agencies it runs, which Atlas lists under their own names.
@@ -208,7 +208,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (!hits.length && onDemand.length) return { matches: onDemand.length, agencies: onDemandRows, columns: 'name | region | on-demand only (no fixed-route schedule)', note: MCP_ANSWER_NOTES.onDemandOnly };
     if (!hits.length && tie.otherMode) {
       const near = tie.otherMode, kind = rankRows?.get(near.slug)?.kind;
-      return { matches: 0, note: `No agency matches "${query}". The closest is ${near.name}${kind ? ` (a ${kind} agency in Atlas)` : ''}, and Atlas has none of the mode asked for there.` };
+      return { matches: 0, note: MCP_ANSWER_NOTES.noAgencyOfMode(query, near.name, kind) };
     }
     if (!hits.length && q) {
       const excluded = await data.excludedAgencyNote(q);
@@ -231,7 +231,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (!hits.length && q && !reg && !ctry) {
       // A service brand is not an agency name (Viva is part of York Region Transit): look for it in route names.
       const inRoutes = await data.agenciesWithRouteName(q);
-      if (inRoutes.length) return { matches: 0, note: `No agency is named "${query}". It appears in route names at these agencies, so it may be a service run by one of them: ${inRoutes.slice(0, 8).map(x => x.agency).join(', ')}.`, inRouteNames: inRoutes.slice(0, 8) };
+      if (inRoutes.length) return { matches: 0, note: MCP_ANSWER_NOTES.agencyInRouteNames(query, inRoutes.slice(0, 8).map(x => x.agency)), inRouteNames: inRoutes.slice(0, 8) };
     }
     // #1702 (MCP Breaker): a partial server (the hosted pilot) says how many more agencies the filter finds in Atlas that it
     // has no schedules for ("ON" listed the pilot's 5 Ontario agencies and said nothing of the other 30).
@@ -246,7 +246,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const endedLong = hits.filter(h => endedLongIso(h.end)).slice(0, 40);
     const endedNote = endedLong.length ? { endedSchedules: `${endedLong.map(h => `${h.name} (ended ${h.end})`).join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLong.length === 1 ? 'it' : 'them'} until a new schedule is published.` } : {};
     const onDemandNote = onDemand.length ? { onDemandOnly: onDemandRows, onDemandOnlyNote: MCP_ANSWER_NOTES.onDemandOnly } : {};
-    return { matches: hits.length + tieMore, ...(tieMore ? { moreMatching: `${tieMore} more agencies also match "${query}". Ask which is meant, or call again with more of the name.` } : {}), ...onDemandNote, ...othersNote, ...heldNote, ...endedNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: `${operator.name} runs ${operator.members.map(a => a.name).join(' and ')}; Atlas lists each as its own agency.` } : {}), ...(hits.length > 40 ? { note: 'First 40 shown; narrow the filter for the rest.' } : {}) };
+    return { matches: hits.length + tieMore, ...(tieMore ? { moreMatching: `${tieMore} more agencies also match "${query}". Ask which is meant, or call again with more of the name.` } : {}), ...onDemandNote, ...othersNote, ...heldNote, ...endedNote, agencies: hits.slice(0, 40).map(a => [a.name, a.region ?? '', a.end ?? ''].join(' | ')), columns: 'name | region | schedule valid through', ...(parts && Object.keys(parts).length ? { parts, partsColumns: 'feed | schedule valid through' } : {}), ...(operator ? { operatorNote: MCP_ANSWER_NOTES.operatorRuns(operator.name, operator.members.map(a => a.name)) } : {}), ...(hits.length > 40 ? { note: MCP_ANSWER_NOTES.firstAgenciesShown } : {}) };
   },
   rank_agencies: async (args) => {
     const feeds = await data.rankAgencies();

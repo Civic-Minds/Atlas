@@ -14,6 +14,14 @@ interface NamedRoute { name: string; mode: string }
 const routeAndMode = (r: NamedRoute) => `${r.name} (${r.mode.toLowerCase()})`;
 
 export const MCP_ANSWER_NOTES = {
+  // list_agencies
+  noRegion: (reg: string) => `Atlas has no agency in a state or province named "${reg}". Give its full name or its short form, such as "Ontario" or "ON".`,
+  filterAgencies: 'Filter by name or city, region or country to list them.',
+  noAgencyOfMode: (query: unknown, nearest: string, kind: string | null | undefined) => `No agency matches "${query}". The closest is ${nearest}${kind ? ` (a ${kind} agency in Atlas)` : ''}, and Atlas has none of the mode asked for there.`,
+  agencyInRouteNames: (query: unknown, agencies: readonly string[]) => `No agency is named "${query}". It appears in route names at these agencies, so it may be a service run by one of them: ${agencies.join(', ')}.`,
+  operatorRuns: (operator: string, members: readonly string[]) => `${operator} runs ${members.join(' and ')}; Atlas lists each as its own agency.`,
+  firstAgenciesShown: 'First 40 shown; narrow the filter for the rest.',
+
   // find_route
   findRoute: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
 

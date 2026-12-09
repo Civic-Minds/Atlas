@@ -6,7 +6,7 @@ import { MCP_ANSWER_NOTES } from './answerNotes';
 
 // CIV-4524: the MCP tools' answer notes (note, ...Note and howToRead fields) live in scripts/mcp/answerNotes.ts. A note typed
 // inline in scripts/mcp as a string or template literal counts here, per file; the count can only shrink, so a new note
-// goes in the module. list_agencies' notes stay inline while CIV-4523 is open in scripts/mcp/tools.ts.
+// goes in the module.
 const root = join(__dirname, '../..');
 const MCP_DIR = join(root, 'scripts/mcp');
 const INLINE_NOTE = /\b(?:note|[A-Za-z]+Note|howToRead)\s*:\s*['"`]/g;
