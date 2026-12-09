@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { decodeStopRuns } from '../../shared/stopRuns';
 import { THIN_PART } from '../pieceParams';
+import { directionPieceReadings } from '../pieces';
+import type { Stretch } from '../tripSets';
+import type { PeriodKey } from '../../shared/rules/periods';
 import { thinEnds, directionStretches } from '../stretchDirections';
 import { stretchFilterValue, stretchPeriods } from '../stretchPeriods';
 import { stopPeriodValues, stopPeriodReads, type DirectionTrip } from '../tripSets';
@@ -196,5 +199,24 @@ describe('the route figure is read where it was before the split (CIV-4405, dry 
     expect(d.main!.stops).toEqual(stopIds.slice(0, 39));
     expect(d.tails.filter(t => t.thin).map(t => t.stops.length)).toEqual([20]);
     expect(d.main!.refStop).toBe('s29');
+  });
+});
+
+describe("a split route's busier piece shows the route's figure (CIV-4405, dry run 6)", () => {
+  // WMATA F81 weekday AM: the route read every 11 from its busier part while that piece read limited (its trips bunch: 4, 6, 3 an
+  // hour) and the thin end read 20. The busier piece's AM departures here bunch the same way, so the piece test alone says limited.
+  const busy = [360, 362, 364, 366, 368, 370, 372, 374, 430, 470, 500, 530];
+  const piece = (kind: Stretch['kind'], times: number[], thin?: boolean) =>
+    ({ kind, stops: ['a', 'b'], refStop: 'a', lengthKm: 3, times, nightTimes: [], tripCount: times.length, ...(thin ? { position: 'after', thin } : {}) }) as unknown as Stretch;
+  const main = piece('main', busy);
+  const value = (s: Stretch, k: PeriodKey) => (k === 'amPeak' ? (s === main ? 11 : 20) : null);
+  it('the busier piece reads the route figure where a thin end is split off', () => {
+    const r = directionPieceReadings({ main, tails: [piece('tail', [360, 380, 400, 420, 440, 460, 480, 500, 520], true)] }, value)!;
+    expect(r.pieces[0].periods.amPeak).toEqual({ t: 'reading', v: 11 });
+    expect(r.pieces[1].periods.amPeak).toMatchObject({ v: 20 });
+  });
+  it('a route with no thin end keeps the piece test (limited)', () => {
+    const r = directionPieceReadings({ main, tails: [] }, value)!;
+    expect(r.pieces[0].periods.amPeak).toEqual({ t: 'limited' });
   });
 });
