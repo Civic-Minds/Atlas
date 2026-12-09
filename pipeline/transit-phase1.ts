@@ -407,11 +407,14 @@ export function computeRawDepartures(
     // two or more on any day, so a route whose every pattern runs once a day (TARC 99, coast-rta's
     // TL-1xx trippers) is drawn as one-off, while a stray single trip of a route with a timetable
     // (a short-turn train, a Monday-only template trip) stays out of that route's numbers.
-    const timetabled = new Set(results.filter(r => r.departureTimes.length >= 2).map(r => `${r.route}::${r.dir}`));
+    // CIV-4762 (Ryan: "Show them as their own rows"): per day type, so a route, direction and day type whose only trips run alone
+    // (Ontario Northland 501's one Sunday trip toward Sudbury) keeps its own row: it has no row its lone trips could show on.
+    const slotOfDay = (r: RawRouteDepartures) => `${r.route}::${r.dir}::${DAY_TO_TYPE[r.day]}`;
+    const timetabled = new Set(results.filter(r => r.departureTimes.length >= 2).map(slotOfDay));
     // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first
     // or last trip and at its stops"): that stray single trip stays out of the result, so no route figure reads it, and goes
     // flagged to options.loneGroups for the stop display only (loneTripStops.ts).
-    const isLone = (r: RawRouteDepartures) => r.departureTimes.length < 2 && timetabled.has(`${r.route}::${r.dir}`);
+    const isLone = (r: RawRouteDepartures) => r.departureTimes.length < 2 && timetabled.has(slotOfDay(r));
     if (options?.foldSameStopLoneTrips ?? FOLD_SAME_STOP_LONE_TRIPS) foldSameStopLoneTrips(results, isLone, tripIdsOf, gtfs.stopTimes);
     for (const r of results) if (isLone(r)) options?.loneGroups?.push({ ...r, lone: true, loneTripIds: tripIdsOf.get(r) ?? [] });
     return results.filter(r => !isLone(r));
