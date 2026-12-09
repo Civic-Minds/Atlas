@@ -44,3 +44,13 @@ describe('MCP client names', () => {
     expect(mcpClientKey(null)).toBeNull();
   });
 });
+
+describe('compact call time (CIV-4616)', () => {
+  it('drops the year for this year only', async () => {
+    const { recentDateTimeText } = await import('../dateText');
+    const now = new Date(2026, 11, 8, 12, 0);
+    expect(recentDateTimeText(new Date(2026, 11, 7, 6, 3).toISOString(), now)).toBe('Dec 7, 6:03 AM');
+    expect(recentDateTimeText(new Date(2025, 10, 22, 1, 20).toISOString(), now)).toBe('Nov 22, 2025, 1:20 AM');
+    expect(recentDateTimeText('nope', now)).toBeNull();
+  });
+});

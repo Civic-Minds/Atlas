@@ -63,6 +63,10 @@ const RULES: Array<{ name: string; pattern: RegExp; use: string }> = [
   { name: 'hand-rolled segmented group', pattern: /rounded-full border border-\[var\(--border-primary\)\] p-0\.5/, use: 'PillGroup outlined' },
   // 2026-11-17 (Ryan, on a pill group copied from PillGroup): a row of segment pills mapped from options is PillGroup.
   { name: 'hand-rolled pill group', pattern: /=>\s*<Pill\b[^>]*size="segment"/, use: 'PillGroup' },
+  // CIV-4623 (Ryan, on the MCP link card's pill tabs: "How are these tabs lmfao"): content that switches in place uses Tabs,
+  // never a hand-made tab list or a pill group standing in for tabs (a setter named for a tab).
+  { name: 'hand-rolled tabs', pattern: /role="tab(list)?"/, use: 'Tabs' },
+  { name: 'tabs drawn as pills', pattern: /<PillGroup\b[^>]*onChange=\{set\w*Tab\}/, use: 'Tabs' },
   { name: 'hand-rolled active-filter dot', pattern: /-top-0\.5 -right-0\.5 w-2 h-2 rounded-full bg-\[var\(--accent\)\]/, use: 'ActiveDot' },
   // CIV-1117: the item heading inside a page section, and a static info chip.
   { name: 'hand-rolled item heading', pattern: /<h3 className="text-base font-black/, use: 'SectionTitle' },

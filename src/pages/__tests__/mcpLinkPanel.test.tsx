@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import McpDocsPage from '../McpDocsPage';
 import { MCP_DOCS } from '../../../shared/mcpDocsCopy';
-import { type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
+import { MCP_DAILY_CALL_CAP_DEFAULT, type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
 
 const T = MCP_DOCS.testers;
 const link = (name: string, kind: McpTester['kind'], extra: Partial<McpTester> = {}): McpTester => ({ name, created_at: '2026-11-01T10:00:00Z', revoked_at: null, calls: 12, calls_7d: 5, questions: 6, questions_7d: 2, daily_cap: null, kind, rows: [], full_link: null, ...extra });
@@ -40,6 +40,31 @@ const openCard = async (name: string) => {
   return within(await screen.findByRole('dialog'));
 };
 
+describe('MCP link card Permissions sections (CIV-4617)', () => {
+  it('lays the settings out as labelled sections, with exactly one kind selected and every control kept', async () => {
+    await renderPage();
+    const card = await openCard('MCP check');
+    const kinds = card.getByRole('group', { name: T.kind });
+    const pressed = within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true');
+    expect(pressed.map(b => b.textContent)).toEqual([T.kinds.internal]);
+    fireEvent.click(within(kinds).getByRole('button', { name: T.kinds.agency }));
+    expect(within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent)).toEqual([T.kinds.agency]);
+    expect(card.getAllByRole('group', { name: T.kind })).toHaveLength(1);
+    // unselected kinds are outlined, not grey-filled like a selected-looking pill
+    for (const b of within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') !== 'true')) { expect(b.className).toContain('border-[var(--border-primary)]'); expect(b.className).not.toContain('control-inactive-bg'); }
+    expect(card.queryAllByRole('checkbox')).toHaveLength(0);
+    for (const label of [T.kind, T.settings.dailyCap, T.rows.heading, T.rename.label]) expect(card.getAllByText(label).some(el => el.className.includes('font-black'))).toBe(true);
+    // Save sits beside the Calls a day box, in that section; the kind pills have no second outline around them.
+    const capBox = card.getByRole('spinbutton', { name: T.settings.dailyCap });
+    expect(within(capBox.closest('section')!).getByRole('button', { name: T.settings.save })).toBeTruthy();
+    expect(within(capBox.closest('section')!).queryByRole('group', { name: T.kind })).toBeNull();
+    expect(card.getByRole('group', { name: T.kind }).className).not.toContain('rounded-full');
+    expect(card.getAllByText(T.fullLink.label).some(el => el.className.includes('font-black'))).toBe(true);
+    expect(within(card.getByRole('button', { name: T.settings.save }).closest('form')!).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
+    for (const name of [T.settings.save, T.rows.add, T.rename.button, T.stop]) expect(card.getByRole('button', { name })).toBeTruthy();
+  });
+});
+
 describe('Links table columns (CIV-4618)', () => {
   it('shows only Name, Calls in the last 7 days and Status, and the other figures in the link card', async () => {
     await renderPage();
@@ -54,10 +79,10 @@ describe('One links table with a tab per kind (CIV-4620)', () => {
   it('shows one table, with a tab per kind that has links and its count, and switches the rows', async () => {
     await renderPage();
     const labels = [T.kindHeading(T.kinds.internal, 2), T.kindHeading(T.kinds.tester, 1), T.kindHeading(T.kinds.agency, 1)];
-    for (const label of labels) expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    for (const label of labels) expect(screen.getByRole('tab', { name: label })).toBeTruthy();
     const names = () => [...screen.getByRole('button', { name: 'MCP chat' }).closest('table')!.querySelectorAll('tbody th')].map(c => c.textContent);
     expect(names()).toEqual(['MCP chat', 'MCP check']);
-    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.queryByRole('button', { name: 'MCP chat' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Toronto planner' })).toBeTruthy();
     expect(screen.getByRole('button', { name: T.newLink.heading })).toBeTruthy();
@@ -71,7 +96,34 @@ describe('Retention line under the tabs (CIV-4619)', () => {
     expect(line.tagName).toBe('P');
     expect(line.className).not.toMatch(/font-(bold|black|semibold|medium)/);
     expect(line.textContent).toBe(T.kindKeeps('internal'));
-    fireEvent.click(screen.getByRole('button', { name: T.kindHeading(T.kinds.agency, 1) }));
+    fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.getByText(T.kindKeeps('agency'))).toBeTruthy();
+  });
+});
+
+describe('Link card tabs (CIV-4623)', () => {
+  it('opens on Permissions, with the settings and Stop link, and Calls holds the log grouped by question', async () => {
+    await renderPage();
+    const card = await openCard('MCP check');
+    // CIV-4623 (Ryan: "How are these tabs lmfao"): the shared Tabs, never pills.
+    expect(card.getByRole('tablist', { name: 'MCP check' })).toBeTruthy();
+    expect(card.getByRole('tab', { name: T.tabs.permissions }).getAttribute('aria-selected')).toBe('true');
+    expect(card.queryByRole('group', { name: 'MCP check' })).toBeNull();
+    expect(card.getByRole('button', { name: T.stop })).toBeTruthy();
+    expect(card.getByRole('button', { name: T.rename.button })).toBeTruthy();
+    expect(card.queryByText(T.tools)).toBeNull(); // the call log is on the other tab
+    fireEvent.click(card.getByRole('tab', { name: T.tabs.calls }));
+    await waitFor(() => expect(card.getByText('Which route is busiest?')).toBeTruthy());
+    expect(card.queryByRole('button', { name: T.stop })).toBeNull();
+    // the 504 question was asked once, so it shows once, with its three calls beside it and the failed one marked
+    expect(card.getAllByText('How often does the 504 run?')).toHaveLength(1);
+    // CIV-4616: each tool sits on one line ("why is the tools one so skinny now"), and the row breaks only between tools.
+    const tools = [T.toolCount('list_agencies', 1, 1), T.toolCount('route_history', 2, 0)];
+    const first = card.getByText(`${tools[0]},`);
+    expect(first.className).toContain('whitespace-nowrap');
+    expect(first.parentElement?.textContent).toBe(`${tools[0]}, ${tools[1]}`);
+    expect(card.getByText(tools[1]).className).toContain('whitespace-nowrap');
+    expect(T.toolCount('route_history', 3, 0)).toBe('route_history ×3');
+    expect(T.toolCount('list_agencies', 1, 1)).toBe('list_agencies (failed)');
   });
 });
