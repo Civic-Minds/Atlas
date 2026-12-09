@@ -19,6 +19,7 @@ import { LIVE_TOOLS, liveHandlers } from './liveTools';
 import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
 import { tripHandlers } from './tripTools';
+import { transferHandlers } from './transferTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
@@ -98,6 +99,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
   ...docsHandlers,
   // CIV-3205: trip_time and combined_frequency from the published timetable, on both servers.
   ...tripHandlers,
+  // CIV-4433: transfer_waits, the scheduled waits between two routes at one stop.
+  ...transferHandlers,
   // CIV-4445: the agencies (and their routes) a name that didn't settle may mean, closest first, read by the same matcher
   // every tool uses (findAgency): the one it settles on, the several it answers to, or the closest few when none.
   find_route: async ({ agency, route }) => {

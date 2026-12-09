@@ -136,4 +136,15 @@ export const MCP_ANSWER_NOTES = {
   // tripTools.ts
   tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`,
   tripDepartures: 'Departures from the first stop on trips that go on to the second.',
+
+  // transfer_waits (CIV-4433: new wording, pending Ryan's OK)
+  transferReading: (from: string, to: string) => `Scheduled waits at this stop: for each ${from} trip arriving here, the minutes until the next ${to} trip leaves, grouped by the part of the day the ${from} trip arrives in. typicalWait is the middle wait; noLaterDeparture counts arrivals with no ${to} trip later that day. From the published schedule only: no walking time between stops of this name is added, and Atlas doesn't know whether a connection is held. For the other direction, call again with the routes swapped.`,
+  transferStopChoices: 'No stop has exactly this name. These are the closest: ask which one is meant, or call again with one of them.',
+  transferStopIdNotFound: 'No stop has this ID. Call again with the stop name.',
+  transferRouteNotFound: 'Atlas has no route of this name at this agency. Call find_route with the name as asked.',
+  transferSameRoute: 'Both names are the same route. Ask for two different routes.',
+  transferRouteNotHere: 'The routes in routeNotHere don\'t stop at this stop; routesHere are the ones that do. Atlas gives no wait for a route that doesn\'t stop here.',
+  transferNoTimetable: 'Atlas has no trip times for this stop yet; say so rather than estimating.',
+  transferNoWaits: 'Atlas gives no wait when one of the routes has no trip here on this day. Say so; don\'t estimate one.',
+  transferStopsTogether: (n: number) => `${n} stops share this name (often each side of the street or each platform); arrivals and departures at all of them are read together. Call again with stop_id for one of them alone.`,
 } as const;
