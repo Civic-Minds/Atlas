@@ -55,9 +55,16 @@ export function stretchRowsFromMeta(f: ShapeProperties, period: TimePeriod): Str
 }
 
 /**
+ * CIV-4732: a row an agency setting names, whose card Ryan approved as it stands: an origin row (originOwnTripRows,
+ * convergingOriginRows), a named stretch row (endSectionRows) or a Brampton branch line (branchLinesUnderNoNumberTrunk).
+ */
+export const agencyNamedRow = (p: ShapeProperties): boolean =>
+  p.originRowStays === true || p.originRowOwnTrips === true || p.stretchNamedRow === true || p.branchLinesUnderNoNumberTrunk === true;
+
+/**
  * The features that become destination rows for one direction: the main stretch's feature and one per tail. When several
- * features share a role and index, the one that draws the most stops wins (on a route marked rowPrefersRunningPattern, one with
- * trips in the period first), then the one that runs through more of the
+ * features share a role and index, one with trips in the period beats one without (CIV-4732; not on rows an agency setting
+ * names, agencyNamedRow), then the one that draws the most stops wins, then the one that runs through more of the
  * period (its longest full-period wait), then the faster one. Variants get no row. #1526: TTC 110's two Long Branch
  * patterns tie on stops and midday median, and input order picked the 30th Street one, which skips 9:00 to 14:00.
  */
@@ -66,16 +73,17 @@ export function stretchRowFeatures(features: readonly ShapeProperties[], period:
   const stops = (p: ShapeProperties) => p.stopOrder?.length ?? 0;
   const coverage = (p: ShapeProperties) => (period !== 'all' ? p.periodCoverageHeadway?.[period] : null) ?? Infinity;
   const speed = (p: ShapeProperties) => (period !== 'all' ? p.headwayByPeriod?.[period] : p.headway) ?? Infinity;
-  // CIV-4450 (TransLink 321 only, feature rowPrefersRunningPattern): a feature with trips in the period beats one with none,
-  // before stop count, so the row never names a destination no bus reaches then (Scott Rd, last trip 7:21 PM) over one that
-  // runs (Surrey Central). Every agency would change 304 rows on 15 of 19 checked, SFMTA 38's approved rows among them.
-  const runs = (p: ShapeProperties) => period !== 'all' && (p.headwayByPeriod?.[period] != null || Number.isFinite(coverage(p)));
+  // CIV-4732 (accuracy first; CIV-4450, TransLink 321 weekday late): a feature with trips in the period beats one with none,
+  // before stop count, so a row never names a destination no bus reaches then (Scott Rd, last trip 7:21 PM) over one that
+  // runs (Surrey Central). Rows an agency setting names (origin rows, named stretch rows, Brampton's branch lines) keep the
+  // order Ryan approved them in.
+  const runs = (p: ShapeProperties) => period !== 'all' && (p.headwayByPeriod?.[period] != null || Number.isFinite(coverage(p)) || departuresInPeriodClockHours([p], period) > 0);
   for (const f of features) {
     if (f.stretchRole !== 'main' && f.stretchRole !== 'tail') continue;
     const key = `${f.stretchRole}:${f.stretchIndex ?? 0}`;
     const current = best.get(key);
     if (!current) { best.set(key, f); continue; }
-    if (f.rowPrefersRunningPattern && current.rowPrefersRunningPattern && runs(f) !== runs(current)) { if (runs(f)) best.set(key, f); continue; }
+    if (!agencyNamedRow(f) && !agencyNamedRow(current) && runs(f) !== runs(current)) { if (runs(f)) best.set(key, f); continue; }
     if (stops(f) !== stops(current)) { if (stops(f) > stops(current)) best.set(key, f); continue; }
     if (coverage(f) !== coverage(current)) { if (coverage(f) < coverage(current)) best.set(key, f); continue; }
     if (speed(f) < speed(current)) best.set(key, f);

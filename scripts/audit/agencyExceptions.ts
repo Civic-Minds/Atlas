@@ -44,7 +44,6 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   endTailRows: 'End tail read apart',
   quietTails: 'Side stretch left out of the route figure',
   branchLinesUnderNoNumberTrunk: 'Branch lines under a no-number trunk',
-  rowPrefersRunningPattern: 'Shared row goes to the pattern that runs',
   unratedTieMoreTrips: 'Unrated tie goes to more trips',
   convergingOriginRows: 'Converging origins read together',
   originOwnTripRows: 'Origin read from its own trips',

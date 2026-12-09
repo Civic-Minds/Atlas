@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { routeListDisplay, routeListDisplayLimited, routeListNoRegularService } from '../../../shared/effectiveHeadway';
 import { selectedRouteFilterNotice } from '../../../shared/noticeCopy';
 import type { ShapeProperties } from '../../hooks/useIntervalStats';
-import { hasStretchRoles, routeContract, rowStretchReading, stretchRow, stretchRowFeatures, stretchRowsFromMeta, stretchSlotKey, variantOnlyRow, variantRowHeadway, hasRegularServiceInPeriod } from '../../../shared/stretchCard';
+import { agencyNamedRow, hasStretchRoles, routeContract, rowStretchReading, stretchRow, stretchRowFeatures, stretchRowsFromMeta, stretchSlotKey, variantOnlyRow, variantRowHeadway, hasRegularServiceInPeriod } from '../../../shared/stretchCard';
 
 const f = (over: Record<string, unknown>) => ({ routeId: 'r', directionId: 0, tier: 'frequent', headway: 6, routeShortName: '1', routeLongName: null, ...over }) as unknown as ShapeProperties;
 
@@ -45,26 +45,36 @@ describe('stretchRowFeatures', () => {
     ], 'midday');
     expect(rows.map(r => r.headsign)).toEqual(['long']);
   });
-  describe('rowPrefersRunningPattern (CIV-4450, TransLink 321 only)', () => {
+  describe('a pattern with trips in the period gets the row (CIV-4732, accuracy first; CIV-4450 TransLink 321)', () => {
     const stops = (n: number) => Array.from({ length: n }, (_, i) => `s${i}`);
-    const pair = (flag: boolean) => [
-      f({ headsign: 'Scott Rd', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { late: null, midday: 30 }, periodCoverageHeadway: { late: null, midday: 30 }, ...(flag ? { rowPrefersRunningPattern: true } : {}) }),
-      f({ headsign: 'Surrey Central', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { late: 26, midday: 10 }, periodCoverageHeadway: { late: 40, midday: 10 }, ...(flag ? { rowPrefersRunningPattern: true } : {}) }),
+    const pair = (extra: Record<string, unknown> = {}) => [
+      f({ headsign: 'Scott Rd', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { late: null, midday: 30 }, periodCoverageHeadway: { late: null, midday: 30 }, departuresByHour: { 12: 2 }, ...extra }),
+      f({ headsign: 'Surrey Central', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { late: 26, midday: 10 }, periodCoverageHeadway: { late: 40, midday: 10 }, departuresByHour: { 12: 6, 23: 2 }, ...extra }),
     ];
-    it('on a marked route, the pattern with trips in the period beats a longer one with none (weekday late)', () => {
-      const [scottRd, surreyCentral] = pair(true);
+    it('beats a longer pattern with no trips in the period (weekday late)', () => {
+      const [scottRd, surreyCentral] = pair();
       for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
         expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Surrey Central']);
         // Both run at midday: more stops still wins.
         expect(stretchRowFeatures(order, 'midday').map(r => r.headsign)).toEqual(['Scott Rd']);
       }
     });
-    it('an unmarked route keeps more stops first, even where the longer pattern has no trips', () => {
-      const [scottRd, surreyCentral] = pair(false);
-      for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
-        expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Scott Rd']);
-      }
+    it('counts a pattern with a few departures but no number as running (SFMTA 38 "Irregular" rows stay)', () => {
+      const few = f({ headsign: 'few', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { amPeak: null }, departuresByHour: { 6: 1, 8: 1 } });
+      const many = f({ headsign: 'many', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { amPeak: 10 }, departuresByHour: { 6: 6, 7: 6, 8: 6 } });
+      expect(stretchRowFeatures([few, many], 'amPeak').map(r => r.headsign)).toEqual(['few']);
     });
+    // Guard: rows an agency setting names keep the order Ryan approved (SFMTA 38 origin rows CIV-3964, GO Lakeshore West
+    // end sections CIV-3802, converging origins CIV-3808, Brampton branch lines CIV-3777).
+    for (const flag of ['originRowStays', 'originRowOwnTrips', 'stretchNamedRow', 'branchLinesUnderNoNumberTrunk']) {
+      it(`leaves rows an agency setting names alone (${flag})`, () => {
+        const [scottRd, surreyCentral] = pair({ [flag]: true });
+        expect(agencyNamedRow(scottRd)).toBe(true);
+        for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
+          expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Scott Rd']);
+        }
+      });
+    }
   });
 });
 

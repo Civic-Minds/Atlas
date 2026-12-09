@@ -6,7 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
-- **TransLink 321's late-night route card lists the Surrey Central buses that run then (every 26 min), not Scott Rd**: the card named the longer pattern, whose last trip is at 7:21 PM, and read it as Irregular.
+- **Route cards name the destinations buses actually go to at that time of day (TransLink 321 late at night: "to Surrey Central, every 26 min", not "to Scott Rd")**: where two patterns shared a row, the card named the longer one even when it had no trips then.
 - **Routes no longer vanish for a moment when zooming in past the regional view**: the simple overview lines switched off before the detailed lines had loaded, leaving the map blank for up to a second or two.
 - **Atlas Studio's AI tools name which routes stay frequent when comparing two days, not just how many (Brampton midday: only 502 on both weekday and Sunday)**: an assistant said 2 of Brampton's 3 weekday routes stayed on Sunday from the two counts.
 - **Atlas Studio's AI tools say a total, ratio or walking time an assistant works out is its own (Kingston's buses added up, "6 to 8 times as often", "a 3-minute walk")**: assistants gave their own sums and estimates as Atlas's figures.

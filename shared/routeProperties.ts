@@ -129,11 +129,6 @@ export interface RouteProperties {
    * the route card still gives each branch its own line from pieceReadings (#2086). Absent elsewhere.
    */
   branchLinesUnderNoNumberTrunk?: boolean;
-  /**
-   * CIV-4450 (TransLink 321 only, agency config rowPrefersRunningPattern): when two patterns share a card row, the one with
-   * trips in the period gets it before the one that draws more stops (#2086). Absent elsewhere.
-   */
-  rowPrefersRunningPattern?: boolean;
   stopOrder?: string[];
   /** #1719: the row's real end stop where stopOrder (all-day stops only) ends short of it (an agency's branchEnds); read by the MCP's branches. */
   endStopId?: string;

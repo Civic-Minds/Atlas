@@ -78,13 +78,5 @@
   "lastRawArchiveKey": "20270103-a534b399cf82ddfb",
   "lastFeedContentKey": "bc07bb02e63d283d",
   "lastTimetableKey": "7ebcea830c7b0ae9",
-  "timetableChangedAt": "20261130",
-  "rowPrefersRunningPattern": ["321"],
-  "exceptionNotes": {
-    "rowPrefersRunningPattern": {
-      "reason": "Route 321 to Surrey Central and to Scott Rd share one card row; weekday late and overnight it named Scott Rd (last trip 7:21 PM) and read Irregular, while the Surrey Central buses that do run then had no row (#2086). With the setting, the pattern with trips in the period gets the row. Listed route only: every TransLink route changed 46 rows on 13 routes, every agency 304 rows on 15 of 19 checked.",
-      "issue": "CIV-4450",
-      "date": "2026-12-08"
-    }
-  }
+  "timetableChangedAt": "20261130"
 }
