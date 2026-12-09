@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStopRoutes, stopRowHeadway } from '../../../shared/stopRoutes';
+import { buildStopRoutes, rowOwnEdgeText, stopRowHeadway } from '../../../shared/stopRoutes';
 import { loneTripWords, withLoneTrips } from '../../../shared/keptRowWords';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import ttc29json from './fixtures/ttc-29-weekday.json';
@@ -74,3 +74,25 @@ describe('a stop the route already has a row at (CIV-4537)', () => {
     expect(withLoneTrips({ 9: 2 }, [282, 290])).toEqual({ 4: 2, 9: 2 });
   });
 });
+
+describe("the stop's first bus counts the lone trips there (CIV-4659)", () => {
+  // Kingston 2 toward Division Street: the regular trips start at 6:56 AM at the end of the row, but the lone 6:15 AM trip passes
+  // St. Lawrence College (S02070), so that stop's AM peak reads from 6:15 AM. The route card keeps its own edge.
+  const rows = (fc: GeoJSON.FeatureCollection) => buildStopRoutes({
+    siblingIdsByAgency: { kingston: new Set(['S02070']) }, routesByAgency: { kingston: new Set(['2']) },
+    layers: { kingston: fc }, day: 'Weekday', period: 'amPeak',
+  }).flatMap(r => r.branches).filter(b => b.headsign === 'Division Street');
+
+  it('reads "from 6:15 AM" at S02070 in the AM peak', () => {
+    expect(rows(kingston2).map(b => b.periodText)).toEqual(['every 30 min from 6:15 AM']);
+  });
+
+  it('is the lone trip that moves it: without it the stop reads the row\'s own 6:56 AM, and the row itself keeps 6:56 AM', () => {
+    const without = structuredClone(kingston2);
+    for (const f of without.features) delete (f.properties as Record<string, unknown>).stopLoneDepartures;
+    expect(rows(without).map(b => b.periodText)).toEqual(['every 30 min from 6:56 AM']);
+    const row = kingston2.features.find(f => f.properties?.headsign === 'Division Street' && (f.properties as { stopId?: unknown }).stopId == null)!;
+    expect(rowOwnEdgeText(row.properties as never, 'amPeak')).not.toContain('6:15');
+  });
+});
+

@@ -67,7 +67,7 @@ export interface RowStopContext {
   loneDepartures?: Record<string, number[]>;
 }
 
-type PublishedStopValues = {
+export type PublishedStopValues = {
   allStopHw: Record<string, number>;
   allStopPeriodHw: Record<string, Partial<Record<PeriodKey, number>>>;
   allStopPeriodCoverageHw: Record<string, HeadwayByPeriod>;
@@ -75,8 +75,35 @@ type PublishedStopValues = {
   rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
 };
 
+const PERIOD_KEYS = Object.keys(PERIODS) as PeriodKey[];
+const periodFigure = (v: PublishedStopValues, stopId: string, pk: PeriodKey): number | undefined =>
+  v.allStopPeriodHw[stopId]?.[pk] ?? v.worstWaitPeriodHw[stopId]?.[pk] ?? v.rangePeriodHw[stopId]?.[pk]?.[1];
+
+/**
+ * CIV-4659 (manager: a stop that gains a real trip never loses its figure): where the stop's lone-free reading published a value and
+ * the lone-augmented one publishes nothing (a lone trip far from a stop's other trips makes one gap dominate the all-day window, or tips
+ * the evenness guard), the stop keeps its lone-free value there, per figure and per period.
+ */
+function keepWhatWasPublished(before: PublishedStopValues, after: PublishedStopValues, stopId: string): void {
+  if (before.allStopHw[stopId] != null && after.allStopHw[stopId] == null) after.allStopHw[stopId] = before.allStopHw[stopId];
+  for (const pk of PERIOD_KEYS) {
+    if (periodFigure(before, stopId, pk) != null && periodFigure(after, stopId, pk) == null) {
+      for (const key of ['allStopPeriodHw', 'worstWaitPeriodHw', 'rangePeriodHw'] as const) {
+        const value = before[key][stopId]?.[pk];
+        if (value === undefined) continue;
+        const target = (after[key] as Record<string, Record<string, unknown>>);
+        (target[stopId] ??= {})[pk] = value;
+      }
+    }
+    const was = before.allStopPeriodCoverageHw[stopId]?.[pk];
+    if (was != null && after.allStopPeriodCoverageHw[stopId]?.[pk] == null) {
+      after.allStopPeriodCoverageHw[stopId] = { ...(after.allStopPeriodCoverageHw[stopId] ?? {}), [pk]: was } as HeadwayByPeriod;
+    }
+  }
+}
+
 /** CIV-4659: the published stop values with the row's lone trips counted at the stops they serve; a copy, so no route-level read changes. */
-function withLoneDepartures(
+export function withLoneDepartures(
   values: PublishedStopValues,
   lone: Record<string, number[]> | undefined,
   departureMetricMap: Map<string, number[]>,
@@ -104,6 +131,7 @@ function withLoneDepartures(
       const value = (read[key] as Record<string, unknown>)[stopId];
       if (value !== undefined) target[stopId] = value;
     }
+    keepWhatWasPublished(values, out, stopId);
   }
   return out;
 }
@@ -465,24 +493,26 @@ export function computeRowStopValues(ctx: RowStopContext) {
     }
   }
   // CIV-4659 (Ryan: "A trip that runs alone on its pattern counts in the figures at the stops it serves, never in the route's own
-  // figure"): the published stop values (departureValues: stopHeadways, stopPeriodHeadways, coverage, the range and worst-wait
-  // readings) re-read, at each stop a lone trip serves, the stop's departures with the lone ones added (to the merged list where the
-  // stop pools). The route-level steps read allStopHw and the other maps above, which stay lone-free. A stop the row's own trips
-  // do not serve keeps the lone-only handling in the stop card (shared/stopRoutes.ts).
-  const departureValues = withLoneDepartures(rowDepartureValues, loneDepartures, departureMetricMap, departurePooled, computeStopValues);
+  // figure"): the stop card's per-stop figures (stopHeadways, stopPeriodHeadways, coverage, range lows, worst waits) re-read, at each
+  // stop a lone trip serves, the stop's departures with the lone ones added (to the merged list where the stop pools). Only those
+  // fields read loneDepartureValues; departureValues stays lone-free for everything a piece, overlay, shared stretch, toward reading
+  // or route step reads (the map overlays moved when they read the lone-augmented values). A stop the row's own trips do not serve
+  // keeps the lone-only handling in the stop card (shared/stopRoutes.ts).
+  const loneDepartureValues = withLoneDepartures(rowDepartureValues, loneDepartures, departureMetricMap, departurePooled, computeStopValues);
+  const departureValues = rowDepartureValues;
   // Coverage needs only one departure, so publish it before the legacy median bail-outs.
   // Project separately to keep historical stopOrder and geometry completely unchanged.
   const coverageStops = isMapless
     ? maplessStopProjection
     : projectStopsOntoShape([...metricStopMap.keys()], stopsById, shapePts).filter(p => p.dev2 <= MAX_STOP_DEV2);
   feature.properties.stopPeriodCoverageHeadways = Object.fromEntries(
-    coverageStops.map(({ stopId }) => [stopId, departureValues.allStopPeriodCoverageHw[stopId]]),
+    coverageStops.map(({ stopId }) => [stopId, loneDepartureValues.allStopPeriodCoverageHw[stopId]]),
   );
   return {
     metricStopMap, pooled, stopMetricMap,
     allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
     allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
-    platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
+    platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, loneDepartureValues, ownStopHw, ownStopPeriodHw,
     rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues, arrivalOnlyStops,
   };
 }
