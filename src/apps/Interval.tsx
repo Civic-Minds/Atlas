@@ -418,6 +418,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
   };
   // The map's and the comparison map's; each still passes its own layers, day, filters and callbacks.
   const sharedMapProps = {
+    periodFollowsNow: periodSetting === NOW_PERIOD,
     contextMetric, agencies, layers: overlayLayers, selectedRoute, highlightRoutes, hoveredSearchRoute, hoveredBranch,
     setSelectedRoute, selectedStop, setSelectedStop, setDisambiguationRoutes, lightMode, resetViewKey, areaFocus,
     onLocate, mapContextOpen, mapContextView, showRouteLayers, liveRoutesOnly, filterToAgencies, agencyFilterSlugs, focusAgencySlugs: drawnFocusSlugs,
