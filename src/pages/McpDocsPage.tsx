@@ -105,6 +105,8 @@ function CardSection({ label, children }: { label?: string; children: React.Reac
 }
 /** The shared outline pill as the card's action button (Save, Rename, Add row, Remove, Stop link). */
 const ACTION_PILL = { tone: 'control', size: 'segment', 'aria-pressed': undefined, className: 'disabled:opacity-40 disabled:cursor-default' } as const;
+/** CIV-4819: tools with a failed call come first, so "+X more" never hides a failure; the rest keep their order. */
+export const failedFirst = <T extends { failed: number }>(tools: readonly T[]): T[] => [...tools.filter(t => t.failed), ...tools.filter(t => !t.failed)];
 const kindOf = (t: McpTester): McpLinkKind => t.kind ?? MCP_LINK_KIND_DEFAULT;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
 
@@ -333,7 +335,7 @@ function Testers() {
     // CIV-4616 (Ryan: "why is the tools one so skinny now idgi omfg"): each tool's name and count stay on one line, and a
     // row of several tools breaks only between them; CIV-4819 (Ryan: "first 3 actually the +x more after that"): the first
     // MCP_CALL_TOOLS_SHOWN tools, then "+X more"; Tools keeps CALL_TOOL_REM so a row takes two or three lines, not six.
-    { key: 'tools', header: T.tools, align: 'left', width: CALL_TOOL_REM, cell: c => <InlineList minRem={CALL_TOOL_REM} limit={MCP_CALL_TOOLS_SHOWN} more={T.moreTools} items={c.tools.map(t => ({ key: t.tool, text: T.toolCount(t.tool, t.count, t.failed) }))} /> },
+    { key: 'tools', header: T.tools, align: 'left', width: CALL_TOOL_REM, cell: c => <InlineList minRem={CALL_TOOL_REM} limit={MCP_CALL_TOOLS_SHOWN} more={T.moreTools} items={failedFirst(c.tools).map(t => ({ key: t.tool, text: T.toolCount(t.tool, t.count, t.failed) }))} /> },
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.

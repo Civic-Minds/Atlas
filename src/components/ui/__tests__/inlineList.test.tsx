@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import InlineList from '../InlineList';
+import { failedFirst } from '../../../pages/McpDocsPage';
 import { MCP_CALL_TOOLS_SHOWN } from '../../../../shared/mcpTesters';
 import { MCP_DOCS } from '../../../../shared/mcpDocsCopy';
 
@@ -44,6 +45,8 @@ describe('InlineList cut-off (CIV-4819)', () => {
     const src = readFileSync(join(import.meta.dirname, '../../../pages/McpDocsPage.tsx'), 'utf8');
     const tools = src.slice(src.indexOf("key: 'tools'"), src.indexOf('\n', src.indexOf("key: 'tools'")));
     expect(tools).toContain('limit={MCP_CALL_TOOLS_SHOWN} more={T.moreTools}');
+    expect(tools).toContain('items={failedFirst(c.tools)');
+    expect(failedFirst([{ t: 'a', failed: 0 }, { t: 'b', failed: 0 }, { t: 'c', failed: 0 }, { t: 'd', failed: 1 }]).map(x => x.t)).toEqual(['d', 'a', 'b', 'c']);
     expect(src).not.toMatch(/more`|' more'|"\+\$\{/);
   });
 });
