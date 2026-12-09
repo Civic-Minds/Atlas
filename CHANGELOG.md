@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **In a row of option pills, only the picked one is filled**: the others had a grey fill too, so a row looked like several were picked.
 - **Studio's Live, Schedules and Vehicles pages show their loading words in the map's own loading pill, bottom right**: they showed a loading card at the top left instead of where every other map says it's loading.
 - **Atlas Studio's AI tools say Live's late and bunched measures describe past service, not right now**: an assistant explained the terms without saying when they were measured.
 - **Atlas Studio's AI tools say when a route's Overnight trips are all the next morning's first (TTC 510)**: "some trips (6)" with no hour read as service in the middle of the night.

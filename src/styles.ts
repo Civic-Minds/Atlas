@@ -84,6 +84,8 @@ export const GLASS_PILL = 'backdrop-blur-md rounded-full';
 export const CONTROL_ACTIVE_GLASS = 'bg-[var(--bg-panel)] [background-image:linear-gradient(var(--control-active-bg),var(--control-active-bg))] border-[var(--control-active-border)] text-[var(--control-active-fg)]';
 export const CONTROL_ACTIVE = 'bg-[var(--control-active-bg)] border-[var(--control-active-border)] text-[var(--control-active-fg)]';
 export const CONTROL_INACTIVE = 'bg-[var(--control-inactive-bg)] border-[var(--control-inactive-border)] text-[var(--control-inactive-fg)] hover:bg-[var(--control-hover-bg)]';
+/** CIV-4725: an unselected option in a pill group: outlined, no fill, so only the selected option reads as filled. */
+export const CONTROL_INACTIVE_OUTLINED = 'bg-transparent border-[var(--control-inactive-border)] text-[var(--control-inactive-fg)] hover:bg-[var(--control-hover-bg)]';
 /** Compact filter option button used across agency, hidden-route, and feed lists. */
 export const FILTER_OPTION = 'px-2.5 py-0.5 rounded-full text-xs font-bold border transition-colors whitespace-nowrap';
 /** App switchers use the same glass pill surface as the filter chips. */

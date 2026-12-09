@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ElementType } from 'react';
-import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, CONTROL_ACTIVE, CONTROL_INACTIVE, FILTER_OPTION } from '../../styles';
+import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, CONTROL_ACTIVE, CONTROL_INACTIVE, CONTROL_INACTIVE_OUTLINED, FILTER_OPTION } from '../../styles';
 
 const SEGMENT = 'h-7 px-2.5 flex items-center justify-center text-xs font-bold rounded-full border transition-colors';
 const OUTLINE = 'border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-30 disabled:cursor-default';
@@ -10,7 +10,11 @@ interface PillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'
   href?: string;
   /** A submit button inside a form (default: a plain button). */
   submit?: boolean;
-  /** Selected state; sets aria-pressed. Leave undefined for a plain action pill (tone "outline"). */
+  /**
+   * Selected state; sets aria-pressed. Leave undefined for a plain action pill. CIV-4725: a "control" pill given
+   * selected={false} is an unselected option in a group and is outlined with no fill, so only the selected option reads as
+   * filled; a "control" pill with no selected prop is an action and keeps its fill.
+   */
   selected?: boolean;
   /**
    * glass: floats over the map or in a filter row (same surface as the app tabs).
@@ -24,10 +28,11 @@ interface PillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'
 }
 
 /** Compact option pill (text-xs, rounded-full). One component for the filter, option and bulk-action pills. */
-export default function Pill({ as: Tag = 'button', submit = false, selected = false, tone = 'control', size = 'option', className = '', ...rest }: PillProps) {
+export default function Pill({ as: Tag = 'button', submit = false, selected: selectedProp, tone = 'control', size = 'option', className = '', ...rest }: PillProps) {
+  const selected = selectedProp ?? false;
   const state = tone === 'outline' ? (selected ? CONTROL_ACTIVE : OUTLINE)
     : tone === 'glass' ? (selected ? APP_TAB_ACTIVE : APP_TAB_INACTIVE)
-    : (selected ? CONTROL_ACTIVE : CONTROL_INACTIVE);
+    : (selected ? CONTROL_ACTIVE : selectedProp === false ? CONTROL_INACTIVE_OUTLINED : CONTROL_INACTIVE);
   return (
     <Tag
       {...(Tag === 'button' ? { type: submit ? 'submit' : 'button', 'aria-pressed': tone === 'outline' && !selected ? undefined : selected } : {})}
