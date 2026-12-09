@@ -85,6 +85,8 @@ export const MCP_ANSWER_NOTES = {
 
   // stop_frequency
   // CIV-4736: combined_frequency asked with routes and no stops answered 'No stop matching ""'.
+  // CIV-4800 (#1508, Ryan picked 1): a route that runs only part of a period reads in the route card's words, as Studio shows it.
+  changesPartPeriod: 'Where a route runs only part of a part of the day, before and after are the route card\'s words ("every 60 min until 5:17 PM"), as Atlas Studio shows them; give those. mapGrade is the map\'s grade for the whole part of the day: give it only as a second line.',
   giveTwoStops: 'combined_frequency needs the stop the trips leave from (from_stop) and a stop they reach (to_stop). Ask which stretch is meant; for every route leaving one stop, use stop_frequency.',
   giveStop: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).',
   // CIV-4720: stop "Oakwood & Eglinton" with stop_id 5916 answered for Oakwood & St Clair without a word.

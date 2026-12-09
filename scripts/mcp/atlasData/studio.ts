@@ -1,5 +1,6 @@
 import { PERIOD_KEYS, PERIOD_LABELS, formatPeriodRange, type PeriodKey } from '../../../shared/config';
 import { frequencyChange } from '../../../shared/frequencyChange';
+import { pairFigures } from '../../../shared/studioFigureText';
 import type { StudioBeforeAfterFile } from '../../../shared/studioBeforeAfter';
 import { pairChanges } from '../../../shared/scheduleChangePairing';
 import { TIME_PERIODS } from '../../../shared/rules/periods';
@@ -31,11 +32,13 @@ function runsInPeriod(day: { first: number | null; last: number | null } | null,
 
 /** Frequency changes in a comparison, by the shared rule (a grade move on the one scale), biggest first. */
 export function frequencyChanges(file: StudioBeforeAfterFile) {
-  const out: Array<{ route: string; name: string | null; period: string; hours: string; before: number | null; after: number | null; beforeRuns: boolean; afterRuns: boolean; steps: number; better: boolean; publicChange: boolean; tripsBefore: number | null; tripsAfter: number | null }> = [];
+  const out: Array<{ cardWords: { before: string; after: string } | null; route: string; name: string | null; period: string; hours: string; before: number | null; after: number | null; beforeRuns: boolean; afterRuns: boolean; steps: number; better: boolean; publicChange: boolean; tripsBefore: number | null; tripsAfter: number | null }> = [];
   for (const c of pairedChanges(file)) for (const period of PERIOD_KEYS) {
     const before = c.before?.headway[period] ?? null, after = c.after?.headway[period] ?? null;
     const change = frequencyChange(before, after);
-    if (change) out.push({ route: c.route, name: c.name, period: PERIOD_LABELS[period], hours: formatPeriodRange(period), before, after, beforeRuns: runsInPeriod(c.before, period), afterRuns: runsInPeriod(c.after, period), steps: change.steps, better: change.better, publicChange: change.publicChange, tripsBefore: c.before?.trips ?? null, tripsAfter: c.after?.trips ?? null });
+    // CIV-4800 (#1508): where a side runs only part of the period, both sides in the route card's words, as Studio shows them.
+    const cardWords = c.before?.edge?.[period] || c.after?.edge?.[period] ? pairFigures(c.before ?? null, c.after ?? null, period) : null;
+    if (change) out.push({ cardWords, route: c.route, name: c.name, period: PERIOD_LABELS[period], hours: formatPeriodRange(period), before, after, beforeRuns: runsInPeriod(c.before, period), afterRuns: runsInPeriod(c.after, period), steps: change.steps, better: change.better, publicChange: change.publicChange, tripsBefore: c.before?.trips ?? null, tripsAfter: c.after?.trips ?? null });
   }
   return out.sort((a, b) => b.steps - a.steps || Number(b.publicChange) - Number(a.publicChange));
 }
