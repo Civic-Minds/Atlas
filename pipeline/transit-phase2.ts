@@ -475,6 +475,10 @@ export function applyAnalysisCriteria(
         const rollupStatsBase = rep.times;
         const stats = computeHeadwayStats(rollupStatsBase);
         const rollupTimes = noTimetable ? [] : rollupStatsBase;
+        // CIV-4820: a partial-weekday row keeps no timetable, but a row whose one trip is its whole service (Codiac 81 weekday
+        // toward 1110 Main, one 9:30 PM trip on two weekdays) counts it, so its trip count and trip words agree with its
+        // first and last trip. Rows with two or more trips keep the no-timetable reading.
+        const ownTripTimes = partialWeekday && !previousNightTailOnly && rollupStatsBase.length === 1 ? rollupStatsBase : undefined;
         const avgTrips = Math.round(totalDepartures(entries.map(e => e.result.tripCount)) / entries.length);
         const allStarts = entries.map(e => e.result.serviceSpan?.start ?? 0);
         const allEnds = entries.map(e => e.result.serviceSpan?.end ?? 0);
@@ -528,6 +532,7 @@ export function applyAnalysisCriteria(
             tripCount: avgTrips,
             gaps: stats.gaps,
             times: rollupTimes,
+            ownTripTimes,
             reliabilityScore: stats.reliabilityScore,
             consistencyScore: stats.consistencyScore || 0,
             bunchingPenalty: stats.bunchingPenalty || 0,

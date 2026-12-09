@@ -551,10 +551,10 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
           : undefined,
         headwayByHour: computeHourHeadways(result.times, SPARKLINE_HOURS),
         maxGapByHour: computeHourMaxGaps(result.times, SPARKLINE_HOURS),
-        departuresByHour: computeHourDepartureCounts(result.times, SPARKLINE_HOURS),
-        departuresInDay: countDayDepartures(result.times),
+        departuresByHour: computeHourDepartureCounts(result.ownTripTimes ?? result.times, SPARKLINE_HOURS),
+        departuresInDay: countDayDepartures(result.ownTripTimes ?? result.times),
         // CIV-1611: the first and last of those same departures (minutes), for the agency page's hours bar.
-        departureSpan: computeDepartureSpan(result.times, SPARKLINE_HOURS),
+        departureSpan: computeDepartureSpan(result.ownTripTimes ?? result.times, SPARKLINE_HOURS),
         routeShortName: shortName,
         routeVariant: result.routeVariant ?? null,
         routeLongName: route?.route_long_name ?? null,
