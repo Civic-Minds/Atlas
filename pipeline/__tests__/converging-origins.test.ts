@@ -49,20 +49,32 @@ describe('labelConvergingOrigins', () => {
   });
 
   it('labels an origin only where its row is drawn: shapes the phase-1 filter drops never make an origin (CIV-4511, GO Lakeshore West)', () => {
+    // West Harbour runs 10 of 50 trips (under the share): it is an origin by its own start alone, so the filter can drop it.
     const trunk = ids(30);
     const wh = ['wh1', 'wh2', 'wh3', 'wh4', 'wh5', 'wh6'];
-    const pats = [{ shape: 'AL', stops: ['al', ...trunk], trips: 19 }, { shape: 'WH', stops: [...wh, ...trunk], trips: 22 }];
+    const pats = [{ shape: 'AL', stops: ['al', ...trunk], trips: 40 }, { shape: 'WH', stops: [...wh, ...trunk], trips: 10 }];
     const stops = ['al', ...wh, ...trunk].map(id => ({ id }));
     // The filter keeps both shapes: both origins are drawn, so both are labelled.
     const both = feed(pats, stops);
-    expect(labelConvergingOrigins(both, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL', 'WH'])]]) })).toBe(41);
+    expect(labelConvergingOrigins(both, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL', 'WH'])]]) })).toBe(50);
     // The filter keeps only AL for the headsign: West Harbour would have no row, so nothing is labelled and every trip stays plain.
     const one = feed(pats, stops);
     expect(labelConvergingOrigins(one, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL'])]]) })).toBe(0);
     expect(one.trips.every(t => !t.route_variant)).toBe(true);
     // A pooled pattern keeps its origin drawn: WH2 (same first stop, a dropped shape) pools into WH, whose own shape is kept.
-    const pooled = feed([...pats.slice(0, 1), { shape: 'WH', stops: [...wh, ...trunk], trips: 22 }, { shape: 'WH2', stops: [...wh, ...trunk], trips: 3 }], stops);
-    expect(labelConvergingOrigins(pooled, undefined, { shapeFilter: new Map([['R::0', new Set(['AL', 'WH'])]]) })).toBe(44);
+    const pooled = feed([...pats.slice(0, 1), { shape: 'WH', stops: [...wh, ...trunk], trips: 10 }, { shape: 'WH2', stops: [...wh, ...trunk], trips: 3 }], stops);
+    expect(labelConvergingOrigins(pooled, undefined, { shapeFilter: new Map([['R::0', new Set(['AL', 'WH'])]]) })).toBe(53);
+  });
+
+  it('keeps the label of an origin admitted by trips plus share even when its shape is not in the shape filter (CIV-4511, CTA G, LA Metro 251, SRTA 203)', () => {
+    const trunk = ids(30);
+    const wh = ['wh1', 'wh2', 'wh3', 'wh4', 'wh5', 'wh6'];
+    const pats = [{ shape: 'AL', stops: ['al', ...trunk], trips: 19 }, { shape: 'WH', stops: [...wh, ...trunk], trips: 22 }];
+    const stops = ['al', ...wh, ...trunk].map(id => ({ id }));
+    const g = feed(pats, stops);
+    // Both origins clear the share, so neither depends on the filter: both stay labelled although WH's shape is dropped.
+    expect(labelConvergingOrigins(g, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL'])]]) })).toBe(41);
+    expect(new Set(g.trips.map(t => t.route_variant)).size).toBe(2);
   });
 
   it('does not label an own start that runs under MIN_TRIPS trips (CIV-4511, CTA 9 from 95th)', () => {

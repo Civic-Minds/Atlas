@@ -398,7 +398,9 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
       const homes = (pattern: Pattern): Pattern => homeOfIn([...converging], pattern);
       const drawn = new Set<Pattern>();
       for (const p of slot.values()) if (kept(p)) drawn.add(homes(p));
-      for (const o of [...converging]) if (!drawn.has(o)) converging.delete(o);
+      // Only an origin admitted by its own start alone (under the share) can be dropped here; one admitted by MIN_TRIPS plus the share,
+      // as before CIV-4511, keeps its label whether or not its shape is in the filter (CTA G, LA Metro 251, SRTA 203).
+      for (const o of [...converging]) if (!drawn.has(o) && ownStart(o) && o.trips.length < slotTrips * MIN_TRIP_SHARE) converging.delete(o);
       if (converging.size < 2) continue;
     }
     const origins = [...converging];
