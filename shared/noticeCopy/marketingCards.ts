@@ -4,7 +4,7 @@ import { headwayEveryList } from '../headwayText';
 import { joinList } from '../overflowText';
 import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
-import { NAMED_MIN_GRADED, ROUND_PASS_SHARE } from '../mcpTestTally';
+import { MCP_APP_NAMING_BAR } from '../mcpTestTally';
 import { LATE_ABOVE_MIN } from '../rules/live';
 
 /**
@@ -98,7 +98,7 @@ export const AI_ASSISTANT_COPY = {
    */
   tested: (apps: readonly { app: string; questions: string }[]): FeatureCardCopy => ({
     title: 'Tested in These AI Apps',
-    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. We list an AI app here once it gets at least ${Math.round(ROUND_PASS_SHARE * 10)} in 10 right across ${NAMED_MIN_GRADED} different questions.`,
+    text: `So far we’ve asked it real questions in ${joinList(apps.map(a => `${a.app} (${a.questions})`))}. We list an AI app here once it gets at least ${Math.round(MCP_APP_NAMING_BAR.rightShare * 10)} in 10 right across ${MCP_APP_NAMING_BAR.questions} different questions.`,
   }),
   access: 'It’s open by invitation while we test it. Ask for a link and we’ll set it up with you.',
   /** The About page's card, on the same switch as the page (FEATURES.aiAssistant). */

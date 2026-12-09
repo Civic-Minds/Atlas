@@ -21,7 +21,8 @@ describe('the supported AI apps list (CIV-4287)', () => {
   it('names only the apps the tally reports as qualifying, whatever their raw counts', () => {
     const t = withApps(row('Claude Code', 900, 900), row('Codex', 12, 5));
     expect(appsForStudioPage(t)).toEqual([]);
-    expect(appsForStudioPage(t, ['Codex']).map(r => r.app)).toEqual(['Codex']);
+    // CIV-4220: the tally's own meetsBar decides, never a hand-kept list.
+    expect(appsForStudioPage(withApps(row('Claude Code', 900, 900), { ...row('Codex', 12, 5), meetsBar: true })).map(r => r.app)).toEqual(['Codex']);
   });
 
   it('names no app today, so cards and help say "your AI app"', () => {
