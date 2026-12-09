@@ -29,4 +29,10 @@ describe('explain_method', () => {
     expect(() => docsHandlers.explain_method({ topic: 'nope' })).toThrow(/Topics:/);
     expect(TOOLS.some(t => t.name === 'explain_method')).toBe(true);
   });
+  it('says Live\'s measures are past service, on the live topic only (round 4 EM4)', async () => {
+    const { docsHandlers } = await import('./docsTools');
+    const { MCP_ANSWER_NOTES } = await import('./answerNotes');
+    expect((docsHandlers.explain_method({ topic: 'live' }) as { pastService?: string }).pastService).toBe(MCP_ANSWER_NOTES.livePastService);
+    expect(docsHandlers.explain_method({ topic: 'frequency' })).not.toHaveProperty('pastService');
+  });
 });
