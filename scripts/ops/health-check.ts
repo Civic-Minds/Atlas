@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { ISSUES_REPO } from '../agents/lib/github.ts';
-import { applyIssueAction, findOpenIssue } from './oneIssue.ts';
+import { applyIssueAction, findOpenIssueByTitle, oneIssueAction } from './oneIssue.ts';
 
 export const HEALTH_ISSUE_TITLE = 'Daily health check: something needs attention';
 /** A token this close to its expiry (or past it) is flagged. */
@@ -177,14 +177,6 @@ export function markerProblems(body: string | null | undefined): string[] {
   return m && m[1] ? m[1].split(' | ') : [];
 }
 
-export type IssueAction = { kind: 'none' } | { kind: 'open' } | { kind: 'update' } | { kind: 'close' };
-/** One issue: opened when something is wrong, updated only when the list of problems changes, closed when all is well. */
-export function issueAction(problems: readonly string[], openIssueBody: string | null): IssueAction {
-  const now = [...problems].sort();
-  if (openIssueBody === null) return now.length ? { kind: 'open' } : { kind: 'none' };
-  if (!now.length) return { kind: 'close' };
-  return markerProblems(openIssueBody).join('|') === now.join('|') ? { kind: 'none' } : { kind: 'update' };
-}
 
 export function errorLine(errors: ErrorReport | string): string {
   if (typeof errors === 'string') return `Site server errors: ${errors}.`;
@@ -226,11 +218,11 @@ async function main(): Promise<void> {
   console.log(body);
   if (process.env.GITHUB_STEP_SUMMARY) (await import('node:fs')).appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${body}\n`);
 
-  const open = dryRun ? null : await findOpenIssue(HEALTH_ISSUE_TITLE);
-  const action = issueAction(problems, open ? open.body ?? '' : null);
-  if (dryRun) { console.log(`\nDry run: would ${action.kind === 'none' ? 'do nothing' : `${action.kind} the issue`} (open issues not read).`); return; }
+  const open = dryRun ? null : await findOpenIssueByTitle(HEALTH_ISSUE_TITLE);
+  const action = oneIssueAction(problems, open ? markerProblems(open.body) : null);
+  if (dryRun) { console.log(`\nDry run: would ${action === 'none' ? 'do nothing' : `${action} the issue`} (open issues not read).`); return; }
   const run = runUrl ? ` Run: ${runUrl}` : '';
-  await applyIssueAction(action.kind, { title: HEALTH_ISSUE_TITLE, body, open, updateNote: `Now: ${problems.join('; ')}.${run}`, closeNote: `Nothing needs attention now.${run}` });
+  await applyIssueAction(action, { title: HEALTH_ISSUE_TITLE, body, open, updateNote: `Now: ${problems.join('; ')}.${run}`, closeNote: `Nothing needs attention now.${run}` });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

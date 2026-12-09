@@ -9,9 +9,20 @@ export type OneIssueAction = 'none' | 'open' | 'update' | 'close';
 export interface OpenIssue { number: number; body: string | null }
 
 /** The open issue with this title, or null. */
-export async function findOpenIssue(title: string): Promise<OpenIssue | null> {
+export async function findOpenIssueByTitle(title: string): Promise<OpenIssue | null> {
   const issues = (await (await githubRepoFetch('/issues?state=open&per_page=100')).json()) as { number: number; title: string; body: string | null; pull_request?: unknown }[];
   return issues.find(i => !i.pull_request && i.title === title) ?? null;
+}
+
+/**
+ * What to do with the one issue: open it when something is wrong and none is open, update it only when the list of what
+ * is wrong changes, close it when all is well. `before` is the list the open issue names (its marker), null with none open.
+ */
+export function oneIssueAction(now: readonly string[], before: readonly string[] | null): OneIssueAction {
+  const sorted = [...now].sort();
+  if (before === null) return sorted.length ? 'open' : 'none';
+  if (!sorted.length) return 'close';
+  return [...before].sort().join('|') === sorted.join('|') ? 'none' : 'update';
 }
 
 /** Carries out the action on the one issue; `updateNote` and `closeNote` are the comments posted with an update and a close. */
