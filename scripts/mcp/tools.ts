@@ -561,6 +561,12 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       : 'routeNotHereNote' in res && res.routeNotHereNote ? res.routeNotHereNote
       : oneRoute ? 'Atlas has no departure times yet for this route at this stop. Give the route\'s figures above.'
       : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
+    // #1405 (CIV-4512): a route asked for that the timetable has leaving here is never also "no trip leaves from this stop"
+    // (TTC 63 at stop 5916, whose card has no row because the feed splits its trips at Ossington).
+    if (oneRoute && departures && 'servedWithoutDepartures' in shown) {
+      const { servedWithoutDepartures: _without, servedWithoutDeparturesNote: _note, ...rest } = shown;
+      return { agency: a.name, day: dayType, ...rest, noCardRowNote: MCP_ANSWER_NOTES.noCardRowHere(String(route).trim()), [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    }
     return { agency: a.name, day: dayType, ...shown, [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d }) => {
