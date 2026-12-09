@@ -742,15 +742,15 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const names = (list: readonly { route: string }[]) => list.map(r => r.route);
     const pass = res.rows.filter(r => r.result === 'pass'), fail = res.rows.filter(r => r.result === 'fail');
     const spanText = `${clockTime(res.open)} to ${clockTime(res.close)}`;
+    // CIV-4794 (#1511): the answer is totals and notes first, the failing routes a page at a time, passing routes by name.
+    const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
+    const page = fail.slice(from, from + size);
+    const shown = fail.length ? `${Math.min(from + 1, fail.length)}–${Math.min(from + size, fail.length)} of ${fail.length}` : 'none';
     return {
       agency: a.name, day: dayType, every: minutes, span: spanText, periodsTested: periods.map(periodWithHours),
       ...(split?.edge.length ? { edgePeriodsNotTested: split.edge.map(periodWithHours) } : {}),
       figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
       tested: res.rows.length, pass: pass.length, fail: fail.length, routesOnDay: res.routesOnDay, notRunningInSpan: res.notRunning.length,
-      failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
-      routes: res.rows,
-      ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
-      ...(res.someTripsOnly.length ? { someTripsOnlyRoutes: res.someTripsOnly, someTripsOnlyNote: MCP_ANSWER_NOTES.routeStandardsSomeTripsOnly(res.someTripsOnly.length) } : {}),
       totalsNote: MCP_ANSWER_NOTES.routeStandardsTotals(res.rows.length, pass.length, fail.length, res.notRunning.length, res.routesOnDay),
       periodsNote: MCP_ANSWER_NOTES.routeStandardsPeriods(minutes, periods.map(periodWithHours).join(', '), w ? `the clock span ${w.label}` : 'the span of the periods asked for'),
       ...(edgeWaitBit(minutes) == null ? { edgeWaitsNote: MCP_ANSWER_NOTES.routeStandardsEdgeWaitsUnchecked(PUBLIC_TIER_MAXES) } : {}),
@@ -758,6 +758,14 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       ...(split?.wholeOverlap ? { wholeOverlapNote: MCP_ANSWER_NOTES.routeStandardsWhole } : {}),
       edgeNote: split ? (split.edge.length ? MCP_ANSWER_NOTES.routeStandardsSpanEdge(split.edge.map(periodWithHours).join(', ')) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly,
       afterMidnightNote: MCP_ANSWER_NOTES.afterMidnight,
+      ...(res.someTripsOnly.length ? { someTripsOnlyNote: MCP_ANSWER_NOTES.routeStandardsSomeTripsOnly(res.someTripsOnly.length) } : {}),
+      compactNote: MCP_ANSWER_NOTES.routeStandardsCompact(shown, fail.length, pass.length),
+      failingRoutes: page.map(data.failingStandardRow), shown,
+      ...(from + size < fail.length ? { more: MCP_ANSWER_NOTES.routeStandardsMore(from + size, Math.min(size, fail.length - from - size)) } : {}),
+      passing: names(pass),
+      failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
+      ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
+      ...(res.someTripsOnly.length ? { someTripsOnlyRoutes: res.someTripsOnly } : {}),
       mapLink: mapLink({ agencies: [a.slug], day: dayType, ...(periods.length === 1 ? { period: periods[0] } : {}), every: minutes }),
       scheduleValidThrough: validThrough(a), source: SOURCE,
     };

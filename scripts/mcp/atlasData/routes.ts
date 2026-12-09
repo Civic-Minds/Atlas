@@ -379,6 +379,14 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
 }
 
 /**
+ * CIV-4794 (#1511): a failing route's row trimmed to what an answer needs: the route, its name, why it fails (the figures
+ * of the periods it misses), its first and last trip and the span flags. A passing route is its name alone, in the answer.
+ */
+export function failingStandardRow(r: { route: string; name: string; why?: string[]; first: string | null; last: string | null; startsAfterSpanOpens?: boolean; endsBeforeSpanCloses?: boolean }) {
+  return { route: r.route, name: r.name, why: r.why ?? [], first: r.first, last: r.last, ...(r.startsAfterSpanOpens ? { startsAfterSpanOpens: true } : {}), ...(r.endsBeforeSpanCloses ? { endsBeforeSpanCloses: true } : {}) };
+}
+
+/**
  * One entry per agency or region (shared/agencyGroups.ts): an agency, or a parent agency standing for its feeds
  * (MTA New York for its subway, borough buses and railroads). Found by a parent's name or slug, else as findAgency.
  */
