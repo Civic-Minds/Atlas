@@ -199,6 +199,8 @@ export const MCP_ANSWER_NOTES = {
   // #2319 (CIV-4542): an assistant called 512 the only route that got worse, from rows it read by hand at two cut-offs.
   lateMoreThanLastWeek: 'Every route here that was late more often this week than last week, at the standard cut-offs. Name each of them before saying a route was the only one; figures for one route at another cut-off can differ.',
   // #2320 (CIV-4540): an assistant said every late Kingston 2 stop was on Division Street and about a minute late, from one part of the day's list and the direction's name.
+  // CIV-4902 (round 5 L9): a midday late share was given as "weekday midday"; the figures count every recorded day.
+  reliabilityDays: 'Every figure here counts every day of the recorded weeks (the dates listed), weekends included: Atlas has no weekday-only figure. Say so when you give a part of the day.',
   // CIV-5166 (Atlas-Internal#1597): TTC 501 evening's late stops counted 684 departures beside the route's 574 this week.
   lateStopsDays: "Each part of the day's lateStops count every good recorded day in lateStopsDays (both weeks together), while thisWeek and lastWeek count one week each, so a stop's departures can be more than the route's late.departures for one week. Compare a stop's lateShare with the route's, never its departures.",
   lateStopsEveryPart: "lateStopsEveryPart joins every part of the day's late stops, also the parts not asked about, most delayed first; partsOfDay names the parts each stop is late in. direction is where the trips are headed, not the street the stop is on. Check any claim about every late stop (where they are, how late) against this list.",
@@ -222,6 +224,8 @@ export const MCP_ANSWER_NOTES = {
   coverageCountries: (COUNTRY_LABEL: Readonly<Record<string, string>>) => `Atlas has coverage figures for ${Object.values(COUNTRY_LABEL).join(' and ')} only.`,
   noCoverage: (q: string) => `Atlas has no coverage figure for ${q}. It has one only for the metros in its coverage table (whichMetros below); say so rather than estimating.`,
   coverageRun: 'Give the date and the rule with the figures: they come from one coverage run, not a live calculation.',
+  // CIV-4902 (round 5 FC6): an answer ranked metros "highest" and "lowest" as if the share graded their service.
+  coverageNotQuality: 'The share is how many people live near frequent service, not a grade of a city\'s transit: don\'t call a metro best or worst from it.',
 
   // docsTools.ts
   // Round 4 EM4: asked what counts as late and bunched in Live, an answer gave the terms but not that they describe past service.
@@ -304,5 +308,8 @@ export const MCP_ANSWER_NOTES = {
   /** #1511: the compact answer's shape: failing routes with figures a page at a time, passing routes by name. */
   routeStandardsCompact: (shown: string, failing: number, passing: number) => `Totals first. Failing routes (${failing}) are listed with their figures a page at a time (${shown}); passing routes (${passing}) are names only: call route_frequency for one's figures, first and last trips. Every route is counted in the totals.`,
   routeStandardsMore: (offset: number, next: number) => `Call again with offset ${offset} for the next ${next} failing routes.`,
+  // CIV-4902 (round 5 AG7, AG6): the rows are every route that day; the answer kept a brand's routes without saying how, and miscounted its own rows.
+  routeStandardsChosen: 'These routes are every route the agency runs that day. When the question names some of them (a brand, a street, a list), say which routes you kept and how you picked them, by their names here.',
+  ownCountRows: 'A count of rows here, or a row\'s place among them, is yours unless a field gives it: count each row before you say it, and say "by my count".',
   routeStandardsNeedSpan: 'Give periods (such as ["Midday", "Evening"]) or from_time and to_time (such as "06:00" and "24:00"), and every as minutes.',
 } as const;
