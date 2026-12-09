@@ -1,4 +1,5 @@
 import type { GtfsData } from '../types/gtfs';
+import type { CorrectionNotice } from '../shared/correctionNotices.js';
 
 /**
  * A config's `agencyId`: which agency_ids it takes out of a multi-agency feed. One id or a list keeps those agencies;
@@ -183,6 +184,25 @@ export function filterGtfsByRouteTypes(gtfs: GtfsData, routeTypes: number[]): Gt
     shapes: (gtfs.shapes ?? []).filter(s => shapeIds.has(s.id)),
     frequencies: (gtfs.frequencies ?? []).filter(f => tripIds.has(f.trip_id)),
   };
+}
+
+/**
+ * CIV-4766 (Atlas-Internal#1477): the routes an "excludedNonRevenueTrips" correction notice names that lose no trip to
+ * excludeTripHeadsigns in this feed, by the short name or route_id the notice lists. Their card says "We removed trips
+ * marked Not in Service" when nothing was removed (NORTA 12 after a feed change). For a warning only; nothing changes.
+ */
+export function staleNonRevenueNoticeRoutes(gtfs: GtfsData, excludedHeadsigns: readonly string[] = [], notices: readonly CorrectionNotice[] = []): string[] {
+  const named = notices.filter(n => n.type === 'excludedNonRevenueTrips');
+  if (!named.length) return [];
+  const excluded = new Set(excludedHeadsigns.map(headsignKey));
+  const routesWithExcluded = new Set((gtfs.trips ?? []).filter(trip => excluded.has(headsignKey(trip.trip_headsign))).map(trip => trip.route_id));
+  const corrected = (gtfs.routes ?? []).filter(route => routesWithExcluded.has(route.route_id));
+  const stale = new Set<string>();
+  for (const notice of named) {
+    for (const name of notice.routeShortNames ?? []) if (!corrected.some(r => r.route_short_name === name)) stale.add(name);
+    for (const id of notice.routeIds ?? []) if (!corrected.some(r => r.route_id === id)) stale.add(id);
+  }
+  return [...stale];
 }
 
 /**
