@@ -14,7 +14,6 @@ import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
 import CodeBlock, { CODE } from '../components/ui/CodeBlock';
 import { MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
-import LinkCard from '../components/ui/LinkCard';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
@@ -28,12 +27,11 @@ import { truncateAtWord } from '../../shared/seoText';
 
 /**
  * CIV-1900: the internal docs page for the Atlas Studio MCP (dev server only, linked from /internal). The tool list and
- * the setup steps are their own pages (CIV-4535), each one link card here; the words are in shared/mcpDocsCopy.ts.
+ * the setup steps are their own pages (CIV-4535), linked under the On this page menu (CIV-4614); the words are in shared/mcpDocsCopy.ts.
  */
 
 // The "On this page" menu and each section heading are the same one word (Ryan, 2026-11-22; CIV-4535, Editorial's list).
 const SECTIONS = [
-  { id: 'mcp-answers', label: C.contents.answers },
   { id: 'mcp-freshness', label: C.contents.freshness },
   { id: MCP_TESTERS_SECTION_ID, label: C.contents.testers },
   { id: 'mcp-agency', label: C.contents.agency },
@@ -452,23 +450,15 @@ export default function McpDocsPage() {
     // column (where they clipped and scrolled). Wide has no "On this page" menu; that loss is in the question to Ryan.
     // CIV-4346: the wide layout, so the tables get their width; CIV-4535 (Ryan: "i liked the sidebar table of contents"):
     // with the side menu.
-    <DocsPageLayout width="wide" contents={{ items: SECTIONS }}>
+    // CIV-4614 (Ryan: "add a line below the last link in the table of contents then add these below it w the arrow
+    // beside them"): Tools and Connect sit under the On this page menu, not in the page body.
+    <DocsPageLayout width="wide" contents={{ items: SECTIONS, links: [{ href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }] }}>
       {/* CIV-4535 B: the server version beside the page title. */}
       <div className="flex flex-wrap items-baseline gap-x-4">
         <PageTitle>{C.title}</PageTitle>
         <span className="text-sm text-[var(--text-muted)]">{C.freshness.version(SERVER_VERSION)}</span>
       </div>
       <p className={PARAGRAPH}>{C.intro}</p>
-      {/* CIV-4535 A and C (Ryan picked 1, then a separate tools page): Tools and Connect are one link card each. */}
-      <div className="mt-6 grid gap-2 sm:grid-cols-2">
-        <LinkCard href={MCP_TOOLS_PATH} icon="chevron">{C.contents.tools}</LinkCard>
-        <LinkCard href={MCP_SETUP_PATH} icon="chevron">{C.contents.connect}</LinkCard>
-      </div>
-
-      <Section id="mcp-answers">
-        <ul className={LIST}>{C.answers.items.map(item => <li key={item}>{item}</li>)}</ul>
-        <p className={PARAGRAPH}>{C.answers.outside}</p>
-      </Section>
 
       <Section id="mcp-freshness">
         <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>

@@ -120,7 +120,9 @@ function ExplainerBody({ layout, lead, p2After = '', p3After = '', helpContext }
       ? <LinkCard key={kind} as={OutboundLink} href={helpContext.websiteUrl} kind="agency_website" icon="external">Check current schedules</LinkCard>
       : null;
     // CIV-4175: under "report it below", the agency's own issue, where it has one (only the corrected-data panel is given one).
-    if (kind === 'technical-details') return helpContext?.issueUrl
+    // CIV-4648 (Ryan picked 1): issues are private now (Atlas-Internal), so only the dev build shows the link; visitors
+    // keep the correction notice itself.
+    if (kind === 'technical-details') return import.meta.env.DEV && helpContext?.issueUrl
       ? <LinkCard key={kind} as={OutboundLink} href={helpContext.issueUrl} kind="data_issue" icon="external">{TECHNICAL_DETAILS_LABEL}</LinkCard>
       : null;
     const data = kind === 'report-data';

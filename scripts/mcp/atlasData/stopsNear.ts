@@ -20,6 +20,7 @@ import { availableAgencies, findAgency, publicAgencies } from './catalog';
 import { isNightRoute, runsThroughNight } from './night';
 import { allNightServiceOf, findRoute, routeIdNames, routeList, routeWithRows } from './routes';
 import { store } from './state';
+import { MCP_ANSWER_NOTES } from '../answerNotes';
 
 type StopRowBranch = ReturnType<typeof buildStopRoutes>[number]['branches'][number];
 /**
@@ -108,7 +109,7 @@ export async function routesNear(agency: CatalogAgency, place: string, metres = 
     }
   }
   const info = new Map([...routeNames.values()].map(v => [v.name, v]));
-  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`, routes: (await Promise.all([...byRoute.entries()].map(async ([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? await weekdayServiceOf(agency, w) : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }))).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
+  return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: MCP_ANSWER_NOTES.within, routes: (await Promise.all([...byRoute.entries()].map(async ([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? await weekdayServiceOf(agency, w) : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }))).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
 }
 
 /** How many different stop names a place may match before stopFrequency asks which one is meant. */
@@ -221,18 +222,18 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
     routeIdsRead: [...routeIds],
     ...(withoutDepartures.length ? {
       servedWithoutDepartures: withoutDepartures,
-      servedWithoutDeparturesNote: `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
+      servedWithoutDeparturesNote: MCP_ANSWER_NOTES.servedWithoutDepartures(withoutDepartures),
     } : {}),
     ...(stopId ? { stopId: at[0].id } : {}),
-    ...(!stopId && m.alsoNamed ? { otherStopsNamedAlike: m.alsoNamed, otherStopsNote: 'These stops also match the words asked for. Name them, and ask which one is meant if the question could mean another.' } : {}),
+    ...(!stopId && m.alsoNamed ? { otherStopsNamedAlike: m.alsoNamed, otherStopsNote: MCP_ANSWER_NOTES.otherStops } : {}),
     // #2025: say what each figure reads, since route_frequency reads the whole route and its hour chart each branch's end stop.
     reads: stopId
       ? `Departures at stop ${at[0].id} (${name}) only, toward each destination.`
       : `Departures at ${name}, toward each destination, as the map's stop card shows them.`,
-    ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.` } : {}),
-    ...(eachStop ? { eachStop, eachStopNote: `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.` } : {}),
+    ...([...routes.values()].some(r => [...r.destinations.values()].some(d => d.loopsBackHere)) ? { loopsBackHereNote: MCP_ANSWER_NOTES.loopsBackHere(name) } : {}),
+    ...(eachStop ? { eachStop, eachStopNote: MCP_ANSWER_NOTES.eachStop(at) } : {}),
     ...(wanted == null && routeName ? { routeNotFound: routeName } : {}),
-    ...(servingHere ? { routeNotHere: wanted, routeNotHereNote: `Route ${wanted} doesn't stop at ${name}${servingHere.length ? `; the routes that do are ${servingHere.join(', ')}` : ''}. Atlas gives no figure for ${wanted} here: say it doesn't stop here, and give no other route's figure as ${wanted}'s.` } : {}),
+    ...(servingHere ? { routeNotHere: wanted, routeNotHereNote: MCP_ANSWER_NOTES.routeNotHere(wanted, name, servingHere) } : {}),
     routes: [...routes.values()].sort((a, b) => compareRouteNumber(a.route, b.route)).map(r => ({
       route: r.route, name: r.name,
       destinations: [...r.destinations.values()].sort((a, b) => a.direction - b.direction),

@@ -47,7 +47,7 @@
       "routeShortName": "J",
       "directionId": 1,
       "stopId": "J27S",
-      "issue": "https://github.com/Civic-Minds/Atlas/issues/1292",
+      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/750",
       "reason": "The J's AM skip-stop pattern runs past Chauncey St (J28S), the middle stop; read at Broadway Junction, which every J serves."
     }
   ],

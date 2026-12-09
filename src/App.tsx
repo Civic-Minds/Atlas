@@ -451,7 +451,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     if (!inFrequency && !inFrequentService) return;
     syncUrlParams({
       ...urlParamUpdate(MAP_URL.day, day),
-      ...urlParamUpdate(APP_URL.hideLowQuality, FEATURES.persistedSettings && hideLowQuality),
+      ...urlParamUpdate(APP_URL.hideLowQuality, hideLowQuality),
       [AGENCY_CARD_PARAM]: selectedAgencySlug,
       ...(inFrequentService ? linkUpdate(FREQUENT_URL, { days: frequentServiceDays, frequency: frequentServiceFrequency, window: frequentServiceWindow }) : {}),
     });
@@ -542,7 +542,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
         appLinksOpen={appLinksOpen} setAppLinksOpen={setAppLinksOpen} moreMenuPortalRef={moreMenuPortalRef}
         headerPortalRef={headerPortalRef} toggleInfo={toggleInfo}
       />
-      {FEATURES.updateBanner && !showSlowPrompt && <AppUpdateBanner />}
+      {!showSlowPrompt && <AppUpdateBanner />}
 
       <main className="absolute inset-0 overflow-hidden">
         <ErrorBoundary label={MAP_ERROR_TEXT}>
@@ -628,7 +628,6 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
               analyticsApp={activeApp}
               hideLowQuality={hideLowQuality}
               setHideLowQuality={setHideLowQuality}
-              feedQualityEnabled={FEATURES.feedQuality}
               showMapLegend={showMapLegend}
               setShowMapLegend={setShowMapLegend}
               dataSaver={dataSaver}

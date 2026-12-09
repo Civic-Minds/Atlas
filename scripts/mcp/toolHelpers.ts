@@ -18,6 +18,7 @@ import { FEED_EXPIRING_DAYS, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules
 import { endedScheduleHidden } from '../../shared/feedAvailability';
 import { PERIODS } from './toolDefs';
 import { MINUTES_PER_DAY } from '../../shared/rules/periods';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 export type Args = Record<string, unknown>;
 
@@ -204,7 +205,7 @@ export async function nowAt(a: { slug: string; name: string }): Promise<NowInfo>
 /** What "now" used, for the answer, plus a no-service note when nothing is scheduled in this period. */
 export const nowBlock = (n: NowInfo, noService = false) => ({
   now: { used: n.used, holidays: n.holidays },
-  ...(noService ? { nowNote: `No scheduled service in this part of the day now. The next part of the day is ${n.next.label}; ask about it for the next service.` } : {}),
+  ...(noService ? { nowNote: MCP_ANSWER_NOTES.nowNoService(n) } : {}),
 });
 /** A period argument that may be "now": the period and day to read, and the "now" used, if any. */
 export async function periodOrNow(a: { slug: string; name: string }, p: unknown, d: unknown): Promise<{ key: PeriodKey; dayType: DayType; now: NowInfo | null }> {

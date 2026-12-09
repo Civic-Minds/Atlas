@@ -51,6 +51,7 @@ export interface RowStopContext {
   childToParent: Map<string, string>;
   rushHourOnlyFeatures: Set<GeoJsonFeature>;
   departuresOf: StopDepIndex['departuresOf'];
+  leavesFromOf: StopDepIndex['leavesFromOf'];
   stopPatternsByKey: StopDepIndex['stopPatternsByKey'];
   stopDepsByGroup: StopDepIndex['stopDepsByGroup'];
   stopDepsBySharedMember: StopDepIndex['stopDepsBySharedMember'];
@@ -72,7 +73,7 @@ export function computeRowStopValues(ctx: RowStopContext) {
   const {
     feature, shortName, dirId, day, gKey, poolKey, stopMap, featureHeadsign, headsignMap, featureShape, ownMetricStopMap,
     poolFor, ownMember, ownIsPattern, readOnlySharers, readOnlyOwnDeps, isMapless, maplessStopProjection, shapePts,
-    MAX_STOP_DEV2, stopsById, childToParent, rushHourOnlyFeatures, departuresOf, stopPatternsByKey, stopDepsByGroup,
+    MAX_STOP_DEV2, stopsById, childToParent, rushHourOnlyFeatures, departuresOf, leavesFromOf, stopPatternsByKey, stopDepsByGroup,
     stopDepsBySharedMember, stopDepsByRushMember, sharedPatternKey, readsRushPool, stopSharersFor, rushPatternKeys,
     rushSharersFor, readOnlyDepsOf,
   } = ctx;
@@ -257,12 +258,22 @@ export function computeRowStopValues(ctx: RowStopContext) {
   // The departure twins of the same lists (CIV-1071), pooled with the same sharers.
   const departureMetricMap = ownDepartureTwin ? remapWith(ownDepartureTwin, platformStations.remapped) : metricStopMap;
   const pieceReading = pieceReadingFromEnv();
-  const departurePooled = pooled && ownMember
-    ? buildPooledStopMap(departureMetricMap, stopSharersFor(poolKey).get(ownMember), key => stopDepsBySharedMember.get(`${poolKey}::${key}`), childToParent,
-      stopDepsBySharedMember.get(`${poolKey}::${ownMember}`))
-    : pooled && readOnlySharers
-      ? buildPooledStopMap(departureMetricMap, readOnlySharers, readOnlyDepsOf(poolKey), childToParent, readOnlyOwnDeps)
-      : null;
+  const departureSharers = pooled && ownMember
+    ? { at: stopSharersFor(poolKey).get(ownMember), depsOf: (key: string) => stopDepsBySharedMember.get(`${poolKey}::${key}`) }
+    : pooled && readOnlySharers ? { at: readOnlySharers, depsOf: readOnlyDepsOf(poolKey) } : null;
+  const departurePooled = departureSharers
+    ? buildPooledStopMap(departureMetricMap, departureSharers.at, departureSharers.depsOf, childToParent,
+      ownMember ? stopDepsBySharedMember.get(`${poolKey}::${ownMember}`) : readOnlyOwnDeps)
+    : null;
+  // #2271 (CIV-4429): the stops where the row's trips only arrive (each its own last stop), unless a pattern pooled there
+  // leaves from it: no published stop value there. Every value above, and every route figure, still reads the twin with
+  // those arrivals.
+  const pooledLeaves = (stopId: string) => !!departureSharers && !!departurePooled?.pooledStops.has(stopId)
+    && [...(departureSharers.at?.get(childToParent.get(stopId) ?? stopId) ?? [])].some(key => {
+      const deps = departureSharers.depsOf(key);
+      return !!deps && !!leavesFromOf.get(deps)?.has(stopId);
+    });
+  const arrivalOnlyStops = arrivalOnlyStopsOf(ownDepartureTwin, ownDepartureTwin && leavesFromOf.get(ownDepartureTwin), platformStations.remapped, pooledLeaves);
   const departureValues = departureMetricMap === metricStopMap
     ? { allStopHw, allStopPeriodHw, allStopPeriodCoverageHw, worstWaitPeriodHw, rangePeriodHw }
     : computeStopValues(departurePooled?.map ?? departureMetricMap, departureMetricMap, departurePooled);
@@ -396,6 +407,27 @@ export function computeRowStopValues(ctx: RowStopContext) {
     allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
     allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
     platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
-    rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues,
+    rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues, arrivalOnlyStops,
   };
+}
+
+/**
+ * #2271 (CIV-4429): the stops of a departure twin that no visit leaves from, only trips arriving at their own last stop. A
+ * remapped platform (CIV-226) leaves wherever its station does; a stop where a pooled pattern leaves is kept. No twin: no
+ * stop is left out.
+ */
+export function arrivalOnlyStopsOf(
+  twin: ReadonlyMap<string, number[]> | null | undefined,
+  leavesFrom: ReadonlySet<string> | undefined,
+  remapped: ReadonlyMap<string, string>,
+  /** Whether another pattern pooled at the stop leaves from it (rowStopValues). */
+  pooledLeaves: (stopId: string) => boolean = () => false,
+): Set<string> {
+  const out = new Set<string>();
+  if (!twin) return out;
+  const leaves = (stopId: string | undefined) => stopId !== undefined && (leavesFrom?.has(stopId) ?? false);
+  for (const [stopId, times] of twin) {
+    if (times.length > 0 && !leaves(stopId) && !leaves(remapped.get(stopId)) && !pooledLeaves(stopId)) out.add(stopId);
+  }
+  return out;
 }

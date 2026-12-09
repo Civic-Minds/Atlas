@@ -10,6 +10,7 @@ import { timeRange } from '../../shared/timeText';
 import { stopMatchText } from '../../shared/stopNameText';
 import { decimalText } from '../../shared/numberText';
 import type { Args } from './toolHelpers';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 const coverageMetros = coverageFile.windows[0];
 /** #2282: the weekday hours the served run reads (7 AM–7 PM), from the file, for the answer and the tool's description. */
@@ -37,7 +38,7 @@ export const coverageHandlers: Record<string, (args: Args) => unknown | Promise<
     const countryRow = (c: (typeof coverageMetros.countries)[number]) => ({ country: COUNTRY_LABEL[c.country], withinWalkOfEvery15: percent(c.fifteenMinute), withinWalkOfEvery30: percent(c.thirtyMinute), metrosCounted: c.metroCount, metros: c.metros.map(m => row(m, c.country)) });
     if (!q) {
       const list = country != null ? [countryOf(String(country))].filter(Boolean) : coverageMetros.countries;
-      if (!list.length) return { country, metros: [], note: `Atlas has coverage figures for ${Object.values(COUNTRY_LABEL).join(' and ')} only.`, source: SOURCE };
+      if (!list.length) return { country, metros: [], note: MCP_ANSWER_NOTES.coverageCountries(COUNTRY_LABEL), source: SOURCE };
       return {
         countries: list.map(c => countryRow(c!)),
         source: SOURCE,
@@ -46,11 +47,11 @@ export const coverageHandlers: Record<string, (args: Args) => unknown | Promise<
     const want = stopMatchText(q);
     const hits = coverageMetros.countries.flatMap(c => c.metros.filter(m => [m.name, m.runName].some(n => stopMatchText(n).split(/[–-]/).some(part => part.trim() === want) || stopMatchText(n) === want || stopMatchText(n).includes(want))).map(m => row(m, c.country)));
     if (!hits.length) {
-      return { city: q, metros: [], note: `Atlas has no coverage figure for ${q}. It has one only for the metros in its coverage table (whichMetros below); say so rather than estimating.`, source: SOURCE };
+      return { city: q, metros: [], note: MCP_ANSWER_NOTES.noCoverage(q), source: SOURCE };
     }
     // #2328: a city's figure comes with its country's total and other metros, so a comparison doesn't rest on memory.
     const shownCountries = new Set(hits.slice(0, 5).map(h => h.country));
     const comparison = coverageMetros.countries.filter(c => shownCountries.has(COUNTRY_LABEL[c.country])).map(countryRow);
-    return { city: q, metros: hits.slice(0, 5), ...(comparison.length ? { comparison } : {}), note: 'Give the date and the rule with the figures: they come from one coverage run, not a live calculation.', source: SOURCE };
+    return { city: q, metros: hits.slice(0, 5), ...(comparison.length ? { comparison } : {}), note: MCP_ANSWER_NOTES.coverageRun, source: SOURCE };
   },
 };

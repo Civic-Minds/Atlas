@@ -21,7 +21,7 @@ import { readLiveStop, readLiveVehicles } from './liveStopData';
 import { vehicleCardName } from '../../src/apps/live/components/vehicleCardModel';
 import { GENERIC_VEHICLE } from '../../shared/format';
 import { AT_STOP_LABEL, NEXT_STOP_LABEL } from '../../shared/liveWording';
-import { LIVE_STALE_SEC, STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS, STOP_NOW_MAX_SIDES } from '../../shared/rules/live';
+import { STOP_NOW_DEFAULT_ARRIVALS, STOP_NOW_MAX_ARRIVALS, STOP_NOW_MAX_SIDES } from '../../shared/rules/live';
 import { liveAgencyCoverage, recentFromSnapshots, routeDirectionsNow, type DirectionNow } from '../../shared/liveCore';
 import { inferLiveDirection } from '../../shared/liveDirection';
 import type { SegmentDelayData } from '../../shared/liveSegmentData';
@@ -38,6 +38,7 @@ import { latestSnapshot } from '../../shared/liveSource';
 import { liveRecorderFeed } from '../../shared/liveRecorderFeeds';
 import { networkCountAnswer, networkCountFrom } from '../../shared/liveNetworkCount';
 import { fleetNetworkText } from '../../shared/studioWording';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 const NOW_SOURCE = "Atlas Live's recordings of where each vehicle was, one reading a minute, over the last half hour: gaps are measured from when vehicles passed stops, not guessed from speed.";
 /** What each part of a route_now answer means. */
@@ -119,11 +120,14 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
   stop_now: async ({ agency: q, stop, route, count, bunched_within_min, gapped_factor }) => {
     const { cutoffs, custom } = cutoffsFrom({ bunched_within_min, gapped_factor });
     const { a, liveMap } = await liveToolAgency(q);
-    if (!liveMap) return { agency: a.name, live: null, note: `Atlas Live doesn't cover ${a.name}, so it has no live arrivals there. It has the published schedule (stop_frequency).` };
+    if (!liveMap) return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.liveNotCovered(a) };
     const m = await data.matchStopPlace(a, String(stop ?? ''));
     if (m.matched === null) return m.choices.length
-      ? { agency: a.name, stop, matched: null, choices: m.choices, ...(m.more ? { more: m.more } : {}), note: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.' }
-      : { agency: a.name, stop, matched: null, note: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.' };
+      ? { agency: a.name, stop, matched: null, choices: m.choices, ...(m.more ? { more: m.more } : {}), note: MCP_ANSWER_NOTES.severalStops }
+      : { agency: a.name, stop, matched: null, note: MCP_ANSWER_NOTES.noStopMatch };
+    // #2326 (CIV-4549): other stops whose names hold every word asked for are named, as stop_frequency names them, so one
+    // terminal's arrivals (SEPTA 69th St Transit Center) never read as the whole station's.
+    const others = m.alsoNamed ? { otherStopsNamedAlike: m.alsoNamed, otherStopsNote: MCP_ANSWER_NOTES.otherStops } : {};
     const n = Math.max(1, Math.min(STOP_NOW_MAX_ARRIVALS, count != null ? Math.round(Number(count)) || STOP_NOW_DEFAULT_ARRIVALS : STOP_NOW_DEFAULT_ARRIVALS));
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug] ?? (await data.timeZoneOf(a.slug)) ?? 'UTC';
     const now = nowSec();
@@ -150,7 +154,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       }
     }
     const read = await Promise.all(sides.map(async s => ({ s, live: await readLiveStop(a.slug, s.id) })));
-    if (read.every(r => !r.live)) return { agency: a.name, stop: m.matched, live: null, note: `Atlas couldn't read ${a.name}'s live arrivals just now, so it has no figure for right now. Offer the published schedule (stop_frequency).` };
+    if (read.every(r => !r.live)) return { agency: a.name, stop: m.matched, ...others, live: null, note: MCP_ANSWER_NOTES.liveUnreadable(a) };
     const clockAt = (sec: number) => clockTime(localClock(sec, timeZone).minutes);
     const sidesOut = read.flatMap(({ s, live }) => {
       if (!live) return [];
@@ -173,9 +177,9 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         }),
       }];
     });
-    if (!sidesOut.length) return { agency: a.name, stop: m.matched, asOf: clockAt(now), live: null, note: `The agency's live predictions show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.` };
+    if (!sidesOut.length) return { agency: a.name, stop: m.matched, ...others, asOf: clockAt(now), live: null, note: MCP_ANSWER_NOTES.noArrivals(wanted) };
     return {
-      agency: a.name, stop: m.matched, asOf: localStamp(now, timeZone), timeZone,
+      agency: a.name, stop: m.matched, ...others, asOf: localStamp(now, timeZone), timeZone,
       scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
       sides: sidesOut,
       definitions: {
@@ -186,7 +190,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         sides: 'One entry per stop of this name (each side of the street or platform); towards says which way each route goes from it.',
         ...(custom.length ? { cutoffs: 'Bunched and gapped here use the cut-offs asked for; say so beside each figure.' } : {}),
       },
-      note: 'Give the time of the reading with the figures. For bunching and gaps along the whole route now, use route_now.',
+      note: MCP_ANSWER_NOTES.stopNowReading,
       source: "The agency's live trip predictions, read by Atlas Live.",
     };
   },
@@ -196,19 +200,19 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const { a, recording } = await liveToolAgency(q);
     // The agencies Fleet's count is served for (atlas-live-read /live/network-count): recorded, and shown on Live (not Kingston).
     const feed = recording === 'recording' && liveAgencyCoverage(a.slug).hasVehicles ? liveRecorderFeed(a.slug) : null;
-    if (recording === 'notRecorded') return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).` };
+    if (recording === 'notRecorded') return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.vehiclesNotRecorded(a) };
     // #2214: a recorded agency without the network count (paused, or not shown on Live, as Kingston) still has Live figures;
     // "does not record" here contradicted route_reliability and route_now.
-    if (recording === 'paused') return { agency: a.name, live: null, note: `Atlas's recording of ${a.name}'s vehicles is paused, so it has no count of vehicles out now. Offer a recorded week only if route_reliability has one, or the published schedule (buses_needed).` };
-    if (!feed) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles, but it has no network-wide count of vehicles out now for it. For one route right now use route_now; for past weeks, route_reliability and route_bunching.` };
+    if (recording === 'paused') return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.vehiclesPaused(a) };
+    if (!feed) return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.noNetworkCount(a) };
     const source = nowSource();
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug];
-    if (!source?.store || !timeZone) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet, so it has no count for right now.` };
+    if (!source?.store || !timeZone) return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.vehiclesUnreadable(a) };
     const now = nowSec();
     const answer = networkCountAnswer(await latestSnapshot(source.store, a.slug, now, feed.paceSec), now);
     const count = networkCountFrom(answer);
     const asOf = answer ? localStamp(answer.at, timeZone) : null;
-    if (!count) return { agency: a.name, live: null, ...(asOf ? { latestReading: asOf } : {}), note: `Atlas has no current count of ${a.name}'s vehicles${asOf ? ` (the latest is from ${asOf}, too old to call current)` : ''}, so it has no figure for right now.` };
+    if (!count) return { agency: a.name, live: null, ...(asOf ? { latestReading: asOf } : {}), note: MCP_ANSWER_NOTES.noVehicleCount(a, asOf) };
     const words = fleetNetworkText(undefined);
     return {
       agency: a.name, asOf, dataAgeMin: Math.round((answer!.ageSec) / 6) / 10, timeZone,
@@ -219,20 +223,20 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         ...(count.noTrip != null ? { notOnATrip: `"${words.notOnTrip}" in Studio Fleet: vehicles reporting a position with no trip (at a garage, deadheading, out of service); not counted as in service.` } : {}),
         ...(count.atGarage != null ? { ofThemAtGarages: 'Of the vehicles not on a trip, those standing in a group at one spot, as at a garage.' } : {}),
       },
-      note: 'Give the time of the reading with the figure. For how one route is running now (gaps, bunching), use route_now; for the vehicles the schedule needs, buses_needed.',
+      note: MCP_ANSWER_NOTES.vehiclesNowReading,
       source: NOW_SOURCE,
     };
   },
   route_now: async ({ agency: q, route, bunched_within_min, gapped_factor }) => {
     const { cutoffs, custom } = cutoffsFrom({ bunched_within_min, gapped_factor });
     const { a, recording } = await liveToolAgency(q);
-    if (recording === 'notRecorded') return { agency: a.name, live: null, note: `Atlas does not record Live data for ${a.name}, so it has no figures for how its routes are running. It has the published schedule (route_frequency).` };
+    if (recording === 'notRecorded') return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.routesNotRecorded(a) };
     // #1621: an agency whose recording is paused has no readings at all, which isn't a quiet half hour.
-    if (recording === 'paused') return { agency: a.name, live: null, note: `Atlas's recording of ${a.name}'s vehicles is paused, so it has no current readings and no figures for right now. Offer the published schedule (route_frequency), or a recorded week only if route_reliability has one.` };
+    if (recording === 'paused') return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.routesPaused(a) };
     const source = nowSource();
-    if (!source) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet. Offer the latest recorded week (route_reliability, route_bunching).` };
+    if (!source) return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.routesServerUnreadable(a) };
     const timeZone = LIVE_AGENCY_TIMEZONES[a.slug];
-    if (!timeZone) return { agency: a.name, live: null, note: `Atlas records ${a.name}'s vehicles but can't read its current recordings yet, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).` };
+    if (!timeZone) return { agency: a.name, live: null, note: MCP_ANSWER_NOTES.routesUnreadable(a) };
 
     const now = nowSec();
     const clock = localClock(now, timeZone);
@@ -245,10 +249,10 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const stops = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
     // CIV-4002: each direction named as the Live map names it ("to Finch & Morningside").
     const directions = nowDirections(rows as unknown as NowRouteRow[], stops, period, await liveNames(a, s, stops));
-    if (!directions.length) return { agency: a.name, route: s.name, live: null, note: `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.` };
+    if (!directions.length) return { agency: a.name, route: s.name, live: null, note: MCP_ANSWER_NOTES.noStopList(s) };
     const routeIds = [...new Set(rows.map(x => String(x.routeId)))];
     // A route Atlas Live doesn't record has no readings at all, which is not the same as a recorded route with no vehicles on it.
-    if (!routeIsRecorded(a.slug, routeIds)) return { agency: a.name, route: routeName(a, s.name, s.longName), live: null, note: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).` };
+    if (!routeIsRecorded(a.slug, routeIds)) return { agency: a.name, route: routeName(a, s.name, s.longName), live: null, note: MCP_ANSWER_NOTES.routeNotRecorded };
     const snapshots = await source.snapshots(a.slug, now - NOW_WINDOW_MIN * 60, now);
     // CIV-3242: each vehicle's number and next stop as the Live map's vehicle card shows them, from the map's own reader.
     // CIV-4314, CIV-4350: read first, so each vehicle's last stop passed comes before the next stop the map gives it.
@@ -310,7 +314,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const asOf = r.asOf != null ?localStamp(r.asOf, timeZone) : null;
     const base = { agency: a.name, route: routeName(a, s.name, s.longName), source: NOW_SOURCE };
     if (r.stale) {
-      return { ...base, live: null, ...(asOf ? { latestReading: asOf } : {}), note: `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).` };
+      return { ...base, live: null, ...(asOf ? { latestReading: asOf } : {}), note: MCP_ANSWER_NOTES.noRouteReading(asOf) };
     }
     return {
       ...base,
@@ -325,7 +329,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         ...NOW_MEANING,
         ...(custom.length ? { cutoffs: 'Bunched and gapped here use the cut-offs asked for; say so beside each figure.' } : {}),
       },
-      note: 'Give the time of the reading with every figure. These figures cover the last half hour only; for how the route usually runs, use route_reliability or route_bunching.',
+      note: MCP_ANSWER_NOTES.routeNowReading,
     };
   },
 };

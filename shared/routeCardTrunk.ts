@@ -15,13 +15,6 @@ import { THIN_HOUR_MAX_DEPARTURES } from './rules/frequency';
 import { mainStretchTripsInHour } from './routeReading';
 import { minutesPerTrip } from './hourWait';
 
-/** Headsign-scoped trunk minimum for route-card range display (not route-wide combined deps). */
-export function headsignTrunkHeadway(d: ShapeProperties, period: string): number | null {
-  const shared = buildRouteServiceSummary(d).shared;
-  if (period === 'all') return shared.value;
-  return shared.byHeadsignPeriod?.[period] ?? null;
-}
-
 export function dirIdNum(dirId: number | string | undefined | null): number {
   const n = Number(dirId);
   return Number.isFinite(n) ? n : 0;

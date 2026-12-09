@@ -7,6 +7,7 @@ import { DOCS_PATH, SITE_URL } from '../../shared/rules/paths';
 import { DOCS_METHOD_TOPICS } from './docsMethodTopics';
 import { DOCS_METHOD_TEXT } from './docsMethods.generated';
 import type { Args } from './toolHelpers';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 
 export const docsHandlers: Record<string, (args: Args) => unknown> = {
   explain_method: ({ topic }) => {
@@ -14,7 +15,7 @@ export const docsHandlers: Record<string, (args: Args) => unknown> = {
     if (!t) throw new Error(`No topic "${topic}". Topics: ${DOCS_METHOD_TOPICS.map(x => x.key).join(', ')}.`);
     return {
       topic: t.key, about: t.about, text: DOCS_METHOD_TEXT[t.key],
-      note: "Atlas's own words from its Docs page. Quote or follow them when explaining a figure; don't add a cause they don't give.",
+      note: MCP_ANSWER_NOTES.docsWords,
       docsLink: `${SITE_URL}${DOCS_PATH}#${t.sections[0] ?? 'glossary'}`,
     };
   },

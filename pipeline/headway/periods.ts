@@ -2,7 +2,7 @@ import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService.js';
 import type { HeadwayByHour, RouteDepartureSpan } from '../../shared/routeProperties.js';
 import { PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../../shared/config.js';
 import { MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO } from '../../shared/rules/frequency.js';
-import { adaptiveMedianHeadwayInWindow, clockMinute, departuresInWindow, forCrossMidnightWindow, medianHeadwayInWindow } from './windows.js';
+import { adaptiveMedianHeadwayInWindow, clockMinute, departuresInWindow, forCrossMidnightWindow, medianHeadwayInWindow, withNextMorning } from './windows.js';
 import { isSteadyPeriodGaps, isSustainedHeadway, periodHeadwayInWindow } from './sustained.js';
 
 /** A window the period readers read: a period, or a CIV-2013 chart window read the same way (pipeline/tripSets.ts). */
@@ -147,6 +147,18 @@ export function computeHourDepartureCounts(departureTimes: number[], hours: read
     if (n > 0) result[hour] = n;
   }
   return result;
+}
+
+/**
+ * CIV-4514 (#2316): a day's departures at one stop read the way the hour bars and the last trip read them, run on into the
+ * next morning's night trips (withNextMorning, CIV-3934): the hour counts and the span, from the one list. A row's own list
+ * (rowHeadline, rowPeriodValues) and a stretch's reference-stop list (stretchMetaPeriods) both read through this, so a row and
+ * its stretch never disagree on the after-midnight hours (CTA Brown's 4 AM trips were counted on its rows, not its stretch,
+ * so the card read "runs only from 5-6 AM"). `times` is the list the counts were taken from.
+ */
+export function hourReadingWithNextMorning(own: readonly number[], nextMorning: readonly number[] = []): { times: number[]; byHour: Record<number, number>; span: DepartureSpan | undefined } {
+  const times = withNextMorning(own, nextMorning);
+  return { times, byHour: computeHourDepartureCounts(times, SPARKLINE_HOURS), span: computeDepartureSpan(times, SPARKLINE_HOURS) };
 }
 
 /**

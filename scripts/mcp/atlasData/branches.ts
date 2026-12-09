@@ -60,7 +60,7 @@ function rowStretchSlot(row: ShapeProperties) {
 
 /** A row's hourly waits as route_frequency reads them: at its stretch's stop (rowStretchSlot), else its own. */
 function rowHourlyWaits(row: ShapeProperties): Record<string, number | null> | undefined {
-  const own = hourlyHeadways(row) as Record<string, number | null> | undefined;
+  const own = hourlyHeadways(row, 'row') as Record<string, number | null> | undefined;
   const slot = rowStretchSlot(row);
   return slot ? Object.fromEntries(Object.keys(own ?? slot.hourly).map(h => [h, slot.hourly[Number(h)] ?? null])) : own;
 }
@@ -73,6 +73,15 @@ function rowHourlyWaits(row: ShapeProperties): Record<string, number | null> | u
  */
 export function branchGroupKey(row: ShapeProperties, end: string | null | undefined): string | null {
   return end ? `${row.directionId ?? '0'}|${end}|${JSON.stringify(rowHourlyWaits(row) ?? null)}` : null;
+}
+
+/**
+ * branchesOf's key: branchGroupKey where the row's end stop has a name; else one branch per end stop, and for a row with no stop
+ * list (night rows, short turns) one per destination. With branchGroupKey, the only place MCP code keys rows by direction and end.
+ */
+function branchListKey(row: ShapeProperties, to: string | null, towards: string | null, hasStops: boolean): string {
+  const direction = String(row.directionId ?? '0');
+  return hasStops ? branchGroupKey(row, to) ?? `${direction}|to:${to}` : `${direction}|towards:${towards}`;
 }
 
 /**
@@ -282,7 +291,7 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const to = order.length ? name.get(rowEndStop(row)!) ?? null : null;
     // CIV-3891: one branch per group the hourly columns use (branchGroupKey). A row with no named end keeps one per end, and a row
     // with no stop list one per destination.
-    const key = order.length ? branchGroupKey(row, to) ?? `${direction}|to:${to}` : `${direction}|towards:${towards}`;
+    const key = branchListKey(row, to, towards, order.length > 0);
     const sig = JSON.stringify(Object.entries(hoursOf(row)).sort(([a], [b]) => +a - +b));
     // #1719: stopOrder's count stops short of an own end it doesn't list, so such a branch gives no stop count.
     const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;

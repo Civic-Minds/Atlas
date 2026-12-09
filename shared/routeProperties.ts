@@ -100,6 +100,9 @@ export interface RouteProperties {
   stopTiers?: Record<string, string>;
   /** #879: drawn stops with no boardable stop time (pickup_type 1 on every visit); never graded, coloured from their neighbours. */
   dropOffOnlyStops?: string[];
+  /** #2271 (CIV-4429): drawn stops where this row's trips only arrive (their last stop). Read only by the stop card
+   * (buildStopRoutes) and the MCP, which list no destination there; the map reads stopHeadways and dropOffOnlyStops. */
+  arriveOnlyStops?: string[];
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
@@ -129,6 +132,13 @@ export interface RouteProperties {
   stopOrder?: string[];
   /** #1719: the row's real end stop where stopOrder (all-day stops only) ends short of it (an agency's branchEnds); read by the MCP's branches. */
   endStopId?: string;
+  /**
+   * #2121: the row's own departures per period at each of its stops, so the own-
+   * departures floor counts trips where the rider boards, not at their origin (RIPTA 60's 06:46 at stop 1340 leaves at 5:5x).
+   */
+  stopOwnDepartures?: Record<string, Partial<Record<PeriodKey, number>>>;
+  /** #2121: the row's own period values at each stop, from the same trips; read only where stopOwnDepartures kept a row. */
+  stopOwnPeriodHeadways?: Record<string, Partial<Record<PeriodKey, number>>>;
   stopPositions?: number[];
   /**
    * Shared stretches (CIV-82): stopOrder index ranges where this pattern shares stops with other

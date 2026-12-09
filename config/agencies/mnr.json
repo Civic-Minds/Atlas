@@ -81,7 +81,7 @@
       "directionId": 0,
       "day": "Saturday",
       "period": "midday",
-      "issue": "https://github.com/Civic-Minds/Atlas/issues/1514",
+      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/813",
       "reason": "Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read and the route showed the trunk's 61."
     },
     {
@@ -89,7 +89,7 @@
       "directionId": 0,
       "day": "Sunday",
       "period": "midday",
-      "issue": "https://github.com/Civic-Minds/Atlas/issues/1514",
+      "issue": "https://github.com/Civic-Minds/Atlas-Internal/issues/813",
       "reason": "Harlem Line outbound: Southeast to Wassaic runs every two hours at midday (10:17, 12:18, 14:16); its trains skip different stops, so the branch was never read and the route showed the trunk's 61."
     }
   ],

@@ -147,7 +147,7 @@ export function stretchRow(f: ShapeProperties, period: TimePeriod): StretchRowRe
     cadence: f.headwayByPeriod?.[key] ?? null,
     longestGap: f.maxGapByPeriod?.[key] ?? null,
     consistent: ownRowSteady(f, key) ?? null,
-    hourly: hourlyHeadways(f),
+    hourly: hourlyHeadways(f, 'row'),
   };
 }
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * CIV-4175 guard: every agency whose cards say "We corrected an error…" from Atlas's correction notes (correctionNotices in its
- * config) links its own GitHub issue, so the Learn more panel's Technical details link is never missing for one of them. An
+ * config) links its own GitHub issue (in Atlas-Internal since CIV-4572), so the Learn more panel's Technical details link is never missing for one of them. An
  * overrideNote is not counted: it can be another kind of note (Glens Falls Transit's "now run by CDTA").
  */
 describe('corrected-data agencies link their issue (CIV-4175)', () => {
@@ -17,6 +17,7 @@ describe('corrected-data agencies link their issue (CIV-4175)', () => {
   it('finds the agencies that show the notice', () => { expect(corrected.length).toBeGreaterThan(0); });
   it.each(corrected.map(x => [x.f, x.c]))('%s has an Atlas issue link', (_f, c) => {
     const url = c.issueUrl ?? c.issueUrls?.[0];
-    expect(url).toMatch(/^https:\/\/github\.com\/Civic-Minds\/Atlas\/issues\/\d+$/);
+    // CIV-4648: issues live in the private Atlas-Internal (CIV-4572).
+    expect(url).toMatch(/^https:\/\/github\.com\/Civic-Minds\/Atlas-Internal\/issues\/\d+$/);
   });
 });

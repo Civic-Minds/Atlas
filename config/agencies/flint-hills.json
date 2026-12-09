@@ -15,6 +15,7 @@
     -96.8141
   ],
   "feedUrl": "http://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/5197/FH_ATA_GTFS.zip",
+  "headsignFromLastStop": true,
   "timezone": "America/Chicago",
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "http://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/5197/FH_ATA_GTFS.zip",
@@ -66,6 +67,11 @@
       "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
       "issue": "#1693",
       "date": "2026-11-22"
+    },
+    "headsignFromLastStop": {
+      "reason": "Every route 4 trip's headsign is \"1\" (a code), so its destination reads the last stop (\"Walmart\").",
+      "issue": "CIV-4605",
+      "date": "2026-12-08"
     }
   }
 }

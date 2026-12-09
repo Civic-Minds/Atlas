@@ -118,7 +118,6 @@ export interface IntervalProps {
   analyticsApp?: string;
   hideLowQuality: boolean;
   setHideLowQuality: (v: boolean | ((prev: boolean) => boolean)) => void;
-  feedQualityEnabled?: boolean;
   exportEnabled?: boolean;
   exportTitle?: string;
   showMapLegend: boolean;

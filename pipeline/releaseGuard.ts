@@ -121,11 +121,17 @@ export function releasePublishError(evidence: PublishEvidence): string | null {
  * `mcpManifest` is the release's `mcp/manifest.json` as read back, null when missing. Fails closed: an unreadable
  * answer, or an MCP too old to say what it reads, holds the release until the daily deploy brings code that reads it.
  */
-export function liveCodePublishError(manifest: ReleaseManifest, health: unknown, mcpManifest: unknown): string | null {
+export function liveCodePublishError(manifest: ReleaseManifest, health: unknown, mcpManifest: unknown, unreachable: readonly string[] = []): string | null {
   const mcpReleaseId = (mcpManifest as { releaseId?: unknown } | null)?.releaseId;
   if (mcpReleaseId !== manifest.releaseId) {
     return `The Atlas Studio MCP files for ${manifest.releaseId} are not up (mcp/manifest.json ${mcpManifest ? `names ${String(mcpReleaseId)}` : 'is missing'}); `
       + 'the hosted MCP would have nothing to answer from. Rerun the MCP files step (scripts/mcp/releaseMcpFiles.ts), then publish.';
+  }
+  // CIV-4641: no answer at all is not an old build. GitHub's runners got HTTP 403 from mcp.transitatlas.fyi (a Cloudflare
+  // block), and the old wording sent two refreshes to a daily deploy that could not help.
+  if (health == null && unreachable.length) {
+    return `The hosted MCP's /health was unreachable (${unreachable.join('; ')}), so publish can't check the live code reads ${manifest.releaseId}. `
+      + 'Fix the address or the block, then publish.';
   }
   const accepts = (health as { accepts?: Partial<AcceptedReleaseVersions> } | null)?.accepts;
   const build = String((health as { build?: unknown } | null)?.build ?? 'an unknown build');
@@ -162,6 +168,29 @@ export async function readMcpHealth(
     if (health != null || attempt >= tries) return health ?? null;
     await wait(waitMs);
   }
+}
+
+/**
+ * CIV-4641: one ask of the hosted MCP's /health, from the first of `origins` that answers (the custom domain, then the
+ * Worker's own workers.dev address: the same Worker and build). Cloudflare answers GitHub's runners 403 on the custom
+ * domain. `unreachable` collects "<host>: HTTP <status>" (or the error) for each address that gave no answer.
+ */
+export async function askMcpHealth(
+  origins: readonly string[],
+  unreachable: string[],
+  get: (url: string) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> = url => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15_000) }),
+): Promise<unknown> {
+  for (const origin of origins) {
+    const host = new URL(origin).host;
+    try {
+      const response = await get(`${origin}/health?${Date.now()}`);
+      if (response.ok) return await response.json();
+      unreachable.push(`${host}: HTTP ${response.status}`);
+    } catch (e) {
+      unreachable.push(`${host}: ${(e as Error).message}`);
+    }
+  }
+  return null;
 }
 
 /** Slugs in the public browser catalog, the agencies production users can open. */

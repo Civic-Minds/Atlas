@@ -11,14 +11,14 @@
  */
 
 export { currentStore, forget, useStore } from './atlasData/state';
-export { AgencyChoiceError, SERVICE_OPERATORS, agencyNotOnThisServer, availableAgencies, closestAgencies, coveredAgencies, creditsFor, excludedAgencies, excludedAgencyNote, excludedCatalog, findAgency, formerNames, hasEveryWord, hasWholeWords, hasWordsAt, heldNamed, noAgencyMatching, notOnThisServerNote, operatorNamed, parentNamed, publicAgencies, shortNames, timeZoneOf } from './atlasData/catalog';
+export { AgencyChoiceError, SERVICE_OPERATORS, agenciesMatching, agencyNotOnThisServer, availableAgencies, closestAgencies, coveredAgencies, creditsFor, excludedAgencies, excludedAgencyNote, excludedCatalog, findAgency, formerNames, hasEveryWord, hasWholeWords, hasWordsAt, heldNamed, noAgencyMatching, notOnThisServerNote, operatorNamed, parentNamed, publicAgencies, shortNames, timeZoneOf } from './atlasData/catalog';
 export { type AgencyEntry, ROUTES_IN_OTHER_FILES, type RouteRows, runsRouteNamed, allNightServiceOf, daysRunningEveryHour, entryRoutesMeeting, figurePasses, findAgencyEntry, findRoute, leftOutByRule, otherExactMatches, parseDay, parsePeriod, routeIdNames, routeInOtherFileNote, routeList, routeNotFoundNote, routeWithRows, routesByHours, routesMeeting, routesOn, runsOneDirection, sameNameRoutes, summarize } from './atlasData/routes';
 export { allNightService, isNightRoute, runsThroughNight } from './atlasData/night';
 export { edgeBehindWait, edgeWait, periodFigure, periodForAnswer, serviceClock, serviceClockMinutes, serviceSpan, shownMeets, someTripsText, waitAboveShown, waitBelowShown, withTimetableFirst } from './atlasData/figures';
 export { parseClock, periodsIn, startsInWindow, windowHas } from './atlasData/timeWindows';
 export { HOURLY_NOTE, branchGroupKey, branchesOf, endOfRows, hourlyFrequency, rowEndStop, stopCount, stopNameOfRows, stopsOf } from './atlasData/branches';
 export { CORNER_MAX_APART_M, agenciesNear, agencyPlacesOf, cornerSeeds, matchStopPlace, placeStops, routesNear, stopFrequency, stopsNamed } from './atlasData/stopsNear';
-export { RAIL_MODE_LABELS, agenciesWithRouteName, agencyIndex, kindOfAgency, labelsOf, rankAgencies, rankAgencyOf, rankLabels, rankWaitPasses, rankWaitReading, rankWaitValue, rankWaits, routeLongNames, waitsOf } from './atlasData/ranking';
+export { RAIL_MODE_LABELS, agenciesWithRouteName, agencyIndex, kindOfAgency, modesMaybeRun, labelsOf, rankAgencies, rankAgencyOf, rankLabels, rankWaitPasses, rankWaitReading, rankWaitValue, rankWaits, routeLongNames, waitsOf } from './atlasData/ranking';
 export { hasHistory, historyNetwork, historyNow, historyRouteIndex, isDoubtfulHistoryFigure, networkYears, routeHistory } from './atlasData/history';
 export { type BusesNeeded, busesNeeded, frequencyChanges, pairedChanges, scheduleComparison } from './atlasData/studio';
 export { sameCountry } from '../../shared/regionCountry';

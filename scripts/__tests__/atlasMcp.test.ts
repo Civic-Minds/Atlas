@@ -282,6 +282,41 @@ describe('Live tools (CIV-1860)', () => {
     await expect(handlers.route_reliability({ agency: 'TTC', route: '504', period: 'Noonish' })).rejects.toThrow(/Part of the day/);
   });
 
+  it('#2319 (CIV-4542): the ranking lists every route late more often than last week, so "the only one" is never a guess', async () => {
+    const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
+    const { handlers } = await import('../mcp/tools');
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    const row = (route: string, lateShare: number | null, lateLastWeek: number | null) => ({ route, titleLabel: route, lateShare, lateN: 2000, lateLastWeek, bunchingShare: 0.1, bunchedShare: 0.05, gappedShare: 0.05, deliveredShare: 0.99 });
+    useLiveReader({
+      manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-11-10', to: '2026-11-16' }, lastWeek: { from: '2026-11-03', to: '2026-11-09' }, routes: ['512', '511', '510', '504'] } : null),
+      ranking: async () => ({ generatedAt: 'x', covered: ['512', '511', '510', '504'], held: [], routes: [row('512', 0.09, 0.082), row('511', 0.107, 0.106), row('510', 0.018, 0.034), row('504', 0.07, null)] }),
+      route: async () => null, coverage: async () => null,
+    } as never);
+    const r = await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>;
+    expect(r.lateMoreThanLastWeek).toEqual(['511', '512']);
+    expect(r.lateMoreThanLastWeekNote).toBe(MCP_ANSWER_NOTES.lateMoreThanLastWeek);
+    useLiveReader(publishedLiveReader);
+  });
+  it('#2320 (CIV-4540): one route\'s late stops from every part of the day come in one list, most delayed first', async () => {
+    const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
+    const { handlers } = await import('../mcp/tools');
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    const stop = (stopId: string, name: string, typicalDelayMin: number) => ({ stopId, name, direction: 'To Division Street', lateShare: 0.05, typicalDelayMin, departures: 100 });
+    const band = (lateStops: unknown[]) => ({ thisWeek: null, lastWeek: null, lateStops });
+    useLiveReader({
+      manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-11-10', to: '2026-11-16' }, lastWeek: null, routes: ['504'] } : null),
+      ranking: async () => null,
+      route: async () => ({ routeTitle: '504 King', reliability: { directions: {}, weeksComparable: false, bands: {
+        all: band([stop('1', 'Division / Colborne', 0.9), stop('2', 'Division / Pine', 0.7)]),
+        midday: band([stop('3', 'Stuart / George', 1.7), stop('1', 'Division / Colborne', 1.1)]),
+      } } }),
+      coverage: async () => null,
+    } as never);
+    const r = await handlers.route_reliability({ agency: 'TTC', route: '504' }) as { lateStopsEveryPart: Array<{ name: string; mostDelayMin: number; partsOfDay: string[] }>; lateStopsNote: string };
+    expect(r.lateStopsEveryPart.map(x => [x.name, x.mostDelayMin, x.partsOfDay.length])).toEqual([['Stuart / George', 1.7, 1], ['Division / Colborne', 1.1, 2], ['Division / Pine', 0.7, 1]]);
+    expect(r.lateStopsNote).toBe(MCP_ANSWER_NOTES.lateStopsEveryPart);
+    useLiveReader(publishedLiveReader);
+  });
   it('#2332: a recorded route the quality check holds back says so, with its reason, never "not one of them"', async () => {
     const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
     const { handlers } = await import('../mcp/tools');

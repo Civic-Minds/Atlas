@@ -20,7 +20,7 @@
  * is written to tmp/release-diff/<releaseId>.md and .json.
  */
 import fs from 'fs';
-import { spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import path from 'path';
 import { PMTiles } from 'pmtiles';
 import './loadEnv.js';
@@ -32,6 +32,7 @@ import { bumpPublicDataVersion } from './dataVersion.js';
 import { isBuiltIntoTiles, type TileInclusionAgency } from './pmtilesCoverage.js';
 import { R2_PUBLIC_URL } from '../shared/config.js';
 import { MCP_PILOT_ORIGIN } from '../shared/mcpTesters.js';
+import { MCP_WORKERS_DEV_ORIGIN } from '../shared/rules/paths.js';
 import { runWithConcurrency } from './utils.js';
 import { agencyTodayYmd } from '../shared/feedAvailability.js';
 import {
@@ -55,6 +56,7 @@ import {
   manifestShapeError,
   MCP_HEALTH_RETRY_MS,
   readMcpHealth,
+  askMcpHealth,
   publicAgenciesMissingFromRelease,
   releaseFileExists,
   publicCatalogSlugs,
@@ -135,18 +137,15 @@ if (error) throw new Error(`Refusing to publish data release: ${error}`);
 
 // CIV-3988 (#2163): the live code must read this release and its MCP files must be up, or the map and the hosted MCP
 // go dark the moment the pointer moves (a tile-rules-6 release went live while the deployed code read only 4 and 5).
+const healthUnreachable: string[] = [];
 async function mcpHealthOnce(): Promise<unknown> {
-  try {
-    const response = await fetch(`${MCP_PILOT_ORIGIN}/health?${bust}`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
+  healthUnreachable.length = 0;
+  return askMcpHealth([MCP_PILOT_ORIGIN, MCP_WORKERS_DEV_ORIGIN], healthUnreachable);
 }
 // Tests set ATLAS_MCP_HEALTH_RETRY_MS=0 so a refused answer doesn't wait a minute.
 const healthRetryMs = Number(process.env.ATLAS_MCP_HEALTH_RETRY_MS ?? MCP_HEALTH_RETRY_MS);
 const health = await readMcpHealth(mcpHealthOnce, undefined, healthRetryMs);
-const liveCodeError = liveCodePublishError(manifest, health, await fetchJson(`${releasePrefixOf(manifest)}/mcp/manifest.json`));
+const liveCodeError = liveCodePublishError(manifest, health, await fetchJson(`${releasePrefixOf(manifest)}/mcp/manifest.json`), healthUnreachable);
 if (liveCodeError) throw new Error(`Refusing to publish data release: ${liveCodeError}`);
 
 // Every agency in the public catalog must have a route file in this release,
@@ -175,12 +174,32 @@ const pinnedExpiryBySlug = new Map(indexAgencies.map(a => [String(a.slug), pinne
   feedVersion: (a.lastFeedVersion as string | undefined) ?? null,
   feedExpiry: (a.lastFeedExpiry as string | undefined) ?? null,
 })]));
+// CIV-4307 at publish: the refresh's gate passes a line that ended with the live feed (Sonoma 66X) from this feed's start
+// and the live feed's expiry. Publish reads the same two: the start from the refreshed config, the live expiry from the
+// config at the commit the release was built from (the refresh's checkout, before it rewrote the configs). Either one
+// unknown leaves the line held, as before.
+function configField(slug: string, field: string, rev?: string): string | null {
+  try {
+    const text = rev
+      ? execFileSync('git', ['show', `${rev}:config/agencies/${slug}.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      : fs.readFileSync(`config/agencies/${slug}.json`, 'utf8');
+    const value = (JSON.parse(text) as Record<string, unknown>)[field];
+    return typeof value === 'string' && /^\d{8}$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
 console.log(`Release diff gate: comparing ${includedSlugs.length} agencies in ${manifest.releaseId} with ${currentRelease?.releaseId ?? 'atlas/<slug>.json'}...`);
 const candidates: GateCandidate[] = await runWithConcurrency(includedSlugs.map(slug => async () => ({
   slug,
   // A snapshot missing from the new release counts as empty output.
   next: await readLiveSummary(slug, getPublic, [newPrefix]) ?? summarizeArtifact('{"features":[]}', null),
-  service: { end: expiryBySlug.get(slug) ?? null, pinnedExpiry: pinnedExpiryBySlug.get(slug) ?? null },
+  service: {
+    start: configField(slug, 'lastFeedStart'),
+    end: expiryBySlug.get(slug) ?? null,
+    liveFeedExpiry: configField(slug, 'lastFeedExpiry', manifest.codeVersion ?? 'HEAD'),
+    pinnedExpiry: pinnedExpiryBySlug.get(slug) ?? null,
+  },
   // CIV-3282: another agency's stops under this slug are held (wrong-place).
   home: { center: indexAgencies.find(a => a.slug === slug)?.center },
 })), 6);

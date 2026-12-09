@@ -10,11 +10,11 @@ const lines = fx.features.map(f => ({ ...f, geometry: { type: 'LineString', coor
 // Stop 2024 is on the southbound 29 (towards Exhibition), scheduled every 8 min at midday.
 const stopPoint = { type: 'Feature', geometry: { type: 'Point', coordinates: [-79.43, 43.66] }, properties: { stopId: '2024', stopName: 'Dufferin St at Test Ave', routeIds: ['29'] } };
 
-async function setup(arrivalsMin: number[] | null) {
+async function setup(arrivalsMin: number[] | null, extraStops: unknown[] = []) {
   process.env.ATLAS_MCP_NOW_AT = String(NOW);
   const data = await import('../mcp/atlasData');
   const { memoryStore } = await import('../../shared/mcpMemoryStore');
-  data.useStore(memoryStore({ catalog: [{ slug: 'ttc', name: 'Toronto Transit Commission', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { ttc: { shortName: 'TTC', parentAgency: null, timezone: 'America/Toronto' } }, files: { ttc: [...lines, stopPoint] as never } }));
+  data.useStore(memoryStore({ catalog: [{ slug: 'ttc', name: 'Toronto Transit Commission', region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { ttc: { shortName: 'TTC', parentAgency: null, timezone: 'America/Toronto' } }, files: { ttc: [...lines, stopPoint, ...extraStops] as never } }));
   const calls: string[] = [];
   const { useLiveStopFetch } = await import('../mcp/liveStopData');
   useLiveStopFetch(async url => {
@@ -49,6 +49,14 @@ describe('stop_now (CIV-3233)', () => {
   it("says Atlas couldn't read the live arrivals when the reader fails, with no figure", async () => {
     const { h } = await setup(null);
     expect(await h.stop_now({ agency: 'TTC', stop: 'Dufferin St at Test Ave' })).toMatchObject({ live: null, note: expect.stringMatching(/couldn't read/) });
+  });
+  it('names the other stops whose names hold every word asked for, so one terminal never reads as the whole station (#2326)', async () => {
+    const terminal = { ...stopPoint, properties: { ...stopPoint.properties, stopId: '2025', stopName: 'Dufferin St at Test Ave North Terminal' } };
+    const { h } = await setup([2, 10], [terminal]);
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    expect(await h.stop_now({ agency: 'TTC', stop: 'Dufferin St at Test Ave' })).toMatchObject({ stop: 'Dufferin St at Test Ave', otherStopsNamedAlike: ['Dufferin St at Test Ave North Terminal'], otherStopsNote: MCP_ANSWER_NOTES.otherStops });
+    const alone = await setup([2, 10]);
+    expect(await alone.h.stop_now({ agency: 'TTC', stop: 'Dufferin St at Test Ave' })).not.toHaveProperty('otherStopsNamedAlike');
   });
   it("says so for an agency Live doesn't cover", async () => {
     const { h } = await setup([2]);

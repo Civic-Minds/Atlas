@@ -124,7 +124,7 @@ function computeRouteServiceSummary(p: ShapeProperties): RouteServiceSummary {
 
   return {
     display: metric(displayValue, p.headwayByPeriod, hourlyHeadways(p), displayProvenance),
-    branch: metric(branchValue, p.headwayByPeriod, hourlyHeadways(p), branchProvenance),
+    branch: metric(branchValue, p.headwayByPeriod, hourlyHeadways(p, 'row'), branchProvenance),
     shared: {
       ...metric(p.minStopHeadway ?? null, p.minStopHeadwayByPeriod, undefined,
         p.minStopHeadway != null ? 'minimum-stop' : 'none'),

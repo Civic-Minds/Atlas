@@ -30,7 +30,7 @@ export type WithStretches<M, T = M> = { stretchMeta?: { main?: M | null; tails?:
  * CIV-4166 (CIV-3534 Phase 4): where a row's hourly waits are read. 'row': the row's own published waits (today).
  * 'mainStretch': its direction's main-stretch waits (measuringStop's directionHourly), falling back to the row's own on
  * data without stretches. It reads the row's own main-stretch field where the data has one (CIV-4566), else works it out
- * from stretchMeta: the same hours either way. The default follows MAIN_STRETCH_READINGS_ENABLED (shared/rules/flags.ts), off until Ryan's go.
+ * from stretchMeta: the same hours either way. The default follows MAIN_STRETCH_READINGS_ENABLED (shared/rules/flags.ts), on since Ryan's go (2026-12-08).
  */
 export type FieldReading = 'row' | 'mainStretch';
 const DEFAULT_FIELD_READING: FieldReading = MAIN_STRETCH_READINGS_ENABLED ? 'mainStretch' : 'row';

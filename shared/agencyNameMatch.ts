@@ -31,6 +31,17 @@ export function nameWords(text: string): string[] {
 const MODE_WORDS: ReadonlySet<string> = new Set(MODE_DEFINITIONS.flatMap(m => nameWords(m.label)).flatMap(w => [w, `${w}s`, `${w}es`]));
 
 /**
+ * CIV-4523: the mode words typed that an agency's own names lack ("Rail" in "County Transit Rail"), each as the mode labels
+ * it names ("rail" names Light rail and Commuter rail). Empty when the name typed names no mode beyond the agency's names.
+ */
+export function modesLeftOver(names: readonly string[], query: string): string[][] {
+  const have = new Set(names.flatMap(nameWords));
+  const single = (w: string) => [w, w.replace(/es$/, ''), w.replace(/s$/, '')];
+  return nameWords(query).filter(w => MODE_WORDS.has(w) && !have.has(w))
+    .map(w => MODE_DEFINITIONS.filter(m => nameWords(m.label).some(l => single(w).includes(l))).map(m => m.label as string));
+}
+
+/**
  * True when every word typed is one of the agency's words (its names, places and former names together). With
  * `modesOptional`, a mode word the agency's names lack may be left over ("NJ Transit Bus" is "NJ Transit", #2297), as long
  * as some other word matches.

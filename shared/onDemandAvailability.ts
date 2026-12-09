@@ -1,7 +1,7 @@
 import type * as GeoJSON from 'geojson';
 import { type DayType } from './dayTypes.js';
 import { TIME_PERIODS, type PeriodKey } from './config.js';
-import { clockTime, timeRange } from './timeText.js';
+import { timeRange } from './timeText.js';
 import { DAY_TYPES, SHORT_DAY_LABELS } from './rules/days.js';
 
 export type OnDemandPeriod = 'all' | PeriodKey;
@@ -260,11 +260,6 @@ export function isOnDemandStopShown(service: OnDemandServiceDetails, stopPropert
 export function onDemandHoursConfirmed(service: OnDemandServiceDetails, areaNames: readonly string[], day: DayType): boolean {
   const names = areaNames.length ? areaNames : [undefined];
   return names.every(name => !!resolveOnDemandZone(service, name).availability?.[day]);
-}
-
-/** 4.5 → "4:30 AM"; 26 → "2 AM" (next day); 24 → "12 AM" (CIV-1095). */
-export function formatOnDemandClock(hour: number): string {
-  return clockTime(hour * 60);
 }
 
 /** Service that runs round the clock (Ryan, CIV-1095 Q2): "24 hours", not "12 AM–12 AM". */
