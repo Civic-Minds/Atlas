@@ -66,10 +66,23 @@ describe('stretchRowFeatures', () => {
         expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Surrey Central']);
       }
     });
-    it('counts a pattern with a few departures but no number as running (SFMTA 38 "Irregular" rows stay)', () => {
-      const few = f({ headsign: 'few', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { amPeak: null }, departuresByHour: { 6: 1, 8: 1 } });
-      const many = f({ headsign: 'many', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { amPeak: 10 }, departuresByHour: { 6: 6, 7: 6, 8: 6 } });
-      expect(stretchRowFeatures([few, many], 'amPeak').map(r => r.headsign)).toEqual(['few']);
+    it('counts a pattern with a few departures but no number as running, against one with none', () => {
+      const few = f({ headsign: 'few', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { amPeak: null }, departuresByHour: { 6: 1, 8: 1 } });
+      const none = f({ headsign: 'none', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { amPeak: null }, departuresByHour: { 12: 3 } });
+      for (const order of [[few, none], [none, few]]) expect(stretchRowFeatures(order, 'amPeak').map(r => r.headsign)).toEqual(['few']);
+    });
+    it('a pattern that runs regularly beats a longer one with one or two trips (CIV-4797, Calgary MAX Purple weekday AM)', () => {
+      const chestermere = f({ headsign: 'Chestermere', stretchRole: 'main', stretchIndex: 0, stopOrder: stops(26), headwayByPeriod: { amPeak: null }, periodCoverageHeadway: { amPeak: 126 }, departuresByHour: { 5: 1, 6: 1, 17: 1, 18: 1 } });
+      const eastHills = f({ headsign: 'East Hills', stretchRole: 'main', stretchIndex: 0, stopOrder: stops(16), headwayByPeriod: { amPeak: 20 }, periodCoverageHeadway: { amPeak: 41 }, departuresByHour: { 6: 2, 7: 2, 8: 3 } });
+      for (const order of [[chestermere, eastHills], [eastHills, chestermere]]) {
+        expect(stretchRowFeatures(order, 'amPeak').map(r => r.headsign)).toEqual(['East Hills']);
+      }
+      // As the card sees them (readCardAtMapStop): the stretch's figures on both, own figures on own*.
+      const mapped = [chestermere, eastHills].map(p => ({ ...p, ownHeadwayByPeriod: p.headwayByPeriod, ownDeparturesByHour: p.departuresByHour, headwayByPeriod: { amPeak: 20 }, departuresByHour: { 6: 3, 7: 3, 8: 3 } }) as typeof p);
+      expect(stretchRowFeatures(mapped, 'amPeak').map(r => r.headsign)).toEqual(['East Hills']);
+      // Three trips is a schedule (MIN_SCHEDULE_DEPARTURES): then more stops wins again.
+      const three = { ...chestermere, departuresByHour: { 6: 1, 7: 1, 8: 1 } } as typeof chestermere;
+      expect(stretchRowFeatures([three, eastHills], 'amPeak').map(r => r.headsign)).toEqual(['Chestermere']);
     });
     // Guard: rows an agency setting names keep the order Ryan approved (SFMTA 38 origin rows CIV-3964, GO Lakeshore West
     // end sections CIV-3802, converging origins CIV-3808, Brampton branch lines CIV-3777).

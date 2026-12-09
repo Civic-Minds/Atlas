@@ -9,6 +9,7 @@ import { hourlyHeadways } from './routeReadingFields';
 import { hasDirectionPeriodService } from './rowHeadwayRules';
 import { rowReadsPeriodEdge } from './periodEdgeWords';
 import { departuresInPeriodClockHours } from './routeRuns';
+import { MIN_SCHEDULE_DEPARTURES } from './rules/frequency';
 import { directionStretch, rowStretch, tailStretches } from './measuringStop';
 
 type PeriodKey = Exclude<TimePeriod, 'all'>;
@@ -63,8 +64,8 @@ export const agencyNamedRow = (p: ShapeProperties): boolean =>
 
 /**
  * The features that become destination rows for one direction: the main stretch's feature and one per tail. When several
- * features share a role and index, one with trips in the period beats one without (CIV-4732; not on rows an agency setting
- * names, agencyNamedRow), then the one that draws the most stops wins, then the one that runs through more of the
+ * features share a role and index, one with trips in the period beats one without (CIV-4732), and one that runs regularly beats
+ * one that barely runs (CIV-4797; neither on rows an agency setting names, agencyNamedRow), then the one that draws the most stops wins, then the one that runs through more of the
  * period (its longest full-period wait), then the faster one. Variants get no row. #1526: TTC 110's two Long Branch
  * patterns tie on stops and midday median, and input order picked the 30th Street one, which skips 9:00 to 14:00.
  */
@@ -81,13 +82,19 @@ export function stretchRowFeatures(features: readonly ShapeProperties[], period:
   // departuresByHour; a pattern's own trips are on ownHeadwayByPeriod / ownDeparturesByHour (as rowOwnPeriodNumber reads them).
   const ownHeadway = (p: ShapeProperties) => (period !== 'all' ? (p.ownHeadwayByPeriod ?? p.headwayByPeriod)?.[period] : null);
   const ownTrips = (p: ShapeProperties) => (period !== 'all' ? departuresInPeriodClockHours([{ departuresByHour: p.ownDeparturesByHour ?? p.departuresByHour }], period) : 0);
-  const runs = (p: ShapeProperties) => period !== 'all' && (ownHeadway(p) != null || Number.isFinite(coverage(p)) || ownTrips(p) > 0);
+  // CIV-4797 (accuracy first): a pattern that runs regularly in the period (a number of its own, or MIN_SCHEDULE_DEPARTURES
+  // trips) beats one that barely runs (Calgary MAX Purple weekday AM: 1 trip to Chestermere against every 20 to East Hills).
+  const runs = (p: ShapeProperties): 0 | 1 | 2 => {
+    if (period === 'all') return 0;
+    if (ownHeadway(p) != null || ownTrips(p) >= MIN_SCHEDULE_DEPARTURES) return 2;
+    return Number.isFinite(coverage(p)) || ownTrips(p) > 0 ? 1 : 0;
+  };
   for (const f of features) {
     if (f.stretchRole !== 'main' && f.stretchRole !== 'tail') continue;
     const key = `${f.stretchRole}:${f.stretchIndex ?? 0}`;
     const current = best.get(key);
     if (!current) { best.set(key, f); continue; }
-    if (!agencyNamedRow(f) && !agencyNamedRow(current) && runs(f) !== runs(current)) { if (runs(f)) best.set(key, f); continue; }
+    if (!agencyNamedRow(f) && !agencyNamedRow(current) && runs(f) !== runs(current)) { if (runs(f) > runs(current)) best.set(key, f); continue; }
     if (stops(f) !== stops(current)) { if (stops(f) > stops(current)) best.set(key, f); continue; }
     if (coverage(f) !== coverage(current)) { if (coverage(f) < coverage(current)) best.set(key, f); continue; }
     if (speed(f) < speed(current)) best.set(key, f);
