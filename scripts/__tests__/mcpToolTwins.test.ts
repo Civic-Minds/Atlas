@@ -52,13 +52,17 @@ describe('one handler per MCP tool (CIV-3616)', () => {
     // branchGroupKey (atlasData/branches.ts). A key built from a direction and an end stop anywhere else is a second grouping.
     const atlasData = texts.find(([f]) => f === 'scripts/mcp/atlasData/branches.ts')![1];
     const body = (name: string) => atlasData.slice(atlasData.indexOf(`function ${name}(`), atlasData.indexOf('\n}\n', atlasData.indexOf(`function ${name}(`)));
-    expect(body('branchesOf')).toContain('branchGroupKey(');
+    expect(body('branchListKey')).toContain('branchGroupKey(');
     expect(body('hourlyFrequency')).toContain('branchGroupKey(');
+    // The two keying functions themselves are the one place; a template key anywhere else counts.
+    const outsideKeying = (f: string, text: string) => f !== 'scripts/mcp/atlasData/branches.ts' ? text
+      : ['branchGroupKey', 'branchListKey'].reduce((t, name) => t.replace(body(name), ''), text);
+    expect(body('branchesOf')).toContain('branchListKey(');
     const found: Record<string, number> = {};
     for (const [f, text] of texts) {
-      const n = text.match(/`\$\{[^`}]*direction[^`}]*\}\|(?:to:)?\$\{(?:end|to)\b/gi)?.length ?? 0;
+      const n = outsideKeying(f, text).match(/`\$\{[^`}]*direction[^`}]*\}\|(?:to:)?\$\{(?:end|to)\b/gi)?.length ?? 0;
       if (n > 0) found[f] = n;
     }
-    expectOnlyShrinks('mcpBranchGrouping', found, { about: 'CIV-3891: MCP code that groups route rows by a direction and an end stop (template keys), per file. branchGroupKey is the one grouping; branchesOf keeps one fallback key for rows whose end stop has no name. A new one fails.' });
+    expectOnlyShrinks('mcpBranchGrouping', found, { about: 'CIV-3891: MCP code that groups route rows by a direction and an end stop (template keys), per file. branchGroupKey and branchListKey (branches.ts) are the one grouping and are not counted; any other is a second grouping and fails. CIV-4670 took it to 0.' });
   });
 });
