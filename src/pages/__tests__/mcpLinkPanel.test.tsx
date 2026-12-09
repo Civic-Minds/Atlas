@@ -89,6 +89,14 @@ describe('One links table with a tab per kind (CIV-4620)', () => {
   });
 });
 
+describe('Links table row hover (CIV-4890)', () => {
+  it('lights the row under the pointer, with the shared hover tint', async () => {
+    await renderPage();
+    const row = screen.getByRole('button', { name: 'MCP chat' }).closest('tr')!;
+    expect(row.className).toContain('hover:bg-[var(--bg-btn-hover)]');
+  });
+});
+
 describe('Retention line under the tabs (CIV-4619)', () => {
   it('shows the selected kind\'s retention text on one plain line', async () => {
     await renderPage();

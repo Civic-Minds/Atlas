@@ -110,6 +110,9 @@ const VARIANTS = {
   },
 } as const;
 
+/** A linked or hover-lit row's tint under the pointer: the shared button hover colour. */
+const ROW_HOVER = 'hover:bg-[var(--bg-btn-hover)] transition-colors';
+
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   rows: readonly T[];
@@ -142,6 +145,11 @@ interface DataTableProps<T> {
    * first and last cells get a little inner space for the highlight; give the wrapper `-mx-2` to keep the text in line.
    */
   rowHref?: (row: T) => string;
+  /**
+   * CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see"): the row under the
+   * pointer gets the linked rows' hover tint and inner space, without making the row a link (the MCP page's links table).
+   */
+  rowHover?: boolean;
   /**
    * Marks the current row (CIV-1827): the shared selected tint and edge (SELECTION_ACTIVE's colours, as on ListRow) plus
    * aria-current. Every row then gets the linked rows' small inner space, so the tint reaches past the text.
@@ -202,7 +210,7 @@ export type DataTableLayout = 'content' | 'fixed' | 'fill' | 'page';
 const SELECTION_ROW = 'bg-[var(--selection-active-bg)] shadow-[inset_2px_0_0_var(--selection-active-border)]';
 
 /** Plain data table. Wrap it in an overflow-x-auto element where it may be wider than its container. */
-export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
+export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowHover = false, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
   const openPath = useOpenPath();
   // CIV-4628: a table the page doesn't sort sorts itself by any column whose values can be read.
   // Values come from a column's `sortValue`, else from each cell's text as drawn, so a link, route badge or period cell
@@ -263,7 +271,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
   // Phones: the default fixed widths, whatever the columns ask for from sm up.
   const phoneWidths = columns.map((_, i) => (i === 0 ? FIXED_FIRST_COLUMN_REM : FIXED_COLUMN_REM));
   // A linked row's highlight reaches a little past the text on both sides, as in card lists.
-  const rowEdge = (i: number) => (rowHref || rowCurrent ? (i === 0 ? ' pl-2' : '') + (i === columns.length - 1 ? ' pr-2' : '') : '');
+  const rowEdge = (i: number) => (rowHref || rowHover || rowCurrent ? (i === 0 ? ' pl-2' : '') + (i === columns.length - 1 ? ' pr-2' : '') : '');
   const totalRem = widths.reduce((a, b, i) => a + (columns[i].grow ? 0 : b), 0);
   return (
     <table
@@ -320,7 +328,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
           )}
           <tr
             data-sort-key={String(rowKey(row))}
-            className={`${v.row}${rowHref ? ' cursor-pointer hover:bg-[var(--bg-btn-hover)] transition-colors' : ''}${rowCurrent?.(row) ? ` ${SELECTION_ROW}` : ''}${rowMuted?.(row) ? ' text-[var(--text-muted)]' : ''}`}
+            className={`${v.row}${rowHref ? ` cursor-pointer ${ROW_HOVER}` : rowHover ? ` ${ROW_HOVER}` : ''}${rowCurrent?.(row) ? ` ${SELECTION_ROW}` : ''}${rowMuted?.(row) ? ' text-[var(--text-muted)]' : ''}`}
             aria-current={rowCurrent?.(row) ? 'true' : undefined}
             title={rowTitle?.(row)}
             onClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
