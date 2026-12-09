@@ -40,7 +40,6 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
   // Hidden again in CIV-1479 (Ryan, 2026-11-14): only Woodland has a file (CIV-1452); shown once YoloTD sends
   // Knights Landing, Winters and Yolo. The Woodland source is in b889d1db2 (config/on-demand/yolobus.json).
   'yolobus': { serviceName: 'BeeLine' },
-  'dcta': { serviceName: 'GoZone' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.durhamregiontransit.com/routes-and-schedules/on-demand-and-specialized-services/
   'drt': { serviceName: 'DRT On Demand', url: 'https://www.durhamregiontransit.com/routes-and-schedules/on-demand-and-specialized-services/' },
   'gwinnett-transit': { serviceName: 'Ride Gwinnett Micro' },
