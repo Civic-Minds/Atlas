@@ -14,7 +14,7 @@ import { resolve } from 'node:path';
 import './loadEnv.js';
 import type { AgencyIdPick } from './filterGtfs.js';
 import { peekFeedDates } from './archiveSelection.js';
-import { restoreArchiveOrder } from './archivePick.js';
+import { reprocessArchivePick, type ArchivePickAgency } from './archivePick.js';
 import { type GtfsPreprocessSetting } from './process-core.js';
 import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
@@ -23,13 +23,14 @@ import {
   r2Get,
   r2GetArchiveBuffer,
   r2ListArchive,
+  r2ListArchiveObjects,
   r2Put,
   r2PutArchive,
 } from './r2.js';
 import { buildAgencyIndex } from './agencyIndex.js';
 import { buildHiddenRoutesForAgency, mergeHiddenRoutes, type HiddenRoutesFile } from './hiddenRoutes.js';
 import { recordedFeedExpiry } from './refreshMeta.js';
-import { isActiveProductionFeed, isStalePrimaryProductionFeed, type FeedAvailabilityEntry, todayUtcYmd } from '../shared/feedAvailability.js';
+import { agencyTodayYmd, isActiveProductionFeed, isStalePrimaryProductionFeed, type FeedAvailabilityEntry, todayUtcYmd } from '../shared/feedAvailability.js';
 import { bumpPublicDataVersion } from './dataVersion.js';
 import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { configFromIndexEntry } from '../shared/agencyRegistryName.js';
@@ -90,22 +91,21 @@ async function readFeedInfo(body: Buffer): Promise<FeedInfo> {
   return { expiry: dates.feedExpiry, version: dates.feedVersion };
 }
 
-async function newestArchiveCandidate(slug: string): Promise<Candidate | null> {
-  const prefix = `gtfs/archive/${slug}/`;
-  const keys = (await r2ListArchive(prefix)).filter(key => key.endsWith('.zip'));
-  const candidates: Candidate[] = [];
-  for (const key of keys) {
-    const body = await r2GetArchiveBuffer(key);
-    if (!body) continue;
-    candidates.push({
-      key,
-      stem: key.slice(prefix.length, -'.zip'.length),
-      body,
-      info: await readFeedInfo(body),
-    });
-  }
-  candidates.sort(restoreArchiveOrder);
-  return candidates.at(-1) ?? null;
+/**
+ * CIV-4870: the archived zip to restore from is the one reprocess builds from (reprocessArchivePick: newest upload, the
+ * #859 date fallback, and #1144: a zip whose timetable hasn't started never replaces one in service). The probe run
+ * 48377604010 found 142 of 707 archived agencies where restore's own rule (latest service end) picked another zip, 5 of
+ * them not yet started (Burlington: its in-service zip ends 2027-01-09, restore took the one starting 2027-01-10).
+ */
+async function newestArchiveCandidate(agency: Agency): Promise<Candidate | null> {
+  const prefix = `gtfs/archive/${agency.slug}/`;
+  const objects = await r2ListArchiveObjects(prefix);
+  const pick = await reprocessArchivePick(objects, agency as ArchivePickAgency, agencyTodayYmd(agency as never), r2GetArchiveBuffer);
+  if (pick && 'refuse' in pick) throw new Error(pick.refuse);
+  if (!pick) return null;
+  const body = await r2GetArchiveBuffer(pick.key);
+  if (!body) return null;
+  return { key: pick.key, stem: pick.key.slice(prefix.length, -'.zip'.length), body, info: await readFeedInfo(body) };
 }
 
 async function restoreAgency(agency: Agency, candidate: Candidate): Promise<{ agency: Agency; hiddenRoutes: ReturnType<typeof buildHiddenRoutesForAgency> }> {
@@ -164,7 +164,7 @@ async function main(): Promise<void> {
   const hiddenUpdates: Array<{ agencySlug: string; routes: ReturnType<typeof buildHiddenRoutesForAgency> }> = [];
   for (const agency of targets) {
     try {
-      let candidate = await newestArchiveCandidate(agency.slug);
+      let candidate = await newestArchiveCandidate(agency);
       if (!candidate && agency.feedUrl) {
         console.log(`\n${agency.slug}: no archived ZIP; trying ${agency.feedUrl}`);
         const body = await downloadFeedBuffer(resolveFeedUrl(agency.feedUrl, agency.feedApiKeyEnvVar, agency.feedApiKeyParam)!);

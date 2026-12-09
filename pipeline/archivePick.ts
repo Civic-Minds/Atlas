@@ -1,7 +1,6 @@
 /**
- * CIV-4870: the two archive picks, each written once. reprocessArchivePick is the pick reprocess-derived-artifacts makes
- * (moved here unchanged); restoreArchiveOrder is the order restore-active-feeds sorts by. The read-only probe
- * (pipeline/ops/archivePickProbe.ts) lists where the two differ before restore is moved onto the reprocess pick.
+ * CIV-4870: the archived zip a rebuild reads, picked one way: reprocess-derived-artifacts and restore-active-feeds both
+ * call reprocessArchivePick (restore had its own latest-service-end order until probe run 48377604010 showed it differ).
  */
 import { peekFeedDates, selectArchiveForAgency, selectByFeedDates, type ArchiveObject, type PeekedArchive } from './archiveSelection.js';
 import { futureFeedHoldUntil, startedArchiveInstead } from './futureFeedHold.js';
@@ -58,15 +57,4 @@ export async function reprocessArchivePick(
     }
   }
   return withUploaded(picked);
-}
-
-export interface RestoreCandidateInfo { key: string; info: { expiry: string | null; version: string | null } }
-
-/** restore-active-feeds' order: latest service end, then feed_version, then key; the last one wins. */
-export function restoreArchiveOrder(a: RestoreCandidateInfo, b: RestoreCandidateInfo): number {
-  const expiry = (a.info.expiry ?? '').localeCompare(b.info.expiry ?? '');
-  if (expiry !== 0) return expiry;
-  const version = (a.info.version ?? '').localeCompare(b.info.version ?? '');
-  if (version !== 0) return version;
-  return a.key.localeCompare(b.key);
 }
