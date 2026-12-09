@@ -84,6 +84,16 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
   'squamish': { serviceName: 'OnDemand', url: 'https://www.bctransit.com/squamish/schedules-and-maps/ondemand/' },
   // https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/ (zone map is a JPG only)
   'kelowna': { serviceName: 'OnDemand', url: 'https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/' },
+  // CIV-4918 (2026-12-09): confirmed on each agency's own page; zone maps are PDF or image only (no official geometry yet).
+  'ripta': { serviceName: 'Flex On Demand' },
+  'piercetransit': { serviceName: 'Runner' },
+  'communitytransit': { serviceName: 'Zip Shuttle' },
+  'hrt': { serviceName: 'OnDemand' },
+  'sto': { serviceName: 'STO on demand' },
+  'exo-terrebonne': { serviceName: 'exo à la demande' },
+  // RTS says the service changes in 2027; recheck then.
+  'rgrta': { serviceName: 'RTS On Demand' },
+  'miami-dade-transit': { serviceName: 'MetroConnect' },
 };
 // Mapped in CIV-1452 (agency-supplied zones): metrohouston (yolobus and dart too, both hidden again until every zone has a file). Mapped in CIV-1547: trinitymetro. Mapped in CIV-1750: portlandme. Mapped in CIV-1982 (agency-supplied zones): green-bay. Partly mapped in CIV-1979: vine (Yountville only).
 // Removed in CIV-1063: rts (RTS Gainesville; Rochester's RTS On Demand is rgrta, not confirmed yet), dutchess (Flex
