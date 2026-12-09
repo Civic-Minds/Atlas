@@ -6,6 +6,7 @@ import { lastOpenStopByTrip } from './lastOpenStop.js';
 import type { GeoJsonFeature } from './geojson-types.js';
 import type { DayType } from '../shared/dayTypes.js';
 import { totalDepartures } from '../shared/combinedService.js';
+import { SHORT_TURN_LEN_RATIO } from '../shared/rules/limits.js';
 
 /**
  * Real geographic length (meters), not raw point count — a shape's point count
@@ -41,8 +42,6 @@ export interface ShapeSelectionContext {
   lastStopByTrip: Map<string, string>;
   stopNameById: Map<string, string>;
 }
-
-const SHORT_TURN_LEN_RATIO = 0.75;
 
 function busAnalysisShapeIds(shapeEntries: { sid: string; trips: number; len: number }[]): Set<string> {
   if (shapeEntries.length === 0) return new Set();
