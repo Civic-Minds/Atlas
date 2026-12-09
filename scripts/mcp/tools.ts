@@ -4,6 +4,7 @@
  * useStore() in atlasData.ts. Definitions are in toolDefs.ts, shared helpers in toolHelpers.ts, the Live tools in
  * liveTools.ts, and trip times and combined frequency in tripTools.ts.
  */
+import { placeParts, stopMatchText } from '../../shared/stopNameText';
 import { PERIOD_KEYS, PERIOD_LABELS, periodWithHours } from '../../shared/config';
 import { clockTime } from '../../shared/timeText';
 import type { DayType } from '../../shared/rules/days';
@@ -572,7 +573,29 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       const { servedWithoutDepartures: _without, servedWithoutDeparturesNote: _note, ...rest } = shown;
       return { agency: a.name, day: dayType, ...rest, noCardRowNote: MCP_ANSWER_NOTES.noCardRowHere(String(route).trim()), [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
     }
-    return { agency: a.name, day: dayType, ...shown, [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
+    // CIV-4719: with no route asked, a route the card has no row for but the timetable has leaving here is named as such,
+    // never as "no trip leaves from this stop" beside an every-route reading that counts its departures.
+    let served: Record<string, unknown> = {}, kept: Record<string, unknown> = shown;
+    if (!oneRoute && departures && 'servedWithoutDepartures' in shown && shown.servedWithoutDepartures?.length) {
+      const { servedWithoutDepartures: _w, servedWithoutDeparturesNote: _n, ...rest } = shown;
+      kept = rest;
+      const names = await data.routeIdNames(a);
+      const leaving: string[] = [], none: string[] = [];
+      for (const r of shown.servedWithoutDepartures) {
+        const ids = routeIdsRead.filter(id => names.get(id)?.name === r);
+        (ids.length && await trips.departuresAtStop(a.slug, res.matched, dayType, stopId, ids).catch(() => null) ? leaving : none).push(r);
+      }
+      served = {
+        ...(none.length ? { servedWithoutDepartures: none, servedWithoutDeparturesNote: MCP_ANSWER_NOTES.servedWithoutDepartures(none) } : {}),
+        ...(leaving.length ? { noCardRow: leaving, noCardRowNote: MCP_ANSWER_NOTES.noCardRowsHere(leaving) } : {}),
+      };
+    }
+    // CIV-4720: a stop name that names a different stop from stop_id's is said, never silently dropped.
+    const askedName = String(stop ?? '').trim();
+    const matchedText = stopMatchText(String(res.matched));
+    const differs = stopId && askedName && !placeParts(askedName).every(p => matchedText.includes(p.split(' ')[0]));
+    const nameNote = differs ? { stopAsked: askedName, stopNameNote: MCP_ANSWER_NOTES.stopIdNameDiffers(stopId, String(res.matched), askedName) } : {};
+    return { agency: a.name, day: dayType, ...kept, ...served, ...nameNote, [trips.stopReadingKey(oneRoute)]: reading, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d }) => {
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());

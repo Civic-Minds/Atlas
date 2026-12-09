@@ -13,6 +13,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The Sources panel no longer lists Transitland as a schedule source**: no agency's schedule comes from it.
 - **Atlas Studio's AI tools say a route's branch trip counts overlap and don't add up to its trips (SkyTrain Expo Line)**: an assistant added the branches to 454 trips against 427 between Waterfront and Metrotown.
 - **Atlas Studio's AI tools count Ride CK's on-demand stops in each of its areas (Chatham, Wallaceburg)**: the answer said its stops were counted but gave no number, since every stop belongs to one of the two areas.
+- **Atlas Studio's AI tools no longer say no trip leaves a stop for a route the timetable has leaving it (TTC 63 at Oakwood and St Clair)**: the answer said so while counting the 63's departures in the same reply.
+- **Atlas Studio's AI tools say when a stop name asked names a different stop from the stop ID given**: "Oakwood & Eglinton" with stop 5916 answered for Oakwood and St Clair without a word.
 - **Routes no longer vanish for a moment when zooming in past the regional view**: the simple overview lines switched off before the detailed lines had loaded, leaving the map blank for up to a second or two.
 - **Atlas Studio's AI tools name which routes stay frequent when comparing two days, not just how many (Brampton midday: only 502 on both weekday and Sunday)**: an assistant said 2 of Brampton's 3 weekday routes stayed on Sunday from the two counts.
 - **Atlas Studio's AI tools say a total, ratio or walking time an assistant works out is its own (Kingston's buses added up, "6 to 8 times as often", "a 3-minute walk")**: assistants gave their own sums and estimates as Atlas's figures.

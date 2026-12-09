@@ -68,6 +68,8 @@ export const MCP_ANSWER_NOTES = {
 
   // stop_frequency
   giveStop: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).',
+  // CIV-4720: stop "Oakwood & Eglinton" with stop_id 5916 answered for Oakwood & St Clair without a word.
+  stopIdNameDiffers: (stopId: string, matched: string, asked: string) => `Stop ID ${stopId} is ${matched}, not "${asked}": these figures are for ${matched}. Say so, or ask which stop was meant.`,
   stopIdNotFound: (agency: string, stopId: string | null) => `${agency} has no stop with ID ${stopId}. Ask by the stop's name instead.`,
   severalStops: 'Several stops match. Ask which one is meant, or call again with one of these names exactly.',
   noStopMatch: 'No stop name matches every part of that. Try the stop as the agency names it, or a corner.',
@@ -129,6 +131,8 @@ export const MCP_ANSWER_NOTES = {
   servedWithoutDepartures: (withoutDepartures: readonly string[]) => `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
   // #1405 (CIV-4512): TTC 63 at stop 5916 was listed as "no trip leaves from this stop" beside 48 timetable departures in the
   // same answer; the route has departures here but no row on the map's stop card (the feed splits its trips at Ossington).
+  // CIV-4719: with no route asked, TTC 63 at stop 5916 read "no trip leaves from this stop" while allRoutes counted its departures.
+  noCardRowsHere: (routes: readonly string[]) => `The map's stop card has no row for ${routes.length === 1 ? 'route' : 'routes'} ${routes.join(', ')} at this stop, so Atlas gives no figure for ${routes.length === 1 ? 'it' : 'them'} here, but the timetable lists ${routes.length === 1 ? 'its' : 'their'} departures from this stop and allRoutes counts them. Ask with the route for its own departures.`,
   noCardRowHere: (route: string) => `The map's stop card has no row for route ${route} at this stop, so there is no card figure for it here, but the timetable lists its departures from this stop: give thisRoute.`,
   otherStops: 'These stops also match the words asked for. Name them, and ask which one is meant if the question could mean another.',
   loopsBackHere: (name: string) => `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.`,
