@@ -8,6 +8,7 @@ import { fitTargetForPoints, routeFitTarget } from '../../../utils/routeFitTarge
 import { lineCoordinates } from '../../../../shared/routeGeometry';
 import { ROUTE_CARD_FRAME_ATTR, cardBesideMap, paddedCenter, routeFitStep, selectionFramePadding } from './routeFraming';
 import { shouldApplyResetView } from './resetView';
+import { moveMapView } from './mapView';
 
 export interface SelectionFramingInput {
   agencies: Agency[];
@@ -55,12 +56,12 @@ export function useSelectionFraming(
     const agency = agencies.find(a => a.slug === selectedAgencySlug);
     if (agency?.center) {
       const [lat, lon] = agency.center;
-      map.flyTo({
+      moveMapView(map, 'user-pick', { fly: {
         center: [lon, lat],
         zoom: 12,
         duration: 900,
         essential: true,
-      });
+      } });
     }
   }, [selectedAgencySlug, agencies, mapLoaded]);
 
@@ -82,14 +83,14 @@ export function useSelectionFraming(
     if (points.length === 0) return;
     const lons = points.map(point => point[0]);
     const lats = points.map(point => point[1]);
-    map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 64, maxZoom: 13, duration: 0 });
+    moveMapView(map, 'user-pick', { fit: [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], options: { padding: 64, maxZoom: 13, duration: 0 } });
   }, [initialOnDemandSlug, initialMapCenter, agencies, mapLoaded]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded || !areaFocus) return;
     const [s, w, n, e] = areaFocus.bbox;
-    map.fitBounds([[w, s], [e, n]], { padding: 48, maxZoom: 12, duration: 900 });
+    moveMapView(map, 'user-pick', { fit: [[w, s], [e, n]], options: { padding: 48, maxZoom: 12, duration: 900 } });
   }, [areaFocus, mapLoaded]);
 
   // Handle Reset View: only a press of the reset control refits (CIV-213), never the initial load.
@@ -100,9 +101,9 @@ export function useSelectionFraming(
     appliedResetViewKey.current = resetViewKey;
     const bounds = getAgencyBounds(agencies);
     if (bounds) {
-      map.fitBounds([[bounds[0][1], bounds[0][0]], [bounds[1][1], bounds[1][0]]], { padding: 64, maxZoom: 10 });
+      moveMapView(map, 'user-reset', { fit: [[bounds[0][1], bounds[0][0]], [bounds[1][1], bounds[1][0]]], options: { padding: 64, maxZoom: 10 } });
     } else {
-      map.flyTo({ center: [regionalView.center[1], regionalView.center[0]], zoom: regionalView.zoom });
+      moveMapView(map, 'user-reset', { fly: { center: [regionalView.center[1], regionalView.center[0]], zoom: regionalView.zoom } });
     }
   }, [resetViewKey, mapLoaded, agencies, regionalView]);
 
@@ -168,15 +169,15 @@ export function useSelectionFraming(
     cardWaitsRef.current = 0;
     padding ??= selectionFramePadding(map, true);
     if (target?.kind === 'bounds') {
-      map.fitBounds(target.bounds, { padding, maxZoom: 14 });
+      moveMapView(map, 'user-pick', { fit: target.bounds, options: { padding, maxZoom: 14 } });
       fittedRouteRef.current = fitKey;
     } else if (target?.kind === 'point') {
       const zoom = Math.max(map.getZoom(), 14);
       // Live's card (framePadding): the padding goes into the centre so the camera doesn't keep it for later fits
       // (routeFraming). The main map keeps its own fly until that change is reviewed for it.
-      map.flyTo(framePadding
+      moveMapView(map, 'user-pick', { fly: framePadding
         ? { center: paddedCenter(target.center, zoom, padding), zoom, duration: 900, essential: true }
-        : { center: target.center, zoom, padding, duration: 900, essential: true });
+        : { center: target.center, zoom, padding, duration: 900, essential: true } });
       fittedRouteRef.current = fitKey;
     }
   }, [selectedRoute, mapLoaded, layers, framePadding, vehicleCardOpen, cardWait]);
@@ -194,12 +195,12 @@ export function useSelectionFraming(
       );
       if (stopFeature && stopFeature.geometry.type === 'Point') {
         const [lon, lat] = stopFeature.geometry.coordinates;
-        map.flyTo({
+        moveMapView(map, 'user-pick', { fly: {
           center: [lon, lat],
           zoom: 16,
           duration: 900,
           essential: true,
-        });
+        } });
       }
     }
   }, [selectedStop, mapLoaded, layers]);
