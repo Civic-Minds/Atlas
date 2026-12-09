@@ -97,7 +97,9 @@ export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       const r = await liveReader().ranking(a.slug);
       if (!r) return { agency: a.name, ranking: null, note: MCP_ANSWER_NOTES.noLiveRanking };
       const routes = [...r.routes].sort((x, y) => (y.lateShare ?? -1) - (x.lateShare ?? -1)).map(x => ({ route: x.route, name: x.titleLabel, lateShare: x.lateShare, lateShareLastWeek: x.lateLastWeek, departures: x.lateN, bunchedOrGappedShare: x.bunchingShare, deliveredShare: x.deliveredShare }));
-      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, held: r.held.map(h => ({ route: h.route, ...(h.reason ? { reason: h.reason } : {}) })), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
+      // #2319 (CIV-4542): the routes late more often than last week, listed, so a claim like "the only one" is read, not worked out.
+      const lateMore = routes.filter(x => x.lateShare != null && x.lateShareLastWeek != null && x.lateShare > x.lateShareLastWeek).map(x => x.route);
+      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, lateMoreThanLastWeek: lateMore, lateMoreThanLastWeekNote: MCP_ANSWER_NOTES.lateMoreThanLastWeek, held: r.held.map(h => ({ route: h.route, ...(h.reason ? { reason: h.reason } : {}) })), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
     }
     const f = await liveRoute(a, live.manifest, route, live.limits);
     if ('none' in f) return f.none;
