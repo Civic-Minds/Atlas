@@ -216,6 +216,15 @@ function SummaryChanges({ file, onPick }: { file: StudioBeforeAfterFile; onPick:
         key: k, value: groups[k].length, fill: colour[k], sentence: R.summary[k](groups[k].length), legend: R.summary[k](groups[k].length),
       }))} />
       {file.unchanged.length > 0 && <CardBodyText>{C.unchangedCount(file.unchanged.length)}</CardBodyText>}
+      {/* CIV-4612 (Ryan picked 2: "Studio builds a real before-and-after for one agency on /studio/schedules"): every changed
+          route listed under the bar, one list per kind of change with both schedules' figures (the MCP's schedule_changes
+          reads the same file and pairing); the bar's parts still open one list on its own. */}
+      {keys.map(k => (
+        <section key={k} aria-label={R.summary[k](groups[k].length)} className="mt-4 -mx-4">
+          <RouteListHeader label={R.summary[k](groups[k].length)} columns={['', dateRange(file.before.date, file.before.date), dateRange(file.after.date, file.after.date)]} />
+          <CardRouteList onSelect={onPick} rows={groups[k].map(r => impactRow(file, r))} />
+        </section>
+      ))}
     </div>
   );
 }
