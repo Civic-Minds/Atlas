@@ -123,6 +123,9 @@ export const MCP_ANSWER_NOTES = {
   // atlasData/stopsNear.ts
   within: `Counted from each matched stop. metresAway is how far the route's closest stop is from the nearest matched stop; give it when you say a route is nearby.`,
   servedWithoutDepartures: (withoutDepartures: readonly string[]) => `${withoutDepartures.length === 1 ? 'Route' : 'Routes'} ${withoutDepartures.join(', ')} ${withoutDepartures.length === 1 ? 'stops' : 'stop'} here, but no trip leaves from this stop on this day (often because the trips end here), so Atlas gives no figure for ${withoutDepartures.length === 1 ? 'it' : 'them'} at this stop.`,
+  // #1405 (CIV-4512): TTC 63 at stop 5916 was listed as "no trip leaves from this stop" beside 48 timetable departures in the
+  // same answer; the route has departures here but no row on the map's stop card (the feed splits its trips at Ossington).
+  noCardRowHere: (route: string) => `The map's stop card has no row for route ${route} at this stop, so there is no card figure for it here, but the timetable lists its departures from this stop: give thisRoute.`,
   otherStops: 'These stops also match the words asked for. Name them, and ask which one is meant if the question could mean another.',
   loopsBackHere: (name: string) => `A row with loopsBackHere has trips headed back to ${name} itself (a loop), so it names no other destination.`,
   eachStop: (at: { length: number }) => `${at.length} stops share this name (often each side of the street or each platform); the figures read them together, as the map's stop card does. To ask about one of them alone, call again with its stop_id.`,
