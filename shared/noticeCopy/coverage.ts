@@ -28,10 +28,10 @@ export const COVERAGE_LIVE_TAGS = { recorded: 'Recorded', realtime: 'Real-time',
 
 /**
  * CIV-2173: the Live column's recording progress, days recorded against the minimum to be listed on Studio's Live page.
- * PENDING RYAN'S OK.
+ * The label is Ryan's pick for its own column (CIV-4536, 2026-12-08: "1 but Live Days recorded or smth"), in sentence case.
  */
 export const COVERAGE_LIVE_PROGRESS = {
-  label: 'Days recorded',
+  label: 'Live days recorded',
   days: (days: number, minDays: number) => (days < minDays ? `${days} of ${minDays} days` : `${days} ${plural(days, 'day')}`),
 } as const;
 
