@@ -28,8 +28,9 @@ export const ABOUT_RESEARCH_HEADING = `Explore Our ${PAGE_NAMES.research}`;
 /** One feature card's words: a title of about five words (title case) and two sentences that never name Atlas. */
 export type FeatureCardCopy = { title: string; text: string; /** Shows the Beta tag beside the title. */ beta?: boolean; /** A word in `text` shown in italics, as Ryan wrote it. */ emphasis?: string };
 
-/** The About page's headline (CIV-1206 D), a sentence, so it stays sentence case. */
-export const ABOUT_HEADLINE = 'Find the transit service that actually runs.';
+/** The About page's headline (CIV-1206 D), a sentence, so it stays sentence case. CIV-4684 question A (accuracy first, AGENTS.md,
+ *  Ryan 2026-12-09): Atlas maps schedules, so it no longer says "actually runs". */
+export const ABOUT_HEADLINE = 'Find out how often transit is scheduled to run.';
 
 /** What Atlas is, in one line: the About page's hero. Its home is shared/pageNames, so the search descriptions use it too. */
 export { ATLAS_MAP_SUMMARY } from '../pageNames';
