@@ -27,17 +27,15 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'pipeline/headway/gaps.ts': { 'definition': 1 },
   'pipeline/route-report.ts': { 'definition': 1 },
   'pipeline/tripSetRollups.ts': { 'definition': 1 },
-  'scripts/audit/audit-frequency-candidates.ts': { 'grace-formula': 1 },
   'scripts/build/build-frequent-weekend-counts.ts': { 'scale-array': 1 },
   // CIV-4885: the share map's own credit pill (inline CSS in the page it renders), not a rules colour.
   'scripts/build/build-share-maps.ts': { 'colour': 2 },
+  // CIV-4875: not rule values: an rgb() in a log line and the dark header's [15, 15, 15] as a fallback page colour in a browser check.
   'scripts/audit/check-logo-icon.mjs': { 'colour': 1, 'scale-array': 1 },
-  'scripts/live/live-gtfs-for-window.ts': { 'min-sample': 1 },
   // CIV-4885: the planner pictures' dark theme and pill surfaces, not in shared/rules (light bg and text now import it).
   'scripts/planner-pictures/capture.mts': { 'colour': 2 },
   'scripts/ops/verify-deployments.mjs': { 'origin': 3 },
   'shared/config.ts': { 'definition': 2 },
-  'shared/connections.ts': { 'scale-array': 1 },
   // CIV-1814: the night and frequent-service grades' one home each, replacing four typed copies; they move with step 1.
   'shared/frequentService.ts': { 'scale-array': 1 },
   'shared/liveWording.ts': { 'definition': 1 },
@@ -64,6 +62,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   // CIV-4868: +2 for --accent light and dark, now ACCENT_COLOUR in colours.ts (map paint's copies in stopStyle.ts went);
   // cssColourParity.test.ts keeps the stylesheet's values equal to the shared ones.
   'src/styles/index.css': { 'colour-copy': 43 },
+  // CIV-4875: not rule values: the story's [age, agencies] counts, two of which happen to be all scale numbers.
   'shared/freeChildFares.ts': { 'scale-array': 2 },
   // CIV-4885: the context layer's density and income ramps and its no-data grey, one-use palettes.
   'src/utils/contextLayer.ts': { 'colour': 3 },

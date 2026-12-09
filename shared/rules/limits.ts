@@ -5,6 +5,9 @@ import { PUBLIC_TIER_MAXES } from './frequency.ts';
  * earth's radius. Imports nothing, so any bundle, the pipeline and the scripts can read it.
  */
 
+/** The groups a route is placed in at a connection hub (Ryan, 2026-11-04: "within 15 mins, 30 mins, 60 mins"); CIV-4875 moved it here from shared/connections.ts. */
+export const CONNECTION_WINDOWS = [15, 30, 60] as const;
+
 /** Default public API budget: requests per window, per IP. In-memory only, so it resets per Vercel isolate. */
 export const DEFAULT_RATE_LIMIT = 60;
 export const DEFAULT_RATE_WINDOW_MS = 60_000;
