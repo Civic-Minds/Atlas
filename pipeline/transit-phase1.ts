@@ -458,8 +458,16 @@ function foldSameStopLoneTrips(
         const window = DEFAULT_CRITERIA.dayTypes[DAY_TO_TYPE[t.day]]?.timeWindow;
         return window ? times.filter(m => m >= window.start && m <= window.end).length : times.length;
     };
+    // And the trip must sit within the group's own rhythm: folding it never makes the group's longest gap longer. A trip at the
+    // far end of the service day (NYC A toward Euclid Av: a night pattern every 20 from 12:39 to 5:04 AM, and a lone 24:20 over
+    // the same stops) would open a 19-hour gap no rider waits through; it stays lone and still counts at its stops.
+    const longestGap = (times: readonly number[]) => {
+        const sorted = [...times].sort((a, b) => a - b);
+        return Math.max(0, ...sorted.slice(1).map((m, i) => m - sorted[i]));
+    };
     const keepsRow = (t: RawRouteDepartures, added: readonly number[]) =>
-        siblingsOf(t).length === 0 && (inWindow(t, t.departureTimes) >= 2 || inWindow(t, [...t.departureTimes, ...added]) < 2);
+        siblingsOf(t).length === 0 && (inWindow(t, t.departureTimes) >= 2 || inWindow(t, [...t.departureTimes, ...added]) < 2)
+        && longestGap([...t.departureTimes, ...added]) <= longestGap(t.departureTimes);
     const folded = new Set<RawRouteDepartures>();
     for (const r of lone) {
         const own = patternOf(tripIdsOf.get(r)?.[0]);

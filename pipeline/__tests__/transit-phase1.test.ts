@@ -133,6 +133,34 @@ describe('computeRawDepartures', () => {
     });
   });
 
+  describe('lone trips: a fold never opens a gap longer than the group already has (CIV-4537, NYC A toward Euclid Av)', () => {
+    // A night pattern every 20 from 12:39 to 5:04 AM, and a lone 24:20 over the same stops at the other end of the service day.
+    const nightStarts = [39, 59, 79, 99, 119, 139, 159, 179, 199, 219, 239, 259, 279, 304];
+    const feed = () => {
+      const stops = ['a65', 'a60', 'a55'];
+      const trip = (trip_id: string, shape_id: string) => ({ route_id: 'A', service_id: 'wd', trip_id, trip_headsign: 'Euclid Av', direction_id: '0', shape_id });
+      const starts: Record<string, number> = Object.fromEntries(nightStarts.map((m, i) => [`n${i}`, m]));
+      starts.late = 24 * 60 + 20;
+      const trips = [...nightStarts.map((_, i) => trip(`n${i}`, 'night')), trip('late', 'late-shape')];
+      const stopTimes = trips.flatMap(t => stops.map((stop_id, i) => ({
+        trip_id: t.trip_id, arrival_time: gtfsTime(starts[t.trip_id] + 3 * i), departure_time: gtfsTime(starts[t.trip_id] + 3 * i), stop_id, stop_sequence: String(i + 1),
+      })));
+      return {
+        agencies: [], routes: [{ route_id: 'A', route_short_name: 'A', route_type: '1' }], trips,
+        stops: stops.map((stop_id, i) => ({ stop_id, stop_name: stop_id, stop_lat: String(40.67 + i * 0.01), stop_lon: '-73.87' })), stopTimes,
+        calendar: [{ service_id: 'wd', monday: '1', tuesday: '1', wednesday: '1', thursday: '1', friday: '1', saturday: '0', sunday: '0', start_date: '20260101', end_date: '20261231' }],
+        calendarDates: [], shapes: [],
+      } as GtfsData;
+    };
+
+    it('leaves the far-end trip lone, so the night pattern keeps its every-20 rhythm', () => {
+      const loneGroups: RawRouteDepartures[] = [];
+      const monday = computeRawDepartures(feed(), '20260105', undefined, undefined, { loneGroups, foldSameStopLoneTrips: true }).filter(r => r.day === 'Monday');
+      expect(monday.map(r => [r.shapeId, r.departureTimes])).toEqual([['night', nightStarts]]);
+      expect(loneGroups.filter(r => r.day === 'Monday').map(r => r.loneTripIds)).toEqual([['late']]);
+    });
+  });
+
   describe('lone trips: a fold never changes which departures phase 2 reads (CIV-4537, Metro Transit 64)', () => {
     // One group of 64 toward Downtown St Paul: 4:29 and 4:59 AM, then 10:00 AM. One trip is in the weekday window, so phase 2
     // reads all three. A lone 11:40 AM trip over the same stops would make two in the window and drop the early trips.
