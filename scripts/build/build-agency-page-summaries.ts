@@ -44,6 +44,7 @@ import { compareRouteNumber } from '../../shared/sortCompare';
 import { areasForStops, type AreaBoundaries } from '../../shared/areaBoundaries';
 import { writeAreaPageList } from '../build-area-page-list';
 import { atlasCoverageBySite } from '../../shared/agencyIndex';
+import { writeAgencyIndexAndCatalogs } from '../agencyIndexGeneration';
 
 const OUT = 'shared/data/agency-pages.json';
 // Slugs with a page, small enough for the map bundle (the agency card links only to real pages).
@@ -301,8 +302,18 @@ function writeOutputs(out: AgencyPageSummaries): void {
   writeAreaPageList(out);
 }
 
+/**
+ * CIV-4717: the beta catalog the pages are built from, generated from config/agencies first (it only rewrites files that
+ * changed), so the build no longer fails on a checkout where `npm run build:agency-data` hasn't run.
+ */
+export function readBetaCatalog(root = '.'): Catalog {
+  mkdirSync(join(root, 'public/data'), { recursive: true });
+  writeAgencyIndexAndCatalogs(root);
+  return JSON.parse(readFileSync(join(root, 'public/data/catalog-beta.json'), 'utf8')) as Catalog;
+}
+
 async function main() {
-  const catalog = JSON.parse(readFileSync('public/data/catalog-beta.json', 'utf8')) as Catalog;
+  const catalog = readBetaCatalog();
   const previous: AgencyPageSummaries | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
   const boundaries: AreaBoundaries | undefined = existsSync(BOUNDARIES) ? JSON.parse(readFileSync(BOUNDARIES, 'utf8')) : undefined;
   const regionBoundaries: AreaBoundaries | undefined = existsSync(REGION_BOUNDARIES) ? JSON.parse(readFileSync(REGION_BOUNDARIES, 'utf8')) : undefined;
