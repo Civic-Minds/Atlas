@@ -68,7 +68,7 @@ case "$1 $2" in
     work="$(mktemp -d)"
     git clone -q "${origin}" "$work/c" && cd "$work/c" && git checkout -q "$tag"
     git cat-file tag "$tag" | sed '1,/^$/d' > "$work/msg"
-    MERGE_CHECK_HEAVY="${tools}/run-heavy.sh" MERGE_CHECK_RUNNER="${tools}/run-checks.sh" MERGE_CHECK_INSTALL=true \\
+    MERGE_CHECK_HEAVY="${tools}/run-heavy.sh" MERGE_CHECK_RUNNER="${tools}/run-checks.sh" MERGE_CHECK_INSTALL=true MERGE_CHECK_AGENCY_DATA=true \\
       bash "${CLOUD}" "$work/msg" "$out/result.txt" > "${join(dir, 'cloud.log')}" 2>&1
     # MOVE_BRANCH: a chat commits to that branch while the cloud runs (CIV-4856's first real run).
     [ -z "$MOVE_BRANCH" ] || { git -C "${repo}" commit-tree -p "$MOVE_BRANCH" -m later "$MOVE_BRANCH^{tree}" | xargs git -C "${repo}" update-ref "refs/heads/$MOVE_BRANCH"; }
@@ -159,11 +159,17 @@ describe('merge-check-cloud.sh check groups (CIV-4856 speed-up)', { timeout: 60_
     const out = join(dir, 'out.txt');
     const r = spawnSync('bash', [CLOUD, msg, out], {
       cwd: repo, encoding: 'utf8',
-      env: { ...ENV, ...env, MERGE_CHECK_HEAVY: join(tools, 'run-heavy.sh'), MERGE_CHECK_RUNNER: join(tools, 'run-checks.sh'), MERGE_CHECK_INSTALL: 'true', GITHUB_STEP_SUMMARY: join(dir, 'summary.md') },
+      env: { ...ENV, MERGE_CHECK_HEAVY: join(tools, 'run-heavy.sh'), MERGE_CHECK_RUNNER: join(tools, 'run-checks.sh'), MERGE_CHECK_INSTALL: 'true', MERGE_CHECK_AGENCY_DATA: 'true', GITHUB_STEP_SUMMARY: join(dir, 'summary.md'), ...env },
     });
-    expect(r.status, r.stdout + r.stderr).toBe(0);
-    return readFileSync(out, 'utf8').trim().split('\n');
+    const lines = readFileSync(out, 'utf8').trim().split('\n');
+    // A setup failure exits non-zero (the job shows red); everything else exits 0 with its result in the file.
+    expect(r.status, r.stdout + r.stderr).toBe(lines[0].startsWith('stop setup') ? 1 : 0);
+    return lines;
   };
+
+  it('stops as a setup failure, blaming no branch, when the agency data step breaks', () => {
+    expect(cloud({ CHECK_ONLY: '1', CHECK_GROUPS: 'tests', MERGE_CHECK_AGENCY_DATA: 'false' })[0]).toMatch(/^stop setup failed/);
+  });
 
   it('checks one group on the whole batch without bisecting', () => {
     expect(cloud({ CHECK_ONLY: '1', CHECK_GROUPS: 'tests' })).toEqual(['fail the related tests']);

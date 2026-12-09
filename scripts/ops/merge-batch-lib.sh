@@ -109,7 +109,8 @@ build_and_check() {
   build "$@"; local rc=$?
   [ "$rc" = 0 ] || return "$rc"
   echo "Merged $(for i in "$@"; do printf '%s ' "${B[$i]}"; done)as $(git rev-parse --short=7 HEAD) (checked before main moves to it)."
-  if declare -F after_build >/dev/null; then after_build || { FAILED="the install"; echo "FAILED: $FAILED." >&2; back_to_main; return 1; }; fi
+  # A setup failure (install, generated data) is the run's, not the branches': stop instead of blaming them (exit 2).
+  if declare -F after_build >/dev/null; then after_build || { echo "Setup failed after merging; stopping." >&2; back_to_main; return 2; }; fi
   check_head && return 0
   echo "FAILED: $FAILED." >&2
   back_to_main

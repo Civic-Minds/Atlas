@@ -43,7 +43,13 @@ no_hooks() { git config core.hooksPath /dev/null; }
 installed=""
 [ "${MERGE_CHECK_INSTALLED:-0}" = 1 ] && installed="$(git rev-parse HEAD:package-lock.json 2>/dev/null || true)"
 install() { ${MERGE_CHECK_INSTALL:-npm ci --no-audit --no-fund} && no_hooks && installed="$(git rev-parse HEAD:package-lock.json 2>/dev/null || true)"; }
-after_build() { [ "$(git rev-parse HEAD:package-lock.json 2>/dev/null)" = "$installed" ] || install; }
+# After every merge, as the post-merge hook does on the Mac: reinstall if the lockfile changed, then regenerate the
+# agency data the app and tests import (public/data/index.json and the catalogs; npm's postinstall makes them, which a
+# node_modules cache hit skips). A failure here is the run's setup, not a branch's: the run stops (CIV-4856).
+after_build() {
+  [ "$(git rev-parse HEAD:package-lock.json 2>/dev/null)" = "$installed" ] || install || return 1
+  ${MERGE_CHECK_AGENCY_DATA:-node_modules/.bin/tsx scripts/write-agency-data.ts}
+}
 git config user.name "Atlas merge check"
 git config user.email "merge-check@users.noreply.github.com"
 no_hooks
@@ -52,17 +58,17 @@ if [ "${CHECK_ONLY:-0}" = 1 ]; then
   # One group on the whole batch, no bisect.
   # shellcheck disable=SC2086
   build ${MERGE_ONLY:-${!B[@]}} || { echo "stop merging failed: see the run log" > "$result"; exit 1; }
-  after_build || { echo "fail the install" > "$result"; exit 1; }
+  after_build || { echo "stop setup failed (install or agency data): see the run log" > "$result"; echo "::error::Setup failed: install or agency data" >&2; exit 1; }
   if check_head; then echo "ok" > "$result"; else echo "fail $FAILED" > "$result"; fi
   echo "${CHECK_GROUPS:-all}: $(cat "$result")" >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   exit 0
 fi
-after_build || { echo "stop npm ci failed on the base" > "$result"; exit 2; }
+after_build || { echo "stop setup failed on the base (install or agency data)" > "$result"; echo "::error::Setup failed on the base" >&2; exit 2; }
 
 echo "Checking ${#B[@]} branches on $before: ${NAMES[*]}"
 merge_batch; rc=$?
 if [ "$rc" != 0 ]; then
-  echo "stop merging failed (exit $rc): see the run log" > "$result"
+  [ -s "$result" ] || echo "stop merging or setup failed (exit $rc): see the run log" > "$result"
   exit 1
 fi
 : > "$result"
