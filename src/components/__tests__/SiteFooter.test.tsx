@@ -65,12 +65,14 @@ describe('SiteFooter', () => {
     expect(screen.queryByText(FOOTER_HEADINGS.product)).toBeNull();
   });
 
-  // CIV-4495: the bottom row lines up with the columns: Terms under Product, Privacy under Atlas, What's New kept in the row.
-  it('puts Terms under Product and Privacy under Atlas, with What\'s New under the first column (CIV-4495)', () => {
+  // CIV-4495: the bottom row lines up with the columns: What's New under Learn ("underneath learn not explore", Ryan,
+  // 2026-12-08), Terms under Product (or Learn where Product isn't shown), Privacy under Atlas.
+  it('puts Terms under Product and Privacy under Atlas, with What\'s New under Learn (CIV-4495)', () => {
     const labels = (n: number) => legalCells(n).map(cell => cell.map(l => l.label).filter(l => l !== PAGE_NAMES.betaLink));
-    expect(labels(4)).toEqual([[PAGE_NAMES.whatsNew], [], [PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
+    expect(labels(4)).toEqual([[], [PAGE_NAMES.whatsNew], [PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
     // Public has no Product column: Terms sits under the column before Atlas.
-    expect(labels(3)).toEqual([[PAGE_NAMES.whatsNew], [PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
+    expect(labels(3)).toEqual([[], [PAGE_NAMES.whatsNew, PAGE_NAMES.termsLink], [PAGE_NAMES.privacyLink]]);
+    expect(footerGroups()[1].title).toBe(FOOTER_HEADINGS.learn);
   });
 });
 
