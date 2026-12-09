@@ -293,9 +293,9 @@ export function piecesByTripsEnabled(envValue: string | undefined): boolean {
 }
 
 /**
- * CIV-4537 (Strategy's verdict, 2026-12-09; awaiting a dry run and Ryan's word-for-word OK through Questions): a trip alone on
- * its pattern that day folds into the route's pattern with exactly the same stops (100% both ways), picking up and dropping off
- * where that pattern does, and counts as one of its trips (Kingston 2's 6:02 AM from VIA Rail, the same 49 stops). Off: every
- * lone trip stays out of the route's figures, as CIV-4537 and CIV-4659 say. Never turned on without that OK.
+ * CIV-4537 (Ryan, 2026-12-09, picked 1: "A trip that runs alone on its pattern but serves exactly the stops of the route's
+ * regular pattern, in order, picking up and dropping off at each, counts as one more trip of that pattern."): such a trip folds
+ * into that pattern and counts as one of its trips (Kingston 602's 6:50 AM). A fold never removes or moves a trip and never
+ * opens a gap longer than the pattern already has (transit-phase1.ts); a trip that can't fold stays lone.
  */
-export const FOLD_SAME_STOP_LONE_TRIPS = false;
+export const FOLD_SAME_STOP_LONE_TRIPS = true;
