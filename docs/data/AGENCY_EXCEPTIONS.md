@@ -1468,7 +1468,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | appalcart | — | — | — | — |
-| appleton | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Civic-Minds/Atlas/actions/runs/48177104383 | 2026-12-09 |
+| appleton | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Transit-Atlas/Atlas/actions/runs/48177104383 | 2026-12-09 |
 | bata | — | — | — | — |
 | beach-cities-transit | — | — | — | — |
 | bowling-green | — | — | — | — |
@@ -1512,7 +1512,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | sct | — | — | — | — |
 | siskiyou | — | — | — | — |
 | smart-or | — | — | — | — |
-| somerset-county-nj | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Civic-Minds/Atlas/actions/runs/48177104383 | 2026-12-09 |
+| somerset-county-nj | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Transit-Atlas/Atlas/actions/runs/48177104383 | 2026-12-09 |
 | space-coast | — | — | — | — |
 | streamline | — | — | — | — |
 | sunline | — | — | — | — |
