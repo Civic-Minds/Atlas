@@ -41,6 +41,9 @@ describe('MCP client names', () => {
     expect(mcpClientAppName('mystery-client')).toBeNull();
     expect(['check', 'chk', 'civ4418-grader'].map(mcpClientKey)).toEqual([MCP_CHECKS_KEY, MCP_CHECKS_KEY, MCP_CHECKS_KEY]);
     expect(mcpClientKey('mystery-client')).toBe('mystery-client');
+    // Round 5's graders sent "g"; call-local.ts sends MCP_GRADER_CLIENT. Both are Atlas checks on the MCP page.
+    const { MCP_GRADER_CLIENT } = await import('../mcpTestTally');
+    expect(['g', MCP_GRADER_CLIENT].map(mcpClientKey)).toEqual([MCP_CHECKS_KEY, MCP_CHECKS_KEY]);
     expect(mcpClientKey(null)).toBeNull();
   });
 });
