@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Stop cards say a route has no trips at a stop in a time of day when none stop there (CyRide 2 late at night)**: the card showed the trip count from another stop on the route.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.
