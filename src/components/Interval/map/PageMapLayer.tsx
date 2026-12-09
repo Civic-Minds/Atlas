@@ -1,4 +1,4 @@
-import { FALLBACK_GREY, MAP_HALO } from '../../../../shared/rules/colours';
+import { FALLBACK_GREY, MAP_HALO, TEXT_ON_DARK, TEXT_ON_LIGHT } from '../../../../shared/rules/colours';
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { FloatingMapCard, type MapCardAt } from '../../../apps/live/components/MapCard';
@@ -33,8 +33,8 @@ function stepColor(measure: MapMeasure, step: 0 | 1 | 2 | null): string {
   return css(`--strip-${measure === 'bunching' ? 'bunching' : 'delay'}-${step}`);
 }
 
-/** The ring round the picked stop. */
-const pickedStopRing = (light: boolean) => (light ? '#111827' : '#ffffff');
+/** The ring round the picked stop: the --text-primary token's colour for the theme (CIV-4868). */
+const pickedStopRing = (light: boolean) => (light ? TEXT_ON_LIGHT : TEXT_ON_DARK);
 
 const SOURCES = ['lines', 'segments', 'stops', 'heat'] as const;
 const LAYERS = ['line', 'line-dash', 'line-sel', 'seg-halo', 'seg', 'seg-nm', 'seg-sel', 'heat', 'heat-dot', 'stp', 'stp-sel'] as const;

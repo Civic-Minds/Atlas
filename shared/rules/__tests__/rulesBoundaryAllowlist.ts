@@ -46,14 +46,15 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'src/apps/FrequentServiceStory.tsx': { 'scale-array': 1 },
   'src/components/AirportStoryMap.tsx': { 'colour': 6 },
   'src/components/Interval/map/useMapExport.ts': { 'colour': 1 },
-  'src/components/Interval/map/PageMapLayer.tsx': { 'colour': 1 },
   'src/components/Interval/map/mapLayers.ts': { 'colour': 6 },
-  'src/components/Interval/map/stopStyle.ts': { 'colour': 4 },
+  'src/components/Interval/map/stopStyle.ts': { 'colour': 2 },
   'src/components/Interval/map/useContextLayer.ts': { 'colour': 1 },
   'src/components/ModeTransition.tsx': { 'colour': 1 },
   'src/components/PageContents.tsx': { 'colour': 1 },
   // The stylesheet's theme tokens repeat rules colours that CSS can't import; seeded 2026-12-07 when .css joined the scan.
-  'src/styles/index.css': { 'colour-copy': 41 },
+  // CIV-4868: +2 for --accent light and dark, now ACCENT_COLOUR in colours.ts (map paint's copies in stopStyle.ts went);
+  // cssColourParity.test.ts keeps the stylesheet's values equal to the shared ones.
+  'src/styles/index.css': { 'colour-copy': 43 },
   'shared/freeChildFares.ts': { 'scale-array': 2 },
   'src/utils/contextLayer.ts': { 'colour': 3 },
   'src/utils/mapExport.ts': { 'colour': 2 },
