@@ -105,7 +105,16 @@ export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unkn
     if ('none' in f) return f.none;
     const bands = Object.fromEntries(Object.entries(f.file.reliability.bands).filter(([k]) => !band || k === band)
       .map(([k, v]) => [bandLabel(k), v && { ...v, thisWeek: weekAtCutoffs(v.thisWeek, cutoffs, custom), lastWeek: weekAtCutoffs(v.lastWeek, cutoffs, custom) }]));
-    return { agency: a.name, route: f.file.routeTitle, ...liveWeeks(live.manifest), directions: f.file.reliability.directions, weeksComparable: f.file.reliability.weeksComparable, byPartOfDay: bands, ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), ...(custom.length ? { cutoffs: `atYourCutoffs gives each figure at the cut-off asked for, worded beside it; give it with that wording. ${STANDARD_RANKING}` } : {}), source: LIVE_SOURCE };
+    // #2320 (CIV-4540): every part of the day's late stops in one list, so a claim about all of them is read, not assembled.
+    const everyPart = new Map<string, { stopId: string; name: string; direction: string; mostDelayMin: number; partsOfDay: string[] }>();
+    for (const [part, v] of Object.entries(bands)) for (const s of v?.lateStops ?? []) {
+      const k = `${s.stopId}::${s.direction}`;
+      const e = everyPart.get(k) ?? everyPart.set(k, { stopId: s.stopId, name: s.name, direction: s.direction, mostDelayMin: s.typicalDelayMin, partsOfDay: [] }).get(k)!;
+      e.mostDelayMin = Math.max(e.mostDelayMin, s.typicalDelayMin);
+      e.partsOfDay.push(part);
+    }
+    const lateStopsEveryPart = [...everyPart.values()].sort((x, y) => y.mostDelayMin - x.mostDelayMin);
+    return { agency: a.name, route: f.file.routeTitle, ...liveWeeks(live.manifest), directions: f.file.reliability.directions, weeksComparable: f.file.reliability.weeksComparable, byPartOfDay: bands, ...(lateStopsEveryPart.length ? { lateStopsEveryPart, lateStopsNote: MCP_ANSWER_NOTES.lateStopsEveryPart } : {}), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), ...(custom.length ? { cutoffs: `atYourCutoffs gives each figure at the cut-off asked for, worded beside it; give it with that wording. ${STANDARD_RANKING}` } : {}), source: LIVE_SOURCE };
   },
   route_bunching: async ({ agency: q, route, period: p, bunched_within_min, gapped_factor }) => {
     const band = liveBand(p);
