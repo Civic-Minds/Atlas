@@ -570,7 +570,13 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
           )}
 
           {view === 'sources' && (
-            <div className="h-full overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex flex-col h-full min-h-0 overflow-hidden">
+              {/* CIV-4680 (Ryan): the search stays pinned at the top, in the Agencies list's own filter bar. */}
+              <div className={AGENCY_LIST_FILTERS}>
+                <SearchBox value={sourcesQuery} onChange={setSourcesQuery} placeholder={SEARCH_AGENCIES_PLACEHOLDER}
+                  chip={onMapSlugs ? { label: SOURCES_ON_SCREEN_CHIP, onClear: () => setOnMapSlugs(null) } : undefined} />
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-5 py-4 space-y-4">
               <p className="text-xs text-[var(--text-primary)] leading-relaxed">
                 {SOURCES_LEAD}
               </p>
@@ -581,22 +587,17 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
               <p className="text-xs text-[var(--text-dim)] leading-relaxed">
                 {SOURCES_FALLBACK}
               </p>
-              <div className="space-y-2">
-                <LinkCard href="https://mobilitydatabase.org/"
-                  target="_blank"
-                  rel="noopener noreferrer" icon="external">Mobility Database</LinkCard>
-                <LinkCard href="https://www.transit.land/"
-                  target="_blank"
-                  rel="noopener noreferrer" icon="external">Transitland</LinkCard>
-              </div>
+              {/* CIV-4679 (Ryan picked 1): Transitland's link is gone; no agency's schedule comes from it. */}
+              <LinkCard href="https://mobilitydatabase.org/"
+                target="_blank"
+                rel="noopener noreferrer" icon="external">Mobility Database</LinkCard>
               {/* CIV-461: each agency whose data licence requires credit, and MBTA's MassDOT credit where Live is on: one pill each. */}
               <p className="text-xs text-[var(--text-primary)] leading-relaxed">{SOURCES_CREDITS_HEADING}</p>
-              <SearchBox value={sourcesQuery} onChange={setSourcesQuery} placeholder={SEARCH_AGENCIES_PLACEHOLDER}
-                chip={onMapSlugs ? { label: SOURCES_ON_SCREEN_CHIP, onClear: () => setOnMapSlugs(null) } : undefined} />
               {shownCredits.length === 0
                 ? <PanelEmpty>{NO_AGENCIES_MATCH}</PanelEmpty>
                 : <SourceCredits credits={shownCredits} onOpen={slug => { setCreditSlug(slug); setView('source-credit'); }} />}
               {/* CIV-2084: when Live's figures were built is in the Live status pill's hover now, not here. */}
+              </div>
             </div>
           )}
 
