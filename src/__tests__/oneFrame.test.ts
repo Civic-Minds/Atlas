@@ -74,6 +74,8 @@ describe('one frame for every map view (CIV-1828)', () => {
   it('puts Studio\'s key, note and chips in the regular map\'s slots and components (CIV-1821)', () => {
     expect(read('src/apps/studio/Fleet.tsx')).toContain('<MapLegendCard');
     expect(read('src/components/ui/MapLegendCard.tsx')).toContain('MAP_LEGEND_SLOT');
+    // CIV-4685: the key takes its edge from the slot only, never an inline sidebar edge.
+    expect(read('src/components/ui/MapLegendCard.tsx')).not.toMatch(/sidebarFrameStyle|useSidebarFrame|--sidebar-left/);
     expect(read('src/components/ui/MapNote.tsx')).toContain('MAP_NOTICE_SLOT');
     // The top-bar menus are the main map's chip (Ryan: "Are the pills in Studio different design than elsewhere").
     expect(read('src/components/Interval/FilterChips.tsx')).toContain('topBarChipClass');

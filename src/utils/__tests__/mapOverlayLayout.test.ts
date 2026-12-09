@@ -13,8 +13,8 @@ const PINNED = {
     MAP_FOOTER_PILLS_PHONE_SLOT: "max-sm:absolute max-sm:bottom-6 max-sm:left-6 max-sm:max-w-[calc(100vw-3rem)]",
     MAP_COUNTS_PHONE_SLOT: "max-sm:absolute max-sm:bottom-16 max-sm:left-6",
     MAP_COUNTS_COMPARE_SLOT: "sm:fixed sm:bottom-6 sm:right-14",
-    // CIV-1922: on sm and up the key lines up with the sidebar cards' left edge.
-    MAP_LEGEND_SLOT: "absolute max-sm:bottom-[6.5rem] sm:bottom-[calc(2rem+var(--map-footer-h,2rem))] left-6 sm:left-[var(--sidebar-left,1.5rem)]",
+    // CIV-4685: the key shares the footer chip row's left edge (CIV-1922's sidebar edge left it lined up with nothing).
+    MAP_LEGEND_SLOT: "absolute max-sm:bottom-[6.5rem] sm:bottom-[calc(2rem+var(--map-footer-h,2rem))] left-6",
     MAP_CONTROLS_SLOT: "absolute bottom-6 right-3 max-sm:right-6",
     MAP_NOTICE_SLOT: "absolute bottom-[calc(6.5rem+var(--map-key-h,0px))] sm:bottom-[calc(2rem+var(--map-footer-h,2rem)+var(--map-key-h,0px))] sm:[html[data-consent-prompt]_&]:bottom-[calc(4.5rem+var(--map-footer-h,2rem)+var(--map-key-h,0px))] left-6 right-24 sm:right-56 flex justify-center",
     MAP_NOTICE_SLOT_RAISED: "absolute bottom-[calc(9rem+var(--map-key-h,0px))] sm:bottom-[calc(4.5rem+var(--map-footer-h,2rem)+var(--map-key-h,0px))] sm:[html[data-consent-prompt]_&]:bottom-[calc(7rem+var(--map-footer-h,2rem)+var(--map-key-h,0px))] left-6 right-24 sm:right-56 flex justify-center",
@@ -30,6 +30,16 @@ describe('map overlay layout', () => {
   });
   it('is the only place the slots are defined (styles.ts re-exports it)', () => {
     for (const name of Object.keys(PINNED)) expect(styles[name as keyof typeof styles]).toBe(layout[name as keyof typeof layout]);
+  });
+  it('keeps the map key on the footer chip row\'s left edge, one row-gap above it (CIV-4685)', () => {
+    // Ryan: "positoning of the legend right here is random right". Every left inset the key has is the footer row's.
+    const lefts = (slot: string) => slot.split(' ').filter(c => /(^|:)left-/.test(c));
+    expect(lefts(layout.MAP_LEGEND_SLOT)).toEqual(lefts(layout.MAP_FOOTER_ROW_SLOT).filter(c => !c.startsWith('max-sm:')));
+    expect(layout.MAP_LEGEND_SLOT).not.toMatch(/sidebar-left/);
+    // The gap above the row: the row's bottom inset (1.5rem) plus its own chip gap (gap-2, 0.5rem) is the key's 2rem.
+    expect(layout.MAP_FOOTER_ROW_SLOT).toContain('gap-2');
+    expect(layout.MAP_OVERLAY_ROWS.edge).toBe('bottom-6');
+    expect(layout.MAP_OVERLAY_ROWS.aboveFooter).toBe('sm:bottom-[calc(2rem+var(--map-footer-h,2rem))]');
   });
   it('builds the bottom slots from the row table', () => {
     const R = layout.MAP_OVERLAY_ROWS;

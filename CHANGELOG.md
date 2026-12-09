@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The map legend lines up with the buttons along the bottom of the map**: it sat partway in, lined up with nothing, when no side card was open.
 - **Routes no longer vanish for a moment when zooming in past the regional view**: the simple overview lines switched off before the detailed lines had loaded, leaving the map blank for up to a second or two.
 - **Atlas Studio's AI tools name which routes stay frequent when comparing two days, not just how many (Brampton midday: only 502 on both weekday and Sunday)**: an assistant said 2 of Brampton's 3 weekday routes stayed on Sunday from the two counts.
 - **Atlas Studio's AI tools say a total, ratio or walking time an assistant works out is its own (Kingston's buses added up, "6 to 8 times as often", "a 3-minute walk")**: assistants gave their own sums and estimates as Atlas's figures.
