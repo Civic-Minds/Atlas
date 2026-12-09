@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CARD_SECTION } from '../../styles';
 import Pill from '../ui/Pill';
 import LegendItem from '../ui/LegendItem';
@@ -91,7 +91,7 @@ export function timeChipLabel(nowActive: boolean, period: TimePeriod): string {
   return nowActive && period !== 'all' ? nowPeriodChipLabel(PERIOD_LABELS[period]) : TIME_LABEL;
 }
 
-/** CIV-4422: the line under a Time menu that offers Now. */
+/** CIV-4422: Now's line in a Time menu; CIV-4570: directly under the Now option, only while Now is hovered or picked. */
 export function NowPeriodHint({ className = '' }: { className?: string }) {
   return <p className={`text-xs text-[var(--text-muted)] ${className}`}>{NOW_PERIOD_HINT}</p>;
 }
@@ -113,6 +113,8 @@ export function periodChoices(keys: readonly PeriodKey[], nowPeriod?: TimePeriod
  * Time menu shows them (CIV-3796: the phone showed "Late" with no hours).
  */
 export function PeriodPicker({ value, onChange, withHours = false, now }: { value: TimePeriod; onChange: (period: TimePeriod) => void; withHours?: boolean; now?: NowPeriodChoice }) {
+  const [nowPointed, setNowPointed] = useState(false);
+  const point = { onMouseEnter: () => setNowPointed(true), onMouseLeave: () => setNowPointed(false), onFocus: () => setNowPointed(true), onBlur: () => setNowPointed(false) };
   return (
     <>
     <div className="flex flex-wrap gap-1">
@@ -120,15 +122,16 @@ export function PeriodPicker({ value, onChange, withHours = false, now }: { valu
         // CIV-4422: Now first, with the period it is now where the others show their hours.
         const isNow = key === NOW_PERIOD;
         const extra = !withHours ? null : isNow ? (value !== 'all' ? PERIOD_LABELS[value] : null) : formatPeriodRange(key as PeriodKey);
-        return (
-          <Pill size="segment" key={key} onClick={isNow ? now!.pick : () => onChange(key as PeriodKey)} selected={isNow ? !!now?.active : !now?.active && value === key}>
+        const pill = (
+          <Pill size="segment" key={key} onClick={isNow ? now!.pick : () => onChange(key as PeriodKey)} selected={isNow ? !!now?.active : !now?.active && value === key} {...(isNow ? point : {})}>
             {name}
             {extra && <span className="ml-1 font-normal opacity-70 whitespace-nowrap">{extra}</span>}
           </Pill>
         );
+        // CIV-4570: the hint takes a full line of its own right after Now, so it sits directly under the Now pill.
+        return isNow && (now?.active || nowPointed) ? <Fragment key={key}>{pill}<NowPeriodHint className="basis-full" /></Fragment> : pill;
       })}
     </div>
-    {now && <NowPeriodHint className="mt-1.5" />}
     </>
   );
 }

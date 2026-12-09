@@ -362,11 +362,11 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   );
 
   const periodChip = (className: string) => (
-    // CIV-4422: with Now picked the chip reads "Now · Midday", and the menu leads with Now and its hint.
+    // CIV-4422: with Now picked the chip reads "Now · Midday", and the menu leads with Now. CIV-4570: Now's hint sits directly
+    // under it, only while Now is hovered or picked.
     <ChipMenu className={className} label={timeChipLabel(!!periodNow?.active, period)} active open={openChip === 'period'} onToggle={() => toggle('period')} panelClassName="w-56">
           <ChipOptions value={periodNow?.active ? NOW_PERIOD : period} onPick={p => { if (p === NOW_PERIOD) periodNow?.pick(); else setPeriod(p as TimePeriod); setOpenChip(null); }}
-            options={periodChoices(PERIOD_KEYS, periodNow ? period : undefined).map(([key, label]) => ({ key, label }))} />
-          {periodNow && <NowPeriodHint className="px-3 pt-1 pb-2" />}
+            options={periodChoices(PERIOD_KEYS, periodNow ? period : undefined).map(([key, label]) => ({ key, label, ...(key === NOW_PERIOD ? { below: <NowPeriodHint className="px-3 pb-1" /> } : {}) }))} />
     </ChipMenu>
   );
 
