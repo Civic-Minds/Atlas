@@ -77,6 +77,16 @@ describe('labelConvergingOrigins', () => {
     expect(new Set(g.trips.map(t => t.route_variant)).size).toBe(2);
   });
 
+  it('an origin that clears the share only once short stubs are left out can still be dropped by the shape filter (CIV-4511)', () => {
+    const trunk = ids(30);
+    const wh = ['wh1', 'wh2', 'wh3', 'wh4', 'wh5', 'wh6'];
+    // WH has 12 of 112 trips with the 60-trip stub counted (under the share) and 12 of 52 without it (over): not admitted on main.
+    const pats = [{ shape: 'AL', stops: ['al', ...trunk], trips: 40 }, { shape: 'WH', stops: [...wh, ...trunk], trips: 12 }, { shape: 'SH', stops: ['x1', 'x2'], trips: 60 }];
+    const stops = ['al', 'x1', 'x2', ...wh, ...trunk].map(id => ({ id }));
+    const g = feed(pats, stops);
+    expect(labelConvergingOrigins(g, undefined, { shapeFilter: new Map([['R::0::Downtown', new Set(['AL', 'SH'])]]) })).toBe(0);
+  });
+
   it('does not label an own start that runs under MIN_TRIPS trips (CIV-4511, CTA 9 from 95th)', () => {
     const trunk = ids(30);
     const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
