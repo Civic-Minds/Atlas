@@ -39,6 +39,7 @@ import { useMapClickEvents, useMapClickHandler } from './map/useMapClick';
 import { useRouteOverlays } from './map/useRouteOverlays';
 import { useMapInit } from './map/useMapInit';
 import { useMapContextMenu } from './map/useMapContextMenu';
+import { CardReportButton } from './cardUi/reportButton';
 import { locateUser } from './map/locateUser';
 import { MapContextMenu, MapControls, MapNotices } from './map/MapCanvasOverlays';
 
@@ -300,7 +301,7 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
 
   useViewSync(mapRef, mapLoaded, { setZoom, secondaryRef, onBoundsChangeRef, setBoundsAndZoom });
 
-  const { mapContextMenu, handleCopyLocationUrl, handleReportIssue } = useMapContextMenu(mapRef, mapLoaded, {
+  const { mapContextMenu, handleCopyLocationUrl, handleReportIssue, mapSpotReport, closeMapSpotReport } = useMapContextMenu(mapRef, mapLoaded, {
     zoom, secondaryRef, onUserMoveRef, showMapHint,
   });
 
@@ -384,6 +385,9 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
 
       {mapContextMenu && (
         <MapContextMenu x={mapContextMenu.x} y={mapContextMenu.y} onCopyLocationUrl={handleCopyLocationUrl} onReportIssue={handleReportIssue} />
+      )}
+      {mapSpotReport && (
+        <CardReportButton spot={mapSpotReport.spot} title={mapSpotReport.title} details={mapSpotReport.details} onClose={closeMapSpotReport} />
       )}
 
       {showMapContext && mapContextOpen && (

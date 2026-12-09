@@ -9,7 +9,7 @@ import { FEATURES } from '../../../../shared/config';
 import { PHONE_MEDIA_QUERY } from '../../../hooks/useMediaQuery';
 import Pill from '../../ui/Pill';
 import { PanelCloseButton } from '../../ui/PanelHeader';
-import { CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, reportFormHint, REPORT_NEEDS_FREQUENCY_DETAIL, REPORT_NEEDS_REASON, CHANGE_LABEL } from '../../../../shared/noticeCopy';
+import { CLOSE_PLACES, closeLabel, REPORT_A_PROBLEM, reportFormHint, REPORT_NEEDS_FREQUENCY_DETAIL, REPORT_NEEDS_REASON, CHANGE_LABEL, REPORT_MAP_SPOT_QUESTION } from '../../../../shared/noticeCopy';
 import { CARD_CALLOUT, CARD_CALLOUT_SURFACE, CARD_HEADER_BLOCK, CARD_LIST_ROUTE, CARD_TITLE } from './cardStyles';
 
 /**
@@ -96,7 +96,29 @@ const REPORT_CATEGORIES = [
   },
 ] as const;
 
-type ReportCategoryKey = (typeof REPORT_CATEGORIES)[number]['key'];
+/**
+ * The map's right-click "Report a problem" (CIV-4660, Ryan picked "use the form instead"): one set of choices about
+ * what's on the map at that spot, so the form opens straight on them.
+ */
+const MAP_SPOT_CATEGORIES = [
+  {
+    key: 'spot',
+    label: 'This spot',
+    description: 'Routes, lines or stops shown here',
+    reasons: [
+      REPORT_REASON.missing,
+      REPORT_REASON.line,
+      REPORT_REASON.stop,
+      REPORT_REASON.filter,
+      REPORT_REASON.stale,
+    ],
+  },
+] as const;
+
+type ReportCategoryKey = (typeof REPORT_CATEGORIES)[number]['key'] | (typeof MAP_SPOT_CATEGORIES)[number]['key'];
+
+/** A spot on screen (viewport pixels) the map's report form opens beside. */
+export interface ReportSpot { x: number; y: number }
 
 export interface CardReportButtonHandle {
   /** Opens the report dialog with the given reason pre-checked after report mode is active. */
@@ -105,8 +127,13 @@ export interface CardReportButtonHandle {
 
 export const REPORT_MODE_EVENT = 'atlas-report-mode';
 
-export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title: string; details: string; showLiveReason?: boolean; excludeReasons?: readonly ReportReason[] }>(
-  function CardReportButton({ title, details, showLiveReason = false, excludeReasons = [] }, ref) {
+/**
+ * A card's flag button and its report form. Given a `spot` (the map's right-click menu, CIV-4660), the same form opens
+ * at once beside that spot with the map-spot choices, with no flag button, and calls onClose when it closes.
+ */
+export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title: string; details: string; showLiveReason?: boolean; excludeReasons?: readonly ReportReason[]; spot?: ReportSpot; onClose?: () => void }>(
+  function CardReportButton({ title, details, showLiveReason = false, excludeReasons = [], spot, onClose }, ref) {
+  const categories: readonly { key: ReportCategoryKey; label: string; description: string; reasons: readonly ReportReason[] }[] = spot ? MAP_SPOT_CATEGORIES : REPORT_CATEGORIES;
   const reportReasons = REPORT_REASONS.filter(reason => {
     if (reason === REPORT_REASON.live) return showLiveReason;
     return !excludeReasons.includes(reason);
@@ -123,11 +150,22 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
   const [reportCardPosition, setReportCardPosition] = React.useState<{ top: number; left: number; width: number } | null>(null);
 
   const updateReportCardPosition = React.useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const edge = 16;
+    if (spot) {
+      // Beside the spot, kept on screen; the form's own width class sizes it.
+      const form = formRef.current?.getBoundingClientRect();
+      const width = form?.width ?? 320;
+      const height = form?.height ?? 120;
+      const left = spot.x + 12 + width <= window.innerWidth - edge ? spot.x + 12 : Math.max(edge, spot.x - width - 12);
+      const top = Math.max(edge, Math.min(spot.y, window.innerHeight - edge - height));
+      setReportCardPosition({ top, left, width });
+      return;
+    }
     const button = reportButtonRef.current;
-    if (!button || typeof window === 'undefined') return;
+    if (!button) return;
     const anchor = button.closest<HTMLElement>('[data-report-anchor]') ?? button;
     const rect = anchor.getBoundingClientRect();
-    const edge = 16;
     const fullWidth = window.innerWidth - edge * 2;
     const isPhone = window.matchMedia?.(PHONE_MEDIA_QUERY).matches ?? false;
     // On phones the anchor is often a narrow or collapsed bottom-sheet strip, so the form takes the full
@@ -147,15 +185,21 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
       ? rightPosition
       : Math.max(edge, rect.left - cardWidth - 12);
     setReportCardPosition({ top, left, width: cardWidth });
-  }, []);
+  }, [spot]);
 
   const openReport = (source: string = 'card') => {
     trackEvent('report_issue_opened', { source });
     setIsOpen(true);
     if (availableCategories.length === 1) setSelectedCategory(availableCategories[0].key);
     requestAnimationFrame(updateReportCardPosition);
-    window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: true } }));
+    // A map spot has no card numbers to click, so it doesn't turn on the cards' flag mode.
+    if (!spot) window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: true } }));
   };
+
+  // The map's form opens as soon as it mounts (the right-click menu item was the button).
+  React.useEffect(() => {
+    if (spot) openReport('map_context_menu');
+  }, []);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -181,7 +225,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
 
   React.useImperativeHandle(ref, () => ({
     openWithReason: (reason: ReportReason) => {
-      const category = REPORT_CATEGORIES.find(item => item.reasons.includes(reason as never));
+      const category = categories.find(item => item.reasons.includes(reason as never));
       setSelectedCategory(category?.key ?? null);
       if (reportReasons.includes(reason)) {
         setSelectedReasons(current => current.includes(reason) ? current : [...current, reason]);
@@ -192,13 +236,14 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
 
   const reset = () => {
     setIsOpen(false);
-    window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: false } }));
+    if (!spot) window.dispatchEvent(new CustomEvent(REPORT_MODE_EVENT, { detail: { reportRef: ref, active: false } }));
     setSelectedReasons([]);
     setFrequencyReasons([]);
     setDescription('');
     setValidationError('');
     setReportCardPosition(null);
     setSelectedCategory(null);
+    onClose?.();
   };
 
   const toggleReason = (reason: string, setter: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -206,16 +251,18 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
   };
 
   const hasFrequencyReason = selectedReasons.includes(REPORT_REASON.frequency);
-  const availableCategories = REPORT_CATEGORIES.filter(category =>
+  const availableCategories = categories.filter(category =>
     category.reasons.some(reason => reportReasons.includes(reason)),
   );
   const selectedCategoryDetails = selectedCategory
-    ? REPORT_CATEGORIES.find(category => category.key === selectedCategory)
+    ? categories.find(category => category.key === selectedCategory)
     : undefined;
   const selectedCategoryReasons = selectedCategoryDetails?.reasons.filter(reason =>
     reportReasons.includes(reason),
   ) ?? [];
-  const selectedCategoryQuestion = selectedCategory === 'route'
+  const selectedCategoryQuestion = selectedCategory === 'spot'
+    ? REPORT_MAP_SPOT_QUESTION
+    : selectedCategory === 'route'
     ? 'What is wrong with this route?'
     : selectedCategory === 'stop'
       ? 'What is wrong with this stop?'
@@ -243,7 +290,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
 
   return (
     <>
-      <button
+      {!spot && <button
         type="button"
         ref={reportButtonRef}
         onClick={() => openReport()}
@@ -252,7 +299,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
         className="shrink-0 p-1 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
       >
         <Flag className="w-3.5 h-3.5" />
-      </button>
+      </button>}
 
       {isOpen && createPortal(
         <div
@@ -279,7 +326,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
                 <h2 id={dialogTitleId} className={CARD_TITLE}>{REPORT_A_PROBLEM}</h2>
                 <PanelCloseButton onClick={reset} label={closeLabel(CLOSE_PLACES.reportForm)} className="shrink-0 -mr-1.5 -my-1" />
               </div>
-              <p className={`${CARD_NOTICE} mt-0.5`}>{reportFormHint(FEATURES.cardClickToFlag)}</p>
+              <p className={`${CARD_NOTICE} mt-0.5`}>{reportFormHint(!spot && FEATURES.cardClickToFlag)}</p>
             </div>
 
             <div className="px-4 py-3 space-y-2">
@@ -304,13 +351,13 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
                 <fieldset>
                   <div className="flex items-center justify-between mb-2">
                     <legend className="text-xs font-black text-[var(--text-muted)]">{selectedCategoryQuestion}</legend>
-                    <button
+                    {!spot && <button
                       type="button"
                       onClick={() => { setValidationError(''); setSelectedCategory(null); }}
                       className="text-xs font-black text-[var(--text-muted)] hover:text-[var(--accent)]"
                     >
                       {CHANGE_LABEL}
-                    </button>
+                    </button>}
                   </div>
                   <div className="space-y-0">
                     {selectedCategoryReasons.map(reason => (
