@@ -9,6 +9,10 @@ import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 import { LIVE_STALE_SEC } from '../../shared/rules/live';
 import { joinList } from '../../shared/overflowText';
 import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { PAGE_NAMES } from '../../shared/pageNames';
+
+/** CIV-4728 (W4): Live's one name in every note, from the shared page names, never typed. */
+const LIVE = PAGE_NAMES.liveProduct;
 
 interface NamedRoute { name: string; mode: string }
 
@@ -48,9 +52,9 @@ export const MCP_ANSWER_NOTES = {
   vs: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first. routesKept meet the bar on both, routesDropped only on the first, routesAdded only on the vs day and part of the day: say which routes stay from these lists, never from the counts.',
   sameAgency: (names: readonly string[], agency: string) => `${names.map(n => `"${n}"`).join(' and ')} are the same agency (${agency}), shown once.`,
 
-  // service_amounts (CIV-4446: inService is interim wording; Editorial's one line replaces it)
+  // service_amounts (CIV-4446, CIV-4728 W3: Editorial's line, in plain words)
   serviceAmountsNotBuilt: (agency: string) => `Atlas has not built service amounts for ${agency} yet: they come with its next schedule rebuild.`,
-  inService: 'Trip-hours count scheduled time in service only. An agency\'s published revenue hours also include layover at the ends of the line, so they run higher; Atlas has no figure for layover or trips to and from the garage.',
+  inService: 'Trip-hours count each trip\'s scheduled time from its first stop to its last. An agency\'s own published hours also count time between trips, such as waiting at the end of the line, so they run higher; Atlas has no figure for that time.',
   total: 'The agency total is the sum of the routes listed here; its span runs from the earliest first trip to the latest last trip.',
   notCounted: 'These routes are on the map that day but have no trips in Atlas\'s timetable, so they are not in the total.',
   km: 'tripsWithoutKm are trips with no shape to measure; their km is not in the figure.',
@@ -123,30 +127,32 @@ export const MCP_ANSWER_NOTES = {
   changesHowToRead: "before and after are Atlas's frequency grades: the route's slower direction and quietest part, as the map colours it. waitMinutes gives the typical waits behind them: a small change in wait can cross into the next grade. tripsPerDay is the route's trips that day. A big grade change with about the same trips usually means one long gap or a branch end, not a cut: check route_frequency's 'shown' before calling it one.",
 
   // liveNowTools.ts
-  liveNotCovered: (a: { name: string }) => `Atlas Live doesn't cover ${a.name}, so it has no live arrivals there. It has the published schedule (stop_frequency).`,
-  liveUnreadable: (a: { name: string }) => `Atlas couldn't read ${a.name}'s live arrivals just now, so it has no figure for right now. Offer the published schedule (stop_frequency).`,
-  noArrivals: (wanted: { name: string } | null | undefined) => `The agency's live predictions show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.`,
+  liveNotCovered: (a: { name: string }) => `${LIVE} doesn't cover ${a.name}, so it has no arrivals for right now there. It has the published schedule (stop_frequency).`,
+  liveUnreadable: (a: { name: string }) => `${LIVE} couldn't read ${a.name}'s arrivals just now, so it has no figure for right now. Offer the published schedule (stop_frequency).`,
+  noArrivals: (wanted: { name: string } | null | undefined) => `The agency's predictions in ${LIVE} show no ${wanted ? `route ${wanted.name} ` : ''}arrivals at this stop in the next hour.`,
   stopNowReading: 'Give the time of the reading with the figures. For bunching and gaps along the whole route now, use route_now.',
-  vehiclesNotRecorded: (a: { name: string }) => `Atlas does not record Live data for ${a.name}, so it has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).`,
+  vehiclesNotRecorded: (a: { name: string }) => `${LIVE} doesn't record ${a.name}, so Atlas has no count of vehicles out now. It has the published schedule (buses_needed gives the vehicles the schedule needs, where Studio has built it).`,
   vehiclesPaused: (a: { name: string }) => `Atlas's recording of ${a.name}'s vehicles is paused, so it has no count of vehicles out now. Offer a recorded week only if route_reliability has one, or the published schedule (buses_needed).`,
   noNetworkCount: (a: { name: string }) => `Atlas records ${a.name}'s vehicles, but it has no network-wide count of vehicles out now for it. For one route right now use route_now; for past weeks, route_reliability and route_bunching.`,
   vehiclesUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet, so it has no count for right now.`,
   noVehicleCount: (a: { name: string }, asOf: string | null | undefined) => `Atlas has no current count of ${a.name}'s vehicles${asOf ? ` (the latest is from ${asOf}, too old to call current)` : ''}, so it has no figure for right now.`,
   vehiclesNowReading: 'Give the time of the reading with the figure. For how one route is running now (gaps, bunching), use route_now; for the vehicles the schedule needs, buses_needed.',
-  routesNotRecorded: (a: { name: string }) => `Atlas does not record Live data for ${a.name}, so it has no figures for how its routes are running. It has the published schedule (route_frequency).`,
+  routesNotRecorded: (a: { name: string }) => `${LIVE} doesn't record ${a.name}, so Atlas has no figures for how its routes are running. It has the published schedule (route_frequency).`,
   routesPaused: (a: { name: string }) => `Atlas's recording of ${a.name}'s vehicles is paused, so it has no current readings and no figures for right now. Offer the published schedule (route_frequency), or a recorded week only if route_reliability has one.`,
   routesServerUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet. Offer the latest recorded week (route_reliability, route_bunching).`,
   routesUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but can't read its current recordings yet, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
   noStopList: (s: { name: string }) => `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.`,
-  routeNotRecorded: `Atlas has no current reading for this route: Atlas Live doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).`,
+  routeNotRecorded: `Atlas has no current reading for this route: ${LIVE} doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).`,
   noRouteReading: (asOf: string | null | undefined) => `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
   // Round 4 L9, RN3: asked how late the 504 and 505 were running right now, answers gave route_now's gaps and no late share.
   routeNowReading: 'Give the time of the reading with every figure. These figures cover the last half hour only; for how the route usually runs, use route_reliability or route_bunching. route_now has no lateness figure (how far behind schedule): asked how late a route is, say Atlas has none for right now, then give route_reliability\'s late share for the latest week, naming that week\'s dates.',
 
   // liveTools.ts
   // #2305 (CIV-4500): asked how late TTC 29 runs, an assistant gave only its schedule and never said Live doesn't record the 29.
-  liveRoutesOnly: (a: { name: string }, route: unknown) => `Atlas Live doesn't record "${route}" for ${a.name}, so Atlas has no figures for how it ran; say so. routesWithFigures lists the routes with figures; limits lists every route Live records.`,
-  noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
+  liveRoutesOnly: (a: { name: string }, route: unknown) => `${LIVE} doesn't record "${route}" for ${a.name}, so Atlas has no figures for how it ran; say so. routesWithFigures lists the routes with figures; limits lists every route ${LIVE} records.`,
+  noLiveRoute: (id: unknown) => `${LIVE} has no figures for route ${id} yet.`,
+  liveNotRecorded: (a: { name: string }) => `${LIVE} doesn't record ${a.name}, so Atlas has no figures for how its routes actually ran. It has the published schedule (route_frequency).`,
+  liveNoFiguresYet: (a: { name: string }) => `${LIVE} records ${a.name} but has no figures for it yet. It has the published schedule (route_frequency).`,
   noLiveRanking: 'Atlas has no ranking of recorded routes for this agency.',
   // #2319 (CIV-4542): an assistant called 512 the only route that got worse, from rows it read by hand at two cut-offs.
   lateMoreThanLastWeek: 'Every route here that was late more often this week than last week, at the standard cut-offs. Name each of them before saying a route was the only one; figures for one route at another cut-off can differ.',
@@ -175,7 +181,7 @@ export const MCP_ANSWER_NOTES = {
 
   // docsTools.ts
   // Round 4 EM4: asked what counts as late and bunched in Live, an answer gave the terms but not that they describe past service.
-  livePastService: "Live's late, bunched, gapped and other measures here are worked out from Atlas Live's past recordings (route_reliability, route_bunching), so they describe past service, not right now: say so. route_now gives the last half hour.",
+  livePastService: `${LIVE}'s late, bunched, gapped and other measures here are worked out from its past recordings (route_reliability, route_bunching), so they describe past service, not right now: say so. route_now gives the last half hour.`,
   docsWords: "Atlas's own words from its Docs page. Quote or follow them when explaining a figure; don't add a cause they don't give.",
 
   // nightTools.ts
@@ -194,7 +200,10 @@ export const MCP_ANSWER_NOTES = {
 
   // speedTools.ts
   // CIV-4539 (SP11): the answer said there was no figure but left out the routes that have one; it gives their count now.
-  speedRoutesOnly: (a: { name: string }, route: unknown, count: number) => `Atlas has speed figures for ${a.name} on ${count} route${count === 1 ? '' : 's'} only, listed in routesWithFigures; "${route}" is not one of them. Say so and give the ${count} routes.`,
+  // CIV-4728 (W2): one route reads "on one route only ... is not it. Say so and give that route."
+  speedRoutesOnly: (a: { name: string }, route: unknown, count: number) => count === 1
+    ? `Atlas has speed figures for ${a.name} on one route only, listed in routesWithFigures; "${route}" is not it. Say so and give that route.`
+    : `Atlas has speed figures for ${a.name} on ${count} routes only, listed in routesWithFigures; "${route}" is not one of them. Say so and give the ${count} routes.`,
   noSpeedRoute: (id: unknown) => `Atlas has no speed figures for route ${id} yet.`,
   noNetworkSpeed: (a: { name: string }) => `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).`,
   speedWeekdays: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',
