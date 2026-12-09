@@ -14,6 +14,8 @@ import type { RouteRows } from './routes';
 
 /** A part of the day with departures but no regular frequency, in route_frequency's words (its periods and its hours, #1788). */
 export const someTripsText = (trips: number) => `some trips (${trips}), but no regular frequency`;
+/** CIV-4882: an hour with no trips at the stop it is read at (was "no regular trips", which suggested irregular ones). */
+export const NO_TRIPS_IN_HOUR = 'no trips';
 
 /**
  * #2204: a period's trips split into the night's (hours from midnight on, 24:00 and later, up to the last boarding) and the
