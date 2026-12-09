@@ -83,3 +83,10 @@ export const ON_DEMAND_ZONES_MAX = 20;
  * it only if at least half go that way"): the share of a stop's departures that must head the tagged way for the tag to stay.
  */
 export const STOP_DIRECTION_BEARING_SHARE = 0.5;
+
+/**
+ * Within one route direction, a shape shorter than this share of the longest is a short turn: the map's analysis shapes
+ * (pipeline/shape-selection.ts) leave it out, and History never takes it as the representative (pipeline/historyShapes.ts).
+ * One number for both (it was typed twice).
+ */
+export const SHORT_TURN_LEN_RATIO = 0.75;
