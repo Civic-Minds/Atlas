@@ -77,7 +77,11 @@ export function stretchRowFeatures(features: readonly ShapeProperties[], period:
   // before stop count, so a row never names a destination no bus reaches then (Scott Rd, last trip 7:21 PM) over one that
   // runs (Surrey Central). Rows an agency setting names (origin rows, named stretch rows, Brampton's branch lines) keep the
   // order Ryan approved them in.
-  const runs = (p: ShapeProperties) => period !== 'all' && (p.headwayByPeriod?.[period] != null || Number.isFinite(coverage(p)) || departuresInPeriodClockHours([p], period) > 0);
+  // The card reads every row at its map stop first (readCardAtMapStop), which puts the stretch's figures on headwayByPeriod and
+  // departuresByHour; a pattern's own trips are on ownHeadwayByPeriod / ownDeparturesByHour (as rowOwnPeriodNumber reads them).
+  const ownHeadway = (p: ShapeProperties) => (period !== 'all' ? (p.ownHeadwayByPeriod ?? p.headwayByPeriod)?.[period] : null);
+  const ownTrips = (p: ShapeProperties) => (period !== 'all' ? departuresInPeriodClockHours([{ departuresByHour: p.ownDeparturesByHour ?? p.departuresByHour }], period) : 0);
+  const runs = (p: ShapeProperties) => period !== 'all' && (ownHeadway(p) != null || Number.isFinite(coverage(p)) || ownTrips(p) > 0);
   for (const f of features) {
     if (f.stretchRole !== 'main' && f.stretchRole !== 'tail') continue;
     const key = `${f.stretchRole}:${f.stretchIndex ?? 0}`;

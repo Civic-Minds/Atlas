@@ -59,6 +59,13 @@ describe('stretchRowFeatures', () => {
         expect(stretchRowFeatures(order, 'midday').map(r => r.headsign)).toEqual(['Scott Rd']);
       }
     });
+    it('reads each pattern\'s own trips after the card puts the stretch\'s figures on it (readCardAtMapStop)', () => {
+      // As the card sees them: both rows carry the stretch's late figure; only the own* fields tell them apart.
+      const [scottRd, surreyCentral] = pair().map(p => ({ ...p, ownHeadwayByPeriod: p.headwayByPeriod, ownDeparturesByHour: p.departuresByHour, headwayByPeriod: { late: 31, midday: 10 }, departuresByHour: { 12: 6, 23: 2 }, periodCoverageHeadway: { late: null, midday: 10 } }) as typeof p);
+      for (const order of [[scottRd, surreyCentral], [surreyCentral, scottRd]]) {
+        expect(stretchRowFeatures(order, 'late').map(r => r.headsign)).toEqual(['Surrey Central']);
+      }
+    });
     it('counts a pattern with a few departures but no number as running (SFMTA 38 "Irregular" rows stay)', () => {
       const few = f({ headsign: 'few', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(61), headwayByPeriod: { amPeak: null }, departuresByHour: { 6: 1, 8: 1 } });
       const many = f({ headsign: 'many', stretchRole: 'tail', stretchIndex: 0, stopOrder: stops(58), headwayByPeriod: { amPeak: 10 }, departuresByHour: { 6: 6, 7: 6, 8: 6 } });
