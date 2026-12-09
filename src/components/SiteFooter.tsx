@@ -6,7 +6,7 @@ import { ATLAS_BYLINE, FOOTER_LINKS_LABEL, LEGAL_LINKS_LABEL, SITE_FOOTER_LABEL 
 import { FOOTER_HEADINGS, PAGE_NAMES } from '../../shared/pageNames';
 import { ABOUT_HOME_PATH } from './SiteHeader';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, CHANGELOG_PATH, DOCS_PATH, PRIVACY_PATH, TERMS_PATH } from '../../shared/pagePaths';
-import { LIVE_PRODUCT_PATH, STUDIO_PRODUCT_PATH } from '../../shared/rules/paths';
+import { LIVE_PRODUCT_PATH, MCP_PRODUCT_PATH, STUDIO_PRODUCT_PATH } from '../../shared/rules/paths';
 import { LIVE_MAP_TITLE } from '../../shared/liveWording';
 
 type FooterLink = { href: string; label: string };
@@ -49,6 +49,8 @@ export function footerGroups(): { title: string; links: FooterLink[] }[] {
       links: [
         ...(FEATURES.studio ? [{ href: STUDIO_PRODUCT_PATH, label: PAGE_NAMES.studio }] : []),
         ...(FEATURES.live ? [{ href: LIVE_PRODUCT_PATH, label: LIVE_MAP_TITLE }] : []),
+        // CIV-4898: the MCP's product page, where its page shows (FEATURES.aiAssistant: local now, public when the MCP opens).
+        ...(FEATURES.aiAssistant ? [{ href: MCP_PRODUCT_PATH, label: PAGE_NAMES.aiAssistant }] : []),
       ],
     },
     {
