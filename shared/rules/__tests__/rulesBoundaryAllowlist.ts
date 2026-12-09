@@ -47,7 +47,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'src/components/AirportStoryMap.tsx': { 'colour': 6 },
   'src/components/Interval/map/useMapExport.ts': { 'colour': 1 },
   'src/components/Interval/map/PageMapLayer.tsx': { 'colour': 1 },
-  'src/components/Interval/map/mapLayers.ts': { 'colour': 9 },
+  'src/components/Interval/map/mapLayers.ts': { 'colour': 6 },
   'src/components/Interval/map/stopStyle.ts': { 'colour': 4 },
   'src/components/Interval/map/useContextLayer.ts': { 'colour': 1 },
   'src/components/ModeTransition.tsx': { 'colour': 1 },
