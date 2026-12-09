@@ -75,6 +75,8 @@ export const MCP_ANSWER_NOTES = {
   noHistory: "Atlas's History has no data for this agency.",
   noHistoryRoute: (routes: number | undefined, route: unknown) => `Atlas's History has ${routes} routes for this agency, none matching "${route}".`,
   // #1951: the note gave a cause (the edge-of-period rule) that didn't hold for TTC 504 Late, which runs every 10 until 2 AM.
+  // CIV-4539 (HD2): today's first and last trips and whether it runs in the evening, from the current schedule.
+  historyToday: 'todaysService is the current schedule\'s first and last trips on this day, as route_frequency gives them: give them with today\'s row.',
   routeHistory: 'Each schedule is one Atlas kept from that time; a part of the day with no figure is left out. Older schedules may lack weekend figures. A History figure for the current schedule can differ from route_frequency\'s for the same part of the day: give both and say they disagree, with no cause.',
   networkNotPublished: "Atlas's History has this agency, but its whole-network view isn't published yet. Use route_history for each route asked about.",
   noNetworkDayFigures: (dayType: string) => `Atlas's History has no ${dayType} figures by part of the day for this agency${dayType === 'Weekday' ? '' : '; it has Weekday ones'}.`,
@@ -140,11 +142,14 @@ export const MCP_ANSWER_NOTES = {
   // onDemandTools.ts
   noZoneOutline: 'This service has no zone outline: the map draws it as its pickup stops, counted in pickup.',
   cantPlace: (place: unknown, name: string | undefined) => `Atlas can't place "${place}" for ${name} here (it places a corner or station by the agency's stops), so these are all its zones.`,
+  // CIV-4539 (OD1): the answer gave the zone asked about and left out the agency's other zones the tool listed.
+  namedZoneFirst: (fallback: string, place: unknown) => `${fallback} The first zone listed is the one named "${place}"; the others are the agency's other on-demand zones. Give each one's name and hours too.`,
   noPlaceZones: 'No stop name matches every part of that place, so these are all the zones. Try a station or a street name as the stops are named.',
   noZoneNear: (name: string | undefined, within: number) => `No on-demand zone of ${name} covers that place or comes within ${within} m. Ask without a place for all its zones.`,
 
   // speedTools.ts
-  speedRoutesOnly: (a: { name: string }, route: unknown) => `Atlas has speed figures for ${a.name} only on these routes; "${route}" is not one of them.`,
+  // CIV-4539 (SP11): the answer said there was no figure but left out the routes that have one; it gives their count now.
+  speedRoutesOnly: (a: { name: string }, route: unknown, count: number) => `Atlas has speed figures for ${a.name} on ${count} route${count === 1 ? '' : 's'} only, listed in routesWithFigures; "${route}" is not one of them. Say so and give the ${count} routes.`,
   noSpeedRoute: (id: unknown) => `Atlas has no speed figures for route ${id} yet.`,
   noNetworkSpeed: (a: { name: string }) => `Atlas has no network speed figures for ${a.name} yet. Ask about one route (route_speed).`,
   speedWeekdays: 'Weekdays can differ by route; each route\'s own are in route_speed. For one route\'s every stretch, use route_speed.',

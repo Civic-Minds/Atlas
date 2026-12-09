@@ -189,16 +189,23 @@ export const onDemandHandlers: Record<string, (args: Args) => unknown | Promise<
     const once = <T extends { f: GeoJSON.Feature }>(list: T[]) => list.filter((x, i) => list.findIndex(y => areaName(y.f) === areaName(x.f)) === i);
     const all = () => groupedZones(once(zones.map(f => ({ f }))).map(({ f }) => zoneText(service, areaName(f))));
     if (place == null || String(place).trim() === '') return { ...base, ...all() };
-
-    const within = metres != null ? Number(metres) : NEARBY_SEARCH_METERS;
-    if (!catalogAgency || !(await data.availableAgencies()).some(a => a.slug === catalogAgency.slug)) {
-      return { ...base, place, ...all(), note: MCP_ANSWER_NOTES.cantPlace(place, name) };
-    }
-    const { seeds, corner } = await data.placeStops(catalogAgency, String(place));
-    if (!seeds.length) return { ...base, place, ...all(), note: MCP_ANSWER_NOTES.noPlaceZones };
     // #2327 (CIV-4550): a zone named for the place counts as the place too, so the zones beside it are found from either
     // name ("Glenridding Ravine" found Keswick, but "Keswick" missed Glenridding Ravine, whose stops are farther off).
     const named = zones.filter(f => { const n = areaName(f); return n != null && data.hasWordsAt(n, String(place)); });
+    // CIV-4539 (OD1): when the place can't be placed by stops, every zone is listed with the one named for the place first,
+    // and a note asks for the others too (West Glanbrook was listed third and the answer gave it alone).
+    const allFor = (fallback: string) => {
+      if (!named.length) return { ...all(), note: fallback };
+      const first = zones.filter(f => named.includes(f)), rest = zones.filter(f => !named.includes(f));
+      return { ...groupedZones(once([...first, ...rest].map(f => ({ f }))).map(({ f }) => zoneText(service, areaName(f)))), note: MCP_ANSWER_NOTES.namedZoneFirst(fallback, place) };
+    };
+
+    const within = metres != null ? Number(metres) : NEARBY_SEARCH_METERS;
+    if (!catalogAgency || !(await data.availableAgencies()).some(a => a.slug === catalogAgency.slug)) {
+      return { ...base, place, ...allFor(MCP_ANSWER_NOTES.cantPlace(place, name)) };
+    }
+    const { seeds, corner } = await data.placeStops(catalogAgency, String(place));
+    if (!seeds.length) return { ...base, place, ...allFor(MCP_ANSWER_NOTES.noPlaceZones) };
     const near = zones.map(f => {
       const fromStops = Math.min(...seeds.map(s => metresFrom({ lat: s.lat, lon: s.lon }, f.geometry) ?? Infinity));
       const d = named.includes(f) ? 0 : Math.min(fromStops, ...named.map(z => metresBetweenZones(z.geometry, f.geometry)));
