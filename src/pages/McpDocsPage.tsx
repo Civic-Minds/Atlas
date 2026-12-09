@@ -12,13 +12,15 @@ import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shar
 import { dateRange, localDayText } from '../../shared/dateText';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
-import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageTitle';
+import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import CodeBlock, { CODE } from '../components/ui/CodeBlock';
 import { MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
-import { EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
+import Pill from '../components/ui/Pill';
+import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
+import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
 import { closeLabel } from '../../shared/noticeCopy';
 import { SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { MCP_DOCS as C, MCP_TESTERS_SECTION_ID } from '../../shared/mcpDocsCopy';
@@ -45,7 +47,6 @@ const SECTIONS = [
 const PARAGRAPH = PAGE_LEAD;
 // Ryan, 2026-11-22: the testers table's headers and cells all start on their top line (a wrapped header's second line
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
-const LIST = 'mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-muted)]';
 
 function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
   return (
@@ -83,25 +84,25 @@ async function changeLink(c: McpLinkChange): Promise<{ ok: boolean; link?: strin
 
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
 const ACTION = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50';
-const SMALL_LABEL = 'flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--text-muted)]';
+/** The text boxes in the link card: one width, so they start and end in the same place. */
+const FORM_INPUT = `${FIELD} w-56 flex-none`;
 /**
- * CIV-4617: the link card's settings share one grid: a label column of one width, then the controls in one row, so the pills,
- * the calls-a-day box, Extra access and Rename line up.
+ * CIV-4617: a labelled section of the link card, laid out as the route and agency cards lay theirs out: the shared small
+ * section label over its content, a shared divider between sections.
  */
-const FORM_LABEL_REM = 8;
-function FormRow({ label, onSubmit, children }: { label: string; onSubmit?: (e: React.FormEvent) => void; children: React.ReactNode }) {
-  const body = (
+function CardSection({ label, children }: { label?: string; children: React.ReactNode }) {
+  return (
     <>
-      <span className="text-xs text-[var(--text-muted)]">{label}</span>
-      <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+      <CardDivider className="my-4" />
+      <section>
+        {label && <CardSectionLabel>{label}</CardSectionLabel>}
+        {children}
+      </section>
     </>
   );
-  const cls = 'mt-3 grid items-center gap-x-3';
-  const style = { gridTemplateColumns: `${FORM_LABEL_REM}rem minmax(0, 1fr)` };
-  return onSubmit ? <form className={cls} style={style} onSubmit={onSubmit}>{body}</form> : <div className={cls} style={style}>{body}</div>;
 }
-/** The text boxes in those rows: one width, so they start and end in the same place. */
-const FORM_INPUT = `${FIELD} w-56 flex-none`;
+/** The shared outline pill as the card's action button (Save, Rename, Add row, Remove, Stop link). */
+const ACTION_PILL = { tone: 'outline', size: 'segment' } as const;
 const kindOf = (t: McpTester): McpLinkKind => t.kind ?? MCP_LINK_KIND_DEFAULT;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
 
@@ -123,12 +124,14 @@ function LinkSettings({ tester, onSaved }: { tester: McpTester; onSaved: () => v
     if (r.ok) onSaved();
   };
   return (
-    <FormRow label={T.kind} onSubmit={e => { e.preventDefault(); void save(); }}>
-      <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
-      <label className={SMALL_LABEL}>{S.dailyCap}<input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
-      <button type="submit" className={ACTION} disabled={state === 'busy' || !capOk}>{S.save}</button>
-      {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{S.failed}</span>}
-    </FormRow>
+    <CardSection label={T.kind}>
+      <form className="flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+        <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
+        <label className="flex items-center gap-2"><span className={CARD_NOTE}>{S.dailyCap}</span><input type="number" min={1} step={1} value={cap} onChange={e => setCap(e.target.value)} placeholder={countText(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} w-24 flex-none`} /></label>
+        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !capOk}>{S.save}</Pill>
+        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{S.failed}</span>}
+      </form>
+    </CardSection>
   );
 }
 
@@ -153,7 +156,7 @@ function FullLink({ tester, onSaved }: { tester: McpTester; onSaved: () => void 
   const [link, setLink] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   if (kindOf(tester) !== MCP_LINK_KIND_KEPT || tester.revoked_at) return null;
-  if (tester.full_link) return <><p className={PARAGRAPH}>{F.label}</p><CodeBlock text={tester.full_link} /></>;
+  if (tester.full_link) return <CardSection label={F.label}><CodeBlock text={tester.full_link} /></CardSection>;
   const keep = async () => {
     setState('busy');
     const r = await changeLink({ action: 'settings', name: tester.name, link: link.trim() });
@@ -161,12 +164,14 @@ function FullLink({ tester, onSaved }: { tester: McpTester; onSaved: () => void 
     if (r.ok) { setLink(''); onSaved(); }
   };
   return (
-    <form className="mt-3 flex max-w-xl flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void keep(); }}>
-      <span className="w-full text-xs text-[var(--text-muted)]">{F.missing}</span>
-      <input type="password" autoComplete="off" value={link} onChange={e => setLink(e.target.value)} aria-label={F.label} className={FIELD} />
-      <button type="submit" className={ACTION} disabled={state === 'busy' || !link.trim()}>{F.save}</button>
-      {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{F.failed}</span>}
-    </form>
+    <CardSection label={F.label}>
+      <form className="flex max-w-xl flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void keep(); }}>
+        <span className={`w-full ${CARD_NOTICE}`}>{F.missing}</span>
+        <input type="password" autoComplete="off" value={link} onChange={e => setLink(e.target.value)} aria-label={F.label} className={FIELD} />
+        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !link.trim()}>{F.save}</Pill>
+        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{F.failed}</span>}
+      </form>
+    </CardSection>
   );
 }
 
@@ -186,28 +191,27 @@ function LinkRows({ tester, onSaved }: { tester: McpTester; onSaved: () => void 
   };
   const toggle = (k: McpDataKind) => setKinds(ks => (ks.includes(k) ? ks.filter(x => x !== k) : MCP_DATA_KINDS.filter(x => x === k || ks.includes(x))));
   return (
-    <div className="mt-4">
-      <SubsectionTitle>{R.heading}</SubsectionTitle>
-      {!rows.length ? <p className={PARAGRAPH}>{R.none}</p> : (
+    <CardSection label={R.heading}>
+      {!rows.length ? <p className={CARD_NOTICE}>{R.none}</p> : (
         <>
-          <ul className={LIST}>
+          <ul className="flex flex-col gap-1.5 text-sm text-[var(--text-primary)]">
             {rows.map(r => (
-              <li key={r.id}>
-                {R.row(r.city, r.kinds.map(k => R.dataKinds[k]).join(', '))}{' '}
-                <button type="button" className={`${ACTION} ml-2`} disabled={state === 'busy'} onClick={() => void run({ action: 'removeRow', name: tester.name, id: r.id })}>{R.remove}</button>
+              <li key={r.id} className="flex flex-wrap items-center gap-3">
+                {R.row(r.city, r.kinds.map(k => R.dataKinds[k]).join(', '))}
+                <Pill {...ACTION_PILL} disabled={state === 'busy'} onClick={() => void run({ action: 'removeRow', name: tester.name, id: r.id })}>{R.remove}</Pill>
               </li>
             ))}
           </ul>
-          <p className={PARAGRAPH}>{R.stored}</p>
+          <p className={`mt-2 ${CARD_NOTICE}`}>{R.stored}</p>
         </>
       )}
-      <FormRow label={R.city} onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
-        <input type="text" value={city} onChange={e => setCity(e.target.value)} aria-label={R.city} maxLength={MCP_ROW_CITY_MAX} className={FORM_INPUT} />
-        {MCP_DATA_KINDS.map(k => <label key={k} className={SMALL_LABEL}><input type="checkbox" checked={kinds.includes(k)} onChange={() => toggle(k)} />{R.dataKinds[k]}</label>)}
-        <button type="submit" className={ACTION} disabled={state === 'busy' || !city.trim() || !kinds.length}>{R.add}</button>
-        {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{R.failed}</span>}
-      </FormRow>
-    </div>
+      <form className="mt-3 flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void run({ action: 'addRow', name: tester.name, city: city.trim(), kinds }); }}>
+        <input type="text" value={city} onChange={e => setCity(e.target.value)} aria-label={R.city} placeholder={R.city} maxLength={MCP_ROW_CITY_MAX} className={FORM_INPUT} />
+        {MCP_DATA_KINDS.map(k => <label key={k} className={`flex items-center gap-1.5 ${CARD_NOTE}`}><input type="checkbox" checked={kinds.includes(k)} onChange={() => toggle(k)} />{R.dataKinds[k]}</label>)}
+        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !city.trim() || !kinds.length}>{R.add}</Pill>
+        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{R.failed}</span>}
+      </form>
+    </CardSection>
   );
 }
 
@@ -225,11 +229,13 @@ function RenameLink({ tester, onRenamed }: { tester: McpTester; onRenamed: (to: 
     if (r.ok) { setTo(''); onRenamed(next); }
   };
   return (
-    <FormRow label={N.label} onSubmit={e => { e.preventDefault(); void rename(); }}>
-      <input type="text" value={to} onChange={e => setTo(e.target.value)} aria-label={N.label} maxLength={60} className={FORM_INPUT} />
-      <button type="submit" className={ACTION} disabled={state === 'busy' || !to.trim()}>{N.button}</button>
-      {state === 'failed' && <span className="text-xs text-[var(--text-muted)]" role="alert">{N.failed}</span>}
-    </FormRow>
+    <CardSection label={N.label}>
+      <form className="flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void rename(); }}>
+        <input type="text" value={to} onChange={e => setTo(e.target.value)} aria-label={N.label} maxLength={60} className={FORM_INPUT} />
+        <Pill {...ACTION_PILL} submit disabled={state === 'busy' || !to.trim()}>{N.button}</Pill>
+        {state === 'failed' && <span className={CARD_NOTICE} role="alert">{N.failed}</span>}
+      </form>
+    </CardSection>
   );
 }
 
@@ -347,7 +353,7 @@ function Testers() {
                 <LinkRows tester={openLink} onSaved={refresh} />
                 <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
                 {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
-                {!openLink.revoked_at && <button type="button" className={`${ACTION} mt-3 whitespace-nowrap`} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</button>}
+                {!openLink.revoked_at && <CardSection><Pill {...ACTION_PILL} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</Pill></CardSection>}
               </>
             ) : calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
               // CIV-4623 (Ryan: "i dont like having to scroll here"): the card fits the window; only this list scrolls.

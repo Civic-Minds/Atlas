@@ -40,18 +40,20 @@ const openCard = async (name: string) => {
   return within(await screen.findByRole('dialog'));
 };
 
-describe('MCP link card settings grid (CIV-4617)', () => {
-  it('puts the type pills, the calls-a-day box and Save in one row, on the same grid as Extra access and Rename', async () => {
+describe('MCP link card Permissions sections (CIV-4617)', () => {
+  it('lays the settings out as labelled sections, with exactly one kind selected and every control kept', async () => {
     await renderPage();
     const card = await openCard('MCP check');
-    const save = card.getByRole('button', { name: T.settings.save });
-    const settingsRow = save.closest('form')!;
-    expect(within(settingsRow).getByRole('group', { name: T.kind })).toBeTruthy();
-    expect(within(settingsRow).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
-    const grids = [settingsRow, card.getByRole('button', { name: T.rows.add }).closest('form')!, card.getByRole('button', { name: T.rename.button }).closest('form')!];
-    const columns = grids.map(g => (g as HTMLElement).style.gridTemplateColumns);
-    expect(new Set(columns).size).toBe(1);
-    expect(columns[0]).toMatch(/^\d/);
+    const kinds = card.getByRole('group', { name: T.kind });
+    const pressed = within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true');
+    expect(pressed.map(b => b.textContent)).toEqual([T.kinds.internal]);
+    fireEvent.click(within(kinds).getByRole('button', { name: T.kinds.agency }));
+    expect(within(kinds).getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent)).toEqual([T.kinds.agency]);
+    expect(card.getAllByRole('group', { name: T.kind })).toHaveLength(1);
+    for (const label of [T.kind, T.rows.heading, T.rename.label]) expect(card.getAllByText(label).some(el => el.className.includes('font-black'))).toBe(true);
+    expect(card.getAllByText(T.fullLink.label).some(el => el.className.includes('font-black'))).toBe(true);
+    expect(within(card.getByRole('button', { name: T.settings.save }).closest('form')!).getByPlaceholderText(String(MCP_DAILY_CALL_CAP_DEFAULT))).toBeTruthy();
+    for (const name of [T.settings.save, T.rows.add, T.rename.button, T.stop]) expect(card.getByRole('button', { name })).toBeTruthy();
   });
 });
 
