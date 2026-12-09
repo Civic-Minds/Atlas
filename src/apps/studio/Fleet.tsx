@@ -9,7 +9,7 @@ import { PanelBody } from '../../components/ui/Panel';
 import { StudioRouteSearch, useStudioSearchOpen } from './StudioSearch';
 import StudioPanel from '../../components/ui/WidePanel';
 import PanelEmpty from '../../components/ui/PanelEmpty';
-import ViewLoadingPanel from '../../components/ViewLoadingPanel';
+import { ViewLoadingPill } from '../../components/ViewLoadingPanel';
 import { MapLegendCard } from '../../components/ui/MapLegendCard';
 import { CardBodyText, CardSectionLabel, SidebarCardHeader, SidebarCardHeaderBlock, SidebarCardSection, SidebarCardShell } from '../../components/Interval/cardUi';
 import CardRouteList from '../../components/Interval/CardRouteList';
@@ -283,8 +283,8 @@ export default function Fleet({ view = 'fleet', slug, agency, route, setRoute, a
   return (
     <>
       <StudioChips container={headerPortal} menus={menus} />
-      {/* The shared loading panel while the file comes in, then the shared empty line if there is none (CIV-1925 phase 4). */}
-      {file == null && <ViewLoadingPanel what={agency} />}
+      {/* The map's own loading pill while the file comes in (CIV-4705), then the shared empty line if there is none (CIV-1925 phase 4). */}
+      {file == null && <ViewLoadingPill what={agency} />}
       {file === 'missing' && <StudioPanel style={frameStyle}><PanelEmpty>{C.noData}</PanelEmpty></StudioPanel>}
       {ready && <Body view={view} slug={slug} file={ready} vehicles={vehicles} agency={agency} period={period} setPeriod={setPeriod} route={route} setRoute={setRoute} frameStyle={frameStyle} />}
     </>
@@ -380,8 +380,8 @@ function Body({ view, slug, file, vehicles, agency, period, setPeriod, route, se
           </PanelBody>
         </StudioPanel>
       ) : view === 'fleet' && vehicles == null ? (
-        // CIV-2003: while the vehicles file loads, the one shared loading panel, in the mode word the no-service line uses.
-        <ViewLoadingPanel what={vehiclesWord(agencyModes)} />
+        // CIV-2003: while the vehicles file loads, the map's own loading pill (CIV-4705), in the mode word the no-service line uses.
+        <ViewLoadingPill what={vehiclesWord(agencyModes)} />
       ) : view === 'fleet' ? (
         // CIV-1922: Fleet opens on the fleet itself, the vehicles the whole agency needs at the time of day. CIV-2002 (Ryan:
         // "This panel looks different than any other panel in Atlas"): Live's agency panel, a plain body and one Widget card.
