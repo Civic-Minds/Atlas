@@ -10,6 +10,7 @@ import { LIVE_MAP_TITLE } from './liveWording';
 import { ATLAS_MAP_CLAUSE, ATLAS_MAP_SUMMARY, PAGE_NAMES, SITE_NAME, tabTitle } from './pageNames';
 import { FEATURE_ROUTES } from './config';
 import { titleCase } from './titleCase';
+import { FREQUENT_SERVICE_TITLE } from './frequentService';
 import { siteModeLabel } from './siteMode';
 import { ABOUT_PATH, CHANGELOG_PATH, COMPARE_PATH, DOCS_PATH, FREQUENCY_PATH, HISTORY_PATH, LIVE_PATH, PLANNERS_PATH, PRIVACY_PATH, RESEARCH_PATH, RESEARCHERS_PATH, TERMS_PATH } from './pagePaths';
 import { FALLOFF_STORY, FREE_CHILD_FARES_STORY, FREQUENT_SERVICE_STORY, OVERNIGHT_STORY } from './researchStories';
@@ -195,7 +196,8 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
   },
   {
     path: FEATURE_ROUTES.frequentService.map,
-    title: tabTitle('Frequent Service Map'),
+    // CIV-4778: the view's one name (FREQUENT_SERVICE_TITLE), as its key and the story's card say it.
+    title: tabTitle(titleCase(FREQUENT_SERVICE_TITLE)),
     description: 'Routes that meet Atlas consistent-frequency thresholds, mapped across agencies.',
     indexable: false,
     gate: 'researchApps',

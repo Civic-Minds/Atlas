@@ -175,7 +175,7 @@ export default function FrequentServiceStory({ onExploreMap, agencies }: Props) 
       whatCounted: <>When an agency’s pages disagreed, we used the narrower definition. Not finding a definition does not mean an agency has no frequent service. For the weekday and Sunday charts, we counted the routes the map draws at every 15 or every 30 minutes or better at midday on each day, from Atlas’s published schedules on {longDate(frequentWeekendFetched)}. A route with branches counts by the stretch its branches share, so a route whose shared stretch runs every 15 minutes counts even if its branch ends run less often.</>,
       numbers: <>When an agency has more than one frequent tier, we used the fastest one that covers more than one route. When it gives a range, such as {headwayEveryRange(15, 20)}, we used the slower number, for weekday daytime.</>,
       rechecked: <>Between October 30 and November 3, we opened the source again for each of the {frequentServiceStoryStats.recheckedAgencies} agencies the chart counted. {frequentServiceStoryStats.namedNumericAgencies} still matched and {frequentServiceStoryStats.chartedAgencies} stay in the chart. {frequentServiceStoryStats.recheckLeftOut} are left out: Anchorage’s and VIA’s maps are gone, DART’s site returned an error, Foothill’s and Sun Tran’s sites block automated visits, and STM’s page doesn’t show the times to one.</>,
-      limitations: <>This is a source-backed sample, not an exhaustive census of every transit agency or a universal definition of frequent service. It describes the research sample.</>,
+      limitations: <>This covers the agencies whose own sources we found, not every transit agency. It doesn’t set one definition of frequent service for all of them.</>,
     }} />
   );
 

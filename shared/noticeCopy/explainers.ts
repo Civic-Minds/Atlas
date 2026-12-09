@@ -171,6 +171,7 @@ export const NOTICE_EXPLAINERS = {
   /** CIV-2222 line B: an agency with no published on-time window (Live's week figures). */
   N133: 'late-limit',
   /** CIV-3478: a diversion-held route's line (Studio's Live card). */
+  // N134 diversion-held (DIVERSION_LINE, shared/liveDashboard.ts)
   N134: 'service-change',
   /** An agency's own rollout note from its config (none set today); the beta-only notices link to beta instead. */
   N19: 'beta-rollout',
