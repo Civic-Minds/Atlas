@@ -14,6 +14,7 @@ import type { PeriodFigure } from '../../../shared/mcpStore';
 import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
 import { periodForAnswer } from './figures';
 import { compareSides, parseAskedDate, pickSchedule, type DatedSchedule } from './historyDates';
+import { MCP_ANSWER_NOTES } from '../answerNotes';
 
 type CatalogAgency = McpAgency;
 
@@ -158,7 +159,10 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   let todayFigures: DatedSchedule['cells'] = {};
   // Today's schedule, where it is shown as the last row: then "now" for the doubtful rule is today, not History's newest (#1619).
   let todayWait: Partial<Record<PeriodKey, number>> | null = null;
-  if (newestMonth && refreshed && refreshed > newestMonth) {
+  // GitHub #1515 (CIV-4851): a newest schedule saved before History v2 is read the older way (one direction's own wait), so
+  // today's row, from the same figures route_frequency gives, is shown beside it even in the same month.
+  const olderWay = (s: typeof snaps[number] | undefined) => !!s && !(s as unknown as { v2?: unknown }).v2;
+  if (newestMonth && ((refreshed && refreshed > newestMonth) || olderWay(newest))) {
     try {
       const today = findRoute(await routeList(agency, day), route.routeShortName);
       if (today) {
@@ -180,6 +184,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
       if (v.kind === 'value' && suspect(s, k)) { flagged++; return [PERIOD_LABELS[k], `${historyText(s, k, v.min)} (doubtful: likely a data error, being checked)`]; }
       return [PERIOD_LABELS[k], v.kind === 'value' ? historyText(s, k, v.min) : v.kind === 'none' ? 'no service' : null];
     }).filter(([, v]) => v != null)) })), ...(current ? [current] : [])],
+    ...(snaps.some(olderWay) ? { olderReading: MCP_ANSWER_NOTES.historyOlderReading(snaps.filter(olderWay).map(s => s.label).join(', ')) } : {}),
     ...(flagged ? { warning: `${flagged} figure(s) marked doubtful: every 3 minutes or less in an old schedule, on a route that now runs every 30 minutes or more. These are most likely data errors, not real service; don't report them as fact.` } : {}),
   };
   if (!compare) return out;
