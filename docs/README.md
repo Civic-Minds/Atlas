@@ -58,6 +58,7 @@ Read first: [Decisions](product/DECISIONS.md), then [Reprocessing shared route d
 | [Atlas Studio MCP server](../scripts/mcp/README.md) | Open when you set up or extend the private local server that answers planner questions from Atlas data. |
 | [Atlas Studio MCP test log](../scripts/mcp/TEST-LOG.md) | Open when you rerun the standing planner questions after an MCP change, or read past results. |
 | [Performance benchmark](engineering/PERFORMANCE_BENCHMARK.md) | Open when a change might slow the site and you need a repeatable load test. |
+| [Workspaces plan](engineering/WORKSPACES_PLAN.md) | Open before you move code between the site, pipeline, MCP, Workers and shared, or work a CIV-4695 step. |
 
 ## Adding or fixing an agency or feed
 
