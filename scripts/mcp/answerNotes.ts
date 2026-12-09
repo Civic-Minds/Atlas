@@ -97,6 +97,8 @@ export const MCP_ANSWER_NOTES = {
   liveRoutesOnly: (a: { name: string }, route: unknown) => `Atlas has Live figures for ${a.name} only on these routes; "${route}" is not one of them.`,
   noLiveRoute: (id: unknown) => `Atlas has no Live figures for route ${id} yet.`,
   noLiveRanking: 'Atlas has no ranking of recorded routes for this agency.',
+  // #2319 (CIV-4542): an assistant called 512 the only route that got worse, from rows it read by hand at two cut-offs.
+  lateMoreThanLastWeek: 'Every route here that was late more often this week than last week, at the standard cut-offs. Name each of them before saying a route was the only one; figures for one route at another cut-off can differ.',
   bunchingStart: 'startShare is the share of bunched or gapped gaps where the route starts; formsAt is the stretch where it forms (pattern "forms") or rises most; risePoints is how many percentage points it rises across that stretch.',
 
   // atlasData/stopsNear.ts
