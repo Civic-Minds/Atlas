@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { barOf, buildTally, readLogTallies, roundOf } from './testTally';
+import { barOf, buildTally, readLogTallies, readLogUngraded, roundOf } from './testTally';
 import { MCP_APP_NAMING_BAR, MCP_TEST_TALLY } from '../../shared/mcpTestTally';
 
 const lines = (rows: unknown[]) => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
@@ -114,3 +114,24 @@ describe('test rounds per AI app (CIV-4494)', () => {
   });
 });
 
+
+describe('a hand-run round in Claude on the web (CIV-4922)', () => {
+  const log = [
+    '## 2026-12-09: Ryan in Claude on the web (CIV-4922), hosted Atlas Studio, not graded',
+    '',
+    '7 questions asked, not graded (from the hosted call log).',
+    '',
+    '## 2026-12-08: overnight round 3, Claude Code',
+    '3 questions asked, not graded',
+  ].join('\n');
+
+  it('reads the app from the heading: Claude on the web is the Claude app, other Claude is Claude Code', () => {
+    expect(readLogUngraded(log).map(u => [u.date, u.app, u.questions])).toEqual([['2026-12-09', 'Claude', 7], ['2026-12-08', 'Claude Code', 3]]);
+  });
+
+  it('counts the round and its questions with no saved chats, and never toward the naming bar', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tally-4922-'));
+    const row = buildTally(dir, log).apps.find(a => a.app === 'Claude');
+    expect(row).toMatchObject({ rounds: 1, questions: 7, scored: 0, bankGraded: 0, meetsBar: false, lastRound: '2026-12-09' });
+  });
+});

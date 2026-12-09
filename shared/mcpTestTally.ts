@@ -6,7 +6,7 @@
 import tally from './data/mcp-test-tally.json';
 import { joinList } from './overflowText';
 
-export type TallyApp = 'Claude Code' | 'Gemini' | 'Codex';
+export type TallyApp = 'Claude' | 'Claude Code' | 'Gemini' | 'Codex';
 /**
  * CIV-3199 (live-studio-mcp.md): an AI app is named on cards, pages and help only once it has this many different graded
  * bank questions with at least this share right. Each question counts once per Atlas Studio version (Ryan, 2026-12-06:
@@ -43,6 +43,8 @@ export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] 
  */
 export interface SupportedAiApp { tally: TallyApp; ai: string; app: string }
 export const AI_APPS: readonly SupportedAiApp[] = [
+  // CIV-4922: Claude on the web or in the desktop app, where Ryan added it himself (2026-12-09).
+  { tally: 'Claude', ai: 'Claude', app: 'Claude' },
   { tally: 'Claude Code', ai: 'Claude', app: 'Claude Code' },
   { tally: 'Gemini', ai: 'Gemini', app: 'Gemini CLI' },
   { tally: 'Codex', ai: 'Codex', app: 'Codex CLI' },

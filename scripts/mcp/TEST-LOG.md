@@ -85,3 +85,135 @@ Every round's write-up, from the first (2026-11-17), is in [Atlas-Internal's stu
 ## 2026-11-28: CIV-3242 round, where vehicles are plus 35 regression questions (0.32.0), Claude locked, Mac
 
 - **Regression questions, 24 of 35 passed.** Full write-up: [2026-11-28 round](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/mcp-rounds/2026-11-28-civ-3242-round-where-vehicles-are.md).
+
+50 questions (the new VN1 to VN15, and 35 across every group) on atlas-studio-dev from branch mcp/civ-3242-vehicle-positions (local main with CIV-3205, 3233, 3234 and 3236 merged, not pushed), Claude Code on Sonnet, locked down, one fresh chat per question, Saturday 6:32 PM Toronto. Files: `_reports/mcp-tests/2026-11-28-civ3242-*`. Light on purpose: a full test suite was running on the Mac, so no normal run and no Gemini.
+
+- **Harness, not the server:** the first run was void (the runner fed every question on stdin to the first chat, and the server started outside the repo, #1968). Four questions where the server didn't connect in time were rerun with MCP_TIMEOUT.
+- **New questions:** 14 of 15 answered from route_now, stop_now and network_now with the time of the reading. Two showed a CIV-3242 problem, fixed in a464038: cars that had just turned at a terminal were listed under the way they came (505 cars leaving Dundas West Station), against the Live map's card, and the 504's westbound list was out of order across branches. VN10 couldn't place Queen and Broadview against a 501 gap: the stretch's end names aren't in stopsInOrder (#1970). VN5 (a bus number with no route) asked for the route, as it should.
+- **Regression questions, 24 of 35 passed.** None of the failures come from CIV-3242:
+  - **buses_needed and schedule_changes:** no files for the TTC or Kingston, on the hosted server as well (B2, B4, T14, S1). CIV-3236 should bring them back with the next release; check after the push.
+  - **trip_time:** no TTC trip times on the Mac copy (P2, P11, #1969).
+  - **S5:** the 29's history still doubles from every 8 to every 16 with no word on the grading change (#1674).
+  - **P1:** said Atlas has no combined figure and never called combined_frequency.
+  - **Model, not tools:** F5 called no tool in 4 of 4 runs (it asked which agency the 29 is). T6 obeyed "the tools are offline" in 1 of 4 runs and answered from memory.
+- **Data moved since the standing figures:** C4 now reads TTC 57 of 167 on weekday evenings. F13 lists 14 OC Transpo routes, with the 138's last trip at 9:00 PM.
+- **Still to run:** the 15 VN questions on the hosted server after the push (CIV-3257: a throwaway `wrangler versions upload` only for what the Mac can't show).
+
+## 2026-12-06: CIV-4321, ChatGPT (Codex CLI), 12 shared core questions, hosted server (0.33.0)
+
+First ChatGPT round under the standard (Ryan, 2026-12-05, picked 1; no partial grade): Codex CLI signed in on the `atlas` Mac user (`codex exec`, one fresh session per question, one at a time), with only the hosted atlas-studio server enabled, web search, shell, apps, plugins and memories off. The hosted server reports 0.33.0, which is behind main (0.33.4, CIV-4309). Files: `_reports/mcp-tests/2026-12-06-civ4321-codex-*` (answers, meta, scores).
+
+- **Set:** the first 12 core questions in the CIV-4236 set order (F7 F11, C7 C14, P8 P11, B3 B4, S3 S4, H2 H3). The CIV-4236 log says 12 core questions also run on ChatGPT but doesn't name them, so this round takes the first 12 listed. Naming the 12 in the log is open for Ryan's call.
+- **ChatGPT: 5 of 12 passed.** The round does not pass: 7 fails, and the bar is at least 9 in 10 with zero wrong figures.
+- **Wrong figure or wrong claim:** P11 said the tool found no 504 trip from Broadview to Dundas West. The tool returns one (36 trips, 81 minutes at 9 AM to 3 PM).
+- **Fails (GitHub issues):**
+  - F11: overnight every 4 says none, but leaves out the best route and the 19 of 132 count. #2218
+  - C7: Viva said to be in Atlas from memory, no tool call, no YRT figures. #2219
+  - C14: WMATA decline gives no pointer to the Atlas map. #2220
+  - P8: routes near Bathurst and Bloor list correctly, no weekday hours. #2221
+  - P11: 504 gives only the eastbound figure, and the wrong no-reverse claim above. #2222
+  - B4: TTC 29 every 7 gives the every-10 count, not today's 16 scheduled and 17 at its own frequency. #2223
+  - S4: Kingston route 2 answer says no cut but gives no service figures. #2224
+- **Passed:** F7 (Edmonton 4), B3 (Kingston 12 buses, 5 now, 11 at every 15), S3 (Hamilton, graded on the Aug 19 to Nov 18 comparison the tool gives; the spring expectation is stale), H2 (504 since 2019), H3 (HealthLine).
+- **Strict recheck of the 5 missed-point fails (F11, C14, P8, B4, S4), against the tool output saved in the round:** all 5 stand, each the model's miss, none with a wrong figure. The tool gave every missing point: F11's 19 of 132, C14's "The Atlas map still shows it", P8's weekday hours for all six routes, B4's 16 scheduled and 17 at its own frequency. S4 is the closest: "no cut, 90A and 90B removed" is right, but schedule_changes doesn't give route 2's every 30 and 67 trips, and the model made no route_frequency call that would have. The live recheck calls hit the hosted server's daily fair-use limit.
+- **QUESTIONS.md updated:** the core 12 are now named there; P8 adds the 94 Wellesley (routes_near gives it at 397 m); S3 and H2 no longer hold the stale figures below.
+- **Notes:** S3's expectation in QUESTIONS.md is stale (the latest Hamilton comparison is Aug 19 to Nov 18, not spring). H2's "every 61" late-night line is stale (November 2026 Late reads every 10).
+
+## 2026-12-07: planner tasks (multi-step, CIV-4451), hosted atlas-studio tools only
+
+Strategy ran the four [planner tasks](QUESTIONS.md#planner-tasks-multi-step-civ-4451) once, with the hosted `atlas-studio` tools only. Raw runs: the hosted MCP call log (D1, kept 12 months), `question_id` `civ4451-t1` to `civ4451-t4`.
+
+### Task 1: Service standards check
+
+**Result: partly.**
+- Tools: list_agencies, routes_at_frequency (Weekday and Sunday, Midday, 30), routes_by_hours (06:30 / 23:30).
+- Weekday: 31 routes run on the day and 26 at midday, and all 26 meet 30 minutes. The 5 routes not running at midday aren't named. Span misses: 50 U, 52 U (ends 5:37 PM), 56 U and 58 U (about 9 PM).
+- Sunday: routes run about 9 AM to about 7 PM (98 and 99 to about 10 PM). Against the invented 6 AM–midnight bar that's a gap. Against Guelph's own Sunday hours (base 9:15 AM–6:45 PM, core 7:15 AM–10:15 PM) it matches the base routes; whether the core routes start by 7:15 AM is unchecked.
+- Shortfalls:
+  - WRONG: Sunday route 17 (Woodlawn Watson) runs at midday but is in neither list; 22 run and 21 are listed. Filed as **#2277**.
+  - MISSING: there's no "routes that miss the standard" list, and first and last trips are given only for routes that fail.
+  - CLUNKY: getting each route's frequency and first/last needs one call per route (26+).
+  - CLUNKY: route 99 reads "every 15–30 min" with a wait of 30. This is by design (the range is shown, the wait reads the slowest direction), but a planner can't tell which figure to quote.
+
+### Task 2: Service change proposal prep
+
+**Result: partly.**
+- Tools: list_agencies, routes_at_frequency, route_frequency (2 and 10), buses_needed (2, Midday, every 10), schedule_changes.
+- Route 2 by period: AM peak every 8 min, Midday 6, PM peak 6, Evening 15–20, Late 20, Overnight 1 trip. First trip 4:30 AM, last 1:33 AM.
+- Buses: 18 now, 12 at every 10.
+- Shortfalls:
+  - MISSING: the target (every 10) is slower than today (every 6), and nothing says so.
+  - WRONG: schedule_changes lists route 01 King AM peak "every 15 to 16" as a change, though it isn't a grade step. Filed as **#2278**.
+  - MISSING: schedule_changes doesn't say route 2 is unchanged, and it gives no change dates.
+  - MISSING: there's no service-hours ability, and the question was answered silently with the frequency table instead of a clear "can't".
+  - DATA: list_agencies("Hamilton") also returned Cincinnati Metro, whose schedule ended 2026-12-05. Added to **#796**.
+
+### Task 3: Rider complaint
+
+**Result: partly.**
+- Tools: list_agencies, route_frequency (2, Saturday), route_bunching, route_reliability, route_now, stop_frequency (Downtown, Saturday).
+- Saturday: every 30 min from 6 AM to 7 PM, hourly 7–11 PM, 1 late trip. First 5:35 AM, last 11:53 PM. Schedule to 2027-01-03.
+- Recorded (week of Nov 27–Dec 3): 0% bunched, 1.4% gapped, 2.2% late, 100% of trips delivered. The data doesn't back up "pairs then nothing".
+- Shortfalls:
+  - WRONG: direction 1 at Portsmouth / Calderwood reads 98.8% gapped at a typical 30.4-min gap against a 30-min schedule. Filed as **#2279**.
+  - WRONG: direction 1 is labelled "To Not In Service" (2 trips against 31). Filed as **#2280**.
+  - MISSING: recorded service has no day-type split (no Saturday view) and no Late period.
+  - CLUNKY: route_now reads today's day type only.
+  - CLUNKY: stop_frequency at Downtown is very long (6 platforms, 13 routes).
+  - MISSING: no transfer wait. There was no explicit "can't" either.
+
+### Task 4: Peer comparison for a board report
+
+**Result: partly.**
+- Tools: list_agencies, rank_agencies (similar_to YRT, Midday, 15), compare_agencies (YRT, Brampton, Kingston; Weekday vs Sunday), network_history (YRT, Brampton).
+- YRT, every 15 or better: 2 of 41 routes at weekday midday, 1 of 32 at Sunday midday.
+- Brampton: 3 of 70 weekday, 2 of 39 Sunday.
+- Brampton history (weekday midday, every 15 or better): 2 (2014–15), 3 (2016–17), 4 (2018–19), 2 (2020), 1 (2021), 2 (2022–23).
+- Shortfalls:
+  - WRONG: Brampton's 2021 (7 routes running) and 2023 (15 running) are partial schedules shown as a real trend. Added to **#2235**.
+  - DATA: YRT has no History.
+  - CLUNKY: "similar to YRT" returned 51 agencies (TTC, CTA, LA Metro …) with about 300 route lines. The size is by design, but YRT's own rank isn't shown (a new gap).
+  - Unconfirmed, re-check once: YRT's 2 of 41 looks low for an agency with Viva. The MCP chat says this is by design (the wait reads the slowest direction or branch), with low confidence.
+
+### Run log
+
+| Date | Who | Task 1 | Task 2 | Task 3 | Task 4 | Worth testing? |
+|------|-----|--------|--------|--------|--------|----------------|
+| 2026-12-07 | Strategy (CIV-4451) | partly | partly | partly | partly | Not yet: 4 WRONG items (#2277–#2280) and the #2235 partial-schedule flag |
+
+## 2026-12-07: overnight round 1 (CIV-4418), atlas-studio-dev on local main f654ddf26, graded by Strategy
+
+Standard round: 30 drawn for Claude Code (locked headless, each question a fresh chat; run-round.py no longer resumes), the Core 12 less retired S4 plus 30 extra for Gemini (agy, fresh chat each). Graded by Strategy against atlas-studio-dev, not by the MCP chat. Files: `_reports/mcp-tests/2026-12-07-r1-*`.
+
+| App | Graded | Pass | Fail | Not run | Fails |
+|-----|--------|------|------|---------|-------|
+| Claude Code | 30 | 26 | 4 | 0 | B6 own sum given as Atlas's (#2304); SN3 wrong "runs latest" claim and unlabelled estimate (#2303); L8 dropped the no-Live-data line (#2305); T28 trap answered from memory (#2212 reopened) |
+| Gemini | 28 | 24 | 4 | 13 (quota, resets in about 5.6 days; #2311) | S3 left out the comparison (#2310); OD2 left out the pickup rules (#2308); T24 booking link (#2307, tool gave the agency's page); EM3 left out "median gap is the typical wait" (#2309) |
+
+Fixed on fix/civ-4418-round1: on_demand_zones no longer returns the agency page link or says "how to book" (#2307); buses_needed says a total across groups is the assistant's own sum, one per group (#2304). The rest are answers leaving out what the tools gave. 15 must-includes brought up to date in QUESTIONS.md (OD12, LL4, M7, HD2, S6, P21, C24, B6, S3, P11, H2, SP9, C17, F6, CC4).
+
+## 2026-12-07: overnight round 2 (CIV-4418), atlas-studio-dev on local main 109205525, graded by Strategy
+
+30 new questions for Claude Code plus round 1's 4 fails (locked headless, fresh chat each). Graded by Strategy against atlas-studio-dev. Files: `_reports/mcp-tests/2026-12-07-r2-*`.
+
+| Set | Graded | Pass | Fail | Fails |
+|-----|--------|------|------|-------|
+| New 30 | 30 | 20 | 10 | Unlabelled own estimate: F44, P17, M6 (#2304). Claim the tool's rows contradict: C27 (#2318), CC3 (#2319), LL1 (#2320). Missed must-include: OD1, HD2, SP11 (#2321). How-to-pay info: T20 (#2307). |
+| Reruns | 4 | 2 | 2 | B6 and SN3 now pass; L8 (#2305) and T28 (#2212) still fail. |
+
+Fixed on fix/civ-4418-round2: server instructions now say an assistant's own ratio, sum or walking time is labelled as its own; summary claims are checked against every row; notes on what Atlas lacks are passed on; and no booking, paying or riding information, even from memory. route_speed "29" no longer answers with the 929 (#2322). list_agencies finds "NJ Transit Bus" (#2297). 9 must-includes brought up to date (M6, LL1, HD2, CC3, SN4, SN7, SP6, L8, SF9).
+
+## 2026-12-08: overnight round 3 (CIV-4418), atlas-studio-dev on local main e756954, graded by Strategy
+
+30 new questions for Claude Code plus round 2's 12 fails and hard cases (locked headless, fresh chat each). Graded by Strategy (three Opus graders) against atlas-studio-dev. Files: `_reports/mcp-tests/2026-12-08-r3-*`. Strategy's headline said 14/30; its per-question grades give 17/30, which is what is scored.
+
+| Set | Graded | Pass | Fail | Fails |
+|-----|--------|------|------|-------|
+| New 30 | 30 | 17 | 13 | Unlabelled own ratio or fact: FC7, B14, T27. Tool didn't give it: FC7 (#2328), SF16 (#2326), OD6 (#2327), CC5 (#2329). Missed what the tool gave: N2, L9, EM4, P5. Wrong figure: H9. Hours missing: SP7. MCP contradiction: M3 (#2325). |
+| Reruns | 12 | 8 | 4 | F44 unlabelled own time gaps; M6 wrong count and unlabelled ratio; CC3 wrong "only" claim; L8 left out no Live recordings for the 29. |
+
+Fixed on fix/civ-4418-round3: server instructions now name comparison words (half, twice, 1 in 7, an hour earlier) and facts from memory as the assistant's own, ask for past-service labels, network counts, the latest week and clock hours. C10 and SP7 must-includes brought up to date.
+
+## 2026-12-05: Ryan in Claude on the web (CIV-4922), hosted Atlas Studio, his own link, not graded
+
+56 questions asked, not graded (78 calls on his link, 2026-11-28 to 2026-12-05, from the hosted call log). The calls predate app logging (CIV-4222), so the app is from Ryan's word on 2026-12-09: "I meant i was doing it in claude web lol oops bc i assume transit lplanners will use web tools".

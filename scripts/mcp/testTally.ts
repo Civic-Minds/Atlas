@@ -124,7 +124,31 @@ export function readChats(dir: string): { chats: Chat[]; notCounted: McpTestTall
   return { chats, notCounted };
 }
 
-const LOG_APPS: [RegExp, TallyApp][] = [[/\bGemini\b/, 'Gemini'], [/\bCodex\b/, 'Codex'], [/\bClaude\b/, 'Claude Code']];
+// CIV-4922: "Claude on the web" is the Claude app (web or desktop); any other "Claude" in a heading is Claude Code.
+const LOG_APPS: [RegExp, TallyApp][] = [[/\bGemini\b/, 'Gemini'], [/\bCodex\b/, 'Codex'], [/\bClaude on the web\b/, 'Claude'], [/\bClaude\b(?! on the web)/, 'Claude Code']];
+const logAppOf = (heading: string): TallyApp | null => {
+  const hits = LOG_APPS.filter(([re]) => re.test(heading));
+  return hits.length === 1 ? hits[0][1] : null;
+};
+
+/**
+ * CIV-4922: a round a person ran by hand in an app with no saved chats (Ryan's own test in Claude on the web, 2026-12-09),
+ * recorded in TEST-LOG.md as "N questions asked, not graded" under a heading that names the app. It counts as a round and
+ * its questions, never toward the naming bar (no graded pairs).
+ */
+export function readLogUngraded(log: string): { date: string; app: TallyApp; round: string; questions: number }[] {
+  const out: { date: string; app: TallyApp; round: string; questions: number }[] = [];
+  let date: string | null = null;
+  let app: TallyApp | null = null;
+  let round = '';
+  for (const line of log.split('\n')) {
+    const h = line.match(/^## (\d{4}-\d{2}-\d{2}):(.*)$/);
+    if (h) { date = h[1]; app = logAppOf(h[2]); round = line; continue; }
+    const m = line.match(/^(\d+) questions? asked, not graded\b/i);
+    if (date && app && m) out.push({ date, app, round, questions: Number(m[1]) });
+  }
+  return out;
+}
 
 /** "N of M passed" lines in TEST-LOG sections dated before SCORES_FILES_FROM, with the app the heading names. */
 export function readLogTallies(log: string): { date: string; app: TallyApp; passed: number; failed: number }[] {
@@ -133,7 +157,7 @@ export function readLogTallies(log: string): { date: string; app: TallyApp; pass
   let app: TallyApp | null = null;
   for (const line of log.split('\n')) {
     const h = line.match(/^## (\d{4}-\d{2}-\d{2}):(.*)$/);
-    if (h) { date = h[1]; app = LOG_APPS.filter(([re]) => re.test(h[2])).length === 1 ? LOG_APPS.find(([re]) => re.test(h[2]))![1] : null; continue; }
+    if (h) { date = h[1]; app = logAppOf(h[2]); continue; }
     if (!date || !app || date >= SCORES_FILES_FROM || /figure check/i.test(line)) continue;
     const m = line.match(/(\d+) of (\d+) passed/i);
     if (m) out.push({ date, app, passed: Number(m[1]), failed: Number(m[2]) - Number(m[1]) });
@@ -175,6 +199,8 @@ export function buildTally(dir: string, log: string): McpTestTally {
     d.passed += c.verdicts.filter(v => v === 'pass').length;
     d.failed += c.verdicts.filter(v => v === 'fail').length;
   }
+  const ungraded = readLogUngraded(log);
+  for (const u of ungraded) day(u.date, u.app).questions += u.questions;
   for (const t of readLogTallies(log)) {
     const d = days.get(`${t.date}|${t.app}`);
     if (!d) continue; // a tally with no saved chats behind it is not counted
@@ -192,7 +218,9 @@ export function buildTally(dir: string, log: string): McpTestTally {
   }
   const apps = new Map<TallyApp, TallyRow>();
   const rounds = new Map<TallyApp, number>();
-  for (const app of new Set(chats.map(c => c.app))) rounds.set(app, new Set(chats.filter(c => c.app === app).map(c => c.round)).size);
+  for (const app of new Set([...chats.map(c => c.app), ...ungraded.map(u => u.app)])) {
+    rounds.set(app, new Set(chats.filter(c => c.app === app).map(c => c.round)).size + new Set(ungraded.filter(u => u.app === app).map(u => u.round)).size);
+  }
   for (const d of dayList) {
     const a = apps.get(d.app) ?? { app: d.app, rounds: rounds.get(d.app) ?? 0, questions: 0, scored: 0, passed: 0, failed: 0, lastRound: d.date, ...barOf(pairs.get(d.app)) };
     a.questions += d.questions; a.scored += d.scored; a.passed += d.passed; a.failed += d.failed;
