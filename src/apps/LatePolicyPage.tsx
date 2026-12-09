@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { longDate } from '../../shared/dateText';
+import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages';
 import { countText } from '../../shared/numberText';
 import { LATE_DEFINITION } from '../../shared/liveWording';
 import { LATE_STORY_DRAFT } from '../../shared/researchStories';
@@ -21,10 +22,10 @@ interface LateRow { name: string; country: string; window: string; url: string; 
 const DATA = LATE_POLICIES as { checkedAt: string; firstChecked: string; agencies: number; numeric: number; gapTest: number; checked: number; byCountry: Record<string, number>; rows: LateRow[] };
 
 const COLUMNS: SortableColumn<LateRow>[] = [
-  { key: 'name', header: 'Agency', cell: r => r.name, rowHeader: true, className: 'min-w-40 font-normal', align: 'left' },
-  { key: 'country', header: 'Country', cell: r => r.country, align: 'left', narrowHide: true },
-  { key: 'window', header: 'Its rule, in its words', cell: r => r.window, align: 'left', grow: true },
-  { key: 'source', header: 'Source', cell: r => <a href={r.url} className={UNDERLINED_LINK} target="_blank" rel="noreferrer">Its page</a>, narrowHide: true },
+  { key: 'name', header: RC.columns.agency, cell: r => r.name, rowHeader: true, className: 'min-w-40 font-normal', align: 'left' },
+  { key: 'country', header: RC.columns.country, cell: r => r.country, align: 'left', narrowHide: true },
+  { key: 'window', header: RC.late.rule, cell: r => r.window, align: 'left', grow: true },
+  { key: 'source', header: RC.columns.source, cell: r => <a href={r.url} className={UNDERLINED_LINK} target="_blank" rel="noreferrer">{RC.columns.sourceLink}</a>, narrowHide: true },
 ];
 
 export default function LatePolicyPage() {
@@ -63,7 +64,7 @@ export default function LatePolicyPage() {
           </dl>
           <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Each Agency’s On-Time Rule</h2>
-            <SearchBox value={query} onChange={setQuery} placeholder="Find an agency" className="mt-4" />
+            <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
             <div className="mt-4">
               <SortableDataTable columns={COLUMNS} rows={rows} rowKey={r => r.name} caption="Each agency’s on-time rule" narrowFit />
             </div>

@@ -13,7 +13,7 @@ import { FREQUENT_SERVICE_TITLE } from './frequentService';
 import { SITE_NAME, tabTitle } from './pageNames';
 import { titleCase } from './titleCase';
 import { countText, countWord, decimalText } from './numberText';
-import { headwayEveryList, headwayOrBetter } from './headwayText';
+import { headwayEvery, headwayEveryList, headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
 import { clockTime } from './timeText';
@@ -192,7 +192,7 @@ export const FREQUENT_MEANS_DRAFT: ResearchPageDraft = {
   heading: FREQUENT_MEANS_TITLE,
   intro: ({ agencies, fifteen, faster, slower }) => [
     `Many agencies draw a "frequent network" on their maps, but they don’t all mean the same thing by it. We found ${countText(agencies)} agencies in Canada, the United States and France that publish what their own word means, and checked each one again on its own page.`,
-    `${countText(fifteen)} mean every 15 minutes, the line Atlas uses. ${countText(faster)} set a shorter wait, and ${countText(slower)} a longer one, up to every 30.`,
+    `${countText(fifteen)} mean ${headwayEvery(15)}, the line Atlas uses. ${countText(faster)} set a shorter wait, and ${countText(slower)} a longer one, up to every 30.`,
   ],
 };
 

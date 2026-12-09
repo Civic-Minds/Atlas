@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { longDate } from '../../shared/dateText';
+import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages';
+import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText } from '../../shared/numberText';
 import { FREQUENT_MEANS_DRAFT } from '../../shared/researchStories';
 import PageShell from '../components/ui/PageShell';
@@ -30,11 +32,11 @@ const noFigure = DATA.agencies.length - withMinutes.length;
 const howOften = (r: FrequentMeansRow) => (r.minutes == null ? 'No figure given' : `Every ${r.minutes} min`);
 
 const COLUMNS: SortableColumn<FrequentMeansRow>[] = [
-  { key: 'name', header: 'Agency', cell: r => r.name, rowHeader: true, className: 'min-w-40 font-normal', align: 'left' },
-  { key: 'label', header: 'Its word', cell: r => r.label, align: 'left', narrowHide: true },
-  { key: 'minutes', header: 'How often', cell: howOften, worst: r => r.minutes ?? Infinity },
-  { key: 'when', header: 'When', cell: r => r.when ?? '–', align: 'left', narrowHide: true },
-  { key: 'source', header: 'Source', cell: r => <a href={r.url} className={UNDERLINED_LINK} target="_blank" rel="noreferrer" title={r.quote}>Its page</a>, narrowHide: true },
+  { key: 'name', header: RC.columns.agency, cell: r => r.name, rowHeader: true, className: 'min-w-40 font-normal', align: 'left' },
+  { key: 'label', header: RC.frequentMeans.word, cell: r => r.label, align: 'left', narrowHide: true },
+  { key: 'minutes', header: RC.frequentMeans.howOften, cell: howOften, worst: r => r.minutes ?? Infinity },
+  { key: 'when', header: RC.frequentMeans.when, cell: r => r.when ?? MISSING_VALUE, align: 'left', narrowHide: true },
+  { key: 'source', header: RC.columns.source, cell: r => <a href={r.url} className={UNDERLINED_LINK} target="_blank" rel="noreferrer" title={r.quote}>{RC.columns.sourceLink}</a>, narrowHide: true },
 ];
 
 export default function FrequentMeansPage() {
@@ -55,7 +57,7 @@ export default function FrequentMeansPage() {
       sources: <>Only the agency’s own pages and documents: its network map, service standards or route pages. Each row links to its page; hover it for the words we found.</>,
       whatCounted: <>The wait in each agency’s own words. Where it gives a range ("every 2 to 12 minutes"), the longest wait counts. {countText(noFigure)} name a frequent network without a figure. Atlas calls a route frequent at every {ATLAS_FREQUENT} min or better, judged the same way for every agency.</>,
       notFound: <>The rest could not be checked again: their pages were gone, blocked automated visits or had no readable text. They are left out rather than shown with old words.</>,
-      limitations: <>Agencies set their own hours for "frequent": some mean all day, some only at rush hour. This page compares the wait they promise, not whether their routes keep it.</>,
+      limitations: <>Agencies set their own hours for "frequent": some mean the whole day, some only at rush hour. This page compares the wait they promise, not whether their routes keep it.</>,
     }} />
   );
   return (
@@ -73,7 +75,7 @@ export default function FrequentMeansPage() {
           </dl>
           <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">What Each Agency Calls Frequent</h2>
-            <SearchBox value={query} onChange={setQuery} placeholder="Find an agency" className="mt-4" />
+            <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
             <div className="mt-4">
               <SortableDataTable columns={COLUMNS} rows={rows} rowKey={r => r.name} caption="What each agency calls frequent" narrowFit />
             </div>

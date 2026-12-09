@@ -1,5 +1,6 @@
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import ArrowLink from '../components/ui/ArrowLink';
+import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages';
 import Tag from '../components/ui/Tag';
 import Card from '../components/ui/Card';
 import AppLink from '../components/ui/AppLink';
@@ -47,7 +48,7 @@ export default function ResearchPage() {
             {/* CIV-4897: every study, with or without a page, newest first; dev server only until Ryan picks. */}
             {import.meta.env.DEV && (
               <section aria-labelledby="research-every-study" className="mt-10">
-                <SectionTitle id="research-every-study" level="section">Every Study</SectionTitle>
+                <SectionTitle id="research-every-study" level="section">{RC.everyStudy}</SectionTitle>
                 <ul className="mt-4 divide-y divide-[var(--border)]">
                   {researchIndexNewestFirst().map(({ title, line, date, href }) => (
                     <li key={title} className="py-3">
