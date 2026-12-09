@@ -25,7 +25,9 @@ export function nightAndMorningTrips(rows: ReadonlyArray<{ departuresByHour?: Re
   const isMorning = (h: number) => h < 24;
   const night = departuresInPeriodClockHours(only(h => h >= 24), period, lastBoarding);
   const morning = departuresInPeriodClockHours(only(isMorning), period, lastBoarding);
-  if (!night || !morning || lastBoarding == null) return null;
+  // Round 4 P5: a period with only the next morning's first trips (TTC 510 Overnight: 6 in the 5 AM hour, after the night's last
+  // boarding at 1:18 AM) says so too, so "some trips" doesn't read as night service.
+  if (!morning || lastBoarding == null || (!night && period !== 'overnight')) return null;
   const hours = [...new Set(rows.flatMap(row => Object.entries(row.departuresByHour ?? {}).filter(([h, n]) => isMorning(+h) && isHourInPeriod(+h, period) && n > 0).map(([h]) => +h)))].sort((a, b) => a - b);
   return { night, morning, morningHours: `${hours.length > 1 ? 'from' : 'in'} the ${clockTime(hours[0] * 60)} hour` };
 }
@@ -60,7 +62,9 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const above = !edge && waitAboveShown(shown, waitMinutes)
     ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
     : null;
-  const splitMeaning = split ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}` : null;
+  const splitMeaning = !split ? null
+    : split.night ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}`
+    : `All ${split.morning} start the morning, ${split.morningHours}; the night's last boarding is at ${serviceClock(lastBoarding!)}, so none run in the night`;
   const meaning = [rangeMeaning, above, splitMeaning].filter(Boolean).join('. ');
   return {
     period: PERIOD_LABELS[period],
