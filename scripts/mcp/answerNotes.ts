@@ -37,7 +37,8 @@ export const MCP_ANSWER_NOTES = {
   leftOutByRule: (minutes: number) => `These routes' typical wait is ${headwayOrBetter(minutes)}, but some of their waits in this part of the day run longer, so the map's every-${minutes} filter leaves them out. Name them when you answer.`,
 
   // compare_agencies
-  vs: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first.',
+  // #1409 (CIV-4538): an assistant said 2 of Brampton's 3 weekday routes stay on Sunday from the two counts; only 502 does.
+  vs: 'Each agency\'s vs block is the same count on the vs day and part of the day; change is its routesMeeting minus the first. routesKept meet the bar on both, routesDropped only on the first, routesAdded only on the vs day and part of the day: say which routes stay from these lists, never from the counts.',
   sameAgency: (names: readonly string[], agency: string) => `${names.map(n => `"${n}"`).join(' and ')} are the same agency (${agency}), shown once.`,
 
   // service_amounts (CIV-4446: inService is interim wording; Editorial's one line replaces it)
