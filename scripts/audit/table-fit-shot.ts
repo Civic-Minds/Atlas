@@ -8,10 +8,11 @@
 import { chromium } from 'playwright';
 import { MCP_DOCS_PATH, STUDIO_COVERAGE_PATH } from '../../shared/rules/paths';
 import { STUDIO_PAGES, studioPath } from '../../shared/studioAgencies';
+import { STUDIO_DEFAULT_AGENCY } from '../../shared/rules/focus.js';
 
 const TABLE_FIT_WIDTHS = [1280, 1024] as const;
 
-const [base, agency = 'ttc'] = process.argv.slice(2);
+const [base, agency = STUDIO_DEFAULT_AGENCY] = process.argv.slice(2);
 if (!base) { console.error('Usage: table-fit-shot.ts <base URL> [agency]'); process.exit(2); }
 const pages = [MCP_DOCS_PATH, STUDIO_COVERAGE_PATH, ...STUDIO_PAGES.map(page => studioPath({ page, agency, route: null }))];
 
