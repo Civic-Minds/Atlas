@@ -2,7 +2,7 @@ import type { McpAgency } from '../../../shared/mcpStore';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../../shared/config';
 import { type DayType } from '../../../shared/rules/days';
 import { compareRouteNumber } from '../../../shared/sortCompare';
-import { snapshotsNewestFirst, usableSnapshots } from '../../../src/utils/historySnapshots';
+import { snapshotsNewestFirst, usableSnapshots } from '../../../src/utils/snapshotOrder';
 import { historyDayPeriodValue, historyDayTrunk } from '../../../src/utils/historyYearMap';
 import { buildHistoryNetwork, passesHistoryLimit, valueOf as networkValue } from '../historyNetwork';
 import type { HistoryNetwork } from '../../../shared/historyNetwork';

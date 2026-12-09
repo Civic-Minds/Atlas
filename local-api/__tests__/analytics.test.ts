@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dailyOf, moreRequests, readWindow, windowRequests } from '../analytics';
-import { actionName, ANALYTICS_LABEL_MAX, ANALYTICS_TOP_ROWS, placeName, renamedRows, shortLabel, sourceName } from '../../shared/analytics';
+import { actionName, ANALYTICS_LABEL_MAX, ANALYTICS_TOP_ROWS, placeName, renamedRows, shortLabel, sourceName } from '../../shared/analyticsReport';
 
 // CIV-2068: the Analytics page's figures from the GA4 Data API (read-only key on this Mac).
 describe('Analytics through the local API', () => {
