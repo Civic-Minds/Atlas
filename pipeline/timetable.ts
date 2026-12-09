@@ -73,6 +73,10 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
     kmMemo.set(key, km);
     return km;
   };
+  // CIV-4513 (#2315): stations whose visits use several child stops; each child's visits are also kept under its own id.
+  const childrenOf = new Map<string, Set<string>>();
+  for (const list of byTrip.values()) for (const v of list) if (v.stop !== v.place) (childrenOf.get(v.place) ?? childrenOf.set(v.place, new Set()).get(v.place)!).add(v.stop);
+  const childStops: Record<string, number[]> = {};
   for (const t of trips) {
     let mask = 0;
     for (const k of ['Weekday', 'Saturday', 'Sunday'] as const) if (days[k] && byDay.get(days[k]!)?.has(t.service_id)) mask |= DAY_BIT[k];
@@ -91,6 +95,7 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
       const flat: number[] = [];
       for (const v of visits) flat.push(idx(placeIdx, v.place, () => places.push(v.place)), v.dep! + shift, v.arr! + shift);
       out.push(km == null ? [r, h, mask, flat] : [r, h, mask, flat, km]);
+      visits.forEach((v, pos) => { if ((childrenOf.get(v.place)?.size ?? 0) > 1) (childStops[v.stop] ??= []).push(out.length - 1, pos); });
       for (const l of legsByTrip.get(t.trip_id) ?? []) {
         const a = visits.findIndex(v => v.stop === l.fromStopId);
         const b = a < 0 ? -1 : visits.findIndex((v, i) => i > a && v.stop === l.toStopId);
@@ -98,5 +103,5 @@ export function buildTimetable(gtfs: GtfsData, week: { referenceDate: string; by
       }
     }
   }
-  return { v: TIMETABLE_VERSION, referenceDate, days, places, routes, headsigns, trips: out, ...(flagged.length ? { flagged } : {}) };
+  return { v: TIMETABLE_VERSION, referenceDate, days, places, routes, headsigns, trips: out, ...(flagged.length ? { flagged } : {}), ...(Object.keys(childStops).length ? { childStops } : {}) };
 }

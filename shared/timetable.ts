@@ -36,6 +36,12 @@ export interface Timetable {
    * leg and its km (one decimal), for trip_time's warning. Gone on the rebuild after the agency fixes it.
    */
   flagged?: FlaggedLeg[];
+  /**
+   * CIV-4513 (#2315): where a parent station has several child stops (TTC Ossington's bus bays, one per direction), each
+   * child stop's own visits as [trip, position in the trip] pairs, keyed by its stop id, so a stop answer reads that one
+   * bay or platform rather than the whole station. Missing on timetables built before it, and for stations with one stop.
+   */
+  childStops?: Record<string, number[]>;
 }
 
 /** One place's visits in a shard: [trip, position in the trip, departure, arrival] repeated. */
@@ -92,6 +98,9 @@ export function placeCoords(stops: ReadonlyArray<{ id: string; parent?: string; 
 const VISITS_PER_SHARD = 40_000;
 const MAX_SHARDS = 256;
 
+/** CIV-4513: a trip's visits list holds this many numbers per visit: its place index, departure and arrival (pipeline/timetable.ts). */
+const VISIT_FIELDS = 3;
+
 /**
  * The release's index and shards for one timetable. With `coordOf` (a place's position), places are grouped by where
  * they are, so a station and the stops a short walk away share a shard or two and one answer reads few files; each
@@ -123,6 +132,16 @@ export function splitTimetable(t: Timetable, coordOf?: (place: string) => { lat:
       list.push(trip, k / 3, v[k + 1], v[k + 2]);
     }
   });
+  // CIV-4513: a child stop's visits sit in its station's shard, under its own stop id.
+  for (const [stop, pairs] of Object.entries(t.childStops ?? {})) {
+    for (let k = 0; k < pairs.length; k += 2) {
+      const [trip, pos] = [pairs[k], pairs[k + 1]];
+      const v = t.trips[trip]?.[3];
+      if (!v || pos * VISIT_FIELDS >= v.length) continue;
+      const list = (out[shardFor(where, t.places[v[pos * VISIT_FIELDS]])].places[stop] ??= []);
+      list.push(trip, pos, v[pos * VISIT_FIELDS + 1], v[pos * VISIT_FIELDS + 2]);
+    }
+  }
   return {
     index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: timetableTripStarts(t), ...(t.flagged?.length ? { flagged: t.flagged } : {}) },
     shards: out,
@@ -291,6 +310,16 @@ export function mergeTimetables(main: Timetable, extra: Timetable): Timetable {
   // CIV-3557: the supplemental feed's flagged legs, on its trips' new numbers.
   const flagged: FlaggedLeg[] = [...(main.flagged ?? []), ...(extra.flagged ?? []).map(([t, ...rest]) => [t + tripBase, ...rest] as FlaggedLeg)];
   if (flagged.length) out.flagged = flagged;
+  // CIV-4513: the supplemental feed's child stops, on its trips' new numbers.
+  if (main.childStops || extra.childStops) {
+    const childStops: Record<string, number[]> = {};
+    for (const [stop, pairs] of Object.entries(main.childStops ?? {})) childStops[stop] = pairs.slice();
+    for (const [stop, pairs] of Object.entries(extra.childStops ?? {})) {
+      const list = (childStops[stop] ??= []);
+      for (let k = 0; k < pairs.length; k += 2) list.push(pairs[k] + tripBase, pairs[k + 1]);
+    }
+    out.childStops = childStops;
+  }
   for (const d of Object.keys(out.days) as DayType[]) out.days[d] ??= extra.days[d];
   return out;
 }
