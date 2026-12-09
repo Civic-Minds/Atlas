@@ -67,6 +67,8 @@ export const MCP_ANSWER_NOTES = {
   noPlaceMatch: 'No stop name matches every part of that place. Try a station or a street name as the stops are named.',
 
   // stop_frequency
+  // CIV-4736: combined_frequency asked with routes and no stops answered 'No stop matching ""'.
+  giveTwoStops: 'combined_frequency needs the stop the trips leave from (from_stop) and a stop they reach (to_stop). Ask which stretch is meant; for every route leaving one stop, use stop_frequency.',
   giveStop: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).',
   // CIV-4720: stop "Oakwood & Eglinton" with stop_id 5916 answered for Oakwood & St Clair without a word.
   stopIdNameDiffers: (stopId: string, matched: string, asked: string) => `Stop ID ${stopId} is ${matched}, not "${asked}": these figures are for ${matched}. Say so, or ask which stop was meant.`,

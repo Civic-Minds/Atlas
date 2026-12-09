@@ -92,6 +92,13 @@ describe('trip_time and combined_frequency from the timetable (CIV-3205)', () =>
       expect([res.from, res.to], tool).toEqual([['Bravo St'], ['Alpha Station']]);
     }
   });
+  // CIV-4736: asked with no stops, it asks for them instead of 'No stop matching ""'.
+  it('combined_frequency with no stops asks for the two stops', async () => {
+    const h = await withStore(true);
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    expect(await h.combined_frequency({ agency: 'Fixture Transit' })).toMatchObject({ combined: null, note: MCP_ANSWER_NOTES.giveTwoStops });
+    expect(await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha' })).toMatchObject({ combined: null });
+  });
   it('combined_frequency counts the routes together, with two departures a minute or less apart as one', async () => {
     const h = await withStore(true);
     const res = await h.combined_frequency({ agency: 'Fixture Transit', from_stop: 'Alpha', to_stop: 'Charlie', day: 'Weekday', from_time: '10:00', to_time: '11:00' }) as { routes: string[]; byWindow: Array<{ combined: { trips: number; departures: number }; eachRoute: Record<string, { trips: number }> }>; leaveTogether: Array<{ tripsListed: number; departuresCountedAsOne: number; departures: number }> };

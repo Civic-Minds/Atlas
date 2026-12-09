@@ -62,6 +62,8 @@ export const tripHandlers: Record<string, (args: Args) => unknown | Promise<unkn
   },
   combined_frequency: async (args) => {
     const a = await needAgency(args.agency);
+    // CIV-4736: no stops given asks for them, never 'No stop matching ""'.
+    if (!String(args.from_stop ?? '').trim() || !String(args.to_stop ?? '').trim()) return { agency: a.name, combined: null, note: MCP_ANSWER_NOTES.giveTwoStops };
     // from_time "now" (#1627): the hour from the agency's current time, on today's day type.
     const { w, now } = await windowOrNow(a, args);
     const dayType = now && args.day == null ? now.day : data.parseDay(args.day);
