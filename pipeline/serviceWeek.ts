@@ -114,12 +114,7 @@ export function readServiceWeek(
     onStatus?.(`Dropped ${nearDuplicates.size} near-duplicate trip(s) listed under a second service (#1143).`);
     gtfs = { ...gtfs, trips: gtfs.trips.filter(t => !nearDuplicates.has(t.trip_id)), stopTimes: gtfs.stopTimes.filter(st => !nearDuplicates.has(st.trip_id)) };
   }
-  // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
-  // row, judged on the same active service sets the rest of the pipeline draws.
-  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows);
-  options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
-  // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
-  const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
+  // CIV-4511: the shape filter is built first (it reads no origin label) so an origin is labelled only where its row is drawn.
   const activeServiceIdsByDay = new Map<DayType, Set<string>>();
   const calendarDaysForType = (dayType: DayType): DayName[] =>
     dayType === 'Weekday' ? [...WEEKDAYS] : [dayType as DayName];
@@ -133,6 +128,12 @@ export function readServiceWeek(
   }
   const activeForShapes = new Set<string>(ALL_DAYS.flatMap(day => [...activeServiceIdsByCalendarDay.get(day)!]));
   const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows));
+  // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
+  // row, judged on the same active service sets the rest of the pipeline draws.
+  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows, shapes.shapeFilterForPhase1);
+  options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
+  // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
+  const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
   const { shapeById, shapeFilterForPhase1, dayPickShapes } = shapes;
 
   onStatus?.('Running phase 1...');

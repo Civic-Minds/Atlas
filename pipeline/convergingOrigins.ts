@@ -234,6 +234,8 @@ export function originRowWithoutNight(p: Record<string, unknown>): boolean {
 export interface ConvergingOriginOptions {
   /** Directions (convergingOriginKeys) that waive the stop-share floor. */
   waiveStopShare?: ReadonlySet<string>;
+  /** The phase-1 shape filter (shapeFilterForPhase1): an origin is labelled only where one of its patterns' shapes is kept, so its row is drawn (CIV-4511). */
+  shapeFilter?: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 type Pattern = { key: string; shapeId: string; first: string; last: string; stops: Set<string>; order: string[]; trips: string[]; firstName: string; firstStopName: string; tripsByDay?: Map<DayType, string[]> };
@@ -257,6 +259,20 @@ function leadingOwnMeters(a: Pattern, b: Pattern, at: ReadonlyMap<string, { lat:
   const merge = a.order.find(stopId => b.stops.has(stopId));
   const from = at.get(a.order[0]); const to = merge ? at.get(merge) : undefined;
   return from && to ? metersBetween(from, to) : 0;
+}
+
+function sharedCount(a: Pattern, b: Pattern): number { let n = 0; for (const stop of a.stops) if (b.stops.has(stop)) n++; return n; }
+
+/** The origin a pattern's trips pool into: by first stop, else the one origin whose line it starts on, else the one it shares most stops with (more trips on a tie). */
+function homeOfIn(origins: readonly Pattern[], pattern: Pattern): Pattern {
+  const byFirst = origins.find(o => o.first === pattern.first);
+  if (byFirst) return byFirst;
+  const onLine = origins.filter(o => o.stops.has(pattern.first));
+  if (onLine.length === 1) return onLine[0];
+  return origins.reduce((best, o) => {
+    const d = sharedCount(o, pattern) - sharedCount(best, pattern);
+    return d > 0 || (d === 0 && o.trips.length > best.trips.length) ? o : best;
+  }, origins[0]);
 }
 
 export function originVariantLabel(stopName: string): string {
@@ -367,6 +383,24 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
       }
       if (converging.size < 2) continue;
     }
+    // CIV-4511: an origin whose shapes the phase-1 shape filter drops for this headsign is never drawn; labelling it would
+    // leave its trips out of every row, so it is not an origin (fewer than two left: the slot stays plain).
+    const shapeFilter = options.shapeFilter;
+    if (shapeFilter) {
+      const kept = (p: Pattern): boolean => {
+        const trip = tripById.get(p.trips[0])!;
+        if (!trip.shape_id?.trim()) return true;
+        const base = `${trip.route_id}::${trip.direction_id?.trim() || '0'}`;
+        const headsign = trip.trip_headsign?.trim();
+        const expected = (headsign && shapeFilter.get(`${base}::${headsign}`)) || shapeFilter.get(base);
+        return !expected || expected.has(p.shapeId);
+      };
+      const homes = (pattern: Pattern): Pattern => homeOfIn([...converging], pattern);
+      const drawn = new Set<Pattern>();
+      for (const p of slot.values()) if (kept(p)) drawn.add(homes(p));
+      for (const o of [...converging]) if (!drawn.has(o)) converging.delete(o);
+      if (converging.size < 2) continue;
+    }
     const origins = [...converging];
     // Every pattern of the slot joins an origin: by its first stop, else by the one origin
     // whose line it starts on (a thin late-night variant of the Ossington pattern, TTC 94),
@@ -376,17 +410,7 @@ export function labelConvergingOrigins(gtfs: GtfsData, activeByDay: Map<DayName,
     // read its few trips as the whole service at stops every origin's bus serves (LA Metro
     // 108's Culver City short turns, 30 trips, drew an irregular row beside two origin rows
     // every 10 in the 16-agency scan), so it joins the nearest origin's row instead.
-    const sharedCount = (a: Pattern, b: Pattern): number => { let n = 0; for (const stop of a.stops) if (b.stops.has(stop)) n++; return n; };
-    const homeOf = (pattern: Pattern): Pattern => {
-      const byFirst = origins.find(o => o.first === pattern.first);
-      if (byFirst) return byFirst;
-      const onLine = origins.filter(o => o.stops.has(pattern.first));
-      if (onLine.length === 1) return onLine[0];
-      return origins.reduce((best, o) => {
-        const d = sharedCount(o, pattern) - sharedCount(best, pattern);
-        return d > 0 || (d === 0 && o.trips.length > best.trips.length) ? o : best;
-      }, origins[0]);
-    };
+    const homeOf = (pattern: Pattern): Pattern => homeOfIn(origins, pattern);
     // Same-day gate, per drawn day type: the day types on which at least two origins each run
     // MIN_TRIPS trips and MIN_TRIP_SHARE of the slot's trips.
     const tripsByDay = (p: Pattern): Map<DayType, string[]> => {
