@@ -63,7 +63,7 @@ describe('the Time pickers\' Now (CIV-4422)', () => {
 
   it('uses Editorial\'s words', () => {
     expect(NOW_PERIOD_LABEL).toBe('Now');
-    expect(NOW_PERIOD_HINT).toBe('Follows the clock, using the published schedule.');
+    expect(NOW_PERIOD_HINT).toBe('Follows the clock and updates the map’s time of day on its own.');
     expect(nowPeriodChipLabel(PERIOD_LABELS.midday)).toBe('Now · Midday');
   });
 });

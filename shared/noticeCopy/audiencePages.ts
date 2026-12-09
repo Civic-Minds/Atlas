@@ -48,9 +48,10 @@ export const DAY_LABEL = 'Day';
 export const TIME_LABEL = 'Time';
 
 /** CIV-4422 (Editorial, 2026-12-07): the Time menus' Now choice, which follows the clock. Its menu row, its hint, and the
- *  chip once picked ("Now · Midday": the period name follows the clock). */
+ *  chip once picked ("Now · Midday": the period name follows the clock). The hint: CIV-4609 (Editorial, 2026-12-08, from
+ *  Ryan's "Follows the clock and auto-updates the map's time"); Now changes the time of day only, never the day. */
 export const NOW_PERIOD_LABEL = 'Now';
-export const NOW_PERIOD_HINT = 'Follows the clock, using the published schedule.';
+export const NOW_PERIOD_HINT = 'Follows the clock and updates the map’s time of day on its own.';
 export const nowPeriodChipLabel = (periodName: string) => `${NOW_PERIOD_LABEL} · ${periodName}`;
 
 export const MODE_LABEL = 'Mode';
