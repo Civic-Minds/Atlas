@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Hour-by-hour figures no longer read “every 1 min” where two services run a minute apart (TTC 504 westbound late Saturday now reads every 5)**: the hour's figure took the middle gap alone, so pairs of trips a minute apart looked like constant service.
 - **The Learn more panel for corrected schedules no longer shows a Technical details link that opens a page visitors can't see**: the agency's issue is now in a private tracker; the correction note itself still shows.
 - **Every route line no longer stays thin and pale after a search with nothing selected**: a search result hovered as the search was cleared kept its highlight, fading the whole map until the next map click.
 - **Every table sorts when you click a column header**: numbers largest first and names A to Z, with a second click turning the order round, so a long table can be scanned by any column.
