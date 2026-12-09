@@ -12,11 +12,12 @@ import { coverageLimits, routeIsRecorded } from '../../shared/liveCoverage';
 import { RELIABILITY_BANDS, reliabilityDefinitionText } from '../../shared/liveReliability';
 import { type Args } from './toolHelpers';
 import { MCP_ANSWER_NOTES } from './answerNotes';
+import { PAGE_NAMES } from '../../shared/pageNames';
 import { cutoffsFrom, figuresAtCutoffs, type CutoffCounts, type Cutoffs } from '../../shared/liveCutoffs';
 
 // #2329 (CIV-4552): headways.ts reads every recorded day, so route_bunching names every day type, in the shared day words.
 const BUNCHING_DAYS = `Every day of each recorded week: ${DAY_TYPES.map(dayPlural).join(', ')} together. Atlas has no ${dayInSentence('Weekday')}-only bunching figure.`;
-const LIVE_SOURCE = "Atlas Live's recordings of where vehicles were, matched to the timetable: past service, not how the route is running right now.";
+const LIVE_SOURCE = `${PAGE_NAMES.liveProduct}'s recordings of where vehicles were, matched to the timetable: past service, not how the route is running right now.`;
 /** The meaning of every Live figure, worded from the shared rules (shared/rules/live.ts), at the agency's own on-time window (CIV-2222). */
 const liveDefinitions = (slug: string) => ({
   ...reliabilityDefinitionText(slug),
@@ -44,8 +45,8 @@ async function liveAgency(a: { slug: string; name: string }) {
   const limits = coverage ? coverageLimits(coverage, manifest?.routes.length ?? 0) : undefined;
   if (!manifest) {
     const note = !LIVE_ARCHIVE_SLUGS.includes(a.slug)
-      ? `Atlas does not record Live data for ${a.name}, so it has no figures for how its routes actually ran. It has the published schedule (route_frequency).`
-      : `Atlas records Live data for ${a.name} but has no figures for it yet. It has the published schedule (route_frequency).`;
+      ? MCP_ANSWER_NOTES.liveNotRecorded(a)
+      : MCP_ANSWER_NOTES.liveNoFiguresYet(a);
     return { none: { agency: a.name, live: null, note, ...(limits ? { limits } : {}) } };
   }
   return { manifest, limits };
