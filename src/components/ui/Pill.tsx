@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ElementType } from 'react';
-import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, CONTROL_ACTIVE, CONTROL_INACTIVE, CONTROL_INACTIVE_OUTLINED, FILTER_OPTION } from '../../styles';
+import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, CONTROL_ACTIVE, CONTROL_INACTIVE, CONTROL_INACTIVE_OUTLINED, FILTER_OPTION, HOVER_TRANSITION } from '../../styles';
 
-const SEGMENT = 'h-7 px-2.5 flex items-center justify-center text-xs font-bold rounded-full border transition-colors';
+const SEGMENT = `h-7 px-2.5 flex items-center justify-center text-xs font-bold rounded-full border ${HOVER_TRANSITION}`;
 const OUTLINE = 'border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-30 disabled:cursor-default';
 
 interface PillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
@@ -44,4 +44,4 @@ export default function Pill({ as: Tag = 'button', submit = false, selected: sel
 
 /** A row in a top-bar chip's dropdown (ChipMenu), filled where it is the current choice: the control option's colours. */
 export const chipRowClass = (active: boolean) =>
-  `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-bold transition-all border text-left min-w-0 ${active ? CONTROL_ACTIVE : CONTROL_INACTIVE}`;
+  `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-bold ${HOVER_TRANSITION} border text-left min-w-0 ${active ? CONTROL_ACTIVE : CONTROL_INACTIVE}`;

@@ -28,14 +28,26 @@ describe('Now\'s hint in the chip menu', () => {
       options={periodChoices(PERIOD_KEYS, 'midday').map(([key, label]) => ({ key, label, ...(key === NOW_PERIOD ? { below: <NowPeriodHint /> } : {}) }))} />
   );
 
-  it('sits directly under Now, only while Now is hovered or picked', () => {
+  // CIV-4920: the line stays in place and eases open and shut (data-open), so the rows below glide rather than jump.
+  const line = () => nowButton().nextElementSibling!;
+  it('sits directly under Now, open only while Now is hovered or picked', () => {
     const { rerender } = render(menu('evening'));
-    expect(screen.queryByText(NOW_PERIOD_HINT)).toBeNull();
+    expect(line().textContent).toBe(NOW_PERIOD_HINT);
+    expect(line().getAttribute('data-open')).toBe('false');
+    expect(line().getAttribute('aria-hidden')).toBe('true');
     fireEvent.mouseEnter(nowButton());
-    expect(nowButton().nextElementSibling?.textContent).toBe(NOW_PERIOD_HINT);
+    expect(line().getAttribute('data-open')).toBe('true');
     fireEvent.mouseLeave(nowButton());
-    expect(screen.queryByText(NOW_PERIOD_HINT)).toBeNull();
+    expect(line().getAttribute('data-open')).toBe('false');
     rerender(menu(NOW_PERIOD));
-    expect(nowButton().nextElementSibling?.textContent).toBe(NOW_PERIOD_HINT);
+    expect(line().getAttribute('data-open')).toBe('true');
+  });
+  it('stays open while the pointer moves down from Now onto its line (CIV-4920)', () => {
+    render(menu('evening'));
+    fireEvent.mouseEnter(nowButton());
+    // Moving from the button to the line beneath stays inside the row's wrapper, so no leave fires on it.
+    fireEvent.mouseOver(line());
+    expect(line().getAttribute('data-open')).toBe('true');
+    expect(line().className).toMatch(/transition-\[grid-template-rows,opacity\]/);
   });
 });
