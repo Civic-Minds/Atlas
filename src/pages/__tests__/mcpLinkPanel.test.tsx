@@ -104,7 +104,12 @@ describe('Link card tabs (CIV-4623)', () => {
     expect(card.queryByRole('button', { name: T.stop })).toBeNull();
     // the 504 question was asked once, so it shows once, with its three calls beside it and the failed one marked
     expect(card.getAllByText('How often does the 504 run?')).toHaveLength(1);
-    expect(card.getByText(`${T.toolCount('list_agencies', 1, 1)}, ${T.toolCount('route_history', 2, 0)}`)).toBeTruthy();
+    // CIV-4616: each tool sits on one line ("why is the tools one so skinny now"), and the row breaks only between tools.
+    const tools = [T.toolCount('list_agencies', 1, 1), T.toolCount('route_history', 2, 0)];
+    const first = card.getByText(`${tools[0]},`);
+    expect(first.className).toContain('whitespace-nowrap');
+    expect(first.parentElement?.textContent).toBe(`${tools[0]}, ${tools[1]}`);
+    expect(card.getByText(tools[1]).className).toContain('whitespace-nowrap');
     expect(T.toolCount('route_history', 3, 0)).toBe('route_history ×3');
     expect(T.toolCount('list_agencies', 1, 1)).toBe('list_agencies (failed)');
   });
