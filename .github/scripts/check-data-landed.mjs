@@ -46,12 +46,17 @@ const hoursSince = (iso, now) => (now - Date.parse(iso)) / 3_600_000;
  * A release built after the run started is that run's (published later from a pending release, CIV-4641) or newer, so
  * the run's data is live or superseded. Exported for the test.
  */
+/** A job log's text without terminal escape sequences (colours, cursor moves, OSC links), which split its words. */
+export function stripEscapes(text) {
+  return String(text ?? '').replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '').replace(/\x1b[@-Z\\-_]/g, '');
+}
+
 /**
  * CIV-5020: the release gate's hold, read from the publish job's log: the agencies it blocked and each one's red flags
  * (not the ones a reviewed allow covered). Null when the log shows no gate hold. Exported for the test.
  */
 export function gateHold(logText) {
-  const text = String(logText ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+  const text = stripEscapes(logText);
   const blocked = text.match(/Blocked: ([a-z0-9, -]+)/)?.[1]?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
   if (!blocked.length) return null;
   const flags = new Map(blocked.map(slug => [slug, []]));
@@ -127,8 +132,23 @@ export async function readPointer(file, publicUrl, fetchImpl = fetch) {
 }
 
 const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
-/** A gh call's plain text (a job log), or '' when it can't be read (an expired log reads as no hold). */
-const ghText = (...args) => { try { return execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { return ''; } };
+/**
+ * A job's log text, or '' when it can't be read (an expired log reads as no hold). CIV-5020: fetched over the API, not
+ * with `gh api`, which refuses to print a log holding terminal escape sequences (the gate report is coloured), so every
+ * hold read as no hold. The token is the job's GH_TOKEN, or the local gh login.
+ */
+export async function jobLog(repo, jobId, { token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN, fetchImpl = fetch } = {}) {
+  try {
+    const auth = token ?? execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
+    const res = await fetchImpl(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, {
+      headers: { Authorization: `Bearer ${auth}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      redirect: 'follow',
+    });
+    return res.ok ? await res.text() : '';
+  } catch {
+    return '';
+  }
+}
 
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY ?? 'Transit-Atlas/Atlas';
@@ -142,7 +162,7 @@ async function main() {
       const jobs = gh('api', `repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs ?? [];
       // The job whose publish step failed: its log says whether the release gate held the release (CIV-5020).
       const failedJob = jobs.find(j => (j.steps ?? []).some(s => s.name === wf.publish && s.conclusion === 'failure'));
-      const hold = failedJob ? gateHold(ghText('api', `repos/${repo}/actions/jobs/${failedJob.id}/logs`)) : null;
+      const hold = failedJob ? gateHold(await jobLog(repo, failedJob.id)) : null;
       const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []), pointer?.generatedAt ?? null, hold);
       if (p) problems.push(p);
     }
