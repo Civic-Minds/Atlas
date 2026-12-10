@@ -138,9 +138,9 @@ export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' |
   // The page's heading is still a dev-only placeholder (AirportStory.tsx, CIV-1814 item 29), so the card uses the page's
   // working name.
   cardTitle: 'Airport story',
-  intro: () => [
+  intro: ({ airports }) => [
     'You land, walk out of the terminal and look for the bus. Whether one is coming depends on which airport you landed at, and when.',
-    'We checked the 157 passenger airports in the cities Atlas covers. For each one, we counted the hours of the week when a bus or train leaves for downtown within an hour of landing.',
+    `We checked the ${countText(airports)} passenger airports in the cities Atlas covers. For each one, we counted the hours of the week when a bus or train leaves for downtown within an hour of landing.`,
   ],
 };
 

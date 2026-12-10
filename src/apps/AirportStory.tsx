@@ -5,7 +5,7 @@ import ResearchMethod from '../components/research/ResearchMethod';
 import ResearchHeader from '../components/research/ResearchHeader';
 import PageShell from '../components/ui/PageShell';
 import AirportStoryMap, { ZOOMS } from '../components/AirportStoryMap';
-import { AIRPORTS, landableAt, landableCount } from '../data/airportHourly';
+import { AIRPORTS, AIRPORT_SAMPLE_DATES, landableAt, landableCount, noDirectDowntownCount, noTransitCount } from '../data/airportHourly';
 import { useColorVision } from '../context/ColorVisionContext';
 import { AIRPORT_STORY_DRAFT } from '../../shared/researchStories';
 import { STORY_HEADING, STORY_PARAGRAPH } from '../pages/pageStyles';
@@ -20,12 +20,21 @@ import { MINUTES_PER_DAY } from '../../shared/rules/periods';
  * the week grid stays further down. The hours after midnight use the same weekday's masks (Tuesday stands for every
  * weekday), so the closing 6 AM shows the opening 6 AM's airports. All text is a draft
  * for Ryan's review; nothing here is approved yet. Counts come from src/data/airport-hourly.json.
+ *
+ * CIV-5007 (2026-12-10): the figures are rebuilt in Transit-Atlas/Atlas-Airports from the feeds Atlas archived, for the
+ * week of December 15, 2026 (the study's own was November 17). 149 of 157 airports kept their figures. Of the 8 that
+ * moved, some reasons are unconfirmed, read from feed dates only: Aspen's new 2 AM departure (likely RFTA's ski-season
+ * schedule), Los Angeles and Burbank losing early Sunday hours (likely LA Metro's owl changes) and Sacramento's new 11 PM
+ * departure (SacRT or Yolobus). Confirmed from the feeds: Wilmington's new Sunday service, Houston's lost weekend 4 AM,
+ * Daytona Beach's lost 7 PM, and Milwaukee read from its real feed rather than November's hour-only fallback.
+ * Atlas-Airports' README has the list.
  */
 
 const STEP_TEXT = 'text-base leading-7 text-[var(--text-primary)]';
 const PLACEHOLDER = 'mt-5 text-xs leading-5 text-[var(--text-dim)]';
 
-const AIRPORT_STORY_CONDUCTED = '2026-11-14';
+/** CIV-5007: the day the figures were last rebuilt. */
+const AIRPORT_STORY_CONDUCTED = '2026-12-10';
 const TOTAL = AIRPORTS.length;
 const downtownAt = (hour: number) => landableCount(AIRPORTS, 'wk', hour);
 
@@ -106,7 +115,7 @@ export default function AirportStory() {
     <ResearchMethod parts={{
       dateConducted: <>{longDate(AIRPORT_STORY_CONDUCTED)}.</>,
       sample: <>the {TOTAL} passenger airports with scheduled airline service in the cities Atlas covers in Canada and the United States, matched by stop names and distance from published airport locations.</>,
-      sources: <>each agency’s own schedule data, for Tuesday November 17, Saturday November 21 and Sunday November 22, 2026. Flight times come from published schedules for nearby dates in November 2026.</>,
+      sources: <>each agency’s own schedule data, for {longDate(AIRPORT_SAMPLE_DATES.wk)}, {longDate(AIRPORT_SAMPLE_DATES.sat)} and {longDate(AIRPORT_SAMPLE_DATES.sun)}. Flight times come from published schedules for nearby dates in November 2026.</>,
       whatCounted: <>a departure counts when the same vehicle later stops within 1.2 km of downtown (city hall or the main downtown transit hub). Landable hours are the hours of the week when a departure leaves within 60 minutes of landing at the start of that hour.</>,
       rechecked: <>every airport with no direct ride was checked by hand against the airport’s and agency’s own websites.</>,
       limitations: <>only public transit in agency schedule data is counted. Airport-run and private shuttles are not. LAX FlyAway (about 5 AM to 11 PM to Union Station) has no current schedule data, so it is noted but not measured. On-demand services, such as Waterloo’s route 79, are noted but not measured. Newark’s round-the-clock result is for downtown Newark; Manhattan needs a change. Flight schedules change by season.</>,
@@ -119,7 +128,7 @@ export default function AirportStory() {
         <ResearchHeader
           width="story"
           title={devPlaceholder('title')}
-          intro={<>{AIRPORT_STORY_DRAFT.intro!({}).map(text => <p key={text}>{text}</p>)}</>}
+          intro={<>{AIRPORT_STORY_DRAFT.intro!({ airports: TOTAL }).map(text => <p key={text}>{text}</p>)}</>}
         />
 
         {/* Morning to overnight, hour by hour with scroll, in the reader's own theme (the Frequent service story's layout). */}
@@ -144,11 +153,11 @@ export default function AirportStory() {
           </StorySection>
 
           <StorySection id="airport-weekend-heading" heading="The weekend gap">
-            <p className={STORY_PARAGRAPH}>16 airports have no transit at all on Saturday, and 44 have none on Sunday.</p>
+            <p className={STORY_PARAGRAPH}>{noTransitCount(AIRPORTS, 'sat')} airports have no transit at all on Saturday, and {noTransitCount(AIRPORTS, 'sun')} have none on Sunday.</p>
           </StorySection>
 
           <StorySection id="airport-downtown-heading" heading="Not quite downtown">
-            <p className={STORY_PARAGRAPH}>21 airports have no direct ride downtown. At most of them, a bus or train takes you to a rail line, where you change. That includes some of the biggest: JFK, LaGuardia, Phoenix and Miami. At Los Angeles, a direct bus runs only overnight; by day, riders change at the Metro transit center, which is off the terminal loop.</p>
+            <p className={STORY_PARAGRAPH}>{noDirectDowntownCount(AIRPORTS)} airports have no direct ride downtown. At most of them, a bus or train takes you to a rail line, where you change. That includes some of the biggest: JFK, LaGuardia, Phoenix and Miami. At Los Angeles, a direct bus runs only overnight; by day, riders change at the Metro transit center, which is off the terminal loop.</p>
           </StorySection>
 
           <StorySection id="airport-far-heading" heading="How far you can get">
