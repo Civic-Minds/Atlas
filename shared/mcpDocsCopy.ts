@@ -20,7 +20,7 @@ export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
-  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', generate: 'Generate', testers: 'Users', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures. It changes nothing and reaches nothing outside Atlas.`,
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
@@ -98,6 +98,8 @@ export const MCP_DOCS = {
     fullLink: { label: 'Link', missing: 'This link wasn’t kept when it was made. Paste it here to keep it:', save: 'Keep link', failed: 'Not kept: that isn’t this link.' },
     newLink: {
       heading: 'New link',
+      /** CIV-4926: the Users section's way to the Generate page (Ryan's word for the page). */
+      toGenerate: 'Make a new link on Generate',
       name: 'Name',
       make: 'Make link',
       shownOnce: (name: string) => `${name}’s link. Copy it now, as it is shown only once.`,
@@ -146,6 +148,8 @@ export const MCP_DOCS = {
     unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
+    /** CIV-4928: a tool's bar in the chart, read aloud (not asked for: these words). */
+    toolBar: (tool: string, calls: number, rate: string, ms: string) => `${tool}: ${countText(calls)} calls, ${rate} errors, ${ms} on average`,
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
     checksApp: 'Atlas checks',

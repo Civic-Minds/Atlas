@@ -85,7 +85,8 @@ describe('One links table with a tab per kind (CIV-4620)', () => {
     fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));
     expect(screen.queryByRole('button', { name: 'MCP chat' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Toronto planner' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: T.newLink.heading })).toBeTruthy();
+    // CIV-4926 (Ryan picked 2): links are made on their own Generate page; the Users section links to it.
+    expect(screen.getByRole('link', { name: T.newLink.toGenerate })).toBeTruthy();
   });
 });
 

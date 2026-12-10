@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
-import { listIn, MCP_TESTERS_API_URL, MCP_TESTERS_CHANGE_HEADER, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
+import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
+import RankedBars from '../components/charts/RankedBars';
+import ChartTableDetails from '../components/charts/ChartTableDetails';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
 import InlineList from '../components/ui/InlineList';
@@ -15,21 +17,23 @@ import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import CodeBlock, { CODE } from '../components/ui/CodeBlock';
-import { MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
+import { MCP_GENERATE_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import Pill from '../components/ui/Pill';
+import ArrowLink from '../components/ui/ArrowLink';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
-import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH, HOVER_TRANSITION } from '../styles';
+import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH, HOVER_TRANSITION } from '../styles';
 import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
 import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
 import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
 import { SERVER_VERSION } from '../../scripts/mcp/toolDefs';
 import { MCP_DOCS as C, MCP_TESTERS_SECTION_ID } from '../../shared/mcpDocsCopy';
-import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
+import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
 import { tabTitle } from '../../shared/pageNames';
+import { changeLink } from './mcpLinkChange';
 import { truncateAtWord } from '../../shared/seoText';
 
 /**
@@ -40,8 +44,8 @@ import { truncateAtWord } from '../../shared/seoText';
 // The "On this page" menu and each section heading are the same one word (Ryan, 2026-11-22; CIV-4535, Editorial's list).
 const SECTIONS = [
   { id: 'mcp-freshness', label: C.contents.freshness },
+  // CIV-4927 (Ryan: one "Users" section): the testers' links and the Agency links' calls, by kind in tabs.
   { id: MCP_TESTERS_SECTION_ID, label: C.contents.testers },
-  { id: 'mcp-agency', label: C.contents.agency },
   { id: 'mcp-usage', label: C.contents.usage },
   { id: 'mcp-rounds', label: C.contents.tests },
   { id: 'mcp-calls', label: C.contents.calls },
@@ -85,20 +89,8 @@ const CALL_WHEN_REM = 9;
 const CALL_TOOL_REM = 16;
 const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
-/**
- * CIV-2202, CIV-4222, CIV-4237: changes a link through the local API (make, stop, settings, rename, rows); the admin token
- * stays on the Mac. The change goes as a JSON body, so a full link never sits in a URL.
- */
-async function changeLink(c: McpLinkChange): Promise<{ ok: boolean; link?: string; error?: string | null }> {
-  try {
-    const res = await fetch(MCP_TESTERS_API_URL, { method: 'POST', headers: { [MCP_TESTERS_CHANGE_HEADER]: '1', 'Content-Type': 'application/json' }, body: JSON.stringify(c) });
-    const body = await res.json() as { link?: string; revoked?: boolean; updated?: boolean; error?: string | null };
-    return { ok: res.ok && (c.action === 'make' ? !!body.link : c.action === 'stop' ? body.revoked === true : body.updated === true), link: body.link, error: body.error };
-  } catch { return { ok: false }; }
-}
 
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
-const ACTION = `rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] ${HOVER_TRANSITION} hover:text-[var(--text-primary)] disabled:opacity-50`;
 /** The text boxes in the link card: one width, so they start and end in the same place. */
 const FORM_INPUT = `${FIELD} w-56 flex-none`;
 /**
@@ -266,44 +258,6 @@ function RenameLink({ tester, onRenamed }: { tester: McpTester; onRenamed: (to: 
   );
 }
 
-/** CIV-2202: a name, a kind and "Make link"; an Agency or Tester link shows once, with the copy button, and is kept nowhere. */
-function NewLink({ onMade }: { onMade: () => void }) {
-  const N = T.newLink;
-  const [formOpen, setFormOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [kind, setKind] = useState<McpLinkKind>(MCP_LINK_KIND_DEFAULT);
-  const [busy, setBusy] = useState(false);
-  const [made, setMade] = useState<{ name: string; link: string; kept: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const make = async () => {
-    const who = name.trim();
-    if (!who) return;
-    setBusy(true); setError(null); setMade(null);
-    const r = await changeLink({ action: 'make', name: who, kind });
-    setBusy(false);
-    if (r.ok && r.link) { setMade({ name: who, link: r.link, kept: kind === MCP_LINK_KIND_KEPT }); setName(''); setKind(MCP_LINK_KIND_DEFAULT); onMade(); } else setError(r.error || N.failed);
-  };
-  // CIV-2944 (Ryan, 2026-11-27, picked 1: "A 'New link' button under the table, with the form opening in place"):
-  // the form no longer sits open under the table.
-  if (!formOpen) return <button type="button" className={`${ACTION} mt-4`} onClick={() => setFormOpen(true)}>{N.heading}</button>;
-  return (
-    <div className="mt-4">
-      <form className="flex flex-wrap items-center gap-3" onSubmit={e => { e.preventDefault(); void make(); }}>
-        <input type="text" value={name} onChange={e => setName(e.target.value)} aria-label={N.name} placeholder={N.name} maxLength={60} className={`${FIELD} max-w-xs`} autoFocus />
-        <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
-        <button type="submit" className={ACTION} disabled={busy || !name.trim()}>{N.make}</button>
-      </form>
-      {error && <p className={PARAGRAPH} role="alert">{error}</p>}
-      {made && (
-        <>
-          <p className={PARAGRAPH}>{made.kept ? N.kept(made.name) : N.shownOnce(made.name)}</p>
-          <CodeBlock text={made.link} />
-        </>
-      )}
-    </div>
-  );
-}
-
 function Testers() {
   const [testers, setTesters] = useState<McpTester[] | null | 'unavailable'>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -332,7 +286,7 @@ function Testers() {
   }, [open, reload]);
   if (testers === 'unavailable') return <p className={PARAGRAPH}>{T.unavailable}</p>;
   if (testers === null) return <p className={PARAGRAPH}>{T.loading}</p>;
-  if (!testers.length) return <><p className={PARAGRAPH}>{T.none}</p><NewLink onMade={refresh} /></>;
+
   // CIV-4618 (Ryan: "bc we have the card open then we dont need *all* this shown in this table"): the table keeps Name, the
   // last 7 days and Status; the other figures are at the top of the link's card.
   const testerColumns: DataTableColumn<McpTester>[] = [
@@ -352,8 +306,9 @@ function Testers() {
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
-  const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) })).filter(g => g.links.length);
-  const shown = groups.find(g => g.kind === kindTab) ?? groups[0];
+  // CIV-4927 (Ryan: one "Users" section with Internal / Agency / Outside tester tabs): every kind has its tab, empty or not.
+  const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) }));
+  const shown = groups.find(g => g.kind === kindTab) ?? groups.find(g => g.links.length) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
   return (
     <>
@@ -362,16 +317,20 @@ function Testers() {
         <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
         {/* CIV-4619 (Ryan: "why not put these on one line with the retention policy beside it not bolded"): the kind is the tab, so the line is just its retention text. */}
         <p className={PARAGRAPH}>{T.kindKeeps(shown.kind)}</p>
-        {/* CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
-            the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space. */}
-        <div className="mt-4 -mx-2"><ScrollX>
-          <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
-        </ScrollX></div>
+        {shown.links.length ? (
+          // CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
+          // the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
+          <div className="mt-4 -mx-2"><ScrollX>
+            <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
+          </ScrollX></div>
+        ) : <p className={PARAGRAPH}>{T.none}</p>}
+        {/* CIV-4927: the Agency links' latest calls sit under the Agency tab (was the Agency section). */}
+        {shown.kind === MCP_LINK_KIND_AGENCY && <div className="mt-8"><AgencyCalls /></div>}
       </div>
       {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
           much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
       {openLink && (
-        <ExpandDialog title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDE_WIDTH}>
+        <ExpandDialog fixedHeight title={openLink.name} ariaLabel={openLink.name} closeLabel={closeLabel(openLink.name)} onClose={closeOpen} width={EXPAND_DIALOG_WIDTH}>
           <div className="mt-4">
             {/* CIV-4623 (Ryan: "How are these tabs lmfao"): the shared underlined Tabs, not pills. */}
             <Tabs label={openLink.name} value={cardTab} onChange={setCardTab} options={[['permissions', T.tabs.permissions], ['calls', T.tabs.calls]] as const} />
@@ -379,21 +338,28 @@ function Testers() {
               <>
                 <div className="mt-4"><LinkFigures tester={openLink} /></div>
                 <FullLink tester={openLink} onSaved={refresh} />
-                <LinkSettings tester={openLink} onSaved={refresh} />
-                <LinkRows tester={openLink} onSaved={refresh} />
-                <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
-                {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
-                {!openLink.revoked_at && <CardSection><Pill {...ACTION_PILL} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</Pill></CardSection>}
+                {/* CIV-4926 (Ryan: "so much white space"): the settings sit in two columns, so a row doesn't end halfway across. */}
+                <div className="grid gap-x-10 md:grid-cols-2">
+                  <div className="min-w-0">
+                    <LinkSettings tester={openLink} onSaved={refresh} />
+                    <RenameLink tester={openLink} onRenamed={to => { setOpen(to); refresh(); }} />
+                    {/* CIV-2944: Stop link sits in the tester's own view, not beside every row. */}
+                    {!openLink.revoked_at && <CardSection><Pill {...ACTION_PILL} disabled={stopping != null} onClick={() => void stop(openLink.name)}>{T.stop}</Pill></CardSection>}
+                  </div>
+                  <div className="min-w-0"><LinkRows tester={openLink} onSaved={refresh} /></div>
+                </div>
               </>
             ) : calls === null ? <p className={PARAGRAPH}>{T.loading}</p> : !calls.length ? <p className={PARAGRAPH}>{T.noCalls}</p> : (
-              // CIV-4623 (Ryan: "i dont like having to scroll here"): the card fits the window; only this list scrolls.
-              <div className="mt-4 max-h-[calc(100vh-14rem)] overflow-y-auto"><ScrollX><DataTable layout="page" columns={callColumns} rows={groupCallsByQuestion(calls)} rowKey={c => c.key} caption={openLink.name} /></ScrollX></div>
+              // CIV-4623 (Ryan: "i dont like having to scroll here"): the card fits the window. CIV-4926: the fixed-height panel scrolls
+              // this list itself, so no inner scroller takes focus (the box on Calls).
+              <div className="mt-4"><ScrollX><DataTable layout="page" columns={callColumns} rows={groupCallsByQuestion(calls)} rowKey={c => c.key} caption={openLink.name} /></ScrollX></div>
             )}
           </div>
         </ExpandDialog>
       )}
       {stopError && <p className={PARAGRAPH} role="alert">{T.stopFailed}</p>}
-      <NewLink onMade={refresh} />
+      {/* CIV-4926 (Ryan picked 2): links are made on their own Generate page. */}
+      <p className={PARAGRAPH}><ArrowLink href={MCP_GENERATE_PATH}>{T.newLink.toGenerate}</ArrowLink></p>
     </>
   );
 }
@@ -516,7 +482,24 @@ function Calls() {
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
       <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
-      <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
+      {/* CIV-4928 (Ryan, on the tool table: "This could be a dynamic chart or smth too"): each tool's calls as the shared bar
+          chart, most used first, a failing tool in the negative status colour; the table stays as the chart's readable twin. */}
+      <div className="mt-6">
+        <RankedBars
+          label={CL.tool}
+          details="mcp-tool-calls-table"
+          labelWidth="11rem"
+          max={Math.max(1, ...byTool.map(t => t.calls))}
+          bars={[...byTool].sort((a, b) => b.calls - a.calls).map(t => ({
+            key: t.key ?? '',
+            label: t.key,
+            value: t.calls,
+            fill: t.errors ? 'var(--status-negative)' : 'var(--accent)',
+            sentence: CL.toolBar(t.key ?? '', t.calls, rate(t), CL.ms(t.averageMs)),
+          }))}
+        />
+        <ChartTableDetails id="mcp-tool-calls-table" caption={CL.tool} columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} />
+      </div>
     </>
   );
 }
@@ -531,7 +514,7 @@ export default function McpDocsPage() {
     // with the side menu.
     // CIV-4614 (Ryan: "add a line below the last link in the table of contents then add these below it w the arrow
     // beside them"): Tools and Connect sit under the On this page menu, not in the page body.
-    <DocsPageLayout width="wide" contents={{ items: SECTIONS, links: [{ href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }] }}>
+    <DocsPageLayout width="wide" contents={{ items: SECTIONS, links: [{ href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }, { href: MCP_GENERATE_PATH, label: C.contents.generate }] }}>
       {/* CIV-4535 B: the server version beside the page title. */}
       <div className="flex flex-wrap items-baseline gap-x-4">
         <PageTitle>{C.title}</PageTitle>
@@ -545,10 +528,6 @@ export default function McpDocsPage() {
 
       <Section id={MCP_TESTERS_SECTION_ID}>
         <Testers />
-      </Section>
-
-      <Section id="mcp-agency">
-        <AgencyCalls />
       </Section>
 
       <Section id="mcp-usage">

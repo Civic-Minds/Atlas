@@ -4,7 +4,7 @@
  * The VITE_* reads stay literal import.meta.env reads so Vite can drop off features from each build. Flag docs:
  * docs/FEATURE_FLAGS.md.
  */
-import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH, LIVE_PRODUCT_PATH, STUDIO_PRODUCT_PATH, MCP_PRODUCT_PATH } from './paths.ts';
+import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH, MCP_GENERATE_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH, LIVE_PRODUCT_PATH, STUDIO_PRODUCT_PATH, MCP_PRODUCT_PATH } from './paths.ts';
 
 // Live and History cover a tiny sliver of agencies with no scaling plan yet (Ryan, 2026-07-29) --
 // off by default until that's resolved. Env-driven rather than a hardcoded constant so production
@@ -232,6 +232,8 @@ export const FEATURE_ROUTES = {
   mcpDocs: MCP_DOCS_PATH,
   /** CIV-4287: each AI app's steps for adding the MCP, local only like /internal. */
   mcpSetup: MCP_SETUP_PATH,
+  /** CIV-4926: the MCP's Generate page (link-making), local only like the MCP page. */
+  mcpGenerate: MCP_GENERATE_PATH,
   /** CIV-4535: the MCP's tool list, local only like /internal. */
   mcpTools: MCP_TOOLS_PATH,
   /** CIV-2068: site visits from Google Analytics, local only like /internal. */
