@@ -3,7 +3,7 @@
   "area": {
     "serviceName": "BeeLine",
     "sourceUrl": "https://yolobus.com/beeline/",
-    "sourceLabel": "BeeLine page, Woodland zone KML (agency-supplied) and the BeeLine interactive map (Knights Landing, Winters)",
+    "sourceLabel": "BeeLine page, Woodland zone KML (agency-supplied) and the BeeLine interactive map (Knights Landing, Winters, Yolo)",
     "sourceRetrievedAt": "2026-11-13",
     "tripRules": "Trips can start and end anywhere in a zone; Knights Landing trips also go to and from Woodland, and Winters trips to and from Davis and Vacaville.",
     "zoneMetadata": {
@@ -85,6 +85,29 @@
         "hoursSource": {
           "url": "https://yolobus.com/beeline/",
           "retrievedAt": "2026-12-09"
+        }
+      },
+      "Yolo": {
+        "serviceName": "BeeLine",
+        "serviceHours": "Mon–Fri 7 AM–7 PM; Sun 7 AM–7 PM. No Saturday service.",
+        "availability": {
+          "Weekday": [
+            {
+              "startHour": 7,
+              "endHour": 19
+            }
+          ],
+          "Saturday": [],
+          "Sunday": [
+            {
+              "startHour": 7,
+              "endHour": 19
+            }
+          ]
+        },
+        "hoursSource": {
+          "url": "https://yolobus.com/beeline/",
+          "retrievedAt": "2026-12-10"
         }
       }
     }
@@ -955,7 +978,57 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "agencySlug": "yolobus",
+        "serviceType": "on-demand",
+        "sourceUrl": "https://www.google.com/maps/d/viewer?mid=1XL64pzso_2pgrkOYGHlk-yz5TNyEyLo",
+        "sourceLabel": "BeeLine interactive map (Updated: March 2024)",
+        "sourceRetrievedAt": "2026-12-10",
+        "areaName": "Yolo"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -121.808077,
+              38.729002
+            ],
+            [
+              -121.807175,
+              38.731596
+            ],
+            [
+              -121.806017,
+              38.731328
+            ],
+            [
+              -121.804837,
+              38.73486
+            ],
+            [
+              -121.810351,
+              38.73553
+            ],
+            [
+              -121.816209,
+              38.735546
+            ],
+            [
+              -121.812798,
+              38.731713
+            ],
+            [
+              -121.808077,
+              38.729002
+            ]
+          ]
+        ]
+      }
     }
   ],
-  "notes": "Woodland zone from Woodland.kml, sent by Yolobus to Atlas Outreach on 2026-11-13 (CIV-1452); its placemark is 'Yolo - Woodland Zone - After Sept 28 2025'. Knights Landing and Winters zones from the BeeLine interactive map linked from the BeeLine page (Google My Maps, 'Updated: March 2024'; placemarks 'Knights Landing' and 'Winters', drafted 11/7/22), retrieved 2026-12-09 (CIV-4960); the map's between-town corridors (Woodland to Knights Landing, Davis to Winters, Vacaville to Winters) and its Davis and Vacaville limited-service areas are left out. The Yolo zone is not drawn yet. Hidden under CIV-1479 until every zone is in. Hours from the BeeLine FAQ; no BeeLine holiday hours are stated."
+  "notes": "Woodland zone from Woodland.kml, sent by Yolobus to Atlas Outreach on 2026-11-13 (CIV-1452); its placemark is 'Yolo - Woodland Zone - After Sept 28 2025'. Knights Landing and Winters zones from the BeeLine interactive map linked from the BeeLine page (Google My Maps, 'Updated: March 2024'; placemarks 'Knights Landing' and 'Winters', drafted 11/7/22), retrieved 2026-12-09 (CIV-4960); the map's between-town corridors (Woodland to Knights Landing, Davis to Winters, Vacaville to Winters) and its Davis and Vacaville limited-service areas are left out. The Yolo zone is not drawn yet. Hidden under CIV-1479 until every zone is in. Hours from the BeeLine FAQ; no BeeLine holiday hours are stated. Yolo zone from the same map (placemark 'Yolo'), retrieved 2026-12-10 (CIV-4960); its 'Yolo to Woodland' corridor is left out like the other between-town corridors. Hours from the BeeLine page: Mon-Fri and Sun 7 AM-7 PM, no Saturday."
 }
