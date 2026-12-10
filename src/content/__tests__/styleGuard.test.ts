@@ -154,7 +154,7 @@ const RULES: Rule[] = [
     slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['shared/noticeCopy.ts', 'shared/liveWording.ts', 'shared/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
 
   // CIV-1790 (Ryan: "Did we refactor our contact info"): one address, one mailto builder.
-  { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro/, slip: "href=\"mailto:hey@ryanisnota.pro\"",
+  { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro|ryan@transitatlas\.fyi/, slip: "href=\"mailto:ryan@transitatlas.fyi\"",
     allowed: ['shared/contact.ts'] },
   // CIV-1615: each fixed page's path is one constant in shared/rules/paths.ts, read by its route, prerender, SEO entry and links.
   { name: 'a page path typed by hand (use shared/rules/paths.ts)', doc: 'TEXT.md',
