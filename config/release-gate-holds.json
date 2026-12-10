@@ -35,8 +35,8 @@
       "slug": "evansville",
       "check": "day-lost",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-12-08",
-      "runs": 6,
+      "lastHeld": "2026-12-10",
+      "runs": 7,
       "message": "no route lines on Sunday now (Sunday 6 -> 0)",
       "outcome": "held",
       "cause": "needs Ryan: day-lost: no route lines on Sunday now (Sunday 6 -> 0)",
@@ -46,12 +46,13 @@
       "slug": "evansville",
       "check": "drop",
       "firstHeld": "2026-11-02",
-      "lastHeld": "2026-12-08",
-      "runs": 6,
+      "lastHeld": "2026-12-10",
+      "runs": 7,
       "message": "output would drop sharply against live data (stops 373 -> 0) (pass --allow-drop after review)",
-      "outcome": "held",
+      "outcome": "let-through",
       "cause": "needs Ryan: drop: output would drop sharply against live data (Sunday stopsServed 196 -> 0) (pass --allow-drop after review)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-10"
     },
     {
       "slug": "lake-charles",
