@@ -151,6 +151,59 @@ describe('labelConvergingOrigins', () => {
     expect(labelConvergingOrigins(main)).toBe(24);
   });
 
+  it('perDayInWindow holds main\'s own origins to the per-day in-window floor too; off, they keep their rows (CIV-4853, CIV-4817)', () => {
+    const trunk = ids(30);
+    const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
+    const stops = ['a1', ...own, ...trunk].map(id => ({ id }));
+    const build = (time?: string) => feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 16 }, { shape: 'O', stops: [...own, ...trunk], trips: 8, time }], stops);
+    // Main admits the origin (8 of 24 trips); every trip leaves at 05:30, before the weekday window.
+    expect(labelConvergingOrigins(build('05:30:00'))).toBe(24);
+    expect(labelConvergingOrigins(build('05:30:00'), undefined, { perDayInWindow: false })).toBe(24);
+    const early = build('05:30:00');
+    expect(labelConvergingOrigins(early, undefined, { perDayInWindow: true })).toBe(0);
+    expect(early.trips.every(t => !t.route_variant)).toBe(true);
+    // The same origin with its trips inside the window keeps its row with the setting on.
+    expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: true })).toBe(24);
+  });
+
+  it('perDayInWindow: a main origin that runs under MIN_TRIPS on any single day loses its row (MBTA 52 class)', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-15T12:00:00') });
+    onTestFinished(() => { vi.useRealTimers(); });
+    const trunk = ids(30);
+    const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
+    const stops = ['a1', ...own, ...trunk].map(id => ({ id }));
+    const day = (service_id: string, d: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday') => ({ ...cal(service_id, '20261001', '20261231', '0'), [d]: '1' });
+    const calendar = [{ ...cal('WK', '20261001', '20261231'), saturday: '0', sunday: '0' }, day('D1', 'monday'), day('D2', 'tuesday'), day('D3', 'wednesday'), day('D4', 'thursday'), day('D5', 'friday')] as unknown as GtfsData['calendar'];
+    const build = () => {
+      const g = feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 20, service: 'WK' }, { shape: 'O', stops: [...own, ...trunk], trips: 10 }], stops, calendar);
+      g.trips.filter(t => t.shape_id === 'O').forEach((t, i) => { t.service_id = ['D1', 'D2', 'D3', 'D4', 'D5'][i % 5]; });
+      return g;
+    };
+    // 10 of 30 trips over Monday to Friday admits it on main; 2 a day is under MIN_TRIPS.
+    expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: false })).toBe(30);
+    expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: true })).toBe(0);
+  });
+
+  it('perDayInWindow counts a start\'s trips across every route_id of the route group and direction (CIV-4853, MTD 130)', () => {
+    const trunk = ids(30);
+    const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
+    const stops = ['a1', ...own, ...trunk].map(id => ({ id }));
+    // The origin runs 8 trips under route R (main admits it: 8 of 24), 3 of them before the weekday window, so 5 inside it;
+    // 3 more trips from the same start sit under route R2, same short name and direction: 8 inside the window in all.
+    const build = (split: boolean) => {
+      const g = feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 16 }, { shape: 'O', stops: [...own, ...trunk], trips: 8 }, { shape: 'P', stops: [...own, ...trunk], trips: 3 }], stops);
+      g.stopTimes.filter(st => /^O-[0-2]$/.test(st.trip_id)).forEach(st => { st.departure_time = '05:30:00'; st.arrival_time = '05:30:00'; });
+      g.routes.push({ route_id: 'R2', route_short_name: split ? 'R' : 'R2', route_type: '3' } as GtfsData['routes'][number]);
+      g.trips.filter(t => t.shape_id === 'P').forEach(t => { t.route_id = 'R2'; });
+      return g;
+    };
+    expect(labelConvergingOrigins(build(true), undefined, { perDayInWindow: true })).toBe(24);
+    // Under another route group the 3 trips don't count, and 5 inside the window is under MIN_TRIPS.
+    expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: true })).toBe(0);
+    // Off, the origin keeps its row as main's rule admits it.
+    expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: false })).toBe(24);
+  });
+
   it('labels two origins that run one line to one destination (TTC 29: Princes\' Gates and Dufferin Gate to Wilson)', () => {
     const trunk = ids(20);
     const g = feed([{ shape: 'A', stops: ['pg1', 'pg2', 'pg3', 'pg4', ...trunk], trips: 10 }, { shape: 'B', stops: ['dg', ...trunk], trips: 10 }],
