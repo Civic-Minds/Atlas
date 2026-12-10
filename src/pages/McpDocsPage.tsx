@@ -20,10 +20,9 @@ import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../comp
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import Pill from '../components/ui/Pill';
-import ArrowLink from '../components/ui/ArrowLink';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
-import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH } from '../styles';
+import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH, FORM_FIELD } from '../styles';
 import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
 import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
 import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
@@ -88,7 +87,7 @@ const CALL_TOOL_REM = 16;
 const when = (iso: string) => dateTimeText(iso) ?? MISSING_VALUE;
 
 
-const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
+const FIELD = `${FORM_FIELD} min-w-0 flex-1`;
 /** The text boxes in the link card: one width, so they start and end in the same place. */
 const FORM_INPUT = `${FIELD} w-56 flex-none`;
 /**
@@ -358,8 +357,7 @@ function Testers() {
         </ExpandDialog>
       )}
       {stopError && <p className={PARAGRAPH} role="alert">{T.stopFailed}</p>}
-      {/* CIV-4926 (Ryan picked 2): links are made on their own Generate page. */}
-      <p className={PARAGRAPH}><ArrowLink href={MCP_GENERATE_PATH}>{T.newLink.toGenerate}</ArrowLink></p>
+      {/* CIV-4926 (Ryan: "i said to remove this here too"): links are made on Generate, reached from the side menu. */}
     </>
   );
 }
