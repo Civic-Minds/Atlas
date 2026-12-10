@@ -40,7 +40,7 @@ export async function usage(get: (path: string) => Promise<Response>, today: Dat
   const daily = await get('/admin/usage');
   if (daily.ok) return { available: true, days: fillDays((await daily.json() as { days: McpUsageDay[] }).days, since, until), complete: true };
   if (daily.status !== 404) return { available: false };
-  const list = await get('/admin/testers?links=1');
+  const list = await get('/admin/testers');
   if (!list.ok) return { available: false };
   const { testers } = await list.json() as { testers: McpTester[] };
   const logs = await Promise.all(testers.map(async t => {
@@ -136,7 +136,7 @@ export default {
     }
     const name = params.get('name');
     // CIV-4237: the Agency links' latest calls (GET /admin/agency-calls).
-    const path = params.has('agencyCalls') ? `/admin/agency-calls?limit=${MCP_AGENCY_CALLS_SHOWN}` : name ? `/admin/testers/${encodeURIComponent(name)}/log?limit=${MCP_TESTER_CALLS_SHOWN}` : '/admin/testers';
+    const path = params.has('agencyCalls') ? `/admin/agency-calls?limit=${MCP_AGENCY_CALLS_SHOWN}` : name ? `/admin/testers/${encodeURIComponent(name)}/log?limit=${MCP_TESTER_CALLS_SHOWN}` : '/admin/testers?links=1'; // the MCP page shows Internal links' full links
     try {
       const res = await fetch(`${MCP_PILOT_ORIGIN}${path}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
       if (!res.ok) return json({ available: false, status: res.status });
