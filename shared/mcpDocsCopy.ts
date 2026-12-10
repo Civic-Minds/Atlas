@@ -147,7 +147,7 @@ export const MCP_DOCS = {
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
   // per tool, error rate, slowest tools). Not asked for: these words and the column names.
   calls: {
-    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it and by tool, slowest on average first.',
+    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it, then the most-used tools by calls and average time, with every tool in the full list.',
     unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
@@ -155,6 +155,11 @@ export const MCP_DOCS = {
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
     checksApp: 'Atlas checks',
     ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
+    // CIV-4928 (Ryan: "i was pictuirng a graph w the top 10 or smth in a scatter plot format then u can click to see the full
+    // list in a popup or smth for the tools"). Not asked for: these words, and the axes (calls against average time).
+    topTools: (n: number) => `The ${n} most-used tools`,
+    allTools: (n: number) => `All ${n} tools`,
+    toolDot: (calls: number, ms: string, rate: string) => `${countText(calls)} calls, ${ms} on average, ${rate} errors`,
     none: 'No calls yet.',
   },
 } as const;

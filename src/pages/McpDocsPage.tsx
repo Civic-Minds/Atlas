@@ -3,6 +3,7 @@ import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText, shortDate } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
+import ScatterPlot from '../components/charts/ScatterPlot';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
 import InlineList from '../components/ui/InlineList';
@@ -450,6 +451,37 @@ function clientCell(t: McpCallTotal) {
   return name && name !== t.key ? <>{name}{t.key !== MCP_CHECKS_KEY && <span className="text-[var(--text-muted)]"> · {t.key}</span>}</> : t.key;
 }
 /** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
+/** CIV-4928: how many tools the scatter plot shows ("the top 10 or smth"); the rest are in the full list. */
+const TOOLS_PLOTTED = 10;
+
+function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataTableColumn<McpCallTotal>[] }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const top = [...tools].sort((a, b) => b.calls - a.calls).slice(0, TOOLS_PLOTTED);
+  const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
+  return (
+    <>
+      <p className={CARD_NOTE}>{CL.topTools(top.length)}</p>
+      <ScatterPlot
+        label={CL.topTools(top.length)}
+        xTitle={CL.calls}
+        yTitle={CL.average}
+        formatX={v => countText(v)}
+        formatY={v => CL.ms(v)}
+        xMin={0}
+        yMin={0}
+        points={top.map(t => ({ key: t.key ?? '', label: t.key ?? '', x: t.calls, y: t.averageMs, sentence: CL.toolDot(t.calls, CL.ms(t.averageMs), rate(t)) }))}
+      />
+      <Pill {...ACTION_PILL} className={`mt-3 ${ACTION_PILL.className}`} onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</Pill>
+      {open && (
+        <ExpandDialog title={CL.allTools(tools.length)} ariaLabel={CL.allTools(tools.length)} closeLabel={closeLabel(CL.allTools(tools.length))} onClose={close} width={EXPAND_DIALOG_WIDTH}>
+          <div className="mt-4"><ScrollX><DataTable layout="page" columns={columns} rows={tools} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
+        </ExpandDialog>
+      )}
+    </>
+  );
+}
+
 function Calls() {
   const [res, setRes] = useState<McpCallsResponse | null>(null);
   useEffect(() => {
@@ -480,7 +512,9 @@ function Calls() {
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
       <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
-      <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
+      {/* CIV-4928 (Ryan: "a graph w the top 10 or smth in a scatter plot format then u can click to see the full list in a popup"):
+          the most-used tools as dots, calls across and average time up; the full table opens in the shared dialog. */}
+      <div className="mt-6"><ToolScatter tools={byTool} columns={toolColumns} /></div>
     </>
   );
 }
