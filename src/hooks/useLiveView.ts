@@ -48,8 +48,11 @@ export function useLiveRouteRequest({ active, routeRequest, visibleSlugs, pendin
   open: (key: string) => void;
   flyTo: (slug: string) => void;
 }) {
+  // CIV-4911: each request is handled once; Live opening again later with the same request never flies the map back to it.
+  const handledRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!active || !routeRequest) return;
+    if (!active || !routeRequest || handledRef.current === routeRequest.ts) return;
+    handledRef.current = routeRequest.ts;
     const key = buildRouteKey(routeRequest.slug, routeRequest.routeShortName);
     if (visibleSlugs.includes(routeRequest.slug)) {
       pendingRouteRef.current = null;

@@ -14,7 +14,7 @@
     40.7491,
     -73.9883
   ],
-  "feedUrl": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/14843/PATHGTFS.zip",
+  "feedUrl": "https://www.panynj.gov/content/dam/path/gtfs/PATH_GTFS.zip",
   "lastFeedExpiry": "20261114",
   "lastFeedVersion": null,
   "lastRefreshedAt": "2026-11-02",
@@ -31,7 +31,7 @@
   "lastRawArchiveKey": "20260601-572eaf8ff298767c",
   "lastFeedCheckAt": "20261208",
   "expiredFeedCheckCount": 4,
-  "expiredFeedCheckSince": "20260622",
+  "expiredFeedCheckSince": "20261114",
   "expiredFeedCheckExpiry": "20261114",
   "feedRefreshStatus": "stale",
   "feedRefreshError": "all available feeds expired (latest 20261114)",
@@ -65,5 +65,13 @@
   },
   "lastServiceWeek": "7c1ef8082468e813",
   "feedObtainedAt": "20261102",
-  "lastFeedStart": "20260720"
+  "lastFeedStart": "20260720",
+  "borrowedShapesArchive": "gtfs/archive/path/20261114-",
+  "exceptionNotes": {
+    "borrowedShapesArchive": {
+      "reason": "PANYNJ's own feed has no shapes.txt; its 5 routes and every stop pattern match the older nationalrtap copy stop for stop (checked 2026-12-08), so it keeps that copy's route lines.",
+      "issue": "CIV-4194",
+      "date": "2026-12-08"
+    }
+  }
 }

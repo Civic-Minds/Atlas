@@ -110,7 +110,23 @@ export function gapKind(gapSec: number, scheduledGapMin: number | null, c: Cutof
 }
 
 /** The rows a route file holds for one route on one day, as much as nowDirections reads of them. */
-export interface NowRouteRow { directionId: number | string; headsign?: string | null; stopOrder?: string[] | null; stopPeriodHeadways?: Record<string, Partial<Record<PeriodKey, number>>> | null }
+export interface NowRouteRow {
+  directionId: number | string; headsign?: string | null; stopOrder?: string[] | null; stopPeriodHeadways?: Record<string, Partial<Record<PeriodKey, number>>> | null;
+  /** CIV-4659: the row's lone trips at stops off its own stop list (RouteProperties.stopLoneDepartures). */
+  stopLoneDepartures?: Record<string, number[]> | null;
+}
+
+/**
+ * CIV-4547: the direction name for a stop only the route's lone trips serve (CIV-4659: the stop card lists them there),
+ * named as nowDirections names a direction; null where no row has a lone trip at the stop. Lone trips set no frequency,
+ * so such a stop has no scheduled gap.
+ */
+export function loneTripTowards(rows: readonly NowRouteRow[], stopId: string, names?: ReadonlyMap<number, string>): { towards: string; directionId: number } | null {
+  const row = rows.find(r => (r.stopLoneDepartures?.[stopId]?.length ?? 0) > 0);
+  if (!row) return null;
+  const d = Number(row.directionId);
+  return { towards: directionBranchFallback(d, names ? names.get(d) : row.headsign ? towardHeadsignLabel(row.headsign) : undefined), directionId: d };
+}
 
 /**
  * The route's patterns for a "right now" answer, from its rows on the day: each regular pattern (a row with a stop

@@ -5,6 +5,7 @@ import { isDrawableLineCoordinates, lineCoordinates, type LonLat } from '../../.
 import { fitTargetForPoints } from '../../../utils/routeFitTarget';
 import { selectionFramePadding } from './routeFraming';
 import { historyFeatureKey } from '../../../utils/historyYearMap';
+import { moveMapView, takeFirstVisit } from './mapView';
 
 /**
  * Fits the camera to History's route lines with the main map's route framing: clear of the card on the
@@ -13,7 +14,7 @@ import { historyFeatureKey } from '../../../utils/historyYearMap';
  */
 function fitHistoryLines(map: maplibregl.Map, points: ReadonlyArray<LonLat>, maxZoom: number) {
   const target = fitTargetForPoints(points);
-  if (target?.kind === 'bounds') map.fitBounds(target.bounds, { padding: selectionFramePadding(map), maxZoom });
+  if (target?.kind === 'bounds') moveMapView(map, 'user-pick', { fit: target.bounds, options: { padding: selectionFramePadding(map), maxZoom } });
 }
 
 const TODAY_LINE_LAYERS = ['overview-routes-layer', 'routes-layer', 'local-routes-layer'];
@@ -65,10 +66,20 @@ export function useHistoryLayer(
   const cameraKey = historyOverlay
     ? `${historyOverlay.slug}|${historyOverlay.routeShortName}|${historyOverlay.routeShortName && isDrawableLineCoordinates(historyOverlay.routeGeometry) ? 'line' : ''}`
     : '';
+  // CIV-4911: History opening on an agency or route (from the link, the agency in view or the last one: overlay.opening) never
+  // moves the map, nor does that line arriving later; a pick made in History does, and so does a first visit with no view.
+  const pickRef = useRef({ base: '', held: '' });
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
     const historyOverlay = latestOverlayRef.current;
+    const base = historyOverlay ? `${historyOverlay.slug}|${historyOverlay.routeShortName ?? ''}` : '';
+    const pick = pickRef.current;
+    if (base !== pick.base) {
+      pick.held = historyOverlay?.opening && !takeFirstVisit() ? base : '';
+      pick.base = base;
+    }
+    if (base !== '' && pick.held === base) return;
 
     // Cancel any stale one-shot zoom handler left over from a previous route/overlay
     if (tryZoomHandlerRef.current) {
@@ -126,7 +137,7 @@ export function useHistoryLayer(
         };
         tryZoomHandlerRef.current = tryZoom;
         map.on('moveend', tryZoom);
-        map.flyTo({ center: [historyOverlay.agencyCenter[1], historyOverlay.agencyCenter[0]], zoom: 10, duration: 700 });
+        moveMapView(map, 'user-pick', { fly: { center: [historyOverlay.agencyCenter[1], historyOverlay.agencyCenter[0]], zoom: 10, duration: 700 } });
       } else if (!hasHistoricalRouteGeometry) {
         const fitAgencyRoutes = () => {
           tryZoomHandlerRef.current = null;
@@ -134,7 +145,7 @@ export function useHistoryLayer(
         };
         tryZoomHandlerRef.current = fitAgencyRoutes;
         map.once('moveend', fitAgencyRoutes);
-        map.flyTo({ center: [historyOverlay.agencyCenter[1], historyOverlay.agencyCenter[0]], zoom: 10, duration: 700 });
+        moveMapView(map, 'user-pick', { fly: { center: [historyOverlay.agencyCenter[1], historyOverlay.agencyCenter[0]], zoom: 10, duration: 700 } });
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

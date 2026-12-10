@@ -1,8 +1,9 @@
 import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService.js';
-import type { HeadwayByHour, RouteDepartureSpan } from '../../shared/routeProperties.js';
+import type { HeadwayByHour, PeriodGapSpread, RouteDepartureSpan } from '../../shared/routeProperties.js';
+import { median } from '../../shared/segmentStats.js';
 import { PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../../shared/config.js';
 import { MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO } from '../../shared/rules/frequency.js';
-import { adaptiveMedianHeadwayInWindow, clockMinute, departuresInWindow, forCrossMidnightWindow, medianHeadwayInWindow, withNextMorning } from './windows.js';
+import { adaptiveMedianHeadwayInWindow, clockMinute, departuresInWindow, forCrossMidnightWindow, medianHeadwayInWindow, oncePerClockMinute, withNextMorning } from './windows.js';
 import { isSteadyPeriodGaps, isSustainedHeadway, periodHeadwayInWindow } from './sustained.js';
 
 /** A window the period readers read: a period, or a CIV-2013 chart window read the same way (pipeline/tripSets.ts). */
@@ -57,8 +58,9 @@ export function computePeriodCoverageHeadways(departureTimes: number[], windows:
 export function computePeriodMaxGaps(departureTimes: number[]): HeadwayByPeriodMaxGap {
   const result: HeadwayByPeriodMaxGap = {};
   for (const [key, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
-    const times = [...new Set(forCrossMidnightWindow(departureTimes, end))]
-      .sort((a, b) => a - b);
+    // CIV-4876: the shared cleaning step (one departure per clock minute, as departuresInWindow). The Overnight
+    // start-up rule stays out: a night gap ends when the first morning bus comes (accuracy first, 2026-12-09).
+    const times = oncePerClockMinute([...new Set(forCrossMidnightWindow(departureTimes, end))].sort((a, b) => a - b));
     let maxGap: number | null = null;
     let gaps = 0;
     let onlyGapInside = false;
@@ -96,6 +98,21 @@ export function innerMaxGapInWindow(departureTimes: readonly number[], start: nu
   return longest;
 }
 
+/**
+ * CIV-4731: each period's gap spread (shared PeriodGapSpread) on the same departures innerMaxGapInWindow reads: the shortest,
+ * median (segmentStats' median) and longest gap between them, without the clipped edges, and how many there are. None under two.
+ */
+export function computePeriodGapSpread(departureTimes: readonly number[]): Partial<Record<PeriodKey, PeriodGapSpread>> {
+  const result: Partial<Record<PeriodKey, PeriodGapSpread>> = {};
+  for (const [key, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
+    const t = departuresInWindow(departureTimes, start, end, true);
+    const gaps = t.slice(1).map((x, i) => x - t[i]);
+    const typical = median(gaps);
+    if (typical != null) result[key] = { low: Math.min(...gaps), typical, high: Math.max(...gaps), buses: t.length };
+  }
+  return result;
+}
+
 /** CIV-995: innerMaxGapInWindow for each period. */
 export function computePeriodInnerMaxGaps(departureTimes: readonly number[]): HeadwayByPeriodMaxGap {
   const result: HeadwayByPeriodMaxGap = {};
@@ -129,14 +146,15 @@ export function computeHourFigures(departureTimes: number[], hours: readonly num
 
 /** Return the largest gap that starts during each 60-minute sparkline hour. */
 export function computeHourMaxGaps(departureTimes: number[], hours: readonly number[]): HeadwayByHourMaxGap {
-  const times = [...new Set(departureTimes)].sort((a, b) => a - b);
+  // CIV-4877: departures as the shared reader takes them (departuresInWindow): one per clock minute, the hour by clock minute.
+  const times = oncePerClockMinute([...new Set(departureTimes)].sort((a, b) => a - b));
   const result: HeadwayByHourMaxGap = {};
   for (const hour of hours) {
     const start = hour * 60;
     const end = start + 60;
     let maxGap: number | null = null;
     for (let i = 0; i < times.length - 1; i++) {
-      if (times[i] < start || times[i] >= end) continue;
+      if (clockMinute(times[i]) < start || clockMinute(times[i]) >= end) continue;
       const gap = times[i + 1] - times[i];
       maxGap = maxGap == null ? gap : Math.max(maxGap, gap);
     }

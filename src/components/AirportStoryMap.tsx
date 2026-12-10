@@ -12,6 +12,7 @@ import { getAgencyArtifactUrls } from '../../shared/config';
 import { routeFilterColourHeadway, type HeadwayFilterPeriod } from '../../shared/routeHeadwayFilter';
 import { headwayToTierColor, type ColorVisionMode } from '../../shared/colors';
 import { AIRPORT_STORY_CASING_WIDTH_BY_ZOOM, AIRPORT_STORY_ROUTE_WIDTH_BY_ZOOM } from './Interval/map/routeStyle';
+import { moveMapView } from './Interval/map/mapView';
 
 /**
  * CIV-1550: the airport story's sticky map (the Frequent service story's pattern, FrequentServiceStoryMap). Every airport
@@ -198,7 +199,7 @@ export default function AirportStoryMap({ day, hour, night, zoom, colorMode, chi
       });
       setMapReady(true);
     });
-    const resize = new ResizeObserver(() => { map.resize(); map.fitBounds(viewRef.current, { padding: viewPadding(map.getContainer().clientWidth, map.getContainer().clientHeight), animate: false }); });
+    const resize = new ResizeObserver(() => { map.resize(); moveMapView(map, 'story-step', { fit: viewRef.current, options: { padding: viewPadding(map.getContainer().clientWidth, map.getContainer().clientHeight), animate: false } }); });
     resize.observe(box.current);
     return () => { resize.disconnect(); setMapReady(false); map.remove(); mapRef.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -233,7 +234,7 @@ export default function AirportStoryMap({ day, hour, night, zoom, colorMode, chi
     if (!map || !mapReady) return;
     const container = map.getContainer();
     const reduced = prefersReducedMotion();
-    map.fitBounds(activeZoom?.view ?? VIEW, { padding: viewPadding(container.clientWidth, container.clientHeight), duration: reduced ? 0 : 1600, essential: false });
+    moveMapView(map, 'story-step', { fit: activeZoom?.view ?? VIEW, options: { padding: viewPadding(container.clientWidth, container.clientHeight), duration: reduced ? 0 : 1600, essential: false } });
     if (map.getLayer('zoom-routes')) {
       const shown = (opacity: number): maplibregl.ExpressionSpecification => ['case', ['==', ['get', 'zoom'], zoom ?? ''], opacity, 0];
       const line = activeZoom?.faded ? FADED_OPACITY : 0.95;

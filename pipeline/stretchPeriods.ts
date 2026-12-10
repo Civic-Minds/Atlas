@@ -11,6 +11,7 @@ import { ALL_DAY_MIN_COVERAGE, BURST_MAX_SPAN_MINUTES, MIN_PEAK_BLOCK_DEPARTURES
 import { departuresInWindow, hourReadingWithNextMorning, computeDepartureSpan, type DepartureSpan, computeHourFigures, computePeriodInnerMaxGaps, innerMaxGapInWindow, computePeriodCoverageHeadways, computePeriodMaxGaps, computePeriodHeadways, isSteadyPeriodGaps, BOUNDARY_DOMINANT_RATIO, computePeriodSustained, forCrossMidnightWindow, isSustainedHeadway, isUnevenPeriod, medianHeadwayInWindow, headlineDeparturesInWindow, HEADLINE_MIN_DEPARTURES, clockTimes, keepingStartUpTrips } from './headway-utils.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
 import { PUBLIC_TIER_MAXES, publicTierOf } from '../shared/rules/frequency.js';
+import { computePeriodGapSpread } from './headway/periods.js';
 import { FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN } from '../shared/rules/periods.js';
 import { type StretchPeriodEdge, periodEdge, slowEndUntilEnabled, slowEndEdge, periodPartialEdge } from './periodEdges.js';
 import type { Stretch, DirectionStretches } from './tripSets.js';
@@ -172,13 +173,24 @@ function unevenWait(times: readonly number[], start: number, end: number, covera
   return Math.ceil(worst);
 }
 
-export function stretchFilterValue(p: StretchPeriod): number | null {
+/**
+ * The filter's value for a period, with capWait the wait the coverage cap reads. A card row's edge passes its own exact
+ * coverage (rowPeriodValues, CIV-4862); a stretch reads its clock-minute wait (stretchFilterValue). They differ on purpose.
+ */
+export function filterValueWithCap(
+  p: Pick<StretchPeriod, 'headway' | 'coverage' | 'sustained'> & Partial<Pick<StretchPeriod, 'uneven' | 'value'>>,
+  capWait: number | null | undefined,
+): number | null {
   // An uneven period reads its value: its longest wait, leaving out a true start or end of service
   // (unevenWait).
-  if (p.uneven) return p.value;
+  if (p.uneven) return p.value ?? null;
+  return periodFilterValue({ headway: p.headway, coverage: p.coverage, sustained: p.sustained === true, capWait: capWait ?? null }) ?? null;
+}
+
+/** One argument only: callers pass it to .map(), whose index must never reach capWait (CIV-4862). */
+export function stretchFilterValue(p: StretchPeriod): number | null {
   // CIV-1958: the cap's yes/no reads the wait in clock minutes (coverageClock); the published wait stays exact, rounded up.
-  const capWait = p.coverageClock !== undefined ? p.coverageClock : p.coverage;
-  return periodFilterValue({ headway: p.headway, coverage: p.coverage, sustained: p.sustained === true, capWait }) ?? null;
+  return filterValueWithCap(p, p.coverageClock !== undefined ? p.coverageClock : p.coverage);
 }
 
 /**
@@ -232,7 +244,9 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
     if (p.sustained === true) consistent.push(key);
   }
   const hourly = Object.fromEntries(Object.entries(computeHourFigures([...s.times], SPARKLINE_HOURS)).filter(([, v]) => v != null)) as StretchRowValues['hourly'];
-  return { cadence, longestGap, consistent, hourly };
+  // CIV-4731: the stretch's gap spread, read at the map stop like longestGap, for the card's range in place of Irregular.
+  const gapSpread = computePeriodGapSpread(s.times);
+  return { cadence, longestGap, consistent, hourly, ...(Object.keys(gapSpread).length > 0 ? { gapSpread } : {}) };
 }
 
 /**

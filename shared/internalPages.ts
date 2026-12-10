@@ -1,7 +1,7 @@
 import { HEADER_TAG_INTERNAL } from './siteMode';
 import { ANALYTICS_PATH, INTERNAL_PATH, LIVE_PATH, MCP_DOCS_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH } from './rules/paths';
 import { MCP_DOCS } from './mcpDocsCopy';
-import { ANALYTICS_COPY } from './analytics';
+import { ANALYTICS_COPY } from './analyticsReport';
 import { PAGE_NAMES } from './pageNames';
 
 /**

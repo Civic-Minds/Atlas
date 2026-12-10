@@ -6,6 +6,7 @@ import { minutesInShownText } from '../mcp/atlasData/figures';
 import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
+import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
 import { startsInWindow, windowHas } from '../mcp/tools';
 import { stopToStopRuns } from '../../pipeline/stopToStop';
 import type { GtfsData } from '../../types/gtfs';
@@ -133,9 +134,10 @@ describe('time windows that start after midnight (CIV-1840)', () => {
       timesAt: 'UNION ST/26 AV',
       byHour: [{ hour: '9–10 AM', every: 'every 23 min' }, { hour: '10–11 AM', every: 'some trips (1), but no regular frequency' }],
     });
-    // A row that doesn't serve the main stretch's stop keeps its own end-stop reading.
-    const short = { ...row, stopOrder: ['BAY', 'E57'] };
-    const own = hourlyFrequency({ ...qm20, rows: [short] } as typeof qm20, 540, 660, endOf as never, names)[0];
+    // CIV-4882: the MCP reads a row as the route card does (readCardAtMapStop): a main row reads its stretch's stop, and a
+    // variant (no stretch) keeps its own end-stop reading.
+    const variant = { ...row, stretchRole: undefined, stopOrder: ['BAY', 'E57'] };
+    const own = hourlyFrequency({ ...qm20, rows: [variant] } as typeof qm20, 540, 660, endOf as never, names)[0];
     expect(own).toMatchObject({ timesAt: 'E 57 ST/LEXINGTON AV' });
     expect(own.byHour.map(h => h.every)).toEqual(['every 13 min', 'every 15 min']);
   });
@@ -254,8 +256,8 @@ describe('hourly figures by branch (CIV-1840)', () => {
     const r31 = { key: '31', name: '31', shortName: '31', longName: 'Federal Blvd', mode: 'Bus', rows } as unknown as Parameters<typeof hourlyFrequency>[0];
     const out = hourlyFrequency(r31, 15 * 60, 19 * 60);
     expect(out.map(c => c.towards)).toEqual(['Westminster Stn / 71st Ave', 'Front Range Community College', '106th&Melody']);
-    expect(out[1].byHour.map(h => h.every)).toEqual(['some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'no regular trips']);
-    expect(out[2].byHour.map(h => h.every)).toEqual(['no regular trips', 'no regular trips', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency']);
+    expect(out[1].byHour.map(h => h.every)).toEqual(['some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency', 'no trips']);
+    expect(out[2].byHour.map(h => h.every)).toEqual(['no trips', 'no trips', 'some trips (1), but no regular frequency', 'some trips (1), but no regular frequency']);
   });
   it('leaves out a column with no trips in the window when another passes its end stop then (#1714 part 2)', () => {
     const rows = [
@@ -276,7 +278,7 @@ describe('Live tools (CIV-1860)', () => {
     useLiveReader({ manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-11-10', to: '2026-11-16' }, lastWeek: null, routes: ['504', '510'] } : null), ranking: async () => null, route: async () => null, coverage: async () => null });
     const none = await handlers.route_reliability({ agency: 'OC Transpo', route: '1' }) as { live: null; note: string };
     expect(none.live).toBeNull();
-    expect(none.note).toMatch(/does not record Live data/);
+    expect(none.note).toBe(MCP_ANSWER_NOTES.liveNotRecorded({ name: 'OC Transpo (Ottawa)' }));
     const other = await handlers.route_bunching({ agency: 'TTC', route: '29' }) as { routesWithFigures: string[] };
     expect(other.routesWithFigures).toEqual(['504', '510']);
     await expect(handlers.route_reliability({ agency: 'TTC', route: '504', period: 'Noonish' })).rejects.toThrow(/Part of the day/);
@@ -387,7 +389,7 @@ describe('Live files in the private bucket (CIV-1860)', () => {
     useLiveReader({ manifest: async () => null, ranking: async () => null, route: async () => null, coverage: async slug => (slug === 'kingston' ? c : null) });
     const k = await handlers.route_reliability({ agency: 'Kingston Transit', route: '501' }) as { live: null; note: string; limits: string[] };
     expect(k.live).toBeNull();
-    expect(k.note).toMatch(/records Live data .* no figures for it yet/);
+    expect(k.note).toBe(MCP_ANSWER_NOTES.liveNoFiguresYet({ name: 'Kingston Transit' }));
     expect(k.limits.join(' ')).toMatch(/No figures yet/);
     useLiveReader(publishedLiveReader);
   });

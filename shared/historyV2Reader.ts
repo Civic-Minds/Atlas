@@ -58,6 +58,13 @@ export interface HistorySnapshotLike {
   weekdayHeadwayMin: number | null;
   periodKey?: string;
   v2?: HistorySnapshotV2;
+  /** CIV-4851: build-history marks a snapshot read the older way (a pre-v2 file, or a sidecar without `reading`). */
+  olderReading?: true;
+}
+
+/** CIV-4851: true when the snapshot's figure was read the older way: it has no v2 body, or the build marked it. */
+export function snapshotReadOlderWay(s: { v2?: unknown; olderReading?: unknown }): boolean {
+  return !s.v2 || s.olderReading === true;
 }
 
 export interface HistoryRouteLike<S extends HistorySnapshotLike = HistorySnapshotLike> {

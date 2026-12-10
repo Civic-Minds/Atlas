@@ -6,8 +6,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // CIV-3950 (CIV-3948 d): the manager's one merge command. Each test builds a throwaway repo.
 const SCRIPT = resolve('scripts/ops/merge-ready.sh');
+// The cloud job that runs these tests sets the scripts' own switches (CHECK_ONLY, CHECK_GROUPS ...): drop them here.
+const outerEnv = Object.fromEntries(Object.entries(process.env)
+  .filter(([k]) => !['CHECK_ONLY', 'CHECK_GROUPS', 'MERGE_ONLY', 'MERGE_CHECK_INSTALLED', 'VERCEL_BUILD', 'GITHUB_STEP_SUMMARY'].includes(k)));
 const ENV = {
-  ...process.env,
+  ...outerEnv,
   GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
 };
@@ -200,7 +203,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(git('branch', '--list', 'fix/civ-4557-x')).not.toBe('');
   });
 
-  it('runs the source-reading guard tests when the branch touches shared/ or workers/, not for src/ alone (CIV-4361)', () => {
+  it('runs every repo-wide guard test on every batch, whatever the branch touches (CIV-4361, CIV-4856)', () => {
     write('shared/__tests__/valueGuard.test.ts', 'guard\n');
     write('shared/rules/__tests__/rulesBoundary.test.ts', 'boundary\n');
     commit('guards');
@@ -208,16 +211,64 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     write('src/x.ts', 'export const x = 5;\n');
     commit('src only');
     git('switch', '-q', 'main');
+    // A src-only branch still runs them: repoFunctionTwins slipped through on a scripts/ops change (CIV-4856).
+    write('scripts/__tests__/walker.test.ts', "execSync('git ls-files src')\n");
+    commit('walker');
     expect(merge('admin/src-only', 'CIV-9').status).toBe(0);
-    expect(readFileSync(join(dir, 'ran.log'), 'utf8')).not.toContain('valueGuard');
-    git('switch', '-q', '-c', 'admin/shared');
-    write('shared/y.ts', 'export const y = 1;\n');
-    commit('shared change');
-    git('switch', '-q', 'main');
-    const r = merge('admin/shared', 'CIV-10');
-    expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
-      .toContain('vitest run shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
+      .toContain('vitest run scripts/__tests__/walker.test.ts shared/__tests__/valueGuard.test.ts shared/rules/__tests__/rulesBoundary.test.ts');
+  });
+});
+
+// CIV-4915: generated files are rebuilt on merge, never a reason to stop.
+describe('merge-ready.sh rebuilds generated files (CIV-4915)', { timeout: 120_000 }, () => {
+  // A stand-in generator: gen.txt is every inputs/*.txt joined, as regenerate-generated.sh does for the real files.
+  const generator = `#!/bin/bash
+[ "\${1:-}" = --list ] && { echo gen.txt; exit 0; }
+cat inputs/*.txt > gen.txt.new; if cmp -s gen.txt gen.txt.new; then rm gen.txt.new; else mv gen.txt.new gen.txt; echo gen.txt; fi
+`;
+  const branchWith = (name: string, input: string, gen: string) => {
+    git('switch', '-q', '-c', name, 'main');
+    write(`inputs/${input}.txt`, `${input}\n`);
+    write('gen.txt', gen);
+    commit(`${name} change`);
+    git('switch', '-q', 'main');
+  };
+  beforeEach(() => {
+    write('scripts/ops/regenerate-generated.sh', generator);
+    chmodSync(join(repo, 'scripts/ops/regenerate-generated.sh'), 0o755);
+    write('inputs/a.txt', 'a\n');
+    write('gen.txt', 'a\n');
+    commit('generator');
+  });
+
+  it('settles a conflict only in a generated file by rebuilding it from the merged inputs', () => {
+    branchWith('admin/b', 'b', 'a\nb\n');
+    branchWith('admin/c', 'c', 'a\nc\n');
+    const f = join(dir, 'batch.txt');
+    writeFileSync(f, ['# branch|CIV|summary|area|validated', 'admin/b|CIV-1|b', 'admin/c|CIV-2|c', ''].join('\n'));
+    const r = merge('--batch', f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toContain('Conflict only in generated files (gen.txt)');
+    expect(readFileSync(join(repo, 'gen.txt'), 'utf8')).toBe('a\nb\nc\n');
+    expect(git('status', '--porcelain')).toBe('');
+  });
+
+  it('rebuilds a stale generated file inside the merge commit', () => {
+    branchWith('admin/stale', 'd', 'a\n');
+    const r = merge('admin/stale', 'CIV-3');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(git('show', 'HEAD:gen.txt')).toBe('a\nd');
+    expect(git('log', '-1', '--format=%s')).toMatch(/^Merge admin\/stale/);
+  });
+
+  it('still stops on a conflict in a file that is not generated', () => {
+    git('switch', '-q', '-c', 'admin/x1', 'main'); write('src/x.ts', 'export const x = 3;\n'); commit('x1'); git('switch', '-q', 'main');
+    git('switch', '-q', '-c', 'admin/x2', 'main'); write('src/x.ts', 'export const x = 4;\n'); commit('x2'); git('switch', '-q', 'main');
+    expect(merge('admin/x1', 'CIV-4').status).toBe(0);
+    const r = merge('admin/x2', 'CIV-5');
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/Merge conflict in: src\/x\.ts/);
   });
 });
 

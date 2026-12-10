@@ -2,6 +2,18 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **The map's colour key shows each number inside its own colour**
+  - What: one bar as tall as the pills along the bottom of the map (About Atlas, What's New, Feedback, OpenStreetMap; one shared height, guarded by mapPillHeight-4910), each frequency number inside its colour, all aligned one way, dark or white text by contrast; the card wraps the whole key. scripts/ci/mapLegendLayout.ts checks it in the site page checks job.
+  - Why: "What if the text was actually inside the colour thing instead idk"; "numbers not centered in their own sections either left or right justified"; "ideally it would be the same height as one of the pills right"; 2026-12-10: "i said to make this the same height as the othe rpills here so why is it not" (the bottom pills, not the day/time pills).
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4910)
+- **The map's loading pill counts the agencies still loading**
+  - What: while agencies load, the map footer pill reads "Loading 2 agencies…", the count being those still loading (networksLoadingText), never the loaded count or a total.
+  - Why: "on the map it says loading 10 of 12 agencies but it already loaded 10 of them no so confusing i think"; then "Why not just how it used to be - loading x agencies or x agencies loading or smth".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4889)
+- **Zoomed out, routes appear one frequency grade at a time**
+  - What: "Zoomed out, routes appear one frequency grade at a time: below zoom 5 only routes every 10 min or better; from zoom 5, every 15 min or better; zoom 6, every 20; zoom 7, every 30; zoom 8, every 60; from zoom 9, every route." Built from the public grades (PUBLIC_TIER_MAXES, MAP_ZOOM_HEADWAY_STEPS in shared/rules/limits.ts); it reads the same number as the frequency filter.
+  - Why: "I think we should have a more granular setu pfor this" (the old steps jumped from every 10 to every 20 to everything); picked "1".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4833, CIV-4783)
 - **The map's Time menu opens on Now, which follows the clock**
   - What: every Time picker (the map, History, both Compare maps, Live's Explore, Studio's Fleet and Live) leads with Now and opens on it; Now moves with the clock (after midnight and before 6 AM it is the previous service day's Late or Overnight). The link says p=now, and a picked period goes in the link instead, so a shared link opens on what was chosen. A link with no period opens on Now.
   - Why: "default opens on now ... then in the url it says now as a property ... then if u change it then the url shared link reflects that".
@@ -22,8 +34,8 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: on route cards and stop cards, the Shared stretch line and each destination row use one row component (CardFigureRow). A figure too long for the name's line goes to a line of its own on the right; a long name wraps in full, never cut with "…".
   - Why: on OC Transpo 40 the Shared stretch figure wrapped left while destination figures wrapped right ("why is the one every xyz right justified but not the one under the shared stretch", "Then refactor"); stop cards cut long names.
   - Source: [decision log](2026-12.md) (2026-12-04, CIV-3973, #2158)
-- **The map legend is "Frequency (min)" beside one colour bar, each step's number under it**
-  - What: the map legend (PersistentMapLegend) shows the label "Frequency (min)" ("Frequency" bold, "(min)" plain) left of one bar on the same row (CIV-4686), then of the shared frequency colours with each step's bare number under it ("≤10", no "min"; Infrequent keeps its word). No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
+- **The map legend is "Frequency (min)" beside one colour bar, each step's number inside it (CIV-4910; was under it)**
+  - What: the map legend (PersistentMapLegend) shows the label "Frequency (min)" ("Frequency" bold, "(min)" plain) left of one bar on the same row (CIV-4686), then of the shared frequency colours with each step's bare number inside its colour (CIV-4910, superseding "under it"; "≤10", no "min"; Infrequent keeps its word). No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
   - Why: "We need to make the legend prettier too lol"; he picked the bar, didn't follow the two rows ("idgi", then "Then remove those two things"), and asked why the on-demand note was there.
   - Source: [decision log](2026-12.md) (2026-12-04, CIV-3980; 2026-12-05, CIV-4077: "maybe frequency in minutes actually but the words in minutes not bolded with no comma/"; 2026-12-08, CIV-4686)
 
@@ -37,6 +49,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.
   - Source: [decision log](2026-12.md#2026-12-03--a-stop-card-lists-a-route-only-in-periods-it-stops-there-no-shared-stretch-line-from-the-all-day-figure-civ-3861-2125) (2026-12-03, CIV-3861, #2125; 2026-12-04, CIV-3966)
 
+- **A stop card row reads its own buses at that stop**
+  - What: on the stop card and in the MCP's stop answer, a destination row's number comes from its own destination's buses at that stop in the period, only where 3 or more come there (the settled 3-departure minimum); with fewer it reads its trips and their hours. Overnight keeps the night verdict and all day is unchanged. The CIV-3852 fifth-shorter rule still applies; the route card's 4-trip minimum (CIV-2232) does not.
+  - Why: rows read the route's figure measured at another stop (RIPTA 60 W Main Rd, #1367); Ryan: "Stop card rows read their own buses at that stop, with a number only when 3 or more buses come there".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4832 part B, CIV-4834)
+
 - **On a phone too narrow for the whole top bar, the "Atlas" word steps aside and the round logo stays**
   - What: when the phone top bar's left group (logo, "Atlas" word, More) doesn't fit, the word hides, the same way it does while search is open; it comes back once there is room for all of it. More keeps its word.
   - Why: More slid under the round search button at 320–390 px wide and looked like a doubled circle (#2136).
@@ -46,6 +63,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: light/dark is a row in the main map's Settings menu (FilterPanel). Every page with a map shows that same menu with App's general settings (light/dark, map key, data saver): the main map, Studio (CIV-2006) and Live (CIV-3813). No page draws a light/dark button of its own.
   - Why: Live had its own sun/moon button while the main map kept it in Settings; Ryan picked one place for it everywhere.
   - Source: [decision log](2026-12.md#2026-12-02--lightdark-stays-in-settings-everywhere-live-uses-the-main-maps-settings-menu-civ-3813-2113) (2026-12-02, CIV-3813)
+- **Atlas Studio's hours say what the route card's hour chart says; an hour with trips is never blank**
+  - What: route_frequency's hour-by-hour columns read the card's chart: a row alone in its direction, or serving its main-stretch stop, takes the direction's chart series; any other row its own hours at the stop the card reads it at. An hour with trips but no gap figure shows the smallest bar in the no-tier grey titled "1 trip"/"2 trips" on the card, and "some trips (n), but no regular frequency" in Atlas Studio; only a 0-trip hour is blank ("no trips").
+  - Why: the two disagreed in 815 of 14,673 hours, and a blank hour read as "no bus" when one ran (Kingston 1 at Montreal / Joseph, 8 AM: 2 trips).
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4882; Strategy under Ryan's delegation, the manager's narrower option)
+
 - **Atlas Studio's hour-by-hour figures are measured at the same stop as the map; one shared source picks that stop**
   - What: a direction's hour-by-hour frequency in Atlas Studio and the MCP reads its main stretch's reference stop (the middle of the route, or the agency's chosen stop), the stop the map grades and the route card's hour chart counts at, not the times trips reach the branch's last stop. A row that doesn't serve that stop, or data without it, keeps its own reading. The stretch, and so the stop, comes only from shared/measuringStop.ts, read by the map's card code, the hour chart, notices and the MCP; a guard test fails if any of them picks its own.
   - Why: Studio timed express buses by their arrivals at drop-off-only terminals (QM20 read every 15 at 10–11 AM when one bus can be boarded), while the map measured mid-route. Ryan: "Should they not measure the same things".
@@ -83,6 +105,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: intercity bus and rail agencies (Ontario Northland, Brightline) are added like any other agency, hidden in production until checked, then shown on Ryan's go. Their routes are graded on the same scale as everything else (most read "infrequent"), and a route's mode is the feed's own (Ontario Northland's Northlander stays as its feed publishes it).
   - Why: Atlas already shows Bustang, an intercity coach service.
   - Source: Ryan, 2026-11-26 (CIV-2239): "For Intercity we already have Bustang is my point", then "1" (add them like the rest), then "1" on visibility (new ones hidden until checked)
+- **A feed that lists each direction as its own route shows as one line with both directions**
+  - What: where a feed publishes each direction of a line as a separate route (LAX FlyAway: "VN to LAX" and "LAX to VN", "US to LAX" and "LAX to US"), a hand-checked routeRenames entry folds the pair into one line named as riders know it (Van Nuys, Union Station), with both directions on its card. The first folding by direction; Ontario Northland's direction routes (CIV-3670) were kept apart by a worker, not by a decision.
+  - Why: a card with one direction reads as a one-way route, and the list doubles.
+  - Source: Ryan, 2026-12-09 (CIV-4838): picked 1, "Show 2 lines, Van Nuys and Union Station, each with both directions"
 - **A list's range has no width cap where its slow line has its own number**
   - What: a route list, agency page or MCP answer shows a range up to 4× wide as before. A wider one shows when the slow line gets its own number (3 or more evenly spaced trips); a slow end that is only the shared stretch keeps 4×. Cards, grades and map colours don't change. A list with a range drops the line's "from"/"until" words (the card keeps them).
   - Why: Ryan: "No cap. A range shows when its slow line runs regularly enough to get its own number (3 or more evenly spaced trips)" (RTD 31 weekday PM read "every 60 min until 5:14 PM" while Federal Blvd runs every 10).
@@ -141,6 +167,14 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where an agency setting (originOwnTripRows) names a route direction, each "from X" row reads only its own trips in every period, says "No trips" where it doesn't run, and is on the Night card only with its own night trips. Only Muni 38 toward Transit Center. Card rows only; no frequency rule, map colour or filter change.
   - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
   - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
+- **A start that runs its own line before joining gets its own "from" row**
+  - What: a pattern that runs at least 5 stops and 500 m of its own before it joins the route's other line is its own start, and gets its own "from" row on any day it runs at least 8 trips in the day's hours (on one day); each such row stands for its own end of the line. Starts Atlas already gave a row keep it as before.
+  - Why: TTC 52 toward Lawrence read one row for the Westwood Square and Pearson Airport buses, which run separate lines for many stops (every 27 and every 13 at PM peak).
+  - Source: Ryan, 2026-12-09 (CIV-4511), picked "1", [decision log](2026-12.md)
+- **A row two patterns share names the one with trips in that time of day**
+  - What: where two patterns share a route card row, the one with trips in the period gets the row before the one that draws more stops. Rows an agency setting names (origin rows, named end sections, Brampton's branch lines) keep their approved order. Card rows only.
+  - Why: TransLink 321 late at night read "to Scott Rd · Irregular" though its last bus leaves at 7:21 PM, while the Surrey Central buses that do run had no row.
+  - Source: accuracy first (Ryan, 2026-12-09), [decision log](2026-12.md) (2026-12-09, CIV-4732, CIV-4450)
 - **Brampton: each branch gets its own line where the shared stretch has no number**
   - What: on the routes an agency setting (branchLinesUnderNoNumberTrunk) lists, a direction whose shared stretch has no number for the period still gives each branch its own line from its own trips, and the shared stretch gets no line of its own. Only Brampton routes 1, 5, 31, 50 and 511 (10 cards), listed by route so no other route's data changes. Card lines only; no frequency rule, map colour or filter change.
   - Why: route 1A buses run up Coventry Rd about every 32 min, but the route 1 card only said "to Queen East · Irregular".
@@ -152,7 +186,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A stretch's colour changes only where the branches split**
   - What: on the filtered map, a drawn stretch changes colour only where the patterns serving its stops change (a branch split, merge or short turn). Each section between splits takes its worst stop's value; the piece joining two sections takes the worse one. Within an end section, an end stop a public tier worse than every other stop there colours only its own end piece (the end-piece rule kept), so one slow end stop never paints the stretch. A stop that reads slower only because its nearest opposite stop is past the opposite direction's split reads the opposite trunk instead. Map periods only; no published value, stop card or filter result changes. No new number.
   - Why: one piece between two stops in a different colour looked odd, and was mostly the piece where branches split, not a slow stop. Painting a whole stretch with one slow end stop drew service far worse than it runs (sample check, #1093). No piece is ever better than its own stops' values.
-  - Source: Ryan, 2026-11-24 (CIV-1565, [#1093](https://github.com/Civic-Minds/Atlas/issues/1093)): "1", build "the colour changes exactly where the branches split"; replaces the end-piece rule (V0)
+  - Source: Ryan, 2026-11-24 (CIV-1565, [#1093](https://github.com/Transit-Atlas/Atlas/issues/1093)): "1", build "the colour changes exactly where the branches split"; replaces the end-piece rule (V0)
 - **A selected route obeys the map's filters**
   - What: a selected route is drawn only when it passes the map's filters, the same on every site (useIntervalStats.ts:85, 64db443e2; #1504).
   - Why: beta's section colours drew a selected route the public map hid (GO Barrie and Stouffville at weekday midday, every 60 or less).
@@ -164,7 +198,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **Lettered variants with no shared street stay separate**
   - What: routes that split at a hub with no shared stretch (Citilink 1N/1W, AC Transit 51A/51B) are not grouped.
   - Why: in practice they are two different routes; there is nothing to combine a headway over.
-  - Source: Linear CIV-115, comment of 2026-10-17; [#303](https://github.com/Civic-Minds/Atlas/issues/303)
+  - Source: Linear CIV-115, comment of 2026-10-17; [#303](https://github.com/Transit-Atlas/Atlas/issues/303)
 - **Muni's Rapid and Express routes and Denver RTD's Limited routes each get their own card**
   - What: at Muni (sfmta), 28R, 14R, 5R, 9R, 1X, 30X and 38R, and at RTD (rtd-denver), 0L, 3L, 15L and 169L, are not folded into their base route as branches; each has its own card and the base route's card shows only its own trips. Other agencies are unchanged: lettered routes are added agency by agency, after a check that the agency runs them as their own service (own name, own stops, own timetable).
   - Why: the 28 card listed the 28R Rapid as if they were one route, and the 28R had no card of its own; the Denver 15 card read "Includes variants 15, 15L".

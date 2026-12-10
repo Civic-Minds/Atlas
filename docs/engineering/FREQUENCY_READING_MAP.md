@@ -5,79 +5,107 @@ Ryan asked "Do we need to refactor". Strategy's answer was to map the code first
 - what each place reads and which shared function it calls or copies;
 - how often the places disagree in a real release.
 
-It is read only: no code changed. The counts come from release-mwvbser2 (552 agencies, 100,327 route-periods: every route, day and period from AM peak to Late). They were computed with main's own functions, public build, trunk rule off. The scan script and its output are in the data worktree's `tmp/civ2951/` (`scan.mts`, `readings.tsv`, `cmp.py`).
+It is read only: no code changed. **Places and copies were brought up to date with main at 0ee7712f5 on 2026-12-09 (CIV-4863)**; each copy carries its CIV-4858 ("Refactor everything") item and is marked gone or remaining. The counts further down are from the first map and were not rerun. The counts come from release-mwvbser2 (552 agencies, 100,327 route-periods: every route, day and period from AM peak to Late). They were computed with main's own functions, public build, trunk rule off. The scan script and its output are in the data worktree's `tmp/civ2951/` (`scan.mts`, `readings.tsv`, `cmp.py`).
 
-## The places
+## The places (main 0ee7712f5, 2026-12-09)
 
 ### 1. Pipeline (works from trip times; writes the artifact fields every other place reads)
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `pipeline/headway-utils.ts` `typicalOfGaps`, `medianHeadwayInWindow`, `periodHeadwayInWindow`, `computePeriodHeadways` | A period's typical gap, with the alternation rules | **The one gap rule.** |
-| `headway-utils.ts` `computePeriodCoverageHeadways` | The longest wait in a period, edges included | Its own loop |
-| `headway-utils.ts` `computePeriodHeadwayRanges` | Shortest and longest gap, with one big hole dropped | **Its own sorted-gap code; doesn't use `typicalOfGaps`** |
-| `headway-utils.ts` `computeHourHeadways`, `computeHourDepartureCounts` | `headwayByHour`, `departuresByHour` | Adaptive median and counts per hour |
-| `pipeline/tripSets.ts` `stretchPeriods`, `stretchFilterValue` | One stretch's reading: its spacing if steady and no wait over 60, otherwise its longest wait | Calls headway-utils |
-| `tripSets.ts` `rollupDirection` | A direction's value: its slowest counting stretch (D1), trunk value, period edge, one-gap flag | Above, plus `periodEdge` |
-| `tripSets.ts` `rollupRoute`, `tripSetShadow.ts` `stampStretchShadow` | The route's value (the slowest direction). Writes `routeFilterHeadwayByPeriod` (rv_), `routeTrunkHeadwayByPeriod` (tv_), `directionFilterHeadwayByPeriod`, `stretchPeriodEdge`, `stretchPeriodRange`, `stretchMeta`, `pieceReadings` | — |
-| `pipeline/process-core.ts` (final `headwayByPeriod` via `routeGrading.decidePeriod`; `rowPeriodEdge` and `rowPeriodGap`) | Each row's own period value | **Re-implements `stretchFilterValue` inline** |
-| `pipeline/pieces.ts` `classifyPiecePeriod` | Each piece's reading, tail or limited (`pieceReadings`) | **Copies the evenness test from `stopPools.pooledReadingInWindow`** |
+| `pipeline/headway/gaps.ts:66` `typicalOfGaps`; `headway/windows.ts:108` `medianHeadwayInWindow`; `headway/sustained.ts:209` `periodHeadwayInWindow`; `headway/periods.ts:15` `computePeriodHeadways` (all re-exported by `pipeline/headway-utils.ts`) | A period's typical gap, with the alternation rules | **The one gap rule.** |
+| `headway/periods.ts:32` `computePeriodCoverageHeadways` | The longest wait in a period, edges included | Its own loop |
+| `headway/periods.ts:57` `computePeriodMaxGaps`; `:131` `computeHourMaxGaps` | Each period's and hour's longest gap | Exact-time dedupe only, not `departuresInWindow` (CIV-4876, CIV-4877) |
+| `headway/periods.ts:245` `computePeriodHeadwayRanges` | Shortest and longest gap, with one big hole dropped | Its own sorted-gap code (a range, not the typical gap; no CIV-4858 item) |
+| `headway/periods.ts:113` `computeHourHeadways`, `:124` `computeHourFigures`, `:153` `computeHourDepartureCounts` | The map's `headwayByHour` (adaptive median); a stretch's `rows.hourly` for the card's hour chart and the MCP's hourly column (the middle gap or the average gap, whichever is longer; same-minute departures count once, CIV-4252); `departuresByHour` | **Two hourly readers** (CIV-4878; its description has the two rules the other way round) |
+| `headway/terminal.ts:183` `hasGenuineBranchPattern` | Whether a branch's terminal headway matches the stops before it | **Hand-rolled median** (CIV-4861) |
+| `pipeline/stretchPeriods.ts:449` `stretchPeriods`, `:175` `stretchFilterValue` | One stretch's reading: its spacing if steady and no wait over 60, otherwise its longest wait | `periodFilterValue` (`shared/periodEligibility.ts:11`, the one formula) |
+| `pipeline/tripSetRollups.ts:88` `rollupDirection` | A direction's value: its slowest counting stretch (D1), trunk value, period edge, one-gap flag | Above, plus `periodEdge` |
+| `tripSetRollups.ts:356` `rollupRoute`, `pipeline/tripSetShadow.ts:105` `stampStretchShadow` | The route's value (the slowest direction). Writes `routeFilterHeadwayByPeriod` (rv_), `routeTrunkHeadwayByPeriod` (tv_), `directionFilterHeadwayByPeriod`, `stretchPeriodEdge`, `stretchPeriodRange`, `stretchMeta`, `pieceReadings` | — |
+| `pipeline/rowPeriodValues.ts` (row values, moved out of `process-core.ts` by CIV-4121; `rowPeriodEdge`, `rowPeriodGap` at :255-256) and `pipeline/routeGrading.ts:298` `decidePeriod` (final `headwayByPeriod`) | Each row's own period value | Calls `periodFilterValue` at :238, not `stretchFilterValue` (CIV-4862, in progress); 32 lines still repeated with `process-core.ts` (CIV-4872) |
+| `pipeline/pieces.ts:326` `classifyPiecePeriod` | Each piece's reading, tail or limited (`pieceReadings`) | Shared `gapFitsMean` constants; **the mean clause only, not `pooledListIsEven`'s 1.6× clause** (CIV-4884) |
+| `pipeline/tripSets.ts:183` `stopPeriodValues`; `pipeline/stopPools.ts:49` `pooledReadingInWindow` | Each stop's value; the pooled reading from merged departures | `stretchFilterValue`; the pooled test |
 
 ### 2. Map grade, filter and colour
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `shared/tileFilterExprs.ts` `tileEffectiveHeadwayExpr` | The map's number for a row: tv_ (trunk rule) or rv_, only on a row that runs in the period and isn't span; older fallbacks without rv_ | **The source of truth for the grade** |
-| `shared/routeHeadwayFilter.ts` `routeFilterHeadway`, `routeFilterReading` | That expression evaluated per row; the route's lowest = the grade | Calls the above |
-| `shared/stretchCard.ts` `routeContract` / `routeFilterContract` | The stored rv_ / the stored value as the filter reads it (#1247) | `routeFilterHeadway` |
+| `shared/tileFilterExprs.ts:57` `tileEffectiveHeadwayExpr` | The map's number for a row: tv_ (trunk rule) or rv_, only on a row that runs in the period and isn't span; older fallbacks without rv_ | **The source of truth for the grade** |
+| `shared/routeHeadwayFilter.ts:170` `routeFilterHeadway`, `:250` `routeFilterReading` | That expression evaluated per row; the route's lowest = the grade | Calls the above |
+| `shared/routeContract.ts:38` `routeContract`, `:71` `routeFilterContract` | The stored rv_ / the stored value as the filter reads it (#1247) | `routeFilterHeadway` |
 
 ### 3. Route list rows (sidebar lists, agency card, search, the MCP's `shown`)
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `shared/effectiveHeadway.ts` `routeListFilterDisplay` | The filter's number plus range low end and edge words: agency pages, the MCP's `waitMinutes`, `schedule_changes` | `routeFilterContract`; row fallbacks; **`directionSharedHeadway` hand-rolls a lower median** |
-| `effectiveHeadway.ts` `routeListDisplay`, `routeListCellText` | The card's lowest and highest numbers, and the card's words (CIV-1447 "lists must match the card"); with no words, the top reaches the filter's number where that is slower (CIV-2967) | `routeCardRange`, which builds the whole card model |
+| `shared/effectiveHeadway.ts:240` `routeListFilterDisplay`, `:232` `routeWaitMinutes` | The filter's number plus range low end and edge words: agency pages, the MCP's `waitMinutes`, `schedule_changes` | `routeFilterContract`; row fallbacks |
+| `effectiveHeadway.ts:77` `directionSharedHeadway` | A direction's shared value from its rows | **Lower middle value, not `medianHeadway`'s average of the two** (CIV-4879) |
+| `effectiveHeadway.ts:263` `routeListDisplay`, `:386` `routeListCellText` | The card's lowest and highest numbers, and the card's words (CIV-1447 "lists must match the card"); with no words, the top reaches the filter's number where that is slower (CIV-2967) | `shared/routeListRange.ts:48` `routeCardRange`, which builds the whole card model |
 
 ### 4. Route card rows
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `shared/routeCardRows.ts` `buildRouteCardModel` | The rows, the shared-stretch line, branch lines | `routeFilterContract`, `routeCardRowValue`, `groupTrunkHeadway`, branch readings |
-| `routeCardRowValue.ts` `routeCardRowValue` | One row's value: variant, pooled, uneven worst wait or fallback | `directionFilterHeadwayByPeriod`, `stretchPeriodHeadway`, `rowTrips` |
-| `rowTrips.ts` `rowTrips`, `rowOwnTripsEven`, `rowOwnTreatment` | A row's own trips, edge and gap words | **`rowOwnTripsEven` hard-codes 1.75× / +5 (a copy of the pooled-gap test); `rowOwnTreatment` copies `stretchFilterValue`** |
-| `stretchCard.ts` `stretchRowFeatures` | Which feature stands for each stretch slot | — |
-| `routeCardTrunk.ts` `groupTrunkHeadway`, `medianHeadway`, `thinHourHeadway` | Branches combined as 1/Σ(1/h); a local median; 60 / departures for a thin hour | **Copied again in `hourChartModel.stackHeadway`** |
+| `shared/routeCardModel.ts:36` `buildRouteCardModel` | The rows, the shared-stretch line, branch lines | `routeFilterContract`, `routeCardRowValue`, `groupTrunkHeadway`, branch readings |
+| `shared/routeCardRowValue.ts:135` `routeCardRowValue` | One row's value: variant, pooled, uneven worst wait or fallback | `directionFilterHeadwayByPeriod`, `stretchPeriodHeadway`, `rowTrips` |
+| `shared/rowTrips.ts:127` `rowTrips`, `:316` `rowOwnTripsEven`, `:330` `rowOwnTreatment` | A row's own trips, edge and gap words | `rowOwnTreatment` calls `periodFilterValue`; `rowOwnTripsEven` uses the shared `gapFitsMean` but **passes the median, not the mean, and skips the 1.6× clause** (CIV-4883); the 4-trip rule is written twice, by regex near :236 and in `rowOwnTreatment` (CIV-4873) |
+| `shared/stretchCard.ts:63` `stretchRowFeatures` | Which feature stands for each stretch slot | — |
+| `shared/routeCardTrunk.ts:83` `groupTrunkHeadway`, `:99` `medianHeadway`, `:313` `thinHourHeadway` | The shared part's wait, read from the main stretch (CIV-4164); a median; the hour's own wait for a thin hour | `groupTrunkHeadway` no longer merges branches as 1/Σ(1/h); `thinHourHeadway` uses `minutesPerTrip` (`shared/hourWait.ts:5`); **`medianHeadway` copies `medianOfSortedGaps`** (`pipeline/headway/gaps.ts:29`, CIV-4860) |
 
 ### 5. Hourly chart (route card)
 
 | Place | What it works out | Uses / copies |
 |---|---|---|
-| `shared/hourChartModel.ts` `routeHourModel` | Each hour's bar from `headwayByHour`. Branches are merged by a local median, and an hour under 0.75× is raised to the period value. The slowest direction wins each hour. | `medianHeadway`, `stackHeadway`, `thinHourHeadway` (computes 60 / departures itself) |
+| `shared/hourChartModel.ts:309` `routeHourModel` | Each hour's bar from `headwayByHour`. Branches are merged by the median, and an hour under 0.75× is raised to the period value. The slowest direction wins each hour. | Imports `medianHeadway`; `:293` `stackHeadway` uses `minutesPerTrip`; `thinHourHeadway` |
 | The full-day chart's title line | The hovered hour's figure next to its period's name | #1820 (Studio 2): CapMetro 801 reads "Overnight every 15" from one 5:57 trip; 1,854 routes |
-| `shared/routeFacts.ts` `periodHeadwayFromByHour` | A period fallback from the lowest hour | Its own rule |
+| `shared/routeFacts.ts:56` `periodHeadwayFromByHour` | A period fallback from the lowest hour | **Its own rule; a bunching spike can win** (CIV-4880) |
 
 ### 6. Stop card
 
-`shared/stopRoutes.ts` `buildStopRoutes`, `stopRowHeadway`: `rowTrips` (stretch off), stop values from `stopPeriodHeadways`, and the larger of the row's and the stop's value. `branchReadings.stopBranchReading` for pieces.
+`shared/stopRoutes.ts:260` `buildStopRoutes`, `:128` `stopRowHeadway`: `rowTrips` (stretch off, :320), `rowOwnTreatment` (:626), stop values from `stopPeriodHeadways` (`pipeline/stopDataPublish.ts:120`), and the larger of the row's and the stop's value. `shared/branchReadings.ts:95` `stopBranchReading` for pieces.
 
 ### 7. MCP (`scripts/mcp/`; the hosted Worker imports these with no logic of its own)
 
 | Place | What it works out | Uses |
 |---|---|---|
-| `atlasData.ts` `periodFigure` / `summarize` (`route_frequency`) | `waitMinutes`, `shown` and `filter` | `routeListFilterDisplay`, `routeListDisplay`, `routeFilterReading` (three readings in one answer) |
+| `atlasData/figures.ts:41` `periodFigure`, `atlasData/routes.ts:96` `summarize` (`route_frequency`) | `waitMinutes`, `shown` and `filter` | `routeListFilterDisplay`, `routeListDisplay`, `routeFilterReading` (three readings in one answer) |
 | `routes_at_frequency`, `compare_agencies`, `rank_agencies` | Pass/fail at a grade | `filter` (= the map's grade); `routes_at_frequency` also needs `shown` to meet the figure, else lists the route under `shownSlowerThanAsked` (#1952, CIV-4390) |
-| `hourlyFrequency` | Raw `headwayByHour` per row, not merged | Not the chart's model |
-| `schedule_changes` (`pipeline/feedCompare.ts` `periodFigures`) | Each side's figure | `routeWaitMinutes(routeListFilterDisplay)` |
-| `stop_frequency`, `combined_frequency` | Stop rows; a pooled reading from departure times | `buildStopRoutes`; `stopPools.pooledReadingInWindow` |
+| `atlasData/branches.ts:96` `hourlyFrequency` | Raw `headwayByHour` per row, not merged | **Not the chart's model** (CIV-4882) |
+| `schedule_changes` (`pipeline/feedCompare.ts:43` `periodFigures`) | Each side's figure | `routeWaitMinutes` |
+| `stop_frequency` (`atlasData/stopsNear.ts`), `combined_frequency` | Stop rows; a pooled reading from departure times | `buildStopRoutes`, `stopRowHeadway`; `pooledReadingInWindow` |
 
 ### 8. Agency pages and History
 
 - `scripts/build/build-agency-page-summaries.ts` stores `routeListFilterDisplay`, with the text from `routeListDisplay`.
-- History (`pipeline/historyRoutePeriods.ts` `periodsOf`) **takes the largest raw rv_ across rows. It skips the filter's row and span check (#1247) and the trunk value.**
+- History (`pipeline/historyRoutePeriods.ts:15` `periodsOf`) **takes the largest raw rv_ across rows. It skips the filter's row and span check (#1247) and the trunk value** (CIV-4881).
 
 ### 9. Other median or gap code
 
-`pipeline/transit-utils.ts` `computeMedian`; `scripts/audit/route-accuracy-spot-check.ts` (independent on purpose).
+`pipeline/transit-utils.ts:34` `computeMedian` (average of the two middle values, unrounded; used by `pipeline/headwayStats.ts:16` and `transit-spacing.ts:62`; no CIV-4858 item); `scripts/audit/route-accuracy-spot-check.ts` (independent on purpose).
+
+## The copies and their items (CIV-4858)
+
+Gone means main no longer has the copy; remaining copies are worked under their item.
+
+| Copy (first map) | Now | Item |
+|---|---|---|
+| `rowOwnTripsEven` hard-codes 1.75× / +5 | **Gone**: uses the shared `gapFitsMean`. Still passes the median and skips the 1.6× clause | CIV-4883 (remaining) |
+| `classifyPiecePeriod` copies the evenness constants | **Gone**: uses the shared `gapFitsMean`. Still tests the mean clause only | CIV-4884 (remaining) |
+| `hourChartModel.stackHeadway` / `thinHourHeadway` compute 60 / departures themselves | **Gone**: both use `minutesPerTrip` (`shared/hourWait.ts:5`); `stackHeadway` reads the main stretch's trips (CIV-3615) | CIV-4863 |
+| `groupTrunkHeadway` merges branches as 1/Σ(1/h) | **Gone**: reads the main stretch's value (CIV-4164) | CIV-4863 |
+| `hourChartModel`'s local median | **Gone**: imports `medianHeadway` | CIV-4863 |
+| `rowOwnTreatment` copies `stretchFilterValue` | **Gone**: calls `periodFilterValue` | — |
+| process-core re-implements `stretchFilterValue` inline | **Remaining** in `rowPeriodValues.ts` (moved by CIV-4121); calls `periodFilterValue`, not `stretchFilterValue` | CIV-4862 (in progress), CIV-4872 |
+| `medianHeadway` copies `medianOfSortedGaps` | **Remaining** | CIV-4860 |
+| `hasGenuineBranchPattern`'s median (not on the first map) | **Remaining** | CIV-4861 |
+| `directionSharedHeadway`'s lower median | **Remaining** | CIV-4879 |
+| `computePeriodMaxGaps` / `computeHourMaxGaps` own dedupe (not on the first map) | **Remaining** | CIV-4876, CIV-4877 |
+| `computeHourHeadways` vs `computeHourFigures` (not on the first map) | **Remaining** | CIV-4878 |
+| `periodHeadwayFromByHour`'s own rule | **Remaining** | CIV-4880 |
+| History's raw rv_ | **Remaining** | CIV-4881 |
+| MCP `hourlyFrequency` per row | **Remaining** | CIV-4882 |
+| `rowTrips`' 4-trip rule written twice (not on the first map) | **Remaining** | CIV-4873 |
+| `computePeriodHeadwayRanges`' own gap code | **Remaining**: a range, not the typical gap | none |
 
 ## How often they disagree (release-mwvbser2)
 
@@ -112,6 +140,6 @@ Related evidence, folded in:
 
 - **The grade and the list would come from one reading, with its reason attached** (the edge, the gap, the slow piece). The 9,732 edge cases and the 2,274 ranges are explained disagreements: one function returning `{ value, words, low, high }` would make them the same number told two ways. The 3,249 unexplained cases (#1756–#1759) would become either a shown reason or a grade change, which is a methodology question for Ryan.
 - **History, agency pages and the MCP's `waitMinutes` would stop re-reading raw fields.** That ends the 1,496 History and 606 page one-sided gaps, plus the 1,688 stored-vs-filter cases where something reads raw rv_.
-- **The copies would go:** `computePeriodHeadwayRanges`' own gap code, process-core's inline `stretchFilterValue`, `rowOwnTreatment` / `rowOwnTripsEven`, the evenness copy in `pieces.ts`, and the three local medians and 1/Σ(1/h) merges in the card and chart code. Each copy is a place #1760-style flips can differ.
+- **The copies would go:** the remaining rows of the copies table above, each under its CIV-4858 item. Each copy is a place #1760-style flips can differ.
 - **The chart would read the same period reading** for its title line and its period bands (#1820).
 - **What it wouldn't settle:** which reading is right, trunk or slowest piece (CIV-2909), or how edges and long gaps count. Those are Ryan's rules. A shared source makes each rule apply everywhere at once, which makes changing one bigger, but visible in one place.

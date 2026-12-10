@@ -19,7 +19,7 @@ type Props = {
        * so the text lines up with the menu pages.
        */
       width?: 'reading';
-      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[] };
+      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[]; back?: { href: string; label: string } };
     }
   | {
       /**
@@ -28,7 +28,7 @@ type Props = {
        * width (CIV-4614, Ryan: "I never asked for it to be wider"); wide tables scroll in ScrollX.
        */
       width: 'wide';
-      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[] };
+      contents?: { title?: string; items: readonly ContentsItem[]; links?: readonly { href: string; label: string }[]; back?: { href: string; label: string } };
     }
 );
 
@@ -36,30 +36,56 @@ type Props = {
  * The one layout for docs-style pages: page shell, optional section menu, content width and section spacing.
  * The site header stays pinned to the top while scrolling on every page that uses it.
  */
+/**
+ * CIV-4978 (Ryan: "the titles here are in different places and the font looks different idk why"): both widths start the page
+ * at the same place, the same gutter (PageShell wide, the header's own) and the same top gap, so a page's title sits where
+ * every other docs page's does; only the text column's width differs. Guard: docsPageLayoutTitlePlace.test.tsx.
+ */
+const SHELL_VARIANT = 'wide';
+const TOP_GAP = 'pt-10 sm:pt-14';
+
 export default function DocsPageLayout({ width = 'reading', contents, articleClassName = '', method, children }: Props) {
   // A menu with no entries (a page whose data didn't load, #1717) shows nothing, as on pages without one.
-  const menu = contents && contents.items.length > 0 ? contents : undefined;
+  // A page with no sections of its own but links to other pages (the MCP subpages) keeps the menu for those links.
+  const menu = contents && (contents.items.length > 0 || (contents.links?.length ?? 0) > 0 || contents.back) ? contents : undefined;
   if (width === 'wide') {
-    const article = <article className={`pb-16 pt-10 sm:pt-14 ${articleClassName}`.trim()}>{children}</article>;
-    if (!menu) return <PageShell variant="wide" method={method}>{article}</PageShell>;
+    const article = <article className={`pb-16 ${TOP_GAP} ${articleClassName}`.trim()}>{children}</article>;
+    if (!menu) return <PageShell variant={SHELL_VARIANT} method={method}>{article}</PageShell>;
     return (
-      <PageShell variant="wide" method={method}>
-        <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:items-start">
-          <div className="pt-10 sm:pt-14"><PageContents title={menu.title} items={menu.items} links={menu.links} /></div>
-          {article}
-        </div>
+      <PageShell variant={SHELL_VARIANT} method={method}>
+        <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,1fr)]" menuClassName={TOP_GAP}>{article}</MenuGrid>
       </PageShell>
     );
   }
+  const article = (
+    <article className={`space-y-8 ${menu ? '' : 'lg:col-start-2'} ${articleClassName}`.replace(/\s+/g, ' ').trim()}>
+      {children}
+      {method && <section data-research-method className="mt-10 border-t border-[var(--border-primary)] pt-8">{method}</section>}
+    </article>
+  );
   return (
-    <PageShell>
-      <div className="mt-10 lg:grid lg:grid-cols-[12rem_minmax(0,42rem)] lg:gap-12 lg:items-start">
-        {menu && <PageContents title={menu.title} items={menu.items} links={menu.links} />}
-        <article className={`space-y-8 ${menu ? '' : 'lg:col-start-2'} ${articleClassName}`.replace(/\s+/g, ' ').trim()}>
-          {children}
-          {method && <section data-research-method className="mt-10 border-t border-[var(--border-primary)] pt-8">{method}</section>}
-        </article>
-      </div>
+    <PageShell variant={SHELL_VARIANT}>
+      <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,42rem)]" className={TOP_GAP}>{article}</MenuGrid>
     </PageShell>
+  );
+}
+
+/**
+ * #1525 / CIV-4930 (Ryan: "idgi because they should share the same framework code"): the one way both widths place the
+ * side menu next to the text. The menu's column runs the article's full height (self-stretch), so the sticky list has
+ * room to stay put while the page scrolls; a column sized to the list alone scrolled away with the page.
+ */
+function MenuGrid({ menu, columns, className = '', menuClassName = '', children }: {
+  menu: Props['contents'] | undefined;
+  columns: string;
+  className?: string;
+  menuClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`${className} lg:grid ${columns} lg:gap-12 lg:items-start`.trim()}>
+      {menu && <div data-contents-column className={`lg:self-stretch ${menuClassName}`.trim()}><PageContents title={menu.title} items={menu.items} links={menu.links} back={menu.back} /></div>}
+      {children}
+    </div>
   );
 }

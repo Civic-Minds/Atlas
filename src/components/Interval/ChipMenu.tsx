@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FLOATING_CARD, PANEL_ENTER_TOP } from '../../styles';
+import { FLOATING_CARD, PANEL_ENTER_TOP, TRANSITION_SLOW } from '../../styles';
+import Reveal from '../ui/Reveal';
 import ActiveDot from '../ui/ActiveDot';
 import { FEATURES } from '../../../shared/config';
 import { topBarChipClass } from '../ui/topBarChip';
@@ -24,7 +25,7 @@ export { chipRowClass } from '../ui/Pill';
  * (CIV-1567, beta).
  */
 export function ChipDot({ show }: { show: boolean }) {
-  return FEATURES.modeTransitions ? <ActiveDot className={`transition-opacity duration-300 ease-out ${show ? 'opacity-100' : 'opacity-0'}`} /> : show ? <ActiveDot /> : null;
+  return FEATURES.modeTransitions ? <ActiveDot className={`transition-opacity ${TRANSITION_SLOW} ${show ? 'opacity-100' : 'opacity-0'}`} /> : show ? <ActiveDot /> : null;
 }
 
 /** Which chip of a row is open, and the row's box: a click outside it closes the open one. */
@@ -95,13 +96,21 @@ export function ChipOptions({ options, value, onPick, search }: {
   const [query, setQuery] = useState('');
   const [pointed, setPointed] = useState<string | null>(null);
   const rows = (list: readonly ChipOption[]) => list.map(o => {
-    const point = o.below ? { onMouseEnter: () => setPointed(o.key), onMouseLeave: () => setPointed(null), onFocus: () => setPointed(o.key), onBlur: () => setPointed(null) } : {};
     const row = (
-      <button key={o.key} type="button" onClick={() => onPick(o.key)} className={chipRowClass(o.key === value)} aria-pressed={o.key === value} aria-label={o.ariaLabel} {...point}>
+      <button key={o.key} type="button" onClick={() => onPick(o.key)} className={chipRowClass(o.key === value)} aria-pressed={o.key === value} aria-label={o.ariaLabel}>
         {o.label}
       </button>
     );
-    return o.below && (o.key === value || o.key === pointed) ? <Fragment key={o.key}>{row}{o.below}</Fragment> : row;
+    if (!o.below) return <Fragment key={o.key}>{row}</Fragment>;
+    // CIV-4920: the line under the row eases open and shut, and the pointer stays "on" the row while over its line, so
+    // moving down onto it no longer shuts it and jumps the rows below (Ryan: "The hover on here is not smmooth at all too").
+    const open = o.key === value || o.key === pointed;
+    return (
+      <div key={o.key} className="flex flex-col" onMouseEnter={() => setPointed(o.key)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(o.key)} onBlur={() => setPointed(null)}>
+        {row}
+        <Reveal open={open}>{o.below}</Reveal>
+      </div>
+    );
   });
   if (!search) return <>{rows(options)}</>;
   const q = query.trim().toLowerCase();

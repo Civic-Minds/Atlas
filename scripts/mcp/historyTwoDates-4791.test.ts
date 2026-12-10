@@ -88,7 +88,7 @@ describe('route_history from_date and to_date (CIV-4791)', () => {
     const am = h.comparison.byPartOfDay.find((r: any) => r.partOfDay === 'AM peak');
     expect(am).toMatchObject({ from: 'every 8 min', to: 'every 8–16 min', changeMinutes: null, direction: 'not comparable', mainStretchMinutes: { from: 8, to: 8 } });
     expect(am.change).toContain('main stretch every 8 min in both');
-    expect(am.measuresDiffer).toContain('may have run every 16 too');
+    expect(am.measuresDiffer).toContain('may have run every 16 min too');
   });
 
   it('without dates the answer is the schedules alone', async () => {

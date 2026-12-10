@@ -11,3 +11,9 @@ export function stopMatchText(s: string): string {
 export function placeParts(place: string): string[] {
   return place.toLowerCase().replace(/\bstn\b/g, 'station').replace(/\bst\b\.?/g, 'street').split(/\s*(?:\band\b|&|\bat\b|\/|,|\+)\s*/).map(stopMatchText).filter(Boolean);
 }
+
+/**
+ * CIV-4982 (#1537): words that say a stop is a station of some kind, not which one. Agencies name the same place with
+ * different ones (MiWay's "Kipling Terminal" is the TTC's Kipling Station), so a typed place may swap one for another.
+ */
+export const STATION_KIND_WORDS: ReadonlySet<string> = new Set(['station', 'terminal', 'terminus', 'loop', 'hub', 'exchange', 'interchange']);

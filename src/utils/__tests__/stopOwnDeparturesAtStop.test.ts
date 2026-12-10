@@ -28,8 +28,10 @@ describe('a row\'s own departures counted at the stop (#2121, RIPTA only)', () =
     expect(rows['Providence via W Main Rd']).toBe(65);
   });
 
-  it('E Main Rd, which already had its row, keeps its own value', () => {
-    expect(rowsAt(load())['Providence via E Main Rd']).toBe(60);
+  // CIV-4832 B (Ryan, 2026-12-09, picked 1): every row reads its own buses at the stop, not only one the origin count drops:
+  // E Main Rd's 3 trips pass 1340 every 65 in the AM peak (its route-card figure is 60).
+  it('E Main Rd, which already had its row, reads its own buses at the stop too', () => {
+    expect(rowsAt(load())['Providence via E Main Rd']).toBe(65);
   });
 
   it('without the agency setting (no stop counts published), the origin count still decides, as for every other agency', () => {
@@ -45,18 +47,18 @@ describe('a row\'s own departures counted at the stop (#2121, RIPTA only)', () =
 
 // The 2026-12-08 all-agencies dry run moved 804 existing figures: rows already on the card (with no number of their own, so
 // reading the stop's) switched to their own trips' value there. GO 27 at stop 00019 (four features from that run, cut to the stop).
-describe('a row already on the card keeps its figure (#2121)', () => {
+// CIV-4832 B (Ryan, 2026-12-09, picked 1: "Stop card rows read their own buses at that stop, with a number only when 3 or
+// more buses come there") replaces #2121's "a row already on the card keeps its figure": both rows now read their own buses.
+describe('a row on the card reads its own buses at the stop (CIV-4832 B)', () => {
   const go = () => JSON.parse(readFileSync(join(__dirname, 'fixtures/go-27-00019-weekday.json'), 'utf8')).features;
   const strip = (features: any[]) => features.map((f: any) => {
     const { stopOwnDepartures: _a, stopOwnPeriodHeadways: _b, ...properties } = f.properties;
     return { ...f, properties };
   });
 
-  it('GO 27 at stop 00019, weekday AM: Meadowvale GO keeps its every 15, as without the stop counts; Milton GO keeps 30', () => {
-    const before = rowsAt(strip(go()), 'go', '00019');
-    expect(before).toEqual({ 'Milton GO': 30, 'Meadowvale GO': 15 });
-    const after = rowsAt(go(), 'go', '00019');
-    expect(after).toEqual(before);
+  it('GO 27 at stop 00019, weekday AM: Meadowvale GO reads its 3 buses there (every 24, was 15), Milton GO its 5 (every 26, was 30)', () => {
+    expect(rowsAt(strip(go()), 'go', '00019')).toEqual({ 'Milton GO': 30, 'Meadowvale GO': 15 });
+    expect(rowsAt(go(), 'go', '00019')).toEqual({ 'Milton GO': 26, 'Meadowvale GO': 24 });
   });
 });
 

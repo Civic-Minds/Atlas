@@ -3,6 +3,8 @@ import { useHeadwayTiers } from '../../hooks/useHeadwayTiers';
 import { MAP_KEY_FREQUENCY, MAP_KEY_FREQUENCY_UNIT, MAP_LEGEND_LABEL } from '../../../shared/noticeCopy';
 import { headwayTierNumber } from '../../../shared/headwayText';
 import { ContextKey } from './ContextLegend';
+import { MAP_PILL_HEIGHT } from '../../styles';
+import { readableTextOn } from '../../../shared/colors';
 import type { ContextMetric } from '../../utils/contextLayer';
 
 /**
@@ -14,17 +16,31 @@ import type { ContextMetric } from '../../utils/contextLayer';
  * ("≤10"); Infrequent keeps its word. CIV-4686 (Ryan, 2026-12-08: "could it say Frequency in mins w the colours beside it instead
  * to make it a little shorter"): "Frequency (min)" sits left of the bar on its row, the numbers under the bar.
  */
+/** CIV-4910: every number's place inside its colour, one way for all ("either left or right justified"). */
+const LEGEND_NUMBER_ALIGN = 'justify-start';
+
 export function PersistentMapLegend({ contextMetric = null }: { /** The population / income shading that is on, if any: its scale joins this card. */ contextMetric?: ContextMetric | null } = {}) {
   const tiers = useHeadwayTiers();
   return (
-    <MapLegendCard label={MAP_LEGEND_LABEL} className="w-80">
+    // CIV-4909: the card takes its content's width (w-max), so it always wraps the bar and the numbers; MapLegendCard's
+    // max-w still caps it at the screen.
+    <MapLegendCard label={MAP_LEGEND_LABEL} className="w-max">
       <div className="space-y-1">
-        {/* The label, then one column per step: each step's colour and its number share a column at least as wide as the
-            number, so the numbers never run together (Infrequent's column is the widest). */}
-        <div className="grid items-center gap-y-1" style={{ gridTemplateColumns: `auto repeat(${tiers.length}, minmax(max-content, 1fr))` }}>
+        {/* CIV-4910 (Ryan picked 2: "What if the text was actually inside the colour thing instead", "numbers not centered in
+            their own sections either left or right justified", "ideally it would be the same height as one of the pills"):
+            each step's number sits inside its own colour, all aligned the same way (LEGEND_NUMBER_ALIGN), in a bar as tall as
+            the bottom map pills (MAP_PILL_HEIGHT; Ryan: "i said to make this the same height as the othe rpills here", the About Atlas / What's New / Feedback / OpenStreetMap row), never squeezed (flex-none: on a phone the label wraps above it instead). The text is dark or white by contrast on each colour (readableTextOn).
+            CIV-4908: colour and number are one element, so a number can never sit under another colour. The number steps share one width (the widest number's); the last step
+            (Infrequent) takes its word's width, so the bar is never stretched to six Infrequent-wide steps. */}
+        <div data-legend-bar className="flex flex-wrap items-center gap-y-1">
           <p className="pr-2 text-xs whitespace-nowrap text-[var(--text-muted)]"><span className="font-bold">{MAP_KEY_FREQUENCY}</span> {MAP_KEY_FREQUENCY_UNIT}</p>
-          {tiers.map((tier, i) => <span key={tier.label} aria-hidden="true" className={`h-2 ${i === 0 ? 'rounded-l-full' : ''} ${i === tiers.length - 1 ? 'rounded-r-full' : ''}`} style={{ background: tier.color }} />)}
-          {tiers.map((tier, i) => <span key={`n-${tier.label}`} className={`${i === 0 ? 'col-start-2' : ''} px-1 text-center text-xs leading-tight text-[var(--text-primary)]`}>{Number.isFinite(tier.max) ? headwayTierNumber(tier.max) : tier.label}</span>)}
+          <div className={`grid flex-none overflow-hidden rounded-full ${MAP_PILL_HEIGHT}`} style={{ gridTemplateColumns: `repeat(${tiers.length - 1}, minmax(max-content, 1fr)) max-content` }}>
+            {tiers.map((tier, i) => (
+              <span key={tier.label} data-legend-step={i} className={`flex h-full items-center ${LEGEND_NUMBER_ALIGN} px-2 text-xs font-bold whitespace-nowrap`} style={{ background: tier.color, color: readableTextOn(tier.color) }}>
+                <span data-legend-number={i}>{Number.isFinite(tier.max) ? headwayTierNumber(tier.max) : tier.label}</span>
+              </span>
+            ))}
+          </div>
         </div>
         {contextMetric && <div className="border-t border-[var(--border-primary)] mt-1.5 pt-1.5"><ContextKey metric={contextMetric} /></div>}
       </div>

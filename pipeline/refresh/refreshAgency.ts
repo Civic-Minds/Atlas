@@ -23,7 +23,7 @@ import { recordFeedCheck, type FeedCheckFields } from '../feedCheckTracking.js';
 import { buildFeedCandidates } from '../feedSourceCandidates.js';
 import { resolveFeedUrl } from '../feedUrl.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../../shared/artifactSchema.js';
-import { peekFeedDates, zipFileDate } from '../archiveSelection.js';
+import { outputDropRefusal, peekFeedDates, zipFileDate } from '../archiveSelection.js';
 import { tryArchiveUnchangedFeed } from '../archiveIfMissing.js';
 import { futureFeedHoldUntil, heldFeedSummary } from '../futureFeedHold.js';
 import { resolveAgencyTimezone } from '../../shared/agencyTimezone.js';
@@ -33,6 +33,8 @@ import { forceRefresh, gateChecked, gateFlags, gateOverrides, gateRegistry, gate
 import type { AgencyEntry, GeoJsonFc, RefreshAgencyResult } from './types.js';
 import { newestArchivedRawKey, sameSeasonCheck } from './sameSeason.js';
 import { writeHistorySnapshot } from './historySnapshot.js';
+import { sameWeekLiveCounts } from './sameWeekDrop.js';
+import { acceptSameWeekDrop, dropIsDayCountsOnly, type SameWeekLive } from '../releaseDiffChecks.js';
 
 export async function refreshAgency(
   agency: AgencyEntry,
@@ -325,6 +327,14 @@ export async function refreshAgency(
     sameSeason = await sameSeasonCheck(agency, next, writeLog);
     if (sameSeason) agencyFlags = acceptSameSeason(agencyFlags, agency.slug, sameSeason);
   }
+  // CIV-4814: a drop only in a day's departures or stops served may be the live output's week, not the feed: read the
+  // live feed again on this run's week, and refuse only if the drop holds there.
+  let sameWeek: SameWeekLive | null = null;
+  const liveForDrop = agencyFlags.some(f => f.slug === agency.slug && f.flag === 'drop' && f.level === 'red') ? await readRefreshLive(agency.slug) : null;
+  if (liveForDrop && dropIsDayCountsOnly(liveForDrop.counts, next.counts)) {
+    sameWeek = await sameWeekLiveCounts(agency, agencyBeforeRebuild.lastRawArchiveKey, primary.serviceWeekStart, writeLog);
+    if (sameWeek) agencyFlags = acceptSameWeekDrop(agencyFlags, agency.slug, sameWeek, next.counts);
+  }
   gateChecked.push(agency.slug);
   gateFlags.push(...agencyFlags);
   const dropRefusal = blockReason(agency.slug, applyOverrides(agencyFlags, gateOverrides));
@@ -339,6 +349,8 @@ export async function refreshAgency(
   // publish-data-release reads this to let the same release through (it has no archive access).
   if (sameSeason) agency.sameSeasonMatch = { ...sameSeason, refreshedAt: todayUtcIsoDate() };
   else delete agency.sameSeasonMatch;
+  if (sameWeek && !outputDropRefusal(sameWeek.counts, next.counts)) agency.sameWeekDrop = { ...sameWeek, forCounts: next.counts };
+  else delete agency.sameWeekDrop;
 
   const currentStops = (JSON.parse(stopsMetaJson) as { stops?: AuditedStop[] }).stops ?? [];
   const stopBaselineKey = `stops-meta/${agency.slug}/latest.json`;

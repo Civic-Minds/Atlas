@@ -154,7 +154,7 @@ const RULES: Rule[] = [
     slip: '<ArrowLink href="/">View on map</ArrowLink>', allowed: ['shared/noticeCopy.ts', 'shared/liveWording.ts', 'shared/backLinks.ts', 'src/utils/reportIssue.ts', 'shared/frequentService.ts', 'shared/pageNames.ts'] },
 
   // CIV-1790 (Ryan: "Did we refactor our contact info"): one address, one mailto builder.
-  { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro/, slip: "href=\"mailto:hey@ryanisnota.pro\"",
+  { name: 'the contact address typed by hand (use CONTACT_EMAIL or mailto from shared/contact.ts)', doc: 'TEXT.md', pattern: /ryanisnota\.pro|ryan@transitatlas\.fyi/, slip: "href=\"mailto:ryan@transitatlas.fyi\"",
     allowed: ['shared/contact.ts'] },
   // CIV-1615: each fixed page's path is one constant in shared/rules/paths.ts, read by its route, prerender, SEO entry and links.
   { name: 'a page path typed by hand (use shared/rules/paths.ts)', doc: 'TEXT.md',
@@ -220,6 +220,8 @@ const PENDING: Record<string, string[]> = {};
 // Exact texts Ryan approved word for word, or quotes of an agency's own words, that keep a form the rules ban. Each is
 // removed from its file before the rules run, so only that exact text passes.
 const APPROVED_TEXT: Record<string, string[]> = {
+  // CIV-4905: the size words of Ryan's CIV-4405 line (OK'd word for word, 2026-12-07), one constant the Docs page reuses.
+  'src/pages/AboutDocsPage.tsx': ["'at least 5 stops and 1 km'"],
   // The frequent-service story: its approved prose, and agencies' own definitions (CIV-1613, manager 2026-11-14).
   'src/apps/FrequentServiceStory.tsx': [
     '“every 15 minutes or better”', '“every 15–20 minutes”', 'between October 30 and November 3', 'Between October 30 and November 3',
@@ -243,7 +245,7 @@ const APPROVED_TEXT: Record<string, string[]> = {
   ],
   // The airport story: draft for Ryan's review (CIV-1550), dev only.
   'src/apps/AirportStory.tsx': [
-    'Tuesday November 17, Saturday November 21 and Sunday November 22, 2026', 'nearby dates in November 2026',
+    // CIV-5007: the sample dates now come from the data (AIRPORT_SAMPLE_DATES), so they need no exception.
     'about 5 AM to 11 PM', '311 km away', '83 km away',
   ],
   'src/components/FrequentServiceStoryMap.tsx': ['count on all day', 'every 10 or 15 minutes'],

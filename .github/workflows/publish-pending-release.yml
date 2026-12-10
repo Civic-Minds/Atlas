@@ -33,8 +33,10 @@ jobs:
       - name: Find the pending release
         id: find
         run: |
+          # read exits 1 on empty input (no pending release), which the step's errexit would turn into a failure (run 48279967809).
+          artifact_id=''; run_id=''
           read -r artifact_id run_id < <(gh api "repos/${{ github.repository }}/actions/artifacts?name=pending-release&per_page=20" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | select(.) | "\(.id) \(.workflow_run.id)"' || true)
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | select(.) | "\(.id) \(.workflow_run.id)"' || true) || true
           if [ -z "${artifact_id:-}" ]; then echo "No pending release."; exit 0; fi
           # Code scanning #67 (actions/untrusted-checkout): only a weekly refresh's own run on main counts, and its commit
           # must be on main (checked after checkout); anything else is refused, never checked out.

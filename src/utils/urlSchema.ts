@@ -25,6 +25,8 @@ export interface UrlParam<T> {
   key: string;
   /** Older keys still read, after `key` (e.g. ?headway= and ?max= for ?h=). */
   aliases?: readonly string[];
+  /** CIV-4683: writing `key` also removes the older keys, so a link never carries both (zoom=12 beside z=11.00). */
+  dropAliases?: true;
   /** 'nonEmpty': `?h=` with no value is absent. 'any': the key alone counts (?span=). */
   presence: 'nonEmpty' | 'any';
   parse: (raw: string) => T | undefined;
@@ -115,7 +117,8 @@ export const MAP_URL = {
   /** The shared view: all three or none (regionView.parseUrlView). Written as the map moves, rounded by regionView.urlView (#1519). */
   lat: { key: 'lat', presence: 'nonEmpty', parse: raw => (Number.isFinite(parseFloat(raw)) ? parseFloat(raw) : undefined), serialize: value => String(Number(value.toFixed(5))) } satisfies UrlParam<number>,
   lon: { key: 'lon', presence: 'nonEmpty', parse: raw => (Number.isFinite(parseFloat(raw)) ? parseFloat(raw) : undefined), serialize: value => String(Number(value.toFixed(5))) } satisfies UrlParam<number>,
-  zoom: { key: 'z', presence: 'nonEmpty', parse: raw => (Number.isFinite(parseFloat(raw)) ? parseFloat(raw) : undefined), serialize: value => value.toFixed(2) } satisfies UrlParam<number>,
+  // CIV-4683: zoom= is the old name, still read from old links and dropped when the map writes z.
+  zoom: { key: 'z', aliases: ['zoom'], dropAliases: true, presence: 'nonEmpty', parse: raw => (Number.isFinite(parseFloat(raw)) ? parseFloat(raw) : undefined), serialize: value => value.toFixed(2) } satisfies UrlParam<number>,
 } as const;
 
 /**
@@ -282,7 +285,8 @@ export function readUrlParam<T>(search: string | URLSearchParams, param: UrlPara
 
 /** The URL update for a value: its key set, or removed when the value is the default. */
 export function urlParamUpdate<T>(param: UrlParam<T>, value: T | null | undefined): Record<string, string | null> {
-  return { [param.key]: value == null ? null : param.serialize(value) };
+  const old = param.dropAliases ? Object.fromEntries((param.aliases ?? []).map(a => [a, null])) : {};
+  return { ...old, [param.key]: value == null ? null : param.serialize(value) };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

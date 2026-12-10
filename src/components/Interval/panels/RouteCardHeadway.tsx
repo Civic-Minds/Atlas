@@ -398,12 +398,20 @@ export const RouteCardHeadway: React.FC<RouteCardHeadwayProps> = ({
             ...(patterns && Object.keys(patterns.tripStack).length ? { tripStack: patterns.tripStack, tripLegend: patterns.tripLegend } : {}),
           };
         });
+        // CIV-4882 (Strategy, 2026-12-09): an hour with trips but no gap figure draws a grey "n trips" bar. The trips are each
+        // direction's at the stop the card reads (its rows read at the map's stop); where the directions differ, the fewer.
+        const tripsInHour = (group: DirectionGroup, h: number) => Math.max(0, ...stackBranches(group).map(row => Number((row.departuresByHour as Record<string, number> | undefined)?.[h] ?? 0)));
+        const tripsByHour = Object.fromEntries(HOURS.filter(h => merged[h] == null).map(h => {
+          const counts = perDirection.map(({ group }) => tripsInHour(group, h)).filter(n => n > 0);
+          return [h, counts.length ? Math.min(...counts) : 0];
+        })) as Record<number, number>;
         const hasAny = HOURS.some(h => merged[h] != null);
         if (!hasAny) return null;
         return (
           <>
             <HeadwaySparkline
               byHour={merged}
+              tripsByHour={tripsByHour}
               maxGapByHour={mergedMaxGaps}
               stackedByHour={stackedByHour}
               // The legend always names the default stack (none when there is none), so a selection never adds or swaps it.

@@ -21,15 +21,15 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **Narrow fixes, and stop after two rule attempts**
   - What: write pass criteria first, count every change outside the target, hand-check all day types, then stop and report after two rule attempts.
   - Why: broad fixes built from one case regressed other agencies (#263, 32 routes in 18 cities).
-  - Source: [FIXING_PIPELINE_ISSUES.md](../../engineering/FIXING_PIPELINE_ISSUES.md) (enforced for every chat since 2026-10-12), [#263](https://github.com/Civic-Minds/Atlas/issues/263)
+  - Source: [FIXING_PIPELINE_ISSUES.md](../../engineering/FIXING_PIPELINE_ISSUES.md) (enforced for every chat since 2026-10-12), [#263](https://github.com/Transit-Atlas/Atlas/issues/263)
 - **A shared fix is checked on six other agencies in two countries**
   - What: regression and legitimate-case tests, a before and after diff, and six more agencies spanning two countries, all recorded.
   - Why: three spot checks missed 5.2% newly empty values (#279).
-  - Source: [FIXING_PIPELINE_ISSUES.md](../../engineering/FIXING_PIPELINE_ISSUES.md), [FIXING_UI_ISSUES.md](../../engineering/FIXING_UI_ISSUES.md), [#279](https://github.com/Civic-Minds/Atlas/issues/279)
+  - Source: [FIXING_PIPELINE_ISSUES.md](../../engineering/FIXING_PIPELINE_ISSUES.md), [FIXING_UI_ISSUES.md](../../engineering/FIXING_UI_ISSUES.md), [#279](https://github.com/Transit-Atlas/Atlas/issues/279)
 - **The headway validation gate**
   - What: a commit touching shared headway or filter files needs a pipeline test or a "Validated:" line.
   - Why: a written record beats an ephemeral chat; never bypass with --no-verify.
-  - Source: [commit-msg hook](../../../.githooks/commit-msg), [#263](https://github.com/Civic-Minds/Atlas/issues/263), [#279](https://github.com/Civic-Minds/Atlas/issues/279)
+  - Source: [commit-msg hook](../../../.githooks/commit-msg), [#263](https://github.com/Transit-Atlas/Atlas/issues/263), [#279](https://github.com/Transit-Atlas/Atlas/issues/279)
 - **One frequency filter function, every direction must pass**
   - What: the map expression in shared/tileFilterExprs.ts is the single definition; the app reads the same one.
   - Why: the app and the map can never disagree.
@@ -38,6 +38,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the first agency of a country with no live agency stays on --dry-run until Ryan authorizes the country launch.
   - Why: hiding an agency does not stop a real write to the live bucket.
   - Source: [ADDING_AGENCIES.md](../../data/ADDING_AGENCIES.md), [countryLaunchGate.ts](../../../pipeline/countryLaunchGate.ts) (the gate is enforced in code); Metz, 2026-07-19
+- **The release gate skips its lost-day check when the live timetable ended more than 90 days ago**
+  - What: the day-lost check (a day type with route lines live has none now) does not run when the live timetable ended past the limit after which Atlas stops showing its figures (90 days, CIV-4443). Day-shrunk and every other check still run.
+  - Why: METS's new feed dropped Sundays against a timetable that ended 2025-01-15, and the gate held it.
+  - Source: Ryan, 2026-12-10, "1" (CIV-4924); [decision log](2026-12.md) (2026-12-10, CIV-4924)
 - **The release gate lets through a lost line that ends on its own date, or a seasonal line, and lists each**
   - What: "Let the gate pass a line that ends on its own date, or a seasonal line, and list each one on the gate's report." A line whose own calendar ends before the feed does passes; so does a line missing from the new feed whose own service ended before its live feed did. A renamed line, or one that ended with a live feed that ran out a week or more before the new one, passes as before (CIV-4307). A line lost for no visible reason, or whose calendar name runs past its end, stays held.
   - Why: event shuttles, temporary shuttles and seasonal lines held whole feeds back (OC Transpo 404-406, SEPTA M1 Bus, UTA 667).

@@ -25,7 +25,8 @@
  *                                 sidecar is then replaced only when the approval's check passes: mode
  *                                 'weekend' allows only added weekend p / t / tp (checkWeekendOnlyAddition),
  *                                 mode 'full' any route change with every top-level field unchanged
- *                                 (checkFullReplacement); anything else stays a CONFLICT,
+ *                                 (checkFullReplacement); CIV-4374 covers every slug (APPROVED_REREADS), mode 'reread' (checkRereadReplacement);
+ *                                 anything else stays a CONFLICT,
  *                                 is reported field by field, and stops the run with nothing written. Shapes
  *                                 files are never replaced. Before each replacement the old body is copied to
  *                                 an immutable backup key (history-v2-replaced/<ticket>/...), read back and
@@ -269,7 +270,7 @@ export async function runUpload(opts: UploadRunOptions): Promise<number> {
   if (railTicket) log(remote ? `rail-only (${railTicket}): no other ${slug} archive file uses these period keys` : `rail-only (${railTicket}): period-key check skipped (no credentials); --write runs it`);
   for (const i of scan.items) {
     const verb = i.state === 'new' ? 'put (new)' : i.state === 'identical' ? 'no-op (identical)'
-      : i.state === 'replace' ? `REPLACE (${ticket}: ${mode === 'full' ? `full, ${i.check!.changes.length} route field(s) differ` : mode === 'repick' ? `re-pick, ${i.check!.changes.filter(c => c.path === 'refDate').map(c => `refDate ${c.before} -> ${c.after}, `).join('')}${i.check!.changes.filter(c => c.path.startsWith('routes.')).length} route field(s) differ` : mode === 'add-noTripPeriods' ? 'adds the no-trips flag only' : `adds weekend fields only ${JSON.stringify(countAdded(i.check!.added))}`}; backup ${replacementBackupKey(ticket!, i.key, i.existing!)})`
+      : i.state === 'replace' ? `REPLACE (${ticket}: ${mode === 'full' ? `full, ${i.check!.changes.length} route field(s) differ` : mode === 'reread' ? `main-stretch re-read, ${i.check!.changes.filter(c => c.path.startsWith('routes.')).length} route field(s) differ` : mode === 'repick' ? `re-pick, ${i.check!.changes.filter(c => c.path === 'refDate').map(c => `refDate ${c.before} -> ${c.after}, `).join('')}${i.check!.changes.filter(c => c.path.startsWith('routes.')).length} route field(s) differ` : mode === 'add-noTripPeriods' ? 'adds the no-trips flag only' : `adds weekend fields only ${JSON.stringify(countAdded(i.check!.added))}`}; backup ${replacementBackupKey(ticket!, i.key, i.existing!)})`
       : i.state === 'conflict' ? (i.check ? `CONFLICT (${ticket} refused: ${i.check.reason})` : 'CONFLICT (differs, never overwritten)') : 'put or no-op (state unknown)';
     log(`  ${i.key}  ${i.bytes} bytes  ${verb}`);
     if (i.state === 'conflict' && i.check) for (const c of i.check.changes.slice(0, 20)) log(`      ${c.path}: ${c.before ?? '(absent)'} -> ${c.after ?? '(absent)'}`);

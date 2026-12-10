@@ -1,6 +1,7 @@
 import { asNextNight, MINUTES_PER_DAY, PERIOD_MINUTES as PERIODS, SPARKLINE_START_HOUR } from '../../shared/config.js';
 import { HEADLINE_WINDOWS, NIGHT_MIDPOINT_MIN } from '../../shared/rules/periods.js';
-import { medianOfSortedGaps, typicalOfGaps } from './gaps.js';
+import { typicalOfGaps } from './gaps.js';
+import { medianOfSorted } from '../../shared/segmentStats.js';
 
 // The headline windows (midday, PM peak, all day) live in shared/rules/periods.ts (rules audit, move 4).
 export { HEADLINE_WINDOWS };
@@ -120,11 +121,11 @@ export function medianHeadwayInWindow(
   // CIV-4252 (Ryan, 2026-12-06, picked 1): "An hour's figure is the middle gap between that hour's departures, or its
   // average gap if that is longer. Departures in the same minute count as one." Two streams a minute apart (TTC 504
   // westbound Saturday night, gaps 1, 9, 1, 9) read every 5, not every 1.
-  if (orAverage) return Math.round(Math.max(medianOfSortedGaps([...gaps].sort((a, b) => a - b)), (times[times.length - 1] - times[0]) / gaps.length));
+  if (orAverage) return Math.round(Math.max(medianOfSorted([...gaps].sort((a, b) => a - b)), (times[times.length - 1] - times[0]) / gaps.length));
   // `typical` reads alternating gaps honestly (typicalOfGaps, #772): the headline and period
   // values ask for it. Pooled shared-stretch values keep the plain median, which their own
   // evenness guard expects.
-  return Math.round(typical ? typicalOfGaps(gaps) : medianOfSortedGaps([...gaps].sort((a, b) => a - b)));
+  return Math.round(typical ? typicalOfGaps(gaps) : medianOfSorted([...gaps].sort((a, b) => a - b)));
 }
 
 // GTFS lets a trip past midnight be encoded either way: extended notation (>=24:00, continuing
@@ -229,7 +230,7 @@ export function sustainedMedianHeadwayInWindow(
   const gaps: number[] = [];
   for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
   const sorted = [...gaps].sort((a, b) => a - b);
-  const median = medianOfSortedGaps(sorted);
+  const median = medianOfSorted(sorted);
   const maxGap = sorted[sorted.length - 1];
   if (median > 0 && maxGap / median > dominantGapRatio) return null;
   // Only ever read over the all-day window (6-22h), so it is a whole-day list (#834).

@@ -46,10 +46,10 @@ function stretchSlot(d: ShapeProperties) {
   return rowStretch(d);
 }
 
-import { INFREQUENT_STRETCH_GAP_RATIO, MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES, ROW_GAP_WORDS_RATIO } from './rules/frequency';
+import { INFREQUENT_STRETCH_GAP_RATIO, MIN_CARD_ROW_DEPARTURES, MIN_SCHEDULE_DEPARTURES } from './rules/frequency';
 import { gapFitsMean, totalDepartures } from './combinedService';
 import { directionStretch, rowStretch, tailStretches } from './measuringStop';
-export { ROW_GAP_WORDS_RATIO };
+import { isLongWait } from './oneLongWait';
 
 /**
  * #1239 (Ryan, 2026-10-31): a main stretch's row reads the number the filter decides on: its direction's filter value
@@ -79,7 +79,7 @@ function mainFilterReading(d: ShapeProperties, key: PeriodKey): { every: number;
   // (CIV-1241) on a row that covers it (#1276) words it before this (TTC 110 weekday PM via 30th Street: "every 30 until 5:55 PM"); without it, the row reads the stretch's steady spacing there
   // ("every 30"), never a bare "every 168", and never its own faster trips.
   if (filter > PERIOD_COVERAGE_MAX_HEADWAY && filter > every && !gapSetsFilter) return { every };
-  return gapSetsFilter && gap >= every * ROW_GAP_WORDS_RATIO ? { every, gap } : { every: filter };
+  return gapSetsFilter && isLongWait(gap, every) ? { every, gap } : { every: filter };
 }
 
 /**
@@ -191,7 +191,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
     if (own && (own.from != null || own.until != null)) { partPeriod = periodEdgeText(own); partPeriodEvery = own.every; partPeriodThen = own.then ?? undefined; partPeriodGap = undefined; edgeSource = own; }
     // D6 (settled): the row's own steady service with one gap in it keeps the card's usual words, "every 28 min, with one 55 min gap".
     const gap = !partPeriod ? d.rowPeriodGap?.[key] : undefined;
-    if (gap && gap.gap >= gap.every * ROW_GAP_WORDS_RATIO) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
+    if (gap && isLongWait(gap.gap, gap.every)) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
   }
   // #773 (Strategy's pick for Ryan, 2026-11-22: gap words): a row the all-day grade called infrequent, with no words of its
   // own, names its one long gap where it is at least ROW_GAP_WORDS_RATIO times its number (#1239), "every 30 min, with one
@@ -199,7 +199,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // (CTA 9 to Vincennes midday, two bursts 313 minutes apart; LA Metro 108 Mesmer / Major PM, 167).
   if (d.tier === 'infrequent' && !partPeriod && value != null && !stretch && !waitNotCadence) {
     const g = d.maxGapByPeriod?.[key];
-    if (typeof g === 'number' && g >= value * ROW_GAP_WORDS_RATIO) {
+    if (typeof g === 'number' && isLongWait(g, value)) {
       if (g <= PERIOD_COVERAGE_MAX_HEADWAY) { partPeriod = headwayPeriodShape({ every: value, gap: g }); partPeriodEvery = value; partPeriodThen = undefined; }
       else { value = null; waitNotCadence = true; overHour = true; }
     }
@@ -232,13 +232,19 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   }
   // CIV-2232 (Ryan, 2026-11-24, "1": "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular", then "1":
   // only on cards without "from …"/"until …" words): a row whose period wait is over an hour and that has fewer than
-  // MIN_CARD_ROW_DEPARTURES of its own trips in the period reads "Irregular". A row whose words say when
-  // its service starts or stops ("every 60 min until 5:14 PM") keeps them; so does a row reading the filter's stretch value.
-  const edgeWords = partPeriod != null && /\b(from|until)\b/.test(partPeriod);
+  // MIN_CARD_ROW_DEPARTURES of its own trips in the period reads "Irregular". So does a row reading the filter's stretch value.
+  // CIV-4873 (Ryan, 2026-12-09, "1": "a row whose schedule starts or ends in the period keeps its figure with the time, even with
+  // under 4 trips"): the start or end time decides (the row's own, rowStartsOrEndsIn, which rowOwnTreatment shares, or the edge its
+  // words were read from), not the words; a row that has the time but no words yet says it ("every 25 min until 7:55 PM").
   const longWait = (d.periodCoverageHeadway?.[key] ?? 0) > PERIOD_COVERAGE_MAX_HEADWAY;
-  if (longWait && !edgeWords && !filterReading && !opts.ownTrips && (value != null || partPeriod != null)) {
+  if (longWait && !filterReading && !opts.ownTrips && (value != null || partPeriod != null)) {
     const own = ownDeparturesIn(d, key);
-    if (own > 0 && own < MIN_CARD_ROW_DEPARTURES) { value = null; waitNotCadence = true; partPeriod = undefined; partPeriodEvery = undefined; partPeriodThen = undefined; range = undefined; irregularPastHour = true; }
+    // The words' own edge counts too (a tail whose stretch ends in the period, #1277): the time, wherever the card reads it.
+    const edge = rowStartsOrEndsIn(d, key) ?? (edgeSource != null && (edgeSource.from != null || edgeSource.until != null) ? edgeSource : null);
+    if (own > 0 && own < MIN_CARD_ROW_DEPARTURES && !edge) { value = null; waitNotCadence = true; partPeriod = undefined; partPeriodEvery = undefined; partPeriodThen = undefined; range = undefined; irregularPastHour = true; }
+    else if (own > 0 && own < MIN_CARD_ROW_DEPARTURES && edge && partPeriod == null && value != null) {
+      partPeriod = periodEdgeText(edge); partPeriodEvery = edge.every; partPeriodThen = edge.then ?? undefined; edgeSource = edge; range = undefined;
+    }
   }
   // The stretch's gap goes with the stretch's value: a row with a value of its own, faster (NYCT R late: 13 beside the
   // stretch's 165, CIV-1074 2c) or slower (Phoenix 35: 30 on a shared 15), keeps its own trips' gap. A row with no value of its
@@ -313,6 +319,16 @@ export function rowOwnPeriodNumber(d: ShapeProperties, period: TimePeriod): numb
   return typeof hw === 'number' ? hw : null;
 }
 
+/**
+ * CIV-4873: the row's own start or end time inside the period (rowPeriodEdge with a from or until), or null. The one reading of
+ * CIV-2232's from / until exception: rowTrips and rowOwnTreatment both ask it, never the words.
+ */
+export function rowStartsOrEndsIn(d: ShapeProperties, period: TimePeriod): PeriodEdge | null {
+  if (period === 'all') return null;
+  const edge = d.rowPeriodEdge?.[period];
+  return edge != null && (edge.from != null || edge.until != null) ? edge : null;
+}
+
 export function rowOwnTripsEven(d: ShapeProperties, period: TimePeriod): boolean {
   if (period === 'all' || period === 'overnight') return false;
   const trips = ownDeparturesIn(d, period);
@@ -331,12 +347,11 @@ export function rowOwnTreatment(d: ShapeProperties, period: TimePeriod): { t: 'r
   if (period === 'all' || period === 'overnight' || d.noOwnServiceByPeriod?.includes(period) || !rowOwnTripsEven(d, period)) return null;
   const hw = d.headwayByPeriod?.[period] as number, cov = d.periodCoverageHeadway?.[period];
   const v = typeof cov !== 'number' ? hw : periodFilterValue({ headway: hw, coverage: cov, sustained: d.headwayByPeriodSustained?.[period] === true }) as number;
-  const edge = d.rowPeriodEdge?.[period];
-  const edgeWords = edge != null && (edge.from != null || edge.until != null);
+  const edge = rowStartsOrEndsIn(d, period);
   // #1827: CIV-2232's 4-trip minimum (Ryan, 2026-11-24), as rowTrips has it: a row whose period wait is over an hour, with fewer than
-  // MIN_CARD_ROW_DEPARTURES of its own trips and no "from …"/"until …" words, gets no number (SEPTA 20 Sunday evening to Frankford
+  // MIN_CARD_ROW_DEPARTURES of its own trips and no start or end time in the period (rowStartsOrEndsIn), gets no number (SEPTA 20 Sunday evening to Frankford
   // Transit Center: 3 trips read "every 171 min").
-  if (!edgeWords && (cov ?? 0) > PERIOD_COVERAGE_MAX_HEADWAY && ownDeparturesIn(d, period) < MIN_CARD_ROW_DEPARTURES) return null;
-  if (edgeWords) return { t: 'tail', v, ...copyPeriodEdge(edge) };
+  if (!edge && (cov ?? 0) > PERIOD_COVERAGE_MAX_HEADWAY && ownDeparturesIn(d, period) < MIN_CARD_ROW_DEPARTURES) return null;
+  if (edge) return { t: 'tail', v, ...copyPeriodEdge(edge) };
   return { t: 'reading', v };
 }

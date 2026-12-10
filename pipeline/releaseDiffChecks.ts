@@ -4,6 +4,7 @@ import { TIER_RANK } from './headway-utils.js';
 import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, RENAME_END_METERS, LIVE_END_GAP_DAYS, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
 import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
+import { outputDropRefusal, type ArtifactCounts } from './archiveSelection.js';
 
 const signatureSets = new WeakMap<ArtifactSummary, Set<string>>();
 
@@ -383,3 +384,64 @@ export function spanShifts(live: ArtifactSummary, next: ArtifactSummary): string
   return out;
 }
 
+
+/**
+ * CIV-4814: the live feed read again on the new output's own service week. The drop guard compares the published output,
+ * read on the week its refresh chose, with the new one, read on this run's: GO Transit's Nov 27 output read a Sunday with
+ * one-off Lakeshore West replacement buses (2104 departures) and its Dec 3 feed read Dec 13 (1669), a 21% "drop" with no
+ * service lost (the Nov 27 feed read on Dec 13: 1643). Where the drop is only in a day's departures or stops served, the
+ * refresh reads the live archive on the new week; a drop that holds there stays red.
+ */
+export interface SameWeekLive {
+  /** The live archive key read again. */
+  feed: string;
+  /** The service week both were read on (its first date, YYYYMMDD). */
+  weekStart: string;
+  counts: ArtifactCounts;
+}
+
+/** True when the agency's red drop flag comes only from day counts (departures, stops served), never stops or lines. */
+export function dropIsDayCountsOnly(live: ArtifactCounts | null | undefined, next: ArtifactCounts): boolean {
+  if (!live || !outputDropRefusal(live, next)) return false;
+  return outputDropRefusal({ ...live, stopsServed: {}, departures: {} }, next) == null;
+}
+
+/**
+ * The agency's red drop flag, answered by the live feed read on the new week: yellow where nothing drops there (named,
+ * with the same-week counts), red as before where the drop holds. Other flags are unchanged.
+ */
+export function acceptSameWeekDrop(flags: GateFlag[], slug: string, same: SameWeekLive, next: ArtifactCounts): GateFlag[] {
+  const holds = outputDropRefusal(same.counts, next);
+  return flags.map(f => {
+    if (f.slug !== slug || f.flag !== 'drop' || f.level !== 'red') return f;
+    return holds
+      ? { ...f, message: `${f.message}; the live feed read on the same week (from ${same.weekStart}) drops too: ${holds}` }
+      : { ...f, level: 'yellow' as const, message: `${f.message}; but read on the same week (from ${same.weekStart}, ${same.feed}) the live feed has no drop` };
+  });
+}
+
+/** The reading as recorded on the agency: `forCounts` is the output it answered, so it never carries over to another. */
+export type RecordedSameWeek = SameWeekLive & { forCounts: ArtifactCounts };
+
+const sortedJson = (value: unknown): string => JSON.stringify(value, (_key, v) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);
+
+/**
+ * publish-data-release has no archive access: it applies the same-week reading the refresh or rebuild recorded, only
+ * to the very output it was made for (same counts), so a reading never answers a later feed's drop.
+ */
+export function acceptRecordedSameWeek(
+  flags: GateFlag[],
+  agencies: ReadonlyArray<{ slug: string; sameWeekDrop?: unknown }>,
+  nextCounts: (slug: string) => ArtifactCounts | null,
+): GateFlag[] {
+  let out = flags;
+  for (const agency of agencies) {
+    const same = agency.sameWeekDrop as Partial<RecordedSameWeek> | null | undefined;
+    if (!same?.counts || !same.weekStart || !same.feed || !same.forCounts) continue;
+    const next = nextCounts(agency.slug);
+    if (!next || sortedJson(next) !== sortedJson(same.forCounts)) continue;
+    if (out.some(f => f.slug === agency.slug && f.flag === 'drop' && f.level === 'red')) out = acceptSameWeekDrop(out, agency.slug, same as SameWeekLive, next);
+  }
+  return out;
+}

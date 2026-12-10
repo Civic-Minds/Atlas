@@ -36,7 +36,7 @@ describe('the frequency scales (one home)', () => {
   const HOME = 'shared/rules/frequency.ts';
   // Lists of minutes that are not frequency scales, each with its reason.
   const NOT_A_SCALE: Record<string, string> = {
-    'shared/connections.ts': 'CONNECTION_WINDOWS: the connections view\'s wait groups (Ryan, 2026-11-04), not tiers',
+    'shared/rules/limits.ts': 'CONNECTION_WINDOWS: the connections view\'s wait groups (Ryan, 2026-11-04), not tiers (moved from shared/connections.ts, CIV-4875)',
     'scripts/audit/audit-frequency-candidates.ts': 'the 2026-10 study\'s candidate near-miss curves, alternatives it compared',
   };
   const files = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap(name => {

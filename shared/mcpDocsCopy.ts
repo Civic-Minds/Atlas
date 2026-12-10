@@ -1,6 +1,6 @@
 import { countText, decimalText } from './numberText';
-import { backLinkLabel } from './backLinks';
 import { HEADER_TAG_INTERNAL } from './siteMode';
+import { PAGE_NAMES } from './pageNames';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
@@ -14,13 +14,13 @@ import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from
 const MCP_LINK = mcpTesterLink('<your key>');
 
 /** The MCP page's name: its title, and where its subpages' back links return to (shared/backLinks rule). */
-const MCP_DOCS_TITLE = 'MCP';
+const MCP_DOCS_TITLE = PAGE_NAMES.mcpDocs;
 
 export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
-  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', generate: 'Generate', testers: 'Users', analytics: 'Analytics', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures. It changes nothing and reaches nothing outside Atlas.`,
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
@@ -34,15 +34,15 @@ export const MCP_DOCS = {
     groups: { find: 'Find', schedules: 'Schedules', changes: 'Changes', planning: 'Planning', live: 'Live' },
     // Not asked for: "Other", for a tool no group lists yet (none today).
     other: 'Other',
-    back: backLinkLabel(MCP_DOCS_TITLE),
   },
-  // CIV-4535 B: Editorial's table, word for word; the server version sits beside the page title.
+  // CIV-4535 B: Editorial's table; the server version sits beside the page title. CIV-4892 (Ryan: "the sentences are long
+  // that is the issue"): each row cut short, same facts, for the status dots UX puts beside them.
   freshness: {
     data: 'Data', current: 'How current',
     rows: [
-      { data: 'Schedules', current: 'Within a minute of each release. Every answer gives its hours and the date the schedule runs to.' },
-      { data: 'Live now', current: 'The last half hour of Live’s recordings.' },
-      { data: 'Live past', current: 'Past weeks of Live’s recordings.' },
+      { data: 'Schedules', current: 'Within a minute of each release. Answers give their hours and end date.' },
+      { data: 'Live now', current: 'The last half hour recorded.' },
+      { data: 'Live past', current: 'Past weeks of recordings.' },
     ],
     version: (v: string) => `Server version ${v}.`,
   },
@@ -53,9 +53,19 @@ export const MCP_DOCS = {
     unavailable: 'Usage couldn’t load. The admin token isn’t on this Mac, or the hosted server didn’t answer.',
     loading: 'Loading…',
     none: 'No testers yet.',
+    // Ryan, on the Agency tab's two empty lines: "These both say the same thing": one line per empty tab. Not asked for: these words.
+    noneOfKind: (kind: string) => `No ${kind} links yet.`,
+    /** Ryan, picked 1: the stopped links, folded under the working ones. Not asked for: these words. */
+    notActive: (n: number) => `Not active (${countText(n)})`,
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
     active: 'Active', revoked: 'Link stopped',
-    question: 'Question', tool: 'Tool', when: 'When',
+    question: 'Question', tool: 'Tool', tools: 'Tools', when: 'When',
+    // CIV-4623 (Ryan: "should we add tabs for permissions and for calls/questions instead"): the tab labels are the manager's
+    // examples until Editorial settles them. A call count reads "route_history ×3"; a failed call keeps its mark.
+    tabs: { permissions: 'Permissions', calls: 'Calls' },
+    /** CIV-4819: after the first MCP_CALL_TOOLS_SHOWN tools in the call log. */
+    moreTools: (n: number) => `+${n} more`,
+    toolCount: (tool: string, count: number, failed: number) => `${tool}${count > 1 ? ` ×${count}` : ''}${failed ? (failed === count ? ' (failed)' : ` (${failed} failed)`) : ''}`,
     noQuestion: 'No question given',
     failed: 'failed',
     noCalls: 'No calls yet.',
@@ -69,10 +79,11 @@ export const MCP_DOCS = {
     // CIV-4237 (CIV-4228's plan; Ryan: "Then group them by internal external etc too maybe idk"). Not asked for: these
     // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
     kind: 'Kind',
-    kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'Outside tester' } satisfies Record<McpLinkKind, string>,
+    kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'External' } satisfies Record<McpLinkKind, string>,
     // CIV-4237: Ryan's own word for the heading over the Agency and Tester tables ("internal external etc").
     kindHeading: (label: string, links: number) => `${label} (${countText(links)})`,
-    kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Calls kept forever.' : `Calls kept ${MCP_CALL_LOG_RETENTION_MONTHS} months.`),
+    // CIV-4927 (Ryan: "also rename to Retention: Forever format"): how long a kind's calls are kept, beside the tabs.
+    kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Retention: Forever' : `Retention: ${MCP_CALL_LOG_RETENTION_MONTHS} months`),
     // CIV-4237: a link's rows, one city each with the data kinds it opens. Not asked for: these words and the note that
     // access doesn't read them yet (CIV-4238).
     rows: {
@@ -92,6 +103,10 @@ export const MCP_DOCS = {
     fullLink: { label: 'Link', missing: 'This link wasn’t kept when it was made. Paste it here to keep it:', save: 'Keep link', failed: 'Not kept: that isn’t this link.' },
     newLink: {
       heading: 'New link',
+      // CIV-4992 (Ryan picked 1: links can expire, 30 days by default for External and Agency, none for Internal).
+      // Not asked for: these words.
+      expires: 'Expires',
+      expiryChoice: (days: number | null) => (days == null ? 'Never' : `${days} days`),
       name: 'Name',
       make: 'Make link',
       shownOnce: (name: string) => `${name}’s link. Copy it now, as it is shown only once.`,
@@ -136,14 +151,21 @@ export const MCP_DOCS = {
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
   // per tool, error rate, slowest tools). Not asked for: these words and the column names.
   calls: {
-    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it and by tool, slowest on average first.',
+    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it, then the most-used tools by calls and average time, with every tool in the full list.',
     unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
+    /** Ryan ("What is t", picked 1): the row for apps with only one or two calls. */
+    otherApps: 'Other',
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
     checksApp: 'Atlas checks',
     ms: (ms: number) => (ms < 1000 ? `${countText(ms)} ms` : `${decimalText(ms / 1000, 1)} s`),
+    // CIV-4928 (Ryan: "i was pictuirng a graph w the top 10 or smth in a scatter plot format then u can click to see the full
+    // list in a popup or smth for the tools"). Not asked for: these words, and the axes (calls against average time).
+    topTools: (n: number) => `The ${n} most-used tools`,
+    allTools: (n: number) => `All ${n} tools`,
+    toolDot: (calls: number, ms: string, rate: string) => `${countText(calls)} calls, ${ms} on average, ${rate} errors`,
     none: 'No calls yet.',
   },
 } as const;
@@ -154,6 +176,11 @@ export interface McpSetupApp {
   /** The app's name in the MCP test tally; its shown name comes from AI_APPS, and it shows only once supportedAiApps lists it. */
   tallyApp: TallyApp;
   who?: string;
+  /**
+   * Ryan, 2026-12-10: "they shouldnt be here unless i have tested them". Only an app Ryan has set up himself shows on
+   * Connect; the rest keep their steps here, hidden, until he tests them (each has a test checklist in Linear).
+   */
+  tested?: true;
   /** Start to finish; a step with code shows the command to run under its words. */
   steps: readonly { text: string; code?: string }[];
 }
@@ -171,6 +198,11 @@ export const MCP_TESTERS_SECTION_ID = 'mcp-testers';
 /** The name each setup command gives the server, which the AI app then lists it by (Editorial, CIV-4494: the steps name it as shown). */
 const MCP_SERVER_NAME = 'atlas-studio';
 
+/** CIV-4922: the setup steps every command-line app shares, so each reads the same. */
+const SETUP_CLI_WHO = 'Nothing else to install. This adds it for every project on your computer.';
+const SETUP_CLI_ADD = 'Add the connection: in a terminal, run this, with your private link in place of the one shown:';
+const SETUP_TRY = 'Ask it about a route, such as how often it runs at midday.';
+
 export const MCP_SETUP = {
   // CIV-4535: Editorial's heading list ("Connect the MCP" → "Connect"), the same word as the MCP page's card.
   title: MCP_DOCS.contents.connect,
@@ -179,60 +211,72 @@ export const MCP_SETUP = {
   // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
   purpose: 'This page is what a tester reads to add Atlas Studio MCP to their AI app. Send it with their private link.',
-  // CIV-4535: Editorial's one-word headings ("What to do" → Invite, "Steps for the tester" → Setup).
-  todoHeading: 'Invite',
-  todo: [
-    'Make the tester a private link in the Testers list on the MCP page.',
-    'Send them this page and their link.',
-    'They add the link in their AI app, as the steps below say, then ask it a question about a route.',
-  ],
+  // CIV-4535: Editorial's one-word heading ("Steps for the tester" → Setup).
   stepsHeading: 'Setup',
-  testersLink: 'Testers list',
   link: MCP_LINK,
   // CIV-4494 (Ryan: "this page is not complete"): every tested app gets its steps from start to finish. Not asked for:
   // these words (Editorial to approve).
   apps: [
+    // CIV-4922 (Ryan, 2026-12-09): Claude on the web and in the desktop app goes first ("i was doing it in claude web lol
+    // oops bc i assume transit lplanners will use web tools"), and every app reads the same way ("feel like the
+    // instructions for claude codex and gemini could be better and more consistently worded here"): add the connection,
+    // let its tools run without asking, check it's on, ask a question. Only the commands and button labels differ, each
+    // from the app's own docs or --help (claude.com/docs/connectors; code.claude.com/docs/en/permissions; Codex's MCP docs:
+    // "writes" asks only for tools not marked read-only, and every Atlas tool is; gemini mcp add --help: --trust "bypass
+    // all tool call confirmation prompts"). Not asked for: these words (Editorial to approve).
+    {
+      id: 'claude', tallyApp: 'Claude', tested: true,
+      // CIV-4998: Ryan's own steps, from his screenshots in the Admin chat (2026-12-05, Free plan, claude.ai): "in the
+      // sidebar theyre called Plugins now", "It asks for permissions for each tool", and the Permissions tab's
+      // "Read-only tools" menu set to Always allow ("True might be worth noting"). Labels as his screens show them.
+      who: 'Any Claude plan, Free included, on claude.ai.',
+      steps: [
+        { text: 'Add the connection: on claude.ai, select Plugins in the sidebar, then Add, then Add custom connector. Paste your private link as the Server URL and select Continue. The name fills in as Atlas Studio and the sign-in method as No sign-in. Select Add. Your private link looks like this:', code: MCP_LINK },
+        { text: 'Let its tools run without asking each time: in Plugins, open Atlas Studio and its Permissions tab, then set the menu beside Read-only tools to Always allow.' },
+        { text: 'Check it’s on: the Atlas Studio page says Connected.' },
+        { text: SETUP_TRY },
+      ],
+    },
     {
       id: 'claude-code', tallyApp: 'Claude Code',
-      who: 'Nothing else to install. This adds it for every project on your computer.',
+      who: SETUP_CLI_WHO,
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${MCP_LINK}` },
-        { text: `Start Claude Code and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: `Let its tools run without asking each time: start Claude Code, type /permissions and add mcp__${MCP_SERVER_NAME} as an Allow rule.` },
+        { text: `Check it’s on: type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
+        { text: SETUP_TRY },
       ],
     },
     {
       id: 'codex', tallyApp: 'Codex',
-      who: 'Nothing else to install. This adds it for every project on your computer.',
+      who: SETUP_CLI_WHO,
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `codex mcp add ${MCP_SERVER_NAME} --url ${MCP_LINK}` },
-        { text: `Start Codex and type /mcp. ${MCP_SERVER_NAME} should be in the list.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `codex mcp add ${MCP_SERVER_NAME} --url ${MCP_LINK}` },
+        { text: `Let its tools run without asking each time: in ~/.codex/config.toml, under [mcp_servers.${MCP_SERVER_NAME}], add this line:`, code: 'default_tools_approval_mode = "writes"' },
+        { text: `Check it’s on: start Codex and type /mcp. ${MCP_SERVER_NAME} should be in the list.` },
+        { text: SETUP_TRY },
       ],
     },
     // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
-    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
+    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed.
     {
       id: 'gemini', tallyApp: 'Gemini',
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `gemini mcp add --transport http ${MCP_SERVER_NAME} ${MCP_LINK}` },
-        { text: `Start Gemini CLI and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `gemini mcp add --transport http --trust ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: 'Let its tools run without asking each time: the --trust part of that command does this.' },
+        { text: `Check it’s on: start Gemini CLI and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
+        { text: SETUP_TRY },
       ],
     },
   ] as const satisfies readonly McpSetupApp[],
   keepPrivate: 'The link is the key. Anyone who has it can use it, so keep it out of shared files and screenshots.',
-  back: backLinkLabel(MCP_DOCS_TITLE),
 };
 
 /** The setup page's apps: those the supported list holds (supportedAiApps, CIV-4287), in MCP_SETUP's order, each named from it. */
 export function mcpSetupApps(supported: readonly SupportedAiApp[] = supportedAiApps()): readonly (McpSetupApp & { name: string })[] {
   return MCP_SETUP.apps.flatMap(app => {
     const listed = supported.find(a => a.tally === app.tallyApp);
-    return listed ? [{ ...app, name: listed.app }] : [];
+    return listed && 'tested' in app && app.tested ? [{ ...app, name: listed.app }] : [];
   });
 }

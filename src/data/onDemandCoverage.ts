@@ -13,38 +13,34 @@
 export interface OnDemandNotMapped {
   /** Rider-facing name of the service, e.g. "Pickup" or "On-Request". */
   serviceName: string;
-  /** The agency's own page for the service, when known. */
-  url?: string;
 }
 
 export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> = {
   // Confirmed 2026-10-27 (CIV-1063): https://www.rmwb.ca/programs-and-services/transit/transit-on-demand/
-  'fort-mcmurray': { serviceName: 'On-demand service', url: 'https://www.rmwb.ca/programs-and-services/transit/transit-on-demand/' },
+  'fort-mcmurray': { serviceName: 'On-demand service' },
   'sunline': { serviceName: 'SunRide' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.oakvilletransit.ca/schedules-maps/oakville-transit-on-demand/
-  'oakville': { serviceName: 'Ride On-Demand', url: 'https://www.oakvilletransit.ca/schedules-maps/oakville-transit-on-demand/' },
+  'oakville': { serviceName: 'Ride On-Demand' },
   'saskatoon': { serviceName: 'On-Demand Transit' },
   // Confirmed 2026-10-27 (CIV-1063): https://sctbus.org/On-Demand
-  'sct': { serviceName: 'Suffolk On-Demand', url: 'https://sctbus.org/On-Demand' },
+  'sct': { serviceName: 'Suffolk On-Demand' },
   // Confirmed 2026-10-27 (CIV-1063): https://info.winnipegtransit.com/en/service/on-request
-  'winnipeg': { serviceName: 'On-Request', url: 'https://info.winnipegtransit.com/en/service/on-request' },
+  'winnipeg': { serviceName: 'On-Request' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.fredericton.ca/node/457593
-  'fredericton': { serviceName: 'On-demand service', url: 'https://www.fredericton.ca/node/457593' },
+  'fredericton': { serviceName: 'On-demand service' },
   // Confirmed 2026-10-27 (CIV-1063): https://stlaval.ca/horaire/taxi/info
-  'stl': { serviceName: 'Taxi collectif', url: 'https://stlaval.ca/horaire/taxi/info' },
+  'stl': { serviceName: 'Taxi collectif' },
   'calgary': { serviceName: 'Calgary Transit On Demand' },
   // Hidden again (Ryan's CIV-1479 rule, 2026-11-14): DART's file has 29 GoLink zones but not the four pilot zones
   // (North Dallas, Plano, Eastern, Rylie/Kleberg) that dart.org lists as running. Source in b889d1db2 (config/on-demand/dart.json).
   // Confirmed 2026-10-27 (CIV-1063): https://www.dart.org/guide/transit-and-use/golink
-  'dart': { serviceName: 'GoLink', url: 'https://www.dart.org/guide/transit-and-use/golink' },
+  'dart': { serviceName: 'GoLink' },
   // Hidden again in CIV-1479 (Ryan, 2026-11-14): only Woodland has a file (CIV-1452); shown once YoloTD sends
   // Knights Landing, Winters and Yolo. The Woodland source is in b889d1db2 (config/on-demand/yolobus.json).
   'yolobus': { serviceName: 'BeeLine' },
-  'dcta': { serviceName: 'GoZone' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.durhamregiontransit.com/routes-and-schedules/on-demand-and-specialized-services/
-  'drt': { serviceName: 'DRT On Demand', url: 'https://www.durhamregiontransit.com/routes-and-schedules/on-demand-and-specialized-services/' },
+  'drt': { serviceName: 'DRT On Demand' },
   'gwinnett-transit': { serviceName: 'Ride Gwinnett Micro' },
-  'kcata': { serviceName: 'IRIS' },
   // Unclear (CIV-1063, 2026-10-27): No dedicated page and no current zone list; the zones were redrawn after 2021 (Lakeview went fixed-route in 2025). Missing: which demand zones run tod
   'lethbridge': { serviceName: 'cityLINK' },
   'mta-flint': { serviceName: 'Genesee Connect' },
@@ -52,38 +48,39 @@ export const ON_DEMAND_NOT_MAPPED: Readonly<Record<string, OnDemandNotMapped>> =
   // Unclear (CIV-1063, 2026-10-27): Missing: a working official page confirming current service and riders.
   'milton': { serviceName: 'On-demand service' },
   // Confirmed 2026-10-27 (CIV-1063): https://northbay.ca/services-payments/north-bay-transit/dynamic-dispatching/
-  'north-bay': { serviceName: 'On-demand service', url: 'https://northbay.ca/services-payments/north-bay-transit/dynamic-dispatching/' },
-  // Confirmed 2026-10-27 (CIV-1063): https://rrmetro.org/services/metro-connect
-  'rockregion': { serviceName: 'METRO Connect', url: 'https://rrmetro.org/services/metro-connect' },
+  'north-bay': { serviceName: 'On-demand service' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.rtl-longueuil.qc.ca/rtl-demande
-  'rtl': { serviceName: 'Transport à la demande', url: 'https://www.rtl-longueuil.qc.ca/rtl-demande' },
+  'rtl': { serviceName: 'Transport à la demande' },
   'samtrans': { serviceName: 'Ride Plus' },
   'smart': { serviceName: 'SMART Flex' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.theride.org/services/flexride
-  'theride': { serviceName: 'FlexRide East', url: 'https://www.theride.org/services/flexride' },
+  'theride': { serviceName: 'FlexRide East' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.metrolinkok.org/getting-around/other-services-programs/microlink/
-  'tulsa-transit': { serviceName: 'Broken Arrow On-Demand', url: 'https://www.metrolinkok.org/getting-around/other-services-programs/microlink/' },
+  'tulsa-transit': { serviceName: 'Broken Arrow On-Demand' },
   'fast-ca': { serviceName: 'FAST Connect' },
-  // Confirmed 2026-10-27 (CIV-1063): https://www.metro.net/riding/micro/
-  'lacmta': { serviceName: 'Metro Micro', url: 'https://www.metro.net/riding/micro/' },
   // Confirmed 2026-10-27 (CIV-1063): https://itsmarta.com/reach
-  'marta': { serviceName: 'MARTA Reach', url: 'https://itsmarta.com/reach' },
+  'marta': { serviceName: 'MARTA Reach' },
   // Unclear (CIV-1063, 2026-10-27): Mini MILE is a fixed route with on-demand stops (a deviated route). The page also lists Mini South Shore and Greater Syosset on-demand, but the page i
   'nice': { serviceName: 'NICE Mini' },
   // Unclear (CIV-1063, 2026-10-27): Missing: any readable current official page.
   'rtcsnv': { serviceName: 'RTC OnDemand' },
-  // Confirmed 2026-10-27 (CIV-1063): https://www.riovistacity.com/deltabreeze/page/route-51-rio-vistaisleton-city-circulator
-  'riovista': { serviceName: 'Delta Breeze', url: 'https://www.riovistacity.com/deltabreeze/page/route-51-rio-vistaisleton-city-circulator' },
   // Confirmed 2026-10-27 (CIV-1063): https://www.sonomamarintrain.org/shuttleFAQs
-  'smart-ca': { serviceName: 'SMART Connect', url: 'https://www.sonomamarintrain.org/shuttleFAQs' },
+  'smart-ca': { serviceName: 'SMART Connect' },
   'torrance-transit': { serviceName: 'Connect Torrance' },
   // CIV-1063 (checked 2026-10-27), general public and running, with no zone source:
   // https://www.dartfirststate.com/Programs/dartconnect/ (zone maps are PDFs only)
-  'dart-first-state': { serviceName: 'DART Connect', url: 'https://www.dartfirststate.com/Programs/dartconnect/' },
+  'dart-first-state': { serviceName: 'DART Connect' },
   // https://www.bctransit.com/squamish/schedules-and-maps/ondemand/ (zone map is a JPG/PDF only)
-  'squamish': { serviceName: 'OnDemand', url: 'https://www.bctransit.com/squamish/schedules-and-maps/ondemand/' },
+  'squamish': { serviceName: 'OnDemand' },
   // https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/ (zone map is a JPG only)
-  'kelowna': { serviceName: 'OnDemand', url: 'https://www.bctransit.com/kelowna/schedules-and-maps/ondemand/' },
+  'kelowna': { serviceName: 'OnDemand' },
+  // CIV-4918 (2026-12-09): confirmed on each agency's own page; zone maps are PDF or image only (no official geometry yet).
+  'ripta': { serviceName: 'Flex On Demand' },
+  'communitytransit': { serviceName: 'Zip Shuttle' },
+  'hrt': { serviceName: 'OnDemand' },
+  'sto': { serviceName: 'STO on demand' },
+  'exo-terrebonne': { serviceName: 'exo à la demande' },
+  'miami-dade-transit': { serviceName: 'MetroConnect' },
 };
 // Mapped in CIV-1452 (agency-supplied zones): metrohouston (yolobus and dart too, both hidden again until every zone has a file). Mapped in CIV-1547: trinitymetro. Mapped in CIV-1750: portlandme. Mapped in CIV-1982 (agency-supplied zones): green-bay. Partly mapped in CIV-1979: vine (Yountville only).
 // Removed in CIV-1063: rts (RTS Gainesville; Rochester's RTS On Demand is rgrta, not confirmed yet), dutchess (Flex
@@ -97,6 +94,10 @@ export const ON_DEMAND_PARTLY_MAPPED: Readonly<Record<string, string>> = {
   // CIV-1979: NVTA sent only the Yountville zone; American Canyon Transit's on-demand area
   // (https://vinetransit.com/?p=1180, checked 2026-12-02) has no zone source yet.
   'vine': 'American Canyon zone',
+  // CIV-4918: Runner's map (piercetransit.org/runner) draws six zones; the JBLM zone has no polygon.
+  'piercetransit': 'JBLM zone',
+  // CIV-4918: METRO Connect's map draws four zones; the page also lists Sherwood, Conway and Connect Hensley (Limited Zone), which have no polygon.
+  'rockregion': 'Sherwood, Conway and Hensley zones',
 };
 
 /**
@@ -109,7 +110,7 @@ export const ON_DEMAND_OFFICIAL_DATA_ONLY: ReadonlySet<string> = new Set([
 ]);
 
 export type OnDemandCoverageNote =
-  | { kind: 'not-mapped'; serviceName: string; url?: string }
+  | { kind: 'not-mapped'; serviceName: string }
   | { kind: 'partly-mapped'; missing: string };
 
 /** The coverage note for an agency card, or null when there's nothing to say (state 1 or 3). */

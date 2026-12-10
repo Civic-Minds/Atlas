@@ -6,7 +6,7 @@
 import tally from './data/mcp-test-tally.json';
 import { joinList } from './overflowText';
 
-export type TallyApp = 'Claude Code' | 'Gemini' | 'Codex';
+export type TallyApp = 'Claude' | 'Claude Code' | 'Gemini' | 'Codex';
 /**
  * CIV-3199 (live-studio-mcp.md): an AI app is named on cards, pages and help only once it has this many different graded
  * bank questions with at least this share right. Each question counts once per Atlas Studio version (Ryan, 2026-12-06:
@@ -43,6 +43,8 @@ export function appsForStudioPage(t: McpTestTally = MCP_TEST_TALLY): TallyRow[] 
  */
 export interface SupportedAiApp { tally: TallyApp; ai: string; app: string }
 export const AI_APPS: readonly SupportedAiApp[] = [
+  // CIV-4922: Claude on the web or in the desktop app, where Ryan added it himself (2026-12-09).
+  { tally: 'Claude', ai: 'Claude', app: 'Claude' },
   { tally: 'Claude Code', ai: 'Claude', app: 'Claude Code' },
   { tally: 'Gemini', ai: 'Gemini', app: 'Gemini CLI' },
   { tally: 'Codex', ai: 'Codex', app: 'Codex CLI' },
@@ -61,7 +63,10 @@ export const MCP_CLIENT_APPS: Readonly<Record<string, TallyApp>> = {
   'antigravity-client': 'Gemini',
   'codex-mcp-client': 'Codex',
 };
-export const MCP_CHECK_CLIENTS: readonly string[] = ['check', 'chk', 'civ4418-grader'];
+/** The client name the MCP chat's graders and golden runs send (scripts/mcp/call-local.ts), counted as an Atlas check. */
+export const MCP_GRADER_CLIENT = 'atlas-grader';
+/** Atlas's own check clients. "g" is round 5's graders (2026-12-09), which sent a one-letter name before call-local.ts. */
+export const MCP_CHECK_CLIENTS: readonly string[] = ['check', 'chk', 'civ4418-grader', 'g', MCP_GRADER_CLIENT];
 /** The one key every check client is counted under on the MCP page's App list. */
 export const MCP_CHECKS_KEY = 'atlas-checks';
 /** A logged client name as the App list counts it: all check clients become MCP_CHECKS_KEY. */

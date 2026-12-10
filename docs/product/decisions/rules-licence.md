@@ -12,6 +12,18 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: schedules are mostly fact, and Atlas shows readings, not raw downloads. He said he may be being optimistic, so these rows stay marked "No licence found" in the licence table.
   - Source: [decision log](2026-11.md) (2026-11-26), CIV-3014
 
+- **When Atlas asks for permission (CIV-4824)**
+  - What: the six rules above, word for word, plus the "if Atlas ever charges" line.
+    1. A public feed with no written terms: Atlas uses it everywhere it shows data, and asks no one.
+    2. Written terms that allow use: Atlas follows them, including any sign-up and any credit line they ask for.
+    3. Terms that bar sharing with other tools, or need the agency's consent: on the map, cards and History; off the MCP until the agency agrees in writing. These are the only agencies Atlas asks, and only for the MCP.
+    4. Atlas never hands out an agency's feed file.
+    5. If an agency asks Atlas to remove or change its data, Atlas does it promptly, whatever its terms say.
+    6. Emails about data problems are heads-ups, never permission requests (except rule 3).
+    - If Atlas ever charges (not today: Ryan, "we dont sell any products"): before the first charge or ad, re-read every agency's terms for commercial or fee clauses (Metrobus clause 3, NICE, Pace, Knoxville's "Can I sell this data to other developers? No, you cannot.", Carson City's "Using or modifying this site's materials and information for commercial or profit-making purposes is prohibited", CIV-4687), get permission or leave those agencies out of anything paid, and have a lawyer check the approach.
+  - Why: Ryan: "I think all those strategy recommendations make sense". Atlas is free today, and its pages show readings, not the feed. Asking only where terms need consent keeps about 450 feeds without written terms in use with no wait.
+  - Source: [decision log](2026-12.md) (2026-12-09), CIV-4824
+
 - **Atlas adds a layer; it doesn't change the agency's data**
   - What: Atlas's readings (frequencies, grades, map colours, cards, History) are a layer on the agency's data, not changes to it, so licence clauses against modification or derivative works don't bar the map, cards or History. A fix that restores what the agency meant (a cut-off or garbled stop name, a wrong route type) is also a layer. Giving something a new name of Atlas's choosing is not. Licence fit is judged separately for the MCP, which passes figures on to other AIs: clauses on redistribution or API-style sharing are judged for it on their own, as the WMATA entry does.
   - Why: Ryan: "Because we don't change the data - we just "add" a layer on to it". On fixes: "But those "small" corrections - like fixing a stop name (not renaming it!) I think would be fine". On the MCP: "So then we should treat the MCP as separate".

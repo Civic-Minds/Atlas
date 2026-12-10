@@ -13,6 +13,12 @@ import { departuresByPeriod } from '../shared/ownDepartures.js';
 import { computePeriodHeadways } from './headway/periods.js';
 
 type PeriodHw = Record<string, Partial<Record<PeriodKey, number>>>;
+type PublishedValues = {
+  allStopHw: Record<string, number>;
+  allStopPeriodHw: PeriodHw;
+  worstWaitPeriodHw: PeriodHw;
+  rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
+};
 type StopPoint = { stopId: string; t: number; dev2: number };
 
 /** What the night-only test reads (CIV-3920); runsNightOnly is passed in so this file never imports process-core. */
@@ -36,12 +42,9 @@ export interface StopDataPublishContext {
   headsignMap?: Map<string, number[]> | null;
   allStopHw: Record<string, number>;
   nightOnlyLine: boolean;
-  departureValues: {
-    allStopHw: Record<string, number>;
-    allStopPeriodHw: PeriodHw;
-    worstWaitPeriodHw: PeriodHw;
-    rangePeriodHw: Record<string, Partial<Record<PeriodKey, [number, number]>>>;
-  };
+  departureValues: PublishedValues;
+  /** CIV-4659: the same values with the row's lone trips counted at the stops they serve; only the stop card's own fields read them. */
+  loneDepartureValues?: PublishedValues;
   /** #2271 (CIV-4429): stops where the row's trips only arrive (rowStopValues.ts): no published stop value. */
   arrivalOnlyStops: ReadonlySet<string>;
   rushPeriodOverlay: Map<string, Partial<Record<PeriodKey, number>>>;
@@ -76,7 +79,7 @@ export function stopListHw(nightOnly: boolean, allStopPeriodHw: PeriodHw, allSto
 export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoint[]; stopHeadways: Record<string, number> } | null {
   const {
     feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
-    departureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+    departureValues, loneDepartureValues = departureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
     poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues, headsignMap,
   } = ctx;
   // Step 2: project all stops onto this feature's specific shape, then filter to stops
@@ -104,39 +107,44 @@ export function publishStopData(ctx: StopDataPublishContext): { onShape: StopPoi
   if (Object.keys(stopHeadways).length === 0 && !(nightOnlyLine && onShape.length > 1)) return null;
   // CIV-1071: the published stop values read the departure twins; stopHeadways above (returned to
   // the route-level steps) reads the served lists.
-  const publishedStopHeadways: Record<string, number> = {};
-  for (const { stopId } of onShape) {
-    if (departureValues.allStopHw[stopId] != null) publishedStopHeadways[stopId] = departureValues.allStopHw[stopId];
-  }
+  // CIV-4659: the stop card's own figures (stopHeadways, stopPeriodHeadways, range lows) read loneDepartureValues; the toward and
+  // piece readings below read the lone-free stopPeriodHeadways, so no map overlay or route reading moves.
+  const publishedFor = (values: PublishedValues) => {
+    const stopHw: Record<string, number> = {};
+    const periodHw: Record<string, Partial<Record<PeriodKey, number>>> = {};
+    const rangeLows: Record<string, Partial<Record<PeriodKey, number>>> = {};
+    for (const { stopId } of onShape) {
+      if (values.allStopHw[stopId] != null) stopHw[stopId] = values.allStopHw[stopId];
+      const overlay = rushPeriodOverlay.get(stopId) ?? siblingRushOverlay.get(stopId);
+      // CIV-1072: a refused pooled period with no value of its own shows its worst wait.
+      const worstWait = values.worstWaitPeriodHw[stopId];
+      // #1667: a refused pooled period that fell back to the own value reads the merged list's longest
+      // gap, with its typical wait as the low end, unless a rush overlay already gives it a value.
+      const ranges = values.rangePeriodHw[stopId];
+      const rangeTop = ranges && Object.fromEntries(Object.entries(ranges).filter(([pk]) => overlay?.[pk as PeriodKey] == null).map(([pk, [, hi]]) => [pk, hi]));
+      const periods = overlay || worstWait || rangeTop ? { ...worstWait, ...values.allStopPeriodHw[stopId], ...rangeTop, ...overlay } : values.allStopPeriodHw[stopId];
+      if (periods && Object.keys(periods).length > 0) periodHw[stopId] = periods;
+      for (const [pk, [lo]] of Object.entries(ranges ?? {}) as [PeriodKey, [number, number]][]) {
+        if (overlay?.[pk] == null) (rangeLows[stopId] ??= {})[pk] = lo;
+      }
+    }
+    return { stopHw, periodHw, rangeLows };
+  };
+  const lonePublished = publishedFor(loneDepartureValues);
+  const stopPeriodHeadways = loneDepartureValues === departureValues ? lonePublished.periodHw : publishedFor(departureValues).periodHw;
   // #2271 (CIV-4429): the drawn stops where the row's trips only arrive (their last stop), for the stop card and the MCP
   // only: they list no destination there. The map's values above and dropOffOnlyStops stay as they were, so the
   // overlay, headways and colours read the line as before.
   const arriveOnly = onShape.map(p => p.stopId).filter(stopId => arrivalOnlyStops.has(stopId));
   if (arriveOnly.length > 0) feature.properties.arriveOnlyStops = arriveOnly;
-  if (!nightOnlyLine || Object.keys(publishedStopHeadways).length > 0) feature.properties.stopHeadways = publishedStopHeadways;
+  if (!nightOnlyLine || Object.keys(lonePublished.stopHw).length > 0) feature.properties.stopHeadways = lonePublished.stopHw;
 
   // Per-stop period headways for on-shape stops — used by Corridors to show
   // frequency at the user's chosen TO stop, not just the route terminal.
-  const stopPeriodHeadways: Record<string, Partial<Record<PeriodKey, number>>> = {};
-  const stopPeriodRangeLows: Record<string, Partial<Record<PeriodKey, number>>> = {};
-  for (const { stopId } of onShape) {
-    const overlay = rushPeriodOverlay.get(stopId) ?? siblingRushOverlay.get(stopId);
-    // CIV-1072: a refused pooled period with no value of its own shows its worst wait.
-    const worstWait = departureValues.worstWaitPeriodHw[stopId];
-    // #1667: a refused pooled period that fell back to the own value reads the merged list's longest
-    // gap, with its typical wait as the low end, unless a rush overlay already gives it a value.
-    const ranges = departureValues.rangePeriodHw[stopId];
-    const rangeTop = ranges && Object.fromEntries(Object.entries(ranges).filter(([pk]) => overlay?.[pk as PeriodKey] == null).map(([pk, [, hi]]) => [pk, hi]));
-    const periods = overlay || worstWait || rangeTop ? { ...worstWait, ...departureValues.allStopPeriodHw[stopId], ...rangeTop, ...overlay } : departureValues.allStopPeriodHw[stopId];
-    if (periods && Object.keys(periods).length > 0) stopPeriodHeadways[stopId] = periods;
-    for (const [pk, [lo]] of Object.entries(ranges ?? {}) as [PeriodKey, [number, number]][]) {
-      if (overlay?.[pk] == null) (stopPeriodRangeLows[stopId] ??= {})[pk] = lo;
-    }
+  if (Object.keys(lonePublished.periodHw).length > 0) {
+    feature.properties.stopPeriodHeadways = lonePublished.periodHw;
   }
-  if (Object.keys(stopPeriodHeadways).length > 0) {
-    feature.properties.stopPeriodHeadways = stopPeriodHeadways;
-  }
-  if (Object.keys(stopPeriodRangeLows).length > 0) feature.properties.stopPeriodRangeLows = stopPeriodRangeLows;
+  if (Object.keys(lonePublished.rangeLows).length > 0) feature.properties.stopPeriodRangeLows = lonePublished.rangeLows;
   absorbedStopValues(new Set(onShape.map(p => childToParent.get(p.stopId) ?? p.stopId)));
   // #2109 (CIV-3852): the stop card's sole destination row reads the departures that go to its destination.
   const towardStops = ctx.stopDeparturesToward(onShape.map(p => p.stopId), stopPeriodHeadways);

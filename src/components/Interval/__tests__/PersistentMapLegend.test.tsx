@@ -10,7 +10,8 @@ vi.mock('../../../context/ColorVisionContext', () => ({ useColorVision: () => ({
 import { PersistentMapLegend } from '../PersistentMapLegend';
 import { FrequencyBar } from '../../../pages/pageParts';
 
-const swatchColors = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[aria-hidden="true"][style]')].map(e => e.style.background);
+// CIV-4910: each step is its colour with its number inside (data-legend-step).
+const swatchColors = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-legend-step]')].map(e => e.style.background);
 
 describe('legends follow the colour-vision setting, like the map', () => {
   it('the persistent map legend shows the default palette, then the friendly one', () => {
@@ -48,8 +49,9 @@ describe('the map legend names its unit once (CIV-4077, CIV-4686)', () => {
     expect(heading.className).not.toContain('font-bold');
     expect(heading.querySelector('.font-bold')!.textContent).toBe(MAP_KEY_FREQUENCY);
     // CIV-4686 (Ryan: "Frequency in mins w the colours beside it"): the label and the bar share one row.
-    expect(heading.nextElementSibling?.className).toContain('rounded-l-full');
-    expect((heading.parentElement as HTMLElement).style.gridTemplateColumns).toMatch(/^auto repeat\(\d+, minmax\(max-content, 1fr\)\)$/);
+    // CIV-4910: the bar beside it is one rounded pill with a column per step, the number steps one width, the last its word's.
+    expect(heading.nextElementSibling?.className).toContain('rounded-full');
+    expect((heading.nextElementSibling as HTMLElement).style.gridTemplateColumns).toMatch(/^repeat\(\d+, minmax\(max-content, 1fr\)\) max-content$/);
     const tiers = getHeadwayTiers('default');
     const finite = tiers.filter(t => Number.isFinite(t.max));
     for (const t of finite) expect(container.textContent).toContain(headwayTierNumber(t.max));

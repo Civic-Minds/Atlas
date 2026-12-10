@@ -34,11 +34,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+          cache: npm
+
+      # CIV-4943: GitHub runners get HTTP 403 from the public data URL (CIV-3971), so the live pointer is read through the
+      # R2 API (a read-only GET) into a file the check reads. If this step fails, the check says why it couldn't read it.
+      - run: npm ci
+      - name: Read the live data pointer through the R2 API
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          npx tsx -e "import('./pipeline/r2.ts').then(async m => { const t = await m.r2Get('atlas/release.json'); if (!t) { console.error('No atlas/release.json'); process.exit(1); } require('fs').writeFileSync(process.env.RUNNER_TEMP + '/release.json', t); })"
 
       - name: Check the last day's data runs went live
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_POINTER_FILE: ${{ runner.temp }}/release.json
         run: node .github/scripts/check-data-landed.mjs
 
       # After a data run: wait until its open data pull requests are past the conflict grace period (the run's own
@@ -48,6 +63,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_run' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_POINTER_FILE: ${{ runner.temp }}/release.json
         run: |
           newest=$(for b in automation/weekly-gtfs-refresh automation/reprocess-metadata automation/agency-pages; do
             gh pr list --repo "$GITHUB_REPOSITORY" --head "$b" --state open --json createdAt --jq '.[].createdAt'; done | sort | tail -1)

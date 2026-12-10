@@ -178,12 +178,24 @@ jobs:
       - name: Regenerate the agency exceptions doc
         run: npm run build:agency-exceptions || echo "::warning::agency exceptions doc rebuild failed; the refresh PR may fail check:agency-exceptions"
 
+      # CIV-4967: keep the refreshed files as a git tree before the pull request step, which resets this checkout to
+      # main. The release below is built from this tree whether or not the pull request opens.
+      - name: Keep the refreshed files
+        id: snapshot
+        if: env.MODE == 'write'
+        run: |
+          git add -A
+          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+          git reset --quiet
+
       # Persist feed metadata through the protected-branch workflow before the
-      # independent PMTiles verification gate.
+      # independent PMTiles verification gate. CIV-4967: the release never depends on this step (on 12-09 GitHub
+      # refused to let Actions open the pull request and METS never published); a failure here fails the run at the end.
       - name: Open or update refresh pull request
         id: refresh-pr
         uses: peter-evans/create-pull-request@v8
         if: env.MODE == 'write'
+        continue-on-error: true
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "chore: weekly GTFS feed refresh"
@@ -223,10 +235,10 @@ jobs:
       # refresh marker was stamped with (HEAD stays on main).
       - name: Restore refreshed files after the pull request step
         env:
-          REFRESH_HEAD_SHA: ${{ steps.refresh-pr.outputs.pull-request-head-sha }}
+          SNAPSHOT_TREE: ${{ steps.snapshot.outputs.tree }}
         run: |
-          if [ -n "$REFRESH_HEAD_SHA" ]; then
-            git checkout "$REFRESH_HEAD_SHA" -- .
+          if [ -n "$SNAPSHOT_TREE" ]; then
+            git checkout "$SNAPSHOT_TREE" -- .
             git reset --quiet
           fi
           # The index and catalogs aren't committed (CIV-2975): write them from the restored config.
@@ -275,7 +287,8 @@ jobs:
 
       - name: Install tippecanoe
         if: env.MODE == 'write'
-        run: sudo apt-get install -y tippecanoe
+        # CIV-4901: the runner's package list goes stale; without an update, install failed ("Unable to locate package").
+        run: sudo apt-get update -qq && sudo apt-get install -y tippecanoe
 
       - name: Rebuild PMTiles vector tiles
         if: env.MODE == 'write'
@@ -507,6 +520,30 @@ jobs:
           R2_ARCHIVE_BUCKET_NAME: ${{ secrets.R2_ARCHIVE_BUCKET_NAME }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      # CIV-4967: the release went out above, but the feed versions and dates never reached main without the pull
+      # request. Save them as a patch and fail the run so it is seen; apply the patch on a branch to recover them.
+      - name: Save the refreshed files when the pull request didn't open
+        if: ${{ !cancelled() && env.MODE == 'write' && steps.refresh-pr.outcome == 'failure' }}
+        env:
+          SNAPSHOT_TREE: ${{ steps.snapshot.outputs.tree }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/refresh-metadata"
+          git diff --binary HEAD "$SNAPSHOT_TREE" > "$RUNNER_TEMP/refresh-metadata/refresh-metadata.patch"
+
+      - name: Upload the refreshed files
+        if: ${{ !cancelled() && env.MODE == 'write' && steps.refresh-pr.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-metadata-${{ github.run_id }}
+          path: ${{ runner.temp }}/refresh-metadata
+          retention-days: 30
+
+      - name: Fail the run when the refresh pull request didn't open
+        if: ${{ !cancelled() && env.MODE == 'write' && steps.refresh-pr.outcome == 'failure' }}
+        run: |
+          echo "::error::The refresh pull request didn't open, so this week's feed versions and dates aren't on main. The data release still published. Apply refresh-metadata.patch from this run's artifacts on a branch."
+          exit 1
 
       # CIV-4139: what a no-write run would have published, for review before merge.
       - name: Summarize the no-write run

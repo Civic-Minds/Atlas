@@ -35,7 +35,7 @@ describe('service_amounts (CIV-4446)', () => {
     expect(r29).toMatchObject({ trips: 3, tripHours: 1.5, km: 12, tripsWithoutKm: 1 });
     expect(res.readOn).toBe('20261202');
     expect(res.agencyTotal).toMatchObject({ routes: res.routes.length, trips: 3, tripHours: 1.5, km: 12 });
-    expect(res.inServiceNote).toMatch(/in service only/);
+    expect(res.inServiceNote).toMatch(/first stop to its last/);
   });
 
   it('says so where the agency\'s timetable has no service amounts yet', async () => {

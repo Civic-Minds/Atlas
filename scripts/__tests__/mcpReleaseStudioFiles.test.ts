@@ -14,7 +14,7 @@ describe("the MCP release and Studio's files (CIV-3236)", () => {
     expect(src).toContain('process.env.MCP_LIVE_BUCKET');
   });
   it('every workflow step that publishes the MCP files sets MCP_LIVE_BUCKET (the dry run keeps its read-only keys)', () => {
-    for (const wf of ['.github/workflows/rebuild-release.yml', '.github/workflows/refresh-feeds.yml']) {
+    for (const wf of ['.github/workflows/rebuild-release.yml', '.github/workflows/refresh-feeds.yml', '.github/workflows/vercel-daily-deploy.yml']) {
       const text = read(wf);
       const steps = text.split('- name: ').filter(s => s.includes('scripts/mcp/releaseMcpFiles.ts') && !s.includes('--dry-run'));
       expect(steps.length, wf).toBeGreaterThan(0);

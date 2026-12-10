@@ -112,6 +112,10 @@ function wordsDiffer(span: StopPeriodEdge, ref: StopPeriodEdge | undefined, edge
  * MCP's from / until words and trip counts at any stop, which otherwise read the row's measuring stop. Display only: no
  * figure reads it. Sparse: written only where the stop's words would differ from the measuring stop's (wordsDiffer: Metro
  * Transit Gold line toward Woodbury, Late, "every 30 until": its last bus leaves Etna St at 12:26 AM, Tamarack Rd at 12:40 AM).
+ * CIV-4841: a stop the row leaves from on other periods but not in this one, while its measuring stop has trips then, gets
+ * [0, 0, 0], so the stop card never borrows the measuring stop's count (CyRide 2 toward Ontario / California, Late: no bus at
+ * 5102268, one at 23:01 at the measuring stop, and the card read "1 trip"). A stop with no departures of its own at all (a
+ * parent station whose platforms hold them) gets none.
  */
 export function stopPeriodEdges(
   depsAtStop: ReadonlyMap<string, readonly number[]>,
@@ -125,9 +129,11 @@ export function stopPeriodEdges(
     if (stopId === measuringStop) continue;
     const deps = depsAtStop.get(stopId);
     if (!deps || deps.length === 0) continue;
-    for (const [pk, span] of Object.entries(periodSpans(deps)) as [PeriodKey, StopPeriodEdge][]) {
+    const spans = periodSpans(deps);
+    for (const [pk, span] of Object.entries(spans) as [PeriodKey, StopPeriodEdge][]) {
       if (wordsDiffer(span, atMeasuring[pk], measuringEdges[pk])) (out[stopId] ??= {})[pk] = span;
     }
+    for (const pk of Object.keys(atMeasuring) as PeriodKey[]) if (!spans[pk]) (out[stopId] ??= {})[pk] = [0, 0, 0];
   }
   return Object.keys(out).length > 0 ? out : null;
 }

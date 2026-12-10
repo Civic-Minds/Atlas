@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import type { Agency } from '../../../App';
 import type { OpenInfoFn } from '../../InfoPanel';
 import type { DayType, TimePeriod } from '../../../hooks/useIntervalStats';
-import { CARD_NOTICE_FOOTER, sidebarFrameStyle } from '../../../styles';
+import { CARD_NOTICE_FOOTER, HOVER_TRANSITION, sidebarFrameStyle } from '../../../styles';
 import Panel, { PanelBody } from '../../ui/Panel';
 import RouteRowName from '../../RouteRowName';
 import { reportDetails, REPORT_DETAIL_LABELS } from '../../../utils/reportIssue';
@@ -157,7 +157,7 @@ export const OnDemandServiceCard = forwardRef<HTMLDivElement, OnDemandServiceCar
                     key={row.zoneId}
                     type="button"
                     onClick={() => onSelectOnDemandZone(row.zoneId)}
-                    className="block w-full rounded-md px-2 py-1 text-left transition-colors hover:bg-[var(--bg-btn-hover)]"
+                    className={`block w-full rounded-md px-2 py-1 text-left ${HOVER_TRANSITION} hover:bg-[var(--bg-btn-hover)]`}
                   >
                     {body}
                   </button>

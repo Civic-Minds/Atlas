@@ -77,3 +77,16 @@ export function dateTimeText(value: string | null | undefined): string | null {
   const d = new Date(value!);
   return `${day}, ${clockTime(d.getHours() * 60 + d.getMinutes())}`;
 }
+
+/**
+ * "Dec 7, 6:03 AM": a timestamp in this computer's time zone, with no year when it falls in this year's; an earlier year
+ * reads as dateTimeText does. A compact column (CIV-4616).
+ */
+export function recentDateTimeText(value: string | null | undefined, now: Date = new Date()): string | null {
+  const day = localDayText(value);
+  if (!day) return null;
+  const d = new Date(value!);
+  if (d.getFullYear() !== now.getFullYear()) return dateTimeText(value);
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${dateRange(iso, iso)}, ${clockTime(d.getHours() * 60 + d.getMinutes())}`;
+}

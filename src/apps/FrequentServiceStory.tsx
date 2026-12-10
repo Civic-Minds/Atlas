@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { longDate } from '../../shared/dateText';
+import { FREQUENT_GRADES } from '../../shared/frequentService';
 import { ArrowDown } from 'lucide-react';
 import ArrowLink from '../components/ui/ArrowLink';
 import { trackEvent } from '../lib/analytics';
@@ -111,7 +112,7 @@ const torontoWeekend = (() => {
 })();
 
 /** CIV-1603 section 3: weekday and Sunday routes at a threshold (frequent-weekend-counts.json). */
-const WEEKEND_THRESHOLDS = [15, 30] as const;
+const WEEKEND_THRESHOLDS = FREQUENT_GRADES;
 type WeekendThreshold = (typeof WEEKEND_THRESHOLDS)[number];
 type WeekendCity = (typeof frequentWeekendCities)[number];
 const weekendCounts = (city: WeekendCity, minutes: WeekendThreshold) => (minutes === 15

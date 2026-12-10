@@ -3,6 +3,7 @@ import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
 import type { EndTailRow } from './endTailRows.js';
 import type { QuietTailRow } from './quietTails.js';
+import type { FirstStopPeriodRow } from './firstStopPeriods.js';
 import type { ConvergingOriginRow } from './convergingOrigins.js';
 import type { MainStretchByVisits } from './mainStretchByVisits.js';
 import type { EndSectionRow } from './endSectionRows.js';
@@ -38,6 +39,7 @@ import { applyOnDemandRoutes } from './onDemandRoutes.js';
 import type { EndedRoute } from './seasonalPause.js';
 import { stampDirectionReadings } from './directionReadingStamp.js';
 import type { CorrectionNotice } from '../shared/correctionNotices.js';
+import type { FullRouteShapeRow } from './fullRouteShapes.js';
 
 export interface AgencyFeedConfig {
   slug: string;
@@ -75,6 +77,8 @@ export interface AgencyFeedConfig {
   endTailRows?: EndTailRow[];
   /** CIV-4083: side stretches that never count for their route's figure (pipeline/quietTails.ts). */
   quietTails?: QuietTailRow[];
+  /** CIV-4465: routes whose named parts of the day count buses by first-stop departure (pipeline/firstStopPeriods.ts). */
+  firstStopPeriods?: FirstStopPeriodRow[];
   /** CIV-3777 (Brampton only): the routes (by short name) whose directions with a no-number main stretch still give each branch its own card line from its branch pieces (#2086). */
   branchLinesUnderNoNumberTrunk?: string[];
   /** CIV-3928 (NJ Transit only): an irregular row's pooled stop values count only its own destination, so the stop card shows them. */
@@ -83,6 +87,8 @@ export interface AgencyFeedConfig {
   unratedTieMoreTrips?: boolean;
   /** CIV-3808: route directions whose converging origins are judged without the stop-share floor (pipeline/convergingOrigins.ts). */
   convergingOriginRows?: ConvergingOriginRow[];
+  /** CIV-4854: hand-checked full-route shapes under the short-turn cut-off (pipeline/fullRouteShapes.ts). */
+  fullRouteShapes?: FullRouteShapeRow[];
   /** CIV-3964: route directions whose origin rows each read their own trips in every period (pipeline/convergingOrigins.ts). */
   originOwnTripRows?: ConvergingOriginRow[];
   /** CIV-3812: route-directions whose main stretch is the regular pattern with the most stop visits (pipeline/mainStretchByVisits.ts). */
@@ -92,6 +98,8 @@ export interface AgencyFeedConfig {
   /** #1289: names for separate lines that share a short name (preprocess/same-name-routes.ts). */
   sameNameRoutes?: SameNameRoute[];
   keepLongShapeJumps?: boolean;
+  /** CIV-4194: see ProcessOptions.borrowedShapesArchive. */
+  borrowedShapesArchive?: string;
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
@@ -215,15 +223,18 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     branchReadCorrections: agency.branchReadCorrections,
     endTailRows: agency.endTailRows,
     quietTails: agency.quietTails,
+    firstStopPeriods: agency.firstStopPeriods,
     branchLinesUnderNoNumberTrunk: agency.branchLinesUnderNoNumberTrunk,
     stopValuesOwnDestination: agency.stopValuesOwnDestination,
     unratedTieMoreTrips: agency.unratedTieMoreTrips,
     convergingOriginRows: agency.convergingOriginRows,
+    fullRouteShapes: agency.fullRouteShapes,
     originOwnTripRows: agency.originOwnTripRows,
     mainStretchByVisits: agency.mainStretchByVisits,
     endSectionRows: agency.endSectionRows,
     sameNameRoutes: agency.sameNameRoutes,
     keepLongShapeJumps: agency.keepLongShapeJumps,
+    borrowedShapesArchive: agency.borrowedShapesArchive,
     skipClusteredJumpRepair: agency.skipClusteredJumpRepair,
     poolSingleTripShapes: agency.poolSingleTripShapes,
     mergeIdenticalShapeIds: agency.mergeIdenticalShapeIds,

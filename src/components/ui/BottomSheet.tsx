@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { FLOATING_CARD, Z_PANEL } from '../../styles';
+import { FLOATING_CARD, Z_PANEL, TRANSITION_BASE } from '../../styles';
 
 /**
  * The phone bottom sheet a route or stop card opens in (the map's route card and History's route
  * view, #1028 item 23): short at first so the map stays visible, dragged or tapped up to read it all.
  */
-export const BOTTOM_SHEET_FRAME = `fixed inset-x-0 bottom-0 ${Z_PANEL} flex flex-col transition-[opacity,transform] duration-200 ease-out`;
+export const BOTTOM_SHEET_FRAME = `fixed inset-x-0 bottom-0 ${Z_PANEL} flex flex-col transition-[opacity,transform] ${TRANSITION_BASE}`;
 
 /** The sheet frame with its open or closed state: it fades and slides up 16px as it opens, and back down as it closes. */
 export function bottomSheetFrameClass(visible: boolean): string {
@@ -20,7 +20,7 @@ export const BOTTOM_SHEET_FIT_CONTENT = 'h-auto max-h-[42dvh]';
 
 /** The sheet's scrolling body; `collapsedHeight` is the short state's height class. */
 export function bottomSheetBodyClass(expanded: boolean, collapsedHeight = BOTTOM_SHEET_SHORT): string {
-  return `relative ${FLOATING_CARD} rounded-b-none px-4 pt-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden overscroll-contain transition-[height] duration-200 ease-out ${expanded ? 'h-[calc(100dvh-76px)]' : collapsedHeight}`;
+  return `relative ${FLOATING_CARD} rounded-b-none px-4 pt-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden overscroll-contain transition-[height] ${TRANSITION_BASE} ${expanded ? 'h-[calc(100dvh-76px)]' : collapsedHeight}`;
 }
 
 /** Expanded state and the handle's pointer handlers; the sheet closes back to short when `subject` changes. */

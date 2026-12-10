@@ -15,6 +15,13 @@ export type HeadwayByHour = Partial<Record<number, number | null>>;
 
 /** Published route-feature properties shared by the pipeline and clients. */
 /** CIV-995 (a): a stretch's own per-period row values, over every trip at its reference stop (pipeline/tripSets.ts stretchRowValues). */
+/**
+ * CIV-4731 (Ryan, 2026-12-09, "1"): the gaps between a period's departures, without its clipped edges: the shortest, the typical
+ * (median) and the longest, and how many buses run. A card row that would read "Irregular" reads "every low–high min" from it on a
+ * frequent row (shared/irregularRange.ts).
+ */
+export interface PeriodGapSpread { low: number; typical: number; high: number; buses: number }
+
 export interface StretchRowValues {
   /** The stretch's settled reading (median where steady and even, else its longest wait), only where it runs through the period. */
   cadence: Partial<Record<PeriodKey, number>>;
@@ -24,6 +31,8 @@ export interface StretchRowValues {
   consistent: PeriodKey[];
   /** Sparkline hour headways, as headwayByHour. */
   hourly: Partial<Record<number, number>>;
+  /** CIV-4731: the stretch's gap spread per period (PeriodGapSpread). */
+  gapSpread?: Partial<Record<PeriodKey, PeriodGapSpread>>;
 }
 
 export interface RouteProperties {
@@ -104,6 +113,12 @@ export interface RouteProperties {
    * (buildStopRoutes) and the MCP, which list no destination there; the map reads stopHeadways and dropOffOnlyStops. */
   arriveOnlyStops?: string[];
   stopPeriodHeadways?: Record<string, HeadwayByPeriod>;
+  /**
+   * CIV-4537: per stop, the minutes of day of the trips that run alone on their pattern that day in this row's route, direction
+   * and day (and headsign where rows split by it). They never set a route figure; the stop's own figures (stopPeriodHeadways and the rest) count them (CIV-4659), and the stop card counts them in its trip words where a stop has no figure
+   * ("1 trip from 4–5 AM"). Sparse: only where such a trip serves the stop.
+   */
+  stopLoneDepartures?: Record<string, number[]>;
   /** #1667: per stop and period, where a pooled period failed the evenness test, the merged list's typical wait: the low end of the range whose top is stopPeriodHeadways (its longest gap). Sparse. */
   stopPeriodRangeLows?: Record<string, HeadwayByPeriod>;
   /** #2109: per stop and period, the pooled value of the departures that run to or past this row's destination (short turns before it out, undrawn patterns' trips in). Sparse: only where fewer than all the stop's departures go there. */
@@ -203,6 +218,8 @@ export interface RouteProperties {
   stopPeriodEdges?: Record<string, Partial<Record<PeriodKey, [number, number, number]>>>;
   /** CIV-1959 follow-up (ATLAS_BRANCH_READINGS=1): the row's own steady service with one gap in it (D6, like stretchPeriodGap), read from its own departures. Card wording only, behind the branch-readings switch. */
   rowPeriodGap?: Partial<Record<PeriodKey, { every: number; gap: number }>>;
+  /** CIV-4731: the row's own gap spread per period, on the list its coverage wait and edges read (PeriodGapSpread). */
+  periodGapSpread?: Partial<Record<PeriodKey, PeriodGapSpread>>;
   /** Narrow D6: periods the main stretch runs through, steady but for one gap inside: the median gap and the longest. Card wording only. */
   stretchPeriodGap?: Partial<Record<PeriodKey, { every: number; gap: number }>>;
   /** CIV-321 S4: display-only full-length line of the row's slot (a longer rated pattern serving every stop the row draws), with its stops and positions; read only by the beta section colours. */

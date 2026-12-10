@@ -11,12 +11,20 @@ import { hourlyHeadways, mainStretch } from '../../../shared/routeReadingFields'
 import { totalDepartures } from '../../../shared/combinedService';
 import { sharedStopIdsForBranches } from '../../../shared/routeCardTrunk';
 import { directionStopsInOrder, nowDirections, type NowRouteRow } from '../../../shared/liveNow';
-import { someTripsText } from './figures';
+import { NO_TRIPS_IN_HOUR, someTripsText } from './figures';
 import { directionLabelsOf } from './catalog';
 import { directionFeaturesFromStops, type CardDirectionContext } from './cardLines';
 import type { RouteRows } from './routes';
 import { store } from './state';
 import { startsInWindow, windowHas } from './timeWindows';
+import { readCardAtMapStop } from '../../../shared/routeCardMapStop';
+import { directionStretch, rowStretch } from '../../../shared/measuringStop';
+import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
+import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
+import { buildRouteCardModel, directionReadings } from '../../../shared/routeCardRows';
+import { stackBranches } from '../../../shared/hourChartModel';
+import { SPARKLINE_HOURS } from '../../../shared/rules/periods';
+import { firstRiderStop, lastRiderStop } from '../../../shared/layoverStop';
 
 type CatalogAgency = McpAgency;
 
@@ -69,6 +77,48 @@ function rowHourlyWaits(row: ShapeProperties): Record<string, number | null> | u
 }
 
 /**
+ * CIV-4882 (Strategy, under Ryan's delegation, 2026-12-09; the manager's narrower option): the hours route_frequency gives are
+ * the route card's chart's. A row alone in its direction, or one that serves its direction's main-stretch stop, takes the
+ * direction's chart series (directionReadings), the bars the card draws for that direction (TTC 29's shared column keeps its
+ * trunk figure). Any other row takes its own hours at the stop the card reads it at (readCardAtMapStop), as the card's branch
+ * stack does. An hour's trips come from that same stop.
+ */
+function cardHourReader(rows: readonly ShapeProperties[]): (row: ShapeProperties) => { hourly: Record<string, number | null> | undefined; counts: Record<string, number>; stop: string | null } {
+  const feats = rows.filter(p => p && p.routeId != null && !p.isCorridor);
+  const atStop = new Map(feats.map(p => [p, readCardAtMapStop(p)] as const));
+  const original = new Map([...atStop].map(([p, read]) => [read, p] as const));
+  const series = new Map<ShapeProperties, Record<number, number | null>>();
+  const perDirection = new Map<string, number>();
+  for (const p of feats) perDirection.set(String(p.directionId ?? '0'), (perDirection.get(String(p.directionId ?? '0')) ?? 0) + 1);
+  try {
+    const directions = routeCardDirectionOrder([...atStop.values()], 'all');
+    if (directions.length) {
+      const card = { routeShortName: directions[0].routeShortName ?? null, routeLongName: directions[0].routeLongName ?? null, directions };
+      const groups = buildDirectionGroups(card, 'all');
+      const model = buildRouteCardModel({ ...card, directionGroups: groups, period: 'all', maxHeadway: Infinity, nightView: false, stableColors: false, hideSpan: false });
+      const readings = directionReadings({ directions, maxHeadway: Infinity, nightView: false, hours: SPARKLINE_HOURS, groupsFor: p => (p === 'all' ? groups : buildDirectionGroups(card, p)) });
+      for (const g of model.displayGroups) {
+        const members = stackBranches(g).map(m => original.get(m)).filter((m): m is ShapeProperties => m != null);
+        for (const m of members) {
+          const ref = directionStretch(m)?.refStop;
+          const onMain = ref != null && ((m.stopOrder as string[] | undefined) ?? []).includes(ref);
+          if (perDirection.get(String(m.directionId ?? '0')) === 1 || onMain) series.set(m, readings.of(g, 'all').byHour);
+        }
+      }
+    }
+  } catch { /* a route the card can't model keeps each row's own hours at the map's stop */ }
+  return row => {
+    const read = atStop.get(row) ?? readCardAtMapStop(row);
+    const own = series.get(row);
+    const hourly = own ? Object.fromEntries(Object.entries(own).map(([h, v]) => [h, v])) : (hourlyHeadways(read, 'row') as Record<string, number | null> | undefined);
+    // The stop the card read the row at: its stretch's measuring stop where readCardAtMapStop moved it, else its own.
+    const stop = own && directionStretch(row)?.refStop != null ? directionStretch(row)!.refStop! : read !== row ? (rowStretch(row) as { refStop?: string | null } | null)?.refStop ?? null : null;
+    const mainTrips = own ? (directionStretch(row) as { departuresByHour?: Record<string, number> } | null)?.departuresByHour : undefined;
+    return { hourly, counts: ((mainTrips ?? read.departuresByHour ?? row.departuresByHour) as Record<string, number> | undefined) ?? {}, stop };
+  };
+}
+
+/**
  * CIV-3891 (Ryan picked 1 on CIV-3731, "1 so we need to refactor then?"): the one way route_frequency groups a route's rows into
  * branches, for its branch list (branchesOf) and its hourly columns (hourlyFrequency). Rows of one direction that end at the same
  * stop and read the same every hour are one branch (TTC 29 northbound, from either loop to Wilson); a "via" pattern that reads
@@ -95,8 +145,10 @@ function branchListKey(row: ShapeProperties, to: string | null, towards: string 
  */
 export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?: (row: ShapeProperties) => string | null, nameOf?: (stopId: string) => string | null) {
   const hoursOf = (row: ShapeProperties) => (row.departuresByHour as Record<string, number> | undefined) ?? {};
-  // The trips behind an hour's "some trips (n)" come from the stop that hour is read at.
-  const countsOf = (row: ShapeProperties) => ((rowStretchSlot(row)?.departuresByHour ?? row.departuresByHour) as Record<string, number> | undefined) ?? {};
+  // CIV-4882: an hour's figure and the trips behind its "some trips (n)" both come from the card's reading at the map's stop,
+  // so an hour with trips there never says "no trips" (Kingston 1 at Montreal / Joseph, 8 and 9 AM: 2 trips each).
+  const cardHours = cardHourReader(r.rows);
+  const countsOf = (row: ShapeProperties) => cardHours(row).counts;
   // #1868: an early-morning window reads the night's hours too (2 AM to 6 AM is 26:00 to 28:00 and 5 AM), in clock order.
   const hourWindow = { start: Math.floor(start / 60) * 60, end };
   const inWindow = (h: number) => windowHas(h * 60, hourWindow);
@@ -138,7 +190,8 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     if (sig != null) seen.set(sig, columns.length);
     columns.push({ row, towards: towardsOf(row) });
   }
-  const hours = (row: ShapeProperties) => Object.entries(rowHourlyWaits(row) ?? {})
+  // An hour with trips but no gap figure is listed too ("some trips (n)"), so no hour with buses is left out.
+  const hours = (row: ShapeProperties) => Object.entries((({ hourly, counts }) => ({ ...Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0).map(([h]) => [h, null])), ...(hourly ?? {}) }))(cardHours(row)))
     .map(([h, v]) => [+h, v] as const).filter(([h]) => inWindow(h)).sort((a, b) => clockOrder(a[0]) - clockOrder(b[0]));
   const runs = (row: ShapeProperties) => hours(row).some(([, v]) => v != null);
   const stopsOf = (row: ShapeProperties) => (row.stopOrder as string[] | undefined) ?? [];
@@ -207,11 +260,11 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     ...(shared ? { sharedStretch: shared.between } : {}),
     // #2025, CIV-3513: the MCP names the stop each column is measured at: the stretch's stop, as the map and the hour chart
     // read it, else the branch's end stop (GO Barrie toward Allandale: 6–7 PM reads trips reaching Allandale). HOURLY_NOTE says so.
-    ...(() => { const slot = rowStretchSlot(row); const at = slot?.refStop != null ? nameOf?.(slot.refStop) : endOf?.(row); return at ? { timesAt: at } : {}; })(),
+    ...(() => { const stop = cardHours(row).stop; const at = stop != null ? nameOf?.(stop) : endOf?.(row); return at ? { timesAt: at } : {}; })(),
     // #1788 (Ryan "1"): an hour with departures but no regular gap says how many, in the periods' own words.
     byHour: hours(row).map(([h, v]) => {
       const each = v != null ? eachBranch(h) : null;
-      return { hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (countsOf(row)[String(h)] ?? 0) > 0 ? someTripsText(countsOf(row)[String(h)]) : 'no regular trips', ...(each ? { eachBranch: each } : {}) };
+      return { hour: hourRange(h, h + 1), every: v != null ? headwayEvery(v) : (countsOf(row)[String(h)] ?? 0) > 0 ? someTripsText(countsOf(row)[String(h)]) : NO_TRIPS_IN_HOUR, ...(each ? { eachBranch: each } : {}) };
     }),
     };
   });
@@ -264,6 +317,7 @@ export function withoutListedParents(order: readonly string[], parentOf: Readonl
  */
 export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: RouteRows) {
   const name = await stopNamesFor(agency, day, r);
+  const skipLayovers = (await store.meta()).get(agency.slug)?.lastOpenStopNames === true; // CIV-4954
   const parentOf = await stopParentsFor(agency, day, r);
   const placed = new Map([...name].map(([id, n]) => [id, { name: n, lat: 0, lon: 0 }]));
   const rows = r.rows.filter(row => (typeof row.departuresInDay === 'number' ? row.departuresInDay : totalDepartures(Object.values((row.departuresByHour as Record<string, number> | undefined) ?? {}))) > 0);
@@ -273,7 +327,7 @@ export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: Rou
     const seen = new Set([main.join('\u0000')]);
     const others = counted.patterns.slice(1).map(p => p.map(s => s.name)).filter(names => { const k = names.join('\u0000'); return !seen.has(k) && !!seen.add(k); });
     return {
-      direction: d.label, from: main[0], to: main[main.length - 1], stopCount: main.length, stopsInOrder: main,
+      direction: d.label, from: firstRiderStop(main, n => n, skipLayovers), to: lastRiderStop(main, n => n, skipLayovers), stopCount: main.length, stopsInOrder: main,
       ...(others.length ? { otherPatterns: others.map(names => ({ from: names[0], to: names[names.length - 1], stopCount: names.length, stopsInOrder: names, notOnMainPattern: names.filter(n => !main.includes(n)), mainStopsNotServed: main.filter(n => !names.includes(n)) })) } : {}),
     };
   });
@@ -311,6 +365,9 @@ export function rowEndStop(row: ShapeProperties): string | null {
  */
 export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRows) {
   const name = await stopNamesFor(agency, day, r);
+  // CIV-4954: where the agency skips layover stops (CIV-4022), a branch starts and ends at stops riders can use by name.
+  const skipLayovers = (await store.meta()).get(agency.slug)?.lastOpenStopNames === true;
+  const startOf = (order: readonly string[]) => firstRiderStop(order, id => name.get(id), skipLayovers);
   const parentOf = await stopParentsFor(agency, day, r);
   type Branch = { direction: string; towards: string | null; from?: string | null; to?: string | null; stops?: number; trips: number; startsAt?: string[] };
   const groups = new Map<string, { rows: ShapeProperties[]; branch: Branch; hours: Map<string, number>; from: string[]; headsigns: Set<string> }>();
@@ -324,16 +381,17 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const trips = typeof row.departuresInDay === 'number' ? row.departuresInDay : total(hoursOf(row));
     if (trips <= 0 || !(towards || order.length)) continue;
     // Some rows carry no stop list (night rows, short turns): give where they head, not empty ends.
-    const to = order.length ? name.get(rowEndStop(row)!) ?? null : null;
+    const end = rowEndStop(row);
+    const to = order.length ? name.get(row.endStopId ? end! : lastRiderStop(order, id => name.get(id), skipLayovers)!) ?? null : null;
     // CIV-3891: one branch per group the hourly columns use (branchGroupKey). A row with no named end keeps one per end, and a row
     // with no stop list one per destination.
     const key = branchListKey(row, to, towards, order.length > 0);
     const sig = JSON.stringify(Object.entries(hoursOf(row)).sort(([a], [b]) => +a - +b));
     // #1719: stopOrder's count stops short of an own end it doesn't list, so such a branch gives no stop count.
-    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
+    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(startOf(order)!) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
     g.rows.push(row);
     g.hours.set(sig, trips); // the same departures count once
-    const from = order.length ? name.get(order[0]) : null;
+    const from = order.length ? name.get(startOf(order)!) : null;
     if (from && !g.from.includes(from)) g.from.push(from);
     if (row.headsign) g.headsigns.add(String(row.headsign));
   }

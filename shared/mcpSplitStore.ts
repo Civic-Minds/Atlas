@@ -34,6 +34,7 @@ export const splitPaths = {
   rankAgencies: 'rank/agencies.json',
   rankWaits: (day: DayType) => `rank/waits-${day}.json`,
   rankLabels: (slug: string) => `rank/labels/${slug}.json`,
+  rankLabelsDay: (day: DayType) => `rank/labels-${day}.json`,
   routeNameText: 'rank/route-names.json',
   places: 'places.json',
   historyIndex: (slug: string) => `history/${slug}/index.json`,
@@ -74,7 +75,18 @@ export function urlReader(base: string, init?: RequestInit, get: typeof fetch = 
 
 /** The store over a reader. Each file is read once per store; a new release is a new store. */
 export function splitStore(read: SplitRead): AtlasStore {
-  const once = <T>(fn: () => Promise<T>) => { let p: Promise<T> | null = null; return () => (p ??= fn()); };
+  // A one-time read (the manifest) is kept once it succeeds. One that failed, or that an ended request started and so
+  // can't be awaited in a Worker, is read again: before, a failed manifest read stayed failed for the store's whole life
+  // (round 5 call log, 2026-12-09: rank_agencies answered "promise created by a request that has since ended" 7 times).
+  const once = <T>(fn: () => Promise<T>) => {
+    let p: Promise<T> | null = null;
+    const begin = () => { const q = fn(); p = q; q.catch(() => { if (p === q) p = null; }); return q; };
+    return async (): Promise<T> => {
+      const q = p;
+      if (!q) return begin();
+      try { return await q; } catch { if (p === q) p = null; return begin(); }
+    };
+  };
   const memo = new Map<string, Promise<unknown | null>>();
   // A failed read is forgotten, so the next call reads again. A read started by an earlier request that has since ended
   // can't be awaited in a Worker ("This promise was created by a request that has since ended"), so one that fails
@@ -120,6 +132,7 @@ export function splitStore(read: SplitRead): AtlasStore {
     async rankAgencies() { return get<RankAgency[]>(splitPaths.rankAgencies); },
     async rankWaits(day) { return get<Record<string, Array<Array<RankWait>>>>(splitPaths.rankWaits(day)); },
     async rankLabels(slug) { return get<Partial<Record<DayType, RouteLabel[]>>>(splitPaths.rankLabels(slug)); },
+    async rankLabelsDay(day) { return get<Record<string, RouteLabel[]>>(splitPaths.rankLabelsDay(day)); },
     async routeNameText() { return get<Record<string, string>>(splitPaths.routeNameText); },
     async agencyPlaces() { return get<Record<string, Array<[number, number]>>>(splitPaths.places); },
     evict(slug) { for (const k of [...memo.keys()]) if (k.startsWith(`agencies/${slug}/`)) memo.delete(k); },

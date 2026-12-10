@@ -41,6 +41,19 @@ describe('MCP client names', () => {
     expect(mcpClientAppName('mystery-client')).toBeNull();
     expect(['check', 'chk', 'civ4418-grader'].map(mcpClientKey)).toEqual([MCP_CHECKS_KEY, MCP_CHECKS_KEY, MCP_CHECKS_KEY]);
     expect(mcpClientKey('mystery-client')).toBe('mystery-client');
+    // Round 5's graders sent "g"; call-local.ts sends MCP_GRADER_CLIENT. Both are Atlas checks on the MCP page.
+    const { MCP_GRADER_CLIENT } = await import('../mcpTestTally');
+    expect(['g', MCP_GRADER_CLIENT].map(mcpClientKey)).toEqual([MCP_CHECKS_KEY, MCP_CHECKS_KEY]);
     expect(mcpClientKey(null)).toBeNull();
+  });
+});
+
+describe('compact call time (CIV-4616)', () => {
+  it('drops the year for this year only', async () => {
+    const { recentDateTimeText } = await import('../dateText');
+    const now = new Date(2026, 11, 8, 12, 0);
+    expect(recentDateTimeText(new Date(2026, 11, 7, 6, 3).toISOString(), now)).toBe('Dec 7, 6:03 AM');
+    expect(recentDateTimeText(new Date(2025, 10, 22, 1, 20).toISOString(), now)).toBe('Nov 22, 2025, 1:20 AM');
+    expect(recentDateTimeText('nope', now)).toBeNull();
   });
 });

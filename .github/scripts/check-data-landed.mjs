@@ -13,7 +13,7 @@
  *   node .github/scripts/check-data-landed.mjs            # GH_TOKEN and GITHUB_REPOSITORY from the environment
  */
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /** How far back runs and pull requests are read: a day, with slack for a run that started late. */
 export const LOOKBACK_HOURS = 36;
@@ -70,8 +70,8 @@ export function prProblem(pr, now) {
 }
 
 /** The live release's problem, or null. Exported for the test. */
-export function releaseProblem(pointer, now) {
-  if (!pointer?.generatedAt) return 'The live data pointer (atlas/release.json) could not be read.';
+export function releaseProblem(pointer, now, readError = null) {
+  if (!pointer?.generatedAt) return `The live data pointer (atlas/release.json) could not be read${readError ? ` (${readError})` : ''}.`;
   const days = hoursSince(pointer.generatedAt, now) / 24;
   return days > MAX_RELEASE_AGE_DAYS ? `The live data release ${pointer.releaseId} is ${Math.floor(days)} days old: no refresh has gone live in over ${MAX_RELEASE_AGE_DAYS} days.` : null;
 }
@@ -83,15 +83,32 @@ export function onDemandProblem(manifest, changedAt, now) {
   return `On-demand zone config changed on main at ${changedAt}, but the live beta release ${manifest.version} was built at ${manifest.generatedAt}: the daily deploy's on-demand publish hasn't put it live (CIV-4640).`;
 }
 
+/**
+ * CIV-4943: the live data pointer. GitHub runners get HTTP 403 from the public URL (CIV-3971), so every daily check said the
+ * pointer "could not be read" and failed: a check that fails every day hides the day it matters. The workflow reads it
+ * through the R2 API into `file` first; the public URL is only the fallback (a local run). Exported for the test.
+ */
+export async function readPointer(file, publicUrl, fetchImpl = fetch) {
+  if (file && existsSync(file)) {
+    try { return { pointer: JSON.parse(readFileSync(file, 'utf8')), error: null }; } catch { return { pointer: null, error: `unreadable ${file}` }; }
+  }
+  const base = (publicUrl || 'https://data.transitatlas.fyi').replace(/\/$/, '');
+  try {
+    const r = await fetchImpl(`${base}/atlas/release.json`, { cache: 'no-store' });
+    return r.ok ? { pointer: await r.json(), error: null } : { pointer: null, error: `HTTP ${r.status} from the public URL` };
+  } catch (e) {
+    return { pointer: null, error: String(e?.message ?? e) };
+  }
+}
+
 const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
 async function main() {
-  const repo = process.env.GITHUB_REPOSITORY ?? 'Civic-Minds/Atlas';
+  const repo = process.env.GITHUB_REPOSITORY ?? 'Transit-Atlas/Atlas';
   const now = Date.now();
   const since = new Date(now - LOOKBACK_HOURS * 3_600_000).toISOString();
   const problems = [];
-  const base = (process.env.R2_PUBLIC_URL || 'https://data.transitatlas.fyi').replace(/\/$/, '');
-  const pointer = await fetch(`${base}/atlas/release.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const { pointer, error: pointerError } = await readPointer(process.env.RELEASE_POINTER_FILE, process.env.R2_PUBLIC_URL);
   for (const wf of DATA_WORKFLOWS) {
     const runs = gh('api', `repos/${repo}/actions/workflows/${wf.file}/runs?created=>=${since}&per_page=50`).workflow_runs ?? [];
     for (const run of runs) {
@@ -104,7 +121,7 @@ async function main() {
     const prs = gh('pr', 'list', '--repo', repo, '--head', branch, '--state', 'all', '--limit', '10', '--json', 'number,state,mergedAt,closedAt,createdAt,mergeable,headRefName,url');
     for (const pr of prs) { const p = prProblem(pr, now); if (p) problems.push(p); }
   }
-  const rp = releaseProblem(pointer, now);
+  const rp = releaseProblem(pointer, now, pointerError);
   if (rp) problems.push(rp);
   const onDemand = await fetch(`${ON_DEMAND_BETA_URL}/${ON_DEMAND_PREFIX}/manifest.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const changedAt = gh('api', `repos/${repo}/commits?sha=main&path=${ON_DEMAND_CONFIG_DIR}&per_page=1`)[0]?.commit?.committer?.date ?? null;

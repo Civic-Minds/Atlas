@@ -1,4 +1,5 @@
 /** Shapes shared by the refresh modules (CIV-4131, split out of refresh.ts). */
+import type { RecordedSameWeek } from '../releaseDiffChecks.js';
 import '../loadEnv.js';
 import { type GtfsPreprocessSetting } from '../process-core.js';
 import type { AgencyIdPick } from '../filterGtfs.js';
@@ -57,6 +58,8 @@ export interface AgencyEntry {
    * feed from the same date last year; publish-data-release accepts that flag while lastRefreshedAt matches.
    */
   sameSeasonMatch?: (SameSeasonSource & { refreshedAt: string }) | null;
+  /** CIV-4814: the live feed read on the new output's week, where that answered a day-count drop (refresh or rebuild) (releaseDiffChecks.acceptRecordedSameWeek). */
+  sameWeekDrop?: RecordedSameWeek | null;
   /** CIV-1011 stage 4: the picked week's key at the last refresh (serviceWeekKey). */
   lastServiceWeek?: string | null;
   /** When Atlas first obtained the current main feed file (YYYYMMDD). */

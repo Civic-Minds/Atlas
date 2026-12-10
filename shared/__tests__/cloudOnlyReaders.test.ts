@@ -48,6 +48,7 @@ const FS_ALLOWED: Record<string, string> = {
   'scripts/mcp/score-round.ts': 'records a test round\'s pass/fail beside its saved chat (a developer script)',
   'scripts/mcp/questionBank.ts': 'reads the committed question bank, QUESTIONS.md (a developer script, CIV-3199)',
   'scripts/mcp/draw-round.ts': 'writes a test round\'s questions and IDs for the runners (a developer script, CIV-3199)',
+  'scripts/mcp/call-local.ts': 'runs a test round\'s saved calls file against the local MCP server and writes the answers beside it (a developer script, reads no Live or MCP data)',
   'scripts/mcp/localCallLog.ts': 'appends the local MCP server\'s own call log on this Mac (_reports/mcp-calls) and totals it for the MCP page; writes what was asked, reads no Live or MCP data',
   'shared/onDemand/onDemandServiceAreasShared.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandExport.ts': 'the on-demand registry\'s pipeline export, never imported by the app',

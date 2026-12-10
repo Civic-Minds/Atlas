@@ -129,8 +129,7 @@ export const MIN_CARD_ROW_DEPARTURES = 4;
 
 /**
  * CIV-4280 (Ryan, 2026-12-07, "1": "Show the row's own wait only where the row has its own number and runs at most half of its
- * stretch's trips in that period."): a route card destination row shows its own buses'
- * wait in place of its stretch's only where its own trips are at most this share of the stretch's trips in the period.
+ * stretch's trips in that period."), superseded by CIV-4425 (2026-12-10): kept only for data without the per-stop own counts.
  */
 export const ROW_OWN_WAIT_MAX_TRIP_SHARE = 0.5;
 /** CIV-1411: a slow start's steady run must cover at least this many departures (#571: 4 after an allowance). */
@@ -162,6 +161,12 @@ export const THIN_HOUR_MAX_DEPARTURES = 3;
  * many times the row's usual wait. "every 63 min, with a 66 min gap" (AC Transit 281 AM) isn't worth mentioning.
  */
 export const ROW_GAP_WORDS_RATIO = 1.5;
+
+/**
+ * CIV-4837 (Ryan, 2026-12-09, picked 1): "name one long wait when it's at least 1.5x the usual and at least 10 min longer".
+ * The 1.5x is ROW_GAP_WORDS_RATIO; this is the minutes bar beside it (shared/oneLongWait.ts is the one test).
+ */
+export const LONG_WAIT_MIN_EXTRA_MINUTES = 10;
 
 /**
  * The widest range a route card row or list shows by itself: its slow end at most this many times its fast end (CIV-1143

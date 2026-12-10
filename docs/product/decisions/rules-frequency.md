@@ -18,10 +18,18 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: "A stop's destination row uses the buses that really go to that destination, but only when that wait is at least a fifth shorter (e.g. every 20 instead of every 25 or longer)." A bus bound elsewhere never counts toward the row.
   - Why: a split destination read about half as often as it runs (LA Metro 108 toward Passons / Slauson, Sunday AM peak: every 43, really every 20).
   - Source: [decision log](2026-12.md#2026-12-07--a-stops-destination-row-reads-the-buses-that-really-go-there-when-that-wait-is-at-least-a-fifth-shorter-civ-3852-2206) (2026-12-07, CIV-3852, #2206)
-- **A route card row shows its own wait only where it has its own number and runs at most half its stretch's trips**
-  - What: "Show the row's own wait only where the row has its own number and runs at most half of its stretch's trips in that period." It replaces the stretch's figure only where the row's own wait is longer; a row reading words, or with no number of its own, is unchanged.
-  - Why: a row running a third of a busy stretch's trips read the stretch's every 10 although its own buses come every 30 (NJT 165 Saturday morning to Westwood).
-  - Source: [decision log](2026-12.md#2026-12-07--a-route-card-row-shows-its-own-wait-only-where-it-has-its-own-number-and-runs-at-most-half-its-stretchs-trips-civ-4280) (2026-12-07, CIV-4280; supersedes the 2026-12-06 CIV-4202 wording)
+- **A destination's end bays at one station show how often a bus reaches the station**
+  - What: "Where a route's buses to one destination end at several bays of the same station, each of those end bays shows how often a bus reaches the station: all the bays' buses counted together. It only ever shortens a bay's number, and nothing else changes."
+  - Why: TTC 66's buses to Old Mill Station split between Bay 2 and Bay 3, so each bay read every 25 late while the station gets a bus every 13.
+  - Source: [decision log](2026-12.md#2026-12-09--a-destinations-end-bays-at-one-station-show-how-often-a-bus-reaches-the-station-civ-4675) (2026-12-09, CIV-4675)
+- **A pattern under 75% of the route's longest is a short turn, unless it is named as a full-route version**
+  - What: "When a route has a shorter pattern, Atlas leaves it out of the route's figures if it is under 75% of the longest pattern's length (a "short turn": a trip that runs only part of the route)." A pattern under the line that is hand-checked as a full-route version is named in the agency's `fullRouteShapes` and read.
+  - Why: dry runs at 60 to 90% each made mistakes both ways (lower counted part-route trips, higher dropped full-route versions); 75% made neither on the examples checked.
+  - Source: [decision log](2026-12.md#2026-12-09--the-short-turn-cut-off-stays-at-75-full-route-versions-under-it-are-named-route-by-route-civ-4854) (2026-12-09, CIV-4854)
+- **A route card destination row shows only its own buses, never the shared stretch's figure**
+  - What: "destination rows show only their own buses, never the shared stretch's figure" (otherwise trips and hours): a row whose buses are only some of its stretch's shows its own wait where it has a number of its own, and otherwise its own trips and their hours. A row reading words, or no regular service, keeps them. Supersedes CIV-4280's "at most half its stretch's trips" rule.
+  - Why: rows read the shared stretch's figure for buses that never go there: NJ Transit 27 to Branch Brook Park, weekday 3-7 PM, read every 8 with 5 of the stretch's 24 buses; NJ Transit 1 to Newark Ivy Hill, weekday midday, read every 8 where its own buses come about every 12.
+  - Source: [decision log](2026-12.md) (2026-12-10, CIV-4425; supersedes 2026-12-07 CIV-4280, which superseded the 2026-12-06 CIV-4202 wording)
 - **An hour's figure is the middle gap between its departures, or the average gap if that is longer**
   - What: "An hour's figure is the middle gap between that hour's departures, or its average gap if that is longer. Departures in the same minute count as one." It applies to the hour-by-hour figure only (the route card's hour chart, the MCP's hourly column); the map's figures keep their own reading.
   - Why: two services a minute apart (TTC 504 and the 504C bus, Saturday night) gave gaps 1, 9, 1, 9, and the middle gap alone read every 1 min.
@@ -38,6 +46,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: no on-demand booking info anywhere: no app names, booking links, phone numbers, call-centre hours or booking-ahead rules on zone cards, other UI or the MCP's on_demand_zones answer. The bookingInfo and bookingUrl fields are deleted from the data, and a guard test (noBookingInfo.test.ts) fails if a booking field or booking text comes back.
   - Why: Atlas shows how often service runs, not how to ride it.
   - Source: Ryan, 2026-11-24: "THis is like the 6th time i have said to remove the on demand booking info i fucking swear to god"; earlier (CIV-1784): "this isnt for ppl using it like google maps"
+  - Carve-out, Research fare data (CIV-4900): Research data and index pages may show fare amounts, fare capping and fare-free status, each with its surveyed-on date and official source, never how to pay, buy or apply (no fare media, cards, apps, sale points or sign-up steps). Source: Ryan, 2026-12-09, picked 1; [decision log](2026-12.md)
 - **A zone card says nothing about whether the zone is running, unless its hours are unknown**
   - What: no "Running during …", "Running on …" or "Not running at this time" line on an on-demand zone card; the hours bars say when it runs. Only "Hours unavailable" stays, so the card never claims service it can't show (shared/onDemandAvailability.ts onDemandRunningNote).
   - Why: fixed routes have no such line, so zones match them.
@@ -71,9 +80,15 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 1, 3 and 5
   - Agency exception (King County Metro only): a side stretch the agency config names (`quietTails`) never counts for its route's figure, steady or not, and keeps its own row. Only KCM 7's Prentice St stretch is named, so route 7's midday reads its main stretch (about every 10), not the Prentice St stretch's every 30. No other agency has one.
   - Source: Ryan, 2026-12-05, "1 but investiate 3?"; [decision log](2026-12.md) (2026-12-05, CIV-4083)
+  - Agency exception (MTA Bus Company only): a route-part of the day the agency config names (`firstStopPeriods`) counts the route's buses by when they leave their first stop, not when they reach its end stop. Only QM20's midday is named (every 15 → 60: its AM-peak express buses reach Manhattan after 10). No other route has one.
+  - Source: Ryan, 2026-12-08, "1 now and then look into whether 2 would make other routes more accurate"; [decision log](2026-12.md) (2026-12-08, CIV-4465)
 - **Every number for a route is read on its main shared stretch, everywhere; first and last bus leave the first stop on full-route buses**
   - What: "Every number Atlas gives for a route (how often it comes, the hour-by-hour bars) is read on the route's main shared stretch, as one, and each branch on its own from where it splits off. That holds everywhere: the route card, lists, stop cards, agency pages and Atlas Studio, except a stop card's destination rows, which follow their own rules (CIV-3852, CIV-4280). The end of the line no longer sets the number. The first and last bus are the times they leave the first stop, counting only buses that run the whole route. History keeps the reading each past week was published with, so stored weeks don't jump."
   - Source: Ryan, 2026-12-07, "1" (CIV-4165), after asking why the destination-row exception exists; [decision log](2026-12.md) (2026-12-07, CIV-4165)
+- **History reads every stored week the map's way; a week that can't be re-read keeps its figure, with a note**
+  - What: every History week is read on the route's main shared stretch, as the map reads it today, including weeks stored before Dec 6 (re-read from their archived timetables). A week with no archived timetable, no date or a renamed route keeps its stored figure and History says it was read the older way.
+  - Why: weeks stored under the old slowest-pattern rule jumped against their neighbours (TTC 501, Oct 2017: every 24 against every 9-10).
+  - Source: Ryan, 2026-12-09, "1" on CIV-4374 and "1" on CIV-4851; [decision log](2026-12.md) (2026-12-09, CIV-4374)
 - **A card's range runs to the slowest far end with regular service, for every agency**
   - What: where the trunk sets the card's headline, the card's range runs to the slowest far end that has regular service (up to an hour), whether the far end is a fork, a branch or a short-turn tail. Cards only: the headline, filter and map colour don't change.
   - Why: the route list, the map colour and the filter already count these tails, so the card was the only place that disagreed. Rare short turns stay out through the rule above (3 or more evenly spaced trips).
@@ -81,23 +96,27 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A value needs 3 departures, not a percentage**
   - What: 3 departures (2 gaps) is the minimum to read a pattern; after an edge allowance it is 4.
   - Why: 2 trips cannot show a cadence; 4 would reject real half-hourly service. Riders feel frequency, not share of trips.
-  - Source: [methodology INDEX](../../engineering/pipeline-studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Civic-Minds/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
+  - Source: [methodology INDEX](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
 - **Frequency tolerances are settled**
   - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19).
   - Why: chosen from a census of 1,160 feeds and a review of example routes. Check these before asking.
-  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Civic-Minds/Atlas/issues/567), [#568](https://github.com/Civic-Minds/Atlas/issues/568), [#570](https://github.com/Civic-Minds/Atlas/issues/570), [#571](https://github.com/Civic-Minds/Atlas/issues/571), PR [#584](https://github.com/Civic-Minds/Atlas/pull/584)
+  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Transit-Atlas/Atlas/issues/567), [#568](https://github.com/Transit-Atlas/Atlas/issues/568), [#570](https://github.com/Transit-Atlas/Atlas/issues/570), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), PR [#584](https://github.com/Transit-Atlas/Atlas/pull/584)
+- **One long wait is named when it is 1.5x the usual and 10 min longer**
+  - What: Ryan: "name one long wait when it's at least 1.5× the usual and at least 10 min longer". One test (shared/oneLongWait.ts) for the card's gap words, D6's one-gap reading and the lists; a period names its one long wait only when exactly one gap passes. TransLink 321 Saturday AM: 30 against 11 is named; 18 against 10 is not. Supersedes the plain 1.5x bar of #773's gap words and #1239 (superseded 2026-12-09, CIV-4837) and D6's sustained-gap test (15+ min over and 1.7x) for one-gap words.
+  - Why: a gap a few minutes over 1.5x on a frequent route is not worth a rider's attention; one bar replaces two that disagreed.
+  - Source: Ryan, 2026-12-09 (Linear CIV-4837, picked 1); [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Gap words)
 - **A period with no regular cadence reads "Irregular"**
   - What: when a number is only one gap between a few departures, or the filter finds no regular cadence though the route runs, the row says so instead of the number, everywhere: "Irregular" on cards, in table cells and in list values, one label in shared/noticeCopy.ts. The Night card keeps "Runs irregularly overnight".
   - Why: the earlier "no regular service during this period" read as if nothing runs in the period.
-  - Source: Ryan, 2026-10-31 (Linear CIV-1238), superseding the 2026-10-17 wording; card wording "Irregular" since 2026-11-27 (CIV-3136); [#954](https://github.com/Civic-Minds/Atlas/issues/954), [#955](https://github.com/Civic-Minds/Atlas/issues/955)
+  - Source: Ryan, 2026-10-31 (Linear CIV-1238), superseding the 2026-10-17 wording; card wording "Irregular" since 2026-11-27 (CIV-3136); [#954](https://github.com/Transit-Atlas/Atlas/issues/954), [#955](https://github.com/Transit-Atlas/Atlas/issues/955)
 - **A card row whose service comes more often partway through names the slower part first**
   - What: a row whose period starts slowly and then runs more often reads "every 32 min, then every 17 from 4:37 PM" (the slower longest wait, then the faster one and when it starts). A plain "from" now only means the first bus, as a plain "until" means the last; "until …, then every N" (service slowing down) is unchanged. Ordinary, branch and Shared stretch rows alike; card wording only, the colour and the filter are unchanged.
   - Why: "every 17 min from 4:37 PM" read as if the first bus was at 4:37.
   - Source: [decision log](2026-11.md#2026-11-28--every-32-min-then-every-17-from-437-pm-for-service-that-comes-more-often-partway-through-civ-3135) (2026-11-28, CIV-3135)
 - **A card row with a wait over an hour needs 4 of its own trips for a number**
-  - What: a route card row whose period wait is over an hour and that has fewer than 4 of its own trips in the period (`MIN_CARD_ROW_DEPARTURES`) reads "Irregular", on every row, branch rows included (#1827). A row whose words say when its service starts or stops ("every 60 min until 5:14 PM") keeps its number. Card wording only; the map colour and the filter are unchanged.
-  - Why: 2 or 3 trips are not a pattern a rider can plan around, even when evenly spaced.
-  - Source: Ryan, 2026-11-24, on CIV-2232: "1" to "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular", then "1" to "Apply the 4-trip minimum only when the card has no 'from …' or 'until …' words"
+  - What: a route card row whose period wait is over an hour and that has fewer than 4 of its own trips in the period (`MIN_CARD_ROW_DEPARTURES`) reads "Irregular", on every row, branch rows included (#1827). A row whose schedule starts or ends in the period (its own first or last bus, `rowPeriodEdge`) keeps its figure with the time ("every 25 min until 7:55 PM"), even with under 4 trips; the time decides, not whether the words already show it. Card wording only; the map colour and the filter are unchanged.
+  - Why: 2 or 3 trips are not a pattern a rider can plan around, even when evenly spaced; a row that stops or starts in the period says when.
+  - Source: Ryan, 2026-11-24, on CIV-2232: "1" to "Need at least 4 trips in the period to show a number; 2–3 trips read Irregular", then "1" to "Apply the 4-trip minimum only when the card has no 'from …' or 'until …' words"; Ryan, 2026-12-09, on CIV-4873: "1" to "a row whose schedule starts or ends in the period keeps its figure with the time, even with under 4 trips" ([decision log](2026-12.md))
 - **A card row with an until or from time and a wait over an hour takes that wait's colour**
   - What: "A card row with an until or from time, whose longest wait in the period is over an hour, takes its colour from that wait, not from its buses' spacing. Its words stay as they are." Card only; the map line, the filter and dimming are unchanged, so on those rows the card colour can differ from the line's.
   - Why: the buses'-spacing colour painted hours with no bus (TTC 927D weekday midday took the top colour, its first bus at 2:29 PM).
@@ -106,6 +125,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where a route's card says Irregular for a part of the day, but that line's own buses come at even times all through it, the card shows a number instead: the longer of its own wait and the route's. The map colours that line at the same number. A line that has no place of its own on the card is not coloured. Only numbers on the public scale count, and only where the route has a number in the period (shared/steadyCardRows.ts; tiles: srv_ keys).
   - Why: buses that came at even times read "Irregular" and stayed grey; a route the map colours must have a line on its card showing the same number (Strategy, 2026-12-05).
   - Source: [decision log](2026-12.md) (2026-12-05, CIV-3748, Ryan: "1")
+- **A frequent card row that would read "Irregular" shows its shortest to longest wait instead**
+  - What: "A card row that would read "Irregular" shows "every A–B min" (shortest to longest wait in that part of the day) when its typical wait is 15 min or less, no wait is over an hour, and at least 4 buses run." Typical is the median gap; the limits are the shared ones (`FREQUENT_MINUTES`, `PERIOD_COVERAGE_MAX_HEADWAY`, `MIN_CARD_ROW_DEPARTURES`), read from the row's own departures, or the map stop's where the card reads the period there (shared/irregularRange.ts). The even-times number above comes first; a row with no buses of its own in the period keeps "Irregular". Card wording only (the route card and the MCP's route_frequency): the map colour and the filter don't change.
+  - Why: frequent routes whose waits vary read "Irregular", which hides the wait riders plan for (TransLink 321 Saturday morning: buses every 8 to 22 min). Ryan: "It's not irregular lol"; "I think irregular is less relevant the more frequent a route is".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4731, Ryan: "1")
+
 - **"Hide irregular routes" also hides the lines whose card reads "Irregular" in the period**
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.
@@ -116,6 +140,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Source: [decision log](2026-12.md#2026-12-03--a-stop-on-an-irregular-route-counts-the-extra-buses-going-to-the-same-place-civ-3928) (2026-12-03, CIV-3928)
   - NJ Transit only: there, a destination row on the stop card shows that stop's own wait even when it is shorter than the route card's (NJT 40 to North Arlington at stop 2240, AM peak: "every 35", not "every 37"), because the stop's figure counts only buses to that destination. Every other agency keeps the slower of the two. Set by `stopValuesOwnDestination` in the agency config; whether to widen it waits on a count of cases that overstate (CTA J14 type) against cases that match the schedule (PVTA R44 type).
   - Source: Ryan, 2026-12-05, "I think 1 for now but in conjunction with 2?"; [decision log](2026-12.md) (2026-12-05, CIV-3928)
+- **A stop only short-turn buses leave from lists the route, with those buses' own figure**
+  - What: at every agency, a stop that only a route's short-turn patterns serve (shorter than three quarters of the line, so left out of the route's figures) gets stop values from those patterns' trips to the row's own destination, on its own day. Only the stop's own values are added (stop card, stop answers); the row's line, stop list, trip counts and figures, any stop that already has a value, and any stop another row of the route already reads that day, stay as they are.
+  - Why: RTD 15 at 13th Ave & Lisbon St had 7 weekday departures to Union Station Downtown, and the stop card listed no route 15 there.
+  - Source: [decision log](2026-12.md#2026-12-09--a-stop-only-short-turn-buses-leave-from-lists-the-route-with-those-buses-own-figure-civ-4215-1372) (2026-12-09, CIV-4215; applies CIV-3943 under the accuracy-first rule)
 - **A direction running every 60 min or better always has a card row**
   - What: when every line of a direction is a branch that stops partway through the period (hidden by #1115) and no branch reading gives one back, a direction whose main stretch runs every 60 min or better (the last public grade, `PUBLIC_TIER_MAXES`) keeps one row, read as its main stretch. The row needs a destination name and a number of its own.
   - Why: a card that shows one direction only reads as a one-way route (Winnipeg 31 weekday PM showed only "to Riverbend" while The Forks runs every 28).
@@ -123,7 +151,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A route with no all-day value stays without one**
   - What: a direction that does not run at midday is "limited" and gets no all-day value; a busy stretch alone never passes a route. The all-day value is internal (the map has no All day option); riders see only the "limited".
   - Why: a peak-only route is not all-day service.
-  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 7, 8 and 11, [#899](https://github.com/Civic-Minds/Atlas/issues/899)
+  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 7, 8 and 11, [#899](https://github.com/Transit-Atlas/Atlas/issues/899)
 - **The route grade follows the existing branch and steady filter rule**
   - What: the route's grade comes from the same branch and steady rules above, with no second rule for grading.
   - Why: one rule means the map, cards and filter always agree.
@@ -136,7 +164,13 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: two trips of one route, direction, service and headsign that leave the same first stop in the same minute, one serving a strict subset of the other's stops, count as one departure (the subset trip is left out), only when, within that route, direction and service, more than 50% of departure slots are paired and at least 3 slots are paired.
   - Why: an express and a local leaving together read as a busy branch (Metro-North buses, CyRide 812 Saturday); a one-off pair must not change a route's reading (the first version failed at rtc, port-authority-pa, pvpta, petaluma and mtd-champaign).
   - Source: Ryan, 2026-11-21 (Atlas Questions chat), "CIV-1098 1", answering "1. Ship it as built (Recommended). You'd be approving the rule as written: more than half paired, at least 3 pairs."; Linear CIV-1098, comment of 2026-11-21
+- **A trip that runs alone on its pattern never sets a route's frequency, but counts in the figures at the stops it serves**
+  - What: a pattern with one departure that day, on a route direction with a pattern of two or more, is left out of every route figure (frequency, grade, colour); at each stop it serves, its departures count in that stop's figures with the route's other trips there (CIV-4659: "A trip that runs alone on its pattern counts in the figures at the stops it serves, never in the route's own figure."). A stop it alone serves for that route and direction gets a row that reads its trips.
+  - Why: a stray early or late trip (Kingston 2's 4:42 AM) must not change a route's reading, but riders at its stops should still see it (#720, #2312).
+  - Source: Ryan, 2026-12-08 (Atlas Questions chat), picked "1": "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first or last trip and at its stops."; Linear CIV-4537. Extended 2026-12-08 ([decision log](2026-12.md), CIV-4659)
+  - Exception (CIV-4537, Ryan 2026-12-09): "A trip that runs alone on its pattern but serves exactly the stops of the route's regular pattern, in order, picking up and dropping off at each, counts as one more trip of that pattern." Such a trip joins that pattern and counts in the route's figures; a join never removes or moves a trip and never opens a gap longer than the pattern already has ([decision log](2026-12.md)).
+  - Exception (CIV-4762, Ryan 2026-12-09: "Show them as their own rows"): where a day type's only service on a route direction is single trips, those trips are not lone; each keeps its own row, read in trip words, as before #720 ([decision log](2026-12.md)).
 - **Times are read in whole minutes, except routes an agency lists as running to the second**
   - What: every feed time drops its seconds before it is read, except on the routes an agency's config lists in `secondsRoutes`, whose timetable runs to the second; today only TTC Lines 1 and 4. An agency-specific fix, not a rule for trains.
   - Why: whole minutes read TTC Line 4 (every 5½ min) as every 5, and Line 1's 2:40–3:29 and 3:53–4:25 gaps as every 4 and 5.
-  - Source: [decision log](2026-11.md) (2026-11-26), [#1824](https://github.com/Civic-Minds/Atlas/issues/1824), Linear CIV-2959
+  - Source: [decision log](2026-11.md) (2026-11-26), [#1824](https://github.com/Transit-Atlas/Atlas/issues/1824), Linear CIV-2959
