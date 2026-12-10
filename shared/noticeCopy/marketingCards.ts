@@ -140,6 +140,17 @@ export const mcpProductCopy = (coverage: FeatureCardCopy, tested: FeatureCardCop
  * replaces the colon version: "I don't like : for the most part"). The late limit is the shared number (LATE_ABOVE_MIN),
  * written the way he approved it ("5.5 minutes"), never retyped.
  */
+/**
+ * CIV-5019 (Ryan, 2026-12-10, picked 1: a one-line subheading under each product page's title, after the reader panel's
+ * three readers didn't know what "MCP" meant). Editorial wrote the lines under CIV-4304, one form for all three: a short
+ * imperative sentence saying what the page lets you do; the MCP line is Ryan's own example.
+ */
+export const PRODUCT_SUBHEADINGS = {
+  live: 'See where transit is running right now.',
+  studio: 'Look closer at one agency’s service, route by route.',
+  mcp: 'Ask your AI tool about Atlas’s transit data.',
+} as const;
+
 export const LIVE_PRODUCT_COPY = {
   intro: `${PAGE_NAMES.liveProduct} shows where vehicles are right now, and where service runs late or bunches up.`,
   cards: {
