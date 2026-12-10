@@ -186,7 +186,7 @@ export type OriginOwnTripRow = ConvergingOriginRow;
 
 /** The period-keyed row fields a period value is published in, cleared together (clearOriginRowBorrowedPeriods). */
 const ORIGIN_ROW_PERIOD_NULLS = ['headwayByPeriod', 'periodCoverageHeadway', 'maxGapByPeriod', 'headwayRangeByPeriod'] as const;
-const ORIGIN_ROW_PERIOD_DELETES = ['headwayByPeriodSustained', 'headwayByPeriodSustainedMid', 'minStopHeadwayByPeriod', 'headsignMinStopHeadwayByPeriod', 'rowPeriodEdge', 'rowPeriodGap'] as const;
+const ORIGIN_ROW_PERIOD_DELETES = ['headwayByPeriodSustained', 'headwayByPeriodSustainedMid', 'minStopHeadwayByPeriod', 'headsignMinStopHeadwayByPeriod', 'rowPeriodEdge', 'rowPeriodGap', 'periodGapSpread'] as const;
 const NIGHT_FLAGS = ['nightService', 'nightService30', 'nightService60', 'nightService90'] as const;
 
 /**
