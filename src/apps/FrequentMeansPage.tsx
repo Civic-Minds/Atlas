@@ -4,7 +4,7 @@ import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages'
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText } from '../../shared/numberText';
 import { FREQUENT_MEANS_DRAFT } from '../../shared/researchStories';
-import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
+import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
 import ResearchHeader from '../components/research/ResearchHeader';
@@ -72,7 +72,7 @@ export default function FrequentMeansPage() {
               </Card>
             ))}
           </dl>
-          <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
+          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">What Each Agency Calls Frequent</h2>
             <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
             <div className="mt-4">
