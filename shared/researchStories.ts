@@ -133,11 +133,12 @@ export const FREE_CHILD_FARES_STORY: ResearchStoryText = {
 };
 
 /** A draft (dev server only, CIV-1550): its page and card read this too; no tab or preview until it's published. */
-export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' | 'intro'> = {
+export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' | 'heading' | 'intro'> = {
   path: researchStoryPath('airports'),
-  // The page's heading is still a dev-only placeholder (AirportStory.tsx, CIV-1814 item 29), so the card uses the page's
-  // working name.
-  cardTitle: 'Airport story',
+  // CIV-5007: the story's heading, which its card also reads (Editorial draft under CIV-4304; it replaces the dev-only
+  // placeholder and the working name "Airport story").
+  cardTitle: 'Is there a bus when you land?',
+  heading: 'Is there a bus when you land?',
   intro: ({ airports }) => [
     'You land, walk out of the terminal and look for the bus. Whether one is coming depends on which airport you landed at, and when.',
     `We checked the ${countText(airports)} passenger airports in the cities Atlas covers. For each one, we counted the hours of the week when a bus or train leaves for downtown within an hour of landing.`,
