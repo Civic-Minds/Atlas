@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain .mjs CI script with no type declarations
-import { DATA_WORKFLOWS, ON_DEMAND_BETA_URL, ON_DEMAND_CONFIG_DIR, ON_DEMAND_PREFIX, onDemandProblem, prProblem, releaseProblem, runProblem } from '../../.github/scripts/check-data-landed.mjs';
+import { DATA_WORKFLOWS, ON_DEMAND_BETA_URL, ON_DEMAND_CONFIG_DIR, ON_DEMAND_PREFIX, gateHold, onDemandProblem, prProblem, releaseProblem, runProblem } from '../../.github/scripts/check-data-landed.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ON_DEMAND_PREFIX as SHARED_ON_DEMAND_PREFIX } from '../../shared/onDemandData';
@@ -70,5 +70,34 @@ describe('onDemandProblem (CIV-4640)', () => {
   it('is quiet when the release is newer than the change, and flags an unreadable release', () => {
     expect(onDemandProblem(manifest, '2026-12-01T09:00:00Z', now)).toBeNull();
     expect(onDemandProblem(null, '2026-12-01T09:00:00Z', now)).toMatch(/could not be read/);
+  });
+});
+
+// CIV-5020: the 12-10 METS run (48447387171) was held by the release gate on evansville's red flags, and the alert said
+// "the publish step failed". A hold names the held agencies and their red flags instead.
+describe('a release gate hold (CIV-5020)', () => {
+  const log = [
+    '2026-12-10T02:53:06.744Z   RED evansville: day-lost - no route lines on Sunday now (Sunday 6 -> 0)',
+    '2026-12-10T02:53:06.744Z   RED (allowed) evansville: drop - output would drop sharply against live data',
+    '2026-12-10T02:53:06.744Z   RED evansville: expired - service ended 20250115, before today (20261209)',
+    '2026-12-10T02:53:06.745Z   RED evansville: day-lost - no route lines on Sunday now (Sunday 6 -> 0)',
+    '2026-12-10T02:53:06.750Z   Blocked: evansville',
+    'Error: Refusing to publish data release release-mxgvwawr: the release diff gate blocked evansville.',
+  ].join('\n');
+  const steps = [{ name: 'Publish verified data release', conclusion: 'failure' }, { name: 'Summarize the no-write run', conclusion: 'skipped' }];
+
+  it('reads the held agencies and their red flags once each, leaving out the allowed ones', () => {
+    const hold = gateHold(log);
+    expect(hold.blocked).toEqual(['evansville']);
+    expect(hold.flags.get('evansville')).toEqual(['day-lost: no route lines on Sunday now (Sunday 6 -> 0)', 'expired: service ended 20250115, before today (20261209)']);
+    expect(gateHold('Error: The live code was not ready')).toBeNull();
+  });
+
+  it('reports a hold as a hold, never as a failed publish', () => {
+    const text = runProblem(refresh, run, steps, null, gateHold(log));
+    expect(text).toMatch(/held by the release gate, not failed: evansville \(day-lost: .*; expired: .*\)/);
+    expect(text).not.toMatch(/publish step failed/);
+    // A failure the gate didn't cause still reads as one.
+    expect(runProblem(refresh, run, steps, null, gateHold('Error: The live code was not ready'))).toMatch(/publish step failed/);
   });
 });
