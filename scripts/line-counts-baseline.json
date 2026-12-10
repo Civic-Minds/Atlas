@@ -530,7 +530,7 @@
     "scripts/ops/release-notes.ts": 23,
     "scripts/ops/typecheck-pipeline.mjs": 29,
     "scripts/ops/uptime-check.ts": 136,
-    "scripts/ops/verify-deployments.mjs": 39,
+    "scripts/ops/verify-deployments.mts": 39,
     "scripts/prerender-routes.ts": 166,
     "scripts/research/buildFalloffStory.ts": 69,
     "scripts/research/coverage-grid/src/bundles.mjs": 143,
