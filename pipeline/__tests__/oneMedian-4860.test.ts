@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { median, medianOfSorted } from '../segmentStats';
-import { medianHeadway } from '../routeCardTrunk';
-import { hasGenuineBranchPattern, headsignOverlapMinHeadway, MIN_OVERLAP_STOPS_FOR_MEDIAN } from '../../pipeline/headway/terminal';
+import { median, medianOfSorted } from '../../shared/segmentStats';
+// In pipeline/__tests__, not shared/: it reads pipeline code, which the Vercel build leaves out (.vercelignore), and its tsc covers shared/.
+import { medianHeadway } from '../../shared/routeCardTrunk';
+import { hasGenuineBranchPattern, headsignOverlapMinHeadway, MIN_OVERLAP_STOPS_FOR_MEDIAN } from '../headway/terminal';
 
 // CIV-4860: one median. The two copies it replaced, kept here verbatim to prove the shared one gives the same answers.
 const oldGaps = (s: number[]) => { const mid = Math.floor(s.length / 2); return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid]; };
