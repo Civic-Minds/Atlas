@@ -11,6 +11,7 @@ import { PERIOD_COVERAGE_MAX_HEADWAY } from './periodEligibility';
 import { periodEdgeLongestWait } from './periodEdgeWords';
 import { MIN_SCHEDULE_DEPARTURES, ROW_OWN_WAIT_MAX_TRIP_SHARE } from './rules/frequency';
 import { keptRowWords } from './keptRowWords';
+import { countOf } from './overflowText';
 import { rowStretch } from './measuringStop';
 import { departuresInPeriodClockHours } from './routeRuns';
 import { noNumberRowLabel } from './noticeCopy/routeLabels';
@@ -228,7 +229,11 @@ export function ownBusesReading(d: ShapeProperties, period: TimePeriod, shown: n
   if (ownCount >= MIN_SCHEDULE_DEPARTURES && typeof hw === 'number') return hw > shown ? { own: hw } : undefined;
   const edge = d.stopPeriodEdges?.[ref]?.[key];
   const ownTrips = { ...d, departuresByHour: d.ownDeparturesByHour ?? d.departuresByHour, departuresInDay: undefined } as ShapeProperties;
-  return { trips: keptRowWords(ownTrips, period, noNumberRowLabel({ nightView: false }), edge ?? (ownCount ? undefined : [0, 0, 0])) };
+  const noNumber = noNumberRowLabel({ nightView: false });
+  const words = keptRowWords(ownTrips, period, noNumber, edge ?? (ownCount ? undefined : [0, 0, 0]));
+  // Its buses do pass the stop then, but their hours there aren't in the data (its own trips are counted where they start):
+  // say how many, never "Irregular" for buses that run.
+  return { trips: words === noNumber && ownCount > 0 ? countOf(ownCount, 'trip') : words };
 }
 
 /** CIV-4425: a row with too few of its own buses for a number reads their trips and hours, never the stretch's figure. */
