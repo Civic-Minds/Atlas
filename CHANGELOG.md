@@ -18,6 +18,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Switching into Studio shows its loading words in the map's usual loading pill, bottom right**: a second "Loading map…" pill still appeared mid-screen while the switch finished
 - **LA Metro and Metra data show the credit their licences require, on the map and in Atlas Studio**: their terms ask for it, and the licences weren't read until now
 - **A route card names one long wait only when it is at least 1.5 times the usual wait and 10 minutes longer**: small gaps on frequent routes, like 18 against 10, no longer get "with one gap" words, and the card and the pipeline now use one test.
+- **The home page responds sooner on phones**: the map's route data is now prepared in the background and handed over in small pieces, instead of freezing the page for seconds while it loads.
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.
