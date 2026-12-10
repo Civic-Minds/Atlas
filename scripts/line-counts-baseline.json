@@ -1338,7 +1338,7 @@
     "src/utils/reportIssue.ts": 85,
     "src/utils/routeCardBack.ts": 46,
     "src/utils/routeCardHourSeries.ts": 30,
-    "src/utils/routeCardKeptRows.ts": 82,
+    "shared/routeCardKeptRows.ts": 82,
     "src/utils/routeFitTarget.ts": 64,
     "src/utils/routeFocus.ts": 65,
     "src/utils/routeModeFilters.ts": 63,
