@@ -147,7 +147,8 @@ export const LIVE_PRODUCT_COPY = {
     gaps: { title: 'Bunching and Long Gaps', text: 'Live shows where two vehicles run together and where a long gap opens behind them. People wait longest in those gaps, so that is where service feels worst.' },
     week: { title: 'How a Route Did This Week', text: `Each route’s page shows how many trips ran late this week against last week, and at which hours. Late means more than ${LATE_ABOVE_MIN} minutes behind schedule.` },
   } satisfies Record<string, FeatureCardCopy>,
-  demo: 'We’ll walk through your agency’s live service with you and show where people wait longest.',
+  // CIV-5015 (Ryan, 2026-12-10, picked 1, word for word): says what the agency provides, the reader panel's main doubt.
+  demo: 'We’ll walk through your agency’s live service with you, using the live data your agency already publishes.',
 };
 
 /**
