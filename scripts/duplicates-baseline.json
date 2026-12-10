@@ -10,7 +10,6 @@
     "pipeline/geometry.ts <> pipeline/geometry.ts": 16,
     "pipeline/refresh/types.ts <> pipeline/reprocess-derived-artifacts.ts": 11,
     "pipeline/refresh/types.ts <> pipeline/restore-active-feeds.ts": 11,
-    "scripts/audit/audit-edge-gap-amounts.ts <> scripts/audit/audit-edge-gap-impact.ts": 15,
     "pipeline/transit-phase2.ts <> pipeline/transit-phase2.ts": 13,
     "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13
   },
