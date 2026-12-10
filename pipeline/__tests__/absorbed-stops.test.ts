@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { processGtfsBuffer } from '../process-core';
+import { dropShortTurnStopsOthersServe } from '../absorbedStopValues';
 
 async function fixtureZip(name: string): Promise<Buffer> {
   const dir = resolve(__dirname, 'fixtures', name);
@@ -85,5 +86,24 @@ describe('stops of patterns a row absorbs (CIV-3943)', () => {
     expect(row.stopOrder ?? []).not.toContain('35399');
     expect(row.stopPeriodCoverageHeadways?.['35399']).toBeDefined();
     expect(row.stopPeriodHeadways?.['35399']?.pmPeak).toBe(31);
+  });
+
+  // CIV-4215 dry run: GO 21 Saturday at Square One and Freedom L-SAT's loop changed what the stop card already showed when
+  // another row of the route read the stop. A short-turn-only value stays only where no other row of the route reads it.
+  it('drops a short-turn-only stop value where another row of the same route and day already has one', () => {
+    const row = (headsign: string, stopHeadways: Record<string, number>, day = 'Saturday') => ({
+      type: 'Feature' as const, geometry: { type: 'LineString' as const, coordinates: [] },
+      properties: { routeShortName: '21', day, headsign, stopHeadways: { ...stopHeadways }, stopPeriodHeadways: Object.fromEntries(Object.keys(stopHeadways).map(s => [s, { amPeak: 30 }])), stopPeriodCoverageHeadways: Object.fromEntries(Object.keys(stopHeadways).map(s => [s, { amPeak: 30 }])) },
+    });
+    const main = row('Union Station', { a: 34 });
+    const short = row('Union Station', { a: 30, b: 30 });
+    const sunday = row('Union Station', { c: 30 }, 'Sunday');
+    const features = [main, short, sunday] as never[];
+    dropShortTurnStopsOthersServe(features, new Map([[short as never, new Set(['a', 'b'])], [sunday as never, new Set(['c'])]]));
+    expect(Object.keys(short.properties.stopHeadways)).toEqual(['b']);
+    expect(Object.keys(short.properties.stopPeriodHeadways)).toEqual(['b']);
+    expect(Object.keys(short.properties.stopPeriodCoverageHeadways)).toEqual(['b']);
+    expect(main.properties.stopHeadways).toEqual({ a: 34 });
+    expect(Object.keys(sunday.properties.stopHeadways)).toEqual(['c']);
   });
 });
