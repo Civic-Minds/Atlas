@@ -58,8 +58,9 @@ export function computePeriodCoverageHeadways(departureTimes: number[], windows:
 export function computePeriodMaxGaps(departureTimes: number[]): HeadwayByPeriodMaxGap {
   const result: HeadwayByPeriodMaxGap = {};
   for (const [key, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
-    const times = [...new Set(forCrossMidnightWindow(departureTimes, end))]
-      .sort((a, b) => a - b);
+    // CIV-4876: the shared cleaning step (one departure per clock minute, as departuresInWindow). The Overnight
+    // start-up rule stays out: a night gap ends when the first morning bus comes (accuracy first, 2026-12-09).
+    const times = oncePerClockMinute([...new Set(forCrossMidnightWindow(departureTimes, end))].sort((a, b) => a - b));
     let maxGap: number | null = null;
     let gaps = 0;
     let onlyGapInside = false;
