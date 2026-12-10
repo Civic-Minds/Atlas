@@ -1,4 +1,5 @@
 import { apiPath } from './rules/paths.js';
+import { LOADING_LABEL } from './noticeCopy/emptyStates.js';
 /**
  * CIV-2068: the internal Analytics page (dev server only). Ryan: "Well GA we have been using though", then picked 1: the
  * page reads Google Analytics (the GA4 Data API) through the local API (local-api/analytics.ts), with a read-only
@@ -89,7 +90,7 @@ export const ANALYTICS_COPY = {
     report: (status: string) => `Google Analytics answered with an error (${status})`,
     unreachable: 'Google Analytics couldn’t be reached',
   },
-  loading: 'Loading…',
+  loading: LOADING_LABEL,
   totals: { visits: 'Visits', visitors: 'Visitors', pageViews: 'Page views', visitSeconds: 'Time per visit', returning: 'Returning visitors' },
   pages: 'Top Pages',
   where: 'Where Visitors Are',
