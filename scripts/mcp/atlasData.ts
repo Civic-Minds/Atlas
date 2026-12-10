@@ -17,7 +17,7 @@ export { allNightService, isNightRoute, runsThroughNight } from './atlasData/nig
 export { edgeBehindWait, edgeWait, periodFigure, periodForAnswer, serviceClock, serviceClockMinutes, serviceSpan, shownMeets, someTripsText, waitAboveShown, waitBelowShown, withTimetableFirst } from './atlasData/figures';
 export { parseClock, periodsIn, startsInWindow, windowHas } from './atlasData/timeWindows';
 export { HOURLY_NOTE, branchGroupKey, cardDirectionContext, branchesOf, endOfRows, hourlyFrequency, rowEndStop, stopCount, stopsInOrderOf, stopNameOfRows, stopsOf } from './atlasData/branches';
-export { CORNER_MAX_APART_M, agenciesNear, agencyPlacesOf, cornerSeeds, matchStopPlace, placeStops, routesNear, stopFrequency, stopsNamed } from './atlasData/stopsNear';
+export { CORNER_MAX_APART_M, agenciesNear, agencyPlacesOf, cornerSeeds, matchStopPlace, placeStops, routesNear, stopCardGaps, stopFrequency, stopsNamed } from './atlasData/stopsNear';
 export { RAIL_MODE_LABELS, agenciesWithRouteName, agencyIndex, kindOfAgency, modesMaybeRun, labelsOf, rankAgencies, rankAgencyOf, rankLabels, rankWaitPasses, rankWaitReading, rankWaitValue, rankWaits, routeLongNames, waitsOf } from './atlasData/ranking';
 export { hasHistory, historyNetwork, historyNow, historyRouteIndex, isDoubtfulHistoryFigure, networkYears, routeHistory } from './atlasData/history';
 export { type BusesNeeded, busesNeeded, agencyBusesNeeded, frequencyChanges, pairedChanges, scheduleComparison } from './atlasData/studio';
