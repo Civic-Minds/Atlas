@@ -71,8 +71,13 @@ export async function rankWaits(day: DayType): Promise<Record<string, Array<Arra
   if (store.rankWaits) return (await store.rankWaits(day)) ?? {};
   return Object.fromEntries(((await agencyIndex()) ?? []).map(a => [a.slug, waitsOf(a.days[day] ?? [])]));
 }
-/** An agency's route names on a day, in the order of its waits. */
+/**
+ * An agency's route names on a day, in the order of its waits. CIV-4940: from the day's one file for every agency where the
+ * release has it; one file per agency read past the hosted Worker's cap on reads a call ("Too many subrequests", #1522).
+ */
 export async function rankLabels(slug: string, day: DayType): Promise<RouteLabel[]> {
+  const byDay = store.rankLabelsDay ? await store.rankLabelsDay(day) : null;
+  if (byDay) return byDay[slug] ?? [];
   if (store.rankLabels) return (await store.rankLabels(slug))?.[day] ?? [];
   return labelsOf(((await agencyIndex())?.find(a => a.slug === slug))?.days[day] ?? []);
 }
