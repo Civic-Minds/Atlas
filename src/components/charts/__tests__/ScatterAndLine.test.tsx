@@ -45,3 +45,20 @@ describe('with a measured width the charts draw their marks', () => {
     expect(container.querySelectorAll('path')).toHaveLength(2);
   });
 });
+
+// CIV-4928 (Questions, on the MCP tools scatter: the dots had no names): each dot's name goes beside it, never on another.
+import { placeDotLabels } from '../ScatterPlot';
+describe('Dot names beside the dots (CIV-4928)', () => {
+  it('places names apart, on another side when the first is taken, and inside the plot', () => {
+    const box = { left: 0, right: 400, top: 0, bottom: 300 };
+    const placed = placeDotLabels([
+      { key: 'a', label: 'route_frequency', x: 100, y: 100 },
+      { key: 'b', label: 'list_agencies', x: 110, y: 100 },
+      { key: 'c', label: 'trip_time', x: 395, y: 200 },
+    ], box);
+    expect(placed.get('a')).toBeTruthy();
+    expect(placed.get('b')).toBeTruthy();
+    expect(placed.get('a')!.anchor === placed.get('b')!.anchor && placed.get('a')!.y === placed.get('b')!.y).toBe(false);
+    expect(placed.get('c')!.anchor).not.toBe('start');
+  });
+});
