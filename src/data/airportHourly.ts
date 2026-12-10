@@ -1,7 +1,8 @@
 import hourly from './airport-hourly.json';
 
 /**
- * CIV-1550: the airport story's hourly data (scripts/build/build-airport-hourly.ts writes airport-hourly.json). Each sample
+ * CIV-1550: the airport story's hourly data (CIV-5007: Transit-Atlas/Atlas-Airports builds airport-hourly.json; copy its
+ * output/airport-hourly.json here). Each sample
  * day has three 24-bit masks, bit h = hour h: a ride downtown, downtown with one change, and any transit leaving within
  * 60 minutes of landing at the start of that hour.
  */
