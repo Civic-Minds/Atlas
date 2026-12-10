@@ -8,7 +8,7 @@ import type { GeoJsonFeature } from './geojson-types.js';
 import { computePeriodCoverageHeadways, departuresInWindow } from './headway-utils.js';
 import { decidePeriod, type PeriodValue } from './routeGrading.js';
 import { periodEdge, periodOneGap } from './periodEdges.js';
-import { computePeriodGapSpread } from './headway/periods.js';
+import { computePeriodGapSpread, computePeriodTopGaps } from './headway/periods.js';
 import { filterValueWithCap } from './stretchPeriods.js';
 import { branchReadingsFromEnv } from './pieces.js';
 import { totalDepartures } from '../shared/combinedService.js';
@@ -369,6 +369,10 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
     // CIV-4731: the row's gap spread on the list its edges and coverage wait read, for the card's range in place of Irregular.
     const gapSpread = computePeriodGapSpread(rowEdgeTimes);
     if (Object.keys(gapSpread).length > 0) feature.properties.periodGapSpread = gapSpread;
+    // CIV-4831: the row's three longest gaps per period, clipped as its longest gap reads them, so the card names up to two
+    // long waits and none with three or more. The card uses them only where their longest is the gap it would name.
+    const topGaps = computePeriodTopGaps(rowEdgeTimes, true);
+    if (Object.keys(topGaps).length > 0) feature.properties.periodTopGaps = topGaps;
     feature.properties.periodCoverageHeadway = periodCoverage;
     feature.properties.maxGapByPeriod = periodMaxGaps;
     feature.properties.headwayByPeriodSustained = periodSustained;

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Route cards name up to two long waits ("with gaps of 48 and 58 min") and none when there are three or more**: a card named its longest wait as the only one even when others were as long.
 - **Atlas Studio's agency rankings answer again on the hosted server**: rankings failed with "Too many subrequests" because each agency's route names were a separate read.
 - **Atlas's contact address is now ryan@transitatlas.fyi**: every contact link, the privacy policy, the terms and the security policy point to the Atlas address instead of a personal one
 - **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026

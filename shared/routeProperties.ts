@@ -21,6 +21,8 @@ export type HeadwayByHour = Partial<Record<number, number | null>>;
  * frequent row (shared/irregularRange.ts).
  */
 export interface PeriodGapSpread { low: number; typical: number; high: number; buses: number }
+/** CIV-4831: a period's three longest gaps, longest first (0 where there are fewer). */
+export type PeriodTopGaps = [number, number, number];
 
 export interface StretchRowValues {
   /** The stretch's settled reading (median where steady and even, else its longest wait), only where it runs through the period. */
@@ -33,6 +35,8 @@ export interface StretchRowValues {
   hourly: Partial<Record<number, number>>;
   /** CIV-4731: the stretch's gap spread per period (PeriodGapSpread). */
   gapSpread?: Partial<Record<PeriodKey, PeriodGapSpread>>;
+  /** CIV-4831: the stretch's three longest inner gaps per period (PeriodTopGaps); absent on older releases. */
+  topGaps?: Partial<Record<PeriodKey, PeriodTopGaps>>;
 }
 
 export interface RouteProperties {
@@ -220,6 +224,8 @@ export interface RouteProperties {
   rowPeriodGap?: Partial<Record<PeriodKey, { every: number; gap: number }>>;
   /** CIV-4731: the row's own gap spread per period, on the list its coverage wait and edges read (PeriodGapSpread). */
   periodGapSpread?: Partial<Record<PeriodKey, PeriodGapSpread>>;
+  /** CIV-4831: the row's three longest gaps per period on its own list (PeriodTopGaps); the card's gap words read them only where their longest is the gap named. Absent on older releases. */
+  periodTopGaps?: Partial<Record<PeriodKey, PeriodTopGaps>>;
   /** Narrow D6: periods the main stretch runs through, steady but for one gap inside: the median gap and the longest. Card wording only. */
   stretchPeriodGap?: Partial<Record<PeriodKey, { every: number; gap: number }>>;
   /** CIV-321 S4: display-only full-length line of the row's slot (a longer rated pattern serving every stop the row draws), with its stops and positions; read only by the beta section colours. */

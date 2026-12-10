@@ -1,6 +1,6 @@
 import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { PERIOD_COVERAGE_MAX_HEADWAY, periodFilterValue } from './periodEligibility';
-import { routeCardDisplayHeadway, infrequentRowNoCadence, rowCarriesStretchWords } from './rowHeadwayRules';
+import { routeCardDisplayHeadway, infrequentRowNoCadence, rowCarriesStretchWords, rowGapWaits } from './rowHeadwayRules';
 import { periodEdgeText, routeCardPeriodShapeEdge, routeCardPeriodShapeEvery, routeCardPeriodShapeGap, routeCardPeriodShapeThen, routeCardPeriodShapeText, rowReadsPeriodEdge } from './periodEdgeWords';
 import { headwayPeriodShape } from './headwayText';
 import { isOneGapRow } from './routeContract';
@@ -200,8 +200,12 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   if (d.tier === 'infrequent' && !partPeriod && value != null && !stretch && !waitNotCadence) {
     const g = d.maxGapByPeriod?.[key];
     if (typeof g === 'number' && isLongWait(g, value)) {
-      if (g <= PERIOD_COVERAGE_MAX_HEADWAY) { partPeriod = headwayPeriodShape({ every: value, gap: g }); partPeriodEvery = value; partPeriodThen = undefined; }
-      else { value = null; waitNotCadence = true; overHour = true; }
+      if (g > PERIOD_COVERAGE_MAX_HEADWAY) { value = null; waitNotCadence = true; overHour = true; }
+      else {
+        // CIV-4831: up to two long waits are named (rowGapWaits); with three or more the row keeps its number alone.
+        const gaps = rowGapWaits(d, period, value, g);
+        if (gaps) { partPeriod = headwayPeriodShape({ every: value, gaps }); partPeriodEvery = value; partPeriodThen = undefined; }
+      }
     }
   }
   // #773: a row with no cadence by the shared gap-words test reads "Irregular", never its direction's
