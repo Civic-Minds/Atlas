@@ -1,6 +1,5 @@
 import flights from './airport-flights.json';
 import { AIRPORTS, type AirportDay } from './airportHourly';
-import { PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
 
 /**
  * CIV-5013 (Ryan picked the BTS option, 2026-12-10): each US airport's scheduled domestic flights, from the BTS Reporting
@@ -25,11 +24,13 @@ export const airportFlights = (code: string): AirportFlights | undefined => BY_C
 export const TRANSIT_ONLY_AIRPORTS = AIRPORTS.filter(a => !BY_CODE.has(a.code));
 
 /**
- * The share bands the map colours by, best to worst, on Atlas's own frequency colours (CIV-5013): a band's colour is the
- * colour of the frequency tier in the same position, so "few flights with no transit" reads like frequent service.
+ * The share bands the map colours by (CIV-5013, after Questions' review: a palette clearly apart from the frequency
+ * tiers): one colour, Live's late red (getVehicleColors('late'), so colour-vision mode gets its own), stronger as more
+ * of an airport's flights fall when no transit runs. The bands' upper limits, then the opacity of each band.
  */
 export const NO_TRANSIT_SHARE_BANDS = [0.05, 0.15, 0.3, 0.5] as const;
-export function shareBandHeadway(share: number): number {
+const BAND_OPACITY = [0.18, 0.38, 0.58, 0.78, 1] as const;
+export function shareBandOpacity(share: number): number {
   const i = NO_TRANSIT_SHARE_BANDS.findIndex(max => share <= max);
-  return i < 0 ? PUBLIC_TIER_MAXES[PUBLIC_TIER_MAXES.length - 1] + 1 : PUBLIC_TIER_MAXES[i];
+  return BAND_OPACITY[i < 0 ? BAND_OPACITY.length - 1 : i];
 }

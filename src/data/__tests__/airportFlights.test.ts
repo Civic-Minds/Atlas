@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AIRPORT_FLIGHTS, AIRPORT_FLIGHTS_SOURCE, airportFlights, NO_TRANSIT_SHARE_BANDS, shareBandHeadway, TRANSIT_ONLY_AIRPORTS } from '../airportFlights';
+import { AIRPORT_FLIGHTS, AIRPORT_FLIGHTS_SOURCE, airportFlights, NO_TRANSIT_SHARE_BANDS, shareBandOpacity, TRANSIT_ONLY_AIRPORTS } from '../airportFlights';
 import { AIRPORTS } from '../airportHourly';
-import { PUBLIC_TIER_MAXES } from '../../../shared/rules/frequency';
 
 // CIV-5013: the flights map's data (BTS On-Time Performance, September 2026, from Transit-Atlas/Atlas-Airports).
 describe('airport flights (CIV-5013)', () => {
@@ -16,9 +15,9 @@ describe('airport flights (CIV-5013)', () => {
     expect(ord.flightsPerWeek).toBeGreaterThan(14000);
     expect(ord.noTransitShare).toBe(0);
   });
-  it('colours each share band like the frequency tier in the same place', () => {
-    expect(NO_TRANSIT_SHARE_BANDS.map(shareBandHeadway)).toEqual(PUBLIC_TIER_MAXES.slice(0, NO_TRANSIT_SHARE_BANDS.length));
-    expect(shareBandHeadway(0)).toBe(PUBLIC_TIER_MAXES[0]);
-    expect(shareBandHeadway(0.9)).toBeGreaterThan(PUBLIC_TIER_MAXES[PUBLIC_TIER_MAXES.length - 1]);
+  it('one red, stronger as more flights fall with no transit (apart from the frequency colours)', () => {
+    const steps = [0, ...NO_TRANSIT_SHARE_BANDS, 0.9].map(shareBandOpacity);
+    expect(steps.every((o, i) => i === 0 || o >= steps[i - 1])).toBe(true);
+    expect(shareBandOpacity(0.9)).toBe(1);
   });
 });
