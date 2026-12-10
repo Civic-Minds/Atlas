@@ -49,12 +49,16 @@ export function useSelectionFraming(
   const cardWaitsRef = useRef(0);
   const cardWaitKeyRef = useRef<string | null>(null);
 
-  // Fly to selected agency when chosen from lists/panels (e.g. Data list in InfoPanel)
+  // Fly to selected agency when chosen from lists/panels (e.g. Data list in InfoPanel). CIV-4911: once per pick; a later
+  // change of the agency list or the map (a mode opening, a pan loading more agencies) never flies there again.
+  const flownAgencyRef = useRef<string | null>(null);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selectedAgencySlug) return;
+    if (!selectedAgencySlug) { flownAgencyRef.current = null; return; }
+    if (!map || flownAgencyRef.current === selectedAgencySlug) return;
     const agency = agencies.find(a => a.slug === selectedAgencySlug);
     if (agency?.center) {
+      flownAgencyRef.current = selectedAgencySlug;
       const [lat, lon] = agency.center;
       moveMapView(map, 'user-pick', { fly: {
         center: [lon, lat],
@@ -182,10 +186,12 @@ export function useSelectionFraming(
     }
   }, [selectedRoute, mapLoaded, layers, framePadding, vehicleCardOpen, cardWait]);
 
-  // Fly to selected stop when chosen
+  // Fly to selected stop when chosen. CIV-4911: once per pick; new layers (a pan, a mode opening) never fly back to it.
+  const flownStopRef = useRef<string | null>(null);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapLoaded || !selectedStop) return;
+    if (!selectedStop) { flownStopRef.current = null; return; }
+    if (!map || !mapLoaded || flownStopRef.current === selectedStop) return;
 
     const [stopSlug, stopId] = selectedStop.split('::');
     const fc = layers?.[stopSlug];
@@ -195,6 +201,7 @@ export function useSelectionFraming(
       );
       if (stopFeature && stopFeature.geometry.type === 'Point') {
         const [lon, lat] = stopFeature.geometry.coordinates;
+        flownStopRef.current = selectedStop;
         moveMapView(map, 'user-pick', { fly: {
           center: [lon, lat],
           zoom: 16,

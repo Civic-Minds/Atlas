@@ -6,8 +6,10 @@ import { historyYearRoutes, type HistoryView } from '../../utils/historyYearMap'
 import type { useOpenAgency } from './useOpenAgency';
 import type { AgencyHistory } from './types';
 
-export function useHistoryMapOverlaySync({ active, openAgencyHistory, openAgencyShapes, selectedRouteShortName, setOverlay, selectedYear, view, membersOf }: {
+export function useHistoryMapOverlaySync({ pickedRef, active, openAgencyHistory, openAgencyShapes, selectedRouteShortName, setOverlay, selectedYear, view, membersOf }: {
   active: boolean;
+  /** CIV-4911: set when the user picked the agency or route in History (History.tsx); otherwise the overlay is History's opening. */
+  pickedRef: { readonly current: boolean };
   openAgencyHistory: AgencyHistory | null;
   openAgencyShapes: ReturnType<typeof useOpenAgency>['openAgencyShapes'];
   selectedRouteShortName: string | null;
@@ -35,6 +37,7 @@ export function useHistoryMapOverlaySync({ active, openAgencyHistory, openAgency
       selectedYear: selectedYear > 0 ? selectedYear : undefined,
       yearRoutes,
       day: view.day,
+      opening: !pickedRef.current,
     });
   }, [active, openAgencyHistory, openAgencyShapes, selectedRouteShortName, setOverlay, selectedYear, historyColorMode, view, membersOf]);
 }
