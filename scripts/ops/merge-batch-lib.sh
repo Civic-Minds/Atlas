@@ -88,6 +88,10 @@ check_head() {
   while IFS= read -r f; do guards+=("$f"); done < <({
     git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies|Twins)[^/]*\.test\.tsx?$'
     git grep -l -e 'git ls-files' -e 'expectOnlyShrinks' -e 'withFileTypes' -- '*.test.ts' '*.test.tsx'
+    # A hand-rolled directory walk (readdirSync with isDirectory() or recursive: true), such as urlSchema's: batch 14
+    # failed on it for CIV-4911 while 4911 alone passed, and the bisect blamed four innocent branches (CIV-4915).
+    git grep -l --all-match -e 'readdirSync' -e 'isDirectory()' -- '*.test.ts' '*.test.tsx'
+    git grep -l --all-match -e 'readdirSync' -e 'recursive: true' -- '*.test.ts' '*.test.tsx'
   } | sort -u)
   if [ ${#guards[@]} -gt 0 ]; then run "$checks" vitest run "${guards[@]}" || return 1; fi
   for f in ${changed[@]+"${changed[@]}"}; do
