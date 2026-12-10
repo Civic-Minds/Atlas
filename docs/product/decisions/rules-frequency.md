@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **History stores the map's grade for each part of the day**
+  - What: History's current-schedule saves store each route's grade per part of the day by the map's own reader (routeGradeByPeriod, shared/routeGradeByPeriod.ts, over routeFilterReading), never one direction's own wait or a copy of the rule; older saves are re-read the same way.
+  - Why: Brampton 1 weekday evening read 20 in History and 37 on the map for the same schedule; "Do we need to refactor", picked 1.
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4851, #1515)
 - **The evenness test compares unrounded numbers**
   - What: before a stop or stretch gets an "every N min" number from combined trips, the check that its buses come evenly (no gap over 1.75 × the mean gap or 5 min over it, and none over 1.6 × the value) uses the unrounded mean and the unrounded value. Only the number shown is rounded.
   - Why: rounding first let uneven stops pass (LA Metro 108 westbound midday read "every 10 min, with one 21 min gap" instead of "every 20 min").
