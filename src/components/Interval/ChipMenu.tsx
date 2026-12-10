@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FLOATING_CARD, PANEL_ENTER_TOP, TRANSITION_BASE, TRANSITION_SLOW } from '../../styles';
+import { FLOATING_CARD, PANEL_ENTER_TOP, TRANSITION_SLOW } from '../../styles';
+import Reveal from '../ui/Reveal';
 import ActiveDot from '../ui/ActiveDot';
 import { FEATURES } from '../../../shared/config';
 import { topBarChipClass } from '../ui/topBarChip';
@@ -107,9 +108,7 @@ export function ChipOptions({ options, value, onPick, search }: {
     return (
       <div key={o.key} className="flex flex-col" onMouseEnter={() => setPointed(o.key)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(o.key)} onBlur={() => setPointed(null)}>
         {row}
-        <div data-open={open ? 'true' : 'false'} aria-hidden={!open} inert={!open} className={`grid transition-[grid-template-rows,opacity] ${TRANSITION_BASE} motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-          <div className="overflow-hidden">{o.below}</div>
-        </div>
+        <Reveal open={open}>{o.below}</Reveal>
       </div>
     );
   });
