@@ -1,3 +1,4 @@
+import { markMapPainted } from '../../../lib/prerenderedHome';
 import { useEffect, useMemo } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { ViewportBounds } from '../../../hooks/useIntervalStats';
@@ -91,6 +92,8 @@ export function useMapInit(
       onBoundsChangeRef.current(bounds, map.getZoom());
       setBoundsAndZoom(bounds, map.getZoom());
       setMapLoaded(true);
+      // CIV-4933: the home page's prerendered text steps aside once the main map has drawn.
+      if (!secondary) markMapPainted();
       onMapReadyRef.current?.(map);
     });
 

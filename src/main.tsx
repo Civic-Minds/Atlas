@@ -18,6 +18,7 @@ import ScrollToTop from './components/ScrollToTop';
 import { parseStudioPath, studioLiveFromRetiredTool } from '../shared/studioAgencies';
 import { STUDIO_COVERAGE_OLD_PATH, STUDIO_SCHEDULES_PATH, STUDIO_SCHEDULE_TYPO_PATH } from '../shared/rules/paths';
 import HomeRemount from './components/HomeRemount';
+import HomeHold from './components/HomeHold';
 import { trackKeyboardFocus } from './lib/keyboardFocus';
 import { RESEARCH_DRAFTS } from './apps/researchDrafts';
 import { findSeoRoute } from '../shared/seo';
@@ -84,7 +85,8 @@ function MapOrNotFound() {
   // Its own addresses (/studio, /studio/live/…, /studio/fleet/…, CIV-1924); any other /studio/… stays not-found.
   const studio = FEATURES.studio && parseStudioPath(pathname) != null;
   return findSeoRoute(pathname) || studio
-    ? <HomeRemount>{goHome => <App onGoHome={goHome} />}</HomeRemount>
+    // CIV-4933: on "/", the prerendered home text stays over the map until the map's first paint.
+    ? <><HomeRemount>{goHome => <App onGoHome={goHome} />}</HomeRemount><HomeHold /></>
     : <NotFoundPage />;
 }
 
