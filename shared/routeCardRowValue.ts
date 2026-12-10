@@ -225,12 +225,15 @@ export function ownBusesReading(d: ShapeProperties, period: TimePeriod, shown: n
   const ownCount = counts[key] ?? 0;
   const stretchCount = stretch.departuresByHour ? departuresInPeriodClockHours([stretch as { departuresByHour: Record<string, number> }], period) : null;
   if (stretchCount == null || ownCount >= stretchCount) return undefined;
+  // No own bus counted at the stop in the period: the count can't be read there (BART's platforms, a stop the row's own
+  // trips reach under another id), so the row reads as before rather than "Irregular" for buses that run.
+  if (ownCount === 0) return undefined;
   const hw = d.stopOwnPeriodHeadways?.[ref]?.[key];
   if (ownCount >= MIN_SCHEDULE_DEPARTURES && typeof hw === 'number') return hw > shown ? { own: hw } : undefined;
   const edge = d.stopPeriodEdges?.[ref]?.[key];
   const ownTrips = { ...d, departuresByHour: d.ownDeparturesByHour ?? d.departuresByHour, departuresInDay: undefined } as ShapeProperties;
   const noNumber = noNumberRowLabel({ nightView: false });
-  const words = keptRowWords(ownTrips, period, noNumber, edge ?? (ownCount ? undefined : [0, 0, 0]));
+  const words = keptRowWords(ownTrips, period, noNumber, edge);
   // Its buses do pass the stop then, but their hours there aren't in the data (its own trips are counted where they start):
   // say how many, never "Irregular" for buses that run.
   return { trips: words === noNumber && ownCount > 0 ? countOf(ownCount, 'trip') : words };
