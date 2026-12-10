@@ -129,8 +129,7 @@ export const MIN_CARD_ROW_DEPARTURES = 4;
 
 /**
  * CIV-4280 (Ryan, 2026-12-07, "1": "Show the row's own wait only where the row has its own number and runs at most half of its
- * stretch's trips in that period."): a route card destination row shows its own buses'
- * wait in place of its stretch's only where its own trips are at most this share of the stretch's trips in the period.
+ * stretch's trips in that period."), superseded by CIV-4425 (2026-12-10): kept only for data without the per-stop own counts.
  */
 export const ROW_OWN_WAIT_MAX_TRIP_SHARE = 0.5;
 /** CIV-1411: a slow start's steady run must cover at least this many departures (#571: 4 after an allowance). */
