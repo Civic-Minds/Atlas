@@ -32,7 +32,9 @@ const TOOL_SECTIONS: readonly { id: string; label: string; tools: readonly ToolR
 ].filter(s => s.tools.length > 0);
 /** The Tools table (Ryan, 2026-11-22: "In the MCP page should the Tools section be a table instead", picked 1). */
 const toolColumns: DataTableColumn<ToolRow>[] = [
-  { key: 'tool', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <>{t.title} <span className="text-[var(--text-muted)]">{t.name}</span></> },
+  // Ryan (Questions chat, picked 1: "should the tool like list_agencies always be on the second line below the normal name"):
+  // the code name sits on its own line under the plain name, never cut.
+  { key: 'tool', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <>{t.title}<span className="block whitespace-nowrap text-[var(--text-muted)]">{t.name}</span></> },
   { key: 'answers', header: T.answers, align: 'left', cell: t => TOOL_SUMMARIES[t.name] },
 ];
 
