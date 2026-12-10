@@ -311,6 +311,7 @@ export function Testers() {
   const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) }));
   const shown = groups.find(g => g.kind === kindTab) ?? groups.find(g => g.links.length) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
+  const active = shown.links.filter(t => !t.revoked_at), stopped = shown.links.filter(t => t.revoked_at);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
@@ -318,11 +319,23 @@ export function Testers() {
         {/* CIV-4927 (Ryan: "also move the calls kept forever to beside here but right justified"): the kind's retention sits at the tab row's right end. */}
         <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} end={T.kindKeeps(shown.kind)} />
         {shown.links.length ? (
-          // CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
-          // the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
-          <div className="mt-4 -mx-2"><ScrollX>
-            <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
-          </ScrollX></div>
+          <>
+            {/* CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
+                the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
+                Ryan, picked 1 ("this list is going to get long, fast too so maybe we grou pby active and not active"): the links
+                that still work, then the stopped ones folded under "Not active". */}
+            {active.length > 0 && <div className="mt-4 -mx-2"><ScrollX>
+              <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={active} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
+            </ScrollX></div>}
+            {stopped.length > 0 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-bold text-[var(--text-muted)]">{T.notActive(stopped.length)}</summary>
+                <div className="mt-2 -mx-2"><ScrollX>
+                  <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={stopped} rowKey={t => t.name} caption={T.notActive(stopped.length)} />
+                </ScrollX></div>
+              </details>
+            )}
+          </>
         ) : <p className={PARAGRAPH}>{T.noneOfKind(T.kinds[shown.kind])}</p>}
         {/* CIV-4927: the Agency links' latest calls sit under the Agency tab (was the Agency section); none while there are no Agency links. */}
         {shown.kind === MCP_LINK_KIND_AGENCY && shown.links.length > 0 && <div className="mt-8"><AgencyCalls /></div>}

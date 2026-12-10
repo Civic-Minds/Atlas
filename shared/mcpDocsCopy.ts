@@ -55,6 +55,8 @@ export const MCP_DOCS = {
     none: 'No testers yet.',
     // Ryan, on the Agency tab's two empty lines: "These both say the same thing": one line per empty tab. Not asked for: these words.
     noneOfKind: (kind: string) => `No ${kind} links yet.`,
+    /** Ryan, picked 1: the stopped links, folded under the working ones. Not asked for: these words. */
+    notActive: (n: number) => `Not active (${countText(n)})`,
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
     active: 'Active', revoked: 'Link stopped',
     question: 'Question', tool: 'Tool', tools: 'Tools', when: 'When',

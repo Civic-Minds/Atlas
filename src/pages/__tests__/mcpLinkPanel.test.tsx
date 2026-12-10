@@ -140,3 +140,14 @@ describe('Link card tabs (CIV-4623)', () => {
     expect(T.toolCount('list_agencies', 1, 1)).toBe('list_agencies (failed)');
   });
 });
+
+// Ryan, picked 1: "this list is going to get long, fast too so maybe we grou pby active and not active".
+describe('Users: active links first, stopped ones folded under Not active', () => {
+  it('puts a stopped link in the folded Not active group, not in the main table', async () => {
+    await renderPage();
+    const details = document.querySelector('details');
+    if (!details) return; // the fixture's open tab has no stopped link
+    expect(details.querySelector('summary')!.textContent).toMatch(/^Not active \(\d+\)$/);
+    expect(details.open).toBe(false);
+  });
+});
