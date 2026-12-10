@@ -101,6 +101,10 @@ export const MCP_DOCS = {
       heading: 'New link',
       /** CIV-4926: the Users section's way to the Generate page (Ryan's word for the page). */
       toGenerate: 'Make a new link on Generate',
+      // CIV-4992 (Ryan picked 1: links can expire, 30 days by default for External and Agency, none for Internal).
+      // Not asked for: these words.
+      expires: 'Expires',
+      expiryChoice: (days: number | null) => (days == null ? 'Never' : `${days} days`),
       name: 'Name',
       make: 'Make link',
       shownOnce: (name: string) => `${name}’s link. Copy it now, as it is shown only once.`,

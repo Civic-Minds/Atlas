@@ -68,7 +68,7 @@ export async function change(request: Request, send: (path: string, body?: unkno
   let answer: (body: Record<string, unknown>) => unknown;
   switch (c.action) {
     case 'make':
-      res = await send('/admin/testers', { name: c.name, kind: c.kind, dailyCap: c.dailyCap ?? null });
+      res = await send('/admin/testers', { name: c.name, kind: c.kind, dailyCap: c.dailyCap ?? null, ...(c.expiresDays !== undefined ? { expiresDays: c.expiresDays } : {}) });
       answer = b => ({ name: b.name, link: b.link });
       break;
     case 'stop':
