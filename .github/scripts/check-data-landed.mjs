@@ -46,13 +46,38 @@ const hoursSince = (iso, now) => (now - Date.parse(iso)) / 3_600_000;
  * A release built after the run started is that run's (published later from a pending release, CIV-4641) or newer, so
  * the run's data is live or superseded. Exported for the test.
  */
-export function runProblem(workflow, run, steps, liveSince = null) {
+/**
+ * CIV-5020: the release gate's hold, read from the publish job's log: the agencies it blocked and each one's red flags
+ * (not the ones a reviewed allow covered). Null when the log shows no gate hold. Exported for the test.
+ */
+export function gateHold(logText) {
+  const text = String(logText ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+  const blocked = text.match(/Blocked: ([a-z0-9, -]+)/)?.[1]?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
+  if (!blocked.length) return null;
+  const flags = new Map(blocked.map(slug => [slug, []]));
+  // The gate report can print twice in one log (the refresh's own gate, then publish's): each flag is named once.
+  for (const m of text.matchAll(/RED ([a-z0-9-]+): ([a-z-]+) - ([^\n]*)/g)) {
+    const list = flags.get(m[1]);
+    const flag = `${m[2]}: ${m[3].trim()}`;
+    if (list && !list.includes(flag)) list.push(flag);
+  }
+  return { blocked, flags };
+}
+
+/** How a gate hold reads in the alert: each held agency with its red flags, said as a decision waiting, not a failure. */
+export function holdText(hold) {
+  return hold.blocked.map(slug => `${slug} (${(hold.flags.get(slug) ?? []).join('; ') || 'red flags'})`).join(', ');
+}
+
+export function runProblem(workflow, run, steps, liveSince = null, hold = null) {
   if (run.status !== 'completed') return null;
   if (liveSince && Date.parse(liveSince) >= Date.parse(run.created_at)) return null;
   const publish = steps.find(s => s.name === workflow.publish);
   if (!publish) return null;
   const noWrite = workflow.noWrite ? steps.find(s => s.name === workflow.noWrite) : null;
   if (noWrite && noWrite.conclusion === 'success') return null; // a no-write run publishes nothing by design
+  // CIV-5020: a release gate hold isn't a failed publish: it waits on a review of the held agencies' red flags.
+  if (publish.conclusion === 'failure' && hold) return `${workflow.file} run ${run.id} (${run.created_at}): held by the release gate, not failed: ${holdText(hold)}. Its data isn't live until each held agency's feed is fixed or its red flags are reviewed. ${run.html_url}`;
   if (publish.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the publish step failed, so its data isn't live (a refresh refused only for the live code publishes after the next daily deploy). ${run.html_url}`;
   if (publish.conclusion === 'skipped' && run.conclusion === 'failure') return `${workflow.file} run ${run.id} (${run.created_at}): the run failed before its publish step, so its data isn't live. ${run.html_url}`;
   return null;
@@ -102,6 +127,8 @@ export async function readPointer(file, publicUrl, fetchImpl = fetch) {
 }
 
 const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+/** A gh call's plain text (a job log), or '' when it can't be read (an expired log reads as no hold). */
+const ghText = (...args) => { try { return execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { return ''; } };
 
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY ?? 'Transit-Atlas/Atlas';
@@ -113,7 +140,10 @@ async function main() {
     const runs = gh('api', `repos/${repo}/actions/workflows/${wf.file}/runs?created=>=${since}&per_page=50`).workflow_runs ?? [];
     for (const run of runs) {
       const jobs = gh('api', `repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs ?? [];
-      const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []), pointer?.generatedAt ?? null);
+      // The job whose publish step failed: its log says whether the release gate held the release (CIV-5020).
+      const failedJob = jobs.find(j => (j.steps ?? []).some(s => s.name === wf.publish && s.conclusion === 'failure'));
+      const hold = failedJob ? gateHold(ghText('api', `repos/${repo}/actions/jobs/${failedJob.id}/logs`)) : null;
+      const p = runProblem(wf, run, jobs.flatMap(j => j.steps ?? []), pointer?.generatedAt ?? null, hold);
       if (p) problems.push(p);
     }
   }
