@@ -29,6 +29,14 @@ const LABEL_H = 14;
 export function placeDotLabels(dots: readonly { key: Key; label: string; x: number; y: number }[], box: { left: number; right: number; top: number; bottom: number }) {
   type Rect = { x1: number; y1: number; x2: number; y2: number };
   const hit = (a: Rect, b: Rect) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+  // A leader line may not pass another dot (it would look like that dot's name).
+  const nearSegment = (px: number, py: number, x1: number, y1: number, x2: number, y2: number) => {
+    const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  };
+  const leaderCrosses = (from: { key: Key; x: number; y: number }, x2: number, y2: number) =>
+    dots.some(o => o.key !== from.key && nearSegment(o.x, o.y, from.x, from.y, x2, y2) < 8);
   const taken: Rect[] = dots.map(d => ({ x1: d.x - 6, y1: d.y - 6, x2: d.x + 6, y2: d.y + 6 }));
   const placed = new Map<Key, { x: number; y: number; anchor: 'start' | 'end' | 'middle'; leader?: { x: number; y: number } }>();
   for (const d of dots) {
@@ -49,7 +57,7 @@ export function placeDotLabels(dots: readonly { key: Key; label: string; x: numb
         const cx = d.x + ux * dist, cy = d.y + uy * dist * 0.6;
         const anchor = ux < 0 ? 'end' as const : 'start' as const;
         const r = anchor === 'start' ? { x1: cx, y1: cy - LABEL_H / 2, x2: cx + w, y2: cy + LABEL_H / 2 } : { x1: cx - w, y1: cy - LABEL_H / 2, x2: cx, y2: cy + LABEL_H / 2 };
-        if (clear(r)) { far = { x: anchor === 'start' ? cx + 2 : cx - 2, y: cy + 4, anchor, r, lx: cx, ly: cy }; break; }
+        if (clear(r) && !leaderCrosses(d, cx, cy)) { far = { x: anchor === 'start' ? cx + 2 : cx - 2, y: cy + 4, anchor, r, lx: cx, ly: cy }; break; }
       }
     }
     if (!far) continue;

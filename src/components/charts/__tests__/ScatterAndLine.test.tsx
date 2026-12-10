@@ -63,9 +63,20 @@ describe('Dot names beside the dots (CIV-4928)', () => {
   });
   it('names a dot boxed in by others further out, with a leader line to it', () => {
     const box = { left: 0, right: 600, top: 0, bottom: 400 };
-    const dots = [0, 1, 2, 3, 4].map(i => ({ key: String(i), label: 'route_frequency', x: 300 + (i % 2) * 8, y: 200 + i * 6 }));
+    const dots = [0, 1, 2, 3, 4, 5].map(i => ({ key: String(i), label: 'route_frequency', x: 300 + (i % 2) * 8, y: 200 + i * 6 })).concat([{ key: 'below', label: 'on_demand_zones', x: 302, y: 260 }]);
     const placed = placeDotLabels(dots, box);
     expect(placed.size).toBe(dots.length);
     expect([...placed.values()].some(p => p.leader)).toBe(true);
+    // No leader line passes another dot (Questions: on_demand_zones's line ran through route_reliability's dot).
+    for (const d of dots) {
+      const p = placed.get(d.key)!;
+      if (!p.leader) continue;
+      for (const o of dots) {
+        if (o.key === d.key) continue;
+        const dx = p.leader.x - d.x, dy = p.leader.y - d.y, len2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((o.x - d.x) * dx + (o.y - d.y) * dy) / len2));
+        expect(Math.hypot(o.x - (d.x + t * dx), o.y - (d.y + t * dy))).toBeGreaterThanOrEqual(8);
+      }
+    }
   });
 });
