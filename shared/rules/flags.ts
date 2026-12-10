@@ -4,7 +4,7 @@
  * The VITE_* reads stay literal import.meta.env reads so Vite can drop off features from each build. Flag docs:
  * docs/FEATURE_FLAGS.md.
  */
-import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH, MCP_GENERATE_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH, LIVE_PRODUCT_PATH, STUDIO_PRODUCT_PATH, MCP_PRODUCT_PATH } from './paths.ts';
+import { ANALYTICS_PATH, INTERNAL_PATH, MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH, MCP_GENERATE_PATH, RESEARCH_PATH, STUDIO_CHANGES_PATH, STUDIO_AI_PATH, STUDIO_COVERAGE_PATH, STUDIO_PATH, STUDIO_VEHICLES_PATH, LIVE_PRODUCT_PATH, STUDIO_PRODUCT_PATH, MCP_PRODUCT_PATH, researchPagePath, researchStoryPath, dataPath } from './paths.ts';
 
 // Live and History cover a tiny sliver of agencies with no scaling plan yet (Ryan, 2026-07-29) --
 // off by default until that's resolved. Env-driven rather than a hardcoded constant so production
@@ -103,7 +103,7 @@ const devOnDemandUrl: unknown =
 export const ON_DEMAND_URL_OVERRIDE: string | undefined =
   typeof devOnDemandUrl === 'string' && devOnDemandUrl ? devOnDemandUrl : undefined;
 export function getAgencyCatalogUrl(mode: AtlasMode = ATLAS_MODE): string {
-  return `/data/catalog-${mode}.json`;
+  return dataPath(`catalog-${mode}.json`);
 }
 
 // Beta-only features that used to read FEATURES.beta ("any non-public build") because they had no flag
@@ -238,15 +238,15 @@ export const FEATURE_ROUTES = {
   mcpTools: MCP_TOOLS_PATH,
   /** CIV-2068: site visits from Google Analytics, local only like /internal. */
   analytics: ANALYTICS_PATH,
-  nightService: '/research/night',
-  freeChildFares: '/research/free-child-fares',
+  nightService: researchPagePath('night'),
+  freeChildFares: researchPagePath('free-child-fares'),
   /** CIV-101: beta-only, not listed on /research yet. */
-  bustangConnections: '/research/bustang-connections',
+  bustangConnections: researchPagePath('bustang-connections'),
   /** #1074: on the Frequent service story's switch, not listed on /research yet. */
-  falloffStory: '/research/weekday-to-sunday',
+  falloffStory: researchPagePath('weekday-to-sunday'),
   frequentService: {
-    map: '/research/frequent-service',
-    story: '/research/frequent-service/story',
+    map: researchPagePath('frequent-service'),
+    story: researchStoryPath('frequent-service'),
   },
 } as const;
 

@@ -5,6 +5,7 @@ import ThemedPicture from './ui/ThemedPicture';
 import { DOCS_PATH } from '../../shared/pagePaths';
 import { coverageAgenciesText, coverageCountriesText } from '../../shared/atlasCoverage';
 import { DATA_SOURCE_TITLE, MAP_LINK, READ_HOW_ATLAS_WORKS, dataSourceText } from '../../shared/noticeCopy';
+import { HOME_PATH } from '../../shared/rules/paths';
 
 /**
  * The sections the About, For Transit Planners and For Researchers pages share (CIV-1793), so each is built once: the
@@ -25,7 +26,7 @@ export function PageHero({ title, intro, picture, actions, boldIntro = false }: 
         <PageTitle level="hero">{title}</PageTitle>
         <p className={`mt-8 max-w-2xl text-lg leading-8 ${boldIntro ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{intro}</p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <ArrowLink href="/">{MAP_LINK}</ArrowLink>
+          <ArrowLink href={HOME_PATH}>{MAP_LINK}</ArrowLink>
           {actions}
         </div>
       </div>

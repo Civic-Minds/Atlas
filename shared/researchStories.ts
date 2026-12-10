@@ -17,6 +17,7 @@ import { headwayEvery, headwayEveryList, headwayOrBetter } from './headwayText';
 import { freeChildFareStats } from './freeChildFares';
 import { NIGHT_HOURS_LABEL } from './nightService';
 import { clockTime } from './timeText';
+import { researchPagePath, researchStoryPath } from './rules/paths';
 
 export interface ResearchStoryText {
   /** The page's address. */
@@ -133,7 +134,7 @@ export const FREE_CHILD_FARES_STORY: ResearchStoryText = {
 
 /** A draft (dev server only, CIV-1550): its page and card read this too; no tab or preview until it's published. */
 export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' | 'intro'> = {
-  path: '/research/airports/story',
+  path: researchStoryPath('airports'),
   // The page's heading is still a dev-only placeholder (AirportStory.tsx, CIV-1814 item 29), so the card uses the page's
   // working name.
   cardTitle: 'Airport story',
@@ -162,7 +163,7 @@ type ResearchPageDraft = Pick<ResearchStoryText, 'path' | 'cardTitle' | 'cardBod
 
 const LATE_TITLE = 'What counts as late?';
 export const LATE_STORY_DRAFT: ResearchPageDraft = {
-  path: '/research/what-counts-as-late',
+  path: researchPagePath('what-counts-as-late'),
   cardTitle: LATE_TITLE,
   cardBody: 'How 80 agencies in Canada, the United States and France define a late bus, next to Atlas Live’s own cutoff.',
   heading: LATE_TITLE,
@@ -174,7 +175,7 @@ export const LATE_STORY_DRAFT: ResearchPageDraft = {
 
 const WAIT_BANDS_TITLE = 'How long you’d wait, city by city';
 export const WAIT_BANDS_DRAFT: ResearchPageDraft = {
-  path: '/research/wait-bands',
+  path: researchPagePath('wait-bands'),
   cardTitle: WAIT_BANDS_TITLE,
   cardBody: 'For each agency, how much of its network comes every 10, 15, 20, 30 or 60 minutes, by day and time of day.',
   heading: WAIT_BANDS_TITLE,
@@ -186,7 +187,7 @@ export const WAIT_BANDS_DRAFT: ResearchPageDraft = {
 
 const FREQUENT_MEANS_TITLE = 'What “frequent” means to each agency';
 export const FREQUENT_MEANS_DRAFT: ResearchPageDraft = {
-  path: '/research/what-frequent-means',
+  path: researchPagePath('what-frequent-means'),
   cardTitle: FREQUENT_MEANS_TITLE,
   cardBody: 'Each agency’s own definition of frequent service, in its own words, next to the one scale Atlas uses.',
   heading: FREQUENT_MEANS_TITLE,
@@ -199,7 +200,7 @@ export const FREQUENT_MEANS_DRAFT: ResearchPageDraft = {
 /** CIV-4900 (Ryan picked 1): fare data and index pages, no story; every figure with its surveyed-on date, never how to pay. */
 const FARE_BUYS_TITLE = 'What your fare buys';
 export const FARE_BUYS_DRAFT: ResearchPageDraft = {
-  path: '/research/what-your-fare-buys',
+  path: researchPagePath('what-your-fare-buys'),
   cardTitle: FARE_BUYS_TITLE,
   cardBody: 'Each agency’s adult single fare and fare cap, next to how much frequent service it runs.',
   heading: FARE_BUYS_TITLE,
@@ -211,7 +212,7 @@ export const FARE_BUYS_DRAFT: ResearchPageDraft = {
 
 const FARE_FREE_TITLE = 'Fare-free service and how often it comes';
 export const FARE_FREE_DRAFT: ResearchPageDraft = {
-  path: '/research/fare-free-frequency',
+  path: researchPagePath('fare-free-frequency'),
   cardTitle: FARE_FREE_TITLE,
   cardBody: 'Every fare-free agency, with how often its routes come at midday.',
   heading: FARE_FREE_TITLE,

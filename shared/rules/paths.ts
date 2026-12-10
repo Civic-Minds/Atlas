@@ -46,6 +46,8 @@ export function agencyIndexHeadingHref(country: string, region?: string): string
 }
 
 /** The fixed pages' paths: each page's route, prerender, SEO entry and every link to it read these (no path typed by hand). */
+/** The map, Atlas's home page. */
+export const HOME_PATH = '/';
 export const ABOUT_PATH = '/about';
 export const DOCS_PATH = '/about/docs';
 /** The For Transit Planners page (CIV-1320). */
@@ -64,6 +66,16 @@ export const LIVE_PATH = '/apps/live';
 export const historyAgencyPath = (slug: string) => `${HISTORY_PATH}?${AGENCY_CARD_PARAM}=${encodeURIComponent(slug)}`;
 export const liveMapAgencyPath = (slug: string) => `${LIVE_PATH}?${AGENCY_CARD_PARAM}=${encodeURIComponent(slug)}`;
 export const RESEARCH_PATH = '/research';
+/** A research page by its slug ("/research/night"), and a research map's story page ("/research/frequent-service/story"). */
+export const researchPagePath = (slug: string) => `${RESEARCH_PATH}/${slug}`;
+export const researchStoryPath = (slug: string) => `${researchPagePath(slug)}/story`;
+/** Retired apps: their old addresses redirect to the map (CIV-1925). */
+export const CORRIDORS_APP_PATH = '/apps/corridors';
+export const FARES_APP_PATH = '/apps/fares';
+/** The Night map's old app address; it opens the Night story's page. */
+export const NIGHT_APP_PATH = '/apps/night';
+/** The docs' old address; it opens DOCS_PATH. */
+export const DOCS_OLD_PATH = '/docs';
 /** Atlas Studio (CIV-1693), local only: the section opens its first page, the buses-needed calculator. */
 export const STUDIO_PATH = '/studio';
 export const STUDIO_VEHICLES_PATH = '/studio/vehicles';
@@ -123,3 +135,29 @@ export const BETA_R2_BUCKET = 'atlas-staging';
 /** The data release pointer the app reads, and the data version the browsers' caches follow (keys in the bucket). */
 export const RELEASE_POINTER_KEY = 'atlas/release.json';
 export const DATA_VERSION_KEY = 'atlas/data-version.json';
+
+/** The site's server endpoints (Vercel functions in api/ and the local API dev server) and its static data folder. */
+export const API_PATH = '/api';
+export const apiPath = (name: string) => `${API_PATH}/${name}`;
+export const DATA_PATH = '/data';
+export const dataPath = (file: string) => `${DATA_PATH}/${file}`;
+
+/** The cloud Live reader's paths (workers/atlas-live-read), under its own origin (LIVE_READ_ORIGIN). */
+export const LIVE_READ_PATH = '/live';
+export const liveReadPath = (what: string) => `${LIVE_READ_PATH}/${what}`;
+/** Each Worker's health check, read by the deploy workflow's smoke checks (live reader and hosted MCP). */
+export const WORKER_HEALTH_PATH = '/health';
+
+/** The hosted MCP's paths (workers/atlas-mcp): a tester's link, the request-more-use page and the admin endpoints. */
+export const MCP_ENDPOINT_PATH = '/mcp';
+/** Where every tester link's path starts. */
+export const MCP_TESTER_PATH_PREFIX = '/t/';
+export const mcpTesterPath = (token: string) => `${MCP_TESTER_PATH_PREFIX}${token}${MCP_ENDPOINT_PATH}`;
+/** A tester link's path, capturing its token; `tokenPattern` narrows what a token may be (any segment by default). */
+export const mcpTesterPathPattern = (tokenPattern = '[^/]+') => new RegExp(`^/t/(${tokenPattern})${MCP_ENDPOINT_PATH}/?$`);
+/** A tester link's path with its token hidden, for logs. */
+export const hideMcpTesterToken = (path: string) => path.replace(/^\/t\/[^/]+/, '/t/…');
+export const mcpMorePath = (ref: string) => `/more/${ref}`;
+export const MCP_MORE_PATH_PATTERN = /^\/more\/([^/]+)\/?$/;
+export const MCP_ADMIN_PATH = '/admin';
+export const mcpAdminPath = (what: string) => `${MCP_ADMIN_PATH}/${what}`;
