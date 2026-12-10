@@ -162,7 +162,7 @@ export const STUDIO_PRODUCT_COPY = {
   cards: {
     fleet: { title: PAGE_NAMES.studioVehicles, text: 'Pick a route and a time of day to see how many vehicles it runs now, and how many it would need to run more often. Routes that share vehicles are counted together.' },
     schedules: { title: PAGE_NAMES.studioSchedules, text: PLANNERS_COPY.cards.beforeAfter.text },
-    slowest: { title: 'Slowest Stretches', text: 'See where a route’s vehicles slow down, stretch by stretch and by time of day, from their recorded trips.' },
+    slowest: { title: 'Slowest Stretches', text: `See where a route’s vehicles slow down, stretch by stretch and by time of day, from the trips ${PAGE_NAMES.liveProduct} has recorded.` },
     // CIV-4633: the same card as the AI page's, so the same title.
     ai: { title: AI_ASSISTANT_COPY.cards.hosted.title, text: AI_ASSISTANT_COPY.cards.hosted.text, emphasis: AI_ASSISTANT_COPY.cards.hosted.emphasis },
   } satisfies Record<string, FeatureCardCopy>,
