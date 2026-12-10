@@ -1,5 +1,9 @@
 {
   "byAgency": {
+    "quinte": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "brampton": {
       "liveMap": "nowhere"
     },
@@ -45,6 +49,10 @@
     "siskiyou": "mac",
     "lax-flyaway": "mac",
     "start": "mac",
+    "rtcsnv": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "rtcwashoe": {
       "default": "public",
       "mcp": "nowhere"
@@ -279,6 +287,10 @@
     "thiers": "mac",
     "vendome": "mac",
     "vesoul": "mac",
+    "rochester-mn": {
+      "default": "public",
+      "mcp": "nowhere"
+    },
     "gatra": "mac",
     "flint-hills": {
       "default": "public",
