@@ -2,7 +2,8 @@
  * One-off backfill from local zips (CIV-4866: was backfill-cdta-history.ts and backfill-gcrta-history.ts, which differed
  * only in slug, zip list and the name in the period-key regex): process an agency's historical GTFS zips in the order
  * given (oldest first), write history snapshots to atlas-archive, and archive each zip. Does NOT touch atlas/<slug>.json.
- * Writes to R2: run only with an explicit go-ahead.
+ * Writes to R2: run only with an explicit go-ahead. Reads each zip's end date with the shared peekFeedInfo (feedPeek.ts,
+ * the date processing records, #1768), not the copies' own feed_info-only reader.
  *
  * Run: npx tsx pipeline/backfill-zip-history.ts <slug> <zip> [<zip> ...]
  * e.g. npx tsx pipeline/backfill-zip-history.ts gcrta "~/Downloads/gcrta Jun 27 2014.zip" "~/Downloads/gcrta 2016.zip"
@@ -12,29 +13,11 @@ import { resolve } from 'path';
 import { pathToFileURL } from 'node:url';
 import { config } from 'dotenv';
 config({ path: resolve('.env.local') });
-import JSZip from 'jszip';
 import { processGtfsBuffer } from './process-core.js';
 import { r2PutArchive } from './r2.js';
 import { writeBackfillSnapshot } from './historyBackfillSnapshot.js';
 import { assertKnownFlags } from './cliFlags.js';
-
-export async function peekFeedInfo(buf: Buffer): Promise<{ feedExpiry: string | null; feedVersion: string | null }> {
-  try {
-    const zip = await JSZip.loadAsync(buf);
-    const entry = zip.file('feed_info.txt') ??
-      zip.file(Object.keys(zip.files).find(f => f.endsWith('/feed_info.txt') && !zip.files[f].dir) ?? '');
-    if (!entry) return { feedExpiry: null, feedVersion: null };
-    const text = await entry.async('text');
-    const lines = text.trim().split(/\r?\n/);
-    if (lines.length < 2) return { feedExpiry: null, feedVersion: null };
-    const headers = lines[0].split(',').map(h => h.trim());
-    const values = lines[1].split(',').map(v => v.trim());
-    const get = (col: string) => { const i = headers.indexOf(col); return i >= 0 ? (values[i] || null) : null; };
-    return { feedExpiry: get('feed_end_date'), feedVersion: get('feed_version') };
-  } catch {
-    return { feedExpiry: null, feedVersion: null };
-  }
-}
+import { peekFeedInfo } from './feedPeek.js';
 
 /**
  * The history period a zip is filed under: its feed end date, else its feed version, else the file name after the
