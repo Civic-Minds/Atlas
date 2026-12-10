@@ -16,10 +16,8 @@ const PREFIXES = ['agency', 'agencies', 'area', 'region', 'apps', 'research', 's
 /** A quote, a template's `}` or a regex's `^` right before `/<prefix>` followed by `/`, a quote, `?` or `#` (regex slashes escaped or not). */
 const HAND_TYPED = new RegExp(`(['"\`}]|\\^\\\\)/?\\\\?/(${PREFIXES.join('|')})(\\\\?/|['"\`?#])`);
 
-/** Bucket keys, not site addresses: the MCP release folder and the on-demand export's files (CIV-4895). */
+/** Bucket keys, not site addresses: the on-demand export's files (CIV-4895). Release folders use shared/rules/paths.ts (CIV-5026). */
 const ALLOWED: Record<string, readonly string[]> = {
-  'scripts/mcp/releaseMcpFiles.ts': ['atlas/releases/${releaseId}/mcp', '${releasePrefixOf(live as ReleaseManifest)}/agencies'],
-  'shared/mcpRelease.ts': ['/atlas/releases/${releaseId}/mcp'],
   'shared/onDemand/onDemandExport.ts': ['${base}/agencies/'],
 };
 
