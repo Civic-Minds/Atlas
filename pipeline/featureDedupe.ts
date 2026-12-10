@@ -341,7 +341,8 @@ export interface FeatureDedupeContext {
  * the maps and sets in ctx are filled in place, so every later reader in process-core sees the same objects.
  */
 /** CIV-3943: a row's absorbed patterns, each with the headsigns its slot took it under, and the drawn shape's headsigns. */
-export type AbsorbedPatterns = { shapes: { shapeId: string; headsigns: string[] }[]; drawnHeadsigns: string[] };
+/** `shortTurn` (CIV-4215): a short-turn shape the analysis left out; its trips give values only at stops no rated pattern serves. */
+export type AbsorbedPatterns = { shapes: { shapeId: string; headsigns: string[]; shortTurn?: true }[]; drawnHeadsigns: string[] };
 
 export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
   const {
@@ -637,7 +638,7 @@ export function runFeatureDedupe(ctx: FeatureDedupeContext): GeoJsonFeature[] {
     absorbedShapesOf.set(feature, {
       shapes: [
         ...rated.map(shapeId => ({ shapeId, headsigns: headsignsOf(shapeId) })),
-        ...shortTurns.map(shapeId => ({ shapeId, headsigns: drawnHeadsigns })),
+        ...shortTurns.map(shapeId => ({ shapeId, headsigns: drawnHeadsigns, shortTurn: true as const })),
       ].sort((a, b) => a.shapeId.localeCompare(b.shapeId)),
       drawnHeadsigns,
     });

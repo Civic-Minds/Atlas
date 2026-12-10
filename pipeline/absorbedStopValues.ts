@@ -39,15 +39,23 @@ export function makeAbsorbedStopValues(ctx: AbsorbedStopContext) {
       ? [stopDepsByShapeRoute.get(`${shapeId}::${day}::${shortName}`)]
       : headsigns.map(headsign => stopDepsByShapeRoute.get(`${shapeId}::${day}::${shortName}::${headsign}`));
     const departures = new Map<string, number[]>();
-    for (const { shapeId, headsigns } of absorbed.shapes) {
-      for (const map of listsOf(shapeId, headsigns)) {
-        if (!map) continue;
-        const twin = departuresOf.get(map);
-        for (const [stopId, times] of map) {
-          if (drawnStations.has(childToParent.get(stopId) ?? stopId)) continue;
-          departures.set(stopId, [...(departures.get(stopId) ?? []), ...(twin ? twin.get(stopId) ?? [] : times)]);
+    // CIV-4215: rated patterns first; a short-turn pattern's trips then count only at stops no rated pattern serves, so a
+    // stop that already read the rated patterns keeps exactly that value (only stops with no value gain one).
+    const ratedStops = new Set<string>();
+    for (const pass of [false, true]) {
+      for (const { shapeId, headsigns, shortTurn } of absorbed.shapes) {
+        if ((shortTurn === true) !== pass) continue;
+        for (const map of listsOf(shapeId, headsigns)) {
+          if (!map) continue;
+          const twin = departuresOf.get(map);
+          for (const [stopId, times] of map) {
+            if (drawnStations.has(childToParent.get(stopId) ?? stopId)) continue;
+            if (pass && ratedStops.has(stopId)) continue;
+            departures.set(stopId, [...(departures.get(stopId) ?? []), ...(twin ? twin.get(stopId) ?? [] : times)]);
+          }
         }
       }
+      if (!pass) for (const stopId of departures.keys()) ratedStops.add(stopId);
     }
     if (departures.size === 0) return;
     // The drawn pattern's own trips at those stops count too: a stop it serves but that isn't in its drawn station set
