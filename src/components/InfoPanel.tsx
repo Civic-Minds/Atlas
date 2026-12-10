@@ -5,7 +5,7 @@ import { shortDate } from '../../shared/dateText';
 import { mailto } from '../../shared/contact';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { LiveIcon } from '../apps/live/components/LiveIcon';
-import { DROPDOWN_PANEL, dropdownAnim, AGENCY_LIST_FILTERS, PILL_SCROLL_ROW, Z_MODAL_BG } from '../styles';
+import { DROPDOWN_PANEL, dropdownAnim, AGENCY_LIST_FILTERS, PILL_SCROLL_ROW, Z_MODAL_BG, TRANSITION_SLOW } from '../styles';
 import Pill from './ui/Pill';
 import LinkCard from './ui/LinkCard';
 import Tag from './ui/Tag';
@@ -372,7 +372,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
         <div className={`${PANEL_HEADER_BAR} relative overflow-hidden`}>
           {/* Home title */}
           <div 
-            className={`absolute inset-y-0 left-5 right-12 flex items-center transition-all duration-300 ease-out ${
+            className={`absolute inset-y-0 left-5 right-12 flex items-center transition-all ${TRANSITION_SLOW} ${
               view === 'home' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'
             }`}
           >
@@ -382,7 +382,7 @@ export default function InfoPanel({ open, onClose, agencies, defaultTab, feature
 
           {/* Back (arrow only) + current page title */}
           <div 
-            className={`absolute inset-y-0 left-5 right-12 flex items-center gap-1.5 transition-all duration-300 ease-out ${
+            className={`absolute inset-y-0 left-5 right-12 flex items-center gap-1.5 transition-all ${TRANSITION_SLOW} ${
               view !== 'home' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'
             }`}
           >

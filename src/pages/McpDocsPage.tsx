@@ -22,7 +22,7 @@ import ExpandDialog from '../components/ui/ExpandDialog';
 import Pill from '../components/ui/Pill';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
-import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH } from '../styles';
+import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDE_WIDTH, HOVER_TRANSITION } from '../styles';
 import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
 import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
 import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
@@ -98,7 +98,7 @@ async function changeLink(c: McpLinkChange): Promise<{ ok: boolean; link?: strin
 }
 
 const FIELD = 'min-w-0 flex-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
-const ACTION = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50';
+const ACTION = `rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] ${HOVER_TRANSITION} hover:text-[var(--text-primary)] disabled:opacity-50`;
 /** The text boxes in the link card: one width, so they start and end in the same place. */
 const FORM_INPUT = `${FIELD} w-56 flex-none`;
 /**

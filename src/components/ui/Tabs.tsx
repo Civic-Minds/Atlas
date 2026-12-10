@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { HOVER_TRANSITION } from '../../styles';
 
 /**
  * CIV-4623 (Ryan, on the MCP link card's pill tabs: "How are these tabs lmfao"): one set of tabs, underlined at full text
@@ -25,7 +26,7 @@ export default function Tabs<T extends string>({ label, options, value, onChange
               onChange(next);
               (e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[options.findIndex(([o]) => o === next)])?.focus();
             }}
-            className={`-mb-px border-b-2 pb-2 text-sm font-bold transition-colors ${on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-dim)] hover:text-[var(--text-primary)]'}`}
+            className={`-mb-px border-b-2 pb-2 text-sm font-bold ${HOVER_TRANSITION} ${on ? 'border-[var(--accent)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-dim)] hover:text-[var(--text-primary)]'}`}
           >
             {text}
           </button>

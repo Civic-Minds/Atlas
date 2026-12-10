@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useOpenPath } from './AppLink';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
+import { HOVER_TRANSITION } from '../../styles';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -106,13 +107,13 @@ const VARIANTS = {
     headRow: 'border-b border-[var(--border-primary)] text-left text-[var(--text-dim)]',
     th: 'px-4 py-3 font-medium whitespace-nowrap',
     td: 'px-4 py-2.5',
-    row: 'border-b border-[var(--border-primary)] last:border-0 hover:bg-[var(--bg-btn-hover)]/40 transition-colors',
+    row: `border-b border-[var(--border-primary)] last:border-0 hover:bg-[var(--bg-btn-hover)]/40 ${HOVER_TRANSITION}`,
     gap: false,
   },
 } as const;
 
 /** A linked or hover-lit row's tint under the pointer: the shared button hover colour. */
-const ROW_HOVER = 'hover:bg-[var(--bg-btn-hover)] transition-colors';
+const ROW_HOVER = `hover:bg-[var(--bg-btn-hover)] ${HOVER_TRANSITION}`;
 
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
