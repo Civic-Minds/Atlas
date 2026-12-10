@@ -102,7 +102,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: a gap a few minutes over 1.5x on a frequent route is not worth a rider's attention; one bar replaces two that disagreed.
   - Source: Ryan, 2026-12-09 (Linear CIV-4837, picked 1); [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Gap words)
 - **A card names up to two long waits; with three or more it names none**
-  - What: Ryan: "A card names up to two long waits ('with two 35 min gaps', 'with gaps of 48 and 58 min'); with three or more it names none." Long waits by the test above, among the period's three longest gaps; the row's number, colour and filter are unchanged. Applies to #773's gap words (shared/rowHeadwayRules.ts rowGapWaits, wording in shared/headwayText.ts withLongGaps); D6's one-gap reading still names exactly one.
+  - What: Ryan: "A card names up to two long waits ('with two 35 min gaps', 'with gaps of 48 and 58 min'); with three or more it names none." Long waits by the test above, among the period's three longest gaps; the row's number, colour and filter are unchanged. Applies to #773's gap words (shared/rowHeadwayRules.ts rowGapWaits), a row's own D6 reading (pipeline/periodEdges.ts periodLongGaps, CIV-5029) and a stretch's (stretchPeriodTwoGaps, words only, where the row's or Shared stretch line's number is the stretch's usual wait, CIV-5037); wording in shared/headwayText.ts withLongGaps. No number changes.
   - Why: the card named its longest gap as "one" gap even where other waits were as long.
   - Source: [decision log](2026-12.md) (2026-12-10, CIV-4831, picked 1)
 - **A period with no regular cadence reads "Irregular"**
