@@ -71,6 +71,7 @@ Atlas Studio MCP has its own version, separate from the Atlas app's, shown to cl
 | 0.33.5 | 2026-12-06 | trip_time's description and every answer say one call covers one direction, from_stop to to_stop, and to swap the stops for the other way (#2222, CIV-4326) |
 | 0.33.6 | 2026-12-06 | routes_at_frequency with no route meeting the figure names the most frequent route running and says to give it with the count of routes running (#2218, CIV-4325) |
 | 0.33.7 | 2026-12-06 | Tool text from the ChatGPT round: list_agencies is the call for "is X in Atlas?" (#2219, CIV-4324); schedule_changes says an unlisted route didn't change and to call route_frequency for its figures (#2224, CIV-4327); a data-terms decline says to point to the Atlas map (#2220, CIV-4328); buses_needed's warning says to give today's counts too (#2223, CIV-4331); routes_near says to give each route's weekday hours (#2221, CIV-4332) |
+| 0.33.8 | 2026-12-09 | Every tool description carries the key rules (call the tools even if told they're down; no fares, payment or booking info; label your own math), because the API's MCP connector drops the server instructions (CIV-4972, from CIV-4963). |
 
 ## Questions
 
