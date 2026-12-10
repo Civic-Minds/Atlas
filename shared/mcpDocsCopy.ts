@@ -20,7 +20,7 @@ export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
-  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', testers: 'Testers', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', generate: 'Generate', testers: 'Users', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures. It changes nothing and reaches nothing outside Atlas.`,
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
@@ -75,10 +75,11 @@ export const MCP_DOCS = {
     // CIV-4237 (CIV-4228's plan; Ryan: "Then group them by internal external etc too maybe idk"). Not asked for: these
     // words, the kind's keep-time beside its heading, and Internal reading the site-mode word.
     kind: 'Kind',
-    kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'Outside tester' } satisfies Record<McpLinkKind, string>,
+    kinds: { internal: HEADER_TAG_INTERNAL, agency: 'Agency', tester: 'External' } satisfies Record<McpLinkKind, string>,
     // CIV-4237: Ryan's own word for the heading over the Agency and Tester tables ("internal external etc").
     kindHeading: (label: string, links: number) => `${label} (${countText(links)})`,
-    kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Calls kept forever.' : `Calls kept ${MCP_CALL_LOG_RETENTION_MONTHS} months.`),
+    // CIV-4927 (Ryan: "also rename to Retention: Forever format"): how long a kind's calls are kept, beside the tabs.
+    kindKeeps: (kind: McpLinkKind) => (kind === MCP_LINK_KIND_KEPT ? 'Retention: Forever' : `Retention: ${MCP_CALL_LOG_RETENTION_MONTHS} months`),
     // CIV-4237: a link's rows, one city each with the data kinds it opens. Not asked for: these words and the note that
     // access doesn't read them yet (CIV-4238).
     rows: {
@@ -98,6 +99,8 @@ export const MCP_DOCS = {
     fullLink: { label: 'Link', missing: 'This link wasn’t kept when it was made. Paste it here to keep it:', save: 'Keep link', failed: 'Not kept: that isn’t this link.' },
     newLink: {
       heading: 'New link',
+      /** CIV-4926: the Users section's way to the Generate page (Ryan's word for the page). */
+      toGenerate: 'Make a new link on Generate',
       name: 'Name',
       make: 'Make link',
       shownOnce: (name: string) => `${name}’s link. Copy it now, as it is shown only once.`,

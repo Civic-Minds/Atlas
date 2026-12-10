@@ -7,7 +7,8 @@
  * A row is one city and the data kinds it opens for that link. Rows are stored and shown now; the access check that reads
  * them is CIV-4238.
  */
-export const MCP_LINK_KINDS = ['internal', 'agency', 'tester'] as const;
+/** CIV-4927 (Ryan: "rename Outside tester to External then put it beside Internal"): the order the tabs and pills show. */
+export const MCP_LINK_KINDS = ['internal', 'tester', 'agency'] as const;
 export type McpLinkKind = typeof MCP_LINK_KINDS[number];
 /** A new link's kind unless the page picks another. */
 export const MCP_LINK_KIND_DEFAULT: McpLinkKind = 'tester';

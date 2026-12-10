@@ -91,6 +91,8 @@ export const INTERNAL_PATH = '/internal';
 export const MCP_DOCS_PATH = '/internal/mcp';
 /** CIV-4287: the help page with each AI app's steps for adding the MCP, local only like the MCP page. */
 export const MCP_SETUP_PATH = '/internal/mcp/setup';
+/** CIV-4926 (Ryan picked 2: "feel like 2 would be mcuh less ugly and clunky etc"): the MCP's Generate page, where links are made. Local only. */
+export const MCP_GENERATE_PATH = '/internal/mcp/generate';
 /** CIV-4535: the MCP's full tool list, grouped, local only like the MCP page. */
 export const MCP_TOOLS_PATH = '/internal/mcp/tools';
 /** CIV-2068: site visits from Google Analytics (dev server only). */
