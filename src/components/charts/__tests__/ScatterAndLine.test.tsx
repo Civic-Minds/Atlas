@@ -61,4 +61,11 @@ describe('Dot names beside the dots (CIV-4928)', () => {
     expect(placed.get('a')!.anchor === placed.get('b')!.anchor && placed.get('a')!.y === placed.get('b')!.y).toBe(false);
     expect(placed.get('c')!.anchor).not.toBe('start');
   });
+  it('names a dot boxed in by others further out, with a leader line to it', () => {
+    const box = { left: 0, right: 600, top: 0, bottom: 400 };
+    const dots = [0, 1, 2, 3, 4].map(i => ({ key: String(i), label: 'route_frequency', x: 300 + (i % 2) * 8, y: 200 + i * 6 }));
+    const placed = placeDotLabels(dots, box);
+    expect(placed.size).toBe(dots.length);
+    expect([...placed.values()].some(p => p.leader)).toBe(true);
+  });
 });

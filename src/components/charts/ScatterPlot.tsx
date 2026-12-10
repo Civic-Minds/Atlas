@@ -22,14 +22,15 @@ const LABEL_CHAR_W = 6.6;
 const LABEL_H = 14;
 
 /**
- * CIV-4928: where each dot's name goes, beside it, on whichever side (right, left, above, below) keeps it clear of every
- * name already placed, the dots and the plot's edges; a name with no clear side is left to the hover line.
+ * CIV-4928: where each dot's name goes: beside it, on whichever side (right, left, above, below) keeps it clear of every
+ * name already placed, the dots and the plot's edges; where no side is clear, the nearest clear spot further out, with a
+ * short leader line from the dot, so every dot is named and each name points to its own dot.
  */
 export function placeDotLabels(dots: readonly { key: Key; label: string; x: number; y: number }[], box: { left: number; right: number; top: number; bottom: number }) {
   type Rect = { x1: number; y1: number; x2: number; y2: number };
   const hit = (a: Rect, b: Rect) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
   const taken: Rect[] = dots.map(d => ({ x1: d.x - 6, y1: d.y - 6, x2: d.x + 6, y2: d.y + 6 }));
-  const placed = new Map<Key, { x: number; y: number; anchor: 'start' | 'end' | 'middle' }>();
+  const placed = new Map<Key, { x: number; y: number; anchor: 'start' | 'end' | 'middle'; leader?: { x: number; y: number } }>();
   for (const d of dots) {
     const w = d.label.length * LABEL_CHAR_W;
     const sides = [
@@ -38,10 +39,22 @@ export function placeDotLabels(dots: readonly { key: Key; label: string; x: numb
       { x: d.x, y: d.y - 10, anchor: 'middle' as const, r: { x1: d.x - w / 2, y1: d.y - 10 - LABEL_H + 3, x2: d.x + w / 2, y2: d.y - 7 } },
       { x: d.x, y: d.y + 19, anchor: 'middle' as const, r: { x1: d.x - w / 2, y1: d.y + 8, x2: d.x + w / 2, y2: d.y + 8 + LABEL_H } },
     ];
-    const ok = sides.find(s => s.r.x1 >= box.left && s.r.x2 <= box.right && s.r.y1 >= box.top && s.r.y2 <= box.bottom && !taken.some(t => hit(t, s.r)));
-    if (!ok) continue;
-    taken.push(ok.r);
-    placed.set(d.key, { x: ok.x, y: ok.y, anchor: ok.anchor });
+    const clear = (r: Rect) => r.x1 >= box.left && r.x2 <= box.right && r.y1 >= box.top && r.y2 <= box.bottom && !taken.some(t => hit(t, r));
+    const ok = sides.find(s => clear(s.r));
+    if (ok) { taken.push(ok.r); placed.set(d.key, { x: ok.x, y: ok.y, anchor: ok.anchor }); continue; }
+    // Further out, ring by ring in eight directions, the label's near end tied to the dot by a leader line.
+    let far: { x: number; y: number; anchor: 'start' | 'end'; r: Rect; lx: number; ly: number } | null = null;
+    for (let dist = 24; dist <= 160 && !far; dist += 12) {
+      for (const [ux, uy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+        const cx = d.x + ux * dist, cy = d.y + uy * dist * 0.6;
+        const anchor = ux < 0 ? 'end' as const : 'start' as const;
+        const r = anchor === 'start' ? { x1: cx, y1: cy - LABEL_H / 2, x2: cx + w, y2: cy + LABEL_H / 2 } : { x1: cx - w, y1: cy - LABEL_H / 2, x2: cx, y2: cy + LABEL_H / 2 };
+        if (clear(r)) { far = { x: anchor === 'start' ? cx + 2 : cx - 2, y: cy + 4, anchor, r, lx: cx, ly: cy }; break; }
+      }
+    }
+    if (!far) continue;
+    taken.push(far.r);
+    placed.set(d.key, { x: far.x, y: far.y, anchor: far.anchor, leader: { x: far.lx, y: far.ly } });
   }
   return placed;
 }
@@ -102,7 +115,14 @@ export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, fo
             <text x={0} y={10} fontSize={12} fill="var(--text-dim)" aria-hidden="true">{yTitle}</text>
             {labels && points.map(p => {
               const at = labels.get(p.key);
-              return at ? <text key={`l${p.key}`} x={at.x} y={at.y} textAnchor={at.anchor} fontSize={12} fill="var(--text-dim)" opacity={part.faded(p.key) ? FADED_OPACITY : 1} aria-hidden="true">{p.label}</text> : null;
+              if (!at) return null;
+              const op = part.faded(p.key) ? FADED_OPACITY : 1;
+              return (
+                <g key={`l${p.key}`} opacity={op} aria-hidden="true">
+                  {at.leader && <line x1={px(p.x)} y1={py(p.y)} x2={at.leader.x} y2={at.leader.y} stroke="var(--text-dim)" strokeWidth={1} />}
+                  <text x={at.x} y={at.y} textAnchor={at.anchor} fontSize={12} fill="var(--text-dim)">{p.label}</text>
+                </g>
+              );
             })}
             {points.map(p => (
               <circle
