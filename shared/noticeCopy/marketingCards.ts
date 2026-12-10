@@ -6,6 +6,8 @@ import { longDate } from '../dateText';
 import { FEATURE_NAMES, PAGE_NAMES } from '../pageNames';
 import { MCP_APP_NAMING_BAR } from '../mcpTestTally';
 import { LATE_ABOVE_MIN } from '../rules/live';
+import { PERIOD_LABELS, TIME_PERIODS, type PeriodKey } from '../rules/periods';
+import { hourRange } from '../timeText';
 
 /**
  * Every marketing-style card's words, in one file (CIV-4304, Ryan 2026-12-06: "should we centralize the wording we use in
@@ -45,12 +47,18 @@ export const dataSourceText = (agencies: string, countries: string) =>
   `Atlas covers ${agencies} transit agencies in ${countries}. It reads each agency’s published schedule data and checks most agencies for updates every week, so a service change shows up soon after the agency publishes it. If an agency’s schedule has run out, Atlas says so on the map.`;
 
 /** For Transit Planners: the hero's line (CIV-1788), the seven cards in a planner's workflow order (CIV-1710) and the demo card. */
+/** A time of day's clock hours from the map's own settings, e.g. "6–9 AM" (CIV-5017: never typed). */
+const periodHours = (key: PeriodKey): string => {
+  const p = TIME_PERIODS.find(x => x.key === key)!;
+  return hourRange(p.startHour, p.endHour);
+};
+
 export const PLANNERS_COPY = {
   intro: 'See how often every route runs, at every hour, across every agency in the region. It’s built for agency planners, consultants and city and regional staff.',
   cards: {
     frequency: { title: 'See Frequency, Not Just Routes', text: `Every route is coloured by how often it comes, ${headwayEveryList(PUBLIC_TIER_MAXES)} min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.` },
     // Ryan: "Probably need to be edited later ngl"; the text is unchanged for now.
-    dayTime: { title: 'Service by Day and Time', text: `Switch between ${joinList(DAY_TYPES.map(dayInSentence))}, then pick a time of day from AM peak to overnight, so peak, off-peak and owl service each get their own map. ${FEATURE_NAMES.compare} puts two of them side by side on desktop, and any route opens an hourly chart of how often it comes, from its first trip to its last.` },
+    dayTime: { title: 'Service by Day and Time', text: `Switch between ${joinList(DAY_TYPES.map(dayInSentence))}, then pick a time of day from ${PERIOD_LABELS.amPeak} (${periodHours('amPeak')}) to ${PERIOD_LABELS.overnight.toLowerCase()} (${periodHours('overnight')}), so rush hour, midday and late-night service each get their own map. ${FEATURE_NAMES.compare} puts two of them side by side on desktop, and any route opens an hourly chart of how often it comes, from its first trip to its last.` },
     agencies: { title: 'Every Agency on One Map', text: 'Transit doesn’t stop at an agency’s border, and neither does the map. See every agency’s routes together, or filter to just one.' },
     beforeAfter: { title: 'Before and After a Schedule Change', text: 'Compare two versions of a schedule route by route, for frequency, trips, first and last trips and trip time. Routes are grouped by how much they changed.', beta: true },
     vehiclesNeeded: { title: 'Vehicles Needed at Every Frequency', text: 'Pick a route and a time of day to see how many vehicles it runs now, and how many it would need for more frequent service. Routes that share vehicles are counted together.', beta: true },
@@ -63,7 +71,7 @@ export const PLANNERS_COPY = {
 /** For Researchers: the three cards (History is beta only) and the demo card. Its hero line is ATLAS_INTRO_TEXT. */
 export const RESEARCHERS_COPY = {
   cards: {
-    history: { title: 'How Service Changed, Year by Year', text: 'Past schedules are kept as dated snapshots, so a study of service growth or cuts can start from what was actually scheduled. Pick a year to map an agency’s routes as they ran then, and open any route to see its frequency over the years.', beta: true },
+    history: { title: 'How Service Changed, Year by Year', text: `Past schedules are kept as dated snapshots, so a study of service growth or cuts can start from what was actually scheduled. Pick a year to map an agency’s routes as they ran then, and open any route to see its frequency over the years.`, beta: true },
     compareCities: { title: 'Compare Cities on One Map', text: 'Put two maps side by side, each with its own city, day, time of day and frequency. Set one network’s weekday against its Sunday, or one city’s rush hour against another’s.' },
     cite: { title: 'Maps You Can Cite', text: 'Every exported map has a source and a date on it, so it’s ready to cite. A link opens the same view with the latest schedules.' },
   } satisfies Record<string, FeatureCardCopy>,
