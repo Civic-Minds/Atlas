@@ -351,6 +351,16 @@ export function buildShapeSelectionContext(
   };
 }
 
+/**
+ * CIV-4215: the shapes of a route direction (`routeId::dirId`) that the analysis left out as short turns (shorter than
+ * SHORT_TURN_LEN_RATIO of the longest), sorted. Their trips still leave from their own stops, so a stop only they serve
+ * gets the row's stop values (pipeline/featureDedupe.ts), whatever their share of the direction's trips.
+ */
+export function shortTurnShapes(ctx: Pick<ShapeSelectionContext, 'shapeCounts' | 'routeDirToAnalysisShapes'>, key: string): string[] {
+  const analysed = ctx.routeDirToAnalysisShapes.get(key) ?? new Set<string>();
+  return [...(ctx.shapeCounts.get(key)?.keys() ?? [])].filter(shapeId => !analysed.has(shapeId)).sort();
+}
+
 export function annotateShortTurnVariants(
   features: GeoJsonFeature[],
   ctx: Pick<ShapeSelectionContext, 'shapeCounts' | 'headsignShapeCounts' | 'routeDirToAnalysisShapes'>,

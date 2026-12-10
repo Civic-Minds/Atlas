@@ -71,4 +71,19 @@ describe('stops of patterns a row absorbs (CIV-3943)', () => {
     expect(row.stopOrder ?? []).not.toContain('5335');
     expect(row.stopPeriodHeadways['5335']).toEqual({ amPeak: 35, midday: 35, pmPeak: 35, evening: 35 });
   });
+
+  // Real RTD feed (2026-09-27 to 2027-01-02), route 15 weekday only. Toward Union Station Downtown, 7 trips start at
+  // 13th Ave & Lisbon St (35399) on a shape shorter than the line, which the analysis leaves out as a short turn. The stop
+  // had no 15 value, so its card and stop_frequency listed no route 15 (CIV-4215, #1372). Its own trips now give it one.
+  it('gives a stop only a short-turn variant leaves from a value on the row, without adding it to the drawn line', async () => {
+    const result = await processGtfsBuffer(await fixtureZip('rtd-15-short-turn-stop'), undefined, { slug: 'rtd-denver' });
+    const rows = JSON.parse(result.geojson).features
+      .map((feature: any) => feature.properties)
+      .filter((p: any) => p.stopId == null && p.routeShortName === '15' && p.day === 'Weekday' && p.directionId === 1);
+    expect(rows).toHaveLength(1);
+    const row = rows[0];
+    expect(row.stopOrder ?? []).not.toContain('35399');
+    expect(row.stopPeriodCoverageHeadways?.['35399']).toBeDefined();
+    expect(row.stopPeriodHeadways?.['35399']?.pmPeak).toBe(31);
+  });
 });
