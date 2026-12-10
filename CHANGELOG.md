@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's trip counts name any trip leaving before 6 AM**: trip_time counted it while the stop figure (which reads Atlas's periods) didn't, so Kingston 2 read 32 trips in one answer and 31 in another
 - **Asking Atlas Studio for more use sends the request again**: requests from the tool and the form failed with "couldn't be sent" because the hosted server couldn't reach Linear.
 - **The map loads faster on first visit**: the About, Docs, legal and other text pages now load only when opened, and visit counting and error reporting start after the page is up, while errors from the first moments are still reported.
 - **The About page shows what Atlas does before its research stories**: the stories now sit below the three feature cards

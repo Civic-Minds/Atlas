@@ -220,6 +220,12 @@ export const MCP_ANSWER_NOTES = {
   nowNoService: (n: { next: { label: string } }) => `No scheduled service in this part of the day now. The next part of the day is ${n.next.label}; ask about it for the next service.`,
 
   // tripTools.ts
+  /**
+   * CIV-4988 (#1543): a route's trips that leave outside Atlas's periods (before the AM peak starts or after Overnight
+   * ends), named so an answer can reconcile trip_time's count with the stop and route figures, which read the periods only.
+   */
+  tripsOutsidePeriods: (times: readonly string[], from: string, to: string) =>
+    `Includes ${times.length} ${times.length === 1 ? 'trip' : 'trips'} leaving outside Atlas's periods (${from} to ${to} the next morning), at ${joinList([...times])}; stop and route figures read the periods only, so they count ${times.length} fewer.`,
   tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`,
   tripDepartures: 'Departures from the first stop on trips that go on to the second.',
 
