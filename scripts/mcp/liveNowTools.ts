@@ -15,7 +15,7 @@ import { LIVE_AGENCY_TIMEZONES } from '../../shared/livePollingConfig';
 import { RECORDING_SLUGS, LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
 import { routeIsRecorded } from '../../shared/liveCoverage';
 import { bunchedText, cutoffsFrom, gappedText } from '../../shared/liveCutoffs';
-import { NOW_RECENT_MIN, NOW_WINDOW_MIN, directionStopsInOrder, gapKind, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
+import { NOW_RECENT_MIN, NOW_WINDOW_MIN, directionStopsInOrder, gapKind, loneTripTowards, nowDirections, routeNow, type NowRouteRow } from '../../shared/liveNow';
 import { isLiveEligibleSlug } from '../../shared/livePollingConfig';
 import { readLiveStop, readLiveVehicles } from './liveStopData';
 import { vehicleCardName } from '../../src/apps/live/components/vehicleCardModel';
@@ -149,8 +149,14 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       const rows = (await data.routeWithRows(a, day, s)).rows as unknown as NowRouteRow[];
       // Every stop on the rows is placed, even one the stop list lacks, so each direction keeps its whole pattern and its name.
       const placed = new Map(rows.flatMap(r => r.stopOrder ?? []).map(id => [id, stopsById.get(id) ?? { name: id, lat: 0, lon: 0 }]));
-      for (const d of nowDirections(rows, placed, period, await liveNames(a, s, stopsById))) {
+      const dirNames = await liveNames(a, s, stopsById);
+      for (const d of nowDirections(rows, placed, period, dirNames)) {
         for (const p of d.patterns) for (const st of p) if (!at.has(`${name}|${st.stopId}`)) at.set(`${name}|${st.stopId}`, { towards: d.label, scheduledGapMin: st.scheduledGapMin });
+      }
+      // CIV-4547: a side only the route's lone trips serve still names their direction, as the stop card lists them (CIV-4659).
+      for (const side of sides) {
+        const towards = at.has(`${name}|${side.id}`) ? null : loneTripTowards(rows, side.id, dirNames);
+        if (towards) at.set(`${name}|${side.id}`, { towards, scheduledGapMin: null });
       }
     }
     const read = await Promise.all(sides.map(async s => ({ s, live: await readLiveStop(a.slug, s.id) })));
