@@ -34,8 +34,11 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
   // map stop, that gap is not one riders there get (KCM 49 weekday late: "with one 40 min gap" at a stop whose longest is 30),
   // so the period's gap words come from the map stop's own longest wait instead.
   const oneGap = { ...(p.rowPeriodGap ?? {}) };
-  // CIV-4731: the gap spread a range in place of Irregular reads is the map stop's too, where the card reads the period there.
+  // CIV-4731: a range in place of Irregular names the waits at the stop the card names, the map stop, in every period: the row's
+  // own spread is read on its terminal list, another stop (NJT 27 to Irvington, weekday PM: 7–13 at its first stop, 16–76 at the
+  // map stop).
   const spread = { ...(p.periodGapSpread ?? {}) };
+  for (const k of PERIODS) { if (rows.gapSpread?.[k] != null) spread[k] = rows.gapSpread[k]; else delete spread[k]; }
   const covered: PeriodKey[] = [];
   for (const k of PERIODS) {
     const cadence = rows.cadence?.[k];
@@ -45,7 +48,6 @@ export function readCardAtMapStop(p: ShapeProperties): ShapeProperties {
     if (rows.longestGap?.[k] != null) longest[k] = rows.longestGap[k];
     sustained[k] = (rows.consistent ?? []).includes(k);
     delete oneGap[k];
-    if (rows.gapSpread?.[k] != null) spread[k] = rows.gapSpread[k]; else delete spread[k];
   }
   const read: ShapeProperties = {
     ...p,
