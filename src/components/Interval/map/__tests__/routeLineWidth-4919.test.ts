@@ -53,3 +53,11 @@ describe("Studio's remembered agency dims the rest only while it is in view (CIV
     expect(focusAgenciesInView(null, [ttc], toronto)).toBeNull();
   });
 });
+
+describe('faded lines follow the base width, never above it (CIV-4919)', () => {
+  it('is 1.25 px at zoom 11, as before, and below the base at every zoom', async () => {
+    const { fadedRouteWidthAt, FADED_ROUTE_WIDTH_PX } = await import('../routeStyle');
+    expect(fadedRouteWidthAt(11)).toBeCloseTo(FADED_ROUTE_WIDTH_PX);
+    for (let i = 0; i < ROUTE_LINE_WIDTH_STOPS.length; i += 2) expect(fadedRouteWidthAt(ROUTE_LINE_WIDTH_STOPS[i])).toBeLessThan(ROUTE_LINE_WIDTH_STOPS[i + 1]);
+  });
+});

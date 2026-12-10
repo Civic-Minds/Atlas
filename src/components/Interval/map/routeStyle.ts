@@ -37,6 +37,15 @@ export const FADED_ROUTE_WIDTH_SCALE = FADED_ROUTE_WIDTH_PX / ROUTE_LINE_WIDTH_S
  * each of the base width's zoom stops, the faded lines at FADED_ROUTE_WIDTH_SCALE of the base there. MapLibre allows zoom
  * only at the top of an expression, so the case sits inside one interpolate over the same stops.
  */
+/** CIV-4919: a faded line's width at a zoom: the base width there (clamped at its ends) times FADED_ROUTE_WIDTH_SCALE. */
+export function fadedRouteWidthAt(zoom: number): number {
+  const st = ROUTE_LINE_WIDTH_STOPS;
+  let base: number = st[st.length - 1];
+  if (zoom <= st[0]) base = st[1];
+  else for (let i = 2; i < st.length; i += 2) if (zoom <= st[i]) { base = st[i - 1] + ((zoom - st[i - 2]) / (st[i] - st[i - 2])) * (st[i + 1] - st[i - 1]); break; }
+  return base * FADED_ROUTE_WIDTH_SCALE;
+}
+
 export function widthByZoomWithFade(caseAt: (fadedPx: number, basePx: number, zoom: number) => unknown): unknown[] {
   const out: unknown[] = ['interpolate', ['linear'], ['zoom']];
   for (let i = 0; i < ROUTE_LINE_WIDTH_STOPS.length; i += 2) {
@@ -189,8 +198,9 @@ export const RESEARCH_OVERLAY_LAYERS = [
  */
 export function researchOverlayPaint(defaultWidth: unknown, selectedRoute: string | null): { opacity: unknown; width: unknown } {
   if (!selectedRoute) return { opacity: OVERLAY_ROUTE_OPACITY, width: defaultWidth };
-  const fade = selectedRouteFade(routeKeyMatchExpression(selectedRoute));
-  return { opacity: fade.opacity, width: focusedOverlayWidth(defaultWidth, fade.width) };
+  const match = routeKeyMatchExpression(selectedRoute);
+  const fade = selectedRouteFade(match);
+  return { opacity: fade.opacity, width: focusedOverlayWidth(defaultWidth, match, fade.width) };
 }
 
 /**
@@ -199,13 +209,13 @@ export function researchOverlayPaint(defaultWidth: unknown, selectedRoute: strin
  * zoom, so a flat 3.5 would thin the selection). A zoom expression must stay the top-level interpolate,
  * so the case goes inside each stop.
  */
-function focusedOverlayWidth(defaultWidth: unknown, focusedWidth: unknown): unknown {
-  const [, match, selectedWidth, fadedWidth] = focusedWidth as [string, unknown, number, number];
+function focusedOverlayWidth(defaultWidth: unknown, match: unknown, focusedWidth: unknown): unknown {
   if (!Array.isArray(defaultWidth) || defaultWidth[0] !== 'interpolate') return focusedWidth;
   const [op, curve, input, ...stops] = defaultWidth as unknown[];
   const out: unknown[] = [op, curve, input];
   for (let i = 0; i < stops.length; i += 2) {
-    out.push(stops[i], ['case', match, ['max', selectedWidth, stops[i + 1]], fadedWidth]);
+    const zoom = stops[i] as number;
+    out.push(zoom, ['case', match, ['max', SELECTED_ROUTE_WIDTH_PX, stops[i + 1]], fadedRouteWidthAt(zoom)]);
   }
   return out;
 }
