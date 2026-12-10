@@ -88,9 +88,9 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | octranspo | `shared/routeCardModel.ts` | shows the Shared stretch line only in a route card direction that splits | a one-destination direction's line repeated its only row (Ryan's CIV-3965 pick 1: OC Transpo only; every agency is CIV-4206) | CIV-3965 | 2026-12-05 |
 | rideon | `shared/routeBranch.ts` | derives Orange/Blue branch for Ride On route FLASH from the headsign | Ride On publishes Flash Orange and Flash Blue under one GTFS route record | — | — |
 | barrie | `shared/routeVariants.ts` | excludes Barrie 8A and 8B from branch-variant folding | Barrie 8A and 8B are separate routes sharing only two end stops | CIV-115 | — |
-| goraleigh | `shared/routeVariants.ts` | excludes GoRaleigh 11 and 11L from branch-variant folding | GoRaleigh 11 and 11L are separate routes | https://github.com/Civic-Minds/Atlas/issues/303 | — |
+| goraleigh | `shared/routeVariants.ts` | excludes GoRaleigh 11 and 11L from branch-variant folding | GoRaleigh 11 and 11L are separate routes | https://github.com/Transit-Atlas/Atlas/issues/303 | — |
 | goraleigh | `shared/routeVariants.ts` | excludes GoRaleigh 15 and 15L from branch-variant folding | GoRaleigh 15 and 15L are separate routes | CIV-115 | — |
-| halifax | `shared/routeVariants.ts` | excludes 7A and 7B from branch-variant folding | 7A and 7B are opposite loop directions sharing zero real stops, so no combined frequency is valid | https://github.com/Civic-Minds/Atlas/issues/335 | — |
+| halifax | `shared/routeVariants.ts` | excludes 7A and 7B from branch-variant folding | 7A and 7B are opposite loop directions sharing zero real stops, so no combined frequency is valid | https://github.com/Transit-Atlas/Atlas/issues/335 | — |
 | laredo | `shared/routeVariants.ts` | excludes El Metro 8A and 8B from branch-variant folding | El Metro 8A and 8B share only 9 stops then serve different corridors | CIV-115 | — |
 | laredo | `shared/routeVariants.ts` | excludes El Metro 7A and 7B from branch-variant folding | El Metro 7A and 7B share only a 1 km downtown approach | CIV-115 | — |
 | rtd-denver | `shared/routeVariants.ts` | keeps RTD 0L as its own card, not a branch | RTD's Limited routes are their own services (Ryan's CIV-4163 pick 1: Denver only) | CIV-4163 | 2026-12-05 |
@@ -104,7 +104,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | sfmta | `shared/routeVariants.ts` | keeps Muni 1X as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (1X beside 1) | CIV-3994 | — |
 | sfmta | `shared/routeVariants.ts` | keeps Muni 30X as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (30X beside 30) | CIV-3994 | — |
 | sfmta | `shared/routeVariants.ts` | keeps Muni 38R as its own card, not a branch | Muni's lettered Rapid and Express routes are their own services (38R beside 38) | CIV-3994 | — |
-| thebus | `shared/routeVariants.ts` | excludes TheBus 1 and 1L from branch-variant folding | TheBus 1 and 1L are separate routes | https://github.com/Civic-Minds/Atlas/issues/303 | — |
+| thebus | `shared/routeVariants.ts` | excludes TheBus 1 and 1L from branch-variant folding | TheBus 1 and 1L are separate routes | https://github.com/Transit-Atlas/Atlas/issues/303 | — |
 | thunder-bay | `shared/routeVariants.ts` | excludes 3M from branch-variant folding | 3M shares only 3 terminal stops with 3C/3J, so it is left out of that family | CIV-115 | — |
 | windsor | `shared/routeVariants.ts` | excludes Transway 1A and 1C from branch-variant folding | Transway 1A and 1C are separate routes sharing only a short downtown segment | — | — |
 | bart | `src/components/Interval/sidebar/useSuggestedRoutes.ts` | applies BART's direction-suffix grouping to suggested-route keys and labels | same BART one-route-per-direction naming (see routeSuggestion.ts) | — | — |
@@ -1468,7 +1468,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | appalcart | — | — | — | — |
-| appleton | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Civic-Minds/Atlas/actions/runs/48177104383 | 2026-12-09 |
+| appleton | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Transit-Atlas/Atlas/actions/runs/48177104383 | 2026-12-09 |
 | bata | — | — | — | — |
 | beach-cities-transit | — | — | — | — |
 | bowling-green | — | — | — | — |
@@ -1512,7 +1512,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | sct | — | — | — | — |
 | siskiyou | — | — | — | — |
 | smart-or | — | — | — | — |
-| somerset-county-nj | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Civic-Minds/Atlas/actions/runs/48177104383 | 2026-12-09 |
+| somerset-county-nj | — | Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end, 20281208, is a placeholder. | https://github.com/Transit-Atlas/Atlas/actions/runs/48177104383 | 2026-12-09 |
 | space-coast | — | — | — | — |
 | streamline | — | — | — | — |
 | sunline | — | — | — | — |

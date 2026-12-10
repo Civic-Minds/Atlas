@@ -104,7 +104,7 @@ export async function readPointer(file, publicUrl, fetchImpl = fetch) {
 const gh = (...args) => JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
 async function main() {
-  const repo = process.env.GITHUB_REPOSITORY ?? 'Civic-Minds/Atlas';
+  const repo = process.env.GITHUB_REPOSITORY ?? 'Transit-Atlas/Atlas';
   const now = Date.now();
   const since = new Date(now - LOOKBACK_HOURS * 3_600_000).toISOString();
   const problems = [];

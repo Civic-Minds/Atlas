@@ -92,11 +92,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A value needs 3 departures, not a percentage**
   - What: 3 departures (2 gaps) is the minimum to read a pattern; after an edge allowance it is 4.
   - Why: 2 trips cannot show a cadence; 4 would reject real half-hourly service. Riders feel frequency, not share of trips.
-  - Source: [methodology INDEX](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Civic-Minds/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
+  - Source: [methodology INDEX](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
 - **Frequency tolerances are settled**
   - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19).
   - Why: chosen from a census of 1,160 feeds and a review of example routes. Check these before asking.
-  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Civic-Minds/Atlas/issues/567), [#568](https://github.com/Civic-Minds/Atlas/issues/568), [#570](https://github.com/Civic-Minds/Atlas/issues/570), [#571](https://github.com/Civic-Minds/Atlas/issues/571), PR [#584](https://github.com/Civic-Minds/Atlas/pull/584)
+  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Transit-Atlas/Atlas/issues/567), [#568](https://github.com/Transit-Atlas/Atlas/issues/568), [#570](https://github.com/Transit-Atlas/Atlas/issues/570), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), PR [#584](https://github.com/Transit-Atlas/Atlas/pull/584)
 - **One long wait is named when it is 1.5x the usual and 10 min longer**
   - What: Ryan: "name one long wait when it's at least 1.5× the usual and at least 10 min longer". One test (shared/oneLongWait.ts) for the card's gap words, D6's one-gap reading and the lists; a period names its one long wait only when exactly one gap passes. TransLink 321 Saturday AM: 30 against 11 is named; 18 against 10 is not. Supersedes the plain 1.5x bar of #773's gap words and #1239 (superseded 2026-12-09, CIV-4837) and D6's sustained-gap test (15+ min over and 1.7x) for one-gap words.
   - Why: a gap a few minutes over 1.5x on a frequent route is not worth a rider's attention; one bar replaces two that disagreed.
@@ -104,7 +104,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A period with no regular cadence reads "Irregular"**
   - What: when a number is only one gap between a few departures, or the filter finds no regular cadence though the route runs, the row says so instead of the number, everywhere: "Irregular" on cards, in table cells and in list values, one label in shared/noticeCopy.ts. The Night card keeps "Runs irregularly overnight".
   - Why: the earlier "no regular service during this period" read as if nothing runs in the period.
-  - Source: Ryan, 2026-10-31 (Linear CIV-1238), superseding the 2026-10-17 wording; card wording "Irregular" since 2026-11-27 (CIV-3136); [#954](https://github.com/Civic-Minds/Atlas/issues/954), [#955](https://github.com/Civic-Minds/Atlas/issues/955)
+  - Source: Ryan, 2026-10-31 (Linear CIV-1238), superseding the 2026-10-17 wording; card wording "Irregular" since 2026-11-27 (CIV-3136); [#954](https://github.com/Transit-Atlas/Atlas/issues/954), [#955](https://github.com/Transit-Atlas/Atlas/issues/955)
 - **A card row whose service comes more often partway through names the slower part first**
   - What: a row whose period starts slowly and then runs more often reads "every 32 min, then every 17 from 4:37 PM" (the slower longest wait, then the faster one and when it starts). A plain "from" now only means the first bus, as a plain "until" means the last; "until …, then every N" (service slowing down) is unchanged. Ordinary, branch and Shared stretch rows alike; card wording only, the colour and the filter are unchanged.
   - Why: "every 17 min from 4:37 PM" read as if the first bus was at 4:37.
@@ -147,7 +147,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **A route with no all-day value stays without one**
   - What: a direction that does not run at midday is "limited" and gets no all-day value; a busy stretch alone never passes a route. The all-day value is internal (the map has no All day option); riders see only the "limited".
   - Why: a peak-only route is not all-day service.
-  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 7, 8 and 11, [#899](https://github.com/Civic-Minds/Atlas/issues/899)
+  - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) rules 7, 8 and 11, [#899](https://github.com/Transit-Atlas/Atlas/issues/899)
 - **The route grade follows the existing branch and steady filter rule**
   - What: the route's grade comes from the same branch and steady rules above, with no second rule for grading.
   - Why: one rule means the map, cards and filter always agree.
@@ -169,4 +169,4 @@ Current rules on this topic: what each does, why, and where it came from. Check 
 - **Times are read in whole minutes, except routes an agency lists as running to the second**
   - What: every feed time drops its seconds before it is read, except on the routes an agency's config lists in `secondsRoutes`, whose timetable runs to the second; today only TTC Lines 1 and 4. An agency-specific fix, not a rule for trains.
   - Why: whole minutes read TTC Line 4 (every 5½ min) as every 5, and Line 1's 2:40–3:29 and 3:53–4:25 gaps as every 4 and 5.
-  - Source: [decision log](2026-11.md) (2026-11-26), [#1824](https://github.com/Civic-Minds/Atlas/issues/1824), Linear CIV-2959
+  - Source: [decision log](2026-11.md) (2026-11-26), [#1824](https://github.com/Transit-Atlas/Atlas/issues/1824), Linear CIV-2959
