@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1184 config exceptions across 375 agencies (106 with reason, link and date); 39 in code.
+1186 config exceptions across 376 agencies (108 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -42,6 +42,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
 | Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
+| Full-route version under the short-turn cut-off read | `fullRouteShapes` | 1 | 2 | 2 | 2 | 2 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Stop card shows its own destination's wait | `stopValuesOwnDestination` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
@@ -1346,6 +1347,13 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
 | ripta | routeShortName 20, directionId 0 | Job Lot and TF Green Airport trips both run inbound to Kennedy Plaza via Elmwood Ave; the Job Lot line is 27 of the Airport's 50 stops, so only the Airport pat… | CIV-3808 | — |
+
+## Full-route version under the short-turn cut-off read (`fullRouteShapes`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| broome | routeShortName 7, directionId 0 | Every weekday outbound shape runs BC Junction (702) to Oakdale Commons (3562.2) under one headsign: 7otb_full (11 trips), 7otb_No_AR (0.707 of the longest, 27 … | CIV-4854 | 2026-12-09 |
+| broome | routeShortName 7, directionId 1 | Every weekday inbound trip runs Oakdale Commons (3562.2) to BC Junction (1) under one headsign, about every 40 minutes, on 7inb_with_AR (4 trips, 7:50 AM and 3… | CIV-4854 | 2026-12-09 |
 
 ## Origin read from its own trips (`originOwnTripRows`)
 
