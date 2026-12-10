@@ -15,5 +15,5 @@ export async function devFetchRequest(req: IncomingMessage, port: number): Promi
     for await (const chunk of req) chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
     if (chunks.length) body = Buffer.concat(chunks);
   }
-  return new Request(`http://localhost:${port}${req.url}`, { method, headers, ...(body ? { body } : {}) });
+  return new Request(`http://localhost:${port}${req.url}`, { method, headers, ...(body ? { body: new Uint8Array(body) } : {}) });
 }
