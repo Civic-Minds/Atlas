@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { backLinkLabel } from '../../../shared/backLinks';
+import { PAGE_NAMES } from '../../../shared/pageNames';
 import PageContents, { activeSectionIndex, headingScrolledPast, listScrolls, LIST_SCROLL_SLACK_PX } from '../PageContents';
 
 const ITEMS = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }, { id: 'three', label: 'Three' }];
@@ -184,5 +186,25 @@ describe('the page title moves above the list at any scroll speed (CIV-4893)', (
     expect(headingScrolledPast({ isIntersecting: false, boundingClientRect: { top: HEADER - HEIGHT + 1 }, rootBounds: { top: HEADER } })).toBe(true);
     expect(headingScrolledPast({ isIntersecting: false, boundingClientRect: { top: 2000 }, rootBounds: { top: HEADER } })).toBe(false);
     expect(headingScrolledPast({ isIntersecting: true, boundingClientRect: { top: 100 }, rootBounds: { top: HEADER } })).toBe(false);
+  });
+});
+
+// CIV-4925 (Ryan: "these back links could be in the table of contents like the tools is on the main one with the arrow
+// pointing back instead"): a subpage's way back is an entry in the "On this page" list, the arrow pointing back.
+describe('the back entry in the "On this page" list (CIV-4925)', () => {
+  it('lists "← <parent page>" with the page links, saying "Back to <parent>" to screen readers', () => {
+    render(<PageContents items={[{ id: 'a', label: 'A' }]} back={{ href: '/internal/mcp', label: PAGE_NAMES.mcpDocs }} />);
+    const back = screen.getByRole('link', { name: backLinkLabel(PAGE_NAMES.mcpDocs) });
+    expect(back.getAttribute('href')).toBe('/internal/mcp');
+    expect(back.textContent).toBe(PAGE_NAMES.mcpDocs);
+    expect(back.closest('[data-contents-links]')).not.toBeNull();
+    expect(back.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+  });
+  it('no page that uses the docs layout shows a standalone back link; it goes in the list', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { execSync } = await import('node:child_process');
+    const files = execSync('git grep -l "DocsPageLayout" -- "src/**/*.tsx"', { encoding: 'utf8' }).split('\n').filter(f => f && !f.includes('__tests__') && !f.endsWith('DocsPageLayout.tsx'));
+    expect(files.length).toBeGreaterThan(5);
+    for (const f of files) expect([f, /backLinkLabel\(|BACK_ARROW|\.back\}/.test(readFileSync(f, 'utf8'))]).toEqual([f, false]);
   });
 });

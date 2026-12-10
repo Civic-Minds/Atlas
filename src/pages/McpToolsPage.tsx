@@ -4,7 +4,6 @@ import { useEffect } from 'react';
  * only). The list is read from the tool definitions the server sends the AI, each with its plain summary (TOOL_SUMMARIES),
  * so it can't drift; the words are in shared/mcpDocsCopy.ts.
  */
-import AppLink from '../components/ui/AppLink';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
 import DocsPageLayout from '../components/ui/DocsPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
@@ -14,8 +13,7 @@ import { TOOLS, TOOL_SUMMARIES } from '../../scripts/mcp/toolDefs';
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
 import { MCP_DOCS_PATH } from '../../shared/rules/paths';
-import { tabTitle } from '../../shared/pageNames';
-import { LINK } from './pageStyles';
+import { PAGE_NAMES, tabTitle } from '../../shared/pageNames';
 
 const T = C.tools;
 const TITLE = C.contents.tools;
@@ -41,7 +39,7 @@ const toolColumns: DataTableColumn<ToolRow>[] = [
 export default function McpToolsPage() {
   useEffect(() => { document.title = tabTitle(TITLE); }, []);
   return (
-    <DocsPageLayout contents={{ items: TOOL_SECTIONS }}>
+    <DocsPageLayout contents={{ items: TOOL_SECTIONS, back: { href: MCP_DOCS_PATH, label: PAGE_NAMES.mcpDocs } }}>
       <PageTitle>{TITLE}</PageTitle>
       <p className={PAGE_LEAD}>{T.intro}</p>
       {TOOL_SECTIONS.map(s => (
@@ -50,7 +48,6 @@ export default function McpToolsPage() {
           <div className="mt-4"><ScrollX><DataTable layout="fill" columns={toolColumns} rows={s.tools} rowKey={t => t.name} caption={s.label} /></ScrollX></div>
         </section>
       ))}
-      <p className={`${PAGE_LEAD} mt-12`}><AppLink to={MCP_DOCS_PATH} className={LINK}>{T.back}</AppLink></p>
     </DocsPageLayout>
   );
 }

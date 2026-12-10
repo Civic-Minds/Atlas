@@ -1,6 +1,6 @@
 import { countText, decimalText } from './numberText';
-import { backLinkLabel } from './backLinks';
 import { HEADER_TAG_INTERNAL } from './siteMode';
+import { PAGE_NAMES } from './pageNames';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
 import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLinks';
@@ -14,7 +14,7 @@ import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from
 const MCP_LINK = mcpTesterLink('<your key>');
 
 /** The MCP page's name: its title, and where its subpages' back links return to (shared/backLinks rule). */
-const MCP_DOCS_TITLE = 'MCP';
+const MCP_DOCS_TITLE = PAGE_NAMES.mcpDocs;
 
 export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
@@ -34,7 +34,6 @@ export const MCP_DOCS = {
     groups: { find: 'Find', schedules: 'Schedules', changes: 'Changes', planning: 'Planning', live: 'Live' },
     // Not asked for: "Other", for a tool no group lists yet (none today).
     other: 'Other',
-    back: backLinkLabel(MCP_DOCS_TITLE),
   },
   // CIV-4535 B: Editorial's table; the server version sits beside the page title. CIV-4892 (Ryan: "the sentences are long
   // that is the issue"): each row cut short, same facts, for the status dots UX puts beside them.
@@ -233,7 +232,6 @@ export const MCP_SETUP = {
     },
   ] as const satisfies readonly McpSetupApp[],
   keepPrivate: 'The link is the key. Anyone who has it can use it, so keep it out of shared files and screenshots.',
-  back: backLinkLabel(MCP_DOCS_TITLE),
 };
 
 /** The setup page's apps: those the supported list holds (supportedAiApps, CIV-4287), in MCP_SETUP's order, each named from it. */

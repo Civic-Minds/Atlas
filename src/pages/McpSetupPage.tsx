@@ -13,7 +13,7 @@ import { MCP_TEST_TALLY, supportedAiApps } from '../../shared/mcpTestTally';
 
 type SetupApp = ReturnType<typeof mcpSetupApps>[number];
 import { MCP_DOCS_PATH } from '../../shared/rules/paths';
-import { tabTitle } from '../../shared/pageNames';
+import { PAGE_NAMES, tabTitle } from '../../shared/pageNames';
 import { LINK } from './pageStyles';
 
 const PARAGRAPH = PAGE_LEAD;
@@ -42,7 +42,7 @@ function AppSteps({ app }: { app: SetupApp }) {
 export default function McpSetupPage() {
   useEffect(() => { document.title = tabTitle(S.title); }, []);
   return (
-    <DocsPageLayout contents={{ title: S.contentsTitle, items: CONTENTS }}>
+    <DocsPageLayout contents={{ title: S.contentsTitle, items: CONTENTS, back: { href: MCP_DOCS_PATH, label: PAGE_NAMES.mcpDocs } }}>
       <PageTitle>{S.title}</PageTitle>
       <p className={PARAGRAPH}>{S.purpose}</p>
       <section className="mt-12" aria-labelledby={TODO_ID}>
@@ -56,7 +56,6 @@ export default function McpSetupPage() {
         <p className={PARAGRAPH}>{S.keepPrivate}</p>
       </section>
       {APPS.map(app => <AppSteps key={app.id} app={app} />)}
-      <p className={`${PARAGRAPH} mt-12`}><AppLink to={MCP_DOCS_PATH} className={LINK}>{S.back}</AppLink></p>
     </DocsPageLayout>
   );
 }
