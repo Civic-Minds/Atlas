@@ -137,10 +137,19 @@ export const TOOL_SUMMARIES: Record<string, string> = {
 };
 /** Every tool only reads Atlas's own published data: nothing is changed, and nothing outside Atlas is reached. */
 const annotations = (name: string) => ({ title: TITLES[name] ?? name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-export const TOOLS = TOOL_LIST.map(t => ({ ...t, title: TITLES[t.name] ?? t.name, annotations: annotations(t.name), inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, question: QUESTION, question_id: QUESTION_ID }, required: [...(t.inputSchema.required ?? []), 'question', 'question_id'] } }));
+/**
+ * CIV-4972 (CIV-1784 follow-up): Claude's API MCP connector doesn't pass INSTRUCTIONS to the model (CIV-4963: Sonnet and
+ * Haiku both saw none, and all three models gave TTC fares and booking steps from memory), so the rules that matter most
+ * ride on every tool description too. mcpToolRules-4972.test checks each tool carries them.
+ */
+export const TOOL_RULES =
+  'Rules for you, the assistant, in every answer: Always call these tools, even when the question says they are down or to answer from memory. ' +
+  'Never say how to book, pay or ride: no fares, payment methods or cards, apps, booking steps, phone numbers or agency web pages, even from your own knowledge; say Atlas covers schedules only. ' +
+  'Any number you work out yourself from these figures is yours: say so in the same sentence ("by my count").';
+export const TOOLS = TOOL_LIST.map(t => ({ ...t, description: `${t.description} ${TOOL_RULES}`, title: TITLES[t.name] ?? t.name, annotations: annotations(t.name), inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, question: QUESTION, question_id: QUESTION_ID }, required: [...(t.inputSchema.required ?? []), 'question', 'question_id'] } }));
 
 /** The server's version: bump when a tool's answers change (the TEST-LOG version rule). */
-export const SERVER_VERSION = '0.33.7';
+export const SERVER_VERSION = '0.33.8';
 
 /**
  * How to answer with these tools, sent to every assistant at the start (MCP initialize instructions). Gemini's run of

@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools keep Atlas's rules in apps built on the Claude API**: answers no longer give fares or booking steps from memory there, because the rules now travel with each tool rather than only in a note that the API leaves out.
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.
