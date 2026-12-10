@@ -140,7 +140,7 @@ export interface RouteProperties {
    */
   pieceReadings?: PieceReadings;
   /**
-   * CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): where the direction's main stretch has no number,
+   * CIV-3777 (Brampton and TransLink 314 only, CIV-4956; agency config branchLinesUnderNoNumberTrunk): where the direction's main stretch has no number,
    * the route card still gives each branch its own line from pieceReadings (#2086). Absent elsewhere.
    */
   branchLinesUnderNoNumberTrunk?: boolean;

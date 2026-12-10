@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1181 config exceptions across 372 agencies (105 with reason, link and date); 39 in code.
+1182 config exceptions across 373 agencies (106 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | End tail read apart | `endTailRows` | 1 | 1 | 1 | 1 | 0 |
 | Side stretch left out of the route figure | `quietTails` | 1 | 1 | 1 | 1 | 1 |
 | Part of the day counted by first-stop departure | `firstStopPeriods` | 1 | 1 | 1 | 1 | 1 |
-| Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
+| Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 2 | 6 | 6 | 6 | 6 |
 | Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
 | Full-route version under the short-turn cut-off read | `fullRouteShapes` | 1 | 2 | 2 | 2 | 2 |
@@ -1327,6 +1327,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | brampton | 31 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
 | brampton | 50 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
 | brampton | 511 | Route 1A buses run up Coventry Rd about every 32 min, but the route 1 card never listed them because the shared stretch reads Irregular. With the setting, each… | CIV-3777 | 2026-12-05 |
+| translink | 314 | Route 314 weekday AM: the shared stretch has no number, so the card showed no branch rows; with the setting, the buses starting at River Rd @ Centre St get the… | CIV-4956 | 2026-12-10 |
 
 ## Unrated tie goes to more trips (`unratedTieMoreTrips`)
 

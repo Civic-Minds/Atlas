@@ -11,6 +11,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The Atlas Live, Atlas Studio and MCP pages say what each lets you do, in one line under the title**: readers didn't know what "MCP" meant from its title alone
 - **Stop cards no longer list a destination with no buses of its own at the stop in that part of the day**: Winnipeg BLUE at stop 60029 showed a Downtown row for the morning from Downtown trips that start further along the route
 - **Atlas Studio's AI tools say which trips set a route's slower graded figure**: TransLink's 99 "every 23 min" beside "every 3 min" now names the Boundary Loop short turns, so the two figures no longer read as a contradiction.
+- **Route cards list buses that start partway along the route, even beside a branch row**: Brampton 5's evening buses from Gore Meadows were left off the card because the direction already had a "to Bovaird West" row.
 - **Atlas Studio's agency rankings answer again on the hosted server**: rankings failed with "Too many subrequests" because each agency's route names were a separate read.
 - **Atlas's contact address is now ryan@transitatlas.fyi**: every contact link, the privacy policy, the terms and the security policy point to the Atlas address instead of a personal one
 - **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026

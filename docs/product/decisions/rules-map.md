@@ -175,10 +175,14 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where two patterns share a route card row, the one with trips in the period gets the row before the one that draws more stops. Rows an agency setting names (origin rows, named end sections, Brampton's branch lines) keep their approved order. Card rows only.
   - Why: TransLink 321 late at night read "to Scott Rd · Irregular" though its last bus leaves at 7:21 PM, while the Surrey Central buses that do run had no row.
   - Source: accuracy first (Ryan, 2026-12-09), [decision log](2026-12.md) (2026-12-09, CIV-4732, CIV-4450)
-- **Brampton: each branch gets its own line where the shared stretch has no number**
-  - What: on the routes an agency setting (branchLinesUnderNoNumberTrunk) lists, a direction whose shared stretch has no number for the period still gives each branch its own line from its own trips, and the shared stretch gets no line of its own. Only Brampton routes 1, 5, 31, 50 and 511 (10 cards), listed by route so no other route's data changes. Card lines only; no frequency rule, map colour or filter change.
-  - Why: route 1A buses run up Coventry Rd about every 32 min, but the route 1 card only said "to Queen East · Irregular".
-  - Source: Ryan, 2026-12-05 (CIV-3777, #2086): "1" (Brampton only)
+- **Brampton and TransLink 314: each branch gets its own line where the shared stretch has no number**
+  - What: on the routes an agency setting (branchLinesUnderNoNumberTrunk) lists, a direction whose shared stretch has no number for the period still gives each branch its own line from its own trips, and the shared stretch gets no line of its own. Only Brampton routes 1, 5, 31, 50 and 511 (10 cards) and TransLink 314, listed by route so no other route's data changes. Card lines only; no frequency rule, map colour or filter change.
+  - Why: route 1A buses run up Coventry Rd about every 32 min, but the route 1 card only said "to Queen East · Irregular". TransLink 314 weekday AM showed no branch rows; it now reads "from Eastbound River Rd @ Centre St: every 40".
+  - Source: Ryan, 2026-12-05 (CIV-3777, #2086): "1" (Brampton only); TransLink 314 added 2026-12-10 (CIV-4956): "1", [decision log](2026-12.md)
+- **Buses that start partway get their own "from" row, even beside a branch row**
+  - What: a branch piece with no feature of its own that comes before the shared stretch (buses starting partway) reads its own "from X" row, also when the direction already has a named branch row. Card rows only; no row is removed.
+  - Why: Brampton 5 weekday evening showed only "to Bovaird West: every 31", leaving off the buses from Gore Meadows (about every 71 until 9:31 PM).
+  - Source: Ryan, 2026-12-10 (CIV-4956, #1365): "1", [decision log](2026-12.md); supersedes #1636's "left out when the direction has a named branch row" (2026-11-21, CIV-1959)
 - **A named direction's end sections each get a row with their own wait**
   - What: where an agency setting (endSectionRows) names a route-direction-day, each section its trains end on draws its own "to X" row reading its own piece of the line; a piece with no figure reads "Irregular". The hour chart is unchanged. Only GO Lakeshore West toward Aldershot on weekdays. Card rows only; no frequency rule, map colour or filter change.
   - Why: the card read "to Confederation GO: every 30" for a stop 3 trains a day reach.
