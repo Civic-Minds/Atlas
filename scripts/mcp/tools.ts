@@ -732,14 +732,16 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
     if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const file = await data.scheduleComparison(a.slug);
-    if (!file) return { agency: a.name, comparison: null, note: MCP_ANSWER_NOTES.noComparison };
+    // CIV-4986: say when History has nothing for the agency, so no answer offers a history Atlas can't give.
+    const historyNote = await data.hasHistory(a.slug) ? {} : { historyNote: MCP_ANSWER_NOTES.changesNoHistory(a.name) };
+    if (!file) return { agency: a.name, comparison: null, note: MCP_ANSWER_NOTES.noComparison, ...historyNote };
     const changes = data.frequencyChanges(file);
     const from = offset != null ? Math.max(0, Number(offset)) : 0, size = limit != null ? Math.max(1, Math.min(200, Number(limit))) : 40;
     const paired = data.pairedChanges(file);
     const date = (ymd: string) => `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
     return {
       compares: `${file.day ?? 'one day'} service on ${date(file.before.date)} (before) with ${date(file.after.date)} (after)`,
-      agency: a.name, scheduleValidThrough: validThrough(a),
+      agency: a.name, scheduleValidThrough: validThrough(a), ...historyNote,
       figure: gradeFigure('before and after are each', 'route_frequency'),
       routesAdded: paired.filter(c => !c.before).map(c => c.route), routesRemoved: paired.filter(c => !c.after).map(c => c.route),
       frequencyChanges: changes.slice(from, from + size).map(c => ({ route: c.route, name: c.name, period: `${c.period} (${c.hours})`, ...(c.cardWords ? { before: c.cardWords.before, after: c.cardWords.after, mapGrade: `${scheduleSideText(mapGradeOf(c.before), c.beforeRuns)} → ${scheduleSideText(mapGradeOf(c.after), c.afterRuns)}` } : { before: scheduleSideText(mapGradeOf(c.before), c.beforeRuns), after: scheduleSideText(mapGradeOf(c.after), c.afterRuns) }), better: c.better, ...(c.before != null || c.after != null ? { waitMinutes: `${c.before ?? '–'} → ${c.after ?? '–'}` } : {}), ...(c.tripsBefore != null && c.tripsAfter != null ? { tripsPerDay: `${c.tripsBefore} → ${c.tripsAfter}` } : {}), ...(c.publicChange ? {} : { sameOnTheMap: true }) })),
