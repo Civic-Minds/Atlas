@@ -12,11 +12,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import './loadEnv.js';
-import type { AgencyIdPick } from './filterGtfs.js';
 import { peekFeedDates } from './archiveSelection.js';
 import { reprocessArchivePick, type ArchivePickAgency } from './archivePick.js';
-import { type GtfsPreprocessSetting } from './process-core.js';
-import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds } from './agencyFeeds.js';
+import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, type AgencyProcessingOptions } from './agencyFeeds.js';
 import { resolveFeedUrl } from './feedUrl.js';
 import {
   rawFeedArchiveKey,
@@ -37,7 +35,7 @@ import { configFromIndexEntry } from '../shared/agencyRegistryName.js';
 import { assertKnownFlags } from './cliFlags.js';
 import { timetableUploadOn } from './runArtifacts.js';
 
-interface Agency extends FeedAvailabilityEntry {
+interface Agency extends FeedAvailabilityEntry, AgencyProcessingOptions {
   slug: string;
   name: string;
   center?: [number, number];
@@ -46,25 +44,6 @@ interface Agency extends FeedAvailabilityEntry {
   feedUrl?: string | null;
   feedApiKeyEnvVar?: string;
   feedApiKeyParam?: string;
-  supplementalFeedUrls?: string[];
-  agencyId?: AgencyIdPick;
-  routeTypes?: number[];
-  preprocess?: GtfsPreprocessSetting;
-  excludeRouteShortNames?: string[];
-  excludeTripHeadsigns?: string[];
-  skipLetterSuffixMerge?: boolean;
-  mergeEquivalentShapeVariants?: boolean;
-  mergeEquivalentShapeVariantsAllModes?: boolean;
-  mergeEquivalentShapeVariantsRouteTypes?: string[];
-  keepLongShapeJumps?: boolean;
-  skipClusteredJumpRepair?: boolean;
-  poolSingleTripShapes?: boolean;
-  mergeIdenticalShapeIds?: boolean;
-  referenceDateFromRunDate?: boolean;
-  skipBlockTripHeadways?: boolean;
-  nextServiceDatesFeedUrls?: string[];
-  nextServiceDatesSkipWeekendEvents?: boolean;
-  fare?: number;
   lastFeedVersion?: string | null;
   lastRawArchiveKey?: string | null;
   [key: string]: unknown;

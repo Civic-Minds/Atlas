@@ -151,6 +151,13 @@ export interface AgencyFeedConfig {
   nextServiceDatesSkipWeekendEvents?: boolean;
 }
 
+/** CIV-5022: the processing options every agency list repeats (refresh, reprocess, restore), typed once from AgencyFeedConfig. */
+export type AgencyProcessingOptions = Pick<AgencyFeedConfig,
+  | 'agencyId' | 'routeTypes' | 'preprocess' | 'excludeRouteShortNames' | 'excludeTripHeadsigns' | 'supplementalFeedUrls' | 'fare'
+  | 'skipLetterSuffixMerge' | 'mergeEquivalentShapeVariants' | 'mergeEquivalentShapeVariantsAllModes' | 'mergeEquivalentShapeVariantsRouteTypes'
+  | 'keepLongShapeJumps' | 'skipClusteredJumpRepair' | 'poolSingleTripShapes' | 'mergeIdenticalShapeIds'
+  | 'referenceDateFromRunDate' | 'skipBlockTripHeadways' | 'nextServiceDatesFeedUrls' | 'nextServiceDatesSkipWeekendEvents'>;
+
 export interface AgencyProcessOverrides {
   /** Resolved fare (e.g. from fare-overrides.json); falls back to the agency's legacy `fare`. */
   manualBaseFare?: number;
