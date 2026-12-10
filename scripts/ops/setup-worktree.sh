@@ -11,6 +11,12 @@ main=$(git -C "$root" worktree list --porcelain | awk '/^worktree /{print substr
 [ "$root" = "$main" ] && exit 0   # the main checkout sets itself up (npm ci)
 cd "$root" || exit 0
 
+# CIV-4724: every worktree's .env.local is a link to this one file, so a tool writing "its" .env.local rewrote the
+# shared file (2026-12-09: a helper replaced it with a 313-byte copy). It stays read-only; edit it on purpose with
+# `chmod u+w` first, then make it read-only again.
+[ -f "$main/.env.dev-public" ] && [ -w "$main/.env.dev-public" ] && chmod a-w "$main/.env.dev-public" \
+  && echo "setup-worktree: made $main/.env.dev-public read-only (shared by every worktree's .env.local)" >&2
+
 if [ ! -e .env.local ] && [ ! -L .env.local ]; then
   if [ -f "$main/.env.dev-public" ]; then ln -s "$main/.env.dev-public" .env.local && echo "setup-worktree: .env.local -> $main/.env.dev-public" >&2
   else echo "setup-worktree: no $main/.env.dev-public to link as .env.local (key-free dev settings); dev servers may lack them" >&2; fi
