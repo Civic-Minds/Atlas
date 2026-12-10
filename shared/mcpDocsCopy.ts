@@ -145,12 +145,10 @@ export const MCP_DOCS = {
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
   // per tool, error rate, slowest tools). Not asked for: these words and the column names.
   calls: {
-    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it and by tool: a chart of each tool’s calls, most used first, then a table with each tool’s error rate and times.',
+    intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it and by tool, slowest on average first.',
     unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
-    /** CIV-4928: a tool's bar in the chart, read aloud (not asked for: these words). */
-    toolBar: (tool: string, calls: number, rate: string, ms: string) => `${tool}: ${countText(calls)} calls, ${rate} errors, ${ms} on average`,
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
     checksApp: 'Atlas checks',

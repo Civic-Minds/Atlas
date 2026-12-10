@@ -3,7 +3,6 @@ import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
-import RankedBars from '../components/charts/RankedBars';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
 import InlineList from '../components/ui/InlineList';
@@ -24,7 +23,7 @@ import Pill from '../components/ui/Pill';
 import ArrowLink from '../components/ui/ArrowLink';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
-import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH, HOVER_TRANSITION } from '../styles';
+import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH } from '../styles';
 import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
 import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
 import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
@@ -481,25 +480,7 @@ function Calls() {
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
       <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
-      {/* CIV-4928 (Ryan, on the tool table: "This could be a dynamic chart or smth too"): each tool's calls as the shared bar
-          chart, most used first, in one colour (its error rate and times are in the table); the table stays as its readable twin. */}
-      <div className="mt-6">
-        <RankedBars
-          label={CL.tool}
-          details="mcp-tool-calls-table"
-          labelWidth="11rem"
-          max={Math.max(1, ...byTool.map(t => t.calls))}
-          bars={[...byTool].sort((a, b) => b.calls - a.calls).map(t => ({
-            key: t.key ?? '',
-            label: t.key,
-            value: t.calls,
-            fill: 'var(--accent)',
-            sentence: CL.toolBar(t.key ?? '', t.calls, rate(t), CL.ms(t.averageMs)),
-          }))}
-        />
-        {/* The table stays in view under the chart (error rate and times aren't in the bars); the chart points to it. */}
-        <div id="mcp-tool-calls-table" className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
-      </div>
+      <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
     </>
   );
 }
