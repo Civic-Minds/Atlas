@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain .mjs CI script with no type declarations
-import { DATA_WORKFLOWS, ON_DEMAND_BETA_URL, ON_DEMAND_CONFIG_DIR, ON_DEMAND_PREFIX, gateHold, onDemandProblem, prProblem, releaseProblem, runProblem } from '../../.github/scripts/check-data-landed.mjs';
+import { DATA_WORKFLOWS, ON_DEMAND_BETA_URL, ON_DEMAND_CONFIG_DIR, ON_DEMAND_PREFIX, gateHold, jobLog, onDemandProblem, prProblem, releaseProblem, runProblem } from '../../.github/scripts/check-data-landed.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ON_DEMAND_PREFIX as SHARED_ON_DEMAND_PREFIX } from '../../shared/onDemandData';
@@ -99,5 +99,28 @@ describe('a release gate hold (CIV-5020)', () => {
     expect(text).not.toMatch(/publish step failed/);
     // A failure the gate didn't cause still reads as one.
     expect(runProblem(refresh, run, steps, null, gateHold('Error: The live code was not ready'))).toMatch(/publish step failed/);
+  });
+  // CIV-5020 follow-up: the real log is coloured. `gh api` refused to print it, so every hold read as no hold.
+  const coloured = log.split('\n').map(line => line
+    .replace(/RED (?!\()/, '\x1b[31mRED\x1b[0m ')
+    .replace('Blocked: ', '\x1b[1;31mBlocked:\x1b[0m \x1b]8;;https://example.test\x07')
+  ).join('\r\n') + '\x1b[?25h';
+
+  it('reads a hold from a log full of terminal escape sequences', async () => {
+    const fetchImpl = async (url: string, init: { headers: Record<string, string> }) => {
+      expect(url).toBe('https://api.github.com/repos/Transit-Atlas/Atlas/actions/jobs/42/logs');
+      expect(init.headers.Authorization).toBe('Bearer t0k');
+      return new Response(coloured);
+    };
+    const text = await jobLog('Transit-Atlas/Atlas', 42, { token: 't0k', fetchImpl: fetchImpl as unknown as typeof fetch });
+    expect(text).toContain('\x1b[');
+    const hold = gateHold(text);
+    expect(hold?.blocked).toEqual(['evansville']);
+    expect(hold?.flags.get('evansville')).toEqual(['day-lost: no route lines on Sunday now (Sunday 6 -> 0)', 'expired: service ended 20250115, before today (20261209)']);
+  });
+
+  it('reads an unreadable log as no hold', async () => {
+    const fetchImpl = async () => new Response('gone', { status: 410 });
+    expect(await jobLog('Transit-Atlas/Atlas', 42, { token: 't0k', fetchImpl: fetchImpl as unknown as typeof fetch })).toBe('');
   });
 });
