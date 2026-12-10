@@ -36,6 +36,8 @@
  * zip's own first full week in force, so a holiday is a day that loses the vote (no holiday list,
  * no re-pick). Published sidecars are never rewritten: a sidecar that differs is a conflict.
  *
+ *   --reading-main-stretch   CIV-4374: with --pin-from, mark the rebuilt sidecar `reading: mainStretch` (the re-read's mark;
+ *                       the published top-level fields stay as they are). Without it a pinned rebuild adds nothing.
  *   --pin-from <dir>    CIV-1430: rebuild published periods at their ORIGINAL reference date. <dir> holds the
  *                       published sidecars at <dir>/history-v2/{slug}/{periodKey}.json; each zip must be named
  *                       {periodKey}.zip. The zip is read at that sidecar's refDate (the old picker with that
@@ -54,6 +56,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { processAgencyFeeds } from './agencyFeeds.js';
 import { peekFeedDates } from './archiveSelection.js';
+import { HISTORY_V2_READING_MAIN_STRETCH } from '../shared/historyV2.js';
 import { backfillSupplementalIdPrefixes, backfillSupplementalPolicy, buildSidecar, buildV2Routes, localDirSink, periodKeyForZip, periodWinner, writeSidecar, type BuildV2Report } from './historyV2.js';
 import { readFeedEvidence } from './historyWeekend.js';
 import { buildPeriodShapes, shapeTripStats, extractRouteShapes, periodShapesKey } from './historyShapes.js';
@@ -201,7 +204,7 @@ async function main(): Promise<void> {
         // CIV-1430: the full rebuild (the published top-level fields, today's routes) goes under full-rebuild/; it is
         // what history-rebuild.yml uploads since Ryan chose the full redo (2026-11-14). The weekend-only merge (option
         // 1: the published file plus ONLY the rebuilt weekend p / t / tp) stays in the main out dir for reference.
-        sidecar = { ...published, routes: built.routes };
+        sidecar = { ...published, routes: built.routes, ...(process.argv.includes('--reading-main-stretch') ? { reading: HISTORY_V2_READING_MAIN_STRETCH } : {}) };
         await fullSink!.put(`history-v2/${slug}/${periodKey}.json`, JSON.stringify(sidecar));
         if (noTripOut) {
           // CIV-1862: the no-trips flag goes only on routes this rebuild reproduces exactly (per-route match).

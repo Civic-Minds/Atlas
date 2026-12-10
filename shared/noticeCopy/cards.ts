@@ -7,6 +7,7 @@ import { plural } from '../overflowText';
 import { searchPlaceholder } from './emptyStates';
 import { agencyPreviewOnly, type ShowsEntry } from '../agencyShows';
 import { FEATURE_NAMES } from '../pageNames';
+import { devPlaceholder } from '../devPlaceholder';
 
 // ---- Route card ----
 // N1 weekday-variation. CIV-2896: the full sentence opens E8; the card shows it too until Ryan picks its short line.
@@ -92,6 +93,10 @@ export const REPORT_NEEDS_REASON = 'Select a reason or describe what is wrong.';
 // N53 history-trip-time
 /** Ryan's wording, 2026-11-12 (CIV-1127): about the length of the frequency box's sentence. */
 export const HISTORY_TRIP_TIME_NOTE = 'This compares one typical weekday trip, end to end, over the same stops and path.';
+
+// CIV-4851: the note on a History row whose figure was read the older way. Editorial writes the wording later; until then
+// the dev-only placeholder holds its place (empty on beta, preview and public, so nothing shows there).
+export const HISTORY_OLDER_READING_NOTE = devPlaceholder('CIV-4851: Editorial wording for a schedule read the older way');
 
 // N56 history-order
 export const HISTORY_ROUTE_ORDER_NOTE = 'Biggest changes first';
