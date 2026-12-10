@@ -40,7 +40,7 @@ export async function usage(get: (path: string) => Promise<Response>, today: Dat
   const daily = await get('/admin/usage');
   if (daily.ok) return { available: true, days: fillDays((await daily.json() as { days: McpUsageDay[] }).days, since, until), complete: true };
   if (daily.status !== 404) return { available: false };
-  const list = await get('/admin/testers');
+  const list = await get('/admin/testers?links=1');
   if (!list.ok) return { available: false };
   const { testers } = await list.json() as { testers: McpTester[] };
   const logs = await Promise.all(testers.map(async t => {

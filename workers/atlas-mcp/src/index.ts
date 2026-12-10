@@ -13,6 +13,7 @@ import { withMapLinkTags, mcpClientFrom, MCP_CLIENTS, type McpClient } from '../
 import { serverHandlers as handlers, SERVER_TOOLS } from '../../../scripts/mcp/serverTools';
 
 import { linkToken } from './linkToken';
+import { listRow } from './listRow';
 import { deleteOldCalls } from './retention';
 import { usageByDay } from './usage';
 import { CALL_GROUPS_SQL, clientInfoFrom, clientInfoOfSession, sessionClientSuffix, type McpClientInfo } from '../../../shared/mcpCallLog';
@@ -308,7 +309,10 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
     // CIV-4237: each link's kind and rows; an Internal link's full link, which only this admin route returns.
     const rows = await env.DB.prepare('SELECT t.name, t.created_at, t.revoked_at, t.kind, CASE WHEN t.kind = ? THEN t.full_link END AS full_link, t.daily_cap, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name) AS calls, (SELECT COUNT(*) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS calls_7d, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name) AS questions, (SELECT COUNT(DISTINCT NULLIF(TRIM(c.question_id), \'\') || char(31) || substr(c.at, 1, 10)) FROM calls c WHERE c.tester = t.name AND c.at >= ?) AS questions_7d FROM testers t ORDER BY t.created_at').bind(MCP_LINK_KIND_KEPT, weekAgo, weekAgo).all();
     const linkRows = await env.DB.prepare('SELECT id, tester, city, kinds FROM link_rows ORDER BY id').all<{ id: number; tester: string; city: string; kinds: string }>();
-    return json({ testers: rows.results.map(t => ({ ...t, rows: rowsOf(linkRows.results, String(t.name)) })) });
+    // A helper printed three Internal links reading this list (2026-12-10); they were rotated. Full links now come back only
+    // when asked for (?links=1, which Studio's MCP page sends), so a plain read of the list never shows a token.
+    const withLinks = url.searchParams.get('links') === '1';
+    return json({ testers: rows.results.map(t => ({ ...listRow(t, withLinks), rows: rowsOf(linkRows.results, String(t.name)) })) });
   }
   if (!name && request.method === 'POST') {
     const body = await request.json<{ name?: string; kind?: string; dailyCap?: number | null }>().catch(() => ({} as { name?: string; kind?: string; dailyCap?: number | null }));
