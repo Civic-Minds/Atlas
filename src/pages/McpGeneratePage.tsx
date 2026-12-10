@@ -11,10 +11,11 @@ import { CARD_NOTICE } from '../styles';
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { MCP_DAILY_CALL_CAP_DEFAULT } from '../../shared/mcpTesters';
 import { MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, type McpLinkKind } from '../../shared/mcpLinks';
-import { MCP_DOCS_PATH } from '../../shared/rules/paths';
+import { MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
 import { tabTitle } from '../../shared/pageNames';
 import { changeLink } from './mcpLinkChange';
 
+const GENERATE_ID = 'mcp-generate';
 const T = C.testers;
 const N = T.newLink;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
@@ -58,8 +59,9 @@ export default function McpGeneratePage() {
     if (r.ok && r.link) { setMade({ name: who, link: r.link, kept: kind === MCP_LINK_KIND_KEPT }); setName(''); setKind(MCP_LINK_KIND_DEFAULT); setCap(''); } else setError(r.error || N.failed);
   };
   return (
-    <DocsPageLayout contents={{ items: [], links: [{ href: MCP_DOCS_PATH, label: C.title }] }}>
-      <PageTitle>{C.contents.generate}</PageTitle>
+    // The MCP page's own side menu links, as Tools and Connect have them, so Generate sits beside them (a menu needs an item).
+    <DocsPageLayout contents={{ items: [{ id: GENERATE_ID, label: C.contents.generate }], links: [{ href: MCP_DOCS_PATH, label: C.title }, { href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }] }}>
+      <PageTitle id={GENERATE_ID}>{C.contents.generate}</PageTitle>
       <Card as="form" tone="surface" padding="compact" className="mt-6 max-w-xl" onSubmit={(e: React.FormEvent) => { e.preventDefault(); void make(); }}>
         <Part label={N.name} first>
           <input type="text" value={name} onChange={e => setName(e.target.value)} aria-label={N.name} maxLength={60} className={FIELD} autoFocus />

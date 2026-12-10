@@ -4,7 +4,6 @@ import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import RankedBars from '../components/charts/RankedBars';
-import ChartTableDetails from '../components/charts/ChartTableDetails';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
 import InlineList from '../components/ui/InlineList';
@@ -498,7 +497,8 @@ function Calls() {
             sentence: CL.toolBar(t.key ?? '', t.calls, rate(t), CL.ms(t.averageMs)),
           }))}
         />
-        <ChartTableDetails id="mcp-tool-calls-table" caption={CL.tool} columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} />
+        {/* The table stays in view under the chart (error rate and times aren't in the bars); the chart points to it. */}
+        <div id="mcp-tool-calls-table" className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
       </div>
     </>
   );
