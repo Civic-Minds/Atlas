@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's stop_now calls a live gap long or short against the figure the stop card shows**: it compared with the stop's raw timetable value, which can differ from the card where a stop reads a range, a shared stretch or several destinations
 - **Atlas Studio's stop_now names the direction of a bus at a stop only lone trips serve**: since lone trips show on stop cards, its arrivals there came with no direction
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.

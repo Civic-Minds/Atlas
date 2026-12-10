@@ -3,6 +3,7 @@ import { routeName as mapRouteName } from '../routeName';
 import type { McpAgency, McpStop } from '../../../shared/mcpStore';
 import { PERIOD_KEYS, periodWithHours } from '../../../shared/config';
 import { type DayType } from '../../../shared/rules/days';
+import type { TimePeriod } from '../../../shared/cardTypes';
 import { compareRouteNumber } from '../../../shared/sortCompare';
 import { metresBetween, withinMetres } from '../../../shared/geoDistance';
 import { nearestPointKm, placePoints, thinPlacePoints } from '../../../shared/agencyPlace';
@@ -149,6 +150,46 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   return { matched: name, at: seeds.filter(s => s.name === name), ...(others.length ? { alsoNamed: others.slice(0, STOP_CHOICES_SHOWN) } : {}) };
 }
 
+/**
+ * The stop card's input for these stops: only the stop's routes' rows (through routeWithRows, so the hosted split store
+ * answers too), each with its own first / last / count at the stops (CIV-4437). stop_frequency and stop_now (CIV-4975)
+ * both read the card through it.
+ */
+export async function stopCardLayers(agency: CatalogAgency, day: DayType, stopIds: readonly string[], routeIds: ReadonlySet<string>, routeNames: Awaited<ReturnType<typeof routeIdNames>>): Promise<Record<string, GeoJSON.FeatureCollection>> {
+  const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
+  const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
+  const edgesFile = await store.stopEdges?.(agency.slug).catch(() => null);
+  const features = attachStopEdges(rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties: properties as unknown as Record<string, unknown> })), edgesFile, [...stopIds]);
+  return { [agency.slug]: { type: 'FeatureCollection' as const, features: features as unknown as GeoJSON.Feature[] } };
+}
+
+/**
+ * CIV-4975 (#2345): each route's scheduled gap at one stop for the period, per direction, as the stop card shows it
+ * (stopRowHeadway; the route's line figure where a direction has several destination rows, else none), keyed by the
+ * route's short name (and its long name). stop_now judges live gaps against it, never the rows' raw stop values.
+ */
+export function cardGapsByDirection(stopRoutes: ReturnType<typeof buildStopRoutes>, period: TimePeriod): Map<string, Map<number, number | null>> {
+  const out = new Map<string, Map<number, number | null>>();
+  for (const sr of stopRoutes) {
+    if (sr.noNumber) continue;
+    const byDir = new Map<number, number | null>();
+    for (const d of new Set(sr.branches.map(b => b.directionId))) {
+      const mine = sr.branches.filter(b => b.directionId === d);
+      byDir.set(d, mine.length === 1 ? stopRowHeadway(mine[0], period) : stopRouteLineHeadway(mine, period));
+    }
+    // #2272: a route the stop's route list names by its long name finds its figure by either name.
+    out.set(sr.shortName, byDir);
+    if (sr.longName && !out.has(sr.longName)) out.set(sr.longName, byDir);
+  }
+  return out;
+}
+
+/** CIV-4975: cardGapsByDirection at one stop, read from the agency's data. */
+export async function stopCardGaps(agency: CatalogAgency, day: DayType, period: TimePeriod, stopId: string, routeIds: ReadonlySet<string>, routeNames: Awaited<ReturnType<typeof routeIdNames>>) {
+  const layers = await stopCardLayers(agency, day, [stopId], routeIds, routeNames);
+  return cardGapsByDirection(buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set([stopId]) }, routesByAgency: { [agency.slug]: new Set(routeIds) }, layers, day, period }), period);
+}
+
 /** #2181: one stop by its ID, for asking about one side of the street when several stops share a name. */
 export async function stopById(agency: CatalogAgency, stopId: string): Promise<McpStop | null> {
   const want = stopId.trim();
@@ -180,13 +221,8 @@ export async function stopFrequency(agency: CatalogAgency, place: string, day: D
   }
   const wanted = routeName ? findRoute([...candidates.values()], routeName)?.name ?? null : null;
   const routeIds = new Set(at.flatMap(s => s.routeIds).filter(id => !wanted || routeNames.get(id)?.name === wanted));
-  // Only the stop's routes' rows, through routeWithRows, so the hosted split store (no whole route file) answers too.
   const atNames = new Set([...routeIds].map(id => routeNames.get(id)?.name).filter(Boolean));
-  const rows = (await Promise.all((await routeList(agency, day)).filter(r => atNames.has(r.name)).map(r => routeWithRows(agency, day, r)))).flatMap(r => r.rows);
-  // CIV-4437: each row's own first / last / count at these stops, from the agency's stop-edges file; with none the rows' own times read.
-  const edgesFile = await store.stopEdges?.(agency.slug).catch(() => null);
-  const features = attachStopEdges(rows.map(properties => ({ type: 'Feature' as const, geometry: null, properties: properties as unknown as Record<string, unknown> })), edgesFile, at.map(s => s.id));
-  const layers = { [agency.slug]: { type: 'FeatureCollection' as const, features: features as unknown as GeoJSON.Feature[] } };
+  const layers = await stopCardLayers(agency, day, at.map(s => s.id), routeIds, routeNames);
   const routes = new Map<string, { route: string; name: string | null; destinations: Map<string, { towards: string | null; loopsBackHere?: true; direction: number; periods: Record<string, string> }>; allDestinations: Record<string, string> }>();
   // #2272 (CIV-4430): every name a route with rows here goes by (its number and its long name), so a route the stop's
   // route list names by its long name (Metro Transit's "METRO Gold Line", rows as 905) isn't also listed as having none.
