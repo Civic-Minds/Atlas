@@ -154,6 +154,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where an agency setting (originOwnTripRows) names a route direction, each "from X" row reads only its own trips in every period, says "No trips" where it doesn't run, and is on the Night card only with its own night trips. Only Muni 38 toward Transit Center. Card rows only; no frequency rule, map colour or filter change.
   - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
   - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
+- **A start that runs its own line before joining gets its own "from" row**
+  - What: a pattern that runs at least 5 stops and 500 m of its own before it joins the route's other line is its own start, and gets its own "from" row on any day it runs at least 8 trips in the day's hours (on one day); each such row stands for its own end of the line. Starts Atlas already gave a row keep it as before.
+  - Why: TTC 52 toward Lawrence read one row for the Westwood Square and Pearson Airport buses, which run separate lines for many stops (every 27 and every 13 at PM peak).
+  - Source: Ryan, 2026-12-09 (CIV-4511), picked "1", [decision log](2026-12.md)
 - **A row two patterns share names the one with trips in that time of day**
   - What: where two patterns share a route card row, the one with trips in the period gets the row before the one that draws more stops. Rows an agency setting names (origin rows, named end sections, Brampton's branch lines) keep their approved order. Card rows only.
   - Why: TransLink 321 late at night read "to Scott Rd · Irregular" though its last bus leaves at 7:21 PM, while the Surrey Central buses that do run had no row.
