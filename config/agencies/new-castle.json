@@ -52,16 +52,5 @@
   "lastRawArchiveKey": "20271230-95dfa582c9121cf2",
   "lastFeedContentKey": "f3e51ad39ba4761e",
   "lastTimetableKey": "cef1a6e8601c37cd",
-  "timetableChangedAt": "20261123",
-  "fullRouteShapes": [
-    {
-      "routeShortName": "7",
-      "directionId": 1,
-      "shapes": [
-        "888_shp"
-      ],
-      "issue": "CIV-4854",
-      "reason": "Shape 888_shp (0.668, 5 trips) is the same Transfer Center loop under the same headsign: a full-route version. Hand-checked against the feed, 2026-12-09."
-    }
-  ]
+  "timetableChangedAt": "20261123"
 }

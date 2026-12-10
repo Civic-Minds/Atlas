@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1187 config exceptions across 376 agencies (109 with reason, link and date); 39 in code.
+1183 config exceptions across 374 agencies (105 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -42,7 +42,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Branch lines under a no-number trunk | `branchLinesUnderNoNumberTrunk` | 1 | 5 | 5 | 5 | 5 |
 | Unrated tie goes to more trips | `unratedTieMoreTrips` | 4 | 4 | 4 | 4 | 4 |
 | Converging origins read together | `convergingOriginRows` | 1 | 1 | 1 | 1 | 0 |
-| Full-route version under the short-turn cut-off read | `fullRouteShapes` | 4 | 6 | 6 | 6 | 6 |
+| Full-route version under the short-turn cut-off read | `fullRouteShapes` | 1 | 2 | 2 | 2 | 2 |
 | Origin read from its own trips | `originOwnTripRows` | 1 | 1 | 1 | 1 | 1 |
 | Stop card shows its own destination's wait | `stopValuesOwnDestination` | 1 | 1 | 1 | 1 | 1 |
 | Main stretch by visits | `mainStretchByVisits` | 1 | 1 | 1 | 1 | 0 |
@@ -1349,12 +1349,8 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 
 | Agency | Entry | Reason | Link | Date |
 |---|---|---|---|---|
-| broome | routeShortName 7, directionId 0 | Shape 7otb_No_AR (0.707 of the longest, 27 trips) runs BC Junction to Oakdale Commons like the full pattern, same headsign, 50 of 51 stops: a full-route versio… | CIV-4854 | 2026-12-09 |
-| broome | routeShortName 7, directionId 1 | Inbound shapes 7inb_with_Walmart (0.640, 14 trips) and 7inb_No_Walmart (0.573, 21 trips) both run Oakdale Commons to BC Junction under the same headsign: full-… | CIV-4854 | 2026-12-09 |
-| flint-hills | routeShortName 4, directionId 0 | Shape 4wards (0.663, 22 of 42 trips) is the same Walmart loop under the same headsign, 12 stops against 11: a full-route version. Hand-checked against the feed… | CIV-4854 | 2026-12-09 |
-| new-castle | routeShortName 7, directionId 1 | Shape 888_shp (0.668, 5 trips) is the same Transfer Center loop under the same headsign: a full-route version. Hand-checked against the feed, 2026-12-09. | CIV-4854 | 2026-12-09 |
-| salt-spring | routeShortName 5, directionId 0 | Shape 47436 (0.604, 12 of 16 trips) runs Fernwood Dock to the Visitor Info Centre like the longest, same headsign: the main pattern, not a short turn. Hand-che… | CIV-4854 | 2026-12-09 |
-| salt-spring | routeShortName 5, directionId 1 | Shape 47401 (0.622, 9 trips) runs Visitor Info Centre to Fernwood Dock like the longest, same headsign: a full-route version. Hand-checked against the feed, 20… | CIV-4854 | 2026-12-09 |
+| broome | routeShortName 7, directionId 0 | Every weekday outbound shape runs BC Junction (702) to Oakdale Commons (3562.2) under one headsign: 7otb_full (11 trips), 7otb_No_AR (0.707 of the longest, 27 … | CIV-4854 | 2026-12-09 |
+| broome | routeShortName 7, directionId 1 | Every weekday inbound trip runs Oakdale Commons (3562.2) to BC Junction (1) under one headsign, about every 40 minutes, on 7inb_with_AR (4 trips, 7:50 AM and 3… | CIV-4854 | 2026-12-09 |
 
 ## Origin read from its own trips (`originOwnTripRows`)
 

@@ -73,16 +73,5 @@
       "issue": "CIV-4605",
       "date": "2026-12-08"
     }
-  },
-  "fullRouteShapes": [
-    {
-      "routeShortName": "4",
-      "directionId": 0,
-      "shapes": [
-        "4wards"
-      ],
-      "issue": "CIV-4854",
-      "reason": "Shape 4wards (0.663, 22 of 42 trips) is the same Walmart loop under the same headsign, 12 stops against 11: a full-route version. Hand-checked against the feed, 2026-12-09."
-    }
-  ]
+  }
 }

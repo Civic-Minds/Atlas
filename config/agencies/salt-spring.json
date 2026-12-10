@@ -56,25 +56,5 @@
   "lastServiceWeek": "950c3ea142e7efac",
   "feedObtainedAt": "20261208",
   "lastTimetableKey": "8587f392289d42fb",
-  "timetableChangedAt": "20261127",
-  "fullRouteShapes": [
-    {
-      "routeShortName": "5",
-      "directionId": 0,
-      "shapes": [
-        "47436"
-      ],
-      "issue": "CIV-4854",
-      "reason": "Shape 47436 (0.604, 12 of 16 trips) runs Fernwood Dock to the Visitor Info Centre like the longest, same headsign: the main pattern, not a short turn. Hand-checked against the feed, 2026-12-09."
-    },
-    {
-      "routeShortName": "5",
-      "directionId": 1,
-      "shapes": [
-        "47401"
-      ],
-      "issue": "CIV-4854",
-      "reason": "Shape 47401 (0.622, 9 trips) runs Visitor Info Centre to Fernwood Dock like the longest, same headsign: a full-route version. Hand-checked against the feed, 2026-12-09."
-    }
-  ]
+  "timetableChangedAt": "20261127"
 }
