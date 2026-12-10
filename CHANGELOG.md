@@ -10,6 +10,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas's contact address is now ryan@transitatlas.fyi**: every contact link, the privacy policy, the terms and the security policy point to the Atlas address instead of a personal one
 - **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026
 - **Atlas Studio keeps answering while a new data release's files upload**: a freshly started server said it had no schedule files instead of using the previous release's.
+- **On phones the map's credit no longer runs under the round map button**: a long list of agency credits reached the corner; it now stops short, with the agencies that don't fit counted ("+3") and one tap away.
+- **The map's colour key is the same height as the pills along the bottom of the map**: it matched the day and time pills instead, so it sat a little shorter than About Atlas and Feedback beside it.
 - **Atlas Studio MCP links can expire: new External and Agency links stop working after 30 days unless another expiry is picked**: a link shared outside never ran out. Existing links are unchanged.
 - **Atlas Studio's trip counts name any trip leaving before 6 AM**: trip_time counted it while the stop figure (which reads Atlas's periods) didn't, so Kingston 2 read 32 trips in one answer and 31 in another
 - **The map on phones gets going sooner**: colouring the route lines at start-up took about half a second of a phone's time, and now takes a fraction of it, with the same colours.
