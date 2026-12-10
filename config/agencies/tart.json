@@ -4,10 +4,9 @@
   "commonName": "TART",
   "websiteUrl": "https://www.placer.ca.gov/",
   "dataLicense": {
-    "url": "https://www.placer.ca.gov/",
-    "attribution": "unread",
-    "name": "unknown",
-    "checkedOn": "2026-11-25"
+    "url": "none",
+    "attribution": "none",
+    "checkedOn": "2026-12-10"
   },
   "region": "California",
   "center": [
