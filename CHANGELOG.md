@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The home page responds sooner on phones**: the map's route data is now prepared in the background and handed over in small pieces, instead of freezing the page for seconds while it loads.
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.
