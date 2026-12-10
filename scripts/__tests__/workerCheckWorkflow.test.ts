@@ -43,14 +43,11 @@ describe('worker-check-tag.yml', () => {
     expect(r.output).toMatch(/found no test files/);
   });
 
-  it('retries a big related run in groups of 20 when all at once found nothing, and passes if the groups find tests', () => {
-    const files = Array.from({ length: 45 }, (_, i) => `arg=src/f${i}.ts`).join('\n');
-    // The stand-in npx finds nothing for more than 20 files and runs tests for up to 20, as vitest did on 2026-12-10.
-    const r = runStepWith(`tool=vitest\narg=related\n${files}\narg=--run\n`,
-      `if [ $(( $# - 3 )) -gt 20 ]; then echo 'No affected test files found, exiting with code 0'; else echo ' Test Files  5 passed (5)'; fi; exit 0`);
+  it('splits an argument line holding several paths, as zsh hands over an unsplit $VAR', () => {
+    // The stand-in npx prints how many arguments it got after `vitest related` (two paths and --run make 3).
+    const r = runStepWith('tool=vitest\narg=related\narg=src/a.ts src/b.ts\narg=--run\n', 'echo " Test Files  $(( $# - 2 )) passed"; exit 0');
     expect(r.written).toBe('0');
-    expect(r.output.match(/Test Files {2}5 passed/g)).toHaveLength(3);
-    expect(r.output).not.toMatch(/No affected test files found, exiting/);
+    expect(r.output).toMatch(/Test Files {2}3 passed/);
   });
 
   it('passes a related run that found and passed its tests', () => {

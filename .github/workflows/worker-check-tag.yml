@@ -64,7 +64,9 @@ jobs:
           while IFS= read -r line; do
             case "$line" in
               tool=*) tool="${line#tool=}" ;;
-              arg=*) args+=("${line#arg=}") ;;
+              # A line holding several paths ("a.ts b.ts", from zsh passing an unsplit $VAR) is split into words: paths here
+              # have no spaces, and as one argument vitest matched no file (2026-12-10).
+              arg=*) read -r -a words <<< "${line#arg=}"; args+=(${words[@]+"${words[@]}"}) ;;
               env=*)
                 kv="${line#env=}"
                 [[ "$kv" =~ ^ATLAS_[A-Z0-9_]*= ]] || { echo "::error::Only ATLAS_* variables may be set: ${kv%%=*}"; exit 2; }
@@ -79,27 +81,9 @@ jobs:
           echo "Running: $tool ${args[*]}"
           env ${ci[@]+"${ci[@]}"} ${envs[@]+"${envs[@]}"} npx "$tool" "${args[@]}" > "$out/output.txt" 2>&1
           code=$?
-          # 2026-12-10: `vitest related` over 55 changed files found no test file here, though each half found 912 and 219
-          # (vitest 5.1.2, same args). Retry such a run in groups of 20 files, flags after each group, and keep the worst code.
-          if [ "$tool" = vitest ] && [ "${args[0]:-}" = related ] && grep -q 'No affected test files found' "$out/output.txt"; then
-            files=() flags=()
-            for a in "${args[@]:1}"; do case "$a" in -*) flags+=("$a") ;; *) files+=("$a") ;; esac; done
-            if [ "${#files[@]}" -gt 20 ]; then
-              echo "worker-check: vitest related found nothing for ${#files[@]} files at once; checking them 20 at a time." >> "$out/output.txt"
-              : > "$out/groups.txt"
-              for ((i = 0; i < ${#files[@]}; i += 20)); do
-                env ${ci[@]+"${ci[@]}"} ${envs[@]+"${envs[@]}"} npx vitest related "${files[@]:i:20}" ${flags[@]+"${flags[@]}"} >> "$out/groups.txt" 2>&1
-                c=$?; [ "$c" -gt 0 ] && code=$c
-              done
-              cat "$out/groups.txt" >> "$out/output.txt"
-              if grep -q 'Test Files' "$out/groups.txt"; then
-                sed 's/No affected test files found, exiting with code 0/(all files at once found none; the groups below did)/' "$out/output.txt" > "$out/output.tmp" && mv "$out/output.tmp" "$out/output.txt"
-              fi
-            fi
-          fi
           # A `vitest related` over changed files that finds no test file is not a pass: vitest exits 0, and chats read it
           # as green. Fail it, with the reason in the output.
-          if [ "$tool" = vitest ] && [ "${args[0]:-}" = related ] && grep -q 'No affected test files found' "$out/output.txt" && ! grep -q 'Test Files' "$out/output.txt"; then
+          if [ "$tool" = vitest ] && [ "${args[0]:-}" = related ] && grep -q 'No affected test files found' "$out/output.txt"; then
             echo "worker-check: vitest related found no test files for ${#args[@]} words; failing instead of passing silently." >> "$out/output.txt"
             code=1
           fi
