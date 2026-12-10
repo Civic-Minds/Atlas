@@ -45,6 +45,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.
   - Source: [decision log](2026-12.md#2026-12-03--a-stop-card-lists-a-route-only-in-periods-it-stops-there-no-shared-stretch-line-from-the-all-day-figure-civ-3861-2125) (2026-12-03, CIV-3861, #2125; 2026-12-04, CIV-3966)
 
+- **A stop card row reads its own buses at that stop**
+  - What: on the stop card and in the MCP's stop answer, a destination row's number comes from its own destination's buses at that stop in the period, only where 3 or more come there (the settled 3-departure minimum); with fewer it reads its trips and their hours. Overnight keeps the night verdict and all day is unchanged. The CIV-3852 fifth-shorter rule still applies; the route card's 4-trip minimum (CIV-2232) does not.
+  - Why: rows read the route's figure measured at another stop (RIPTA 60 W Main Rd, #1367); Ryan: "Stop card rows read their own buses at that stop, with a number only when 3 or more buses come there".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4832 part B, CIV-4834)
+
 - **On a phone too narrow for the whole top bar, the "Atlas" word steps aside and the round logo stays**
   - What: when the phone top bar's left group (logo, "Atlas" word, More) doesn't fit, the word hides, the same way it does while search is open; it comes back once there is room for all of it. More keeps its word.
   - Why: More slid under the round search button at 320–390 px wide and looked like a doubled circle (#2136).
