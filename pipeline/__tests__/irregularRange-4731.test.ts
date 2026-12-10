@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { computePeriodGapSpread } from '../headway/periods';
 import { routeCardRowValue } from '../../shared/routeCardRowValue';
 import { readCardAtMapStop } from '../../shared/routeCardMapStop';
+import { cardModelFor } from '../../scripts/mcp/atlasData/cardLines';
 import type { ShapeProperties } from '../../shared/cardTypes';
 import type { PeriodGapSpread } from '../../shared/routeProperties';
 
@@ -47,6 +48,13 @@ describe('a frequent row reads its waits, not Irregular (CIV-4731)', () => {
       expect(routeCardRowValue(irregularRow(s), ctx).rowNoRegular).toBe(true);
     }
     expect(routeCardRowValue(irregularRow({ ...spread, typical: 15, high: 60, buses: 4 }), ctx).headwayLabel).toBe('every 8–60 min');
+  });
+
+  it('a row whose words say when it starts or stops keeps them (dry run: Akron 55 weekday morning "every 15 min from 7:39 AM")', () => {
+    const rows = JSON.parse(readFileSync(resolve(__dirname, 'fixtures/akron-55-weekday-4731.json'), 'utf8')) as ShapeProperties[];
+    const lines = (rs: ShapeProperties[]) => JSON.stringify(cardModelFor({ rows: rs } as never, 'amPeak')).match(/- to [^"]*/g)?.join('\n');
+    expect(lines(rows)).toContain('every 15 min from 7:39 AM');
+    expect(lines(rows)).toBe(lines(rows.map(r => ({ ...r, periodGapSpread: undefined }))));
   });
 
   it('a row with no buses of its own in the period, an hour hovered or All day keeps its words', () => {

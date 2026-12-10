@@ -144,8 +144,9 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
       edgeText: undefined, headwayLabel: undefined, colorHeadway: evenNumber, dimmed: false };
   }
   // CIV-4731 (Ryan, 2026-12-09, "1"): a frequent row that would read "Irregular" reads its shortest to longest wait instead
-  // (shared/irregularRange.ts). Words only: the dot keeps its colour, as the map does.
-  const range = value.rowNoRegular && ctx.hoveredHour == null && !d.noOwnServiceByPeriod?.includes(ctx.period as PeriodKey) ? irregularRange(d, ctx.period) : null;
+  // (shared/irregularRange.ts). Only a row that reads the word: a row whose words say when it starts or stops keeps them. Words
+  // only: the dot keeps its colour, as the map does.
+  const range = value.rowNoRegular && value.edgeText == null && value.headwayLabel == null && ctx.hoveredHour == null && !d.noOwnServiceByPeriod?.includes(ctx.period as PeriodKey) ? irregularRange(d, ctx.period) : null;
   if (range) {
     return { ...value, headway: range.high, shownHeadway: range.high, shownThen: undefined, isLimited: false, rowNoRegular: false, mapNoCadence: undefined,
       edgeText: undefined, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: IRREGULAR_RANGE_RULE }) };
