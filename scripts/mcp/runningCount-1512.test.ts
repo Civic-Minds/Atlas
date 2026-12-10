@@ -1,6 +1,6 @@
 /**
  * #1512: "routes running in a part of the day" is one count. routes_at_frequency's routesRunningInPeriod,
- * route_standards' tested total and rank_agencies' share base all come from runsInPeriod, so an assistant never has two
+ * route_standards' tested total and rank_agencies' share base all come from hasPeriodWait, so an assistant never has two
  * counts for one agency and part of the day (round 5: NJ Transit 249 against 210, York Region Transit 45 against 41).
  */
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const features = FIXTURES.flatMap(f => (JSON.parse(readFileSync(join(import.meta
 const AGENCY = { slug: 'fixture', name: 'Fixture Transit', region: 'Ontario', cities: ['Toronto'], lastFeedExpiry: '20271231', center: [43.7, -79.4] as [number, number] };
 
 let handlers: Record<string, (a: Record<string, unknown>) => Promise<any>>;
-let runs: typeof import('./atlasData')['runsInPeriod'];
+let runs: typeof import('./atlasData')['hasPeriodWait'];
 
 beforeAll(async () => {
   const data = await import('./atlasData');
@@ -24,7 +24,7 @@ beforeAll(async () => {
   const index = [await indexAgency((await data.availableAgencies())[0], null)];
   data.useStore(memoryStore({ ...base, index }));
   handlers = (await import('./tools')).handlers as never;
-  runs = data.runsInPeriod;
+  runs = data.hasPeriodWait;
 });
 
 describe('one running count (#1512)', () => {

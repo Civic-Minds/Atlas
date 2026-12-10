@@ -8,11 +8,11 @@ import { DAY_TYPES } from '../../shared/rules/days';
 import { countryForRegion } from '../../shared/regionCountry';
 import type { IndexedAgency } from '../../shared/mcpStore';
 import { writeIndexFile } from './diskStore';
-import { RAIL_MODE_LABELS, availableAgencies, currentStore, forget, periodFigure, routesOn, runsInPeriod } from './atlasData';
+import { RAIL_MODE_LABELS, availableAgencies, currentStore, forget, periodFigure, routesOn, hasPeriodWait } from './atlasData';
 
 /**
  * One agency's index entry: each route's wait per period and day type, with the same functions route_frequency uses.
- * #1512: a period counts as a wait only where the route runs in it by runsInPeriod (routes_at_frequency's count),
+ * #1512: a period counts as a wait only where the route runs in it by hasPeriodWait (routes_at_frequency's count),
  * so the ranking's counts read from the files agree with it; a route the filter reads a wait for but that shows no frequency
  * ("some trips", one gap between a few departures) is not running there.
  */
@@ -22,7 +22,7 @@ export async function indexAgency(a: Awaited<ReturnType<typeof availableAgencies
     const routes = await routesOn(a, d);
     if (routes.length) days[d] = routes.map(r => {
       // CIV-2014: ranking counts by the map filter's reading, as routes_at_frequency does.
-      const readings = PERIOD_KEYS.map(k => { const f = periodFigure(r, k); return [k, runsInPeriod(f) ? f.filter! : { wait: null, breaks: 0 }] as const; });
+      const readings = PERIOD_KEYS.map(k => { const f = periodFigure(r, k); return [k, hasPeriodWait(f) ? f.filter! : { wait: null, breaks: 0 }] as const; });
       const breaks = Object.fromEntries(readings.filter(([, f]) => f.breaks).map(([k, f]) => [k, f.breaks]));
       return { route: r.name, name: r.longName, mode: r.mode, wait: Object.fromEntries(readings.map(([k, f]) => [k, f.wait])), ...(Object.keys(breaks).length ? { breaks } : {}) };
     });

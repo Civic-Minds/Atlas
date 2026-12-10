@@ -290,7 +290,7 @@ export function figurePasses(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, ev
  * this, so rank_agencies' and compare_agencies' share base) all count by it. A route with a few trips and no figure ("some
  * trips") is not running by this count.
  */
-export const runsInPeriod = (f: Pick<PeriodFigure, 'waitMinutes'>): boolean => f.waitMinutes != null;
+export const hasPeriodWait = (f: Pick<PeriodFigure, 'waitMinutes'>): boolean => f.waitMinutes != null;
 
 /**
  * CIV-2086: a route whose figure is within "every N" but which the map's filter rule still leaves out (some waits in
@@ -309,7 +309,7 @@ export function leftOutByRule(f: Pick<PeriodFigure, 'waitMinutes' | 'filter'>, e
  */
 export function meetingFromRoutes(all: readonly RouteSummary[], period: PeriodKey, every: number) {
   const figures = all.map(r => ({ route: r.name, longName: r.longName, mode: r.mode, ...r.figures[period] }));
-  const running = figures.filter(runsInPeriod);
+  const running = figures.filter(hasPeriodWait);
   const meeting = figures.filter(f => figurePasses(f, every)).sort((a, b) => (a.waitMinutes ?? a.filter?.wait ?? 0) - (b.waitMinutes ?? b.filter?.wait ?? 0));
   // CIV-4325 (#2218): the most frequent running route(s), ties included, so an answer with none meeting can still name the best.
   const bestWait = running.length ? Math.min(...running.map(f => f.waitMinutes as number)) : null;
@@ -350,7 +350,7 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
   const someTripsOnly: string[] = [];
   for (const r of list) {
     const figs = periods.map(k => ({ k, f: r.figures[k] }));
-    if (!figs.some(({ f }) => runsInPeriod(f))) {
+    if (!figs.some(({ f }) => hasPeriodWait(f))) {
       notRunning.push(r.name);
       // A route with some trips but no figure in the span is not running by the map's count; it is named apart, not dropped.
       if (figs.some(({ f }) => f.shown && f.shown !== 'no service')) someTripsOnly.push(r.name);

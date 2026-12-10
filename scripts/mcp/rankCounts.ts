@@ -10,7 +10,7 @@ import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import * as data from './atlasData';
 
 export interface RankEntry { slug: string; name: string; region: string | null; country: string | null; partOf: string | null; kind: 'bus' | 'rail' | 'ferry'; hasRail: boolean; weekdayRoutes: number; members: RankAgency[] }
-export interface RankCount { a: RankEntry; routesOnDay: number; /** Routes running in the part of the day (runsInPeriod, as routes_at_frequency counts): the base of a share. */ running: number; meeting: Array<{ slug: string; i: number; wait: number | null }> }
+export interface RankCount { a: RankEntry; routesOnDay: number; /** Routes running in the part of the day (hasPeriodWait, as routes_at_frequency counts): the base of a share. */ running: number; meeting: Array<{ slug: string; i: number; wait: number | null }> }
 
 const labelKey = ([route, name]: [string, string | null]) => `${route}\u0000${name ?? ''}`;
 const parentSlug = (name: string | null) => (name ? PARENT_AGENCIES.find(p => p.name === name)?.slug : undefined);

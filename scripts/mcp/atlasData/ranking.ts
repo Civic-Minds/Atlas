@@ -6,7 +6,7 @@ import { modeLabel } from '../../../shared/modes';
 import { MODE_DEFINITIONS, PEOPLE_MOVER_MODE, RAIL_LIKE_ROUTE_TYPES, ROUTE_TYPE } from '../../../shared/rules/modes';
 import { mayRedistribute } from '../../../shared/rules/redistribution';
 import { availableAgencies, hasWholeWords } from './catalog';
-import { runsInPeriod } from './routes';
+import { hasPeriodWait } from './routes';
 import { index, setIndex, store } from './state';
 
 /** A ranking file's wait as a filter reading (RankWait). */
@@ -17,8 +17,8 @@ export function rankWaitReading(w: RankWait | undefined): RouteFilterReading {
 export const rankWaitPasses = (w: RankWait | undefined, every: number): boolean => readingPassesHeadwayFilter(rankWaitReading(w), every);
 /** A ranking wait's number, for sorting and showing. */
 export const rankWaitValue = (w: RankWait | undefined): number | null => rankWaitReading(w).wait;
-/** #1512: whether a ranking wait is a route running in the part of the day, by runsInPeriod, the count routes_at_frequency gives (the files are built through it). */
-export const rankWaitRuns = (w: RankWait | undefined): boolean => runsInPeriod({ waitMinutes: rankWaitValue(w) });
+/** #1512: whether a ranking wait is a route running in the part of the day, by hasPeriodWait, the count routes_at_frequency gives (the files are built through it). */
+export const rankWaitRuns = (w: RankWait | undefined): boolean => hasPeriodWait({ waitMinutes: rankWaitValue(w) });
 
 // ---- Agency index for peers and rankings (CIV-1650 round 2) ----
 
