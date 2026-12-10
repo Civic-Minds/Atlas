@@ -6,11 +6,11 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1183 config exceptions across 375 agencies (103 with reason, link and date); 39 in code.
+1181 config exceptions across 373 agencies (103 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 61 |
+| Not shown everywhere | `shows` | 213 | 213 | 66 | 66 | 61 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
 | Route renamed | `routeRenames` | 6 | 95 | 4 | 4 | 4 |
@@ -177,7 +177,6 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | cosne | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | coutances | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | creil | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
-| dc-streetcar | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | des-moines | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | dieppe | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | dijon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
@@ -200,7 +199,6 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | fougeres | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gap | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gatra | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3245 (Ryan, 2026-11-30, picked 1): kept hidden. Timetable ended; waiting for a current file. The only feed (Trillium, mdb-418) ended 20250420; no newer sou… | CIV-3245 | 2026-11-30 |
-| glensfallstransit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gocomo | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | gost | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | Intercity coach, added hidden as the intercity rule says until it is checked. | CIV-3762 | 2026-12-07 |
 | grasse | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
