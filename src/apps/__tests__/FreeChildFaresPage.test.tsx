@@ -3,6 +3,7 @@ import { MISSING_VALUE } from '../../../shared/missingValue';
 import { describe, expect, it } from 'vitest';
 import FreeChildFaresPage from '../FreeChildFaresPage';
 import ResearchPage from '../ResearchPage';
+import { AIRPORT_STORY_DRAFT } from '../../../shared/researchStories';
 
 
 /** The Research page's cards: CIV-4897's dev-only "Every Study" list links the same pages again, below the grid. */
@@ -141,7 +142,7 @@ describe('Free child fares (CIV-1149)', () => {
   it('lists draft stories after the published ones with a Draft tag, on the dev server only (CIV-1550)', () => {
     render(<ResearchPage />);
     const links = cardLinks();
-    const draft = cardLink(/Airport story/i);
+    const draft = cardLink(new RegExp(AIRPORT_STORY_DRAFT.cardTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')); // CIV-5007: the card reads the story's title
     expect(links.indexOf(draft)).toBe(links.indexOf(cardLink(/Free child fares/i)) + 1);
     expect(draft).toHaveAttribute('href', '/research/airports/story');
     expect(draft).toHaveTextContent(/^DraftStory/);
