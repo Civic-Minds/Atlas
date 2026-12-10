@@ -2,6 +2,7 @@ import type { ShapeProperties, TimePeriod } from './cardTypes';
 import { featurePassesHeadwayFilter, routeFilterColourHeadway } from './routeHeadwayFilter';
 import { routeCardDisplayLimited } from './effectiveHeadway';
 import { frequencyText } from './frequencyDisplay';
+import { irregularRange, IRREGULAR_RANGE_RULE } from './irregularRange';
 import { branchDisplayHourHeadway } from './routeFacts';
 import { rowOwnPeriodNumber, rowStretchHourValue, rowTrips, unsteadyDirectionFallback } from './rowTrips';
 import { hasRegularServiceInPeriod, isOneGapRow, rowStretchTripShare, variantRowHeadway, type RouteContract } from './stretchCard';
@@ -141,6 +142,13 @@ export function routeCardRowValue(d: ShapeProperties, ctx: RouteCardRowContext):
   if (typeof evenNumber === 'number') {
     return { ...value, displayH: evenNumber, headway: evenNumber, shownHeadway: evenNumber, shownThen: undefined, isLimited: false, rowNoRegular: false,
       edgeText: undefined, headwayLabel: undefined, colorHeadway: evenNumber, dimmed: false };
+  }
+  // CIV-4731 (Ryan, 2026-12-09, "1"): a frequent row that would read "Irregular" reads its shortest to longest wait instead
+  // (shared/irregularRange.ts). Words only: the dot keeps its colour, as the map does.
+  const range = value.rowNoRegular && ctx.hoveredHour == null && !d.noOwnServiceByPeriod?.includes(ctx.period as PeriodKey) ? irregularRange(d, ctx.period) : null;
+  if (range) {
+    return { ...value, headway: range.high, shownHeadway: range.high, shownThen: undefined, isLimited: false, rowNoRegular: false, mapNoCadence: undefined,
+      edgeText: undefined, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: IRREGULAR_RANGE_RULE }) };
   }
   // The row is blank only when it reads no number, no Irregular or Limited words and no no-trips words, on a direction whose
   // filter value is null (variantRowValue null).

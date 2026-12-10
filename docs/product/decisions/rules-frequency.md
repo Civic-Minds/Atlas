@@ -109,6 +109,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: where a route's card says Irregular for a part of the day, but that line's own buses come at even times all through it, the card shows a number instead: the longer of its own wait and the route's. The map colours that line at the same number. A line that has no place of its own on the card is not coloured. Only numbers on the public scale count, and only where the route has a number in the period (shared/steadyCardRows.ts; tiles: srv_ keys).
   - Why: buses that came at even times read "Irregular" and stayed grey; a route the map colours must have a line on its card showing the same number (Strategy, 2026-12-05).
   - Source: [decision log](2026-12.md) (2026-12-05, CIV-3748, Ryan: "1")
+- **A frequent card row that would read "Irregular" shows its shortest to longest wait instead**
+  - What: "A card row that would read "Irregular" shows "every A–B min" (shortest to longest wait in that part of the day) when its typical wait is 15 min or less, no wait is over an hour, and at least 4 buses run." Typical is the median gap; the limits are the shared ones (`FREQUENT_MINUTES`, `PERIOD_COVERAGE_MAX_HEADWAY`, `MIN_CARD_ROW_DEPARTURES`), read from the row's own departures, or the map stop's where the card reads the period there (shared/irregularRange.ts). The even-times number above comes first; a row with no buses of its own in the period keeps "Irregular". Card wording only (the route card and the MCP's route_frequency): the map colour and the filter don't change.
+  - Why: frequent routes whose waits vary read "Irregular", which hides the wait riders plan for (TransLink 321 Saturday morning: buses every 8 to 22 min). Ryan: "It's not irregular lol"; "I think irregular is less relevant the more frequent a route is".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4731, Ryan: "1")
+
 - **"Hide irregular routes" also hides the lines whose card reads "Irregular" in the period**
   - What: with the setting on, a line whose route card row reads "Irregular" for the chosen period leaves the map, the route count and the lists, read from the card's own model (cardIrregularFeatures), so the card and the map agree. All day hides nothing more.
   - Why: a line the card calls Irregular was still drawn and counted as if it ran to a pattern.
