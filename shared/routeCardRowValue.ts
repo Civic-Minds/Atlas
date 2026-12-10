@@ -198,10 +198,18 @@ function ownBusesSwap(d: ShapeProperties, ctx: RouteCardRowContext, number: RowN
   const { period } = ctx;
   if (period === 'all' || period === 'overnight' || ctx.hoveredHour != null || ctx.stretchValues === false) return undefined;
   // The stretch's own words ("every 8 min, with one 20 min gap" on NJ Transit 27 to Branch Brook Park) are the shared
-  // figure too, so a row reading them still reads its own buses.
+  // figure too, so a row reading them with too few of its own buses for a number still reads their trips and hours.
   if (words.rowNoRegular || number.nightRow || number.variantH !== undefined || number.allDayH != null || number.uneven != null || number.pooledH !== undefined) return undefined;
   if (typeof number.displayH !== 'number') return undefined;
-  return ownBusesReading(d, period, number.displayH);
+  // The figure the row shows, not its value before words: a row reading "every 45 min until 9:11 PM" shows 45 (its words'
+  // number), so its own buses' every 37 is no longer wait and its words stay (B-Line 27 weekday evening); a row showing an uneven
+  // period's worst wait 57 never reads its own 56 (ABQ Ride 10).
+  const shown = rowShownNumbers(number, words, ctx).shownHeadway ?? number.displayH;
+  const reading = ownBusesReading(d, period, Math.max(shown, number.displayH));
+  // "A row reading words ... keeps them": a row whose words say when service starts or stops, or name a gap, keeps them over
+  // its own buses' longer wait (BARTA 14 weekday morning to State Hospital: "every 30 min until 8:16 AM", not "every 40 min").
+  // Too few of its own buses for a number still read their trips and hours (NJ Transit 27 to Branch Brook Park).
+  return reading && 'own' in reading && words.edgeText != null ? undefined : reading;
 }
 
 /**
