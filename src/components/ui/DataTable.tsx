@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useOpenPath } from './AppLink';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -110,6 +111,9 @@ const VARIANTS = {
   },
 } as const;
 
+/** A linked or hover-lit row's tint under the pointer: the shared button hover colour. */
+const ROW_HOVER = 'hover:bg-[var(--bg-btn-hover)] transition-colors';
+
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   rows: readonly T[];
@@ -142,6 +146,11 @@ interface DataTableProps<T> {
    * first and last cells get a little inner space for the highlight; give the wrapper `-mx-2` to keep the text in line.
    */
   rowHref?: (row: T) => string;
+  /**
+   * CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see"): the row under the
+   * pointer gets the linked rows' hover tint and inner space, without making the row a link (the MCP page's links table).
+   */
+  rowHover?: boolean;
   /**
    * Marks the current row (CIV-1827): the shared selected tint and edge (SELECTION_ACTIVE's colours, as on ListRow) plus
    * aria-current. Every row then gets the linked rows' small inner space, so the tint reaches past the text.
@@ -202,7 +211,7 @@ export type DataTableLayout = 'content' | 'fixed' | 'fill' | 'page';
 const SELECTION_ROW = 'bg-[var(--selection-active-bg)] shadow-[inset_2px_0_0_var(--selection-active-border)]';
 
 /** Plain data table. Wrap it in an overflow-x-auto element where it may be wider than its container. */
-export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
+export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant = 'compact', caption, layout = 'content', narrowFit = false, rowHref, rowHover = false, rowCurrent, rowMuted, rowTitle, rowDetail, rowGroupLabel, alignTop = false, sort: givenSort, onSort: givenOnSort }: DataTableProps<T>) {
   const openPath = useOpenPath();
   // CIV-4628: a table the page doesn't sort sorts itself by any column whose values can be read.
   // Values come from a column's `sortValue`, else from each cell's text as drawn, so a link, route badge or period cell
@@ -263,15 +272,38 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
   // Phones: the default fixed widths, whatever the columns ask for from sm up.
   const phoneWidths = columns.map((_, i) => (i === 0 ? FIXED_FIRST_COLUMN_REM : FIXED_COLUMN_REM));
   // A linked row's highlight reaches a little past the text on both sides, as in card lists.
-  const rowEdge = (i: number) => (rowHref || rowCurrent ? (i === 0 ? ' pl-2' : '') + (i === columns.length - 1 ? ' pr-2' : '') : '');
+  const rowEdge = (i: number) => (rowHref || rowHover || rowCurrent ? (i === 0 ? ' pl-2' : '') + (i === columns.length - 1 ? ' pr-2' : '') : '');
   const totalRem = widths.reduce((a, b, i) => a + (columns[i].grow ? 0 : b), 0);
+  // CIV-4891 (Ryan: "dont wanna have to scroll sideways here too"): from sm up, a table whose set widths don't fit its
+  // box drops them and fits the box: figure columns as wide as their figures, the names and words columns wrap. Where
+  // the set widths fit, nothing changes (columns still line up across tables). Phones keep their sideways scroll (CIV-973).
+  const phone = useMediaQuery(PHONE_MEDIA_QUERY);
+  const [boxPx, setBoxPx] = useState<number | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const box = tableRef.current?.parentElement;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const read = () => setBoxPx(box.clientWidth);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const remPx = typeof window === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const tight = fixed && !phone && boxPx != null && boxPx > 0 && boxPx < totalRem * remPx;
+  // A tight table's figure columns: as narrow as their content, never wrapping a figure; words columns wrap.
+  const narrowCol = (i: number) => i > 0 && !words(i) && !columns[i].grow;
+  const tightPad = (i: number) => (i === columns.length - 1 ? '' : ' pr-4') + (narrowCol(i) ? ' w-px' : ' break-words') + (end && narrowCol(i) ? ' text-right' : '');
+  const padOf = (i: number) => (tight ? tightPad(i) : cellPad(i));
   return (
     <table
-      className={fixed ? `${v.table} ${fit ? 'sm:table-fixed sm:min-w-[var(--table-min)]' : 'table-fixed'}${end && !fit ? ' max-sm:!w-[var(--table-w)] sm:min-w-[var(--table-min)]' : ''}${grows ? ' lg:!table-auto lg:!min-w-0' : ''}` : v.table}
-      style={fit ? ({ width: '100%', '--table-min': `${totalRem}rem` } as CSSProperties) : end ? ({ width: '100%', '--table-w': `${phoneWidths.reduce((a, b) => a + b, 0)}rem`, '--table-min': `${totalRem}rem` } as CSSProperties) : fixed ? (fill ? { width: '100%', minWidth: `${totalRem}rem` } : { width: `${totalRem}rem` }) : undefined}
+      ref={tableRef}
+      data-fit={tight ? 'tight' : undefined}
+      className={tight ? `${v.table} w-full table-auto` : fixed ? `${v.table} ${fit ? 'sm:table-fixed sm:min-w-[var(--table-min)]' : 'table-fixed'}${end && !fit ? ' max-sm:!w-[var(--table-w)] sm:min-w-[var(--table-min)]' : ''}${grows ? ' lg:!table-auto lg:!min-w-0' : ''}` : v.table}
+      style={tight ? undefined : fit ? ({ width: '100%', '--table-min': `${totalRem}rem` } as CSSProperties) : end ? ({ width: '100%', '--table-w': `${phoneWidths.reduce((a, b) => a + b, 0)}rem`, '--table-min': `${totalRem}rem` } as CSSProperties) : fixed ? (fill ? { width: '100%', minWidth: `${totalRem}rem` } : { width: `${totalRem}rem` }) : undefined}
     >
       {caption && <caption className="sr-only">{caption}</caption>}
-      {fixed && (
+      {fixed && !tight && (
         <colgroup>
           {columns.map((col, i) => fit
             ? <col key={col.key} className={`${end ? (i > 0 ? 'sm:w-[var(--col-w)]' : 'sm:w-auto') : fill && i > 0 && col.width == null ? '' : 'sm:w-[var(--col-w)]'}${hide(i)}`} style={{ '--col-w': `${widths[i]}rem` } as CSSProperties} />
@@ -284,7 +316,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
         <tr className={v.headRow}>
           {columns.map((col, i) => (
             sortableCols.has(col.key) && onSort ? (
-              <th key={col.key} scope="col" className={`${v.th}${cellPad(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`} aria-sort={sort?.key === col.key ? (sort.reversed ? 'ascending' : 'descending') : 'none'}>
+              <th key={col.key} scope="col" className={`${v.th}${padOf(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`} aria-sort={sort?.key === col.key ? (sort.reversed ? 'ascending' : 'descending') : 'none'}>
                 {/* In a `page` table a figure column's header ends at the column's right edge and may wrap, so its arrow goes
                     before the words, in the line of text, and takes no room until the column is sorted. */}
                 {figure(i) ? (
@@ -305,7 +337,7 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
                 </button>
                 )}
               </th>
-            ) : <th key={col.key} scope="col" className={`${v.th}${cellPad(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`}>{col.header}</th>
+            ) : <th key={col.key} scope="col" className={`${v.th}${padOf(i)}${rowEdge(i)}${hide(i)}${end ? ' align-bottom' : ''}`}>{col.header}</th>
           ))}
         </tr>
       </thead>
@@ -320,17 +352,21 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
           )}
           <tr
             data-sort-key={String(rowKey(row))}
-            className={`${v.row}${rowHref ? ' cursor-pointer hover:bg-[var(--bg-btn-hover)] transition-colors' : ''}${rowCurrent?.(row) ? ` ${SELECTION_ROW}` : ''}${rowMuted?.(row) ? ' text-[var(--text-muted)]' : ''}`}
+            className={`${v.row}${rowHref ? ` cursor-pointer ${ROW_HOVER}` : rowHover ? ` ${ROW_HOVER}` : ''}${rowCurrent?.(row) ? ` ${SELECTION_ROW}` : ''}${rowMuted?.(row) ? ' text-[var(--text-muted)]' : ''}`}
             aria-current={rowCurrent?.(row) ? 'true' : undefined}
             title={rowTitle?.(row)}
             onClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
             onAuxClick={rowHref ? e => openRow(e, rowHref(row), openPath) : undefined}
           >
             {columns.map((col, i) => {
-              const className = `${v.td}${cellPad(i)}${rowEdge(i)}${hide(i)}${fixed && i === 0 ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
+              const content = col.cell(row);
+              // A tight table keeps a plain figure ("1,234", "Dec 9") on one line; drawn content (tags, pills) wraps
+              // in its narrow column, as CIV-3190's two Live tags stack.
+              const oneLine = tight && end && narrowCol(i) && (typeof content === 'string' || typeof content === 'number');
+              const className = `${v.td}${padOf(i)}${rowEdge(i)}${hide(i)}${oneLine ? ' whitespace-nowrap' : ''}${fixed && i === 0 && !tight ? ' break-words' : ''}${alignTop ? ' align-top' : ''}${col.className ? ` ${col.className}` : ''}`;
               return col.rowHeader
-                ? <th key={col.key} scope="row" className={className}>{col.cell(row)}</th>
-                : <td key={col.key} className={className}>{col.cell(row)}</td>;
+                ? <th key={col.key} scope="row" className={className}>{content}</th>
+                : <td key={col.key} className={className}>{content}</td>;
             })}
           </tr>
           {detail != null && detail !== false && <tr className={v.row}><td colSpan={columns.length} className={v.td}>{detail}</td></tr>}
