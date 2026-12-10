@@ -7,7 +7,6 @@ import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
 import { readCardAtMapStop } from '../../../shared/routeCardMapStop';
 import { directionStretch } from '../../../shared/measuringStop';
 import { PERIOD_KEYS } from '../../../shared/config';
-import { directionStretch } from '../../../shared/measuringStop';
 import { serviceClock, serviceSpan } from './figures';
 import type { RouteRows } from './routes';
 
