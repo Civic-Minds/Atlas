@@ -164,6 +164,12 @@ export const THIN_HOUR_MAX_DEPARTURES = 3;
 export const ROW_GAP_WORDS_RATIO = 1.5;
 
 /**
+ * CIV-4837 (Ryan, 2026-12-09, picked 1): "name one long wait when it's at least 1.5x the usual and at least 10 min longer".
+ * The 1.5x is ROW_GAP_WORDS_RATIO; this is the minutes bar beside it (shared/oneLongWait.ts is the one test).
+ */
+export const LONG_WAIT_MIN_EXTRA_MINUTES = 10;
+
+/**
  * The widest range a route card row or list shows by itself: its slow end at most this many times its fast end (CIV-1143
  * rule B, Ryan 2026-10-30; TTC 102 PM: 7 against 30 reads "every 30 min"). CIV-2909 (Ryan, 2026-11-26, "No cap"): a list
  * shows a wider range when its slow line gets its own number (3 or more evenly spaced trips, rule D); a slow end that is

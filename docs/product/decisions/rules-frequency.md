@@ -93,6 +93,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19).
   - Why: chosen from a census of 1,160 feeds and a review of example routes. Check these before asking.
   - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Civic-Minds/Atlas/issues/567), [#568](https://github.com/Civic-Minds/Atlas/issues/568), [#570](https://github.com/Civic-Minds/Atlas/issues/570), [#571](https://github.com/Civic-Minds/Atlas/issues/571), PR [#584](https://github.com/Civic-Minds/Atlas/pull/584)
+- **One long wait is named when it is 1.5x the usual and 10 min longer**
+  - What: Ryan: "name one long wait when it's at least 1.5× the usual and at least 10 min longer". One test (shared/oneLongWait.ts) for the card's gap words, D6's one-gap reading and the lists; a period names its one long wait only when exactly one gap passes. TransLink 321 Saturday AM: 30 against 11 is named; 18 against 10 is not. Supersedes the plain 1.5x bar of #773's gap words and #1239 (superseded 2026-12-09, CIV-4837) and D6's sustained-gap test (15+ min over and 1.7x) for one-gap words.
+  - Why: a gap a few minutes over 1.5x on a frequent route is not worth a rider's attention; one bar replaces two that disagreed.
+  - Source: Ryan, 2026-12-09 (Linear CIV-4837, picked 1); [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Gap words)
 - **A period with no regular cadence reads "Irregular"**
   - What: when a number is only one gap between a few departures, or the filter finds no regular cadence though the route runs, the row says so instead of the number, everywhere: "Irregular" on cards, in table cells and in list values, one label in shared/noticeCopy.ts. The Night card keeps "Runs irregularly overnight".
   - Why: the earlier "no regular service during this period" read as if nothing runs in the period.
