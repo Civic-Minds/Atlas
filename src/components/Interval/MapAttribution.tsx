@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AppLink from '../ui/AppLink';
-import { MAP_FOOTER_PILLS_PHONE_SLOT, MAP_FOOTER_PILLS_PHONE_SLOT_CLEAR_CONTROLS, FLOATING_CARD, MAP_BADGE, MAP_PILL_HEIGHT, MAP_BADGE_LABEL, Z_PANEL } from '../../styles';
+import { MAP_FOOTER_PILLS_PHONE_SLOT, FLOATING_CARD, MAP_BADGE, MAP_PILL_HEIGHT, MAP_BADGE_LABEL, Z_PANEL } from '../../styles';
 import { FEATURES } from '../../../shared/config';
 import { version as appVersion } from '../../../package.json';
 import { shortVersion } from '../../data/whatsNew';
@@ -42,7 +42,10 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
   useLayoutEffect(() => { setShownCredits(Math.min(pillCredits.length, PILL_CREDITS_MAX)); }, [creditsKey, boxWidth, pillCredits.length]);
   useLayoutEffect(() => {
     const el = creditBoxRef.current;
-    if (el && shownCredits > 1 && el.scrollWidth > el.clientWidth) setShownCredits(n => n - 1);
+    // On phones the credit line itself truncates (CIV-5010), so measure it as well as its box.
+    const line = el?.firstElementChild;
+    const overflows = !!el && (el.scrollWidth > el.clientWidth || (!!line && line.scrollWidth > line.clientWidth));
+    if (overflows && shownCredits > 1) setShownCredits(n => n - 1);
   }, [shownCredits, creditsKey, boxWidth]);
   useEffect(() => {
     const el = creditBoxRef.current?.parentElement;
@@ -90,7 +93,7 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
   return (
     <>
     <div
-      className={`${contextLayerOn ? MAP_FOOTER_PILLS_PHONE_SLOT_CLEAR_CONTROLS : MAP_FOOTER_PILLS_PHONE_SLOT} ${Z_PANEL} sm:min-w-0 pointer-events-none [&>*]:pointer-events-auto flex flex-wrap-reverse items-center gap-1.5`}
+      className={`${MAP_FOOTER_PILLS_PHONE_SLOT} ${Z_PANEL} sm:min-w-0 pointer-events-none [&>*]:pointer-events-auto flex flex-wrap-reverse items-center gap-1.5`}
       data-map-attribution=""
       data-map-overlay="footer-pills"
       title={BASEMAP_ATTRIBUTION}
@@ -150,10 +153,10 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
       >
         {FEEDBACK_LABEL}
       </a>
-      {/* With the shading on, the credit is longer: on phones the row is narrowed and the credit shrinks (ellipsis) so it stays left of the zoom buttons. */}
-      <div ref={creditBoxRef} className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} ${contextLayerOn || hasCredits ? 'max-w-full min-w-0' : ''} ${hasCredits ? 'overflow-hidden' : ''}`}>
+      {/* On phones the row always stops short of the map controls and the credit shrinks (fewer agency names, or an ellipsis) so it stays left of them (CIV-5010). */}
+      <div ref={creditBoxRef} className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} max-sm:min-w-0 ${contextLayerOn || hasCredits ? 'max-w-full min-w-0' : ''} ${hasCredits ? 'overflow-hidden' : ''}`}>
         <BasemapCredit
-          className={contextLayerOn && !hasCredits ? 'min-w-0 truncate' : ''}
+          className={contextLayerOn && !hasCredits ? 'min-w-0 truncate' : 'max-sm:min-w-0 max-sm:truncate'}
           extra={contextLayerOn || massDotOn || agencyCredits.length > 0 || feedCredits.length > 0 ? (
             <>
               {[

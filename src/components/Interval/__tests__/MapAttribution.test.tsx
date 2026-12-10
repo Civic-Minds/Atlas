@@ -54,7 +54,8 @@ describe('MapAttribution', () => {
     rerender(<MapAttribution />);
     expect(screen.queryByRole('link', { name: 'U.S. Census Bureau' })).toBeNull();
     expect(container.querySelector('p.truncate')).toBeNull();
-    expect(container.innerHTML).not.toContain('5.75rem');
+    // CIV-5010: the row clears the map controls on phones with the shading off too.
+    expect(container.querySelector('[data-map-attribution]')!.className).toContain('max-sm:max-w-[calc(100vw-5.75rem)]');
   });
 
   it('shows "Data provided by 511.org", linked to 511.org, while a 511-fed agency is in view (#1692)', () => {

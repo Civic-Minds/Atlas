@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **On phones the map's credit no longer runs under the round map button**: a long list of agency credits reached the corner; it now stops short and ends in an ellipsis.
 - **The map's colour key is the same height as the pills along the bottom of the map**: it matched the day and time pills instead, so it sat a little shorter than About Atlas and Feedback beside it.
 - **Atlas Studio MCP links can expire: new External and Agency links stop working after 30 days unless another expiry is picked**: a link shared outside never ran out. Existing links are unchanged.
 - **Atlas Studio's trip counts name any trip leaving before 6 AM**: trip_time counted it while the stop figure (which reads Atlas's periods) didn't, so Kingston 2 read 32 trips in one answer and 31 in another

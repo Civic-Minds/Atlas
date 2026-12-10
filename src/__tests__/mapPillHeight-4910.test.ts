@@ -17,7 +17,7 @@ function tsxFiles(dir: string): string[] {
 
 describe('map key bar and bottom pills share one height (CIV-4910)', () => {
   it('the shared value is a fixed Tailwind height', () => {
-    expect(MAP_PILL_HEIGHT).toMatch(/^h-(\d+|\[\d+px\])$/);
+    expect(MAP_PILL_HEIGHT).toMatch(/^h-(\d+|\[\d+px\])( max-sm:h-\[\d+px\])?$/);
   });
 
   it('the key bar uses MAP_PILL_HEIGHT and no typed height', () => {
