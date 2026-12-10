@@ -5,7 +5,7 @@ import { MapAttribution } from '../../components/Interval/MapAttribution';
 import { contextLayerAvailable } from '../../components/Interval/map/useContextLayer';
 import type { ContextMetric } from '../../utils/contextLayer';
 import { MapErrorsPill } from '../../components/Interval/MapErrorsPill';
-import { MAP_FOOTER_ROW_SLOT, MAP_FOOTER_ROW_COMPARE_SLOT, MAP_COUNTS_COMPARE_SLOT, MAP_FOOTER_RIGHT_SLOT, MAP_FOOTER_NOTICE_SLOT, MAP_COUNTS_PHONE_SLOT, TRANSITION_SLOW, Z_PANEL, MAP_BADGE, MAP_BADGE_COUNT, MAP_BADGE_LABEL } from '../../styles';
+import { HOVER_TRANSITION, MAP_BADGE, MAP_BADGE_COUNT, MAP_BADGE_LABEL, MAP_COUNTS_COMPARE_SLOT, MAP_COUNTS_PHONE_SLOT, MAP_FOOTER_NOTICE_SLOT, MAP_FOOTER_RIGHT_SLOT, MAP_FOOTER_ROW_COMPARE_SLOT, MAP_FOOTER_ROW_SLOT, TRANSITION_SLOW, Z_PANEL } from '../../styles';
 import type { Agency } from '../../App';
 import { countOf, plural } from '../../../shared/overflowText';
 import { useLiveVehiclesMapOverlay } from '../../context/LiveVehiclesMapOverlay';
@@ -183,7 +183,7 @@ export function MapFooterRow({ footerRowRef, compareActive, contextMetric, conte
                       aria-label={`${countOf(mapContextRouteCount ?? 0, 'route')} in view`}
                       aria-expanded={mapContextOpen && mapContextView === 'routes'}
                       title={ROUTES_IN_VIEW_LABEL}
-                      className="flex items-center gap-1.5 cursor-pointer hover:text-[var(--accent)] transition-colors"
+                      className={`flex items-center gap-1.5 cursor-pointer hover:text-[var(--accent)] ${HOVER_TRANSITION}`}
                     >
                       <span className={MAP_BADGE_COUNT}>{countText(mapContextRouteCount ?? 0)}</span>
                       {' '}
@@ -203,7 +203,7 @@ export function MapFooterRow({ footerRowRef, compareActive, contextMetric, conte
                     aria-label={`${countOf(mapContextAgencyCount ?? 0, 'agency', 'agencies')} in view`}
                     aria-expanded={mapContextOpen && mapContextView === 'agencies'}
                     title={AGENCIES_IN_VIEW_LABEL}
-                    className={`${MAP_BADGE} h-8 max-sm:h-[32px] cursor-pointer hover:text-[var(--accent)] transition-colors`}
+                    className={`${MAP_BADGE} h-8 max-sm:h-[32px] cursor-pointer hover:text-[var(--accent)] ${HOVER_TRANSITION}`}
                   >
                     <span className={MAP_BADGE_COUNT}>{countText(mapContextAgencyCount ?? 0)}</span>
                     {' '}

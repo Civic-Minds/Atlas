@@ -9,6 +9,7 @@ import { RESEARCH } from '../data/research';
 import { RESEARCH_DRAFTS } from './researchDrafts';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { DRAFT_TAG } from '../../shared/noticeCopy';
+import { HOVER_TRANSITION } from '../styles';
 
 /** Published research, then stories still being built where they will go once published (dev server only; CIV-1550). */
 const DRAFT_CARDS: ReadonlyArray<{ href: string; Icon: (typeof RESEARCH)[number]['Icon']; kind: string; title: string; body?: string; linkText?: string; draft?: boolean }> =
@@ -26,7 +27,7 @@ export default function ResearchPage() {
                   picture yet and keeps the plain card. */}
               {RESEARCH.map(entry => <ResearchTile key={entry.href} entry={entry} />)}
               {DRAFT_CARDS.map(({ href, Icon, kind, title, body, linkText, draft }) => (
-                <Card as={AppLink} key={href} to={href} tone="surface" padding="compact" className="group flex flex-col transition-colors hover:border-[var(--accent-border)]">
+                <Card as={AppLink} key={href} to={href} tone="surface" padding="compact" className={`group flex flex-col ${HOVER_TRANSITION} hover:border-[var(--accent-border)]`}>
                   <div className="flex items-center justify-between gap-3">
                     <Icon className="h-4 w-4 text-[var(--text-dim)]" aria-hidden="true" />
                     <span className="flex items-center gap-2">

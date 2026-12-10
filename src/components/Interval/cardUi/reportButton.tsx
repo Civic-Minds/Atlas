@@ -2,7 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { CARD_LAYER_ATTR } from '../../../utils/cardLayer';
 import { Flag } from 'lucide-react';
-import { CARD_NOTICE, FLOATING_CARD, SIDEBAR_PANEL_WIDTH } from '../../../styles';
+import { CARD_NOTICE, FLOATING_CARD, HOVER_TRANSITION, SIDEBAR_PANEL_WIDTH } from '../../../styles';
 import { openAtlasProblemEmail } from '../../../utils/reportIssue';
 import { trackEvent } from '../../../lib/analytics';
 import { FEATURES } from '../../../../shared/config';
@@ -296,7 +296,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
         onClick={() => openReport()}
         aria-label={`${REPORT_A_PROBLEM} with this card`}
         title={`${REPORT_A_PROBLEM} with this card`}
-        className="shrink-0 p-1 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
+        className={`shrink-0 p-1 text-[var(--text-dim)] hover:text-[var(--accent)] ${HOVER_TRANSITION}`}
       >
         <Flag className="w-3.5 h-3.5" />
       </button>}
@@ -339,7 +339,7 @@ export const CardReportButton = React.forwardRef<CardReportButtonHandle, { title
                         key={category.key}
                         type="button"
                         onClick={() => { setValidationError(''); setSelectedCategory(category.key); }}
-                        className={`w-full ${CARD_CALLOUT} text-left hover:bg-[var(--bg-btn-hover)] transition-colors`}
+                        className={`w-full ${CARD_CALLOUT} text-left hover:bg-[var(--bg-btn-hover)] ${HOVER_TRANSITION}`}
                       >
                         <span className={`block ${CARD_LIST_ROUTE} font-black`}>{category.label}</span>
                         <span className={`block mt-0.5 ${CARD_NOTICE}`}>{category.description}</span>

@@ -6,7 +6,7 @@ import { headwayEvery } from '../../utils/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL, routeListBadgeLabel } from '../../../shared/effectiveHeadway';
 import { LIMITED_SERVICE_LABEL } from '../../../shared/noticeCopy';
 import type { NearbyRoute } from '../../hooks/useNearbyRoutes';
-import { sidebarFrameStyle } from '../../styles';
+import { HOVER_TRANSITION, sidebarFrameStyle } from '../../styles';
 import Panel, { PanelBody, PanelTitleBar } from '../ui/Panel';
 import ListRow from '../ui/ListRow';
 import { ROUTE_ROW_NAME } from '../RouteRowName';
@@ -83,7 +83,7 @@ export const NearbyRoutesPanel = forwardRef<HTMLDivElement, NearbyRoutesPanelPro
               <div className="flex flex-col min-w-0 flex-1 gap-0.5">
                 <div className="flex flex-wrap items-start gap-x-2 gap-y-0.5">
                   {r.displayShortName ? (
-                    <span className="text-xs leading-snug font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors shrink-0">
+                    <span className={`text-xs leading-snug font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] ${HOVER_TRANSITION} shrink-0`}>
                       {r.displayShortName}
                     </span>
                   ) : null}
@@ -92,7 +92,7 @@ export const NearbyRoutesPanel = forwardRef<HTMLDivElement, NearbyRoutesPanelPro
                   {/* The list rule (CIV-928): the name after a number is the light weight, in its own colour. */}
                   <span className={r.displayShortName
                     ? `flex-auto text-xs leading-snug ${ROUTE_ROW_NAME}`
-                    : 'flex-auto text-xs leading-snug font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors'}
+                    : `flex-auto text-xs leading-snug font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] ${HOVER_TRANSITION}`}
                     title={r.routeLongName || r.agencyName}>
                     {r.routeLongName || r.agencyName}
                   </span>

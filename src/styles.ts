@@ -21,6 +21,10 @@ export const TOP_BAR_SURFACE = `bg-[var(--bg-panel)] backdrop-blur-md border ${T
 export const TRANSITION_FAST = 'duration-150 ease-out';
 export const TRANSITION_BASE = 'duration-200 ease-out';
 export const TRANSITION_SLOW = 'duration-300 ease-out';
+/** CIV-4966: the quickest, for a highlight that follows the pointer (the route chart's bars). */
+export const TRANSITION_INSTANT = 'duration-75 ease-out';
+/** CIV-4966: TRANSITION_SLOW on a ::before layer (Tailwind needs the prefixed classes written out whole). */
+export const TRANSITION_SLOW_BEFORE = 'before:duration-300 before:ease-out';
 /**
  * CIV-4920: the one hover transition for buttons, rows and pills: colours, background and border eased on the fast
  * timing. Hover changes only colours, never a border width or padding, so nothing moves.
