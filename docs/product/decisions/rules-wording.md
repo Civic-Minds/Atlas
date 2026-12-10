@@ -6,6 +6,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: the rule is in [TEXT.md](../../style/TEXT.md) (Who decides wording). It replaces "New UI text needs Ryan's word-for-word OK".
   - Why: Ryan, 2026-12-06, CIV-4304: "Editorial writes or approves card wording, and UX puts it on the site".
   - Source: CIV-4304, CIV-4287; TEXT.md holds the rule, this line only points to it.
+- **The MCP Connect page lists only AI apps Ryan has set up himself**
+  - What: an app's setup steps show only when it is marked tested in shared/mcpDocsCopy.ts (MCP_SETUP.apps); today, Claude on claude.ai (Ryan set it up on a Free plan, 2026-12-05). Others stay hidden until Ryan runs their checklist.
+  - Why: Ryan, 2026-12-10: "they shouldnt be here unless i have tested them".
+  - Source: [decision log](2026-12.md#2026-12-10--the-mcp-connect-page-lists-only-the-ai-apps-ryan-has-set-up-himself-civ-4922-civ-4998) (2026-12-10, CIV-4922, CIV-4998)
 - **The agency card links to its agency page as "Agency details →", on the route count line**
   - What: the agency card's link to the agency page reads "Agency details →" (AGENCY_DETAILS_LABEL in noticeCopy) at the end of the route count line ("230 routes · Agency details →"), opening the agency page in a new tab. The layout is unchanged from CIV-1785.
   - Why: "Details" alone didn't say where it goes; earlier attempts (two stacked links, an area chip, a row of three links, "About") were each approved only tentatively. Ryan: "Feel like we should better link to the agency pages from the agency cards - but I just havne't liked our attempts at that so far".

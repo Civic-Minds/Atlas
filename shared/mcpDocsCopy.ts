@@ -165,6 +165,11 @@ export interface McpSetupApp {
   /** The app's name in the MCP test tally; its shown name comes from AI_APPS, and it shows only once supportedAiApps lists it. */
   tallyApp: TallyApp;
   who?: string;
+  /**
+   * Ryan, 2026-12-10: "they shouldnt be here unless i have tested them". Only an app Ryan has set up himself shows on
+   * Connect; the rest keep their steps here, hidden, until he tests them (each has a test checklist in Linear).
+   */
+  tested?: true;
   /** Start to finish; a step with code shows the command to run under its words. */
   steps: readonly { text: string; code?: string }[];
 }
@@ -216,12 +221,15 @@ export const MCP_SETUP = {
     // "writes" asks only for tools not marked read-only, and every Atlas tool is; gemini mcp add --help: --trust "bypass
     // all tool call confirmation prompts"). Not asked for: these words (Editorial to approve).
     {
-      id: 'claude', tallyApp: 'Claude',
-      who: 'Any Claude plan, on the web or in the desktop app. On a Team or Enterprise plan, an Owner adds it for everyone.',
+      id: 'claude', tallyApp: 'Claude', tested: true,
+      // CIV-4998: Ryan's own steps, from his screenshots in the Admin chat (2026-12-05, Free plan, claude.ai): "in the
+      // sidebar theyre called Plugins now", "It asks for permissions for each tool", and the Permissions tab's
+      // "Read-only tools" menu set to Always allow ("True might be worth noting"). Labels as his screens show them.
+      who: 'Any Claude plan, Free included, on claude.ai.',
       steps: [
-        { text: `Add the connection: open your connectors (on the web, claude.ai/customize/connectors; in the desktop app, Customize in the sidebar, then Connectors). Select Add, then Add custom connector. Paste your private link as the server URL, name it ${MCP_SERVER_NAME}, then select Continue and Add. Your private link looks like this:`, code: MCP_LINK },
-        { text: `Let its tools run without asking each time: select ${MCP_SERVER_NAME} in your connectors, and under Tool permissions choose Always allow.` },
-        { text: `Check it’s on: in a chat, select + and make sure ${MCP_SERVER_NAME} is on under Connectors.` },
+        { text: 'Add the connection: on claude.ai, select Plugins in the sidebar, then Add, then Add custom connector. Paste your private link as the Server URL and select Continue. The name fills in as Atlas Studio and the sign-in method as No sign-in. Select Add. Your private link looks like this:', code: MCP_LINK },
+        { text: 'Let its tools run without asking each time: in Plugins, open Atlas Studio and its Permissions tab, then set the menu beside Read-only tools to Always allow.' },
+        { text: 'Check it’s on: the Atlas Studio page says Connected.' },
         { text: SETUP_TRY },
       ],
     },
@@ -265,6 +273,6 @@ export const MCP_SETUP = {
 export function mcpSetupApps(supported: readonly SupportedAiApp[] = supportedAiApps()): readonly (McpSetupApp & { name: string })[] {
   return MCP_SETUP.apps.flatMap(app => {
     const listed = supported.find(a => a.tally === app.tallyApp);
-    return listed ? [{ ...app, name: listed.app }] : [];
+    return listed && 'tested' in app && app.tested ? [{ ...app, name: listed.app }] : [];
   });
 }
