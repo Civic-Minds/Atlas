@@ -89,7 +89,8 @@ export function makeAbsorbedStopValues(ctx: AbsorbedStopContext) {
     }
     if (added === 0) return;
     ownCoverageStopsOf.set(feature, Object.keys((feature.properties.stopPeriodCoverageHeadways as Record<string, unknown> | undefined) ?? {}));
-    feature.properties.stopHeadways = stopHw;
+    // A night-only line publishes no all-day stop values (CIV-3920): it gets none here either unless it absorbed one.
+    if (Object.keys(stopHw).length > 0 || feature.properties.stopHeadways !== undefined) feature.properties.stopHeadways = stopHw;
     if (Object.keys(periodHw).length > 0) feature.properties.stopPeriodHeadways = periodHw;
     feature.properties.stopPeriodCoverageHeadways = coverageHw;
   };

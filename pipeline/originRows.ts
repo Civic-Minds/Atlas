@@ -10,8 +10,12 @@ export function labelOriginRowVariants(
   activeServiceIdsByCalendarDay: Parameters<typeof labelConvergingOrigins>[1],
   convergingOriginRows: ConvergingOriginRow[] | undefined,
   shapeFilter?: ReadonlyMap<string, ReadonlySet<string>>,
+  originOwnTripRows?: OriginOwnTripRow[],
 ): void {
-  labelConvergingOrigins(gtfs, activeServiceIdsByCalendarDay, { waiveStopShare: convergingOriginKeys(convergingOriginRows), shapeFilter });
+  const named = convergingOriginKeys(convergingOriginRows);
+  // CIV-4853: "Rows Ryan set by name are kept": both named lists stay out of the per-day floor.
+  const keepNamed = new Set([...named, ...convergingOriginKeys(originOwnTripRows)]);
+  labelConvergingOrigins(gtfs, activeServiceIdsByCalendarDay, { waiveStopShare: named, shapeFilter, keepNamed });
 }
 
 export interface MetricHeadsignContext {

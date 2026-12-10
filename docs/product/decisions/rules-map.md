@@ -168,9 +168,13 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: "from V.A. Hospital" read every 17 late and every 30 overnight from other origins' buses; no V.A. Hospital bus runs after 8:30 PM.
   - Source: Ryan, 2026-12-05 (CIV-3964, #2164): "1" (Yes, SFMTA 38 only)
 - **A start that runs its own line before joining gets its own "from" row**
-  - What: a pattern that runs at least 5 stops and 500 m of its own before it joins the route's other line is its own start, and gets its own "from" row on any day it runs at least 8 trips in the day's hours (on one day); each such row stands for its own end of the line. Starts Atlas already gave a row keep it as before.
+  - What: a pattern that runs at least 5 stops and 500 m of its own before it joins the route's other line is its own start, and gets its own "from" row on any day it runs at least 8 trips in the day's hours (on one day); each such row stands for its own end of the line.
   - Why: TTC 52 toward Lawrence read one row for the Westwood Square and Pearson Airport buses, which run separate lines for many stops (every 27 and every 13 at PM peak).
   - Source: Ryan, 2026-12-09 (CIV-4511), picked "1", [decision log](2026-12.md)
+- **Every "from" row needs 8 trips on one day in the day's hours**
+  - What: "A "from" row shows only on a day where its start runs at least 8 trips in the day's hours; otherwise its trips join the nearest start's row. Rows Ryan set by name are kept." This holds for every "from" row, the ones Atlas already showed included; a start's trips count across the route's route ids in that direction. Named directions (RIPTA 20 inbound, SFMTA 38 toward Transit Center) keep their rows. The 8 is OWN_ROW_MIN_DAY_TRIPS in shared/rules/frequency.ts.
+  - Why: "from" rows such as MBTA 52 and CTA 60 and 77 read 15 to 23 trips by adding up Monday to Friday, though none runs 8 on any one day, and a start whose trips run mostly outside the day's hours drew a small row (LA Metro 20).
+  - Source: Ryan, 2026-12-10 (CIV-4853, CIV-4817), OK'd word for word, [decision log](2026-12.md)
 - **A row two patterns share names the one with trips in that time of day**
   - What: where two patterns share a route card row, the one with trips in the period gets the row before the one that draws more stops. Rows an agency setting names (origin rows, named end sections, Brampton's branch lines) keep their approved order. Card rows only.
   - Why: TransLink 321 late at night read "to Scott Rd · Irregular" though its last bus leaves at 7:21 PM, while the Surrey Central buses that do run had no row.

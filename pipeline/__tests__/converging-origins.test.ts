@@ -146,18 +146,18 @@ describe('labelConvergingOrigins', () => {
     early.stopTimes.filter(st => /^O-[0-2]$/.test(st.trip_id)).forEach(st => { st.departure_time = '08:00:00'; st.arrival_time = '08:00:00'; });
     expect(labelConvergingOrigins(early)).toBe(0);
     expect(early.trips.every(t => !t.route_variant)).toBe(true);
-    // An origin main admits (8 of 24 trips) is untouched even with every trip outside the window.
+    // An origin main admits (8 of 24 trips) is untouched with the CIV-4853 floor off, even with every trip outside the window.
     const main = feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 16 }, { shape: 'O', stops: [...own, ...trunk], trips: 8, time: '05:30:00' }], ['a1', ...own, ...trunk].map(id => ({ id })));
-    expect(labelConvergingOrigins(main)).toBe(24);
+    expect(labelConvergingOrigins(main, undefined, { perDayInWindow: false })).toBe(24);
   });
 
-  it('perDayInWindow holds main\'s own origins to the per-day in-window floor too; off, they keep their rows (CIV-4853, CIV-4817)', () => {
+  it('the per-day in-window floor holds main\'s own origins too; off, they keep their rows (CIV-4853, CIV-4817)', () => {
     const trunk = ids(30);
     const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
     const stops = ['a1', ...own, ...trunk].map(id => ({ id }));
     const build = (time?: string) => feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 16 }, { shape: 'O', stops: [...own, ...trunk], trips: 8, time }], stops);
-    // Main admits the origin (8 of 24 trips); every trip leaves at 05:30, before the weekday window.
-    expect(labelConvergingOrigins(build('05:30:00'))).toBe(24);
+    // Main admits the origin (8 of 24 trips); every trip leaves at 05:30, before the weekday window. On by default since CIV-4853.
+    expect(labelConvergingOrigins(build('05:30:00'))).toBe(0);
     expect(labelConvergingOrigins(build('05:30:00'), undefined, { perDayInWindow: false })).toBe(24);
     const early = build('05:30:00');
     expect(labelConvergingOrigins(early, undefined, { perDayInWindow: true })).toBe(0);
@@ -182,6 +182,11 @@ describe('labelConvergingOrigins', () => {
     // 10 of 30 trips over Monday to Friday admits it on main; 2 a day is under MIN_TRIPS.
     expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: false })).toBe(30);
     expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: true })).toBe(0);
+    // CIV-4853, on by default: the 2-a-day start's trips join the other start's row.
+    expect(labelConvergingOrigins(build())).toBe(0);
+    // "Rows Ryan set by name are kept" (RIPTA 20, SFMTA 38): a named direction keeps its row under the floor.
+    expect(labelConvergingOrigins(build(), undefined, { keepNamed: new Set(['R::0']) })).toBe(30);
+    expect(labelConvergingOrigins(build(), undefined, { keepNamed: new Set(['R::1']) })).toBe(0);
   });
 
   it('perDayInWindow counts a start\'s trips across every route_id of the route group and direction (CIV-4853, MTD 130)', () => {
@@ -202,6 +207,10 @@ describe('labelConvergingOrigins', () => {
     expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: true })).toBe(0);
     // Off, the origin keeps its row as main's rule admits it.
     expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: false })).toBe(24);
+    // Trips from the same start to another headsign never join this row, so they don't count (SEPTA 63 Saturday).
+    const otherHeadsign = build(true);
+    otherHeadsign.trips.filter(t => t.shape_id === 'P').forEach(t => { t.trip_headsign = 'Uptown'; });
+    expect(labelConvergingOrigins(otherHeadsign, undefined, { perDayInWindow: true })).toBe(0);
   });
 
   it('labels two origins that run one line to one destination (TTC 29: Princes\' Gates and Dufferin Gate to Wilson)', () => {
