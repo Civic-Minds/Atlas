@@ -228,6 +228,12 @@ describe('a row that starts or stops inside the period says when (CIV-1959 follo
     expect(rowTrips(g, 'evening', { branchReadings: true })).toMatchObject({ value: 55, partPeriod: 'every 28 min, with one 55 min gap', partPeriodEvery: 28 });
     expect(rowTrips(g, 'evening').partPeriod).toBeUndefined();
   });
+  it('a row with steady service and two long waits names both (CIV-5029, Ryan 2026-12-10: "A card names up to two long waits")', () => {
+    const g = row({ headsign: '21C', stretchRole: 'tail', stretchIndex: 3, headwayByPeriod: { evening: 30 }, headwayByPeriodSustained: { evening: false }, periodCoverageHeadway: { evening: 58 }, maxGapByPeriod: { evening: 58 }, rowPeriodGap: { evening: { every: 32, gap: 58, gaps: [58, 48] } } } as Partial<ShapeProperties>);
+    expect(rowTrips(g, 'evening', { branchReadings: true })).toMatchObject({ value: 58, partPeriod: 'every 32 min, with gaps of 48 and 58 min', partPeriodEvery: 32 });
+    const same = row({ ...g, rowPeriodGap: { evening: { every: 23, gap: 35, gaps: [35, 35] } } } as Partial<ShapeProperties>);
+    expect(rowTrips(same, 'evening', { branchReadings: true }).partPeriod).toBe('every 23 min, with two 35 min gaps');
+  });
   it('one gap over an hour is never named: the row reads Runs irregularly (CIV-2171, as #773\'s gap words)', () => {
     const g = row({ headsign: '21C', stretchRole: 'tail', stretchIndex: 3, headwayByPeriod: { evening: 30 }, headwayByPeriodSustained: { evening: false }, periodCoverageHeadway: { evening: 75 }, maxGapByPeriod: { evening: 75 }, rowPeriodGap: { evening: { every: 28, gap: 75 } } } as Partial<ShapeProperties>);
     expect(rowTrips(g, 'evening', { branchReadings: true })).toMatchObject({ value: null, partPeriod: undefined, waitNotCadence: true });

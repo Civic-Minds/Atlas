@@ -7,7 +7,7 @@ import { computeHourHeadways, computeHourMaxGaps, hourReadingWithNextMorning, co
 import type { GeoJsonFeature } from './geojson-types.js';
 import { computePeriodCoverageHeadways, departuresInWindow } from './headway-utils.js';
 import { decidePeriod, type PeriodValue } from './routeGrading.js';
-import { periodEdge, periodOneGap } from './periodEdges.js';
+import { periodEdge, periodLongGaps } from './periodEdges.js';
 import { computePeriodGapSpread, computePeriodTopGaps } from './headway/periods.js';
 import { filterValueWithCap } from './stretchPeriods.js';
 import { branchReadingsFromEnv } from './pieces.js';
@@ -257,7 +257,7 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
     // CIV-1411, #934) on the same list its coverage wait reads, so a row that starts or stops inside a period can say when.
     const rowEdgeTimes = terminalScopedTimes ?? terminalReadTimes(terminalStopId) ?? [];
     const rowEdges: Partial<Record<PeriodKey, ReturnType<typeof periodEdge>>> = {};
-    const rowGaps: Partial<Record<PeriodKey, ReturnType<typeof periodOneGap>>> = {};
+    const rowGaps: Partial<Record<PeriodKey, ReturnType<typeof periodLongGaps>>> = {};
     const periodCoverage: HeadwayByPeriod = {};
     const periodMedians: HeadwayByPeriod = {};
     const periodMaxGaps: HeadwayByPeriodMaxGap = {};
@@ -352,7 +352,8 @@ export function applyRowPeriodValues(ctx: RowPeriodContext): void {
         if (edge) rowEdges[pk] = edge;
         else {
           // D6 (settled): steady service with one gap in it reads "every N min, with one M min gap", the row's own wait being that gap.
-          const gap = periodOneGap(rowEdgeTimes, PERIODS[pk].start, PERIODS[pk].end);
+          // CIV-5029: up to two long waits, both named ("with gaps of 48 and 58 min"); three or more name none.
+          const gap = periodLongGaps(rowEdgeTimes, PERIODS[pk].start, PERIODS[pk].end);
           if (gap && Math.ceil(gap.gap) === edgeValue) rowGaps[pk] = gap;
         }
       }

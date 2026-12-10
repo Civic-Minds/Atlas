@@ -190,6 +190,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
     const own = d.rowPeriodEdge?.[key];
     if (own && (own.from != null || own.until != null)) { partPeriod = periodEdgeText(own); partPeriodEvery = own.every; partPeriodThen = own.then ?? undefined; partPeriodGap = undefined; edgeSource = own; }
     // D6 (settled): the row's own steady service with one gap in it keeps the card's usual words, "every 28 min, with one 55 min gap".
+    // CIV-5029: with two long waits the reading carries both (gaps), and the words name both ("with gaps of 48 and 58 min").
     const gap = !partPeriod ? d.rowPeriodGap?.[key] : undefined;
     if (gap && isLongWait(gap.gap, gap.every)) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
   }
