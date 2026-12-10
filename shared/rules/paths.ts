@@ -141,6 +141,12 @@ export const BETA_R2_BUCKET = 'atlas-staging';
 /** The data release pointer the app reads, and the data version the browsers' caches follow (keys in the bucket). */
 export const RELEASE_POINTER_KEY = 'atlas/release.json';
 export const DATA_VERSION_KEY = 'atlas/data-version.json';
+/** CIV-5026: a data release's folder in the bucket (`atlas/releases/<releaseId>`), and its agency and MCP files' folders. */
+export function releasePrefixOf(manifest: { releaseId: string }): string {
+  return `atlas/releases/${manifest.releaseId}`;
+}
+export const releaseAgenciesPrefix = (releaseId: string): string => `${releasePrefixOf({ releaseId })}/agencies`;
+export const releaseMcpPrefix = (releaseId: string): string => `${releasePrefixOf({ releaseId })}/mcp`;
 
 /** The site's server endpoints (Vercel functions in api/ and the local API dev server) and its static data folder. */
 export const API_PATH = '/api';

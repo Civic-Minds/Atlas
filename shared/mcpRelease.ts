@@ -5,9 +5,10 @@
  */
 import { isCompatibleReleasePointer, type ReleasePointerFields } from './artifactSchema';
 import { parseReleaseHistory, RELEASE_HISTORY_KEY } from './releaseHistory';
+import { releaseMcpPrefix, releasePrefixOf } from './rules/paths';
 
 /** Where a release's MCP files sit under the data origin. */
-export const mcpReleaseBase = (origin: string, releaseId: string): string => `${origin.replace(/\/$/, '')}/atlas/releases/${releaseId}/mcp`;
+export const mcpReleaseBase = (origin: string, releaseId: string): string => `${origin.replace(/\/$/, '')}/${releaseMcpPrefix(releaseId)}`;
 
 export type McpReleaseCheck =
   | { kind: 'ready'; releaseId: string; base: string; /** CIV-4852: when the manifest was built; the daily rebuild rewrites a live release's files, so a new stamp means new files. */ builtAt?: string;
@@ -51,7 +52,7 @@ async function earlierReadyRelease(origin: string, current: string, init: Reques
   const history = await get(`${root}/${RELEASE_HISTORY_KEY}`, init).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const earlier = parseReleaseHistory(history).map(e => e.releaseId).filter(id => id !== current).reverse().slice(0, MCP_FALLBACK_TRIES);
   for (const id of earlier) {
-    const manifest = await get(`${root}/atlas/releases/${id}/manifest.json`, init).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const manifest = await get(`${root}/${releasePrefixOf({ releaseId: id })}/manifest.json`, init).then(r => (r.ok ? r.json() : null)).catch(() => null);
     if (!manifest || !isCompatibleReleasePointer(manifest as ReleasePointerFields)) continue;
     const ready = await readyRelease(origin, id, init, get);
     if (ready) return ready;
