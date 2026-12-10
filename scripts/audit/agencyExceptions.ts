@@ -61,6 +61,7 @@ export const EXCEPTION_KINDS: Readonly<Record<string, string>> = {
   mergeEquivalentShapeVariantsRouteTypes: 'Equivalent shape variants merged (route types)',
   poolSingleTripShapes: 'Single-trip shapes pooled',
   keepLongShapeJumps: 'Long shape jumps kept',
+  borrowedShapesArchive: 'Route lines kept from an older feed',
   skipClusteredJumpRepair: 'Clustered jump repair skipped',
   noFeedEnd: 'Feed with no end date accepted',
   noFeedEndFor: 'Feed with no end date accepted (one version)',

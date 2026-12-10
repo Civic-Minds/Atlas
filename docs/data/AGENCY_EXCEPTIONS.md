@@ -6,7 +6,7 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1177 config exceptions across 373 agencies (97 with reason, link and date); 39 in code.
+1178 config exceptions across 374 agencies (98 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
@@ -56,6 +56,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | Equivalent shape variants merged (route types) | `mergeEquivalentShapeVariantsRouteTypes` | 2 | 3 | 0 | 0 | 0 |
 | Single-trip shapes pooled | `poolSingleTripShapes` | 2 | 2 | 0 | 0 | 0 |
 | Long shape jumps kept | `keepLongShapeJumps` | 2 | 2 | 1 | 1 | 1 |
+| Route lines kept from an older feed | `borrowedShapesArchive` | 1 | 1 | 1 | 1 | 1 |
 | Clustered jump repair skipped | `skipClusteredJumpRepair` | 1 | 1 | 0 | 0 | 0 |
 | Feed with no end date accepted | `noFeedEnd` | 59 | 59 | 2 | 2 | 2 |
 | Feed with no end date accepted (one version) | `noFeedEndFor` | 11 | 11 | 0 | 0 | 0 |
@@ -1436,6 +1437,12 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 |---|---|---|---|---|
 | gost | — | The southbound shape's second point is Chatsworth, 12.7 km from the Owen Sound terminal, so the jump guard cut it to one point and southbound drew nothing. Kep… | CIV-3762 | 2026-12-07 |
 | rct | — | — | — | — |
+
+## Route lines kept from an older feed (`borrowedShapesArchive`)
+
+| Agency | Entry | Reason | Link | Date |
+|---|---|---|---|---|
+| path | gtfs/archive/path/20261114- | PANYNJ's own feed has no shapes.txt; its 5 routes and every stop pattern match the older nationalrtap copy stop for stop (checked 2026-12-08), so it keeps that… | CIV-4194 | 2026-12-08 |
 
 ## Clustered jump repair skipped (`skipClusteredJumpRepair`)
 

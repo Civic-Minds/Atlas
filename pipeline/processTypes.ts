@@ -20,6 +20,10 @@ import type { FirstStopPeriodRow } from './firstStopPeriods.js';
 
 export interface ProcessOptions extends GtfsTransformOptions {
   slug?: string;
+  /** CIV-4194: an atlas-archive key of an older feed of this agency whose route lines a feed with no shapes.txt keeps (pipeline/borrowedShapes.ts). */
+  borrowedShapesArchive?: string;
+  /** Test seam: reads and lists borrowedShapesArchive (defaults to the archive bucket). */
+  readArchive?: { get: (key: string) => Promise<Buffer | null>; list: (prefix: string) => Promise<string[]> };
   /** CIV-4465: routes whose named parts of the day count buses by first-stop departure (pipeline/firstStopPeriods.ts). */
   firstStopPeriods?: FirstStopPeriodRow[];
   /** #1292: per route and direction, the main stretch's reference stop where the middle stop is skipped by the route's own trips. */

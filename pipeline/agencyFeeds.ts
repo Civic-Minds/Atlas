@@ -95,6 +95,8 @@ export interface AgencyFeedConfig {
   /** #1289: names for separate lines that share a short name (preprocess/same-name-routes.ts). */
   sameNameRoutes?: SameNameRoute[];
   keepLongShapeJumps?: boolean;
+  /** CIV-4194: see ProcessOptions.borrowedShapesArchive. */
+  borrowedShapesArchive?: string;
   skipClusteredJumpRepair?: boolean;
   poolSingleTripShapes?: boolean;
   mergeIdenticalShapeIds?: boolean;
@@ -228,6 +230,7 @@ export function agencyProcessOptions(agency: AgencyFeedConfig, overrides: Agency
     endSectionRows: agency.endSectionRows,
     sameNameRoutes: agency.sameNameRoutes,
     keepLongShapeJumps: agency.keepLongShapeJumps,
+    borrowedShapesArchive: agency.borrowedShapesArchive,
     skipClusteredJumpRepair: agency.skipClusteredJumpRepair,
     poolSingleTripShapes: agency.poolSingleTripShapes,
     mergeIdenticalShapeIds: agency.mergeIdenticalShapeIds,
