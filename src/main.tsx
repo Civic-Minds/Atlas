@@ -49,6 +49,8 @@ const StudioCoveragePage = import.meta.env.DEV ? React.lazy(() => import('./page
 const McpDocsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpDocsPage')) : () => null;
 const McpSetupPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpSetupPage')) : () => null;
 const McpGeneratePage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpGeneratePage')) : () => null;
+const McpUsersPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpUsersPage')) : () => null;
+const McpAnalyticsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpAnalyticsPage')) : () => null;
 const McpToolsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpToolsPage')) : () => null;
 const AnalyticsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/AnalyticsPage')) : () => null;
 // The diagnostics pages are maintainer-only (#1518): the same DEV check as Studio keeps them out of built bundles entirely.
@@ -150,6 +152,8 @@ ReactDOM.createRoot(rootElement).render(
           {/* CIV-4287: each AI app's steps for adding the MCP, linked from the MCP page. */}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpSetup} element={<McpSetupPage />} />}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpGenerate} element={<McpGeneratePage />} />}
+          {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpUsers} element={<McpUsersPage />} />}
+          {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpAnalytics} element={<McpAnalyticsPage />} />}
           {/* CIV-4535: the MCP's tool list, linked from the MCP page. */}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpTools} element={<McpToolsPage />} />}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.analytics} element={<AnalyticsPage />} />}

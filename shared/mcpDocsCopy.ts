@@ -20,7 +20,7 @@ export const MCP_DOCS = {
   title: MCP_DOCS_TITLE,
   // Ryan, 2026-11-22: "in the table of contents the headings should be 1 word". CIV-4535 (Ryan: "'Connect it' why not
   // just 'Connect'", "etc for the other headers too"): each section heading is its one word here, Editorial's list.
-  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', generate: 'Generate', testers: 'Users', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
+  contents: { tools: 'Tools', freshness: 'Freshness', connect: 'Connect', generate: 'Generate', testers: 'Users', analytics: 'Analytics', agency: 'Agency', usage: 'Usage', tests: 'Tests', calls: 'Calls' },
   card: 'What the MCP answers, its tools, how fresh its data is and how to connect it.',
   intro: `The Atlas Studio MCP lets ${namedAiText()} answer a planner’s questions from Atlas’s own data. It only reads Atlas’s published figures. It changes nothing and reaches nothing outside Atlas.`,
   // CIV-4535 A (Ryan picked a separate tools page): the list lives on /internal/mcp/tools, its title contents.tools.
@@ -53,6 +53,8 @@ export const MCP_DOCS = {
     unavailable: 'Usage couldn’t load. The admin token isn’t on this Mac, or the hosted server didn’t answer.',
     loading: 'Loading…',
     none: 'No testers yet.',
+    // Ryan, on the Agency tab's two empty lines: "These both say the same thing": one line per empty tab. Not asked for: these words.
+    noneOfKind: (kind: string) => `No ${kind} links yet.`,
     name: 'Name', since: 'Since', calls: 'Calls', lastWeek: 'Calls, last 7 days', questions: 'Questions', questionsLastWeek: 'Questions, last 7 days', status: 'Status',
     active: 'Active', revoked: 'Link stopped',
     question: 'Question', tool: 'Tool', tools: 'Tools', when: 'When',
@@ -150,6 +152,8 @@ export const MCP_DOCS = {
     intro: 'Every tool call to the hosted server and to this Mac’s local server, all time, by the app that made it, then the most-used tools by calls and average time, with every tool in the full list.',
     unavailable: 'Call logs couldn’t load. The admin token isn’t on this Mac or the hosted server didn’t answer, and this Mac has no local log yet.',
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
+    /** Ryan ("What is t", picked 1): the row for apps with only one or two calls. */
+    otherApps: 'Other',
     app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
@@ -205,15 +209,8 @@ export const MCP_SETUP = {
   // CIV-4494 (Ryan: "should this be better idk what is happening here"): say what the page is for and what to do on it.
   // Not asked for: these words (Editorial to approve).
   purpose: 'This page is what a tester reads to add Atlas Studio MCP to their AI app. Send it with their private link.',
-  // CIV-4535: Editorial's one-word headings ("What to do" → Invite, "Steps for the tester" → Setup).
-  todoHeading: 'Invite',
-  todo: [
-    'Make the tester a private link in the Testers list on the MCP page.',
-    'Send them this page and their link.',
-    'They add the link in their AI app, as the steps below say, then ask it a question about a route.',
-  ],
+  // CIV-4535: Editorial's one-word heading ("Steps for the tester" → Setup).
   stepsHeading: 'Setup',
-  testersLink: 'Testers list',
   link: MCP_LINK,
   // CIV-4494 (Ryan: "this page is not complete"): every tested app gets its steps from start to finish. Not asked for:
   // these words (Editorial to approve).

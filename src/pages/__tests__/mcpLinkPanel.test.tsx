@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import McpDocsPage from '../McpDocsPage';
+import McpUsersPage from '../McpUsersPage';
 import { MCP_DOCS } from '../../../shared/mcpDocsCopy';
 import { MCP_DAILY_CALL_CAP_DEFAULT, type McpTester, type McpTesterCall } from '../../../shared/mcpTesters';
 
@@ -32,7 +32,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 async function renderPage() {
-  render(<MemoryRouter><McpDocsPage /></MemoryRouter>);
+  render(<MemoryRouter><McpUsersPage /></MemoryRouter>);
   await screen.findByRole('button', { name: 'MCP chat' });
 }
 const openCard = async (name: string) => {

@@ -172,7 +172,7 @@ export default function PageContents({ items, title, links, back }: { items: rea
   };
   // Ryan, on the Generate page's menu: "No need for the on this page on this page bc there is only 1 thing": a page with one
   // heading shows only its links to the other pages, without "On this page" and its one entry.
-  const single = items.length === 1;
+  const single = items.length <= 1;
   const linksBox = ((links && links.length > 0) || back) ? (
           <div data-contents-links className={single ? 'space-y-2 text-sm' : 'mt-3 space-y-2 border-t border-[var(--border-primary)] pt-3 text-sm'}>
             {back && (
