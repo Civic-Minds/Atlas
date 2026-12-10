@@ -10,6 +10,7 @@
  */
 import { metresBetween } from './geoDistance.js';
 import { compareRouteNumber } from './sortCompare';
+import { CONNECTION_WINDOWS } from './rules/limits';
 
 /** "Nearby" (Ryan, 2026-11-03): within 400 m in a straight line by default. Labelled by distance, never "connects". */
 export const NEARBY_METERS = 400;
@@ -120,8 +121,8 @@ function firstAtOrAfter(sorted: readonly number[], time: number): number {
   return lo;
 }
 
-/** The groups a route is placed in (Ryan, 2026-11-04: "within 15 mins, 30 mins, 60 mins"). */
-export const CONNECTION_WINDOWS = [15, 30, 60] as const;
+/** The groups a route is placed in (shared/rules/limits.ts). */
+export { CONNECTION_WINDOWS };
 export type ConnectionWindow = (typeof CONNECTION_WINDOWS)[number];
 /** The widest window: a route past it is "not within" any. */
 export const MAX_CONNECTION_WINDOW: ConnectionWindow = CONNECTION_WINDOWS[CONNECTION_WINDOWS.length - 1];
@@ -172,7 +173,7 @@ function byRoute(local: readonly LocalDeparture[]): LocalDeparture[][] {
   return [...groups.values()];
 }
 
-const LONGEST_WINDOW = 60;
+const LONGEST_WINDOW = MAX_CONNECTION_WINDOW;
 
 /**
  * The hub's own routes count as connections too (CIV-1353, Ryan 2026-11-13: same-agency routes count), but a hub bus
