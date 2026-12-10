@@ -8,6 +8,7 @@ import { MCP_APP_NAMING_BAR } from '../mcpTestTally';
 import { LATE_ABOVE_MIN } from '../rules/live';
 import { PERIOD_LABELS, TIME_PERIODS, type PeriodKey } from '../rules/periods';
 import { hourRange } from '../timeText';
+import { MIN_HISTORY_DISTINCT_YEARS } from '../historyEligibility';
 
 /**
  * Every marketing-style card's words, in one file (CIV-4304, Ryan 2026-12-06: "should we centralize the wording we use in
@@ -71,7 +72,7 @@ export const PLANNERS_COPY = {
 /** For Researchers: the three cards (History is beta only) and the demo card. Its hero line is ATLAS_INTRO_TEXT. */
 export const RESEARCHERS_COPY = {
   cards: {
-    history: { title: 'How Service Changed, Year by Year', text: `Past schedules are kept as dated snapshots, so a study of service growth or cuts can start from what was actually scheduled. Pick a year to map an agency’s routes as they ran then, and open any route to see its frequency over the years.`, beta: true },
+    history: { title: 'How Service Changed, Year by Year', text: `Past schedules are kept as dated snapshots, at least ${MIN_HISTORY_DISTINCT_YEARS} years for each agency shown, so a study of service growth or cuts can start from what was scheduled. Pick a year to map an agency’s routes as they ran then, and open any route to see its frequency over the years.`, beta: true },
     compareCities: { title: 'Compare Cities on One Map', text: 'Put two maps side by side, each with its own city, day, time of day and frequency. Set one network’s weekday against its Sunday, or one city’s rush hour against another’s.' },
     cite: { title: 'Maps You Can Cite', text: 'Every exported map has a source and a date on it, so it’s ready to cite. A link opens the same view with the latest schedules.' },
   } satisfies Record<string, FeatureCardCopy>,
