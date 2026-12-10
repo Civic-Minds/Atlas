@@ -91,7 +91,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-const RETRYABLE_PATTERN = /ssl|tls|bad record mac|ECONNRESET|ETIMEDOUT|ENETUNREACH|EAI_AGAIN|EADDRNOTAVAIL|timeout|socket hang up|EPIPE/i;
+const RETRYABLE_PATTERN = /ssl|tls|bad record mac|ECONNRESET|ETIMEDOUT|ENETUNREACH|EAI_AGAIN|EADDRNOTAVAIL|timeout|socket hang up|EPIPE|InternalError|ServiceUnavailable|SlowDown|Please try again/i;
 
 /**
  * Node's AggregateError from internalConnectMultiple (dual-stack IPv4/IPv6 connect
@@ -102,7 +102,11 @@ const RETRYABLE_PATTERN = /ssl|tls|bad record mac|ECONNRESET|ETIMEDOUT|ENETUNREA
  */
 export function isRetryableR2Error(err: unknown): boolean {
   if (err == null) return false;
-  const e = err as { message?: unknown; code?: unknown; name?: unknown; errors?: unknown };
+  const e = err as { message?: unknown; code?: unknown; name?: unknown; errors?: unknown; $metadata?: { httpStatusCode?: unknown } };
+  // R2 answers a passing fault with a 5xx such as InternalError ("We encountered an internal error. Please try
+  // again."); a retry succeeds, while failing the agency broke 7 agencies in one dry run (CIV-4901).
+  const status = e.$metadata?.httpStatusCode;
+  if (typeof status === 'number' && status >= 500) return true;
   const haystack = [e.message, e.code, e.name].filter(v => typeof v === 'string').join(' ');
   if (RETRYABLE_PATTERN.test(haystack)) return true;
   if (Array.isArray(e.errors)) return e.errors.some(isRetryableR2Error);
