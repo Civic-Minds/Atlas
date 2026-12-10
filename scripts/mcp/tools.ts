@@ -4,7 +4,6 @@
  * useStore() in atlasData.ts. Definitions are in toolDefs.ts, shared helpers in toolHelpers.ts, the Live tools in
  * liveTools.ts, and trip times and combined frequency in tripTools.ts.
  */
-import { placeParts, stopMatchText } from '../../shared/stopNameText';
 import { PERIOD_KEYS, PERIOD_LABELS, periodWithHours } from '../../shared/config';
 import { clockTime } from '../../shared/timeText';
 import type { DayType } from '../../shared/rules/days';
@@ -28,7 +27,7 @@ import { transferHandlers } from './transferTools';
 import { onDemandOnlyAgencies } from './onDemandTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
-import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, window, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso } from './toolHelpers';
+import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, window, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso, stopIdNameNote } from './toolHelpers';
 import { isNow } from './nowClock';
 import { sameRegion } from './places';
 import { redistributionExclusion } from '../../shared/rules/redistribution';
@@ -638,10 +637,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       };
     }
     // CIV-4720: a stop name that names a different stop from stop_id's is said, never silently dropped.
-    const askedName = String(stop ?? '').trim();
-    const matchedText = stopMatchText(String(res.matched));
-    const differs = stopId && askedName && !placeParts(askedName).every(p => matchedText.includes(p.split(' ')[0]));
-    const nameNote = differs ? { stopAsked: askedName, stopNameNote: MCP_ANSWER_NOTES.stopIdNameDiffers(stopId, String(res.matched), askedName) } : {};
+    const nameNote = stopIdNameNote(stopId, String(res.matched), stop);
     return { agency: a.name, day: dayType, ...kept, ...served, ...nameNote, [trips.stopReadingKey(oneRoute)]: reading, ...noRowFields, mapLink: mapLink({ agencies: [a.slug], day: dayType }), scheduleValidThrough: validThrough(a), source: SOURCE };
   },
   route_history: async ({ agency: q, route, day: d, from_date, to_date }) => {
