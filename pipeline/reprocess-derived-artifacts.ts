@@ -54,13 +54,11 @@
  * expired notice read the right date (#837). Commit those files after the run.
  */
 import { logGateRun } from './gateHoldLog.js';
-import type { AgencyIdPick } from './filterGtfs.js';
 import { reprocessArchivePick } from './archivePick.js';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import './loadEnv.js';
-import { type GtfsPreprocessSetting } from './process-core.js';
-import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem } from './agencyFeeds.js';
+import { downloadFeedBuffer, loadSupplementalFeeds, processAgencyFeeds, supplementalArchiveStem, type AgencyProcessingOptions } from './agencyFeeds.js';
 import { loadFareOverrides, manualBaseFareFor, type FareOverrides } from './fareOverrides.js';
 import { r2Get, r2GetArchiveBuffer, r2ListArchiveObjects, r2Put } from './r2.js';
 import { feedPeriodStart, recordedFeedExpiry, stampReprocessedFeedExpiry } from './refreshMeta.js';
@@ -120,33 +118,14 @@ import { STUDIO_VEHICLES_PASS_DIR, buildStudioVehiclesFile, type ServiceDays } f
 import { studioVehiclesFileName } from '../shared/studioVehicles.js';
 import type { ShowsSetting } from '../shared/agencyShows.js';
 
-interface Agency {
+interface Agency extends AgencyProcessingOptions {
   slug: string;
   name?: string;
   /** [lat, lon], for the gate's wrong-place check (CIV-3282). */
   center?: number[];
   timezone?: string | null;
-  agencyId?: AgencyIdPick;
   agencyName?: string;
-  supplementalFeedUrls?: string[];
   lastSupplementalFeeds?: Array<{ rawArchiveKey: string | null }>;
-  routeTypes?: number[];
-  preprocess?: GtfsPreprocessSetting;
-  excludeRouteShortNames?: string[];
-  excludeTripHeadsigns?: string[];
-  skipLetterSuffixMerge?: boolean;
-  mergeEquivalentShapeVariants?: boolean;
-  mergeEquivalentShapeVariantsAllModes?: boolean;
-  mergeEquivalentShapeVariantsRouteTypes?: string[];
-  keepLongShapeJumps?: boolean;
-  skipClusteredJumpRepair?: boolean;
-  poolSingleTripShapes?: boolean;
-  mergeIdenticalShapeIds?: boolean;
-  referenceDateFromRunDate?: boolean;
-  skipBlockTripHeadways?: boolean;
-  nextServiceDatesFeedUrls?: string[];
-  nextServiceDatesSkipWeekendEvents?: boolean;
-  fare?: number;
   feedUrl?: string | null;
   expiredFeedPin?: ExpiredFeedPin;
   lastFeedExpiry?: string | null;

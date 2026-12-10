@@ -3,10 +3,7 @@
   "pairs": {
     "pipeline/process-core.ts <> pipeline/rowPeriodValues.ts": 32,
     "pipeline/backfill-mbta-history.ts <> pipeline/backfill-norta-history.ts": 30,
-    "pipeline/historyBuildCurrent.ts <> pipeline/historyBuildCurrent.ts": 21,
-    "pipeline/reprocess-derived-artifacts.ts <> pipeline/restore-active-feeds.ts": 17,
-    "pipeline/refresh/types.ts <> pipeline/reprocess-derived-artifacts.ts": 11,
-    "pipeline/refresh/types.ts <> pipeline/restore-active-feeds.ts": 11
+    "pipeline/historyBuildCurrent.ts <> pipeline/historyBuildCurrent.ts": 21
   },
   "functions": {},
   "gapRule": {}
