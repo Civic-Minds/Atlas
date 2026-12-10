@@ -28,6 +28,7 @@ import { LIVE_AGENCY_TIMEZONES } from '../../../shared/livePollingConfig';
 import { latestSnapshot } from '../../../shared/liveSource';
 import { liveRecorderFeed } from '../../../shared/liveRecorderFeeds';
 import { WORKER_HEALTH_PATH, liveReadPath, LIVE_READ_PATH, apiPath } from '../../../shared/rules/paths';
+import { LIVE_READ_ANALYSIS_ONLY, LIVE_READ_NOT_RECORDED } from '../../../shared/liveWording';
 
 // Agency names for the handlers' sentences ("TTC 7 is held back"), from the current release's catalog, the one the MCP
 // reads: the Worker has no config/agencies folder. Read once per isolate; a failed read is tried again next time.
@@ -129,7 +130,10 @@ export default {
     if (counting) return networkCount(env.LIVE_ARCHIVE, agency, cors);
     if (byHour) return networkByHour(env.LIVE_ARCHIVE, agency, cors);
     // CIV-2914 (CIV-1716): only agencies Live shows; an analysis-only agency (Kingston) is never served, whatever the files hold.
-    if (!(handler ? liveCloudServes(agency) : liveAgencyCoverage(agency).hasVehicles)) return json({ error: 'Live has no cloud recording for this agency.' }, 404, cors);
+    if (!(handler ? liveCloudServes(agency) : liveAgencyCoverage(agency).hasVehicles)) {
+      // CIV-4089: an agency on the recorder that Live doesn't show is kept for analysis; say so instead of "no recording".
+      return json({ error: RECORDER_SLUGS.includes(agency) ? LIVE_READ_ANALYSIS_ONLY : LIVE_READ_NOT_RECORDED }, 404, cors);
+    }
     if (env.LIVE_ARCHIVE !== bound) { bound = env.LIVE_ARCHIVE; useNowSource(bucketNowSource(bound)); }
     if (env.ATLAS_DATA !== boundData) { boundData = env.ATLAS_DATA; const data = boundData; setPublishedFileSource(data ? async key => (await data.get(key))?.text() ?? null : null); }
     if (handler) {
