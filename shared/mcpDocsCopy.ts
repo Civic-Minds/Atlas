@@ -1,5 +1,6 @@
 import { countText, decimalText } from './numberText';
 import { HEADER_TAG_INTERNAL } from './siteMode';
+import { LOADING_LABEL } from './noticeCopy/emptyStates';
 import { PAGE_NAMES } from './pageNames';
 import { mcpTesterLink } from './mcpTesters';
 import { MCP_CALL_LOG_RETENTION_MONTHS } from './rules/limits';
@@ -51,7 +52,7 @@ export const MCP_DOCS = {
     heading: 'Testers',
     intro: 'Who has a link to the hosted server, and how much they have used it. Choose a name to see their latest questions.',
     unavailable: 'Usage couldn’t load. The admin token isn’t on this Mac, or the hosted server didn’t answer.',
-    loading: 'Loading…',
+    loading: LOADING_LABEL,
     none: 'No testers yet.',
     // Ryan, on the Agency tab's two empty lines: "These both say the same thing": one line per empty tab. Not asked for: these words.
     noneOfKind: (kind: string) => `No ${kind} links yet.`,
