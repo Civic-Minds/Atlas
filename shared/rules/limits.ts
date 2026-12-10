@@ -100,3 +100,6 @@ export const STOP_DIRECTION_BEARING_SHARE = 0.5;
  * One number for both (it was typed twice).
  */
 export const SHORT_TURN_LEN_RATIO = 0.75;
+
+/** #1518: how close another agency's stop must be to one of a route's stops for the MCP to name that agency beside the route. */
+export const ALONG_ROUTE_METRES = 400;

@@ -14,7 +14,7 @@ import { branchNamesStop } from '../../../shared/format';
 import { attachStopEdges } from '../../../shared/stopEdges';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
-import { NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
+import { ALONG_ROUTE_METRES, NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
 import { placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
@@ -351,4 +351,29 @@ export async function agenciesNear(query: string, km = 60) {
     near, centredOn, km, ...(notes.length ? { note: notes.join(' ') } : {}), serverHas: have.size, atlasHas: all.length,
     agencies: entries.filter(x => x.d <= km).sort((x, y) => x.d - y.d).map(x => ({ name: x.name, region: x.region, km: Math.round(x.d), here: x.here })),
   };
+}
+
+
+/**
+ * #1518 (round 5 AG3): the other agencies on this server with a stop within ALONG_ROUTE_METRES of one of the route's stops
+ * (STO in Gatineau beside OC Transpo's 7 downtown), so a question about a place's route names the other agencies there.
+ * Agencies of the same group (shared/agencyGroups.ts) are left out: they are one network.
+ */
+export async function otherAgenciesAlong(agency: McpAgency, routeIds: readonly string[]): Promise<string[]> {
+  const ids = new Set(routeIds);
+  const own = ((await store.stops(agency.slug)) ?? []).filter(s => s.routeIds.some(id => ids.has(id)));
+  if (!own.length) return [];
+  const pts = own.map(s => [s.lat, s.lon] as [number, number]);
+  const available = await availableAgencies();
+  const groupOf = new Map(groupAgencies(available).flatMap(g => g.members.map(m => [m.slug, g] as const)));
+  const ownGroup = groupOf.get(agency.slug);
+  const places = await agencyPlaces(available.map(a => a.slug));
+  // Place points are thinned to one per ~5 km cell, so a candidate is any agency with a point within 8 km of the route.
+  const candidates = available.filter(m => m.slug !== agency.slug && groupOf.get(m.slug) !== ownGroup && (places[m.slug] ?? []).some(p => (nearestPointKm(p, pts) ?? Infinity) <= 8));
+  const out = new Set<string>();
+  for (const m of candidates) {
+    const theirs = (await store.stops(m.slug)) ?? [];
+    if (theirs.some(t => own.some(s => withinMetres(s, t, ALONG_ROUTE_METRES)))) out.add(agencyGroupName(groupOf.get(m.slug)!, x => x.name));
+  }
+  return [...out].sort();
 }

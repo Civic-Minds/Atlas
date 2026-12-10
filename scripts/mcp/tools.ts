@@ -34,12 +34,12 @@ import { redistributionExclusion } from '../../shared/rules/redistribution';
 import { totalDepartures } from '../../shared/combinedService';
 import { STUDIO_TARGETS, groupAtTarget, agencyFleet } from '../../shared/studioVehicles';
 import { routeName } from './routeName';
-import siteCoverage from '../../shared/data/atlas-coverage.json';
 import { rankEntries, countRankEntries, sharePercent } from './rankCounts';
 import { vsRouteLists } from './compareVs';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 import { vehiclesWordForLabels } from '../../shared/modeVehicles';
 import { PAGE_NAMES } from '../../shared/pageNames';
+import { leftOutIn, unknownRegion, networkTotals } from './regionTotals';
 
 /** CIV-3508: a route as the map and cards label it (scripts/mcp/routeName.ts). */
 export const mapLabel = routeName;
@@ -68,61 +68,6 @@ export function staleComparisonNote(afterYmd: string, nowMs: number): { staleNot
   const after = Date.parse(`${afterYmd.slice(0, 4)}-${afterYmd.slice(4, 6)}-${afterYmd.slice(6, 8)}T12:00:00Z`);
   if (Number.isNaN(after) || (nowMs - after) / 86_400_000 <= COMPARISON_STALE_DAYS) return {};
   return { staleNote: MCP_ANSWER_NOTES.staleComparison };
-}
-
-/**
- * #1700, #1702: the agencies a region or country holds that are left out by their data terms, each with its reason, so a
- * list they would be in says why they're missing (DC's only public agency is WMATA).
- */
-async function leftOutIn(what: 'ranking' | 'list', reg: string, ctry: string): Promise<string | null> {
-  if (!reg && !ctry) return null;
-  const excluded = await data.excludedAgencies(a => (!reg || sameRegion(a.region, reg)) && (!ctry || data.sameCountry(countryForRegion(a.region), ctry)));
-  return excluded.length ? `Left out of this ${what} by their data terms, though the Atlas map shows them: ${excluded.slice(0, 8).map(x => `${x.name} (${x.reason})`).join('; ')}${excluded.length > 8 ? `; and ${excluded.length - 8} more` : ''}.` : null;
-}
-
-/**
- * #1701: a region no agency in Atlas has (by any of its names) says so, instead of an empty list read as "no transit
- * there". Agencies left out by their data terms count as in Atlas: their own note says why they're missing.
- */
-async function unknownRegion(reg: string): Promise<{ regionNote: string } | null> {
-  if (!reg) return null;
-  const all = [...await data.publicAgencies(), ...await data.excludedCatalog()];
-  return all.some(a => sameRegion(a.region, reg)) ? null : { regionNote: MCP_ANSWER_NOTES.noRegion(reg) };
-}
-
-/**
- * CIV-4790 (CIV-4770: Marketing hand-summed "16,205 routes"): the agencies and routes Atlas has in a country or region, and
- * overall by country. The totals are the site's own (shared/data/atlas-coverage.json, written by coverageTotals in
- * shared/agencyIndex.ts from the same agency summaries the Agencies page counts), so the two can't disagree. What this
- * server has figures for (answeredHere), the agencies whose schedule ended over 90 days ago (still counted) and the rest
- * (left out by their data terms, or with no schedules here) come from its ranking files, as separate fields.
- */
-async function networkTotals(reg: string, ctry: string) {
-  const site = siteCoverage.public;
-  const rows = site.byRegion.filter(r => (!reg || sameRegion(r.region, reg)) && (!ctry || data.sameCountry(r.country, ctry)));
-  if (!rows.length) return null;
-  const sum = (xs: Array<{ agencies: number; routes: number }>) => ({ agencies: xs.reduce((n, x) => n + x.agencies, 0), routes: xs.reduce((n, x) => n + x.routes, 0) });
-  const total = sum(rows);
-  const countryOf = (e: { country: string | null; region: string | null }) => e.country ?? countryForRegion(e.region) ?? 'Unknown';
-  const feeds = await data.rankAgencies();
-  const ends = new Map((await data.publicAgencies()).map(x => [x.slug, validThrough(x)]));
-  const entries = feeds ? (await rankEntries(feeds, false)).filter(e => (!reg || sameRegion(e.region, reg)) && (!ctry || data.sameCountry(countryOf(e), ctry))) : [];
-  const ended = entries.filter(e => e.members.every(m => endedLongIso(ends.get(m.slug))));
-  const served = entries.filter(e => !ended.includes(e));
-  const count = (xs: typeof entries) => ({ agencies: xs.length, routes: xs.reduce((n, e) => n + e.weekdayRoutes, 0) });
-  const here = count(served), over = count(ended);
-  const dates = served.flatMap(e => e.members.map(m => ends.get(m.slug) ?? null)).filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-  const left = { agencies: total.agencies - here.agencies - over.agencies, routes: total.routes - here.routes - over.routes };
-  return {
-    ...total,
-    ...(!ctry ? { byCountry: site.byCountry.map(c => ({ name: c.country, agencies: c.agencies, routes: c.routes })) } : !reg ? { byRegion: rows.map(r => ({ name: r.region, agencies: r.agencies, routes: r.routes })) } : {}),
-    routeMeans: 'A route is one that runs on a weekday, as the agency lists its routes on its page; a parent agency (such as MTA New York) is one agency and a route in two of its feeds counts once.',
-    answeredHere: here,
-    ...(over.agencies ? { schedulesEnded: { ...over, note: MCP_ANSWER_NOTES.totalsEndedCounted(over.agencies, ENDED_SCHEDULE_HIDE_DAYS) } } : {}),
-    ...(left.agencies > 0 ? { notAnsweredHere: left } : {}),
-    ...(dates.length ? { schedulesValidThrough: { earliest: dates[0], latest: dates[dates.length - 1] } } : {}),
-    note: MCP_ANSWER_NOTES.listTotalsHowToRead,
-  };
 }
 
 /**
@@ -381,6 +326,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const also = data.otherExactMatches(list, String(args.route ?? ''), found);
     const r = await data.routeWithRows(a, dayType, found);
     const sameRoutes = await data.sameNameRoutes(a, dayType, r);
+    const othersAlong = await data.otherAgenciesAlong(a, found.routeIds);
+    const variants = data.letterVariants(list, found).filter(v => !also.includes(v) && !sameRoutes.some(s => s.route === v.name));
     // #1867: a route that runs all night says so, with its Overnight figure, in place of a first or last time.
     const allNight = data.runsThroughNight(found.night);
     // #2095: a feed that gives every trip of a route one direction (STL's 12: both ways as direction 0) has no slower
@@ -425,6 +372,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureRoutes),
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
       ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: mapLabel(a, o.name, o.longName), mode: o.mode })), alsoNamedNote: MCP_ANSWER_NOTES.alsoNamed(args.route, also, found) } : {}),
+      ...(othersAlong.length ? { otherAgenciesAlong: othersAlong, otherAgenciesAlongNote: MCP_ANSWER_NOTES.otherAgenciesAlong(a.name) } : {}),
+      ...(variants.length ? { variantRoutes: variants.map(v => ({ route: v.name, name: mapLabel(a, v.name, v.longName), mode: v.mode })), variantRoutesNote: MCP_ANSWER_NOTES.variantRoutes(r.name) } : {}),
       ...(() => { const same = sameRoutes; return same.length ? { sameNameRoutes: same, sameNameNote: MCP_ANSWER_NOTES.sameName(a.name) } : {}; })(),
       ...(w ? { window: w.label, hourly: data.hourlyFrequency(r, w.start, w.end, await data.endOfRows(a, dayType, r), await data.stopNameOfRows(a, dayType, r)), windowNote: windowNote(w), hourlyNote: data.HOURLY_NOTE } : {}),
       mapLink: mapLink({ route: found.routeIds[0] != null ? { agency: a.slug, routeId: found.routeIds[0] } : undefined, day: dayType }),
@@ -742,14 +691,15 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const names = (list: readonly { route: string }[]) => list.map(r => r.route);
     const pass = res.rows.filter(r => r.result === 'pass'), fail = res.rows.filter(r => r.result === 'fail');
     const spanText = `${clockTime(res.open)} to ${clockTime(res.close)}`;
+    // #1511: the answer is totals and notes first, the failing routes a page at a time, passing routes by name.
+    const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
+    const page = fail.slice(from, from + size);
+    const shown = fail.length ? `${Math.min(from + 1, fail.length)}–${Math.min(from + size, fail.length)} of ${fail.length}` : 'none';
     return {
       agency: a.name, day: dayType, every: minutes, span: spanText, periodsTested: periods.map(periodWithHours),
       ...(split?.edge.length ? { edgePeriodsNotTested: split.edge.map(periodWithHours) } : {}),
       figure: `waitMinutes is ${FIGURE_LABELS.typical}`,
       tested: res.rows.length, pass: pass.length, fail: fail.length, routesOnDay: res.routesOnDay, notRunningInSpan: res.notRunning.length,
-      failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
-      routes: res.rows,
-      ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
       totalsNote: MCP_ANSWER_NOTES.routeStandardsTotals(res.rows.length, pass.length, fail.length, res.notRunning.length, res.routesOnDay),
       periodsNote: MCP_ANSWER_NOTES.routeStandardsPeriods(minutes, periods.map(periodWithHours).join(', '), w ? `the clock span ${w.label}` : 'the span of the periods asked for'),
       ...(edgeWaitBit(minutes) == null ? { edgeWaitsNote: MCP_ANSWER_NOTES.routeStandardsEdgeWaitsUnchecked(PUBLIC_TIER_MAXES) } : {}),
@@ -757,6 +707,14 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       ...(split?.wholeOverlap ? { wholeOverlapNote: MCP_ANSWER_NOTES.routeStandardsWhole } : {}),
       edgeNote: split ? (split.edge.length ? MCP_ANSWER_NOTES.routeStandardsSpanEdge(split.edge.map(periodWithHours).join(', ')) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly) : MCP_ANSWER_NOTES.routeStandardsPeriodsOnly,
       afterMidnightNote: MCP_ANSWER_NOTES.afterMidnight,
+      ...(res.someTripsOnly.length ? { someTripsOnlyNote: MCP_ANSWER_NOTES.routeStandardsSomeTripsOnly(res.someTripsOnly.length) } : {}),
+      compactNote: MCP_ANSWER_NOTES.routeStandardsCompact(shown, fail.length, pass.length),
+      failingRoutes: page.map(data.failingStandardRow), shown,
+      ...(from + size < fail.length ? { more: MCP_ANSWER_NOTES.routeStandardsMore(from + size, Math.min(size, fail.length - from - size)) } : {}),
+      passing: names(pass),
+      failing: names(fail), startsAfterSpanOpens: names(res.rows.filter(r => 'startsAfterSpanOpens' in r)), endsBeforeSpanCloses: names(res.rows.filter(r => 'endsBeforeSpanCloses' in r)),
+      ...(res.notRunning.length ? { notRunningRoutes: res.notRunning } : {}),
+      ...(res.someTripsOnly.length ? { someTripsOnlyRoutes: res.someTripsOnly } : {}),
       mapLink: mapLink({ agencies: [a.slug], day: dayType, ...(periods.length === 1 ? { period: periods[0] } : {}), every: minutes }),
       scheduleValidThrough: validThrough(a), source: SOURCE,
     };
