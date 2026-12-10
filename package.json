@@ -89,7 +89,7 @@
     "check:overlays": "node scripts/audit/check-overlay-overlap.mjs",
     "record-feed-review": "npx tsx scripts/feeds/record-feed-review.ts",
     "verify:live-contract": "npx tsx scripts/live/verify-live-contract.ts",
-    "verify:deployments": "node scripts/ops/verify-deployments.mjs",
+    "verify:deployments": "npx tsx scripts/ops/verify-deployments.mts",
     "sync-feed-refresh-meta": "npx tsx scripts/feeds/sync-feed-refresh-meta.ts",
     "audit-frequency": "npx tsx scripts/audit/audit-frequency.ts",
     "data-check": "npx tsx scripts/audit/data-check-report.ts",

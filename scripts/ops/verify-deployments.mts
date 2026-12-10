@@ -1,7 +1,10 @@
+import { BETA_SITE_URL, PREVIEW_SITE_URL, SITE_URL } from '../../shared/rules/paths';
+
+// CIV-5028: the site addresses come from shared/rules/paths.ts; the env overrides are as before.
 const deployments = [
-  { name: 'public', mode: 'public', url: process.env.ATLAS_PUBLIC_URL ?? 'https://www.transitatlas.fyi' },
-  { name: 'preview', mode: 'preview', url: process.env.ATLAS_PREVIEW_URL ?? 'https://preview.transitatlas.fyi' },
-  { name: 'beta', mode: 'beta', url: process.env.ATLAS_BETA_URL ?? 'https://beta.transitatlas.fyi' },
+  { name: 'public', mode: 'public', url: process.env.ATLAS_PUBLIC_URL ?? SITE_URL },
+  { name: 'preview', mode: 'preview', url: process.env.ATLAS_PREVIEW_URL ?? PREVIEW_SITE_URL },
+  { name: 'beta', mode: 'beta', url: process.env.ATLAS_BETA_URL ?? BETA_SITE_URL },
 ];
 
 let failed = false;

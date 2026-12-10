@@ -33,7 +33,6 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'scripts/audit/check-logo-icon.mjs': { 'colour': 1, 'scale-array': 1 },
   // CIV-4885: the planner pictures' dark theme and pill surfaces, not in shared/rules (light bg and text now import it).
   'scripts/planner-pictures/capture.mts': { 'colour': 2 },
-  'scripts/ops/verify-deployments.mjs': { 'origin': 3 },
   'shared/config.ts': { 'definition': 2 },
   // CIV-1814: the night and frequent-service grades' one home each, replacing four typed copies; they move with step 1.
   'shared/frequentService.ts': { 'scale-array': 1 },
