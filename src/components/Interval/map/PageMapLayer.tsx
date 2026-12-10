@@ -9,6 +9,7 @@ import { MAP_STEP_LIMITS, mapStep, type MapMeasure, type RouteMapModel } from '.
 import { frameRoute, routeFramePadding } from './routeFraming';
 import { FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { usePageMapOverlay, type PageMapOverlay } from '../../../context/PageMapOverlay';
+import { moveMapView } from './mapView';
 
 /** This map's one dash pattern, in line widths: dashed route lines and not-measured stretches (CIV-2912). */
 const DASHED_LINE: [number, number] = [1.5, 1.5];
@@ -132,7 +133,7 @@ export default function PageMapLayer({ map, light, prefix = '', layer, selected,
       map.resize();
       // No padding: the main map's own route framing, clear of the page's sidebar card where it really is.
       const card = frameCard?.current?.getBoundingClientRect();
-      frameRoute(map, points, { maxZoom: 15, duration: 0, padding: pad ?? routeFramePadding(map, 'left', { card }) });
+      frameRoute(map, 'user-pick', points, { maxZoom: 15, duration: 0, padding: pad ?? routeFramePadding(map, 'left', { card }) });
     }
   };
 
@@ -230,7 +231,7 @@ export default function PageMapLayer({ map, light, prefix = '', layer, selected,
   useEffect(draw, [map, ready, model, measure, selected, frameKey, heat, lines, holdFrame, frameTo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(place, [map, anchor]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(draw, [highlightRoute]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (centerOn && map) map.easeTo({ center: centerOn.lonLat, duration: 300 }); }, [centerOn?.k]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (centerOn && map) moveMapView(map, 'user-pick', { ease: { center: centerOn.lonLat, duration: 300 } }); }, [centerOn?.k]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

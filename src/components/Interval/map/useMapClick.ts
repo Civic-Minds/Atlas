@@ -7,6 +7,7 @@ import { dedupeRouteKeysByDisplay } from '../../../../shared/routeKey';
 import { topMapHit } from './mapHitTargets';
 import { pickLiveVehicles } from './liveVehiclePick';
 import { TRANSFER_POINT_SERVICE_TYPE, transferPointStop } from './transferPointStop';
+import { moveMapView } from './mapView';
 
 type Ref<T> = React.RefObject<T>;
 
@@ -59,7 +60,7 @@ export function useMapClickHandler(handleMapClickRef: Ref<(e: maplibregl.MapMous
         setSelectedRouteRef.current(null);
         setDisambiguationRoutesRef.current(null);
         if (map.getZoom() < 13) {
-          map.flyTo({ center: e.lngLat, zoom: 13, duration: 800 });
+          moveMapView(map, 'user-zoom', { fly: { center: e.lngLat, zoom: 13, duration: 800 } });
           return;
         }
         setSelectedStopRef.current(prev => prev === compositeId ? null : compositeId);
@@ -127,7 +128,7 @@ export function useMapClickHandler(handleMapClickRef: Ref<(e: maplibregl.MapMous
         } else if (uniqueRouteKeys.length > 1) {
           if (map.getZoom() < 11) {
             setDisambiguationRoutesRef.current(null);
-            map.flyTo({ center: e.lngLat, zoom: 11, duration: 800 });
+            moveMapView(map, 'user-zoom', { fly: { center: e.lngLat, zoom: 11, duration: 800 } });
             return;
           }
           setDisambiguationRoutesRef.current(uniqueRouteKeys);

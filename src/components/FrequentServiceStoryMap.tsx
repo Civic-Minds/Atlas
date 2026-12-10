@@ -14,6 +14,7 @@ import { filterHeadway } from '../../shared/routeReadingFields';
 import { isIrregularService, isLimitedService, type IrregularRouteProperties } from '../../shared/irregularRoutes';
 import { STORY_DAYTIME_PERIODS } from '../../shared/frequentDayCounts';
 import { STORY_HIGHLIGHT_WIDTH_PX, STORY_NETWORK_WIDTH_PX } from './Interval/map/routeStyle';
+import { moveMapView } from './Interval/map/mapView';
 
 interface Props {
   agencies: Agency[];
@@ -214,7 +215,7 @@ export default function FrequentServiceStoryMap({ agencies, stage, frequencyMinu
     });
     const theme = new MutationObserver(paint);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const resize = new ResizeObserver(() => { map.resize(); map.fitBounds(bounds!, { padding: 28, animate: false }); });
+    const resize = new ResizeObserver(() => { map.resize(); moveMapView(map, 'story-step', { fit: bounds!, options: { padding: 28, animate: false } }); });
     resize.observe(box.current);
     return () => { theme.disconnect(); resize.disconnect(); setMapReady(false); map.remove(); mapRef.current = null; };
   }, [ready, bounds]); // eslint-disable-line react-hooks/exhaustive-deps
