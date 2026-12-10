@@ -74,7 +74,37 @@ export function placeDotLabels(dots: readonly { key: Key; label: string; x: numb
  * halo on the panel colour. Each dot is focusable and says what it is on hover, focus or tap (the shared `useActivePart`
  * way: the others fade). The same figures are in a table for screen readers. Axis titles and number formats come from the caller.
  */
-export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, formatY, height = 280, xMin, yMin, labelDots = false }: {
+/** One-two-five steps across the powers of ten from `min` to `max` (a log axis's ticks). */
+function logTicks(min: number, max: number): number[] {
+  const out: number[] = [];
+  for (let p = Math.floor(Math.log10(Math.max(min, 1))); p <= Math.ceil(Math.log10(Math.max(max, 1))); p++) for (const m of [1, 2, 5]) out.push(m * 10 ** p);
+  const lo = [...out].reverse().find(t => t <= min) ?? out[0];
+  const hi = out.find(t => t >= max) ?? out[out.length - 1];
+  return out.filter(t => t >= lo && t <= hi);
+}
+
+/**
+ * Where everything in a scatter plot goes at a width: the axes, each dot and (with labelDots) each dot's name. One function
+ * for the chart and its tests, so the names are tested where they are drawn. `xLog`: the x axis on a log scale (CIV-4928:
+ * the tools' calls run from a few hundred to a few thousand, which bunched the quiet tools on a linear axis).
+ */
+export function scatterLayout(points: readonly ScatterPoint[], { width, height, xMin, yMin, xLog = false, labelDots = false }: { width: number; height: number; xMin?: number; yMin?: number; xLog?: boolean; labelDots?: boolean }) {
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const xTicks = xLog ? logTicks(Math.min(...xs), Math.max(...xs)) : null;
+  const xa = xTicks ? { min: xTicks[0], max: xTicks[xTicks.length - 1], ticks: xTicks } : niceAxis(xMin ?? Math.min(...xs), Math.max(...xs));
+  const ya = niceAxis(yMin ?? Math.min(...ys), Math.max(...ys));
+  const plotW = Math.max(0, width - PAD.left - PAD.right);
+  const plotH = height - PAD.top - PAD.bottom;
+  const tx = (v: number) => (xLog ? Math.log10(Math.max(v, 1)) : v);
+  const px = (v: number) => PAD.left + ((tx(v) - tx(xa.min)) / (tx(xa.max) - tx(xa.min) || 1)) * plotW;
+  const py = (v: number) => PAD.top + (1 - (v - ya.min) / (ya.max - ya.min || 1)) * plotH;
+  const labels = labelDots && width > 0
+    ? placeDotLabels(points.map(p => ({ key: p.key, label: p.label, x: px(p.x), y: py(p.y) })), { left: PAD.left, right: PAD.left + plotW, top: PAD.top - 12, bottom: PAD.top + plotH })
+    : null;
+  return { xa, ya, plotW, plotH, px, py, labels };
+}
+
+export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, formatY, height = 280, xMin, yMin, labelDots = false, xLog = false }: {
   points: readonly ScatterPoint[];
   /** What the chart shows, as its accessible name and the table's caption. */
   label: string;
@@ -88,21 +118,15 @@ export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, fo
   yMin?: number;
   /** CIV-4928: name each dot beside it where there's room (a few dots; the hover line still names every one). */
   labelDots?: boolean;
+  /** The x axis on a log scale. */
+  xLog?: boolean;
 }) {
   const tableId = useId();
   const part = useActivePart();
   const [ref, width] = useElementWidth();
-  const xs = points.map(p => p.x), ys = points.map(p => p.y);
-  const xa = niceAxis(xMin ?? Math.min(...xs), Math.max(...xs));
-  const ya = niceAxis(yMin ?? Math.min(...ys), Math.max(...ys));
-  const plotW = Math.max(0, width - PAD.left - PAD.right);
-  const plotH = height - PAD.top - PAD.bottom;
-  const px = (v: number) => PAD.left + ((v - xa.min) / (xa.max - xa.min || 1)) * plotW;
-  const py = (v: number) => PAD.top + (1 - (v - ya.min) / (ya.max - ya.min || 1)) * plotH;
+  const { xa, ya, plotW, px, py, labels: placed } = scatterLayout(points, { width, height, xMin, yMin, xLog, labelDots });
   const shown = points.find(p => p.key === part.active);
-  const labels = labelDots && width > 0
-    ? placeDotLabels(points.map(p => ({ key: p.key, label: p.label, x: px(p.x), y: py(p.y) })), { left: PAD.left, right: PAD.left + plotW, top: PAD.top - 12, bottom: PAD.top + plotH })
-    : null;
+  const labels = placed;
   return (
     <figure className="m-0">
       <div className={`h-5 truncate ${CHART_TEXT}`} aria-hidden="true">

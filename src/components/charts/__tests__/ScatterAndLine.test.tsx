@@ -47,7 +47,7 @@ describe('with a measured width the charts draw their marks', () => {
 });
 
 // CIV-4928 (Questions, on the MCP tools scatter: the dots had no names): each dot's name goes beside it, never on another.
-import { placeDotLabels } from '../ScatterPlot';
+import { placeDotLabels, scatterLayout } from '../ScatterPlot';
 describe('Dot names beside the dots (CIV-4928)', () => {
   it('places names apart, on another side when the first is taken, and inside the plot', () => {
     const box = { left: 0, right: 400, top: 0, bottom: 300 };
@@ -85,5 +85,16 @@ describe('Dot names beside the dots (CIV-4928)', () => {
     const dots = names.map((label, i) => ({ key: label, label, x: i < 3 ? 600 - i * 90 : 262 + (i % 4) * 9, y: i < 3 ? 280 - i * 40 : 300 - (i % 3) * 10 }));
     const placed = placeDotLabels(dots, box);
     expect(placed.size).toBe(names.length);
+  });
+  // Questions, on the Analytics page: 2-3 dots unnamed and a leader through the route_reliability cluster. The MCP tools' real
+  // top 10 (calls, average ms) on the plot as the page draws it (log calls, 380 tall), at the Analytics column's width and
+  // narrower: every dot named.
+  it('names all 10 MCP tools at the Analytics width and narrower', () => {
+    const tools: [string, number, number][] = [['route_frequency', 2091, 467], ['list_agencies', 926, 1213], ['stop_frequency', 613, 653], ['routes_at_frequency', 485, 165], ['route_reliability', 392, 598], ['on_demand_zones', 378, 321], ['route_history', 293, 362], ['buses_needed', 291, 239], ['route_now', 284, 2381], ['rank_agencies', 271, 817]];
+    const points = tools.map(([label, x, y]) => ({ key: label, label, x, y, sentence: '' }));
+    for (const width of [880, 760, 640]) {
+      const { labels } = scatterLayout(points, { width, height: 380, yMin: 0, xLog: true, labelDots: true });
+      expect([width, labels!.size]).toEqual([width, tools.length]);
+    }
   });
 });

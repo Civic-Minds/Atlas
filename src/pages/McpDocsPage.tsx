@@ -482,9 +482,9 @@ function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataT
         yTitle={CL.average}
         formatX={v => countText(v)}
         formatY={v => CL.ms(v)}
-        xMin={0}
         yMin={0}
         labelDots
+        xLog
         height={380}
         points={top.map(t => ({ key: t.key ?? '', label: t.key ?? '', x: t.calls, y: t.averageMs, sentence: CL.toolDot(t.calls, CL.ms(t.averageMs), rate(t)) }))}
       />
