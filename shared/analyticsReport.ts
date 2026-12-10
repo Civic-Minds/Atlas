@@ -59,7 +59,8 @@ export const actionName = (event: string): string => {
  * views from a window that starts before it read high, so the page says so until the window has moved past it.
  */
 export const PAGE_VIEWS_FIXED_ON = '2026-11-22';
-export type AnalyticsResponse = { available: true; windows: AnalyticsWindow[] } | { available: false };
+/** `reason` (CIV-4931): why Google's answer failed, in a few words, for the page's unavailable line. Absent without the key. */
+export type AnalyticsResponse = { available: true; windows: AnalyticsWindow[] } | { available: false; reason?: string };
 
 export const ANALYTICS_COPY = {
   title: 'Analytics',
@@ -78,6 +79,15 @@ export const ANALYTICS_COPY = {
   /** The returning-visitors card's second line: their share of all visitors. */
   returningShare: (percent: string) => `${percent} of visitors`,
   unavailable: 'Analytics can’t be read: the Google Analytics key isn’t on this Mac, or Google didn’t answer.',
+  /** CIV-4931: the unavailable line when the local API says why. */
+  unavailableBecause: (reason: string) => `Analytics can’t be read: ${reason}.`,
+  /** CIV-4931: the reasons the local API gives (analyticsFailureReason). */
+  reasons: {
+    timedOut: 'Google Analytics timed out',
+    signIn: (status: string) => `Google sign-in failed (${status})`,
+    report: (status: string) => `Google Analytics answered with an error (${status})`,
+    unreachable: 'Google Analytics couldn’t be reached',
+  },
   loading: 'Loading…',
   totals: { visits: 'Visits', visitors: 'Visitors', pageViews: 'Page views', visitSeconds: 'Time per visit', returning: 'Returning visitors' },
   pages: 'Top Pages',
@@ -159,3 +169,17 @@ export function renamedRows(rows: readonly AnalyticsRow[], nameOf: (raw: string)
 /** A bar label cut to ANALYTICS_LABEL_MAX characters with an ellipsis. */
 export const shortLabel = (name: string): string => (name.length > ANALYTICS_LABEL_MAX ? `${name.slice(0, ANALYTICS_LABEL_MAX - 1)}…` : name);
 
+/**
+ * CIV-4931: a few words on why the local API's call to Google failed, from the error it caught: a timeout, the sign-in
+ * (token) or report request's HTTP status, or anything else as unreachable. Never the error's own text, which could carry
+ * request details.
+ */
+export function analyticsFailureReason(error: unknown): string {
+  const R = ANALYTICS_COPY.reasons;
+  const name = error instanceof Error ? error.name : '';
+  const message = error instanceof Error ? error.message : '';
+  if (name === 'TimeoutError' || name === 'AbortError') return R.timedOut;
+  const status = /^(token|report) (\d{3})$/.exec(message);
+  if (status) return status[1] === 'token' ? R.signIn(status[2]) : R.report(status[2]);
+  return R.unreachable;
+}
