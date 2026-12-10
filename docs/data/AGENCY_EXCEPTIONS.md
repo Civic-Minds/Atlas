@@ -6,14 +6,14 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1178 config exceptions across 374 agencies (98 with reason, link and date); 39 in code.
+1183 config exceptions across 375 agencies (103 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 214 | 214 | 65 | 65 | 60 |
+| Not shown everywhere | `shows` | 215 | 215 | 66 | 66 | 61 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
-| Route renamed | `routeRenames` | 5 | 91 | 0 | 0 | 0 |
+| Route renamed | `routeRenames` | 6 | 95 | 4 | 4 | 4 |
 | Headsign renamed | `headsignRenames` | 3 | 15 | 8 | 8 | 8 |
 | Same-number routes told apart | `sameNameRoutes` | 11 | 45 | 0 | 0 | 0 |
 | Route split into lines | `routeSplits` | 1 | 1 | 0 | 0 | 0 |
@@ -223,6 +223,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | laon | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | lathrop-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 99479). Dry run: 4 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | laval | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
+| lax-flyaway | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | New agency (LAWA airport express buses), added hidden until it is checked, as new agencies are. | CIV-4836 | 2026-12-09 |
 | le-havre | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | le-mans | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | — | — | — |
 | lebanon-transit | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30095). Dry run: 17 routes, schedule to 20281230. | CIV-3723 | 2026-12-01 |
@@ -942,6 +943,10 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | lakexpress | routeId 1A | — | — | — |
 | lakexpress | routeId 2 | — | — | — |
 | lakexpress | routeId 50W | — | — | — |
+| lax-flyaway | routeId TL-1, directionId 0 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-5, directionId 1 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-2, directionId 0 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
+| lax-flyaway | routeId TL-6, directionId 1 | The feed lists each direction as its own route (VN to LAX, LAX to VN, US to LAX, LAX to US); Ryan picked showing 2 lines, Van Nuys and Union Station, each with… | CIV-4838 | 2026-12-09 |
 | lewiston-asotin | routeId 32518 | — | — | — |
 | lewiston-asotin | routeId 32521 | — | — | — |
 | lewiston-asotin | routeId 32516 | — | — | — |

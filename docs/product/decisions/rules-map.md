@@ -105,6 +105,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: intercity bus and rail agencies (Ontario Northland, Brightline) are added like any other agency, hidden in production until checked, then shown on Ryan's go. Their routes are graded on the same scale as everything else (most read "infrequent"), and a route's mode is the feed's own (Ontario Northland's Northlander stays as its feed publishes it).
   - Why: Atlas already shows Bustang, an intercity coach service.
   - Source: Ryan, 2026-11-26 (CIV-2239): "For Intercity we already have Bustang is my point", then "1" (add them like the rest), then "1" on visibility (new ones hidden until checked)
+- **A feed that lists each direction as its own route shows as one line with both directions**
+  - What: where a feed publishes each direction of a line as a separate route (LAX FlyAway: "VN to LAX" and "LAX to VN", "US to LAX" and "LAX to US"), a hand-checked routeRenames entry folds the pair into one line named as riders know it (Van Nuys, Union Station), with both directions on its card. The first folding by direction; Ontario Northland's direction routes (CIV-3670) were kept apart by a worker, not by a decision.
+  - Why: a card with one direction reads as a one-way route, and the list doubles.
+  - Source: Ryan, 2026-12-09 (CIV-4838): picked 1, "Show 2 lines, Van Nuys and Union Station, each with both directions"
 - **A list's range has no width cap where its slow line has its own number**
   - What: a route list, agency page or MCP answer shows a range up to 4× wide as before. A wider one shows when the slow line gets its own number (3 or more evenly spaced trips); a slow end that is only the shared stretch keeps 4×. Cards, grades and map colours don't change. A list with a range drops the line's "from"/"until" words (the card keeps them).
   - Why: Ryan: "No cap. A range shows when its slow line runs regularly enough to get its own number (3 or more evenly spaced trips)" (RTD 31 weekday PM read "every 60 min until 5:14 PM" while Federal Blvd runs every 10).
