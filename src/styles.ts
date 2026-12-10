@@ -186,6 +186,13 @@ export const PILL_COUNT = 'font-normal text-[var(--text-dim)]';
 /** A short grey note inside a card (the route card's pattern label and "No midday service."; the chart's period
  *  name and legend). Bold, to read beside the card's bold rows. */
 export const CARD_NOTE = 'text-xs font-bold text-[var(--text-dim)]';
+/**
+ * A text or number box in a form (the MCP page's link card and its Generate page): one look, sized by the place it sits.
+ * Its width is the caller's (FORM_FIELD_WIDE for a name, FORM_FIELD_NARROW for a number). Guard: mcpFormFields.test.ts.
+ */
+export const FORM_FIELD = 'rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
+export const FORM_FIELD_WIDE = 'w-full max-w-md';
+export const FORM_FIELD_NARROW = 'w-28';
 /** A small section label ("Westbound", "On-demand service", the filter panel's "Mode"). */
 export const CARD_SECTION = 'text-xs font-black text-[var(--text-dim)]';
 /** A heading inside the chart area (the trip-time strip's "Trip time"). */
