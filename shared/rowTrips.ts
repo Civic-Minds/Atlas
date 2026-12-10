@@ -254,6 +254,11 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // The stretch's gap goes with the stretch's value: a row with a value of its own, faster (NYCT R late: 13 beside the
   // stretch's 165, CIV-1074 2c) or slower (Phoenix 35: 30 on a shared 15), keeps its own trips' gap. A row with no value of its
   // own, or on data without the slot's period (public tails: it lives in the sections file), takes its stretch's gap.
+  // CIV-5037 (Ryan, 2026-12-10, CIV-4831: "A card names up to two long waits"): a main row whose stretch runs steady but for two
+  // long waits names both ("every 20 min, with gaps of 40 and 50 min"). Words only, set last so nothing above reads them, and only
+  // where the row's number is already the stretch's usual wait, so no number changes.
+  const twoGaps = readsShape && partPeriod == null && value != null && !waitNotCadence && !range ? d.stretchPeriodTwoGaps?.[key] : undefined;
+  if (twoGaps && twoGaps.every === value) { partPeriod = headwayPeriodShape(twoGaps); partPeriodEvery = twoGaps.every; }
   const fromSlot = typeof slotGap === 'number' && (value == null || typeof slotValue !== 'number' || value === slotValue);
   const ownGap = d.maxGapByPeriod?.[key];
   const partPeriodEdge = partPeriod != null && edgeSource != null && periodEdgeText(edgeSource) === partPeriod ? edgeSource : undefined;

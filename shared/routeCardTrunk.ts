@@ -200,10 +200,14 @@ export function stretchSharedGap(
   group: { directionFeatures?: ShapeProperties[] },
   period: TimePeriod,
   headway: number | null,
-): { every: number; gap: number } | undefined {
+): { every: number; gap: number; gaps?: readonly number[] } | undefined {
   if (period === 'all' || headway == null || !group.directionFeatures) return undefined;
-  const gap = stretchMetaFeature(group.directionFeatures)?.stretchPeriodGap?.[period];
-  return gap && gap.every === headway && gap.gap > gap.every ? gap : undefined;
+  const meta = stretchMetaFeature(group.directionFeatures);
+  const gap = meta?.stretchPeriodGap?.[period];
+  if (gap) return gap.every === headway && gap.gap > gap.every ? gap : undefined;
+  // CIV-5037: two long waits are both named ("every 15 min, with gaps of 32 and 40 min"), on the line's own number.
+  const two = meta?.stretchPeriodTwoGaps?.[period];
+  return two && two.every === headway ? { every: two.every, gap: two.gaps[1], gaps: two.gaps } : undefined;
 }
 
 /**
