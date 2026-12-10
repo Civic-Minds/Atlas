@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Stop cards no longer list a destination with no buses of its own at the stop in that part of the day**: Winnipeg BLUE at stop 60029 showed a Downtown row for the morning from Downtown trips that start further along the route
 - **Atlas Studio's agency rankings answer again on the hosted server**: rankings failed with "Too many subrequests" because each agency's route names were a separate read.
 - **Atlas's contact address is now ryan@transitatlas.fyi**: every contact link, the privacy policy, the terms and the security policy point to the Atlas address instead of a personal one
 - **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026
