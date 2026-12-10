@@ -200,7 +200,7 @@ export const PAGE_FIGURE_COLUMN_REM = 5.5;
  */
 function openRow(e: MouseEvent<HTMLTableRowElement>, href: string, open: (path: string) => void) {
   if ((e.target as HTMLElement).closest('a, button') || window.getSelection()?.toString()) return;
-  // Row links are Atlas paths only ("/agency/ttc"): anything else, including protocol-relative "//host", is ignored.
+  // Row links are Atlas paths only ("/agencies/ttc"): anything else, including protocol-relative "//host", is ignored.
   if (!/^\/(?!\/)[\w\-./?=&%#~]*$/.test(href)) return;
   if (e.button === 1 || e.metaKey || e.ctrlKey) window.open(href, '_blank', 'noopener');
   else if (e.button === 0) open(href);

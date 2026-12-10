@@ -23,7 +23,7 @@ import { trackKeyboardFocus } from './lib/keyboardFocus';
 import { RESEARCH_DRAFTS } from './apps/researchDrafts';
 import { findSeoRoute } from '../shared/seo';
 import { stripUtmAfterLoad } from './utils/stripUtm';
-import { ABOUT_PATH, AGENCY_INDEX_PATH, AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, CHANGELOG_PATH, DOCS_PATH, LIVE_PATH, PLANNERS_PATH, PRIVACY_PATH, REGION_PATH_PREFIX, RESEARCHERS_PATH, TERMS_PATH } from '../shared/pagePaths';
+import { ABOUT_PATH, AGENCY_INDEX_PATH, AGENCY_PATH_PREFIX, OLD_AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, CHANGELOG_PATH, DOCS_PATH, LIVE_PATH, PLANNERS_PATH, PRIVACY_PATH, REGION_PATH_PREFIX, RESEARCHERS_PATH, TERMS_PATH } from '../shared/pagePaths';
 
 // CIV-4934: the text pages load their own code when opened, so the map's first load doesn't carry them.
 const LegalPage = React.lazy(() => import('./pages/LegalPage'));
@@ -88,6 +88,13 @@ function MapOrNotFound() {
     // CIV-4933: on "/", the prerendered home text stays over the map until the map's first paint.
     ? <><HomeRemount>{goHome => <App onGoHome={goHome} />}</HomeRemount><HomeHold /></>
     : <NotFoundPage />;
+}
+
+/** CIV-4895: an agency page's old address (/agency/<slug>) opens its page at /agencies/<slug>; vercel.json does the same on the server. */
+function OldAgencyPageRedirect() {
+  const { slug = '' } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={`${AGENCY_PATH_PREFIX}${encodeURIComponent(slug)}${search}${hash}`} replace />;
 }
 
 /** /docs is the short address for the Docs page at /about/docs. */
@@ -174,6 +181,7 @@ ReactDOM.createRoot(rootElement).render(
           {/* On in every build; beta-tagged entries still show only on beta. */}
           <Route path={CHANGELOG_PATH} element={<ChangelogPage />} />
           <Route path={`${AGENCY_PATH_PREFIX}:slug`} element={<AgencyPage />} />
+          <Route path={`${OLD_AGENCY_PATH_PREFIX}:slug`} element={<OldAgencyPageRedirect />} />
           {FEATURES.researchApps && <Route path={FEATURE_ROUTES.research} element={<ResearchPage />} />}
           {FEATURES.researchApps && <Route path={FEATURE_ROUTES.freeChildFares} element={<FreeChildFaresPage />} />}
           {FEATURES.frequentService && <Route path={FEATURE_ROUTES.frequentService.story} element={<FrequentServiceStoryPage />} />}
