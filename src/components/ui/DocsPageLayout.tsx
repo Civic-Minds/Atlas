@@ -36,15 +36,23 @@ type Props = {
  * The one layout for docs-style pages: page shell, optional section menu, content width and section spacing.
  * The site header stays pinned to the top while scrolling on every page that uses it.
  */
+/**
+ * CIV-4978 (Ryan: "the titles here are in different places and the font looks different idk why"): both widths start the page
+ * at the same place, the same gutter (PageShell wide, the header's own) and the same top gap, so a page's title sits where
+ * every other docs page's does; only the text column's width differs. Guard: docsPageLayoutTitlePlace.test.tsx.
+ */
+const SHELL_VARIANT = 'wide';
+const TOP_GAP = 'pt-10 sm:pt-14';
+
 export default function DocsPageLayout({ width = 'reading', contents, articleClassName = '', method, children }: Props) {
   // A menu with no entries (a page whose data didn't load, #1717) shows nothing, as on pages without one.
   const menu = contents && contents.items.length > 0 ? contents : undefined;
   if (width === 'wide') {
-    const article = <article className={`pb-16 pt-10 sm:pt-14 ${articleClassName}`.trim()}>{children}</article>;
-    if (!menu) return <PageShell variant="wide" method={method}>{article}</PageShell>;
+    const article = <article className={`pb-16 ${TOP_GAP} ${articleClassName}`.trim()}>{children}</article>;
+    if (!menu) return <PageShell variant={SHELL_VARIANT} method={method}>{article}</PageShell>;
     return (
-      <PageShell variant="wide" method={method}>
-        <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,1fr)]" menuClassName="pt-10 sm:pt-14">{article}</MenuGrid>
+      <PageShell variant={SHELL_VARIANT} method={method}>
+        <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,1fr)]" menuClassName={TOP_GAP}>{article}</MenuGrid>
       </PageShell>
     );
   }
@@ -55,8 +63,8 @@ export default function DocsPageLayout({ width = 'reading', contents, articleCla
     </article>
   );
   return (
-    <PageShell>
-      <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,42rem)]" className="mt-10">{article}</MenuGrid>
+    <PageShell variant={SHELL_VARIANT}>
+      <MenuGrid menu={menu} columns="lg:grid-cols-[12rem_minmax(0,42rem)]" className={TOP_GAP}>{article}</MenuGrid>
     </PageShell>
   );
 }
