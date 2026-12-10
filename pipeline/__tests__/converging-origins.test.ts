@@ -184,6 +184,26 @@ describe('labelConvergingOrigins', () => {
     expect(labelConvergingOrigins(build(), undefined, { perDayInWindow: true })).toBe(0);
   });
 
+  it('perDayInWindow counts a start\'s trips across every route_id of the route group and direction (CIV-4853, MTD 130)', () => {
+    const trunk = ids(30);
+    const own = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
+    const stops = ['a1', ...own, ...trunk].map(id => ({ id }));
+    // The origin runs 8 trips under route R (main admits it: 8 of 24), 3 of them before the weekday window, so 5 inside it;
+    // 3 more trips from the same start sit under route R2, same short name and direction: 8 inside the window in all.
+    const build = (split: boolean) => {
+      const g = feed([{ shape: 'A', stops: ['a1', ...trunk], trips: 16 }, { shape: 'O', stops: [...own, ...trunk], trips: 8 }, { shape: 'P', stops: [...own, ...trunk], trips: 3 }], stops);
+      g.stopTimes.filter(st => /^O-[0-2]$/.test(st.trip_id)).forEach(st => { st.departure_time = '05:30:00'; st.arrival_time = '05:30:00'; });
+      g.routes.push({ route_id: 'R2', route_short_name: split ? 'R' : 'R2', route_type: '3' } as GtfsData['routes'][number]);
+      g.trips.filter(t => t.shape_id === 'P').forEach(t => { t.route_id = 'R2'; });
+      return g;
+    };
+    expect(labelConvergingOrigins(build(true), undefined, { perDayInWindow: true })).toBe(24);
+    // Under another route group the 3 trips don't count, and 5 inside the window is under MIN_TRIPS.
+    expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: true })).toBe(0);
+    // Off, the origin keeps its row as main's rule admits it.
+    expect(labelConvergingOrigins(build(false), undefined, { perDayInWindow: false })).toBe(24);
+  });
+
   it('labels two origins that run one line to one destination (TTC 29: Princes\' Gates and Dufferin Gate to Wilson)', () => {
     const trunk = ids(20);
     const g = feed([{ shape: 'A', stops: ['pg1', 'pg2', 'pg3', 'pg4', ...trunk], trips: 10 }, { shape: 'B', stops: ['dg', ...trunk], trips: 10 }],
