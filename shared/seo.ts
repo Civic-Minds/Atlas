@@ -417,8 +417,14 @@ export const AGENCY_ROUTE_SOURCES: readonly string[] = [`${AGENCY_PATH_PREFIX}:s
 export const AREA_ROUTE_SOURCES: readonly string[] = [`${AREA_PATH_PREFIX}:slug`, `${AREA_PATH_PREFIX}:slug/`];
 /** Same for state and province pages (/region/<slug>, CIV-976). */
 export const REGION_ROUTE_SOURCES: readonly string[] = [`${REGION_PATH_PREFIX}:slug`, `${REGION_PATH_PREFIX}:slug/`];
+/**
+ * CIV-4895 (Ryan picked 1, 2026-12-09: "Live becomes one pattern"): the published Live report pages, one pattern per
+ * depth. Each goes to its own prerendered file, so a Live address with no published page still gets a real 404.
+ */
+export const LIVE_ROUTE_SOURCES: readonly string[] = [`${LIVE_PATH}/:agency`, `${LIVE_PATH}/:agency/`, `${LIVE_PATH}/:agency/:route`, `${LIVE_PATH}/:agency/:route/`];
 
 export function knownRouteSources(): string[] {
-  const paths = [...SEO_ROUTES.map(r => r.path), ...UNREACHABLE_APP_PATHS].filter(p => p !== HOME_PATH);
+  // The unreachable app paths (Fares) redirect on the server now (vercel.json, CIV-4895), so the app is never sent them.
+  const paths = SEO_ROUTES.map(r => r.path).filter(p => p !== HOME_PATH);
   return [HOME_PATH, ...paths.flatMap(p => [p, `${p}/`])];
 }

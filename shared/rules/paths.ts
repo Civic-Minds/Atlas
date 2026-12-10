@@ -8,12 +8,15 @@ import agencyPageRenames from '../data/agency-page-renames.json' with { type: 'j
 /** CIV-1277: agency slug → its page's slug, for members whose parent's page took their slug ("exo" → "exo-trains"). */
 const PAGE_RENAMES = agencyPageRenames as Readonly<Record<string, string>>;
 
-export const AGENCY_PATH_PREFIX = '/agency/';
+/** CIV-4895 (Ryan picked 1, 2026-12-09): agency pages live under /agencies/, with the index at /agencies. */
+export const AGENCY_PATH_PREFIX = '/agencies/';
+/** CIV-4895: agency pages' old prefix. vercel.json sends /agency/<slug> to /agencies/<slug> permanently; the app does too. */
+export const OLD_AGENCY_PATH_PREFIX = '/agency/';
 /** An agency's page, by its data slug: the one mapping every agency page link goes through. */
 export function agencyPagePath(slug: string): string {
   return `${AGENCY_PATH_PREFIX}${encodeURIComponent(Object.prototype.hasOwnProperty.call(PAGE_RENAMES, slug) ? PAGE_RENAMES[slug] : slug)}`;
 }
-/** A parent agency's page (CIV-1277), by its own slug, never mapped: /agency/exo is exo's parent page. */
+/** A parent agency's page (CIV-1277), by its own slug, never mapped: /agencies/exo is exo's parent page. */
 export function parentAgencyPagePath(slug: string): string {
   return `${AGENCY_PATH_PREFIX}${encodeURIComponent(slug)}`;
 }

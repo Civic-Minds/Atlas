@@ -46,7 +46,7 @@ const SECTIONS = [
   { id: 'analytics-where', label: C.where, nav: C.nav.where },
 ] as const;
 const [OVERVIEW, DAILY, ACTIONS, SOURCES, PAGES, WHERE] = SECTIONS;
-/** Room for a page address such as "/agency/metrostlouis" beside its bar. */
+/** Room for a page address such as "/agencies/metrostlouis" beside its bar. */
 const BAR_LABEL_WIDTH = '11rem';
 const BAR_FILL = 'var(--text-muted)';
 /** Tile shading: Free Child Fares' fill (text-muted mixed into the panel), from faint for one visitor to strong for the most. */
