@@ -38,9 +38,10 @@
       "lastHeld": "2026-12-10",
       "runs": 7,
       "message": "no route lines on Sunday now (Sunday 6 -> 0)",
-      "outcome": "held",
+      "outcome": "let-through",
       "cause": "needs Ryan: day-lost: no route lines on Sunday now (Sunday 6 -> 0)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-10"
     },
     {
       "slug": "evansville",
