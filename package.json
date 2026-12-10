@@ -31,6 +31,7 @@
     "mcp:versions": "npx tsx scripts/mcp/version-check.ts",
     "check:mcp-figures": "node scripts/mcp/figureCheck.mjs",
     "check:duplicates": "node scripts/audit/check-duplicates.mjs",
+    "check:review-pages": "npx tsx scripts/audit/check-review-pages.ts",
     "check:line-counts": "node scripts/audit/check-line-counts.mjs",
     "check:unused": "ATLAS_SKIP_ENV_CHECK=1 npx -y knip@6.44.1 --no-progress --include files,exports,types",
     "test": "vitest run",
