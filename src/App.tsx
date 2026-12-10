@@ -683,15 +683,11 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
           </>}
           </React.Suspense>
           </ErrorBoundary>
-        {/* CIV-4419 (Ryan: "why did the 'loading studio' pill show in the middle of the screen instead of where the normal
-            map pill loading shows up"): Studio's loading words show only in the map's own loading pill (CIV-3216), so this
-            mid-screen one stays out of Studio, and Studio's agency list loading shows in that same pill instead. */}
-        {inStudio && agenciesLoadState === 'loading' && <ViewLoadingPill what="map" />}
-        {!inStudio && (agenciesLoadState === 'loading' || modeCatchingUp) && (
-          <div className={`${MAP_STATUS_SLOT} ${Z_PANEL} rounded-full bg-[var(--bg-panel)]/90 px-3 py-1.5 text-xs font-semibold text-[var(--text-dim)] pointer-events-none`} data-map-overlay="status">
-            {loadingText('map')}
-          </div>
-        )}
+        {/* CIV-4419, CIV-4705 (Ryan: "IN STUDIO THE FUCKING LOADING PILL IS STILL NOT IN THE RIGHT PLACR"): every map's
+            loading words show only in the map's own loading pill, bottom right. The mid-screen pill this replaced was kept out
+            of Studio by the routed mode, which lags the address while the next mode renders, so switching into Studio still
+            showed "Loading map…" mid-screen. */}
+        {(agenciesLoadState === 'loading' || modeCatchingUp) && <ViewLoadingPill what="map" />}
         {agenciesLoadState === 'error' && (
           <div className={`${MAP_STATUS_SLOT} ${Z_PANEL} flex items-center gap-3 rounded-full bg-[var(--bg-panel)]/95 px-3 py-1.5 text-xs text-[var(--text-dim)]`} data-map-overlay="status">
             <span>{loadErrorText('the list of agencies')}</span>
