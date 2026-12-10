@@ -1,7 +1,8 @@
 /**
  * CIV-4908 / CIV-4909 (Ryan: "do u see the isue", "and the background pill thing lol is not long enough too"): a layout
  * check of the map's colour key in a real browser, at a phone and a desktop width. Fails when a step's number is not
- * centred under its own colour, or when the key's card does not wrap the bar and the numbers.
+ * inside its own colour, when the numbers are not all aligned the same way (CIV-4910), or when the key's card does not
+ * wrap the bar and the numbers.
  *
  * Usage: npx tsx scripts/ci/mapLegendLayout.ts <origin>   (e.g. http://localhost:5190). Exit 1 on any failure.
  */

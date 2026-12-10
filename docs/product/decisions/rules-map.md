@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **The map's colour key shows each number inside its own colour**
+  - What: one bar as tall as the segment pills, each frequency number inside its colour, all aligned one way, dark or white text by contrast; the card wraps the whole key. scripts/ci/mapLegendLayout.ts checks it in the site page checks job.
+  - Why: "What if the text was actually inside the colour thing instead idk"; "numbers not centered in their own sections either left or right justified"; "ideally it would be the same height as one of the pills right".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4910)
 - **The map's loading pill counts the agencies still loading**
   - What: while agencies load, the map footer pill reads "Loading 2 agencies…", the count being those still loading (networksLoadingText), never the loaded count or a total.
   - Why: "on the map it says loading 10 of 12 agencies but it already loaded 10 of them no so confusing i think"; then "Why not just how it used to be - loading x agencies or x agencies loading or smth".
@@ -30,8 +34,8 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: on route cards and stop cards, the Shared stretch line and each destination row use one row component (CardFigureRow). A figure too long for the name's line goes to a line of its own on the right; a long name wraps in full, never cut with "…".
   - Why: on OC Transpo 40 the Shared stretch figure wrapped left while destination figures wrapped right ("why is the one every xyz right justified but not the one under the shared stretch", "Then refactor"); stop cards cut long names.
   - Source: [decision log](2026-12.md) (2026-12-04, CIV-3973, #2158)
-- **The map legend is "Frequency (min)" beside one colour bar, each step's number under it**
-  - What: the map legend (PersistentMapLegend) shows the label "Frequency (min)" ("Frequency" bold, "(min)" plain) left of one bar on the same row (CIV-4686), then of the shared frequency colours with each step's bare number under it ("≤10", no "min"; Infrequent keeps its word). No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
+- **The map legend is "Frequency (min)" beside one colour bar, each step's number inside it (CIV-4910; was under it)**
+  - What: the map legend (PersistentMapLegend) shows the label "Frequency (min)" ("Frequency" bold, "(min)" plain) left of one bar on the same row (CIV-4686), then of the shared frequency colours with each step's bare number inside its colour (CIV-4910, superseding "under it"; "≤10", no "min"; Infrequent keeps its word). No "Selected or in your filters" / "Other routes" rows and no on-demand coverage note (that note stays in the filter panels and on the About page). The population or income scale joins the card when that shading is on.
   - Why: "We need to make the legend prettier too lol"; he picked the bar, didn't follow the two rows ("idgi", then "Then remove those two things"), and asked why the on-demand note was there.
   - Source: [decision log](2026-12.md) (2026-12-04, CIV-3980; 2026-12-05, CIV-4077: "maybe frequency in minutes actually but the words in minutes not bolded with no comma/"; 2026-12-08, CIV-4686)
 

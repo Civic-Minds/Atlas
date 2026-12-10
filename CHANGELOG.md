@@ -10,6 +10,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.
+- **The map's colour key shows each number inside its own colour**: one bar, as tall as the map's buttons, so each number can't be read against the wrong colour.
 - **The MCP page shows whether each kind of data is current**: a green, orange or red dot before Schedules, Live now and Live past, read from the data itself, with shorter sentences beside them.
 - **The map's colour key lines each number up under its own colour, inside its card**: the numbers had slid one colour along, with Infrequent running past the bar and out of the key's background.
 - **A route card's hour chart shows a small grey bar, "1 trip" or "2 trips", for an hour with buses but no regular frequency**: those hours were blank, as if no bus ran.
