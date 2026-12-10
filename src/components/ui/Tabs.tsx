@@ -7,9 +7,14 @@ import { HOVER_TRANSITION } from '../../styles';
  * changes a figure (days, time of day) stays a PillGroup. Guard: sharedUiGuard ("hand-rolled tabs", "tabs drawn as pills").
  * CIV-4926 (Ryan: the Calls tab showed a focus box): a clicked tab draws no box; the keyboard's focus ring stays.
  */
-export default function Tabs<T extends string>({ label, options, value, onChange }: { label: string; options: ReadonlyArray<readonly [T, ReactNode]>; value: T; onChange: (v: T) => void }) {
+export default function Tabs<T extends string>({ label, options, value, onChange, end }: {
+  label: string; options: ReadonlyArray<readonly [T, ReactNode]>; value: T; onChange: (v: T) => void;
+  /** CIV-4927: a note at the right end of the tab row (the MCP Users tabs' "Retention: Forever"). */
+  end?: ReactNode;
+}) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-5 border-b border-[var(--border-primary)]">
+    <div className="flex items-end gap-5 border-b border-[var(--border-primary)]">
+    <div role="tablist" aria-label={label} className="flex gap-5">
       {options.map(([k, text]) => {
         const on = value === k;
         return (
@@ -33,6 +38,8 @@ export default function Tabs<T extends string>({ label, options, value, onChange
           </button>
         );
       })}
+    </div>
+    {end != null && <div className="ml-auto pb-2 text-sm text-[var(--text-dim)]">{end}</div>}
     </div>
   );
 }

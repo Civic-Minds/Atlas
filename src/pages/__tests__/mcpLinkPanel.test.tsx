@@ -98,11 +98,14 @@ describe('Links table row hover (CIV-4890)', () => {
   });
 });
 
-describe('Retention line under the tabs (CIV-4619)', () => {
-  it('shows the selected kind\'s retention text on one plain line', async () => {
+// CIV-4927 (Ryan: "also move the calls kept forever to beside here but right justified and also rename to Retention: Forever
+// format"): the retention sits at the tab row's right end, not on a line under it.
+describe('Retention at the end of the tab row (CIV-4619, CIV-4927)', () => {
+  it('shows the selected kind\'s retention, plain, beside the tabs', async () => {
     await renderPage();
     const line = screen.getByText(T.kindKeeps('internal'));
-    expect(line.tagName).toBe('P');
+    expect(line.textContent).toBe('Retention: Forever');
+    expect(line.parentElement!.querySelector('[role=tablist]')).toBeTruthy();
     expect(line.className).not.toMatch(/font-(bold|black|semibold|medium)/);
     expect(line.textContent).toBe(T.kindKeeps('internal'));
     fireEvent.click(screen.getByRole('tab', { name: T.kindHeading(T.kinds.agency, 1) }));

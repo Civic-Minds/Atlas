@@ -305,7 +305,8 @@ function Testers() {
   ];
   // CIV-4620 (Ryan: "this could be a single table w tabs or smth too if easier/better"): one table with a tab per kind, each
   // with its count; a kind with no links has no tab. The kind is the link's own record (CIV-4237), never its name.
-  // CIV-4927 (Ryan: one "Users" section with Internal / Agency / Outside tester tabs): every kind has its tab, empty or not.
+  // CIV-4927 (Ryan: one "Users" section; "rename Outside tester to External then put it beside Internal"): Internal, External,
+  // Agency, every kind with its tab, empty or not.
   const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) }));
   const shown = groups.find(g => g.kind === kindTab) ?? groups.find(g => g.links.length) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
@@ -313,9 +314,8 @@ function Testers() {
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
       <div className="mt-6">
-        <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} />
-        {/* CIV-4619 (Ryan: "why not put these on one line with the retention policy beside it not bolded"): the kind is the tab, so the line is just its retention text. */}
-        <p className={PARAGRAPH}>{T.kindKeeps(shown.kind)}</p>
+        {/* CIV-4927 (Ryan: "also move the calls kept forever to beside here but right justified"): the kind's retention sits at the tab row's right end. */}
+        <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} end={T.kindKeeps(shown.kind)} />
         {shown.links.length ? (
           // CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
           // the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
