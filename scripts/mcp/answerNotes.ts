@@ -30,6 +30,8 @@ export const MCP_ANSWER_NOTES = {
 
   // find_route
   findRoute: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
+  // CIV-4987 (#1542): a route's name given as the agency ("E Line") matches no agency's name at all.
+  findRouteNoAgency: 'No agency has a name like this. If it is a route\'s name, call find_route again with the agency that runs it (its city works too) as agency and this name as route; if the agency isn\'t known, ask which city or agency is meant.',
 
   // route_frequency
   // Round 4 M7: an assistant added the Expo Line's five branch rows (454) and set them against trip_time's 427 Waterfront to

@@ -15,7 +15,7 @@ import { attachStopEdges } from '../../../shared/stopEdges';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
 import { ALONG_ROUTE_METRES, NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
-import { placeParts, stopMatchText } from '../../../shared/stopNameText';
+import { STATION_KIND_WORDS, placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
 import { isNightRoute, runsThroughNight } from './night';
@@ -69,7 +69,13 @@ export function stopsNamed<S extends { name: string }>(stops: S[], parts: string
   // CIV-4721: no name holds the phrase ("Cedarvale Station Bay 7" against "Cedarvale Station at Bus Bay 7"), so each word
   // typed is looked for as a whole word of the name.
   const words = parts.flatMap(p => p.split(' '));
-  return stops.filter(s => { const n = new Set(stopMatchText(s.name).split(' ')); return words.every(w => n.has(w)); });
+  const whole = stops.filter(s => { const n = new Set(stopMatchText(s.name).split(' ')); return words.every(w => n.has(w)); });
+  if (whole.length) return whole;
+  // CIV-4982 (#1537): a station typed by another kind's word ("Kipling Station" where MiWay names it "Kipling Terminal")
+  // finds the stops named for the same place with any station word.
+  const place = words.filter(w => !STATION_KIND_WORDS.has(w));
+  if (!place.length || place.length === words.length) return [];
+  return stops.filter(s => { const n = stopMatchText(s.name).split(' '); return n.some(w => STATION_KIND_WORDS.has(w)) && place.every(w => n.includes(w)); });
 }
 
 /**
