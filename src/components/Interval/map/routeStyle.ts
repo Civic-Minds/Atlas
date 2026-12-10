@@ -280,9 +280,13 @@ export function buildServingStopMatchExpression(
   return ['in', routeKeyExpr, ['literal', [...keys]]];
 }
 
-/** Color route lines by the filter itself (CIV-3685): a line never takes a grade's colour while that grade's filter hides it. */
+/**
+ * Color route lines by the filter itself (CIV-3685): a line never takes a grade's colour while that grade's filter hides it.
+ * CIV-4993: the filter headway is bound once with `let` instead of repeated in every tier's test, so MapLibre parses a
+ * fifth of the expression when it is set on each route layer at start-up (same colours, much less main-thread work).
+ */
 export function buildEffectiveHeadwayColorExpression(period: TimePeriod, mode: ColorVisionMode): any {
-  const headway = tileFilterColourHeadwayExpr(period);
+  const headway = ['var', 'colourHeadway'];
   const expression: any[] = ['case'];
   const tiers = getHeadwayTiers(mode);
   for (const tier of tiers) {
@@ -290,7 +294,7 @@ export function buildEffectiveHeadwayColorExpression(period: TimePeriod, mode: C
     expression.push(['<=', headway, tier.max], tier.color);
   }
   expression.push(tiers[tiers.length - 1].color);
-  return expression;
+  return ['let', 'colourHeadway', tileFilterColourHeadwayExpr(period), expression];
 }
 
 export function localRouteHeadwayColor(headway: unknown, mode: ColorVisionMode): string {
