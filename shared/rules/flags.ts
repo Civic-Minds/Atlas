@@ -291,3 +291,11 @@ export function branchReadingsEnabled(envValue: string | undefined): boolean {
 export function piecesByTripsEnabled(envValue: string | undefined): boolean {
   return envValue === '1';
 }
+
+/**
+ * CIV-4537 (Ryan, 2026-12-09, picked 1: "A trip that runs alone on its pattern but serves exactly the stops of the route's
+ * regular pattern, in order, picking up and dropping off at each, counts as one more trip of that pattern."): such a trip folds
+ * into that pattern and counts as one of its trips (Kingston 602's 6:50 AM). A fold never removes or moves a trip and never
+ * opens a gap longer than the pattern already has (transit-phase1.ts); a trip that can't fold stays lone.
+ */
+export const FOLD_SAME_STOP_LONE_TRIPS = true;
