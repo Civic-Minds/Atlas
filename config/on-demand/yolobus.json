@@ -5,7 +5,7 @@
     "sourceUrl": "https://yolobus.com/beeline/",
     "sourceLabel": "BeeLine page, Woodland zone KML (agency-supplied) and the BeeLine interactive map (Knights Landing, Winters, Yolo)",
     "sourceRetrievedAt": "2026-11-13",
-    "tripRules": "Trips can start and end anywhere in a zone; Knights Landing trips also go to and from Woodland, and Winters trips to and from Davis and Vacaville.",
+    "tripRules": "Trips can start and end anywhere in each zone.",
     "zoneMetadata": {
       "Woodland": {
         "serviceName": "BeeLine",
@@ -39,7 +39,8 @@
         "hoursSource": {
           "url": "https://yolobus.com/beeline/",
           "retrievedAt": "2026-11-13"
-        }
+        },
+        "tripRules": "Trips can start and end anywhere in Woodland."
       },
       "Knights Landing": {
         "serviceName": "BeeLine",
@@ -62,7 +63,8 @@
         "hoursSource": {
           "url": "https://yolobus.com/beeline/",
           "retrievedAt": "2026-12-09"
-        }
+        },
+        "tripRules": "Trips can start and end anywhere in Knights Landing, or at Woodland outside it."
       },
       "Winters": {
         "serviceName": "BeeLine",
@@ -85,7 +87,8 @@
         "hoursSource": {
           "url": "https://yolobus.com/beeline/",
           "retrievedAt": "2026-12-09"
-        }
+        },
+        "tripRules": "Trips can start and end anywhere in Winters, or at Davis and Vacaville outside it."
       },
       "Yolo": {
         "serviceName": "BeeLine",
@@ -108,7 +111,8 @@
         "hoursSource": {
           "url": "https://yolobus.com/beeline/",
           "retrievedAt": "2026-12-10"
-        }
+        },
+        "tripRules": "Trips can start and end anywhere in Yolo, or at Woodland outside it."
       }
     }
   },
