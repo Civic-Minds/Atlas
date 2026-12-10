@@ -12,6 +12,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's hour-by-hour answers match the route card's hour chart, and say "no trips" only when none run**: the two could give different figures for the same hour.
 - **Opening Live, Fleet or Schedules in Studio leaves the map where it is**: opening a page moved the map to that agency's whole network, even with a view in the link.
 - **Route lines keep their width as the map switches to detailed lines at zoom 8**: they used to get thinner at that point.
+- **The Time menu's hover is smooth: rows ease their colour, and the line under Now glides open instead of jumping the rows below**: moving the pointer from Now onto its line shut it and snapped the menu.
 - **Atlas Studio's route history comparison says which figure is which**: a row such as "every 18 → every 20" with the main stretch at 18 in both now names each number's measure, so it no longer reads as service getting worse.
 - **Atlas Studio's route history no longer calls an older schedule's figure the map's grade**: schedules saved the older way give one direction's own wait, so Brampton 1's evening read every 20 in History but every 37 on the map. The answer now names those schedules and adds today's map figure beside them.
 - **Zoomed out, the map fills in one frequency level at a time**: routes every 15, 20, 30 and 60 minutes each appear a zoom step apart, instead of in two big jumps, and every route still shows from city zoom.

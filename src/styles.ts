@@ -17,16 +17,22 @@ export const TOP_BAR_OUTLINE = 'border-[var(--top-bar-outline)]';
 /** The glass surface with the top bar's outline instead of the panel border. */
 export const TOP_BAR_SURFACE = `bg-[var(--bg-panel)] backdrop-blur-md border ${TOP_BAR_OUTLINE}`;
 
-const iconButton = (surface: string) => `w-8 h-8 max-sm:w-[32px] max-sm:h-[32px] flex items-center justify-center ${surface} rounded-full text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors`;
+/** Shared transition timing tokens */
+export const TRANSITION_FAST = 'duration-150 ease-out';
+export const TRANSITION_BASE = 'duration-200 ease-out';
+export const TRANSITION_SLOW = 'duration-300 ease-out';
+/**
+ * CIV-4920: the one hover transition for buttons, rows and pills: colours, background and border eased on the fast
+ * timing. Hover changes only colours, never a border width or padding, so nothing moves.
+ */
+export const HOVER_TRANSITION = `transition-colors ${TRANSITION_FAST}`;
+
+const iconButton = (surface: string) => `w-8 h-8 max-sm:w-[32px] max-sm:h-[32px] flex items-center justify-center ${surface} rounded-full text-[var(--text-primary)] hover:text-[var(--accent)] ${HOVER_TRANSITION}`;
 /** Circular icon button (w-8 h-8; 32px on phones) */
 export const ICON_BTN = iconButton(SURFACE);
 /** The same button in the map top bar. */
 export const TOP_BAR_ICON_BTN = iconButton(TOP_BAR_SURFACE);
 
-/** Shared transition timing tokens */
-export const TRANSITION_FAST = 'duration-150 ease-out';
-export const TRANSITION_BASE = 'duration-200 ease-out';
-export const TRANSITION_SLOW = 'duration-300 ease-out';
 
 /** Shared panel entrance animations */
 export const PANEL_ENTER = `animate-in fade-in slide-in-from-bottom-2 ${TRANSITION_SLOW}`;
@@ -87,7 +93,7 @@ export const CONTROL_INACTIVE = 'bg-[var(--control-inactive-bg)] border-[var(--c
 /** CIV-4725: an unselected option in a pill group: outlined, no fill, so only the selected option reads as filled. */
 export const CONTROL_INACTIVE_OUTLINED = 'bg-transparent border-[var(--control-inactive-border)] text-[var(--control-inactive-fg)] hover:bg-[var(--control-hover-bg)]';
 /** Compact filter option button used across agency, hidden-route, and feed lists. */
-export const FILTER_OPTION = 'px-2.5 py-0.5 rounded-full text-xs font-bold border transition-colors whitespace-nowrap';
+export const FILTER_OPTION = `px-2.5 py-0.5 rounded-full text-xs font-bold border ${HOVER_TRANSITION} whitespace-nowrap`;
 /** App switchers use the same glass pill surface as the filter chips. */
 /** Active app tab: the selected tint plus a firmer ring, so it stands out in both themes without a dark fill. */
 export const APP_TAB_ACTIVE = `${GLASS_PILL} ${CONTROL_ACTIVE_GLASS} ring-1 ring-[var(--control-active-border)]`;
@@ -117,13 +123,13 @@ export const PHONE_TAP_AREA = "relative max-sm:after:absolute max-sm:after:inset
 export const MAP_BADGE_LABEL = 'text-xs font-semibold leading-none text-[var(--text-muted)]';
 
 /** Full-width border-b list row — suggestion lists, route lists, any clickable row inside a panel */
-export const LIST_ROW = 'flex items-center justify-between w-full px-4 py-2.5 border-b border-[var(--border-primary)] last:border-0 hover:bg-[var(--bg-btn-hover)] transition-colors text-left group';
+export const LIST_ROW = `flex items-center justify-between w-full px-4 py-2.5 border-b border-[var(--border-primary)] last:border-0 hover:bg-[var(--bg-btn-hover)] ${HOVER_TRANSITION} text-left group`;
 
 /** Card-style list row: uses whitespace instead of a browser-like divider. */
-export const LIST_ROW_SPACED = 'flex items-center justify-between w-full px-4 py-2.5 mb-0.5 hover:bg-[var(--bg-btn-hover)] transition-colors text-left group';
+export const LIST_ROW_SPACED = `flex items-center justify-between w-full px-4 py-2.5 mb-0.5 hover:bg-[var(--bg-btn-hover)] ${HOVER_TRANSITION} text-left group`;
 
 /** Primary text inside a LIST_ROW */
-export const LIST_ROW_PRIMARY = 'text-xs font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-tight';
+export const LIST_ROW_PRIMARY = `text-xs font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] ${HOVER_TRANSITION} leading-tight`;
 
 /** Dim sub-label inside a LIST_ROW */
 export const LIST_ROW_DIM = 'text-xs text-[var(--text-muted)] font-bold';
