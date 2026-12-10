@@ -222,4 +222,38 @@ describe('computeRawDepartures', () => {
     });
 
   });
+
+  describe('a day type of single trips only keeps its row (CIV-4762, Ontario Northland 501)', () => {
+    // Weekday timetable of 3 trips on one pattern, a lone weekday trip on another, and one Sunday trip, Sunday's only service.
+    const feed = () => {
+      const trip = (trip_id: string, shape_id: string, service_id: string) => ({ route_id: '501', service_id, trip_id, trip_headsign: 'Sudbury', direction_id: '0', shape_id });
+      const trips = [trip('w0', 'wd', 'wd'), trip('w1', 'wd', 'wd'), trip('w2', 'wd', 'wd'), trip('wl', 'wl', 'wd'), trip('sun', 'sun', 'su')];
+      const starts: Record<string, number> = { w0: 420, w1: 480, w2: 540, wl: 600, sun: 960 };
+      const stopsOf = (id: string) => id === 'wl' ? ['a', 'c'] : ['a', 'b'];
+      const stopTimes = trips.flatMap(t => stopsOf(t.trip_id).map((stop_id, i) => ({
+        trip_id: t.trip_id, arrival_time: gtfsTime(starts[t.trip_id] + 5 * i), departure_time: gtfsTime(starts[t.trip_id] + 5 * i), stop_id, stop_sequence: String(i + 1),
+      })));
+      const days = (on: string[]) => Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(d => [d, on.includes(d) ? '1' : '0']));
+      return {
+        agencies: [], routes: [{ route_id: '501', route_short_name: '501', route_type: '3' }], trips, stopTimes,
+        stops: ['a', 'b', 'c'].map((stop_id, i) => ({ stop_id, stop_name: stop_id, stop_lat: String(46 + i * 0.01), stop_lon: '-81' })),
+        calendar: [{ service_id: 'wd', ...days(['monday', 'tuesday', 'wednesday', 'thursday', 'friday']), start_date: '20260101', end_date: '20261231' },
+          { service_id: 'su', ...days(['sunday']), start_date: '20260101', end_date: '20261231' }],
+        calendarDates: [], shapes: [],
+      } as GtfsData;
+    };
+    const run = (day: string) => {
+      const loneGroups: RawRouteDepartures[] = [];
+      const result = computeRawDepartures(feed(), '20260105', undefined, undefined, { loneGroups }).filter(r => r.day === day);
+      return { result: result.map(r => [r.shapeId, r.departureTimes]), lone: loneGroups.filter(r => r.day === day).map(r => r.loneTripIds) };
+    };
+
+    it('keeps a Sunday-only single trip as its own row, not lone', () => {
+      expect(run('Sunday')).toEqual({ result: [['sun', [960]]], lone: [] });
+    });
+
+    it('still treats a stray weekday trip beside the weekday timetable as lone', () => {
+      expect(run('Monday')).toEqual({ result: [['wd', [420, 480, 540]]], lone: [['wl']] });
+    });
+  });
 });
