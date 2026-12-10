@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026
 - **Atlas Studio MCP links can expire: new External and Agency links stop working after 30 days unless another expiry is picked**: a link shared outside never ran out. Existing links are unchanged.
 - **Atlas Studio's trip counts name any trip leaving before 6 AM**: trip_time counted it while the stop figure (which reads Atlas's periods) didn't, so Kingston 2 read 32 trips in one answer and 31 in another
 - **The map on phones gets going sooner**: colouring the route lines at start-up took about half a second of a phone's time, and now takes a fraction of it, with the same colours.
