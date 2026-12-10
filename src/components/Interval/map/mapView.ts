@@ -1,5 +1,6 @@
 import type * as maplibregl from 'maplibre-gl';
 import { getSavedView, parseUrlView } from '../../../utils/regionView';
+import { currentSearch } from '../../../utils/urlSchema';
 
 /**
  * CIV-4911 (Ryan, 2026-12-09: "in studio opening live mode still lfuckng moves the viewpoint of the map omfg"; "it sounds like
@@ -43,7 +44,7 @@ let firstVisit: boolean | undefined;
  */
 export function takeFirstVisit(): boolean {
   if (firstVisit === undefined) {
-    firstVisit = typeof window === 'undefined' ? false : !parseUrlView(new URLSearchParams(window.location.search)) && !getSavedView();
+    firstVisit = typeof window === 'undefined' ? false : !parseUrlView(new URLSearchParams(currentSearch())) && !getSavedView();
   }
   const was = firstVisit;
   firstVisit = false;
