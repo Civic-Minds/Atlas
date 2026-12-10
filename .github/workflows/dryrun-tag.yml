@@ -196,6 +196,11 @@ jobs:
           CHANGE: ${{ needs.plan.outputs.change }}
         run: |
           set -euo pipefail
+          # CIV-4901: a side whose build failed has no report; comparing against nothing went green (run 48355393024).
+          for side in base change; do
+            [ -n "$(ls -A "tmp/compare/$side/report" 2>/dev/null)" ] && [ -n "$(ls -A "tmp/compare/$side/agencies" 2>/dev/null)" ] \
+              || { echo "::error::The $side side has no build output: its dry run failed (see build ($side)), so there is nothing to compare."; exit 1; }
+          done
           target=""
           if git diff --name-only "$BASE" "$CHANGE" -- dryrun-target.txt | grep -q . && [ -f dryrun-target.txt ]; then
             target="$(grep -v '^[[:space:]]*#' dryrun-target.txt | tr -s '[:space:]' ',' | sed 's/^,//; s/,$//')"

@@ -252,7 +252,8 @@ jobs:
         run: npx tsc --noEmit && npx tsc --noEmit -p tsconfig.api.json
 
       - name: Install tippecanoe
-        run: sudo apt-get install -y tippecanoe
+        # CIV-4901: the runner's package list goes stale; without an update, install failed ("Unable to locate package").
+        run: sudo apt-get update -qq && sudo apt-get install -y tippecanoe
 
       # CIV-3952: a feed switch gets a real test. The archive holds the old URL's zips, so each agency whose feedUrl
       # differs from feed_base's (main by default; the tag pipeline passes the change's base) is downloaded from its
@@ -707,7 +708,8 @@ jobs:
         run: npm run test
 
       - name: Install tippecanoe
-        run: sudo apt-get install -y tippecanoe
+        # CIV-4901: the runner's package list goes stale; without an update, install failed ("Unable to locate package").
+        run: sudo apt-get update -qq && sudo apt-get install -y tippecanoe
 
       # ---- Resume: bring back what the earlier run left on its own runner ----------------
 
