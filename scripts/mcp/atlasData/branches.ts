@@ -24,6 +24,7 @@ import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
 import { buildRouteCardModel, directionReadings } from '../../../shared/routeCardRows';
 import { stackBranches } from '../../../shared/hourChartModel';
 import { SPARKLINE_HOURS } from '../../../shared/rules/periods';
+import { firstRiderStop, lastRiderStop } from '../../../shared/layoverStop';
 
 type CatalogAgency = McpAgency;
 
@@ -316,6 +317,7 @@ export function withoutListedParents(order: readonly string[], parentOf: Readonl
  */
 export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: RouteRows) {
   const name = await stopNamesFor(agency, day, r);
+  const skipLayovers = (await store.meta()).get(agency.slug)?.lastOpenStopNames === true; // CIV-4954
   const parentOf = await stopParentsFor(agency, day, r);
   const placed = new Map([...name].map(([id, n]) => [id, { name: n, lat: 0, lon: 0 }]));
   const rows = r.rows.filter(row => (typeof row.departuresInDay === 'number' ? row.departuresInDay : totalDepartures(Object.values((row.departuresByHour as Record<string, number> | undefined) ?? {}))) > 0);
@@ -325,7 +327,7 @@ export async function stopsInOrderOf(agency: CatalogAgency, day: DayType, r: Rou
     const seen = new Set([main.join('\u0000')]);
     const others = counted.patterns.slice(1).map(p => p.map(s => s.name)).filter(names => { const k = names.join('\u0000'); return !seen.has(k) && !!seen.add(k); });
     return {
-      direction: d.label, from: main[0], to: main[main.length - 1], stopCount: main.length, stopsInOrder: main,
+      direction: d.label, from: firstRiderStop(main, n => n, skipLayovers), to: lastRiderStop(main, n => n, skipLayovers), stopCount: main.length, stopsInOrder: main,
       ...(others.length ? { otherPatterns: others.map(names => ({ from: names[0], to: names[names.length - 1], stopCount: names.length, stopsInOrder: names, notOnMainPattern: names.filter(n => !main.includes(n)), mainStopsNotServed: main.filter(n => !names.includes(n)) })) } : {}),
     };
   });
@@ -363,6 +365,9 @@ export function rowEndStop(row: ShapeProperties): string | null {
  */
 export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRows) {
   const name = await stopNamesFor(agency, day, r);
+  // CIV-4954: where the agency skips layover stops (CIV-4022), a branch starts and ends at stops riders can use by name.
+  const skipLayovers = (await store.meta()).get(agency.slug)?.lastOpenStopNames === true;
+  const startOf = (order: readonly string[]) => firstRiderStop(order, id => name.get(id), skipLayovers);
   const parentOf = await stopParentsFor(agency, day, r);
   type Branch = { direction: string; towards: string | null; from?: string | null; to?: string | null; stops?: number; trips: number; startsAt?: string[] };
   const groups = new Map<string, { rows: ShapeProperties[]; branch: Branch; hours: Map<string, number>; from: string[]; headsigns: Set<string> }>();
@@ -376,16 +381,17 @@ export async function branchesOf(agency: CatalogAgency, day: DayType, r: RouteRo
     const trips = typeof row.departuresInDay === 'number' ? row.departuresInDay : total(hoursOf(row));
     if (trips <= 0 || !(towards || order.length)) continue;
     // Some rows carry no stop list (night rows, short turns): give where they head, not empty ends.
-    const to = order.length ? name.get(rowEndStop(row)!) ?? null : null;
+    const end = rowEndStop(row);
+    const to = order.length ? name.get(row.endStopId ? end! : lastRiderStop(order, id => name.get(id), skipLayovers)!) ?? null : null;
     // CIV-3891: one branch per group the hourly columns use (branchGroupKey). A row with no named end keeps one per end, and a row
     // with no stop list one per destination.
     const key = branchListKey(row, to, towards, order.length > 0);
     const sig = JSON.stringify(Object.entries(hoursOf(row)).sort(([a], [b]) => +a - +b));
     // #1719: stopOrder's count stops short of an own end it doesn't list, so such a branch gives no stop count.
-    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(order[0]) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
+    const g = groups.get(key) ?? groups.set(key, { rows: [], branch: { direction, towards, ...(order.length ? { from: name.get(startOf(order)!) ?? null, to, ...(row.endStopId ? {} : { stops: stopCount(order, parentOf) }) } : {}), trips: 0 }, hours: new Map(), from: [], headsigns: new Set() }).get(key)!;
     g.rows.push(row);
     g.hours.set(sig, trips); // the same departures count once
-    const from = order.length ? name.get(order[0]) : null;
+    const from = order.length ? name.get(startOf(order)!) : null;
     if (from && !g.from.includes(from)) g.from.push(from);
     if (row.headsign) g.headsigns.add(String(row.headsign));
   }
