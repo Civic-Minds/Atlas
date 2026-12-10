@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route's break in service now ends when its trips start again**: Atlas Studio gave the West Coast Express a break until 4:19 PM, though eastbound trains leave Waterfront at 3:50 PM.
 - **Atlas Studio's schedule changes say when Atlas has no History for an agency**: answers for OC Transpo offered a year-by-year history Atlas can't give.
 - **Asking Atlas Studio for more use sends the request again**: requests from the tool and the form failed with "couldn't be sent" because the hosted server couldn't reach Linear.
 - **Atlas Studio's AI tools keep Atlas's rules in apps built on the Claude API**: answers no longer give fares or booking steps from memory there, because the rules now travel with each tool rather than only in a note that the API leaves out.
