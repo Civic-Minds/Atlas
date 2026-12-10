@@ -2,9 +2,20 @@ import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
 import {
   getLiveRouteConfig,
   matchesLiveRouteId,
+  resolvePatternKey,
+  scheduleOffsetForPattern,
 } from '../../shared/livePollingConfig.js';
 
-const cfg = getLiveRouteConfig('burlington', '1')!;
+// CIV-4867: one script for every agency in livePollingConfig (it was burlington-rt.ts and hamilton-rt.ts). A route without a
+// long pattern reads its direction_id, as Burlington's did.
+//   npx tsx scripts/poc/live-route-rt.ts <agency> <route>     e.g. hamilton 01, burlington 1
+const [agency, route] = process.argv.slice(2);
+const found = agency && route ? getLiveRouteConfig(agency, route) : undefined;
+if (!found) {
+  console.error('Usage: npx tsx scripts/poc/live-route-rt.ts <agency> <route> (an agency and route in shared/livePollingConfig.ts)');
+  process.exit(1);
+}
+const cfg = found;
 const TARGET_STOPS = cfg.targetStops;
 const POLL_INTERVAL_MS = 30_000;
 const RUN_MINUTES = 30;
@@ -12,6 +23,7 @@ const RUN_MINUTES = 30;
 const lastStop = new Map<string, string>();
 const arrivals = new Map<string, number[]>();
 const vehicleProgress = new Map<string, { stopId: string; ts: number; directionId: string }>();
+const vehicleLongPattern = new Map<string, boolean>();
 
 async function poll() {
   const res = await fetch(cfg.vehiclePositionsUrl);
@@ -30,7 +42,13 @@ async function poll() {
 
     lastStop.set(vehicleId, stopId);
     const ts = Number(vp.timestamp) * 1000;
-    const directionId = String(vp.trip?.directionId ?? '0');
+
+    if (cfg.longPatternStops?.includes(stopId)) {
+      vehicleLongPattern.set(vehicleId, true);
+    }
+    const onLong = vehicleLongPattern.get(vehicleId) ?? false;
+    const patternKey = resolvePatternKey(cfg, vp.trip?.directionId, stopId, onLong);
+
     const list = arrivals.get(stopId) ?? [];
     list.push(ts);
     arrivals.set(stopId, list);
@@ -40,8 +58,8 @@ async function poll() {
       (gapMin != null ? ` — gap since previous bus: ${gapMin.toFixed(1)} min (scheduled ${cfg.scheduledHeadwayMin} min)` : ' — first bus seen');
 
     const prev = vehicleProgress.get(vehicleId);
-    if (prev && prev.directionId === directionId) {
-      const template = cfg.scheduleOffsetMin[directionId];
+    if (prev && prev.directionId === patternKey) {
+      const template = scheduleOffsetForPattern(cfg, patternKey);
       const scheduledSeg = template?.[stopId] - template?.[prev.stopId];
       if (scheduledSeg != null && !Number.isNaN(scheduledSeg)) {
         const actualSeg = (ts - prev.ts) / 60_000;
@@ -49,14 +67,14 @@ async function poll() {
         line += ` | since ${TARGET_STOPS[prev.stopId]}: ${actualSeg.toFixed(1)} min actual vs ${scheduledSeg.toFixed(1)} min scheduled (${drift >= 0 ? '+' : ''}${drift.toFixed(1)} min drift)`;
       }
     }
-    vehicleProgress.set(vehicleId, { stopId, ts, directionId });
+    vehicleProgress.set(vehicleId, { stopId, ts, directionId: patternKey });
 
     console.log(line);
   }
 }
 
 async function main() {
-  console.log(`Polling Route 1 (route_ids=${cfg.routeIds.join(', ')}) every ${POLL_INTERVAL_MS / 1000}s for ${RUN_MINUTES} min...`);
+  console.log(`Polling ${agency} route ${route} (route_ids=${cfg.routeIds.join(', ')}) every ${POLL_INTERVAL_MS / 1000}s for ${RUN_MINUTES} min...`);
   const end = Date.now() + RUN_MINUTES * 60_000;
   while (Date.now() < end) {
     try {

@@ -3,18 +3,14 @@
   "pairs": {
     "pipeline/backfill-cdta-history.ts <> pipeline/backfill-gcrta-history.ts": 40,
     "pipeline/process-core.ts <> pipeline/rowPeriodValues.ts": 32,
-    "scripts/poc/burlington-rt.ts <> scripts/poc/hamilton-rt.ts": 32,
     "pipeline/backfill-mbta-history.ts <> pipeline/backfill-norta-history.ts": 30,
     "pipeline/historyBuildCurrent.ts <> pipeline/historyBuildCurrent.ts": 21,
     "pipeline/reprocess-derived-artifacts.ts <> pipeline/restore-active-feeds.ts": 17,
     "pipeline/geometry.ts <> pipeline/geometry.ts": 16,
     "pipeline/refresh/types.ts <> pipeline/reprocess-derived-artifacts.ts": 11,
     "pipeline/refresh/types.ts <> pipeline/restore-active-feeds.ts": 11,
-    "pipeline/transit-phase2.ts <> pipeline/transit-phase2.ts": 13,
-    "scripts/live/live-agency-summary.ts <> scripts/live/live-traffic-signals.ts": 13
+    "pipeline/transit-phase2.ts <> pipeline/transit-phase2.ts": 13
   },
-  "functions": {
-    "scripts/poc/burlington-rt.ts#main = scripts/poc/hamilton-rt.ts#main": 2
-  },
+  "functions": {},
   "gapRule": {}
 }
