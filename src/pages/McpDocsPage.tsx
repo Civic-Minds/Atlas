@@ -471,6 +471,7 @@ function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataT
         xMin={0}
         yMin={0}
         labelDots
+        height={380}
         points={top.map(t => ({ key: t.key ?? '', label: t.key ?? '', x: t.calls, y: t.averageMs, sentence: CL.toolDot(t.calls, CL.ms(t.averageMs), rate(t)) }))}
       />
       <Pill {...ACTION_PILL} className={`mt-3 ${ACTION_PILL.className}`} onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</Pill>

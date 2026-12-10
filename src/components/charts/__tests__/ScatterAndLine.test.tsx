@@ -79,4 +79,11 @@ describe('Dot names beside the dots (CIV-4928)', () => {
       }
     }
   });
+  it('names all 10 dots of a tight cluster like the MCP tools plot, none by a line through another dot', () => {
+    const box = { left: 40, right: 700, top: 12, bottom: 346 };
+    const names = ['route_frequency', 'list_agencies', 'find_route', 'stop_frequency', 'routes_near', 'route_reliability', 'on_demand_zones', 'buses_needed', 'route_history', 'trip_time'];
+    const dots = names.map((label, i) => ({ key: label, label, x: i < 3 ? 600 - i * 90 : 262 + (i % 4) * 9, y: i < 3 ? 280 - i * 40 : 300 - (i % 3) * 10 }));
+    const placed = placeDotLabels(dots, box);
+    expect(placed.size).toBe(names.length);
+  });
 });

@@ -52,12 +52,13 @@ export function placeDotLabels(dots: readonly { key: Key; label: string; x: numb
     if (ok) { taken.push(ok.r); placed.set(d.key, { x: ok.x, y: ok.y, anchor: ok.anchor }); continue; }
     // Further out, ring by ring in eight directions, the label's near end tied to the dot by a leader line.
     let far: { x: number; y: number; anchor: 'start' | 'end'; r: Rect; lx: number; ly: number } | null = null;
-    for (let dist = 24; dist <= 160 && !far; dist += 12) {
-      for (const [ux, uy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+    for (let dist = 24; dist <= 400 && !far; dist += 12) {
+      for (let k = 0; k < 16 && !far; k++) {
+        const ux = Math.cos((k * Math.PI) / 8), uy = Math.sin((k * Math.PI) / 8);
         const cx = d.x + ux * dist, cy = d.y + uy * dist * 0.6;
         const anchor = ux < 0 ? 'end' as const : 'start' as const;
         const r = anchor === 'start' ? { x1: cx, y1: cy - LABEL_H / 2, x2: cx + w, y2: cy + LABEL_H / 2 } : { x1: cx - w, y1: cy - LABEL_H / 2, x2: cx, y2: cy + LABEL_H / 2 };
-        if (clear(r) && !leaderCrosses(d, cx, cy)) { far = { x: anchor === 'start' ? cx + 2 : cx - 2, y: cy + 4, anchor, r, lx: cx, ly: cy }; break; }
+        if (clear(r) && !leaderCrosses(d, cx, cy)) far = { x: anchor === 'start' ? cx + 2 : cx - 2, y: cy + 4, anchor, r, lx: cx, ly: cy };
       }
     }
     if (!far) continue;
