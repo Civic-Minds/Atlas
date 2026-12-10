@@ -13,10 +13,11 @@ import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
 import { cardLinesFor, directionSpansFor } from './atlasData/cardLines';
 import { branchSharedFor } from './atlasData/branchShared';
+import { routesHoldingWords } from './atlasData/routes';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { PUBLIC_TIER_MAXES, edgeWaitBit, publicTierOf } from '../../shared/rules/frequency';
-import { FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
+import { FIND_ROUTE_FAMILY_MAX, FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
 import { closestByName } from '../../shared/agencyNameMatch';
 import { DAY_TYPES } from '../../shared/rules/days';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
@@ -115,10 +116,14 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       const all = [...seen.values()];
       const best = data.findRoute(all, r);
       const near = closestByName(all, x => [x.shortName, x.longName ?? ''], x => x.shortName, r, FIND_ROUTE_SHOWN);
-      const routes = [...new Set([...(best ? [best] : []), ...near])].slice(0, FIND_ROUTE_SHOWN)
+      // CIV-4980 (#1535): every route holding the words typed is listed (Brampton's five Zum routes), not only the first three.
+      const family = routesHoldingWords(all, r);
+      const routes = [...new Set([...(best ? [best] : []), ...family, ...near])].slice(0, Math.max(FIND_ROUTE_SHOWN, Math.min(family.length, FIND_ROUTE_FAMILY_MAX)))
         .map(x => ({ route: x.shortName || x.name, name: mapLabel(a, x.shortName || x.name, x.longName), mode: x.mode }));
       return { agency: a.name, region: a.region ?? null, routes };
     }));
+    // CIV-4987 (#1542): nothing close is said plainly, with how to ask for a route by its name, not as an empty closest list.
+    if (!found.length) return { asked: { agency: q, ...(r ? { route: r } : {}) }, result: `"${q}" matches no agency here.`, matches, note: MCP_ANSWER_NOTES.findRouteNoAgency };
     return {
       asked: { agency: q, ...(r ? { route: r } : {}) }, result: `"${q}" ${how}.`, matches,
       ...(found.length > FIND_ROUTE_SHOWN ? { more: found.length - FIND_ROUTE_SHOWN } : {}),

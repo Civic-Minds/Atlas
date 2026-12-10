@@ -12,6 +12,7 @@ import type { ShapeProperties } from '../../../src/hooks/useIntervalStats';
 import { routeRuns, runsEveryHour } from '../../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../../shared/routeMatch';
 import { joinList } from '../../../shared/overflowText';
+import { nameWords } from '../../../shared/agencyNameMatch';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
 import { periodFigure, serviceClockMinutes, serviceSpan, shownMeets } from './figures';
 import { allNightService, isNightRoute, nightGradeOf } from './night';
@@ -187,6 +188,10 @@ export function findRoute<R extends Pick<RouteRows, 'shortName' | 'name' | 'long
   if (byId) return byId;
   const line = routes.filter(r => names(r).some(n => n === `${q} line` || n.startsWith(`${q} line`) || n === `line ${q}` || n.startsWith(`line ${q} `)));
   if (line.length) return line[0];
+  // CIV-4981 (#1536): a route named by its number and its name's words in any order ("Line 4 Sheppard" is TTC 4, "Sheppard
+  // Line"): every word typed is one of the route's words, and one of them is its number.
+  const byWords = routes.find(r => r.shortName && nameWords(q).includes(r.shortName.toLowerCase()) && holdsEveryWord(r, q));
+  if (byWords) return byWords;
   // Otherwise the map's route-search rule (shared/routeMatch.ts): best match first, then, among routes matched only by
   // name, one holding the words typed as whole words ("E Line" is METRO E Line, not METRO Blue Line, "bluE LINE").
   const words = new RegExp(`(^|[^a-z0-9])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`);
@@ -194,6 +199,21 @@ export function findRoute<R extends Pick<RouteRows, 'shortName' | 'name' | 'long
   const ranked = routes.map(r => ({ r, rank: routeTextMatchRank({ shortName: r.shortName, longName: r.longName }, q) }))
     .filter(x => x.rank <= ROUTE_TEXT_MATCH_MAX).sort((a, b) => a.rank - b.rank || whole(a.r) - whole(b.r));
   return ranked[0]?.r ?? null;
+}
+
+/** CIV-4981: whether every word typed is one of a route's words (its number, name and long name), with two words at least. */
+function holdsEveryWord(r: Pick<RouteRows, 'shortName' | 'name' | 'longName'>, query: string): boolean {
+  return nameWords(query).length >= 2 && routesHoldingWords([r], query).length > 0;
+}
+
+/**
+ * CIV-4980 (#1535): the routes whose names hold every word typed as whole words ("Zum" is Brampton's 501, 502, 505, 511
+ * and 561), in the list's order, so find_route can list a family of routes past its closest few.
+ */
+export function routesHoldingWords<R extends Pick<RouteRows, 'shortName' | 'name' | 'longName'>>(routes: readonly R[], query: string): R[] {
+  const q = nameWords(query);
+  if (!q.length) return [];
+  return routes.filter(r => { const have = new Set([r.shortName, r.name, r.longName ?? ''].flatMap(nameWords)); return q.every(w => have.has(w)); });
 }
 
 /** The day types on which a route has service every hour in every direction (runsEveryHour), read from each day's own rows. */
