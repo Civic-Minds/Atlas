@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MISSING_VALUE } from '../../shared/missingValue';
-import { dateTimeText, recentDateTimeText } from '../../shared/dateText';
+import { dateTimeText, recentDateTimeText, shortDate } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
 import PillGroup from '../components/ui/PillGroup';
@@ -291,6 +291,8 @@ function Testers() {
     { key: 'name', header: T.name, rowHeader: true, className: 'font-normal', cell: t => <button type="button" className="whitespace-nowrap text-left underline" aria-haspopup="dialog" onClick={() => { setOpen(t.name); setCardTab('permissions'); }}>{t.name}</button> },
     { key: 'lastWeek', header: T.lastWeek, width: PAGE_FIGURE_COLUMN_REM, cell: t => t.calls_7d ?? MISSING_VALUE },
     { key: 'status', header: T.status, cell: t => (t.revoked_at ? T.revoked : T.active) },
+    // CIV-4992: when the link stops working; a link with none (every link made before expiry) reads Never.
+    { key: 'expires', header: T.newLink.expires, cell: t => (t.expires_at ? shortDate(t.expires_at) ?? MISSING_VALUE : T.newLink.expiryChoice(null)) },
   ];
   // CIV-4616 (Ryan, twice: "should the question not be the widest column here"): Question takes the width, When is compact.
   // CIV-4623: one row per question, with its tool calls beside it.

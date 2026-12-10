@@ -10,7 +10,7 @@ import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
 import { CARD_NOTICE } from '../styles';
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { MCP_DAILY_CALL_CAP_DEFAULT } from '../../shared/mcpTesters';
-import { MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, type McpLinkKind } from '../../shared/mcpLinks';
+import { MCP_LINK_EXPIRY_CHOICES, MCP_LINK_EXPIRY_DAYS_DEFAULT, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, type McpLinkKind } from '../../shared/mcpLinks';
 import { MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
 import { tabTitle } from '../../shared/pageNames';
 import { changeLink } from './mcpLinkChange';
@@ -19,6 +19,9 @@ const GENERATE_ID = 'mcp-generate';
 const T = C.testers;
 const N = T.newLink;
 const KIND_OPTIONS = MCP_LINK_KINDS.map(k => [k, T.kinds[k]] as const);
+/** CIV-4992: the expiry pills, by days ('never' for none). */
+const EXPIRY_OPTIONS = MCP_LINK_EXPIRY_CHOICES.map(d => [d == null ? 'never' : String(d), N.expiryChoice(d)] as const);
+const expiryKey = (d: number | null) => (d == null ? 'never' : String(d));
 /** The form's text boxes: one width, so they start and end in the same place (the link card's own). */
 const FIELD = 'w-full max-w-sm rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-1.5 text-sm text-[var(--text-primary)]';
 const ACTION_PILL = { tone: 'control', size: 'segment', 'aria-pressed': undefined, className: 'disabled:opacity-40 disabled:cursor-default' } as const;
@@ -46,6 +49,9 @@ export default function McpGeneratePage() {
   const [name, setName] = useState('');
   const [kind, setKind] = useState<McpLinkKind>(MCP_LINK_KIND_DEFAULT);
   const [cap, setCap] = useState('');
+  // CIV-4992: the expiry follows the kind's default (30 days for External and Agency, none for Internal) until one is picked.
+  const [expiry, setExpiry] = useState<string | null>(null);
+  const expiryShown = expiry ?? expiryKey(MCP_LINK_EXPIRY_DAYS_DEFAULT[kind]);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ name: string; link: string; kept: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,9 +60,9 @@ export default function McpGeneratePage() {
     const who = name.trim();
     if (!who || (capValue != null && !Number.isFinite(capValue))) return;
     setBusy(true); setError(null); setMade(null);
-    const r = await changeLink({ action: 'make', name: who, kind, dailyCap: capValue });
+    const r = await changeLink({ action: 'make', name: who, kind, dailyCap: capValue, expiresDays: expiryShown === 'never' ? null : Number(expiryShown) });
     setBusy(false);
-    if (r.ok && r.link) { setMade({ name: who, link: r.link, kept: kind === MCP_LINK_KIND_KEPT }); setName(''); setKind(MCP_LINK_KIND_DEFAULT); setCap(''); } else setError(r.error || N.failed);
+    if (r.ok && r.link) { setMade({ name: who, link: r.link, kept: kind === MCP_LINK_KIND_KEPT }); setName(''); setKind(MCP_LINK_KIND_DEFAULT); setCap(''); setExpiry(null); } else setError(r.error || N.failed);
   };
   return (
     // The MCP page's own side menu links, as Tools and Connect have them, so Generate sits beside them (a menu needs an item).
@@ -69,6 +75,9 @@ export default function McpGeneratePage() {
         <Part label={T.kind}>
           <PillGroup tone="outline" label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
           <p className={`mt-2 ${CARD_NOTICE}`}>{T.kindKeeps(kind)}</p>
+        </Part>
+        <Part label={N.expires}>
+          <PillGroup tone="outline" label={N.expires} value={expiryShown} onChange={setExpiry} options={EXPIRY_OPTIONS} />
         </Part>
         <Part label={T.settings.dailyCap}>
           <input type="number" min={0} inputMode="numeric" value={cap} onChange={e => setCap(e.target.value)} aria-label={T.settings.dailyCap} placeholder={String(MCP_DAILY_CALL_CAP_DEFAULT)} className={`${FIELD} max-w-[8rem]`} />
