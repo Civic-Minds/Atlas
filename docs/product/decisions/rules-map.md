@@ -2,6 +2,10 @@
 
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
+- **The map's loading pill counts the agencies still loading**
+  - What: while agencies load, the map footer pill reads "Loading 2 agencies…", the count being those still loading (networksLoadingText), never the loaded count or a total.
+  - Why: "on the map it says loading 10 of 12 agencies but it already loaded 10 of them no so confusing i think"; then "Why not just how it used to be - loading x agencies or x agencies loading or smth".
+  - Source: [decision log](2026-12.md) (2026-12-09, CIV-4889)
 - **Zoomed out, routes appear one frequency grade at a time**
   - What: "Zoomed out, routes appear one frequency grade at a time: below zoom 5 only routes every 10 min or better; from zoom 5, every 15 min or better; zoom 6, every 20; zoom 7, every 30; zoom 8, every 60; from zoom 9, every route." Built from the public grades (PUBLIC_TIER_MAXES, MAP_ZOOM_HEADWAY_STEPS in shared/rules/limits.ts); it reads the same number as the frequency filter.
   - Why: "I think we should have a more granular setu pfor this" (the old steps jumped from every 10 to every 20 to everything); picked "1".

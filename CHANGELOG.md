@@ -18,6 +18,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **The page name moves above "On this page" however slowly you scroll**: it only appeared after a fast scroll.
 - **A short "On this page" list no longer scrolls up and down inside its box or fades at the top**: a list a pixel too tall for its box scrolled under the wheel, which read as a gap under the heading.
 - **Atlas Studio's AI tools give a route that runs only part of a time of day in the route card's words, as Studio does ("every 60 min until 5:17 PM")**: schedule_changes gave the map's grade ("every 103 min") where Studio's Schedules page gave the card's words.
+- **The map's loading pill counts the agencies still loading: "Loading 2 agencies…"**: it read "Loading 10 of 12 agencies" when those 10 had already loaded.
 - **Atlas Studio's AI tools find a stop typed without its small words ("Cedarvale Station Bay 7")**: a stop named "Cedarvale Station at Bus Bay 7" wasn't found.
 - **Atlas Studio's AI tools name the on-demand zones a place answer leaves out**: an answer about one zone guessed at the other zones' weekend service.
 - **Atlas Studio's AI tools name each direction of a route's frequency lines as the route card does (TTC 504 eastbound and westbound, RFTA's own Inbound and Outbound)**: the lines carried no direction, so assistants guessed one from the destinations.

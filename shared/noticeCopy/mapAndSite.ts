@@ -2,7 +2,6 @@ import { type DayType, dayPlural, isDayType } from '../dayTypes';
 import { NIGHT_HOURS_LABEL } from '../nightService';
 import { RETRY_HINT, loadErrorText } from './emptyStates';
 import { countOf, joinList } from '../overflowText';
-import { countText } from '../numberText';
 import { headwayOrBetter } from '../headwayText';
 import { keepRangeTogether, noTripsText } from './routeCardNotices';
 
@@ -15,7 +14,9 @@ export const networksFailedText = (count: number) => `${countOf(count, 'agency',
 export const networksFailedHint = (names: readonly string[]) => `${joinList(names)} couldn’t load.`;
 
 // N45 networks-loading
-export const networksLoadingText = (loaded: number, requested: number) => `Loading ${countText(loaded)} of ${countOf(requested, 'agency', 'agencies')}…`;
+// CIV-4889: the count is the agencies still loading. Ryan, 2026-12-09: "Why not just how it used to be - loading x agencies
+// or x agencies loading or smth" (first form); it had read "Loading 10 of 12 agencies…" with those 10 already loaded.
+export const networksLoadingText = (loaded: number, requested: number) => `Loading ${countOf(Math.max(0, requested - loaded), 'agency', 'agencies')}…`;
 
 // N34 on-demand-failed
 export const ON_DEMAND_AREAS_FAILED = loadErrorText('on-demand areas');
