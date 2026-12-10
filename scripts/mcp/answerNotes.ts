@@ -9,6 +9,7 @@ import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 import { LIVE_STALE_SEC } from '../../shared/rules/live';
 import { joinList } from '../../shared/overflowText';
 import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { ALONG_ROUTE_METRES } from '../../shared/rules/limits';
 import { PAGE_NAMES } from '../../shared/pageNames';
 
 /** CIV-4728 (W4): Live's one name in every note, from the shared page names, never typed. */
@@ -41,6 +42,10 @@ export const MCP_ANSWER_NOTES = {
   branchShared: "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
   alsoNamed: (asked: unknown, others: readonly NamedRoute[], answer: NamedRoute) =>
     `"${asked}" also names ${others.map(routeAndMode).join(', ')}. This answer is ${routeAndMode(answer)}; say so, name the other, and offer it.`,
+  // #1517 (round 5 AG11): asked about Guelph's 99, an answer never said 99Lite is a separate route.
+  // #1518 (round 5 AG3): asked about route 7 "in Ottawa", an answer never said STO (Gatineau) also serves the area.
+  otherAgenciesAlong: (agency: string) => `Other agencies Atlas lists apart from ${agency}, with a stop within ${ALONG_ROUTE_METRES} m of one of this route's stops. When the question names a place rather than ${agency}, name them: they serve the same area.`,
+  variantRoutes: (route: string) => `Separate routes whose number starts with ${route}, with their own figures. Say they are separate, name them, and offer them.`,
   sameName: (agency: string) => `Other ${agency} routes with the same name, often a night or express version on the same street. A rider on this street can use them too; combined_frequency between two stops counts them together.`,
 
   // routes_at_frequency

@@ -147,6 +147,16 @@ export function otherExactMatches<R extends Pick<RouteRows, 'shortName' | 'name'
 }
 
 /**
+ * #1517 (round 5 AG11): the agency's other routes numbered as this one plus letters (Guelph's 99Lite beside 99,
+ * a 7A beside 7): separate routes with their own figures that a rider asking for the number may mean.
+ */
+export function letterVariants<R extends Pick<RouteRows, 'shortName' | 'name'>>(routes: readonly R[], picked: Pick<RouteRows, 'shortName' | 'name'>): R[] {
+  const base = picked.shortName.trim().toLowerCase();
+  if (!/\d$/.test(base)) return [];
+  return routes.filter(r => r.name !== picked.name && r.shortName.toLowerCase().startsWith(base) && /^[a-z]/i.test(r.shortName.slice(base.length)));
+}
+
+/**
  * CIV-4445: whether an agency runs a route by this exact name or number (short name, name, long name or id, any case),
  * on any day. Only an exact name settles which of several agencies was meant; findRoute's looser search does not.
  */
