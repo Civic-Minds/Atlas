@@ -3,7 +3,7 @@ import { RouteTitleName } from '../RouteRowName';
 import { headwayToTierColor } from '../../../shared/colors';
 import { useColorMode } from '../../hooks/useColorMode';
 export { headwayToTierColor };
-import { CARD_NOTE, CHART_HEADING, EXPAND_DIALOG_WIDE_WIDTH, HEADING_GAP } from '../../styles';
+import { CARD_NOTE, CHART_HEADING, EXPAND_DIALOG_WIDE_WIDTH, HEADING_GAP, TRANSITION_INSTANT } from '../../styles';
 import { SPARKLINE_HOURS, SPARKLINE_HOUR_LABELS } from '../../../shared/config';
 import { clockTime } from '../../../shared/timeText';
 import type { PeriodKey } from '../../hooks/useIntervalStats';
@@ -346,7 +346,7 @@ export function HeadwaySparkline({ tripsByHour, byHour, maxGapByHour, stackedByH
                   )}
                   {hasValue && (
                     segments.length > 0 && segmentTotalFreq > 0 ? (
-                      <div className={`${barShape} flex flex-col-reverse overflow-hidden transition-opacity duration-75 ${isTooltipHover ? 'opacity-100' : opacity}`}>
+                      <div className={`${barShape} flex flex-col-reverse overflow-hidden transition-opacity ${TRANSITION_INSTANT} ${isTooltipHover ? 'opacity-100' : opacity}`}>
                         {/* Keyed by position too: two branches can share a name (TTC 51's "Donlands via Laird"). */}
                         {segments.map((segment, i) => (
                           <div
@@ -359,7 +359,7 @@ export function HeadwaySparkline({ tripsByHour, byHour, maxGapByHour, stackedByH
                     ) : (
                       <div
                         style={{ height: barH, background: barColor }}
-                        className={`${barShape} transition-[background,opacity] duration-75 ${isTooltipHover ? 'opacity-100' : opacity}`}
+                        className={`${barShape} transition-[background,opacity] ${TRANSITION_INSTANT} ${isTooltipHover ? 'opacity-100' : opacity}`}
                       />
                     )
                   )}

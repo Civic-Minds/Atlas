@@ -1,6 +1,6 @@
 import React from 'react';
 import { FEATURES } from '../../shared/config';
-import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, HOVER_TRANSITION, PILL_COUNT, TOP_BAR_TAB_INACTIVE } from '../styles';
+import { APP_TAB_ACTIVE, APP_TAB_INACTIVE, HOVER_TRANSITION, PILL_COUNT, TOP_BAR_TAB_INACTIVE, TRANSITION_BASE } from '../styles';
 import { ModeTabLabel, modeTabSpacing, modeTabCollapsed, useModeTabsCollapseOthers, NARROW_TOP_BAR_QUERY, COMPACT_TOP_BAR_QUERY } from './ModeTabLabel';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
@@ -99,7 +99,7 @@ export default function ModeTab({
       aria-label={name}
       data-mode-tab
       title={collapsed ? label : undefined}
-      className={`group/tab hidden sm:flex h-8 ${modeTabSpacing(collapsed)} items-center rounded-full shrink-0 transition-[color,background-color,border-color,padding,gap] duration-200 ease-out motion-reduce:transition-none ${FEATURES.modeTransitions && collapsed ? 'delay-100' : ''} text-xs font-bold border ${FOCUS} ${state} ${collapsed ? MODE_TAB_PEEK : ''}${dim}`}
+      className={`group/tab hidden sm:flex h-8 ${modeTabSpacing(collapsed)} items-center rounded-full shrink-0 transition-[color,background-color,border-color,padding,gap] ${TRANSITION_BASE} motion-reduce:transition-none ${FEATURES.modeTransitions && collapsed ? 'delay-100' : ''} text-xs font-bold border ${FOCUS} ${state} ${collapsed ? MODE_TAB_PEEK : ''}${dim}`}
     >
       {icon}
       <ModeTabLabel collapsed={collapsed}>

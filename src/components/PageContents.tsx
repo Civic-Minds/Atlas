@@ -3,7 +3,7 @@ import AppLink from './ui/AppLink';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { ON_THIS_PAGE_LABEL } from '../../shared/noticeCopy';
-import { STICK_BELOW_HEADER } from '../styles';
+import { STICK_BELOW_HEADER, TRANSITION_SLOW } from '../styles';
 
 type PageContentsItem = { id: string; label: string };
 /** A link to another page, listed under a line below the section links (CIV-4614), each with the in-Atlas › arrow. */
@@ -168,7 +168,7 @@ export default function PageContents({ items, title, links }: { items: readonly 
       {title && (
         <p
           aria-hidden="true"
-          className={`pointer-events-none absolute left-0 right-0 top-6 hidden truncate text-sm font-black text-[var(--text-primary)] transition-opacity duration-300 motion-reduce:transition-none lg:block ${titleVisible ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-none absolute left-0 right-0 top-6 hidden truncate text-sm font-black text-[var(--text-primary)] transition-opacity ${TRANSITION_SLOW} motion-reduce:transition-none lg:block ${titleVisible ? 'opacity-100' : 'opacity-0'}`}
         >
           {title}
         </p>
