@@ -259,6 +259,8 @@ export function computeRawDepartures(
         skipBlockTripHeadways?: boolean;
         /** CIV-1720: per headsign key, shapes the filter holds only from a day's own pick. */
         dayPickShapes?: Map<string, Set<string>>;
+        /** CIV-4537: receives the lone groups #720 keeps out of the result, flagged lone, for the stop display only. */
+        loneGroups?: RawRouteDepartures[];
     },
 ): RawRouteDepartures[] {
     const { routes } = gtfs;
@@ -272,6 +274,7 @@ export function computeRawDepartures(
         ? { calendar: gtfs.calendar, calendarDates: gtfs.calendarDates, referenceDate }
         : readWeekOf(gtfs);
     const results: RawRouteDepartures[] = [];
+    const tripIdsOf = new Map<RawRouteDepartures, string[]>();
 
     for (const day of ALL_DAYS) {
         const activeServiceIds = getActiveServiceIds(calendar, calendarDates, day, refDate);
@@ -279,11 +282,11 @@ export function computeRawDepartures(
 
         const grouped = new Map<string, {
             routeId: string; dirId: string; headsign?: string; shapeId?: string; routeVariant?: string;
-            times: number[]; serviceIds: Set<string>; missingDir: boolean; allBlockTrips: boolean;
+            times: number[]; tripIds: string[]; serviceIds: Set<string>; missingDir: boolean; allBlockTrips: boolean;
             dayPick: boolean;
         }>();
 
-        for (const [, data] of tripData) {
+        for (const [tripId, data] of tripData) {
             if (!activeServiceIds.has(data.serviceId)) continue;
             // Split by headsign and physical shape so two branches with the same displayed
             // destination cannot be interleaved into a falsely short frequency.
@@ -309,6 +312,7 @@ export function computeRawDepartures(
                 shapeId: data.shapeId || undefined,
                 routeVariant: data.routeVariant || undefined,
                 times: [],
+                tripIds: [],
                 serviceIds: new Set(),
                 missingDir: false,
                 allBlockTrips: true,
@@ -317,6 +321,7 @@ export function computeRawDepartures(
             const group = grouped.get(key)!;
             if (!data.blockTrip) group.allBlockTrips = false;
             group.times.push(data.depTime);
+            group.tripIds.push(tripId);
             group.serviceIds.add(data.serviceId);
             if (data.missingDir) group.missingDir = true;
         }
@@ -365,6 +370,7 @@ export function computeRawDepartures(
                 serviceIds: Array.from(group.serviceIds),
                 warnings,
             });
+            tripIdsOf.set(results[results.length - 1], group.tripIds);
             if (group.dayPick) fromDayPick.add(results[results.length - 1]);
         }
         // CIV-1720: a pattern kept only by a day's own shape pick is dropped on a day when another
@@ -397,5 +403,10 @@ export function computeRawDepartures(
     // TL-1xx trippers) is drawn as one-off, while a stray single trip of a route with a timetable
     // (a short-turn train, a Monday-only template trip) stays out of that route's numbers.
     const timetabled = new Set(results.filter(r => r.departureTimes.length >= 2).map(r => `${r.route}::${r.dir}`));
-    return results.filter(r => r.departureTimes.length >= 2 || !timetabled.has(`${r.route}::${r.dir}`));
+    // CIV-4537 (Ryan: "A trip that runs alone on its pattern that day never sets a route's frequency; it still shows as the first
+    // or last trip and at its stops"): that stray single trip stays out of the result, so no route figure reads it, and goes
+    // flagged to options.loneGroups for the stop display only (loneTripStops.ts).
+    const isLone = (r: RawRouteDepartures) => r.departureTimes.length < 2 && timetabled.has(`${r.route}::${r.dir}`);
+    for (const r of results) if (isLone(r)) options?.loneGroups?.push({ ...r, lone: true, loneTripIds: tripIdsOf.get(r) ?? [] });
+    return results.filter(r => !isLone(r));
 }

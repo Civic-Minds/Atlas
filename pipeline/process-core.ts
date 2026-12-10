@@ -25,6 +25,7 @@ import type { GeoJsonFeature, StopEntry } from './geojson-types.js';
 import { isPoolablePattern, READ_ONLY_POOL_STOP_FIELDS, readsPoolReadOnly } from './sharedStretch.js';
 import { readServiceWeek } from './serviceWeek.js';
 import { dropNoLocationStopTimes } from './noLocationStops.js';
+import { applyLoneTripStops, loneStopDepartures } from './loneTripStops.js';
 import { runFeatureDedupe, type AbsorbedPatterns } from './featureDedupe.js';
 import { createSharedPools } from './sharedPools.js';
 import { createStopDepIndex, runFrequencyExpansion, runStopTimesPass } from './stopDepartureIndex.js';
@@ -360,6 +361,8 @@ export async function processGtfsBuffer(
     stopDepsByGroup, stopDepsByHeadsignGroup, mondayMorningByGroup, stopsById,
   });
 
+  // CIV-4659: each row's lone trips by stop. They join the row's published per-stop figures (rowStopValues.ts), never a route figure.
+  const loneByRow = loneStopDepartures(featureStopHeadwaySlots, week.loneGroups, stopTimesByTripId);
   const rowRunsAtNight = new Map<GeoJsonFeature, boolean>();
   const rowNightStops = new Map<GeoJsonFeature, string[]>();
   // CIV-3928: one row's stop values and row figures. readOnlyPool lets an irregular or span row read the per-stop pool at
@@ -550,13 +553,13 @@ export async function processGtfsBuffer(
       metricStopMap, pooled, stopMetricMap, poolFor, ownMember, ownIsPattern, readOnlySharers, readOnlyOwnDeps, isMapless,
       maplessStopProjection, shapePts, MAX_STOP_DEV2, stopsById, childToParent, rushHourOnlyFeatures, departuresOf, leavesFromOf,
       stopPatternsByKey, stopDepsByGroup, stopDepsBySharedMember, stopDepsByRushMember, sharedPatternKey, readsRushPool,
-      stopSharersFor, rushPatternKeys, rushSharersFor, readOnlyDepsOf,
+      stopSharersFor, rushPatternKeys, rushSharersFor, readOnlyDepsOf, loneDepartures: loneByRow.get(feature),
     });
     ({ metricStopMap, pooled, stopMetricMap } = rowStopValues);
     const {
       allStopHw, allStopHwPlain, allStopMiddayHwPlain, allStopPeriodHw, sparseOvernightStopHw, allStopPeriodCoverageHw,
       allStopPeriodMaxGaps, allStopPeriodSustained, allStopHourHw, ownFallbackHw, ownFallbackPeriodHw, thinPoolFallbackPeriodHw,
-      platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, ownStopHw, ownStopPeriodHw,
+      platformStations, departureMetricMap, pieceReading, departurePooled, departureValues, loneDepartureValues, ownStopHw, ownStopPeriodHw,
       rushPeriodOverlay, siblingRushOverlay, coverageStops, computeStopValues, arrivalOnlyStops,
     } = rowStopValues;
     // The line readers, the stop-grade tier settle and the published stop grades (rowHeadline.ts, CIV-4156). The stop data
@@ -580,7 +583,7 @@ export async function processGtfsBuffer(
     });
     const publishStopData = () => publishStopDataFor({
       feature, isMapless, maplessStopProjection, stopListHw, stopsById, shapePts, MAX_STOP_DEV2, options, allStopHw, nightOnlyLine,
-      departureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
+      departureValues, loneDepartureValues, arrivalOnlyStops, rushPeriodOverlay, siblingRushOverlay, pieceReading, departurePooled, ownMember, childToParent, stopSharersFor,
       poolKey, departureMetricMap, stopDepsBySharedMember, drawnPatternStops, stopGrade, readStop, absorbedStopValues, headsignMap,
       stopDeparturesToward: (stopIds, published) => stopDeparturesToward(gKey, featureMetricHeadsign(feature), stopIds, published),
       setPublishedStopTiers: lineReaders.setPublishedStopTiers,
@@ -666,6 +669,8 @@ export async function processGtfsBuffer(
   }
   // CIV-4165: each row's first/last boarding over only the trips running its whole line (needs the stopOrder set above).
   applyFullRouteBoardings(featureStopHeadwaySlots, tripStartEntriesByGroup, stopTimesByTripId, childToParent);
+  // CIV-4537: a trip alone on its pattern that day, at the stops it serves (loneTripStops.ts): the field the lone-only stop row reads.
+  applyLoneTripStops(featureStopHeadwaySlots, week.loneGroups, stopTimesByTripId);
 
   // CIV-3777 (Brampton only, agency config branchLinesUnderNoNumberTrunk): mark the listed routes so the card gives branches their own lines under a no-number trunk.
   markBranchLinesUnderNoNumberTrunk(features, options?.branchLinesUnderNoNumberTrunk);
