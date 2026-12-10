@@ -21,6 +21,9 @@ export interface AirportHours {
 
 export const AIRPORTS = hourly.airports as AirportHours[];
 
+/** CIV-5007: the sample days the figures were built for (Transit-Atlas/Atlas-Airports, rebuilt from Atlas's archived feeds). */
+export const AIRPORT_SAMPLE_DATES = hourly.dates as Record<AirportDay, string>;
+
 const RIDE_INDEX: Record<AirportRide, 0 | 1 | 2> = { downtown: 0, withChange: 1, any: 2 };
 
 export function landableAt(airport: AirportHours, day: AirportDay, hour: number, ride: AirportRide = 'downtown'): boolean {
@@ -29,4 +32,14 @@ export function landableAt(airport: AirportHours, day: AirportDay, hour: number,
 
 export function landableCount(airports: AirportHours[], day: AirportDay, hour: number, ride: AirportRide = 'downtown'): number {
   return airports.filter(a => landableAt(a, day, hour, ride)).length;
+}
+
+/** CIV-5007: airports with no transit at all on a sample day. */
+export function noTransitCount(airports: AirportHours[], day: AirportDay): number {
+  return airports.filter(a => a.masks[day][RIDE_INDEX.any] === 0).length;
+}
+
+/** CIV-5007: airports with no direct ride downtown in any hour of the week. */
+export function noDirectDowntownCount(airports: AirportHours[]): number {
+  return airports.filter(a => a.weekly.downtown === 0).length;
 }

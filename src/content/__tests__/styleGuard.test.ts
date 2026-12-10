@@ -245,7 +245,8 @@ const APPROVED_TEXT: Record<string, string[]> = {
   ],
   // The airport story: draft for Ryan's review (CIV-1550), dev only.
   'src/apps/AirportStory.tsx': [
-    'Tuesday November 17, Saturday November 21 and Sunday November 22, 2026', 'nearby dates in November 2026',
+    // CIV-5007: the sample dates now come from the data (AIRPORT_SAMPLE_DATES), so they need no exception.
+    'nearby dates in November 2026',
     'about 5 AM to 11 PM', '311 km away', '83 km away',
   ],
   'src/components/FrequentServiceStoryMap.tsx': ['count on all day', 'every 10 or 15 minutes'],
