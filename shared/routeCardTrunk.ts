@@ -8,6 +8,7 @@ import { rowTrips } from './rowTrips';
 import { SHARED_STRETCH_RATIO, stretchRowsFromMeta, trunkBeatsBranches } from './stretchCard';
 import { hourHasService } from './periodActiveRanges';
 import { rowIrregularInPeriod } from './effectiveHeadway';
+import { medianOfSorted } from './segmentStats';
 import { totalDepartures } from './combinedService';
 import type { SharedStretchReading } from './hourChartModel';
 import { headwayInHour, hourlyHeadways, mainStretch } from './routeReadingFields';
@@ -97,9 +98,9 @@ export function sharedStopIdsForBranches(branches: ShapeProperties[]): string[] 
 
 /** The middle value, rounded to a whole minute when it falls between two. */
 export function medianHeadway(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  // The mean of the middle two is rounded to a whole minute (an odd count's middle value is kept as it is).
+  const value = medianOfSorted([...values].sort((a, b) => a - b));
+  return values.length % 2 === 1 ? value : Math.round(value);
 }
 
 export function medianTerminalHeadway(branches: ShapeProperties[], period: TimePeriod): number | null {
