@@ -4,7 +4,7 @@ import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages'
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText, decimalText, percentText } from '../../shared/numberText';
 import { FARE_BUYS_DRAFT } from '../../shared/researchStories';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
@@ -65,10 +65,9 @@ export default function FareBuysPage() {
     }} />
   );
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader title={FARE_BUYS_DRAFT.heading} intro={<>{FARE_BUYS_DRAFT.intro!({ agencies: DATA.rows.length }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className="mx-auto mt-10 max-w-4xl space-y-8">
+        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
           <dl className="grid grid-cols-3 gap-3">
             <Card tone="surface" padding="tight"><dt className="text-xs font-bold leading-5 text-[var(--text-muted)]">Median fare, United States</dt><dd className="mt-1 text-3xl font-black tracking-tight">{fareText({ fare: DATA.bands.US.median, currency: 'USD' })}</dd></Card>
             <Card tone="surface" padding="tight"><dt className="text-xs font-bold leading-5 text-[var(--text-muted)]">Median fare, Canada</dt><dd className="mt-1 text-3xl font-black tracking-tight">{fareText({ fare: DATA.bands.Canada.median, currency: 'CAD' })}</dd></Card>
@@ -89,7 +88,6 @@ export default function FareBuysPage() {
             </div>
           </div>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

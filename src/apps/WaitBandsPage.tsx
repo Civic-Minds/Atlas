@@ -8,7 +8,7 @@ import { countText, decimalText } from '../../shared/numberText';
 import { DAY_TYPES, type DayType } from '../../shared/rules/days';
 import { PERIOD_LABELS, type PeriodKey } from '../../shared/rules/periods';
 import { WAIT_BANDS_DRAFT } from '../../shared/researchStories';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
 import PillGroup from '../components/ui/PillGroup';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
@@ -66,10 +66,9 @@ export default function WaitBandsPage() {
   );
 
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader title={WAIT_BANDS_DRAFT.heading} intro={<>{WAIT_BANDS_DRAFT.intro!({ agencies: DATA.agencies.length }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className="mx-auto mt-10 max-w-5xl space-y-8">
+        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
           <div className="flex flex-wrap gap-3">
             <PillGroup label={RC.waitBands.day} options={DAY_TYPES.map(d => [d, d] as const)} value={day} onChange={setDay} outlined />
             <PillGroup label={RC.waitBands.timeOfDay} options={PERIODS.map(p => [p, PERIOD_LABELS[p]] as const)} value={period} onChange={setPeriod} outlined />
@@ -90,7 +89,6 @@ export default function WaitBandsPage() {
             </div>
           </div>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

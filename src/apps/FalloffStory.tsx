@@ -6,7 +6,7 @@ import { useActivePart } from '../components/charts/useActivePart';
 import ResearchHeader from '../components/research/ResearchHeader';
 import ResearchMethod from '../components/research/ResearchMethod';
 import type { DataTableColumn } from '../components/ui/DataTable';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
 import { REGION_TILES } from '../data/regionTileGrid';
 import { FALLOFF_MINUTES, FREQUENT_MORNING_MIN, FALLOFF_TIMES, HOLD_SHARE, MORNING, SUNDAY_EVENING, falloffStudy, gthaAgencies, holdingNetworks, noSundayRegions, noneOnSundayEvening, periodHours, steepestDrops, whenLabel, type FalloffAgency } from '../data/falloffStory';
 import { STORY_CHART_PANEL, STORY_HEADING, STORY_PARAGRAPH } from '../pages/pageStyles';
@@ -88,15 +88,14 @@ export default function FalloffStory() {
   );
 
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader
-          width="story"
+          storyIntro
           title={FALLOFF_STORY.heading}
           intro={<>{FALLOFF_STORY.intro!({ agencies: all.agencies, morning: all.weekdayMorning, sunday: all.sundayEvening, minutes: FALLOFF_MINUTES }).map(text => <p key={text}>{text}</p>)}</>}
         />
 
-        <div className="mx-auto mt-16 max-w-4xl space-y-24 sm:mt-24 sm:space-y-32">
+        <div className={`${DOCS_PAGE_COLUMN} mt-16 space-y-24 sm:mt-24 sm:space-y-32`}>
           <section aria-labelledby="falloff-lede-heading" className={`${STORY_CHART_PANEL} p-6 sm:p-10`}>
             <div className="max-w-2xl">
               <h2 id="falloff-lede-heading" className={STORY_HEADING}>Frequent transit is a weekday product.</h2>
@@ -180,7 +179,6 @@ export default function FalloffStory() {
             </div>
           </section>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

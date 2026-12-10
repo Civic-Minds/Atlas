@@ -4,7 +4,7 @@ import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages'
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText } from '../../shared/numberText';
 import { FREQUENT_MEANS_DRAFT } from '../../shared/researchStories';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
 import ResearchHeader from '../components/research/ResearchHeader';
@@ -61,10 +61,9 @@ export default function FrequentMeansPage() {
     }} />
   );
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader title={FREQUENT_MEANS_DRAFT.heading} intro={<>{FREQUENT_MEANS_DRAFT.intro!({ agencies: DATA.agencies.length, fifteen, faster, slower }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className="mx-auto mt-10 max-w-4xl space-y-8">
+        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
           <dl className="grid grid-cols-3 gap-3">
             {figures.map(f => (
               <Card key={f.label} tone="surface" padding="tight">
@@ -81,7 +80,6 @@ export default function FrequentMeansPage() {
             </div>
           </div>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

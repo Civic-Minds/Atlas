@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import ArrowLink from './ui/ArrowLink';
 import { PageTitle } from './ui/PageTitle';
+import { DOCS_PROSE_WIDTH, DOCS_TOP_GAP } from './ui/DocsPageLayout';
 import ThemedPicture from './ui/ThemedPicture';
 import { DOCS_PATH } from '../../shared/pagePaths';
 import { coverageAgenciesText, coverageCountriesText } from '../../shared/atlasCoverage';
@@ -22,11 +23,11 @@ import { HOME_PATH } from '../../shared/rules/paths';
 /** `subtitle`: a one-line subheading under the title (CIV-5019: the product pages say what each product lets you do). */
 export function PageHero({ title, subtitle, intro, picture, actions, boldIntro = false }: { title: ReactNode; subtitle?: ReactNode; intro: ReactNode; picture?: string; actions?: ReactNode; boldIntro?: boolean }) {
   return (
-    <section className={`grid gap-12 border-b border-[var(--border-primary)] pb-20 pt-16 sm:pt-24 ${picture ? 'lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14' : ''}`}>
+    <section className={`grid gap-12 border-b border-[var(--border-primary)] pb-20 ${DOCS_TOP_GAP} ${picture ? 'lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14' : ''}`}>
       <div>
         <PageTitle level="hero">{title}</PageTitle>
-        {subtitle && <p className="mt-4 max-w-2xl text-xl font-semibold leading-8 text-[var(--text-primary)]">{subtitle}</p>}
-        <p className={`mt-8 max-w-2xl text-lg leading-8 ${boldIntro ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{intro}</p>
+        {subtitle && <p className={`mt-4 ${DOCS_PROSE_WIDTH} text-xl font-semibold leading-8 text-[var(--text-primary)]`}>{subtitle}</p>}
+        <p className={`mt-8 ${DOCS_PROSE_WIDTH} text-lg leading-8 ${boldIntro ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{intro}</p>
         <div className="mt-9 flex flex-wrap gap-3">
           <ArrowLink href={HOME_PATH}>{MAP_LINK}</ArrowLink>
           {actions}
