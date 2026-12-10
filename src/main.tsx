@@ -3,21 +3,13 @@ import { DIAGNOSTICS_PERFORMANCE_PATH, DIAGNOSTICS_UNEVEN_PATH } from '../shared
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import App from './App';
-import LegalPage from './pages/LegalPage';
-import AboutDocsPage from './pages/AboutDocsPage';
-import AboutPage from './pages/AboutPage';
-import PlannersPage from './pages/PlannersPage';
-import ResearchersPage from './pages/ResearchersPage';
-import ProductPage from './pages/ProductPage';
-import ChangelogPage from './pages/ChangelogPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './styles/index.css';
 import { FEATURES, FEATURE_ROUTES } from '../shared/config';
-import { inject } from '@vercel/analytics';
-import { injectSpeedInsights } from '@vercel/speed-insights';
 import AnalyticsConsent from './components/AnalyticsConsent';
-import { loadUmami } from './lib/umami';
 import { loadErrorReports } from './lib/errorReports';
+import { runAfterLoad } from './lib/afterLoad';
+import { startAnalytics } from './lib/startAnalytics';
 import { ColorVisionProvider } from './context/ColorVisionContext';
 import { RETIRED_APP_PATHS } from './utils/appGate';
 import RouteTracker from './components/RouteTracker';
@@ -26,14 +18,20 @@ import ScrollToTop from './components/ScrollToTop';
 import { parseStudioPath, studioLiveFromRetiredTool } from '../shared/studioAgencies';
 import { STUDIO_COVERAGE_OLD_PATH, STUDIO_SCHEDULES_PATH, STUDIO_SCHEDULE_TYPO_PATH } from '../shared/rules/paths';
 import HomeRemount from './components/HomeRemount';
-import { isInternalTestSession } from './lib/internalTest';
-import { withoutMapPosition } from './lib/analytics';
 import { trackKeyboardFocus } from './lib/keyboardFocus';
 import { RESEARCH_DRAFTS } from './apps/researchDrafts';
 import { findSeoRoute } from '../shared/seo';
 import { stripUtmAfterLoad } from './utils/stripUtm';
 import { ABOUT_PATH, AGENCY_INDEX_PATH, AGENCY_PATH_PREFIX, AREA_PATH_PREFIX, CHANGELOG_PATH, DOCS_PATH, LIVE_PATH, PLANNERS_PATH, PRIVACY_PATH, REGION_PATH_PREFIX, RESEARCHERS_PATH, TERMS_PATH } from '../shared/pagePaths';
 
+// CIV-4934: the text pages load their own code when opened, so the map's first load doesn't carry them.
+const LegalPage = React.lazy(() => import('./pages/LegalPage'));
+const AboutDocsPage = React.lazy(() => import('./pages/AboutDocsPage'));
+const AboutPage = React.lazy(() => import('./pages/AboutPage'));
+const PlannersPage = React.lazy(() => import('./pages/PlannersPage'));
+const ResearchersPage = React.lazy(() => import('./pages/ResearchersPage'));
+const ProductPage = React.lazy(() => import('./pages/ProductPage'));
+const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
 const LiveRoutePage = React.lazy(() => import('./apps/live/LiveRoutePage'));
 const LiveAgencyPage = React.lazy(() => import('./apps/live/LiveAgencyPage'));
@@ -96,21 +94,13 @@ function DocsRedirect() {
   return <Navigate to={`${DOCS_PATH}${search}${hash}`} replace />;
 }
 
-// Collect page views only from deployed builds; local development should not
-// pollute the production and beta analytics data.
-if (import.meta.env.PROD && !isInternalTestSession()) {
-  // #1519: Vercel gets the address without the map's lat and lon.
-  inject({ beforeSend: event => ({ ...event, url: withoutMapPosition(event.url) }) });
-  injectSpeedInsights({ beforeSend: event => ({ ...event, url: withoutMapPosition(event.url) }) });
-}
-// CIV-2023: Umami for every visitor on the public site (its own checks), beside Google Analytics.
-loadUmami();
-// CIV-3836: browser error reports to Sentry, only in production with VITE_SENTRY_DSN set.
+// CIV-3836: browser error reports to Sentry, only in production with VITE_SENTRY_DSN set. Errors are held from now;
+// the SDK itself arrives after load (CIV-4934).
 loadErrorReports();
-
 trackKeyboardFocus();
-// CIV-3192: MCP answer links carry utm tags; the address bar drops them once the page view is sent.
-stripUtmAfterLoad();
+// CIV-4934: analytics start once the page has loaded. CIV-3192: MCP answer links carry utm tags; the address bar drops
+// them once the page view is sent.
+runAfterLoad(() => { void startAnalytics().then(() => stripUtmAfterLoad()); });
 
 const rootElement = document.getElementById('root')!;
 // A prerendered page already has its text in #root. Keep showing that same HTML while the page's code chunk
