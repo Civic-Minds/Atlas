@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **History reads every saved week the way the map reads a route today, on its main stretch**: weeks saved before December could jump against their neighbours, like TTC 501 reading every 24 in October 2017 because diversion buses set it; a week that can't be re-read says it was read the older way.
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **The MCP page shows whether each kind of data is current**: a green, orange or red dot before Schedules, Live now and Live past, read from the data itself, with shorter sentences beside them.

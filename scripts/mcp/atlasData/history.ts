@@ -6,6 +6,7 @@ import { snapshotsNewestFirst, usableSnapshots } from '../../../src/utils/snapsh
 import { historyDayPeriodValue, historyDayTrunk } from '../../../src/utils/historyYearMap';
 import { buildHistoryNetwork, passesHistoryLimit, valueOf as networkValue } from '../historyNetwork';
 import type { HistoryNetwork } from '../../../shared/historyNetwork';
+import { snapshotReadOlderWay } from '../../../shared/historyV2Reader';
 import { headwayEvery } from '../../../shared/headwayText';
 import { frequencyWithLowText } from '../../../shared/frequencyDisplay';
 import { findRoute, routeList } from './routes';
@@ -161,7 +162,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
   let todayWait: Partial<Record<PeriodKey, number>> | null = null;
   // GitHub #1515 (CIV-4851): a newest schedule saved before History v2 is read the older way (one direction's own wait), so
   // today's row, from the same figures route_frequency gives, is shown beside it even in the same month.
-  const olderWay = (s: typeof snaps[number] | undefined) => !!s && !(s as unknown as { v2?: unknown }).v2;
+  const olderWay = (s: typeof snaps[number] | undefined) => !!s && snapshotReadOlderWay(s as unknown as { v2?: unknown; olderReading?: unknown });
   if (newestMonth && ((refreshed && refreshed > newestMonth) || olderWay(newest))) {
     try {
       const today = findRoute(await routeList(agency, day), route.routeShortName);
