@@ -145,6 +145,23 @@ export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' |
   ],
 };
 
+/**
+ * CIV-5013: the airport story's flights map (Ryan picked the BTS option, 2026-12-10). Editorial draft under CIV-4304;
+ * the scope sentence is what CIV-5013 asks the story to say (domestic flights on the major airlines; Canada transit only).
+ */
+export const AIRPORT_FLIGHTS_COPY = {
+  heading: 'Flights after the last bus',
+  intro: 'Each dot is a US airport, sized by its flights a week and coloured by the share that land or leave in an hour when no bus or train leaves the airport.',
+  scope: (month: string) => `It counts domestic flights on the major US airlines, from the federal on-time flight data for ${month}. Canadian airports show transit only.`,
+  legendTitle: 'Flights with no transit',
+  transitOnly: 'Transit only, no flight data',
+  pickHint: 'Pick an airport to see its numbers.',
+  flightsPerWeek: (n: string) => `${n} flights a week`,
+  shareLine: (pct: string) => `${pct} land or leave when no transit runs`,
+  weekdayLine: (arrivals: string, departures: string) => `On a weekday, ${arrivals} arrivals and ${departures} departures with no transit`,
+  source: 'Flights: US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance.',
+} as const;
+
 const FALLOFF_HEADING = 'Where does frequent service go on Sunday evening?';
 
 /** #1074 (CIV-770): beta only, not listed on /research yet, so it has no card or share picture. Draft words, for Ryan's OK. */
