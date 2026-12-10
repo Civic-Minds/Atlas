@@ -9,6 +9,8 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio MCP links can expire: new External and Agency links stop working after 30 days unless another expiry is picked**: a link shared outside never ran out. Existing links are unchanged.
 - **Atlas Studio's trip counts name any trip leaving before 6 AM**: trip_time counted it while the stop figure (which reads Atlas's periods) didn't, so Kingston 2 read 32 trips in one answer and 31 in another
 - **The map on phones gets going sooner**: colouring the route lines at start-up took about half a second of a phone's time, and now takes a fraction of it, with the same colours.
+- **A route's break in service now ends when its trips start again**: Atlas Studio gave the West Coast Express a break until 4:19 PM, though eastbound trains leave Waterfront at 3:50 PM.
+- **Atlas Studio's schedule changes say when Atlas has no History for an agency**: answers for OC Transpo offered a year-by-year history Atlas can't give.
 - **Asking Atlas Studio for more use sends the request again**: requests from the tool and the form failed with "couldn't be sent" because the hosted server couldn't reach Linear.
 - **The map loads faster on first visit**: the About, Docs, legal and other text pages now load only when opened, and visit counting and error reporting start after the page is up, while errors from the first moments are still reported.
 - **The About page shows what Atlas does before its research stories**: the stories now sit below the three feature cards

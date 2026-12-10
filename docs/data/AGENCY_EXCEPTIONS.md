@@ -6,13 +6,13 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1186 config exceptions across 376 agencies (108 with reason, link and date); 39 in code.
+1187 config exceptions across 376 agencies (109 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
 | Not shown everywhere | `shows` | 216 | 216 | 69 | 69 | 64 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
-| Stop renamed | `stopRenames` | 5 | 464 | 1 | 1 | 1 |
+| Stop renamed | `stopRenames` | 5 | 465 | 2 | 2 | 2 |
 | Route renamed | `routeRenames` | 6 | 95 | 4 | 4 | 4 |
 | Headsign renamed | `headsignRenames` | 3 | 15 | 8 | 8 | 8 |
 | Same-number routes told apart | `sameNameRoutes` | 11 | 45 | 0 | 0 | 0 |
@@ -921,6 +921,7 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | ttc | stopId 7456, from Woodsworth Rd at Northey Dr (East) - Walkway to Oriole GO St, to Woodsw… | — | — | — |
 | ttc | stopId 3221, from Yonge St at Dundas St East - Dundas Station, to Yonge St at Dundas St E… | — | — | — |
 | ttc | stopId 3222, from Yonge St at Dundas St West - Dundas Station, to Yonge St at Dundas St W… | — | — | — |
+| ttc | stopId 15348, from Queen St East at Sudbury St, to Queen St West at Sudbury St | TTC's feed names stop 15348 Queen St East, but it is at Queen St West and Sudbury St (43.6424, -79.4273), in the 501's west end; its own tts_stop_name says the… | CIV-4984 | 2026-12-10 |
 
 ## Route renamed (`routeRenames`)
 
