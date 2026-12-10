@@ -483,7 +483,7 @@ function Calls() {
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
       <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
       {/* CIV-4928 (Ryan, on the tool table: "This could be a dynamic chart or smth too"): each tool's calls as the shared bar
-          chart, most used first, a failing tool in the negative status colour; the table stays as the chart's readable twin. */}
+          chart, most used first, in one colour (its error rate and times are in the table); the table stays as its readable twin. */}
       <div className="mt-6">
         <RankedBars
           label={CL.tool}
@@ -494,7 +494,7 @@ function Calls() {
             key: t.key ?? '',
             label: t.key,
             value: t.calls,
-            fill: t.errors ? 'var(--status-negative)' : 'var(--accent)',
+            fill: 'var(--accent)',
             sentence: CL.toolBar(t.key ?? '', t.calls, rate(t), CL.ms(t.averageMs)),
           }))}
         />

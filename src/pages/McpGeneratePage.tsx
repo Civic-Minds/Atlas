@@ -65,7 +65,7 @@ export default function McpGeneratePage() {
           <input type="text" value={name} onChange={e => setName(e.target.value)} aria-label={N.name} maxLength={60} className={FIELD} autoFocus />
         </Part>
         <Part label={T.kind}>
-          <PillGroup outlined label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
+          <PillGroup tone="outline" label={T.kind} value={kind} onChange={setKind} options={KIND_OPTIONS} />
           <p className={`mt-2 ${CARD_NOTICE}`}>{T.kindKeeps(kind)}</p>
         </Part>
         <Part label={T.settings.dailyCap}>
@@ -74,13 +74,15 @@ export default function McpGeneratePage() {
         <CardDivider className="my-4" />
         <Pill {...ACTION_PILL} submit disabled={busy || !name.trim()}>{N.make}</Pill>
         {error && <p className={`mt-3 ${CARD_NOTICE}`} role="alert">{error}</p>}
+        {/* The new link, in the same card under the button, with the copy button. */}
+        {made && (
+          <section aria-live="polite">
+            <CardDivider className="my-4" />
+            <p className={PAGE_LEAD}>{made.kept ? N.kept(made.name) : N.shownOnce(made.name)}</p>
+            <div className="mt-3"><CodeBlock text={made.link} /></div>
+          </section>
+        )}
       </Card>
-      {made && (
-        <Card as="section" tone="surface" padding="compact" className="mt-6 max-w-xl" aria-live="polite">
-          <p className={PAGE_LEAD}>{made.kept ? N.kept(made.name) : N.shownOnce(made.name)}</p>
-          <div className="mt-3"><CodeBlock text={made.link} /></div>
-        </Card>
-      )}
     </DocsPageLayout>
   );
 }
