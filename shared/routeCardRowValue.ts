@@ -196,7 +196,9 @@ function ownBusesRange(d: ShapeProperties, ctx: RouteCardRowContext, number: Row
 function ownBusesSwap(d: ShapeProperties, ctx: RouteCardRowContext, number: RowNumber, words: RowWords): { own: number } | { trips: string } | undefined {
   const { period } = ctx;
   if (period === 'all' || period === 'overnight' || ctx.hoveredHour != null || ctx.stretchValues === false) return undefined;
-  if (words.rowNoRegular || words.edgeText != null || number.nightRow || number.variantH !== undefined || number.allDayH != null || number.uneven != null || number.pooledH !== undefined) return undefined;
+  // The stretch's own words ("every 8 min, with one 20 min gap" on NJ Transit 27 to Branch Brook Park) are the shared
+  // figure too, so a row reading them still reads its own buses.
+  if (words.rowNoRegular || number.nightRow || number.variantH !== undefined || number.allDayH != null || number.uneven != null || number.pooledH !== undefined) return undefined;
   if (typeof number.displayH !== 'number') return undefined;
   return ownBusesReading(d, period, number.displayH);
 }
@@ -251,7 +253,7 @@ function rowValueOf(d: ShapeProperties, ctx: RouteCardRowContext): RouteCardRowV
   const swap = ownBusesSwap(d, ctx, unswapped, plainWords0);
   if (swap && 'trips' in swap) return ownTripsOnly(d, ctx, unswapped, swap.trips);
   const number = swap != null ? { ...unswapped, displayH: swap.own } : unswapped;
-  const plainWords = swap != null ? { ...plainWords0, headwayLabel: undefined } : plainWords0;
+  const plainWords = swap != null ? { ...plainWords0, headwayLabel: undefined, edgeText: undefined } : plainWords0;
   const range = ownBusesRange(d, ctx, number, plainWords);
   const words = range ? { ...plainWords, headwayLabel: frequencyText(range.low, range.high, 'about', { settledRule: OWN_BUSES_RANGE_RULE }) } : plainWords;
   const shown = range ? { ...rowShownNumbers(number, words, ctx), shownHeadway: range.high } : rowShownNumbers(number, words, ctx);
