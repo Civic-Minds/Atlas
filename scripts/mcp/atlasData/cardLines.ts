@@ -4,6 +4,7 @@ import { buildRouteCardModel, cardGroupLines, type RouteCardModel } from '../../
 import { labelDirectionGroups } from '../../../shared/directionLabel';
 import { nowDirections, type NowRouteRow } from '../../../shared/liveNow';
 import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
+import { readCardAtMapStop } from '../../../shared/routeCardMapStop';
 import type { RouteRows } from './routes';
 
 /**
@@ -57,7 +58,8 @@ function labelled(groups: RouteCardDirectionGroup[], context?: CardDirectionCont
 
 /** The card's one model for a part of the day, or null where the card shows no service in it (CIV-4789 reads the same model for branch figures). */
 export function cardModelFor(r: Pick<RouteRows, 'rows'>, period: TimePeriod, context?: CardDirectionContext): RouteCardModel | null {
-  const feats = r.rows.filter(p => p && p.routeId != null && !p.isCorridor);
+  // CIV-4917: the card reads each row at the map's stop (CIV-3676, shared/routeCardRoute.ts); route_frequency's lines read the same.
+  const feats = r.rows.filter(p => p && p.routeId != null && !p.isCorridor).map(p => readCardAtMapStop(p as ShapeProperties));
   if (!feats.length) return null;
   const first = feats[0];
   const card = { routeShortName: first.routeShortName ?? null, routeLongName: first.routeLongName ?? null, directions: routeCardDirectionOrder(feats as ShapeProperties[], period) };
