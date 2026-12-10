@@ -5,15 +5,15 @@ import { useEffect } from 'react';
  * so it can't drift; the words are in shared/mcpDocsCopy.ts.
  */
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
-import DocsPageLayout from '../components/ui/DocsPageLayout';
+import McpPageLayout from './McpPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import ScrollX from '../components/ui/ScrollX';
 import { TOOLS, TOOL_SUMMARIES } from '../../scripts/mcp/toolDefs';
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { TOOL_GROUPS, type ToolGroup } from '../../shared/mcpToolGroups';
-import { MCP_DOCS_PATH } from '../../shared/rules/paths';
-import { PAGE_NAMES, tabTitle } from '../../shared/pageNames';
+import { MCP_TOOLS_PATH } from '../../shared/rules/paths';
+import { tabTitle } from '../../shared/pageNames';
 
 const T = C.tools;
 const TITLE = C.contents.tools;
@@ -41,7 +41,7 @@ const toolColumns: DataTableColumn<ToolRow>[] = [
 export default function McpToolsPage() {
   useEffect(() => { document.title = tabTitle(TITLE); }, []);
   return (
-    <DocsPageLayout contents={{ items: TOOL_SECTIONS, back: { href: MCP_DOCS_PATH, label: PAGE_NAMES.mcpDocs } }}>
+    <McpPageLayout page={MCP_TOOLS_PATH} items={TOOL_SECTIONS}>
       <PageTitle>{TITLE}</PageTitle>
       <p className={PAGE_LEAD}>{T.intro}</p>
       {TOOL_SECTIONS.map(s => (
@@ -50,6 +50,6 @@ export default function McpToolsPage() {
           <div className="mt-4"><ScrollX><DataTable layout="fill" columns={toolColumns} rows={s.tools} rowKey={t => t.name} caption={s.label} /></ScrollX></div>
         </section>
       ))}
-    </DocsPageLayout>
+    </McpPageLayout>
   );
 }

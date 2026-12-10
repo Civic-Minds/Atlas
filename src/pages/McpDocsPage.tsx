@@ -3,19 +3,19 @@ import { MISSING_VALUE } from '../../shared/missingValue';
 import { dateTimeText, recentDateTimeText, shortDate } from '../../shared/dateText';
 import { listIn, MCP_TESTERS_API_URL, MCP_DAILY_CALL_CAP_DEFAULT, MCP_CALL_TOOLS_SHOWN, MCP_USAGE_DAY_CHOICES, MCP_USAGE_DAYS_DEFAULT, type McpUsageDayChoice, type McpTester, groupCallsByQuestion, type McpQuestionCalls, type McpTesterCall, type McpUsageResponse } from '../../shared/mcpTesters';
 import LineChart from '../components/charts/LineChart';
+import ScatterPlot from '../components/charts/ScatterPlot';
 import PillGroup from '../components/ui/PillGroup';
 import Tabs from '../components/ui/Tabs';
 import InlineList from '../components/ui/InlineList';
 import { STORY_CHART_PANEL } from './pageStyles';
 import { countText, percentText } from '../../shared/numberText';
-import { MCP_CHECKS_KEY, MCP_TEST_TALLY, mcpClientAppName, mcpClientKey, type TallyRow } from '../../shared/mcpTestTally';
-import { callTotals, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
+import { MCP_CHECKS_KEY, mcpClientAppName, mcpClientKey, type TallyRow } from '../../shared/mcpTestTally';
+import { callTotals, MCP_OTHER_APPS_KEY, withOtherApps, type McpCallTotal, type McpCallsResponse } from '../../shared/mcpCallLog';
 import { dateRange, localDayText } from '../../shared/dateText';
-import DocsPageLayout from '../components/ui/DocsPageLayout';
+import McpPageLayout from './McpPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle, SectionTitle } from '../components/ui/PageTitle';
 import CodeBlock, { CODE } from '../components/ui/CodeBlock';
-import { MCP_GENERATE_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
 import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../components/ui/DataTable';
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
@@ -39,9 +39,10 @@ import { truncateAtWord } from '../../shared/seoText';
  */
 
 // The "On this page" menu and each section heading are the same one word (Ryan, 2026-11-22; CIV-4535, Editorial's list).
-const SECTIONS = [
+// Ryan: "this page is so chaotic right now and so complex and so difficult to visually look at" … "Why not make a page for
+// Users and Analytrics": the MCP page is the overview (version, intro, freshness); Users and Analytics are their own pages.
+export const SECTIONS = [
   { id: 'mcp-freshness', label: C.contents.freshness },
-  // CIV-4927 (Ryan: one "Users" section): the testers' links and the Agency links' calls, by kind in tabs.
   { id: MCP_TESTERS_SECTION_ID, label: C.contents.testers },
   { id: 'mcp-usage', label: C.contents.usage },
   { id: 'mcp-rounds', label: C.contents.tests },
@@ -49,11 +50,11 @@ const SECTIONS = [
 ] as const;
 
 // #1671: the same lead style as the other internal pages.
-const PARAGRAPH = PAGE_LEAD;
+export const PARAGRAPH = PAGE_LEAD;
 // Ryan, 2026-11-22: the testers table's headers and cells all start on their top line (a wrapped header's second line
 // hangs below), so a two-line figure doesn't leave the names floating mid-row.
 
-function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
+export function Section({ id, children }: { id: (typeof SECTIONS)[number]['id']; children: React.ReactNode }) {
   return (
     <section className="mt-12" aria-labelledby={id}>
       <SectionTitle id={id}>{SECTIONS.find(s => s.id === id)!.label}</SectionTitle>
@@ -255,7 +256,7 @@ function RenameLink({ tester, onRenamed }: { tester: McpTester; onRenamed: (to: 
   );
 }
 
-function Testers() {
+export function Testers() {
   const [testers, setTesters] = useState<McpTester[] | null | 'unavailable'>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [kindTab, setKindTab] = useState<McpLinkKind | null>(null);
@@ -310,6 +311,7 @@ function Testers() {
   const groups = MCP_LINK_KINDS.map(kind => ({ kind, links: testers.filter(t => kindOf(t) === kind) }));
   const shown = groups.find(g => g.kind === kindTab) ?? groups.find(g => g.links.length) ?? groups[0];
   const openLink = testers.find(t => t.name === open);
+  const active = shown.links.filter(t => !t.revoked_at), stopped = shown.links.filter(t => t.revoked_at);
   return (
     <>
       <p className={PARAGRAPH}>{T.intro}</p>
@@ -317,14 +319,26 @@ function Testers() {
         {/* CIV-4927 (Ryan: "also move the calls kept forever to beside here but right justified"): the kind's retention sits at the tab row's right end. */}
         <Tabs label={T.kind} value={shown.kind} onChange={setKindTab} options={groups.map(g => [g.kind, T.kindHeading(T.kinds[g.kind], g.links.length)] as const)} end={T.kindKeeps(shown.kind)} />
         {shown.links.length ? (
-          // CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
-          // the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
-          <div className="mt-4 -mx-2"><ScrollX>
-            <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={shown.links} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
-          </ScrollX></div>
-        ) : <p className={PARAGRAPH}>{T.none}</p>}
-        {/* CIV-4927: the Agency links' latest calls sit under the Agency tab (was the Agency section). */}
-        {shown.kind === MCP_LINK_KIND_AGENCY && <div className="mt-8"><AgencyCalls /></div>}
+          <>
+            {/* CIV-4890 (Ryan: "if i hover over one of the rows should it highlguthe row so its easier to see ont his mcp page only"):
+                the row under the pointer lights up; -mx-2 keeps the text in line with the tint's inner space.
+                Ryan, picked 1 ("this list is going to get long, fast too so maybe we grou pby active and not active"): the links
+                that still work, then the stopped ones folded under "Not active". */}
+            {active.length > 0 && <div className="mt-4 -mx-2"><ScrollX>
+              <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={active} rowKey={t => t.name} caption={T.kinds[shown.kind]} />
+            </ScrollX></div>}
+            {stopped.length > 0 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-bold text-[var(--text-muted)]">{T.notActive(stopped.length)}</summary>
+                <div className="mt-2 -mx-2"><ScrollX>
+                  <DataTable layout="page" alignTop rowHover columns={testerColumns} rows={stopped} rowKey={t => t.name} caption={T.notActive(stopped.length)} />
+                </ScrollX></div>
+              </details>
+            )}
+          </>
+        ) : <p className={PARAGRAPH}>{T.noneOfKind(T.kinds[shown.kind])}</p>}
+        {/* CIV-4927: the Agency links' latest calls sit under the Agency tab (was the Agency section); none while there are no Agency links. */}
+        {shown.kind === MCP_LINK_KIND_AGENCY && shown.links.length > 0 && <div className="mt-8"><AgencyCalls /></div>}
       </div>
       {/* Ryan, 2026-12-05: "maybe instead of this opening in a drop down it opens in a pop up panel or smth bc this is too
           much too long idk": a link's latest questions and settings open in the shared dialog, so the table stays short. */}
@@ -393,7 +407,7 @@ function AgencyCalls() {
 const U = C.usage;
 
 /** Questions per day, all testers together, read through the local API (`?usage`), at the bottom of the page. */
-function Usage() {
+export function Usage() {
   const [usage, setUsage] = useState<McpUsageResponse | null>(null);
   const [days, setDays] = useState<McpUsageDayChoice>(MCP_USAGE_DAYS_DEFAULT);
   useEffect(() => {
@@ -427,7 +441,7 @@ function Usage() {
   );
 }
 
-const TT = C.tests;
+export const TT = C.tests;
 /** CIV-4221: per AI app, the questions asked in test rounds and, where a round was scored, how many passed. */
 const scoredCell = (r: TallyRow, value: string) => (r.scored ? value : <span className="text-[var(--text-muted)]">{TT.notScored}</span>);
 /** The pass rate reads against Scored, not Questions (CIV-4221: "649 asked" beside "69%" read as 69% of all 649). */
@@ -446,11 +460,45 @@ const CL = C.calls;
 /** CIV-4622: an app's friendly name with its raw client name beside it, muted; a client with no friendly name shows just the raw one. */
 function clientCell(t: McpCallTotal) {
   if (t.key == null) return CL.unknownApp;
+  if (t.key === MCP_OTHER_APPS_KEY) return CL.otherApps;
   const name = t.key === MCP_CHECKS_KEY ? CL.checksApp : mcpClientAppName(t.key);
   return name && name !== t.key ? <>{name}{t.key !== MCP_CHECKS_KEY && <span className="text-[var(--text-muted)]"> · {t.key}</span>}</> : t.key;
 }
 /** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
-function Calls() {
+/** CIV-4928: how many tools the scatter plot shows ("the top 10 or smth"); the rest are in the full list. */
+const TOOLS_PLOTTED = 10;
+
+function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataTableColumn<McpCallTotal>[] }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const top = [...tools].sort((a, b) => b.calls - a.calls).slice(0, TOOLS_PLOTTED);
+  const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
+  return (
+    <>
+      <p className={CARD_NOTE}>{CL.topTools(top.length)}</p>
+      <ScatterPlot
+        label={CL.topTools(top.length)}
+        xTitle={CL.calls}
+        yTitle={CL.average}
+        formatX={v => countText(v)}
+        formatY={v => CL.ms(v)}
+        yMin={0}
+        labelDots
+        xLog
+        height={380}
+        points={top.map(t => ({ key: t.key ?? '', label: t.key ?? '', x: t.calls, y: t.averageMs, sentence: CL.toolDot(t.calls, CL.ms(t.averageMs), rate(t)) }))}
+      />
+      <Pill {...ACTION_PILL} className={`mt-3 ${ACTION_PILL.className}`} onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</Pill>
+      {open && (
+        <ExpandDialog title={CL.allTools(tools.length)} ariaLabel={CL.allTools(tools.length)} closeLabel={closeLabel(CL.allTools(tools.length))} onClose={close} width={EXPAND_DIALOG_WIDTH}>
+          <div className="mt-4"><ScrollX><DataTable layout="page" columns={columns} rows={tools} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
+        </ExpandDialog>
+      )}
+    </>
+  );
+}
+
+export function Calls() {
   const [res, setRes] = useState<McpCallsResponse | null>(null);
   useEffect(() => {
     fetch(`${MCP_TESTERS_API_URL}?calls=1`).then(r => r.json() as Promise<McpCallsResponse>).then(setRes).catch(() => setRes({ hosted: null, local: null }));
@@ -479,8 +527,10 @@ function Calls() {
       <p className={PARAGRAPH}>{CL.intro}</p>
       {!res.hosted && <p className={PARAGRAPH}>{CL.partial('hosted')}</p>}
       {!res.local && <p className={PARAGRAPH}>{CL.partial('local')}</p>}
-      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client')} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
-      <div className="mt-6"><ScrollX><DataTable layout="page" columns={toolColumns} rows={byTool} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
+      <div className="mt-4"><ScrollX><DataTable layout="page" columns={appColumns} rows={withOtherApps(callTotals(groups.map(g => ({ ...g, client: mcpClientKey(g.client) })), 'client'))} rowKey={t => t.key ?? ''} caption={CL.app} /></ScrollX></div>
+      {/* CIV-4928 (Ryan: "a graph w the top 10 or smth in a scatter plot format then u can click to see the full list in a popup"):
+          the most-used tools as dots, calls across and average time up; the full table opens in the shared dialog. */}
+      <div className="mt-6"><ToolScatter tools={byTool} columns={toolColumns} /></div>
     </>
   );
 }
@@ -489,13 +539,7 @@ export default function McpDocsPage() {
   const freshness = useMcpDataFreshness();
   useEffect(() => { document.title = tabTitle(C.title); }, []);
   return (
-    // CIV-4346: the data pages' wide layout, as the agency pages use, so the tables get their width instead of the reading
-    // column (where they clipped and scrolled). Wide has no "On this page" menu; that loss is in the question to Ryan.
-    // CIV-4346: the wide layout, so the tables get their width; CIV-4535 (Ryan: "i liked the sidebar table of contents"):
-    // with the side menu.
-    // CIV-4614 (Ryan: "add a line below the last link in the table of contents then add these below it w the arrow
-    // beside them"): Tools and Connect sit under the On this page menu, not in the page body.
-    <DocsPageLayout width="wide" contents={{ items: SECTIONS, links: [{ href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }, { href: MCP_GENERATE_PATH, label: C.contents.generate }] }}>
+    <McpPageLayout page={null} items={SECTIONS.filter(x => x.id === 'mcp-freshness')}>
       {/* CIV-4535 B: the server version beside the page title. */}
       <div className="flex flex-wrap items-baseline gap-x-4">
         <PageTitle>{C.title}</PageTitle>
@@ -506,24 +550,6 @@ export default function McpDocsPage() {
       <Section id="mcp-freshness">
         <div className="mt-4"><ScrollX><DataTable layout="fill" columns={freshnessColumns(freshness)} rows={C.freshness.rows} rowKey={r => r.data} caption={C.contents.freshness} /></ScrollX></div>
       </Section>
-
-      <Section id={MCP_TESTERS_SECTION_ID}>
-        <Testers />
-      </Section>
-
-      <Section id="mcp-usage">
-        <Usage />
-      </Section>
-
-      <Section id="mcp-rounds">
-        <p className={PARAGRAPH}>{TT.intro}</p>
-        <div className="mt-4"><ScrollX><DataTable layout="page" columns={testColumns} rows={MCP_TEST_TALLY.apps} rowKey={r => r.app} caption={C.contents.tests} /></ScrollX></div>
-        <p className={PARAGRAPH}>{TT.scoring}</p>
-      </Section>
-
-      <Section id="mcp-calls">
-        <Calls />
-      </Section>
-    </DocsPageLayout>
+    </McpPageLayout>
   );
 }

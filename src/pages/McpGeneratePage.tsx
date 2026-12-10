@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import DocsPageLayout from '../components/ui/DocsPageLayout';
+import McpPageLayout from './McpPageLayout';
 import { PAGE_LEAD } from '../components/ui/PageSection';
 import { PageTitle } from '../components/ui/PageTitle';
 import PillGroup from '../components/ui/PillGroup';
@@ -11,8 +11,8 @@ import { CARD_NOTICE, FORM_FIELD, FORM_FIELD_NARROW, FORM_FIELD_WIDE } from '../
 import { MCP_DOCS as C } from '../../shared/mcpDocsCopy';
 import { MCP_DAILY_CALL_CAP_DEFAULT } from '../../shared/mcpTesters';
 import { MCP_LINK_EXPIRY_CHOICES, MCP_LINK_EXPIRY_DAYS_DEFAULT, MCP_LINK_KINDS, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, type McpLinkKind } from '../../shared/mcpLinks';
-import { MCP_DOCS_PATH, MCP_SETUP_PATH, MCP_TOOLS_PATH } from '../../shared/rules/paths';
-import { PAGE_NAMES, tabTitle } from '../../shared/pageNames';
+import { MCP_GENERATE_PATH } from '../../shared/rules/paths';
+import { tabTitle } from '../../shared/pageNames';
 import { changeLink } from './mcpLinkChange';
 
 const GENERATE_ID = 'mcp-generate';
@@ -65,7 +65,7 @@ export default function McpGeneratePage() {
   return (
     // Ryan: "sholdnt mcp have a back arrow not a front arrow forward": the MCP page is the parent (back), Tools and Connect its siblings.
     // The Generate page is as wide as the MCP page it belongs to (Ryan: "This is too narrow lol").
-    <DocsPageLayout width="wide" contents={{ items: [{ id: GENERATE_ID, label: C.contents.generate }], back: { href: MCP_DOCS_PATH, label: PAGE_NAMES.mcpDocs }, links: [{ href: MCP_TOOLS_PATH, label: C.contents.tools }, { href: MCP_SETUP_PATH, label: C.contents.connect }] }}>
+    <McpPageLayout page={MCP_GENERATE_PATH} items={[{ id: GENERATE_ID, label: C.contents.generate }]}>
       <PageTitle id={GENERATE_ID}>{C.contents.generate}</PageTitle>
       <Card as="form" tone="surface" padding="compact" className="mt-6" onSubmit={(e: React.FormEvent) => { e.preventDefault(); void make(); }}>
         <Part label={N.name} first>
@@ -93,6 +93,6 @@ export default function McpGeneratePage() {
           </section>
         )}
       </Card>
-    </DocsPageLayout>
+    </McpPageLayout>
   );
 }

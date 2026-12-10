@@ -46,7 +46,8 @@ const TOP_GAP = 'pt-10 sm:pt-14';
 
 export default function DocsPageLayout({ width = 'reading', contents, articleClassName = '', method, children }: Props) {
   // A menu with no entries (a page whose data didn't load, #1717) shows nothing, as on pages without one.
-  const menu = contents && contents.items.length > 0 ? contents : undefined;
+  // A page with no sections of its own but links to other pages (the MCP subpages) keeps the menu for those links.
+  const menu = contents && (contents.items.length > 0 || (contents.links?.length ?? 0) > 0 || contents.back) ? contents : undefined;
   if (width === 'wide') {
     const article = <article className={`pb-16 ${TOP_GAP} ${articleClassName}`.trim()}>{children}</article>;
     if (!menu) return <PageShell variant={SHELL_VARIANT} method={method}>{article}</PageShell>;
