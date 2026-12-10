@@ -11,7 +11,7 @@ import type { DayType } from '../../shared/rules/days';
 import type { PeriodKey } from '../../shared/config';
 import { countryForRegion } from '../../shared/regionCountry';
 import * as data from './atlasData';
-import { cardLinesFor } from './atlasData/cardLines';
+import { cardLinesFor, directionSpansFor } from './atlasData/cardLines';
 import { branchSharedFor } from './atlasData/branchShared';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
@@ -416,6 +416,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       })),
       branchSharedNote: MCP_ANSWER_NOTES.branchShared,
       cardLinesNote: MCP_ANSWER_NOTES.cardLines,
+      ...(allNight ? {} : (() => { const directionSpans = directionSpansFor(r, cardContext, stopName); return directionSpans.length ? { directionSpans, directionSpansNote: MCP_ANSWER_NOTES.directionSpans } : {}; })()),
       runsAllNight: allNight,
       service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
       branches: await data.branchesOf(a, dayType, r),
