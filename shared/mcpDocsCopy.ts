@@ -177,6 +177,11 @@ export const MCP_TESTERS_SECTION_ID = 'mcp-testers';
 /** The name each setup command gives the server, which the AI app then lists it by (Editorial, CIV-4494: the steps name it as shown). */
 const MCP_SERVER_NAME = 'atlas-studio';
 
+/** CIV-4922: the setup steps every command-line app shares, so each reads the same. */
+const SETUP_CLI_WHO = 'Nothing else to install. This adds it for every project on your computer.';
+const SETUP_CLI_ADD = 'Add the connection: in a terminal, run this, with your private link in place of the one shown:';
+const SETUP_TRY = 'Ask it about a route, such as how often it runs at midday.';
+
 export const MCP_SETUP = {
   // CIV-4535: Editorial's heading list ("Connect the MCP" → "Connect"), the same word as the MCP page's card.
   title: MCP_DOCS.contents.connect,
@@ -198,36 +203,53 @@ export const MCP_SETUP = {
   // CIV-4494 (Ryan: "this page is not complete"): every tested app gets its steps from start to finish. Not asked for:
   // these words (Editorial to approve).
   apps: [
+    // CIV-4922 (Ryan, 2026-12-09): Claude on the web and in the desktop app goes first ("i was doing it in claude web lol
+    // oops bc i assume transit lplanners will use web tools"), and every app reads the same way ("feel like the
+    // instructions for claude codex and gemini could be better and more consistently worded here"): add the connection,
+    // let its tools run without asking, check it's on, ask a question. Only the commands and button labels differ, each
+    // from the app's own docs or --help (claude.com/docs/connectors; code.claude.com/docs/en/permissions; Codex's MCP docs:
+    // "writes" asks only for tools not marked read-only, and every Atlas tool is; gemini mcp add --help: --trust "bypass
+    // all tool call confirmation prompts"). Not asked for: these words (Editorial to approve).
+    {
+      id: 'claude', tallyApp: 'Claude',
+      who: 'Any Claude plan, on the web or in the desktop app. On a Team or Enterprise plan, an Owner adds it for everyone.',
+      steps: [
+        { text: `Add the connection: open your connectors (on the web, claude.ai/customize/connectors; in the desktop app, Customize in the sidebar, then Connectors). Select Add, then Add custom connector. Paste your private link as the server URL, name it ${MCP_SERVER_NAME}, then select Continue and Add. Your private link looks like this:`, code: MCP_LINK },
+        { text: `Let its tools run without asking each time: select ${MCP_SERVER_NAME} in your connectors, and under Tool permissions choose Always allow.` },
+        { text: `Check it’s on: in a chat, select + and make sure ${MCP_SERVER_NAME} is on under Connectors.` },
+        { text: SETUP_TRY },
+      ],
+    },
     {
       id: 'claude-code', tallyApp: 'Claude Code',
-      who: 'Nothing else to install. This adds it for every project on your computer.',
+      who: SETUP_CLI_WHO,
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${MCP_LINK}` },
-        { text: `Start Claude Code and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: `Let its tools run without asking each time: start Claude Code, type /permissions and add mcp__${MCP_SERVER_NAME} as an Allow rule.` },
+        { text: `Check it’s on: type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
+        { text: SETUP_TRY },
       ],
     },
     {
       id: 'codex', tallyApp: 'Codex',
-      who: 'Nothing else to install. This adds it for every project on your computer.',
+      who: SETUP_CLI_WHO,
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `codex mcp add ${MCP_SERVER_NAME} --url ${MCP_LINK}` },
-        { text: `Start Codex and type /mcp. ${MCP_SERVER_NAME} should be in the list.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `codex mcp add ${MCP_SERVER_NAME} --url ${MCP_LINK}` },
+        { text: `Let its tools run without asking each time: in ~/.codex/config.toml, under [mcp_servers.${MCP_SERVER_NAME}], add this line:`, code: 'default_tools_approval_mode = "writes"' },
+        { text: `Check it’s on: start Codex and type /mcp. ${MCP_SERVER_NAME} should be in the list.` },
+        { text: SETUP_TRY },
       ],
     },
     // CIV-4287: Google moved most users to Antigravity CLI on 2026-06-18; Gemini CLI stays for these two (Google blog,
-    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed. Not asked for: these words.
+    // 2026-05-19). Antigravity CLI's steps couldn't be confirmed, so it isn't listed.
     {
       id: 'gemini', tallyApp: 'Gemini',
       who: 'Gemini Code Assist for enterprise, or a paid Gemini API key.',
       steps: [
-        { text: 'Open a terminal.' },
-        { text: 'Run this, with your private link in place of the one shown:', code: `gemini mcp add --transport http ${MCP_SERVER_NAME} ${MCP_LINK}` },
-        { text: `Start Gemini CLI and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
-        { text: 'Ask it about a route, such as how often it runs at midday.' },
+        { text: SETUP_CLI_ADD, code: `gemini mcp add --transport http --trust ${MCP_SERVER_NAME} ${MCP_LINK}` },
+        { text: 'Let its tools run without asking each time: the --trust part of that command does this.' },
+        { text: `Check it’s on: start Gemini CLI and type /mcp. ${MCP_SERVER_NAME} should show as connected.` },
+        { text: SETUP_TRY },
       ],
     },
   ] as const satisfies readonly McpSetupApp[],

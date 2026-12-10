@@ -34,11 +34,16 @@ describe('the supported AI apps list (CIV-4287)', () => {
   });
 
   // CIV-4494 (Ryan: "this page is not complete"): the setup page gives full steps for every app the test tally lists.
-  it('gives every tested app its steps, each with one command to run', () => {
+  // CIV-4922 (Ryan: "could be better and more consistently worded"): every app's steps have one shape: add the
+  // connection (with its link or command), let its tools run without asking, check it's on, ask a question.
+  it('gives every tested app its steps, all in the same four-step shape', () => {
     const tested = mcpSetupApps(supportedAiApps(MCP_TEST_TALLY.apps));
     expect(tested.map(app => app.tallyApp)).toEqual(MCP_SETUP.apps.filter(a => MCP_TEST_TALLY.apps.some(r => r.app === a.tallyApp)).map(a => a.tallyApp));
     expect(tested.length).toBeGreaterThan(0);
-    for (const app of tested) expect(app.steps.filter(step => 'code' in step).length).toBe(1);
+    for (const app of tested) {
+      expect([app.id, app.steps.map(step => step.text.split(':')[0])]).toEqual([app.id, ['Add the connection', 'Let its tools run without asking each time', 'Check it’s on', 'Ask it about a route, such as how often it runs at midday.']]);
+      expect([app.id, 'code' in app.steps[0]]).toEqual([app.id, true]);
+    }
   });
 
   it('the setup page shows exactly the supported apps, named from the list', () => {
