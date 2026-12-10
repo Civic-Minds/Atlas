@@ -4,7 +4,7 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import ProductPage from '../pages/ProductPage';
 import { PAGE_NAMES } from '../../shared/pageNames';
-import { AI_ASSISTANT_COPY, DATA_SOURCE_TITLE, LIVE_PRODUCT_COPY, mcpProductCopy, PLANNERS_COPY, STUDIO_PRODUCT_COPY } from '../../shared/noticeCopy';
+import { AI_ASSISTANT_COPY, DATA_SOURCE_TITLE, LIVE_PRODUCT_COPY, mcpProductCopy, PLANNERS_COPY, PRODUCT_SUBHEADINGS, STUDIO_PRODUCT_COPY } from '../../shared/noticeCopy';
 
 // CIV-4301: Live's product page, laid out like For Researchers from the same shared parts, in Ryan's approved words.
 describe('Live product page (CIV-4301)', () => {
@@ -87,5 +87,20 @@ describe('MCP product page (CIV-4543)', () => {
     expect(copy.cards[0].text).toContain('It answered that the first trip leaves at 7:37 AM');
     expect(copy.cards[1].text).toBe(`${covers.text} COVERAGE`);
     expect(mcpProductCopy({ title: 'x', text: 'y' }, { title: 'T', text: 't' }).cards[3].title).toBe('T');
+  });
+});
+
+// CIV-5019 (Ryan picked 1): each product page has a one-line subheading under its title, saying what it lets you do.
+describe('product page subheadings (CIV-5019)', () => {
+  for (const product of ['live', 'studio', 'mcp'] as const) {
+    it(`${product}: the subheading sits right under the title`, () => {
+      render(<ProductPage product={product} />);
+      const line = screen.getByText(PRODUCT_SUBHEADINGS[product]);
+      const title = screen.getByRole('heading', { level: 1 });
+      expect(title.nextElementSibling).toBe(line);
+    });
+  }
+  it('every line is one short sentence', () => {
+    for (const line of Object.values(PRODUCT_SUBHEADINGS)) expect([line, line.endsWith('.') && line.split('. ').length === 1 && line.length <= 60]).toEqual([line, true]);
   });
 });
