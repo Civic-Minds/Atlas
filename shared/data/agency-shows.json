@@ -22,7 +22,6 @@
       "liveMap": "mac"
     },
     "hocts": "mac",
-    "glensfallstransit": "mac",
     "hudsonlink": {
       "default": "public",
       "mcp": "nowhere"
@@ -99,7 +98,6 @@
       "default": "public",
       "mcp": "nowhere"
     },
-    "dc-streetcar": "mac",
     "max-transit": {
       "default": "public",
       "mcp": "nowhere"

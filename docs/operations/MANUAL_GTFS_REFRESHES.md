@@ -237,10 +237,10 @@ Additional source checks on 2026-09-27 did not produce a publishable replacement
 These agencies remain in the historical audit output but should not receive a
 replacement feed:
 
-- `dc-streetcar`: DDOT ended DC Streetcar service on 2026-03-31.
+- `dc-streetcar`: DDOT ended DC Streetcar service on 2026-03-31. Config retired 2026-12-10 (CIV-4764).
 
 - `glensfallstransit`: Greater Glens Falls Transit was merged into CDTA on
-  2024-01-01; the old independent feed is no longer the right source.
+  2024-01-01; the old independent feed is no longer the right source. Config retired 2026-12-10 (CIV-4765).
 
 ## Verified replacements awaiting refresh
 
