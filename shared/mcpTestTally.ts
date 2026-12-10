@@ -61,7 +61,10 @@ export const MCP_CLIENT_APPS: Readonly<Record<string, TallyApp>> = {
   'antigravity-client': 'Gemini',
   'codex-mcp-client': 'Codex',
 };
-export const MCP_CHECK_CLIENTS: readonly string[] = ['check', 'chk', 'civ4418-grader'];
+/** The client name the MCP chat's graders and golden runs send (scripts/mcp/call-local.ts), counted as an Atlas check. */
+export const MCP_GRADER_CLIENT = 'atlas-grader';
+/** Atlas's own check clients. "g" is round 5's graders (2026-12-09), which sent a one-letter name before call-local.ts. */
+export const MCP_CHECK_CLIENTS: readonly string[] = ['check', 'chk', 'civ4418-grader', 'g', MCP_GRADER_CLIENT];
 /** The one key every check client is counted under on the MCP page's App list. */
 export const MCP_CHECKS_KEY = 'atlas-checks';
 /** A logged client name as the App list counts it: all check clients become MCP_CHECKS_KEY. */
