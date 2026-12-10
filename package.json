@@ -31,6 +31,7 @@
     "mcp:versions": "npx tsx scripts/mcp/version-check.ts",
     "check:mcp-figures": "node scripts/mcp/figureCheck.mjs",
     "check:duplicates": "node scripts/audit/check-duplicates.mjs",
+    "check:lint": "node scripts/audit/check-lint.mjs",
     "check:review-pages": "npx tsx scripts/audit/check-review-pages.ts",
     "check:line-counts": "node scripts/audit/check-line-counts.mjs",
     "check:unused": "ATLAS_SKIP_ENV_CHECK=1 npx -y knip@6.44.1 --no-progress --include files,exports,types",
@@ -154,6 +155,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.14.1",
     "esbuild": "0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "fflate": "^0.8.3",
     "jsdom": "^31.0.1",
     "playwright": "^1.65.2",
@@ -161,6 +164,7 @@
     "tailwindcss": "^4.3.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
