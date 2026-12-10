@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AppLink from '../ui/AppLink';
-import { MAP_FOOTER_PILLS_PHONE_SLOT, MAP_FOOTER_PILLS_PHONE_SLOT_CLEAR_CONTROLS, FLOATING_CARD, MAP_BADGE, MAP_BADGE_LABEL, Z_PANEL } from '../../styles';
+import { MAP_FOOTER_PILLS_PHONE_SLOT, MAP_FOOTER_PILLS_PHONE_SLOT_CLEAR_CONTROLS, FLOATING_CARD, MAP_BADGE, MAP_PILL_HEIGHT, MAP_BADGE_LABEL, Z_PANEL } from '../../styles';
 import { FEATURES } from '../../../shared/config';
 import { version as appVersion } from '../../../package.json';
 import { shortVersion } from '../../data/whatsNew';
@@ -101,7 +101,7 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
           onClick={() => setAboutOpen(open => !open)}
           aria-expanded={aboutOpen}
           aria-haspopup="true"
-          className={`${MAP_BADGE} h-[32px] ${MAP_BADGE_LABEL} whitespace-nowrap hover:text-[var(--text-primary)] inline-flex items-center gap-1.5`}
+          className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} ${MAP_BADGE_LABEL} whitespace-nowrap hover:text-[var(--text-primary)] inline-flex items-center gap-1.5`}
         >
           About
           {unseen && <UnseenDot />}
@@ -130,7 +130,7 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
       </div>
       <AppLink
         to={ABOUT_PATH}
-        className={`${MAP_BADGE} h-8 max-sm:hidden ${MAP_BADGE_LABEL} whitespace-nowrap no-underline hover:text-[var(--text-primary)]`}
+        className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} max-sm:hidden ${MAP_BADGE_LABEL} whitespace-nowrap no-underline hover:text-[var(--text-primary)]`}
       >
         {ABOUT_ATLAS}
       </AppLink>
@@ -139,19 +139,19 @@ export function MapAttribution({ contextLayerOn = false, contextYear = null, mas
         onClick={() => setWhatsNewOpen(open => !open)}
         aria-expanded={whatsNewOpen}
         aria-haspopup="dialog"
-        className={`${MAP_BADGE} h-8 max-sm:hidden ${MAP_BADGE_LABEL} whitespace-nowrap hover:text-[var(--text-primary)]`}
+        className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} max-sm:hidden ${MAP_BADGE_LABEL} whitespace-nowrap hover:text-[var(--text-primary)]`}
       >
         v{shortVersion(appVersion)} · {WHATS_NEW_TITLE}{unseen && <span className="ml-1.5 inline-flex align-middle"><UnseenDot /></span>}
       </button>
       <a
         href={feedbackHref}
         onClick={() => trackEvent('feedback_opened', { source: 'map_attribution' })}
-        className={`${MAP_BADGE} h-8 max-sm:hidden ${MAP_BADGE_LABEL} no-underline hover:text-[var(--text-primary)]`}
+        className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} max-sm:hidden ${MAP_BADGE_LABEL} no-underline hover:text-[var(--text-primary)]`}
       >
         {FEEDBACK_LABEL}
       </a>
       {/* With the shading on, the credit is longer: on phones the row is narrowed and the credit shrinks (ellipsis) so it stays left of the zoom buttons. */}
-      <div ref={creditBoxRef} className={`${MAP_BADGE} h-8 max-sm:h-[32px] ${contextLayerOn || hasCredits ? 'max-w-full min-w-0' : ''} ${hasCredits ? 'overflow-hidden' : ''}`}>
+      <div ref={creditBoxRef} className={`${MAP_BADGE} ${MAP_PILL_HEIGHT} ${contextLayerOn || hasCredits ? 'max-w-full min-w-0' : ''} ${hasCredits ? 'overflow-hidden' : ''}`}>
         <BasemapCredit
           className={contextLayerOn && !hasCredits ? 'min-w-0 truncate' : ''}
           extra={contextLayerOn || massDotOn || agencyCredits.length > 0 || feedCredits.length > 0 ? (

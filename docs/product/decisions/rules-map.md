@@ -3,8 +3,8 @@
 Current rules on this topic: what each does, why, and where it came from. Check here before asking Ryan anything, and do not re-ask what a rule answers; a rule with no new evidence against it stands. The reasoning behind each is in the [decision log](README.md). All topics: [Decisions](../DECISIONS.md).
 
 - **The map's colour key shows each number inside its own colour**
-  - What: one bar as tall as the segment pills, each frequency number inside its colour, all aligned one way, dark or white text by contrast; the card wraps the whole key. scripts/ci/mapLegendLayout.ts checks it in the site page checks job.
-  - Why: "What if the text was actually inside the colour thing instead idk"; "numbers not centered in their own sections either left or right justified"; "ideally it would be the same height as one of the pills right".
+  - What: one bar as tall as the pills along the bottom of the map (About Atlas, What's New, Feedback, OpenStreetMap; one shared height, guarded by mapPillHeight-4910), each frequency number inside its colour, all aligned one way, dark or white text by contrast; the card wraps the whole key. scripts/ci/mapLegendLayout.ts checks it in the site page checks job.
+  - Why: "What if the text was actually inside the colour thing instead idk"; "numbers not centered in their own sections either left or right justified"; "ideally it would be the same height as one of the pills right"; 2026-12-10: "i said to make this the same height as the othe rpills here so why is it not" (the bottom pills, not the day/time pills).
   - Source: [decision log](2026-12.md) (2026-12-09, CIV-4910)
 - **The map's loading pill counts the agencies still loading**
   - What: while agencies load, the map footer pill reads "Loading 2 agencies…", the count being those still loading (networksLoadingText), never the loaded count or a total.
