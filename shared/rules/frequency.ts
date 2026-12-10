@@ -28,6 +28,18 @@ export const TIER_MAXES: number[] = [...FINER_TIER_MAXES, ...PUBLIC_TIER_MAXES];
 /** SHOWN: "frequent" is every 15 minutes or better: the frequent-service mode's default grade and the top of the near-miss frequent share (CIV-4531). */
 export const FREQUENT_MINUTES = 15;
 
+/**
+ * Tier order for comparisons, best first: every numeric tier of the one grading scale
+ * (TIER_MAXES: the public tiers of HEADWAY_TIERS plus the internal 5 and 8) by value,
+ * then infrequent, then span. Built from the numbers, not HEADWAY_TIERS' positions: a streetcar
+ * graded 8 ranked as unknown (worst), so TTC 504 read tier 8 beside 16 stops graded 15 (CIV-152).
+ */
+export const TIER_RANK: Record<string, number> = Object.fromEntries([
+  ...TIER_MAXES.map((max, i) => [String(max), i]),
+  ['infrequent', TIER_MAXES.length],
+  ['span', TIER_MAXES.length + 1],
+]);
+
 /** A headway's grade on a scale: the first grade at or above it, or null past the last (Infrequent). */
 export function headwayGradeOn(headway: number, tiers: readonly number[]): number | null {
   return tiers.find(t => headway <= t) ?? null;
