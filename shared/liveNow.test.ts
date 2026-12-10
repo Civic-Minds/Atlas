@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { gapKind, nowDirections, routeNow, NOW_WINDOW_MIN, type NowDirection, type NowRouteRow, type NowSnapshot } from './liveNow';
+import { gapKind, loneTripTowards, nowDirections, routeNow, NOW_WINDOW_MIN, type NowDirection, type NowRouteRow, type NowSnapshot } from './liveNow';
 import { DEFAULT_CUTOFFS } from './liveCutoffs';
+import { towardHeadsignLabel } from './cleanHeadsign';
+import { directionBranchFallback } from './headsignDisplay';
 import { LIVE_STALE_SEC } from './rules/live';
 
 // A trunk running east (stops t0–t5, 400 m apart), then two branches: north (n1–n3) and south (s1–s3).
@@ -158,5 +160,20 @@ describe('a vehicle\'s last stop passed comes before the next stop the Live map 
     const x = reading('Roncesvalles at Howard Park');
     expect(x.stop).toBeNull();
     expect(x.passedAt).toBeNull();
+  });
+});
+
+describe('a stop only lone trips serve (CIV-4547)', () => {
+  const rows = [
+    { directionId: 0, headsign: 'Downtown', stopOrder: ['a', 'b', 'c'], stopPeriodHeadways: { a: { midday: 15 } } },
+    { directionId: 1, headsign: 'Airport', stopOrder: ['c', 'b', 'a'], stopLoneDepartures: { x: [7 * 60 + 5] } },
+  ];
+  it('names the lone trip’s direction there, as the stop card lists it', () => {
+    expect(loneTripTowards(rows, 'x')).toBe(directionBranchFallback(1, towardHeadsignLabel('Airport')));
+    expect(loneTripTowards(rows, 'x', new Map([[1, 'To the airport']]))).toBe('To the airport');
+  });
+  it('names nothing at a stop no lone trip serves', () => {
+    expect(loneTripTowards(rows, 'a')).toBeNull();
+    expect(loneTripTowards([{ directionId: 0, stopLoneDepartures: { x: [] } }], 'x')).toBeNull();
   });
 });

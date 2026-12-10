@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 - **Atlas Studio's AI tools keep Atlas's rules in apps built on the Claude API**: answers no longer give fares or booking steps from memory there, because the rules now travel with each tool rather than only in a note that the API leaves out.
 - **History reads every saved week the way the map reads a route today, on its main stretch**: weeks saved before December could jump against their neighbours, like TTC 501 reading every 24 in October 2017 because diversion buses set it; a week that can't be re-read says it was read the older way.
+- **Atlas Studio's stop_now names the direction of a bus at a stop only lone trips serve**: since lone trips show on stop cards, its arrivals there came with no direction
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.
