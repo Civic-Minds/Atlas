@@ -170,10 +170,12 @@ describe('tile rules fingerprint', () => {
   // CIV-3748 adds the srv_<period> keys (a steady card row's own number) and a filter clause that reads them first. No
   // version bump, as for CIV-238: no existing tile value changes, older tiles lack the keys and evaluate exactly as before,
   // and older apps ignore them. Hash only.
+  // CIV-4820 skips partial-weekday rows in clearTooFewNoStretchPeriods. No version bump: on today's releases those rows read
+  // 0 trips and never took part, so every tile value evaluates as before; the newer one-trip rows evaluate as main did. Hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: '47701f5aa5bc78585ade0e64872f56d3d1e09abf3f72e9e9e55df60903b96db8',
+      fingerprint: '97dd74fa2235b2863158ec0a0277d6772722c29b713cbe9721a4c82bd5fda922',
     });
   });
 });
