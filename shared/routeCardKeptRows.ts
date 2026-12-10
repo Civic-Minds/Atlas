@@ -4,13 +4,13 @@
  * stays where it was and reads its trips and their hours at the map's stop in the stop card's words ("2 trips from 7–9 PM";
  * Ryan, 2026-12-03, picked 1), or the card's no-number word where it has none there.
  */
-import type { ShapeProperties, TimePeriod } from '../hooks/useIntervalStats';
-import type { CardRow, RouteCardModel } from '../../shared/routeCardRows';
-import { keptRowWords } from '../../shared/keptRowWords';
-import { dirIdNum } from '../../shared/routeCardTrunk';
-import { shouldShowDirectionSections } from '../../shared/routeCardDirectionLayout';
+import type { ShapeProperties, TimePeriod } from './cardTypes';
+import type { CardRow, RouteCardModel } from './routeCardRows';
+import { keptRowWords } from './keptRowWords';
+import { dirIdNum } from './routeCardTrunk';
+import { shouldShowDirectionSections } from './routeCardDirectionLayout';
 
-export { keptRowWords } from '../../shared/keptRowWords';
+export { keptRowWords } from './keptRowWords';
 
 type CardGroup = RouteCardModel['groups'][number];
 

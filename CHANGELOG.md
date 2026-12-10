@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give every destination row the route card shows**: a branch the card lists as "Irregular", or one that runs only part of the evening, no longer goes missing from the AI's answer (Metro Transit 10 on Sunday nights).
 - **Atlas Studio's AI tools keep Atlas's rules in apps built on the Claude API**: answers no longer give fares or booking steps from memory there, because the rules now travel with each tool rather than only in a note that the API leaves out.
 - **History reads every saved week the way the map reads a route today, on its main stretch**: weeks saved before December could jump against their neighbours, like TTC 501 reading every 24 in October 2017 because diversion buses set it; a week that can't be re-read says it was read the older way.
 - **Atlas Studio's stop_now calls a live gap long or short against the figure the stop card shows**: it compared with the stop's raw timetable value, which can differ from the card where a stop reads a range, a shared stretch or several destinations
