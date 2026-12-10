@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { GlossaryTerms, sortGlossary, type GlossaryEntry } from '../components/GlossaryTerms';
 import { FEATURES, PERIOD_LABELS, PUBLIC_TIER_MAXES, TIME_PERIODS } from '../../shared/config';
 import { headwayAmount, headwayEvery, headwayEveryRange } from '../../shared/headwayText';
-import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, nearMissGrace, TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../../shared/rules/frequency';
+import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MIN_CARD_ROW_DEPARTURES, nearMissGrace, RANGE_MAX_RATIO, STEADY_STREAM_MAX_MINUTES, TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../../shared/rules/frequency';
 import { countText, percentText } from '../../shared/numberText';
 import { MIN_HISTORY_DISTINCT_YEARS } from '../../shared/historyEligibility';
 import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService';
 import { metresText } from '../../shared/unitText';
 import { hourRange } from '../../shared/timeText';
 import { joinList, plural } from '../../shared/overflowText';
@@ -29,7 +30,6 @@ import {
   NEW_SCHEDULE_DATA_NOTICE,
   NO_ROUTE_SHAPE_NOTICE,
   REPORT_A_PROBLEM,
-  STUDIO_ABOUT_LEAD,
   ROUTE_DATA_QUALITY_WARNING_MESSAGE,
   SHARED_STRETCH_LABEL,
   WEEKDAY_VARIATION_NOTICE,
@@ -52,11 +52,22 @@ const NIGHT_HOURS = NIGHT_HOURS_LABEL;
 /** The research pages, counted and named from RESEARCH so the page can't drift from the /research index (CIV-1610, CIV-1440). */
 const RESEARCH_VIEWS = `${countText(RESEARCH.length)} focused ${plural(RESEARCH.length, 'view')} (${joinList(RESEARCH.map(entry => entry.title.toLowerCase()))})`;
 /** How a route is rated (FREQUENCY_RULES rules 2-4, D1): the Frequency section and the glossary's "Route rating" both read this (CIV-1440). */
-// CIV-3574 (#2046): public keeps the slower steady branch deciding (FREQUENCY_RULES rule 3, D1); only section colours read the shared stretch alone.
-const ROUTE_RATING_SHARED = 'A route’s line colour and filter result come from its slowest direction. In each direction, Atlas reads the shared stretch, where all of its branches run, and each branch that runs steadily through the time period, and the slowest of them sets the result. A branch that doesn’t run steadily through the period is left out. Where the branches share no common stretch, as at a hub, the slowest one counts.';
+/** The size of a branch, shared stretch or thin end part (PIECE_PARAMS), in the words of Ryan's CIV-4405 line (OK'd word for word 2026-12-07). */
+const PIECE_SIZE = 'at least 5 stops and 1 km';
+// CIV-4905: since CIV-4247 (Ryan, 2026-12-07, every map) a direction with a shared stretch of at least 5 stops and 1 km
+// (PIECE_PARAMS) takes its figure from that stretch alone; the slowest steady branch decides only where there is none.
+const ROUTE_RATING_SHARED = `A route’s line colour and filter result come from its slowest direction. Where a direction’s branches run together along a shared stretch of ${PIECE_SIZE}, Atlas reads that stretch as one, and its figure is the direction’s. Each branch gets its own figure on the route card but doesn’t set the route’s. Where the branches share no such stretch, as at a hub, Atlas reads each branch that runs steadily through the time period, and the slowest one sets the result. A branch that doesn’t run steadily through the period is left out.`;
 /** CIV-1440 pick 3 (Ryan, 2026-11-20, word for word): where section colours are on (FEATURES.segmentColours). */
 const ROUTE_RATING_SECTIONS = 'A route’s line is coloured section by section. The shared stretch, where all branches run, gets its own colour, and each branch gets its own. The frequency filter reads the shared stretch, so a slow branch doesn’t hide the route.';
 const ROUTE_RATING = FEATURES.segmentColours ? ROUTE_RATING_SECTIONS : ROUTE_RATING_SHARED;
+/** CIV-4905: the service day starts with the AM peak (TIME_PERIODS[0]); a time before it belongs to the day before. */
+const SERVICE_DAY_START = `${TIME_PERIODS[0].startHour} AM`;
+/** The grades the map's Overnight reads (the Night Service page's 90 is research only). */
+const OVERNIGHT_GRADES = joinList(NIGHT_GRADES.filter(g => g <= OVERNIGHT_NIGHT_GRADE).map(g => String(g)), { conjunction: 'or' }) + ' min';
+/** CIV-4405: Ryan's wording, OK'd word for word on 2026-12-07 (comment c60d4c37); shown where section colours are on. */
+const THIN_PART_TEXT = `Where part of a route runs clearly less often than the rest of the same line, that part gets its own figure and its own map colour, the way a branch does. “Clearly less often” means the part is ${PIECE_SIZE} long, and its buses come at least 1.5 times further apart than on the busier part (every 12 against every 5, say). The route’s figure stays the busier part’s.`;
+/** CIV-4905: the public map draws one colour per line, so the public text leaves out the map colour (for Ryan's OK). */
+const THIN_PART_TEXT_PUBLIC = THIN_PART_TEXT.replace(' and its own map colour', ' on the route card');
 
 const LiveGlossaryTerms = lazy(() => import('../components/LiveGlossaryTerms'));
 
@@ -72,12 +83,12 @@ const DOCS_GLOSSARY: GlossaryEntry[] = [
   { term: 'GTFS-Flex', node: <p><strong className="text-[var(--text-primary)]">GTFS-Flex.</strong> GTFS extensions for demand-responsive service, including service areas, location groups, virtual stops and booking rules.</p> },
   { term: 'Headway', node: <p><strong className="text-[var(--text-primary)]">Headway.</strong> The time between one scheduled departure and the next. For a rider who just missed a bus, it is roughly the wait for the next one.</p> },
   { term: 'Frequency', node: <p><strong className="text-[var(--text-primary)]">Frequency.</strong> How often a route runs. Atlas shows what the schedule promises, not what happened on the street.</p> },
-  { term: '“Every N min”', node: <p><strong className="text-[var(--text-primary)]">“Every N min”.</strong> The time between trips in the selected period. A range such as “{headwayEveryRange(8, 25)}” means your wait is between the two. On a card it’s one row’s waits, and in a list it runs from the shared stretch to the least frequent branch.</p> },
+  { term: '“Every N min”', node: <p><strong className="text-[var(--text-primary)]">“Every N min”.</strong> The time between trips in the selected period. A range such as “{headwayEveryRange(8, 25)}” means your wait is between the two. On a card it’s one row’s waits, and in a list it runs from the lowest to the highest number on the route’s card.</p> },
   { term: 'Frequency tier', node: <p><strong className="text-[var(--text-primary)]">Frequency tier.</strong> A broad band, such as {TIER_LIST.replace(/ and /, ' or ')}, used to colour and filter routes on the map. The filter and the legend show it as “≤10 min”.</p> },
   { term: 'Route rating', node: <p><strong className="text-[var(--text-primary)]">Route rating.</strong> {ROUTE_RATING}</p> },
   { term: 'Service period', node: <p><strong className="text-[var(--text-primary)]">Service period.</strong> A named time window, one of {PERIOD_LABELS.amPeak} ({PERIOD_TIMES.amPeak}), {PERIOD_LABELS.midday} ({PERIOD_TIMES.midday}), {PERIOD_LABELS.pmPeak} ({PERIOD_TIMES.pmPeak}), {PERIOD_LABELS.evening} ({PERIOD_TIMES.evening}), {PERIOD_LABELS.late} ({PERIOD_TIMES.late}), or {PERIOD_LABELS.overnight} ({PERIOD_TIMES.overnight}). Each period is measured on its own. A quiet evening is not hidden by a busy midday.</p> },
   { term: 'Branch', node: <p><strong className="text-[var(--text-primary)]">Branch.</strong> One of several paths under one route number, such as trips that split to different destinations or turn back early. The route card lists each one with its own frequency.</p> },
-  { term: 'Shared stretch', node: <p><strong className="text-[var(--text-primary)]">Shared stretch.</strong> The part of a route where its branches run together, and riders there get every branch’s trips. The card shows it as “{SHARED_STRETCH_LABEL}”. {FEATURES.segmentColours ? 'It sets the route’s colour and filter result, and each branch is read on its own.' : 'It and each steadily running branch set the route’s colour and filter result, and the slowest of them counts.'}</p> },
+  { term: 'Shared stretch', node: <p><strong className="text-[var(--text-primary)]">Shared stretch.</strong> The part of a route where its branches run together, and riders there get every branch’s trips. The card shows it as “{SHARED_STRETCH_LABEL}”. It sets the route’s colour and filter result, and each branch is read on its own.</p> },
   { term: 'Irregular', node: <p><strong className="text-[var(--text-primary)]">Irregular.</strong> Shown for a time period when a route runs but its trips don’t come at a consistent gap, so there is no frequency to give. Route cards, tables and lists say “{IRREGULAR_PERIOD_SHORT_LABEL}”.</p> },
   { term: 'Service class', node: <p><strong className="text-[var(--text-primary)]">Service class.</strong> The kind of service a route runs (regular, part-time or occasional).</p> },
   { term: 'Occasional', node: <p><strong className="text-[var(--text-primary)]">Occasional.</strong> {HIDE_ONE_OFF_SETTING.description} “{HIDE_ONE_OFF_SETTING.label}” hides them.</p> },
@@ -102,7 +113,6 @@ const DOCS_CONTENTS = [
   ['quality', 'Quality'],
   ['validation', 'Validation'],
   ['notices', 'Notices'],
-  ['studio', 'Studio'],
   ['glossary', 'Glossary'],
 ] as const;
 type DocsSectionId = (typeof DOCS_CONTENTS)[number][0];
@@ -196,7 +206,7 @@ export default function AboutDocsPage() {
   const flexStep = FEATURES.onDemand ? 1 : 0;
 
   return (
-    <DocsPageLayout contents={{ title: DOCS_PAGE_TITLE, items: DOCS_CONTENTS.filter(([id]) => id !== 'studio' || FEATURES.studio).map(([id, label]) => ({ id, label })) }}>
+    <DocsPageLayout contents={{ title: DOCS_PAGE_TITLE, items: DOCS_CONTENTS.map(([id, label]) => ({ id, label })) }}>
           <header>
             <div className="flex flex-wrap items-center gap-3">
               <PageTitle>{DOCS_PAGE_TITLE}</PageTitle>
@@ -313,9 +323,36 @@ export default function AboutDocsPage() {
             <Subsection title="Directions, Branches and Route Qualification">
               <p>Atlas calculates each scheduled direction separately before deciding whether a route qualifies. It uses the feed’s <code className="text-xs text-[var(--text-primary)]">direction_id</code> when present. If that field is missing, trips fall into the default direction group, Atlas records a warning and the resulting headway may be understated because opposite directions may have been merged.</p>
               <p>Within a direction, Atlas also separates different headsigns and physical shapes so branches and short turns do not get mixed into one artificially frequent series. There is one exception. When two patterns take turns running trips to the same end of the line, and neither runs consistently on its own but together they do, Atlas reads them as one service on the stops they share. Every route, whatever its mode, keeps the longest meaningful shape groups for analysis, with a trip-volume fallback when length alone would discard most of the service. These are analysis choices, not claims that the feed’s direction labels are always correct.</p>
-              <p>Atlas finds branches from the trips themselves. A new branch starts where the set of regular trips serving the stops changes, however few stops it covers. One-off and irregular trips don’t start a branch.</p>
+              <p>Atlas finds branches from the trips themselves. A new row on the route card starts where the set of regular trips serving the stops changes, however few stops it covers. A branch sets a figure only when it is {PIECE_SIZE} long. One-off and irregular trips don’t start a branch.</p>
               {FEATURES.branchReadings && <p>On a route card, the shared stretch is one line and each branch is its own. A branch whose trips are too few or unevenly spaced reads “{IRREGULAR_PERIOD_SHORT_LABEL}”, and one that runs only part of a period says when it starts or stops. A destination row shows its own wait only where it has its own number and runs at most half of its stretch’s trips in that period. It replaces the stretch’s figure only where its own wait is longer.</p>}
               <p>The frequency filter and the map colours are direction-aware. For a period threshold, every direction must meet the threshold, and the worst direction decides, so a route does not pass solely because one direction is frequent while the other is materially slower. A rush-hour-only route with consistent trips is rated by its own spacing, and passes the filter for a time period only when its trips run the whole period, with the waits before its first trip and after its last counted. A route that runs for only part of a period shows the hours it runs, and says when it has no trips or runs less often the rest of the time. Occasional extra trips, such as a short turn or an extension with only a few runs, are set aside when the same direction has a consistent main pattern, and a direction is never dropped from the check. For example, a direction {headwayEvery(10)} paired with one {headwayEvery(30)} does not pass ≤10 min; it can pass ≤30 min if the other route-level checks also pass. The separate “All” service view is broader by design. It can show service in only one direction or service that has not qualified for a numeric tier. A route/day with a direction that has no sustained, real-tier pattern can also be marked occasional as a whole and hidden by the default occasional-service filter.</p>
+            </Subsection>
+            {/* CIV-4905 (Ryan picked 1): the missing method sections, written from the settled rules (rules-frequency.md,
+                rules-map.md, FREQUENCY_RULES.md), method only (CIV-4904). Figures come from the rule constants where the page can read them. */}
+            <Subsection title="The Service Day">
+              <p>Each day’s schedule, weekday, Saturday or Sunday, runs from {SERVICE_DAY_START} until {SERVICE_DAY_START} the next morning. A trip after midnight and before {SERVICE_DAY_START} belongs to the day before, so 1:30 AM on a Sunday is Saturday’s {PERIOD_LABELS.late} ({PERIOD_TIMES.late}). A night belongs to the day it starts on: Friday night into Saturday morning is a weekday night.</p>
+            </Subsection>
+            <Subsection title="Overnight">
+              <p>{PERIOD_LABELS.overnight} ({PERIOD_TIMES.overnight}) is read from the night hours, {NIGHT_HOURS}. A direction runs at night only if it has trips on both sides of 3:30 AM, so a day’s first trips before {SERVICE_DAY_START} are not night service. Its figure is the shortest wait, {OVERNIGHT_GRADES}, that it keeps through the night hours, with no more than an hour before the first night trip or after the last. Every direction must pass. {PERIOD_LABELS.overnight} shows one number and never a range. A direction that runs less often than {headwayEvery(OVERNIGHT_NIGHT_GRADE)} has no {PERIOD_LABELS.overnight} figure.</p>
+            </Subsection>
+            <Subsection title="The Measuring Stop">
+              <p>A route’s frequency is measured at one stop in each direction, on its main stretch (its shared stretch, where it has branches): the middle stop among the stops most of its trips serve, unless the agency names another. Every trip that serves that stop counts, at its own time there. The map colour, the filter, the route card’s rows and the hour chart all read that same stop, so they agree. Each branch is measured at its own middle stop.</p>
+            </Subsection>
+            <Subsection title="Thinner End Parts">
+              <p>{FEATURES.segmentColours ? THIN_PART_TEXT : THIN_PART_TEXT_PUBLIC} Only a part at an end of the line splits off this way, and only by its daytime service ({PERIOD_LABELS.amPeak}, {PERIOD_LABELS.midday} and {PERIOD_LABELS.pmPeak}).</p>
+              <p>A short turn that runs fewer than one in five of a direction’s trips, along a longer pattern, doesn’t shape or rate the route.</p>
+            </Subsection>
+            <Subsection title="Stops and Combined Service">
+              <p>A stop’s figure for a period counts every trip of a route direction that serves it, including other branches’ trips that run through it. Branches are combined only along a run they share of {PIECE_SIZE}, so a hub stop or a short overlap never combines them. Two trips {headwayAmount(BUNCHED_DEPARTURE_MINUTES)} or less apart count as one chance to board, unless trips already come {headwayEvery(STEADY_STREAM_MAX_MINUTES)} or more often.</p>
+              <p>When the combined trips are uneven, the stop shows a range or its own pattern’s figure instead of a flattering one. A stop card row shows the slower of the stop’s figure and the route card row’s, and its {PERIOD_LABELS.overnight} figure is the route card’s. Atlas never adds different routes together on the map.</p>
+            </Subsection>
+            <Subsection title="Route Card Rows">
+              <p>A route card has a row for each direction’s shared stretch and one for each branch or destination, each with its own figure for the selected period. A direction without branches has one row.</p>
+              <p>After the figure, a row can say when service starts or stops (“{headwayEvery(12)} until 9:40 PM”), say that it comes more often partway through, slower part first (“{headwayEvery(32)}, then every 17 from 4:37 PM”), or name the long gap that sets the figure. A range (as in the glossary’s Every N min) means the wait varies between the two. A range a row shows by itself runs to at most {RANGE_MAX_RATIO} times its fast end. A row whose trips don’t come at a consistent gap reads “{IRREGULAR_PERIOD_SHORT_LABEL}”, and a row with waits over an hour needs at least {MIN_CARD_ROW_DEPARTURES} of its own trips for a number.</p>
+            </Subsection>
+            <Subsection title="The Hour Chart">
+              <p>The hour chart on a route card has one bar for each hour, from {SERVICE_DAY_START} to 5 AM the next morning. A bar’s height is how many trips come that hour, on one scale for the whole route, so a bar for {headwayEvery(10)} is twice as tall as one for {headwayEvery(20)}. Its figure is the middle gap between that hour’s trips, or the average gap if that is longer, with trips in the same minute counted once.</p>
+              <p>Each hour shows the slower direction, read at the measuring stop. For a direction with branches, it shows the route card’s {SHARED_STRETCH_LABEL.toLowerCase()} figure, not the branches added together.</p>
             </Subsection>
             <SubsectionTitle>Band Qualification and Tolerance</SubsectionTitle>
             <p>This band test decides whether a pattern counts as consistent service, as opposed to infrequent or occasional service. Atlas tests the tightest band first and requires enough departures to cover the analysed span at that band. For a target of <code className="text-xs text-[var(--text-primary)]">T</code> minutes, the minimum trip count is based on <code className="text-xs text-[var(--text-primary)]">ceil(span ÷ T)</code>.</p>
@@ -369,7 +406,7 @@ export default function AboutDocsPage() {
                 <li><strong className="text-[var(--text-primary)]">Stop cadence</strong> describes service at a specific boarding stop.</li>
                 <li><strong className="text-[var(--text-primary)]">Shared-stretch cadence</strong> describes the combined service where branches overlap.</li>
               </ul>
-              <p>These projections answer different questions. A stop’s value is for display only. A busy stop or stretch never makes a route pass on its own. {FEATURES.segmentColours ? 'The main shared stretch is read as one part, and each branch on its own from where it splits off, as the Frequency section explains.' : 'A route’s rating is its slower branch’s, as the Frequency section explains.'} A route that doesn’t pass can still show the stretches that pass the filter themselves. Atlas labels the surfaces rather than pretending there is one universal number.</p>
+              <p>These projections answer different questions. A stop’s value is for display only. A busy stop or stretch never makes a route pass on its own. The main shared stretch is read as one part, and each branch on its own from where it splits off, as the Frequency section explains. A route that doesn’t pass can still show the stretches that pass the filter themselves. Atlas labels the surfaces rather than pretending there is one universal number.</p>
             </Subsection>
             <Subsection title="Public Outputs">
               <p>After processing, Atlas publishes a set of read-only files for the map.</p>
@@ -486,18 +523,6 @@ export default function AboutDocsPage() {
               </Subsection>
             ))}
           </Section>
-
-          {/* Studio is mentioned only where FEATURES.studio is on (the local site today), and follows that switch if it reaches beta or public. */}
-          {FEATURES.studio && <Section id="studio">
-            <p>{STUDIO_ABOUT_LEAD}</p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-[var(--text-primary)]">Live.</strong> How a route ran against its schedule, from recorded vehicle positions.</li>
-              <li><strong className="text-[var(--text-primary)]">Fleet.</strong> How many vehicles a route needs.</li>
-              <li><strong className="text-[var(--text-primary)]">Schedules.</strong> What changed between one schedule and the next, with each route’s trips beside its frequency.</li>
-              <li><strong className="text-[var(--text-primary)]">Coverage.</strong> What each agency has: map, History, Live, Studio and the MCP’s figures.</li>
-            </ul>
-            <p>Live, Fleet and Schedules each show one agency at a time, on the same map as the rest of Atlas.</p>
-          </Section>}
 
           <Section id="glossary">
             {/* CIV-3191: one A–Z list. The Live report pages link here ("What these terms mean"), so the terms follow their flag. They load in the
