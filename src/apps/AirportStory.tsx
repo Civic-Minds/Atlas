@@ -30,6 +30,9 @@ import { MINUTES_PER_DAY } from '../../shared/rules/periods';
  * Atlas-Airports' README has the list. The minute times the cards state (Memphis's 4:34 PM and its 10:34 AM to 1:43 PM
  * gap, the Montréal 747 at 1:41 and 2:33 AM and the 356 at 1:57 AM on weekdays, the UP Express until 12:54 AM) were
  * checked against the same run's departures (run 48630551547, departures.tar.gz).
+ * Reader panel (CIV-5008, 2026-12-10, reviews/reader-panel in Atlas-Editorial): the 6 AM card names the weekday, the
+ * Memphis card says what it shows, the 7 PM card names its hour, Pearson is Toronto Pearson, the Montréal card says why
+ * its times come before 3 AM (buses all night), and the method no longer mentions flight times (the counts use none).
  */
 
 const STEP_TEXT = 'text-base leading-7 text-[var(--text-primary)]';
@@ -55,12 +58,12 @@ const MEMPHIS_GAP = [11, 12].filter(h => MEMPHIS && !landableAt(MEMPHIS, 'wk', h
  * earlier last trip is left out: its only direct rides are overnight buses, and BART runs all day with a change.
  */
 const STEPS: { hour: number; slot: number; text: ReactNode }[] = [
-  { hour: 6, slot: slotOf(6), text: <>It’s {hourTime(6)}. At {downtownAt(6)} of {TOTAL} airports, a bus or train leaves for downtown within the hour.</> },
-  { hour: 11, slot: slotOf(11), text: <>At Memphis, no bus leaves the airport in the {MEMPHIS_GAP.map(h => hourTime(h)).join(' and ')} hours. The last bus downtown leaves at {clockTime(16 * 60 + 34)}.</> },
-  { hour: 19, slot: slotOf(19), text: <>{downtownAt(19)} airports still have a ride downtown within the hour. One by one, the last buses leave.</> },
-  { hour: 23, slot: slotOf(23), text: <>At {hourTime(23)}, {downtownAt(23)} airports have a ride downtown within the hour. At Pearson, the UP Express to Union Station runs until {clockTime(MINUTES_PER_DAY + 54)}.</> },
+  { hour: 6, slot: slotOf(6), text: <>It’s {hourTime(6)} on a weekday. At {downtownAt(6)} of {TOTAL} airports, a bus or train leaves for downtown within the hour.</> },
+  { hour: 11, slot: slotOf(11), text: <>Even by day, some airports have gaps. At Memphis, no bus leaves the airport in the {MEMPHIS_GAP.map(h => hourTime(h)).join(' and ')} hours. The last bus downtown leaves at {clockTime(16 * 60 + 34)}.</> },
+  { hour: 19, slot: slotOf(19), text: <>At {hourTime(19)}, {downtownAt(19)} airports still have a ride downtown within the hour. One by one, the last buses leave.</> },
+  { hour: 23, slot: slotOf(23), text: <>At {hourTime(23)}, {downtownAt(23)} airports have a ride downtown within the hour. At Toronto Pearson, the last UP Express train to Union Station leaves at {clockTime(MINUTES_PER_DAY + 54)}.</> },
   // The 747 meets 1:57 AM only on Saturday and Sunday; on the weekday it leaves at 1:41 and 2:33 AM (route 356 at 1:57 AM).
-  { hour: 3, slot: slotOf(3), text: <>At {hourTime(3)}, only {landableCount(AIRPORTS, 'wk', 3, 'any')} airports have any transit within the hour, and {downtownAt(3)} go straight downtown. At Montréal-Trudeau, the 747 leaves for downtown at {clockTime(25 * 60 + 41)} and {clockTime(26 * 60 + 33)}, and the 356 at {clockTime(25 * 60 + 57)}.</> },
+  { hour: 3, slot: slotOf(3), text: <>At {hourTime(3)}, only {landableCount(AIRPORTS, 'wk', 3, 'any')} airports have any transit within the hour, and {downtownAt(3)} go straight downtown. Montréal-Trudeau has buses downtown all night: the 747 leaves at {clockTime(25 * 60 + 41)} and {clockTime(26 * 60 + 33)}, and the 356 at {clockTime(25 * 60 + 57)}.</> },
   { hour: 6, slot: slotOf(6, true), text: <>At {hourTime(5)}, {downtownAt(5)} of {TOTAL} airports have a ride downtown within the hour. At {hourTime(6)}, {downtownAt(6)} do.</> },
 ];
 
@@ -117,7 +120,7 @@ export default function AirportStory() {
     <ResearchMethod parts={{
       dateConducted: <>{longDate(AIRPORT_STORY_CONDUCTED)}.</>,
       sample: <>the {TOTAL} passenger airports with scheduled airline service in the cities Atlas covers in Canada and the United States, matched by stop names and distance from published airport locations.</>,
-      sources: <>each agency’s own schedule data, for {longDate(AIRPORT_SAMPLE_DATES.wk)}, {longDate(AIRPORT_SAMPLE_DATES.sat)} and {longDate(AIRPORT_SAMPLE_DATES.sun)}. Flight times come from published schedules for nearby dates in November 2026.</>,
+      sources: <>each agency’s own schedule data, for {longDate(AIRPORT_SAMPLE_DATES.wk)}, {longDate(AIRPORT_SAMPLE_DATES.sat)} and {longDate(AIRPORT_SAMPLE_DATES.sun)}.</>,
       whatCounted: <>a departure counts when the same vehicle later stops within 1.2 km of downtown (city hall or the main downtown transit hub). An hour counts when someone landing at the start of it can catch a departure within 60 minutes.</>,
       rechecked: <>every airport with no direct ride was checked by hand against the airport’s and agency’s own websites.</>,
       limitations: <>only public transit in agency schedule data is counted. Airport-run and private shuttles are not. LAX FlyAway (about 5 AM to 11 PM to Union Station) has no current schedule data, so it is noted but not measured. On-demand services, such as Waterloo’s route 79, are noted but not measured. Newark’s round-the-clock result is for downtown Newark; Manhattan needs a change. Flight schedules change by season.</>,
