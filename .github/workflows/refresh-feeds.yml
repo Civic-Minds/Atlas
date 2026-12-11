@@ -292,8 +292,11 @@ jobs:
 
       - name: Rebuild PMTiles vector tiles
         if: env.MODE == 'write'
-        run: npm run build-pmtiles
+        # CIV-5150: Node's default ~4 GB heap ran out here (run 48874704251); the runner has 16 GB. The wrapper puts the
+        # step's peak memory in the run summary, so a build nearing the limit shows before it fails.
+        run: scripts/ci/peak-memory.sh "PMTiles build" npm run build-pmtiles
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
