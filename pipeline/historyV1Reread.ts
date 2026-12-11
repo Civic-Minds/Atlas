@@ -19,12 +19,13 @@ import { pipelineRunDateYmd } from './pipelineTimeZone.js';
 import { serviceAnchor } from './service-days/days.js';
 
 /**
- * CIV-5060 (#2352): the first refresh run that always read the week riders face (riderWeek on, its kill switch gone, CIV-1105,
- * 2026-11-18); the picker has not changed since. A v1 save with no v2 sidecar, written by a refresh run on or after this
+ * CIV-5060 (#2352): the first full day refresh runs read the week riders face: CIV-1011 stage 4 reached main on
+ * 2026-10-28 (73f03183e) with riderWeek on unless ATLAS_LEGACY_REFERENCE_DATE=1, which no workflow ever set (CIV-1105
+ * removed it on 2026-11-18). pickRiderWeek's body is the same today as on 2026-10-28 (2fb8f88a1). A v1 save with no v2 sidecar, written by a refresh run on or after this
  * date (its processedAt), is re-read with that run's own anchor, so it reads the same week the save was written from.
  * Earlier saves stay as they are: the week they read can't be known for sure.
  */
-export const RIDER_WEEK_REFRESH_FROM = '20261118';
+export const RIDER_WEEK_REFRESH_FROM = '20261029';
 
 /** The anchor a refresh run at `processedAt` read from, or null where it can't be known (before RIDER_WEEK_REFRESH_FROM). */
 export function refreshRunAnchor(processedAt: unknown): string | null {

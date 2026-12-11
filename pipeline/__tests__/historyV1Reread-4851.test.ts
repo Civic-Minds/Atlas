@@ -76,7 +76,7 @@ describe('planReread (#1515)', () => {
     const { deps, objects } = fixture();
     const withRun = (evening: number, processedAt: string) => JSON.stringify({ ...JSON.parse(saved(evening)), processedAt });
     objects.set('history/s/1/20261220.json', withRun(20, '2026-12-06T12:00:00Z'));
-    objects.set('history/s/2/20261220.json', withRun(20, '2026-11-01T12:00:00Z'));
+    objects.set('history/s/2/20261220.json', withRun(20, '2026-10-20T12:00:00Z'));
     const anchors: string[] = [];
     deps.list = async p => [...objects.keys(), 'gtfs/archive/s/20261220.zip'].filter(k => k.startsWith(p));
     deps.getBuffer = async k => Buffer.from(k);
@@ -90,9 +90,10 @@ describe('planReread (#1515)', () => {
 
   it('knows a refresh run’s anchor only from the rider-week refreshes on', () => {
     expect(refreshRunAnchor('2026-12-06T12:00:00Z')).toBe('20261207');
-    expect(refreshRunAnchor('2026-11-17T12:00:00Z')).toBeNull();
+    expect(refreshRunAnchor('2026-11-02T14:50:17Z')).toBe('20261103');
+    expect(refreshRunAnchor('2026-10-27T12:00:00Z')).toBeNull();
     expect(refreshRunAnchor(undefined)).toBeNull();
-    expect(RIDER_WEEK_REFRESH_FROM).toBe('20261118');
+    expect(RIDER_WEEK_REFRESH_FROM).toBe('20261029');
   });
 
   it('counts the other change kinds and parses keys', () => {
