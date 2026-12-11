@@ -94,5 +94,15 @@ describe('fetchAgencyGeoForDay (CIV-5061)', () => {
     expect(String(posted[0].url)).toContain('/ttc.json');
     expect(geo.agencyGeoDayOnly(data)).toBeNull();
     expect(ids(data as never)).toEqual(ids(whole()));
+    // The other days are already here: nothing more is read.
+    expect(await geo.fetchAgencyGeoOtherDays(ttc)).toBe(data);
+    expect(posted).toHaveLength(1);
+  });
+
+  it('with day files but no day read yet: the other days read the whole file', async () => {
+    const { posted, geo } = await loadWith({ ...RELEASE, agencyDayFiles: 1 });
+    const data = await geo.fetchAgencyGeoOtherDays(ttc);
+    expect(posted.map(m => m.type)).toEqual(['geo']);
+    expect(ids(data as never)).toEqual(ids(whole()));
   });
 });
