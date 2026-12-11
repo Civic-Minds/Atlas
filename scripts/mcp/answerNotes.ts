@@ -167,6 +167,8 @@ export const MCP_ANSWER_NOTES = {
   routesServerUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but this server can't read the current recordings yet. Offer the latest recorded week (route_reliability, route_bunching).`,
   routesUnreadable: (a: { name: string }) => `Atlas records ${a.name}'s vehicles but can't read its current recordings yet, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
   noStopList: (s: { name: string }) => `Atlas has no stop list for route ${s.name} here, so it can't place vehicles on it.`,
+  // #1561 (CIV-5087): route_frequency for TTC 29 gave its last trip with no word that Live has no recordings of it, so answers to "how late does it run" couldn't say it was the schedule only.
+  scheduleNotRecorded: (route: string) => `${LIVE} doesn't record route ${route}, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.`,
   routeNotRecorded: `Atlas has no current reading for this route: ${LIVE} doesn't record it, so it has no figures for right now. Offer the published schedule (route_frequency).`,
   noRouteReading: (asOf: string | null | undefined) => `Atlas has no current reading for this route${asOf ? ` (the latest is from ${asOf}, more than ${LIVE_STALE_SEC / 60} minutes ago)` : ' in the last half hour'}, so it has no figures for right now. Offer the latest recorded week (route_reliability, route_bunching).`,
   // Round 4 L9, RN3: asked how late the 504 and 505 were running right now, answers gave route_now's gaps and no late share.
