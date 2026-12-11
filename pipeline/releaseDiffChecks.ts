@@ -1,7 +1,7 @@
 /** Release diff gate: the individual comparisons between live and new summaries (CIV-4129, split out of releaseDiff.ts). */
 import { calendarNameOutlivesEnd, type EndedRoute } from './seasonalPause.js';
 import { TIER_RANK } from './headway-utils.js';
-import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, RENAME_END_METERS, LIVE_END_GAP_DAYS, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
+import { type GateFlag, halvesOrDoubles, ROUTE_SHIFT_TIER_STEPS, SPAN_SHIFT_MINUTES, publicTier, ROUTE_SHIFT_MAX_LISTED, routeIdOfSignature, RENAME_END_METERS, RENAME_GENERIC_WORDS, LIVE_END_GAP_DAYS, GATE_DAYS, DAY_SHRUNK_RATIO, DAY_SHRUNK_MIN_LIVE } from './releaseDiffRules.js';
 import { type ArtifactSummary, type ServiceWindow } from './releaseDiffSummary.js';
 import { EARTH_RADIUS_M } from '../shared/rules/limits.js';
 import { outputDropRefusal, type ArtifactCounts } from './archiveSelection.js';
@@ -290,22 +290,39 @@ function metersBetween(a: [number, number], b: [number, number]): number {
   return Math.sqrt(x * x + y * y) * EARTH_RADIUS_M;
 }
 
+/** A name's distinctive words: lower case, split on anything but letters and digits, generic words left out (CIV-5041). */
+export function distinctiveNameWords(name: string): Set<string> {
+  const generic = new Set(RENAME_GENERIC_WORDS);
+  return new Set(name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !generic.has(w)));
+}
+
 /**
- * CIV-4307: the new line a lost line was renamed to: a line live doesn't have, with the same long name once each drops its
- * own short-name prefix, and an end within RENAME_END_METERS of the old line's (Sonoma County Transit 40 to 40x, #2211).
+ * The new line a lost line was renamed to, and how: 'same' (CIV-4307: the same long name once each drops its short-name
+ * prefix) or, failing that, 'similar' (CIV-5041: one name's distinctive words all appear in the other's, the most shared
+ * first; METS's "Road Fulton Road" became "3 - Fulton Road"). Either way an end must be within RENAME_END_METERS of the old line's.
  */
-export function renamedTo(live: ArtifactSummary, next: ArtifactSummary, line: string, newLines: readonly string[]): string | null {
+export function renameOf(live: ArtifactSummary, next: ArtifactSummary, line: string, newLines: readonly string[]): { line: string; how: 'same' | 'similar' } | null {
   const oldName = live.lineLongNames?.[line];
   if (!oldName) return null;
   const bare = bareLongName(oldName, line);
   const oldEnds = signatureEnds(live, line);
-  for (const candidate of newLines) {
-    const name = next.lineLongNames?.[candidate];
-    if (!name || bareLongName(name, candidate) !== bare) continue;
+  const endsMeet = (candidate: string) => {
     const ends = signatureEnds(next, candidate);
-    if (oldEnds.some(a => ends.some(b => metersBetween(a, b) <= RENAME_END_METERS))) return candidate;
+    return oldEnds.some(a => ends.some(b => metersBetween(a, b) <= RENAME_END_METERS));
+  };
+  const named = newLines.filter(candidate => next.lineLongNames?.[candidate]);
+  const same = named.find(candidate => bareLongName(next.lineLongNames![candidate], candidate) === bare && endsMeet(candidate));
+  if (same) return { line: same, how: 'same' };
+  const oldWords = distinctiveNameWords(bare);
+  let best: { line: string; shared: number } | null = null;
+  for (const candidate of named) {
+    const words = distinctiveNameWords(bareLongName(next.lineLongNames![candidate], candidate));
+    const shared = [...words].filter(w => oldWords.has(w)).length;
+    // One name's words all within the other's: "USI" in "USI BLUE", not "Sonoma, Petaluma" against "Sonoma Plaza Loop".
+    const nested = shared > 0 && (shared === words.size || shared === oldWords.size);
+    if (nested && (!best || shared > best.shared) && endsMeet(candidate)) best = { line: candidate, shared };
   }
-  return null;
+  return best ? { line: best.line, how: 'similar' } : null;
 }
 
 /** Whole days from one YYYYMMDD date to another, or -Infinity when either isn't a date. */
@@ -331,8 +348,8 @@ export function lostLines(live: ArtifactSummary, next: ArtifactSummary, service?
   for (const line of missing) {
     const ids = live.lineRouteIds?.[line] ?? [line];
     if (ids.some(id => resumingIds[id])) continue;
-    const renamed = renamedTo(live, next, line, newLines);
-    if (renamed) { out.push({ line, text: `${line} renamed ${renamed} (same name, same ends)`, pass: 'renamed' }); continue; }
+    const renamed = renameOf(live, next, line, newLines);
+    if (renamed) { out.push({ line, text: `${line} renamed ${renamed.line} (${renamed.how === 'same' ? 'same name' : 'similar name'}, same ends)`, pass: 'renamed' }); continue; }
     const last = ids.map(id => ended[id]).filter((e): e is EndedRoute => !!e).sort((a, b) => b.end.localeCompare(a.end))[0];
     if (!last) {
       // CIV-4398: a seasonal line: its own service in the live feed ended before that feed did, and before this one starts
