@@ -444,8 +444,10 @@ jobs:
         if: always() && steps.summary.outputs.report == 'true'
         # The run prefix has nothing staged in a dry run (read-only keys): this checks the listing and
         # that every agency falls back to its published files (CIV-522).
-        run: npm run build-pmtiles -- --dry-run --source-prefix "atlas/runs/${{ github.run_id }}"
+        # CIV-5150: 8 GB heap and peak memory in the summary, as in refresh-feeds.yml.
+        run: scripts/ci/peak-memory.sh "PMTiles build (dry run)" npm run build-pmtiles -- --dry-run --source-prefix "atlas/runs/${{ github.run_id }}"
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
@@ -921,8 +923,10 @@ jobs:
       # --allow-stale-data (docs/operations/DATA_REPROCESSING.md).
       - name: Build and upload the PMTiles release (not public yet)
         if: inputs.start_at == 'reprocess' || inputs.start_at == 'pmtiles'
-        run: npm run build-pmtiles -- --allow-stale-data --source-prefix "$RUN_PREFIX"
+        # CIV-5150: 8 GB heap and peak memory in the summary, as in refresh-feeds.yml.
+        run: scripts/ci/peak-memory.sh "PMTiles build" npm run build-pmtiles -- --allow-stale-data --source-prefix "$RUN_PREFIX"
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
