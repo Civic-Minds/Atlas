@@ -112,18 +112,12 @@ check_head() {
   if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -q '^src/'; then
     run "$checks" vitest run src/components/ui/__tests__ src/content/__tests__ || return 1
   fi
-  # Repo-wide guard tests (CIV-4361; CIV-4856 after repoFunctionTwins slipped through): they read files as text, so
-  # `vitest related` never finds them. Every batch runs them all: test files named as guards (…Guard, rulesBoundary,
-  # …Parity, …Copies, …Twins) and any test that walks the repo itself (git ls-files, a directory walk, an only-shrinks
-  # baseline), such as repoFunctionTwins, frequencyDisplay, atlasCoverage and sharedValueCopies.
-  while IFS= read -r f; do guards+=("$f"); done < <({
-    git ls-files | grep -E '(^|/)[^/]*([Gg]uards?|rulesBoundary|[Pp]arity|Copies|Twins)[^/]*\.test\.tsx?$'
-    git grep -l -e 'git ls-files' -e 'expectOnlyShrinks' -e 'withFileTypes' -- '*.test.ts' '*.test.tsx'
-    # A hand-rolled directory walk (readdirSync with isDirectory() or recursive: true), such as urlSchema's: batch 14
-    # failed on it for CIV-4911 while 4911 alone passed, and the bisect blamed four innocent branches (CIV-4915).
-    git grep -l --all-match -e 'readdirSync' -e 'isDirectory()' -- '*.test.ts' '*.test.tsx'
-    git grep -l --all-match -e 'readdirSync' -e 'recursive: true' -- '*.test.ts' '*.test.tsx'
-  } | sort -u)
+  # Repo-wide guard tests: they read files as text, so `vitest related` never finds them. Every batch runs the declared
+  # set in scripts/ops/guard-tests.txt (CIV-5074; scripts/ops/guardTests.test.ts fails when a guard is missing from it).
+  # It replaced a name regex plus directory-walk sniffing that missed cloudOnlyReaders and urlSchema (CIV-4361, 4856, 4915).
+  # ATLAS_SKIP_GUARD_SET tells run-checks.sh not to add its own guard pass to these runs: this one covers them.
+  export ATLAS_SKIP_GUARD_SET=1
+  while IFS= read -r f; do [ -e "$f" ] && guards+=("$f"); done < <([ -f scripts/ops/guard-tests.txt ] && sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' scripts/ops/guard-tests.txt)
   if [ ${#guards[@]} -gt 0 ]; then run "$checks" vitest run "${guards[@]}" || return 1; fi
   for f in ${changed[@]+"${changed[@]}"}; do
     case "$f" in *.ts|*.tsx|*.js|*.mjs|*.cjs|*.jsx) code+=("$f") ;; esac

@@ -203,7 +203,7 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     expect(git('branch', '--list', 'fix/civ-4557-x')).not.toBe('');
   });
 
-  it('runs every repo-wide guard test on every batch, whatever the branch touches (CIV-4361, CIV-4856)', () => {
+  it('runs every listed guard test on every batch, whatever the branch touches (CIV-4361, CIV-4856, CIV-5074)', () => {
     write('shared/__tests__/valueGuard.test.ts', 'guard\n');
     write('shared/rules/__tests__/rulesBoundary.test.ts', 'boundary\n');
     commit('guards');
@@ -211,8 +211,10 @@ describe('merge-ready.sh (CIV-3950)', { timeout: 60_000 }, () => {
     write('src/x.ts', 'export const x = 5;\n');
     commit('src only');
     git('switch', '-q', 'main');
-    // A src-only branch still runs them: repoFunctionTwins slipped through on a scripts/ops change (CIV-4856).
+    // A src-only branch still runs them: repoFunctionTwins slipped through on a scripts/ops change (CIV-4856). The set is
+    // scripts/ops/guard-tests.txt (CIV-5074); a listed file that no longer exists is skipped.
     write('scripts/__tests__/walker.test.ts', "execSync('git ls-files src')\n");
+    write('scripts/ops/guard-tests.txt', '# the guard set\nscripts/__tests__/gone.test.ts\nscripts/__tests__/walker.test.ts\nshared/__tests__/valueGuard.test.ts\nshared/rules/__tests__/rulesBoundary.test.ts\n');
     commit('walker');
     expect(merge('admin/src-only', 'CIV-9').status).toBe(0);
     expect(readFileSync(join(dir, 'ran.log'), 'utf8'))
