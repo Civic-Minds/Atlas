@@ -6,6 +6,7 @@
 import { DAYTIME_PERIOD_KEYS, type DaytimePeriodKey } from './rules/periods.js';
 import { SPEED_MINIMUMS } from './rules/live.js';
 import { metresText } from './unitText.js';
+import { STUDIO_LIVE_PENDING } from './liveWording.js';
 import type { SpeedStretchSummary } from './liveSpeed.js';
 
 /** A Speed file's stretch as the ranking reads it: the summary plus the stop names Live's run adds. */
@@ -36,6 +37,8 @@ export const SPEED_NOT_MEASURED_TEXT = {
   weekdays: speedFewWeekdaysText(SPEED_MINIMUMS.weekdays),
   trips: `fewer than ${SPEED_MINIMUMS.trips} recorded weekday trips`,
   slot: `fewer than ${SPEED_MINIMUMS.tripsPerSlot} recorded trips in this part of the day`,
+  // CIV-5053: a line-end stretch (CIV-4234's settled words); the slowest lists leave these out before any reason is read.
+  lineEnd: STUDIO_LIVE_PENDING.slowestLineEndNote,
 } as const;
 
 const nameOf = (s: RankableStretch, which: 'from' | 'to') => (which === 'from' ? s.fromName ?? s.fromStopId : s.toName ?? s.toStopId);
@@ -68,7 +71,7 @@ export function stretchFigure(s: RankableStretch, period?: DaytimePeriodKey | nu
  * direction, are read from the route's own stretches: a stop a stretch leaves from but none arrives at is a first stop, and
  * one a stretch arrives at but none leaves from is a last stop. Every stretch counts, with a figure or not.
  */
-export function lineEndStops(stretches: readonly RankableStretch[]): Set<string> {
+export function lineEndStops(stretches: readonly Pick<RankableStretch, 'directionId' | 'fromStopId' | 'toStopId'>[]): Set<string> {
   const from = new Set<string>(), to = new Set<string>();
   for (const s of stretches) { from.add(`${s.directionId}|${s.fromStopId}`); to.add(`${s.directionId}|${s.toStopId}`); }
   return new Set([...[...from].filter(k => !to.has(k)), ...[...to].filter(k => !from.has(k))]);
