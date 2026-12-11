@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools can rank agencies with the fewest frequent routes first**: "which Ontario agencies have the fewest routes every 30 minutes" only had the most-first list; agencies with no service in that part of the day are named apart instead of being ranked fewest ([#1532](https://github.com/Transit-Atlas/Atlas-Internal/issues/1532))
 - **Atlas Studio's AI tools say a night route on the same street runs overnight only**: TTC 29's answer gave the night 329 a "break" from 6:24 AM to 1:48 AM, its daytime off-hours read as a gap in its service ([#1530](https://github.com/Transit-Atlas/Atlas-Internal/issues/1530))
 - **Atlas Studio's AI tools explain why a route's History switches between a range and one number**: TTC 29 read every 8–16 min in 2024 and 2026 but every 8 in 2025, and answers took the switch for a service change; only some schedules hold the busier shared stretch's figure ([#1531](https://github.com/Transit-Atlas/Atlas-Internal/issues/1531))
 - **More of History's recent weeks are re-read the way the map reads routes**: saves from the latest refreshes kept their older reading (Brampton 1's December evening read every 20, not 37)
