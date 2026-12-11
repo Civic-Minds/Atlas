@@ -8,7 +8,7 @@ import { MCP_LINK_KIND_KEPT, type McpDataKind, type McpLinkKind } from './mcpLin
 import { namedAiText, supportedAiApps, type SupportedAiApp, type TallyApp } from './mcpTestTally';
 /**
  * CIV-1900: the words on the MCP docs page (/internal/mcp). New UI text, waiting on Ryan's word-for-word OK. The tool
- * list itself is not here: the page reads it from the tool definitions (scripts/mcp/toolDefs.ts).
+ * list itself is not here: the page reads it from the tool definitions (mcp/toolDefs.ts).
  */
 /** Where a tester's private link goes in every setup command and step on the page (never a real link). CIV-4245 step 3: built
  * on the shared address. Not asked for: the words "<your key>". */

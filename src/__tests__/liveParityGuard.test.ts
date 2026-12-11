@@ -26,7 +26,7 @@ const RIGHT_NOW_FILES = [
   'shared/liveCore.ts',
   'shared/liveSnapshots.ts',
   'shared/liveNow.ts',
-  'scripts/mcp/liveNowTools.ts',
+  'mcp/liveNowTools.ts',
   'local-api/live-recent.ts',
   'src/apps/live/components/LiveRoutePerformance.tsx',
   'src/apps/live/LiveVehicles.tsx',
@@ -73,7 +73,7 @@ describe('Live right now: one way of reading a route (CIV-3177)', () => {
   });
 
   it("route_now reads each direction's vehicles and gaps from the core, from the same recordings as the card", () => {
-    const tool = read('scripts/mcp/liveNowTools.ts');
+    const tool = read('mcp/liveNowTools.ts');
     expect(tool).toMatch(/routeDirectionsNow\(/);
     expect(tool).toMatch(/recentFromSnapshots\(/);
     // The core gets each vehicle's direction as route_now placed it, never the feed's own field alone (TTC sends none,

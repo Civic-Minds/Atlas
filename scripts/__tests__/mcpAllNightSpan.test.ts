@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allNightService, isNightRoute, serviceSpan, type RouteRows } from '../mcp/atlasData';
+import { allNightService, isNightRoute, serviceSpan, type RouteRows } from '../../mcp/atlasData';
 import { runsEveryHour } from '../../shared/routeRuns';
 
 // #1867: route_frequency's first and last trips. A route that runs through the night has neither; its first and last

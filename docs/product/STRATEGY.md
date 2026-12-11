@@ -84,7 +84,7 @@ Live only (Ryan, 2026-11-28, CIV-3173 pick 1: start recording Edmonton, Halifax 
 | History | Agencies with 10 or more years of schedules, mostly large US systems; from the focus areas, TTC, Burlington, Brampton, GRT and RTD Denver (`shared/data/history-agencies.json`, [History coverage](../data/DATA_HISTORY.md)) | Eligibility stays automatic. Among new candidates, focus agencies go first: Kingston (one more year needed) and Hamilton, which is in Live and Studio but not History. |
 | Studio | Kingston (opens first), Hamilton, RTD Denver, Guelph, TTC, YRT and the MBTA: the agencies with a Schedules file (`tmp/studio/<slug>-before-after.json`, local only and not in git; `shared/studioAgencies.ts`) | These seven (Ryan, 2026-11-21, CIV-2046); TransLink and OC Transpo are out. Studio's Live lists the same cities as the main app's Live. |
 | Vehicles needed (Studio) | The same seven (`tmp/studio/<slug>-vehicles.json`). | These seven (CIV-2046). Every route except intercity coach (rule below). |
-| Atlas Studio for AI assistants (MCP) | Every published agency for schedule questions; Live questions only where Live records ([MCP server](../../scripts/mcp/README.md)) | Pilot planners from the Greater Golden Horseshoe (CIV-1841). |
+| Atlas Studio for AI assistants (MCP) | Every published agency for schedule questions; Live questions only where Live records ([MCP server](../../mcp/README.md)) | Pilot planners from the Greater Golden Horseshoe (CIV-1841). |
 
 ### Rules
 

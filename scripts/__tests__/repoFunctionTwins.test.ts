@@ -13,7 +13,7 @@ const FILES = execSync('git ls-files src shared scripts local-api api pipeline w
 describe('exported function names mean one thing across the repo (CIV-3938)', () => {
   it('reads the repo\'s source files', () => {
     expect(FILES.length).toBeGreaterThan(500);
-    expect(FILES).toContain('scripts/mcp/atlasData.ts');
+    expect(FILES).toContain('mcp/atlasData.ts');
     expect(FILES).toContain('src/apps/studio/StudioRouteTable.tsx');
     expect(FILES).toContain('pipeline/tripSets.ts');
     expect(FILES).toContain('workers/gtfs-rt-archiver/src/v2.ts');

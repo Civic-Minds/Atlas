@@ -114,7 +114,7 @@ Studio's and the hosted Atlas Studio MCP's Live and schedule files, never public
 
 - `studio-live/runs/{runId}/{slug}/` and `studio-live/current.json` — Studio's Live files and the pointer to the current run (`scripts/studio/studio-live-cloud.ts`, CIV-2186)
 - Studio's buses-needed and schedule-change files under `STUDIO_FILES_PREFIX` (`scripts/studio/studio-files-upload.ts`, CIV-1974)
-- `live/` — the hosted MCP's Live files, `live/index.json` written last (`scripts/mcp/releaseLivePrivate.ts`, CIV-1860)
+- `live/` — the hosted MCP's Live files, `live/index.json` written last (`mcp/releaseLivePrivate.ts`, CIV-1860)
 
 Written by those three scripts from cloud workflows; each refuses the public bucket (CIV-2988).
 Read by the hosted MCP Worker through its binding, and by the Vite dev server (`local-api/liveFiles.ts`, `local-api/studioFiles.ts`) with the Mac's read-only key, which can read only this bucket.

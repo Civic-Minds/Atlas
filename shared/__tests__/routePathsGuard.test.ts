@@ -6,7 +6,7 @@ import { stripComments } from './onlyShrinks';
 // CIV-4895: every route path, link and server endpoint comes from shared/rules/paths.ts (and the page constants in
 // shared/pagePaths.ts), so renaming an address is a one-line change. This fails on a path typed by hand in code under
 // src, shared, api, workers or the MCP: a string, template or regex that starts one of Atlas's own route prefixes.
-const FILES = execSync('git ls-files src shared api workers scripts/mcp', { encoding: 'utf8' })
+const FILES = execSync('git ls-files src shared api workers mcp', { encoding: 'utf8' })
   .split('\n')
   .filter(f => /\.(ts|tsx|mts|js|mjs)$/.test(f) && !/\.test\.|__tests__\/|__fixtures__\/|\.d\.ts$|\.generated\./.test(f))
   .filter(f => f !== 'shared/rules/paths.ts' && f !== 'shared/pagePaths.ts');

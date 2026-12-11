@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mayRedistribute } from '../../shared/rules/redistribution';
-import { GATE_DATA_CAP_BYTES, gateDiff, type GateCall, type GatePin, type GateSnapshot } from '../mcp/gate/gateFiles';
+import { GATE_DATA_CAP_BYTES, gateDiff, type GateCall, type GatePin, type GateSnapshot } from '../../mcp/gate/gateFiles';
 
 const GATE = resolve(import.meta.dirname, '../mcp/gate');
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(GATE, name), 'utf8')) as T;
@@ -47,7 +47,7 @@ describe('MCP answer gate (CIV-3199)', () => {
   });
 
   it('covers every tool the server answers with, but request_more_use (hosted only)', async () => {
-    const { SERVER_TOOLS } = await import('../mcp/serverTools');
+    const { SERVER_TOOLS } = await import('../../mcp/serverTools');
     const covered = new Set(calls.map(c => c.tool));
     expect(SERVER_TOOLS.map(t => t.name).filter(n => !covered.has(n))).toEqual([]);
   });

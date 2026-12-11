@@ -487,7 +487,7 @@ jobs:
       - name: Build the Atlas Studio MCP files (dry run)
         if: always() && steps.summary.outputs.report == 'true'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts --dry-run --data-dir tmp/derived-reprocess || { echo "::warning::The Atlas Studio MCP files failed to build; see the log."; exit 1; }
+        run: nice -n 10 npx tsx mcp/releaseMcpFiles.ts --dry-run --data-dir tmp/derived-reprocess || { echo "::warning::The Atlas Studio MCP files failed to build; see the log."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
@@ -1013,7 +1013,7 @@ jobs:
         if: inputs.start_at != 'promote'
         continue-on-error: true
         # CIV-3205: --timetable-prefix reads the timetables this run staged, not yet promoted to top-level.
-        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts --timetable-prefix "$RUN_PREFIX" || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
+        run: nice -n 10 npx tsx mcp/releaseMcpFiles.ts --timetable-prefix "$RUN_PREFIX" || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

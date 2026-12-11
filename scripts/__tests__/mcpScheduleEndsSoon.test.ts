@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scheduleEndsSoon, withScheduleWarning } from '../mcp/toolHelpers';
+import { scheduleEndsSoon, withScheduleWarning } from '../../mcp/toolHelpers';
 
 // CIV-2081: an answer whose schedule ends within FEED_EXPIRING_DAYS says so beside its figures.
 describe('schedule ending soon', () => {
