@@ -4,6 +4,7 @@ import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages'
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText, percentText } from '../../shared/numberText';
 import { headwayEvery, headwayOrBetter } from '../../shared/headwayText';
+import { keepLastWordsTogether } from '../../shared/routeCardRowTypes';
 import { FARE_FREE_DRAFT } from '../../shared/researchStories';
 import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
@@ -47,7 +48,7 @@ const GROUP_COLUMNS: DataTableColumn<GroupRow>[] = [
   { key: 'label', header: RC.columns.agencies, cell: r => r.label, rowHeader: true, className: 'font-normal' },
   { key: 'n', header: RC.columns.count, cell: r => r.g.n },
   { key: 'share', header: RC.fareFree.groupShare, cell: r => percentText(r.g.mean_share_midday) },
-  { key: 'wait', header: RC.fareFree.medianWait, cell: r => headwayEvery(Math.round(r.g.median_midday_headway)) },
+  { key: 'wait', header: RC.fareFree.medianWait, cell: r => keepLastWordsTogether(headwayEvery(Math.round(r.g.median_midday_headway))) },
 ];
 
 export default function FareFreePage() {
@@ -72,7 +73,7 @@ export default function FareFreePage() {
         <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
           <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Fare-Free and Paid Agencies at Midday</h2>
-            <div className="mt-4"><DataTable layout="fill" columns={GROUP_COLUMNS} rows={GROUPS} rowKey={r => r.key} caption="Fare-free and paid agencies at midday" /></div>
+            <div className="mt-4"><DataTable layout="fill" narrowFit columns={GROUP_COLUMNS} rows={GROUPS} rowKey={r => r.key} caption="Fare-free and paid agencies at midday" /></div>
           </div>
           <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Each Fare-Free Agency</h2>
