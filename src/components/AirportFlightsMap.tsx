@@ -35,6 +35,8 @@ function collection(): GeoJSON.FeatureCollection<GeoJSON.Point> {
 export default function AirportFlightsMap({ colorMode }: { colorMode: ColorVisionMode }) {
   const box = useRef<HTMLDivElement | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const pickedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!box.current) return;
@@ -56,12 +58,27 @@ export default function AirportFlightsMap({ colorMode }: { colorMode: ColorVisio
           'circle-stroke-opacity': ['case', ['get', 'transitOnly'], 1, 0.9],
         },
       });
+      // CIV-5013: the picked airport gets a ring, as the airport story's first map marks its highlighted airport.
+      map.addLayer({
+        id: 'flights-picked', type: 'circle', source: 'flights', filter: ['==', ['get', 'code'], pickedRef.current ?? ''],
+        paint: {
+          'circle-radius': ['+', 2, ['case', ['get', 'transitOnly'], 3.5, ['interpolate', ['linear'], ['sqrt', ['get', 'flights']], 0, 3, 125, 18]]],
+          'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2, 'circle-stroke-color': token('--text-primary'),
+        },
+      });
+      mapRef.current = map;
       map.on('click', 'flights', e => setPicked(String(e.features?.[0]?.properties?.code ?? '')));
       map.on('mouseenter', 'flights', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'flights', () => { map.getCanvas().style.cursor = ''; });
     });
-    return () => map.remove();
+    return () => { mapRef.current = null; map.remove(); };
   }, [colorMode]);
+
+  useEffect(() => {
+    pickedRef.current = picked;
+    const map = mapRef.current;
+    if (map?.getLayer('flights-picked')) map.setFilter('flights-picked', ['==', ['get', 'code'], picked ?? '']);
+  }, [picked]);
 
   const airport = picked ? airportFlights(picked) : undefined;
   const name = picked ? AIRPORTS.find(a => a.code === picked)?.name : undefined;
