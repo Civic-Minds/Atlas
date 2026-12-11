@@ -221,8 +221,11 @@ jobs:
             if [ -z "$ticket" ] && [ "$s" = mbta ]; then ticket=CIV-1430; [ "$REPICK" = true ] && ticket=CIV-1313; fi
             args=(--slug "$s" --dir "$D/full-rebuild")
             [ -n "$ticket" ] && args+=(--replace-approved "$ticket")
-            npx tsx pipeline/history-v2-upload.ts "${args[@]}" 2>&1 | tee "$D/upload-plan.txt"
+            # CIV-5048: an agency with no archived zip for any of its weeks has nothing to rebuild: named, not refused.
+            npx tsx pipeline/history-v2-upload.ts "${args[@]}" --zip-dir "$D/zips" 2>&1 | tee "$D/upload-plan.txt"
           done
+          skipped="$(cat "$OUT"/upload-plan.txt "$OUT"/*/upload-plan.txt 2>/dev/null | grep "^NOTHING TO REBUILD: " || true)"
+          if [ -n "$skipped" ]; then printf '%s\n' "$skipped"; { echo "### Nothing to rebuild"; printf '%s\n' "$skipped" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Upload the report
         if: always()
@@ -365,10 +368,14 @@ jobs:
         run: |
           set -o pipefail
           # One agency at a time, in list order; the first refusal or failure stops the run (agencies already uploaded stay, each backed up first).
+          # CIV-5048 (run 48680745417): an agency with no archived zip for any of its weeks has nothing to rebuild; it is
+          # skipped (exit 0) and listed at the end, so the agencies after it still go. Any other refusal still stops.
           for s in $LIST; do
             D="$OUT"; [ "$MULTI" = true ] && D="$OUT/$s"
-            npx tsx pipeline/history-v2-upload.ts --slug "$s" --dir "$D/rebuilt/full-rebuild" --replace-approved "$TICKET" --write 2>&1 | tee "$D/upload.txt"
+            npx tsx pipeline/history-v2-upload.ts --slug "$s" --dir "$D/rebuilt/full-rebuild" --zip-dir "$D/zips" --replace-approved "$TICKET" --write 2>&1 | tee "$D/upload.txt"
           done
+          skipped="$(cat "$OUT"/upload.txt "$OUT"/*/upload.txt 2>/dev/null | grep "^NOTHING TO REBUILD: " || true)"
+          if [ -n "$skipped" ]; then printf '%s\n' "$skipped"; { echo "### Nothing to rebuild"; printf '%s\n' "$skipped" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Upload the report
         if: always()
