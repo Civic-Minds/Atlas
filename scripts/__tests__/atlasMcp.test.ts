@@ -317,11 +317,10 @@ describe('Live tools (CIV-1860)', () => {
     expect((await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>).recordedNotRanked).toBeUndefined();
     useLiveReader(publishedLiveReader);
   });
-  it('Atlas-Internal#1560: recorded route ids are read as route names, so a ranked route is never called unranked', async () => {
+  it('Atlas-Internal#1560: recorded routes the ranking neither lists nor holds are the unranked ones', async () => {
     const { recordedNotRanked } = await import('../mcp/liveTools');
-    const names = new Map([['741', { name: 'SL1' }], ['742', { name: 'SL2' }]]);
-    expect(recordedNotRanked(['741', '742', '23', '57'], names, ['SL1', '23'])).toEqual(['SL2', '57']);
-    expect(recordedNotRanked(['741', '23'], names, ['SL1', '23'])).toEqual([]);
+    expect(recordedNotRanked(['SL1', 'SL2', '23', '57'], ['SL1', '23'])).toEqual(['SL2', '57']);
+    expect(recordedNotRanked(['SL1', '23'], ['SL1', '23'])).toEqual([]);
   });
   it('#2320 (CIV-4540): one route\'s late stops from every part of the day come in one list, most delayed first', async () => {
     const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
