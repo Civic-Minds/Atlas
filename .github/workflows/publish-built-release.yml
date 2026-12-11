@@ -128,6 +128,14 @@ jobs:
           delete-branch: true
           labels: data-quality,pipeline
 
+      # CIV-4914 (#2336): rewrite the files that follow from agency-pages.json with current main's code, on the branch,
+      # before CI runs on it, so a run built on an older commit can't merge counts by older rules.
+      - name: Rederive the agency page files on current main
+        if: steps.agency-pages-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/rederive-agency-files.sh automation/agency-pages
+
       - name: Run CI on the agency pages branch
         if: steps.agency-pages-pr.outputs.pull-request-number != ''
         run: |
