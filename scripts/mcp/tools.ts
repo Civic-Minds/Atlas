@@ -748,8 +748,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const file = await data.scheduleComparison(a.slug);
     // CIV-4986: say when History has nothing for the agency, so no answer offers a history Atlas can't give.
-    const historyNote = await data.hasHistory(a.slug) ? {} : { historyNote: MCP_ANSWER_NOTES.changesNoHistory(a.name) };
-    if (!file) return { agency: a.name, comparison: null, note: MCP_ANSWER_NOTES.noComparison, ...historyNote };
+    const history = await data.hasHistory(a.slug);
+    // #1567 (CIV-5094): with no comparison, the history note can't call one "the only past one".
+    if (!file) return { agency: a.name, comparison: null, note: history ? MCP_ANSWER_NOTES.noComparison : MCP_ANSWER_NOTES.changesNoPast(a.name) };
+    const historyNote = history ? {} : { historyNote: MCP_ANSWER_NOTES.changesNoHistory(a.name) };
     const changes = data.frequencyChanges(file);
     const from = offset != null ? Math.max(0, Number(offset)) : 0, size = limit != null ? Math.max(1, Math.min(200, Number(limit))) : 40;
     const paired = data.pairedChanges(file);

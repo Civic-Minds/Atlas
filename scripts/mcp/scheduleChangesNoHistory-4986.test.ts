@@ -15,8 +15,8 @@ let handlers: Record<string, (a: Record<string, unknown>) => Promise<any>>;
 beforeAll(async () => {
   const data = await import('./atlasData');
   data.useStore(memoryStore({
-    catalog: [agency('octranspo', 'OC Transpo'), agency('ttc', 'TTC')],
-    files: { octranspo: [], ttc: [] },
+    catalog: [agency('octranspo', 'OC Transpo'), agency('ttc', 'TTC'), agency('sts', 'Sarnia Transit')],
+    files: { octranspo: [], ttc: [], sts: [] },
     history: [{ slug: 'ttc', routes: [{ routeShortName: '1', routeName: null }] }] as never,
     comparisons: { octranspo: comparison('octranspo'), ttc: comparison('ttc') } as never,
   }));
@@ -32,5 +32,12 @@ describe('schedule_changes says when Atlas has no History for the agency (CIV-49
   });
   it('leaves it out where History has the agency', async () => {
     expect((await handlers.schedule_changes({ agency: 'TTC' })).historyNote).toBeUndefined();
+  });
+  // #1567 (CIV-5094): with no comparison either, one note says Atlas has no past schedules; none calls a comparison "the only past one".
+  it('says Atlas has no past schedules when it has no comparison and no History', async () => {
+    const r = await handlers.schedule_changes({ agency: 'Sarnia Transit' });
+    expect(r.comparison).toBeNull();
+    expect(r.note).toBe(MCP_ANSWER_NOTES.changesNoPast('Sarnia Transit'));
+    expect(r.historyNote).toBeUndefined();
   });
 });
