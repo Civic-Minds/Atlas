@@ -251,7 +251,7 @@ cat inputs/*.txt > gen.txt.new; if cmp -s gen.txt gen.txt.new; then rm gen.txt.n
     writeFileSync(f, ['# branch|CIV|summary|area|validated', 'admin/b|CIV-1|b', 'admin/c|CIV-2|c', ''].join('\n'));
     const r = merge('--batch', f);
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stderr).toContain('Conflict only in generated files (gen.txt)');
+    expect(r.stderr).toContain('Conflict only in generated files or baselines (gen.txt)');
     expect(readFileSync(join(repo, 'gen.txt'), 'utf8')).toBe('a\nb\nc\n');
     expect(git('status', '--porcelain')).toBe('');
   });
@@ -271,6 +271,62 @@ cat inputs/*.txt > gen.txt.new; if cmp -s gen.txt gen.txt.new; then rm gen.txt.n
     const r = merge('admin/x2', 'CIV-5');
     expect(r.status).not.toBe(0);
     expect(r.stderr).toMatch(/Merge conflict in: src\/x\.ts/);
+  });
+});
+
+// CIV-5077: shrink-only baselines are lowered on merge, never merged by hand.
+describe('merge-ready.sh lowers baselines (CIV-5077)', { timeout: 120_000 }, () => {
+  // A stand-in shrinker: base.txt may only fall to the count in found.txt, as shrink-baselines.sh does for the real ones.
+  const shrinker = `#!/bin/bash
+[ "\${1:-}" = --list ] && { echo base.txt; exit 0; }
+if [ "$(cat found.txt)" -lt "$(cat base.txt)" ]; then cat found.txt > base.txt; echo base.txt; fi
+`;
+  const branchWith = (name: string, files: Record<string, string>) => {
+    git('switch', '-q', '-c', name, 'main');
+    for (const [f, text] of Object.entries(files)) write(f, text);
+    commit(`${name} change`);
+    git('switch', '-q', 'main');
+  };
+  beforeEach(() => {
+    write('scripts/ops/shrink-baselines.sh', shrinker);
+    chmodSync(join(repo, 'scripts/ops/shrink-baselines.sh'), 0o755);
+    write('found.txt', '3\n');
+    write('base.txt', '3\n');
+    commit('baseline');
+  });
+
+  it('lowers a dropped count inside the merge commit and says so', () => {
+    branchWith('admin/drop', { 'found.txt': '2\n' });
+    const r = merge('admin/drop', 'CIV-1');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toContain('Lowered baselines: base.txt');
+    expect(git('show', 'HEAD:base.txt')).toBe('2');
+    expect(git('log', '-1', '--format=%s')).toMatch(/^Merge admin\/drop/);
+    expect(git('status', '--porcelain')).toBe('');
+  });
+
+  it('settles a conflict only in a baseline by taking main\'s copy and lowering it', () => {
+    branchWith('admin/b1', { 'base.txt': '5\n', 'src/b1.ts': 'export const b1 = 1;\n' });
+    branchWith('admin/b2', { 'base.txt': '4\n', 'src/b2.ts': 'export const b2 = 1;\n' });
+    const f = join(dir, 'batch.txt');
+    writeFileSync(f, ['# branch|CIV|summary|area|validated', 'admin/b1|CIV-2|b1', 'admin/b2|CIV-3|b2', ''].join('\n'));
+    const r = merge('--batch', f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toContain('Conflict only in generated files or baselines (base.txt)');
+    expect(readFileSync(join(repo, 'base.txt'), 'utf8')).toBe('3\n');
+    expect(existsSync(join(repo, 'src/b2.ts'))).toBe(true);
+    expect(git('status', '--porcelain')).toBe('');
+  });
+
+  it('commits nothing with --check-only', () => {
+    branchWith('admin/drop2', { 'found.txt': '1\n' });
+    const head = git('rev-parse', 'HEAD');
+    const r = merge('admin/drop2', 'CIV-4', '--check-only');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(git('rev-parse', 'HEAD')).toBe(head);
+    expect(git('rev-parse', 'main')).toBe(head);
+    expect(readFileSync(join(repo, 'base.txt'), 'utf8')).toBe('3\n');
+    expect(git('status', '--porcelain')).toBe('');
   });
 });
 
