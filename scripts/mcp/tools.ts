@@ -680,7 +680,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const dayType = data.parseDay(args.day);
     const minutes = Number(args.every);
     if (!(minutes > 0)) throw new Error(MCP_ANSWER_NOTES.routeStandardsNeedSpan);
-    const asked = (Array.isArray(args.periods) ? args.periods : args.periods != null ? [args.periods] : []).map(needPeriod);
+    const asked = (Array.isArray(args.periods) ? args.periods : args.periods != null ? [args.periods] : []).map(p => needPeriod(p));
     const clockWindow = args.from_time != null || args.to_time != null;
     if (!asked.length === !clockWindow) throw new Error(MCP_ANSWER_NOTES.routeStandardsNeedSpan);
     const midnight = (t: unknown) => (/^\s*midnight\s*$/i.test(String(t ?? '')) ? '24:00' : t);

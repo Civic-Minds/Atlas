@@ -51,9 +51,43 @@ export function modesLeftOver(names: readonly string[], query: string): string[]
 export function hasAllNameWords(names: readonly string[], query: string, modesOptional = false): boolean {
   const q = nameWords(query);
   if (!q.length) return false;
+  // CIV-4418: a name typed with its words split or joined differently is the same name ("Tri-County Link" is "TriCounty Link").
+  const joined = q.join('');
+  if (names.some(n => nameWords(n).join('') === joined)) return true;
   const have = new Set(names.flatMap(nameWords));
   if (!modesOptional) return q.every(w => have.has(w));
-  return q.some(w => have.has(w) && !MODE_WORDS.has(w)) && q.every(w => have.has(w) || MODE_WORDS.has(w));
+  // CIV-4418: "Region" or "Regional" typed in a name may be left over too ("Niagara Region Transit" is Niagara Transit).
+  const optional = (w: string) => MODE_WORDS.has(w) || REGION_WORDS.has(w);
+  return q.some(w => have.has(w) && !optional(w)) && q.every(w => have.has(w) || optional(w));
+}
+
+/** CIV-4418: words people add to an agency's name that its own names often lack. */
+const REGION_WORDS: ReadonlySet<string> = new Set(['region', 'regional']);
+
+/** Small words an agency's initials skip ("Société de transport de Montréal" is STM). */
+const INITIALS_SKIP: ReadonlySet<string> = new Set(['of', 'the', 'and', 'de', 'du', 'des', 'la', 'le', 'd', 'l']);
+
+/**
+ * CIV-4418: a name as its initials, lowercase: each word's first letter, a word typed in capitals kept whole ("Greater
+ * Cleveland RTA" is gcrta) and a bracketed place dropped. One word is itself ("KCM" is kcm). Empty under 3 letters.
+ */
+export function initialsOf(text: string): string {
+  const words = text.replace(/\s*\([^()]*\)\s*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const out = words.length === 1 ? words[0].toLowerCase()
+    : words.filter(w => !INITIALS_SKIP.has(w.toLowerCase())).map(w => (/^[A-Z]{2,}$/.test(w) ? w : w[0]).toLowerCase()).join('');
+  return out.length >= 3 ? out : '';
+}
+
+/**
+ * CIV-4418: true when one side is initials and the other is spelled out from them, either way round, using the agency's
+ * own names (never its places): "KCM" is King County Metro, "Greater Cleveland Regional Transit Authority" is GCRTA
+ * (Cleveland). Two spelled-out names with the same initials never match ("City of Lone Tree" is not City of Longview Transit).
+ */
+export function hasSameInitials(names: readonly string[], query: string): boolean {
+  const q = initialsOf(query);
+  if (!q) return false;
+  const typedAsInitials = nameWords(query).length === 1;
+  return names.some(n => (typedAsInitials ? initialsOf(n) === q && nameWords(n).length > 1 : nameWords(n).includes(q)));
 }
 
 /**
