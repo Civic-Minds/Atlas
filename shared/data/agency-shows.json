@@ -14,10 +14,6 @@
       "liveMap": "mac"
     },
     "gost": "mac",
-    "mta-flint": {
-      "default": "public",
-      "mcp": "nowhere"
-    },
     "cata-lansing": {
       "default": "public",
       "mcp": "nowhere"
@@ -40,10 +36,6 @@
       "liveAnalysis": "mac",
       "mcp": "mac",
       "studio": "mac"
-    },
-    "cherriots": {
-      "default": "public",
-      "mcp": "nowhere"
     },
     "columbia-county-rider": "mac",
     "siskiyou": "mac",
@@ -78,10 +70,6 @@
       "default": "public",
       "mcp": "nowhere"
     },
-    "beeline": {
-      "default": "public",
-      "mcp": "nowhere"
-    },
     "tor": {
       "default": "public",
       "mcp": "nowhere"
@@ -95,10 +83,6 @@
       "mcp": "nowhere"
     },
     "chemung-county": {
-      "default": "public",
-      "mcp": "nowhere"
-    },
-    "uta": {
       "default": "public",
       "mcp": "nowhere"
     },
