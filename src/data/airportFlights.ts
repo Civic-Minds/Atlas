@@ -12,7 +12,8 @@ export interface AirportFlights {
   code: string;
   name: string;
   flightsPerWeek: number;
-  /** 0–1: the share of the week's flights that land or leave in an hour with no transit (Atlas-Airports README). */
+  /** 0–1: the share of the week's scheduled flights with no transit: no bus or train leaves the airport in the hour an arrival
+   *  lands, or in the hour before a departure takes off (Atlas-Airports README). */
   noTransitShare: number | null;
   noTransitArrivals: Record<AirportDay, number>;
   noTransitDepartures: Record<AirportDay, number>;

@@ -13,7 +13,8 @@ import { countText, decimalText } from '../../shared/numberText';
 
 /**
  * CIV-5013: the airport story's flights map. Each US airport is a dot sized by its scheduled flights a week (BTS,
- * September 2026) and coloured by the share of them that land or leave in an hour with no transit: Live's late red, stronger
+ * September 2026) and coloured by the share with no transit (no bus or train leaves the airport in the hour an arrival
+ * lands, or in the hour before a departure takes off): Live's late red, stronger
  * as the share grows, apart from the frequency colours (data/airportFlights.ts); Canadian airports, with no flight data, are hollow ("transit only"). Picking a dot
  * shows its numbers under the map. Same view and basemap as the story's hour-by-hour map (AirportStoryMap).
  */
