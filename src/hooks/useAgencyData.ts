@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback, useMemo, startTransition } fr
 import type { Agency } from '../App';
 import { AgencyFileNotFoundError, agencyGeoDayOnly, fetchAgencyGeo, fetchAgencyGeoForDay, fetchAgencyGeoOtherDays, getCachedAgencyGeo, fetchAgencyCorridors, getCachedAgencyCorridors } from '../lib/agencyGeo';
 import type { DayType } from '../../shared/rules/days';
-import { runWhenIdle } from '../lib/afterLoad';
 import { getAgencyArtifactUrls, DEFAULT_MAP_CENTER, AGENCY_BBOX_PAD, VIEWPORT_BBOX_PAD } from '../../shared/config';
 import { DETAIL_GEOJSON_MIN_ZOOM } from '../../shared/rules/limits';
 import type { HeadwayByHour, RouteProperties } from '../../shared/routeProperties';
@@ -55,7 +54,7 @@ interface AgencyLoadSession {
   /** Set once any fetch has settled, which lets the low-priority queue widen. */
   anySettled: boolean;
   activeFetches: number;
-  /** CIV-5061: agencies read for one day only, waiting for their other days (read when the browser is idle). */
+  /** CIV-5061: agencies read for one day only, waiting for their other days (read only once needed). */
   dayOnly: Map<string, { agency: Agency; day: DayType }>;
   /** Agencies queued for the viewport alone (nothing on screen waits for them), so one day of them is enough at first. */
   viewportOnly: Set<string>;
@@ -63,8 +62,6 @@ interface AgencyLoadSession {
   otherDaysInflight: Map<string, Promise<GeoJSON.FeatureCollection | null>>;
   /** Agencies whose other days the view is waiting for, counted as loading once. */
   counting: Set<string>;
-  /** The idle read of the other days has been scheduled for this session. */
-  otherDaysScheduled: boolean;
 }
 
 /**
@@ -144,7 +141,7 @@ export function useAgencyData(
     viewportLoadOpen?: boolean;
     /**
      * CIV-5061: the day types the view reads now. With one, the viewport's agencies are read for that day first (their
-     * stops and that day's routes) and their other days once the browser is idle; anything else reads whole agencies.
+     * stops and that day's routes), and their other days only once needed; anything else reads whole agencies.
      */
     days?: readonly DayType[];
   },
@@ -163,8 +160,6 @@ export function useAgencyData(
   /** The one day the view reads, when it reads one; null reads whole agencies. */
   const oneDayRef = useRef<DayType | null>(null);
   oneDayRef.current = options?.days?.length === 1 ? options.days[0] : null;
-  const dataSaverRef = useRef(dataSaver);
-  dataSaverRef.current = dataSaver;
   const [layers, setLayers] = useState<AgencyLayers>({});
   const [loadedCount, setLoadedCount] = useState(0);
   const [requestedCount, setRequestedCount] = useState(0);
@@ -226,7 +221,6 @@ export function useAgencyData(
       viewportOnly: new Set(),
       otherDaysInflight: new Map(),
       counting: new Set(),
-      otherDaysScheduled: false,
     };
     loadSession.current = session;
     loadedCorridorSlugs.current = new Set();
@@ -274,9 +268,8 @@ export function useAgencyData(
       }),
     [addAgencyLayer]);
 
-  // CIV-5061: an agency read for one day gets its other days: right away (counted as loading, so the view shows the
-  // loading state, never a short list) when the view needs another day or something waits for the agency, else once the
-  // browser is idle after the first view's agencies are in. A slow connection skips the idle read.
+  // CIV-5061 (Ryan, picked 1): an agency read for one day gets its other days only when they're needed (another day, compare,
+  // a card or search waiting for the agency), counted as loading so the view shows the loading state, never a short list.
   const fetchOtherDays = (session: AgencyLoadSession, slug: string): Promise<GeoJSON.FeatureCollection | null> => {
     const inflight = session.otherDaysInflight.get(slug);
     if (inflight) return inflight;
@@ -303,21 +296,6 @@ export function useAgencyData(
     });
   }, [addAgencyLayer, countAgencyLoaded]);
 
-  // Every agency's other days join the map together, in one update: one at a time, each would redraw every route again.
-  const scheduleOtherDays = useCallback((session: AgencyLoadSession) => {
-    if (session.otherDaysScheduled || session.dayOnly.size === 0 || dataSaverRef.current) return;
-    session.otherDaysScheduled = true;
-    runWhenIdle(() => {
-      session.otherDaysScheduled = false;
-      if (session.cancelled || dataSaverRef.current) return;
-      const slugs = [...session.dayOnly.keys()];
-      void Promise.all(slugs.map(slug => fetchOtherDays(session, slug))).then(all => {
-        if (session.cancelled) return;
-        all.forEach((data, i) => { if (data) addAgencyLayer(slugs[i], stampAgencySlug(data, slugs[i])); });
-      });
-    });
-  }, [addAgencyLayer]);
-
   const pumpFetchQueue = useCallback((session: AgencyLoadSession) => {
     while (!session.cancelled) {
       // Low-priority agencies wait for the tiles, go one at a time at first, and never compete with priority fetches.
@@ -334,10 +312,9 @@ export function useAgencyData(
         session.anySettled = true;
         countAgencyLoaded(agency.slug);
         pumpFetchQueue(session);
-        if (session.fetchQueue.length === 0 && session.lowQueue.length === 0 && session.activeFetches === 0) scheduleOtherDays(session);
       });
     }
-  }, [attemptFetchAgency, countAgencyLoaded, scheduleOtherDays]);
+  }, [attemptFetchAgency, countAgencyLoaded]);
 
   const queueAgency = useCallback((agency: Agency, low = false, viewportOnly = false) => {
     // Some agencies publish only a service-area boundary (for example,

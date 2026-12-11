@@ -17,10 +17,3 @@ export function runAfterLoad(run: () => void, win: Window = window): void {
   if (w.document.readyState === 'complete') whenIdle();
   else w.addEventListener('load', whenIdle, { once: true });
 }
-
-/** CIV-5061: runs once the browser is idle (or after the same timeout when it stays busy); a short timer where there's no requestIdleCallback. */
-export function runWhenIdle(run: () => void, win: Window = window): void {
-  const w = win as IdleWindow;
-  if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(run, { timeout: AFTER_LOAD_IDLE_TIMEOUT_MS });
-  else w.setTimeout(run, 0);
-}
