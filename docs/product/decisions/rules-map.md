@@ -118,6 +118,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: Ryan: "For the 504 why do some destinations now have a route like 504C but then below it none".
   - Source: [decision log](2026-11.md#2026-11-26--a-row-without-a-letter-shows-the-plain-route-number-beside-a-lettered-row-civ-3036-1871) (2026-11-26, CIV-3036)
 
+- **Bangor's destinations come from the route's full name**
+  - What: where an agency sets `headsignFromLongName` (Bangor), a code destination reads the place in the route's full name ("to Capehart" for "Route A - Capehart"), a loop reads no destination, and a stop number leading a destination goes ("to Transit Center").
+  - Why: the feed has no headsigns and names its stops by code, so the route's full name is the only place name it has.
+  - Source: Ryan, 2026-12-11, "1 and next?" ([decision log](2026-12.md), CIV-5143)
 - **A list's range keeps the card's one-gap note**
   - What: where a route list shows a range and the card row at its slow end names one gap, the list keeps the note after the range: AC Transit 60 weekday AM peak reads "every 26–45 min, with one 45 min gap", as the card does. "From"/"until" words still drop (the rule above).
   - Why: the list read "every 26–45 min" beside a card saying "every 26 min, with one 45 min gap".
