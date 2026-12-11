@@ -175,7 +175,13 @@ export function destinationsWithoutRow(routes: readonly { destinations: readonly
 }
 
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
-export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false) {
+export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false, countsOnly = false) {
+  // #1558 (West Coast Express at Waterfront: the stop card's "every 35" beside this reading's "every 38" for the same trains):
+  // where the card has the route's own row here, the one-route reading gives counts only, so the MCP says what the card says.
+  if (countsOnly) return {
+    stops: stops.map(s => ({ towards: s.towards, periods: Object.fromEntries(TIME_PERIODS.map(p => { const { trips, departures } = combinedReading(s.starts, p.startHour * 60, p.endHour * 60); return [periodWithHours(p.key), { trips, departures }]; }).filter(([, r]) => (r as { departures: number }).departures > 0)) })),
+    rule: `Only this route's departures at this stop, one entry per side of the street or platform: trips listed, and departures after counting two ${BUNCHED_MINUTES} minute or less apart as one. How often it comes is the stop card's figure (routes[].destinations), the one the site shows: give that, never a frequency worked out from these counts.`,
+  };
   return {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los

@@ -374,7 +374,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // The summary holds these, made by the same functions from the same rows: a hosted call doesn't work them out again.
       periods: await Promise.all(PERIOD_KEYS.map(async p => {
         // CIV-4734: the route card's own direction and branch lines beside the grade (cardLinesNote says which measure is which).
-        const cardLines = cardLinesFor(r, p, cardContext);
+        const cardLines = cardLinesFor(r, p, cardContext, stopName);
         // CIV-4789: where branches share a stretch, its stops, its combined frequency and each branch's own, with no stop asked for.
         const branchShared = await branchSharedFor(r, p, branchSource);
         return { ...data.periodForAnswer(found.figures[p]), ...(cardLines.length ? { cardLines } : {}), ...(branchShared.length ? { branchShared } : {}) };
@@ -620,7 +620,8 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const departures = await trips.departuresAtStop(a.slug, res.matched, dayType, stopId, 'routeNotFound' in res ? null : routeIdsRead).catch(() => null);
     const oneRoute = route != null && String(route).trim() !== '' && !('routeNotFound' in res);
     // #2300 (CIV-4486): a one-route reading goes out as thisRoute, never under the every-route key.
-    const reading = departures ? trips.allRoutesReading(departures, oneRoute)
+    // #1558: with the card's own row for the route here, the reading gives counts only (the card's figure is the frequency).
+    const reading = departures ? trips.allRoutesReading(departures, oneRoute, oneRoute && !('servedWithoutDepartures' in shown) && !('routeNotHereNote' in res && res.routeNotHereNote))
       : 'routeNotHereNote' in res && res.routeNotHereNote ? res.routeNotHereNote
       : oneRoute ? 'Atlas has no departure times yet for this route at this stop. Give the route\'s figures above.'
       : 'Atlas has no departure times yet for this stop, so no combined figure for every route. Give each route\'s own figure and don\'t add them up.';
