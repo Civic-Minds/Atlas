@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say a night route on the same street runs overnight only**: TTC 29's answer gave the night 329 a "break" from 6:24 AM to 1:48 AM, its daytime off-hours read as a gap in its service ([#1530](https://github.com/Transit-Atlas/Atlas-Internal/issues/1530))
 - **More of History's recent weeks are re-read the way the map reads routes**: saves from the latest refreshes kept their older reading (Brampton 1's December evening read every 20, not 37)
 - **A route card no longer says "This route has no trips" when its own rows show trips then**: MTD 130 Silver weekday Late read "no trips from 11 PM–2 AM" under buses every 20 minutes, because its late-night trips run under a second route id ([#1552](https://github.com/Transit-Atlas/Atlas-Internal/issues/1552))
 - **The home page's map does less work while it starts**: its empty overlays were handed fresh empty data on every update, which made the map re-read its route tiles about three times as often as needed.
