@@ -74,7 +74,8 @@ describe('what a rush-hour-only pattern still never changes (#720, CIV-850)', ()
     // CIV-850 (moved here from LA Metro 40, CIV-4022): in its own PM peak the rush row reads every bus serving its stops,
     // the trunk's and Marlton / King's with its own (every 10-11 from stop 2), not its own every 20.
     expect(periodRow(fairfax, 'pmPeak')).toEqual(runs('-,11x8,10x40'));
-  });
+  // Heavy: processes the fixture feed more than once (a control run without the rush trips), ~5.5 s in CI.
+  }, 20_000);
 
   it('CDTA 233 to Pearl & Hudson stays 385', async () => {
     const rows = await weekdayRows('cdta-233', 'cdta');
