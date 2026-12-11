@@ -139,6 +139,9 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   let partPeriodGap = partPeriod != null ? routeCardPeriodShapeGap(d, period) : undefined;
   // CIV-4318: the edge behind the words, kept only while the words are still that edge's (checked at the end).
   let edgeSource: PeriodEdge | undefined = partPeriod != null ? routeCardPeriodShapeEdge(d, period) : undefined;
+  // CIV-4831, CIV-5029: gap words settled only at the end, so no number rule reads them (see the end of this function).
+  let gapWords: { text: string; every: number; gaps: number[] | null } | undefined;
+  let d6TwoGaps: { every: number; gap: number; gaps?: number[] } | undefined;
   // CIV-995 (b): a main or tail row reads its stretch's own values (every trip at the stretch's stop) where the stretch runs
   // through the period: its cadence, steadiness and longest gap. Elsewhere, and on older data, the row's own trips. The
   // shared and pooled rows' comparison (ownTrips) and the stop card (stretch: false) keep reading the row's own trips.
@@ -190,9 +193,11 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
     const own = d.rowPeriodEdge?.[key];
     if (own && (own.from != null || own.until != null)) { partPeriod = periodEdgeText(own); partPeriodEvery = own.every; partPeriodThen = own.then ?? undefined; partPeriodGap = undefined; edgeSource = own; }
     // D6 (settled): the row's own steady service with one gap in it keeps the card's usual words, "every 28 min, with one 55 min gap".
-    // CIV-5029: with two long waits the reading carries both (gaps), and the words name both ("with gaps of 48 and 58 min").
+    // CIV-5029: a reading with two long waits (gaps) takes no part here, so every number rule below reads the row as before;
+    // its words are added at the end (twoGapWords).
     const gap = !partPeriod ? d.rowPeriodGap?.[key] : undefined;
-    if (gap && isLongWait(gap.gap, gap.every)) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
+    if (gap?.gaps) d6TwoGaps = gap;
+    else if (gap && isLongWait(gap.gap, gap.every)) { partPeriod = headwayPeriodShape(gap); partPeriodEvery = gap.every; partPeriodThen = undefined; partPeriodGap = gap.gap; }
   }
   // #773 (Strategy's pick for Ryan, 2026-11-22: gap words): a row the all-day grade called infrequent, with no words of its
   // own, names its one long gap where it is at least ROW_GAP_WORDS_RATIO times its number (#1239), "every 30 min, with one
@@ -203,9 +208,10 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
     if (typeof g === 'number' && isLongWait(g, value)) {
       if (g > PERIOD_COVERAGE_MAX_HEADWAY) { value = null; waitNotCadence = true; overHour = true; }
       else {
-        // CIV-4831: up to two long waits are named (rowGapWaits); with three or more the row keeps its number alone.
-        const gaps = rowGapWaits(d, period, value, g);
-        if (gaps) { partPeriod = headwayPeriodShape({ every: value, gaps }); partPeriodEvery = value; partPeriodThen = undefined; }
+        // The one-gap words stand while the number rules below run, so they read the row as before; CIV-4831's up to two
+        // long waits (rowGapWaits), or none with three or more, replace them at the end (gapWords).
+        partPeriod = headwayPeriodShape({ every: value, gap: g }); partPeriodEvery = value; partPeriodThen = undefined;
+        gapWords = { text: partPeriod, every: value, gaps: rowGapWaits(d, period, value, g) };
       }
     }
   }
@@ -254,10 +260,18 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // The stretch's gap goes with the stretch's value: a row with a value of its own, faster (NYCT R late: 13 beside the
   // stretch's 165, CIV-1074 2c) or slower (Phoenix 35: 30 on a shared 15), keeps its own trips' gap. A row with no value of its
   // own, or on data without the slot's period (public tails: it lives in the sections file), takes its stretch's gap.
-  // CIV-5037 (Ryan, 2026-12-10, CIV-4831: "A card names up to two long waits"): a main row whose stretch runs steady but for two
-  // long waits names both ("every 20 min, with gaps of 40 and 50 min"). Words only, set last so nothing above reads them, and only
-  // where the row's number is already the stretch's usual wait, so no number changes.
-  const twoGaps = readsShape && partPeriod == null && value != null && !waitNotCadence && !range ? d.stretchPeriodTwoGaps?.[key] : undefined;
+  // CIV-4831, CIV-5029, CIV-5037 (Ryan, 2026-12-10: "A card names up to two long waits ('with two 35 min gaps', 'with gaps of 48
+  // and 58 min'); with three or more it names none."): words only, set last so no number rule above reads them.
+  // #773's words, still as the rules left them: both long waits, or none with three or more (the number stays).
+  if (gapWords && partPeriod === gapWords.text) {
+    if (gapWords.gaps) partPeriod = headwayPeriodShape({ every: gapWords.every, gaps: gapWords.gaps });
+    else { partPeriod = undefined; partPeriodEvery = undefined; }
+  }
+  const twoGapWords = partPeriod == null && value != null && !waitNotCadence && !range;
+  // A row's own steady service with two long waits (D6), up to an hour as CIV-2171's cap.
+  if (twoGapWords && d6TwoGaps && d6TwoGaps.gap <= PERIOD_COVERAGE_MAX_HEADWAY) { partPeriod = headwayPeriodShape(d6TwoGaps); partPeriodEvery = d6TwoGaps.every; }
+  // A main row whose stretch runs steady but for two long waits, only where its number is already the stretch's usual wait.
+  const twoGaps = twoGapWords && partPeriod == null && readsShape ? d.stretchPeriodTwoGaps?.[key] : undefined;
   if (twoGaps && twoGaps.every === value) { partPeriod = headwayPeriodShape(twoGaps); partPeriodEvery = twoGaps.every; }
   const fromSlot = typeof slotGap === 'number' && (value == null || typeof slotValue !== 'number' || value === slotValue);
   const ownGap = d.maxGapByPeriod?.[key];

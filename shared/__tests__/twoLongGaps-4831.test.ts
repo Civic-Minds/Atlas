@@ -45,6 +45,10 @@ describe('CIV-4831: a card names up to two long waits, none with three or more',
     const t = rowTrips(row([40, 40, 39]), 'late');
     expect(t.partPeriod).toBeUndefined();
     expect(t.value).toBe(26);
+    // Words only: every number rule reads the row as it did with one gap's words (the dry run caught rows moving, 2026-12-10).
+    const { partPeriod: _w, partPeriodEvery: _e, ...rest } = t;
+    const { partPeriod: _w0, partPeriodEvery: _e0, ...before } = rowTrips(row(), 'late');
+    expect(rest).toEqual(before);
   });
 
   it('reads the gaps only where their longest is the gap the words name; older data keeps one gap', () => {
