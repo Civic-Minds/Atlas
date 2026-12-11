@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AGENCY_ARTIFACT_SUFFIXES, uploadedArtifactSuffixes, parseRunPrefixArg, promoteRunArtifacts, promotedKey, runArtifactPrefix, stagedAgencySlugs } from '../runArtifacts';
+import { AGENCY_ARTIFACT_SUFFIXES, agencyUploadList, uploadedArtifactSuffixes, parseRunPrefixArg, promoteRunArtifacts, promotedKey, runArtifactPrefix, stagedAgencySlugs } from '../runArtifacts';
 
 // CIV-522: a rebuild stages its agency files under atlas/runs/<run id>/ and copies them to top-level
 // only after the release is public.
@@ -106,5 +106,20 @@ describe('timetable uploads (CIV-3205)', () => {
     expect(uploadedArtifactSuffixes({})).not.toContain('-timetable');
     expect(uploadedArtifactSuffixes({ ATLAS_TIMETABLE_UPLOAD: '' })).not.toContain('-timetable');
     expect(uploadedArtifactSuffixes({ ATLAS_TIMETABLE_UPLOAD: '1' })).toEqual([...AGENCY_ARTIFACT_SUFFIXES]);
+  });
+});
+
+describe('one upload list for an agency (CIV-5043)', () => {
+  const files = Object.fromEntries(AGENCY_ARTIFACT_SUFFIXES.map(suffix => [suffix, `body${suffix}`])) as Parameters<typeof agencyUploadList>[1];
+  it('lists the files process-gtfs and refreshAgency each listed, in the same order, main GeoJSON first', () => {
+    expect(agencyUploadList('ttc', files, null, {})).toEqual([
+      ['atlas/ttc.json', 'body'], ['atlas/ttc-stops.json', 'body-stops'], ['atlas/ttc-corridors.json', 'body-corridors'],
+      ['atlas/ttc-trips.json', 'body-trips'], ['atlas/ttc-stops-meta.json', 'body-stops-meta'], ['atlas/ttc-sections.json', 'body-sections'],
+      ['atlas/ttc-stop-edges.json', 'body-stop-edges'],
+    ]);
+  });
+  it('adds the timetable only with ATLAS_TIMETABLE_UPLOAD=1, then the Live polling sidecar when there is one', () => {
+    const list = agencyUploadList('ttc', files, { poll: 1 }, { ATLAS_TIMETABLE_UPLOAD: '1' });
+    expect(list.slice(-2)).toEqual([['atlas/ttc-timetable.json', 'body-timetable'], ['atlas/live-polling/ttc.json', JSON.stringify({ poll: 1 }, null, 2)]]);
   });
 });
