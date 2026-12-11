@@ -84,6 +84,9 @@ export const MCP_ANSWER_NOTES = {
   shareHowToRead: 'A share is of the routes running in that part of the day, never of the whole network or the city. Say its base with it ("12 of the 40 routes running on weekdays at midday"), and give the percent as Atlas\'s.',
   rankHowToRead: (set: number) => `A rank counts the ${set} agencies Atlas ranks on this server by routes meeting the bar, ties sharing a place (tiedWith); say what it is of ("3rd of ${set} agencies"). rank_agencies lists them with filters and ranks by share on request.`,
   askedAgencyOutside: (name: string, why: string) => `${name} is not in this ranking: ${why}.`,
+  // CIV-4971 (Transit-Atlas/Atlas-Internal#1532): rank_agencies with order fewest.
+  rankFewest: 'fewest first: rank 1 has the fewest routes meeting the bar (or the lowest share, with rank_by share), from the same counts as the default order. Agencies tied at the bottom share rank 1: name every tied agency, never pick some of them.',
+  rankNoServiceInPeriod: 'These agencies have no route running in that part of the day, so they are not ranked fewest and are not counted in agenciesCompared: say they have no service then, not that they have the fewest frequent routes.',
   totalsEndedCounted: (n: number, days: number) => `${n} ${n === 1 ? 'agency' : 'agencies'} whose schedule ended over ${days} days ago ${n === 1 ? 'is' : 'are'} counted in the total, but Atlas shows no figures for ${n === 1 ? 'it' : 'them'}.`,
   listTotalsHowToRead: "These totals are the site's own: the Agencies page's agency count and each agency page's route count, a parent agency once and each route once. answeredHere is the part Atlas has figures for on this server; notAnsweredHere is left out by its data terms (the map still shows it) or has no schedules here; schedulesEnded is counted in the total but has no figures. Give the totals as Atlas's; never add agencies or routes up yourself.",
 

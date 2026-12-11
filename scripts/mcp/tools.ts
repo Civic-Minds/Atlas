@@ -291,17 +291,23 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const countedAll = await countRankEntries(pool, waits, dayType, at, minutes);
     // CIV-4443 (Ryan picked 1): an agency whose every schedule has been over 90 days ended is left out of the ranking, with a note.
     const endedLongOut = countedAll.filter(c => c.a.members.every(m => endedLongIso(ends.get(m.slug)))).map(c => c.a.name).sort();
-    const counted = countedAll.filter(c => !endedLongOut.includes(c.a.name));
+    const kept = countedAll.filter(c => !endedLongOut.includes(c.a.name));
+    // CIV-4971 (Transit-Atlas/Atlas-Internal#1532): order fewest reads the same counts the other way up. An agency with no
+    // route running in the part of the day is not ranked fewest (Ontario Northland at weekday midday: 0 of 0); it is named
+    // in noServiceInPeriod instead, so a "fewest" list holds only agencies that run then.
+    const fewest = args.order === 'fewest';
+    const noServiceInPeriod = fewest ? kept.filter(c => !c.running).map(c => c.a.name).sort() : [];
+    const counted = fewest ? kept.filter(c => c.running) : kept;
     // CIV-4790: by count (the default) or, on request, by share of the routes running in the part of the day.
     const metric = (c: (typeof counted)[number]) => (byShare ? (c.running ? c.meeting.length / c.running : 0) : c.meeting.length);
-    counted.sort((x, y) => metric(y) - metric(x) || y.meeting.length - x.meeting.length || x.a.name.localeCompare(y.a.name));
+    counted.sort((x, y) => (fewest ? metric(x) - metric(y) || x.meeting.length - y.meeting.length : metric(y) - metric(x) || y.meeting.length - x.meeting.length) || x.a.name.localeCompare(y.a.name));
     // Each agency shown reads its route names file; the hosted server's plan allows 50 reads a call, so a ranking shows
     // RANK_AGENCIES_MAX at most (CIV chain test, 2026-11-21: limit 100 failed with "Too many subrequests").
     const asked = args.limit != null ? Number(args.limit) : 15;
     const limit = Math.min(asked, RANK_AGENCIES_MAX);
     // #2333 (CIV-4556): each agency's own place, ties sharing it ("3rd, tied with 2 others"), read from the counts alone so
     // no extra file is read; an agency asked about (similar_to) that falls past the cap gets its place too.
-    const placeOf = (m: number) => ({ rank: 1 + counted.filter(c => metric(c) > m).length, tiedWith: counted.filter(c => metric(c) === m).length - 1 });
+    const placeOf = (m: number) => ({ rank: 1 + counted.filter(c => (fewest ? metric(c) < m : metric(c) > m)).length, tiedWith: counted.filter(c => metric(c) === m).length - 1 });
     const baseText = (n: number, base: number) => MCP_ANSWER_NOTES.shareBase(n, base, dayType, periodWithHours(key));
     const shareOf = (n: number, base: number) => ({ percent: sharePercent(n, base), of: baseText(n, base) });
     const selfAt = selfSlug ? counted.findIndex(c => c.a.slug === selfSlug) : -1;
@@ -309,7 +315,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // A peer asked about (similar_to) already in the rows has its place there; the agency asked about by name always gets its own block.
     const askedAgency = selfAt >= 0 && (selfAt >= limit || args.agency != null)
       ? { agency: counted[selfAt].a.name, ...placeOf(metric(counted[selfAt])), ofAgencies: counted.length, routesMeeting: counted[selfAt].meeting.length, routesOnDay: counted[selfAt].routesOnDay, routesRunningInPeriod: counted[selfAt].running, share: shareOf(counted[selfAt].meeting.length, counted[selfAt].running), ...(selfAt < limit ? { inRows: true } : {}) }
-      : selfAt < 0 && selfEntry ? { agency: selfEntry.name, inRanking: false, whyNot: MCP_ANSWER_NOTES.askedAgencyOutside(selfEntry.name, endedLongOut.includes(selfEntry.name) ? `its schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago` : 'it falls outside the country, region, kind or size asked for') } : null;
+      : selfAt < 0 && selfEntry ? { agency: selfEntry.name, inRanking: false, whyNot: MCP_ANSWER_NOTES.askedAgencyOutside(selfEntry.name, endedLongOut.includes(selfEntry.name) ? `its schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago` : noServiceInPeriod.includes(selfEntry.name) ? 'none of its routes runs in that part of the day, so it is not ranked fewest' : 'it falls outside the country, region, kind or size asked for') } : null;
     const shown = await Promise.all(counted.slice(0, limit).map(async ({ a, routesOnDay, running, meeting }) => {
       const labels = new Map(await Promise.all(a.members.map(async m => [m.slug, await data.rankLabels(m.slug, dayType)] as const)));
       const end = a.members.map(m => ends.get(m.slug)).filter((x): x is string => !!x).sort()[0] ?? null;
@@ -324,7 +330,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return {
       day: dayType, period: periodWithHours(key), every: minutes,
       ...(like ? { peersOf: like } : {}), ...(kind ? { kind: KIND_FILTER_TEXT[kind] } : {}), ...(parts ? { listed: 'each feed of a larger agency on its own' } : {}), sizeRange: `${lo}–${hi === Infinity ? 'any' : hi} weekday routes`,
-      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
+      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ...(fewest ? { order: MCP_ANSWER_NOTES.rankFewest } : {}), ...(noServiceInPeriod.length ? { noServiceInPeriod, noServiceInPeriodNote: MCP_ANSWER_NOTES.rankNoServiceInPeriod } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
     };
   },
   route_frequency: async (args) => {
