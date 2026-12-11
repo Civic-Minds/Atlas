@@ -6,11 +6,11 @@ Every fix Atlas applies to one agency or route, in one place (CIV-4176). Interna
 in config, on the entry (`reason`, `issue`, `date`) or once for the whole setting in the agency's `exceptionNotes` (`{ "stopRenames": { "reason", "issue", "date" } }`);
 in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 without them are a baseline that can only shrink.
 
-1182 config exceptions across 373 agencies (106 with reason, link and date); 39 in code.
+1181 config exceptions across 372 agencies (105 with reason, link and date); 39 in code.
 
 | Kind | Setting | Agencies | Entries | Reason | Link | Date |
 |---|---|---|---|---|---|---|
-| Not shown everywhere | `shows` | 212 | 212 | 65 | 65 | 60 |
+| Not shown everywhere | `shows` | 211 | 211 | 64 | 64 | 59 |
 | Mode corrected | `modeOverrides` | 43 | 117 | 117 | 34 | 0 |
 | Stop renamed | `stopRenames` | 5 | 465 | 2 | 2 | 2 |
 | Route renamed | `routeRenames` | 6 | 95 | 4 | 4 | 4 |
@@ -209,7 +209,6 @@ in code, in `scripts/audit/codeExceptions.ts`. Entries from before 2026-12-05 wi
 | hocts | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | no-service-days | #216 | — |
 | hudsonlink | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | hy-line-cruises | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 11239). Dry run: 1 routes, schedule to 20270401. | CIV-3723 | 2026-12-01 |
-| indygo | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | jaunt | map mac, agencyPages mac, history mac, night mac, liveMap mac, liveAnalysis mac, mcp mac,… | CIV-3723 (2026-12-01): added hidden; written data terms being checked in CIV-3744 (NTD 30045). Dry run: 8 routes, schedule to 20261231. | CIV-3723 | 2026-12-01 |
 | jfk-airtrain | mcp nowhere | Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts). | #1693 | 2026-11-22 |
 | kingston | liveMap mac | Its Live map is held back from the public site (set on its Live map place). | CIV-4187 | 2026-12-05 |

@@ -86,10 +86,6 @@
       "default": "public",
       "mcp": "nowhere"
     },
-    "indygo": {
-      "default": "public",
-      "mcp": "nowhere"
-    },
     "max-transit": {
       "default": "public",
       "mcp": "nowhere"

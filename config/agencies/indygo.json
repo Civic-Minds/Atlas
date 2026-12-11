@@ -57,17 +57,6 @@
   "lastFeedContentKey": "b2d19aca3cb903de",
   "lastTimetableKey": "777207e474692be6",
   "timetableChangedAt": "20261123",
-  "shows": {
-    "default": "public",
-    "mcp": "nowhere"
-  },
-  "exceptionNotes": {
-    "shows": {
-      "reason": "Its data terms bar sharing with other tools, so the MCP leaves it out (the reason: shared/rules/redistribution.ts).",
-      "issue": "#1693",
-      "date": "2026-11-22"
-    }
-  },
   "dataLicense": {
     "url": "https://web.archive.org/web/20250408014248/https://www.indygo.net/about-indygo/indygo-developer-content-area/",
     "attribution": "none",
