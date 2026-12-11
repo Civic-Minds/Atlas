@@ -53,6 +53,9 @@ export default function ModeTab({
   // screen (axe label-content-name-mismatch); a different ariaLabel (History's "Back to …") follows them.
   const shown = extraEl ? `${label} ${extra}` : label;
   const name = ariaLabel && ariaLabel !== label ? `${shown}, ${ariaLabel}` : shown;
+  // CIV-5046: the bar's and the phone menu's tabs warm the mode the same way, and read the same words.
+  const warm = { onPointerEnter: onWarm, onFocus: onWarm, onTouchStart: onWarm };
+  const words = <><span>{label}</span>{extraEl && ' '}{extraEl}</>;
   if (variant === 'menu-trigger') {
     return (
       <button
@@ -73,18 +76,14 @@ export default function ModeTab({
       <button
         type="button"
         onClick={onClick}
-        onPointerEnter={onWarm}
-        onFocus={onWarm}
-        onTouchStart={onWarm}
+        {...warm}
         aria-pressed={active}
         data-mode-tab
         aria-label={name}
         className={`sm:hidden ${PHONE_PILL} ${FOCUS} ${state}${dim}`}
       >
         {icon}
-        <span>{label}</span>
-        {extraEl && ' '}
-        {extraEl}
+        {words}
       </button>
     );
   }
@@ -92,9 +91,7 @@ export default function ModeTab({
     <button
       type="button"
       onClick={onClick}
-      onPointerEnter={onWarm}
-      onFocus={onWarm}
-      onTouchStart={onWarm}
+      {...warm}
       aria-pressed={active}
       aria-label={name}
       data-mode-tab
@@ -102,11 +99,7 @@ export default function ModeTab({
       className={`group/tab hidden sm:flex h-8 ${modeTabSpacing(collapsed)} items-center rounded-full shrink-0 transition-[color,background-color,border-color,padding,gap] ${TRANSITION_BASE} motion-reduce:transition-none ${FEATURES.modeTransitions && collapsed ? 'delay-100' : ''} text-xs font-bold border ${FOCUS} ${state} ${collapsed ? MODE_TAB_PEEK : ''}${dim}`}
     >
       {icon}
-      <ModeTabLabel collapsed={collapsed}>
-        <span>{label}</span>
-        {extraEl && ' '}
-        {extraEl}
-      </ModeTabLabel>
+      <ModeTabLabel collapsed={collapsed}>{words}</ModeTabLabel>
     </button>
   );
 }
