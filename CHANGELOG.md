@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools no longer say an agency runs no routes when its routes just have too few trips for a frequency**: Ontario Northland read "No routes run on weekdays in the Midday" though 16 of its routes run then ([#1564](https://github.com/Transit-Atlas/Atlas-Internal/issues/1564))
 - **Atlas Studio's AI tools can rank agencies with the fewest frequent routes first**: "which Ontario agencies have the fewest routes every 30 minutes" only had the most-first list; agencies with no service in that part of the day are named apart instead of being ranked fewest ([#1532](https://github.com/Transit-Atlas/Atlas-Internal/issues/1532))
 - **Atlas Studio's trip tools read each agency's current schedule**: trip times, transfer waits, service amounts and first trips came from timetables uploaded once on November 29, so 198 agencies whose schedule changed since were answered from the old one; every rebuild and refresh now uploads them ([#1568](https://github.com/Transit-Atlas/Atlas-Internal/issues/1568))
 - **Atlas Studio's AI tools no longer give 0 km for routes whose km Atlas hasn't measured yet**: TTC 504 and 7 read 0 km with every trip called shapeless, because the published timetables predate km; they now say Atlas has no km figure yet ([#1568](https://github.com/Transit-Atlas/Atlas-Internal/issues/1568))
