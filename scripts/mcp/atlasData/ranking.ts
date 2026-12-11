@@ -8,6 +8,7 @@ import { mayRedistribute } from '../../../shared/rules/redistribution';
 import { availableAgencies, hasWholeWords } from './catalog';
 import { hasPeriodWait } from './routes';
 import { index, setIndex, store } from './state';
+import { routeName as mapRouteName } from '../routeName';
 
 /** A ranking file's wait as a filter reading (RankWait). */
 export function rankWaitReading(w: RankWait | undefined): RouteFilterReading {
@@ -89,21 +90,28 @@ export async function routeLongNames(slug: string): Promise<Map<string, string |
   for (const labels of Object.values(byDay)) for (const [route, name] of labels ?? []) if (!out.get(route)) out.set(route, name);
   return out;
 }
+/**
+ * Atlas-Internal#1566: one line of the weekday route-name text: the route as the map labels it (routeName: "Metro E Line",
+ * not the raw join "Metro E Line Metro E Line"), a tab, then the raw short and long names a search matches on. The build
+ * (splitBuild) and the local reader both write it here; a line from an older build with no tab is its own label.
+ */
+export const routeNameLine = (agency: { slug: string; name: string }, [route, name]: RouteLabel): string =>
+  `${mapRouteName(agency, route, name)}\t${route}${name && name !== route ? ` ${name}` : ''}`;
+const lineLabel = (line: string) => line.split('\t')[0];
+const lineMatches = (line: string, q: string) => hasWholeWords(line.includes('\t') ? line.split('\t')[1] : line, q);
+
 /** Agencies with a weekday route whose name holds the text as whole words (#1682), each with up to six of those routes' names (finding a service brand such as Viva). */
 export async function agenciesWithRouteName(text: string): Promise<Array<{ agency: string; routes: string[] }>> {
   const q = text.trim().toLowerCase();
-  const labelOf = ([route, name]: RouteLabel) => `${route}${name ? ` ${name}` : ''}`;
   // #1687: only agencies this server has schedules for, so a pointer never leads to "no data here".
   const have = new Set((await availableAgencies()).map(a => a.slug));
+  const found = (agency: string, lines: readonly string[]) => {
+    const names = [...new Set(lines.filter(line => line && lineMatches(line, q)).map(lineLabel))];
+    return names.length ? [{ agency, routes: names.slice(0, 6) }] : [];
+  };
   if (store.routeNameText) {
     const [agencies, texts] = await Promise.all([rankAgencies(), store.routeNameText()]);
-    return (agencies ?? []).filter(a => have.has(a.slug)).flatMap(a => {
-      const names = [...new Set((texts?.[a.slug] ?? '').split('\n').filter(line => line && hasWholeWords(line, q)))];
-      return names.length ? [{ agency: a.name, routes: names.slice(0, 6) }] : [];
-    });
+    return (agencies ?? []).filter(a => have.has(a.slug)).flatMap(a => found(a.name, (texts?.[a.slug] ?? '').split('\n')));
   }
-  return ((await agencyIndex()) ?? []).filter(a => have.has(a.slug)).flatMap(a => {
-    const names = [...new Set((a.days.Weekday ?? []).filter(r => hasWholeWords(`${r.route} ${r.name ?? ''}`, q)).map(r => labelOf([r.route, r.name])))];
-    return names.length ? [{ agency: a.name, routes: names.slice(0, 6) }] : [];
-  });
+  return ((await agencyIndex()) ?? []).filter(a => have.has(a.slug)).flatMap(a => found(a.name, (a.days.Weekday ?? []).map(r => routeNameLine(a, [r.route, r.name ?? null]))));
 }

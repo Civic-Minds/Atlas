@@ -4,7 +4,7 @@ import { splitPaths, type SplitRows, type SplitStop } from '../../shared/mcpSpli
 import type { AtlasStore, IndexedAgency, McpAgency, McpHistoryAgency } from '../../shared/mcpStore';
 import { buildHistoryNetwork } from './historyNetwork';
 import { routeDirectionLabels } from '../../src/utils/liveGrouping';
-import { currentStore, labelsOf, rankAgencyOf, routesOn, summarize, waitsOf } from './atlasData';
+import { currentStore, labelsOf, rankAgencyOf, routeNameLine, routesOn, summarize, waitsOf } from './atlasData';
 
 type Files = Array<[string, unknown]>;
 
@@ -69,7 +69,7 @@ export function rankFiles(index: IndexedAgency[]): Files {
   for (const day of DAY_TYPES) files.push([splitPaths.rankWaits(day), Object.fromEntries(index.map(a => [a.slug, waitsOf(a.days[day] ?? [])]))]);
   for (const day of DAY_TYPES) files.push([splitPaths.rankLabelsDay(day), Object.fromEntries(index.filter(a => a.days[day]).map(a => [a.slug, labelsOf(a.days[day]!)]))]);
   for (const a of index) files.push([splitPaths.rankLabels(a.slug), Object.fromEntries(DAY_TYPES.filter(d => a.days[d]).map(d => [d, labelsOf(a.days[d]!)]))]);
-  files.push([splitPaths.routeNameText, Object.fromEntries(index.map(a => [a.slug, labelsOf(a.days.Weekday ?? []).map(([route, name]) => `${route}${name ? ` ${name}` : ''}`).join('\n')]))]);
+  files.push([splitPaths.routeNameText, Object.fromEntries(index.map(a => [a.slug, labelsOf(a.days.Weekday ?? []).map(l => routeNameLine(a, l)).join('\n')]))]);
   return files;
 }
 
