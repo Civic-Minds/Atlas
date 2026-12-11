@@ -1,4 +1,5 @@
 import { delayStatus } from './liveDelayStatus';
+import { LINE_TRIAL_FULL_COLOUR_OPACITY, lineTrialFullColour } from './lineTrial';
 import { publicTierIndex } from './publicTierIndex';
 import { HEADWAY_TIERS, MAP_ZOOM_HEADWAY_STEPS, MAP_ZOOM_DEFAULT_MAX_HEADWAY, type HeadwayTier } from './config';
 import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency } from './nightService';
@@ -143,7 +144,11 @@ export function headwayThresholdForZoom(zoom: number): number {
  * top-level).
  */
 /** A detailed route line's opacity at each zoom (zoom, opacity): the frequency styling's and the layers' defaults (CIV-4757). */
-export const ROUTE_LINE_OPACITY_STOPS = [[8, 0.7], [11, 0.8], [14, 0.9]] as const;
+const TODAY_ROUTE_LINE_OPACITY_STOPS = [[8, 0.7], [11, 0.8], [14, 0.9]] as const;
+// CIV-4919: the dev-only line trial's full-colour options draw every stop at full colour (shared/lineTrial.ts).
+export const ROUTE_LINE_OPACITY_STOPS: ReadonlyArray<readonly [number, number]> = lineTrialFullColour()
+  ? TODAY_ROUTE_LINE_OPACITY_STOPS.map(([z]) => [z, LINE_TRIAL_FULL_COLOUR_OPACITY] as const)
+  : TODAY_ROUTE_LINE_OPACITY_STOPS;
 
 export function buildDefaultRouteLineOpacityExpression(headwayExpr: unknown, partialMatch?: unknown): unknown[] {
   const expr: unknown[] = ['interpolate', ['linear'], ['zoom']];
