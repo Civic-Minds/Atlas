@@ -125,13 +125,13 @@ export function useCompareView({ compareActive, compareLinked, setCompareLinked,
     setCompareSide(defaultCompareSide(compareA));
     const to = compareAddress(window.location.pathname, window.location.search, true);
     if (to) navigate(to);
-  }, [compareA, navigate]);
+  }, [compareA, navigate, setCompareLinked, setCompareSide]);
   const exitCompare = useCallback(() => {
     setCompareLinked(true);
     setCompareSide(null);
     const to = compareAddress(window.location.pathname, window.location.search, false);
     if (to) navigate(to);
-  }, [navigate]);
+  }, [navigate, setCompareLinked, setCompareSide]);
   // An old map link carrying side B's settings opens Compare; its address becomes /apps/compare in place.
   useEffect(() => {
     if (!compareActive) return;

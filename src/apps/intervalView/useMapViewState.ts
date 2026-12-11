@@ -193,7 +193,7 @@ export function useSelectedRouteOutOfFilter({ selectedRoute, frequentServiceView
       showCorridorBand: false,
       selectedRoute: null,
     }, routesForStop);
-  }, [day, frequentServiceView, bustangView, hideLimitedService, hideSpan, layers, livePollingOnly, maxHeadway, period, routesForStop, selectedAgencies, selectedModes, selectedRoute]);
+  }, [day, frequentServiceView, bustangView, hideLimitedService, hideSpan, layers, livePollingOnly, maxHeadway, period, routesForStop, selectedAgencies, selectedModes, selectedRoute, nightServiceView]);
   return selectedRouteOutOfFilter;
 }
 
