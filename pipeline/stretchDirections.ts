@@ -445,7 +445,7 @@ export function directionStretches(
     return hit;
   };
   const stretched = main ? merged.flatMap(t => {
-    const s = { ...stretch('tail', t.stops, t.km), position: t.position };
+    const s = { ...stretch('tail', t.stops, t.km), position: t.position, ...(t.position === 'before' ? { originStarts: regular.some(p => t.stops.includes(p.stops[0])) } : {}) };
     // Off, or a disconnected whole piece, or already legacy-sized: exactly as before.
     if (!piecesByTripsFromEnv() || t.whole || (t.stops.length >= LEGACY_PIECE_MINIMUM.minStops && t.km >= LEGACY_PIECE_MINIMUM.minKm)) return [s];
     // Per period: the patterns regular in it decide. A stop every regular trip of the period serves is no boundary in it (M101: the

@@ -447,6 +447,7 @@ export interface PieceNamingFeature { headsign: string; stopOrder: readonly stri
  *   Saturday eastbound: "Tower Rd"), else the name of its last stop;
  * - a piece that comes before the trunk (`before`: an origin leg, as RTD 15 westbound and DRT 900 have) is not a destination, so it is named by where
  *   it starts ("from <first stop name>"), the card's existing "from A to B" form;
+ *   (only where a pattern starts on it, CIV-4956: else its trips are another origin leg's, RTD 31 toward Evans from Federal Blvd & W 104th Ave);
  * - a piece between trunk stops, or one with no name to give, has no line.
  * Returns why when it gets none.
  */
@@ -456,11 +457,14 @@ export function nameUnnamedPiece(
   mainStops: readonly string[] | null,
   features: readonly PieceNamingFeature[],
   stopNameOf?: (stopId: string) => string | undefined,
+  originStarts?: boolean,
 ): { to: string } | { from: string } | { why: string } {
   if (!mainStops || mainStops.length === 0) return { why: 'no trunk to place the piece against' };
   if (tailStops.length === 0) return { why: 'piece has no stops' };
   const nameOf = (stopId: string) => stopNameOf?.(stopId)?.trim() || undefined;
   if (position === 'before') {
+    // CIV-4956: a "from" row stands for buses that start on the leg; where none does, its trips are another origin leg's passing through.
+    if (originStarts === false) return { why: 'origin leg where no pattern starts: its trips come in from another leg' };
     const name = nameOf(tailStops[0]);
     return name ? { from: name } : { why: 'origin leg with no stop name to say where it starts' };
   }

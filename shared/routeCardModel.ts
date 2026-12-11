@@ -233,7 +233,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
     // must be visible. The trunk is one line, always shown (no 0.65 rule), and each branch is its own line from its piece:
     // a reading, "every N until HH:MM" for a tail, or the no-number words (noNumberRowLabel) for a piece with too few or uneven trips. A branch the card hid for the period (#1115)
     // gets its line back. The main stretch's own row stays (it names a destination) and the trunk line is left out only when that row already reads the same number.
-    // CIV-3777 (Brampton only, feature branchLinesUnderNoNumberTrunk): where the trunk has no number, the branches still read their own lines;
+    // CIV-3777 (Brampton and TransLink 314 only, CIV-4956; feature branchLinesUnderNoNumberTrunk): where the trunk has no number, the branches still read their own lines;
     // the trunk gets no line of its own.
     const rowBranch = work.rowBranch;
     const { slotFeatures, hasSlot, pieces } = rowBranch
@@ -307,13 +307,13 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
         } }];
       });
       // #1636: a branch with no feature of its own gets a row named from where it ends ("to Tower Rd"), the words every branch row has. An origin leg
-      // (one that comes before the trunk) is named from where it starts, in the existing "from A to B" form, and only when the direction has no named branch row:
-      // a named row already speaks for the starting legs (DRT 900 eastbound: "to Ritson every 13-24 min" reads both of its starting legs, so the second gets no row).
+      // (one that comes before the trunk) is named from where it starts, in the existing "from A to B" form.
+      // CIV-4956 (Ryan, 2026-12-10, picked 1; supersedes #1636's "only when the direction has no named branch row"): buses that start partway get
+      // their own "from X" row even when the direction already has a branch row (Brampton 5 weekday evening: "from Gore Meadows CC" beside "to Bovaird West").
       const mainFeature = rows.find(r => r.feature.stretchRole === 'main')?.feature ?? group.directionFeatures?.[0] ?? rows[0]?.feature;
       const unnamedRows = mainFeature ? [...pieces.branches].filter(([index]) => !hasSlot(index)).sort(([a], [b]) => a - b).flatMap(([index, t]): CardRow[] => {
         const name = pieces.names.get(index);
         if (!name) return [];
-        if (name.from && [...pieces.branches].some(([other]) => hasSlot(other))) return [];
         const d: ShapeProperties = { ...mainFeature, headsign: name.to ?? mainFeature.headsign, routeVariant: name.from ? `from ${name.from}` : undefined, stopOrder: [`piece${index}`], stretchRole: 'tail', stretchIndex: index };
         const base = rowOf(d, index);
         // The existing origin form needs a row that starts elsewhere to count as a different origin: the direction's own rows,

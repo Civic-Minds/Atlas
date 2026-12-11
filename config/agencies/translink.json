@@ -21,6 +21,16 @@
     49.48,
     -122.3
   ],
+  "branchLinesUnderNoNumberTrunk": [
+    "314"
+  ],
+  "exceptionNotes": {
+    "branchLinesUnderNoNumberTrunk": {
+      "reason": "Route 314 weekday AM: the shared stretch has no number, so the card showed no branch rows; with the setting, the buses starting at River Rd @ Centre St get their own row (about every 40). Listed route only (314).",
+      "issue": "CIV-4956",
+      "date": "2026-12-10"
+    }
+  },
   "feedUrl": "https://gtfs-static.translink.ca/gtfs/google_transit.zip",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-696/latest.zip",
   "lastFeedExpiry": "20270103",
