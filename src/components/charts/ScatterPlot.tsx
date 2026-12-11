@@ -108,6 +108,8 @@ export function scatterLayout(points: readonly ScatterPoint[], { width, height, 
 
 /** CIV-4927: the popup's width, so it can open on the dot's left where the right side has no room. */
 const POPUP_W = 224;
+/** How far the popup sits from the dot's centre, clear of the dot and its halo. */
+const POPUP_GAP = 14;
 
 export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, formatY, formatXEnd, height = 280, xMin, yMin, labelDots = false, xLog = false }: {
   points: readonly ScatterPoint[];
@@ -139,7 +141,7 @@ export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, fo
   const labels = placed;
   return (
     <figure className="m-0">
-      <div ref={ref} role="group" aria-label={label} aria-describedby={tableId} onMouseLeave={part.clear} className="relative">
+      <div ref={ref} role="group" aria-label={label} aria-describedby={tableId} onMouseLeave={part.clear} className="relative cursor-default select-none">
         {width > 0 && points.length > 0 && (
           <svg width={width} height={height} className="block overflow-visible">
             {ya.ticks.map(t => (
@@ -177,12 +179,20 @@ export default function ScatterPlot({ points, label, xTitle, yTitle, formatX, fo
         )}
         {width === 0 && <div style={{ height }} />}
         {/* CIV-4927 (Ryan: "why not make this a popup beside the dot instead of here"): the dot's line opens beside it, on the
-            same Panel the map's floating cards use (ContextPopup), on the left where the right has no room. */}
+            same Panel the map's floating cards use (ContextPopup). Ryan, on the first version: "it shows me th eI pointer here",
+            and it sat on the dot's name: it opens on the side away from the name (the left where the right has no room), never
+            takes the pointer, and the chart's text never shows a text cursor. */}
         {shown && width > 0 && (() => {
-          const x = px(shown.x), y = py(shown.y), left = x + 12 + POPUP_W > width;
+          const x = px(shown.x), y = py(shown.y);
+          const anchor = labels?.get(shown.key)?.anchor;
+          const nameOnRight = anchor !== 'end';
+          // A name above the dot ('middle'): the popup opens below the dot instead of level with it.
+          const below = anchor === 'middle';
+          const roomRight = x + POPUP_GAP + POPUP_W <= width, roomLeft = x - POPUP_GAP - POPUP_W >= 0;
+          const left = nameOnRight ? roomLeft || !roomRight : !roomRight;
           return (
-            <Panel role="status" aria-hidden="true" data-testid="scatter-popup" className={`absolute ${Z_PANEL} pointer-events-none px-3 py-2 ${CHART_TEXT}`}
-              style={{ width: 'max-content', maxWidth: POPUP_W, top: Math.max(0, y - 12), ...(left ? { right: width - x + 12 } : { left: x + 12 }) }}>
+            <Panel role="status" aria-hidden="true" data-testid="scatter-popup" className={`absolute ${Z_PANEL} pointer-events-none select-none cursor-default px-3 py-2 ${CHART_TEXT}`}
+              style={{ width: 'max-content', maxWidth: POPUP_W, ...(below ? { top: y + POPUP_GAP / 2 } : { top: y, transform: 'translateY(-50%)' }), ...(left ? { right: width - x + POPUP_GAP } : { left: x + POPUP_GAP }) }}>
               <span className={CHART_COUNT}>{shown.label}</span> {shown.sentence}
             </Panel>
           );
