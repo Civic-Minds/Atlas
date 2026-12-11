@@ -55,6 +55,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **A route card names one long wait only when it is at least 1.5 times the usual wait and 10 minutes longer**: small gaps on frequent routes, like 18 against 10, no longer get "with one gap" words, and the card and the pipeline now use one test.
 - **The home page responds sooner on phones**: the map's route data is now prepared in the background and handed over in small pieces, instead of freezing the page for seconds while it loads.
 - **A frequent route's card shows its range of waits instead of "Irregular"**: where buses come every 15 min or better but unevenly, riders see the shortest and longest wait, such as "every 8–22 min".
+- **A part of the day that starts slowly and then settles reads "every N from [time]"**: TransLink 99's weekday morning read "every 23", the wait before the first bus, where buses come every 6 from 7:12
 - **The internal Analytics page says why its figures didn't load, such as "Google Analytics timed out"**: it gave the same unexplained line whatever went wrong, so a passing failure couldn't be traced afterwards
 - **Atlas Studio's AI tools recover after a failed read instead of failing until the next release**: a ranking question could keep failing after one interrupted call.
 - **Atlas Studio no longer says an LA Metro branch starts at a bus yard**: route 40 toward Redondo Beach read "from Division 13 Layover"; it now starts at Patsaouras Transit Plaza, as trip names already skip layovers for LA Metro, Duluth and Santa Barbara.

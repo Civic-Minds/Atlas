@@ -151,6 +151,13 @@ export const SLOW_START_MIN_DEPARTURES = 4;
 /** CIV-1411: no gap in a steady run is over this many times its typical gap. */
 export const SLOW_START_STEADY_RATIO = 1.5;
 /**
+ * CIV-4372 (Ryan, 2026-12-11, picked 1): where no start passes the steady test, a run that begins steady (its first gap under
+ * this many times its typical gap) and holds no gap over it still reads "every N from [time]".
+ */
+export const SLOW_START_RAGGED_RATIO = 2;
+/** CIV-4372: the strictly steady pass of that fallback covers at least this share of the period. */
+export const SLOW_START_RAGGED_MIN_SHARE = 1 / 3;
+/**
  * CIV-3649: five numbers the route card and hour chart had typed by hand, each named where it was used (CIV-3635 found no
  * existing constant with the same meaning). Named from the values the code already used; none is a rule Ryan has set.
  *
