@@ -243,17 +243,24 @@ export function hourlyFrequency(r: RouteRows, start: number, end: number, endOf?
     return true;
   }).map(({ row, towards }) => {
     const shared = sharedStretchOf(row, towards);
-    // Each branch's own frequency in an hour: the direction's tail beyond the split that only that branch runs (its stop is on
-    // that branch alone), read at the tail's stop as the route card's branch lines are. 
-    const tails = tailStretches(row) as Array<{ refStop?: string | null; hourly?: Record<string, number | null> | null; rows?: { hourly?: Record<string, number | null> | null } | null }>;
-    const ownTail = (p: { row: ShapeProperties }) => tails.find(t => t.refStop != null && stopsOf(p.row).includes(t.refStop) && shared!.patterns.every(o => o.row === p.row || !stopsOf(o.row).includes(t.refStop!)));
+    // Each branch's own frequency in an hour, as the route card's branch line reads it: the hourly figure of a tail of the branch's
+    // own row (a tail only that branch runs first, else the tail its row carries its own figure on). Atlas-Internal#1565: reading
+    // the column row's tails left TTC 504 to Broadview with none, and the fallback, the row's hourly read at the shared stop, said
+    // every 4 beside the card's every 10 (501 to Humber: 5 beside 10). That figure is the stretch's, never a branch's, so it is gone.
+    type Tail = { refStop?: string | null; hourly?: Record<string, number | null> | null; rows?: { hourly?: Record<string, number | null> | null } | null };
+    const hourlyOf = (t: Tail) => t.rows?.hourly ?? t.hourly;
+    const branchHourly = (p: { row: ShapeProperties }) => {
+      const mine = (tailStretches(p.row) as Tail[]).filter(t => t.refStop != null && stopsOf(p.row).includes(t.refStop) && hourlyOf(t) != null);
+      const alone = mine.find(t => shared!.patterns.every(o => o.row === p.row || !stopsOf(o.row).includes(t.refStop!)));
+      return alone ? hourlyOf(alone) : mine.find(t => t.rows?.hourly != null)?.rows?.hourly;
+    };
     const eachBranch = (h: number) => {
       if (!shared) return null;
-      // A branch row that isn't the direction's main row reads its own trips where no tail of its own carries an hourly figure
-      // (TTC 504's Broadview and Dundas West tails have none).
-      const parts = shared.patterns.map(p => { const t = ownTail(p); const v = (t?.rows?.hourly ?? t?.hourly)?.[h] ?? (p.row.stretchRole !== 'main' ? hourlyHeadways(p.row)?.[h] : null); return p.towards && v != null ? `${p.towards} ${headwayEvery(v)}` : null; });
-      // Every branch or none: one branch's figure alone would read as the whole column's split.
-      return parts.every(Boolean) ? joinList(parts as string[]) : null;
+      // A branch with no trips of its own that hour (TTC 501 to Long Branch at noon) is left out, not given the stretch's figure.
+      const running = shared.patterns.filter(p => (hoursOf(p.row)[String(h)] ?? 0) > 0);
+      const parts = running.map(p => { const v = branchHourly(p)?.[h]; return p.towards && v != null ? `${p.towards} ${headwayEvery(v)}` : null; });
+      // Two branches or more, each with its own figure, or none: one branch's figure alone would read as the whole column's split.
+      return parts.length > 1 && parts.every(Boolean) ? joinList(parts as string[]) : null;
     };
     return {
     towards: sharedTowards(row, towards),
