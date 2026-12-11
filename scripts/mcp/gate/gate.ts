@@ -77,6 +77,8 @@ async function takeSnapshot(which: string): Promise<void> {
   gz('catalog-public.json', JSON.stringify({ ...catalog, agencies: catalog.agencies.filter(a => slugs.has(a.slug) || rowsOnly.has(a.slug)) }));
   const history = JSON.parse((await getText(`${base}/atlas/history-config.json`))!) as Array<{ slug: string }>;
   gz('history-config.json', JSON.stringify(history.filter(h => slugs.has(h.slug))));
+  // The site's coverage totals (list_agencies' country and region counts) freeze with the snapshot too: data PRs rewrite them.
+  gz('atlas-coverage.json', readFileSync(join(ROOT, 'shared/data/atlas-coverage.json'), 'utf8'));
   writeFileSync(snapshotFile, `${JSON.stringify({ ...snapshot, releaseId: pointer.releaseId, rolledAt: new Date().toISOString().slice(0, 10) }, null, 2)}\n`);
   snapshot.releaseId = pointer.releaseId;
 }
@@ -144,6 +146,9 @@ async function runCalls(split: string, recording: boolean): Promise<GatePin[]> {
     const { serverHandlers } = await import('../serverTools');
     const { runTool } = await import('../rpc');
     data.useStore(splitStore(folderReader(split)));
+    // The coverage totals from the snapshot, not the committed file a data refresh rewrites (bot PRs #2353, #2354 stalled on it).
+    const { useSiteCoverage } = await import('../regionTotals');
+    useSiteCoverage(JSON.parse(ungz('atlas-coverage.json')));
     useLiveReader(splitLiveReader(async () => null));
     const handlers = serverHandlers as Record<string, (args: Record<string, unknown>) => unknown>;
     const out: GatePin[] = [];
