@@ -87,6 +87,18 @@ jobs:
             echo "worker-check: vitest related found no test files for ${#args[@]} words; failing instead of passing silently." >> "$out/output.txt"
             code=1
           fi
+          # CIV-5074: every vitest check also runs the guard set (scripts/ops/guard-tests.txt), which `vitest related` never
+          # finds, so a worker meets each guard before merge does. Not for a whole-suite run (it has them) or when
+          # ATLAS_SKIP_GUARD_SET=1 (the merge checks run the set themselves).
+          files=$(printf '%s\n' ${args[@]+"${args[@]}"} | grep -v -e '^-' -e '^run$' || true)
+          if [ "$tool" = vitest ] && [ -n "$files" ] && [ -f scripts/ops/guard-tests.txt ] \
+            && ! printf '%s\n' ${envs[@]+"${envs[@]}"} | grep -qx 'ATLAS_SKIP_GUARD_SET=1'; then
+            mapfile -t guards < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' scripts/ops/guard-tests.txt)
+            echo "Running the guard set: ${#guards[@]} files" | tee -a "$out/output.txt"
+            env ${ci[@]+"${ci[@]}"} ${envs[@]+"${envs[@]}"} npx vitest run "${guards[@]}" >> "$out/output.txt" 2>&1
+            gcode=$?
+            if [ "$gcode" != 0 ] && [ "$code" = 0 ]; then code=$gcode; fi
+          fi
           echo "$code" > "$out/exit-code.txt"
           tail -40 "$out/output.txt"
           exit "$code"
