@@ -54,6 +54,11 @@ describe('CIV-4831: a card names up to two long waits, none with three or more',
     expect(rest).toEqual(before);
   });
 
+  it('three own long waits name none, even where the stretch has two (exo L\'Assomption 400 weekday PM peak)', () => {
+    const p = { ...row([40, 40, 39]), stretchRole: 'main', stretchPeriodTwoGaps: { late: { every: 26, gaps: [29, 30] } } } as ShapeProperties;
+    expect(rowTrips(p, 'late').partPeriod).toBeUndefined();
+  });
+
   it('reads the gaps only where their longest is the gap the words name; older data keeps one gap', () => {
     expect(rowGapWaits(row(), 'late', 26, 40)).toEqual([40]);
     expect(rowGapWaits(row([41, 41, 41]), 'late', 26, 40)).toEqual([40]);

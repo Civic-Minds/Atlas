@@ -235,7 +235,7 @@ describe('a row that starts or stops inside the period says when (CIV-1959 follo
     const without = rowTrips({ ...g, rowPeriodGap: undefined }, 'evening', { branchReadings: true });
     expect(rowTrips(g, 'evening', { branchReadings: true }).value).toBe(without.value);
     expect(rowRuleWords(rowTrips(g, 'evening', { branchReadings: true }))).toBe(without.partPeriod);
-    const same = row({ ...g, rowPeriodGap: { evening: { every: 23, gap: 35, gaps: [35, 35] } } } as Partial<ShapeProperties>);
+    const same = row({ ...g, periodCoverageHeadway: { evening: 35 }, maxGapByPeriod: { evening: 35 }, rowPeriodGap: { evening: { every: 23, gap: 35, gaps: [35, 35] } } } as Partial<ShapeProperties>);
     expect(rowTrips(same, 'evening', { branchReadings: true }).partPeriod).toBe('every 23 min, with two 35 min gaps');
   });
   it('one gap over an hour is never named: the row reads Runs irregularly (CIV-2171, as #773\'s gap words)', () => {
@@ -254,6 +254,10 @@ describe('a row that starts or stops inside the period says when (CIV-1959 follo
     // A row whose number is not the stretch's usual wait keeps today's reading.
     const other = row({ ...m, stretchPeriodTwoGaps: { midday: { every: 18, gaps: [40, 50] } } } as Partial<ShapeProperties>);
     expect(rowTrips(other, 'midday')).toEqual(before);
+    // A row whose own longest wait is longer than the stretch's two keeps today's reading (exo L'Assomption 400 PM peak: own 40,
+    // the stretch's 29 and 30).
+    const longer = row({ ...m, maxGapByPeriod: { midday: 60 }, periodCoverageHeadway: { midday: 60 } } as Partial<ShapeProperties>);
+    expect(rowTrips(longer, 'midday').partPeriod).toBe(rowTrips({ ...longer, stretchPeriodTwoGaps: undefined }, 'midday').partPeriod);
   });
   it('a main stretch\'s one-gap words over an hour read Runs irregularly too (CIV-2171: D6, "every 5 min, with one 169 min gap")', () => {
     const m = row({ headsign: 'Main', stretchRole: 'main', headwayByPeriod: { late: 5 }, headwayByPeriodSustained: { late: false }, periodCoverageHeadway: { late: 169 }, maxGapByPeriod: { late: 169 }, stretchPeriodGap: { late: { every: 5, gap: 169 } }, stretchPeriodSustained: { late: false } } as Partial<ShapeProperties>);

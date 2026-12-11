@@ -274,12 +274,17 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
     if (gapWords.gaps) partPeriod = headwayPeriodShape({ every: gapWords.every, gaps: gapWords.gaps });
     else { partPeriod = undefined; partPeriodEvery = undefined; }
   }
-  const twoGapWords = partPeriod == null && value != null && !waitNotCadence && !range;
+  // Only where the row had no gap words of its own: a row whose own three or more long waits cleared them names none, never
+  // other waits (exo L'Assomption 400 weekday PM peak: its own 40, 30 and 29, never the stretch's "gaps of 29 and 30").
+  // Nor where the row's own longest wait is longer than the waits the words would name.
+  const ownLongest = d.maxGapByPeriod?.[key];
+  const fitsOwn = (gaps: readonly number[]) => typeof ownLongest !== 'number' || ownLongest <= Math.max(...gaps);
+  const twoGapWords = partPeriod == null && value != null && !waitNotCadence && !range && !gapWords;
   // A row's own steady service with two long waits (D6), up to an hour as CIV-2171's cap.
-  if (twoGapWords && d6TwoGaps && d6TwoGaps.gap <= PERIOD_COVERAGE_MAX_HEADWAY) { partPeriod = headwayPeriodShape(d6TwoGaps); partPeriodEvery = d6TwoGaps.every; }
+  if (twoGapWords && d6TwoGaps && d6TwoGaps.gap <= PERIOD_COVERAGE_MAX_HEADWAY && fitsOwn(d6TwoGaps.gaps ?? [d6TwoGaps.gap])) { partPeriod = headwayPeriodShape(d6TwoGaps); partPeriodEvery = d6TwoGaps.every; }
   // A main row whose stretch runs steady but for two long waits, only where its number is already the stretch's usual wait.
   const twoGaps = twoGapWords && partPeriod == null && readsShape ? d.stretchPeriodTwoGaps?.[key] : undefined;
-  if (twoGaps && twoGaps.every === value) { partPeriod = headwayPeriodShape(twoGaps); partPeriodEvery = twoGaps.every; }
+  if (twoGaps && twoGaps.every === value && fitsOwn(twoGaps.gaps)) { partPeriod = headwayPeriodShape(twoGaps); partPeriodEvery = twoGaps.every; }
   const fromSlot = typeof slotGap === 'number' && (value == null || typeof slotValue !== 'number' || value === slotValue);
   const ownGap = d.maxGapByPeriod?.[key];
   const partPeriodEdge = partPeriod != null && edgeSource != null && periodEdgeText(edgeSource) === partPeriod ? edgeSource : undefined;
