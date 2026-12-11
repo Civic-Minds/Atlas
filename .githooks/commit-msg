@@ -55,6 +55,16 @@ shared/tileFilterExprs.ts'
 
 staged=$(git diff --cached --name-only)
 
+# CIV-3199: the MCP answer gate's pins move only through npm run mcp-gate:update (or :roll), and the commit says why, so a
+# reviewer reads scripts/mcp/gate/pins-diff.md instead of a pin quietly changing to let a broken answer through.
+if echo "$staged" | grep -qx 'scripts/mcp/gate/pins.json' && ! grep -qE '^MCP-pins: .+' "$msg_file"; then
+  echo "commit-msg: blocked: this commit changes the MCP answer gate's pins (scripts/mcp/gate/pins.json)."
+  echo "Add a line saying why the answers changed (the reviewer reads scripts/mcp/gate/pins-diff.md), e.g.:"
+  echo "  MCP-pins: route_frequency now names the branch row (CIV-1234); 12 answers"
+  echo "  MCP-pins: snapshot rolled to release-abc123"
+  exit 1
+fi
+
 # Each entry is a whole-path pattern (grep -E), so the release gate's modules (releaseDiff*.ts, CIV-4129)
 # stay gated as one entry; set -f keeps the shell from expanding the pattern against the files on disk.
 touched=""
