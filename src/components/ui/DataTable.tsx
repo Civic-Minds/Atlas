@@ -233,6 +233,9 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
     });
     return values;
   };
+  // CIV-5033: no dependency list on purpose: it measures the drawn cells after every render (rows can change under the same columns);
+  // setReadable keeps the same value when nothing changed, so it never loops.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!self) return;
     // A column with no header (a row's buttons) has nothing to sort by.
