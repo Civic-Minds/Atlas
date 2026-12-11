@@ -30,7 +30,10 @@ export function directionFeaturesFromStops(rows: readonly ShapeProperties[], sto
 }
 
 /** One direction's lines on the route card for a part of the day: the shared stretch, each branch and each short turn. */
-export interface CardLinesDirection { direction: string | null; lines: Array<{ label: string; value: string }> }
+/** A card line holding a clock time ("from 4:19 PM", "until 12:23 AM"). */
+const CLOCK_IN_LINE = /\b\d{1,2}(:\d{2})? (AM|PM)\b/;
+
+export interface CardLinesDirection { direction: string | null; lines: Array<{ label: string; value: string }>; /** #1558: the stop a line's own time ("from 4:19 PM") is read at. */ readAt?: string }
 
 /**
  * CIV-4734 (Atlas-Internal#1507): the route card's own lines for one part of the day, per direction, from the card's one
@@ -39,11 +42,21 @@ export interface CardLinesDirection { direction: string | null; lines: Array<{ l
  * "every 10 until 8:23 AM"; OC Transpo 62: the shared stretch and Tunney's Pasture lines beside the grade "Irregular").
  * Empty where the card shows no service in the period.
  */
-export function cardLinesFor(r: Pick<RouteRows, 'rows'>, period: TimePeriod, context?: CardDirectionContext): CardLinesDirection[] {
+export function cardLinesFor(r: Pick<RouteRows, 'rows'>, period: TimePeriod, context?: CardDirectionContext, nameOf?: (stopId: string) => string | null): CardLinesDirection[] {
   const model = cardModelFor(r, period, context);
   if (!model) return [];
+  // #1558 (West Coast Express: "every 35 min from 4:19 PM", though the first train leaves Waterfront at 3:50 PM): a line with a
+  // clock time names the stop it is read at (the direction's measuring stop), as directionSpans' lastAtLineStop does.
+  const readAtOf = (dirId: string | number) => {
+    const stop = r.rows.filter(p => p && p.routeId != null && !p.isCorridor && dirIdNum(p.directionId as string | number | null | undefined) === dirIdNum(dirId)).map(p => directionStretch(p)?.refStop).find((s): s is string => !!s);
+    return stop && nameOf ? nameOf(stop) : null;
+  };
   return model.groups
-    .map((g, gi) => ({ direction: g.boundLabel ?? null, lines: cardGroupLines(g, gi, model.limitedWord, false).map(({ label, value }) => ({ label, value })) }))
+    .map((g, gi) => {
+      const lines = cardGroupLines(g, gi, model.limitedWord, false).map(({ label, value }) => ({ label, value }));
+      const at = lines.some(l => CLOCK_IN_LINE.test(l.value)) ? readAtOf(g.dirId) : null;
+      return { direction: g.boundLabel ?? null, lines, ...(at ? { readAt: at } : {}) };
+    })
     .filter(d => d.lines.length > 0);
 }
 
