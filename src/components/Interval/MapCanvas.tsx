@@ -347,10 +347,12 @@ const MapCanvasInner: React.FC<MapCanvasProps> = ({
   // Overlay layers (history, live vehicles) — extracted to hooks
   useHistoryLayer(mapRef, mapLoaded);
   const contextLayer = useContextLayer(mapRef, mapLoaded, contextMetric);
-  useEffect(() => { onContextYearChange?.(contextLayer.year); }, [contextLayer.year]);
+  useEffect(() => { onContextYearChange?.(contextLayer.year); }, [contextLayer.year, onContextYearChange]);
   // Clean up deck overlay on unmount
   useEffect(() => {
     return () => {
+      // CIV-5033: read at unmount on purpose: the overlay is made after mount (useLiveVehiclesLayer), so a copy taken here would be empty.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       deckOverlayRef.current?.finalize();
     };
   }, []);

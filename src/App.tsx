@@ -124,6 +124,8 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     // The map's open route carries into History (useHistoryRouteLink); the switch drops the URL's params.
     if (app === 'history') noteHistorySwitch();
     navigate(path);
+    // CIV-5032/5033: noteHistorySwitch is stable (useCallback with no deps) but declared further down, where its hook's inputs are, so it can't be listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   const [catalogAgencies, setAgencies] = useState<Agency[]>([]);
@@ -192,7 +194,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
     closeInfo();
   }, [activeApp, closeInfo]);
   // The Live route card's agency name opens that agency's page, which lives in the main map.
-  const handleLiveAgencyClick = useCallback((slug: string) => { setActiveApp('frequency'); handleAgencySelect(slug); }, [handleAgencySelect]);
+  const handleLiveAgencyClick = useCallback((slug: string) => { setActiveApp('frequency'); handleAgencySelect(slug); }, [handleAgencySelect, setActiveApp]);
   // In Live mode a route picked on the map (or deep-linked) opens Live's own card.
   const [liveRouteRequest, setLiveRouteRequest] = useState<{ slug: string; routeShortName: string; ts: number } | null>(null);
   const handleLiveRouteSelected = useCallback((slug: string, routeShortName: string) => setLiveRouteRequest({ slug, routeShortName, ts: Date.now() }), []);
@@ -232,7 +234,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
   // CIV-4186: the search results and the Live/History note are one open state, so they never show together.
   const { searchFocused, setSearchFocused, searchBlurTimer, modeNote, noteFor, closeModeNote } = useTopBarPanels();
   // CIV-2001: Studio reads the same search box (StudioSearch.tsx).
-  const studioSearch = useMemo(() => ({ query, focused: searchFocused, setQuery, setFocused: setSearchFocused }), [query, searchFocused]);
+  const studioSearch = useMemo(() => ({ query, focused: searchFocused, setQuery, setFocused: setSearchFocused }), [query, searchFocused, setSearchFocused]);
   // On phones the search box is too narrow to read what you type (#698), so while it is
   // focused it takes the whole top bar and the other header buttons step aside.
   const phoneSearchExpanded = isPhone && searchFocused;
@@ -489,7 +491,7 @@ export default function App({ onGoHome }: { onGoHome?: () => void } = {}) {
         }
       })
       .catch(() => {});
-  }, [feedRefreshMeta, infoOpen]);
+  }, [feedRefreshMeta, infoOpen, setFeedRefreshMeta]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', lightMode ? 'light' : 'dark');
