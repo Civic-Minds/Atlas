@@ -32,7 +32,7 @@ describe("each direction's first trip agrees with the line's (#1576)", () => {
   });
 
   it('a headsign both directions carry is left out, and no timetable leaves the spans as they were', () => {
-    const shared = rows.map(p => (p && Number(p.directionId) === 1 ? { ...p, headsigns: [...(p.headsigns ?? []), 'Aldershot GO'] } : p));
+    const shared = rows.map(p => (p && Number(p.directionId) === 1 ? { ...p, headsigns: [...((p as { headsigns?: string[] }).headsigns ?? []), 'Aldershot GO'] } : p));
     const before = directionSpansFor({ rows: shared }, context, names);
     expect(directionSpansFor({ rows: shared }, context, names, new Map([['Aldershot GO', [250]]]))).toEqual(before);
     expect(directionSpansFor({ rows }, context, names, null)).toEqual(directionSpansFor({ rows }, context, names));

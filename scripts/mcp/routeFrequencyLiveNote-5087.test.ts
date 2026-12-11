@@ -14,7 +14,7 @@ import { MCP_ANSWER_NOTES } from './answerNotes';
 const fx = JSON.parse(readFileSync(join(import.meta.dirname, '../../src/utils/__tests__/fixtures/ttc-29-weekday.json'), 'utf8')) as { features: Array<{ properties: Record<string, unknown> }> };
 const useRoute = (id: string, slug = 'ttc', name = 'Toronto Transit Commission') => {
   const lines = fx.features.map(f => ({ ...f, properties: { ...f.properties, routeId: id, routeShortName: id }, geometry: { type: 'LineString', coordinates: [[0, 0], [0, 1]] } }));
-  data.useStore(memoryStore({ catalog: [{ slug, name, region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { [slug]: { shortName: slug === 'ttc' ? 'TTC' : null, parentAgency: null, timezone: 'America/Toronto' } }, files: { [slug]: lines as never } }));
+  data.useStore(memoryStore({ catalog: [{ slug, name, region: 'Ontario', lastFeedExpiry: '20271231' }] as never, meta: { [slug]: { shortName: (slug === 'ttc' ? 'TTC' : null) as string, parentAgency: null, timezone: 'America/Toronto' } }, files: { [slug]: lines as never } }));
 };
 
 describe('route_frequency says when Atlas Live has no recordings of the route (#1561)', () => {
