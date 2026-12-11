@@ -243,6 +243,20 @@ export function serviceSpan(r: RouteRows) {
   return {
     first: allNight ? null : runs.first != null ? serviceClock(runs.first) : runs.hours.length ? duringHour(runs.hours[0]) : null,
     last: allNight ? null : runs.last != null ? serviceClock(runs.last) : runs.hours.length ? duringHour(runs.hours[runs.hours.length - 1]) : null,
-    breaks: (runs.gaps ?? []).map(([a, b]) => `${serviceClock(a)}–${serviceClock(b)}`),
+    breaks: lineBreaks(r.rows, runs.gaps ?? []).map(([a, b]) => `${serviceClock(a)}–${serviceClock(b)}`),
   };
+}
+
+/**
+ * CIV-4985 (Atlas-Internal #1540): a whole-line break is given only where every direction has a break of its own at that
+ * time. The West Coast Express runs west in the morning and east in the afternoon: no trip of either runs 8:40 AM-3:50 PM,
+ * but neither direction breaks, so the line has no break; each direction's own breaks are in its directionSpans line.
+ */
+function lineBreaks(rows: RouteRows['rows'], gaps: ReadonlyArray<[number, number]>): Array<[number, number]> {
+  if (!gaps.length) return [];
+  const feats = rows.filter(p => p && p.routeId != null && !p.isCorridor);
+  const dirs = [...new Set(feats.map(p => Number(p.directionId ?? 0)))];
+  if (dirs.length < 2) return [...gaps];
+  const own = dirs.map(d => routeRuns(feats.filter(p => Number(p.directionId ?? 0) === d) as never, undefined)?.gaps ?? []);
+  return gaps.filter(([a, b]) => own.every(dirGaps => dirGaps.some(([c, d]) => c < b && d > a)));
 }
