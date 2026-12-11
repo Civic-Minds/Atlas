@@ -17,7 +17,7 @@ const PERIOD_FLAT_PREFIXES = [
   ['routeRunsByPeriod', 'rr'],
   // CIV-1579 shadow: the route's trunk (main stretch) filter value per period. Nothing reads it yet.
   ['routeTrunkHeadwayByPeriod', 'tv'],
-  // CIV-238: the grades a period fails once its first and last waits count (a bit mask, pipeline/edgeWaits.ts).
+  // CIV-238: the grades a period fails once its first and last waits count (a bit mask, shared/edgeWaits.ts).
   ['routeEdgeWaitFailByPeriod', 'ewf'],
   // CIV-3748: a steady card row's own number per period (shared/steadyCardRows.ts), read first by tileEffectiveHeadwayExpr.
   ['steadyRowHeadwayByPeriod', 'srv'],

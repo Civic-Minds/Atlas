@@ -145,6 +145,27 @@ export const AIRPORT_STORY_DRAFT: Pick<ResearchStoryText, 'path' | 'cardTitle' |
   ],
 };
 
+/**
+ * CIV-5013: the airport story's flights map (Ryan picked the BTS option, 2026-12-10). Editorial draft under CIV-4304;
+ * the scope sentence is what CIV-5013 asks the story to say (domestic flights on the major airlines; Canada transit only).
+ * CIV-5013 (Questions, 2026-12-11): the heading is the legend's words (site wording, settled under CIV-4304; "after the
+ * last bus" read as late arrivals only), and the intro states the rule as built: an arrival counts when no bus or train
+ * leaves the airport in the hour it lands, a departure when none leaves in the hour before it takes off (Atlas-Airports
+ * code/flights_bts.py).
+ */
+export const AIRPORT_FLIGHTS_COPY = {
+  heading: 'Flights with no transit',
+  intro: 'Each dot is a US airport, sized by its scheduled flights a week and coloured by the share with no bus or train leaving the airport in the hour a flight lands, or in the hour before it takes off.',
+  scope: (month: string) => `It counts domestic flights on the major US airlines, from the federal on-time flight data for ${month}. Canadian airports show transit only.`,
+  legendTitle: 'Flights with no transit',
+  transitOnly: 'Transit only, no flight data',
+  pickHint: 'Pick an airport to see its numbers.',
+  flightsPerWeek: (n: string) => `${n} scheduled flights a week`,
+  shareLine: (pct: string) => `${pct} land or leave when no transit runs`,
+  weekdayLine: (arrivals: string, departures: string) => `On a weekday, ${arrivals} arrivals and ${departures} departures with no transit`,
+  source: 'Flights: US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance.',
+} as const;
+
 const FALLOFF_HEADING = 'Where does frequent service go on Sunday evening?';
 
 /** #1074 (CIV-770): beta only, not listed on /research yet, so it has no card or share picture. Draft words, for Ryan's OK. */

@@ -166,7 +166,7 @@ export function firstDepartureOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, ro
 }
 
 /** Every start of the routes' trips that run that day (minutes after midnight of the service day). */
-function dayStartsOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number[] {
+export function dayStartsOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number[] {
   const want = new Set(routeIds);
   const routes = new Set(t.routes.flatMap(([id], i) => (want.has(id) ? [i] : [])));
   const starts: number[] = [];

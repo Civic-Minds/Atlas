@@ -6,9 +6,13 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say a night route on the same street runs overnight only**: TTC 29's answer gave the night 329 a "break" from 6:24 AM to 1:48 AM, its daytime off-hours read as a gap in its service ([#1530](https://github.com/Transit-Atlas/Atlas-Internal/issues/1530))
+- **Atlas Studio's AI tools explain why a route's History switches between a range and one number**: TTC 29 read every 8–16 min in 2024 and 2026 but every 8 in 2025, and answers took the switch for a service change; only some schedules hold the busier shared stretch's figure ([#1531](https://github.com/Transit-Atlas/Atlas-Internal/issues/1531))
 - **More of History's recent weeks are re-read the way the map reads routes**: saves from the latest refreshes kept their older reading (Brampton 1's December evening read every 20, not 37)
 - **A route card no longer says "This route has no trips" when its own rows show trips then**: MTD 130 Silver weekday Late read "no trips from 11 PM–2 AM" under buses every 20 minutes, because its late-night trips run under a second route id ([#1552](https://github.com/Transit-Atlas/Atlas-Internal/issues/1552))
+- **The home page's map does less work while it starts**: its empty overlays were handed fresh empty data on every update, which made the map re-read its route tiles about three times as often as needed.
 - **Atlas Studio's AI tools name the buses that start partway when they set a route's slowest figure**: GO 12's weekday PM "every 30–66 min" called the 66 "the quietest part of the route", though it is the buses from Dundas St. @ Hwy. 407 Park & Ride.
+- **Atlas Studio's route standards check counts the wait to the edge of the hours asked**: "every 30 from 6 AM to midnight" passed TTC 925, whose last bus leaves at 10:07 PM; first and last waits now count for any frequency asked and at a span's own start and end.
 - **Atlas Studio's AI tools find agencies by the names people type**: "KCM", "Greater Cleveland RTA", "Tri-County Link" and "Niagara Region Transit" said no agency matched, and a question with no part of the day now says the period is missing instead of "Unknown period \"undefined\"".
 - **The fare-free research page's summary table fits on phones**: its share and wait columns were cut off at the screen edge.
 - **History's figure for the current schedule matches the map's**: History saved one direction's own wait, so Brampton 1's weekday evening read every 20 in History but every 37 on the map.
