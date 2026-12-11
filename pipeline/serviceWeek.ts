@@ -131,7 +131,7 @@ export function readServiceWeek(
   const shapes = buildShapeSelectionContext(gtfs, routeById, activeForShapes, activeServiceIdsByDay, options?.slug, convergingOriginShapeKeys(gtfs.routes, options?.convergingOriginRows), fullRouteShapeKeys(gtfs.routes, options?.fullRouteShapes));
   // Converging origins (TTC 29 northbound) get a route variant so each origin draws its own
   // row, judged on the same active service sets the rest of the pipeline draws.
-  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows, shapes.shapeFilterForPhase1);
+  labelOriginRowVariants(gtfs, activeServiceIdsByCalendarDay, options?.convergingOriginRows, shapes.shapeFilterForPhase1, options?.originOwnTripRows);
   options?.onServiceDays?.({ gtfs, referenceDate: refDate, activeServiceIdsByCalendarDay, feedCalendar, feedCalendarDates });
   // CIV-471: the weekday periods each route runs no trip at all, for History's "No midday buses" (noTripPeriods.ts).
   const noTripPeriodsByRoute = weekdayNoTripPeriods(gtfs, activeServiceIdsByCalendarDay);
