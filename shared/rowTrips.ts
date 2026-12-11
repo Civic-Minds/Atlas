@@ -20,6 +20,12 @@ export interface RowTrips {
   longestGap: number | null;
   /** #934 / D6 wording for a main stretch's late start, early end or one gap inside steady service. */
   partPeriod: string | undefined;
+  /**
+   * CIV-4831: the words every rule read, where the gap-word swap at the end changed partPeriod (up to two long waits named,
+   * none with three or more). Readers that act on whether a row has words (the stop card, the card's word rows) use
+   * rowRuleWords, so only the words themselves change.
+   */
+  ruleWords?: string | undefined;
   /** The number `partPeriod`'s words name ("every 31 min, …" -> 31), so a notice can name the same number (CIV-1199). */
   partPeriodEvery?: number;
   /** #1771: the later number the words name ("…, then every 6 min"), where they name one. */
@@ -262,6 +268,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   // own, or on data without the slot's period (public tails: it lives in the sections file), takes its stretch's gap.
   // CIV-4831, CIV-5029, CIV-5037 (Ryan, 2026-12-10: "A card names up to two long waits ('with two 35 min gaps', 'with gaps of 48
   // and 58 min'); with three or more it names none."): words only, set last so no number rule above reads them.
+  const ruleWords = partPeriod;
   // #773's words, still as the rules left them: both long waits, or none with three or more (the number stays).
   if (gapWords && partPeriod === gapWords.text) {
     if (gapWords.gaps) partPeriod = headwayPeriodShape({ every: gapWords.every, gaps: gapWords.gaps });
@@ -278,6 +285,7 @@ export function rowTrips(d: ShapeProperties, period: TimePeriod, opts: { ownTrip
   const partPeriodEdge = partPeriod != null && edgeSource != null && periodEdgeText(edgeSource) === partPeriod ? edgeSource : undefined;
   return {
     value,
+    ...(partPeriod !== ruleWords ? { ruleWords } : {}),
     longestGap: stretch ? stretch.longestGap : fromSlot ? slotGap : typeof ownGap === 'number' ? ownGap : null,
     partPeriod,
     ...(partPeriodEvery != null ? { partPeriodEvery } : {}),
@@ -378,4 +386,9 @@ export function rowOwnTreatment(d: ShapeProperties, period: TimePeriod): { t: 'r
   if (!edge && (cov ?? 0) > PERIOD_COVERAGE_MAX_HEADWAY && ownDeparturesIn(d, period) < MIN_CARD_ROW_DEPARTURES) return null;
   if (edge) return { t: 'tail', v, ...copyPeriodEdge(edge) };
   return { t: 'reading', v };
+}
+
+/** CIV-4831: the words a row's rules read (RowTrips.ruleWords), for readers that act on whether a row has words. */
+export function rowRuleWords(t: Pick<RowTrips, 'partPeriod' | 'ruleWords'>): string | undefined {
+  return 'ruleWords' in t ? t.ruleWords : t.partPeriod;
 }

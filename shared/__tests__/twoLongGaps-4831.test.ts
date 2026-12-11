@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../cardTypes';
 import type { PeriodTopGaps } from '../routeProperties';
-import { rowTrips } from '../rowTrips';
+import { rowRuleWords, rowTrips } from '../rowTrips';
 import { rowGapWaits } from '../rowHeadwayRules';
 import { namedLongWaits } from '../oneLongWait';
 import { headwayPeriodShape, withLongGaps } from '../headwayText';
@@ -46,7 +46,10 @@ describe('CIV-4831: a card names up to two long waits, none with three or more',
     expect(t.partPeriod).toBeUndefined();
     expect(t.value).toBe(26);
     // Words only: every number rule reads the row as it did with one gap's words (the dry run caught rows moving, 2026-12-10).
-    const { partPeriod: _w, partPeriodEvery: _e, ...rest } = t;
+    // The stop card and word rows act on whether a row has words: they still see the rules' words (dry run 48697986060 moved
+    // 29 stop-card figures, GO 25 weekday midday among them, before rowRuleWords).
+    expect(rowRuleWords(t)).toBe(rowTrips(row(), 'late').partPeriod);
+    const { partPeriod: _w, partPeriodEvery: _e, ruleWords: _r, ...rest } = t;
     const { partPeriod: _w0, partPeriodEvery: _e0, ...before } = rowTrips(row(), 'late');
     expect(rest).toEqual(before);
   });
