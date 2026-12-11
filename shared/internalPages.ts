@@ -23,8 +23,6 @@ export interface InternalGroup {
 
 export const INTERNAL_HOME_TITLE = HEADER_TAG_INTERNAL;
 
-/** The two diagnostics pages' addresses (main.tsx registers them on the dev server only). */
-export const DIAGNOSTICS_UNEVEN_PATH = '/dev/diagnostics/uneven-headway';
 export const DIAGNOSTICS_PERFORMANCE_PATH = '/dev/diagnostics/performance';
 
 export const INTERNAL_GROUPS: readonly InternalGroup[] = [
@@ -40,7 +38,6 @@ export const INTERNAL_GROUPS: readonly InternalGroup[] = [
   {
     heading: 'Diagnostics',
     pages: [
-      { title: 'Uneven headways', description: 'Directions with a gap much longer than their usual spacing.', path: DIAGNOSTICS_UNEVEN_PATH },
       { title: 'Load measurements', description: 'How long this page took to load, and what it asked for.', path: DIAGNOSTICS_PERFORMANCE_PATH },
     ],
   },
