@@ -1,16 +1,12 @@
-import { useMemo, useState } from 'react';
 import { longDate } from '../../shared/dateText';
 import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages';
 import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText } from '../../shared/numberText';
 import { FREQUENT_MEANS_DRAFT } from '../../shared/researchStories';
-import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
-import SearchBox from '../components/ui/SearchBox';
-import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
-import ResearchHeader from '../components/research/ResearchHeader';
+import { type SortableColumn } from '../components/ui/SortableDataTable';
+import AgencyTablePage from '../components/research/AgencyTablePage';
 import ResearchMethod from '../components/research/ResearchMethod';
-import Card from '../components/ui/Card';
-import { STORY_CHART_PANEL, UNDERLINED_LINK } from '../pages/pageStyles';
+import { UNDERLINED_LINK } from '../pages/pageStyles';
 import FREQUENT_MEANS from '../data/frequent-means.json';
 
 /**
@@ -40,11 +36,6 @@ const COLUMNS: SortableColumn<FrequentMeansRow>[] = [
 ];
 
 export default function FrequentMeansPage() {
-  const [query, setQuery] = useState('');
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return DATA.agencies.filter(r => !q || r.name.toLowerCase().includes(q));
-  }, [query]);
   const figures = [
     { label: `Every ${ATLAS_FREQUENT} min, as Atlas`, value: fifteen },
     { label: 'A shorter wait', value: faster },
@@ -61,25 +52,15 @@ export default function FrequentMeansPage() {
     }} />
   );
   return (
-    <DocsPageLayout width="wide" method={method}>
-        <ResearchHeader title={FREQUENT_MEANS_DRAFT.heading} intro={<>{FREQUENT_MEANS_DRAFT.intro!({ agencies: DATA.agencies.length, fifteen, faster, slower }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
-          <dl className="grid grid-cols-3 gap-3">
-            {figures.map(f => (
-              <Card key={f.label} tone="surface" padding="tight">
-                <dt className="text-xs font-bold leading-5 text-[var(--text-muted)]">{f.label}</dt>
-                <dd className="mt-1 text-3xl font-black tracking-tight">{f.value}</dd>
-              </Card>
-            ))}
-          </dl>
-          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
-            <h2 className="text-xs font-black text-[var(--text-primary)]">What Each Agency Calls Frequent</h2>
-            <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
-            <div className="mt-4">
-              <SortableDataTable columns={COLUMNS} rows={rows} rowKey={r => r.name} caption="What each agency calls frequent" narrowFit />
-            </div>
-          </div>
-        </div>
-    </DocsPageLayout>
+    <AgencyTablePage
+      title={FREQUENT_MEANS_DRAFT.heading}
+      intro={<>{FREQUENT_MEANS_DRAFT.intro!({ agencies: DATA.agencies.length, fifteen, faster, slower }).map(t => <p key={t}>{t}</p>)}</>}
+      method={method}
+      figures={figures}
+      tableTitle={RC.frequentMeans.tableTitle}
+      caption={RC.frequentMeans.caption}
+      columns={COLUMNS}
+      rows={DATA.agencies}
+    />
   );
 }

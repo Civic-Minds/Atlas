@@ -1,16 +1,12 @@
-import { useMemo, useState } from 'react';
 import { longDate } from '../../shared/dateText';
 import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages';
 import { countText } from '../../shared/numberText';
 import { LATE_DEFINITION } from '../../shared/liveWording';
 import { LATE_STORY_DRAFT } from '../../shared/researchStories';
-import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
-import SearchBox from '../components/ui/SearchBox';
-import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
-import ResearchHeader from '../components/research/ResearchHeader';
+import { type SortableColumn } from '../components/ui/SortableDataTable';
+import AgencyTablePage from '../components/research/AgencyTablePage';
 import ResearchMethod from '../components/research/ResearchMethod';
-import Card from '../components/ui/Card';
-import { STORY_CHART_PANEL, UNDERLINED_LINK } from '../pages/pageStyles';
+import { UNDERLINED_LINK } from '../pages/pageStyles';
 import LATE_POLICIES from '../data/late-policies.json';
 
 /**
@@ -29,11 +25,6 @@ const COLUMNS: SortableColumn<LateRow>[] = [
 ];
 
 export default function LatePolicyPage() {
-  const [query, setQuery] = useState('');
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return DATA.rows.filter(r => !q || r.name.toLowerCase().includes(q));
-  }, [query]);
   const figures = [
     { label: 'Agencies we read', value: DATA.agencies },
     { label: 'Publish a window in minutes', value: DATA.numeric },
@@ -50,25 +41,15 @@ export default function LatePolicyPage() {
     }} />
   );
   return (
-    <DocsPageLayout width="wide" method={method}>
-        <ResearchHeader title={LATE_STORY_DRAFT.heading} intro={<>{LATE_STORY_DRAFT.intro!({ agencies: DATA.agencies, numeric: DATA.numeric, gapTest: DATA.gapTest }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
-          <dl className="grid grid-cols-3 gap-3">
-            {figures.map(f => (
-              <Card key={f.label} tone="surface" padding="tight">
-                <dt className="text-xs font-bold leading-5 text-[var(--text-muted)]">{f.label}</dt>
-                <dd className="mt-1 text-3xl font-black tracking-tight">{f.value}</dd>
-              </Card>
-            ))}
-          </dl>
-          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
-            <h2 className="text-xs font-black text-[var(--text-primary)]">Each Agency’s On-Time Rule</h2>
-            <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
-            <div className="mt-4">
-              <SortableDataTable columns={COLUMNS} rows={rows} rowKey={r => r.name} caption="Each agency’s on-time rule" narrowFit />
-            </div>
-          </div>
-        </div>
-    </DocsPageLayout>
+    <AgencyTablePage
+      title={LATE_STORY_DRAFT.heading}
+      intro={<>{LATE_STORY_DRAFT.intro!({ agencies: DATA.agencies, numeric: DATA.numeric, gapTest: DATA.gapTest }).map(t => <p key={t}>{t}</p>)}</>}
+      method={method}
+      figures={figures}
+      tableTitle={RC.late.tableTitle}
+      caption={RC.late.caption}
+      columns={COLUMNS}
+      rows={DATA.rows}
+    />
   );
 }
