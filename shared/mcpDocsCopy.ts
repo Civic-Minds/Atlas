@@ -167,6 +167,8 @@ export const MCP_DOCS = {
     // list in a popup or smth for the tools"). Not asked for: these words, and the axes (calls against average time).
     topTools: (n: number) => `The ${n} most-used tools`,
     allTools: (n: number) => `All ${n} tools`,
+    // CIV-4927 (Ryan: "having calls there is odd why not have it beside one of th enumbers"): the last x tick, with its unit.
+    callsTick: (calls: string) => `${calls} calls`,
     toolDot: (calls: number, ms: string, rate: string) => `${countText(calls)} calls, ${ms} on average, ${rate} errors`,
     none: 'No calls yet.',
   },
