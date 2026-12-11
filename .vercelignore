@@ -30,6 +30,11 @@ scripts/*
 !scripts/mcp
 # Imported by shared/agencyPlaces.test.ts, which the build's `tsc` type-checks.
 !scripts/build-area-page-list.ts
+# local-api/researchIndex.ts (the /internal Research page's rows, CIV-5123) imports these two; tsc type-checks them.
+!scripts/lib
+scripts/lib/*
+!scripts/lib/atlasInternal.ts
+!scripts/lib/atlasEditorial.ts
 # Imported by src/data/__tests__/frequentCoverageMetros.test.ts, which the build's `tsc` type-checks (CIV-1577).
 !scripts/build-frequent-coverage-metros.ts
 types/

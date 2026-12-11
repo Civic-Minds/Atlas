@@ -7,6 +7,7 @@ import { DEFAULT_BETA_R2_PUBLIC_URL, DEFAULT_R2_PUBLIC_URL } from './shared/conf
 import { historyYearCounts } from './shared/historyEligibility.ts';
 import { STUDIO_COVERAGE_DEV_URL, STUDIO_MANIFEST_DEV_URL, studioAgenciesFromFiles } from './shared/studioAgencies.ts';
 import { studioFiles } from './local-api/studioFiles.ts';
+import { RESEARCH_INDEX_DEV_URL } from './shared/internalResearch.ts';
 import { featuresForEnv, pickSwitches, type FlagsFile } from './scripts/featureFlags.ts';
 import { writeAgencyIndexAndCatalogs } from './scripts/agencyIndexGeneration.ts';
 import { REVIEW_CONTENT_TYPES, reviewBlockedPage, reviewFilePath, reviewIndexAction } from './scripts/reviewIndexPath.ts';
@@ -240,6 +241,22 @@ export default defineConfig(({ mode, command, isPreview }) => {
   // and <slug>-before-after.json (Schedules, CIV-1715) at /dev-studio/<name>. CIV-1974: they are built in the cloud
   // rebuild and read from the private Live bucket (local-api/studioFiles.ts), so nothing is built on the Mac; STUDIO_DIR
   // (e.g. tmp/studio after a local build) reads a folder instead.
+  // Dev-only (configureServer never runs in a build): CIV-5123's /internal Research page rows, read from the
+  // Atlas-Internal and Atlas-Editorial indexes on this Mac (local-api/researchIndex.ts, imported only when asked).
+  const researchIndex: Plugin = {
+    name: 'research-index',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if ((req.url ?? '').split('?')[0] !== RESEARCH_INDEX_DEV_URL) return next();
+        const { readResearchIndex } = await import('./local-api/researchIndex.ts');
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(readResearchIndex()));
+      });
+    },
+  };
+
   const studioFixtures: Plugin = {
     name: 'studio-fixtures',
     apply: 'serve',
@@ -367,6 +384,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
       reviewIndex,
       historyV2Fixtures,
       studioFixtures,
+      researchIndex,
       contextLayerFixture,
       ...(useLocalPreviews ? [localPmtilesPreview, localAgencyDataPreview] : []),
     ],
