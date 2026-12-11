@@ -200,7 +200,28 @@ export function findRoute<R extends Pick<RouteRows, 'shortName' | 'name' | 'long
   const whole = (r: R) => (names(r).some(n => words.test(n)) ? 0 : 1);
   const ranked = routes.map(r => ({ r, rank: routeTextMatchRank({ shortName: r.shortName, longName: r.longName }, q) }))
     .filter(x => x.rank <= ROUTE_TEXT_MATCH_MAX).sort((a, b) => a.rank - b.rank || whole(a.r) - whole(b.r));
-  return ranked[0]?.r ?? null;
+  return ranked[0]?.r ?? afterLinePrefix(routes, query);
+}
+
+/**
+ * Transit-Atlas/Atlas-Internal#1580 (CIV-5139): a line named with the system's name in front ("SkyTrain Expo Line" is TransLink's
+ * Expo Line, "Metro Rail E Line" LA Metro's Metro E Line, "CTrain Red Line" Calgary's 201, "O-Train Line 1" OC Transpo's 1,
+ * "Link 1 Line" Sound Transit's 1 Line). Only where nothing else matched: the words typed after the first, then after the
+ * second, and so on, matched as a whole name, a line, or every word of exactly one route, or a lone word as a route's number.
+ */
+function afterLinePrefix<R extends Pick<RouteRows, 'shortName' | 'name' | 'longName' | 'mode'>>(routes: R[], query: string): R | null {
+  const typed = nameWords(query);
+  const names = (r: R) => [r.shortName, r.name, r.longName ?? ''].map(n => nameWords(n).join(' '));
+  for (let i = 1; i < typed.length; i++) {
+    const rest = typed.slice(i);
+    const q = rest.join(' ');
+    if (rest.length === 1) { const byNumber = routes.find(r => nameWords(r.shortName).join(' ') === q); if (byNumber) return byNumber; continue; }
+    const exact = routes.find(r => names(r).includes(q)) ?? routes.find(r => names(r).some(n => n === `${q} line` || n === `line ${q}`));
+    if (exact) return exact;
+    const holding = routesHoldingWords(routes, q);
+    if (holding.length === 1) return holding[0];
+  }
+  return null;
 }
 
 /** CIV-4981: whether every word typed is one of a route's words (its number, name and long name), with two words at least. */

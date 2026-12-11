@@ -60,6 +60,23 @@ describe('agency lookup', () => {
     expect(data.hasWholeWords('Viva Blue', 'viv')).toBe(false);
   });
 
+  it('Atlas-Internal#1566: route names found by a search read once, as the map labels them, never short and long name joined', async () => {
+    const la = { slug: 'lacmta', name: 'LA Metro' }, mn = { slug: 'metro-transit', name: 'Metro Transit' };
+    // LA Metro's E Line has no short name, so its key is the long name; Minneapolis's has short "E Line", long "METRO E Line".
+    const laLine = data.routeNameLine(la, ['Metro E Line', 'Metro E Line']);
+    const mnLine = data.routeNameLine(mn, ['E Line', 'METRO E Line']);
+    data.useStore({ ...store, catalog: async () => [la, mn], available: async () => new Set([la.slug, mn.slug]), rankAgencies: async () => [la, mn], routeNameText: async () => ({ [la.slug]: laLine, [mn.slug]: mnLine }) } as unknown as AtlasStore);
+    const found = await data.agenciesWithRouteName('e line');
+    expect(found.map(a => a.agency)).toEqual(['LA Metro', 'Metro Transit']);
+    for (const { routes } of found) for (const r of routes) {
+      expect(r).not.toContain('\t');
+      expect(r).not.toMatch(/E Line.*E Line/i);
+    }
+    expect(found[0].routes).toEqual(['Metro E Line']);
+    // The raw names still find it ("METRO" is only in the long name).
+    expect((await data.agenciesWithRouteName('metro e line')).map(a => a.agency)).toContain('Metro Transit');
+  });
+
   it('finds a parent agency by its name or slug, never one of its feeds silently (#1806)', async () => {
     data.useStore(store);
     await expect(data.findAgency('MTA New York')).rejects.toThrow(/MTA New York is split across several feeds here: MTA NYCT Subway; MTA NYCT Bus \(Bronx\)/);

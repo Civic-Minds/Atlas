@@ -182,13 +182,34 @@ export function dayStartsOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeId
 }
 
 /**
+ * CIV-5103 (Atlas-Internal#1576): dayStartsOf split by the trip's headsign, so a direction's first trip can be read from the
+ * timetable as the whole line's is (OC Transpo 7 weekday: the 4:30 AM "Rideau" trip is the westbound's first, though the
+ * route figures start at 5 AM). Trips with no headsign are left out.
+ */
+export function dayStartsByHeadsignOf(t: Pick<TimetableIndex, 'routes' | 'trips' | 'headsigns'>, routeIds: Iterable<string>, day: DayType): Map<string, number[]> {
+  const want = new Set(routeIds);
+  const routes = new Set(t.routes.flatMap(([id], i) => (want.has(id) ? [i] : [])));
+  const out = new Map<string, number[]>();
+  for (const [route, h, mask, , start] of t.trips) {
+    if (start == null || h < 0 || !routes.has(route) || !(mask & DAY_BIT[day])) continue;
+    const name = t.headsigns[h];
+    (out.get(name) ?? out.set(name, []).get(name)!).push(start);
+  }
+  return out;
+}
+
+/**
  * CIV-3629: whether the routes' first start that day (firstDepartureOf) may be the night before's after-midnight tail
  * written as 0:xx rather than the day's start: before the AM peak, and within PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN of the
  * day's last start a day later (#718's rule; the same day type stands in for the night before). Mason Transit 21's lone
  * 3:25 AM trip, 11 h 25 min after its 4 PM start, is not one; a 0:20 trip after a 23:50 one is.
  */
 export function firstStartMayBeNightTail(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): boolean {
-  const starts = dayStartsOf(t, routeIds, day);
+  return startsMayBeNightTail(dayStartsOf(t, routeIds, day));
+}
+
+/** firstStartMayBeNightTail's rule on a list of starts (one direction's, CIV-5103). */
+export function startsMayBeNightTail(starts: readonly number[]): boolean {
   if (!starts.length) return false;
   const first = Math.min(...starts), last = Math.max(...starts);
   const gap = first + MINUTES_PER_DAY - last;
@@ -202,9 +223,13 @@ export function firstStartMayBeNightTail(t: Pick<TimetableIndex, 'routes' | 'tri
  * never break that long (the tail and the day can't be told apart).
  */
 export function dayFirstStartOf(t: Pick<TimetableIndex, 'routes' | 'trips'>, routeIds: Iterable<string>, day: DayType): number | null {
-  const ids = [...routeIds];
-  if (!firstStartMayBeNightTail(t, ids, day)) return null;
-  const starts = dayStartsOf(t, ids, day).sort((a, b) => a - b);
+  return dayFirstAfterNightTail(dayStartsOf(t, routeIds, day));
+}
+
+/** dayFirstStartOf's rule on a list of starts (one direction's, CIV-5103). */
+export function dayFirstAfterNightTail(list: readonly number[]): number | null {
+  if (!startsMayBeNightTail(list)) return null;
+  const starts = [...list].sort((a, b) => a - b);
   for (let i = 1; i < starts.length; i++) if (starts[i] - starts[i - 1] > PREVIOUS_NIGHT_TAIL_MAX_GAP_MIN) return starts[i];
   return null;
 }

@@ -16,10 +16,12 @@ import { routesHoldingWords } from './atlasData/routes';
 import { headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { IRREGULAR_PERIOD_SHORT_LABEL } from '../../shared/noticeCopy';
 import { publicTierOf } from '../../shared/rules/frequency';
-import { FIND_ROUTE_FAMILY_MAX, FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
+import { FIND_ROUTE_FAMILY_MAX, FIND_ROUTE_SHOWN, NEARBY_SEARCH_METERS, RANK_AGENCIES_MAX, RANK_ROUTES_SHOWN, ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
 import { closestByName } from '../../shared/agencyNameMatch';
 import { DAY_TYPES } from '../../shared/rules/days';
 import { LIVE_TOOLS, liveHandlers } from './liveTools';
+import { routeIsRecorded } from '../../shared/liveCoverage';
+import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
 import { docsHandlers } from './docsTools';
 import { speedHandlers } from './speedTools';
 import { tripHandlers } from './tripTools';
@@ -322,7 +324,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       return { ...placeOf(byShare ? (running ? meeting.length / running : 0) : meeting.length), ofAgencies: counted.length, agency: a.name, region: a.region, ...(a.partOf ? { partOf: a.partOf } : {}), kind: kindText(a),
         // #2238 (CIV-4376): each agency's schedule says when it has ended or ends soon, as a one-agency answer does (Red Deer
         // Transit ranked with a schedule that ended the day before).
-        ...(scheduleEndsSoon({ scheduleValidThrough: end }) as { scheduleValidThrough: string | null }), weekdayRoutes: a.weekdayRoutes, routesOnDay, routesMeeting: meeting.length, routesRunningInPeriod: running, share: shareOf(meeting.length, running), routes: meeting.map(r => { const l = labels.get(r.slug)![r.i]; return `${mapLabel(a.members.find(m => m.slug === r.slug)!, l[0], l[1])} (${headwayEvery(r.wait)})`; }) };
+        ...(scheduleEndsSoon({ scheduleValidThrough: end }) as { scheduleValidThrough: string | null }), weekdayRoutes: a.weekdayRoutes, routesOnDay, routesMeeting: meeting.length, routesRunningInPeriod: running, share: shareOf(meeting.length, running), ...(meeting.length > RANK_ROUTES_SHOWN ? { routesListed: MCP_ANSWER_NOTES.rankRoutesListed(RANK_ROUTES_SHOWN, meeting.length) } : {}), routes: meeting.slice(0, RANK_ROUTES_SHOWN).map(r => { const l = labels.get(r.slug)![r.i]; return `${mapLabel(a.members.find(m => m.slug === r.slug)!, l[0], l[1])} (${headwayEvery(r.wait)})`; }) };
     }));
     // #1700: a region or country with agencies left out by their data terms says so (Yukon's only agency is left out,
     // so its ranking was empty with no reason).
@@ -330,7 +332,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return {
       day: dayType, period: periodWithHours(key), every: minutes,
       ...(like ? { peersOf: like } : {}), ...(kind ? { kind: KIND_FILTER_TEXT[kind] } : {}), ...(parts ? { listed: 'each feed of a larger agency on its own' } : {}), sizeRange: `${lo}–${hi === Infinity ? 'any' : hi} weekday routes`,
-      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ...(fewest ? { order: MCP_ANSWER_NOTES.rankFewest } : {}), ...(noFigureInPeriod.length ? { noFigureInPeriod, noFigureInPeriodNote: MCP_ANSWER_NOTES.rankNoFigureInPeriod } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
+      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ...(fewest ? { order: MCP_ANSWER_NOTES.rankFewest } : {}), ...(noFigureInPeriod.length ? { noFigureInPeriod, noFigureInPeriodNote: MCP_ANSWER_NOTES.rankNoFigureInPeriod } : {}), ...(asked > limit && counted.length > limit ? { shownLimit: MCP_ANSWER_NOTES.rankShownLimit(asked, RANK_AGENCIES_MAX, counted.length) } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), source: SOURCE,
     };
   },
   route_frequency: async (args) => {
@@ -381,13 +383,16 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       })),
       branchSharedNote: MCP_ANSWER_NOTES.branchShared,
       cardLinesNote: MCP_ANSWER_NOTES.cardLines,
-      ...(allNight ? {} : (() => { const directionSpans = directionSpansFor(r, cardContext, stopName); return directionSpans.length ? { directionSpans, directionSpansNote: MCP_ANSWER_NOTES.directionSpans } : {}; })()),
+      ...(allNight ? {} : await (async () => { const directionSpans = directionSpansFor(r, cardContext, stopName, await trips.routeStartsByHeadsign(a.slug, found.routeIds, dayType).catch(() => null)); return directionSpans.length ? { directionSpans, directionSpansNote: MCP_ANSWER_NOTES.directionSpans } : {}; })()),
       runsAllNight: allNight,
-      service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, found, dayType),
+      // CIV-4985: breaks read from the rows now, not the release's prebuilt summary, so a fix to them ships with the MCP.
+      service: allNight ? await data.allNightServiceOf(a, found) : await routeServiceSpan(a.slug, { ...found, span: found.span && { ...found.span, breaks: data.serviceSpan(r)?.breaks ?? [] } }, dayType),
       branches: await data.branchesOf(a, dayType, r),
       branchesNote: MCP_ANSWER_NOTES.branches,
       ...(args.stops === true ? { stops: await data.stopsInOrderOf(a, dayType, r), stopsNote: MCP_ANSWER_NOTES.stopsInOrder } : {}),
       ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureRoutes),
+      // #1561 (CIV-5087): where Live records the agency but not this route (TTC 29), say so; an agency Live doesn't cover gets no note.
+      ...(!LIVE_ARCHIVE_SLUGS.includes(a.slug) || routeIsRecorded(a.slug, found.routeIds) ? {} : { liveNote: MCP_ANSWER_NOTES.scheduleNotRecorded(r.name) }),
       ...(now ? nowBlock(now, found.figures[now.period]?.shown === 'no service') : {}),
       ...(also.length ? { alsoNamed: also.map(o => ({ route: o.name, name: mapLabel(a, o.name, o.longName), mode: o.mode })), alsoNamedNote: MCP_ANSWER_NOTES.alsoNamed(args.route, also, found) } : {}),
       ...(othersAlong.length ? { otherAgenciesAlong: othersAlong, otherAgenciesAlongNote: MCP_ANSWER_NOTES.otherAgenciesAlong(a.name) } : {}),
@@ -749,8 +754,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
     const file = await data.scheduleComparison(a.slug);
     // CIV-4986: say when History has nothing for the agency, so no answer offers a history Atlas can't give.
-    const historyNote = await data.hasHistory(a.slug) ? {} : { historyNote: MCP_ANSWER_NOTES.changesNoHistory(a.name) };
-    if (!file) return { agency: a.name, comparison: null, note: MCP_ANSWER_NOTES.noComparison, ...historyNote };
+    const history = await data.hasHistory(a.slug);
+    // #1567 (CIV-5094): with no comparison, the history note can't call one "the only past one".
+    if (!file) return { agency: a.name, comparison: null, note: history ? MCP_ANSWER_NOTES.noComparison : MCP_ANSWER_NOTES.changesNoPast(a.name) };
+    const historyNote = history ? {} : { historyNote: MCP_ANSWER_NOTES.changesNoHistory(a.name) };
     const changes = data.frequencyChanges(file);
     const from = offset != null ? Math.max(0, Number(offset)) : 0, size = limit != null ? Math.max(1, Math.min(200, Number(limit))) : 40;
     const paired = data.pairedChanges(file);

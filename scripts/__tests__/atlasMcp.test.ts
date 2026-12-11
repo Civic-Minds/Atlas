@@ -3,7 +3,7 @@ import { formatBranchLabel } from '../../shared/format';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { minutesInShownText } from '../mcp/atlasData/figures';
-import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
+import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, edgeOnlyInCards, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
 import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
@@ -83,6 +83,13 @@ describe('edgeWait', () => {
     expect(edgeBehindWait('every 5–10 min', 47, 'every 5 min until 1:13 AM')).toBe(true);
     expect(edgeBehindWait('every 5–10 min', 47, undefined)).toBe(false);
     expect(edgeBehindWait('every 5–10 min', 10, 'every 5 min until 1:13 AM')).toBe(false);
+  });
+  it('Atlas-Internal#1380: names the card\'s edge lines when shown has no figure beside the wait (Guelph 99 weekday Late)', () => {
+    const cards = ['every 15 min until 1:03 AM', 'every 15 min until 12:35 AM'];
+    expect(edgeOnlyInCards('Irregular', 85, cards)).toBe('every 15 min until 1:03 AM; every 15 min until 12:35 AM');
+    expect(edgeOnlyInCards('Irregular', 85, ['every 15 min', 'Irregular'])).toBeNull();
+    expect(edgeOnlyInCards('every 15 min until 1:03 AM', 85, cards)).toBeNull();
+    expect(edgeOnlyInCards('Irregular', null, cards)).toBeNull();
   });
 });
 
@@ -298,6 +305,29 @@ describe('Live tools (CIV-1860)', () => {
     expect(r.lateMoreThanLastWeek).toEqual(['511', '512']);
     expect(r.lateMoreThanLastWeekNote).toBe(MCP_ANSWER_NOTES.lateMoreThanLastWeek);
     useLiveReader(publishedLiveReader);
+  });
+  it('Atlas-Internal#1560: routes Live records but cannot rank are named with the reason', async () => {
+    const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
+    const { handlers } = await import('../mcp/tools');
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    const row = (route: string) => ({ route, titleLabel: route, lateShare: 0.05, lateN: 2000, lateLastWeek: 0.05, bunchingShare: 0.1, bunchedShare: 0.05, gappedShare: 0.05, deliveredShare: 0.99 });
+    useLiveReader({
+      manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-12-04', to: '2026-12-11' }, lastWeek: { from: '2026-11-27', to: '2026-12-04' }, routes: ['504', '505'] } : null),
+      ranking: async () => ({ generatedAt: 'x', covered: ['504', '505'], held: [{ route: '509' }], routes: [row('504'), row('505')] }),
+      route: async () => null,
+      coverage: async () => ({ slug: 'ttc', feeds: ['vehicle positions'], routes: ['504', '505', '509', '7', '25'], firstDay: '2026-10-19', lastDay: '2026-12-11', daysRecorded: 52, recordingNow: true }),
+    } as never);
+    const r = await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>;
+    expect(r.recordedNotRanked).toEqual(['7', '25']);
+    expect(r.recordedNotRankedNote).toBe(MCP_ANSWER_NOTES.recordedNotRanked(2));
+    useLiveReader({ manifest: async () => ({ agency: 'ttc', thisWeek: { from: 'a', to: 'b' }, lastWeek: { from: 'a', to: 'b' }, routes: ['504'] }), ranking: async () => ({ generatedAt: 'x', covered: ['504'], held: [], routes: [row('504')] }), route: async () => null, coverage: async () => null } as never);
+    expect((await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>).recordedNotRanked).toBeUndefined();
+    useLiveReader(publishedLiveReader);
+  });
+  it('Atlas-Internal#1560: recorded routes the ranking neither lists nor holds are the unranked ones', async () => {
+    const { recordedNotRanked } = await import('../mcp/liveTools');
+    expect(recordedNotRanked(['SL1', 'SL2', '23', '57'], ['SL1', '23'])).toEqual(['SL2', '57']);
+    expect(recordedNotRanked(['SL1', '23'], ['SL1', '23'])).toEqual([]);
   });
   it('#2320 (CIV-4540): one route\'s late stops from every part of the day come in one list, most delayed first', async () => {
     const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');

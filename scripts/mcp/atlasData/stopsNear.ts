@@ -14,7 +14,7 @@ import { branchNamesStop } from '../../../shared/format';
 import { attachStopEdges } from '../../../shared/stopEdges';
 import { buildStopRoutes, stopRouteLineHeadway, stopRowHeadway, stopRowRangeLow } from '../../../shared/stopRoutes';
 import { noNumberRowLabel } from '../../../shared/noticeCopy';
-import { ALONG_ROUTE_METRES, NEARBY_SEARCH_METERS } from '../../../shared/rules/limits';
+import { ALONG_ROUTE_METRES, NEARBY_SEARCH_METERS, STATION_STOPS_MAX_APART_M } from '../../../shared/rules/limits';
 import { STATION_KIND_WORDS, placeParts, stopMatchText } from '../../../shared/stopNameText';
 import { stopsOf, towardsName } from './branches';
 import { availableAgencies, findAgency, publicAgencies } from './catalog';
@@ -124,6 +124,25 @@ export async function routesNear(agency: CatalogAgency, place: string, metres = 
   return { matchedStops: [...new Set(seeds.map(s => s.name))].slice(0, 8), ...(corner ? { matchedAs: `No stop is named for both streets; these are the closest stops on each, ${corner.apart} m apart.` } : {}), within: metres, withinNote: MCP_ANSWER_NOTES.within, routes: (await Promise.all([...byRoute.entries()].map(async ([name, at]) => { const w = weekday.get(name); const closest = [...at.entries()].sort((x, y) => x[1] - y[1]); return { route: name, name: info.get(name)?.longName ?? null, mode: info.get(name)?.mode ?? null, metresAway: closest[0][1], stops: closest.slice(0, 4).map(([n]) => n), weekdayService: w ? await weekdayServiceOf(agency, w) : 'none: this route does not run on weekdays', ...(w && isNightRoute(w) ? { nightRoute: true } : {}) }; }))).sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name)) };
 }
 
+/**
+ * CIV-4982 (#1537): where every name a place matched is one station's platform or bay ("Kipling Terminal Platform 3" to
+ * "Kipling Terminal Platform 14"), the station's name: the words all the names start with, ending in a station word, with
+ * every stop within STATION_STOPS_MAX_APART_M of each other. stop_frequency, stop_now and transfer_waits then read the
+ * station's stops together, as the map's station card does (CIV-3734), instead of asking which platform was meant.
+ * Null where the names differ before their station word or the stops spread further (one street's stops).
+ */
+export function oneStationName(seeds: ReadonlyArray<{ name: string; lat: number; lon: number }>, names: readonly string[]): string | null {
+  const split = names.map(n => n.trim().split(/\s+/));
+  let common = 0;
+  while (split.every(w => w.length > common && stopMatchText(w[common]) === stopMatchText(split[0][common]))) common++;
+  // The shared words end at their last station word, so "Kipling Terminal Platform 1" and "... Platform 3" share "Kipling Terminal".
+  let end = common;
+  while (end > 0 && !STATION_KIND_WORDS.has(stopMatchText(split[0][end - 1]))) end--;
+  if (end < 2) return null;
+  if (seeds.some((a, i) => seeds.slice(i + 1).some(b => metresBetween({ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }) > STATION_STOPS_MAX_APART_M))) return null;
+  return split[0].slice(0, end).join(' ');
+}
+
 /** How many different stop names a place may match before stopFrequency asks which one is meant. */
 const STOP_CHOICES_SHOWN = 8;
 
@@ -149,7 +168,11 @@ export async function matchStopPlace(agency: CatalogAgency, place: string): Prom
   const typed = place.trim().replace(/\s+/g, ' ').toLowerCase();
   const listed = names.filter(n => n.trim().replace(/\s+/g, ' ').toLowerCase() === typed);
   const exact = listed.length === 1 ? listed : names.filter(n => stopMatchText(n) === stopMatchText(place));
-  if (names.length > 1 && exact.length !== 1) return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
+  if (names.length > 1 && exact.length !== 1) {
+    const station = oneStationName(seeds, names);
+    if (station) return { matched: station, at: seeds };
+    return { matched: null, choices: names.slice(0, STOP_CHOICES_SHOWN), more: Math.max(0, names.length - STOP_CHOICES_SHOWN) };
+  }
   const name = names.length === 1 ? names[0] : exact[0];
   // #2326: other stops whose names also hold every word typed are listed, so the answer can name them or ask which is meant.
   const others = names.filter(n => n !== name);
@@ -190,10 +213,34 @@ export function cardGapsByDirection(stopRoutes: ReturnType<typeof buildStopRoute
   return out;
 }
 
-/** CIV-4975: cardGapsByDirection at one stop, read from the agency's data. */
+/**
+ * CIV-5102 (Atlas-Internal#1575): where each route's trips at one stop go in the period, per direction, as the stop card's
+ * rows (and stop_frequency) name them: the destination of each row the card lists in the period (buildStopRoutes keeps
+ * only rows with trips at the stop then), in the card's order.
+ * stop_now names a direction by these, not by the whole direction's longest pattern (TTC 501 west at Spadina is every
+ * trip to Humber at midday; its direction is named for Long Branch, where only evening and late trips go).
+ */
+export function cardTowardsByDirection(stopRoutes: ReturnType<typeof buildStopRoutes>, period: TimePeriod): Map<string, Map<number, string[]>> {
+  const out = new Map<string, Map<number, string[]>>();
+  for (const sr of stopRoutes) {
+    const byDir = new Map<number, string[]>();
+    for (const b of sr.branches) {
+      const to = towardsName(b.headsign, sr.shortName, sr.longName);
+      if (!to) continue;
+      const list = byDir.get(b.directionId) ?? byDir.set(b.directionId, []).get(b.directionId)!;
+      if (!list.includes(to)) list.push(to);
+    }
+    out.set(sr.shortName, byDir);
+    if (sr.longName && !out.has(sr.longName)) out.set(sr.longName, byDir);
+  }
+  return out;
+}
+
+/** CIV-4975: cardGapsByDirection at one stop, read from the agency's data, with cardTowardsByDirection (CIV-5102). */
 export async function stopCardGaps(agency: CatalogAgency, day: DayType, period: TimePeriod, stopId: string, routeIds: ReadonlySet<string>, routeNames: Awaited<ReturnType<typeof routeIdNames>>) {
   const layers = await stopCardLayers(agency, day, [stopId], routeIds, routeNames);
-  return cardGapsByDirection(buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set([stopId]) }, routesByAgency: { [agency.slug]: new Set(routeIds) }, layers, day, period }), period);
+  const stopRoutes = buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set([stopId]) }, routesByAgency: { [agency.slug]: new Set(routeIds) }, layers, day, period });
+  return { gaps: cardGapsByDirection(stopRoutes, period), towards: cardTowardsByDirection(stopRoutes, period) };
 }
 
 /** #2181: one stop by its ID, for asking about one side of the street when several stops share a name. */

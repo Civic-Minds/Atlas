@@ -97,6 +97,7 @@ scripts/mcp/branchShared-4789.test.ts
 scripts/mcp/branchTripsNote-r4m7.test.ts
 scripts/mcp/cardLines-4734.test.ts
 scripts/mcp/cardLinesDirection-4792.test.ts
+scripts/mcp/directionFirst-1576.test.ts
 scripts/mcp/docsMethods.test.ts
 scripts/mcp/historyTwoDates-4791.test.ts
 scripts/mcp/ownFigureNote-4501.test.ts
@@ -104,8 +105,10 @@ scripts/mcp/questionsLateLimit-4735.test.ts
 scripts/mcp/round3Tools-4418.test.ts
 scripts/mcp/routesByHoursFirst-2284.test.ts
 scripts/mcp/serverTools-4239.test.ts
+scripts/mcp/stationPlatforms-4982.test.ts
 scripts/mcp/stopFrequencyRouteNotHere-2330.test.ts
 scripts/mcp/stopNowCardGap-4975.test.ts
+scripts/mcp/stopNowTowards-5102.test.ts
 scripts/mcp/store.test.ts
 scripts/mcp/tripTimeOutsidePeriods-4988.test.ts
 scripts/ops/guardTests.test.ts

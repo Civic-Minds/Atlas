@@ -8,7 +8,7 @@ import { ALL_DAY_LABEL } from './allDayLabel';
 import * as data from './atlasData';
 import { liveReader } from './liveData';
 import { LIVE_ARCHIVE_SLUGS } from '../../shared/liveAccess';
-import { coverageLimits, routeIsRecorded } from '../../shared/liveCoverage';
+import { coverageLimits, recordedRouteNames, routeIsRecorded } from '../../shared/liveCoverage';
 import { RELIABILITY_BANDS, reliabilityDefinitionText } from '../../shared/liveReliability';
 import { type Args } from './toolHelpers';
 import { MCP_ANSWER_NOTES } from './answerNotes';
@@ -34,22 +34,33 @@ export function liveBand(p: unknown): string | null {
 }
 const liveWeeks = (m: { thisWeek: { from: string; to: string } | null; lastWeek: { from: string; to: string } | null }) => ({ thisWeek: m.thisWeek, lastWeek: m.lastWeek });
 /** Any public agency, whether or not its route files are on hand: Live figures don't need them. */
+/** Atlas-Internal#1560: the recorded routes a ranking neither lists nor holds. `recorded` is already in the ranking's names
+ *  (recordedRouteNames, Atlas-Internal#1579: MBTA 741 is SL1, Mattapan stays Mattapan), so the two lists compare as they are. */
+export function recordedNotRanked(recorded: readonly string[], rankedOrHeld: readonly string[]): string[] {
+  const listed = new Set(rankedOrHeld);
+  return [...new Set(recorded)].filter(x => !listed.has(x));
+}
 export async function liveAgencyFor(q: unknown) {
   const a = await data.findAgency(String(q ?? ''), await data.publicAgencies());
   if (!a) throw await data.noAgencyMatching(q, await data.publicAgencies());
   return a;
 }
-async function liveAgency(a: { slug: string; name: string }) {
+async function liveAgency(a: Parameters<typeof data.routeIdNames>[0]) {
   const [manifest, coverage] = await Promise.all([liveReader().manifest(a.slug), liveReader().coverage(a.slug)]);
+  // Atlas-Internal#1579: the recorded routes by the names Live's ranking uses, read from the agency's own route ids, so limits
+  // and the ranking name the same routes (MBTA SL1, not 741; Mattapan, which the stored number-only list leaves out).
+  const recorded = Array.isArray(coverage?.routes)
+    ? recordedRouteNames(a.slug, await data.routeIdNames(a).catch(() => new Map())) ?? coverage.routes
+    : coverage?.routes;
   // Each answer states what Live has recorded for the agency (CIV-1860, Ryan: "mention the limits right now if applicable").
-  const limits = coverage ? coverageLimits(coverage, manifest?.routes.length ?? 0) : undefined;
+  const limits = coverage ? coverageLimits(coverage, manifest?.routes.length ?? 0, undefined, recorded) : undefined;
   if (!manifest) {
     const note = !LIVE_ARCHIVE_SLUGS.includes(a.slug)
       ? MCP_ANSWER_NOTES.liveNotRecorded(a)
       : MCP_ANSWER_NOTES.liveNoFiguresYet(a);
     return { none: { agency: a.name, live: null, note, ...(limits ? { limits } : {}) } };
   }
-  return { manifest, limits };
+  return { manifest, limits, recorded };
 }
 async function liveRoute(a: { slug: string; name: string }, m: { routes: string[] }, route: unknown, limits?: string[]) {
   const q = String(route ?? '').trim().toLowerCase();
@@ -100,7 +111,10 @@ export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       const routes = [...r.routes].sort((x, y) => (y.lateShare ?? -1) - (x.lateShare ?? -1)).map(x => ({ route: x.route, name: x.titleLabel, lateShare: x.lateShare, lateShareLastWeek: x.lateLastWeek, departures: x.lateN, bunchedOrGappedShare: x.bunchingShare, deliveredShare: x.deliveredShare }));
       // #2319 (CIV-4542): the routes late more often than last week, listed, so a claim like "the only one" is read, not worked out.
       const lateMore = routes.filter(x => x.lateShare != null && x.lateShareLastWeek != null && x.lateShare > x.lateShareLastWeek).map(x => x.route);
-      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, lateMoreThanLastWeek: lateMore, lateMoreThanLastWeekNote: MCP_ANSWER_NOTES.lateMoreThanLastWeek, held: r.held.map(h => ({ route: h.route, ...(h.reason ? { reason: h.reason } : {}) })), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
+      // Atlas-Internal#1560: routes Live records that the ranking can't list (the TTC's buses: Live publishes route figures for its
+      // streetcars only) are named with the reason, so the ranking's count never silently disagrees with limits.
+      const unlisted = recordedNotRanked(Array.isArray(live.recorded) ? live.recorded : [], [...routes.map(x => x.route), ...r.held.map(h => h.route)]);
+      return { agency: a.name, ...liveWeeks(live.manifest), measured: 'Whole day, this week, most often late first.', ...(unlisted.length ? { recordedNotRanked: unlisted, recordedNotRankedNote: MCP_ANSWER_NOTES.recordedNotRanked(unlisted.length) } : {}), ...(custom.length ? { cutoffs: `${STANDARD_RANKING} Ask about one route for figures at your own cut-off.` } : {}), routes, lateMoreThanLastWeek: lateMore, lateMoreThanLastWeekNote: MCP_ANSWER_NOTES.lateMoreThanLastWeek, held: r.held.map(h => ({ route: h.route, ...(h.reason ? { reason: h.reason } : {}) })), ...(live.limits ? { limits: live.limits } : {}), definitions: liveDefinitions(a.slug), source: LIVE_SOURCE };
     }
     const f = await liveRoute(a, live.manifest, route, live.limits);
     if ('none' in f) return f.none;
