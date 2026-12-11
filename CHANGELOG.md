@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The fare-free research page's summary table fits on phones**: its share and wait columns were cut off at the screen edge.
 - **History's figure for the current schedule matches the map's**: History saved one direction's own wait, so Brampton 1's weekday evening read every 20 in History but every 37 on the map.
 - **The Atlas Live, Atlas Studio and MCP pages say what each lets you do, in one line under the title**: readers didn't know what "MCP" meant from its title alone
 - **Stop cards no longer list a destination with no buses of its own at the stop in that part of the day**: Winnipeg BLUE at stop 60029 showed a Downtown row for the morning from Downtown trips that start further along the route
