@@ -112,6 +112,16 @@ describe('test rounds per AI app (CIV-4494)', () => {
     chat('2026-12-02-r2-claude-locked');
     expect(buildTally(dir, '').apps.find(a => a.app === 'Claude Code')).toMatchObject({ rounds: 2, questions: 5 });
   });
+
+  it('counts a round asked in the Claude app (claude.ai) as Claude, not Claude Code (CIV-5106)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tally-web-'));
+    writeFileSync(join(dir, '2026-12-11-free-claude-web.jsonl'), lines([{ q: 1, question: 'a', answer: 'x' }, { q: 2, question: 'b', answer: 'y' }]));
+    writeFileSync(join(dir, '2026-12-11-free-claude-web.meta.json'), JSON.stringify({ client: 'claude.ai free sonnet-5.5' }));
+    writeFileSync(join(dir, '2026-12-11-free-claude-web.scores.json'), JSON.stringify({ 1: 'pass', 2: 'fail' }));
+    const apps = buildTally(dir, '').apps;
+    expect(apps.find(a => a.app === 'Claude')).toMatchObject({ questions: 2 });
+    expect(apps.find(a => a.app === 'Claude Code')?.questions ?? 0).toBe(0);
+  });
 });
 
 
