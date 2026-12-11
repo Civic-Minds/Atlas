@@ -1,12 +1,16 @@
 # Privacy Policy
 
-Last updated December 7, 2026.
+Last updated December 12, 2026.
 
 Atlas is a free public transit map and analysis service operated by Civic Minds. You do not need an account or need to provide personal information to browse the map.
 
 ## Scope {#scope}
 
 This policy applies to the Atlas website, map, documentation, Public deployment, Beta deployment, the Atlas MCP pilot, and related contact and feedback features. It does not govern transit agencies, linked websites, CARTO, OpenStreetMap, Cloudflare, Vercel, Google, or other third-party services; their own policies apply to their processing.
+
+## Who’s Responsible {#responsible}
+
+Civic Minds is responsible for the personal information Atlas handles. Our privacy lead is accountable for how we follow this policy and answers privacy questions and requests sent through the Contact section below.
 
 ## Information {#information}
 
@@ -69,6 +73,8 @@ We keep information only for as long as reasonably necessary for the purpose for
 Where applicable, you may ask for access to, correction of, deletion of, restriction of, or objection to the processing of personal information, or request a portable copy of information you provided. To make a request or raise a privacy concern, [contact us](/privacy#contact). We may need enough information to identify the relevant request, and some records may need to be retained for legal, security, or dispute-resolution reasons.
 
 You can withdraw Google Analytics consent through *Privacy & analytics* in the About panel or through your browser’s privacy controls. This does not disable the map or change provider processing that is necessary to deliver the site.
+
+If you are not satisfied with how we handle a privacy concern, you can complain to the Office of the Privacy Commissioner of Canada or, if you live in the European Union or the United Kingdom, to your local data protection authority.
 
 ## Security and Processing {#security}
 

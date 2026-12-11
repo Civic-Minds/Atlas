@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The Terms of Service and Privacy Policy fill their gaps**: the Terms now say that using Atlas means agreeing to them, that paid agreements with agencies come first, who covers losses from misuse, and that Ontario law and Toronto courts apply; the Privacy Policy names who is responsible for personal information and where to complain. Each page shows the contact email once, in its Contact section.
 - **Atlas Studio's AI tools count the gaps bunched at your own cut-off, not every gap**: "bunching as under 4 minutes" on TTC 510 gave a count of 23,561, every gap recorded, beside the bunched share; each figure now gives how many meet the cut-off and how many were counted ([#1574](https://github.com/Transit-Atlas/Atlas-Internal/issues/1574))
 - **Atlas Studio's AI tools can rank agencies with the fewest frequent routes first**: "which Ontario agencies have the fewest routes every 30 minutes" only had the most-first list; agencies with no service in that part of the day are named apart instead of being ranked fewest ([#1532](https://github.com/Transit-Atlas/Atlas-Internal/issues/1532))
 - **Atlas Studio's trip tools read each agency's current schedule**: trip times, transfer waits, service amounts and first trips came from timetables uploaded once on November 29, so 198 agencies whose schedule changed since were answered from the old one; every rebuild and refresh now uploads them ([#1568](https://github.com/Transit-Atlas/Atlas-Internal/issues/1568))
