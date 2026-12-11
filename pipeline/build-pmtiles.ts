@@ -400,6 +400,7 @@ async function main() {
         pmtilesKey: 'atlas.pmtiles',
         overviewPmtilesKey: 'atlas-overview.pmtiles',
         agencyPrefix: 'atlas/preview-agencies',
+        agencyDayFiles: AGENCY_DAY_FILES_VERSION,
         generatedAt: new Date().toISOString(),
       }, null, 2),
     );
