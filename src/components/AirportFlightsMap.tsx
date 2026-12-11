@@ -64,7 +64,8 @@ export default function AirportFlightsMap({ colorMode }: { colorMode: ColorVisio
         id: 'flights-picked', type: 'circle', source: 'flights', filter: ['==', ['get', 'code'], pickedRef.current ?? ''],
         paint: {
           'circle-radius': ['+', 2, ['case', ['get', 'transitOnly'], 3.5, ['interpolate', ['linear'], ['sqrt', ['get', 'flights']], 0, 3, 125, 18]]],
-          'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2, 'circle-stroke-color': token('--text-primary'),
+          // An empty fill: circle-opacity leaves the ring (circle-stroke-opacity) as it is.
+          'circle-opacity': 0, 'circle-stroke-width': 2, 'circle-stroke-color': token('--text-primary'),
         },
       });
       mapRef.current = map;
