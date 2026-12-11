@@ -73,3 +73,11 @@ Before the daily deploy ships MCP code, `npm run check:mcp-gate` runs every call
 - **Live tools** read no recordings here, so their pins are the no-recordings notes. Network reads outside the split files (on-demand zones) are recorded at the roll and served from `data/fetch.json.gz`.
 - **A meant change:** run `npm run mcp-gate:update`. It rewrites `pins.json` and writes `pins-diff.md`, which the reviewer reads before merging. The commit needs an `MCP-pins: <why>` line (`.githooks/commit-msg`). Never edit pins by hand.
 - **New data:** `npm run mcp-gate:roll` takes a new snapshot of the same agencies from the live release, then updates the pins. Roll when a tool needs data the snapshot lacks, or about monthly.
+
+## Weekly question bank (CIV-3199)
+
+Every Monday at 12:05 UTC the daily-deploy-cron Worker starts `.github/workflows/mcp-bank-weekly.yml`, which runs `scripts/mcp/weekly-bank.py`. It asks the Core 12 and 38 questions drawn from [QUESTIONS.md](QUESTIONS.md), each in a fresh Claude chat with only Atlas Studio connected. A second Claude call then grades each answer against its "must include" and the rules every good answer follows. The full log keeps each question, every tool call with its raw answer, the final answer and the verdict, as a 90-day run artifact.
+
+- **The score**: each week's score is a comment on the Atlas-Internal issue "MCP weekly question bank: scores". A drop opens or updates "MCP weekly question bank: score dropped", and a good week closes it. A drop means 5 or more points under the last 4 weeks' median, or any Core 12 fail.
+- **A trend check only**: these AI grades don't count toward the 300-question bar, which stays graded by hand.
+- **Secrets**: `ATLAS_MCP_TESTS_ANTHROPIC_KEY`, without which the run skips with a notice. `ATLAS_MCP_TESTS_LINK`, a hosted tester link; without it the checkout's local server is asked, and the summary says Live questions have no private recordings. `ATLAS_INTERNAL_ISSUES_TOKEN`.

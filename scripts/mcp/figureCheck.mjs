@@ -11,6 +11,11 @@
  *
  * The expected figures belong to one data release (EXPECTED_RELEASE). When the data on this Mac is a newer release, a
  * failure may be a real schedule change rather than a bug: check it against the map, then update the figure here.
+ *
+ * CIV-3199: the answer gate (scripts/mcp/gate/, npm run check:mcp-gate) pins whole answers for its snapshot agencies on
+ * every push and daily deploy, so Kingston 12's frequency and history and the agencies near Hamilton moved there. What
+ * stays here checks hand-verified figures for agencies the snapshot can't hold (TTC, OC Transpo, YRT, MiWay, the
+ * multi-agency comparisons and rankings) and Hamilton's schedule changes, which the gate can only pin as no-file.
  */
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -37,10 +42,6 @@ const CHECKS = [
     ['AM peak', r => period(r, 'AM peak').shown, 'every 10–20 min'],
     ['midday', r => period(r, 'Midday').shown, 'every 5–16 min'],
   ] },
-  { call: ['route_frequency', { agency: 'Kingston Transit', route: '12' }], expect: [
-    ['last trip', r => r.service.last, '6:26 PM'],
-    ['AM peak wait', r => period(r, 'AM peak').waitMinutes, 31],
-  ] },
   { call: ['routes_at_frequency', { agency: 'OC Transpo', period: 'Midday', every: 10 }], expect: [
     ['routes every 10 or better', r => routeIds(r.meeting), ['1']],
     ['routes running at midday', r => r.routesRunningInPeriod, 76],
@@ -64,19 +65,12 @@ const CHECKS = [
     ['leader', r => r.ranking[0].agency.includes('Citibus') || r.ranking[0].agency.includes('Lubbock'), true],
     ['leader routes every 10', r => r.ranking[0].routesMeeting, 6],
   ] },
-  { call: ['list_agencies', { near: 'Hamilton' }], expect: [
-    ['agencies within 60 km', r => r.agencies.length, 12],
-    ['nearest', r => r.agencies[0].split(' | ')[0], 'Hamilton Street Railway'],
-  ] },
   { call: ['routes_near', { agency: 'TTC', place: 'Bathurst and Bloor' }], expect: [
     // 94 Wellesley stops at Harbord and Bathurst, about 450 m away: in since the radius became the map's 500 m (d8852e99c).
     ['routes', r => routeIds(r.routes), sorted(['2', '7', '94', '300', '307', '511'])],
   ] },
   { call: ['route_history', { agency: 'TTC', route: '504' }], expect: [
     ['Oct 2019 AM peak', r => r.schedules.find(s => s.schedule === 'Oct 2019')?.['AM peak'], 'every 6 min'],
-  ] },
-  { call: ['route_history', { agency: 'Kingston Transit', route: '12' }], expect: [
-    ['doubtful figures flagged', r => Number(/^(\d+) figure/.exec(r.warning ?? '')?.[1]), 6],
   ] },
   { call: ['schedule_changes', { agency: 'Hamilton Street Railway' }], expect: [
     ['routes removed', r => sorted(r.routesRemoved), ['51']],
