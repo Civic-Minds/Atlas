@@ -16,6 +16,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 - **Atlas Studio's AI tools say which trips set a route's slower graded figure**: TransLink's 99 "every 23 min" beside "every 3 min" now names the Boundary Loop short turns, so the two figures no longer read as a contradiction.
 - **Route cards list buses that start partway along the route, even beside a branch row**: Brampton 5's evening buses from Gore Meadows were left off the card because the direction already had a "to Bovaird West" row.
 - **"From" rows show only where their start runs at least 8 trips that day in the day's hours**: some rows read a handful of school or early-morning trips as a service by adding up the whole week; those trips now join the nearest start's row.
+- **Route cards name up to two long waits ("with gaps of 48 and 58 min") and none when there are three or more**: a card named its longest wait as the only one even when others were as long.
 - **Atlas Studio's agency rankings answer again on the hosted server**: rankings failed with "Too many subrequests" because each agency's route names were a separate read.
 - **Atlas's contact address is now ryan@transitatlas.fyi**: every contact link, the privacy policy, the terms and the security policy point to the Atlas address instead of a personal one
 - **Outdated-schedule notices say since when Atlas has checked**: they said "since Jun 22, 2026" (when the counting began) even for schedules that ended later, such as Mountain Metro's on Oct 24, 2026

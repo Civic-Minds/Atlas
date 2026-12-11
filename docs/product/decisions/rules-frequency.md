@@ -105,6 +105,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: Ryan: "name one long wait when it's at least 1.5× the usual and at least 10 min longer". One test (shared/oneLongWait.ts) for the card's gap words, D6's one-gap reading and the lists; a period names its one long wait only when exactly one gap passes. TransLink 321 Saturday AM: 30 against 11 is named; 18 against 10 is not. Supersedes the plain 1.5x bar of #773's gap words and #1239 (superseded 2026-12-09, CIV-4837) and D6's sustained-gap test (15+ min over and 1.7x) for one-gap words.
   - Why: a gap a few minutes over 1.5x on a frequent route is not worth a rider's attention; one bar replaces two that disagreed.
   - Source: Ryan, 2026-12-09 (Linear CIV-4837, picked 1); [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Gap words)
+- **A card names up to two long waits; with three or more it names none**
+  - What: Ryan: "A card names up to two long waits ('with two 35 min gaps', 'with gaps of 48 and 58 min'); with three or more it names none." Long waits by the test above, among the period's three longest gaps; the row's number, colour and filter are unchanged. Applies to #773's gap words (shared/rowHeadwayRules.ts rowGapWaits), a row's own D6 reading (pipeline/periodEdges.ts periodLongGaps, CIV-5029) and a stretch's (stretchPeriodTwoGaps, words only, where the row's or Shared stretch line's number is the stretch's usual wait, CIV-5037); wording in shared/headwayText.ts withLongGaps. No number changes.
+  - Why: the card named its longest gap as "one" gap even where other waits were as long.
+  - Source: [decision log](2026-12.md) (2026-12-10, CIV-4831, picked 1)
 - **A period with no regular cadence reads "Irregular"**
   - What: when a number is only one gap between a few departures, or the filter finds no regular cadence though the route runs, the row says so instead of the number, everywhere: "Irregular" on cards, in table cells and in list values, one label in shared/noticeCopy.ts. The Night card keeps "Runs irregularly overnight".
   - Why: the earlier "no regular service during this period" read as if nothing runs in the period.

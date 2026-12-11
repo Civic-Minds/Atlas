@@ -9,7 +9,7 @@ import { routeCardSharedStretchEdge } from './routeCardRows';
 import { hasRegularServiceInPeriod, hasStretchRoles, routeContract } from './stretchCard';
 import { overnightRowNumber } from './routeCardRowValue';
 import { agencyNames } from './agencyName';
-import { rowOwnTreatment, rowTrips, unsteadyDirectionFallback } from './rowTrips';
+import { rowOwnTreatment, rowRuleWords, rowTrips, unsteadyDirectionFallback } from './rowTrips';
 import { compareRouteNumber } from './sortCompare';
 import { noTripsInPeriod } from './stopRoutePeriods';
 import { routeCardNoNumberWords } from './routeCardNotices';
@@ -378,7 +378,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
       // trip makes "from 6:56 AM" read "from 6:15 AM" (the route card keeps its own edges).
       const stopRow = withLoneEdges(p, period, lone.get(loneKey(slug, p))?.minutes);
       const trips = rowTrips(stopRow, period, { stretch: false });
-      const periodText = trips.partPeriod != null ? partPeriodText(stopRow, period) : branchReadings ? rowOwnEdgeText(stopRow, period) : undefined;
+      const periodText = rowRuleWords(trips) != null ? partPeriodText(stopRow, period) : branchReadings ? rowOwnEdgeText(stopRow, period) : undefined;
       // No cadence at the stop for a period the route card says has no regular cadence (#750), where the
       // destination has no service of its own and its value is other headsigns' trips (CIV-1069, rowTrips), or where the
       // card's row reads its unsteady direction's worst wait as no regular service (#962).
@@ -488,7 +488,7 @@ export function buildStopRoutes({ siblingIdsByAgency, routesByAgency, routePerio
           // The card's Overnight row has no part-period words (DECISIONS 2026-10-31), so neither does the stop's.
           // CIV-4437: the stop's own first / last bus where the stop-edges file has it; else CIV-4430's rule (words above).
           ...(!overnight && (words ?? periodText) ? { periodText: (periodText ? rowOwnEdgeTextAtStop(stopRow, period, matchingStopId, periodText, lone.get(loneKey(slug, p))?.minutes) : undefined) ?? words } : {}),
-          ...(words && !overnight && trips.partPeriod == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
+          ...(words && !overnight && rowRuleWords(trips) == null && lastStopEdgeText(p, period) == null ? { poolsWithWords: true as const } : {}),
           stopId: matchingStopId,
           // #2109 (CIV-3852): the pooled value of the departures going to this destination at the stop (newer data only).
           ...(period !== 'all' && typeof p.stopPeriodDeparturesToward?.[matchingStopId]?.[period] === 'number' ? { toward: p.stopPeriodDeparturesToward[matchingStopId][period] as number } : {}),
@@ -756,7 +756,7 @@ function lastStopEdgeText(p: ShapeProperties, period: TimePeriod): string | unde
   const edge = p.rowPeriodEdge?.[period];
   if (!edge || (edge.from == null && edge.until == null)) return undefined;
   const card = rowTrips(p, period, { stretch: false, branchReadings: true });
-  if (card.partPeriod != null) return card.partPeriod === periodEdgeText(edge) ? card.partPeriod : undefined;
+  if (rowRuleWords(card) != null) return card.partPeriod === periodEdgeText(edge) ? card.partPeriod : undefined;
   const own = rowOwnTreatment(p, period);
   return own?.t === 'tail' ? periodEdgeText(own) : undefined;
 }

@@ -11,7 +11,7 @@ import { ALL_DAY_MIN_COVERAGE, BURST_MAX_SPAN_MINUTES, MIN_PEAK_BLOCK_DEPARTURES
 import { departuresInWindow, hourReadingWithNextMorning, computeDepartureSpan, type DepartureSpan, computeHourFigures, computePeriodInnerMaxGaps, innerMaxGapInWindow, computePeriodCoverageHeadways, computePeriodMaxGaps, computePeriodHeadways, isSteadyPeriodGaps, BOUNDARY_DOMINANT_RATIO, computePeriodSustained, forCrossMidnightWindow, isSustainedHeadway, isUnevenPeriod, medianHeadwayInWindow, headlineDeparturesInWindow, HEADLINE_MIN_DEPARTURES, clockTimes, keepingStartUpTrips } from './headway-utils.js';
 import { boardingMainStretchWait, riderWait } from './routeGrading.js';
 import { PUBLIC_TIER_MAXES, publicTierOf } from '../shared/rules/frequency.js';
-import { computePeriodGapSpread } from './headway/periods.js';
+import { computePeriodGapSpread, computePeriodTopGaps } from './headway/periods.js';
 import { FREQUENT_SERVICE_WINDOW_END_MIN, FREQUENT_SERVICE_WINDOW_START_MIN } from '../shared/rules/periods.js';
 import { type StretchPeriodEdge, periodEdge, slowEndUntilEnabled, slowEndEdge, periodPartialEdge } from './periodEdges.js';
 import type { Stretch, DirectionStretches } from './tripSets.js';
@@ -246,7 +246,9 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
   const hourly = Object.fromEntries(Object.entries(computeHourFigures([...s.times], SPARKLINE_HOURS)).filter(([, v]) => v != null)) as StretchRowValues['hourly'];
   // CIV-4731: the stretch's gap spread, read at the map stop like longestGap, for the card's range in place of Irregular.
   const gapSpread = computePeriodGapSpread(s.times);
-  return { cadence, longestGap, consistent, hourly, ...(Object.keys(gapSpread).length > 0 ? { gapSpread } : {}) };
+  // CIV-4831: the three longest inner gaps per period (the same gaps as longestGap), for the card's gap words.
+  const topGaps = computePeriodTopGaps(s.times, false);
+  return { cadence, longestGap, consistent, hourly, ...(Object.keys(gapSpread).length > 0 ? { gapSpread } : {}), ...(Object.keys(topGaps).length > 0 ? { topGaps } : {}) };
 }
 
 /**

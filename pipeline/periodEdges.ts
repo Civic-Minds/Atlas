@@ -4,7 +4,7 @@
  */
 import type { PeriodEdge } from '../shared/periodEdge.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../shared/periodEligibility.js';
-import { oneLongWait } from '../shared/oneLongWait.js';
+import { namedLongWaits, oneLongWait } from '../shared/oneLongWait.js';
 import { ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO } from '../shared/rules/frequency.js';
 import {
   departuresInWindow,
@@ -214,12 +214,35 @@ export interface StretchPeriodGap {
   gap: number;
 }
 
+/** CIV-5029: a row's D6 reading, with both long waits where there are two (`gap` is the longer). */
+export type RowPeriodGap = StretchPeriodGap & { gaps?: number[] };
+
 /**
  * The one-gap reading of a period at a stretch's reference stop, or null: departures on both sides
  * of the period's midpoint, exactly one of the gaps a long wait by the shared one-long-wait test (CIV-4837). The caller applies it only to periods that run (D8 and the dominant
  * hole check). `every` is the median gap, `gap` the longest.
  */
 export function periodOneGap(stretchTimes: readonly number[], start: number, end: number): StretchPeriodGap | null {
+  const steady = steadyPeriodGaps(stretchTimes, start, end);
+  return steady && oneLongWait(steady.gaps, steady.every);
+}
+
+/**
+ * CIV-5029 (Ryan, 2026-12-10, CIV-4831, picked 1: "A card names up to two long waits"): a row's own D6 reading with up to two
+ * long waits, on periodOneGap's steady-service checks. `gap` is the longest (the row's own wait), `gaps` both where there
+ * are two. Null with none, or with three or more (the card names none). Card wording only: the stretch's D6 reading
+ * (periodOneGap) still takes exactly one.
+ */
+export function periodLongGaps(times: readonly number[], start: number, end: number): RowPeriodGap | null {
+  const steady = steadyPeriodGaps(times, start, end);
+  const long = steady && namedLongWaits(steady.gaps, steady.every);
+  if (!steady || !long || long.length === 0) return null;
+  const gap = Math.max(...long);
+  return long.length === 2 ? { every: steady.every, gap, gaps: long } : { every: steady.every, gap };
+}
+
+/** D6's steady-service checks: a period's gaps and median wait, or null where it is not steady service with gaps in it. */
+function steadyPeriodGaps(stretchTimes: readonly number[], start: number, end: number): { every: number; gaps: number[] } | null {
   const t = departuresInWindow(stretchTimes, start, end, false);
   if (t.length < 4) return null;
   const mid = (start + end) / 2;
@@ -231,7 +254,7 @@ export function periodOneGap(stretchTimes: readonly number[], start: number, end
   const every = medianHeadwayInWindow(t, start, end, 3, true);
   if (every !== medianHeadwayInWindow(t, start, end, 3)) return null;
   if (every == null || every <= 0) return null;
-  return oneLongWait(gaps, every);
+  return { every, gaps };
 }
 
 /** #1749: a period reading set only by the wait to the window's edge: coverage over the cap with no gap inside over it. */
