@@ -5,7 +5,7 @@ import { normalizeRouteFilterFeatures } from '../../../shared/routeHeadwayFilter
 import { buildDirectionGroups } from '../../../shared/routeCardDirectionGroups';
 import { buildRouteCardModel } from '../../../shared/routeCardRows';
 import { routeCardDirectionOrder } from '../../../shared/routeCardRoute';
-import { markBranchLinesUnderNoNumberTrunk } from '../../../pipeline/branchLinesUnderNoNumberTrunk';
+import { markBranchLinesUnderNoNumberTrunk } from '../../../shared/branchLinesUnderNoNumberTrunk';
 import brampton from '../../../config/agencies/brampton.json';
 import translink from '../../../config/agencies/translink.json';
 import brampton5 from './fixtures/brampton-5-weekday-civ4956.json';

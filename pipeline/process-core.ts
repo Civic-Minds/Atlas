@@ -46,7 +46,7 @@ import { computeRowStopValues } from './rowStopValues.js';
 import { applyRowHeadline, makeRowLineReaders } from './rowHeadline.js';
 import { createBranchPools } from './branchPools.js';
 import { assembleResult } from './resultAssembly.js';
-import { markBranchLinesUnderNoNumberTrunk } from './branchLinesUnderNoNumberTrunk.js';
+import { markBranchLinesUnderNoNumberTrunk } from '../shared/branchLinesUnderNoNumberTrunk.js';
 
 export type { GtfsPreprocess, GtfsPreprocessSetting };
 export type { HeadwayByPeriod };
