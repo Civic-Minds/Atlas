@@ -32,7 +32,7 @@ import { nowSec, nowSource } from './liveNowData';
 import { routeKeyForShortName } from '../../shared/routeKey';
 import { routeDirectionOverrides } from '../../shared/routeCardDirectionGroups';
 import { liveScheduledRows } from '../../src/utils/liveScheduledHeadway';
-import { liveDirectionNamesFromFeatures, liveDirectionNamesFromRows } from '../../src/utils/liveGrouping';
+import { liveDirectionName, liveDirectionNamesFromFeatures, liveDirectionNamesFromRows } from '../../src/utils/liveGrouping';
 import type { Args } from './toolHelpers';
 import { latestSnapshot } from '../../shared/liveSource';
 import { liveRecorderFeed } from '../../shared/liveRecorderFeeds';
@@ -164,10 +164,14 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       for (const side of sides) {
         const ids = new Set(side.routeIds.filter(id => { const n = names.get(id)?.name; return !!n && routeNamesHere.includes(n); }));
         if (!ids.size) continue;
-        const gaps = await data.stopCardGaps(a, day, period, side.id, ids, names);
+        const { gaps, towards } = await data.stopCardGaps(a, day, period, side.id, ids, names);
         for (const name of routeNamesHere) {
           const info = at.get(`${name}|${side.id}`);
-          if (info) info.scheduledGapMin = gaps.get(name)?.get(info.directionId) ?? null;
+          if (!info) continue;
+          info.scheduledGapMin = gaps.get(name)?.get(info.directionId) ?? null;
+          // CIV-5102 (#1575): named for where its trips here go in this part of the day, as the stop card's rows say.
+          const to = towards.get(name)?.get(info.directionId);
+          if (to?.length) info.towards = liveDirectionName(to.join(' or '));
         }
       }
     }
