@@ -6,7 +6,7 @@ import { headwayPeriodShape } from './headwayText';
 import { buildRouteServiceSummary } from './routeFacts';
 import { unevenPeriodMaxGap } from './routeCardUneven';
 import { rowOwnTreatment, rowOwnTripsEven, rowRuleWords, rowTrips } from './rowTrips';
-import { routeCardRowValue } from './routeCardRowValue';
+import { routeCardRowValue, startingLegStopOrder } from './routeCardRowValue';
 import { dirIdNum, oneRowMainStretchHeadway, sharedStopIdsForBranches, sparklineSourceDirections, stretchSharedGap } from './routeCardTrunk';
 import { sharedStretchStopsTop } from './sharedStretchStops';
 import { shouldShowDirectionSections } from './routeCardDirectionLayout';
@@ -314,7 +314,7 @@ export function buildRouteCardModel(input: RouteCardModelInput): RouteCardModel 
       const unnamedRows = mainFeature ? [...pieces.branches].filter(([index]) => !hasSlot(index)).sort(([a], [b]) => a - b).flatMap(([index, t]): CardRow[] => {
         const name = pieces.names.get(index);
         if (!name) return [];
-        const d: ShapeProperties = { ...mainFeature, headsign: name.to ?? mainFeature.headsign, routeVariant: name.from ? `from ${name.from}` : undefined, stopOrder: [`piece${index}`], stretchRole: 'tail', stretchIndex: index };
+        const d: ShapeProperties = { ...mainFeature, headsign: name.to ?? mainFeature.headsign, routeVariant: name.from ? `from ${name.from}` : undefined, stopOrder: startingLegStopOrder(index), stretchRole: 'tail', stretchIndex: index };
         const base = rowOf(d, index);
         // The existing origin form needs a row that starts elsewhere to count as a different origin: the direction's own rows,
         // which also let a leg to the same place as a row already there name only its origin (CIV-3805: GO LW "from West Harbour GO").
