@@ -78,6 +78,11 @@ jobs:
       - name: Test
         run: npm run test
 
+      # CIV-3199: the MCP's pinned answers, the same check that gates the daily MCP deploy, so a change that moves one shows
+      # here on its push instead of stopping the next morning's deploy.
+      - name: MCP answer gate
+        run: npm run -s check:mcp-gate
+
       - name: Build
         run: npm run build
 

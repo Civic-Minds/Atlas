@@ -55,6 +55,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       sha: ${{ steps.site.outputs.sha }}
+      mcpgate: ${{ steps.mcpgate.outcome }}
     steps:
       - name: Call the atlas Deploy Hook (production, main)
         if: ${{ !inputs.check_only }}
@@ -129,6 +130,31 @@ jobs:
       - name: Type Check the MCP Worker
         if: ${{ !inputs.check_only }}
         run: npm run typecheck:mcp-worker
+      # CIV-3199 (Ryan, 2026-12-10, picked 1: "Think long-term"): the fixed-answer gate. Every pinned MCP call (scripts/mcp/gate/)
+      # runs against its frozen snapshot with this commit's code; any changed answer stops the run here, so neither the database
+      # migrations nor the MCP Worker deploy below start, and the mcp-files job (it needs this one) is skipped. No AI, no secrets.
+      - name: Check the MCP's pinned answers
+        id: mcpgate
+        if: ${{ !inputs.check_only }}
+        run: npm run -s check:mcp-gate
+      # One open issue in Atlas-Internal while the gate fails, closed when it passes again.
+      - name: Report the MCP answer gate
+        if: ${{ !cancelled() && !inputs.check_only && steps.mcpgate.outcome != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.ATLAS_INTERNAL_ISSUES_TOKEN }}
+          GH_REPO: Transit-Atlas/Atlas-Internal
+          OUTCOME: ${{ steps.mcpgate.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="MCP answer gate failed: the MCP was not deployed"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ "$OUTCOME" = "success" ]; then
+            [ -z "$num" ] || gh issue close "$num" --comment "The MCP answer gate passed and the MCP deployed: $RUN_URL"
+          else
+            body=$(printf "A pinned Atlas Studio MCP answer changed, so the daily deploy stopped before the MCP (CIV-3199). The hosted MCP keeps yesterday's code. The run log lists each changed call. If the change is meant, run npm run mcp-gate:update and commit pins.json with an \"MCP-pins:\" line.\n\nRun: %s" "$RUN_URL")
+            if [ -n "$num" ]; then gh issue comment "$num" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          fi
       # CIV-4222 (Ryan, 2026-12-05, picked 1: "Go ahead, and have the daily deploy apply database changes automatically from
       # now on"): the MCP's D1 database gets every merged migration not yet applied, before the code that needs it deploys.
       # Applied migrations are skipped. A failure here fails the run and the Worker deploy below does not start, so the
@@ -251,7 +277,8 @@ jobs:
   # was cancelled. Here it has its own limit, after the deploy, and a slow or failed rebuild never cancels the deploy.
   mcp-files:
     needs: deploy
-    if: ${{ !cancelled() && !inputs.check_only }}
+    # CIV-3199: not after a failed MCP answer gate, whose code would otherwise rebuild the live release's files.
+    if: ${{ !cancelled() && !inputs.check_only && needs.deploy.outputs.mcpgate == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
