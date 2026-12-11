@@ -46,6 +46,22 @@ describe('on_demand_zones', () => {
     return onDemandHandlers.on_demand_zones(args) as Promise<Record<string, any>>;
   };
 
+  // Atlas-Internal#1401 (CIV-4504): a zone with virtual stops keeps both lines a rider needs, how pickups work and where trips
+  // may go (King County Metro Flex, Tukwila). A model once left both out; the tool must keep giving them.
+  it('gives a virtual-stops zone its pickup line and its trip rules together', async () => {
+    const { onDemandPickupSentence } = await import('../../shared/noticeCopy');
+    const index = files['v/v1/index.json'] as { services: Array<{ area: { zoneMetadata: Record<string, Record<string, unknown>> } }> };
+    const east = index.services[0].area.zoneMetadata.East;
+    east.pickup = { method: 'virtual-stops' };
+    try {
+      const zone = (await call({ agency: 'Hamilton' })).zones[0];
+      expect(zone.pickup).toBe(onDemandPickupSentence({ pickup: { method: 'virtual-stops' } } as never, undefined));
+      expect(zone.pickup).toMatch(/virtual stops, not door to door/);
+      expect(zone.tripRules).toBe('Trips can start and end anywhere in the zone.');
+    } finally {
+      delete east.pickup;
+    }
+  });
   // #2344 (CIV-4973): a zone with a known last day gives the date (RTS On Demand's Brockport ends 2027-01-22).
   it('gives a zone’s last day when it has one', async () => {
     const index = files['v/v1/index.json'] as { services: Array<{ area: { zoneMetadata: Record<string, Record<string, unknown>> } }> };
