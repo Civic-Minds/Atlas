@@ -67,6 +67,8 @@ export const MCP_ANSWER_NOTES = {
   total: 'The agency total is the sum of the routes listed here; its span runs from the earliest first trip to the latest last trip.',
   notCounted: 'These routes are on the map that day but have no trips in Atlas\'s timetable, so they are not in the total.',
   km: 'tripsWithoutKm are trips with no shape to measure; their km is not in the figure.',
+  // #1568 (CIV-5095): the agency's published timetable predates km, so no km is given at all.
+  kmNotBuilt: (agency: string) => `Atlas has no km figure for ${agency} yet: its published timetable was built before Atlas measured km. Give trips and trip-hours only; never work out a km figure.`,
 
   // buses_needed
   nowDay: (day: string, figuresName: string) => `It's ${day} there now, but Atlas Studio's ${figuresName} are for a weekday.`,
@@ -79,14 +81,15 @@ export const MCP_ANSWER_NOTES = {
   busesTotalFormedBy: (vehicles: string, groups: number, routes: number) => `The agency total is Studio's Fleet page's own figure: the ${groups} groups of routes that share ${vehicles} (${routes} routes) added up, each group counted once, so none is counted twice. Give this total as Atlas's; never add the groups yourself. A target for which any group has no figure has no total.`,
   busesTotalMissing: (every: number) => `Studio has no figure for the whole agency at ${headwayEvery(every)}: at least one group of routes has none. Say so; don't add the others up.`,
   shareBase: (n: number, base: number, day: string, periodWithHours: string) => base === 0
-    ? `No routes run on ${day === 'Weekday' ? 'weekdays' : `${day}s`} in the ${periodWithHours}, so there is no share.`
+    // Transit-Atlas/Atlas-Internal#1564: Ontario Northland's coaches run at midday, a few trips each, but none has a frequency figure then.
+    ? `None of its routes has a frequency figure on ${day === 'Weekday' ? 'weekdays' : `${day}s`} in the ${periodWithHours}, so there is no share. That is not the same as no service: a route with only a few trips then has no figure. Never say no routes run then.`
     : `${n} of the ${base} routes running on ${day === 'Weekday' ? 'weekdays' : `${day}s`} in the ${periodWithHours}`,
   shareHowToRead: 'A share is of the routes running in that part of the day, never of the whole network or the city. Say its base with it ("12 of the 40 routes running on weekdays at midday"), and give the percent as Atlas\'s.',
   rankHowToRead: (set: number) => `A rank counts the ${set} agencies Atlas ranks on this server by routes meeting the bar, ties sharing a place (tiedWith); say what it is of ("3rd of ${set} agencies"). rank_agencies lists them with filters and ranks by share on request.`,
   askedAgencyOutside: (name: string, why: string) => `${name} is not in this ranking: ${why}.`,
   // CIV-4971 (Transit-Atlas/Atlas-Internal#1532): rank_agencies with order fewest.
   rankFewest: 'fewest first: rank 1 has the fewest routes meeting the bar (or the lowest share, with rank_by share), from the same counts as the default order. Agencies tied at the bottom share rank 1: name every tied agency, never pick some of them.',
-  rankNoServiceInPeriod: 'These agencies have no route running in that part of the day, so they are not ranked fewest and are not counted in agenciesCompared: say they have no service then, not that they have the fewest frequent routes.',
+  rankNoFigureInPeriod: 'None of these agencies\' routes has a frequency figure in that part of the day (a route with only a few trips then has none, such as an intercity coach), so they are not ranked fewest and are not counted in agenciesCompared. Say Atlas gives them no frequency then; never say they have no service, or the fewest frequent routes.',
   totalsEndedCounted: (n: number, days: number) => `${n} ${n === 1 ? 'agency' : 'agencies'} whose schedule ended over ${days} days ago ${n === 1 ? 'is' : 'are'} counted in the total, but Atlas shows no figures for ${n === 1 ? 'it' : 'them'}.`,
   listTotalsHowToRead: "These totals are the site's own: the Agencies page's agency count and each agency page's route count, a parent agency once and each route once. answeredHere is the part Atlas has figures for on this server; notAnsweredHere is left out by its data terms (the map still shows it) or has no schedules here; schedulesEnded is counted in the total but has no figures. Give the totals as Atlas's; never add agencies or routes up yourself.",
 

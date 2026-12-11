@@ -7,14 +7,22 @@ import { buildPartialMatchFilterExpression, type computeFrequencySegmentOverlay 
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
 import { CONTEXT_LINE_COLOUR } from '../../../../shared/rules/colours';
 import { ROUTE_DETAIL_MIN_ZOOM } from './useOverviewHandoff';
+import { LINE_TRIAL_EXTRA_WIDTH_PX, LINE_TRIAL_FULL_COLOUR_OPACITY, lineTrialFullColour, lineTrialThicker } from '../../../../shared/lineTrial';
 
 /** Base route line width by zoom, shared by the regular map and the Live context lines. */
 // CIV-4919: the detailed lines start at the overview's width where they take over (zoom 8, ROUTE_DETAIL_MIN_ZOOM), so a
 // line keeps its width through the swap; they began at 1.5 px under an overview at 1.8 px.
-export const ROUTE_LINE_WIDTH_STOPS = [ROUTE_DETAIL_MIN_ZOOM, 1.8, 11, 2, 14, 2.5, 17, 3.5] as const;
+const TODAY_ROUTE_LINE_WIDTH_STOPS = [ROUTE_DETAIL_MIN_ZOOM, 1.8, 11, 2, 14, 2.5, 17, 3.5] as const;
+// CIV-4919: the dev-only line trial's thicker options add LINE_TRIAL_EXTRA_WIDTH_PX at every stop (shared/lineTrial.ts).
+export const ROUTE_LINE_WIDTH_STOPS: readonly number[] = lineTrialThicker()
+  ? TODAY_ROUTE_LINE_WIDTH_STOPS.map((v, i) => (i % 2 === 1 ? v + LINE_TRIAL_EXTRA_WIDTH_PX : v))
+  : TODAY_ROUTE_LINE_WIDTH_STOPS;
 export const ROUTE_LINE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_WIDTH_STOPS] as const;
 /** A detailed route line's opacity by zoom before the map styles it by frequency: the stops the styling uses (CIV-4757). */
 export const ROUTE_LINE_OPACITY_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], ...ROUTE_LINE_OPACITY_STOPS.flat()] as const;
+/** The lines from agency JSON that the tiles don't carry yet (local-routes-layer), at every zoom. */
+// CIV-4919: full colour under the dev-only line trial's full-colour options (shared/lineTrial.ts).
+export const LOCAL_ROUTE_LINE_OPACITY = lineTrialFullColour() ? LINE_TRIAL_FULL_COLOUR_OPACITY : 0.9;
 /** The overview route lines' opacity by zoom before the map styles them. */
 /** CIV-4919: it ends at the detailed lines' first opacity at the handover zoom (it was 0.8 there, the detailed lines 0.7). */
 export const OVERVIEW_ROUTE_OPACITY_BY_ZOOM = ['interpolate', ['linear'], ['zoom'], 0, 0.65, ROUTE_DETAIL_MIN_ZOOM, ROUTE_LINE_OPACITY_STOPS[0][1]] as const;
@@ -30,7 +38,7 @@ export const SELECTED_ROUTE_WIDTH_BY_ZOOM = ['interpolate', ['linear'], ['zoom']
 /** A route line faded behind a selection, px at zoom 11 (CIV-4919: it follows the base width's zoom curve, scaled). */
 export const FADED_ROUTE_WIDTH_PX = 1.25;
 /** CIV-4919: a faded line is this share of the base width at every zoom (1.25 px at zoom 11, as before), never a flat px. */
-export const FADED_ROUTE_WIDTH_SCALE = FADED_ROUTE_WIDTH_PX / ROUTE_LINE_WIDTH_STOPS[ROUTE_LINE_WIDTH_STOPS.indexOf(11) + 1];
+export const FADED_ROUTE_WIDTH_SCALE = FADED_ROUTE_WIDTH_PX / TODAY_ROUTE_LINE_WIDTH_STOPS[TODAY_ROUTE_LINE_WIDTH_STOPS.indexOf(11) + 1];
 
 /**
  * CIV-4919 (Ryan: "The fact the line was thin when it should not be is the bug"): a width by zoom with a feature case at
@@ -39,7 +47,7 @@ export const FADED_ROUTE_WIDTH_SCALE = FADED_ROUTE_WIDTH_PX / ROUTE_LINE_WIDTH_S
  */
 /** CIV-4919: a faded line's width at a zoom: the base width there (clamped at its ends) times FADED_ROUTE_WIDTH_SCALE. */
 export function fadedRouteWidthAt(zoom: number): number {
-  const st = ROUTE_LINE_WIDTH_STOPS;
+  const st: readonly number[] = TODAY_ROUTE_LINE_WIDTH_STOPS;
   let base: number = st[st.length - 1];
   if (zoom <= st[0]) base = st[1];
   else for (let i = 2; i < st.length; i += 2) if (zoom <= st[i]) { base = st[i - 1] + ((zoom - st[i - 2]) / (st[i] - st[i - 2])) * (st[i + 1] - st[i - 1]); break; }
@@ -50,7 +58,8 @@ export function widthByZoomWithFade(caseAt: (fadedPx: number, basePx: number, zo
   const out: unknown[] = ['interpolate', ['linear'], ['zoom']];
   for (let i = 0; i < ROUTE_LINE_WIDTH_STOPS.length; i += 2) {
     const [zoom, base] = [ROUTE_LINE_WIDTH_STOPS[i], ROUTE_LINE_WIDTH_STOPS[i + 1]];
-    out.push(zoom, caseAt(base * FADED_ROUTE_WIDTH_SCALE, base, zoom));
+    // The faded lines keep today's widths under the dev-only line trial (CIV-4919).
+    out.push(zoom, caseAt(TODAY_ROUTE_LINE_WIDTH_STOPS[i + 1] * FADED_ROUTE_WIDTH_SCALE, base, zoom));
   }
   return out;
 }
@@ -345,11 +354,11 @@ export function resetRoutesLayerDefaultPaint(map: maplibregl.Map, period: TimePe
     if (map.getLayer('overview-routes-layer')) {
       map.setPaintProperty('overview-routes-layer', 'line-opacity', buildDefaultRouteLineOpacityExpression(headwayExpr, partialMatch) as any);
     }
-    if (map.getLayer('local-routes-layer')) map.setPaintProperty('local-routes-layer', 'line-opacity', 0.9);
+    if (map.getLayer('local-routes-layer')) map.setPaintProperty('local-routes-layer', 'line-opacity', LOCAL_ROUTE_LINE_OPACITY);
   } else {
     if (map.getLayer('routes-layer')) map.setPaintProperty('routes-layer', 'line-opacity', defaultOpacity);
     if (map.getLayer('overview-routes-layer')) map.setPaintProperty('overview-routes-layer', 'line-opacity', defaultOpacity);
-    if (map.getLayer('local-routes-layer')) map.setPaintProperty('local-routes-layer', 'line-opacity', 0.9);
+    if (map.getLayer('local-routes-layer')) map.setPaintProperty('local-routes-layer', 'line-opacity', LOCAL_ROUTE_LINE_OPACITY);
   }
 }
 

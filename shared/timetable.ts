@@ -30,6 +30,8 @@ export interface Timetable {
   headsigns: string[];
   /** CIV-4446: km is the trip's distance along its shape, first stop to last (one decimal), missing where it has no shape. */
   trips: Array<[route: number, headsign: number, dayMask: number, visits: number[], km?: number]>;
+  /** Transit-Atlas/Atlas-Internal#1568: set by builds that measure km; a timetable without it (built before CIV-4446) has no km at all. */
+  kmMeasured?: true;
   /**
    * CIV-3557: legs whose scheduled time a reported feed problem names as wrong (an impossible speed, on the weekly feed
    * watch): [trip, from position, to position] in the trip's visits, then the whole minutes the timetable allows for the
@@ -60,6 +62,8 @@ export interface TimetableIndex {
    *  after midnight of the service day, CIV-3571) is missing from indexes released before it was added; the last arrival and
    *  km (CIV-4446, km null where the trip has no shape) from those released before service amounts. */
   trips: Array<[number, number, number, number, number?, number?, (number | null)?]>;
+  /** #1568: the timetable measured km (Timetable.kmMeasured); without it every km is missing, not "no shape". */
+  kmMeasured?: true;
   /** Each place's shard, where places were grouped by where they are (shardFor); a place not listed is found by shardOf. */
   placeShards?: Record<string, number>;
   /** CIV-3557: the timetable's flagged legs (Timetable.flagged). */
@@ -143,7 +147,7 @@ export function splitTimetable(t: Timetable, coordOf?: (place: string) => { lat:
     }
   }
   return {
-    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: timetableTripStarts(t), ...(t.flagged?.length ? { flagged: t.flagged } : {}) },
+    index: { v: t.v, referenceDate: t.referenceDate, days: t.days, shards, ...(placeShards ? { placeShards } : {}), routes: t.routes, ...(t.routeFeeds ? { routeFeeds: t.routeFeeds } : {}), headsigns: t.headsigns, trips: timetableTripStarts(t), ...(t.kmMeasured ? { kmMeasured: true as const } : {}), ...(t.flagged?.length ? { flagged: t.flagged } : {}) },
     shards: out,
   };
 }
@@ -295,6 +299,8 @@ export function mergeTimetables(main: Timetable, extra: Timetable): Timetable {
   const routeFeeds = main.routeFeeds ? [...main.routeFeeds] : main.routes.map(() => 0);
   const feed = Math.max(0, ...routeFeeds) + 1;
   const out: Timetable = { ...main, places: [...main.places], routes: [...main.routes], routeFeeds, headsigns: [...main.headsigns], trips: [...main.trips] };
+  // #1568: km is measured for the whole agency only when every feed's timetable measured it.
+  if (!extra.kmMeasured) delete out.kmMeasured;
   const index = <T>(list: T[], key: (x: T) => string) => new Map(list.map((x, i) => [key(x), i]));
   const places = index(out.places, x => x), routes = index(out.routes, x => x[0]), headsigns = index(out.headsigns, x => x);
   const add = <T>(list: T[], map: Map<string, number>, k: string, v: T) => { let i = map.get(k); if (i == null) { i = list.length; list.push(v); map.set(k, i); } return i; };

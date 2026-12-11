@@ -293,10 +293,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     const endedLongOut = countedAll.filter(c => c.a.members.every(m => endedLongIso(ends.get(m.slug)))).map(c => c.a.name).sort();
     const kept = countedAll.filter(c => !endedLongOut.includes(c.a.name));
     // CIV-4971 (Transit-Atlas/Atlas-Internal#1532): order fewest reads the same counts the other way up. An agency with no
-    // route running in the part of the day is not ranked fewest (Ontario Northland at weekday midday: 0 of 0); it is named
-    // in noServiceInPeriod instead, so a "fewest" list holds only agencies that run then.
+    // route with a frequency figure in the part of the day is not ranked fewest (Ontario Northland at weekday midday: 0 of 0,
+    // its coaches a few trips each, #1564); it is named in noFigureInPeriod instead.
     const fewest = args.order === 'fewest';
-    const noServiceInPeriod = fewest ? kept.filter(c => !c.running).map(c => c.a.name).sort() : [];
+    const noFigureInPeriod = fewest ? kept.filter(c => !c.running).map(c => c.a.name).sort() : [];
     const counted = fewest ? kept.filter(c => c.running) : kept;
     // CIV-4790: by count (the default) or, on request, by share of the routes running in the part of the day.
     const metric = (c: (typeof counted)[number]) => (byShare ? (c.running ? c.meeting.length / c.running : 0) : c.meeting.length);
@@ -315,7 +315,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     // A peer asked about (similar_to) already in the rows has its place there; the agency asked about by name always gets its own block.
     const askedAgency = selfAt >= 0 && (selfAt >= limit || args.agency != null)
       ? { agency: counted[selfAt].a.name, ...placeOf(metric(counted[selfAt])), ofAgencies: counted.length, routesMeeting: counted[selfAt].meeting.length, routesOnDay: counted[selfAt].routesOnDay, routesRunningInPeriod: counted[selfAt].running, share: shareOf(counted[selfAt].meeting.length, counted[selfAt].running), ...(selfAt < limit ? { inRows: true } : {}) }
-      : selfAt < 0 && selfEntry ? { agency: selfEntry.name, inRanking: false, whyNot: MCP_ANSWER_NOTES.askedAgencyOutside(selfEntry.name, endedLongOut.includes(selfEntry.name) ? `its schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago` : noServiceInPeriod.includes(selfEntry.name) ? 'none of its routes runs in that part of the day, so it is not ranked fewest' : 'it falls outside the country, region, kind or size asked for') } : null;
+      : selfAt < 0 && selfEntry ? { agency: selfEntry.name, inRanking: false, whyNot: MCP_ANSWER_NOTES.askedAgencyOutside(selfEntry.name, endedLongOut.includes(selfEntry.name) ? `its schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago` : noFigureInPeriod.includes(selfEntry.name) ? 'none of its routes has a frequency figure in that part of the day (a route with only a few trips has none), so it is not ranked fewest' : 'it falls outside the country, region, kind or size asked for') } : null;
     const shown = await Promise.all(counted.slice(0, limit).map(async ({ a, routesOnDay, running, meeting }) => {
       const labels = new Map(await Promise.all(a.members.map(async m => [m.slug, await data.rankLabels(m.slug, dayType)] as const)));
       const end = a.members.map(m => ends.get(m.slug)).filter((x): x is string => !!x).sort()[0] ?? null;
@@ -330,7 +330,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     return {
       day: dayType, period: periodWithHours(key), every: minutes,
       ...(like ? { peersOf: like } : {}), ...(kind ? { kind: KIND_FILTER_TEXT[kind] } : {}), ...(parts ? { listed: 'each feed of a larger agency on its own' } : {}), sizeRange: `${lo}–${hi === Infinity ? 'any' : hi} weekday routes`,
-      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ...(fewest ? { order: MCP_ANSWER_NOTES.rankFewest } : {}), ...(noServiceInPeriod.length ? { noServiceInPeriod, noServiceInPeriodNote: MCP_ANSWER_NOTES.rankNoServiceInPeriod } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
+      agenciesCompared: counted.length, ...(byShare ? { rankedBy: 'share of the routes running in that part of the day that meet the bar (not the count of routes)' } : {}), ...(fewest ? { order: MCP_ANSWER_NOTES.rankFewest } : {}), ...(noFigureInPeriod.length ? { noFigureInPeriod, noFigureInPeriodNote: MCP_ANSWER_NOTES.rankNoFigureInPeriod } : {}), ranking: shown, shareNote: MCP_ANSWER_NOTES.shareHowToRead, ownFiguresNote: MCP_ANSWER_NOTES.ownFigure(MCP_ANSWER_NOTES.ownFigureAgencies), ...(askedAgency ? { askedAgency } : {}), ...(leftOutNote ? { leftOutAgencies: leftOutNote } : {}), ...(endedLongOut.length ? { leftOutEndedSchedules: `${endedLongOut.join(', ')}: schedule ended over ${ENDED_SCHEDULE_HIDE_DAYS} days ago; Atlas no longer shows figures for ${endedLongOut.length === 1 ? 'it' : 'them'}, so ${endedLongOut.length === 1 ? 'it is' : 'they are'} left out of this ranking.` } : {}), ...(await unknownRegion(String(args.region ?? '').trim()) ?? {}), ...(asked > limit ? { shownLimit: `The ranking shows ${RANK_AGENCIES_MAX} agencies at most, of the ${counted.length} compared; each one's rank counts every agency compared, and tiedWith says how many others share it. Narrow it by country, region, kind or size to see others.` } : {}), source: SOURCE,
     };
   },
   route_frequency: async (args) => {
@@ -490,7 +490,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     if (args.route != null && !asked) throw new Error(await data.routeNotFoundNote(a, String(args.route), dayType, validThrough(a)));
     const hours = (minutes: number) => Math.round(minutes / 6) / 10;
     const addUp = (xs: number[]) => xs.reduce((n, x) => n + x, 0);
-    const rows: Array<{ route: string; name: string; mode: string; trips: number; tripHours: number; km: number; tripsWithoutKm?: number; first: string | null; last: string | null; firstMin: number | null; lastMin: number | null; minutes: number }> = [];
+    const rows: Array<{ route: string; name: string; mode: string; trips: number; tripHours: number; km?: number; tripsWithoutKm?: number; first: string | null; last: string | null; firstMin: number | null; lastMin: number | null; minutes: number }> = [];
     const notCounted: string[] = [];
     for (const r of asked ? [asked] : all) {
       const parts = r.routeIds.map(id => amounts.byRoute.get(id)).filter(x => x != null);
@@ -498,16 +498,16 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       // A route's trips across its route ids go through combinedService's totalDepartures (CIV-3616 guard).
       const sum = { trips: totalDepartures(parts.map(p => p.trips)), tripMinutes: addUp(parts.map(p => p.tripMinutes)), km: addUp(parts.map(p => p.km)), tripsWithoutKm: totalDepartures(parts.map(p => p.tripsWithoutKm)) };
       const span = await routeServiceSpan(a.slug, r, dayType);
-      rows.push({ route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, trips: sum.trips, tripHours: hours(sum.tripMinutes), km: Math.round(sum.km), ...(sum.tripsWithoutKm ? { tripsWithoutKm: sum.tripsWithoutKm } : {}), first: span?.first ?? null, last: span?.last ?? null,
+      rows.push({ route: r.name, name: mapLabel(a, r.name, r.longName), mode: r.mode, trips: sum.trips, tripHours: hours(sum.tripMinutes), ...(amounts.kmMeasured ? { km: Math.round(sum.km), ...(sum.tripsWithoutKm ? { tripsWithoutKm: sum.tripsWithoutKm } : {}) } : {}), first: span?.first ?? null, last: span?.last ?? null,
         firstMin: (span?.first != null ? data.serviceClockMinutes(span.first) : null) ?? r.bounds?.first ?? null, lastMin: (span?.last != null ? data.serviceClockMinutes(span.last) : null) ?? r.bounds?.last ?? null, minutes: sum.tripMinutes });
     }
-    const total = (list: typeof rows) => ({ routes: list.length, trips: totalDepartures(list.map(x => x.trips)), tripHours: hours(addUp(list.map(x => x.minutes))), km: addUp(list.map(x => x.km)) });
+    const total = (list: typeof rows) => ({ routes: list.length, trips: totalDepartures(list.map(x => x.trips)), tripHours: hours(addUp(list.map(x => x.minutes))), ...(amounts.kmMeasured ? { km: addUp(list.map(x => x.km ?? 0)) } : {}) });
     const firsts = rows.map(x => x.firstMin).filter((x): x is number => x != null), lasts = rows.map(x => x.lastMin).filter((x): x is number => x != null);
     const modes = [...new Set(rows.map(x => x.mode))];
     const from = args.offset != null ? Math.max(0, Number(args.offset)) : 0, size = args.limit != null ? Math.max(1, Math.min(200, Number(args.limit))) : 40;
     return {
       agency: a.name, day: dayType, readOn: amounts.date,
-      figures: 'Scheduled service on that date: trips (each departure once), trip-hours (each trip from its first departure to its last arrival, a train counting as one vehicle) and km along each trip\'s shape.',
+      figures: `Scheduled service on that date: trips (each departure once), trip-hours (each trip from its first departure to its last arrival, a train counting as one vehicle)${amounts.kmMeasured ? ' and km along each trip\'s shape' : ''}.`,
       inServiceNote: MCP_ANSWER_NOTES.inService,
       ...(asked ? {} : {
         agencyTotal: { ...total(rows), span: firsts.length && lasts.length ? { first: data.serviceClock(Math.min(...firsts)), last: data.serviceClock(Math.max(...lasts)) } : null, ...(modes.length > 1 ? { byMode: modes.map(m => ({ mode: m, ...total(rows.filter(x => x.mode === m)) })) } : {}) },
@@ -515,7 +515,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
         ...(notCounted.length ? { routesNotCounted: notCounted, notCountedNote: MCP_ANSWER_NOTES.notCounted } : {}),
       }),
       routes: rows.slice(from, from + size).map(({ firstMin: _f, lastMin: _l, minutes: _m, ...x }) => x),
-      ...(rows.some(x => x.tripsWithoutKm) ? { kmNote: MCP_ANSWER_NOTES.km } : {}),
+      ...(!amounts.kmMeasured ? { kmNote: MCP_ANSWER_NOTES.kmNotBuilt(a.name) } : rows.some(x => x.tripsWithoutKm) ? { kmNote: MCP_ANSWER_NOTES.km } : {}),
       ...(from + size < rows.length ? { more: `Call again with offset ${from + size} for the next ${Math.min(size, rows.length - from - size)} routes.` } : {}),
       scheduleValidThrough: validThrough(a), source: SOURCE,
     };

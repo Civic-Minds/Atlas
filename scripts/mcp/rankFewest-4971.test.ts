@@ -23,7 +23,7 @@ const files: Record<string, unknown> = {
   ...Object.fromEntries(slugs.map(s => [splitPaths.rankLabels(s), { Weekday: plan[s].map((_, r) => [`${r + 1}`, `${s} ${r + 1}`]) }])),
 };
 
-type Out = { ranking: Array<{ agency: string; rank: number; tiedWith: number; routesMeeting: number }>; agenciesCompared: number; order?: string; noServiceInPeriod?: string[]; askedAgency?: { inRanking?: boolean; whyNot?: string } };
+type Out = { ranking: Array<{ agency: string; rank: number; tiedWith: number; routesMeeting: number }>; agenciesCompared: number; order?: string; noFigureInPeriod?: string[]; askedAgency?: { inRanking?: boolean; whyNot?: string } };
 
 describe('rank_agencies order fewest (CIV-4971)', () => {
   data.useStore(splitStore(async path => (files[path] ?? null) as never));
@@ -32,20 +32,20 @@ describe('rank_agencies order fewest (CIV-4971)', () => {
     const out = await handlers.rank_agencies({ period: 'midday', every: 10, order: 'fewest' }) as Out;
     expect(out.ranking.map(r => [r.agency, r.rank, r.tiedWith, r.routesMeeting])).toEqual([['zeroA', 1, 1, 0], ['zeroB', 1, 1, 0], ['mid', 3, 0, 1], ['big', 4, 0, 3]]);
     expect(out.agenciesCompared).toBe(4);
-    expect(out.noServiceInPeriod).toEqual(['idle']);
+    expect(out.noFigureInPeriod).toEqual(['idle']);
     expect(out.order).toContain('fewest first');
   });
 
   it('says why an agency asked about with no service then is not ranked', async () => {
     const out = await handlers.rank_agencies({ period: 'midday', every: 10, order: 'fewest', agency: 'idle' }) as Out;
     expect(out.askedAgency).toMatchObject({ inRanking: false });
-    expect(out.askedAgency?.whyNot).toContain('none of its routes runs');
+    expect(out.askedAgency?.whyNot).toContain('none of its routes has a frequency figure');
   });
 
   it('leaves the default order as it was: the most first, every agency ranked', async () => {
     const out = await handlers.rank_agencies({ period: 'midday', every: 10 }) as Out;
     expect(out.ranking.map(r => r.agency)).toEqual(['big', 'mid', 'idle', 'zeroA', 'zeroB']);
-    expect(out.noServiceInPeriod).toBeUndefined();
+    expect(out.noFigureInPeriod).toBeUndefined();
     expect(out.order).toBeUndefined();
   });
 });

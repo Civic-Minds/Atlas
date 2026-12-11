@@ -20,6 +20,7 @@ import DataTable, { PAGE_FIGURE_COLUMN_REM, type DataTableColumn } from '../comp
 import ScrollX from '../components/ui/ScrollX';
 import ExpandDialog from '../components/ui/ExpandDialog';
 import Pill from '../components/ui/Pill';
+import ArrowLink from '../components/ui/ArrowLink';
 import Toggle from '../components/ui/Toggle';
 import { CardDivider, CardSectionLabel } from '../components/Interval/cardUi';
 import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH, FORM_FIELD } from '../styles';
@@ -475,20 +476,24 @@ function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataT
   const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
   return (
     <>
-      <p className={CARD_NOTE}>{CL.topTools(top.length)}</p>
+      {/* CIV-4927 (Ryan: "This can be a text link beside this or smth too"): the full list opens from a text link beside the heading. */}
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p className={CARD_NOTE}>{CL.topTools(top.length)}</p>
+        <ArrowLink as="button" tone="inline" onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</ArrowLink>
+      </div>
       <ScatterPlot
         label={CL.topTools(top.length)}
         xTitle={CL.calls}
         yTitle={CL.average}
         formatX={v => countText(v)}
         formatY={v => CL.ms(v)}
+        formatXEnd={v => CL.callsTick(countText(v))}
         yMin={0}
         labelDots
         xLog
         height={380}
         points={top.map(t => ({ key: t.key ?? '', label: t.key ?? '', x: t.calls, y: t.averageMs, sentence: CL.toolDot(t.calls, CL.ms(t.averageMs), rate(t)) }))}
       />
-      <Pill {...ACTION_PILL} className={`mt-3 ${ACTION_PILL.className}`} onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</Pill>
       {open && (
         <ExpandDialog title={CL.allTools(tools.length)} ariaLabel={CL.allTools(tools.length)} closeLabel={closeLabel(CL.allTools(tools.length))} onClose={close} width={EXPAND_DIALOG_WIDTH}>
           <div className="mt-4"><ScrollX><DataTable layout="page" columns={columns} rows={tools} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>

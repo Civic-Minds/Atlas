@@ -146,7 +146,8 @@ export const MCP_DOCS = {
     intro: 'How many test rounds each AI app has had, how many questions it was asked, and how many passed where the round was scored. Counted from the test log and the saved rounds after each one.',
     // "Scored" (CIV-4221, 2026-12-05): how many of the questions were graded, so the pass rate reads against them. Ryan approved the word (2026-12-06, picked 1).
     app: 'AI app', rounds: 'Rounds', questions: 'Questions', scored: 'Scored', passed: 'Passed', failed: 'Failed', rate: 'Pass rate', lastRound: 'Last round',
-    notScored: 'Not scored',
+    // CIV-4927 (Ryan: "N/A instead of Nots cored"): the cells of a row with nothing scored.
+    notScored: 'N/A',
     scoring: 'Most rounds so far were checked by reading the answers, with no pass or fail saved per question. From now on each round saves one, so the rates fill in.',
   },
   // CIV-4222 (Ryan, 2026-12-05: "I think we should record the chats calls somehow no?"; the manager's brief: calls per app,
@@ -166,6 +167,8 @@ export const MCP_DOCS = {
     // list in a popup or smth for the tools"). Not asked for: these words, and the axes (calls against average time).
     topTools: (n: number) => `The ${n} most-used tools`,
     allTools: (n: number) => `All ${n} tools`,
+    // CIV-4927 (Ryan: "having calls there is odd why not have it beside one of th enumbers"): the last x tick, with its unit.
+    callsTick: (calls: string) => `${calls} calls`,
     toolDot: (calls: number, ms: string, rate: string) => `${countText(calls)} calls, ${ms} on average, ${rate} errors`,
     none: 'No calls yet.',
   },
