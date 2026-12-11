@@ -172,10 +172,11 @@ describe('tile rules fingerprint', () => {
   // and older apps ignore them. Hash only.
   // CIV-4820 skips partial-weekday rows in clearTooFewNoStretchPeriods. No version bump: on today's releases those rows read
   // 0 trips and never took part, so every tile value evaluates as before; the newer one-trip rows evaluate as main did. Hash only.
+  // CIV-5044 moves build-pmtiles' Feature/FeatureCollection types to pmtilesFeatures.ts (types only, no tile value). Hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: '97dd74fa2235b2863158ec0a0277d6772722c29b713cbe9721a4c82bd5fda922',
+      fingerprint: '1f754c575f9fa3e0d0af337086e4a1a4f29eec0ee85e17f9d04dc04367587d69',
     });
   });
 });
