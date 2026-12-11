@@ -18,19 +18,9 @@ import { currentCodeVersion, RELEASE_STAMP_FIELD } from './releaseGuard.js';
 import { planSearchIndex, readReleaseAgencies, uploadSearchIndex } from './searchIndex.js';
 import { consumeDataRefreshMarker, dataRefreshGuardError, readDataRefreshMarker } from './dataRefreshMarker.js';
 import { assertKnownFlags } from './cliFlags.js';
+import type { Feature, FeatureCollection } from './pmtilesFeatures.js';
 
 console.log(`env: ${LOADED_ENV_FILE} (bucket=${process.env.R2_BUCKET_NAME ?? '?'})`);
-
-interface Feature {
-  type: string;
-  properties: any;
-  geometry: any;
-}
-
-interface FeatureCollection {
-  type: string;
-  features: Feature[];
-}
 
 async function writeGeoJsonFeatureCollection(filePath: string, features: Feature[]): Promise<void> {
   const stream = fs.createWriteStream(filePath, { encoding: 'utf8' });
