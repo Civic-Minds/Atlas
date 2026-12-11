@@ -171,6 +171,8 @@ export const MCP_ANSWER_NOTES = {
   noLiveRoute: (id: unknown) => `${LIVE} has no figures for route ${id} yet.`,
   liveNotRecorded: (a: { name: string }) => `${LIVE} doesn't record ${a.name}, so Atlas has no figures for how its routes actually ran. It has the published schedule (route_frequency).`,
   liveNoFiguresYet: (a: { name: string }) => `${LIVE} records ${a.name} but has no figures for it yet. It has the published schedule (route_frequency).`,
+  /** Atlas-Internal#1560: routes Live records but publishes no route figures for, so the ranking leaves them out. */
+  recordedNotRanked: (n: number) => `${LIVE} records these ${n} routes too, but publishes no route-by-route figures for them, so they are not ranked here and Atlas has no figures for how each ran. Say so when you give the ranking's count beside the routes Live records.`,
   noLiveRanking: 'Atlas has no ranking of recorded routes for this agency.',
   // #2319 (CIV-4542): an assistant called 512 the only route that got worse, from rows it read by hand at two cut-offs.
   lateMoreThanLastWeek: 'Every route here that was late more often this week than last week, at the standard cut-offs. Name each of them before saying a route was the only one; figures for one route at another cut-off can differ.',
