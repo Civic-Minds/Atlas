@@ -299,6 +299,30 @@ describe('Live tools (CIV-1860)', () => {
     expect(r.lateMoreThanLastWeekNote).toBe(MCP_ANSWER_NOTES.lateMoreThanLastWeek);
     useLiveReader(publishedLiveReader);
   });
+  it('Atlas-Internal#1560: routes Live records but cannot rank are named with the reason', async () => {
+    const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
+    const { handlers } = await import('../mcp/tools');
+    const { MCP_ANSWER_NOTES } = await import('../mcp/answerNotes');
+    const row = (route: string) => ({ route, titleLabel: route, lateShare: 0.05, lateN: 2000, lateLastWeek: 0.05, bunchingShare: 0.1, bunchedShare: 0.05, gappedShare: 0.05, deliveredShare: 0.99 });
+    useLiveReader({
+      manifest: async slug => (slug === 'ttc' ? { agency: 'ttc', thisWeek: { from: '2026-12-04', to: '2026-12-11' }, lastWeek: { from: '2026-11-27', to: '2026-12-04' }, routes: ['504', '505'] } : null),
+      ranking: async () => ({ generatedAt: 'x', covered: ['504', '505'], held: [{ route: '509' }], routes: [row('504'), row('505')] }),
+      route: async () => null,
+      coverage: async () => ({ slug: 'ttc', feeds: ['vehicle positions'], routes: ['504', '505', '509', '7', '25'], firstDay: '2026-10-19', lastDay: '2026-12-11', daysRecorded: 52, recordingNow: true }),
+    } as never);
+    const r = await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>;
+    expect(r.recordedNotRanked).toEqual(['7', '25']);
+    expect(r.recordedNotRankedNote).toBe(MCP_ANSWER_NOTES.recordedNotRanked(2));
+    useLiveReader({ manifest: async () => ({ agency: 'ttc', thisWeek: { from: 'a', to: 'b' }, lastWeek: { from: 'a', to: 'b' }, routes: ['504'] }), ranking: async () => ({ generatedAt: 'x', covered: ['504'], held: [], routes: [row('504')] }), route: async () => null, coverage: async () => null } as never);
+    expect((await handlers.route_reliability({ agency: 'TTC' }) as Record<string, unknown>).recordedNotRanked).toBeUndefined();
+    useLiveReader(publishedLiveReader);
+  });
+  it('Atlas-Internal#1560: recorded route ids are read as route names, so a ranked route is never called unranked', async () => {
+    const { recordedNotRanked } = await import('../mcp/liveTools');
+    const names = new Map([['741', { name: 'SL1' }], ['742', { name: 'SL2' }]]);
+    expect(recordedNotRanked(['741', '742', '23', '57'], names, ['SL1', '23'])).toEqual(['SL2', '57']);
+    expect(recordedNotRanked(['741', '23'], names, ['SL1', '23'])).toEqual([]);
+  });
   it('#2320 (CIV-4540): one route\'s late stops from every part of the day come in one list, most delayed first', async () => {
     const { useLiveReader, publishedLiveReader } = await import('../mcp/liveData');
     const { handlers } = await import('../mcp/tools');
