@@ -42,7 +42,6 @@ const PARENT_PAGE_MODULES = new Set(['shared/parentAgencies.ts', 'shared/parentS
 const PAGE_GLOBS = ['src/*Page.tsx', 'src/pages/*Page.tsx', 'src/apps/**/*.tsx'];
 const PAGE_EXCEPTIONS: Record<string, string> = {
   'src/pages/StudioCoveragePage.tsx': 'passes the catalog to coverageRows (shared/coverageRows.ts), which groups it',
-  'src/pages/DiagnosticsUnevenPage.tsx': 'a per-feed diagnostic: loads each feed\'s own file, lists no agencies',
 };
 
 describe('one entry per agency or region (CIV-1963)', () => {
