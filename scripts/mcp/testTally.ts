@@ -33,6 +33,8 @@ const jsonLines = (p: string): Record<string, unknown>[] => readFileSync(p, 'utf
 /** The app a chat was asked in: the meta file's client, else the runner's own words in the file name, else its log format. */
 function appOf(name: string, meta: { client?: string } | null, lines: Record<string, unknown>[]): TallyApp | null {
   const client = meta?.client ?? '';
+  // CIV-5106: a round asked in the Claude app (claude.ai on the web or desktop) counts as Claude, not Claude Code.
+  if (client.startsWith('claude.ai')) return 'Claude';
   if (client.startsWith('claude-code')) return 'Claude Code';
   if (client.startsWith('agy') || /gemini/i.test(name)) return 'Gemini';
   if (client.startsWith('codex') || /codex/i.test(name)) return 'Codex';

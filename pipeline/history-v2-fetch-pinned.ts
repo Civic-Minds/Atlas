@@ -207,7 +207,7 @@ async function fetchMdbDatasets(feedId: string, refreshToken: string): Promise<M
 
 async function main(): Promise<void> {
   await import('./loadEnv.js');
-  const { values, bools } = parseFlags(process.argv.slice(2), ['--slug', '--out'], ['--latest-only']);
+  const { values, bools } = parseFlags(process.argv.slice(2), ['--slug', '--out'], ['--latest-only', '--plan-only']);
   const slug = values['--slug'];
   const out = values['--out'];
   if (!slug || !out || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error('Usage: history-v2-fetch-pinned.ts --slug <slug> --out <dir>');
@@ -309,6 +309,12 @@ async function main(): Promise<void> {
     } else if (!pick.source && mdbNote) pick = { ...pick, reason: `${pick.reason}; ${mdbNote}` };
     const row: Record<string, unknown> = { periodKey, refDate: sc.refDate, refDateQuality: sc.refDateQuality ?? null, candidates: pick.candidates };
     if (!pick.source) { sources.push({ ...row, zip: null, reason: pick.reason }); console.log(`${periodKey}: NO ZIP (${pick.reason})`); continue; }
+    // CIV-5107: --plan-only records where the zip would come from, without downloading it.
+    if (bools.has('--plan-only')) {
+      sources.push({ ...row, plan, zip: pick.source, planOnly: true });
+      console.log(`${periodKey}: would use ${pick.source.kind === 'r2' ? pick.source.key : pick.source.url} (${pick.source.why})`);
+      continue;
+    }
     try {
       let buf: Buffer | null;
       if (pick.source.kind === 'r2') buf = await r2.r2GetArchiveBuffer(pick.source.key);
