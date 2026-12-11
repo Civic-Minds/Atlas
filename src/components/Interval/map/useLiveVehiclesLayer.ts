@@ -175,6 +175,8 @@ export function useLiveVehiclesLayer(
     return () => {
       cancelled = true;
     };
+  // ensureDeckOverlay reads only refs, so a new copy each render changes nothing; listing it would redraw every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveOverlay, mapLoaded, mapRef, deckOverlayRef, colorMode]);
 
   // Deck.gl's canvas sits above MapLibre; keep it inert always.

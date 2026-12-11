@@ -125,7 +125,7 @@ export default function LiveVehicles({ agencies, settings, active, onInfoOpen, q
         bounds.n > s && bounds.s < n
       )
       .map(([slug]) => slug);
-  }, [bounds]);
+  }, [bounds, isZoomedIn]);
 
   const visibleSlugKey = useMemo(() => [...visibleSlugs].sort().join(','), [visibleSlugs]);
 
