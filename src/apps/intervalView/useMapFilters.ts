@@ -161,7 +161,7 @@ export function useMapFilterPersistence({ maxHeadway, day, hideSpan, hideLimited
       const off = agencies.filter(a => !selectedAgencies.has(a.slug)).map(a => a.slug);
       localStorage.setItem(AGENCY_PREF_STORAGE_KEY, JSON.stringify(off));
     } catch {}
-  }, [selectedAgencies, agencies]);
+  }, [selectedAgencies, agencies, agencySelectionUserChangedRef, agencyUrlRuleRef]);
   // Agency selection in the share URL. Wait for the catalog (an include list built from a
   // partial catalog would be wrong); keep an incoming shared link untouched until the viewer
   // changes the selection.
@@ -169,7 +169,7 @@ export function useMapFilterPersistence({ maxHeadway, day, hideSpan, hideLimited
     if (agencies.length === 0) return;
     if (agencyUrlRuleRef.current && !agencySelectionUserChangedRef.current) return;
     syncUrlParams(encodeSelectionParams(selectedAgencies, agencies.map(a => a.slug)));
-  }, [selectedAgencies, agencies]);
+  }, [selectedAgencies, agencies, agencySelectionUserChangedRef, agencyUrlRuleRef]);
   useEffect(() => {
     syncUrlParams({ [MODES_PARAM]: encodeModesParam(selectedModes) });
   }, [selectedModes]);

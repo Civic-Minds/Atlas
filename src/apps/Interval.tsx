@@ -144,7 +144,7 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
       setHoveredBranch(null);
     }
     prevSearchFocused.current = searchFocused;
-  }, [searchFocused]);
+  }, [searchFocused, setHoveredBranch]);
 
   const {
     maxHeadway, setMaxHeadway,
@@ -374,13 +374,13 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
       setOnDemandStopAgencySlug(null);
       setSelectedAgencySlug?.(null);
     }
-  }, [showUi, showSelectionUi]);
+  }, [showUi, showSelectionUi, setSelectedAgencySlug]);
 
   useEffect(() => { if (selectedRoute) { setOnDemandStopAgencySlug(null); onAgencyCardClose?.(); } }, [selectedRoute, onAgencyCardClose]);
   useEffect(() => { if (selectedStop) { setOnDemandStopAgencySlug(null); onAgencyCardClose?.(); } }, [selectedStop, onAgencyCardClose]);
 
   const stopCardBack = useStopCardBack({ stopBackTargetState, agencies, layers, setSelectedStop, setSelectedRoute, setOnDemandStopAgencySlug, setSelectedAgencySlug });
-  useEffect(() => { setHoveredBranch(null); }, [selectedRoute, selectedStop]);
+  useEffect(() => { setHoveredBranch(null); }, [selectedRoute, selectedStop, setHoveredBranch]);
 
   const { clearMapSelection, closeAgencyCard, dismissMapSelection } = useSelectionClearing({ setSelectedRoute, setSelectedStop, setDisambiguationRoutes, setHoveredBranch, setOnDemandStopAgencySlug, onAgencyCardClose, clearUserLocation, onMapDismiss });
 
