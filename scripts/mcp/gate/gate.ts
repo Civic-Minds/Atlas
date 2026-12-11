@@ -126,6 +126,15 @@ function installFetch(recording: boolean): () => void {
 async function runCalls(split: string, recording: boolean): Promise<GatePin[]> {
   process.env.ATLAS_MCP_NOW_AT = String(snapshot.nowAt);
   process.env.ATLAS_MCP_LIVE_BASE = LIVE_BASE;
+  // The Live recordings are never read, here or in CI: Live's files (route_speed, network_slow_spots, the segments
+  // route_now reads) come from an empty folder instead of the private bucket, whose read-only keys this Mac has and CI
+  // doesn't, so every Live call pins its no-recordings note wherever the gate runs (the Live split files: LIVE_BASE).
+  const noLive = join(WORK, 'no-live');
+  rmSync(noLive, { recursive: true, force: true });
+  mkdirSync(noLive, { recursive: true });
+  process.env.LIVE_SEGMENTS_DIR = noLive;
+  process.env.ATLAS_MCP_NOW_DIR = noLive;
+  for (const key of ['R2_LIVE_READ_ACCESS_KEY_ID', 'R2_LIVE_READ_SECRET_ACCESS_KEY', 'MCP_LIVE_BUCKET', 'ATLAS_MCP_R2_READ_ACCOUNT_ID', 'ATLAS_MCP_R2_READ_KEY_ID', 'ATLAS_MCP_R2_READ_SECRET']) delete process.env[key];
   const restore = installFetch(recording);
   try {
     const data = await import('../atlasData');
