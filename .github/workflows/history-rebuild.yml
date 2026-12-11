@@ -179,15 +179,20 @@ jobs:
               [ -e "$z" ] || continue
               mkdir -p "$D/shard-0"; ln -s "$(realpath "$z")" "$D/shard-0/"; i=$((i + 1))
             done
+            # CIV-5040: an agency with supplemental feeds (SEPTA's rail): the fetch put each period where its build goes,
+            # merged periods in zips/ with their supplemental zip (supplemental-args.txt), bus-only ones in zips-bus-only/.
+            SA=(); [ -f "$D/supplemental-args.txt" ] && mapfile -t SA < "$D/supplemental-args.txt"
+            if compgen -G "$D/zips-bus-only/*.zip" > /dev/null; then mkdir -p "$D/shard-b"; for z in "$D"/zips-bus-only/*.zip; do ln -s "$(realpath "$z")" "$D/shard-b/"; done; fi
             pids=()
-            for sh in 0 1 2; do
+            for sh in 0 1 2 b; do
               [ -d "$D/shard-$sh" ] || continue
-              npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$D/shard-$sh" --out-dir "$D/rebuilt-$sh" --pin-from "$D/published" $RR > "$D/backfill-$sh.log" 2>&1 &
+              EXTRA=("${SA[@]}"); [ "$sh" = b ] && EXTRA=(--bus-only)
+              npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$D/shard-$sh" --out-dir "$D/rebuilt-$sh" --pin-from "$D/published" $RR "${EXTRA[@]}" > "$D/backfill-$sh.log" 2>&1 &
               pids+=($!)
             done
             for p in "${pids[@]}"; do wait "$p" || { echo "BACKFILL FAILED: $s"; rc=1; }; done
             mkdir -p "$D/rebuilt/history-v2/$s"
-            for sh in 0 1 2; do
+            for sh in 0 1 2 b; do
               [ -d "$D/rebuilt-$sh" ] || continue
               cp "$D/rebuilt-$sh"/history-v2/"$s"/*.json "$D/rebuilt/history-v2/$s/" 2>/dev/null || true
               cp "$D/rebuilt-$sh/$s-report.json" "$D/rebuilt/$s-report-$sh.json" 2>/dev/null || true
@@ -337,7 +342,13 @@ jobs:
           if [ "$MULTI" = true ]; then
             for s in $LIST; do
               D="$OUT/$s"; mkdir -p "$D/rebuilt"
-              npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$D/zips" --out-dir "$D/rebuilt" --pin-from "$D/published" $RR > "$D/backfill.log" 2>&1 || { tail -50 "$D/backfill.log"; echo "BACKFILL FAILED: $s"; exit 1; }
+              # CIV-5040: merged periods with their supplemental zips; bus-only periods (zips-bus-only/) with --bus-only.
+              SA=(); [ -f "$D/supplemental-args.txt" ] && mapfile -t SA < "$D/supplemental-args.txt"
+              if compgen -G "$D/zips-bus-only/*.zip" > /dev/null; then
+                npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$D/zips-bus-only" --out-dir "$D/rebuilt" --pin-from "$D/published" --bus-only $RR > "$D/backfill-bus-only.log" 2>&1 || { tail -50 "$D/backfill-bus-only.log"; echo "BACKFILL FAILED: $s (bus-only periods)"; exit 1; }
+                grep -E "^Pinned:" "$D/backfill-bus-only.log" | sed 's/^/bus-only periods: /' || true
+              fi
+              npx tsx pipeline/backfill-history-v2.ts --slug "$s" --zip-dir "$D/zips" --out-dir "$D/rebuilt" --pin-from "$D/published" $RR "${SA[@]}" > "$D/backfill.log" 2>&1 || { tail -50 "$D/backfill.log"; echo "BACKFILL FAILED: $s"; exit 1; }
               grep -E "PINNED|NOT PINNABLE|FAILED|^Pinned:" "$D/backfill.log" || true
             done
             exit 0
@@ -348,7 +359,12 @@ jobs:
             grep -E "FAILED|refDate" "$OUT/backfill.log" | tail -40 || true
             exit 0
           fi
-          npx tsx pipeline/backfill-history-v2.ts --slug "$SLUG" --zip-dir "$OUT/zips" --out-dir "$OUT/rebuilt" --pin-from "$OUT/published" $RR > "$OUT/backfill.log" 2>&1 || { tail -50 "$OUT/backfill.log"; exit 1; }
+          SA=(); [ -f "$OUT/supplemental-args.txt" ] && mapfile -t SA < "$OUT/supplemental-args.txt"
+          if compgen -G "$OUT/zips-bus-only/*.zip" > /dev/null; then
+            npx tsx pipeline/backfill-history-v2.ts --slug "$SLUG" --zip-dir "$OUT/zips-bus-only" --out-dir "$OUT/rebuilt" --pin-from "$OUT/published" --bus-only $RR > "$OUT/backfill-bus-only.log" 2>&1 || { tail -50 "$OUT/backfill-bus-only.log"; exit 1; }
+            grep -E "^Pinned:" "$OUT/backfill-bus-only.log" | sed 's/^/bus-only periods: /' || true
+          fi
+          npx tsx pipeline/backfill-history-v2.ts --slug "$SLUG" --zip-dir "$OUT/zips" --out-dir "$OUT/rebuilt" --pin-from "$OUT/published" $RR "${SA[@]}" > "$OUT/backfill.log" 2>&1 || { tail -50 "$OUT/backfill.log"; exit 1; }
           grep -E "PINNED|NOT PINNABLE|FAILED|^Pinned:" "$OUT/backfill.log" || true
 
       - name: Diff every period and route against the published sidecars
@@ -389,10 +405,13 @@ jobs:
             ${{ env.OUT }}/diff.md
             ${{ env.OUT }}/upload.txt
             ${{ env.OUT }}/backfill.log
+            ${{ env.OUT }}/backfill-bus-only.log
             ${{ env.OUT }}/*/rebuilt/
             ${{ env.OUT }}/*/diff.json
             ${{ env.OUT }}/*/diff.md
             ${{ env.OUT }}/*/upload.txt
             ${{ env.OUT }}/*/backfill.log
+            ${{ env.OUT }}/*/backfill-bus-only.log
+            ${{ env.OUT }}/*/sources.json
           retention-days: 90
           if-no-files-found: warn
