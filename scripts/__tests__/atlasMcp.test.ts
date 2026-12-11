@@ -3,7 +3,7 @@ import { formatBranchLabel } from '../../shared/format';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { minutesInShownText } from '../mcp/atlasData/figures';
-import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
+import { HOURLY_NOTE, hourlyFrequency, edgeWait, edgeBehindWait, edgeOnlyInCards, waitAboveShown, waitBelowShown, frequencyChanges, parseClock, parseDay, parsePeriod, periodsIn, publicAgencies, useStore } from '../mcp/atlasData';
 import { agencyLabel, withAgency } from '../mcp/tripData';
 import { diskStore } from '../mcp/diskStore';
 import { MCP_ANSWER_NOTES } from '../mcp/answerNotes';
@@ -83,6 +83,13 @@ describe('edgeWait', () => {
     expect(edgeBehindWait('every 5–10 min', 47, 'every 5 min until 1:13 AM')).toBe(true);
     expect(edgeBehindWait('every 5–10 min', 47, undefined)).toBe(false);
     expect(edgeBehindWait('every 5–10 min', 10, 'every 5 min until 1:13 AM')).toBe(false);
+  });
+  it('Atlas-Internal#1380: names the card\'s edge lines when shown has no figure beside the wait (Guelph 99 weekday Late)', () => {
+    const cards = ['every 15 min until 1:03 AM', 'every 15 min until 12:35 AM'];
+    expect(edgeOnlyInCards('Irregular', 85, cards)).toBe('every 15 min until 1:03 AM; every 15 min until 12:35 AM');
+    expect(edgeOnlyInCards('Irregular', 85, ['every 15 min', 'Irregular'])).toBeNull();
+    expect(edgeOnlyInCards('every 15 min until 1:03 AM', 85, cards)).toBeNull();
+    expect(edgeOnlyInCards('Irregular', null, cards)).toBeNull();
   });
 });
 
