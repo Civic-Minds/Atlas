@@ -25,8 +25,8 @@ export const RESEARCH_PAGE_COPY = {
     frequent: `${headwayOrBetter(15).charAt(0).toUpperCase()}${headwayOrBetter(15).slice(1)}`,
     countryFrequent: (country: string) => `${country}: ${headwayOrBetter(15)}`,
   },
-  late: { rule: 'Its rule, in its words' },
-  frequentMeans: { word: 'Its word', howOften: 'How often', when: 'When' },
+  late: { rule: 'Its rule, in its words', tableTitle: 'Each Agency’s On-Time Rule', caption: 'Each agency’s on-time rule' },
+  frequentMeans: { word: 'Its word', howOften: 'How often', when: 'When', tableTitle: 'What Each Agency Calls Frequent', caption: 'What each agency calls frequent' },
   fareBuys: {
     fare: 'Adult single fare',
     cap: 'Fare cap',
