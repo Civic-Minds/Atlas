@@ -9,7 +9,8 @@ import { keepRowsThatWouldGo } from '../../../shared/routeCardKeptRows';
 import { dirIdNum } from '../../../shared/routeCardTrunk';
 import { directionStretch } from '../../../shared/measuringStop';
 import { PERIOD_KEYS } from '../../../shared/config';
-import { serviceClock, serviceSpan } from './figures';
+import { serviceClock, serviceSpan, withTimetableFirst } from './figures';
+import { dayFirstAfterNightTail, startsMayBeNightTail } from '../../../shared/timetable';
 import type { RouteRows } from './routes';
 
 /**
@@ -115,15 +116,29 @@ export interface DirectionSpan {
  * names the direction (labelled, via the card's own model). A card period's "until 12:23 AM" is a departure at the stretch's reference
  * stop; the last trip leaves its first stop earlier, so lastAtLineStop gives that figure beside it. Empty for a one-direction route.
  */
-export function directionSpansFor(r: Pick<RouteRows, 'rows'> & Partial<RouteRows>, context: CardDirectionContext | undefined, nameOf: (stopId: string) => string | null): DirectionSpan[] {
+export function directionSpansFor(r: Pick<RouteRows, 'rows'> & Partial<RouteRows>, context: CardDirectionContext | undefined, nameOf: (stopId: string) => string | null, startsByHeadsign?: ReadonlyMap<string, readonly number[]> | null): DirectionSpan[] {
   const feats = r.rows.filter(p => p && p.routeId != null && !p.isCorridor);
   const dirs = [...new Set(feats.map(p => Number(p.directionId ?? 0)))].sort((a, b) => a - b);
   if (dirs.length < 2) return [];
   const labels = new Map<number, string>();
   for (const period of PERIOD_KEYS) for (const g of cardModelFor(r, period, context)?.groups ?? []) if (g.boundLabel && !labels.has(g.dirId)) labels.set(g.dirId, g.boundLabel);
+  // CIV-5103 (Atlas-Internal#1576): each direction's first from the timetable, as the whole line's service.first is (OC Transpo 7
+  // weekday: service.first 4:30 AM beside both directions "during the 5 AM hour"). A timetable trip counts for the direction
+  // whose rows carry its headsign; a headsign both directions carry is left out, so a direction never takes the other's trip.
+  const key = (h: string) => h.trim().toLowerCase();
+  const headsignsOf = (d: number) => new Set(feats.filter(p => Number(p.directionId ?? 0) === d).flatMap(p => [p.headsign, ...((p as { headsigns?: string[] }).headsigns ?? [])]).filter((h): h is string => !!h).map(key));
+  const dirHeadsigns = new Map(dirs.map(d => [d, headsignsOf(d)]));
+  const startsOf = (d: number): number[] => {
+    if (!startsByHeadsign) return [];
+    const own = dirHeadsigns.get(d)!;
+    const others = dirs.filter(o => o !== d).map(o => dirHeadsigns.get(o)!);
+    return [...startsByHeadsign].filter(([h]) => own.has(key(h)) && !others.some(o => o.has(key(h)))).flatMap(([, s]) => s);
+  };
   return dirs.map(d => {
     const rows = feats.filter(p => Number(p.directionId ?? 0) === d);
-    const span = serviceSpan({ ...(r as RouteRows), rows });
+    const starts = startsOf(d);
+    const rowSpan = serviceSpan({ ...(r as RouteRows), rows });
+    const span = starts.length ? withTimetableFirst(rowSpan, Math.min(...starts), startsMayBeNightTail(starts), dayFirstAfterNightTail(starts)) : rowSpan;
     const origin = rows.map(p => p.stopOrder?.[0]).find((s): s is string => !!s);
     const best = rows.map(p => ({ stop: directionStretch(p)?.refStop, last: directionStretch(p)?.span?.last })).filter((x): x is { stop: string; last: number } => !!x.stop && x.last != null)
       .sort((a, b) => b.last - a.last)[0];
