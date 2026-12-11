@@ -267,7 +267,10 @@ export default function DataTable<T>({ columns, rows: givenRows, rowKey, variant
   const pageGap = (i: number) => (fit
     ? `${i === lastNarrow ? '' : ' max-sm:pr-3'}${i < columns.length - 1 && words(i) ? ' sm:pr-4' : ''}`
     : i < columns.length - 1 ? (words(i) ? ' pr-4' : ' pr-4 sm:pr-0') : '');
-  const cellPad = (i: number) => (end ? (i === 0 ? (fit ? ' max-sm:pr-3 sm:pr-6' : ' pr-6') : `${pageGap(i)}${words(i) ? '' : ` sm:pl-2 sm:text-right${grows ? ' lg:pl-6' : ''}`}`) : pad(i));
+  // CIV-5005 (critic: "How oftenWhen" on What Frequent Means): a column of words right after a right-aligned figure column
+  // takes a gap on its left, since the figure column ends flush on its right from sm up. The names column (0) has its own.
+  const afterFigure = (i: number) => (words(i) && i > 1 && !words(i - 1) ? ' sm:pl-4' : '');
+  const cellPad = (i: number) => (end ? (i === 0 ? (fit ? ' max-sm:pr-3 sm:pr-6' : ' pr-6') : `${pageGap(i)}${words(i) ? afterFigure(i) : ` sm:pl-2 sm:text-right${grows ? ' lg:pl-6' : ''}`}`) : pad(i));
   // The right-aligned figure columns of a `page` table.
   const figure = (i: number) => end && i > 0 && !words(i);
   // Phones: the default fixed widths, whatever the columns ask for from sm up.

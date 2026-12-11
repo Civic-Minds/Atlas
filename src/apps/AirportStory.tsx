@@ -3,7 +3,7 @@ import { longDate } from '../../shared/dateText';
 import { clockTime, hourTime } from '../../shared/timeText';
 import ResearchMethod from '../components/research/ResearchMethod';
 import ResearchHeader from '../components/research/ResearchHeader';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN } from '../components/ui/DocsPageLayout';
 import AirportStoryMap, { ZOOMS } from '../components/AirportStoryMap';
 import { AIRPORTS, AIRPORT_SAMPLE_DATES, landableAt, landableCount, noDirectDowntownCount, noTransitCount } from '../data/airportHourly';
 import { useColorVision } from '../context/ColorVisionContext';
@@ -128,10 +128,9 @@ export default function AirportStory() {
   );
 
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader
-          width="story"
+          storyIntro
           title={AIRPORT_STORY_DRAFT.heading}
           intro={<>{AIRPORT_STORY_DRAFT.intro!({ airports: TOTAL }).map(text => <p key={text}>{text}</p>)}</>}
         />
@@ -151,7 +150,7 @@ export default function AirportStory() {
           </div>
         </section>
 
-        <div className="mx-auto mt-24 max-w-4xl space-y-24 sm:mt-32 sm:space-y-32">
+        <div className={`${DOCS_PAGE_COLUMN} mt-24 space-y-24 sm:mt-32 sm:space-y-32`}>
           {/* The week grid stays further down (Ryan's pick, 2026-11-16); the chart itself is not built yet. */}
           <StorySection id="airport-week-heading" heading={devPlaceholder('week grid heading')}>
             <DevPlaceholder as="p" className={PLACEHOLDER} what="chart later: week grid per airport, with real scheduled flights marked at featured airports" />
@@ -173,7 +172,6 @@ export default function AirportStory() {
             <DevPlaceholder as="p" className={PLACEHOLDER} what="existing link to the map" />
           </StorySection>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

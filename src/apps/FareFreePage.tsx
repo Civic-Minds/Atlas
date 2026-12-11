@@ -5,7 +5,7 @@ import { MISSING_VALUE } from '../../shared/missingValue';
 import { countText, percentText } from '../../shared/numberText';
 import { headwayEvery, headwayOrBetter } from '../../shared/headwayText';
 import { FARE_FREE_DRAFT } from '../../shared/researchStories';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
 import DataTable, { type DataTableColumn } from '../components/ui/DataTable';
@@ -67,15 +67,14 @@ export default function FareFreePage() {
     }} />
   );
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader title={FARE_FREE_DRAFT.heading} intro={<>{FARE_FREE_DRAFT.intro!({ agencies: ROWS.length }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className="mx-auto mt-10 max-w-5xl space-y-8">
-          <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
+        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
+          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Fare-Free and Paid Agencies at Midday</h2>
             <div className="mt-4"><DataTable layout="fill" columns={GROUP_COLUMNS} rows={GROUPS} rowKey={r => r.key} caption="Fare-free and paid agencies at midday" /></div>
           </div>
-          <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
+          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Each Fare-Free Agency</h2>
             <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
             <div className="mt-4">
@@ -83,7 +82,6 @@ export default function FareFreePage() {
             </div>
           </div>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }

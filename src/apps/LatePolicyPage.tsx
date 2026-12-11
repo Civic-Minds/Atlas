@@ -4,7 +4,7 @@ import { RESEARCH_PAGE_COPY as RC } from '../../shared/noticeCopy/researchPages'
 import { countText } from '../../shared/numberText';
 import { LATE_DEFINITION } from '../../shared/liveWording';
 import { LATE_STORY_DRAFT } from '../../shared/researchStories';
-import PageShell from '../components/ui/PageShell';
+import DocsPageLayout, { DOCS_PAGE_COLUMN, DOCS_WIDE_TABLE } from '../components/ui/DocsPageLayout';
 import SearchBox from '../components/ui/SearchBox';
 import SortableDataTable, { type SortableColumn } from '../components/ui/SortableDataTable';
 import ResearchHeader from '../components/research/ResearchHeader';
@@ -50,10 +50,9 @@ export default function LatePolicyPage() {
     }} />
   );
   return (
-    <PageShell method={method}>
-      <article className="pb-16 pt-10 sm:pt-14">
+    <DocsPageLayout width="wide" method={method}>
         <ResearchHeader title={LATE_STORY_DRAFT.heading} intro={<>{LATE_STORY_DRAFT.intro!({ agencies: DATA.agencies, numeric: DATA.numeric, gapTest: DATA.gapTest }).map(t => <p key={t}>{t}</p>)}</>} />
-        <div className="mx-auto mt-10 max-w-4xl space-y-8">
+        <div className={`${DOCS_PAGE_COLUMN} mt-10 space-y-8`}>
           <dl className="grid grid-cols-3 gap-3">
             {figures.map(f => (
               <Card key={f.label} tone="surface" padding="tight">
@@ -62,7 +61,7 @@ export default function LatePolicyPage() {
               </Card>
             ))}
           </dl>
-          <div className={`${STORY_CHART_PANEL} p-5 sm:p-8`}>
+          <div className={`${DOCS_WIDE_TABLE} ${STORY_CHART_PANEL} p-5 sm:p-8`}>
             <h2 className="text-xs font-black text-[var(--text-primary)]">Each Agency’s On-Time Rule</h2>
             <SearchBox value={query} onChange={setQuery} placeholder={RC.agencySearch} className="mt-4" />
             <div className="mt-4">
@@ -70,7 +69,6 @@ export default function LatePolicyPage() {
             </div>
           </div>
         </div>
-      </article>
-    </PageShell>
+    </DocsPageLayout>
   );
 }
