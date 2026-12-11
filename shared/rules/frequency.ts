@@ -63,8 +63,10 @@ export const VIOLATION_PERCENT = 0.05;
 /** INTERNAL: the tiers at or under this many minutes take the frequent share (10%); the rest take VIOLATION_PERCENT. */
 const FREQUENT_SHARE_TIER_MAX = FREQUENT_MINUTES;
 const FREQUENT_VIOLATION_PERCENT = 0.10;
+/** The near-miss share for any frequency, by the same split as the tiers' (CIV-4813: route_standards' stated "every 12"). */
+export const violationShareFor = (minutes: number): number => (minutes <= FREQUENT_SHARE_TIER_MAX ? FREQUENT_VIOLATION_PERCENT : VIOLATION_PERCENT);
 export const VIOLATION_PERCENT_BY_TIER: Readonly<Record<number, number>> = Object.fromEntries(
-  TIER_MAXES.map(t => [t, t <= FREQUENT_SHARE_TIER_MAX ? FREQUENT_VIOLATION_PERCENT : VIOLATION_PERCENT]),
+  TIER_MAXES.map(t => [t, violationShareFor(t)]),
 );
 /** Never more near misses than this, whatever the share allows. */
 export const MAX_NEAR_MISSES = 3;

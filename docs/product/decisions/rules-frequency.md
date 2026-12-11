@@ -98,7 +98,7 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: 2 trips cannot show a cadence; 4 would reject real half-hourly service. Riders feel frequency, not share of trips.
   - Source: [methodology INDEX](https://github.com/Transit-Atlas/Atlas-Internal/blob/main/studies/frequency-tier-methodology-2026-10/INDEX.md) (Minimum evidence), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), Linear CIV-321, comment of 2026-10-18
 - **Frequency tolerances are settled**
-  - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19).
+  - What: 10% near misses for the 5 to 15 minute tiers, 5% for 20 to 60, cap of 3 gaps, one 10-minute allowance per true service edge. A period's first and last waits count as gaps under these tolerances (2026-11-19). In route_standards only, the same rule covers any stated frequency and the part of a period a clock span cuts (Ryan, 2026-12-09, CIV-4813, picked 1).
   - Why: chosen from a census of 1,160 feeds and a review of example routes. Check these before asking.
   - Source: [FREQUENCY_RULES.md](../FREQUENCY_RULES.md) (Thresholds), [#567](https://github.com/Transit-Atlas/Atlas/issues/567), [#568](https://github.com/Transit-Atlas/Atlas/issues/568), [#570](https://github.com/Transit-Atlas/Atlas/issues/570), [#571](https://github.com/Transit-Atlas/Atlas/issues/571), PR [#584](https://github.com/Transit-Atlas/Atlas/pull/584)
 - **One long wait is named when it is 1.5x the usual and 10 min longer**
