@@ -5,7 +5,7 @@
 import type { PeriodEdge } from '../shared/periodEdge.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../shared/periodEligibility.js';
 import { namedLongWaits, oneLongWait } from '../shared/oneLongWait.js';
-import { ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO } from '../shared/rules/frequency.js';
+import { ROW_GAP_WORDS_RATIO, SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO, SLOW_START_RAGGED_RATIO, SLOW_START_RAGGED_MIN_SHARE } from '../shared/rules/frequency.js';
 import {
   departuresInWindow,
   innerMaxGapInWindow,
@@ -100,6 +100,49 @@ export { SLOW_START_MIN_DEPARTURES, SLOW_START_STEADY_RATIO };
  * T is the earliest departure that passes, so the card names the first time it holds.
  */
 export function slowStartEdge(t: readonly number[], start: number, end: number, value: number): StretchPeriodEdge | null {
+  return slowStartEdgeStrict(t, start, end, value)
+    ?? slowStartRagged(t, start, end, value);
+}
+
+/**
+ * CIV-4372 (Ryan, 2026-12-11, picked 1: "When a part of the day starts slowly and then settles, the card reads 'every N from
+ * [time]': [time] is when buses start coming steadily, and N is the longest gap after it. The wait before the first bus or
+ * after the last bus is never counted as a gap."): fallback where no start passes the 1.5x test. A ragged but steady run (no gap over 2x its
+ * typical gap, the wait to the period's end too) reads "every N from T", N being its longest gap between buses (never
+ * the wait to the period's end). T is the earliest start giving the smallest N: where the steady run begins. No
+ * midpoint test. The value-set-before-T tests are slowStartEdge's.
+ */
+export function slowStartRagged(t: readonly number[], start: number, end: number, value: number): StretchPeriodEdge | null {
+  // Two passes, earliest start first in each: a strictly steady run (1.5x) covering a third of the period (the
+  // midpoint test, relaxed), then a ragged run (no gap over 2x its typical gap).
+  for (const [ratio, minShare] of [[SLOW_START_STEADY_RATIO, SLOW_START_RAGGED_MIN_SHARE], [SLOW_START_RAGGED_RATIO, 0]] as const) {
+    for (let k = 1; k < t.length; k++) {
+      const rest = t.slice(k);
+      if (rest.length < SLOW_START_MIN_DEPARTURES) break;
+      if (end - rest[0] < minShare * (end - start)) break;
+      const every = medianHeadwayInWindow([...rest], rest[0], end, HEADLINE_MIN_DEPARTURES, true);
+      if (every == null || every <= 0) continue;
+      const gaps = rest.slice(1).map((x, i) => x - rest[i]);
+      const inner = Math.max(...gaps);
+      // The run begins where it is steady: its first gap must be under 2x the typical gap, so a slow gap is never the start of the run (RTD 120X: 60, 30, 30, 30 starts at the 30s).
+      if (gaps[0] >= SLOW_START_RAGGED_RATIO * every) continue;
+      // No hole at the end: the last gap and the wait to the period's end are held to 1.5x, so N is never an end wait.
+      if (inner > ratio * every || Math.max(gaps[gaps.length - 1], end - rest[rest.length - 1]) > SLOW_START_STEADY_RATIO * every) continue;
+      const n = Math.ceil(inner);
+      const before = [t[0] - start, ...t.slice(1, k + 1).map((x, i) => x - t[i])];
+      const sorted = [...before].sort((a, b) => a - b);
+      if (value <= UNEVEN_GAP_RATIO * every || sorted[Math.floor(sorted.length / 2)] <= SLOW_START_STEADY_RATIO * every) return null;
+      // Buses before T that already ran at this pace are not a slow start, only a hole (#934: 8, 8, 30, then 8s). The
+      // median above counts the wait to the first bus, which can tip it; the gaps between those buses decide alone.
+      const between = before.slice(1).sort((a, b) => a - b);
+      if (between.length >= 2 && between[Math.floor((between.length - 1) / 2)] <= SLOW_START_STEADY_RATIO * every) return null;
+      return Math.ceil(Math.max(...before)) === value && n < value ? { from: t[k], every: n, before: value } : null;
+    }
+  }
+  return null;
+}
+
+export function slowStartEdgeStrict(t: readonly number[], start: number, end: number, value: number): StretchPeriodEdge | null {
   const mid = (start + end) / 2;
   for (let k = 1; k < t.length && t[k] <= mid; k++) {
     const rest = t.slice(k);
