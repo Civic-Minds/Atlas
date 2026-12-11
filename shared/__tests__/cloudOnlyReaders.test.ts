@@ -48,6 +48,7 @@ const FS_ALLOWED: Record<string, string> = {
   'scripts/mcp/questionBank.ts': 'reads the committed question bank, QUESTIONS.md (a developer script, CIV-3199)',
   'scripts/mcp/draw-round.ts': 'writes a test round\'s questions and IDs for the runners (a developer script, CIV-3199)',
   'scripts/mcp/call-local.ts': 'runs a test round\'s saved calls file against the local MCP server and writes the answers beside it (a developer script, reads no Live or MCP data)',
+  'scripts/mcp/gate/gate.ts': 'the MCP answer gate reads its committed frozen snapshot and pins and builds them in its own tmp folder (a check run in CI and the daily deploy, CIV-3199); no reader imports it',
   'scripts/mcp/localCallLog.ts': 'appends the local MCP server\'s own call log on this Mac (_reports/mcp-calls) and totals it for the MCP page; writes what was asked, reads no Live or MCP data',
   'shared/onDemand/onDemandServiceAreasShared.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
   'shared/onDemand/onDemandExport.ts': 'the on-demand registry\'s pipeline export, never imported by the app',
@@ -64,6 +65,11 @@ describe('Live and MCP readers read the cloud, never this Mac (CIV-2914)', () =>
 
   it('no reader imports the filesystem, except the listed opt-in folders and key files', () => {
     const found = files.filter(f => !(f in FS_ALLOWED) && FS_IMPORT.test(readFileSync(f, 'utf8')));
+    expect(found).toEqual([]);
+  });
+
+  it('no reader imports the MCP answer gate, which reads its snapshot from disk (CIV-3199)', () => {
+    const found = files.filter(f => !f.startsWith('scripts/mcp/gate/') && /from ['"][^'"]*\/gate\/(gate|gateFiles)(\.js|\.ts)?['"]/.test(readFileSync(f, 'utf8')));
     expect(found).toEqual([]);
   });
 
