@@ -8,7 +8,8 @@
     "mcp/**/*.{ts,mts,mjs,js,cjs}",
     "scripts/**/*.{ts,mts,mjs,js,cjs}",
     "pipeline/**/*.ts",
-    "src/content/devPlaceholder.tsx"
+    "src/content/devPlaceholder.tsx",
+    "src/components/research/ResearchHeader.tsx"
   ],
   "project": [
     "src/**/*.{ts,tsx}",

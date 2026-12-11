@@ -204,7 +204,7 @@ const RULES: Rule[] = [
     pattern: /rounded-2xl[^"'`]*\b(p|px|py)-\d|\b(p|px|py)-\d[^"'`]*rounded-2xl|\$\{SURFACE\}[^"'`]*rounded-2xl|rounded-2xl[^"'`]*\$\{SURFACE\}|featureTint\(|cardTint\(/,
     slip: '<div className="rounded-2xl p-6" style={{ background: featureTint(color) }}>',
     skipLine: /export const (FLOATING_CARD|SIDEBAR_CARD_SURFACE|DROPDOWN_PANEL|COMPARE_SIDE_GROUP) =/,
-    allowed: ['src/components/ui/Card.tsx', 'src/components/FrequentServiceStoryMap.tsx', 'src/components/PageContents.tsx', 'src/components/ui/ExpandDialog.tsx'] },
+    allowed: ['src/components/ui/Card.tsx', 'src/components/PageContents.tsx', 'src/components/ui/ExpandDialog.tsx'] },
   // CIV-1804: the research stories' heading, paragraph and chart-panel looks are one constant each in src/pages/pageStyles.ts.
   { name: 'a research story heading, paragraph or chart panel styled by hand (use STORY_HEADING, STORY_PARAGRAPH or STORY_CHART_PANEL)', doc: 'VISUAL.md',
     pattern: /text-3xl sm:text-4xl font-black tracking-tight|mt-5 text-base leading-8 text-\[var\(--text-muted\)\]|rounded-\[2rem\] border border-\[var\(--border-primary\)\] bg-\[var\(--bg-panel\)\]/,
@@ -223,29 +223,6 @@ const PENDING: Record<string, string[]> = {};
 const APPROVED_TEXT: Record<string, string[]> = {
   // CIV-4905: the size words of Ryan's CIV-4405 line (OK'd word for word, 2026-12-07), one constant the Docs page reuses.
   'src/pages/AboutDocsPage.tsx': ["'at least 5 stops and 1 km'"],
-  // The frequent-service story: its approved prose, and agencies' own definitions (CIV-1613, manager 2026-11-14).
-  'src/apps/FrequentServiceStory.tsx': [
-    '“every 15 minutes or better”', '“every 15–20 minutes”', 'between October 30 and November 3', 'Between October 30 and November 3',
-    'A 15-minute route', 'a 15-minute corridor', '15- and 30-minute service',
-    // Ryan's CIV-1495 #6 wording, word for word (2026-11-15): the TTC's name for its network.
-    'The TTC’s own 10-minute network',
-    // CIV-1603 section 3 intro and method line, approved word for word by Ryan (2026-11-21).
-    'routes run every 15 minutes or better at weekday midday', 'at every 15 or every 30 minutes or better at midday', 'shared stretch runs every 15 minutes counts',
-  ],
-  // The frequent-service story's cited sentences (shared/researchStories.ts, CIV-1626).
-  'shared/researchStories.ts': [
-    // CIV-4529: the Frequent service story's coverage section, moved here word for word: CIV-1179's prose as it shipped, and
-    // CIV-1577's city chart (Ryan's word-for-word OK, 2026-12-07). The walk and waits are the coverage file's values.
-    'a ${walk}-minute walk', 'The stricter ${fifteen}-minute threshold', 'the broader ${thirty}-minute threshold', '${thirty}-minute service reaches', 'as ${fifteen}-minute service',
-    'nobody lives near ${fifteen}-minute service', 'live near ${thirty}-minute service', 'Nobody near ${fifteen}-minute service',
-    // Jarrett Walker's own words, quoted (Ryan approved, 2026-11-15).
-    '“around every 15 minutes all day.”',
-    // CIV-1626 (Ryan approved word for word, 2026-11-17): two study sentences, the text after each link.
-    'of bus routes in four US cities found that in three of them, “low-frequency routes are the most sensitive to changes in frequency.”',
-    'of 169 bus routes found that 10% fewer weekday trips meant 13% fewer riders, and the STM’s “10-Minute Max” frequent network shrank from 31 routes to 8 before it was dropped in January 2023.',
-  ],
-  'src/components/FrequentServiceStoryMap.tsx': ['count on all day', 'every 10 or 15 minutes'],
-  'src/data/frequentServiceStory.ts': ['10-minute peak, 12-minute off-peak', 'Every 15 minutes or better during weekday daytime hours'],
   // A round figure reads better as "about 1 km"; TriMet's own rule for its Sandy zone.
   'src/apps/live/components/sections/MethodSection.tsx': ['(about 1 km)'],
   'shared/onDemand/onDemandServiceAreasUsFlex.ts': ['within 3 miles of Sandy'],

@@ -24,7 +24,7 @@ const RULES: Array<[string, RegExp]> = [
 
 describe('docs-style pages set no width, top gap, title or menu of their own (CIV-5005)', () => {
   it('finds the docs-style pages', () => {
-    for (const f of ['src/apps/FreeChildFaresPage.tsx', 'src/apps/FrequentServiceStory.tsx', 'src/pages/PlannersPage.tsx', 'src/pages/ChangelogPage.tsx', 'src/pages/LegalPage.tsx']) expect(PAGES).toContain(f);
+    for (const f of ['src/pages/PlannersPage.tsx', 'src/pages/ChangelogPage.tsx', 'src/pages/LegalPage.tsx']) expect(PAGES).toContain(f);
   });
 
   it('no page types its own', () => {
@@ -37,7 +37,7 @@ describe('docs-style pages set no width, top gap, title or menu of their own (CI
 
   it('research pages render through DocsPageLayout, never PageShell directly', () => {
     const research = PAGES.filter(f => /import ResearchHeader\b/.test(readFileSync(f, 'utf8')));
-    expect(research.length).toBeGreaterThanOrEqual(3);
+    // CIV-5082: every research page is a draft in Atlas-Editorial for now, so this may find none.
     expect(research.filter(f => !/import DocsPageLayout\b/.test(readFileSync(f, 'utf8')) || /import PageShell\b/.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 

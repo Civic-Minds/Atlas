@@ -41,4 +41,6 @@ console.log(`Next, by hand:
   1. its address into FEATURE_ROUTES (shared/rules/flags.ts), read by its copy instead of researchStoryPath/researchPagePath;
   2. its words into shared/researchStories.ts (a published entry, not a *_DRAFT), its card into src/data/research.ts;
   3. its route in src/main.tsx (index.ts's lazy page); delete index.ts;
-  4. a changelog entry; then npm run check:no-drafts and the story's tests.${shared ? '\n  It imports Editorial site/shared/ helpers: bring those in too (shared/noticeCopy, src/components/research).' : ''}`);
+  4. its SEO entry (shared/seo.ts) and vercel.json rewrite; its share pictures (if any) into public/assets/research/share/;
+  5. a map view (index.ts's mapView, Overnight or Bustang): App.tsx imports its panel again in place of draftMapPanel;
+  6. a changelog entry; then npm run check:no-drafts and the story's tests.${shared ? '\n  It imports Editorial site/shared/ helpers: bring those in too (shared/noticeCopy, src/components/research).' : ''}`);

@@ -10,10 +10,7 @@
  *
  * CIV-5082: a draft's line (its index entry) lives with it in Atlas-Editorial; the /research page adds the loaded drafts'.
  */
-import { FEATURE_ROUTES } from './config';
 import { headwayOrBetter } from './headwayText';
-import { FREQUENT_SERVICE_TITLE } from './frequentService';
-import { FALLOFF_STORY, FREE_CHILD_FARES_STORY, OVERNIGHT_STORY } from './researchStories';
 
 export interface ResearchIndexEntry {
   title: string;
@@ -26,11 +23,6 @@ export interface ResearchIndexEntry {
 }
 
 export const RESEARCH_INDEX: readonly ResearchIndexEntry[] = [
-  { title: OVERNIGHT_STORY.cardTitle, line: OVERNIGHT_STORY.cardBody, date: '2026-08-15', href: OVERNIGHT_STORY.path },
-  { title: FREQUENT_SERVICE_TITLE, line: `Where buses and trains come ${headwayOrBetter(15)}, as a map and a story.`, date: '2026-09-17', href: FEATURE_ROUTES.frequentService.story },
-  { title: FALLOFF_STORY.heading, line: FALLOFF_STORY.description, date: '2026-11-22', href: FALLOFF_STORY.path },
-  { title: FREE_CHILD_FARES_STORY.cardTitle, line: FREE_CHILD_FARES_STORY.cardBody, date: '2026-10-11', href: FREE_CHILD_FARES_STORY.path },
-  { title: 'Bustang connections', line: 'Where Colorado’s statewide buses meet local transit, checked against Atlas.', date: '2026-11-15', href: FEATURE_ROUTES.bustangConnections },
   { title: 'Who lives near frequent transit', line: `The share of people in Canada’s and the US’s metro areas within a 10 min walk of service ${headwayOrBetter(15)}.`, date: '2026-09-19' },
   { title: 'Where routes fall behind', line: 'How TTC 504 and 511 ran against their schedules, from Atlas Live’s recordings.', date: '2026-10-14' },
   { title: 'Transfer rules across agencies', line: 'How transfer rules compare across agencies.', date: '2026-10-01' },
