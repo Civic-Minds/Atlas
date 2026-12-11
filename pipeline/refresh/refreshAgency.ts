@@ -28,7 +28,7 @@ import { tryArchiveUnchangedFeed } from '../archiveIfMissing.js';
 import { futureFeedHoldUntil, heldFeedSummary } from '../futureFeedHold.js';
 import { resolveAgencyTimezone } from '../../shared/agencyTimezone.js';
 import { acceptSameSeason, applyOverrides, blockReason, evaluateRun, hasRedHeadwayShift, summarizeArtifact, type SameSeasonSource } from '../releaseDiff.js';
-import { timetableUploadOn } from '../runArtifacts.js';
+import { agencyUploadList } from '../runArtifacts.js';
 import { forceRefresh, gateChecked, gateFlags, gateOverrides, gateRegistry, gateRunPeers, readRefreshLive } from './state.js';
 import type { AgencyEntry, GeoJsonFc, RefreshAgencyResult } from './types.js';
 import { newestArchivedRawKey, sameSeasonCheck } from './sameSeason.js';
@@ -361,20 +361,11 @@ export async function refreshAgency(
   } catch { /* first audit run for this agency */ }
   if (previousStops) writeLog(`  ${formatStopAuditLog(agency.slug, compareStopSnapshots(previousStops, currentStops))}\n`);
 
-  const uploads: Promise<any>[] = [
-    r2Put(`atlas/${agency.slug}.json`, geojson),
-    r2Put(`atlas/${agency.slug}-stops.json`, stopsJson),
-    r2Put(`atlas/${agency.slug}-corridors.json`, corridorsGeojson),
-    r2Put(`atlas/${agency.slug}-trips.json`, tripsJson),
-    r2Put(`atlas/${agency.slug}-stops-meta.json`, stopsMetaJson),
-    r2Put(`atlas/${agency.slug}-sections.json`, sectionsJson),
-    r2Put(`atlas/${agency.slug}-stop-edges.json`, stopEdgesJson),
-  ];
-  // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
-  if (timetableUploadOn()) uploads.push(r2Put(`atlas/${agency.slug}-timetable.json`, timetableJson));
-  if (primary.livePollingSidecar) {
-    uploads.push(r2Put(`atlas/live-polling/${agency.slug}.json`, JSON.stringify(primary.livePollingSidecar, null, 2)));
-  }
+  // CIV-5043: the one upload list, shared with process-gtfs (CIV-3205: the timetable only with ATLAS_TIMETABLE_UPLOAD on).
+  const uploads = agencyUploadList(agency.slug, {
+    '': geojson, '-stops': stopsJson, '-corridors': corridorsGeojson, '-trips': tripsJson, '-stops-meta': stopsMetaJson,
+    '-sections': sectionsJson, '-stop-edges': stopEdgesJson, '-timetable': timetableJson,
+  }, primary.livePollingSidecar).map(([key, body]) => r2Put(key, body));
   // We no longer store the full artifact URLs in index.json (they are derived from slug + R2_PUBLIC_URL).
   // The uploads still happen so the files exist on R2.
   await Promise.all(uploads);

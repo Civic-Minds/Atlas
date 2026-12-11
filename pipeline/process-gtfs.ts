@@ -53,7 +53,7 @@ import { buildHiddenRoutesForAgency, mergeHiddenRoutes, type HiddenRoutesFile } 
 import { clearDataRefreshHandoff, writeDataRefreshMarker } from './dataRefreshMarker.js';
 import { resolveAgencyTimezone } from '../shared/agencyTimezone.js';
 import { assertKnownFlags } from './cliFlags.js';
-import { timetableUploadOn } from './runArtifacts.js';
+import { agencyUploadList } from './runArtifacts.js';
 import { applyPublishFlags } from '../scripts/lib/publishFlags.js';
 import { agencyShowsPublicly } from '../shared/agencyShows.js';
 
@@ -261,20 +261,11 @@ async function main() {
     return;
   }
 
-  const uploads: Promise<any>[] = [
-    r2Put(`atlas/${slug}.json`, geojson),
-    r2Put(`atlas/${slug}-stops.json`, stopsJson),
-    r2Put(`atlas/${slug}-corridors.json`, corridorsGeojson),
-    r2Put(`atlas/${slug}-trips.json`, tripsJson),
-    r2Put(`atlas/${slug}-stops-meta.json`, stopsMetaJson),
-    r2Put(`atlas/${slug}-sections.json`, sectionsJson),
-    r2Put(`atlas/${slug}-stop-edges.json`, stopEdgesJson),
-  ];
-  // CIV-3205: off until the CIV-3213 rebuild (ATLAS_TIMETABLE_UPLOAD, runArtifacts.ts).
-  if (timetableUploadOn()) uploads.push(r2Put(`atlas/${slug}-timetable.json`, timetableJson));
-  if (livePollingSidecar) {
-    uploads.push(r2Put(`atlas/live-polling/${slug}.json`, JSON.stringify(livePollingSidecar, null, 2)));
-  }
+  // CIV-5043: the one upload list, shared with refreshAgency (CIV-3205: the timetable only with ATLAS_TIMETABLE_UPLOAD on).
+  const uploads = agencyUploadList(slug, {
+    '': geojson, '-stops': stopsJson, '-corridors': corridorsGeojson, '-trips': tripsJson, '-stops-meta': stopsMetaJson,
+    '-sections': sectionsJson, '-stop-edges': stopEdgesJson, '-timetable': timetableJson,
+  }, livePollingSidecar).map(([key, body]) => r2Put(key, body));
   const [url] = await Promise.all(uploads);
   console.log(`  Uploaded → ${url}`);
   await bumpPublicDataVersion(`process ${slug}`);
