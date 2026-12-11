@@ -15,10 +15,10 @@ It is read only: no code changed. **Places and copies were brought up to date wi
 |---|---|---|
 | `pipeline/headway/gaps.ts:66` `typicalOfGaps`; `headway/windows.ts:108` `medianHeadwayInWindow`; `headway/sustained.ts:209` `periodHeadwayInWindow`; `headway/periods.ts:15` `computePeriodHeadways` (all re-exported by `pipeline/headway-utils.ts`) | A period's typical gap, with the alternation rules | **The one gap rule.** |
 | `headway/periods.ts:32` `computePeriodCoverageHeadways` | The longest wait in a period, edges included | Its own loop |
-| `headway/periods.ts:57` `computePeriodMaxGaps`; `:131` `computeHourMaxGaps` | Each period's and hour's longest gap | Exact-time dedupe only, not `departuresInWindow` (CIV-4876, CIV-4877) |
+| `headway/periods.ts:57` `computePeriodMaxGaps`; `:131` `computeHourMaxGaps` | Each period's and hour's longest gap | The shared one-departure-per-clock-minute step (CIV-4876, CIV-4877, done) |
 | `headway/periods.ts:245` `computePeriodHeadwayRanges` | Shortest and longest gap, with one big hole dropped | Its own sorted-gap code (a range, not the typical gap; no CIV-4858 item) |
 | `headway/periods.ts:113` `computeHourHeadways`, `:124` `computeHourFigures`, `:153` `computeHourDepartureCounts` | The map's `headwayByHour` (adaptive median); a stretch's `rows.hourly` for the card's hour chart and the MCP's hourly column (the middle gap or the average gap, whichever is longer; same-minute departures count once, CIV-4252); `departuresByHour` | **Two hourly readers** (CIV-4878; its description has the two rules the other way round) |
-| `headway/terminal.ts:183` `hasGenuineBranchPattern` | Whether a branch's terminal headway matches the stops before it | **Hand-rolled median** (CIV-4861) |
+| `headway/terminal.ts:180` `hasGenuineBranchPattern` | Whether a branch's terminal headway matches the stops before it | The shared `medianOfSorted` (CIV-4861, done) |
 | `pipeline/stretchPeriods.ts:449` `stretchPeriods`, `:175` `stretchFilterValue` | One stretch's reading: its spacing if steady and no wait over 60, otherwise its longest wait | `periodFilterValue` (`shared/periodEligibility.ts:11`, the one formula) |
 | `pipeline/tripSetRollups.ts:88` `rollupDirection` | A direction's value: its slowest counting stretch (D1), trunk value, period edge, one-gap flag | Above, plus `periodEdge` |
 | `tripSetRollups.ts:356` `rollupRoute`, `pipeline/tripSetShadow.ts:105` `stampStretchShadow` | The route's value (the slowest direction). Writes `routeFilterHeadwayByPeriod` (rv_), `routeTrunkHeadwayByPeriod` (tv_), `directionFilterHeadwayByPeriod`, `stretchPeriodEdge`, `stretchPeriodRange`, `stretchMeta`, `pieceReadings` | — |
@@ -58,7 +58,7 @@ It is read only: no code changed. **Places and copies were brought up to date wi
 |---|---|---|
 | `shared/hourChartModel.ts:309` `routeHourModel` | Each hour's bar from `headwayByHour`. Branches are merged by the median, and an hour under 0.75× is raised to the period value. The slowest direction wins each hour. | Imports `medianHeadway`; `:293` `stackHeadway` uses `minutesPerTrip`; `thinHourHeadway` |
 | The full-day chart's title line | The hovered hour's figure next to its period's name | #1820 (Studio 2): CapMetro 801 reads "Overnight every 15" from one 5:57 trip; 1,854 routes |
-| `shared/routeFacts.ts:56` `periodHeadwayFromByHour` | A period fallback from the lowest hour | **Its own rule; a bunching spike can win** (CIV-4880) |
+| `shared/routeFacts.ts:65` `metricValueForPeriod` (was `periodHeadwayFromByHour`) | A row's period value | A missing period reads the metric's own value, no longer the lowest hour (CIV-4880, done) |
 
 ### 6. Stop card
 
@@ -70,7 +70,7 @@ It is read only: no code changed. **Places and copies were brought up to date wi
 |---|---|---|
 | `atlasData/figures.ts:41` `periodFigure`, `atlasData/routes.ts:96` `summarize` (`route_frequency`) | `waitMinutes`, `shown` and `filter` | `routeListFilterDisplay`, `routeListDisplay`, `routeFilterReading` (three readings in one answer) |
 | `routes_at_frequency`, `compare_agencies`, `rank_agencies` | Pass/fail at a grade | `filter` (= the map's grade); `routes_at_frequency` also needs `shown` to meet the figure, else lists the route under `shownSlowerThanAsked` (#1952, CIV-4390) |
-| `atlasData/branches.ts:96` `hourlyFrequency` | Raw `headwayByHour` per row, not merged | **Not the chart's model** (CIV-4882) |
+| `atlasData/branches.ts:96` `hourlyFrequency` | Each hour as the route card's chart reads it | The chart's model (CIV-4882, done) |
 | `schedule_changes` (`pipeline/feedCompare.ts:43` `periodFigures`) | Each side's figure | `routeWaitMinutes` |
 | `stop_frequency` (`atlasData/stopsNear.ts`), `combined_frequency` | Stop rows; a pooled reading from departure times | `buildStopRoutes`, `stopRowHeadway`; `pooledReadingInWindow` |
 
@@ -96,15 +96,15 @@ Gone means main no longer has the copy; remaining copies are worked under their 
 | `hourChartModel`'s local median | **Gone**: imports `medianHeadway` | CIV-4863 |
 | `rowOwnTreatment` copies `stretchFilterValue` | **Gone**: calls `periodFilterValue` | — |
 | process-core re-implements `stretchFilterValue` inline | **Remaining** in `rowPeriodValues.ts` (moved by CIV-4121); calls `periodFilterValue`, not `stretchFilterValue` | CIV-4862 (in progress), CIV-4872 |
-| `medianHeadway` copies `medianOfSortedGaps` | **Remaining** | CIV-4860 |
-| `hasGenuineBranchPattern`'s median (not on the first map) | **Remaining** | CIV-4861 |
+| `medianHeadway` copies `medianOfSortedGaps` | **Gone**: one median helper (78379d049) | CIV-4860 |
+| `hasGenuineBranchPattern`'s median (not on the first map) | **Gone**: it and the overlap median read the shared `medianOfSorted` (c571f7272) | CIV-4861 |
 | `directionSharedHeadway`'s lower median | **Remaining** | CIV-4879 |
-| `computePeriodMaxGaps` / `computeHourMaxGaps` own dedupe (not on the first map) | **Remaining** | CIV-4876, CIV-4877 |
+| `computePeriodMaxGaps` / `computeHourMaxGaps` own dedupe (not on the first map) | **Gone**: both use the shared one-departure-per-clock-minute step (4534ee688, d90f9ca16) | CIV-4876, CIV-4877 |
 | `computeHourHeadways` vs `computeHourFigures` (not on the first map) | **Remaining** | CIV-4878 |
-| `periodHeadwayFromByHour`'s own rule | **Remaining** | CIV-4880 |
+| `periodHeadwayFromByHour`'s own rule | **Gone**: a missing period no longer reads the lowest hour in it (757a0f450) | CIV-4880 |
 | History's raw rv_ | **Remaining** | CIV-4881 |
-| MCP `hourlyFrequency` per row | **Remaining** | CIV-4882 |
-| `rowTrips`' 4-trip rule written twice (not on the first map) | **Remaining** | CIV-4873 |
+| MCP `hourlyFrequency` per row | **Gone**: Atlas Studio's hours read the route card's chart (432daca16) | CIV-4882 |
+| `rowTrips`' 4-trip rule written twice (not on the first map) | **Gone**: the from/until exception reads the start or end time once (a33fb2843) | CIV-4873 |
 | `computePeriodHeadwayRanges`' own gap code | **Remaining**: a range, not the typical gap | none |
 
 ## How often they disagree (release-mwvbser2)
