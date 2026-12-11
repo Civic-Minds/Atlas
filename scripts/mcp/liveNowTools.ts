@@ -6,7 +6,7 @@
  */
 import { periodWithHours } from '../../shared/config';
 import { routeName } from './routeName';
-import { clockTime } from '../../shared/timeText';
+import { clockMinutesBetween, clockTime } from '../../shared/timeText';
 import { weekdayDate } from '../../shared/dateText';
 import { serviceDayOf } from './nowClock';
 import { DAY_TYPES } from '../../shared/rules/days';
@@ -187,7 +187,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
           const next = times.slice(0, n);
           return {
             route: r, ...(info ? { towards: info.towards } : {}),
-            arrivals: next.map(t => ({ inMin: Math.max(0, Math.round((t - now) / 60)), at: clockAt(t) })),
+            arrivals: next.map(t => ({ inMin: Math.max(0, clockMinutesBetween(now, t)), at: clockAt(t) })),
             // One decimal, so two cars a few seconds apart don't read as 0 minutes.
             gapsMin: next.slice(1).map((t, i) => ({ minutes: Math.round((t - next[i]) / 6) / 10, kind: gapKind(t - next[i], info?.scheduledGapMin ?? null, cutoffs) })),
             ...(info?.scheduledGapMin != null ? { scheduledGapMin: info.scheduledGapMin } : {}),

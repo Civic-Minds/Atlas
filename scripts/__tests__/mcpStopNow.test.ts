@@ -40,6 +40,20 @@ describe('stop_now (CIV-3233)', () => {
     expect(1 * 60 < DEFAULT_CUTOFFS.bunchedWithinMin * 60 && 20 > DEFAULT_CUTOFFS.gappedFactor * 8).toBe(true);
     expect(r.gapsMin).toEqual([{ minutes: 1, kind: 'bunched' }, { minutes: 20, kind: 'gapped' }, { minutes: 8, kind: 'even' }]);
   });
+  // CIV-5098 (Atlas-Internal#1571): inMin rounded the seconds between now and the arrival while at and asOf read the clock
+  // cut to the minute, so "in 7 min" sat beside 12:29 against 12:23. Now 12:00:50 (asOf 12:00): 12:06:10 read 5, 12:05:40
+  // from 12:00:10 read 6.
+  it('gives inMin as the clock time shown minus asOf, never a minute off', async () => {
+    const { h } = await setup([370 / 60, 340 / 60, 59 / 60]);
+    for (const [offset, want] of [[50, [6, 5, 0]], [10, [6, 5, 0]]] as const) {
+      process.env.ATLAS_MCP_NOW_AT = String(NOW + offset);
+      const res = await h.stop_now({ agency: 'TTC', stop: 'Dufferin St at Test Ave' }) as { asOf: string; sides: Array<{ routes: Array<{ arrivals: Array<{ inMin: number; at: string }> }> }> };
+      const arrivals = res.sides[0].routes[0].arrivals;
+      expect(res.asOf).toMatch(/12 PM$/);
+      expect(arrivals.map(x => x.inMin)).toEqual(want);
+      expect(arrivals.map(x => x.at)).toEqual(['12:06 PM', '12:05 PM', '12 PM']);
+    }
+  });
   it('keeps to the number of arrivals asked for', async () => {
     const { h } = await setup([2, 10, 18, 26, 34, 42, 50]);
     const res = await h.stop_now({ agency: 'TTC', stop: 'Dufferin St at Test Ave', count: 3 }) as { sides: Array<{ routes: Array<{ arrivals: unknown[]; gapsMin: unknown[] }> }> };
