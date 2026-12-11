@@ -77,9 +77,9 @@ on:
         required: false
         type: string
       timetables:
-        description: 'Publish only (CIV-3205, CIV-3213). Also upload each agency''s timetable file (about 0.9 GB in all), for the hosted MCP''s trip tools. Off until Ryan''s go.'
+        description: 'Publish only (CIV-3205, CIV-5095). Upload each agency''s timetable file (about 0.9 GB in all), for the hosted MCP''s trip tools. On by default (Ryan, 2026-12-11); off skips it for this run.'
         required: false
-        default: false
+        default: true
         type: boolean
       resume_run_id:
         description: 'Publish only. The run id of the earlier run to resume (its saved stamps and release manifest are downloaded, and its staged agency files under atlas/runs/<id>/ are used). Required for every start_at after reprocess.'
@@ -639,8 +639,8 @@ jobs:
       # The release is built from there, and the top-level files change only in the promote step,
       # after the release is public. A resumed run keeps the run id that reprocessed.
       RUN_PREFIX: atlas/runs/${{ inputs.resume_run_id || github.run_id }}
-      # CIV-3205: the timetable files go up only when the run asks (pipeline/runArtifacts.ts timetableUploadOn).
-      ATLAS_TIMETABLE_UPLOAD: ${{ inputs.timetables && '1' || '' }}
+      # CIV-3205, CIV-5095: the timetable files go up unless the run sets timetables off (pipeline/runArtifacts.ts timetableUploadOn).
+      ATLAS_TIMETABLE_UPLOAD: ${{ inputs.timetables == false && '0' || '1' }}
     steps:
       - name: Check the inputs
         env:
