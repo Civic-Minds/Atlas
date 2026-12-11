@@ -40,7 +40,7 @@
       "validationWarnings": 1,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 68,
+      "featureCount": 69,
       "feedExpiry": "20271231",
       "routeCount": 20,
       "problemShapes": 0,
@@ -48,7 +48,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "lastRawArchiveKey": "20271231-35edbdf04f67d24a",
   "lastFeedContentKey": "8df71cd4f804f39d",

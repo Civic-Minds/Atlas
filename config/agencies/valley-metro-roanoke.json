@@ -15,7 +15,7 @@
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-2274/latest.zip",
   "region": "Virginia",
-  "lastFeedExpiry": "20281208",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "Wasena Bridge Opening",
   "lastRefreshedAt": "2026-12-08",
   "cities": [
@@ -36,15 +36,15 @@
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
-      "featureCount": 63,
-      "feedExpiry": "20281208",
+      "featureCount": 65,
+      "feedExpiry": "20281211",
       "routeCount": 33,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "timezone": "America/New_York",
   "tripSplits": [
@@ -70,5 +70,12 @@
   "lastFeedContentKey": "94882ac39a1e04e2",
   "noFeedEnd": true,
   "lastTimetableKey": "d9450c286be5a2b3",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

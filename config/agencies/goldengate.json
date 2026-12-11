@@ -44,7 +44,7 @@
       "validationWarnings": 0,
       "shapeAnomalies": 1,
       "routeHeadwayMismatches": 1,
-      "featureCount": 58,
+      "featureCount": 64,
       "feedExpiry": "20261212",
       "routeCount": 15,
       "problemShapes": 1,
@@ -52,8 +52,7 @@
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,

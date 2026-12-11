@@ -14,7 +14,7 @@
     -118.78
   ],
   "feedUrl": "https://www.valleyexpressbus.org/wp-content/uploads/2026/04/Spring-2026-Valley-Express-GTFS.zip",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "Farebox Test",
   "lastRefreshedAt": "2026-11-16",
   "cities": [
@@ -39,15 +39,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 19,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 8,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "lastPeekedExpiry": "20991231",
   "feedRefreshStatus": "current",
@@ -60,5 +59,12 @@
   "lastFeedContentKey": "20fbf5536fd51ea2",
   "noFeedEnd": true,
   "lastTimetableKey": "ef40c67b93dc98ea",
-  "timetableChangedAt": "20261116"
+  "timetableChangedAt": "20261116",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

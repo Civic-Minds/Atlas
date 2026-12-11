@@ -37,20 +37,19 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 20,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 14,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "noFeedEnd": true,
   "lastRawArchiveKey": "unknown-ca37091158649178",
   "lastFeedContentKey": "3bb7f581a7c6ff57",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastPeekedExpiry": "20991231",
   "lastFeedStart": "20241201",
   "lastFeedVersion": "Rt. 71 Cherryvale Connector",
@@ -62,5 +61,12 @@
   "lastServiceWeek": "497b697341454d85",
   "feedObtainedAt": "20261128",
   "lastTimetableKey": "6e3441d4aa15e24a",
-  "timetableChangedAt": "20261128"
+  "timetableChangedAt": "20261128",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

@@ -16,7 +16,7 @@
     -118.24
   ],
   "feedUrl": "https://files.mobilitydatabase.org/mdb-1210/latest.zip",
-  "lastFeedExpiry": "20281208",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "30-5-20-2026 El Sereno Tripper,47-7/9/2026 Changes,45-CE 142 and 438B changes,183-Downtown DASH eff 7-11-2026",
   "region": "California",
   "lastRefreshedAt": "2026-12-08",
@@ -43,6 +43,11 @@
       "reason": "Headsigns are only a direction (\"Southbound\"), so cards read \"to Southbound\"; they read the last stop instead (Ryan picked 1, 2026-12-05).",
       "issue": "https://linear.app/civic-minds/issue/CIV-4020",
       "date": "2026-12-05"
+    },
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
     }
   },
   "lastFeedSourceKind": "configured",
@@ -59,14 +64,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 225,
-      "feedExpiry": "20281208",
+      "feedExpiry": "20281211",
       "routeCount": 52,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,

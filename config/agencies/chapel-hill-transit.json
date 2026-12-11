@@ -7,7 +7,7 @@
     -79.05
   ],
   "feedUrl": "https://files.mobilitydatabase.org/tld-89/latest.zip",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "Fall 2026 Update (No Special Services)",
   "region": "North Carolina",
   "lastRefreshedAt": "2026-11-16",
@@ -31,15 +31,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 74,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 21,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -59,5 +58,12 @@
   },
   "noFeedEnd": true,
   "lastTimetableKey": "b8fe4a27716b4bc0",
-  "timetableChangedAt": "20261031"
+  "timetableChangedAt": "20261031",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

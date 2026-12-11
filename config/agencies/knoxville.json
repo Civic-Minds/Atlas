@@ -19,7 +19,7 @@
     "51D"
   ],
   "region": "Tennessee",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "August 2026 Shake-Up",
   "lastRefreshedAt": "2026-11-16",
   "cities": [
@@ -42,15 +42,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 118,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 20,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -64,5 +63,12 @@
   "lastFeedContentKey": "543f15f9aeb84a87",
   "noFeedEnd": true,
   "lastTimetableKey": "6471eacfa7ad18cf",
-  "timetableChangedAt": "20261101"
+  "timetableChangedAt": "20261101",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

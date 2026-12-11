@@ -43,14 +43,13 @@
   "expiredFeedCheckExpiry": "20270101",
   "feedQuality": {
     "status": "review",
-    "score": 72,
+    "score": 82,
     "reasons": [
-      "1 minor schedule issue found while reading the feed.",
       "8 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 1,
+      "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 15,
       "featureCount": 409,
@@ -61,7 +60,7 @@
       "mismatchRoutes": 8,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -103,5 +102,41 @@
     "checkedOn": "2026-11-26"
   },
   "lastTimetableKey": "3e3ac1cf818aac55",
-  "timetableChangedAt": "20261208"
+  "timetableChangedAt": "20261208",
+  "sameWeekDrop": {
+    "feed": "gtfs/archive/go/20270101-8892e537cccf26b7.zip",
+    "weekStart": "20261207",
+    "counts": {
+      "stops": 844,
+      "stopPoints": 886,
+      "routes": 44,
+      "lines": 44,
+      "stopsServed": {
+        "Weekday": 788,
+        "Saturday": 665,
+        "Sunday": 661
+      },
+      "departures": {
+        "Weekday": 2868,
+        "Saturday": 1569,
+        "Sunday": 1670
+      }
+    },
+    "forCounts": {
+      "stops": 844,
+      "stopPoints": 886,
+      "routes": 44,
+      "lines": 44,
+      "stopsServed": {
+        "Weekday": 788,
+        "Saturday": 665,
+        "Sunday": 661
+      },
+      "departures": {
+        "Weekday": 2868,
+        "Saturday": 1569,
+        "Sunday": 1670
+      }
+    }
+  }
 }

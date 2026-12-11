@@ -81,14 +81,13 @@
   "expiredFeedCheckExpiry": "20270228",
   "feedQuality": {
     "status": "review",
-    "score": 87,
+    "score": 97,
     "reasons": [
-      "1 minor schedule issue found while reading the feed.",
       "2 route have stops whose frequency differs from the overall route schedule."
     ],
     "metrics": {
       "validationErrors": 0,
-      "validationWarnings": 1,
+      "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 2,
       "featureCount": 339,
@@ -99,7 +98,7 @@
       "mismatchRoutes": 2,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "timezone": "America/Toronto",
   "timezoneOverride": "America/Toronto",

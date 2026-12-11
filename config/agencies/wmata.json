@@ -20,7 +20,7 @@
   ],
   "stopIdsFromCodes": true,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-1846/latest.zip",
-  "lastFeedExpiry": "20270327",
+  "lastFeedExpiry": "20270630",
   "lastFeedVersion": "S1000251",
   "lastRefreshedAt": "2026-11-30",
   "websiteUrl": "https://www.wmata.com",
@@ -47,26 +47,23 @@
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270630",
   "feedQuality": {
-    "status": "review",
-    "score": 99,
-    "reasons": [
-      "1 route has stops whose frequency differs from the overall route schedule."
-    ],
+    "status": "healthy",
+    "score": 100,
+    "reasons": [],
     "metrics": {
       "validationErrors": 0,
       "validationWarnings": 0,
       "shapeAnomalies": 0,
-      "routeHeadwayMismatches": 1,
-      "featureCount": 761,
-      "feedExpiry": "20270327",
-      "routeCount": 126,
+      "routeHeadwayMismatches": 0,
+      "featureCount": 776,
+      "feedExpiry": "20270630",
+      "routeCount": 128,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
-      "mismatchRoutes": 1,
+      "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "timezone": "America/New_York",
   "feedRefreshStatus": "current",
@@ -82,14 +79,14 @@
       "rawArchiveKey": "20270102-ea890af95e840d4b"
     }
   ],
-  "lastPeekedExpiry": "20270327",
+  "lastPeekedExpiry": "20270630",
   "lastServiceWeek": "c43410d55931867f",
   "feedObtainedAt": "20260828",
-  "lastFeedStart": "20260913",
+  "lastFeedStart": "20261209",
   "lastRawArchiveKey": "20270327-3687896118fc630e",
   "lastFeedContentKey": "ce9d7fbf92cf1d7a",
-  "lastTimetableKey": "bf0fad8bf3f21368",
-  "timetableChangedAt": "20260828",
+  "lastTimetableKey": "09d2c5554e0c9b64",
+  "timetableChangedAt": "20261211",
   "shows": {
     "default": "public",
     "mcp": "nowhere"

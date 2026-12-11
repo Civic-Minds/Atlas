@@ -32,7 +32,7 @@
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 1,
-      "featureCount": 355,
+      "featureCount": 357,
       "feedExpiry": "20270103",
       "routeCount": 69,
       "problemShapes": 0,
@@ -40,7 +40,7 @@
       "mismatchRoutes": 1,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "timezone": "America/Vancouver",
   "feedRefreshStatus": "current",

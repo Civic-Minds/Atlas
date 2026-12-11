@@ -34,20 +34,19 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 8,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 4,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "noFeedEnd": true,
   "lastRawArchiveKey": "20321030-25e00375318d4308",
   "lastFeedContentKey": "73c1a00719f812d5",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastPeekedExpiry": "20321030",
   "lastFeedStart": "20221017",
   "lastFeedVersion": null,
@@ -59,5 +58,12 @@
   "lastServiceWeek": "05b4455b9710b330",
   "feedObtainedAt": "20261128",
   "lastTimetableKey": "6dadd114d5a5e726",
-  "timetableChangedAt": "20261128"
+  "timetableChangedAt": "20261128",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }

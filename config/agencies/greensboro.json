@@ -8,7 +8,7 @@
   "feedUrl": "https://trackmygta.com/gtfs",
   "region": "North Carolina",
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-615/latest.zip",
-  "lastFeedExpiry": "20281204",
+  "lastFeedExpiry": "20281211",
   "lastFeedVersion": "Route 11 Updates",
   "lastRefreshedAt": "2026-11-30",
   "websiteUrl": "http://www.greensboro-nc.gov/index.aspx?page=2180",
@@ -32,15 +32,14 @@
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
       "featureCount": 110,
-      "feedExpiry": "20281204",
+      "feedExpiry": "20281211",
       "routeCount": 17,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "checkedAt": "2026-12-11"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -55,5 +54,12 @@
   "lastFeedContentKey": "bc4dd1b7a486d597",
   "noFeedEnd": true,
   "lastTimetableKey": "a6d98b88d708da8c",
-  "timetableChangedAt": "20261123"
+  "timetableChangedAt": "20261123",
+  "exceptionNotes": {
+    "noFeedEnd": {
+      "reason": "Set by the weekly refresh: the feed gives no real end date (isPlaceholderFeedEnd, CIV-3115); the recorded end is a placeholder.",
+      "issue": "CIV-3115",
+      "date": "2026-12-11"
+    }
+  }
 }
