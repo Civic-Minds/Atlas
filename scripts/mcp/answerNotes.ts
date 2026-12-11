@@ -67,6 +67,8 @@ export const MCP_ANSWER_NOTES = {
   total: 'The agency total is the sum of the routes listed here; its span runs from the earliest first trip to the latest last trip.',
   notCounted: 'These routes are on the map that day but have no trips in Atlas\'s timetable, so they are not in the total.',
   km: 'tripsWithoutKm are trips with no shape to measure; their km is not in the figure.',
+  // #1568 (CIV-5095): the agency's published timetable predates km, so no km is given at all.
+  kmNotBuilt: (agency: string) => `Atlas has no km figure for ${agency} yet: its published timetable was built before Atlas measured km. Give trips and trip-hours only; never work out a km figure.`,
 
   // buses_needed
   nowDay: (day: string, figuresName: string) => `It's ${day} there now, but Atlas Studio's ${figuresName} are for a weekday.`,

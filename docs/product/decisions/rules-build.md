@@ -47,6 +47,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: new information on a published or persisted field goes in a new same-named field; the original's value type never changes.
   - Why: a file can declare its own copy of the type, so `tsc` misses it, and persisted snapshots cannot be fixed afterwards.
   - Source: [decision log](2026-07.md) (2026-07-25), [#281](https://github.com/Transit-Atlas/Atlas/issues/281)
+- **Every rebuild and refresh uploads each agency's timetable**
+  - What: the publish rebuild, the daily refresh and feed restores upload each processed agency's timetable file (the MCP's trip tools read it) with its other files, by default; `ATLAS_TIMETABLE_UPLOAD=0` (or the rebuild's `timetables` input set off) skips it for one run. Dry runs write nothing.
+  - Why: the files were uploaded once (2026-11-29) and went stale: no km anywhere and 198 agencies' old schedules (#1568). Ryan picked "turn the timetable upload on in every scheduled rebuild".
+  - Source: [decision log](2026-12.md) (2026-12-11, CIV-5095)
 - **Studio's Fleet figures are current for every Studio city on every rebuild**
   - What: every rebuild builds each agency's buses-needed file in the same pass, from the same feed and week, as the map's files, and publishes it for every city in `config/studio-builds.json`; no city is held to the dry run. A Studio error keeps that agency's last file, is logged as a warning and never stops the map.
   - Why: Ryan: "Why are the Fleet figures old at all ever", then "But then it should always be up to date".

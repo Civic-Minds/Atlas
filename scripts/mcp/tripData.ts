@@ -294,8 +294,9 @@ async function tripTimesBy(named: StopMatch, loaded: LoadedAgency[], agencies: r
  * CIV-4446: each route's scheduled trips, trip minutes and km on a day type (serviceAmountsOf), with the calendar date the
  * day type was read on. Null when the agency has no timetable, or one released before service amounts.
  */
-export async function serviceAmounts(slug: string, day: DayType): Promise<{ date: string | null; byRoute: Map<string, RouteServiceAmount> } | null> {
+export async function serviceAmounts(slug: string, day: DayType): Promise<{ date: string | null; byRoute: Map<string, RouteServiceAmount>; kmMeasured: boolean } | null> {
   const index = (await currentStore().timetableIndex?.(slug)) ?? null;
   const byRoute = index ? serviceAmountsOf(index, day) : null;
-  return index && byRoute ? { date: index.days[day], byRoute } : null;
+  // #1568: a timetable built before km was measured has no km for any trip; that is not "no shape".
+  return index && byRoute ? { date: index.days[day], byRoute, kmMeasured: index.kmMeasured === true } : null;
 }
