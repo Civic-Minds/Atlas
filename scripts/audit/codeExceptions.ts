@@ -180,6 +180,7 @@ export const AGENCY_LIST_FILES: ReadonlySet<string> = new Set([
   "shared/onDemand/onDemandServiceAreasUsFlex.ts",
   "shared/onDemand/onDemandSources.ts",
   "shared/onDemand/transCabServiceArea.ts",
+  "shared/onDemandCoverage.ts",
   "shared/periodActiveRanges.ts",
   "shared/researchStories.ts",
   "shared/routeCardNotices.ts",
