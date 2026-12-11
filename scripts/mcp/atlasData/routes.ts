@@ -17,7 +17,7 @@ import { joinList } from '../../../shared/overflowText';
 import { nameWords } from '../../../shared/agencyNameMatch';
 import { availableAgencies, findAgency, operatorNamed, parentNamed } from './catalog';
 import { periodFigure, serviceClockMinutes, serviceSpan, shownMeets } from './figures';
-import { allNightService, isNightRoute, nightGradeOf } from './night';
+import { allNightService, isNightRoute, nightGradeOf, runsThroughNight } from './night';
 import { daySummaries, loaded, store, summaries } from './state';
 
 type Feature = McpFeature;
@@ -247,8 +247,15 @@ export const parsePeriod = (period: unknown): PeriodKey | null => {
  * its first and last trips, so a question about a street's service can include the night route that takes over.
  */
 export async function sameNameRoutes(agency: CatalogAgency, day: DayType, r: Pick<RouteRows, 'name' | 'longName'>) {
-  return sameNameMatches(agency.slug, r, await routeList(agency, day)).map(o => ({ route: o.name, mode: o.mode, service: o.span }));
+  return Promise.all(sameNameMatches(agency.slug, r, await routeList(agency, day)).map(async o => ({ route: o.name, mode: o.mode, service: await sameNameService(agency, o) })));
 }
+
+/**
+ * CIV-4969 (Transit-Atlas/Atlas-Internal#1530): a same-name route's service as route_frequency gives it for that route, so
+ * an all-night route says so ("Runs overnight only" for TTC 329 beside the 29), never its daytime off-hours as a break (#1867).
+ */
+export const sameNameService = (agency: CatalogAgency, o: Pick<RouteSummary, 'key' | 'name' | 'figures' | 'span' | 'night'>) =>
+  runsThroughNight(o.night) ? allNightServiceOf(agency, o) : Promise.resolve(o.span);
 
 /** The routes of `list` that sameNameRoutes names for `r`: the same long name, with the agency's SAME_STREET_ROUTES exceptions. */
 export function sameNameMatches<T extends { name: string; longName?: string | null }>(slug: string, r: Pick<RouteRows, 'name' | 'longName'>, list: readonly T[]): T[] {
