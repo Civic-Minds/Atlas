@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **A route card calls a line's buses evenly spaced only by the same test a stop uses**: a line every 12 min with one 21-minute gap counted as even on the card but not at its stops; about 2% of card rows now read uneven where one gap is 1.6 to 1.75 times the usual wait
 - **Atlas Studio's AI tools give one frequency for a route at a stop, the stop card's**: West Coast Express at Waterfront read "every 35" on the card and "every 38" beside it; a card line's time ("from 4:19 PM") now names the stop it is read at ([#1558](https://github.com/Transit-Atlas/Atlas-Internal/issues/1558))
 - **Atlas Studio's AI tools count the gaps bunched at your own cut-off, not every gap**: "bunching as under 4 minutes" on TTC 510 gave a count of 23,561, every gap recorded, beside the bunched share; each figure now gives how many meet the cut-off and how many were counted ([#1574](https://github.com/Transit-Atlas/Atlas-Internal/issues/1574))
 - **Atlas Studio's AI tools no longer say an agency runs no routes when its routes just have too few trips for a frequency**: Ontario Northland read "No routes run on weekdays in the Midday" though 16 of its routes run then ([#1564](https://github.com/Transit-Atlas/Atlas-Internal/issues/1564))
