@@ -39,7 +39,7 @@ pipeline/activeServiceIds.ts
 pipeline/representativeWeek.ts
 pipeline/transit-phase1.ts
 pipeline/transit-phase2.ts
-pipeline/tierDeterminer.ts
+shared/tierDeterminer.ts
 pipeline/scheduleShapeRules.ts
 pipeline/headwayStats.ts
 pipeline/previousNightTail.ts

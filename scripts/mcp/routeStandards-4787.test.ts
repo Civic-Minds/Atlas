@@ -61,14 +61,15 @@ describe('route_standards (CIV-4787)', () => {
     const r = await handlers.route_standards({ agency: 'FX', every: 30, from_time: '6 AM', to_time: 'midnight', ...ALL });
     expect(r.periodsTested).toHaveLength(4);
     expect(r.periodsTested.join(' ')).toContain('AM peak');
-    expect(r.edgePeriodsNotTested).toHaveLength(1);
-    expect(r.edgePeriodsNotTested[0]).toContain('Late');
+    expect(r.periodsPartlyInSpan).toHaveLength(1);
+    expect(r.periodsPartlyInSpan[0]).toContain('Late');
     expect(r.edgeNote).toContain('Late');
     expect(r.pass + r.fail).toBe(r.tested);
     const early = (r.failingRoutes as Row[]).filter(x => x.endsBeforeSpanCloses);
     for (const x of early) expect(r.endsBeforeSpanCloses).toContain(x.route);
-    // Named for information only: a route is failing only for a tested period's figure, as routes_at_frequency reads them.
+    // Named for information only; with no timetable here (CIV-4813) the span's edge waits can't be read, and the answer says so.
     for (const x of r.failingRoutes as Row[]) expect(x.why.every(w => !/first|last|starts|ends/i.test(w))).toBe(true);
+    expect(r.edgeWaitsNote).toMatch(/^First and last waits couldn't be checked for \d+ routes?: Atlas has no published timetable/);
   });
 
   it('only the period figures decide, as routes_at_frequency does', async () => {
@@ -97,15 +98,15 @@ describe('route_standards (CIV-4787)', () => {
     expect(JSON.stringify(r)).not.toMatch(/book|fare|phone/i);
   });
 
-  it('says first and last waits are not checked when every is not a public tier, and not when it is', async () => {
+  it('reads first and last waits for a value the map doesn\'t grade, and says where it has no timetable to read them from (CIV-4813)', async () => {
     const odd = await handlers.route_standards({ agency: 'FX', every: 12, periods: ['Midday'] });
-    expect(odd.edgeWaitsNote).toBe("First and last waits aren't checked for this value: Atlas grades them only for every 10, 15, 20, 30 and 60.");
+    expect(odd.edgeWaitsNote).toMatch(/^First and last waits couldn't be checked for \d+ routes?: Atlas has no published timetable for them here/);
     expect((await handlers.route_standards({ agency: 'FX', every: 15, periods: ['Midday'] })).edgeWaitsNote).toBeUndefined();
   });
 
   it('names each period the span only partly covers, with its hours', async () => {
     const r = await handlers.route_standards({ agency: 'FX', every: 30, from_time: '6 AM', to_time: 'midnight' });
-    expect(r.partlyCoveredPeriodsNote).toBe("Late (11 PM–2 AM) is only partly inside the span and isn't tested.");
+    expect(r.partlyCoveredPeriodsNote).toBe("Late (11 PM–2 AM) is only partly inside the span: its frequency there isn't graded, but the wait to the span's edge is checked.");
     expect((await handlers.route_standards({ agency: 'FX', every: 30, periods: ['Midday'] })).partlyCoveredPeriodsNote).toBeUndefined();
   });
 });

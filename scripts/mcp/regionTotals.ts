@@ -1,11 +1,18 @@
 import { countryForRegion } from '../../shared/regionCountry';
 import { ENDED_SCHEDULE_HIDE_DAYS } from '../../shared/rules/limits';
-import siteCoverage from '../../shared/data/atlas-coverage.json';
+import bundledCoverage from '../../shared/data/atlas-coverage.json';
 import * as data from './atlasData';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 import { sameRegion } from './places';
 import { rankEntries } from './rankCounts';
 import { validThrough, endedLongIso } from './toolHelpers';
+
+/**
+ * The site's coverage totals the answers below give. The MCP gate swaps in its frozen copy (scripts/mcp/gate/data), so a
+ * data refresh that moves the committed totals can't move a pinned answer: only code can (CIV-3199).
+ */
+let siteCoverage: typeof bundledCoverage = bundledCoverage;
+export function useSiteCoverage(coverage: typeof bundledCoverage): void { siteCoverage = coverage; }
 
 /** Region and country answers for list_agencies and rank_agencies, split out of tools.ts to keep it under the line limit. */
 

@@ -29,7 +29,7 @@ describe('MCP answer gate (CIV-3199)', () => {
   });
 
   it('holds no file for an agency outside the snapshot', () => {
-    const allowed = new Set(['catalog-public.json.gz', 'history-config.json.gz', 'fetch.json.gz',
+    const allowed = new Set(['catalog-public.json.gz', 'history-config.json.gz', 'fetch.json.gz', 'atlas-coverage.json.gz',
       ...snapshot.agencies.flatMap(a => [`${a.slug}.json.gz`, ...(a.timetable ? [`${a.slug}-timetable.json.gz`] : [])])]);
     expect(dataFiles.filter(f => !allowed.has(f))).toEqual([]);
     expect(snapshot.agencies.filter(a => !dataFiles.includes(`${a.slug}.json.gz`)).map(a => a.slug)).toEqual([]);

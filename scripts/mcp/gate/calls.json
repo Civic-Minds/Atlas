@@ -305,6 +305,8 @@
  {"id": "edge-no-period", "tool": "routes_at_frequency", "args": {"agency": "Kingston Transit", "every": 15}, "why": "CIV-4418: a name or argument the hosted call log failed to read"},
  {"id": "edge-undefined-period", "tool": "routes_at_frequency", "args": {"agency": "Kingston Transit", "period": "undefined", "every": 15}, "why": "CIV-4418: a name or argument the hosted call log failed to read"},
  {"id": "edge-day-as-period", "tool": "rank_agencies", "args": {"period": "Weekday", "every": 15, "limit": 1}, "why": "CIV-4418: a name or argument the hosted call log failed to read"},
+ {"id": "standards-kingston-span-30", "tool": "route_standards", "args": {"agency": "Kingston Transit", "every": 30, "from_time": "6 AM", "to_time": "midnight", "limit": 200}, "why": "CIV-4813: first and last waits for a stated frequency and at a clock span's edge"},
+ {"id": "standards-kingston-12-midday", "tool": "route_standards", "args": {"agency": "Kingston Transit", "every": 12, "periods": ["Midday"], "limit": 200}, "why": "CIV-4813: first and last waits for a stated frequency and at a clock span's edge"},
  {"id": "edge-bad-period", "tool": "routes_at_frequency", "args": {"agency": "Kingston Transit", "period": "Teatime", "every": 15}, "why": "an edge case or refusal note"},
  {"id": "edge-bad-day", "tool": "route_frequency", "args": {"agency": "Kingston Transit", "route": "2", "day": "Funday"}, "why": "an edge case or refusal note"},
  {"id": "edge-now-kingston", "tool": "route_frequency", "args": {"agency": "Kingston Transit", "route": "2", "from_time": "now"}, "why": "an edge case or refusal note"},
