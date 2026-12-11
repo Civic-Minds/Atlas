@@ -181,6 +181,19 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(shared.byHour).toEqual([{ hour: '7–8 AM', every: 'every 5 min', eachBranch: 'Roncesvalles every 10 min and Dundas West every 11 min' }]);
     expect(HOURLY_NOTE).toMatch(/sharedStretch names the stretch all those branches run, by its first and last stops/);
   });
+  it('reads each branch\'s own figure from its own row\'s tail, never a figure read at the shared stop (Atlas-Internal#1565: TTC 504 to Broadview)', () => {
+    // As published: each row carries the direction's tails, with rows.hourly only on its own tail, and a tail row's headwayByHour
+    // read at the shared stop. The column row's tails gave Broadview no figure, so it read every 4 beside the card's every 10.
+    const tails = (own: string, h: number) => ['R', 'D'].map(id => ({ refStop: id, ...(id === own ? { rows: { hourly: { 12: h } } } : {}) }));
+    const main = { refStop: 'B', departuresByHour: { 12: 12 }, rows: { hourly: { 12: 5 } } };
+    const ron = { directionId: 1, headsign: 'Roncesvalles', stretchRole: 'main', stopOrder: ['A', 'B', 'C', 'R'], departuresByHour: { '12': 12 }, headwayByHour: { '12': 5 }, stretchMeta: { main, tails: tails('R', 5) } };
+    const dun = { directionId: 1, headsign: 'Dundas West', stretchRole: 'tail', stretchIndex: 1, stopOrder: ['A', 'B', 'C', 'D'], departuresByHour: { '12': 6 }, headwayByHour: { '12': 4 }, stretchMeta: { main, tails: tails('D', 10) } };
+    const r504 = { key: 't', name: '504', shortName: '504', longName: null, mode: 'Tram', rows: [ron, dun] } as unknown as Parameters<typeof hourlyFrequency>[0];
+    const names = (id: string) => ({ A: 'Parliament St', B: 'Church St', C: 'Dufferin St', R: 'Roncesvalles', D: 'Dundas West' } as Record<string, string>)[id] ?? null;
+    const endOf = (row: { stopOrder: string[] }) => names(row.stopOrder.at(-1)!);
+    const shared = hourlyFrequency(r504, 720, 780, endOf as never, names).find(c => c.timesAt === 'Church St')!;
+    expect(shared.byHour).toEqual([{ hour: '12–1 PM', every: 'every 5 min', eachBranch: 'Roncesvalles every 5 min and Dundas West every 10 min' }]);
+  });
   it("lists a shared stop's column once when two branches are read there (#2126: GO Barrie north at Maple GO)", () => {
     const main = { refStop: 'MP', departuresByHour: { 17: 4 }, rows: { hourly: { 17: 15 } } };
     const meta = { main, tails: [] };
