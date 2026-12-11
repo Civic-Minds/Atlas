@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { setSourceData } from './setSourceData';
 
 /**
  * Route line visibility: the loaded-GeoJSON route layer (fed `localRouteData`) and the PMTiles
@@ -21,7 +22,7 @@ export function useRouteLayerVisibility(
     if (!map || !mapLoaded) return;
     const source = map.getSource('local-routes') as maplibregl.GeoJSONSource | undefined;
     if (!source) return;
-    source.setData(localRouteData);
+    setSourceData(source, localRouteData);
     const visibility = showRouteLayers && !nightServiceView && !frequentServiceView ? 'visible' : 'none';
     if (map.getLayer('local-routes-layer')) map.setLayoutProperty('local-routes-layer', 'visibility', visibility);
     if (map.getLayer('local-routes-hit-layer')) map.setLayoutProperty('local-routes-hit-layer', 'visibility', visibility);
