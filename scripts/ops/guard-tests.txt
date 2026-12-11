@@ -97,6 +97,7 @@ scripts/mcp/branchShared-4789.test.ts
 scripts/mcp/branchTripsNote-r4m7.test.ts
 scripts/mcp/cardLines-4734.test.ts
 scripts/mcp/cardLinesDirection-4792.test.ts
+scripts/mcp/directionFirst-1576.test.ts
 scripts/mcp/docsMethods.test.ts
 scripts/mcp/historyTwoDates-4791.test.ts
 scripts/mcp/ownFigureNote-4501.test.ts

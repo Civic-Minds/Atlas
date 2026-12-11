@@ -9,7 +9,7 @@ import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, dayStartsOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, dayStartsByHeadsignOf, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, dayStartsOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../../shared/timetable';
 import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
@@ -109,6 +109,12 @@ export async function routeFirstDeparture(slug: string, routeIds: readonly strin
   return index
     ? { first: firstDepartureOf(index, routeIds, day), mayBeNightTail: firstStartMayBeNightTail(index, routeIds, day), dayFirst: dayFirstStartOf(index, routeIds, day) }
     : { first: null, mayBeNightTail: false, dayFirst: null };
+}
+
+/** CIV-5103 (#1576): every trip start of a route on a day type by headsign, for each direction's first; null without a timetable. */
+export async function routeStartsByHeadsign(slug: string, routeIds: readonly string[], day: DayType): Promise<Map<string, number[]> | null> {
+  const index = (await currentStore().timetableIndex?.(slug)) ?? null;
+  return index ? dayStartsByHeadsignOf(index, routeIds, day) : null;
 }
 
 /**
