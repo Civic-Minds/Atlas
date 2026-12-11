@@ -57,7 +57,18 @@ staged=$(git diff --cached --name-only)
 
 # CIV-3199: the MCP answer gate's pins move only through npm run mcp-gate:update (or :roll), and the commit says why, so a
 # reviewer reads scripts/mcp/gate/pins-diff.md instead of a pin quietly changing to let a broken answer through.
-if echo "$staged" | grep -qx 'scripts/mcp/gate/pins.json' && ! grep -qE '^MCP-pins: .+' "$msg_file"; then
+# A merge passes when every merged commit that changed the pins already gave its own MCP-pins: line.
+pins_unexplained() {
+  grep -qE '^MCP-pins: .+' "$msg_file" && return 1
+  if merge_head=$(git rev-parse -q --verify MERGE_HEAD); then
+    for c in $(git rev-list HEAD.."$merge_head" -- scripts/mcp/gate/pins.json); do
+      git log -1 --format=%B "$c" | grep -qE '^MCP-pins: .+' || return 0
+    done
+    return 1
+  fi
+  return 0
+}
+if echo "$staged" | grep -qx 'scripts/mcp/gate/pins.json' && pins_unexplained; then
   echo "commit-msg: blocked: this commit changes the MCP answer gate's pins (scripts/mcp/gate/pins.json)."
   echo "Add a line saying why the answers changed (the reviewer reads scripts/mcp/gate/pins-diff.md), e.g.:"
   echo "  MCP-pins: route_frequency now names the branch row (CIV-1234); 12 answers"
