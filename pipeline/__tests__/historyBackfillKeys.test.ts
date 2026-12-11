@@ -27,10 +27,14 @@ describe('history route keys', () => {
     const shared = readFileSync(resolve(__dirname, '..', 'historyBackfillSnapshot.ts'), 'utf8');
     expect(shared).toMatch(/backfillRouteKey\(/);
     expect(shared).not.toMatch(/historyRouteKey\(/);
+    // CIV-5023: the MBTA/NORTA per-year loop (and its snapshotRoutes call) moved into historyBackfillDryRun.ts; they call runYearlyDryRun.
+    const dryRun = readFileSync(resolve(__dirname, '..', 'historyBackfillDryRun.ts'), 'utf8');
+    expect(dryRun).toMatch(/snapshotRoutes\(/);
+    expect(dryRun).not.toMatch(/historyRouteKey\(/);
     for (const slug of ['mdb', 'zip', 'mbta', 'norta']) {
       const src = readFileSync(resolve(__dirname, '..', `backfill-${slug}-history.ts`), 'utf8');
       expect(src, slug).not.toMatch(/historyRouteKey\(/);
-      expect(src, slug).toMatch(slug === 'mdb' ? /backfillRouteKey\(/ : /writeSnapshot\(|writeBackfillSnapshot\(|snapshotRoutes\(/);
+      expect(src, slug).toMatch(slug === 'mdb' ? /backfillRouteKey\(/ : slug === 'zip' ? /writeSnapshot\(|writeBackfillSnapshot\(|snapshotRoutes\(/ : /runYearlyDryRun\(/);
     }
   });
 });
