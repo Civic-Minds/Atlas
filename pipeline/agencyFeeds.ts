@@ -1,5 +1,4 @@
 import type { BranchEndOverride } from './branchEnds.js';
-import type { AgencyIdPick } from './filterGtfs.js';
 import type { BranchReadCorrection } from './branchReadCorrections.js';
 import type { EndTailRow } from './endTailRows.js';
 import type { QuietTailRow } from './quietTails.js';
@@ -22,32 +21,19 @@ import type { EndSectionRow } from './endSectionRows.js';
  */
 import { addIds, gtfsIdSets, idCollisions } from './supplementalIds.js';
 import { mergeTimetables, type Timetable } from '../shared/timetable.js';
-import type { RouteSplit } from './preprocess/split-routes.js';
-import type { SameNameRoute } from './preprocess/same-name-routes.js';
-import type { StopRename } from './transforms/stop-renames.js';
-import type { StopTimeFix } from './transforms/stop-time-fixes.js';
-import type { StopCoordinateFix } from './transforms/stop-coordinate-fixes.js';
-import type { HeadsignRename } from './transforms/headsign-renames.js';
-import type { TripSplit } from './transforms/trip-splits.js';
-import type { RouteRename } from './transforms/route-renames.js';
-import type { DirectionRoutePairs } from './transforms/direction-route-pairs.js';
-import { processGtfsBuffer, type GtfsPreprocessSetting, type ProcessOptions, type ProcessResult } from './process-core.js';
+import { processGtfsBuffer, type ProcessOptions, type ProcessResult } from './process-core.js';
+import type { GtfsTransformOptions } from './preprocess/run.js';
 import { ROUTE_ARTIFACT_SCHEMA_VERSION } from '../shared/artifactSchema.js';
 import { extractAgencySections } from '../shared/agencySections.js';
 import { extractStopEdges } from '../shared/stopEdges.js';
 import { applyOnDemandRoutes } from './onDemandRoutes.js';
 import type { EndedRoute } from './seasonalPause.js';
 import { stampDirectionReadings } from './directionReadingStamp.js';
-import type { CorrectionNotice } from '../shared/correctionNotices.js';
 import type { FullRouteShapeRow } from './fullRouteShapes.js';
 
-export interface AgencyFeedConfig {
+/** CIV-4858: the preprocess options come from GtfsTransformOptions (preprocess/run.ts), typed and documented there once. */
+export interface AgencyFeedConfig extends Omit<GtfsTransformOptions, 'dayTypesFromNextServiceDates'> {
   slug: string;
-  agencyId?: AgencyIdPick;
-  agencyName?: string;
-  routeTypes?: number[];
-  preprocess?: GtfsPreprocessSetting;
-  excludeRouteShortNames?: string[];
   /** #1119: routes (short names) that run on demand; nothing measured from their placeholder timetable is published. */
   onDemandRoutes?: string[];
   /** CIV-1006: force a route's booking-required status by short name (see bookedRoutes.ts). */
@@ -60,15 +46,6 @@ export interface AgencyFeedConfig {
   /** #1719: hand-checked branch ends where a row's stop list stops short of its trips' real end (pipeline/branchEnds.ts). */
   branchEnds?: BranchEndOverride[];
   timezoneOverride?: string;
-  excludeTripHeadsigns?: string[];
-  /** CIV-4766: passed to preprocess only for the stale-notice warning. */
-  correctionNotices?: CorrectionNotice[];
-  skipLetterSuffixMerge?: boolean;
-  mergeEquivalentShapeVariants?: boolean;
-  mergeEquivalentShapeVariantsAllModes?: boolean;
-  mergeEquivalentShapeVariantsRouteTypes?: string[];
-  /** #1287: one feed route that is several lines, split by the station each trip serves (preprocess/split-routes.ts). */
-  routeSplits?: RouteSplit[];
   /** #1292: the main stretch's reference stop for a route and direction (NYC J, skip-stop). */
   refStopOverrides?: Array<{ routeShortName: string; directionId: number; stopId: string }>;
   /** #1514: route-periods whose slower branch is read by branch pooling (pipeline/branchReadCorrections.ts). */
@@ -95,39 +72,10 @@ export interface AgencyFeedConfig {
   mainStretchByVisits?: MainStretchByVisits[];
   /** CIV-3802: route-direction-days whose rows each stand for the section their pattern ends on (pipeline/endSectionRows.ts). */
   endSectionRows?: EndSectionRow[];
-  /** #1289: names for separate lines that share a short name (preprocess/same-name-routes.ts). */
-  sameNameRoutes?: SameNameRoute[];
-  keepLongShapeJumps?: boolean;
   /** CIV-4194: see ProcessOptions.borrowedShapesArchive. */
   borrowedShapesArchive?: string;
-  skipClusteredJumpRepair?: boolean;
-  poolSingleTripShapes?: boolean;
-  mergeIdenticalShapeIds?: boolean;
-  /** CIV-4022: see GtfsTransformOptions.lastOpenStopNames. */
-  lastOpenStopNames?: boolean;
-  /** CIV-1551: see GtfsTransformOptions.routeNumberFromLongName. */
-  routeNumberFromLongName?: boolean;
-  /** CIV-2999: see GtfsTransformOptions.headsignFromLastStop. */
-  headsignFromLastStop?: boolean;
-  /** CIV-3976: see GtfsTransformOptions.stopIdsFromCodes. */
-  stopIdsFromCodes?: boolean;
-  /** CIV-3021: see GtfsTransformOptions.stopRenames. */
-  stopRenames?: StopRename[];
-  /** CIV-3544: see GtfsTransformOptions.stopTimeFixes. */
-  stopTimeFixes?: StopTimeFix[];
-  /** CIV-3660: see GtfsTransformOptions.stopCoordinateFixes. */
-  stopCoordinateFixes?: StopCoordinateFix[];
-  /** CIV-3124: see GtfsTransformOptions.headsignRenames. */
-  headsignRenames?: HeadsignRename[];
-  /** CIV-2237: see GtfsTransformOptions.routeRenames. */
-  routeRenames?: RouteRename[];
-  /** CIV-3549: see GtfsTransformOptions.tripSplits. */
-  tripSplits?: TripSplit[];
-  /** CIV-3788: see GtfsTransformOptions.directionRoutePairs. */
-  directionRoutePairs?: DirectionRoutePairs;
   /** CIV-1485: History only. A route with no long name keeps the feed's route_desc for the reused-number test. */
   historyNameFromDesc?: boolean;
-  referenceDateFromRunDate?: boolean;
   /** Ignore block trips (only first and last stop timed) when counting departures (Clemson, #1040). */
   skipBlockTripHeadways?: boolean;
   fare?: number;
@@ -148,7 +96,6 @@ export interface AgencyFeedConfig {
    * For the feeds in nextServiceDatesFeedUrls: leave a weekday line's occasional weekend services
    * out of the Saturday and Sunday read (Sound Transit's Sounder game-day trains, CIV-445).
    */
-  nextServiceDatesSkipWeekendEvents?: boolean;
 }
 
 /** CIV-5022: the processing options every agency list repeats (refresh, reprocess, restore), typed once from AgencyFeedConfig. */
