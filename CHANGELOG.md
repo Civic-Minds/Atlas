@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools say when trips leave in close pairs**: Dufferin Station southbound read every 7 min from 68 departures in 6 hours, and dividing the hours by the departures gave every 5; the answer now says the trips come in pairs 2 minutes apart ([#1569](https://github.com/Transit-Atlas/Atlas-Internal/issues/1569))
 - **Atlas Studio's AI tools count the gaps bunched at your own cut-off, not every gap**: "bunching as under 4 minutes" on TTC 510 gave a count of 23,561, every gap recorded, beside the bunched share; each figure now gives how many meet the cut-off and how many were counted ([#1574](https://github.com/Transit-Atlas/Atlas-Internal/issues/1574))
 - **Atlas Studio's AI tools no longer say an agency runs no routes when its routes just have too few trips for a frequency**: Ontario Northland read "No routes run on weekdays in the Midday" though 16 of its routes run then ([#1564](https://github.com/Transit-Atlas/Atlas-Internal/issues/1564))
 - **Atlas Studio's AI tools can rank agencies with the fewest frequent routes first**: "which Ontario agencies have the fewest routes every 30 minutes" only had the most-first list; agencies with no service in that part of the day are named apart instead of being ranked fewest ([#1532](https://github.com/Transit-Atlas/Atlas-Internal/issues/1532))
