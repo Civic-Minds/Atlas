@@ -104,6 +104,8 @@ check_head() {
     run "$heavy" npm run check:line-counts || return 1
     run "$heavy" node scripts/audit/check-duplicates.mjs || return 1
     run "$heavy" npm run -s check:lint || return 1
+    # CIV-5073: the MCP's pinned answers (CI and the daily deploy run it too); main went red 5 times when merges skipped it.
+    run "$heavy" npm run -s check:mcp-gate || return 1
   fi
   if group_on build && [ "${VERCEL_BUILD:-0}" = 1 ]; then run "$heavy" npm run check:vercel || return 1; fi
   group_on tests || return 0
