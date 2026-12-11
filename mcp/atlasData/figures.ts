@@ -32,7 +32,7 @@ export function nightAndMorningTrips(rows: ReadonlyArray<{ departuresByHour?: Re
   // boarding at 1:18 AM) says so too, so "some trips" doesn't read as night service.
   if (!morning || lastBoarding == null || (!night && period !== 'overnight')) return null;
   const hours = [...new Set(rows.flatMap(row => Object.entries(row.departuresByHour ?? {}).filter(([h, n]) => isMorning(+h) && isHourInPeriod(+h, period) && n > 0).map(([h]) => +h)))].sort((a, b) => a - b);
-  return { night, morning, morningHours: `${hours.length > 1 ? 'from' : 'in'} the ${clockTime(hours[0] * 60)} hour` };
+  return { night, morning, firstHour: hours[0], morningHours: `${hours.length > 1 ? 'from' : 'in'} the ${clockTime(hours[0] * 60)} hour` };
 }
 
 /**
@@ -65,7 +65,12 @@ export function startPartwayRow(r: RouteRows, period: PeriodKey, wait: number | 
 const slowerStartPartway = (r: RouteRows, period: PeriodKey, wait: number | null) => { const row = startPartwayRow(r, period, wait); return row ? ` (${startPartwayWords(row)})` : ''; };
 const startPartwayWords = (label: string) => `the trips that start partway along it (the card's "${label}" row)`;
 
-export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
+/**
+ * `firstStart` (Atlas-Internal#1581): the route's first trip of the day from the timetable, in minutes, as service.first gives
+ * it (routeServiceSpan, the one first-trip reading). Where it comes before the hour the route rows' morning trips are counted
+ * from, the Overnight words name it (OC Transpo 7 weekday: rows from the 5 AM hour, first trip 4:30 AM).
+ */
+export function periodFigure(r: RouteRows, period: PeriodKey, firstStart: number | null = null): PeriodFigure {
   // CIV-2953: the route's one reading (shared/routeReading.ts).
   const reading = routeReading(r.rows, period);
   const filter = reading.filterDisplay;
@@ -94,9 +99,10 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const above = !edge && waitAboveShown(shown, waitMinutes)
     ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction${slowestPartWords(r.rows, period, waitMinutes) || slowerStartPartway(r, period, waitMinutes)}, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
     : null;
+  const earlierFirst = split && firstStart != null && isHourInPeriod(Math.floor(firstStart / 60), period) && firstStart < split.firstHour * 60 ? firstStart : null;
   const splitMeaning = !split ? null
-    : split.night ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}`
-    : `All ${split.morning} start the morning, ${split.morningHours}; the night's last boarding is at ${serviceClock(lastBoarding!)}, so none run in the night`;
+    : split.night ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}${earlierFirst ? `; the route's first trip of the morning, from the timetable, leaves at ${serviceClock(earlierFirst)}` : ''}`
+    : `All ${split.morning} start the morning, ${split.morningHours}${earlierFirst ? `; the route's first trip of the morning, from the timetable, leaves at ${serviceClock(earlierFirst)}` : ''}; the night's last boarding is at ${serviceClock(lastBoarding!)}, so none run in the night`;
   const meaning = [rangeMeaning, above, splitMeaning].filter(Boolean).join('. ');
   return {
     period: PERIOD_LABELS[period],
@@ -217,6 +223,9 @@ export function waitBelowShown(shown: string | null, waitMinutes: number | null)
 export const serviceClock = (minutes: number) => `${clockTime(minutes)}${minutes >= MINUTES_PER_DAY ? ' (after midnight)' : ''}`;
 
 const DURING_HOUR = 'during the ';
+/** Atlas-Internal#1581: a service span's first trip in minutes where it is an exact time (withTimetableFirst's), else null ("during the 5 AM hour"). */
+export const exactFirstMinutes = (span: { first?: string | null } | null | undefined): number | null =>
+  span?.first == null || span.first.startsWith(DURING_HOUR) ? null : serviceClockMinutes(span.first);
 const duringHour = (h: number) => `${DURING_HOUR}${clockTime(h * 60)} hour${h >= 24 ? ' after midnight' : ''}`;
 
 /** The minutes a serviceClock text names ("4:30 AM", "12:17 AM (after midnight)"), or null for other text. */

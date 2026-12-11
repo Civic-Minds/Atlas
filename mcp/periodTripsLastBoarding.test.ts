@@ -46,7 +46,7 @@ describe('Overnight names the night\'s and the morning\'s trips (#2204)', () => 
   const rows: Array<{ departuresByHour: Record<string, number> }> = [{ departuresByHour: { '24': 9, '25': 8, '26': 4 } }, { departuresByHour: { '26': 3, '5': 3 } }, { departuresByHour: { '26': 6 } }, { departuresByHour: { '26': 5, '5': 3, '6': 7 } }];
   const LAST = 26 * 60 + 19;
   it('splits the count where both are in the period', () => {
-    expect(nightAndMorningTrips(rows, 'overnight', LAST)).toEqual({ night: 18, morning: 6, morningHours: 'in the 5 AM hour' });
+    expect(nightAndMorningTrips(rows, 'overnight', LAST)).toEqual({ night: 18, morning: 6, firstHour: 5, morningHours: 'in the 5 AM hour' });
     expect(departuresInPeriodClockHours(rows, 'overnight', LAST)).toBe(24);
   });
   it('says nothing where the period holds only the night\'s trips, or outside the night', () => {
@@ -55,7 +55,7 @@ describe('Overnight names the night\'s and the morning\'s trips (#2204)', () => 
   });
   // Round 4 P5: TTC 510's Overnight read "some trips (6)" with no hour; all 6 start the morning, after a 1:18 AM last boarding.
   it('names the hour where the Overnight holds only the next morning\'s first trips', () => {
-    expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'overnight', 25 * 60 + 18)).toEqual({ night: 0, morning: 4, morningHours: 'in the 5 AM hour' });
+    expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'overnight', 25 * 60 + 18)).toEqual({ night: 0, morning: 4, firstHour: 5, morningHours: 'in the 5 AM hour' });
     expect(nightAndMorningTrips([{ departuresByHour: { '5': 4 } }], 'amPeak', 25 * 60 + 18)).toBeNull();
   });
 });

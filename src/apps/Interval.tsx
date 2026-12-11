@@ -222,6 +222,8 @@ function Interval({ agencies, allAgencies, lightMode, setLightMode, query, setQu
     priorityAgencySlugs,
     urgentViewport: searchFocused || nightServiceView || frequentServiceView || userLocation !== null || compareActive,
     viewportLoadOpen,
+    // CIV-5061: the one day the regular map reads; the views that read several days (compare, night, frequent service) read whole agencies.
+    days: compareActive || nightServiceView || frequentServiceView ? undefined : [day],
   });
   const countsReady = mapCountsReady({ showMapContext, isLoading, inViewRouteCount: mapContextRouteCount });
 
