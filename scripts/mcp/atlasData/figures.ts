@@ -84,7 +84,11 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   const range = shown != null && list.edgeText == null ? frequencyShown(list.sharedHeadway, list.headway, listRangeOptions(list)) : null;
   const topRow = range?.top != null ? startPartwayRow(r, period, range.top) : null;
   const rangeMeaning = range?.top != null ? `${headwayEvery(range.value)} on the busiest part of the route, ${headwayEvery(range.top)} ${topRow ? `on ${startPartwayWords(topRow)}` : 'on the quietest part'}` : null;
-  const edge = edgeWait(shown, waitMinutes) || edgeBehindWait(shown, waitMinutes, filter.edgeText);
+  // Atlas-Internal#1380: no figure in shown, the edge only in the card's lines; named the same way, in the card's words.
+  // The card's lines are read only for a figureless shown beside a wait (rare), never for every period of every route.
+  const cardEdge = shown && waitMinutes != null && minutesInShownText(shown).length === 0
+    ? edgeOnlyInCards(shown, waitMinutes, cardLinesFor(r, period).flatMap(d => d.lines.map(l => l.value))) : null;
+  const edge = edgeWait(shown, waitMinutes) || edgeBehindWait(shown, waitMinutes, filter.edgeText) || cardEdge != null;
   // #1787: the reverse of waitBelowShown (RTD 31 weekday AM peak: waitMinutes 60 beside "every 10 min"). The answer names
   // the slower figure the map grades by, so a model neither drops it nor reads it as the whole route's service.
   const above = !edge && waitAboveShown(shown, waitMinutes)
@@ -102,7 +106,7 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
     ...(meaning ? { meaning } : {}),
     // #1711: a range in shown drops the card's edge words (TTC 501 Sunday Late "every 5–10 min" beside a 47 min wait), so
     // the edge the filter read is named here in the card's own words ("every 5 min until 1:13 AM").
-    ...(edge ? { meaning: `Atlas grades this part of the day as ${headwayEvery(waitMinutes)}, not by the trips that run: service starts or stops partway through it${!edgeWait(shown, waitMinutes) && filter.edgeText ? ` (${filter.edgeText})` : ''}, and Atlas counts the wait to the edge of the period (${formatPeriodRange(period)}). This is Atlas's rule, not a data error.` } : {}),
+    ...(edge ? { meaning: `Atlas grades this part of the day as ${headwayEvery(waitMinutes)}, not by the trips that run: service starts or stops partway through it${cardEdge ? ` (the card: ${cardEdge})` : !edgeWait(shown, waitMinutes) && filter.edgeText ? ` (${filter.edgeText})` : ''}, and Atlas counts the wait to the edge of the period (${formatPeriodRange(period)}). This is Atlas's rule, not a data error.` } : {}),
     ...(waitBelowShown(shown, waitMinutes) ? { warning: `waitMinutes (${headwayEvery(waitMinutes)}) is more frequent than anything this route's list shows (${shown}). Give both figures and say they disagree; Atlas's figures don't say why, so don't give a cause or pick one.` } : {}),
     filter: reading.filter,
   };
@@ -161,6 +165,19 @@ export function edgeBehindWait(shown: string | null, waitMinutes: number | null,
   // Both ends of a range ("every 5–10 min" is 5 and 10), so a wait inside the range is never called an edge wait.
   const shownMins = minutesInShownText(shown, { ranges: true });
   return shownMins.length > 0 && waitMinutes > Math.max(...shownMins);
+}
+
+/**
+ * Atlas-Internal#1380: the card's own edge lines ("every 15 min until 1:03 AM") behind a wait the route list gives no
+ * figure for (Guelph 99 weekday Late: "Irregular" beside waitMinutes 85, its cards every 15 until 1:03 AM and until
+ * 12:35 AM). The list counts the wait to the edge of the period, so its words have no number to set beside the wait, and
+ * the answer needs the card's edge words to say why. Null where shown has a figure (edgeWait and edgeBehindWait read
+ * those) or no card line names an edge.
+ */
+export function edgeOnlyInCards(shown: string | null, waitMinutes: number | null, cardValues: readonly string[]): string | null {
+  if (!shown || waitMinutes == null || minutesInShownText(shown).length > 0) return null;
+  const edges = [...new Set(cardValues.filter(v => /\b(until|from)\b/.test(v) && minutesInShownText(v).some(m => m < waitMinutes)))];
+  return edges.length ? edges.join('; ') : null;
 }
 
 /**
