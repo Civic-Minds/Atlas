@@ -1,6 +1,6 @@
 import { routeDirectionOverrides } from '../../../shared/routeCardDirectionGroups';
 import { groupAgencies } from '../../../shared/agencyGroups';
-import { closestByName, hasAllNameWords, modesLeftOver } from '../../../shared/agencyNameMatch';
+import { closestByName, hasAllNameWords, hasSameInitials, modesLeftOver } from '../../../shared/agencyNameMatch';
 import type { McpAgency } from '../../../shared/mcpStore';
 import { andOthers, joinList } from '../../../shared/overflowText';
 import { PARENT_AGENCIES } from '../../../shared/parentAgencyList';
@@ -219,6 +219,13 @@ export async function findAgency(query: string, list?: CatalogAgency[]): Promise
     if (worded.length === 1) return worded[0];
     if (worded.length > 1) throw several(worded);
   }
+  // CIV-4418: last, a name typed as its initials or spelled out from them ("KCM", "Greater Cleveland RTA"); an agency held
+  // back by its data terms that matches so says why ("New Orleans RTA" is NORTA).
+  const initialled = list.filter(a => hasSameInitials(matchNamesOf(a, meta, false), query));
+  if (initialled.length === 1) return initialled[0];
+  if (initialled.length > 1) throw several(initialled);
+  const heldInitials = (await excludedCatalog()).filter(a => hasSameInitials(matchNamesOf(a, meta, false), query));
+  if (heldInitials.length === 1) await refuseExcluded(heldInitials[0].name.toLowerCase(), true);
   return null;
 }
 

@@ -6,7 +6,7 @@ import { timeRange } from '../../shared/timeText';
 import * as data from './atlasData';
 import { agencyNow, isNow, type NowInfo } from './nowClock';
 import type { PeriodKey } from '../../shared/config';
-import type { DayType } from '../../shared/rules/days';
+import { DAY_TYPES, type DayType } from '../../shared/rules/days';
 import { PUBLIC_TIER_MAXES } from '../../shared/rules/frequency';
 import { SITE_URL } from '../../shared/rules/paths';
 import { MAP_URL } from '../../src/utils/urlSchema';
@@ -175,10 +175,20 @@ export async function needAgency(q: unknown, route?: unknown) {
   }
   return a;
 }
-export function needPeriod(p: unknown) {
+/**
+ * CIV-4418: a period left out (or sent as the text "undefined") says it is missing, and a day type sent as the period
+ * says to pass it as day, each with the choices, instead of echoing 'Unknown period "undefined"'.
+ * `nowToo` adds "now" to the choices, for the tools that take it.
+ */
+export function needPeriod(p: unknown, nowToo = false) {
   const k = data.parsePeriod(p);
-  if (!k) throw new Error(`Unknown period "${p}". Use one of: ${PERIODS.join(', ')}.`);
-  return k;
+  if (k) return k;
+  const choices = `${PERIODS.join(', ')}${nowToo ? ', or "now" for the agency\'s current part of the day' : ''}`;
+  const typed = String(p ?? '').trim();
+  if (!typed || typed === 'undefined' || typed === 'null') throw new Error(`No period was given. Call again with period set to one of: ${choices}.`);
+  const day = DAY_TYPES.find(d => d.toLowerCase() === typed.toLowerCase());
+  if (day) throw new Error(`"${day}" is a day type, not a part of the day: pass it as day, and period as one of: ${choices}.`);
+  throw new Error(`Unknown period "${typed}". Use one of: ${choices}.`);
 }
 /** A time window from from_time/to_time, or null when neither is given. */
 export function window(args: Args): { start: number; end: number; label: string; periods: string[] } | null {
@@ -210,7 +220,7 @@ export const nowBlock = (n: NowInfo, noService = false) => ({
 });
 /** A period argument that may be "now": the period and day to read, and the "now" used, if any. */
 export async function periodOrNow(a: { slug: string; name: string }, p: unknown, d: unknown): Promise<{ key: PeriodKey; dayType: DayType; now: NowInfo | null }> {
-  if (!isNow(p)) return { key: needPeriod(p), dayType: data.parseDay(d), now: null };
+  if (!isNow(p)) return { key: needPeriod(p, true), dayType: data.parseDay(d), now: null };
   const now = await nowAt(a);
   return { key: now.period, dayType: d != null ? data.parseDay(d) : now.day, now };
 }

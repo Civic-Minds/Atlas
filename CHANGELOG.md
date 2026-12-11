@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools find agencies by the names people type**: "KCM", "Greater Cleveland RTA", "Tri-County Link" and "Niagara Region Transit" said no agency matched, and a question with no part of the day now says the period is missing instead of "Unknown period \"undefined\"".
 - **The fare-free research page's summary table fits on phones**: its share and wait columns were cut off at the screen edge.
 - **History's figure for the current schedule matches the map's**: History saved one direction's own wait, so Brampton 1's weekday evening read every 20 in History but every 37 on the map.
 - **The Atlas Live, Atlas Studio and MCP pages say what each lets you do, in one line under the title**: readers didn't know what "MCP" meant from its title alone
