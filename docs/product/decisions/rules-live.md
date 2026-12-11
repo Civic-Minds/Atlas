@@ -84,6 +84,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: every Live surface uses good days only, and names the left-out days ("Excluding Oct 11"), shown only when a day is left out.
   - Why: the same figure must match everywhere, and a day with a gappy recording misleads.
   - Source: Linear CIV-284, comment of 2026-10-17; Linear CIV-293, comment of 2026-10-18; [LIVE_METHOD.md](../LIVE_METHOD.md) (Good days only)
+- **The daily watch judges the same service day the analysis rates**
+  - What: the Studio Live watch rates each recorder's last full service day (local time, to the service-day end), as the analysis does, and its counts-only issue names the private bucket key that lists the agencies.
+  - Why: accuracy first (Ryan, 2026-12-09: "the goal should be the highest level of accuracy"). A UTC day split one evening gap across two days and put the alert on the wrong one.
+  - Source: [decision log](2026-12.md) (2026-12-11, CIV-5064)
 - **Rolling 7 days only**
   - What: the agency report shows the last 7 days, with no 24-hour or yesterday option.
   - Why: one day is noisy, and 7 days matches the "vs last week" lines.
