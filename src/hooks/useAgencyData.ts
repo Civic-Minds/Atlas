@@ -59,6 +59,10 @@ interface AgencyLoadSession {
   dayOnly: Map<string, { agency: Agency; day: DayType }>;
   /** Agencies queued for the viewport alone (nothing on screen waits for them), so one day of them is enough at first. */
   viewportOnly: Set<string>;
+  /** Other days on their way, by agency, so a view that needs one in the meantime waits for it as loading. */
+  otherDaysInflight: Map<string, Promise<GeoJSON.FeatureCollection | null>>;
+  /** Agencies whose other days the view is waiting for, counted as loading once. */
+  counting: Set<string>;
   /** The idle read of the other days has been scheduled for this session. */
   otherDaysScheduled: boolean;
 }
@@ -220,6 +224,8 @@ export function useAgencyData(
       activeFetches: 0,
       dayOnly: new Map(),
       viewportOnly: new Set(),
+      otherDaysInflight: new Map(),
+      counting: new Set(),
       otherDaysScheduled: false,
     };
     loadSession.current = session;
@@ -271,27 +277,46 @@ export function useAgencyData(
   // CIV-5061: an agency read for one day gets its other days: right away (counted as loading, so the view shows the
   // loading state, never a short list) when the view needs another day or something waits for the agency, else once the
   // browser is idle after the first view's agencies are in. A slow connection skips the idle read.
-  const readOtherDays = useCallback((session: AgencyLoadSession, slug: string, counted: boolean): Promise<void> => {
+  const fetchOtherDays = (session: AgencyLoadSession, slug: string): Promise<GeoJSON.FeatureCollection | null> => {
+    const inflight = session.otherDaysInflight.get(slug);
+    if (inflight) return inflight;
     const held = session.dayOnly.get(slug);
-    if (!held) return Promise.resolve();
-    session.dayOnly.delete(slug);
-    if (counted) setRequestedCount(n => n + 1);
-    return fetchAgencyGeoOtherDays(held.agency)
-      .then(data => { if (!session.cancelled) addAgencyLayer(slug, stampAgencySlug(data, slug)); })
-      .catch(err => console.error(`Failed to load the other days of ${slug}`, err))
-      .finally(() => { if (counted && !session.cancelled) countAgencyLoaded(slug); });
+    if (!held) return Promise.resolve(null);
+    const read = fetchAgencyGeoOtherDays(held.agency).catch(err => {
+      console.error(`Failed to load the other days of ${slug}`, err);
+      return null;
+    }).finally(() => {
+      session.dayOnly.delete(slug);
+      session.otherDaysInflight.delete(slug);
+    });
+    session.otherDaysInflight.set(slug, read);
+    return read;
+  };
+  const readOtherDays = useCallback((session: AgencyLoadSession, slug: string): Promise<void> => {
+    if (session.counting.has(slug)) return Promise.resolve();
+    session.counting.add(slug);
+    setRequestedCount(n => n + 1);
+    return fetchOtherDays(session, slug).then(data => {
+      if (session.cancelled) return;
+      if (data) addAgencyLayer(slug, stampAgencySlug(data, slug));
+      countAgencyLoaded(slug);
+    });
   }, [addAgencyLayer, countAgencyLoaded]);
 
+  // Every agency's other days join the map together, in one update: one at a time, each would redraw every route again.
   const scheduleOtherDays = useCallback((session: AgencyLoadSession) => {
     if (session.otherDaysScheduled || session.dayOnly.size === 0 || dataSaverRef.current) return;
     session.otherDaysScheduled = true;
-    runWhenIdle(async () => {
-      while (!session.cancelled && session.dayOnly.size > 0 && !dataSaverRef.current) {
-        await readOtherDays(session, session.dayOnly.keys().next().value!, false);
-      }
+    runWhenIdle(() => {
       session.otherDaysScheduled = false;
+      if (session.cancelled || dataSaverRef.current) return;
+      const slugs = [...session.dayOnly.keys()];
+      void Promise.all(slugs.map(slug => fetchOtherDays(session, slug))).then(all => {
+        if (session.cancelled) return;
+        all.forEach((data, i) => { if (data) addAgencyLayer(slugs[i], stampAgencySlug(data, slugs[i])); });
+      });
     });
-  }, [readOtherDays]);
+  }, [addAgencyLayer]);
 
   const pumpFetchQueue = useCallback((session: AgencyLoadSession) => {
     while (!session.cancelled) {
@@ -420,7 +445,7 @@ export function useAgencyData(
     const oneDay = daysKey && !daysKey.includes('|') ? daysKey as DayType : null;
     const waiting = new Set([...(priorityKey ? priorityKey.split('|') : []), ...(selectedAgencySlug ? [selectedAgencySlug] : []), ...(searchQuery.trim() ? agencySlugsToPrefetchForSearch(agencies, searchQuery.trim(), bounds) : [])]);
     for (const [slug, { day }] of [...session.dayOnly]) {
-      if (day !== oneDay || waiting.has(slug)) void readOtherDays(session, slug, true);
+      if (day !== oneDay || waiting.has(slug)) void readOtherDays(session, slug);
     }
   }, [daysKey, priorityKey, selectedAgencySlug, searchQuery, agencies, bounds, readOtherDays, layers]);
 
