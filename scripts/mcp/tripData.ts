@@ -16,9 +16,10 @@ import { feedPlaceName } from '../../shared/nameCase';
 import { branchPlaceName, branchRepeatsRouteName } from '../../shared/format';
 import type { McpStop } from '../../shared/mcpStore';
 import { pooledReadingInWindow } from '../../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, departureMerge } from '../../shared/combinedService';
+import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, closePairs, departureMerge } from '../../shared/combinedService';
 import { runningTimeSummary, runsRange } from '../../pipeline/runningTime';
 import { agencyNames } from '../../shared/agencyName';
+import { MCP_ANSWER_NOTES } from './answerNotes';
 import { currentStore, routeLongNames, findRoute } from './atlasData';
 import { routeLabels } from '../../shared/format';
 
@@ -44,7 +45,10 @@ export function combinedReading(starts: number[], start: number, end: number) {
   const uneven = r.worstWait == null ? null
     : frequencyShown(low, r.worstWait)?.top != null ? frequencyText(low, r.worstWait)
     : `uneven: waits up to ${headwayAmount(r.worstWait)}`;
-  return { trips, departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips') };
+  // Atlas-Internal#1569: Dufferin Station southbound, 68 departures in 6 hours read every 7 (pairs 2 minutes apart), and a
+  // reader divided the hours by the departures (every 5). Said only where that division gives a shorter wait than the reading.
+  const pairs = closePairs(starts, start, end) > 0 && r.value != null && n > 0 && Math.round(r.value) > Math.round((end - start) / n);
+  return { trips, departures: n, every: r.value != null ? headwayEvery(Math.round(r.value)) : uneven ?? (n ? 'too few trips for a regular frequency' : 'no trips'), ...(pairs ? { note: MCP_ANSWER_NOTES.closePairs } : {}) };
 }
 export { departureMerge };
 /** #2026: the leaveTogether line for one window, whose counts add up: tripsListed − departuresCountedAsOne = departures. */
